@@ -1,0 +1,91 @@
+# Fieldbook
+
+직접 써 보고 정리하는 AI·FE 개발 도구 노트예요. 오픈소스 레포, MCP 서버, 에이전트 스킬, 프로토콜, 개념(예: Code Mode), 아키텍처를 다뤄요. 같은 내용을 두 가지 형태로 둬요.
+
+- 사람이 읽는 글: `site/` (블로그 형식 HTML, 라이트 테마) → https://east-kr.github.io/fieldbook/
+- LLM이 읽는 지식 위키: `wiki/` ([knowledge-wiki](https://github.com/anthropics/claude-quickstarts/tree/main/managed-agents/knowledge-wiki)의 Agent Knowledge format) → https://east-kr.github.io/fieldbook/llms.txt
+
+## 에이전트에 붙이기
+
+Claude Code 플러그인(스킬 + MCP 서버를 한 번에, Claude Code 2.1.275 이상):
+
+```
+/plugin install fieldbook --marketplace East-KR/fieldbook
+```
+
+또는 마켓을 먼저 등록해서:
+
+```
+/plugin marketplace add East-KR/fieldbook
+/plugin install fieldbook@fieldbook
+```
+
+스킬만 (Claude Code, Cursor, Codex 등 Agent Skills를 읽는 에이전트):
+
+```
+npx skills add East-KR/fieldbook --skill fieldbook
+```
+
+MCP만 ([GitMCP](https://github.com/idosal/git-mcp)가 이 공개 저장소를 원격 MCP 서버로 열어 줘요. 가입·키 불필요):
+
+```
+claude mcp add --transport http fieldbook https://gitmcp.io/East-KR/fieldbook
+```
+
+다른 MCP 클라이언트는 `https://gitmcp.io/East-KR/fieldbook`을 원격(HTTP) 서버로 추가하면 돼요. 웹을 읽을 수 있는 LLM이라면 `llms.txt`부터 읽게 해도 돼요.
+
+## 폴더
+
+```
+README.md          이 파일
+LICENSE            CC BY 4.0
+index.html         GitHub Pages 시작 페이지 (site/로 이동)
+plugins/fieldbook  Claude Code 플러그인: 스킬(skills/fieldbook) + MCP(.mcp.json)
+.claude-plugin/    플러그인 마켓 정보
+llms.txt           LLM 입구. 위키의 노드와 글 목록 (tools/build_llms.py가 생성)
+llms-full.txt      위키 전체를 한 파일로 (생성)
+site/              사람용 글. index.html이 목록(검색, 태그 필터)
+wiki/              LLM용 위키
+  SKILL.md         위키를 읽는 법. 에이전트는 여기서 시작
+  _index.md        Where to start 지도와 노드 목록
+  _schema.md       구조와 작성 규칙 (쓰는 에이전트가 먼저 읽음)
+  cautions.md      실행하며 찾은 보안·개인정보·디스크 주의점
+  entities/        도구·프로토콜·개념 노드. 사실마다 [source | as-of]
+  relations/       원문별 관계
+  metrics/         원문별 측정값
+  open_questions/  원문별 확인 못 한 것
+  sources/         원문 글을 마크다운으로 옮긴 것 (근거)
+work/<이름>/       분석 작업 기록: logs/, shots/, 예제 프로젝트, 글 초안
+repos/<이름>/      분석하려고 받은 클론
+tools/             빌드와 검색 스크립트 (목록 필터 카테고리는 tools/categories.json)
+```
+
+## LLM에서 쓰기
+
+에이전트에게 이 폴더를 열어 주고 `wiki/SKILL.md`부터 읽게 하면 돼요. 셸이 있으면 검색 도구를 쓰는 게 빨라요.
+
+```bash
+python3 tools/wiki.py search "MCP 텔레메트리"    # 노드와 사실 줄을 path:line으로
+python3 tools/wiki.py show qmd                   # 노드의 Current picture
+python3 tools/wiki.py show qmd --section "How to run"
+python3 tools/wiki.py list --type mcp-server
+python3 tools/wiki.py links mcp                  # 나가는 링크와 역링크
+python3 tools/wiki.py check                      # 형식 검사
+```
+
+## 글 하나를 더할 때
+
+1. 분석하고 `site/<YYYY-MM-DD>-<이름>.html`에 글을 써요 (`tools/template.html`, 캡처는 `tools/capture.py`, 이미지 넣기는 `tools/embed.py`).
+2. `uv run --with markdownify python -I tools/html2md.py site/<글>.html` 로 `wiki/sources/`에 원문을 만들어요.
+3. 원문에서 위키 노드를 뽑고(`wiki/_schema.md` 규칙), 정리 담당이 공유 노드·`_index.md`·`cautions.md`를 갱신해요.
+4. `python3 -I tools/build_index.py` (사이트 목록), `python3 -I tools/build_llms.py` (llms.txt), `python3 tools/wiki.py check`.
+
+## 버전 관리
+
+`repos/`(외부 클론), `work/`(작업 기록, `backlog.md`만 포함), `wiki/_inbox/`는 `.gitignore`로 뺐어요. 글이나 위키를 바꾸면 빌드와 `wiki.py check` 뒤에 커밋해요.
+
+## 라이선스
+
+글과 위키, 스크립트는 [CC BY 4.0](LICENSE)으로 공개해요. 출처를 밝히면 자유롭게 쓰고 고칠 수 있어요.
+
+글에 들어간 다른 프로젝트의 이미지(공식 README·문서의 스크린샷, 로고, 다이어그램)는 이 라이선스에 포함되지 않아요. 각 이미지는 캡션과 글 부록에 적은 원래 프로젝트의 라이선스를 따라요. 글에 인용한 도구 출력과 코드 조각도 원래 프로젝트의 라이선스를 따라요.

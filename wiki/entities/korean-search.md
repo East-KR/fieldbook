@@ -1,0 +1,88 @@
+---
+name: korean-search
+description: 한국어 검색. 조사가 붙는 한국어 질의나 문서를 키워드·벡터·하이브리드로 찾을 때 생기는 문제와 우회법. qmd, modern-web-guidance, agentmemory, agentsview에 한국어로 물었을 때의 결과(조사, 띄어쓰기 토큰, 앞부분 일치, 부분 문자열), 질의 확장 오역, 임베딩 교체 효과를 볼 때 읽는다.
+aliases: ["한국어 검색", "Korean search", "한글 검색", "한국어 질의", "CJK 검색", "조사", "한국어 임베딩", "띄어쓰기 토큰", "앞부분 일치", "prefix match", "부분 문자열 검색", "형태소 분석", "cppjieba", "make install-cjk-fts"]
+metadata:
+  type: concept
+  repo: none
+  homepage: none
+  license: none
+  tags: [로컬 검색, AI]
+  status: tried
+  last_verified: 2026-12-01
+  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-thinkrail]
+---
+
+## Current picture
+
+- 키워드(BM25/FTS5) 검색은 조사가 붙은 한국어에 약했다. [[qmd]]에서 "로그인이 자꾸 풀리는 문제"는 0건, "로그인"은 2건이었다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- 영어 문서에 한국어로 물으면 키워드는 0건이고, [[qmd]]의 벡터·하이브리드 검색은 뜻으로 맞는 영어 문서를 찾았다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- [[modern-web-guidance]] 검색은 한국어 질의 자체를 받지 않는다. 빈 결과 `[]`와 영어로 물으라는 안내만 돌아온다. 하이브리드라도 질의 단어 표가 영어 기준이기 때문이다. [source: 2026-12-01-modern-web-guidance-src | as-of: 2026-12-01]
+- [[qmd]]의 기본 질의 확장 모델은 한국어 질문을 엉뚱한 말("자동차 수선", "무게 즙증")로 바꿔 정답 순위를 밀어냈다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- 우회법 1: `lex:`(조사 없는 명사형)와 `vec:`(뜻을 풀어 쓴 문장)로 질의를 직접 나누면 정답이 0.99로 1위가 됐다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- 우회법 2: 임베딩을 Qwen3-Embedding-0.6B로 바꾸면 한 질문에서 정답이 1위로 올랐다. 문서 4개, 질문 3개짜리 작은 시험이다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- 한국어 시험 문서는 직접 쓴 예시 회의록 4개뿐이다. 큰 한국어 코퍼스에서는 확인하지 않았다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- [[agentsview]] 웹 검색(SQLite FTS5 낱말 단위)도 조사에 걸렸다: `스크롤`로 "스크롤이", "스크롤도"만 있는 세션을 못 찾았고 `session search '로그인' --fts`는 `(no matches)`였다. CLI 기본 부분 문자열 검색은 "로그인해야", "재로그인이"를 찾았다. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- 반대로 [[agentmemory]] BM25는 한글을 띄어쓰기 단위(`[가-힯]+`)로 자르고 질의어로 시작하는 색인 단어에 절반 가중을 줘서 "로그인"이 "로그인이"를 찾았다. 질의어 하나만 맞아도 결과에 들어 "로그인이 자꾸 풀리는 문제"도 1건이었다(qmd는 0건). 바꿔 말한 "로그아웃 반복"은 0건이었다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- 두 도구 모두 한글 형태소 분석이 없다. 글자 단위 한국어 검색은 agentsview에서 직접 빌드하는 cppjieba 사이드카(`make install-cjk-fts`)가 필요하고 릴리스에 없다(해 보지 않음). agentmemory는 중·일만 선택 의존성(`@node-rs/jieba`, `tiny-segmenter`)으로 나눈다. [source: 2026-12-01-agentsview | as-of: 2026-12-01] [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
+- 우회법 3: 조사가 문제면 부분 문자열 검색(agentsview CLI 기본)을 쓰거나 영어 식별자(`SameSite`, `OrderGrid`, "logout loop")로 찾는다. 두 도구 모두 영어 식별자는 찾았다. [source: 2026-12-01-agentsview | as-of: 2026-12-01] [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
+- 문서로만 본 사례: [[thinkrail]] `spec_search`는 임베딩 없는 BM25F이고 비ASCII 단어를 어간 처리하지 않는다. 한국어 스펙에서 조사가 붙은 어절이 그대로 색인될 것은 추정이다. [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
+
+다른 섹션: qmd, modern-web-guidance, agentmemory, agentsview, Workarounds, Not checked, Related.
+
+## qmd
+
+- 키워드(BM25/FTS5) 검색은 조사가 붙은 한국어에 약하다. "로그인이 자꾸 풀리는 문제"는 0건, "로그인"은 2건, 영어 단어 "SameSite"는 1건이었다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- 원문은 검색어가 앞부분부터 맞춰지는 방식이라 `로그인`이 회고의 "로그인해야"까지 걸린다고 설명한다. 소스 코드로는 확인하지 않았다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- 영어 문서에 한국어로 물으면 키워드 검색은 0건이고, 벡터 검색은 뜻으로 찾아 "API 키 없이 실행 가능한 도구"에서 ffmpeg-skill README를 1위(0.43, 하이브리드 0.95)로 냈다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- qmd 기본 질의 확장 모델(qmd-query-expansion-1.7B)은 한국어를 잘 다루지 못해 "표가 느려지는 문제"를 "자동차 수선", "무게 즙증"으로 바꿨고 정답(주간회의)이 2위로 밀렸다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- 같은 질문에서 `vsearch`는 점수 하한 0.3을 넘는 결과가 0건이었다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- "로그인이 자꾸 풀리는 문제"(정답: 장애 회고)는 `vsearch` 0.51, `query` 0.91로 정답을 1위에 올렸다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
+
+## modern-web-guidance
+
+- 한국어 질의 `모달 다이얼로그 만들기`는 `[]`와 `Note: Search queries must be in English (e.g., search "light dismiss dialog").`만 돌려줬다. [source: 2026-12-01-modern-web-guidance-src | as-of: 2026-12-01]
+- 질의 단어 표가 영어 기준이라 영어 질의만 받는다. [source: 2026-12-01-modern-web-guidance-src | as-of: 2026-12-01]
+
+## agentmemory
+
+- [[agentmemory]] BM25의 한글 토큰은 띄어쓰기 단위(`[가-힯]+`)이고, 질의어로 시작하는 색인 단어에 절반 가중 점수를 준다(`search-index.ts` prefix 매칭). "로그인"이 "로그인이"를, "스크롤 끊김"이 "스크롤이"를 찾았다. 질의어 하나만 맞아도 결과에 든다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
+- 결과(합성 세션): "날짜 표기" 2건, "날짜 표기가" 2건, "로그인" 1건, "로그인이 자꾸 풀리는 문제" 1건, "로그아웃 반복" 0건, "logout loop" 1건, "스크롤 끊김" 2건, "가상화" 1건, "virtualization" 1건. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
+- 바꿔 말한 질의는 BM25로 못 찾는다. 키 없는 모드라 벡터 검색 결과는 보지 않았다. 동의어 목록(`perf`↔`performance` 등)은 영어다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
+
+## agentsview
+
+- [[agentsview]] 웹 검색 창(`Cmd+K`)의 전체 텍스트 검색은 SQLite FTS5 낱말 단위라, `스크롤`은 띄어 쓴 "가상 스크롤 붙여"가 있는 Codex 세션만 찾고 "스크롤이", "스크롤도"만 있는 Claude 세션은 못 찾았다. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- CLI 비교: `session search '로그인' --fts` → `(no matches)`, 기본(부분 문자열) → "로그인해야", "재로그인이" 두 건. `--fts`가 웹과 같은 방식이다. MCP `search_content`도 기본이 부분 문자열이다. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- 글자 단위 CJK 검색은 `make install-cjk-fts`로 `simple`/cppjieba 사이드카를 빌드해 바이너리 옆(또는 `AGENTSVIEW_SIMPLE_DIR`)에 둬야 한다(Git, CMake 3.19+, C++14). 릴리스 압축 파일에 없고, CMake가 없어 해 보지 않았다. 시맨틱 검색(모델 295MB)도 켜지 않았다. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- 영어 식별자(`SameSite`, `OrderGrid`)는 메시지·도구 입력·도구 결과에서 모두 찾았다. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- 같은 SQLite FTS5라도 결과가 갈렸다: [[qmd]] 원문은 앞부분부터 맞춰지는 방식이라 `로그인`이 "로그인해야"까지 걸린다고 설명했고(소스 코드로는 확인 안 함), agentsview `--fts`는 "로그인해야"가 있는 세션에서도 `(no matches)`였다. (추정) 질의를 앞부분 일치로 만드는지의 차이라 두 원문이 어긋나는 것(CONFLICT)은 아니다. [source: 2026-12-01-qmd | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+
+## Workarounds
+
+- `intent:`/`lex: 그리드 스크롤`/`vec: 행이 많으면 표 스크롤이 끊기는 문제`처럼 질의를 직접 나눠 쓰면 정답이 0.99로 1위가 됐다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- 키워드 `lex:`에는 조사 없는 명사형(`그리드 스크롤`)을 쓰고, `vec:`에는 의미를 풀어 쓴 한 문장을 쓴다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- 임베딩을 Qwen3-Embedding-0.6B로 바꾸면 "표가 느려지는 문제"에서 정답이 1위로 올랐다. 나머지 두 질문은 기본 모델과 같았다(문서 4개, 참고용). [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- (아이디어) 에이전트가 검색어를 lex/vec로 나눠 쓰게 하면 한국어 질의 확장 문제를 피하기 쉽다는 것이 원문의 판단이다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- 조사 붙은 한국어는 부분 문자열 검색이 낫다: [[agentsview]] CLI 기본 `session search`가 "로그인해야", "재로그인이"를 찾았다. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- 바꿔 말한 질의([[agentmemory]] "로그아웃 반복" 0건)는 키워드로 못 찾는다. 같은 세션을 영어 "logout loop"로는 찾았다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
+
+## Not checked
+
+- 확인 못 함: Qwen3-Embedding 효과를 더 큰 한국어 코퍼스와 정답 라벨로 재는 일. [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- 확인 못 함: 질의 확장 오역이 어떤 입력에서 일어나는지의 규칙, 키워드 검색이 조사 때문에 실패하는 원인(토크나이저·FTS5 설정). [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- 확인 못 함: 에이전트가 한국어 질의를 영어로 바꿔 modern-web-guidance에 묻는 층이 잘 동작하는지. [source: 2026-12-01-modern-web-guidance-src | as-of: 2026-12-01]
+- 확인 못 함: agentsview cppjieba 사이드카로 조사 붙은 낱말을 웹 화면에서 찾는지(CMake 3.19+와 C++14 컴파일러 필요), 의미 검색의 한국어 질의 품질. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- 확인 못 함: agentmemory에서 벡터(임베딩)를 켰을 때 바꿔 말한 한국어 질의가 찾아지는지. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
+- (추정) [[thinkrail]] `spec_search`는 임베딩 없는 BM25F이고 비ASCII 단어는 어간 처리하지 않아(문서), 한국어 스펙은 조사가 붙은 어절 그대로 색인될 것이다. 문서는 바꿔 말하기·다른 언어는 에이전트가 표현을 바꿔 다시 찾을 일이라고 적는다. 확인 안 함. [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
+
+## Related
+
+- [[qmd]] — 한국어 회의록으로 세 검색 모드를 비교한 도구.
+- [[modern-web-guidance]] — 영어 질의만 받는 가이드 검색.
+- [[hybrid-search]] — 키워드와 벡터를 합치는 방식 일반.
+- [[embeddings]] — 한국어용 임베딩 모델 교체.
+- [[agentmemory]] — 띄어쓰기 토큰 + 앞부분 일치 BM25로 조사 붙은 꼴을 찾는 세션 기억 검색.
+- [[agentsview]] — FTS5 낱말 단위 대 부분 문자열, CJK 사이드카.
+- [[agent-memory]] — 세션 기록을 찾는 도구 비교.
+- [[thinkrail]] — 단어 기반 `spec_search`(BM25F, 비ASCII 어간 처리 없음, 문서).

@@ -1,0 +1,8 @@
+[[elephant-goldfish-model]] | made-by | Google (google/elephant-goldfish-model, "not an officially supported Google product") | valid_from=2026-09-13 | valid_to=open | [source: 2026-12-01-elephant-goldfish-model]
+[[elephant-goldfish-model]] | implements | [[agent-skills]] (스킬 8, 리뷰어 페르소나 10, 문서 기준 5, 모두 마크다운) | valid_from=2026-12-01 | valid_to=open | [source: 2026-12-01-elephant-goldfish-model]
+[[elephant-goldfish-model]] | integrates-with | [[claude-code]] (플러그인 `egm@egm`, 어댑터 `omitClaudeMd: true`, `tools: [Read, Grep, Glob]`) | valid_from=2026-12-01 | valid_to=open | [source: 2026-12-01-elephant-goldfish-model]
+[[elephant-goldfish-model]] | integrates-with | [[codex]] (플러그인 `egm@egm`, 이름 붙은 페르소나 없이 general-purpose 서브에이전트가 페르소나를 읽음, 문서 기준) | valid_from=2026-12-01 | valid_to=open | [source: 2026-12-01-elephant-goldfish-model]
+[[elephant-goldfish-model]] | implements | [[code-review]] (구현 전 명세를 대화 없는 서브에이전트가 리뷰, Elephant가 CONTEST/ESCALATE/PROPOSE FIX/DECLINE로 정리) | valid_from=2026-12-01 | valid_to=open | [source: 2026-12-01-elephant-goldfish-model]
+[[elephant-goldfish-model]] | complements | [[plannotator]] (명세를 Goldfish가 먼저 거르고 계획·diff는 사람이 주석, 아이디어) | valid_from=2026-12-01 | valid_to=open | [source: 2026-12-01-elephant-goldfish-model]
+[[elephant-goldfish-model]] | alternative-to | [[impeccable]] (둘 다 격리된 서브에이전트 리뷰. 대상이 명세 대 화면, 서브에이전트가 없을 때 멈춤 대 DEGRADED 표시 후 진행) | valid_from=2026-12-01 | valid_to=open | [source: 2026-12-01-elephant-goldfish-model]
+[[elephant-goldfish-model]] | complements | [[legacy-modernization]] (as-is JSP를 GoldfishContext로 넘겨 화면 이전 명세의 권한·서버 검증·상태 복원 빈틈을 찾음) | valid_from=2026-12-01 | valid_to=open | [source: 2026-12-01-elephant-goldfish-model]

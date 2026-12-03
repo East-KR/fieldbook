@@ -1,0 +1,95 @@
+---
+name: plugin-format
+description: Claude Code(와 Cowork)·Codex 플러그인 형식. 스킬·서브에이전트·명령·훅·MCP 설정을 한 폴더로 묶어 마켓플레이스로 배포하는 방식(`.claude-plugin/plugin.json`, `marketplace.json`, `skills/<이름>/SKILL.md`, `.mcp.json`, `.codex-plugin/`)과 스킬 머리말. 팀 스킬을 플러그인으로 묶거나, 남의 플러그인을 설치 없이 재거나(`claude plugin validate`·`details`), 큰 플러그인·하네스가 무엇을 들여오는지, 플러그인과 MCP 서버가 보내는 스킬(Skills over MCP)의 경계를 볼 때 읽는다.
+aliases: ["플러그인 형식", "plugin format", "plugin packaging", "플러그인 패키징", "플러그인 묶기", "Claude Code plugin", "Claude 플러그인", "Codex plugin", "plugin.json", "marketplace.json", ".claude-plugin", ".codex-plugin", "claude plugin validate", "claude plugin details", "plugin marketplace", "플러그인 마켓플레이스", "omitClaudeMd", "Always-on 토큰"]
+metadata:
+  type: concept
+  repo: none
+  homepage: none
+  license: none
+  tags: [에이전트 스킬, 플러그인, Claude Code]
+  status: partly-tried
+  last_verified: 2026-12-02
+  sources: [2026-12-01-knowledge-work-plugins, 2026-12-01-floorplan, 2026-12-01-ecc, 2026-12-01-elephant-goldfish-model, 2026-12-02-skills-over-mcp]
+---
+
+## Current picture
+
+- 플러그인은 스킬·서브에이전트·명령·훅·MCP 설정을 한 폴더에 묶은 배포 단위다. 위키에서 형식을 가장 자세히 본 원문은 [[knowledge-work-plugins]](레포 안 22개 구조 스캔, `claude plugin validate`·`details`, 예제 팀 플러그인)이다. 직접 설치(`claude plugin install`)한 플러그인은 없다. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+- 최소 형식: `.claude-plugin/plugin.json`(필수는 `name`, 22개 중 16개가 `name`·`version`·`description`·`author` 네 키만) + `skills/<이름>/SKILL.md`. 선택: `agents/*.md`, `hooks/hooks.json`, `.mcp.json`, `CONNECTORS.md`, `commands/*.md`(옛 형식). [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+- 설치 없이 재기(해 봄, 가짜 HOME): `claude plugin validate <폴더>`(형식, 붙는 호스트 `Hosts:` 줄, 디렉터리 점검), `claude --plugin-dir <폴더> plugin details <이름>`(구성과 Always-on·on-invoke 토큰 추정). 한 번에 0.09~0.18초. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+- 같은 스킬을 Codex 플러그인으로도 낸다: [[floorplan]](`.codex-plugin/`, `.agents/plugins/marketplace.json`), [[elephant-goldfish-model]](`codex plugin add egm@egm`, Antigravity `agy plugin install`). [source: 2026-12-01-floorplan | as-of: 2026-12-01] [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
+- 크기 편차가 크다: 스킬 하나짜리([[floorplan]], 스킬 폴더 2.9MB, 의존성 0), 마크다운만([[elephant-goldfish-model]], 스킬 8·페르소나 10·문서 기준 5), 역할 플러그인([[knowledge-work-plugins]] sales 원격 MCP 23개, small-business 35개, Always-on ~8,847 토큰), 하네스 묶음([[ecc]] `ecc@ecc`, 스킬 328·에이전트 72·명령 99·훅 28). [source: 2026-12-01-floorplan | as-of: 2026-12-01] [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01] [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01] [source: 2026-12-01-ecc | as-of: 2026-12-01]
+- 스킬 머리말이 동작을 나눈다: `argument-hint`(사람이 `/플러그인:스킬`로 부름), `user-invocable: false`(Claude가 참고하는 배경 지식), `allowed-tools`(자기 스크립트를 확인 없이 실행), `disable-model-invocation: true`(사람만 부름). [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01] [source: 2026-12-01-floorplan | as-of: 2026-12-01] [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
+- 가장 중요한 주의점: 플러그인 하나가 원격 MCP 서버 수십 개나 훅 수십 개를 들여올 수 있다. 켜기 전에 `validate`의 `Hosts:` 줄과 훅 목록을 보고, 프로필 대신 필요한 스킬만 고른다([[cautions]]의 큰 하네스 판단 패턴, [[cautions-medium]] 50·96번). [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01] [source: 2026-12-01-ecc | as-of: 2026-12-01]
+- 플러그인과 Skills over MCP의 경계: 플러그인은 스킬·훅·서브에이전트·`.mcp.json`을 설치 묶음으로 내고, Skills over MCP는 서버가 자기 사용법 스킬만 같이 낸다(훅·권한 필드는 오지 않음, Claude Code는 서버 스킬의 `hooks`·`allowed-tools`를 무시, 문서). MCP Skills WG 헌장은 "Plugin/bundle packaging"을 범위 밖으로 둔다. 훅이 핵심인 도구는 플러그인이 계속 필요하다. [[skills-over-mcp]] [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
+다른 섹션: Manifest and layout, Skill frontmatter, Measuring without installing, Codex and other hosts, What a plugin can't ship, Plugins and Skills over MCP, Security, Related.
+
+## Manifest and layout
+
+- 마켓플레이스: 루트 `.claude-plugin/marketplace.json`의 `plugins[]` 항목 source는 레포 안 폴더 문자열, `{"source": "url", url, sha}`, `{"source": "git-subdir", url, path, ref, sha}` 세 가지다. knowledge-work-plugins는 외부 101개를 SHA로 고정해 123개를 둔다. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+- `commands/*.md`는 옛 형식이다. `create-cowork-plugin` 스킬은 새 플러그인을 `skills/*/SKILL.md`로 쓰라고 하고, Cowork UI와 `claude plugin details`는 commands와 skills를 하나의 Skills로 다룬다([[cowork]]). [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+- `~~category` 자리표시자 + `CONNECTORS.md` 대응표로 스킬 본문에서 도구 이름을 떼어 낸다(17개 플러그인). 스킬은 `~~project tracker`처럼 범주로 부르고 CONNECTORS.md가 범주 → 포함 서버 → 다른 선택지를 둔다. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+- `.mcp.json` 원격 서버: 22개 합계 http 185 + stdio 1. `"url": ""`인 서버는 이름이 커넥터 디렉터리 항목과 같으면 연결되고, `oauth`(`clientId`, `callbackPort`)는 Slack에만 있다([[mcp]]). [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+- 예제 팀 플러그인(해 봄): `fe-team-marketplace/.claude-plugin/marketplace.json` + `plugins/fe-team/`(plugin.json, `.mcp.json`에 stdio [[chrome-devtools-mcp]], 명령형 `screen-compare`와 `user-invocable: false` `component-rules` 스킬)이 `validate`를 통과했고 Always-on ~93 토큰이었다. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+- 스크립트를 품은 플러그인: [[floorplan]]은 SKILL.md 27KB + references 4개 + 의존성 없는 Node 스크립트 8개, 훅·MCP 서버 없음. [[ecc]] 훅 28개는 모두 `node -e` 인라인 부트스트랩으로 설치 위치를 찾아 `scripts/hooks/`를 부른다. [source: 2026-12-01-floorplan | as-of: 2026-12-01] [source: 2026-12-01-ecc | as-of: 2026-12-01]
+
+## Skill frontmatter
+
+- [[knowledge-work-plugins]] 최상위 SKILL.md 225개의 머리말: `name`·`description` 225, `argument-hint` 74, `allowed-tools` 44(small-business), `user-invocable` 30(false 27, true 3), `triggers` 19(zoom-plugin), `compatibility` 4, `version` 2. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+- [[floorplan]] SKILL.md `allowed-tools`는 자기 스크립트 8개(`node ${CLAUDE_SKILL_DIR}/scripts/<name>.mjs *`)를 확인 없이 실행하도록 미리 허용한다. [source: 2026-12-01-floorplan | as-of: 2026-12-01]
+- [[elephant-goldfish-model]] 스킬 8개는 모두 `disable-model-invocation: true`다. 문서에 따르면 Claude Code의 Skill 도구가 이런 스킬을 거부해서 하위 스킬은 SKILL.md를 읽고 같은 대화에서 따르게 한다. [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
+- 서브에이전트 어댑터 머리말: EGM `.claude-plugin/agents/`는 `tools: [Read, Grep, Glob]`, `model: inherit`, `omitClaudeMd: true`(문서상 Claude Code 2.1.271 이상)를 쓴다. [[ecc]] 에이전트 72개는 모두 `tools`와 `model`을 적었다. [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01] [source: 2026-12-01-ecc | as-of: 2026-12-01]
+
+## Measuring without installing
+
+- `--plugin-dir`은 전역 옵션이라 `details` 뒤에 쓰면 `error: unknown option '--plugin-dir'`이다. Claude Code 2.1.333, 가짜 HOME으로 실행했다. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+- Always-on 토큰(`details`, MCP 도구 스키마를 뺀 추정치): apollo ~133부터 small-business ~8,847까지. engineering ~695, design ~495, sales ~3,286. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+- `validate` 경고: 플러그인 루트의 `CLAUDE.md`는 "not loaded as project context", 마켓플레이스 항목 version과 plugin.json version이 다르면 plugin.json이 이긴다. 디렉터리 제출 점검은 `ICON_MISSING`, `PRIVACY_URL_MISSING`, `README_MISSING`, `LICENSE_MISSING`, "Hosts not declared: list what these parts reach under \"network.hosts\" in plugin.json". [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+- `claude plugin --help`에는 `configure`, `details`, `eval`, `init`, `tag`, `prune`, `restore-set-aside` 등이 있고 `init`은 `~/.claude/skills/<name>/`에 스캐폴드한다(실행 안 함). [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+- 하네스 자체 설치기의 계획 보기: [[ecc]] `ecc install … --dry-run [--json]`은 작업 종류 `copy-file`과 `update-claude-settings`(전략 `merge-hook-ids`)를 보여 주고 파일을 쓰지 않았다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
+- 받은 코드 확인: [[floorplan]] `node tools/checksums.mjs --check .`(`all 61 files are identical`), `node --test tests/supply-chain.test.mjs`(9개 통과). [source: 2026-12-01-floorplan | as-of: 2026-12-01]
+- (아이디어) CI에서 `claude plugin validate --strict`와 `details`의 Always-on 값으로 팀 플러그인 형식과 토큰 예산을 지킨다. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+
+## Codex and other hosts
+
+- [[floorplan]]: `codex plugin marketplace add haydenschmitty/floorplan` + `codex plugin add floorplan@floorplan`(실행 안 함). Claude Code는 `claude plugin install floorplan@floorplan`. [source: 2026-12-01-floorplan | as-of: 2026-12-01]
+- [[elephant-goldfish-model]]: Claude Code `claude plugin install egm@egm`, Codex `codex plugin add egm@egm`, Antigravity `agy plugin install https://github.com/google/elephant-goldfish-model`(실행 안 함). 문서에 따르면 Codex용으로는 이름 붙은 페르소나를 싣지 않고 general-purpose 서브에이전트가 페르소나 파일을 읽는다. [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
+- [[ecc]] README는 Claude Code에서 가장 잘 되고 Codex·Qoder는 네이티브 플러그인이 있으며 나머지는 "capability-limited adapters"라고 적는다(어댑터 폴더 22개). [source: 2026-12-01-ecc | as-of: 2026-12-01]
+- Cowork는 claude.com/plugins에서 설치하고 `.plugin` zip 파일을 받는다(문서, [[cowork]]). [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+
+다른 도구의 마켓플레이스 설치 명령(understand-anything, chrome-devtools-mcp, qmd, fast-anything, ponytail, plannotator, hallmark, agentmemory)은 [[claude-code]]의 Plugins and skills에 모여 있다.
+
+## What a plugin can't ship
+
+- [[ecc]] 문서에 따르면 플러그인은 스킬·에이전트·명령·훅을 넣지만 규칙은 배포하지 못해 `rules/common`과 쓰는 언어 하나를 `~/.claude/rules/ecc/`에 직접 복사하라고 한다. 같은 하네스에 플러그인과 수동 설치를 겹치면 훅이 두 번 돌 수 있다고도 적는다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
+- [[elephant-goldfish-model]] 문서에 따르면 스킬만 복사하는 설치는 실행 중 `agents/`·`resources/`를 못 읽어 깨진다. [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
+- 플러그인 루트의 `CLAUDE.md`는 로드되지 않으니 스킬로 옮기라고 `validate`가 권한다([[agents-md]]). [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+
+## Plugins and Skills over MCP
+
+- 플러그인은 스킬·훅·서브에이전트·`.mcp.json`을 설치 묶음으로 낸다. Skills over MCP는 서버가 자기 사용법 스킬만 같이 내고(SEP-2640), 훅·권한 필드는 오지 않는다. MCP Skills WG 헌장은 "Plugin/bundle packaging"을 범위 밖으로 둔다. 훅이 핵심인 도구는 플러그인이 계속 필요하다. [[skills-over-mcp]] [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
+- 스킬 폴더에 `.claude-plugin/plugin.json`을 두면 `<name>@skills-dir` 플러그인으로 자기 MCP 서버·훅·에이전트를 가져온다(Claude Code 문서, 변경 기록 2.1.282에 이미 등장). Skills over MCP와 이름이 비슷한 이웃 개념이다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
+- 방향이 반대인 두 예: [[knowledge-work-plugins]]는 `~~category` 자리표시자와 `CONNECTORS.md`로 스킬과 서버를 떼어 놓고, Skills over MCP는 스킬을 그 서버에 붙인다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
+- (아이디어) [[agentmemory]]의 스킬 17개는 서버 스킬로 옮길 수 있지만 훅 12개는 MCP로 오지 않아 플러그인이 계속 필요하다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
+
+## Security
+
+- 역할 플러그인 하나가 원격 MCP 서버를 수십 개 등록하고, 문서에 따르면 영업 스킬은 메일 발송·CRM 수정을 커넥터의 allow·ask·block 설정에 맡긴다. 순위는 [[cautions-medium]] 50번. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+- (추정) `allowed-tools`로 미리 허용한 스크립트는 플러그인 업데이트로 바뀌어도 확인 없이 돈다. 업데이트 전 체크섬으로 확인한다([[cautions-low]] 135번). [source: 2026-12-01-floorplan | as-of: 2026-12-01]
+- 하네스 묶음의 프로필 설치는 `~/.claude`에 파일 수백 개와 `settings.json` 훅 28개를 넣는다(dry-run, [[cautions-medium]] 96번). 설정 정적 검사기 [[agentshield]]의 등급만으로는 안전을 판단하지 못한다([[cautions-medium]] 56번). [source: 2026-12-01-ecc | as-of: 2026-12-01]
+- 마크다운만 든 플러그인도 리뷰어 격리는 호스트 설정에 달려 있다: 어댑터 없이 일반 서브에이전트로 돌리면 프로젝트 지침 파일이 들어가고 쓰기 도구가 막히지 않았다([[cautions-medium]] 51번). [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
+
+## Related
+
+- [[knowledge-work-plugins]] — 역할별 플러그인 22개, 형식의 공식 예와 설치 없는 검사.
+- [[floorplan]] — 스킬 하나짜리 Claude Code·Codex 플러그인, `allowed-tools`, 체크섬.
+- [[elephant-goldfish-model]] — 마크다운만 든 플러그인, `disable-model-invocation`, `omitClaudeMd`.
+- [[ecc]] — 스킬 328·훅 28짜리 하네스 묶음, dry-run 설치 계획.
+- [[agent-skills]] — 도구별 스킬 설치 위치와 스킬 효과 재기.
+- [[claude-code]] — 플러그인 설치·검사 명령과 다른 도구의 마켓플레이스 명령 모음.
+- [[codex]] — `.codex-plugin/`과 Codex 마켓플레이스 명령.
+- [[cowork]] — 같은 플러그인을 쓰는 데스크톱 앱 모드.
+- [[mcp]] — 플러그인의 `.mcp.json`이 등록하는 서버.
+- [[cautions]] — 큰 하네스를 깔기 전에 판단하는 패턴.
+- [[skills-over-mcp]] — 서버가 스킬만 같이 보내는 이웃 경로, 훅·권한 필드는 오지 않음.

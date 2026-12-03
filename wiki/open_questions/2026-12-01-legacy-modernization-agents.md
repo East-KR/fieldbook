@@ -1,0 +1,8 @@
+실제 rekt-full 파싱·Neo4j 적재·변환 결과와 시간을 보지 않았다. 이유: .NET 10 SDK, Docker(Neo4j, 파서 이미지 빌드), 모델 키(Azure OpenAI 또는 Copilot) 필요. 확인하려면 작업 폴더 안에서 .NET 10과 Docker로 Bank-of-Z 같은 공개 예제를 rekt-full까지(모델 없이) 돌려야 한다. [source: 2026-12-01-legacy-modernization-agents]
+포털이 실제로 모든 인터페이스(0.0.0.0:5028)에 열리는지 확인하지 않았다. 코드는 ListenAnyIP, doctor.sh는 ASPNETCORE_URLS=localhost. 포털을 띄우고 lsof -i :5028로 바인딩 주소를 봐야 한다. [source: 2026-12-01-legacy-modernization-agents]
+공식 수치(Bank-of-Z 32/32, CardDemo 41/44 준비, Estate Mission Control 43개 프로그램·31,262줄)를 재현하지 않았다. 예제 estate를 받아 rekt-full과 estate를 돌려야 한다. [source: 2026-12-01-legacy-modernization-agents]
+README·getting-started가 말하는 Microsoft Agent Framework(Microsoft.Agents.AI.*)를 클론의 csproj·코드에서 찾지 못했다. 다른 브랜치나 예전 버전 이야기인지 확인하지 않았다. git log나 CHANGELOG 이력을 더 거슬러 봐야 한다. [source: 2026-12-01-legacy-modernization-agents]
+docs/conversion-parity-validation.md의 "Not ported from the source branch"(LLM repair pass를 옮기지 않음) 절과 현재 ParityRepairAgent·PARITY_REPAIR_MAX_ROUNDS의 관계를 정리하지 못했다. 문서 이력이나 PR을 봐야 한다. [source: 2026-12-01-legacy-modernization-agents]
+docs/architecture.md의 "Java output has no compile gate yet"와 Helpers/JavaCompileGate.cs 중 실행 시 어느 쪽이 맞는지 실행으로 확인하지 않았다(코드와 CHANGELOG는 게이트가 있다고 봄). Java 변환을 한 번 돌려 java-compile-status.json이 생기는지 봐야 한다(키 필요). [source: 2026-12-01-legacy-modernization-agents]
+3270·현대 UI 데모 앱(Bank-of-Z 변환 결과 실행 화면)은 레포에 없어 BMS 화면 계약이 어떤 웹 UI로 이어지는지 보지 못했다. 공식 블로그나 별도 레포를 찾아야 한다. [source: 2026-12-01-legacy-modernization-agents]
+FE 대응 아이디어(JSP·jQuery 화면 의존성 그래프, 화면 parity, as-is 기록 기반 기대값)는 하나도 만들어 보지 않았다. 작은 JSP 샘플로 스캐너와 parity 스크립트를 써 봐야 한다. [source: 2026-12-01-legacy-modernization-agents]
