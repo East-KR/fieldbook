@@ -42,7 +42,7 @@ metadata:
 | 작업 상태 파일 + 훅 재주입 | [[planning-with-files]] | 에이전트가 단계마다 `task_plan.md`·`findings.md`·`progress.md`를 고칠 때 | 검색 없음(SessionStart·UserPromptSubmit 훅이 계획 머리말과 progress 끝부분을 매 턴 넣음) | 플러그인 훅 6개 또는 스킬 | 끊긴 디스크에서 이어 하기 A/B 1회 | 2026-12-04-planning-with-files |
 
 - 세션 기록을 모으는 [[agentmemory]]·[[agentsview]]와 달리 [[knowledge-wiki]]는 대상이 문서 묶음이고 분석가가 위키에 쓰지 못한다. 한 번 지어 두고 질문마다 싸게 읽는 쪽이라, 원본은 손익분기를 약 240개 질문으로 적는다(프로젝트 자체 측정). [source: 2026-12-02-knowledge-wiki | as-of: 2026-12-02]
-- [[planning-with-files]] README FAQ는 메모리 도구(벡터·그래프)는 지난 사실 회상, planning-with-files는 지금 작업의 실행 상태라 서로 보완이라고 한다. 지난 세션 기록은 `session-catchup.py --metadata|--replay`를 직접 줄 때만 읽는다(코드 확인). 받은 레포의 계획 파일도 매 턴 들어가는 점은 [[cautions-medium]] 160번. [source: 2026-12-04-planning-with-files | as-of: 2026-12-04]
+- [[planning-with-files]] README FAQ는 메모리 도구(벡터·그래프)는 지난 사실 회상, planning-with-files는 지금 작업의 실행 상태라 서로 보완이라고 한다. 지난 세션 기록은 `session-catchup.py --metadata|--replay`를 직접 줄 때만 읽는다(코드 확인). 받은 레포의 계획 파일도 매 턴 들어가는 점은 [[cautions-medium-2]] 160번. [source: 2026-12-04-planning-with-files | as-of: 2026-12-04]
 - 설계 지식 쪽: [[context-engineering-skills]] `memory-systems` 스킬은 Mem0·Zep/Graphiti·Letta·Cognee·LangMem·파일 시스템을 문서로 비교하고 "Default to the simplest layer that meets retrieval needs"로 정리한다(벤치마크 숫자는 "Published high score" 같은 말로 바꿔 둠). 그 스킬 유무와 관계없이 설계 과제의 두 세션 모두 파일 기반 메모리(한 줄에 사실 하나, PR 승인)를 골랐다(1회). [source: 2026-12-04-context-engineering-skills | as-of: 2026-12-04]
 
 ## Recording with hooks

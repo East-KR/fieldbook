@@ -24,6 +24,8 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 
 ### 주류 기본값
 
+1순위 후보다. '(Fieldbook 미검증)'은 Fieldbook이 직접 실행하지 않았다는 뜻일 뿐 순위를 낮추라는 뜻이 아니다.
+
 이 칸은 일반 지식이다(Fieldbook 출처 규칙의 예외). 버전·명령·기본값은 공식 문서·웹 검색으로 확인한다.
 
 - 호스트의 컨텍스트 관리 — 긴 작업은 자동 압축에 맡기되 작업이 바뀌면 대화를 비우거나 직접 압축을 부르고, 호스트의 컨텍스트 사용량 보기로 무엇이 자리를 차지하는지 먼저 본다(명령 이름은 공식 문서 확인). (Fieldbook 미검증) [일반 지식, Fieldbook 미검증 | as-of: 2026-12-04]
@@ -53,7 +55,9 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - 압축·`/clear`·에이전트 교대 뒤 지금 작업의 상태를 되살릴 때 → [[planning-with-files]](지난 세션 검색은 [[agentmemory]]·[[agentsview]]): 훅이 프롬프트마다 계획 머리말과 progress 끝부분 약 3.6KB(3,714바이트)를 넣는다. 이어 하기 A/B에서 보탠 것은 앞 세션의 결정이었고 시간은 194.8초 대 계획 없음 113.5초였다(guides/dev-workflow.md). install_risk medium, 근거 one-run(1회). [source: 2026-12-04-planning-with-files | as-of: 2026-12-04]
 - 에이전트·RAG의 컨텍스트 설계를 점검표로 검토할 때 → [[context-engineering-skills]](실측 도구가 아니라 설계 지식 스킬): 설계 과제에서 측정 방법(구성 요소 제거 실험, 저하 실험, 판정 모델 운영)을 채웠다(채점 분석자 10 대 11, 눈가림 8 대 11). 20개를 다 넣으면 설명 줄만 1,650 o200k, 세션 토큰 1.58배라 필요한 스킬 몇 개만 복사한다. 스킬 속 수치 7개 중 4개가 원문과 달랐으니 원문을 확인한 뒤 쓴다. install_risk low, 근거 one-run(1회). [source: 2026-12-04-context-engineering-skills | as-of: 2026-12-04]
 
-### 이 목표엔 필요 없는 것
+### 이 목표와 무관한 것 (답에 늘어놓지 말 것)
+
+아래는 Fieldbook에 있어도 이 목표 추천에 넣지도, 피할 것으로 나열하지도 않는다. 사용자가 그 도구를 직접 물을 때만 언급한다.
 
 - [[bifrost]] — 앱의 LLM 호출을 모으는 게이트웨이다(goals llm-app, mcp-integration). 캐시·예산은 앱 호출용이고, MCP를 허용한 가상 키는 질문과 상관없이 모든 요청에 도구 정의와 서버 `instructions`를 붙였다(240/240). guides/llm-app.md. [source: 2026-12-01-bifrost | as-of: 2026-12-01]
 - [[superpowers]], [[gstack]], [[ecc]] — 개발 절차·QA·리뷰 묶음이다. 같은 실험대에서 토큰을 늘렸고(gstack `/review` 12줄 diff에 188,612토큰), ECC 프로필 설치는 `~/.claude`에 파일 435개부터 쓴다. [source: 2026-12-04-superpowers | as-of: 2026-12-04] [source: 2026-12-04-gstack | as-of: 2026-12-04] [source: 2026-12-01-ecc | as-of: 2026-12-01]
@@ -67,15 +71,15 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 ## Avoid or be careful
 
 - 도구 정의 토큰을 지금 세션 비용으로 옮기지 않는다: Fieldbook 노드의 "도구 정의가 매 세션 컨텍스트에 올라간다"(chrome-devtools-mcp 33개, [[mcp]])는 2026-12-01~02 기준 문장이고, 2026-12-04 Fieldbook 평가에서 도구 정의를 늦게 불러오는 지금 호스트 동작과 어긋난다고 지적됐다. 수치는 as-of와 함께 쓰고 지금 동작은 공식 문서로 확인한다. [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01] [source: 2026-12-02-code-mode | as-of: 2026-12-02]
-- 압축은 조용히 버린다: 원인 줄 누락과 hash 없는 손실은 [[cautions-low]] 170번, 버린 원본이 `~/.headroom`에 평문 SQLite로 남는 것은 [[cautions-medium]] 82번, 기본 켜진 익명 비콘은 93번, `HEADROOM_OFFLINE=1`만으로 오프라인이 아닌 것은 [[cautions-low]] 201번. 끄는 법: `HEADROOM_OFFLINE=1`, `HF_HUB_OFFLINE=1`, `TIKTOKEN_CACHE_DIR`, `HEADROOM_SKIP_UPSTREAM_CHECK=1`을 함께 준다. [source: 2026-12-01-headroom | as-of: 2026-12-01]
+- 압축은 조용히 버린다: 원인 줄 누락과 hash 없는 손실은 [[cautions-low]] 178번, 버린 원본이 `~/.headroom`에 평문 SQLite로 남는 것은 [[cautions-medium]] 82번, 기본 켜진 익명 비콘은 93번, `HEADROOM_OFFLINE=1`만으로 오프라인이 아닌 것은 [[cautions-low]] 209번. 끄는 법: `HEADROOM_OFFLINE=1`, `HF_HUB_OFFLINE=1`, `TIKTOKEN_CACHE_DIR`, `HEADROOM_SKIP_UPSTREAM_CHECK=1`을 함께 준다. [source: 2026-12-01-headroom | as-of: 2026-12-01]
 - 기억·세션 도구의 노출: agentmemory 뷰어 포트가 토큰 없이 세션 전체를 내준 것은 [[cautions-medium]] 70번, agentsview 대화 화면이 비밀값을 가리지 않는 것은 72번, 인사이트 버튼이 세션 요약을 `claude -p`로 보내는 것은 35번. 공용 맥·화면 공유 때 조심한다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - 한국어 검색의 0건을 "기록 없음"으로 읽지 않는다: [[cautions]]의 "한국어 검색이 조사 붙은 낱말을 놓치는 것" 패턴. 부분 문자열, 조사 뺀 명사, 영어 식별자로 다시 찾는다. [source: 2026-12-01-agentsview | as-of: 2026-12-01] [source: 2026-12-01-qmd | as-of: 2026-12-01]
-- 비용 도구가 시작할 때 가격표를 받는다: headroom의 LiteLLM 가격표는 [[cautions-medium]] 93번, agentsview는 [[cautions-low]] 202번. 사내망에서는 막히면 동작이 갈린다. [source: 2026-12-01-headroom | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
-- 코드 모드는 승인 단위를 스크립트 한 덩어리로 바꾼다: 직접 만든 Node `vm`은 격리가 아니고([[cautions-medium]] 46번), Claude Code Code Mode의 샌드박스는 셸 명령에만 걸리며(47번), 실패한 스크립트 앞의 호출은 이미 끝나 있다([[cautions-low]] 176번). [source: 2026-12-02-code-mode | as-of: 2026-12-02]
-- 설치 크기: agentmemory 975MB([[cautions-medium]] 121번), qmd 모델 2.1GB([[cautions-low]] 243번), headroom `[proxy]` 610MB(257번). [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-01-qmd | as-of: 2026-12-01] [source: 2026-12-01-headroom | as-of: 2026-12-01]
-- 말투·형식 스킬은 출력보다 입력이 커질 수 있다: [[caveman]] 훅·스킬 목록·매 턴 알림이 호출마다 +3,589토큰이었다. 스킬 A/B의 비용은 출력 토큰이 아니라 전사의 호출별 usage(캐시 쓰기·읽기 포함)를 정가로 환산해 잰다([[llm-evals]]). caveman CLI 통계 opt-out은 [[cautions-medium]] 164번, setup의 `ANTHROPIC_BASE_URL` 변경은 161번, 프록시의 평문 원본 저장소 `~/.caveman/ccr.db`는 163번, Claude Code를 줄이지 않는 프록시는 [[cautions-low]] 341번, 캐시 데우기 재전송은 339번. [source: 2026-12-04-caveman | as-of: 2026-12-04]
-- 작업 상태 파일을 넣는 훅은 받은 레포의 `task_plan.md`도 매 턴 넣는다([[cautions-medium]] 160번, `PLANNING_DISABLED=1`로 끔). 훅 캐시는 `~/.cache/pwf-*`([[cautions-low]] 342번). [source: 2026-12-04-planning-with-files | as-of: 2026-12-04]
-- 지식 스킬 속 숫자를 출처처럼 옮기지 않는다: [[context-engineering-skills]]를 읽은 세션이 원문에 없는 "step function"을 스킬 이름을 달아 설계 문서에 옮겼다([[cautions-low]] 349번, [[cautions]]의 인용 수치 패턴). [source: 2026-12-04-context-engineering-skills | as-of: 2026-12-04]
+- 비용 도구가 시작할 때 가격표를 받는다: headroom의 LiteLLM 가격표는 [[cautions-medium]] 93번, agentsview는 [[cautions-low]] 210번. 사내망에서는 막히면 동작이 갈린다. [source: 2026-12-01-headroom | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- 코드 모드는 승인 단위를 스크립트 한 덩어리로 바꾼다: 직접 만든 Node `vm`은 격리가 아니고([[cautions-medium]] 46번), Claude Code Code Mode의 샌드박스는 셸 명령에만 걸리며(47번), 실패한 스크립트 앞의 호출은 이미 끝나 있다([[cautions-low]] 184번). [source: 2026-12-02-code-mode | as-of: 2026-12-02]
+- 설치 크기: agentmemory 975MB([[cautions-medium]] 121번), qmd 모델 2.1GB([[cautions-low]] 251번), headroom `[proxy]` 610MB(265번). [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-01-qmd | as-of: 2026-12-01] [source: 2026-12-01-headroom | as-of: 2026-12-01]
+- 말투·형식 스킬은 출력보다 입력이 커질 수 있다: [[caveman]] 훅·스킬 목록·매 턴 알림이 호출마다 +3,589토큰이었다. 스킬 A/B의 비용은 출력 토큰이 아니라 전사의 호출별 usage(캐시 쓰기·읽기 포함)를 정가로 환산해 잰다([[llm-evals]]). caveman CLI 통계 opt-out은 [[cautions-medium-2]] 164번, setup의 `ANTHROPIC_BASE_URL` 변경은 161번, 프록시의 평문 원본 저장소 `~/.caveman/ccr.db`는 163번, Claude Code를 줄이지 않는 프록시는 [[cautions-low-2]] 349번, 캐시 데우기 재전송은 347번. [source: 2026-12-04-caveman | as-of: 2026-12-04]
+- 작업 상태 파일을 넣는 훅은 받은 레포의 `task_plan.md`도 매 턴 넣는다([[cautions-medium-2]] 160번, `PLANNING_DISABLED=1`로 끔). 훅 캐시는 `~/.cache/pwf-*`([[cautions-low-2]] 350번). [source: 2026-12-04-planning-with-files | as-of: 2026-12-04]
+- 지식 스킬 속 숫자를 출처처럼 옮기지 않는다: [[context-engineering-skills]]를 읽은 세션이 원문에 없는 "step function"을 스킬 이름을 달아 설계 문서에 옮겼다([[cautions-low-2]] 357번, [[cautions]]의 인용 수치 패턴). [source: 2026-12-04-context-engineering-skills | as-of: 2026-12-04]
 
 ## Compared on the same bench
 

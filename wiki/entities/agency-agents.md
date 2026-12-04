@@ -26,7 +26,7 @@ metadata:
 - `install.sh`·`convert.sh`·`lib.sh`에는 네트워크 호출이 없고 파일 복사·변환만 한다. 기본 설치 위치는 홈 폴더(`~/.claude/agents/` 등)이고 인자 없이 실행하면 감지된 모든 도구에 전부 설치한다. [source: 2026-12-01-agency-agents | as-of: 2026-12-01]
 - 프로젝트 범위 설치(`--agent frontend-developer --path <프로젝트>/.claude/agents`, 가짜 HOME)는 4.05초, 원본과 같은 파일 하나(11,040바이트)만 생겼다. [source: 2026-12-01-agency-agents | as-of: 2026-12-01]
 - 같은 모델(Claude Opus 5.5)의 새 하위 세션 두 개에 "접근성 있는 정렬 DataTable + 빈 상태" 과제를 같은 문장으로 주고 한쪽만 Frontend Developer 파일을 읽고 따르게 했다(1회씩). [source: 2026-12-01-agency-agents | as-of: 2026-12-01]
-- 두 쪽 모두 네이티브 `<table>`, `<th scope="col">` 안 `<button>`, 활성 열에만 `aria-sort`, `role="status"` 정렬 안내, `Intl.Collator` 정렬, 같은 `GRADE_RANK`를 골랐고 새 의존성·테스트·TS 파일은 0개였다. headless 27줄 확인과 axe-core 4.14.0 위반 0건이 같았다. [source: 2026-12-01-agency-agents | as-of: 2026-12-01]
+- 두 쪽 모두 네이티브 `<table>`, `<th scope="col">` 안 `<button>`, 활성 열에만 `aria-sort`, `role="status"` 정렬 안내, `Intl.Collator` 정렬, 같은 `GRADE_RANK`를 골랐고 새 의존성·테스트·TS 파일은 0개였다. headless 27줄 확인과 [[axe-core]] 4.14.0 위반 0건이 같았다. [source: 2026-12-01-agency-agents | as-of: 2026-12-01]
 - 페르소나 쪽만 행 머리글(`rowHeader`), `role="region"` + `tabIndex={0}` 스크롤 상자, 빈 상태 '검색어 지우기' 버튼, README 수정을 더했다. 추가 줄 150 대 217(+45%), 세션 142.8초 대 212.9초, 토큰 63,503 대 74,887. [source: 2026-12-01-agency-agents | as-of: 2026-12-01]
 - 페르소나 세션은 파일 속 예시(`@tanstack/react-virtual` 가상 스크롤 + `div role="table"`)를 "8명뿐이라 효과가 없고 스크린리더가 모든 행을 읽기 어려워진다"며 따르지 않았다. TypeScript·단위 테스트 요구도 따르지 않았다(JS 프로젝트, 테스트 러너 없음). [source: 2026-12-01-agency-agents | as-of: 2026-12-01]
 - 주의(medium): 머리말에 `tools`가 있는 파일은 283개 중 17개다. "strictly read-only"라고 본문에만 적은 Codebase Onboarding Engineer도 `tools`가 없다. [source: 2026-12-01-agency-agents | as-of: 2026-12-01]

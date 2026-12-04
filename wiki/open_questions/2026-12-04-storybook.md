@@ -1,0 +1,7 @@
+재사용 효과를 가르기 어려운 쉬운 저장소였다(컴포넌트 4개가 한 폴더에, 스토리까지 있음). 컴포넌트가 별도 패키지·composition된 사내 디자인 시스템에 있거나, 이름이 비슷한 컴포넌트가 여럿이거나, 기존 스토리가 없을 때 스킬·MCP가 재사용을 늘리는지는 같은 과제를 그런 저장소로 바꿔 여러 번 돌려야 안다. [source: 2026-12-04-storybook]
+세 세션을 1회씩만 돌렸다. 토큰 1.09배·1.29배 차이가 반복되는지 보려면 여러 번 돌려야 한다. [source: 2026-12-04-storybook]
+실제 Claude Code 런타임이 init이 만든 `AGENTS.md`(CLAUDE.md 없음)를 읽는지, 그리고 진짜 MCP 연결(`claude mcp add`)에서 도구 선택이 어떻게 달라지는지 확인하지 못했다(흉내만 함, claude CLI 실행·에이전트 설정 변경 금지). [source: 2026-12-04-storybook]
+Chromatic 시각 테스트는 계정이 필요해 돌리지 않았다(키 필요). [source: 2026-12-04-storybook]
+init의 에이전트 모드(std-env로 에이전트 감지 시 질문 생략, `--agent`/`--no-agent`)를 실제 에이전트 환경에서 돌려 보지 않았다(env -i로 감지 변수를 지운 채 실행). [source: 2026-12-04-storybook]
+텔레메트리를 켠 채 init을 돌렸을 때 skills CLI가 보내는 값은 확인하지 않았다. [source: 2026-12-04-storybook]
+storybook-setup 스킬로 에이전트가 처음 설정을 하는 흐름(최대 10개 스토리, ai-generated 태그, CssCheck)은 돌리지 않았다. [source: 2026-12-04-storybook]

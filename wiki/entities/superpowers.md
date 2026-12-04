@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, 플러그인, 서브에이전트, 플랜 리뷰]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-superpowers, 2026-12-01-thinkrail, 2026-12-04-skillspector]
+  sources: [2026-12-04-superpowers, 2026-12-01-thinkrail, 2026-12-04-skillspector, 2026-12-04-vitest]
   goals: [dev-workflow]
   use_when: "요구가 흐린 기능을 코드 전에 질문·설계 문서·계획·실패하는 테스트 순서로 진행시키고 싶을 때(과제 1에서 코드 전에 세 번 멈추고 `node:test` 9개를 먼저 씀). 버그를 고칠 때 실패를 먼저 확인한 회귀 테스트를 남기고 싶을 때."
   avoid_when: "요청이 분명한 작은 수정(같은 날짜 필터에 시간 23.6배인데 동작은 기준선과 같았음, 이때는 karpathy-skills나 ponytail). git·워크트리를 못 쓰거나 테스트 러너 없는 FE에서 의존성을 늘리기 싫을 때(화면 테스트에 vitest·jsdom이 붙음)."
@@ -27,7 +27,7 @@ metadata:
 - 공통 실험대 과제 1(주문일 기간 필터)을 같은 모델(Claude Opus 5.5) 하위 세션에 훅 출력과 스킬 목록을 붙여 시켰다(흉내, 1회). 세션은 질문 1번 → 동작 확인 → 설계 54줄·계획 87줄 → 진행 방식 질문 뒤 구현했다. [source: 2026-12-04-superpowers | as-of: 2026-12-04]
 - 기준선(스킬 없음) 대비: 작업 시간 28.6초 → 673.7초, 도구 호출 4 → 35(+리뷰어 12), 보고 토큰 49,014 → 132,924(+리뷰어 87,969), 제품 코드 추가 11줄 → 42줄, 테스트 0 → `node:test` 9개(55줄), 새 의존성 0 → 0. headless 날짜 시나리오 7줄은 같았다. [source: 2026-12-04-superpowers | as-of: 2026-12-04]
 - 화면 차이는 브레인스토밍 중 세션이 "제 제안"이라고 표시해 넣자고 한 '기간 지우기' 버튼 하나였다(개발자 역할이 승인). [source: 2026-12-04-superpowers | as-of: 2026-12-04]
-- 일부러 넣은 취소 버그(필터된 목록의 순번으로 전체 목록을 취소)는 스킬 없는 세션과 Superpowers 세션 모두 원인을 찾았다. Superpowers 쪽만 vitest+jsdom 회귀 테스트를 남겼고 실패를 먼저 확인했다. 시간 53.0초 대 135.7초. [source: 2026-12-04-superpowers | as-of: 2026-12-04]
+- 일부러 넣은 취소 버그(필터된 목록의 순번으로 전체 목록을 취소)는 스킬 없는 세션과 Superpowers 세션 모두 원인을 찾았다. Superpowers 쪽만 [[vitest]]+jsdom 회귀 테스트를 남겼고 실패를 먼저 확인했다. 시간 53.0초 대 135.7초. [source: 2026-12-04-superpowers | as-of: 2026-12-04]
 - 주의(low~medium): 비주얼 컴패니언 화면은 기본으로 `https://primeradiant.com/brand/superpowers-visual-brainstorming-logo.png?v=7.0.2`를 불러와 사용 버전을 알린다. `SUPERPOWERS_DISABLE_TELEMETRY`, `DISABLE_TELEMETRY`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`로 끈다. [source: 2026-12-04-superpowers | as-of: 2026-12-04]
 
 다른 섹션: Verdict, What it is, Bootstrap per harness, How to run, Task 1 comparison, Debugging comparison, Visual companion, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
@@ -38,7 +38,7 @@ metadata:
 - (판정) 작은 일에는 비싸다: 작업 시간 28.6 → 673.7초(23.6배), 도구 4 → 35(+리뷰어 12), 보고 토큰 2.7배(리뷰어 포함 4배 이상). 요청이 분명하면 덜 짜게 하는 [[karpathy-skills]](과제 1+2 추가 50줄)·[[ponytail]](33줄)이 기준선(63줄)과 같은 선택을 더 적은 코드로 했다(1회). [source: 2026-12-04-superpowers | as-of: 2026-12-04] [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04] [source: 2026-12-01-ponytail | as-of: 2026-12-01]
 - (판정) 버그 수정에서는 결과물이 달랐다: 같은 심은 버그를 스킬 없는 세션도 찾았지만(53.0초) Superpowers만 실패를 먼저 확인한 회귀 테스트(62줄)를 남겼고, 그 테스트는 버그 코드에서 실패하고 양쪽 수정에서 통과했다(135.7초, 1회). 대가로 vitest·jsdom이 새로 들어갔다. [source: 2026-12-04-superpowers | as-of: 2026-12-04]
 - (판정) 한계: 최종 리뷰어(opus, 255.7초·87,969토큰)의 브라우저 동작 지적은 절반만 재현됐고, 리뷰 뒤 수정은 실패 테스트 없이 들어갔다. 비교는 부트스트랩 훅 출력을 붙인 흉내였으니 skills CLI로 스킬만 깔면(부트스트랩 빠짐) 같은 절차가 걸린다고 보기 어렵다(추정). [source: 2026-12-04-superpowers | as-of: 2026-12-04]
-- (판정) install_risk medium: 기본 경로는 프로젝트 안에서 끝난다(SessionStart 훅은 파일 쓰기·네트워크 없음, 직접 확인; 계획 원장은 프로젝트 `.superpowers/`). medium은 묻고 나서 하는 두 동작 때문이다: 비주얼 컴패니언은 켜면 버전 붙은 로고를 받아 사용을 알리고(`SUPERPOWERS_DISABLE_TELEMETRY`·`DISABLE_TELEMETRY`로 끄면 바깥 요청 0건, [[cautions-low]] 276번), `diagnosing-superpowers`는 세션 기록 보고서를 `~/.superpowers/`에 쓰고 승인하면 공개 이슈를 연다(문서 기준, [[cautions-low]] 277번). 계획 실행 중 묻지 않고 Ruling으로 진행하는 것은 끝난 뒤 원장을 읽는다([[cautions-low]] 280번). [source: 2026-12-04-superpowers | as-of: 2026-12-04]
+- (판정) install_risk medium: 기본 경로는 프로젝트 안에서 끝난다(SessionStart 훅은 파일 쓰기·네트워크 없음, 직접 확인; 계획 원장은 프로젝트 `.superpowers/`). medium은 묻고 나서 하는 두 동작 때문이다: 비주얼 컴패니언은 켜면 버전 붙은 로고를 받아 사용을 알리고(`SUPERPOWERS_DISABLE_TELEMETRY`·`DISABLE_TELEMETRY`로 끄면 바깥 요청 0건, [[cautions-low-2]] 284번), `diagnosing-superpowers`는 세션 기록 보고서를 `~/.superpowers/`에 쓰고 승인하면 공개 이슈를 연다(문서 기준, [[cautions-low-2]] 285번). 계획 실행 중 묻지 않고 Ruling으로 진행하는 것은 끝난 뒤 원장을 읽는다([[cautions-low-2]] 288번). [source: 2026-12-04-superpowers | as-of: 2026-12-04]
 
 ## What it is
 
@@ -149,3 +149,4 @@ echo '{"hook_event_name":"SessionStart","source":"startup"}' | env -i PATH="$PAT
 - [[thinkrail]]은 색인할 때 `.superpowers` 폴더를 건너뛴다(Superpowers 계획 파일도 비슷한 frontmatter를 달아서). [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 - [[agent-skills]], [[claude-code]], [[codex]], [[code-review]], [[llm-evals]]. [source: 2026-12-04-superpowers | as-of: 2026-12-04]
 - [[skillspector]] — 스캐너만 잡은 항목: 시안 서버가 `nohup`·`disown`으로 셸보다 오래 남는다(소유 PID 감시, 기본 4시간 유휴 종료, 문서에 적힌 동작). `writing-skills`는 "Write skill" 문구로 100점 DO_NOT_INSTALL이 나온 오탐이다. [source: 2026-12-04-skillspector | as-of: 2026-12-04]
+- [[vitest]] — 디버깅 비교에서 회귀 테스트에 붙은 테스트 러너. 스킬 없는 세션도 "Vitest로" 요청만으로 정확한 버전을 넣고 빨간 테스트를 버그로 보고했다(1회). [source: 2026-12-04-vitest | as-of: 2026-12-04]

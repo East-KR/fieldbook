@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, MCP, Chrome DevTools]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-chrome-devtools-mcp, 2026-12-01-knowledge-work-plugins, 2026-12-01-ecc, 2026-12-04-addyosmani-agent-skills, 2026-12-04-agent-browser, 2026-12-04-playwright-cli]
+  sources: [2026-12-01-chrome-devtools-mcp, 2026-12-01-knowledge-work-plugins, 2026-12-01-ecc, 2026-12-04-addyosmani-agent-skills, 2026-12-04-agent-browser, 2026-12-04-playwright-cli, 2026-12-04-msw, 2026-12-04-lighthouse-ci]
   goals: [fe-qa, mcp-integration, legacy-modernization]
   use_when: "에이전트가 FE 버그 원인을 콘솔·네트워크 응답 본문·스택 트레이스로 직접 짚게 하거나, 차이를 찾은 as-is/to-be 화면의 원인을 파고들 때. 데모에 심은 404·500·TypeError·렌더 차단 스크립트를 도구 호출 몇 번으로 찾았고 두 화면의 빠진 버튼·컬럼·실패 요청을 9초에 뽑았다(1회)."
   avoid_when: "정해진 시나리오를 반복 비교할 때(Playwright 스크립트가 빠르고 재현이 쉽다), 요청별 지연이나 메인 스레드 루프를 잡아야 할 때(2.2초 API와 450ms 루프를 놓침). 다시 만들기용 너비별 캡처·픽셀 비교는 craft-anything, 소스 없는 번들 분석은 rea."
@@ -36,7 +36,7 @@ metadata:
 - (판정) as-is/to-be 비교는 차이를 찾은 뒤 원인을 추적하는 데 쓴다: 두 화면의 빠진 버튼 2·컬럼 1, 행 수, 콘솔 에러, 실패 요청을 9초에 뽑았지만 비교 로직은 직접 쓴 스크립트였다. 반복 비교는 Playwright가 낫고, 너비별 기록·픽셀 점수는 [[craft-anything]], 소스 없는 번들의 라우트·API는 [[rea]], 페이지 안 자연어 조작은 [[page-agent]] 쪽이다([[legacy-modernization]] 단계 지도)(1회). [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01] [source: 2026-12-01-craft-anything | as-of: 2026-12-01]
 - (판정) 한계: 네트워크 목록에 요청별 소요 시간이 없어 2.2초 `/api/summary`를 놓쳤고, 입력 없는 로드 트레이스는 450ms 메인 스레드 루프를 인사이트로 잡지 못했다(1회). `RenderBlocking` 예상 절감(137ms)은 실제 차단(1.8초)과 맞지 않아 원인 요청을 짚는 용도로만 믿는다. 스택의 소스맵 변환은 문서로만 봤다([[source-maps]]). [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01]
 - (판정) [[agent-skills]] 같은 실험대에서 UI 버그(좁은 화면 가로 넘침)를 가른 것은 스킬보다 화면을 볼 수 있었느냐였고, 코드만 읽은 리뷰는 넘침 세 건을 모두 놓쳤다(원문들의 판단, 1회씩). 이 서버는 에이전트에게 화면·콘솔을 보게 하는 수단이라 그 자리에 들어갈 만하다(추정). 그 비교에서 이 서버를 쓴 세션은 없었다. [source: 2026-12-04-taste-skill | as-of: 2026-12-04] [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
-- (판정) install_risk high: 기준 1의 "작업 데이터를 고르지 않은 외부 서비스로 보냄". 성능 도구가 기본으로 트레이스 URL을 CrUX API로 보내 사내 URL이 나간다([[cautions]] 20번). 그 밖에 기본 켜짐 Google 사용 통계([[cautions-medium]] 95번), `~/.cache`에 계속 남는 프로필(78번), 창 띄움·업데이트 확인·임시 폴더 잔여물·데몬 소켓([[cautions-low]] 239·198·231·234번)이 있고, 브라우저 내용 전체가 MCP 클라이언트로 가며 `evaluate_script`가 임의 JS를 돈다([[cautions]] 2번). 공식 등록 명령은 `--scope user`에 `@latest`다. 끄는 법: 버전을 고정하고 `--headless --isolated --no-usage-statistics --no-performance-crux`, `CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS`, 사내 화면에는 `--no-javascript-evaluation`·`--allowedUrlPattern`을 준다([[knowledge-work-plugins]] 예제 `.mcp.json`처럼 설정에 박아 둔다). [[addyosmani-agent-skills]]가 권하는 설정은 이 플래그가 빠져 있다([[cautions-medium]] 132번). [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01] [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01] [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
+- (판정) install_risk high: 기준 1의 "작업 데이터를 고르지 않은 외부 서비스로 보냄". 성능 도구가 기본으로 트레이스 URL을 CrUX API로 보내 사내 URL이 나간다([[cautions]] 20번). 그 밖에 기본 켜짐 Google 사용 통계([[cautions-medium]] 95번), `~/.cache`에 계속 남는 프로필(78번), 창 띄움·업데이트 확인·임시 폴더 잔여물·데몬 소켓([[cautions-low]] 247·206·239·242번)이 있고, 브라우저 내용 전체가 MCP 클라이언트로 가며 `evaluate_script`가 임의 JS를 돈다([[cautions]] 2번). 공식 등록 명령은 `--scope user`에 `@latest`다. 끄는 법: 버전을 고정하고 `--headless --isolated --no-usage-statistics --no-performance-crux`, `CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS`, 사내 화면에는 `--no-javascript-evaluation`·`--allowedUrlPattern`을 준다([[knowledge-work-plugins]] 예제 `.mcp.json`처럼 설정에 박아 둔다). [[addyosmani-agent-skills]]가 권하는 설정은 이 플래그가 빠져 있다([[cautions-medium-2]] 132번). [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01] [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01] [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 - (판정) 비용: 설치는 1초 안(709ms)이지만 기본 도구 33개 정의가 매 세션 컨텍스트에 올라가고(`--slim`은 3개, 문서 기준) 성능 트레이스 응답 122줄 중 56줄이 안내문이다. 진단 호출은 대부분 수 ms였고 트레이스만 7.6초였다(1회). [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01]
 
 ## What it is
@@ -99,6 +99,7 @@ metadata:
 - CLI 한 세션(start부터 stop까지)은 5.7초, MCP 응답과 같은 텍스트가 나왔다. CLI에서 `/api/summary`는 `[pending]`으로 보였다. [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01]
 - as-is/to-be 비교(`compare-client.mjs`, 9초): to-be에서 빠진 버튼 2개(엑셀 다운로드, 인쇄), 빠진 컬럼 1개(주문일자), 행 수 3 대 0, 콘솔 에러 0 대 4, 실패 요청 0 대 2를 한 번에 뽑았다. 비교 로직은 직접 쓴 스크립트고 MCP 도구는 데이터 수집만 했다. [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01]
 - 설치·첫 실행까지 약 2분(설치 709ms, 클라이언트 1회 실행 13~14초). [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01]
+- 같은 데모 페이지를 Lighthouse 13.6.0으로 재니 `/slow.js` 실제 요청 1,802ms에 렌더 차단 예상 절감이 모바일 simulate 300ms, 데스크톱 190ms, devtools 730ms였고, 성능 점수는 simulate 67, devtools 89로 갈렸다(각 5회, [[lighthouse-ci]]). 예상 절감이 실제보다 작다는 위 관찰과 같고, "원인 요청을 짚는 용도"라는 판정과 맞다. [source: 2026-12-04-lighthouse-ci | as-of: 2026-12-04]
 
 ## Limits and gotchas
 
@@ -121,7 +122,7 @@ metadata:
 - `evaluate_script`로 임의 JS를 실행할 수 있다. 범위를 좁히려면 `--no-javascript-evaluation`과 `--allowedUrlPattern`을 쓴다. [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01]
 - CLI 데몬 소켓은 기본으로 `/tmp/chrome-devtools-mcp-<uid>`에 생긴다. `XDG_RUNTIME_DIR`로 위치를 바꿀 수 있다. [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01]
 - 폴더 밖 잔여물: `~/.npm` 캐시, `$TMPDIR/com.google.Chrome.chrome_chrome_url_fetcher_.KRfn19`(빈 폴더, 출처 미확정). [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01]
-- 다른 스킬이 권하는 설정도 본다: [[addyosmani-agent-skills]] `browser-testing-with-devtools`는 `"args": ["-y", "chrome-devtools-mcp@latest", "--isolated"]`를 권한다. 버전이 고정되지 않았고 `--headless --no-usage-statistics --no-performance-crux`가 없어 이 노드의 기본값 주의점(창, 통계, CrUX)이 그대로 남는다([[cautions-medium]] 132번). 스킬 본문의 보안 규칙(`--autoConnect` 경계, 브라우저 내용은 untrusted data, JS 실행은 읽기 전용)은 꼼꼼하다. 실행하지 않았다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
+- 다른 스킬이 권하는 설정도 본다: [[addyosmani-agent-skills]] `browser-testing-with-devtools`는 `"args": ["-y", "chrome-devtools-mcp@latest", "--isolated"]`를 권한다. 버전이 고정되지 않았고 `--headless --no-usage-statistics --no-performance-crux`가 없어 이 노드의 기본값 주의점(창, 통계, CrUX)이 그대로 남는다([[cautions-medium-2]] 132번). 스킬 본문의 보안 규칙(`--autoConnect` 경계, 브라우저 내용은 untrusted data, JS 실행은 읽기 전용)은 꼼꼼하다. 실행하지 않았다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 
 ## Use cases
 
@@ -149,5 +150,7 @@ metadata:
 - [[cautions]] — 기본값(창, 프로필, 통계, CrUX, 업데이트 확인) 주의점 순위.
 - [[2026-12-01-chrome-devtools-mcp]] — 원문 글.
 - [[addyosmani-agent-skills]] — `browser-testing-with-devtools` 스킬이 이 서버를 `@latest --isolated`로 권한다(플래그 빠짐).
-- [[agent-browser]] — 같은 CDP 기반 에이전트용 브라우저 CLI. `agent-browser mcp` 기본 core 프로필이 도구 33개(정의 JSON 29,399B, all 64개)다. 기본값은 headless·실행마다 임시 프로필(close 때 삭제)·텔레메트리 코드 없음이고, 대신 CVE 확인 요청과 늘 켜진 로컬 스트림 포트가 있다([[cautions-medium]] 150번). [source: 2026-12-04-agent-browser | as-of: 2026-12-04]
+- [[agent-browser]] — 같은 CDP 기반 에이전트용 브라우저 CLI. `agent-browser mcp` 기본 core 프로필이 도구 33개(정의 JSON 29,399B, all 64개)다. 기본값은 headless·실행마다 임시 프로필(close 때 삭제)·텔레메트리 코드 없음이고, 대신 CVE 확인 요청과 늘 켜진 로컬 스트림 포트가 있다([[cautions-medium-2]] 150번). [source: 2026-12-04-agent-browser | as-of: 2026-12-04]
 - [[playwright-cli]] — 데몬형 CLI + 스킬. 텔레메트리가 없고(업데이트 확인만, `NO_UPDATE_NOTIFIER`로 끔) 기본 브라우저는 설치된 Chrome이다. 진단(콘솔 스택·응답 본문·성능 트레이스)은 chrome-devtools-mcp, 동작을 Playwright 코드로 남기는 일은 playwright-cli 쪽. [source: 2026-12-04-playwright-cli | as-of: 2026-12-04]
+- [[msw]] — MSW의 가짜 응답은 서비스 워커 응답(`from_service_worker=True`)으로 네트워크 기록에 남고, 페이지 안 `fetch` 바꿔 끼우기 목업은 남지 않았다. [source: 2026-12-04-msw | as-of: 2026-12-04]
+- [[lighthouse-ci]] — 같은 데모 페이지를 Lighthouse 13.6.0으로 쟀다(Observed results의 렌더 차단 비교). [source: 2026-12-04-lighthouse-ci | as-of: 2026-12-04]

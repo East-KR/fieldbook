@@ -10,7 +10,7 @@ metadata:
   tags: [디자인 시스템, AI×FE]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-astryx, 2026-12-01-a2ui, 2026-12-01-impeccable, 2026-12-01-diagram-design, 2026-12-01-craft-anything, 2026-12-01-hallmark, 2026-12-01-open-design, 2026-12-01-gpui, 2026-12-04-anthropic-skills, 2026-12-04-vercel-agent-skills, 2026-12-04-taste-skill, 2026-12-04-ui-ux-pro-max, 2026-12-04-emilkowalski-skills, 2026-12-04-shadcn-skills]
+  sources: [2026-12-01-astryx, 2026-12-01-a2ui, 2026-12-01-impeccable, 2026-12-01-diagram-design, 2026-12-01-craft-anything, 2026-12-01-hallmark, 2026-12-01-open-design, 2026-12-01-gpui, 2026-12-04-anthropic-skills, 2026-12-04-vercel-agent-skills, 2026-12-04-taste-skill, 2026-12-04-ui-ux-pro-max, 2026-12-04-emilkowalski-skills, 2026-12-04-shadcn-skills, 2026-12-04-storybook]
 ---
 
 ## Current picture
@@ -27,13 +27,13 @@ metadata:
 - (아이디어) [[craft-anything]] `capture.json`의 `design`(색, 글자 크기, 반경, 여백을 쓰인 횟수와 함께)을 to-be 디자인 시스템 토큰에 대응시켜 빠지거나 새로 생긴 값을 찾는다. [source: 2026-12-01-craft-anything | as-of: 2026-12-01]
 - 약점: Astryx 컴포넌트 문서 요약에 타입이 빠져(`TableColumn.width`가 `width?`로만 표시) 타입 정의를 열어 봐야 했다. 타입 검사가 오류 8건으로 잡아 줬다. [source: 2026-12-01-astryx | as-of: 2026-12-01]
 - [[a2ui]]는 반대 방향의 접근이다. 앱이 등록한 카탈로그 컴포넌트로만 에이전트가 화면을 그리게 하므로, 사내 디자인 시스템을 에이전트용 카탈로그로 감싸는 안이 나온다(아이디어). [source: 2026-12-01-a2ui | as-of: 2026-12-01]
-- 실제 에이전트에게 여러 화면을 맡겨 규칙 준수 효과를 잰 적은 없다. [source: 2026-12-01-astryx | as-of: 2026-12-01]
+- 실제 에이전트에게 여러 화면을 맡겨 규칙 준수 효과를 잰 적은 없다. [source: 2026-12-01-astryx | as-of: 2026-12-01] 작은 저장소에서 한 화면으로만 재 봤다: 공통 컴포넌트 4개에 스토리가 있는 예제에 새 화면을 맡기자 Storybook 스킬·MCP 유무와 상관없이 4/4 재사용이었다(각 1회, [[storybook]]). [source: 2026-12-04-storybook | as-of: 2026-12-04]
 - 문서·코드로만 본 두 모양(실행 안 함): [[open-design]]은 디자인 시스템을 폴더 하나(`manifest.json` + 글 `DESIGN.md` + 값 `tokens.css`, 공통 `TOKEN_SCHEMA` 56개)로 주고 결과물 첫 `<style>`에 `:root` 블록을 그대로 붙이게 한다. [[gpui-kit]]은 웹의 Base UI(동작)·shadcn(스타일) 구분을 Rust 데스크톱에 옮겨 `$schema` 있는 JSON 의미 토큰 테마로 준다. [source: 2026-12-01-open-design | as-of: 2026-12-01] [source: 2026-12-01-gpui | as-of: 2026-12-01]
 - DESIGN.md라는 이름의 세 가지 모양: [[impeccable]]은 앞머리(colors, typography, rounded)를 허용 목록으로 읽고, [[hallmark]]은 루트 `design.md`가 있으면 그 시스템을 따르고, [[open-design]]은 글(DESIGN.md)과 값(tokens.css)을 나눈다. 한 프로젝트에서 섞으려면 형식부터 맞춰야 한다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
-- 2026-12-04 디자인 스킬 묶음에서 본 디자인 스킬 일반의 관찰(각 1회): 한국어를 다루지 않고(라틴 글꼴만, 한국어 검색 0건, 영어 문구 검사), 관리자 화면을 랜딩 페이지로 읽으며, 화면을 볼 수 없는 세션은 다섯 중 네 세션이 같은 `.sr-only` 390px 넘침을 냈고, 프로젝트에 깐 스킬 폴더가 Tailwind v4 CSS에 섞였다. 세부는 Design skills in general, 비교 표는 [[agent-skills]]의 Same bench comparison. [source: 2026-12-04-taste-skill | as-of: 2026-12-04] [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04] [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04] [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
+- 2026-12-04 디자인 스킬 묶음에서 본 디자인 스킬 일반의 관찰(각 1회): 한국어를 다루지 않고(라틴 글꼴만, 한국어 검색 0건, 영어 문구 검사), 관리자 화면을 랜딩 페이지로 읽으며, 화면을 볼 수 없는 세션은 다섯 중 네 세션이 같은 `.sr-only` 390px 넘침을 냈고, 프로젝트에 깐 스킬 폴더가 Tailwind v4 CSS에 섞였다. 세부는 Design skills in general, 비교 표는 [[agent-skills-bench]]의 Same bench comparison. [source: 2026-12-04-taste-skill | as-of: 2026-12-04] [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04] [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04] [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
 - 디자인 시스템을 주는 방식이 넷 더해졌다: [[ui-ux-pro-max]] `search.py --design-system`(질의 하나로 색 16개·글꼴 짝·효과·피할 것·체크리스트, `--tokens css|dtcg`), [[taste-skill]] 업종별 팔레트 64개·글꼴 짝 39개 뽑기(`:root` 토큰 출력), [[shadcn-skills]] 레지스트리 프리셋(오늘 기본 Base UI·`base-nova`), [[emilkowalski-skills]] `animate`의 모션 값 표("Extend the codebase's tokens, don't fork them"). [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04] [source: 2026-12-04-taste-skill | as-of: 2026-12-04] [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04] [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04]
 
-다른 섹션: Astryx lessons, Checking team rules with DESIGN.md, Brand tokens in diagram-design, Themes in Hallmark, As-is tokens from craft-anything, Agent catalogs in A2UI, Design system packages in Open Design, Themes in GPUI Kit, Design skills in general, Generated design systems in ui-ux-pro-max, Palettes and font pairs in taste-skill, shadcn registry and presets, Motion tokens, Related.
+다른 섹션: Astryx lessons, Storybook manifests, Checking team rules with DESIGN.md, Brand tokens in diagram-design, Themes in Hallmark, As-is tokens from craft-anything, Agent catalogs in A2UI, Design system packages in Open Design, Themes in GPUI Kit, Design skills in general, Generated design systems in ui-ux-pro-max, Palettes and font pairs in taste-skill, shadcn registry and presets, Motion tokens, Related.
 
 ## Astryx lessons
 
@@ -43,6 +43,12 @@ metadata:
 - (추정) 컴포넌트 문서 요약에 타입이 빠지면 에이전트도 같은 곳에서 막힐 수 있다(`TableColumn.width`가 `width?`로만 표시). 사람이 따라갈 때는 타입 검사(`tsc -b`)가 오류 8건으로 잡아 줘서 마지막 방어선이 됐다. [source: 2026-12-01-astryx | as-of: 2026-12-01]
 - `AGENTS.md` 규칙은 `<div>`와 raw hex/px를 금지하고 컴포넌트 props, 그다음 토큰(`var(--color-*|--spacing-*|--radius-*)`)을 쓰게 한다. 팔레트와 색은 테마로만 바꾼다. [source: 2026-12-01-astryx | as-of: 2026-12-01]
 - 없는 아이콘 이름은 타입 오류도 콘솔 경고도 없이 무시됐다(`SideNavItem icon="person"`). [source: 2026-12-01-astryx | as-of: 2026-12-01]
+
+## Storybook manifests
+
+- [[storybook]] 11은 스토리 파일 정적 분석과 props·JSDoc 추출로 컴포넌트 매니페스트를 만들고 `docs list`/`docs show`(CLI·MCP)로 에이전트에게 준다. JSDoc 한국어 설명이 그대로 실렸고, JSX 프로젝트는 props 타입이 `any`였다(1회). [source: 2026-12-04-storybook | as-of: 2026-12-04]
+- (문서 기준) 사내 디자인 시스템 Storybook을 composition으로 붙이면 그 컴포넌트도 매니페스트에 보인다. [[astryx]] `doctor`처럼 날 요소 사용을 검사하지는 않는다. [source: 2026-12-04-storybook | as-of: 2026-12-04]
+- 같은 새 화면(반품 요청) 과제에서 스킬 없음·Storybook 스킬·Storybook MCP 세 세션이 모두 공통 컴포넌트 4/4를 재사용하고 날 태그 0, 스토리 6개였다. 스킬·MCP가 바꾼 것은 재사용이 아니라 테스트 경로(Storybook 테스트로 기존 접근성 경고를 알림)와 비용(토큰 1.09·1.29배)이었다(각 1회). 표는 [[agent-skills-bench]]. [source: 2026-12-04-storybook | as-of: 2026-12-04]
 
 ## Checking team rules with DESIGN.md
 
@@ -94,12 +100,12 @@ metadata:
 - 랜딩 페이지 편향: [[ui-ux-pro-max]] 생성기는 관리자 화면 질의 네 번 모두 랜딩 패턴을 냈고(못 찾으면 "Hero + Features + CTA"), `admin dashboard`가 Smart Home/IoT Dashboard에 묶여 Glassmorphism·#0F172A를 추천했으며, 질의 단어에 따라 Glassmorphism / Minimalism & Swiss / Vibrant & Block-based로 흔들렸다. [[taste-skill]] `consistency.mjs`는 원래 관리자 화면에 FAIL 26·WARN 11(`hero-fill`, `cta`, `one-section`, `section-height`)을 냈다(2.5.0부터 "회사 웹사이트"용). 새 페이지용인 [[hallmark]]와 같은 쪽이다. [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04] [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
 - 화면을 못 보는 세션의 한계: 같은 관리자 과제의 다섯 세션 가운데 브라우저가 없던 넷(스킬 없음, frontend-design, Vercel, ui-ux-pro-max)이 모두 접근성용 `span.sr-only`를 `overflow-x:auto` 표 상자 머리글에 넣어 390px 페이지를 573~684px로 밀었고, 스킬 스크립트의 headless Chrome을 쓴 taste-skill 세션만 찾아 고쳤다. ui-ux-pro-max 지침에 "No horizontal scroll"과 표 처리 규칙이 있어도 막지 못했다. 스크롤 상자에 `position: relative` 한 줄로 고쳐진다. 규칙 데이터는 무엇을 확인할지 알려 주지만 확인은 렌더링해야 된다(원문의 판단). [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04] [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04] [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
 - 모양: 미감 지침이 없는 [[vercel-agent-skills]] 9개를 준 세션은 스킬 없는 기준선과 비슷한 회색 바탕·흰 카드 패널·알약 색 배지·고정폭 주문번호에 닿았다(frontend-design이 'AI 기본값'으로 꼽는 모양). 세부 규칙 스킬은 모양을 바꾸지 않았다(1회). [[ai-slop]] [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
-- 스킬 폴더와 Tailwind v4: 스킬을 프로젝트 범위(`.claude/skills/`)에 깔면 Tailwind v4 자동 소스 감지가 스킬 마크다운의 클래스 이름(`bg-blue-500`, `space-y-4`, `text-emerald-600` 등 스킬이 "쓰지 마라"고 든 것 포함)까지 CSS에 넣는다. [[shadcn-skills]] 예제 앱 32.11 → 53.05 kB(+65%), 이전 실험 앱 32.78 → 53.65 kB. CSS에 `@source not "../.claude";` 한 줄로 해결된다. 스킬 일반의 문제다([[cautions-low]] 304번). [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
+- 스킬 폴더와 Tailwind v4: 스킬을 프로젝트 범위(`.claude/skills/`)에 깔면 Tailwind v4 자동 소스 감지가 스킬 마크다운의 클래스 이름(`bg-blue-500`, `space-y-4`, `text-emerald-600` 등 스킬이 "쓰지 마라"고 든 것 포함)까지 CSS에 넣는다. [[shadcn-skills]] 예제 앱 32.11 → 53.05 kB(+65%), 이전 실험 앱 32.78 → 53.65 kB. CSS에 `@source not "../.claude";` 한 줄로 해결된다. 스킬 일반의 문제다([[cautions-low-2]] 312번). [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
 
 ## Generated design systems in ui-ux-pro-max
 
 - [[ui-ux-pro-max]] `search.py --design-system`: 질의 하나로 패턴·스타일·색 16개(semantic: primary, on-primary, background, foreground, card, muted, border, destructive, ring …)·글꼴 짝·효과·피할 것·납품 전 체크리스트를 낸다. `--tokens css|dtcg`(W3C DTCG JSON), `--persist`로 `design-system/<slug>/MASTER.md` + `pages/<page>.md`를 덮어쓰고, `--preview`는 색마다 대비 값·AA/AAA를 적은 정적 HTML을 만든다. `--density 8`이면 간격 2~32px(다이얼 `--density`·`--variance`·`--motion` 1~10). [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
-- 관리자 과제 세션은 생성기 추천(어두운 IoT 색, 랜딩 구성, 한글 없는 Fira)을 버리고 접근성 규칙만 썼고, retheme 세션은 질의를 `"data-dense dashboard admin data table"`로 좁혀 Data-Dense Dashboard·#1E40AF·#F8FAFC·2~32px 간격을 옮기고 빨강 #DC2626(연한 배경 4.41:1)을 #B91C1C로 바꿨다. 생성기 결과마다 Google Fonts `@import`가 붙는다([[cautions-low]] 299번). DESIGN.md 비슷한 모양이 하나 더 생긴 셈이다(`MASTER.md` + 페이지별 파일). [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
+- 관리자 과제 세션은 생성기 추천(어두운 IoT 색, 랜딩 구성, 한글 없는 Fira)을 버리고 접근성 규칙만 썼고, retheme 세션은 질의를 `"data-dense dashboard admin data table"`로 좁혀 Data-Dense Dashboard·#1E40AF·#F8FAFC·2~32px 간격을 옮기고 빨강 #DC2626(연한 배경 4.41:1)을 #B91C1C로 바꿨다. 생성기 결과마다 Google Fonts `@import`가 붙는다([[cautions-low-2]] 307번). DESIGN.md 비슷한 모양이 하나 더 생긴 셈이다(`MASTER.md` + 페이지별 파일). [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
 
 ## Palettes and font pairs in taste-skill
 

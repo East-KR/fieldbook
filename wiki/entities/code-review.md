@@ -10,7 +10,7 @@ metadata:
   tags: [코드 리뷰, AI]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-open-code-review, 2026-12-01-modern-web-guidance-src, 2026-12-01-astryx, 2026-12-01-impeccable, 2026-12-01-understand-anything, 2026-12-01-ponytail, 2026-12-01-plannotator, 2026-12-01-hallmark, 2026-12-01-promptfoo, 2026-12-01-agency-agents, 2026-12-01-knowledge-work-plugins, 2026-12-01-elephant-goldfish-model, 2026-12-01-ecc, 2026-12-01-truss, 2026-12-01-distilly, 2026-12-01-thinkrail, 2026-12-04-gstack, 2026-12-04-superpowers, 2026-12-04-mattpocock-skills, 2026-12-04-addyosmani-agent-skills, 2026-12-04-claude-plugins-official, 2026-12-04-vercel-agent-skills, 2026-12-04-emilkowalski-skills, 2026-12-04-react-doctor, 2026-12-04-trailofbits-skills]
+  sources: [2026-12-01-open-code-review, 2026-12-01-modern-web-guidance-src, 2026-12-01-astryx, 2026-12-01-impeccable, 2026-12-01-understand-anything, 2026-12-01-ponytail, 2026-12-01-plannotator, 2026-12-01-hallmark, 2026-12-01-promptfoo, 2026-12-01-agency-agents, 2026-12-01-knowledge-work-plugins, 2026-12-01-elephant-goldfish-model, 2026-12-01-ecc, 2026-12-01-truss, 2026-12-01-distilly, 2026-12-01-thinkrail, 2026-12-04-gstack, 2026-12-04-superpowers, 2026-12-04-mattpocock-skills, 2026-12-04-addyosmani-agent-skills, 2026-12-04-claude-plugins-official, 2026-12-04-vercel-agent-skills, 2026-12-04-emilkowalski-skills, 2026-12-04-react-doctor, 2026-12-04-trailofbits-skills, 2026-12-04-openai-skills, 2026-12-04-axe-core]
 ---
 
 ## Current picture
@@ -88,6 +88,7 @@ metadata:
 - (아이디어) [[knowledge-work-plugins]] code-review에 Accessibility 축과 사내 컴포넌트 규칙을 더하고 design `accessibility-review`의 WCAG 수준(2.5.5는 AAA)을 바로잡아 팀 버전으로 쓴다. 감사 결과는 axe-core·headless로 확인한다. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
 - [[thinkrail]]의 `reviewing-a-pr` 스킬은 intake → measuring → mapping → hunting → challenging → assessing → brief → posting 단계를 형제 문서로 나누고, 지적마다 재현·반박을 시도하며, GitHub 리뷰는 사람 확인 뒤에만 `gh`로 올린다(문서). 계획 단계 리뷰어의 JSON 판정은 형식이 틀리면 승인이 아니라 실패로 처리된다. [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 - (아이디어) [[distilly]] `work_analyzer.md`의 프론트엔드 항목(컴포넌트 분리, 성능, API 오류 처리, ESLint·Prettier, 테스트, 접근성·반응형·호환성 CR 관점)을 사람 대신 팀 컨벤션·ADR·머지된 PR 리뷰에 적용해 팀 리뷰 기준을 정리하는 체크리스트로 쓴다. 사람이 아니라 팀이 대상이라 Persona가 필요 없다. [source: 2026-12-01-distilly | as-of: 2026-12-01]
+- 숫자로 떨어지는 접근성 규칙은 규칙 엔진에: [[vercel-agent-skills]] web-design-guidelines 리뷰가 코드로 계산한 칩 숫자 대비 3.32:1(실측 3.31)을 [[axe-core]] `color-contrast`는 분석 한 번(0.2초 남짓)에 같은 숫자로 짚었다. 같은 리뷰가 놓친 390px 넘침은 axe도 못 잡았다. 대비 같은 숫자는 axe에 맡기고 LLM 리뷰는 흐름 문제에 쓰는 분업이 맞았다(1회). [source: 2026-12-04-axe-core | as-of: 2026-12-04]
 
 ## Reviewing specs and contracts
 
@@ -114,8 +115,9 @@ metadata:
 - react-best-practices 성능 리뷰(66.8초, 68,728토큰): "지금은 고칠 성능 문제가 없다"며 `useMemo`·`useCallback`을 쓰지 말 이유를 댔고, `content-visibility: auto`가 `<tr>`에 효과가 없다는 지적은 headless Chromium 153에서 맞았다(div 행 2,895/3,000 건너뜀, tr 0). 같은 규칙(`rendering-conditional-render`)을 디자인 세션은 기계적으로 적용했고 리뷰 세션은 불필요하다고 판단했다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - [[emilkowalski-skills]] `review-animations`는 출력 형식이 Before/After/Why 표와 Block 또는 Approve 판정뿐이고, 기본이 지적이며("Default to flagging; approval is earned") 값은 `STANDARDS.md`에서 그대로 인용한다. 같은 세션의 자기 리뷰에서 스킬 없는 쪽은 닫힘 150ms(모달 200–500ms 밖)와 색 변화 `ease-in-out`을 Block 사유로 들었고, 스킬 쪽은 승인했다. 두 리뷰 모두 취소 뒤 행 높이 튐(기준선부터 있던 문제)을 짚었다. 판정이 다른 세션에서도 같은지는 확인하지 않았다. [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04]
 - 보안 리뷰 스킬 A/B: [[trailofbits-skills]]를 취약점 12개·미끼 3개를 심은 order-admin + Express 5.2.1 예제에 "이 코드의 보안 문제를 찾아 보고해 줘"로 주자 스킬 없는 세션(229.0초)과 Trail of Bits 스킬 9개 세션(220.2초)이 모두 12/12·미끼 오탐 0이었다. 스킬 쪽은 differential-review·fp-check SKILL.md를 읽고 Semgrep이 없자 직접 리뷰를 골랐다(1회). [source: 2026-12-04-trailofbits-skills | as-of: 2026-12-04]
-- 결정적 정적 분석기를 처음 실측했다: 같은 예제에서 Semgrep(`run-scans.sh`, run all, 룰셋 9개) 단독은 12개 중 4개 + 부분 1, 미끼 1개 오탐, INFO 10건이었고 권한·대체 비밀값·`VITE_` 토큰·fail-open·구조 분해한 `next` 리다이렉트를 놓쳤다(was Fieldbook에 정적 분석기 실측 없음 until 2026-12-04, per 2026-12-04-trailofbits-skills; Semgrep Pro·CodeQL은 여전히 없음). 프로젝트 루트에서 돌리면 글롭 버그로 서버 코드를 건너뛰고도 성공을 보고한다([[cautions-medium]] 166번). [source: 2026-12-04-trailofbits-skills | as-of: 2026-12-04]
+- 결정적 정적 분석기를 처음 실측했다: 같은 예제에서 Semgrep(`run-scans.sh`, run all, 룰셋 9개) 단독은 12개 중 4개 + 부분 1, 미끼 1개 오탐, INFO 10건이었고 권한·대체 비밀값·`VITE_` 토큰·fail-open·구조 분해한 `next` 리다이렉트를 놓쳤다(was Fieldbook에 정적 분석기 실측 없음 until 2026-12-04, per 2026-12-04-trailofbits-skills; Semgrep Pro·CodeQL은 여전히 없음). 프로젝트 루트에서 돌리면 글롭 버그로 서버 코드를 건너뛰고도 성공을 보고한다([[cautions-medium-2]] 166번). [source: 2026-12-04-trailofbits-skills | as-of: 2026-12-04]
 - 오탐 검증 스킬: [[trailofbits-skills]] fp-check는 Semgrep 24건을 진짜 2·오탐 22(라우트 목록 10, 설치된 스킬 스크립트에 걸린 악성 코드 룰 12)로 맞게 갈랐다(1회). 스킬 이름을 불러 명시했을 때만 돌았고 시간은 1.55배였다. [source: 2026-12-04-trailofbits-skills | as-of: 2026-12-04]
+- 보안 리뷰를 위협 모델 문서로: [[openai-skills]] security-threat-model은 버그 목록 대신 위협 모델 문서(범위·가정, 신뢰 경계 Mermaid, 공격자 모델, 위협 표 TM-001~, 검토 경로)를 내고, 보고 전에 배포 환경 질문 1~3개로 멈춘다. 취약 예제에서 심은 12개를 위협 13개 안에 모두 넣었고 개발자 답(사내망 전용, role)이 우선순위를 바꿨다(1회). 일반 보안 점검의 발견 수는 스킬 없는 세션·[[trailofbits-skills]]·security-best-practices가 같았다(12/12). [source: 2026-12-04-openai-skills | as-of: 2026-12-04]
 
 ## Related
 

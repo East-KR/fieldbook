@@ -81,7 +81,7 @@ metadata:
 - 플러그인([[plugin-format]])은 스킬·훅·서브에이전트·서버 설정을 통째로 설치하는 묶음이고, Skills over MCP는 서버가 자기 사용법을 같이 내는 통로다. MCP Skills WG 헌장은 "Plugin/bundle packaging"을 범위 밖으로 둔다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
 - 방향이 반대인 예: [[knowledge-work-plugins]]는 `~~category` 자리표시자와 `CONNECTORS.md`로 스킬과 서버를 떼어 놓고, Skills over MCP는 스킬을 그 서버에 붙인다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
 - MCP 도구만 쓸 때는 "어떤 순서로 쓰나"를 `instructions` 한 덩어리에 넣어야 했고, 스킬은 이름·설명만 먼저 보이고 본문·딸린 파일을 필요할 때 읽힌다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
-- 같은 문제("스킬을 설명 대상과 함께 움직이게")의 다른 경로가 생겼다: [[tanstack-intent]]는 스킬을 npm 패키지에 실어 설치된 라이브러리 버전에 묶는다. 내용이 바뀔 때 Claude Code는 MCP 서버 스킬을 버전마다 다시 승인받지만("Allow this version"), Intent 0.5.7 스킬은 의존성 업데이트로 조용히 바뀌고(문서 "Update notifications are not available yet") 레포 복사 스킬은 `skills update` 때 diff가 보인다([[cautions-medium]] 146번). [source: 2026-12-04-tanstack-intent | as-of: 2026-12-04]
+- 같은 문제("스킬을 설명 대상과 함께 움직이게")의 다른 경로가 생겼다: [[tanstack-intent]]는 스킬을 npm 패키지에 실어 설치된 라이브러리 버전에 묶는다. 내용이 바뀔 때 Claude Code는 MCP 서버 스킬을 버전마다 다시 승인받지만("Allow this version"), Intent 0.5.7 스킬은 의존성 업데이트로 조용히 바뀌고(문서 "Update notifications are not available yet") 레포 복사 스킬은 `skills update` 때 diff가 보인다([[cautions-medium-2]] 146번). [source: 2026-12-04-tanstack-intent | as-of: 2026-12-04]
 
 ## Security and trust
 

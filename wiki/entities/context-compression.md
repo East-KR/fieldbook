@@ -48,7 +48,7 @@ metadata:
 - 프록시는 요청에 `headroom_retrieve` 도구를 끼워 넣고, 모델이 부르면 스스로 원본을 꺼내 업스트림을 한 번 더 부른다. 클라이언트는 최종 답 하나만 받는다. [source: 2026-12-01-headroom | as-of: 2026-12-01]
 - 되찾은 tool 결과는 `{"hash", "original_content", "original_item_count"}` JSON으로 원본 1,004줄 전체(37,849자, 11,076토큰)였다. `savings_events.jsonl`에는 `"saved":8935`만 기록되고 원본을 다시 실은 호출은 따로 기록되지 않았다. [source: 2026-12-01-headroom | as-of: 2026-12-01]
 - MCP 서버의 `headroom_retrieve(hash)`는 다른 프로세스가 저장한 원본도 꺼냈다. 같은 tsc 로그를 `headroom_compress`로 줄이면 응답 JSON에 `"hash"`가 따로 있었지만 라이브러리·프록시 경로에는 없었다. [source: 2026-12-01-headroom | as-of: 2026-12-01]
-- 되찾기는 [[caveman]]에서도 절감을 되돌렸다: query를 줬어도 원본 25,200자 중 25,188자를 다시 실어 그 턴이 원래 요청보다 컸다(o200k 7,642 → 8,726). 되찾기용 원본은 `~/.caveman/ccr.db`에 평문으로 남는다([[cautions-medium]] 163번). [source: 2026-12-04-caveman | as-of: 2026-12-04]
+- 되찾기는 [[caveman]]에서도 절감을 되돌렸다: query를 줬어도 원본 25,200자 중 25,188자를 다시 실어 그 턴이 원래 요청보다 컸다(o200k 7,642 → 8,726). 되찾기용 원본은 `~/.caveman/ccr.db`에 평문으로 남는다([[cautions-medium-2]] 163번). [source: 2026-12-04-caveman | as-of: 2026-12-04]
 
 ## Tokenizers
 
@@ -61,7 +61,7 @@ metadata:
 - 빌드·테스트 로그(해 봄, 조건부): retrieve 경로(프록시 또는 MCP)를 붙이고 생략 표시가 있으면 원본을 꺼내라고 지시한다. 꺼내면 그 턴은 원본보다 커진다. 에러 개수가 중요한 tsc·ESLint 출력은 압축하지 않거나 프록시 `--protect-tool-results`로 뺀다(옵션 설명만 읽음, 아이디어). [source: 2026-12-01-headroom | as-of: 2026-12-01]
 - 맞지 않는 곳: 짧은 대화, 사람이 쓴 글, 원인이 키워드 없는 한 줄뿐인 로그. [source: 2026-12-01-headroom | as-of: 2026-12-01]
 - (아이디어) 압축 전후 세션의 토큰·비용을 [[agentsview]]로 비교한다. agentsview는 세션마다 컨텍스트·출력 토큰과 캐시 효율을 보여 준다. [source: 2026-12-01-agentsview | as-of: 2026-12-01] [source: 2026-12-01-headroom | as-of: 2026-12-01]
-- 프록시가 무엇을 압축하는지는 요청 종류로 갈린다: [[caveman]]은 구독 사용자 에이전트(`claude-cli/` 등) 요청을 MCP 복구 없이는 바이트 그대로 통과시키고(바이트를 바꾼 요청이 429를 받은 이력 때문이라는 코드 주석), API 키(PAYG) 요청만 서버 쪽 되찾기로 압축한다. Claude Code를 줄이려면 `caveman claude` 래핑이 필요하다(실행 안 함, [[cautions-low]] 341번). [source: 2026-12-04-caveman | as-of: 2026-12-04]
+- 프록시가 무엇을 압축하는지는 요청 종류로 갈린다: [[caveman]]은 구독 사용자 에이전트(`claude-cli/` 등) 요청을 MCP 복구 없이는 바이트 그대로 통과시키고(바이트를 바꾼 요청이 429를 받은 이력 때문이라는 코드 주석), API 키(PAYG) 요청만 서버 쪽 되찾기로 압축한다. Claude Code를 줄이려면 `caveman claude` 래핑이 필요하다(실행 안 함, [[cautions-low-2]] 349번). [source: 2026-12-04-caveman | as-of: 2026-12-04]
 - 압축 전후 복구를 훅으로 하는 예: [[planning-with-files]] PreCompact는 "진행을 파일에 적어라" 알림만 내고 파일을 쓰지는 않으며(SKILL.md도 저장을 보장하지 않는다고 적음), SessionStart `compact`가 압축 뒤 계획을 다시 넣는다. 실제 압축 세션에서는 보지 않았다. [source: 2026-12-04-planning-with-files | as-of: 2026-12-04]
 - 압축을 가르치는 지식 스킬: [[context-engineering-skills]]의 `context-compression` 스킬은 "tokens-per-task"와 재조회 빈도를 품질 신호로, artifact trail(파일 경로·식별자)은 요약기 밖에서 기록하라고 가르친다. 근거 표(3.70/3.44/3.35, 98.6/98.7/99.3%)는 Factory Research(2025-12-16)의 자체 평가 숫자를 회사 이름 대신 방식 이름으로 옮긴 것이고, 딸린 평가 스크립트의 판정 호출은 stub이다. [source: 2026-12-04-context-engineering-skills | as-of: 2026-12-04]
 

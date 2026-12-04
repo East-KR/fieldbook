@@ -133,7 +133,7 @@ test("recommend falls back to search ranking with status and caution counts", as
   const t = await tool("recommend", { goal: "FE 화면 검증" });
   assert.match(t, /목표: fe-qa \(/);
   assert.match(t, /근거: (가이드 fe-qa|판정 칸 goals=fe-qa|목표 fe-qa의 가이드·판정 칸이 아직 없어 search 순위로 대신)/);
-  assert.match(t, /### Fieldbook에서 써 본 후보/);
+  assert.match(t, /### 2순위: Fieldbook에서 써 본 후보/);
   assert.match(t, /(직접 써 봄|일부만 써 봄|문서 정리)/);
   assert.match(t, /주의점 (high \d|목록에 없음)/);
   assert.match(t, new RegExp(WEB));

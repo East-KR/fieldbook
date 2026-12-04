@@ -31,6 +31,26 @@ def files():
     return sorted(p for p in ROOT.rglob("*.md") if "_inbox" not in p.parts)
 
 
+def caution_files():
+    """Caution ranking files in rank order: cautions.md, cautions-medium*.md, cautions-low*.md (split by number range)."""
+    def order(p):
+        sev = 0 if p.name == "cautions.md" else 1 if p.name.startswith("cautions-medium") else 2
+        part = re.search(r"-(\d+)\.md$", p.name)
+        return (sev, int(part.group(1)) if part else 1)
+    return sorted((p for p in ROOT.glob("cautions*.md") if p.name != "cautions-history.md"), key=order)
+
+
+def file_weight(name):
+    """Search weight for root files; caution files split by number range (cautions-low-2.md) share their severity weight."""
+    if name == "cautions.md":
+        return 4
+    if name.startswith("cautions-medium"):
+        return 2.5
+    if name.startswith("cautions-low"):
+        return 1
+    return {"_index.md": 2, "_index-by-source.md": 1}.get(name)
+
+
 def front(p):
     s = p.read_text(encoding="utf-8")
     m = re.match(r"---\n(.*?)\n---\n", s, re.S)
@@ -112,10 +132,9 @@ def cmd_search(a):
             if named and rel.parts[0] == "entities":
                 topic.add(p.stem)
     weights = {"entities": 3, "guides": 3, "metrics": 2, "relations": 2, "open_questions": 1, "sources": 1}
-    file_w = {"cautions.md": 4, "cautions-medium.md": 2.5, "cautions-low.md": 1, "_index.md": 2, "_index-by-source.md": 1}
     for p in files():
         rel = p.relative_to(ROOT)
-        w = file_w.get(rel.name, weights.get(rel.parts[0], 1))
+        w = file_weight(rel.name) or weights.get(rel.parts[0], 1)
         if p.stem in topic:
             w += 4
         for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):

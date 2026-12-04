@@ -1,7 +1,7 @@
 ---
 name: playwright-cli
 description: Microsoft Playwright 팀의 에이전트용 브라우저 CLI(`@playwright/cli`)와 그 사용법 스킬(`playwright-cli`). MCP 대신 셸 명령(`open`, `snapshot`, `click e33`, `eval`, `resize`, `screenshot`)과 스킬 한 장으로 에이전트에게 headless 브라우저를 줄 때, Playwright MCP와의 토큰 차이(도구 정의 25개 4,589토큰 대 스킬), 공통 QA 실험대의 기준선(스크립트)과 스킬 세션 비교, 업데이트 확인·`kill-all`·`attach` 같은 주의점을 볼 때 읽는다.
-aliases: ["playwright-cli", "@playwright/cli", "Playwright CLI", "플레이라이트 CLI", "microsoft/playwright-cli", "playwright cli", "npx playwright cli", "playwright-cli install --skills", "Playwright CLI with SKILLS", "playwright-cli skill", "dev skill (playwright-cli)", "cli-daemon", "cliDaemon.js", ".playwright-cli", "cli-update-check.json", "Playwright MCP 비교", "@playwright/mcp"]
+aliases: ["playwright-cli", "@playwright/cli", "Playwright CLI", "플레이라이트 CLI", "microsoft/playwright-cli", "playwright cli", "npx playwright cli", "playwright-cli install --skills", "Playwright CLI with SKILLS", "playwright-cli skill", "dev skill (playwright-cli)", "cli-daemon", "cliDaemon.js", ".playwright-cli", "cli-update-check.json", "Playwright MCP 비교"]
 metadata:
   type: agent-skill
   repo: microsoft/playwright-cli
@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, E2E 테스트, MCP, 토큰, 접근성]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-playwright-cli, 2026-12-01-chrome-devtools-mcp, 2026-12-04-skills-cli]
+  sources: [2026-12-04-playwright-cli, 2026-12-01-chrome-devtools-mcp, 2026-12-04-skills-cli, 2026-12-04-msw, 2026-12-04-playwright-test]
   goals: [fe-qa]
   use_when: "에이전트에게 실제 브라우저를 셸 명령으로 한 단계씩 조작시키고, 명령마다 찍히는 Playwright 코드(`getByRole(...)`)를 테스트 초안으로 모으고 싶을 때. 공통 QA 실험대에서 심은 문제 5개를 원인 줄까지 찾고 오탐 0이었다(기준선 스크립트 세션과 같음, 1회). 브라우저를 가끔만 쓰는 세션에서 Playwright MCP 도구 정의(4,589토큰)를 늘 싣고 싶지 않을 때."
   avoid_when: "토큰·시간을 줄이려는 목적만일 때(같은 QA에서 스크립트 기준선 103,420토큰·386.6초 대 스킬 106,670토큰·401.7초, 명령별 출력은 Playwright MCP와 같았다, 1회). 이미 Playwright 스크립트를 잘 쓰는 에이전트(찾은 문제가 같았다). (문서 기준) 로그인된 내 브라우저에 붙는 `attach --extension`/`--cdp=chrome`, 대시보드를 모든 인터페이스에 여는 `show --host=0.0.0.0`."
@@ -37,7 +37,7 @@ metadata:
 - (판정) 토큰 절약 주장은 지금의 Playwright MCP와 비교하면 도구 정의를 미리 싣느냐로 줄어든다: 명령별 출력은 같았고(같은 playwright-core 알파의 MCP 서버도 자동 스냅숏을 파일로 뺀다), MCP 도구 25개 정의 4,589토큰 대 스킬 설명 19토큰(쓸 때 SKILL.md 3,863토큰)이다(1회 측정). 크게 줄이는 쪽은 코드 한 덩어리로 묻는 방식([[code-mode]])이다. [source: 2026-12-04-playwright-cli | as-of: 2026-12-04]
 - (판정) 일하는 모양은 달랐다: 스킬 세션은 SKILL.md를 먼저 읽고 `npx --no-install playwright-cli -s=qa`로 이름 붙인 세션을 열어 CLI 명령을 대략 130번(근삿값) 돌렸고, 동작 출력은 `>/dev/null`로 버리고 `--raw eval`(44번)·요소 단위 `--raw snapshot "dialog"`로 상태를 읽었다. 기준선은 스크립트 하나를 고쳐 가며 다시 돌렸다(1회). [source: 2026-12-04-playwright-cli | as-of: 2026-12-04]
 - (판정) 진단 도구로는 [[chrome-devtools-mcp]]가 콘솔 스택·응답 본문·성능 트레이스에서 강하고, 이 CLI는 동작을 Playwright 코드로 남기는 쪽이 강하다. 정해진 시나리오 반복 비교는 둘 다 스크립트가 낫다. 같은 실험대의 다른 브라우저 스킬과의 비교는 4묶음 정리 때 이 기준선(`work/_skills-bench/qa-bench/baseline/`)으로 한다. [source: 2026-12-04-playwright-cli | as-of: 2026-12-04] [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01]
-- (판정) install_risk medium: 텔레메트리가 없고 프로젝트 범위 설치(`npm install --ignore-scripts -D` + `npx playwright-cli install --skills`)로 끝나지만, README·SKILL.md가 전역 설치를 안내하고, 하루 한 번 npm 업데이트 확인, `install --skills`가 캐시에 FFmpeg(Chrome·Edge가 없으면 Chromium)를 받고, `kill-all`이 프로세스 이름으로 다른 작업까지 죽이며, `attach`가 로그인된 실제 브라우저에 붙는다. 주의점 번호: [[cautions-medium]] 151번(전역 설치 안내), 152번(로그인 브라우저에 붙기, `0.0.0.0` 대시보드), [[cautions-low]] 319번(`kill-all`), 320번(업데이트 확인·캐시·`.playwright-cli/`). [source: 2026-12-04-playwright-cli | as-of: 2026-12-04]
+- (판정) install_risk medium: 텔레메트리가 없고 프로젝트 범위 설치(`npm install --ignore-scripts -D` + `npx playwright-cli install --skills`)로 끝나지만, README·SKILL.md가 전역 설치를 안내하고, 하루 한 번 npm 업데이트 확인, `install --skills`가 캐시에 FFmpeg(Chrome·Edge가 없으면 Chromium)를 받고, `kill-all`이 프로세스 이름으로 다른 작업까지 죽이며, `attach`가 로그인된 실제 브라우저에 붙는다. 주의점 번호: [[cautions-medium-2]] 151번(전역 설치 안내), 152번(로그인 브라우저에 붙기, `0.0.0.0` 대시보드), [[cautions-low-2]] 327번(`kill-all`), 328번(업데이트 확인·캐시·`.playwright-cli/`). [source: 2026-12-04-playwright-cli | as-of: 2026-12-04]
 
 ## What it is
 
@@ -80,7 +80,7 @@ metadata:
 - 실험대: `work/_skills-bench/qa-bench/app`(React 19, Vite 8 주문 조회 화면 + 심은 문제 4개 + 원래 있던 포커스 문제 1개). 공통 요청 문장 "주문 조회 화면(order-admin)을 실제 브라우저로 열어 사용자처럼 써 보고, 기능·접근성·반응형(390px 폭 포함)에서 문제를 찾아 보고해 주세요. …". [source: 2026-12-04-playwright-cli | as-of: 2026-12-04]
 - A 기준선: 프로젝트에 `playwright@1.63.0`을 미리 넣고 "필요하면 npx playwright로 직접 스크립트를 써도 된다"만 줌. B: 같은 문장 + 스킬 목록 한 줄, `@playwright/cli`와 스킬 설치. 같은 모델(Claude Opus 5.5) Agent 하위 세션, 동시 실행, 포트 5211·5212. 결과와 프롬프트·답 원문은 `work/_skills-bench/qa-bench/baseline/`(A)과 `work/playwright-cli/logs/`(B). [source: 2026-12-04-playwright-cli | as-of: 2026-12-04]
 - 두 쪽 모두 5/5 원인 줄까지, 오탐 0. 정답 밖 지적 A 6건, B 7건 + 작은 것 3건, 모두 실제 문제(390px 모달 바깥 폭 400px, 금액 열 왼쪽 정렬은 CLI로 재확인: `dialogWidth: 400`, `boxSizing: "content-box"`, `numAlign: "left"`). [source: 2026-12-04-playwright-cli | as-of: 2026-12-04]
-- 두 세션 모두 소스(App.jsx, styles.css)를 먼저 읽고 의심 가는 줄을 브라우저로 확인했다. A는 axe-core를 `--no-save`로, B는 `run-code`로 axe를 돌렸다. [source: 2026-12-04-playwright-cli | as-of: 2026-12-04]
+- 두 세션 모두 소스(App.jsx, styles.css)를 먼저 읽고 의심 가는 줄을 브라우저로 확인했다. A는 [[axe-core]]를 `--no-save`로, B는 `run-code`로 axe를 돌렸다. [source: 2026-12-04-playwright-cli | as-of: 2026-12-04]
 - 실험 한계: 세션에는 중립 symlink 경로를 보였지만 Vite가 내려 준 JSX의 `_jsxFileName`에 실제 경로(`work/playwright-cli/arms/a/…`)가 있었고 기준선이 이를 4번 봤다(playwright-cli는 0번 사용). 기준선은 "콘솔 에러 없음"이라 했지만 시스템 Chrome에서는 `favicon.ico` 404가 1건 있다. [source: 2026-12-04-playwright-cli | as-of: 2026-12-04]
 
 ## Security and privacy
@@ -120,3 +120,5 @@ metadata:
 - [[claude-code]] — `CLAUDECODE`가 있으면 `--help`가 스킬 경로를 알려 준다. [source: 2026-12-04-playwright-cli | as-of: 2026-12-04]
 - [[2026-12-04-playwright-cli]] — 원문 글.
 - [[skills-cli]] — 스킬 찾기 A/B에서 이 스킬을 고른 세션.
+- [[msw]] — 브라우저 도구로 화면을 볼 때 MSW의 가짜 응답은 서비스 워커 응답(`from_service_worker=True`)으로 네트워크 기록에 남는다. 페이지 안에서 `fetch`를 바꿔 끼운 목업은 남지 않았다. [source: 2026-12-04-msw | as-of: 2026-12-04]
+- [[playwright-test]] — 같은 Playwright 팀의 E2E 러너·테스트 에이전트·테스트 러너 MCP와 Playwright MCP 기본값(도구 25개 4,640토큰, 보이는 창·Chrome 채널·디스크 프로필). [source: 2026-12-04-playwright-test | as-of: 2026-12-04]

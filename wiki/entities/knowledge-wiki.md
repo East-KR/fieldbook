@@ -157,4 +157,4 @@ metadata:
 - [[llm-evals]] — 채점 모델 둘로 잰 벤치마크.
 - [[cautions]] — Fieldbook의 `escalations.md` 자리.
 - [[managed-agents]] — 아직 노드 없음(Claude Managed Agents: 메모리 스토어, 세션, 동적 워크플로).
-- [[cautions-medium]], [[cautions-low]] — 68번(Managed Agents 세션 보관), 69번(`ALLOW_WEB_RESEARCH`), 188번(EDGAR 연락처·Office 파일), 222번(실행 기록 폴더). 모두 문서로만.
+- [[cautions-medium]], [[cautions-low]] — 68번(Managed Agents 세션 보관), 69번(`ALLOW_WEB_RESEARCH`), 196번(EDGAR 연락처·Office 파일), 230번(실행 기록 폴더). 모두 문서로만.

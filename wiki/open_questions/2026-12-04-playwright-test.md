@@ -1,0 +1,8 @@
+테스트 에이전트를 실제 Claude Code 서브에이전트(정의대로 sonnet, 서브에이전트마다 새 컨텍스트, MCP 도구 직접 호출)로 돌렸을 때의 시간·토큰과 결과는 재지 않았다. 이번 수치는 Agent 도구 흉내 + CLI 다리 + 한 세션이 세 역할 + Opus 5.5다. `claude mcp add`나 실제 Claude Code 세션이 필요해 범위 밖이었다. [source: 2026-12-04-playwright-test]
+모든 비교가 1회다. 한 줄 요청과 테스트 에이전트의 시간 2.4배·토큰 2.2배 차이, healer가 매번 fixme를 고르는지 보려면 같은 조건으로 여러 번 반복해야 한다(healer fixme는 2/2). [source: 2026-12-04-playwright-test]
+세션 규칙의 "`src/`는 고치지 않는다"가 없을 때 에이전트(특히 healer)가 앱 코드를 고치거나 단언을 버그에 맞추는지는 확인하지 않았다. [source: 2026-12-04-playwright-test]
+버그 없는 앱에서 테스트를 생성한 뒤 회귀를 넣는 순서(진짜 회귀 시나리오)는 generator 원본 테스트로 흉내만 냈다. 버그 없는 앱에서 planner·generator를 처음부터 돌리면 기대값이 달라지는지는 재지 않았다. [source: 2026-12-04-playwright-test]
+Playwright MCP(@playwright/mcp 0.0.86)로 브라우저를 실제로 띄워 QA·테스트 작성 과제를 한 기록은 없다. 도구 목록·코드 기본값만 확인했다. [source: 2026-12-04-playwright-test]
+`init-skills`의 playwright-component-testing·playwright-trace 스킬은 설치만 했고 써 보지 않았다. [source: 2026-12-04-playwright-test]
+여러 브라우저 프로젝트(firefox, webkit), `toHaveScreenshot` 시각 비교, CI(`--with-deps`, 샤딩) 구성은 재지 않았다. [source: 2026-12-04-playwright-test]
+VS Code·Copilot·Codex·OpenCode용 `init-agents --loop` 결과물은 생성 코드만 읽었다. Copilot 템플릿의 `npx run build`가 의도된 것인지 확인하지 않았다. [source: 2026-12-04-playwright-test]

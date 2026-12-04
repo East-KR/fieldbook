@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, 플러그인, 번들 분석, 성능, MCP]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-nextjs-skills, 2026-12-04-react-doctor]
+  sources: [2026-12-04-nextjs-skills, 2026-12-04-react-doctor, 2026-12-04-lighthouse-ci]
   goals: [framework-skills, fe-qa, dev-workflow]
   use_when: "Next.js 16.3+ Turbopack 앱에서 에이전트가 고친 화면을 실행 중인 dev 서버와 headless 브라우저로 재현·확인하게 하고 싶을 때(next-dev-loop), 첫 화면 JS를 측정하며 동작을 지킨 채 줄이고 싶을 때(next-bundle-optimizer)."
   avoid_when: "Next.js가 아니거나 16.3 미만·webpack 앱, dev 서버와 브라우저를 띄울 수 없는 환경, agent-browser를 미리 깔아 두지 못해 에이전트가 npm i -g agent-browser@latest를 하게 될 때. 의존성 몇 개 정리 같은 작은 번들 작업을 빨리 끝내야 할 때는 시간·토큰이 크다. Cache Components·Partial Prefetching 스킬 넷은 (문서 기준) 16.3+ 기능 도입용이다."
@@ -36,7 +36,7 @@ metadata:
 - (판정) Next.js 16.3+ Turbopack 앱의 FE 버그 수정에서 "브라우저에서 재현하고 같은 화면에서 확인"을 원하면 `next-dev-loop`를 권한다. 같은 과제에서 스킬 없는 세션도 버그는 다 고쳤지만 하이드레이션 해결을 브라우저로 확인하지 못했다(1회). [source: 2026-12-04-nextjs-skills | as-of: 2026-12-04]
 - (판정) 비용은 일관되지 않다. 이번 1회는 스킬 쪽이 더 빨랐지만(140.4초 대 233.0초) 스킬 없는 쪽이 react-dom·Next.js 내부 코드를 9번 뒤진 탓이 크다. Next.js 팀의 자체 평가(PR #100962, GPT-6 Sol 1회씩)는 Dev Loop 쪽 입력 토큰 +144%, 비용 +101%, 품질 개선 일관되지 않음이라고 적었다. [source: 2026-12-04-nextjs-skills | as-of: 2026-12-04]
 - (판정) `next-bundle-optimizer`는 결과가 독립 측정과 맞고 동작 동등성까지 확인해 신뢰할 만하지만 느리다(518.7초, 1회). 규칙만 적용하는 [[vercel-agent-skills]]의 `bundle-*` 규칙과 달리 재 봐야 알 수 있는 것(정적 import를 별도 모듈로 나눠야 지연 묶음이 139KB→98KB)을 찾았다. [source: 2026-12-04-nextjs-skills | as-of: 2026-12-04]
-- (판정) install_risk medium: 스킬 설치 자체는 프로젝트 안 마크다운 복사(skills CLI, 텔레메트리 끌 수 있음)이지만, 스킬을 따르면 `agent-browser@latest` 전역 설치(postinstall이 전역 bin 링크 교체)로 이어진다. agent-browser를 미리 프로젝트·작업 폴더에 깔고 경로를 알려 주면 피할 수 있다. `/_next/mcp`는 인증 없이 Origin 검사만 한다(Next.js 기본값). 주의점은 [[cautions-medium]] 142번(전역 설치)·143번(묻지 말고 스킬을 깔라는 문장)·144번(`/_next/mcp`)·145번(`--restore` 평문 세션 파일)과 [[cautions-low]] 305번(CVE 확인 요청)·306번(`/tmp` 예시). [source: 2026-12-04-nextjs-skills | as-of: 2026-12-04]
+- (판정) install_risk medium: 스킬 설치 자체는 프로젝트 안 마크다운 복사(skills CLI, 텔레메트리 끌 수 있음)이지만, 스킬을 따르면 `agent-browser@latest` 전역 설치(postinstall이 전역 bin 링크 교체)로 이어진다. agent-browser를 미리 프로젝트·작업 폴더에 깔고 경로를 알려 주면 피할 수 있다. `/_next/mcp`는 인증 없이 Origin 검사만 한다(Next.js 기본값). 주의점은 [[cautions-medium-2]] 142번(전역 설치)·143번(묻지 말고 스킬을 깔라는 문장)·144번(`/_next/mcp`)·145번(`--restore` 평문 세션 파일)과 [[cautions-low-2]] 313번(CVE 확인 요청)·314번(`/tmp` 예시). [source: 2026-12-04-nextjs-skills | as-of: 2026-12-04]
 - (판정) Vite 등 Next.js가 아닌 앱에는 쓸 수 없다. 공통 실험대(React + Vite)의 다른 스킬([[agent-skills]] 비교)과 같은 과제로는 비교하지 못했고, Next.js로 옮긴 같은 화면으로 따로 시험했다. [source: 2026-12-04-nextjs-skills | as-of: 2026-12-04]
 
 ## What it is
@@ -99,6 +99,7 @@ metadata:
 - 세션 보고 "약 322KB → 179KB(44%), 분석기 기준"과 독립 측정 323,338B → 181,043B(−44.0%)가 맞았다. 엑셀 파일 `orders-20261204.xlsx` 17,977B는 바이트까지 같고, 지연 묶음은 클릭 때만 요청됐다. [source: 2026-12-04-nextjs-skills | as-of: 2026-12-04]
 - 쓰지 않게 된 `lodash`·`moment`·`@types/lodash`는 `package.json`에서 지우지 않고 물었다. 잘못된 날짜 값의 표시 차이("Invalid date" → 원래 값)를 먼저 알렸다. [source: 2026-12-04-nextjs-skills | as-of: 2026-12-04]
 - 스킬과 달리 한 것: 내보낸 파일을 `/tmp` 대신 프로젝트 안 `.bundle-audit/`에 쓰고 지움(세션 규칙 우선), 보고 형식(Client-dependency scan 표, Possible server-only leaks 다섯 줄)을 한 줄 요약으로 줄임, community·min-cut 대신 직접 importer 추적. [source: 2026-12-04-nextjs-skills | as-of: 2026-12-04]
+- 같은 세 앱을 Lighthouse 13.6.0으로 5회씩 재니 성능 점수는 next-ref·before·after 모두 100(모바일 simulate·devtools·데스크톱), JS 전송 148,369 / 289,659 / 148,901B, TTI(devtools) 2,039 / 2,818 / 2,044ms, `unused-javascript` 30,307 / 138,506 / 30,307B였다. `resource-summary:script:size ≤ 250000` 예산만 before를 실패시켰다. `next-bundle-optimizer`의 효과는 점수가 아니라 크기·TTI로 보인다([[lighthouse-ci]]). [source: 2026-12-04-lighthouse-ci | as-of: 2026-12-04]
 
 ## Limits and gotchas
 

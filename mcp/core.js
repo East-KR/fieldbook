@@ -20,7 +20,9 @@ const STATUS = {
   "not-tried": "문서 정리(실행 안 함)",
   "reference-only": "문서 정리(실행 안 함)",
 };
+// Weight by severity file; split files (cautions-medium-2.md, cautions-low-2.md, ...) take their prefix's weight.
 const CAUTION_FILE_WEIGHT = { "cautions.md": 4, "cautions-medium.md": 2.5, "cautions-low.md": 1 };
+const cautionWeight = (f) => CAUTION_FILE_WEIGHT[f] ?? CAUTION_FILE_WEIGHT[String(f).replace(/-\d+\.md$/, ".md")] ?? 1;
 // Korean endings tried only when a term matches nothing as typed ("줄이기" -> "줄이").
 const SUFFIXES = ["하려면", "하기", "하는", "에서", "으로", "이랑", "하고", "기", "는", "은", "을", "를", "이", "가", "의", "에", "로", "와", "과", "도", "만", "들"];
 
@@ -235,7 +237,7 @@ export class Fieldbook {
       for (const text of g.lines) lines.push({ kind: "guide", doc: d, text, low: text, w: 3 });
     }
     for (const c of this.ix.cautions) {
-      lines.push({ kind: "caution", c, text: c.text, low: join(c.text, c.tools), w: CAUTION_FILE_WEIGHT[c.f] ?? 1 });
+      lines.push({ kind: "caution", c, text: c.text, low: join(c.text, c.tools), w: cautionWeight(c.f) });
     }
     for (const text of this.ix.map || []) lines.push({ kind: "map", text, low: text, w: 2 });
     this._prep = { docs, lines };
@@ -695,7 +697,7 @@ export class Fieldbook {
         const g = picked.guide;
         out.push(`가이드: ${g.md}`);
         if (g.cp?.length) out.push("", "### 가이드 요약", ...g.cp.slice(0, 6).map((l) => clip(l.replace(/\s*\[source:[^\]]*\]/g, ""), 260)));
-        if (g.mainstream?.length) out.push("", "### 주류 기본값 (일반 지식 포함, '(Fieldbook 미검증)' 표시는 Fieldbook이 실행해 보지 않은 것)", ...g.mainstream.map((l) => clip(l, 260)));
+        if (g.mainstream?.length) out.push("", "### 1순위: 주류 기본값 ('(Fieldbook 미검증)'은 Fieldbook이 실행하지 않았다는 뜻일 뿐 순위를 낮추라는 뜻이 아니다)", ...g.mainstream.filter((l) => !/^1순위 후보다/.test(l.replace(/^[-*]\s*/, ""))).map((l) => clip(l, 260)));
         unneededLines = g.unneeded || [];
         if (g.unneeded_slugs?.length) candidatesSkip = new Set(g.unneeded_slugs);
       }
@@ -734,7 +736,7 @@ export class Fieldbook {
       return out.join("\n");
     }
     if (candidates.length) {
-      out.push("", "### Fieldbook에서 써 본 후보");
+      out.push("", "### 2순위: Fieldbook에서 써 본 후보 (주류 기본값 위에 얹을 때 참고)");
       candidates.forEach((n, i) => {
         const cnt = this.cautionCount.get(n.slug);
         const bits = [statusLabel(n.status), cnt ? `주의점 high ${cnt.high}·medium ${cnt.medium}·low ${cnt.low}` : "주의점 목록에 없음",
@@ -747,8 +749,8 @@ export class Fieldbook {
         out.push(`   md: ${n.md}${n.html?.[0] ? ` · 글: ${n.html[0]}` : ""}`);
       });
     }
-    if (unneededLines.length) {
-      out.push("", "### 이 목표엔 필요 없는 것 (Fieldbook에 있어도 끌어오지 말 것)", ...unneededLines.map((l) => clip(l, 220)));
+    if (candidatesSkip.size) {
+      out.push("", `- 이 목표와 무관한 Fieldbook 도구 ${candidatesSkip.size}개는 후보에서 뺐다. 답에 추천으로도, 피할 것 목록으로도 늘어놓지 말고 사용자가 직접 물을 때만 언급한다.`);
     }
     if (concepts.length) {
       out.push("", "### 먼저 볼 비교·개념 노드");

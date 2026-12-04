@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, 접근성, 디자인 QA, 코드 리뷰, 성능]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-vercel-agent-skills, 2026-12-04-nextjs-skills, 2026-12-04-expo-skills, 2026-12-04-react-doctor, 2026-12-04-skills-cli]
+  sources: [2026-12-04-vercel-agent-skills, 2026-12-04-nextjs-skills, 2026-12-04-expo-skills, 2026-12-04-react-doctor, 2026-12-04-skills-cli, 2026-12-04-axe-core, 2026-12-04-lighthouse-ci]
   goals: [framework-skills, ui-design, code-review]
   use_when: "React 코드 성능 리뷰의 기준표가 필요할 때 react-best-practices(고칠 것이 없다는 판단과 `useMemo`를 쓰지 말 이유를 냈고 `content-visibility` 지적은 측정과 맞았다). PR 전 UI 세부 점검·다듬기에 web-design-guidelines(포커스·대비·즉시 취소 지적이 headless 측정과 맞았고, 다듬기 세션은 기능을 붙이지 않았다)."
   avoid_when: "레이아웃 넘침을 리뷰로 잡으려 할 때(실제 390px 넘침 세 건을 모두 놓침, headless 확인을 따로 붙인다), 화면 모양을 바꾸고 싶을 때(미감 지침이 없어 기준선과 비슷한 카드 화면, anthropic-skills frontend-design 쪽). (문서 기준) 토큰이 든 환경에 9개를 통째로 까는 것(vercel-cli-with-tokens가 토큰 값을 출력하게 함)."
@@ -37,7 +37,7 @@ metadata:
 - (판정) 세부 규칙 스킬이다: web-design-guidelines 리뷰의 코드로 판단할 수 있는 지적(포커스가 `BODY`로 떨어짐, 대비 1.65:1·3.32:1, 즉시 취소)은 headless 측정과 맞았고, 다듬기 세션은 `type="search"`·`tabular-nums`·`role="status"` 같은 세부를 옮기며 기능을 더하지 않았다(코드 174줄, 1회). 범위를 지킨 점은 [[anthropic-skills]] frontend-design(167줄)과 같다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
 - (판정) 렌더링 문제와 모양은 맡기지 못한다: 리뷰는 실제 390px 넘침 세 건(573·684·681)을 모두 놓치고 넘치지 않는 원본에 넘칠 것이라 했으며, 다듬기 세션도 같은 `.sr-only` 넘침(681)을 냈고 화면은 스킬 없는 기준선과 비슷한 회색 바탕·흰 카드였다(미감 지침 없음). 넘침은 브라우저를 쓸 수 있던 [[taste-skill]] 세션만 고쳤으니 headless 확인을 따로 붙이고, 모양은 frontend-design 쪽이다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
 - (판정) react-best-practices는 규칙을 그대로 밀어붙이지 않는 리뷰 기준으로 맞다: 리뷰 세션은 "지금은 고칠 성능 문제가 없다"며 `useMemo`·`useCallback`을 쓰지 말 이유를 댔고, `content-visibility`가 `<tr>`에 효과가 없다는 지적은 Chromium 153에서 맞았다(tr 0, div 2,895/3,000). 같은 규칙(`rendering-conditional-render`)을 디자인 세션은 기계적으로 적용했다(각 1회). [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
-- (판정) install_risk high(기준 1, 토큰 노출과 묻지 않는 전역 설치가 기본 설치의 모델 호출 스킬에 있음, 코드 기준·실행 안 함): README 명령 `npx skills add vercel-labs/agent-skills`로 9개를 깔면 `vercel-cli-with-tokens`가 `printenv VERCEL_TOKEN`·`grep -i 'vercel' .env`로 토큰 값을 대화 기록에 남기고([[cautions]] 25번), 이 스킬과 `deploy-to-vercel`은 CLI가 없으면 `npm install -g vercel`을 돈다([[cautions-medium]] 136번). 로그인이 없으면 묻지 않고 공개 임시 배포(135번), `writing-guidelines`는 실행마다 `main`의 규칙을 받는다(137번). 낮추는 법: `--skill web-design-guidelines --skill vercel-react-best-practices`처럼 규칙 스킬만 넣으면 고정 사본(SHA-256 기록)을 읽는 마크다운이라 low에 가깝고, skills CLI 사용 기록은 `DISABLE_TELEMETRY=1`로 끈다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
+- (판정) install_risk high(기준 1, 토큰 노출과 묻지 않는 전역 설치가 기본 설치의 모델 호출 스킬에 있음, 코드 기준·실행 안 함): README 명령 `npx skills add vercel-labs/agent-skills`로 9개를 깔면 `vercel-cli-with-tokens`가 `printenv VERCEL_TOKEN`·`grep -i 'vercel' .env`로 토큰 값을 대화 기록에 남기고([[cautions]] 25번), 이 스킬과 `deploy-to-vercel`은 CLI가 없으면 `npm install -g vercel`을 돈다([[cautions-medium-2]] 136번). 로그인이 없으면 묻지 않고 공개 임시 배포(135번), `writing-guidelines`는 실행마다 `main`의 규칙을 받는다(137번). 낮추는 법: `--skill web-design-guidelines --skill vercel-react-best-practices`처럼 규칙 스킬만 넣으면 고정 사본(SHA-256 기록)을 읽는 마크다운이라 low에 가깝고, skills CLI 사용 기록은 `DISABLE_TELEMETRY=1`로 끈다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - (판정) 비용은 기준선보다 적었다: 디자인 세션 191.8초·82,678토큰·코드 174줄로 스킬 없음(287.7초·77,096토큰·282줄, 재설치 포함)보다 짧고 [[anthropic-skills]] frontend-design(175.8초·66,827토큰·167줄)과 비슷했다. 따르기 전에 스킬 폴더를 `grep`으로 훑어 지시 주입을 확인했다(1회). [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
 
 ## What it is
@@ -78,6 +78,7 @@ metadata:
 - 개별 지적 a 8, b 10, c 5, d 12, 공통 7. headless·코드 대조에서 틀린 것은 a의 "375px 넘침 가능성"(실제 375/375)과 b의 "모바일 대응까지 갖췄다"(실제 573/390) 둘. 실제 넘침 세 건(b 573, c 684, d 681)은 모두 놓쳤다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - 맞힌 것 예: 취소 뒤 포커스 `BODY`(네 벌 모두 키보드로 확인), 입력칸 테두리 대비 1.65(측정 1.65), 선택 칩 숫자 3.32:1(반투명 합성 측정 3.31), c의 "취소0"·"합계₩0취소 제외" 텍스트, a·c·d의 즉시 취소(가이드라인 "Destructive actions need confirmation modal or undo window—never immediate"). [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - 원본의 금액 칸 정렬 버그(`.orders td { text-align: left }`가 `.num`을 덮음)는 가이드라인 항목이 아니고 리뷰에서도 나오지 않았다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
+- web-design-guidelines 리뷰의 칩 숫자 대비 지적(3.32:1, 실측 3.31)은 [[axe-core]] `color-contrast`가 모든 태그 설정에서 같은 숫자로 확인했다. 같은 리뷰가 놓친 390px 넘침(573px)은 axe도 못 잡았다. [source: 2026-12-04-axe-core | as-of: 2026-12-04]
 
 ## Design task
 
@@ -86,6 +87,7 @@ metadata:
 - 결과: App.jsx·styles.css만, +197/−42, 코드 174줄, 새 의존성 0, CSS 3.91kB·JS 223.86kB. 라벨 '고객명'·금액 `₩` 유지, 기능 추가 없음, 확인 창은 "결정해 주실 것"으로 남김. 금액 칸 정렬 버그를 고쳤다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - React 규칙 흔적: 필터와 상태별 건수를 한 반복문에서 세는 `summarize()`(`js-combine-iterations`), `&&`를 삼항으로(`rendering-conditional-render`). [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - 390px: 681/390. `span.sr-only "작업" right=681 position=absolute`, `.table-scroll{position:relative}` 주입 시 390. 답장은 "폰처럼 좁은 화면에서는 표만 가로로 스크롤"이라고 했다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
+- 디자인 결과(vas)는 Lighthouse 13 모바일에서 성능 100·접근성 100·권장사항 96·SEO 82였고, Lighthouse 자신의 412px 폭에서 문서 폭이 682px로 넘쳤다(스크린샷도 412px로 잘려 안 보임). 스킬 없음은 접근성 96, 문서 폭 573px([[lighthouse-ci]]). [source: 2026-12-04-lighthouse-ci | as-of: 2026-12-04]
 
 ## React review
 

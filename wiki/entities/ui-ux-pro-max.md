@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, 디자인 시스템, 디자인 QA, 접근성]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-ui-ux-pro-max]
+  sources: [2026-12-04-ui-ux-pro-max, 2026-12-04-axe-core]
   goals: [ui-design]
   use_when: "스타일 이름과 「구조·동작은 그대로, 토큰만」을 정해 준 retheme 요청(구조를 지키고 팔레트·간격 토큰만 옮겼고 390px 넘침이 없었다). 리뷰 지적의 근거를 `--domain ux` 영어 짧은 질의로 찾을 때."
   avoid_when: "「보기 좋게」 같은 넓은 요청(UX 지침이 기능 요구로 바뀌어 같은 과제 다섯 세션 중 가장 큰 diff, 코드 452줄, 범위를 지키려면 anthropic-skills frontend-design). 관리자 화면에 생성기 추천을 그대로 쓸 때(네 번 모두 랜딩 패턴, IoT 색, 한글 없는 Fira). 한국어 질의(0건)."
@@ -37,8 +37,8 @@ metadata:
 - (판정) 넓은 요청에서는 범위가 가장 많이 늘었다: 같은 관리자 과제에서 세션은 생성기 추천을 버리고 접근성 규칙만 썼는데도 검색으로 받은 UX 지침(확인 창, 빈 결과, 정렬)이 기능 추가로 이어져 다섯 세션 중 가장 큰 diff(+517/−46, 코드 452줄, 파일 5개)를 냈고 모양은 스킬 없음과 닮았다. 기능을 덜 붙인 [[anthropic-skills]] frontend-design(167줄)과 반대쪽이다(1회). [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04] [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
 - (판정) 스타일과 범위를 정해 주면 쓸 만하다: README retheme 프롬프트에 `Data-Dense Dashboard`를 준 세션은 구조·동작을 두고 팔레트·2~32px 간격 토큰만 옮겼으며(App.jsx +23/−21) 390px 넘침이 없었고 원본 금액 정렬 버그도 고쳤다(1회). 첫 생성기 결과는 또 Glassmorphism·랜딩 패턴이라 질의를 좁혀야 했다. [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
 - (판정) 규칙 데이터는 확인을 대신하지 못한다: 지침에 "No horizontal scroll"과 표 처리 규칙이 있었는데도 넓은 요청 세션은 같은 `.sr-only` 390px 넘침(681)을 냈고 답장은 "375px에서 어떻게 보이는지 봐 주세요"로 넘겼다. [[impeccable]] 탐지기도 두 결과 모두 0건이었고, 넘침을 고친 것은 화면을 찍어 본 [[taste-skill]] 세션뿐이다. retheme 답장의 "행 36px"도 실측 45px였다(1회). [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04] [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
-- (판정) 관리자·한국어 화면에서 생성기는 빗나간다: 관리자 질의 네 번 모두 랜딩 패턴을 냈고 `admin dashboard`는 Smart Home/IoT로 묶여 어두운 Glassmorphism·Fira를 추천했으며 한국어 질의는 0건이다. 결과마다 Google Fonts `@import`가 붙으니 그대로 넣지 않는다([[cautions-low]] 299번)(1회). [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
-- (판정) install_risk medium(기준 2): 주 스킬의 `search.py`는 표준 라이브러리만 쓰고 네트워크가 없지만, npm CLI의 `uipro update`는 사람이 부르면 묻지 않고 `npm install -g`를 돌리고([[cautions-medium]] 139번), 함께 깔리는 `design` 스킬은 키가 있을 때 `~/.claude/.env` 등에서 이미지 API 키를 읽어 Gemini·Atlas Cloud·MuAPI·UberLLM으로 프롬프트를 보낸다(138번, 코드 기준). 키 파일이 스킬용 `.env`라 high의 다른 도구 키 차용으로는 보지 않았다(추정). 낮추는 법: skills CLI로 `--skill ui-ux-pro-max`만 프로젝트 범위에 넣고, `stack/` 예시의 `enableAllProjectMcpServers`·`@latest` MCP는 복사하지 않는다(298번). [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
+- (판정) 관리자·한국어 화면에서 생성기는 빗나간다: 관리자 질의 네 번 모두 랜딩 패턴을 냈고 `admin dashboard`는 Smart Home/IoT로 묶여 어두운 Glassmorphism·Fira를 추천했으며 한국어 질의는 0건이다. 결과마다 Google Fonts `@import`가 붙으니 그대로 넣지 않는다([[cautions-low-2]] 307번)(1회). [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
+- (판정) install_risk medium(기준 2): 주 스킬의 `search.py`는 표준 라이브러리만 쓰고 네트워크가 없지만, npm CLI의 `uipro update`는 사람이 부르면 묻지 않고 `npm install -g`를 돌리고([[cautions-medium-2]] 139번), 함께 깔리는 `design` 스킬은 키가 있을 때 `~/.claude/.env` 등에서 이미지 API 키를 읽어 Gemini·Atlas Cloud·MuAPI·UberLLM으로 프롬프트를 보낸다(138번, 코드 기준). 키 파일이 스킬용 `.env`라 high의 다른 도구 키 차용으로는 보지 않았다(추정). 낮추는 법: skills CLI로 `--skill ui-ux-pro-max`만 프로젝트 범위에 넣고, `stack/` 예시의 `enableAllProjectMcpServers`·`@latest` MCP는 복사하지 않는다(306번). [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
 - (판정) 같은 과제에서 무거운 편이다: 428.8초·131,086토큰·도구 22회로 스킬 없음(287.7초·77,096토큰, 재설치 포함)의 약 1.5배·1.7배이고, 지침 약 57KB와 검색 결과 약 28KB를 읽었다. 함께 깔린 6개 설명도 늘 맥락에 오른다(1회). [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
 
 ## What it is
@@ -87,6 +87,7 @@ metadata:
 - 숫자(스킬 없음 / frontend-design / ui-ux-pro-max): 추가 줄 322 / 187 / 517, 코드 282 / 167 / 452, 파일 4 / 2 / 5, 빌드 CSS 5.70 / 3.43 / 8.59 kB, 시간 287.7 / 175.8 / 428.8초, 도구 13 / 11 / 22회, 토큰 77,096 / 66,827 / 131,086, 390px 페이지 폭 573 / 684 / 681. 기준선 두 세션 시간에는 node_modules 재설치 구간(17.3초, 22.4초)이 들어 있다. [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
 - 행 높이(1280px): 원본 52px(버튼 없는 행 40), ui-ux-pro-max 69px, retheme 45px. [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
 - SKILL.md는 "does not … authorize unrelated changes"라고 하지만, 검색으로 받은 UX 지침(확인 창, 빈 결과, 정렬 표시)이 기능 추가로 이어졌다. 바뀐 동작은 답장에 "확인해 주셨으면 하는 동작 변경"으로 따로 적었다. [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
+- 결과의 상태 타일 버튼 5개가 [[axe-core]] `label-content-name-mismatch`(2.5.3)로 나왔다: 보이는 "전체"·"10"과 `aria-label="전체 10건"`. 음성 입력으로는 확인하지 않았다. [source: 2026-12-04-axe-core | as-of: 2026-12-04]
 
 ## Retheme prompt
 

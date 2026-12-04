@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, React, 코드 리뷰, 접근성, 개인정보]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-react-doctor]
+  sources: [2026-12-04-react-doctor, 2026-12-04-axe-core, 2026-12-04-lighthouse-ci]
   goals: [code-review, framework-skills]
   use_when: "에이전트가 쓴 React 코드에서 흔한 실수(effect로 파생 상태 복사, 의존성 누락, effect 안 fetch, 컴포넌트 안 컴포넌트, 인덱스 key)를 빠르게 거를 때(안티패턴 9개 중 7개, 86벌 36.4초). 감사와 실행을 나누고 싶을 때 improve-react(계획서를 스킬 없는 세션이 실행해 포커스·건수 알림이 실제로 고쳐짐)."
   avoid_when: "점수를 품질 지표로 쓰려 할 때(100점 결과가 91점 결과보다 키보드 접근성이 나빴고, 앱 코드 지적 19건 중 8건이 실제 문제 아님). 로직·CSS·레이아웃 버그 확인(QA 실험대 0/5, 390px 넘침 0/2)을 맡길 때. 사내 코드에 기본 옵션 그대로 돌릴 때(진단·SHA·저장소 이름이 점수 API로)."
@@ -38,7 +38,7 @@ metadata:
 - (판정) 점수를 목표로 삼지 않는다: `/doctor` 결과(100점)는 취소 뒤 포커스가 BODY였고 improve-react 계획 실행 결과(91점)는 TABLE이었다. 디자인 결과의 감점은 전부 `prefer-tag-over-role`인데 aria snapshot은 바꾸기 전후가 같았다(1회). [source: 2026-12-04-react-doctor | as-of: 2026-12-04]
 - (판정) 동작·레이아웃 확인은 대신하지 못한다: QA 실험대의 로직·CSS 버그와 포커스 0/5, 디자인 결과 두 벌의 390px 넘침 0/2였다. 같은 실험대에서 브라우저를 쓴 [[playwright-cli]] 기준선 세션은 5/5였으니, 브라우저 확인과 짝으로 쓴다. 정적으로 넘침을 놓친 점은 [[vercel-agent-skills]] web-design-guidelines 리뷰와 같다. [source: 2026-12-04-react-doctor | as-of: 2026-12-04] [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - (판정) 스킬 중에는 improve-react의 감사→계획서가 가장 쓸모 있었다: 스캐너 밖 접근성 문제 7건을 짚었고, 계획서만 받은 스킬 없는 세션이 그대로 실행해 headless로 확인한 수정이 나왔다(489.1초 + 210.7초, 1회). 더 싼 모델로 실행되는지는 보지 않았다. [source: 2026-12-04-react-doctor | as-of: 2026-12-04]
-- (판정) install_risk medium: 기본 실행이 진단·SHA·저장소 이름을 점수 API로, 의존성을 Socket.dev로, 실행 기록을 Axiom으로 보내지만 `--no-score --no-supply-chain`으로 모두 끌 수 있고 소스 본문은 보내지 않는다. `install --yes`는 프로젝트에 CI 워크플로·git 훅·devDependency를 넣고 Stop 훅은 경고 하나에도 종료를 막는다. 주의점 번호: [[cautions]] 27번(점수 API 전송, 주의점 등급은 high), [[cautions-medium]] 157번(`install --yes`), 158번(실행 때 받는 프롬프트), [[cautions-low]] 326번(0개 파일 100점), 327번(npx 캐시·`/tmp` 출력), 328번(라이선스). [source: 2026-12-04-react-doctor | as-of: 2026-12-04]
+- (판정) install_risk medium: 기본 실행이 진단·SHA·저장소 이름을 점수 API로, 의존성을 Socket.dev로, 실행 기록을 Axiom으로 보내지만 `--no-score --no-supply-chain`으로 모두 끌 수 있고 소스 본문은 보내지 않는다. `install --yes`는 프로젝트에 CI 워크플로·git 훅·devDependency를 넣고 Stop 훅은 경고 하나에도 종료를 막는다. 주의점 번호: [[cautions]] 27번(점수 API 전송, 주의점 등급은 high), [[cautions-medium-2]] 157번(`install --yes`), 158번(실행 때 받는 프롬프트), [[cautions-low-2]] 334번(0개 파일 100점), 335번(npx 캐시·`/tmp` 출력), 336번(라이선스). [source: 2026-12-04-react-doctor | as-of: 2026-12-04]
 
 ## What it is
 
@@ -82,6 +82,8 @@ metadata:
 - headless 확인: `<div role="search">`와 `<search>`의 aria snapshot이 둘 다 `- search "검색 조건":`. taste-skill의 `<dialog onClick>`은 Enter로 열리고 Esc로 닫힘. emilkowalski-skills의 effect fetch는 API를 500으로 바꾸자 "is not valid JSON" pageerror 4번(평소 0). [source: 2026-12-04-react-doctor | as-of: 2026-12-04]
 - 안티패턴 앱(9개): 7개를 12건으로 잡음(점수 58 Critical). 놓친 것: `find()`로 꺼낸 객체를 고치고 같은 배열을 `setOrders(orders)`(규칙 `no-mutate-then-set-or-return-same-reference`가 켜져 있는데 안 걸림), 사용자 입력 `dangerouslySetInnerHTML`(`dangerous-html-sink` 켜져 있는데 안 걸림, `no-danger`는 기본 off). [source: 2026-12-04-react-doctor | as-of: 2026-12-04]
 - nextjs-skills 앱: 버그 앱에서 하이드레이션 분기(error) 1/3(상세 화면 TypeError, Server Action 필드 이름 못 잡음), 무거운 앱에서 `no-full-lodash-import`·`no-moment` 2/3(xlsx 못 잡음), A 수정 결과의 `use(browser())` 뒤 `window` 읽기에 error(오탐). mattpocock-skills 시간대 버그 앱 0건. [source: 2026-12-04-react-doctor | as-of: 2026-12-04]
+- 같은 Fieldbook 코퍼스(React + Vite 61벌, 서로 다른 코드 29벌)에 [[axe-core]]를 돌리니 WCAG 태그 0건이 26벌이었다. 정적 분석과 런타임 규칙 엔진 모두 취소 뒤 포커스와 390px 넘침을 못 잡았다. [source: 2026-12-04-axe-core | as-of: 2026-12-04]
+- "점수를 목표로 삼지 않는다"와 같은 방향의 근거: Lighthouse 13 접근성 점수도 412px 넘침(684·682px) 화면에 100이었고, 가중치 0인 `td-has-header`는 점수에서 빠지면서 `lighthouse:recommended` 단언에서는 실패로 잡혀 점수와 단언이 엇갈렸다([[lighthouse-ci]]). [source: 2026-12-04-lighthouse-ci | as-of: 2026-12-04]
 
 ## Skill sessions
 

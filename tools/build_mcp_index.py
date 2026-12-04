@@ -8,7 +8,8 @@ Reads wiki/ only (never writes there). The index keeps what the server needs to 
   Current picture lines, section titles, absolute md and human-page URLs, and the verdict fields
   (metadata goals, use_when, avoid_when, install_risk, cost, and the ## Verdict lines), left out when empty.
 - articles (wiki/sources): title, date, tags, repo, summary, the three-line summary, section titles, URLs.
-- cautions (wiki/cautions*.md): rank number, severity, tool slugs, the line, source, as-of and file. Pattern lines too.
+- cautions (wiki/cautions*.md except cautions-history.md, medium and low possibly split by number range): rank number,
+  severity, tool slugs, the line, source, as-of and file. Pattern lines too.
 - guides (wiki/guides/<goal>.md, type: guide): recommended [[slug]] links from "Pick by situation" in order,
   links under "Avoid or be careful", the Current picture. Empty until the wiki adds guides.
 - goals: the goal slugs and their one-line meaning, read from _schema.md ("판정 칸").
@@ -273,13 +274,20 @@ def build_articles():
     return arts
 
 
+def caution_files():
+    """wiki/cautions*.md in rank order (cautions.md, cautions-medium*.md, cautions-low*.md), without cautions-history.md.
+    medium and low are split by number range when a file nears 100 KB (cautions-medium-2.md, cautions-low-2.md, ...)."""
+    def order(p):
+        sev = 0 if p.name == "cautions.md" else 1 if p.name.startswith("cautions-medium") else 2
+        part = re.search(r"-(\d+)\.md$", p.name)
+        return (sev, int(part.group(1)) if part else 1)
+    return sorted((p for p in W.glob("cautions*.md") if p.name != "cautions-history.md"), key=order)
+
+
 def build_cautions():
     out = []
-    files = [("cautions.md", None), ("cautions-medium.md", None), ("cautions-low.md", None)]
-    for name, _ in files:
-        p = W / name
-        if not p.exists():
-            continue
+    for p in caution_files():
+        name = p.name
         head, fenced = "", False
         for line in p.read_text(encoding="utf-8").splitlines():
             if FENCE.match(line):
@@ -331,12 +339,18 @@ def sub_lines(lines, name):
 NOT_TOOLS = {"cautions", "cautions-medium", "cautions-low", "cautions-history", "_index", "_index-by-source"}
 
 
+def not_tools():
+    """Links that are wiki files, not tools: the index files and every cautions*.md (split files included)."""
+    return NOT_TOOLS | {p.stem for p in W.glob("cautions*.md")}
+
+
 def build_guides():
     """wiki/guides/<goal>.md per _schema.md: Current picture, Pick by situation, Avoid or be careful, ..."""
     d = W / "guides"
     out = []
     if not d.is_dir():
         return out
+    NOT_TOOLS = not_tools()
     for p in sorted(d.glob("*.md")):
         meta, body = parse_front(p.read_text(encoding="utf-8"))
         if str(pick(meta, "type", "guide")) not in ("guide", ""):
@@ -344,7 +358,7 @@ def build_guides():
         pick_sec = section_lines(body, "Pick by situation")
         mainstream = sub_lines(pick_sec, "주류")
         tried = sub_lines(pick_sec, "Fieldbook")
-        unneeded = sub_lines(pick_sec, "이 목표엔")
+        unneeded = sub_lines(pick_sec, "이 목표엔") or sub_lines(pick_sec, "이 목표와 무관")
         picks_from = "\n".join(tried or pick_sec) or body
         unneeded_slugs = [x for x in dict.fromkeys(LINK.findall("\n".join(unneeded))) if x not in NOT_TOOLS]
         avoid = [x for x in dict.fromkeys(LINK.findall("\n".join(section_lines(body, "Avoid")))) if x not in NOT_TOOLS]
@@ -419,7 +433,7 @@ def main():
         "goals": build_goal_list(),
         "map": build_map(),
         "files": {"index": BASE + "wiki/_index.md", "skill": BASE + "wiki/SKILL.md", "llms": BASE + "llms.txt",
-                  "cautions": [BASE + f"wiki/{n}" for n in ("cautions.md", "cautions-medium.md", "cautions-low.md")]},
+                  "cautions": [BASE + f"wiki/{p.name}" for p in caution_files()]},
     }
     text = json.dumps(index, ensure_ascii=False, separators=(",", ":"))
     for m in re.finditer(r"(/Users/|/home/)[A-Za-z0-9._-]+/", text):

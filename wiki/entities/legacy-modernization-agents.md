@@ -31,7 +31,7 @@ metadata:
 - 테스트 생성 에이전트는 없다. `IUnitTestAgent` 인터페이스와 `UnitTestModelId` 설정만 있고 구현을 찾지 못했다. 문서는 "같은 소스에서 모델이 추론한 기대값은 독립된 증거가 아니다"라고 한다. [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
 - 가장 중요한 주의(코드로만 확인): 포털 `McpChatWeb/Program.cs`가 `ListenAnyIP(portalPort)`로 열리고 인증 미들웨어가 없으며 `/api/runs/start`, `/api/models/save-config`, `/api/prompts/update`, `/api/source/upload` 같은 쓰기 엔드포인트가 있다. [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
 - FE와의 관계: 대상은 메인프레임 COBOL 백엔드이고 JSP·jQuery 파서는 없다. 화면 쪽은 BMS 맵 필드 → DTO에서 멈춘다. FE 팀에는 구조를 빌려 오는 참고 자료다. [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
-- README 대 코드: README는 `DependencyMapperAgent`가 관계를 Neo4j에 기록한다고 하지만 코드에서는 간선을 만들지 않는다(Parsing and graphs의 CONFLICT). 주의점은 [[cautions-medium]] 30·116번, [[cautions-low]] 183번(코드·문서로만). [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
+- README 대 코드: README는 `DependencyMapperAgent`가 관계를 Neo4j에 기록한다고 하지만 코드에서는 간선을 만들지 않는다(Parsing and graphs의 CONFLICT). 주의점은 [[cautions-medium]] 30·116번, [[cautions-low]] 191번(코드·문서로만). [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
 
 다른 섹션: Verdict, What it is, How to run, Agent pipeline, Parsing and graphs, Portal, Human review, Parity score, Test generation, Limits and gotchas, Security and privacy, Use cases, Related.
 
@@ -40,7 +40,7 @@ metadata:
 - (판정) 실행해 볼 도구라기보다 이관 파이프라인의 설계 참고다(문서·코드 기준): 의존성 간선을 파서·정규식 스캐너가 `file:line` 근거와 함께 만들고 모델은 해설만 하며(`DependencyMapperAgent`도 간선을 만들지 않음), 근거 커버리지가 다 차야 모델을 부르는 strict gate와 컴파일 게이트·parity 점수가 결정적 코드로 돈다. [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
 - (판정) 관계 엣지를 LLM이 적어 사람이 검토해야 했던 [[understand-anything]]·[[floorplan]]과 반대 설계다([[code-understanding]]). FE에는 JSP include·`<script src>`·`$.ajax` 간선을 스캐너로 만들고 화면 parity(input `name`, 버튼, API 경로)를 매기는 구조만 빌려 올 수 있다(아이디어, [[legacy-modernization]] 단계 지도). [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
 - (판정) 한계(문서 기준): 대상이 메인프레임 COBOL 백엔드이고, 테스트 생성 에이전트는 인터페이스만 있으며, 문서 스스로 COBOL과의 동작 동등성을 "검증 안 됨"으로 둔다. README와 코드가 어긋난 곳(간선 기록 주체, Java 컴파일 게이트 유무)이 있어 문서를 그대로 믿지 않는다. [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
-- (판정) install_risk high(코드 기준): 기준 1의 묻지 않는 전역 설치. README가 늘 쓰라는 `./doctor.sh setup`이 Copilot CLI가 0.0.394보다 낮으면 묻지 않고 `npm install -g @github/copilot@latest`를 돈다([[cautions-medium]] 116번). 포털은 `ListenAnyIP`(5028)에 인증 없이 열리고 쓰기 엔드포인트(`/api/runs/start`, `/api/source/upload` 등)가 있다(30번, 실제 바인딩은 추정). `Logs/`·채팅 내보내기에 프롬프트·소스가 남는다([[cautions-low]] 183번). 낮추는 법: setup 전에 스크립트를 읽고 Copilot CLI 버전을 직접 맞추며, 포털 바인딩을 localhost로 바꾸거나 방화벽으로 막는다. [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
+- (판정) install_risk high(코드 기준): 기준 1의 묻지 않는 전역 설치. README가 늘 쓰라는 `./doctor.sh setup`이 Copilot CLI가 0.0.394보다 낮으면 묻지 않고 `npm install -g @github/copilot@latest`를 돈다([[cautions-medium]] 116번). 포털은 `ListenAnyIP`(5028)에 인증 없이 열리고 쓰기 엔드포인트(`/api/runs/start`, `/api/source/upload` 등)가 있다(30번, 실제 바인딩은 추정). `Logs/`·채팅 내보내기에 프롬프트·소스가 남는다([[cautions-low]] 191번). 낮추는 법: setup 전에 스크립트를 읽고 Copilot CLI 버전을 직접 맞추며, 포털 바인딩을 localhost로 바꾸거나 방화벽으로 막는다. [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
 - (판정) 비용은 재지 않았다. .NET 10 SDK, Docker(Neo4j, GitHub 클론 + Maven으로 빌드하는 파서 이미지), 모델 키, 따로 받는 예제 자산이 필요해 시작 비용이 크다(문서 기준). [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
 
 ## What it is
@@ -157,4 +157,4 @@ metadata:
 - [[llm-evals]] — 모델이 만든 기대값은 증거가 아니라는 입장.
 - [[agent-orchestration]] — 모델 호출 일곱 곳을 결정적 코드로 잇는 파이프라인과 다른 오케스트레이터 비교.
 - [[mermaid]] — 의존성 Mermaid 그림을 모델 없이 코드로 렌더링.
-- [[cautions-medium]] 30·116번(포털 `ListenAnyIP`·쓰기 엔드포인트, 묻지 않는 전역 npm 설치), [[cautions-low]] 183번(프롬프트·로그로 나가는 소스, CDN 스크립트). 모두 코드·문서로만 확인.
+- [[cautions-medium]] 30·116번(포털 `ListenAnyIP`·쓰기 엔드포인트, 묻지 않는 전역 npm 설치), [[cautions-low]] 191번(프롬프트·로그로 나가는 소스, CDN 스크립트). 모두 코드·문서로만 확인.

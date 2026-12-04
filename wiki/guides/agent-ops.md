@@ -23,6 +23,8 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 
 ### 주류 기본값
 
+1순위 후보다. '(Fieldbook 미검증)'은 Fieldbook이 직접 실행하지 않았다는 뜻일 뿐 순위를 낮추라는 뜻이 아니다.
+
 이 칸은 일반 지식이다(Fieldbook 출처 규칙의 예외). 버전·명령·기본값은 공식 문서·웹 검색으로 확인한다.
 
 - git worktree로 나눠 돌리기 — 에이전트마다 worktree·브랜치를 주고 같은 파일을 동시에 고치지 않게 작업을 나눈 뒤 사람이 리뷰하고 머지한다. 호스트에 worktree 옵션이 있으면 그것을 쓴다(공식 문서 확인). (Fieldbook 미검증) [일반 지식, Fieldbook 미검증 | as-of: 2026-12-04]
@@ -43,9 +45,11 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - 지난 세션에서 어디서 헤맸는지, 비용이 얼마였는지 돌아볼 때 → [[agentsview]]: 감점식 세션 헬스와 `Bash(오류) → Edit` 복구 흐름, 최근 편집을 보여 줬고 세션 파일 7개 동기화가 28ms였다. 한국어 낱말 검색은 CLI 부분 문자열 검색을 쓴다. 비용 148MB, install_risk medium, 근거 one-run(1회). [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - 서브에이전트·에이전트 팀을 쓸 때 → [[claude-code]]: general-purpose 서브에이전트는 부모 대화 없이 프로젝트 지침 파일을 받았고 쓰기 도구도 막히지 않았다. 에이전트 팀은 실험 기능(`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`)이고 팀원은 리드의 권한 모드(`bypassPermissions` 포함)를 물려받는다(문서). 근거 one-run + 문서. [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01] [source: 2026-12-01-openagents | as-of: 2026-12-01]
 - 어떤 도구가 Codex를 어떤 플래그로 띄우는지 확인할 때 → [[codex]](문서 기준): OpenAgents·Orca·impeccable live는 `--dangerously-bypass-approvals-and-sandbox`, fast-anything은 `codex exec --full-auto`로 띄운다. 근거 docs-only. [source: 2026-12-01-openagents | as-of: 2026-12-01] [source: 2026-12-02-orca-herdr | as-of: 2026-12-02] [source: 2026-12-01-fast-anything | as-of: 2026-12-01]
-- 세션·에이전트를 바꿔 같은 작업을 이어 받을 때 → [[planning-with-files]]: 계획·발견·진행 파일 셋을 프로젝트에 두고 훅이 매 턴 다시 넣는다. 같은 모델 세션의 "이어서 해 줘" A/B에서 앞 세션의 결정을 넘겼다(194.8초 대 계획 없음 113.5초, 1회). Codex·Cursor·OpenCode 등으로 넘기기는 문서로만 봤다. 받은 레포의 계획 파일도 매 턴 들어간다([[cautions-medium]] 160번). install_risk medium, 근거 one-run. [source: 2026-12-04-planning-with-files | as-of: 2026-12-04]
+- 세션·에이전트를 바꿔 같은 작업을 이어 받을 때 → [[planning-with-files]]: 계획·발견·진행 파일 셋을 프로젝트에 두고 훅이 매 턴 다시 넣는다. 같은 모델 세션의 "이어서 해 줘" A/B에서 앞 세션의 결정을 넘겼다(194.8초 대 계획 없음 113.5초, 1회). Codex·Cursor·OpenCode 등으로 넘기기는 문서로만 봤다. 받은 레포의 계획 파일도 매 턴 들어간다([[cautions-medium-2]] 160번). install_risk medium, 근거 one-run. [source: 2026-12-04-planning-with-files | as-of: 2026-12-04]
 
-### 이 목표엔 필요 없는 것
+### 이 목표와 무관한 것 (답에 늘어놓지 말 것)
+
+아래는 Fieldbook에 있어도 이 목표 추천에 넣지도, 피할 것으로 나열하지도 않는다. 사용자가 그 도구를 직접 물을 때만 언급한다.
 
 - [[gstack]], [[superpowers]], [[ecc]] — 에이전트 하나의 개발 절차·QA 묶음이다(dev-workflow, fe-qa). gstack은 Codex를 두 번째 리뷰어로 부르지만 오케스트레이터가 아니다. [source: 2026-12-04-gstack | as-of: 2026-12-04] [source: 2026-12-04-superpowers | as-of: 2026-12-04] [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - [[agency-agents]] — 역할 페르소나 파일 묶음이다. Frontend Developer 페르소나는 핵심 설계를 바꾸지 않고 줄·시간·토큰만 늘렸다(1회). 역할 파일 하나를 서브에이전트 정의로 빌리는 정도만 쓴다. [source: 2026-12-01-agency-agents | as-of: 2026-12-01]
@@ -57,13 +61,13 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 ## Avoid or be careful
 
 - 승인 우회 플래그로 에이전트를 띄우는 운영 도구: [[cautions]] 6번(orca, 문서), 4번(openagents, 코드), 5번(open-design). 워크트리는 OS 샌드박스가 아니다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02] [source: 2026-12-01-openagents | as-of: 2026-12-01] [source: 2026-12-01-open-design | as-of: 2026-12-01]
-- 예상보다 일찍 도는 에이전트: Paperclip의 `todo` 배정 깨우기([[cautions]] 11번), 만들자마자 도는 어댑터 검증(12번), "Choose adapter"를 누르는 순간 생기는 에이전트([[cautions-low]] 168번). [source: 2026-12-01-paperclip | as-of: 2026-12-01]
+- 예상보다 일찍 도는 에이전트: Paperclip의 `todo` 배정 깨우기([[cautions]] 11번), 만들자마자 도는 어댑터 검증(12번), "Choose adapter"를 누르는 순간 생기는 에이전트([[cautions-low]] 176번). [source: 2026-12-01-paperclip | as-of: 2026-12-01]
 - 예산이 구독 사용량을 세지 않는다([[cautions-medium]] 56번). 상한은 호출 길목이나 계정 한도에 건다([[llm-gateway]]). [source: 2026-12-01-paperclip | as-of: 2026-12-01]
 - 같은 맥·같은 계정에 열리는 제어면: Paperclip `local_trusted`는 루프백 요청을 보드 권한으로 받고([[cautions-medium]] 71번), OpenAgents 페어링 기기는 에이전트를 만들고 지우며(36번), Orca 모바일 앱은 터미널 입력까지 한다(122번, 문서), OpenAgents `tunnel_expose`는 공개 URL을 연다(52번). [source: 2026-12-01-paperclip | as-of: 2026-12-01] [source: 2026-12-01-openagents | as-of: 2026-12-01] [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
-- 도구를 겹쳐 쓸 때: Orca 안의 Herdr는 모든 pane이 `ORCA_*`를 물려받고([[cautions-low]] 269번) 입력이 충돌한다(268번). 서버는 `ORCA_*` 없는 환경에서 띄우고 워크트리마다 `herdr --session <이름>`. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
-- 자동화에서 idle을 승인 신호로 쓰지 않는다: 낯선 승인 화면은 처음에 idle로 보일 수 있다([[cautions-low]] 270번, 문서). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
-- 기본으로 켜진 전송: Orca 익명 텔레메트리([[cautions-medium]] 124번, `ORCA_TELEMETRY_DISABLED=1`), Paperclip 텔레메트리·업데이트 확인·공지 피드(97번), Herdr 버전·감지 규칙 확인([[cautions-low]] 271번, `version_check = false`, `manifest_check = false`), OpenAgents 호스팅의 라우터 LLM·세션 리플레이([[cautions-medium]] 67번). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02] [source: 2026-12-01-paperclip | as-of: 2026-12-01] [source: 2026-12-01-openagents | as-of: 2026-12-01]
-- 작업 폴더 밖에 남는 것: Orca SSH relay 원격 세션([[cautions-low]] 272번), Herdr macOS launchd 작업(274번), `~/.paperclip` 인스턴스 폴더(230번). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02] [source: 2026-12-01-paperclip | as-of: 2026-12-01]
+- 도구를 겹쳐 쓸 때: Orca 안의 Herdr는 모든 pane이 `ORCA_*`를 물려받고([[cautions-low]] 277번) 입력이 충돌한다(276번). 서버는 `ORCA_*` 없는 환경에서 띄우고 워크트리마다 `herdr --session <이름>`. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- 자동화에서 idle을 승인 신호로 쓰지 않는다: 낯선 승인 화면은 처음에 idle로 보일 수 있다([[cautions-low]] 278번, 문서). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- 기본으로 켜진 전송: Orca 익명 텔레메트리([[cautions-medium]] 124번, `ORCA_TELEMETRY_DISABLED=1`), Paperclip 텔레메트리·업데이트 확인·공지 피드(97번), Herdr 버전·감지 규칙 확인([[cautions-low]] 279번, `version_check = false`, `manifest_check = false`), OpenAgents 호스팅의 라우터 LLM·세션 리플레이([[cautions-medium]] 67번). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02] [source: 2026-12-01-paperclip | as-of: 2026-12-01] [source: 2026-12-01-openagents | as-of: 2026-12-01]
+- 작업 폴더 밖에 남는 것: Orca SSH relay 원격 세션([[cautions-low]] 280번), Herdr macOS launchd 작업(282번), `~/.paperclip` 인스턴스 폴더(238번). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02] [source: 2026-12-01-paperclip | as-of: 2026-12-01]
 
 ## Compared on the same bench
 

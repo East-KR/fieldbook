@@ -1,0 +1,8 @@
+Codex CLI에서 실제로 돌리지 않았다. `$skill-installer`가 에이전트 대화로 어떻게 동작하는지, `agents/openai.yaml`의 UI·MCP 의존성 선언이 Codex 앱에서 무엇을 바꾸는지, Codex가 같은 요청에 같은 스킬을 고르는지 확인하려면 Codex 로그인과 세션이 필요하다. [source: 2026-12-04-openai-skills]
+playwright-interactive는 Codex `js_repl`과 `--sandbox danger-full-access`가 필요해 돌리지 않았다. QA inventory·화면 QA 체크리스트가 QA 실험대에서 정답 밖 문제(예: 금액 정렬)를 더 찾는지는 모른다. [source: 2026-12-04-openai-skills]
+Figma 8개는 Figma 계정과 MCP 연결이 필요해 돌리지 않았다. figma-implement-design의 "1:1 visual parity"가 실제로 얼마나 맞는지 보려면 Figma 파일과 계정이 필요하다. [source: 2026-12-04-openai-skills]
+gh-fix-ci·gh-address-comments는 로그인된 gh와 실패한 PR(쓰기 가능한 저장소)이 필요해 돌리지 않았다. 계획 단계가 부르는 create-plan 스킬이 없을 때 어떻게 동작하는지 모른다. [source: 2026-12-04-openai-skills]
+vercel-deploy의 로그인 없는 대체 경로(codex-deploy-skills.vercel.sh)는 코드로만 봤다. 올라간 미리보기가 공개인지, claim 전 보존 기간이 얼마인지는 확인하지 않았다. [source: 2026-12-04-openai-skills]
+security-threat-model이 질문에 답하지 않으면(개발자가 거절) 가정만으로 어떤 문서를 쓰는지, 그리고 Trail of Bits 쪽 위협 모델 계열 도구와 비교하면 어떤지는 돌리지 않았다. [source: 2026-12-04-openai-skills]
+세 하위 세션은 각 1회, 동시 실행이었다. playwright 세션 비용(439.7초)이 다른 브라우저 스킬보다 큰 것이 반복되는지 모른다. [source: 2026-12-04-openai-skills]
+openai/plugins(후속)의 codex-security 플러그인 threat-model·security-scan 스킬이 이 레포의 스킬과 얼마나 다른지는 목록만 보고 읽지 않았다. [source: 2026-12-04-openai-skills]

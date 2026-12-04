@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, 접근성, 플랜 리뷰]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-addyosmani-agent-skills]
+  sources: [2026-12-04-addyosmani-agent-skills, 2026-12-04-axe-core]
   goals: [dev-workflow, fe-qa]
   use_when: "FE 화면 과제에서 오류·빈 상태·aria 연결·포커스 처리를 빠뜨리지 않게 하고 싶을 때(frontend-ui-engineering이 기준선이 놓친 취소 뒤 포커스를 넣음). 코드 전에 스펙·질문에서 멈추는 게이트(`/spec`)나 axe가 못 보는 접근성 흐름 감사가 필요할 때."
   avoid_when: "코드 양·토큰을 줄이려 할 때(추가 줄 63 → 138, 토큰 1.7배, 덜 짜게는 ponytail·karpathy-skills). 26개를 모두 깔아 TDD와 frontend-ui-engineering 지시가 부딪히게 두거나 한국어 과제로 라우팅 평가를 돌릴 때(Tier 2 점수 0)."
@@ -27,7 +27,7 @@ metadata:
 - headless 동작 확인 21줄 가운데 20줄이 기준선과 같았고, 다른 한 줄은 "주문 취소 뒤 포커스"(기준선 `<body>`, 스킬 세션 취소한 `<tr>`)였다. 새 의존성은 0개였다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 - 대가: 추가한 줄 과제 1 11 → 52, 과제 2 52 → 86, 세션 누적 토큰 56,550 → 97,748, 세션 누적 시간 109.7초 → 348.0초. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 - `/spec-driven-development`로 시킨 과제 1은 코드 없이 SPEC.md(130줄)와 질문 5개로 멈췄고(레거시 [조회] 버튼·기본 기간을 물음), 승인 뒤 `node --test` 테스트 13개를 먼저 쓰고 구현했다. 요청 밖 기능은 Out of Scope (Deferred)로 남겼다. 토큰 121,551, 세션 누적 시간 380.9초(기준선 과제 1은 28.6초). [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
-- `/accessibility-engineering` 감사는 axe-core 4.13.0이 위반 0건이던 기준선 화면에서 포커스 소실·뒤집힌 기간 무안내·건수 미알림·모달 설명 미연결 4건을 줄 번호와 WCAG 기준으로 찾았고, headless로 모두 확인됐다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
+- `/accessibility-engineering` 감사는 [[axe-core]] 4.13.0이 위반 0건이던 기준선 화면에서 포커스 소실·뒤집힌 기간 무안내·건수 미알림·모달 설명 미연결 4건을 줄 번호와 WCAG 기준으로 찾았고, headless로 모두 확인됐다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 - 주의(medium): `audit-a11y.sh`의 `npx --yes @axe-core/cli@4.13.0`은 `chromedriver: 'latest'`를, `npx --yes pa11y@9.1.1`은 puppeteer를 끌어와 설치 때 드라이버·Chrome을 받는다. `browser-testing-with-devtools`의 권장 설정 `chrome-devtools-mcp@latest --isolated`에는 headless·통계·CrUX 끄기가 없다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 - 설치 스크립트·텔레메트리 코드는 없고 훅은 플러그인에 연결돼 있지 않다(선택 훅은 사용자가 settings.json에 직접 넣음). [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 
@@ -39,7 +39,7 @@ metadata:
 - (판정) `/spec-driven-development`는 게이트를 지켰다: 코드 없이 SPEC.md 130줄과 질문 5개(레거시 [조회] 버튼·기본 기간 포함)에서 멈췄고, 승인 뒤 설치 없는 `node:test` 13개를 먼저 썼다(380.9초·121,551토큰, 1회). 과정을 늘리는 다른 둘 가운데 [[superpowers]](673.7초)보다 짧고 [[claude-plugins-official]] `/feature-dev`(342.6초, 문서 없음)와 비슷한 시간에 스펙 파일을 남겼다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-superpowers | as-of: 2026-12-04] [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
 - (판정) 접근성 감사에 맞다: axe-core 4.13.0 위반 0건인 기준선 화면에서 `/accessibility-engineering`이 흐름 문제 4건(취소 뒤 포커스, 뒤집힌 기간 무안내, 건수 미알림, 모달 설명 미연결)을 줄 번호·WCAG 기준과 함께 찾았고 headless로 모두 맞았다(187.3초, 1회). 같은 기준선에서 [[ponytail]] `/ponytail-review`는 포커스 1건을 찾았다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 - (판정) 한계: 스킬끼리 지시가 부딪혀(TDD의 실패 테스트부터, frontend-ui-engineering의 테스트 러너 설치 금지) 스킬 목록 세션은 테스트를 쓰지 않았고, 확인하지 않은 Tab 동작을 확인한 듯 답했다. `frontend-ui-engineering`의 `<dialog open>` 예시는 모달이 아니니 베끼지 않게 한다. 26개 전부보다 필요한 스킬만 고른다(1회). [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
-- (판정) install_risk medium: 설치 스크립트·텔레메트리가 없고 훅은 플러그인에 연결돼 있지 않지만, 모델이 고르는 `accessibility-engineering`의 `audit-a11y.sh`가 `npx --yes`로 axe CLI·pa11y를 받으며 `chromedriver: 'latest'`와 Chrome을 묻지 않고 내려받는다(npm 메타데이터 기준, 실행 안 함, [[cautions-medium]] 131번). `browser-testing-with-devtools`의 권장 MCP 설정은 `@latest`에 사용 통계가 켜진 기본값이다(문서 기준, 사용자가 MCP를 붙일 때만, [[cautions-medium]] 132번). 낮추는 법: axe-core를 Playwright 페이지에 주입하고, MCP는 버전을 고정해 `--headless --no-usage-statistics --no-performance-crux`를 붙인다. 교차 모델 리뷰는 사용자가 고를 때만 부르고([[cautions]] 22번의 [[gstack]]과 대비), 선택 훅 `simplify-ignore`([[cautions-low]] 281번)와 기여자용 행동 평가([[cautions-low]] 279번)는 따로 켤 때만이다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-gstack | as-of: 2026-12-04]
+- (판정) install_risk medium: 설치 스크립트·텔레메트리가 없고 훅은 플러그인에 연결돼 있지 않지만, 모델이 고르는 `accessibility-engineering`의 `audit-a11y.sh`가 `npx --yes`로 axe CLI·pa11y를 받으며 `chromedriver: 'latest'`와 Chrome을 묻지 않고 내려받는다(npm 메타데이터 기준, 실행 안 함, [[cautions-medium-2]] 131번). `browser-testing-with-devtools`의 권장 MCP 설정은 `@latest`에 사용 통계가 켜진 기본값이다(문서 기준, 사용자가 MCP를 붙일 때만, [[cautions-medium-2]] 132번). 낮추는 법: axe-core를 Playwright 페이지에 주입하고, MCP는 버전을 고정해 `--headless --no-usage-statistics --no-performance-crux`를 붙인다. 교차 모델 리뷰는 사용자가 고를 때만 부르고([[cautions]] 22번의 [[gstack]]과 대비), 선택 훅 `simplify-ignore`([[cautions-low-2]] 289번)와 기여자용 행동 평가([[cautions-low-2]] 287번)는 따로 켤 때만이다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-gstack | as-of: 2026-12-04]
 
 ## What it is
 
@@ -93,6 +93,7 @@ metadata:
 - axe-core 4.13.0(wcag2a~wcag22aa 태그, Playwright로 주입)은 기준선·스킬 세션 모두 페이지와 모달 열린 상태에서 `violations=0`이었다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 - 감사의 1~3번은 frontend-ui-engineering 세션이 처음부터 넣은 것과 겹쳤다. 4번과 행 버튼 이름은 그 세션도 하지 않았다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 - [[ponytail]] 원문의 `/ponytail-review`도 같은 기준선에서 포커스 소실을 찾았다. 이번 감사는 그 1건에 더해 3건을 더 짚었다(서로 다른 원문, 각 1회). [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
+- 감사가 찾은 4건(포커스, 뒤집힌 기간, 건수 알림, 모달 설명)은 [[axe-core]] 4.14.1의 모든 태그 설정에서도 0건이었고, 고친 app-b와 기준선의 axe 결과가 같았다. axe 숫자로는 이 감사의 효과가 보이지 않는다. [source: 2026-12-04-axe-core | as-of: 2026-12-04]
 
 ## Observed results
 

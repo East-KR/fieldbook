@@ -34,9 +34,9 @@ metadata:
 ## Verdict
 
 - (판정) 에이전트가 쓴 코드를 무엇으로 믿을지를 계약으로 푸는 방식을 체험하기에 맞다: 테스트 입력으로는 통과하는 `if first + visible > total` 오버플로까지 버그 5/5가 빌드 전에 막혔고, provider 동작을 바꾸면 lock·증거 불일치로 멈췄다(1회). [source: 2026-12-01-truss | as-of: 2026-12-01]
-- (판정) 사람이 볼 곳이 구현에서 계약으로 옮겨 갈 뿐 리뷰가 없어지지 않는다: 약한 계약은 틀린 구현도 통과시키고(문서 9장, [[cautions-low]] 174번), `verify` 보고서의 `premises`는 호출 쪽 책임으로 남는다(175번). (아이디어) TS 코드에서도 구현 전에 requires·ensures·effects·terminates를 먼저 리뷰하는 습관만 빌릴 수 있다([[code-review]]). [source: 2026-12-01-truss | as-of: 2026-12-01]
+- (판정) 사람이 볼 곳이 구현에서 계약으로 옮겨 갈 뿐 리뷰가 없어지지 않는다: 약한 계약은 틀린 구현도 통과시키고(문서 9장, [[cautions-low]] 182번), `verify` 보고서의 `premises`는 호출 쪽 책임으로 남는다(183번). (아이디어) TS 코드에서도 구현 전에 requires·ensures·effects·terminates를 먼저 리뷰하는 습관만 빌릴 수 있다([[code-review]]). [source: 2026-12-01-truss | as-of: 2026-12-01]
 - (판정) 실무 언어로는 이르다: 미리 빌드한 바이너리가 없고, 산술 실패 진단은 위치가 없거나(C0) 함수 이름 줄까지만(C2) 나오며, 기계어 검증은 정수 세 개를 받는 함수도 거부했다. `Math.min` 한 줄이 계약과 비교 순서 선택이 필요한 코드가 됐다. [source: 2026-12-01-truss | as-of: 2026-12-01]
-- (판정) install_risk low: 외부 크레이트 0개, `--offline --locked` 빌드, 원격 스크립트 없음이고 가짜 HOME이 비어 있어 폴더 밖에 남은 파일이 없었다(1회). 설치 위험에 해당하는 cautions 항목은 없고 [[cautions-low]] 174·175번은 결과를 읽는 법의 주의다. 공식 `tools/install-truss.sh <새 폴더>`는 실행하지 않았다(문서 기준). [source: 2026-12-01-truss | as-of: 2026-12-01]
+- (판정) install_risk low: 외부 크레이트 0개, `--offline --locked` 빌드, 원격 스크립트 없음이고 가짜 HOME이 비어 있어 폴더 밖에 남은 파일이 없었다(1회). 설치 위험에 해당하는 cautions 항목은 없고 [[cautions-low]] 182·183번은 결과를 읽는 법의 주의다. 공식 `tools/install-truss.sh <새 폴더>`는 실행하지 않았다(문서 기준). [source: 2026-12-01-truss | as-of: 2026-12-01]
 - (판정) 비용은 가볍다: cargo 빌드 한 번 23.5초로 C0를 만들고 작은 패키지 check는 0.02초 안팎이었다. 자체 호스팅 컴파일러 C1·C2는 같은 소스를 15초 안팎에 빌드해 C0(1.0초)보다 느렸다(1회). [source: 2026-12-01-truss | as-of: 2026-12-01]
 - (판정) 비교: [[fast-anything]]은 녹화한 실제 호출로 대조해 믿고, Truss는 계약으로 모든 입력에 대해 증명한다. 같은 실험대 비교는 없다. [source: 2026-12-01-truss | as-of: 2026-12-01]
 
@@ -132,4 +132,4 @@ metadata:
 - [[agents-md]] — 레포 루트에 `AGENTS.md`가 있다. [source: 2026-12-01-truss | as-of: 2026-12-01]
 - [[formal-verification]] — 아직 없는 노드. 계약·증명 기반 검증 개념. [source: 2026-12-01-truss | as-of: 2026-12-01]
 - [[code-review]], [[legacy-modernization]] [source: 2026-12-01-truss | as-of: 2026-12-01]
-- [[cautions-low]] 174·175번 — 약한 계약은 틀린 구현도 통과, 검증 보고서의 전제(`premises`).
+- [[cautions-low]] 182·183번 — 약한 계약은 틀린 구현도 통과, 검증 보고서의 전제(`premises`).

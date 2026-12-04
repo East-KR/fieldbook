@@ -38,7 +38,7 @@ metadata:
 - (판정) "답을 묻어 두는" 문제가 기준선에 없었다: Claude Opus 5.5 하위 세션은 스킬 없이도 다섯 답 모두 첫 줄에 답을 두고 인사·맺음말을 쓰지 않았다. 짧고 바로 답하는 것만 원하면 이 스킬로 얻을 게 적다(1회). [source: 2026-12-04-i-have-adhd | as-of: 2026-12-04]
 - (판정) 짧게 줄이는 스킬로는 [[caveman]]보다 안전했다: 같은 질문에서 caveman은 글자 수 −21%에 Q3의 "프록시는 dev 서버에서만" 경고를 잃었고, i-have-adhd는 −17%에 그런 누락이 없었다. 다만 i-have-adhd도 덤 정보(배송중 주문까지 취소되는 영향, 낙관적 업데이트 경고, CLI가 설정을 덮어쓴다는 점)는 스킬 없는 쪽보다 적었다(1회). [source: 2026-12-04-i-have-adhd | as-of: 2026-12-04]
 - (판정) [[karpathy-skills]]와는 겹치지 않는다: karpathy는 무엇을 하느냐(가정·범위·덜 짜기), i-have-adhd는 어떻게 말하느냐를 바꾼다. 함께 돌려 보지는 않았다. [source: 2026-12-04-i-have-adhd | as-of: 2026-12-04] [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
-- (판정) install_risk low: 설치 스크립트 없음, 훅은 표시 파일이 있을 때 SKILL.md를 읽어 출력만 하고 통신·쓰기가 없다. 피할 수 있는 위험은 에이전트에게 설치를 맡기는 README 안내와 AGENTS.md의 AI Agora 댓글 허용이다([[cautions-low]] 347번). [source: 2026-12-04-i-have-adhd | as-of: 2026-12-04]
+- (판정) install_risk low: 설치 스크립트 없음, 훅은 표시 파일이 있을 때 SKILL.md를 읽어 출력만 하고 통신·쓰기가 없다. 피할 수 있는 위험은 에이전트에게 설치를 맡기는 README 안내와 AGENTS.md의 AI Agora 댓글 허용이다([[cautions-low-2]] 355번). [source: 2026-12-04-i-have-adhd | as-of: 2026-12-04]
 - (판정) 근거 없는 원인 단정(레포 자체 평가의 partial-success 회귀)은 "콘솔 에러·배포 주소 없이 흰 화면 원인" 질문 1회에서 나오지 않았다. 반복하지 않아 회귀가 없다고는 말할 수 없다. [source: 2026-12-04-i-have-adhd | as-of: 2026-12-04]
 
 ## What it is

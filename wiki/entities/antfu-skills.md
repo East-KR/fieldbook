@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, 테스트, Vue]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-antfu-skills, 2026-12-04-skills-cli]
+  sources: [2026-12-04-antfu-skills, 2026-12-04-skills-cli, 2026-12-04-vitest]
   goals: [framework-skills, dev-workflow]
   use_when: "Vite 8·Vitest 5·Nitro v3·pnpm 12처럼 최신 메이저로 옮기는 Vue·Vite 프로젝트에서 바뀐 설정·API를 에이전트에 알려 줄 때(vitest v5 변경 목록은 5.1.2와 일치). 고정 버전 프로젝트의 의존성 올리기를 근거(changelog, 빌드 비교)와 함께 맡길 때(antfu-upgrade-deps)."
   avoid_when: "모델이 이미 아는 흔한 작업(Vitest 단위 테스트 작성)에 효과를 기대할 때: 스킬 없는 세션과 결과가 같았고 토큰만 21% 더 들었다. Nuxt 4·VitePress 1 같은 안정판 프로젝트에 nuxt·vitepress 스킬을 그대로 넣을 때: 미출시 Nuxt 5, VitePress 2 알파 기준이다."
@@ -37,7 +37,7 @@ metadata:
 - (판정) Nuxt 4·VitePress 1 프로젝트에는 nuxt·vitepress 스킬을 넣지 않는 편이 낫다. 미출시 Nuxt 5와 VitePress 2 알파 기준이다. [source: 2026-12-04-antfu-skills | as-of: 2026-12-04]
 - (판정) 목표 dev-workflow: antfu-upgrade-deps는 짧은 SKILL.md(5,481바이트)로 고정 버전 규칙, changelog 확인, dedupe, 검증 범위 밝히기를 지키게 했다(147.8초, 1회). 스킬 없는 비교는 하지 않아 기준선보다 낫다고 단정할 수는 없다. [source: 2026-12-04-antfu-skills | as-of: 2026-12-04]
 - (판정) Vue 컴포넌트 작업용 스킬 비교는 [[vue-skills]]를 본다. Anthony Fu의 스킬 팩 `@antfu/skills`도 Vue 스킬로 자기 vue 대신 vuejs-ai 쪽을 넣었다. [source: 2026-12-04-antfu-skills | as-of: 2026-12-04]
-- (판정) install_risk low: 설치는 프로젝트 안 Markdown 복사뿐이다. antfu-create-pr는 사용할 때 브랜치 푸시·PR 생성·CI 수정 푸시를 하고 업로드 스크립트가 `gh auth token`을 쓴다. 주의점은 [[cautions-low]] 307번(미출시 버전 기준 생성 스킬)·308번(PR 본문의 사용자 요청과 업로드 스크립트)·309번(`npx taze@latest`)·310번(레포 `prepare`, 포크해 고치는 사람만). [source: 2026-12-04-antfu-skills | as-of: 2026-12-04]
+- (판정) install_risk low: 설치는 프로젝트 안 Markdown 복사뿐이다. antfu-create-pr는 사용할 때 브랜치 푸시·PR 생성·CI 수정 푸시를 하고 업로드 스크립트가 `gh auth token`을 쓴다. 주의점은 [[cautions-low-2]] 315번(미출시 버전 기준 생성 스킬)·316번(PR 본문의 사용자 요청과 업로드 스크립트)·317번(`npx taze@latest`)·318번(레포 `prepare`, 포크해 고치는 사람만). [source: 2026-12-04-antfu-skills | as-of: 2026-12-04]
 
 ## What it is
 
@@ -106,3 +106,4 @@ metadata:
 ## Related
 
 - [[vue-skills]] (Vue 스킬 비교, 팩이 고른 vuejs-ai 스킬), [[mattpocock-skills]] (antfu-query 원본 grilling, 팩에 포함), [[vercel-agent-skills]] (web-design-guidelines 사본을 들고 있다가 지움), [[superpowers]] (TDD 순서 비교), [[ponytail]] (antfu-simplify와 겹치는 diff 줄이기), [[anthropic-skills]] (팩의 frontend-design), [[agent-skills]], [[claude-code]]. [source: 2026-12-04-antfu-skills | as-of: 2026-12-04]
+- [[vitest]] — 스킬 없는 세션 셋도 "Vitest로" 한 줄 요청에 같은 조합(jsdom + Testing Library + `vi.mock`)을 스스로 골랐다. 결과를 바꾼 것은 요청 문장(엣지 케이스)과 환경(jsdom 대 Browser Mode)이었다(각 1회). [source: 2026-12-04-vitest | as-of: 2026-12-04]

@@ -71,6 +71,6 @@ test("real wiki: goal words map to the schema's goal slugs", async () => {
   for (const g of fb.ix.goals) {
     const t = await fb.recommend({ goal: g.slug });
     assert.match(t, new RegExp(`목표: ${g.slug} `));
-    assert.match(t, /### Fieldbook에서 써 본 후보|Fieldbook에 없음/, g.slug);
+    assert.match(t, /### 2순위: Fieldbook에서 써 본 후보|Fieldbook에 없음/, g.slug);
   }
 });

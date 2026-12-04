@@ -38,7 +38,7 @@ metadata:
 - ThinkRail은 설계를 섹션별이 아니라 한꺼번에 승인하는 것을 알려진 한계로 적고, EGM `egm-draft`는 문서상 섹션마다 사람 확인을 받는다. [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 - diff 줄 코멘트를 구조화해 에이전트에게 보내는 기능은 Plannotator와 ThinkRail Review 탭이 비슷하다. ThinkRail은 Claude Code 플랜 모드를 쓰지 않아 Plannotator를 그대로 붙일 자리는 없다(원문 추정). [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 - addyosmani 게이트는 지켜졌다: `/spec-driven-development` + 기간 필터 과제에서 세션은 코드 없이 SPEC.md(130줄, 여섯 영역 + Success Criteria 11개 + Out of Scope (Deferred) + Open Questions 5개)를 쓰고 멈췄다. 승인 뒤 `tasks/plan.md`(`Source spec: SPEC.md`), `tasks/todo.md`를 만들고 `node --test` 13개를 먼저 썼다. 계획·작업 목록 검토는 한 번에 승인해 단계마다 멈추는 원래 흐름의 비용은 모른다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
-- Superpowers는 게이트를 스킬 문장(`<HARD-GATE>` 설계 문서 승인 전 구현 금지)과 대화로 둔다. 짧은 설계 → 계획(Global Constraints·Review Focus) → 실행 중 Ruling 원장. [[plannotator]](훅으로 막고 사람이 주석), [[elephant-goldfish-model]](맥락 없는 리뷰어)과 같은 자리를 다르게 채운다. 계획 실행 단계는 막혀도 묻지 않고 Ruling으로 진행하게 쓰여 있다([[cautions-low]] 280번). [source: 2026-12-04-superpowers | as-of: 2026-12-04]
+- Superpowers는 게이트를 스킬 문장(`<HARD-GATE>` 설계 문서 승인 전 구현 금지)과 대화로 둔다. 짧은 설계 → 계획(Global Constraints·Review Focus) → 실행 중 Ruling 원장. [[plannotator]](훅으로 막고 사람이 주석), [[elephant-goldfish-model]](맥락 없는 리뷰어)과 같은 자리를 다르게 채운다. 계획 실행 단계는 막혀도 묻지 않고 Ruling으로 진행하게 쓰여 있다([[cautions-low-2]] 288번). [source: 2026-12-04-superpowers | as-of: 2026-12-04]
 
 ## Spec documents
 
@@ -48,7 +48,7 @@ metadata:
 - 승인한 계획은 그대로 에이전트에게 돌아간다: Plannotator 승인 결정에는 사람이 본 계획 전문(`updatedInput.plan`)이 실린다. [source: 2026-12-01-plannotator | as-of: 2026-12-01]
 - [[superpowers]]: 설계 `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, 계획 `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`(머리에 Global Constraints와 Review Focus: 스펙이 말하지 않지만 사람을 물 만한 입력 5가지와 그 테스트), 실행 원장 `.superpowers/sdd/<plan>/progress.md`의 `Ruling: <결정> — <이유> — <틀리면 비용>`. [source: 2026-12-04-superpowers | as-of: 2026-12-04]
 - [[addyosmani-agent-skills]] 스펙 형식: 버전 붙은 제목(`# Spec: … — V1`), 목표·명령·구조·코드 스타일·테스트·경계 여섯 영역, 경계 3단(Always / Ask first / Never), 출시 뒤 변경은 원본을 고치지 않고 delta spec `SPEC-<change>.md`(`Status: proposed` → `implemented`). 여러 기능이 섞인 요청은 먼저 capability map(`spec/capability-map.md`). [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
-- [[mattpocock-skills]]: `/grill-me`는 결정 트리의 질문을 라운드마다 번호·추천 답과 함께 묻고(24개, 3라운드), `/to-spec`은 seam 1개를 확인받은 뒤 스펙(사용자 스토리 32개, 파일 경로·코드 없음)을, `/to-tickets`는 쪼갠 안을 확인받은 뒤 blocking edge가 적힌 티켓 4개를 로컬 마크다운 트래커(`.scratch/<feature>/`)에 썼다. GitHub·GitLab 트래커를 고르면 실제 저장소에 이슈를 올린다([[cautions-medium]] 125번). [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04]
+- [[mattpocock-skills]]: `/grill-me`는 결정 트리의 질문을 라운드마다 번호·추천 답과 함께 묻고(24개, 3라운드), `/to-spec`은 seam 1개를 확인받은 뒤 스펙(사용자 스토리 32개, 파일 경로·코드 없음)을, `/to-tickets`는 쪼갠 안을 확인받은 뒤 blocking edge가 적힌 티켓 4개를 로컬 마크다운 트래커(`.scratch/<feature>/`)에 썼다. GitHub·GitLab 트래커를 고르면 실제 저장소에 이슈를 올린다([[cautions-medium-2]] 125번). [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04]
 - 비용: 같은 과제 1을 스펙 없이 한 기준선은 28.6초·11줄, addyosmani `/spec`은 누적 380.9초·앱 32줄 + 테스트 75줄 + 문서 249줄, 토큰 121,551. Superpowers는 673.7초에 설계 54줄·계획 87줄·테스트 9개. mattpocock 흐름(다른 기능)은 약 794초에 마지막 컨텍스트 111,632토큰. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-superpowers | as-of: 2026-12-04] [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04]
 
 ## Reviewers

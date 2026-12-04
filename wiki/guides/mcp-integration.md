@@ -4,7 +4,7 @@ description: 코딩 에이전트에 사내 API·데이터·도구를 MCP로 붙�
 metadata:
   type: guide
   last_verified: 2026-12-04
-  sources: [2026-12-01-agentmemory, 2026-12-01-astryx, 2026-12-01-bifrost, 2026-12-01-chrome-devtools-mcp, 2026-12-01-craft-anything, 2026-12-01-ecc, 2026-12-01-fast-anything, 2026-12-01-headroom, 2026-12-01-knowledge-work-plugins, 2026-12-01-mastra, 2026-12-01-open-design, 2026-12-01-openagents, 2026-12-01-page-agent, 2026-12-01-pipelock, 2026-12-01-promptfoo, 2026-12-01-qmd, 2026-12-01-rea, 2026-12-02-code-mode, 2026-12-02-orca-herdr, 2026-12-02-skills-over-mcp, 2026-12-04-gstack, 2026-12-04-shadcn-skills, 2026-12-04-superpowers, 2026-12-04-nextjs-skills, 2026-12-04-angular-skills, 2026-12-04-expo-skills, 2026-12-04-playwright-cli, 2026-12-04-agent-browser, 2026-12-04-dev-browser]
+  sources: [2026-12-01-agentmemory, 2026-12-01-astryx, 2026-12-01-bifrost, 2026-12-01-chrome-devtools-mcp, 2026-12-01-craft-anything, 2026-12-01-ecc, 2026-12-01-fast-anything, 2026-12-01-headroom, 2026-12-01-knowledge-work-plugins, 2026-12-01-mastra, 2026-12-01-open-design, 2026-12-01-openagents, 2026-12-01-page-agent, 2026-12-01-pipelock, 2026-12-01-promptfoo, 2026-12-01-qmd, 2026-12-01-rea, 2026-12-02-code-mode, 2026-12-02-orca-herdr, 2026-12-02-skills-over-mcp, 2026-12-04-gstack, 2026-12-04-shadcn-skills, 2026-12-04-superpowers, 2026-12-04-nextjs-skills, 2026-12-04-angular-skills, 2026-12-04-expo-skills, 2026-12-04-playwright-cli, 2026-12-04-agent-browser, 2026-12-04-dev-browser, 2026-12-04-storybook, 2026-12-04-playwright-test]
 ---
 
 ## Current picture
@@ -23,6 +23,8 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 
 ### 주류 기본값
 
+1순위 후보다. '(Fieldbook 미검증)'은 Fieldbook이 직접 실행하지 않았다는 뜻일 뿐 순위를 낮추라는 뜻이 아니다.
+
 이 칸은 일반 지식이다(Fieldbook 출처 규칙의 예외). 버전·명령·기본값은 공식 문서·웹 검색으로 확인한다.
 
 - 벤더 공식 서버 먼저 — GitHub, Atlassian, Sentry, Notion처럼 벤더가 직접 내는 서버(대개 OAuth 원격 서버)가 있으면 그것을 쓰고, 커뮤니티 서버는 코드와 요구 권한을 읽은 뒤 버전을 고정한다. MCP 공식 레지스트리로 찾되 등재가 검증은 아니다. [[chrome-devtools-mcp]]는 Chrome DevTools 팀의 서버이고 Fieldbook 결과는 아래. [일반 지식 | as-of: 2026-12-04]
@@ -31,7 +33,7 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - 검사 도구 — MCP Inspector로 스키마·응답을 확인하고, 에이전트에 시킬 질문 몇 개로 정답률·호출 수·응답 크기를 잰다. Inspector는 최신 버전을 쓰고 인증을 끄는 옵션은 켜지 않는다. Fieldbook 결과는 아래. [일반 지식 | as-of: 2026-12-04]
 - 원격 서버 인증 규칙 — 스펙의 OAuth 기반 인가를 따른다: 보호 리소스 메타데이터를 내고, 받은 토큰의 audience(자기 서버 앞으로 발급됐는지)를 검증하고, 받은 토큰을 백엔드로 그대로 넘기는 토큰 패스스루는 하지 않는다(백엔드는 토큰 교환이나 별도 자격 증명으로 사용자 권한대로 부른다). scope는 읽기부터 최소로. 클라이언트 등록 방식(DCR, CIMD)과 최신 개정판의 바뀐 점은 공식 스펙으로 확인한다. stdio 서버는 자격 증명을 환경에서 읽는다. (Fieldbook 미검증) [일반 지식, Fieldbook 미검증 | as-of: 2026-12-04]
 - 등록 범위와 조직 통제 — 한 프로젝트만이면 local 범위, 팀 공유면 프로젝트 `.mcp.json`(토큰은 변수 참조로), 조직은 관리형 설정의 허용 서버 목록. 무인 실행(`-p`, CI)에서 프로젝트 서버가 승인 없이 뜨는지 확인한다. [[claude-code]] Fieldbook 결과는 아래. [일반 지식 | as-of: 2026-12-04]
-- MCP 대신 CLI + 스킬 — 혼자 쓰는 조회나 출력이 큰 작업은 CLI와 스킬로 충분할 때가 많다. 인증·감사를 한곳에서 관리해야 할 때 MCP 서버로 간다. (Fieldbook 미검증) [일반 지식, Fieldbook 미검증 | as-of: 2026-12-04]
+- MCP 대신 CLI + 스킬 — 혼자 쓰는 조회나 출력이 큰 작업은 CLI와 스킬로 충분할 때가 많다. 인증·감사를 한곳에서 관리해야 할 때 MCP 서버로 간다. Fieldbook 실측(각 1회): [[storybook]] 같은 새 화면 과제에서 같은 기능의 스킬(CLI)이 MCP보다 쌌고(142.4초·76,119토큰 대 197.3초·90,451토큰, 결과는 같은 4/4) 공식 문서도 스킬을 먼저 권한다. [[playwright-cli]]는 명령별 출력이 Playwright MCP와 같았고 차이는 도구 정의 4,589토큰이었다. [source: 2026-12-04-storybook | as-of: 2026-12-04] [source: 2026-12-04-playwright-cli | as-of: 2026-12-04]
 
 ### Fieldbook에서 써 본 것
 
@@ -44,10 +46,14 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - 이미 Bifrost를 팀 LLM 게이트웨이로 쓰는 경우에만 → [[bifrost]] `/mcp`: 가상 키가 허용한 도구만 `tools/list`에 냈고 나머지 호출은 거절했다. 하지만 MCP를 허용한 키의 요청에는 질문과 상관없이 도구 정의와 서버 `instructions`가 붙어(240/240) 모델 공급자로 갔다. install_risk high, 근거 one-run(1회). [source: 2026-12-01-bifrost | as-of: 2026-12-01]
 - 출처를 다 믿기 어려운 서드파티 stdio 서버를 시험할 때만 → [[pipelock]] `mcp proxy`: 영어 도구 설명 오염, 설명 변경(`definition-drift`), 인자 속 비밀값, 결과 속 인젝션을 잡았고 한국어 오염 설명과 이름을 아는 도구의 직접 호출은 통과했다. 기본 `tools=warn`이라 첫 목록의 오염 설명은 그대로 전달됐다. install_risk medium, 근거 one-run(가짜 서버, 1회). [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 - Claude Code에 등록할 때 → [[claude-code]](문서 기준): 한 프로젝트만이면 `claude mcp add --scope local`, `--scope project`는 `.mcp.json`을 저장소에 쓴다. [[craft-anything]]·[[rea]] setup은 사용자 범위(`~/.claude.json`)에 쓰니 `--dry-run`부터 본다. 근거 docs-only(setup은 dry-run만). [source: 2026-12-01-rea | as-of: 2026-12-01] [source: 2026-12-01-craft-anything | as-of: 2026-12-01]
-- 프레임워크가 dev 서버·CLI로 내는 MCP를 쓸 때 → [[mcp]]의 Framework dev servers and CLIs: Next.js 16.5 `next dev`의 `/_next/mcp`(도구 9개, `get_errors`는 브라우저 세션이 붙어야 값)는 스킬 없는 세션도 `AGENTS.md`를 따라 찾아 썼고, Angular `ng mcp`(도구 9개)는 `--read-only --local-only`로 띄우면 도구 5개만 남아 지침·프로젝트 정보에는 충분했다. Expo MCP는 계정이 필요해 문서로만 봤다. 인증 없는 `/_next/mcp`([[cautions-medium]] 144번), 질의를 Algolia로 보내는 `search_documentation`([[cautions-low]] 312번), `ng new --ai-config`의 버전 없는 `.mcp.json`(313번)을 조심한다. 근거 one-run. [source: 2026-12-04-nextjs-skills | as-of: 2026-12-04] [source: 2026-12-04-angular-skills | as-of: 2026-12-04] [source: 2026-12-04-expo-skills | as-of: 2026-12-04]
+- 프레임워크가 dev 서버·CLI로 내는 MCP를 쓸 때 → [[mcp]]의 Framework dev servers and CLIs: Next.js 16.5 `next dev`의 `/_next/mcp`(도구 9개, `get_errors`는 브라우저 세션이 붙어야 값)는 스킬 없는 세션도 `AGENTS.md`를 따라 찾아 썼고, Angular `ng mcp`(도구 9개)는 `--read-only --local-only`로 띄우면 도구 5개만 남아 지침·프로젝트 정보에는 충분했다. Expo MCP는 계정이 필요해 문서로만 봤다. 인증 없는 `/_next/mcp`([[cautions-medium-2]] 144번), 질의를 Algolia로 보내는 `search_documentation`([[cautions-low-2]] 320번), `ng new --ai-config`의 버전 없는 `.mcp.json`(321번)을 조심한다. 근거 one-run. [source: 2026-12-04-nextjs-skills | as-of: 2026-12-04] [source: 2026-12-04-angular-skills | as-of: 2026-12-04] [source: 2026-12-04-expo-skills | as-of: 2026-12-04]
 - 브라우저 조작을 MCP로 줄지 CLI + 스킬로 줄지 정할 때 → [[mcp]]의 Browser automation servers vs CLIs: Playwright MCP 기본 도구 25개 정의가 4,589토큰이고, 같은 모달 확인 10단계의 출력은 [[playwright-cli]] 3,296토큰 대 MCP 3,262토큰으로 같았다. 차이는 정의를 매 세션 싣는 몫뿐이었고 실제 QA 세션 토큰은 스크립트 기준선과 CLI가 비슷했다. [[agent-browser]] `mcp`는 기본 33개(all 64), [[dev-browser]] `mcp`는 스크립트 한 덩어리를 받는 도구 5개다(모델이 호출마다 `connect`를 고를 수 있어 [[cautions]] 26번). 근거 one-run. [source: 2026-12-04-playwright-cli | as-of: 2026-12-04] [source: 2026-12-04-agent-browser | as-of: 2026-12-04] [source: 2026-12-04-dev-browser | as-of: 2026-12-04]
+- 컴포넌트 문서·스토리·테스트를 MCP로 줄 때 → [[storybook]] `@storybook/addon-mcp`: 개발 서버 `/mcp`에 도구 8개(docs·stories·test·review)를 내놓고 `initialize`의 `instructions`로 작업 절차를 주며, 단계마다 셸 명령(`npx storybook skills <id> --mcp`)을 읽게 하는 혼합형이다. 도구 설명 19,707바이트, 개발 서버 필수. 같은 과제에서 같은 기능의 스킬 쪽이 토큰·시간이 적었다(셸 다리로 실제 `/mcp`를 부른 흉내 세션, 1회). install_risk medium(텔레메트리 기본 켜짐), 근거 one-run. [source: 2026-12-04-storybook | as-of: 2026-12-04]
+- 테스트 러너를 에이전트에게 MCP로 줄 때 → [[playwright-test]] `playwright run-test-mcp-server`(init-agents가 `.mcp.json`에 넣음): 브라우저 도구에 planner·generator·`test_run`·`test_debug`를 더해 도구 92개 14,407토큰을 내고 `--port`로 Streamable HTTP(`/mcp`)와 SSE를 연다. 테스트 에이전트 흐름은 generator까지 4/4였지만 healer가 실패를 건너뛰기로 바꿔 0/4였다(HTTP + CLI 다리, 1회). Playwright MCP(`@playwright/mcp` 0.0.86)는 도구 목록·기본값만 봤다(25개 4,640토큰). install_risk medium, 근거 one-run. [source: 2026-12-04-playwright-test | as-of: 2026-12-04]
 
-### 이 목표엔 필요 없는 것
+### 이 목표와 무관한 것 (답에 늘어놓지 말 것)
+
+아래는 Fieldbook에 있어도 이 목표 추천에 넣지도, 피할 것으로 나열하지도 않는다. 사용자가 그 도구를 직접 물을 때만 언급한다.
 
 - [[agentshield]] — MCP 설정 문자열을 정적으로 훑는 검사기다(agent-safety). 서버를 만들거나 연결하는 도구가 아니고 `@latest` 패키지도 놓쳤다. guides/agent-safety.md. [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - [[page-agent]] — MCP 없이 페이지 안에서 OpenAI 호환 API를 직접 부르는 도우미다(llm-app). [source: 2026-12-01-page-agent | as-of: 2026-12-01]
@@ -67,6 +73,8 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - 서버 스킬: 지침을 서버가 언제든 바꾼다([[cautions-medium]] 38번), digest 검증은 보안 경계가 아니다(39번). [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
 - 사용자 범위에 등록하는 setup: craft-anything·rea·open-design([[cautions-medium]] 101·102·103번). dry-run과 가짜 HOME으로 먼저 본다. [source: 2026-12-01-craft-anything | as-of: 2026-12-01] [source: 2026-12-01-rea | as-of: 2026-12-01]
 - 도구 정의 토큰 수치를 "매 세션 이만큼"으로 옮기지 않는다: 2026-12-01~02 측정이고 2026-12-04 Fieldbook 평가에서 지연 로딩하는 지금 호스트 동작과 어긋난다고 지적됐다. [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01] [source: 2026-12-02-code-mode | as-of: 2026-12-02]
+- 브라우저·테스트 MCP의 기본값: init-agents의 `.mcp.json`은 `--headless` 없이 테스트 러너 MCP를 띄워 `CI`가 없으면 보이는 창이 뜨고, Playwright MCP는 설치된 Chrome 채널·로그인이 남는 디스크 프로필이 기본이다([[cautions-low-2]] 370번, `--headless`, `--isolated`). 테스트 러너 MCP 세션은 프로젝트에 `.playwright-mcp/`를 남긴다(371번). [source: 2026-12-04-playwright-test | as-of: 2026-12-04]
+- [[storybook]] MCP는 개발 서버에 붙어 돌고, 개발 서버가 떠 있는 동안 `~/.storybook/instances/<uuid>.json`에 접속 토큰이 남으며([[cautions-low-2]] 362번) MCP `test-run`이 띄운 Vitest가 포트 23315를 잡아 다른 프로젝트 테스트를 막았다(361번). [source: 2026-12-04-storybook | as-of: 2026-12-04]
 
 ## Compared on the same bench
 
@@ -78,4 +86,4 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - OpenAPI → MCP 변환기(FastMCP 등)와 SDK 생성기의 MCP 출력을 써 보지 않았다. 일반 지식·웹 검색으로 보완한다.
 - GitHub·Atlassian 같은 벤더 공식 원격 서버, MCP 레지스트리, MCP 게이트웨이 제품을 비교하지 않았다. 일반 지식·웹 검색으로 보완한다.
 - 원격 서버의 OAuth 흐름, 토큰 패스스루 금지, audience 검증, 토큰 교환을 실험하지 않았다. 모든 서버를 로컬·루프백에서만 띄웠다. 일반 지식·웹 검색으로 보완한다.
-- 서버를 실제 Claude Code·Codex에 등록해 도구 선택 정확도와 세션 비용을 잰 적이 없다. Python SDK·FastMCP도 쓰지 않았다. 일반 지식·웹 검색으로 보완한다.
+- 서버를 실제 Claude Code·Codex에 등록해 도구 선택 정확도와 세션 비용을 잰 적이 없다(흉내 세션이 셸·HTTP 다리로 Storybook MCP와 Playwright 테스트 러너 MCP를 부른 비교만 1회씩 있다). Python SDK·FastMCP도 쓰지 않았다. 일반 지식·웹 검색으로 보완한다.
