@@ -10,7 +10,7 @@ Fieldbook은 도구마다 직접 설치·실행한 결과를 사람용 글과 LL
 ## 어디서 읽나
 
 1. MCP가 연결돼 있으면(이 플러그인의 `fieldbook` 서버) 그 도구로 읽는다. `recommend(goal, constraints)`는 목표(예: "FE 화면 검증", "토큰 비용 줄이기")에 맞는 후보를 주의점·비용과 함께, `search(query)`는 노드·글·주의점을 순위대로, `show(slug, section)`은 노드의 Current picture·Verdict나 한 섹션을, `cautions(slug_or_topic)`은 주의점을, `list(type, tag, goal)`은 목록을 돌려준다. 결과의 링크는 모두 절대 주소다.
-2. 아니면 웹에서 읽는다. 시작점은 `https://east-kr.github.io/fieldbook/llms.txt`.
+2. 아니면 웹에서 읽는다. 시작점은 `https://fieldbook-wiki.pages.dev/llms.txt`.
    - 읽는 법: `wiki/SKILL.md`
    - 목록과 "Where to start": `wiki/_index.md`
    - 도구·개념 노드: `wiki/entities/<slug>.md` (예: `mcp`, `agent-skills`, `claude-code`, `chrome-devtools-mcp`)

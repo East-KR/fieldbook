@@ -5,7 +5,7 @@ aliases: ["Fieldbook", "fieldbook", "East-KR/fieldbook", "Fieldbook 위키", "Fi
 metadata:
   type: architecture
   repo: East-KR/fieldbook
-  homepage: https://east-kr.github.io/fieldbook/
+  homepage: https://fieldbook-wiki.pages.dev/
   license: CC-BY-4.0
   tags: [AI, LLM 평가, MCP, 지식 위키]
   status: tried

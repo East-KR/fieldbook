@@ -21,7 +21,7 @@ import argparse, json, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 W = ROOT / "wiki"
-BASE = "https://east-kr.github.io/fieldbook/"
+BASE = "https://fieldbook-wiki.pages.dev/"
 VERSION = 1
 CP_CAP = 8000  # bytes of Current picture kept per node; the rest is fetched from Pages on show()
 OPTIONAL = ("repo", "home", "license", "goals", "use_when", "avoid_when", "install_risk", "cost", "verdict")

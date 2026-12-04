@@ -2,8 +2,8 @@
 
 직접 써 보고 정리하는 AI·FE 개발 도구 노트예요. 오픈소스 레포, MCP 서버, 에이전트 스킬, 프로토콜, 개념(예: Code Mode), 아키텍처를 다뤄요. 같은 내용을 두 가지 형태로 둬요.
 
-- 사람이 읽는 글: `site/` (블로그 형식 HTML, 라이트 테마) → https://east-kr.github.io/fieldbook/
-- LLM이 읽는 지식 위키: `wiki/` ([knowledge-wiki](https://github.com/anthropics/claude-quickstarts/tree/main/managed-agents/knowledge-wiki)의 Agent Knowledge format) → https://east-kr.github.io/fieldbook/llms.txt
+- 사람이 읽는 글: `site/` (블로그 형식 HTML, 라이트 테마) → https://fieldbook-wiki.pages.dev/
+- LLM이 읽는 지식 위키: `wiki/` ([knowledge-wiki](https://github.com/anthropics/claude-quickstarts/tree/main/managed-agents/knowledge-wiki)의 Agent Knowledge format) → https://fieldbook-wiki.pages.dev/llms.txt
 
 ## 에이전트에 붙이기
 
@@ -26,13 +26,13 @@ Claude Code 플러그인(스킬 + MCP 서버를 한 번에, Claude Code 2.1.275 
 npx skills add East-KR/fieldbook --skill fieldbook
 ```
 
-MCP만 (Fieldbook 전용 서버, Cloudflare Workers. 가입·키 불필요):
+MCP만 (Fieldbook 전용 서버, 사이트와 같은 Cloudflare Pages의 `/mcp`. 가입·키 불필요):
 
 ```
-claude mcp add --transport http fieldbook https://fieldbook-mcp.fieldbook-mcp.workers.dev/mcp
+claude mcp add --transport http fieldbook https://fieldbook-wiki.pages.dev/mcp
 ```
 
-다른 MCP 클라이언트는 `https://fieldbook-mcp.fieldbook-mcp.workers.dev/mcp`을 원격(HTTP) 서버로 추가하면 돼요. 도구는 `recommend`(목표에 맞는 후보와 주의점·비용), `search`, `show`, `cautions`, `list` 다섯 개예요. 서버 코드와 배포 방법은 `mcp/README.md`에 있어요.
+다른 MCP 클라이언트는 `https://fieldbook-wiki.pages.dev/mcp`을 원격(HTTP) 서버로 추가하면 돼요. 도구는 `recommend`(목표에 맞는 후보와 주의점·비용), `search`, `show`, `cautions`, `list` 다섯 개예요. 서버 코드와 배포 방법은 `mcp/README.md`에 있어요.
 
 파일을 직접 열어 보는 범용 서버가 필요하면 [GitMCP](https://github.com/idosal/git-mcp)의 `https://gitmcp.io/East-KR/fieldbook`도 쓸 수 있어요. 웹을 읽을 수 있는 LLM이라면 `llms.txt`부터 읽게 해도 돼요.
 
@@ -41,9 +41,11 @@ claude mcp add --transport http fieldbook https://fieldbook-mcp.fieldbook-mcp.wo
 ```
 README.md          이 파일
 LICENSE            CC BY 4.0
-index.html         GitHub Pages 시작 페이지 (site/로 이동)
+index.html         사이트 시작 페이지 (site/로 이동). 사이트는 Cloudflare Pages(https://fieldbook-wiki.pages.dev/)가 이 저장소를 그대로 배포해요
+functions/mcp.js   Cloudflare Pages Function: 같은 사이트의 /mcp에서 MCP 서버를 돌려요(mcp/core.js 사용)
+_headers           Cloudflare Pages 응답 헤더(.md는 text/markdown)
 plugins/fieldbook  Claude Code 플러그인: 스킬(skills/fieldbook) + MCP(.mcp.json)
-mcp/               Fieldbook 전용 MCP 서버(의존성 없는 JS, Cloudflare Workers·Vercel·stdio). 인덱스는 tools/build_mcp_index.py
+mcp/               Fieldbook 전용 MCP 서버 코어(의존성 없는 JS, Pages Function·Workers·Vercel·stdio 어댑터). 인덱스는 tools/build_mcp_index.py
 .claude-plugin/    플러그인 마켓 정보
 llms.txt           LLM 입구. 위키의 노드와 글 목록 (tools/build_llms.py가 생성)
 llms-full.txt      위키 전체를 한 파일로 (생성)

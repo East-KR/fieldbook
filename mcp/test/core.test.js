@@ -101,12 +101,12 @@ test("show: Current picture, sections, articles, aliases", async () => {
   assert.match(t, /^# gstack \(agent-skill\)/m);
   assert.match(t, /## Current picture/);
   assert.match(t, /다른 섹션: .*How to run/);
-  assert.match(t, /md: https:\/\/east-kr\.github\.io\/fieldbook\/wiki\/entities\/gstack\.md/);
+  assert.match(t, /md: https:\/\/fieldbook-wiki\.pages\.dev\/wiki\/entities\/gstack\.md/);
   assertLinksAbsolute(t);
   assert.match(await tool("show", { slug: "MCP" }), /^# mcp \(protocol\)/m);
   const art = await tool("show", { slug: "2026-12-04-gstack" });
   assert.match(art, /## 세 줄 요약/);
-  assert.match(art, /https:\/\/east-kr\.github\.io\/fieldbook\/site\/2026-12-04-gstack\.html/);
+  assert.match(art, /https:\/\/fieldbook-wiki\.pages\.dev\/site\/2026-12-04-gstack\.html/);
   if (HAS_WIKI) {
     const sec = await tool("show", { slug: "gstack", section: "How to run" });
     assert.match(sec, /## How to run/);
