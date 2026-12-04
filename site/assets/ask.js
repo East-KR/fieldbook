@@ -320,10 +320,19 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
   }
   const add = (node) => { log.append(node); log.scrollTop = log.scrollHeight; return node; };
   const typing = (n) => { n.className = "fb-a wait fb-typing"; n.innerHTML = "<i></i><i></i><i></i>"; n.setAttribute("aria-label", "답을 쓰고 있어요"); return n; };
+  // 처음 보여 줄 질문: 글마다 준비한 질문(assets/ask-questions.json)이 있으면 그걸, 없으면 공통 질문을 쓴다.
+  let starters = null;
   function greet() {
     const chips = el("div", "fb-chips");
-    T.chips.forEach((q) => { const b = el("button", "", q); b.type = "button"; b.addEventListener("click", () => ask(q)); chips.append(b); });
-    add(chips);
+    const fill = (list) => { chips.textContent = ""; list.forEach((q) => { const b = el("button", "", q); b.type = "button"; b.addEventListener("click", () => ask(q)); chips.append(b); }); };
+    fill(starters || T.chips);
+    log.prepend(chips);
+    if (!SITE && !starters) {
+      fetch("assets/ask-questions.json").then((r) => (r.ok ? r.json() : {})).then((all) => {
+        const mine = (all && all[slug]) || [];
+        if (Array.isArray(mine) && mine.length) { starters = mine.slice(0, 4).map(String); if (chips.isConnected) fill(starters); }
+      }).catch(() => {});
+    }
   }
 
   // 답의 근거로 가는 링크. 글 페이지에서는 절 제목으로 전체 글의 h2·h3를 찾고, 목록 페이지에서는 글 주소를 건다.
