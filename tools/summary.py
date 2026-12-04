@@ -12,11 +12,16 @@ work/<이름>/summary.json을 HTML로 바꿔 site/<글>.html의 byline 바로 �
 summary.json 필드 (글자는 평문, `백틱`은 코드로 바뀜):
   oneliner   (필수) 이 도구가 무엇이고 써 보니 어땠는지 한두 문장
   verdict    (필수) {"kind": "try|cond|watch|skip", "label": "써 볼 만해요", "text": "왜 그런지 한두 문장"}
-  facts      (필수) [{"k": "실행", "v": "직접 실행"}, ...] 2~6개
+  facts      (쓰지 않음: 요약에 그리지 않는다)
   flow       {"title"?, "kind": "line|stack", "steps": [{"t": "제목", "d": "설명"}]} 3~5단계
+  story      (요약의 본문, 4~7블록) [{"h": "제목", "p": ["문단", ...], "fig": N 또는 [{"fig": N, "caption": ".."}],
+              "caption"?, "flow"?: {"kind"?, "steps": [..]}, "compare"?: {"a": .., "b": ..}, "numbers"?: {"items": [..]},
+              "points"?: ["..."], "code"?: "...", "after"?: ["그림 뒤 문단"]}]
+             요약 전체가 7~10분(3,500~5,000자)이 되게 한다. 블록마다 그림·흐름도·비교·숫자 중 하나는 넣는다.
   shots      {"title"?, "items": [{"fig": 전체 글의 N번째 그림(1부터), "caption": "..."}]} 1~3개
   numbers    {"title"?, "items": [{"n": "12,800 → 1,845", "unit": "토큰", "label": "..."}]} 2~4개
-  results    {"title"?, "ok": ["된 것"], "no": ["안 된 것·아쉬운 것"]}
+  results    {"title"?, "ok": ["된 것"], "no": ["안 된 것·아쉬운 것"], "ok_label"?, "no_label"?}
+             (문서로 정리한 글은 ok_label "좋은 점", no_label "아쉬운 점"처럼 실행을 뜻하지 않는 말로)
   compare    {"title"?, "a": {"name": "...", "items": [...]}, "b": {...}}
   fit        {"title"?, "yes": ["맞는 경우"], "no": ["안 맞는 경우"]}
   cautions   [{"level": "high|mid|low", "text": "..."}]
@@ -55,42 +60,84 @@ def ul(items, cls=""):
     return f"<ul{c}>" + "".join(f"<li>{inline(x)}</li>" for x in items) + "</ul>"
 
 
+def r_flow(f, default="어떻게 동작하나요", head=True):
+    o = [h(f.get("title") or default)] if head else []
+    kind = " stack" if f.get("kind") == "stack" else ""
+    o.append(f'<ol class="fs-flow{kind}">' + "".join(f'<li><b>{inline(s["t"])}</b><span>{inline(s.get("d", ""))}</span></li>' for s in f["steps"]) + "</ol>")
+    return o
+
+
+def r_shots(items, title=None):
+    o = [h(title)] if title else []
+    solo = ' class="solo"' if len(items) == 1 else ""
+    o.append('<div class="fs-shots">' + "".join(
+        f'<figure{solo} data-fb-shot="{int(x["fig"])}"><figcaption>{inline(x["caption"])}</figcaption></figure>' for x in items) + "</div>")
+    return o
+
+
+def r_numbers(n, default="숫자로 보면", head=True):
+    o = [h(n.get("title") or default)] if head else []
+    o.append('<div class="fs-nums">' + "".join(
+        f'<div class="fs-num"><strong>{inline(x["n"])}<em>{inline(x.get("unit", ""))}</em></strong><p>{inline(x["label"])}</p></div>' for x in n["items"]) + "</div>")
+    return o
+
+
+def r_compare(c, default="나란히 놓고 보면", head=True):
+    o = [h(c.get("title") or default)] if head else []
+    o.append('<div class="fs-compare">' + "".join(
+        f'<div><b class="fs-name">{inline(side["name"])}</b>{ul(side["items"])}</div>' for side in (c["a"], c["b"])) + "</div>")
+    return o
+
+
+def r_story(blocks):
+    """요약의 본문. 블록마다 제목, 문단, 그리고 그림(fig)·흐름도(flow)·비교(compare)·숫자(numbers)·목록(points)·코드(code)."""
+    o = []
+    for b in blocks:
+        o.append(h(b["h"]))
+        for p in b.get("p", []):
+            o.append(f"<p>{inline(p)}</p>")
+        if b.get("flow"):
+            o += r_flow(b["flow"], head=False)
+        if b.get("fig"):
+            figs = b["fig"] if isinstance(b["fig"], list) else [{"fig": b["fig"], "caption": b.get("caption", "")}]
+            o += r_shots(figs)
+        if b.get("compare"):
+            o += r_compare(b["compare"], head=False)
+        if b.get("numbers"):
+            o += r_numbers(b["numbers"], head=False)
+        if b.get("points"):
+            o.append(ul(b["points"], "fs-points"))
+        if b.get("code"):
+            o.append(f'<pre><code>{html.escape(b["code"])}</code></pre>')
+        for p in b.get("after", []):
+            o.append(f"<p>{inline(p)}</p>")
+    return o
+
+
 def render(d: dict) -> str:
     v = d["verdict"]
     o = ['<section class="fb-summary" id="summary" aria-label="요약">']
     o.append('<div class="fs-hero">')
     o.append(f'<p class="fs-one">{inline(d["oneliner"])}</p>')
     o.append(f'<div class="fs-verdict v-{v["kind"]}"><span class="fs-badge">{inline(v["label"])}</span><p>{inline(v["text"])}</p></div>')
-    o.append('<ul class="fs-facts">' + "".join(f'<li><b>{inline(f["k"])}</b>{inline(f["v"])}</li>' for f in d["facts"]) + "</ul>")
+    # facts 칩은 요약에 그리지 않는다. JSON에 있어도 무시한다.
     o.append("</div>")
     if d.get("flow"):
-        f = d["flow"]
-        o.append(h(f.get("title") or "어떻게 동작하나요"))
-        kind = " stack" if f.get("kind") == "stack" else ""
-        o.append(f'<ol class="fs-flow{kind}">' + "".join(f'<li><b>{inline(s["t"])}</b><span>{inline(s.get("d", ""))}</span></li>' for s in f["steps"]) + "</ol>")
+        o += r_flow(d["flow"])
+    if d.get("story"):
+        o += r_story(d["story"])
     if d.get("shots"):
-        s = d["shots"]
-        items = s["items"]
-        o.append(h(s.get("title") or "직접 돌려 본 화면"))
-        solo = " solo" if len(items) == 1 else ""
-        o.append('<div class="fs-shots">' + "".join(
-            f'<figure{solo and ' class="solo"'} data-fb-shot="{int(x["fig"])}"><figcaption>{inline(x["caption"])}</figcaption></figure>' for x in items) + "</div>")
+        o += r_shots(d["shots"]["items"], d["shots"].get("title") or "직접 돌려 본 화면")
     if d.get("numbers"):
-        n = d["numbers"]
-        o.append(h(n.get("title") or "숫자로 보면"))
-        o.append('<div class="fs-nums">' + "".join(
-            f'<div class="fs-num"><strong>{inline(x["n"])}<em>{inline(x.get("unit", ""))}</em></strong><p>{inline(x["label"])}</p></div>' for x in n["items"]) + "</div>")
+        o += r_numbers(d["numbers"])
     if d.get("results"):
         r = d["results"]
         o.append(h(r.get("title") or "써 보니"))
         o.append('<div class="fs-two">'
-                 f'<div class="ok"><b class="fs-name">된 것</b>{ul(r.get("ok", []))}</div>'
-                 f'<div class="no"><b class="fs-name">안 된 것 · 아쉬운 것</b>{ul(r.get("no", []))}</div></div>')
+                 f'<div class="ok"><b class="fs-name">{inline(r.get("ok_label") or "된 것")}</b>{ul(r.get("ok", []))}</div>'
+                 f'<div class="no"><b class="fs-name">{inline(r.get("no_label") or "안 된 것 · 아쉬운 것")}</b>{ul(r.get("no", []))}</div></div>')
     if d.get("compare"):
-        c = d["compare"]
-        o.append(h(c.get("title") or "나란히 놓고 보면"))
-        o.append('<div class="fs-compare">' + "".join(
-            f'<div><b class="fs-name">{inline(side["name"])}</b>{ul(side["items"])}</div>' for side in (c["a"], c["b"])) + "</div>")
+        o += r_compare(d["compare"])
     if d.get("fit"):
         f = d["fit"]
         o.append(h(f.get("title") or "누구에게 맞을까요"))
@@ -112,6 +159,17 @@ def render(d: dict) -> str:
     return "\n".join(o)
 
 
+def story_figs(d):
+    out = []
+    for b in d.get("story") or []:
+        f = b.get("fig")
+        if isinstance(f, list):
+            out += [int(x["fig"]) for x in f]
+        elif f:
+            out.append(int(f))
+    return out
+
+
 def figures(page: str) -> int:
     # 전체 글 안의 이미지 그림 수
     body = page.split('<div class="fb-detail">', 1)[-1]
@@ -120,19 +178,28 @@ def figures(page: str) -> int:
 
 def validate(d: dict, page: str) -> list[str]:
     errs = []
-    for k in ("oneliner", "verdict", "facts"):
+    for k in ("oneliner", "verdict"):
         if not d.get(k):
             errs.append(f"{k} 없음")
     if d.get("verdict") and d["verdict"].get("kind") not in KINDS:
         errs.append("verdict.kind는 try|cond|watch|skip")
-    if d.get("facts") and not 2 <= len(d["facts"]) <= 6:
-        errs.append("facts는 2~6개")
     if d.get("flow") and not 3 <= len(d["flow"].get("steps", [])) <= 5:
         errs.append("flow.steps는 3~5개")
     nfig = figures(page)
     for x in (d.get("shots") or {}).get("items", []):
         if not 1 <= int(x["fig"]) <= nfig:
             errs.append(f"shots.fig {x['fig']}: 전체 글 그림은 {nfig}개")
+    for n in story_figs(d):
+        if not 1 <= n <= nfig:
+            errs.append(f"story.fig {n}: 전체 글 그림은 {nfig}개")
+    for b in d.get("story") or []:
+        if b.get("flow") and not 2 <= len(b["flow"].get("steps", [])) <= 6:
+            errs.append("story.flow.steps는 2~6개")
+    chars = len(re.sub(r"\s+", "", plain(d)))
+    if d.get("story") and chars < 3000:
+        errs.append(f"요약이 짧다({chars}자). 7~10분 분량(3,500~5,000자)을 목표로 story를 채운다")
+    if chars > 5600:
+        errs.append(f"요약이 길다({chars}자). 5,000자 안팎으로 줄인다")
     for c in d.get("cautions") or []:
         if c.get("level") not in LEVELS:
             errs.append("cautions.level은 high|mid|low")
@@ -160,9 +227,22 @@ def apply(page: str, sec: str) -> str:
 
 def plain(d: dict) -> str:
     out = [d["oneliner"], d["verdict"]["label"] + ". " + d["verdict"]["text"]]
-    out += [f'{f["k"]}: {f["v"]}' for f in d["facts"]]
     for s in (d.get("flow") or {}).get("steps", []):
         out.append(f'{s["t"]}. {s.get("d", "")}')
+    for b in d.get("story") or []:
+        out.append(b["h"])
+        out += b.get("p", []) + b.get("after", []) + b.get("points", [])
+        if b.get("caption"):
+            out.append(b["caption"])
+        if isinstance(b.get("fig"), list):
+            out += [x["caption"] for x in b["fig"]]
+        for s in (b.get("flow") or {}).get("steps", []):
+            out.append(f'{s["t"]}. {s.get("d", "")}')
+        for x in (b.get("numbers") or {}).get("items", []):
+            out.append(f'{x["n"]} {x.get("unit", "")} {x["label"]}')
+        c = b.get("compare")
+        if c:
+            out += c["a"]["items"] + c["b"]["items"]
     for x in (d.get("shots") or {}).get("items", []):
         out.append(x["caption"])
     for x in (d.get("numbers") or {}).get("items", []):

@@ -1,0 +1,272 @@
+{
+ "oneliner": "OpenAI가 Codex용 공식 스킬 44개를 모아 둔 카탈로그예요. 지금은 deprecated지만 Claude Code에도 그대로 들어가서 스킬 셋을 직접 돌려 봤는데, 결과물을 바꾼 건 `security-threat-model` 하나였어요.",
+ "verdict": {
+  "kind": "cond",
+  "label": "조건부로 추천해요",
+  "text": "보안 위협 모델을 문서로 남겨야 하는 팀이라면 `security-threat-model` 하나를 프로젝트 범위로 넣어 볼 만해요. 브라우저 QA와 일반 보안 점검 스킬은 스킬 없는 세션과 같은 걸 찾았고, 새로 고른다면 openai/plugins를 먼저 보는 게 맞아요. 실험은 Codex가 아니라 Claude Code 방식을 흉내 낸 하위 세션으로 각 1회 했어요."
+ },
+ "flow": {
+  "title": "스킬이 에이전트에 들어가는 길",
+  "steps": [
+   {
+    "t": "카탈로그",
+    "d": "`skills/` 아래 `.system` 5개와 `.curated` 39개"
+   },
+   {
+    "t": "설치",
+    "d": "Codex는 `$skill-installer`, Claude Code는 skills CLI"
+   },
+   {
+    "t": "에이전트가 읽기",
+    "d": "요청에 맞는 SKILL.md와 참고 문서를 필요할 때 읽어요"
+   },
+   {
+    "t": "결과물",
+    "d": "스킬이 정한 절차와 형식대로 보고서를 써요"
+   }
+  ]
+ },
+ "story": [
+  {
+   "h": "왜 은퇴한 레포를 봤나",
+   "p": [
+    "Fieldbook에서는 Anthropic 예제 스킬 레포를 비롯해 여러 스킬 모음을 같은 예제 앱으로 돌려 봤는데, OpenAI 쪽 공식 카탈로그는 아직 빈자리였어요. Codex도 Claude Code와 같은 SKILL.md 형식, 곧 Agent Skills를 쓰니까 두 가지가 궁금했죠. Codex용으로 만든 스킬을 Claude Code에 넣어도 동작할까요? 넣으면 결과가 실제로 달라질까요?",
+    "레포는 2026-06-22부터 deprecated예요. README 맨 위에 \"This repository is deprecated.\"라고 적혀 있고 새 스킬은 openai/plugins를 보라고 안내해요. 그래도 Codex에 기본으로 깔리는 스킬이 어떤 모습인지는 알 수 있어서 FE 개발에 닿는 스킬 위주로 끝까지 봤어요."
+   ],
+   "numbers": {
+    "items": [
+     {
+      "n": "44",
+      "unit": "개",
+      "label": "스킬 수(.system 5 + .curated 39)"
+     },
+     {
+      "n": "29,317",
+      "unit": "별",
+      "label": "2026-12-04 기준, 포크 2,086"
+     },
+     {
+      "n": "62 / 541",
+      "unit": "개",
+      "label": "뒤를 이은 openai/plugins의 플러그인 / SKILL.md"
+     }
+    ]
+   }
+  },
+  {
+   "h": "무엇이 들어 있나",
+   "p": [
+    "스킬은 숨김 폴더 세 곳에 등급별로 나뉘어 있어요. 골라 까는 39개 가운데 절반쯤은 Figma, Notion, Linear, Sentry, 배포 서비스처럼 외부 서비스에 붙는 스킬이에요.",
+    "Anthropic 레포와 가장 다른 점은 44개 모두에 `agents/openai.yaml`이 있다는 거예요. 에이전트가 아니라 Codex 앱이 읽는 설정 파일인데, 화면에 보일 이름과 아이콘, 기본 프롬프트를 담고 17개 스킬은 필요한 MCP 서버까지 적어 둬요. 라이선스는 스킬마다 따로라서 Apache 2.0이 31개, MIT가 5개고 Figma 8개는 오픈소스가 아닌 \"Figma Developer Terms\"를 따라요."
+   ],
+   "flow": {
+    "kind": "stack",
+    "steps": [
+     {
+      "t": "`.system` 5개",
+      "d": "최신 Codex에 자동으로 깔려요. `skill-creator`, `skill-installer` 등"
+     },
+     {
+      "t": "`.curated` 39개",
+      "d": "`$skill-installer <이름>`으로 골라 까는 기본 목록"
+     },
+     {
+      "t": "`.experimental` 0개",
+      "d": "README에는 설치 예가 남아 있지만 폴더는 비어 있어요"
+     }
+    ]
+   },
+   "after": [
+    "훅이나 설치 스크립트, 텔레메트리 코드는 찾지 못했어요. 스크립트는 22개 스킬에 들어 있고 대부분 사용자가 해당 기능을 요청했을 때만 돌아요."
+   ]
+  },
+  {
+   "h": "Codex와 Claude Code에 넣어 보기",
+   "p": [
+    "Codex 쪽은 설치 스크립트만 꺼내 가짜 `CODEX_HOME`으로 돌렸는데 0.60초가 걸렸어요. Claude Code에는 skills CLI로 넣었고 1.96초였어요. 숨김 폴더 안에 있어도 잘 찾더라고요.",
+    "형식도 서로 통해요. Codex `skill-creator`에 든 `quick_validate.py`로 44개를 돌리니 모두 통과했거든요. 다만 본문까지 그대로 옮겨지지는 않아요. `$CODEX_HOME` 경로나 샌드박스 권한 상승, `js_repl` 같은 Codex 전용 기능을 전제로 쓰여 있어서예요."
+   ],
+   "code": "npx -y skills@1.9.1 add openai/skills --list\nnpx -y skills@1.9.1 add openai/skills --agent claude-code --skill 'playwright' -y",
+   "compare": {
+    "a": {
+     "name": "그대로 통하는 것",
+     "items": [
+      "SKILL.md 머리말 규칙(`name`, `description` 등)",
+      "skills CLI 설치, 스크립트 실행 권한 유지",
+      "`quick_validate.py` 형식 검사 44개 통과"
+     ]
+    },
+    "b": {
+     "name": "Claude Code에서 안 쓰이는 것",
+     "items": [
+      "`agents/openai.yaml`의 UI와 MCP 의존성",
+      "`$CODEX_HOME/skills/...` 경로와 샌드박스 용어",
+      "`js_repl`이 필요한 playwright-interactive"
+     ]
+    }
+   }
+  },
+  {
+   "h": "① playwright 스킬로 브라우저 QA",
+   "p": [
+    "실험은 Codex CLI 없이 했어요. 같은 모델(Claude Opus 5.5)의 새 하위 세션에게 세션 규칙과 설치된 스킬의 이름·설명, 요청 문장만 주고 스킬 본문은 필요할 때 직접 읽게 했죠. 그러니 실제 Claude Code 런타임과 같지 않고 Codex에서의 동작은 더더욱 아니에요.",
+    "첫 실험은 정답이 5개인 공통 QA 실험대예요. 세션은 SKILL.md의 `$CODEX_HOME` 경로가 프로젝트 밖이라는 걸 알아채고 프로젝트의 `.claude/skills/` 경로로 바꿔 썼어요. 그 뒤 playwright-cli 명령 12번으로 엉뚱한 주문이 취소되는 버그를 재현했고, 확인할 항목이 많은 부분은 직접 쓴 Playwright 스크립트로 넘어갔어요."
+   ],
+   "fig": 1,
+   "caption": "하위 세션이 playwright-cli로 직접 찍은 화면이에요. ORD-1003의 취소를 눌렀는데 모달에는 ORD-1001이 떠요.",
+   "numbers": {
+    "items": [
+     {
+      "n": "5/5",
+      "unit": "",
+      "label": "정답 5개를 원인 줄까지, 오탐 없음(1회)"
+     },
+     {
+      "n": "386.6 → 439.7",
+      "unit": "초",
+      "label": "기준선 → 이번 세션(각 1회, 동시 실행)"
+     },
+     {
+      "n": "103,420 → 116,251",
+      "unit": "토큰",
+      "label": "기준선 → 이번 세션(각 1회)"
+     }
+    ]
+   },
+   "after": [
+    "기준선과 다른 브라우저 스킬들도 모두 5/5였어요. 비용은 조금 더 들었지만 다른 두 세션과 동시에 돌았으니 이 정도로 순위를 매길 수는 없어요. 이 스킬이 바꾼 건 처음 몇 단계를 CLI 명령으로 밟은 일하는 방식뿐이에요."
+   ]
+  },
+  {
+   "h": "② security-threat-model은 먼저 물어봐요",
+   "p": [
+    "취약점 12개와 미끼 3개를 심어 둔 주문 조회 앱에 \"이 저장소의 위협 모델을 만들어 줘\"라고만 했어요. 이 스킬의 핵심은 12,642바이트짜리 참고 문서 `prompt-template.md`에 있는 출력 계약이에요. 절의 순서, 위협 표의 13개 열, `TM-001` 형식의 ID, Mermaid 문법 제한까지 정해 두고, 최종 보고서를 쓰기 전에 멈춰서 사용자 답을 기다리라고 하거든요.",
+    "세션은 실제로 그렇게 했어요. 코드를 다 읽고는 전제 5개와 질문 3개를 내놓고 멈췄죠. 제가 개발자 역할로 사내망 전용이고 role은 admin·cs·viewer 셋이라고 답하자 35,411바이트짜리 보고서가 나왔어요."
+   ],
+   "flow": {
+    "steps": [
+     {
+      "t": "첫 턴 133.0초",
+      "d": "코드를 읽고 네 가지를 직접 확인"
+     },
+     {
+      "t": "멈추고 질문",
+      "d": "전제 5개, 질문 3개"
+     },
+     {
+      "t": "개발자 답",
+      "d": "사내망 전용, role 셋, `TOKEN_SECRET` 미확인"
+     },
+     {
+      "t": "둘째 턴 279.3초",
+      "d": "위협 13개와 검토할 경로 14줄"
+     }
+    ]
+   },
+   "fig": 2,
+   "caption": "세션이 보고서에 넣은 Mermaid 다이어그램을 그대로 렌더했어요. 템플릿의 문법 제한을 지킨 덕분에 고치지 않아도 한 번에 그려졌어요.",
+   "after": [
+    "정답 12개는 모두 위협 표 어딘가에 들어 있었고 미끼 셋은 \"위협 아님\"으로 따로 적었어요. 버그 목록과 가장 달랐던 건 개발자 답이 우선순위를 바꿨다는 거예요. 사내망 전용이라고 하자 메모 XSS를 1순위로 올렸고, `TOKEN_SECRET`은 미확인이라고 했더니 TM-004를 \"high (미설정 확인 시 critical)\"로 조건부로 표시했어요."
+   ]
+  },
+  {
+   "h": "③ security-best-practices는 형식만 달랐어요",
+   "p": [
+    "같은 앱에 \"이 코드의 보안 문제를 찾아 보고해 줘\"라고 하자 세션은 `security-best-practices`를 골랐어요. 이 스킬은 프레임워크에 맞는 참고 문서를 \"ALL\" 읽으라고 해서, 세션은 Express, React, 일반 웹 프런트엔드 문서 세 개를 통째로 읽었어요.",
+    "찾은 것은 스킬 없는 세션과 같아요. 12개를 모두 찾았고 미끼에도 속지 않았어요. 달라진 건 형식이에요. 심각도별로 나눈 17건짜리 보고서 파일을 쓰고 \"한 항목씩 수정을 시작할까요?\"로 끝냈거든요. 대신 토큰은 1.75배였는데, 이 예제에서는 그 참고 문서가 새로운 발견으로 이어지지 않았어요."
+   ],
+   "numbers": {
+    "items": [
+     {
+      "n": "12/12",
+      "unit": "",
+      "label": "심은 취약점, 스킬 없는 세션도 12/12(각 1회)"
+     },
+     {
+      "n": "82,959 → 145,570",
+      "unit": "토큰",
+      "label": "스킬 없음 → 이번 세션, 1.75배(각 1회)"
+     },
+     {
+      "n": "229.0 → 256.1",
+      "unit": "초",
+      "label": "스킬 없음 → 이번 세션(각 1회)"
+     }
+    ]
+   }
+  },
+  {
+   "h": "Anthropic 예제 스킬과 나란히 보면",
+   "p": [
+    "둘 다 모델 회사가 보여 주는 견본이에요. 형식이 같아 서로의 에이전트에 넣기는 쉬웠고 차이는 본문이 어느 런타임을 가정하느냐에서 났어요."
+   ],
+   "compare": {
+    "a": {
+     "name": "openai/skills",
+     "items": [
+      "2026-06 deprecated, openai/plugins로 이전",
+      "44개, 별 29,317",
+      "외부 서비스 연동과 보안 스킬이 많음",
+      "skill-creator는 만들기·검증·`openai.yaml` 생성"
+     ]
+    },
+    "b": {
+     "name": "anthropics/skills",
+     "items": [
+      "활발히 갱신 중(분석 커밋 2026-12-01)",
+      "20개(19 + template), 별 204,032",
+      "문서와 창작·디자인, 개발 몇 개",
+      "skill-creator는 평가·벤치마크·뷰어까지"
+     ]
+    }
+   }
+  }
+ ],
+ "results": {
+  "ok": [
+   "skills CLI 한 줄로 Claude Code 프로젝트에 설치(1.96초)",
+   "playwright 스킬로 QA 실험대 5/5(1회)",
+   "위협 모델: 질문 후 위협 13개, Mermaid 다이어그램 한 번에 렌더(1회)",
+   "보안 점검 12/12, 심각도별 보고서 파일 17건(1회)"
+  ],
+  "no": [
+   "playwright와 security-best-practices는 기준선과 같은 결과에 토큰을 더 썼어요",
+   "README가 가리키는 `.experimental`과 `create-plan`은 이미 없어요",
+   "playwright-interactive는 `js_repl`이 없어 Claude Code에서 못 써요",
+   "Figma·GitHub 스킬은 계정이 필요해 문서와 코드로만 봤어요"
+  ]
+ },
+ "fit": {
+  "yes": [
+   "새 API나 관리자 화면을 내기 전에 위협 모델 문서가 필요한 팀",
+   "Claude Code와 Codex에 같은 스킬 폴더를 나눠 주려는 팀",
+   "`agents/openai.yaml`이나 `quick_validate.py`를 스킬 만들기 견본으로 보려는 경우"
+  ],
+  "no": [
+   "이미 Playwright를 쓰고 있어 브라우저 QA 결과가 달라지길 바라는 경우",
+   "갱신되는 카탈로그가 필요한 경우(openai/plugins를 먼저 보세요)"
+  ]
+ },
+ "cautions": [
+  {
+   "level": "mid",
+   "text": "vercel-deploy는 Vercel CLI가 로그인돼 있지 않으면 프로젝트를 묶어 `codex-deploy-skills.vercel.sh`로 올려요. `.env`는 빼지만 소스에 하드코딩된 키는 같이 나가고 공개 미리보기 URL이 생겨요."
+  },
+  {
+   "level": "mid",
+   "text": "migrate-to-codex는 Claude Code 설정을 읽고 `~/.codex/config.toml`을 고치는 것까지 묻지 않고 하도록 쓰여 있어요."
+  },
+  {
+   "level": "low",
+   "text": "playwright 래퍼가 버전 없이 `npx --yes --package @playwright/cli`를 불러요. 프로젝트에 깔려 있지 않으면 그때그때 최신판을 받아 와요."
+  },
+  {
+   "level": "low",
+   "text": "레포 루트에 LICENSE가 없고 스킬마다 라이선스가 달라요. Figma 8개는 오픈소스 라이선스가 아니에요."
+  }
+ ],
+ "start": {
+  "note": "위협 모델 스킬 하나만 프로젝트 범위로 넣어요.",
+  "code": "npx -y skills@1.9.1 add openai/skills --agent claude-code --skill security-threat-model -y\n# 에이전트에게: \"이 저장소의 위협 모델을 만들어 줘\" → 질문에 답하기"
+ }
+}

@@ -1,0 +1,140 @@
+{
+  "oneliner": "TanStack Intent는 라이브러리 메인테이너가 에이전트 스킬을 npm 패키지 안에 넣어 코드와 같은 버전으로 배포하게 돕는 CLI예요. 0.5.7을 직접 돌려 보니 메인테이너 쪽 검증은 믿을 만했고 소비 쪽 설정은 이번 과제에서 결과를 바꾸지 않았어요.",
+  "verdict": {
+    "kind": "cond",
+    "label": "조건부로 추천해요",
+    "text": "라이브러리를 만들어 배포하는 팀이라면 `maintainer validate`를 CI에 넣어 볼 만해요. 쓰는 쪽의 허용 목록, AGENTS.md 블록, 훅은 선택 사항으로 보면 되고 편집을 막는 장치로 기대하면 안 돼요."
+  },
+  "flow": {
+    "title": "스킬이 에이전트에게 닿기까지",
+    "steps": [
+      {"t": "스킬 쓰기", "d": "메인테이너가 `skills/<이름>/SKILL.md`를 채워요"},
+      {"t": "검증", "d": "`maintainer validate`가 예제를 라이브러리 타입으로 컴파일해요"},
+      {"t": "npm 배포", "d": "스킬이 코드와 같은 버전의 tarball에 실려요"},
+      {"t": "찾기", "d": "소비 프로젝트에서 `intent list`가 node_modules를 읽어요"},
+      {"t": "불러오기", "d": "에이전트가 셸에서 `intent load` 출력을 읽어요"}
+    ]
+  },
+  "story": [
+    {
+      "h": "왜 스킬을 패키지 안에 넣을까요",
+      "p": [
+        "에이전트에게 라이브러리 코드를 맡기면 모델이 학습한 버전과 설치된 버전이 달라 옛 API가 나오는 일이 잦아요. TanStack Table이 좋은 예예요. 2026년 8월 4일 나온 v9는 기본 진입점에서 `useReactTable`을 빼고 `useTable`과 `tableFeatures()`로 바꿨거든요.",
+        "앞서 본 스킬들은 GitHub 레포에서 `npx skills add`로 복사해 썼어요. 그런데 라이브러리 스킬은 어느 버전을 설명하는지가 중요한데 복사한 스킬은 설치된 패키지 버전과 따로 놀아요. Intent는 이 문제를 스킬을 npm 패키지에 같이 싣는 방식으로 풀어요."
+      ],
+      "compare": {
+        "a": {"name": "레포에서 복사한 스킬", "items": ["GitHub 레포에서 프로젝트로 복사", "레포 커밋에 고정", "설치된 라이브러리 버전과 따로 움직여요"]},
+        "b": {"name": "Intent 스킬", "items": ["npm 패키지의 `skills/` 폴더", "lockfile의 패키지 버전에 고정", "의존성을 올리면 스킬도 같이 바뀌어요"]}
+      }
+    },
+    {
+      "h": "CLI는 하나, 쓰는 사람은 둘",
+      "p": [
+        "`@tanstack/intent`는 CLI 하나지만 두 사람이 써요. 메인테이너는 `maintainer setup`·`add`·`validate`·`sync`로 스킬을 만들고 검증해 패키지에 넣어요. 라이브러리를 쓰는 개발자는 `intent list`와 `intent load`로 설치된 패키지에서 스킬을 찾아 에이전트에게 이어 주고요.",
+        "스킬 형식은 Agent Skills 표준을 따르지만 Claude Code의 `.claude/skills/`에 들어가는 네이티브 스킬은 아니에요. 에이전트가 셸에서 `intent load`를 실행해 출력을 읽는 방식이거든요.",
+        "실제 TanStack 패키지 18개의 tarball을 열어 보니 Table v9, Router·Start, DB, AI는 스킬을 싣고 있었고 Query·Form·Virtual은 아직이었어요. Table은 8.21.3에 스킬이 없고 9.3.1에는 3개가 들어 있어요."
+      ],
+      "fig": 1,
+      "caption": "TanStack이 운영하는 Agent Skills Registry. 583개 패키지, 스킬 1,821개를 색인했다고 적혀 있어요."
+    },
+    {
+      "h": "예제를 타입으로 검사하는 validate",
+      "p": [
+        "작은 가짜 라이브러리 `@fieldbook-demo/order-period` 2.0.0을 꾸려 메인테이너 흐름을 따라가 봤어요. v1의 `inRange`를 없애고 `createPeriod`와 `filterByPeriod`로 바꿨다는 설정이에요. 그리고 일부러 SKILL.md에 v1 API를 쓰는 예제를 넣었어요.",
+        "`maintainer validate`는 0.43초 만에 `TS2305`로 실패했어요. SKILL.md 속 코드 블록을 라이브러리의 소스나 공개 타입과 한 컴파일러 문맥에서 검사하기 때문이에요. 실행하지는 않고요.",
+        "옛 API를 틀린 예로 보여 주고 싶으면 `expect-error=TS2305`를 붙이면 돼요. 그 예제는 반드시 그 오류를 내야 통과하니 틀린 예까지 낡지 않게 지켜져요. Intent에서 가장 쓸모 있다고 느낀 기능이 이거였어요."
+      ],
+      "fig": 2,
+      "caption": "없어진 `inRange`를 import한 예제 때문에 `maintainer validate`가 실패한 화면이에요."
+    },
+    {
+      "h": "라이브러리가 바뀌면 신호 세 개",
+      "p": [
+        "버전 불일치를 어떻게 잡는지 보려고 2.1.0에서 `filterByPeriod`의 세 번째 인자를 문자열에서 옵션 객체로 바꾸고 스킬은 그대로 뒀어요. 그러자 `stale`, `validate`, `check`가 각각 다른 신호를 냈어요.",
+        "`stale`은 버전 숫자만 비교하고 exit 0으로 끝나요. `check`는 스킬이 근거로 삼는 파일이 바뀌었으니 검토하라고 알리고요. 진짜 틀린 곳은 `validate`의 타입 검사가 줄 번호까지 찍어서 알려 줬어요.",
+        "결국 버전이 맞는 스킬을 보장하는 건 Intent가 아니라 메인테이너가 CI에서 이 검사를 돌리느냐예요. 이 상태로 `npm pack`하면 틀린 예제가 든 스킬이 그대로 나가거든요."
+      ],
+      "fig": 3,
+      "caption": "소스만 바꾸고 스킬을 그대로 두자 나온 `stale`·`validate`·`check` 신호예요."
+    },
+    {
+      "h": "쓰는 쪽은 허용 목록, 안내 블록, 훅",
+      "p": [
+        "소비 프로젝트에 2.0.0 tarball과 `@tanstack/react-table@9.3.1`을 설치하고 `intent list`를 돌리니 패키지 3개에서 스킬 9개가 나왔어요. 직접 설치하지 않은 `@tanstack/table-core`도 잡혔고요. 찾는 방법은 파일 읽기뿐이라 패키지 코드를 실행하지 않아요.",
+        "지금은 허용 목록이 없으면 찾은 스킬을 모두 보여 주고 알림만 내요. 허용 목록을 정하는 첫 `intent install`은 대화형 터미널이 필요해서 저는 `package.json`에 직접 적었어요. 신뢰는 의존성으로 번지지 않으니 react-table만 허용하면 스킬이 가리키는 `table-core` 스킬을 못 불러와요.",
+        "Claude 훅의 편집 게이트는 보통 세션에서 아무것도 막지 않았어요. 세션 시작 카탈로그 자체가 검사로 기록되고 Bash 편집은 대상이 아니거든요. 실제 일은 세션 맥락에 스킬 목록을 넣어 주는 카탈로그가 해요."
+      ],
+      "flow": {
+        "steps": [
+          {"t": "허용 목록", "d": "`package.json`의 `intent.skills`에 패키지나 스코프를 적어요"},
+          {"t": "AGENTS.md 블록", "d": "편집 전에 `npm exec --no -- intent list`를 돌리라는 안내예요"},
+          {"t": "SessionStart 훅", "d": "2,354자 카탈로그를 세션 맥락에 넣어요"},
+          {"t": "PreToolUse 게이트", "d": "문서도 advisory라고 부르는 장치예요"}
+        ]
+      }
+    },
+    {
+      "h": "세 세션에 같은 과제를 줘 봤어요",
+      "p": [
+        "TanStack Table 9.3.1로 주문 목록에 정렬을 붙이는 과제를 하위 세션 셋에 줬어요. A는 Intent 설정이 없는 프로젝트, B는 소비자 설정을 끝낸 프로젝트, C는 패키지의 `skills/` 폴더를 지운 프로젝트예요. 실제 Claude Code 런타임은 아니고 지침과 훅 출력을 프롬프트로 넣은 흉내였어요.",
+        "가장 흥미로운 건 A였어요. node_modules를 뒤지다 패키지의 `skills` 폴더를 스스로 찾아 SKILL.md를 읽었고 B와 import 목록까지 거의 같은 코드를 냈거든요. C도 타입 정의와 소스를 직접 읽어 v9를 맞혔어요."
+      ],
+      "fig": 4,
+      "caption": "B의 결과에서 금액 머리글을 세 번 누른 뒤의 화면이에요. A도 같은 순서를 냈어요.",
+      "numbers": {
+        "items": [
+          {"n": "126", "unit": "초", "label": "A 설정 없음, 첫 편집까지 (1회)"},
+          {"n": "125", "unit": "초", "label": "B Intent 설정, 첫 편집까지 (1회)"},
+          {"n": "171", "unit": "초", "label": "C 스킬 폴더 없음, 첫 편집까지 (1회)"}
+        ]
+      },
+      "after": [
+        "그러니 이 과제에서 스킬이 바꾼 건 정답 여부가 아니라 비용이에요. 스킬을 읽은 두 세션이 45초쯤 빨랐는데 세션마다 한 번씩 돌린 결과라 참고로만 봐 주세요. 이득은 소비 쪽 설정보다 스킬이 패키지 안에 있다는 데서 나왔어요."
+      ]
+    },
+    {
+      "h": "skills CLI의 동기화와 견줘 보면",
+      "p": [
+        "Vercel의 skills CLI(`skills@1.9.1`)에도 node_modules의 스킬을 찾는 실험 명령 `experimental_sync`가 있어요. 같은 소비 프로젝트에서 `--dry-run`으로 돌리니 Intent가 9개를 찾은 자리에서 4개를 찾았어요. 직접 의존성만 읽어서 `table-core`가 빠지거든요.",
+        "대신 skills CLI는 스킬을 에이전트의 네이티브 스킬 폴더에 링크해요. 에이전트가 별도 CLI 없이 평소처럼 스킬을 부를 수 있는 거죠."
+      ],
+      "compare": {
+        "a": {"name": "Intent", "items": ["스킬 9개, 전이 의존성까지 찾아요", "`@tanstack/react-table#table-state`처럼 패키지 이름을 붙여요", "셸에서 `intent load` 출력을 읽어요"]},
+        "b": {"name": "skills CLI `experimental_sync`", "items": ["스킬 4개, 직접 의존성만 읽어요", "이름이 평평해서 겹치면 직접 의존성 쪽이 이겨요", "`.claude/skills/`에 링크해 네이티브 스킬로 불러요"]}
+      }
+    }
+  ],
+  "results": {
+    "ok": [
+      "`validate`가 없어진 export와 바뀐 인자 모양을 줄 번호와 TS 오류 코드로 알려 줬어요",
+      "스킬이 패키지 버전에 묶여 설치된 버전의 사용법만 에이전트 앞에 놓여요",
+      "소비 쪽 CLI는 패키지 코드를 실행하지 않고 파일만 읽어요",
+      "세 세션 모두 v9 API로 정렬 표를 냈고 headless 확인을 통과했어요"
+    ],
+    "no": [
+      "이번 과제에서 Intent 소비자 설정은 결과를 바꾸지 않았어요",
+      "훅의 편집 게이트는 사실상 막지 않아요",
+      "첫 `intent install`은 대화형 터미널이 있어야 해요",
+      "레포 문서가 배포판 0.5.7보다 앞서 있어요"
+    ]
+  },
+  "fit": {
+    "yes": [
+      "사내 컴포넌트·유틸 패키지를 npm으로 배포하는 팀",
+      "학습 데이터보다 새 메이저 버전을 쓰는 FE 팀",
+      "어떤 의존성이 에이전트용 지시문을 싣고 왔는지 보고 싶은 팀"
+    ],
+    "no": [
+      "에이전트의 편집을 막는 장치를 찾는 경우",
+      "쓰는 라이브러리가 아직 스킬을 싣지 않은 경우(Query·Form·Virtual)"
+    ]
+  },
+  "cautions": [
+    {"level": "mid", "text": "허용 목록 `intent.skills`가 아직 선택이라 정하지 않으면 전이 의존성이 실은 스킬까지 에이전트 안내에 올라와요."},
+    {"level": "mid", "text": "`npm update` 한 번에 에이전트가 읽는 지시문도 바뀌는데 0.5.7은 그 변화를 알려 주지 않아요. lockfile diff와 함께 `node_modules/<패키지>/skills` 변화를 보는 게 안전해요."},
+    {"level": "low", "text": "편집 게이트는 Bash 편집과 heredoc 글자를 거르지 못하니 막는 장치로 쓰지 마세요."}
+  ],
+  "start": {
+    "code": "# 쓰는 쪽: 설치된 의존성에 어떤 스킬이 있는지\nnpm install -D @tanstack/intent\nnpx intent list\nnpx intent load @tanstack/react-table#getting-started\n\n# 만드는 쪽: 라이브러리 레포에서\nnpx intent maintainer setup\nnpx intent maintainer add <skill> --domain <domain> --description \"…\" --source src/…\nnpx intent maintainer validate"
+  }
+}

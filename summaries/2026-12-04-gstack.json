@@ -1,0 +1,217 @@
+{
+ "oneliner": "gstack은 기획·리뷰·QA·배포 단계를 Claude Code와 Codex에 붙이는 스킬 모음인데, 훅 세 개와 자체 headless 브라우저까지 딸려 와요. 가짜 HOME에 깔아 돌려 보니 `/qa`는 숨긴 버그 두 개를 원인 줄까지 찾아 고쳤고, `/review`는 12줄 diff에 결론은 같으면서 훨씬 비쌌어요. 에이전트 실행은 같은 모델의 하위 세션으로 흉내 낸 1회 실험이에요.",
+ "verdict": {
+  "kind": "cond",
+  "label": "조건부로 추천해요",
+  "text": "에이전트가 짠 FE 화면을 머지 전에 브라우저로 눌러 보게 하는 `/qa`가 가장 쓸모 있었어요. 설치가 사용자 설정을 꽤 많이 건드리니 회사 코드가 아닌 저장소에서, 다른 모델 리뷰와 업데이트 확인부터 끄고 시작하세요."
+ },
+ "flow": {
+  "kind": "line",
+  "steps": [
+   {
+    "t": "setup이 깔기",
+    "d": "`./setup`이 스킬을 `~/.claude/skills`에 링크하고 훅 세 개를 `settings.json`에 넣어요."
+   },
+   {
+    "t": "스킬 불러오기",
+    "d": "`gstack-skill-load start`가 세션 상태와 안내를 스킬 본문에 끼워 넣어요."
+   },
+   {
+    "t": "가드가 검사",
+    "d": "셸 명령은 실행 직전에 위험 명령 가드가 보고 묻거나 막아요."
+   },
+   {
+    "t": "브라우저로 확인",
+    "d": "`/qa`는 Bun 서버가 띄워 둔 headless Chromium에 명령을 보내 화면을 눌러 봐요."
+   },
+   {
+    "t": "기록 남기기",
+    "d": "리뷰·QA 기록과 외부 전송 영수증은 `~/.gstack/` 아래에 쌓여요."
+   }
+  ]
+ },
+ "story": [
+  {
+   "h": "왜 봤나요",
+   "p": [
+    "코딩 에이전트에게 화면을 맡기면 코드는 금방 나와요. 막히는 건 그다음이죠. diff는 누가 읽고 브라우저는 누가 눌러 볼지, 실수로 나가는 `rm -rf`나 강제 푸시는 누가 막을지가 남거든요.",
+    "gstack은 이 확인 단계를 스킬로 옮긴 레포예요. README는 리뷰 패널이 심어 둔 버그를 78.9%, 위험 명령 가드가 파괴적인 명령을 98.1% 잡았다고 내세우면서도 단서를 길게 붙여 둬요. 그 숫자를 다시 잴 수는 없으니 설치하면 무엇이 생기는지, 에이전트가 이 스킬을 따르면 실제로 어떻게 움직이는지를 직접 봤어요."
+   ],
+   "fig": 1,
+   "caption": "gstack이 그리는 한 바퀴예요. 기획(/office-hours)에서 계획 리뷰, 구현, /review, /qa를 거쳐 /gstack-ship으로 가요. 출처: gstack README (MIT)"
+  },
+  {
+   "h": "깔면 꽤 많은 게 생겨요",
+   "p": [
+    "공식 설치는 `~/.claude/skills/gstack`에 클론하고 `./setup`을 돌리는 거예요. 그러면 제 에이전트 설정이 바뀌어서, 작업 폴더 안에 가짜 HOME을 두고 같은 경로로 설치했어요. setup은 6,071줄짜리 bash 스크립트인데 npm 패키지 146개 설치, 실행 파일 다섯 개 빌드, Chromium 다운로드까지 혼자 해요.",
+    "끝나고 보니 `~/.claude/skills`에는 스킬 11개와 라우터가 링크로 걸렸어요. `~/.claude/settings.json`에는 위험 명령 가드를 포함한 훅 세 개가 들어갔고요. 이 훅들은 bash 껍데기가 `bun`으로 TypeScript를 실행하는 구조라 PATH에 Bun이 있어야 해요. skills CLI로 설치하면 라우터 스킬 1개만 잡혀요."
+   ],
+   "numbers": {
+    "items": [
+     {
+      "n": "62.44",
+      "unit": "초",
+      "label": "가짜 HOME에서 `./setup` 한 번 (1회)"
+     },
+     {
+      "n": "2.2",
+      "unit": "GB",
+      "label": "설치가 끝난 가짜 HOME 크기"
+     },
+     {
+      "n": "62",
+      "unit": "개",
+      "label": "레포의 최상위 스킬, 기본 설치는 Core-10"
+     },
+     {
+      "n": "3",
+      "unit": "개",
+      "label": "`settings.json`에 등록된 훅"
+     }
+    ]
+   }
+  },
+  {
+   "h": "위험 명령 가드에 32개를 넣어 봤어요",
+   "p": [
+    "가드의 본체는 57KB짜리 bash 스크립트 `check-careful.sh`예요. 샘플 명령 32개를 넣으니 허용 12개, 묻기 15개, 막기 5개로 나뉘었어요. `node_modules`나 `/tmp` 삭제는 그냥 두고 `src` 삭제는 물었고, `bash -c`나 base64로 숨긴 명령도 잡더라고요.",
+    "빈틈도 있어요. `claude -p`나 SDK 같은 헤드리스 세션에서는 묻기 15개가 모두 경고로 바뀌어 그대로 실행돼요. 훅을 부르는 환경에 Bun이 없으면 껍데기가 아무것도 출력하지 않고 끝나서 `rm -rf /`도 통과하고요. `curl … | bash`나 `chmod -R 777`은 검사 대상이 아니었어요."
+   ],
+   "compare": {
+    "a": {
+     "name": "gstack 가드",
+     "items": [
+      "57KB 규칙, 허용 12·묻기 15·막기 5",
+      "숨긴 명령과 커밋 메시지 속 단어도 구별해요",
+      "헤드리스에서는 묻기가 경고로 통과해요"
+     ]
+    },
+    "b": {
+     "name": "mattpocock-skills git 가드",
+     "items": [
+      "25줄짜리 grep, exit 2로 차단",
+      "git 명령 7개를 막고 25개는 통과",
+      "기능 브랜치 푸시까지 전부 막아요"
+     ]
+    }
+   }
+  },
+  {
+   "h": "/review는 결론이 같고 비용만 컸어요",
+   "p": [
+    "여기서부터는 진짜 Claude Code 대신 같은 모델인 Claude Opus 5.5의 하위 세션으로 흉내 냈어요. 스킬 없이 짠 12줄짜리 기간 필터 diff를 `/review`에 맡겼어요. 비교용으로 스킬 목록 없이 같은 요청을 한 세션도 띄웠는데, 이쪽은 환경에 있던 `code-review` 스킬을 스스로 불러 썼고요.",
+    "gstack은 적대적 리뷰 서브에이전트까지 띄워 contract 네 항목을 모두 남겼어요. 그래도 결론은 둘 다 \"막을 문제 없음\"이었고, 지적한 키보드 입력 문제는 기준선 세션이 이미 밝혀 둔 한계였어요. 이번 diff에는 심어 둔 버그가 없었으니 효과는 말할 수 없어요. 작은 변경에도 절차 비용이 줄지 않는다는 것만 봤죠."
+   ],
+   "numbers": {
+    "items": [
+     {
+      "n": "605.1",
+      "unit": "초",
+      "label": "gstack `/review` 첫 답 (1회)"
+     },
+     {
+      "n": "112.9",
+      "unit": "초",
+      "label": "비교 세션 (1회)"
+     },
+     {
+      "n": "188,612",
+      "unit": "토큰",
+      "label": "gstack `/review` 첫 답 (1회)"
+     },
+     {
+      "n": "59,088",
+      "unit": "토큰",
+      "label": "비교 세션 (1회)"
+     }
+    ]
+   }
+  },
+  {
+   "h": "/qa는 숨긴 버그 두 개를 찾아 고쳤어요",
+   "p": [
+    "같은 diff에 버그 두 개를 일부러 심었어요. 종료일 비교를 `<=`에서 `<`로, 건수 표시를 `visible.length`에서 `orders.length`로 바꿨죠. 요청은 머지 전에 QA 해 달라는 한 줄뿐이었어요.",
+    "`/qa`는 확인할 계약 9개를 먼저 적고 프로브 13번을 매번 새 페이지에서 돌렸어요. 두 버그를 모두 찾아 High와 Medium으로 나누고 원인 줄까지 맞혔어요. 여기까지 652.1초, 도구 호출 66번이 들었어요."
+   ],
+   "fig": [
+    {
+     "fig": 2,
+     "caption": "/qa가 남긴 증거 화면이에요. 시작일과 종료일을 같은 날(11-15)로 고르면 표가 비고, 위의 \"10건\"도 틀렸어요."
+    },
+    {
+     "fig": 3,
+     "caption": "두 번째 수정 뒤 다시 찍은 화면이에요. 고객명 \"김\"으로 거르면 행도 1개, 건수도 1건이에요."
+    }
+   ],
+   "after": [
+    "고치기 전에는 텔레메트리, learnings 범위, 테스트 프레임워크를 묻는 질문 세 개로 멈췄어요. 테스트 프레임워크 쪽 추천안에는 `.github/workflows/test.yml`까지 들어 있었고요. 테스트 도구 없이 고치라고 답하자 두 줄을 고쳐 이슈마다 커밋하고 브라우저로 다시 확인했어요. 고친 `App.jsx`는 스킬 없이 짠 기준선 코드와 한 글자도 다르지 않았어요."
+   ]
+  },
+  {
+   "h": "밖으로 나가는 것, 답에 섞여 드는 것",
+   "p": [
+    "gstack은 외부 전송마다 `~/.gstack/security/egress.jsonl`에 영수증부터 써요. 이번에 남은 건 업데이트 확인 세 건뿐이었어요. 다만 다른 모델 리뷰가 기본으로 켜져 있어서 Codex가 있으면 `/review`나 `/gstack-ship`이 코드와 diff를 내 로그인으로 보내요. 이번에는 Codex를 PATH에서 빼 두어 보내지 않았어요.",
+    "스킬 시작 출력은 에이전트 답에 섞여 들어왔어요. 첫 실행에는 \"Boil the Ocean\" 블로그 링크가, 두 번째 실행에는 \"(recommended)\"가 붙은 텔레메트리 질문이 나왔죠. 텔레메트리를 꺼 둬도 가드는 `~/.gstack/analytics/skill-usage.jsonl`에 한 줄씩 남겼고요. 밖으로 보내지는 않아요."
+   ]
+  }
+ ],
+ "results": {
+  "title": "써 보니",
+  "ok_label": "좋았던 점",
+  "no_label": "아쉬웠던 점",
+  "ok": [
+   "`/qa`가 실제 브라우저로 재현하고 원인 줄까지 찾았어요",
+   "가드가 숨긴 명령까지 잡고 훅만 떼어 쓸 수 있어요",
+   "browse 명령은 첫 호출 뒤 0.1초 안쪽이에요",
+   "측정 단서와 외부 전송 영수증을 숨기지 않아요"
+  ],
+  "no": [
+   "setup 하나로 2.2GB, 12줄 diff 리뷰에 19만 토큰",
+   "작업 중간에 설정 질문을 던지고 멈춰요",
+   "스킬 안내가 리뷰·QA 답장에 섞여요",
+   "skills CLI로는 설치가 안 돼요"
+  ]
+ },
+ "fit": {
+  "yes": [
+   "에이전트가 옮긴 to-be 화면을 머지 전에 눌러 보게 할 때",
+   "위험 명령 가드만 프로젝트 훅으로 떼어 쓸 때",
+   "에이전트 없이 셸에서 headless 화면 점검을 할 때"
+  ],
+  "no": [
+   "작은 변경을 싸게 리뷰받고 싶을 때",
+   "스킬 몇 개만 골라 다른 에이전트에 넣고 싶을 때",
+   "헤드리스 에이전트에서 '묻기'로 명령을 막아야 할 때"
+  ]
+ },
+ "cautions": [
+  {
+   "level": "high",
+   "text": "`./setup`이 묻지 않고 `~/.claude/settings.json`에 훅 세 개를 등록해요."
+  },
+  {
+   "level": "high",
+   "text": "다른 모델 리뷰가 기본으로 켜져 있어 Codex가 있으면 diff와 코드가 내 Codex 계정으로 가요. `gstack-config set codex_reviews disabled`로 꺼요."
+  },
+  {
+   "level": "mid",
+   "text": "macOS에 Homebrew가 있고 `timeout`이 없으면 `brew install coreutils`를 묻지 않고 돌려요. `GSTACK_SKIP_COREUTILS=1`로 꺼요."
+  },
+  {
+   "level": "mid",
+   "text": "가드는 헤드리스 세션에서 '묻기'를 경고로 바꿔 통과시키고, 훅 환경에 Bun이 없으면 아무것도 막지 않아요."
+  },
+  {
+   "level": "low",
+   "text": "업데이트 확인이 기본으로 켜져 있어요. `gstack-config set update_check false`로 꺼요."
+  },
+  {
+   "level": "low",
+   "text": "Aside가 깔려 있으면 브라우저 스킬이 로그인된 내 브라우저를 먼저 써요. `GSTACK_SKIP_ASIDE=1`로 꺼요."
+  }
+ ],
+ "start": {
+  "note": "회사 코드가 아닌 저장소에서, 다른 모델 리뷰와 업데이트 확인을 끄고 시작하길 권해요.",
+  "code": "git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git ~/.claude/skills/gstack\ncd ~/.claude/skills/gstack && GSTACK_SKIP_COREUTILS=1 ./setup\n~/.claude/skills/gstack/bin/gstack-config set codex_reviews disabled\n~/.claude/skills/gstack/bin/gstack-config set update_check false\n# 그다음 Claude Code에서: /qa http://localhost:5173/"
+ }
+}

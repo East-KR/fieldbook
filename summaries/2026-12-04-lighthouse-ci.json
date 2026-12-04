@@ -1,0 +1,225 @@
+{
+ "oneliner": "Lighthouse를 CI에서 여러 번 돌려 기준과 비교하고 보고서를 올려 주는 GoogleChrome 도구예요. Fieldbook 결과물 8곳을 130회 직접 재 보니 점수는 안정적이었는데, 번들이 두 배인 앱도 412px에서 밀리는 화면도 100점이었어요.",
+ "verdict": {
+  "kind": "cond",
+  "label": "사실 예산으로 쓸 만해요",
+  "text": "FE 검증의 주류 기본값으로 둘 만하지만, 점수 게이트로는 이번 실험대에서 아무것도 걸러 내지 못했어요. JS 크기 같은 사실 예산으로 쓰고 레이아웃·상호작용은 브라우저 QA와 짝으로 두세요."
+ },
+ "flow": {
+  "title": "`lhci autorun` 한 줄이 하는 일",
+  "kind": "line",
+  "steps": [
+   {
+    "t": "점검",
+    "d": "`.lighthouseci/` 폴더에 쓸 수 있는지, Chrome이 있는지 확인해요."
+   },
+   {
+    "t": "수집",
+    "d": "Chrome을 띄워 같은 URL을 기본 3번 로드하고 점수와 지표를 모아요."
+   },
+   {
+    "t": "단언",
+    "d": "설정한 기준이나 `lighthouse:recommended` 프리셋과 비교해요. 업로드만 설정하면 건너뛰어요."
+   },
+   {
+    "t": "업로드",
+    "d": "`lhci` 서버, `temporary-public-storage`, `filesystem` 가운데 설정한 곳으로 보내요."
+   }
+  ]
+ },
+ "story": [
+  {
+   "h": "100점이면 정말 괜찮은 걸까요",
+   "p": [
+    "Fieldbook FE 검증 가이드에는 흔히 쓰는 도구를 적는 \"주류 기본값\" 칸이 있는데, Lighthouse는 \"(Fieldbook 미검증)\"으로만 올라 있었어요. 앞선 글들에는 견줘 볼 거리도 쌓여 있었고요. `next-bundle-optimizer`가 첫 화면 JS를 44% 줄인 앱, 100점인데 취소 뒤 포커스가 `body`로 떨어진 화면, 1.8초 걸리는 렌더 차단 스크립트가 든 데모 페이지가 있었거든요.",
+    "Lighthouse는 Chrome으로 페이지를 한 번 로드해서 점수를 매겨요. 기본값인 `simulate`는 빠르게 한 번 로드한 기록으로 느린 4G와 4배 느린 CPU를 계산해 내는 방식이에요. 회선과 CPU를 실제로 늦추는 `devtools` 방식도 고를 수 있어요."
+   ],
+   "flow": {
+    "steps": [
+     {
+      "t": "한 번 로드",
+      "d": "Chrome이 412×823 모바일 화면으로 페이지를 열어요."
+     },
+     {
+      "t": "느린 환경 계산",
+      "d": "`simulate`는 그 기록에 느린 4G와 4배 느린 CPU를 대입해요."
+     },
+     {
+      "t": "다섯 지표 가중합",
+      "d": "FCP 10, Speed Index 10, LCP 25, TBT 30, CLS 25예요. TTI와 JS 크기는 들어가지 않아요."
+     }
+    ]
+   },
+   "after": [
+    "Lighthouse CI는 이걸 CI에서 여러 번 돌리고 기준과 비교한 뒤 보고서를 보관해 주는 도구예요. 그렇다면 이 점수는 앞선 글들에서 본 차이를 보여 줄까요?"
+   ]
+  },
+  {
+   "h": "8곳을 5번씩, 점수는 거의 그대로였어요",
+   "p": [
+    "작업 폴더에 `@lhci/cli@0.16.1`을 버전 고정으로 깔았어요. 6.6초 만에 323개 패키지, 210MB가 들어왔고 설치 스크립트는 없었어요. 실행은 `env -i`와 가짜 HOME으로 감쌌어요. Node가 하는 DNS 조회와 TCP 연결을 모두 기록하는 스크립트도 끼워 어디로 연결하는지 지켜봤고요.",
+    "잰 대상은 앞선 글들의 결과물 여덟 곳이에요. 공통 예제 화면 base와 디자인 과제 결과 세 벌, nextjs-skills 글의 Next.js 앱 세 개, chrome-devtools-mcp 글의 데모 페이지를 모바일, 데스크톱, 실제 스로틀링으로 5번씩 쟀어요."
+   ],
+   "numbers": {
+    "items": [
+     {
+      "n": "130",
+      "unit": "회",
+      "label": "5회 묶음 26개를 합친 실행 수"
+     },
+     {
+      "n": "0~0.7",
+      "unit": "점",
+      "label": "같은 대상 5회 안의 성능 점수 표준편차"
+     },
+     {
+      "n": "3,654~4,594",
+      "unit": "",
+      "label": "실행마다 달라진 CPU 성능 지수 `benchmarkIndex`, 점수는 그대로"
+     },
+     {
+      "n": "약 10",
+      "unit": "초",
+      "label": "실행 1회에 걸린 시간, devtools 방식은 약 21초"
+     }
+    ]
+   },
+   "after": [
+    "LCP도 모바일 simulate에서는 한 대상 안에서 최대 9ms, devtools에서는 14~37ms 안에 머물렀어요. 다만 같은 맥에서 localhost 페이지를 잰 결과예요. 느리고 바쁜 CI 머신이나 외부 스크립트가 섞인 환경은 따로 재 봐야 해요."
+   ]
+  },
+  {
+   "h": "번들이 두 배여도 100점이었어요",
+   "p": [
+    "nextjs-skills 글의 무거운 앱 next-before와 `next-bundle-optimizer`가 줄인 next-after를 나란히 놓았어요. JS 전송 크기는 289,659B 대 148,901B로 두 배인데, 성능 점수는 모바일 simulate, devtools, 데스크톱 모두 100이었어요.",
+    "첫 화면 HTML을 미리 렌더링해 두는 구조라 LCP가 JS를 기다리지 않거든요. 점수에 들어가지 않는 TTI는 실제 스로틀링에서 2,818ms 대 2,044ms로 27% 갈렸어요. `lighthouse:recommended` 프리셋은 두 앱에 똑같은 실패 4건을 냈고요."
+   ],
+   "compare": {
+    "a": {
+     "name": "next-before (무거운 앱)",
+     "items": [
+      "JS 전송 289,659B",
+      "성능 점수 100 / 100 / 100",
+      "TTI(모바일 devtools) 2,818ms",
+      "`resource-summary:script:size ≤ 250000` 실패"
+     ]
+    },
+    "b": {
+     "name": "next-after (줄인 앱)",
+     "items": [
+      "JS 전송 148,901B",
+      "성능 점수 100 / 100 / 100",
+      "TTI(모바일 devtools) 2,044ms",
+      "같은 크기 예산 통과"
+     ]
+    }
+   },
+   "code": "✘  resource-summary.script.size failure for maxNumericValue assertion\n        expected: <=250000\n           found: 289659",
+   "after": [
+    "두 앱을 갈라낸 건 직접 적어 넣은 크기 예산 하나였어요. LHCI 문제 해결 문서도 \"Assert facts over conclusions\"라며 TTI 값보다 JS 요청 수와 크기부터 단언하라고 적어 두었어요. 값은 모두 5회 중앙값이에요."
+   ]
+  },
+  {
+   "h": "412px에서 밀리는 화면도 접근성 100점",
+   "p": [
+    "디자인 과제 결과 세 벌은 앞선 글들에서 가로 넘침이 확인된 화면이에요. Lighthouse 모바일 폭인 412px에서 Playwright로 다시 재 보니 문서 폭이 573px, 684px, 682px까지 밀렸어요. 그런데 접근성 점수는 96, 100, 100이었고 넘침을 잡아낸 감사는 하나도 없었어요."
+   ],
+   "fig": 3,
+   "caption": "fd 결과예요. Lighthouse 전체 페이지 스크린샷은 412px로 잘려 표 안의 스크롤 막대만 보이지만, 같은 화면의 실제 문서 폭은 684px이에요.",
+   "after": [
+    "Lighthouse 13 기본 설정에는 예전 `content-width` 같은 감사가 없어요. 탐색 모드는 페이지를 로드만 할 뿐 클릭하지 않으니 취소 뒤 포커스 같은 상호작용 문제도 볼 수 없고요.",
+    "새 Agentic Browsing 점수도 비슷했어요. Vite 앱은 50점, Next.js 앱은 100점이었는데 모르는 경로에 HTML을 돌려주는지에 따라 갈린 것이라 에이전트 친화도와는 상관이 없었어요."
+   ]
+  },
+  {
+   "h": "렌더 차단 1.8초, 예상 절감은 190~730ms",
+   "p": [
+    "chrome-devtools-mcp 글의 데모 페이지는 `<head>`의 `/slow.js`가 1.8초 늦게 와요. Lighthouse 보고서에도 이 요청이 실제로 1,802ms 걸렸다고 남아 있었고요. 측정 방식 모두 `/slow.js`를 원인으로 가리켰는데, 예상 절감은 한참 작게 나왔어요."
+   ],
+   "fig": 1,
+   "caption": "`--upload.target=filesystem`으로 남긴 데모 페이지 모바일 보고서(5회 중 대표 실행). 성능 67점에 렌더 차단 예상 절감은 300ms예요.",
+   "numbers": {
+    "items": [
+     {
+      "n": "300",
+      "unit": "ms",
+      "label": "모바일 simulate의 렌더 차단 예상 절감"
+     },
+     {
+      "n": "190",
+      "unit": "ms",
+      "label": "데스크톱 simulate의 예상 절감"
+     },
+     {
+      "n": "730",
+      "unit": "ms",
+      "label": "모바일 devtools의 예상 절감"
+     },
+     {
+      "n": "67 대 89",
+      "unit": "점",
+      "label": "같은 페이지 성능 점수, 모바일 simulate 대 devtools (각 5회)"
+     }
+    ]
+   },
+   "after": [
+    "450ms 메인 스레드 루프는 simulate에서 4배로 계산돼 TBT 1,454ms가 됐지만 devtools에서는 첫 화면 전에 끝나 TBT 0ms였어요. 원인 요청을 찾는 데는 쓸 만해도 절감 숫자는 믿지 않는 게 맞았어요."
+   ]
+  },
+  {
+   "h": "공개 저장소로 가는 보고서, 조용히 통과하는 예제",
+   "p": [
+    "Getting Started 가이드의 첫 설정은 `upload.target: 'temporary-public-storage'`예요. 링크만 알면 누구나 볼 수 있는 저장소인데, 운영은 Google이 아닌 파트너사 Eris Ventures LLC가 맡고 데이터는 3일에서 5주 보관돼요. 그래서 실제로 올리지는 않고 보내려던 내용만 가로채 봤어요."
+   ],
+   "fig": 2,
+   "caption": "공개 저장소로 가려던 632,943B짜리 HTML 보고서. 412×1305 전체 페이지 스크린샷, 필름스트립 8장, 요청 16개의 URL에 예제 앱의 고객 이름까지 들어 있었어요. 실제 전송은 없었어요.",
+   "after": [
+    "이 첫 설정에는 함정이 하나 더 있어요. 업로드만 설정하면 단언을 건너뛰어서, 단언 6건에 걸리는 앱도 `exit=0`으로 끝나요.",
+    "설정 문서의 `budgetPath` + `performance-budget` 예제도 Lighthouse 13에는 그 감사가 없어 200KB 예산을 넘는 290KB 앱을 그대로 통과시켰어요. 반면 `budgetsFile`로 준 예산과 단언에 직접 쓴 `resource-summary` 예산은 제대로 걸렸어요."
+   ]
+  }
+ ],
+ "results": {
+  "ok": [
+   "고정한 조건에서 130회 동안 성능 점수가 최대 2점 안에서 움직였어요",
+   "`filesystem`과 쓰면 lhci·Lighthouse는 localhost 밖으로 나가지 않았어요",
+   "크기 예산이 두 배 번들은 막고 줄인 앱은 통과시켰어요",
+   "`assertion-results.json`과 `manifest.json`은 스크립트가 읽기 쉬워요"
+  ],
+  "no": [
+   "두 배 번들, 412px 넘침, 렌더 차단 크기를 점수가 못 보여 줬어요",
+   "문서 예제 두 곳이 조용히 통과하는 설정으로 이어져요",
+   "`@lhci/cli`가 Lighthouse를 13.6.0으로 고정해요",
+   "파일 이름에 포트가 없고 결과가 두 벌 쌓여요(40회 81MB)"
+  ]
+ },
+ "fit": {
+  "yes": [
+   "에이전트가 의존성을 바꾼 뒤 번들 회귀를 막을 때 (해 봄)",
+   "개선 전후를 같은 조건으로 5번씩 비교할 때 (해 봄)",
+   "simulate와 devtools를 바꿔 원인 요청을 가를 때 (해 봄)"
+  ],
+  "no": [
+   "성능 점수 하나로 통과를 정하려 할 때",
+   "레이아웃 넘침이나 포커스 같은 동작을 확인할 때"
+  ]
+ },
+ "cautions": [
+  {
+   "level": "high",
+   "text": "`temporary-public-storage`는 스크린샷과 화면 속 글자가 든 보고서를 링크만 알면 열리는 곳에 올려요. 사내 화면은 `filesystem`이나 직접 띄운 `lhci` 서버로 두세요."
+  },
+  {
+   "level": "mid",
+   "text": "Lighthouse가 띄운 Chrome for Testing 153이 기본 플래그에도 `android.clients.google.com` 같은 Google 주소로 백그라운드 요청을 보냈어요(1회 로그). 측정한 페이지 URL은 요청 URL에 없었어요."
+  },
+  {
+   "level": "low",
+   "text": "Lighthouse가 HOME에 `~/.config/configstore/lighthouse.json`을 남겨요. README 설치 명령도 `npm install -g`로 전역 설치를 안내해요."
+  }
+ ],
+ "start": {
+  "code": "npm i -D @lhci/cli@0.16.1\n\n# lighthouserc.json\n{\"ci\": {\n  \"collect\": {\"url\": [\"http://127.0.0.1:4173/\"], \"numberOfRuns\": 5},\n  \"assert\": {\"assertions\": {\n    \"resource-summary:script:size\": [\"error\", {\"maxNumericValue\": 250000, \"aggregationMethod\": \"median\"}],\n    \"categories:accessibility\": [\"error\", {\"minScore\": 0.95}]\n  }},\n  \"upload\": {\"target\": \"filesystem\", \"outputDir\": \"./lhci-reports\"}\n}}\n\nnpx lhci autorun",
+  "note": "점수 대신 크기 예산으로 단언하고 보고서는 `filesystem`에만 남기는 설정이에요."
+ }
+}
