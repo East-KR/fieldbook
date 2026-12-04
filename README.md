@@ -26,13 +26,15 @@ Claude Code 플러그인(스킬 + MCP 서버를 한 번에, Claude Code 2.1.275 
 npx skills add East-KR/fieldbook --skill fieldbook
 ```
 
-MCP만 ([GitMCP](https://github.com/idosal/git-mcp)가 이 공개 저장소를 원격 MCP 서버로 열어 줘요. 가입·키 불필요):
+MCP만 (Fieldbook 전용 서버, Cloudflare Workers. 가입·키 불필요):
 
 ```
-claude mcp add --transport http fieldbook https://gitmcp.io/East-KR/fieldbook
+claude mcp add --transport http fieldbook https://fieldbook-mcp.fieldbook-mcp.workers.dev/mcp
 ```
 
-다른 MCP 클라이언트는 `https://gitmcp.io/East-KR/fieldbook`을 원격(HTTP) 서버로 추가하면 돼요. 웹을 읽을 수 있는 LLM이라면 `llms.txt`부터 읽게 해도 돼요.
+다른 MCP 클라이언트는 `https://fieldbook-mcp.fieldbook-mcp.workers.dev/mcp`을 원격(HTTP) 서버로 추가하면 돼요. 도구는 `recommend`(목표에 맞는 후보와 주의점·비용), `search`, `show`, `cautions`, `list` 다섯 개예요. 서버 코드와 배포 방법은 `mcp/README.md`에 있어요.
+
+파일을 직접 열어 보는 범용 서버가 필요하면 [GitMCP](https://github.com/idosal/git-mcp)의 `https://gitmcp.io/East-KR/fieldbook`도 쓸 수 있어요. 웹을 읽을 수 있는 LLM이라면 `llms.txt`부터 읽게 해도 돼요.
 
 ## 폴더
 
@@ -41,6 +43,7 @@ README.md          이 파일
 LICENSE            CC BY 4.0
 index.html         GitHub Pages 시작 페이지 (site/로 이동)
 plugins/fieldbook  Claude Code 플러그인: 스킬(skills/fieldbook) + MCP(.mcp.json)
+mcp/               Fieldbook 전용 MCP 서버(의존성 없는 JS, Cloudflare Workers·Vercel·stdio). 인덱스는 tools/build_mcp_index.py
 .claude-plugin/    플러그인 마켓 정보
 llms.txt           LLM 입구. 위키의 노드와 글 목록 (tools/build_llms.py가 생성)
 llms-full.txt      위키 전체를 한 파일로 (생성)
