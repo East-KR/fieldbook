@@ -10,4 +10,4 @@
 [[openai-skills]] | compared-with | [[trailofbits-skills]] (같은 취약 예제, 같은 요청: 12/12 대 12/12) | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-openai-skills]
 [[openai-skills]] | compared-with | [[agent-browser]], [[playwright-skill]], [[dev-browser]] (같은 QA 실험대, 모두 5/5) | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-openai-skills]
 [[openai-skills]] | complements | [[code-review]] (security-threat-model 위협 모델 문서, security-best-practices 보고서) | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-openai-skills]
-[[openai-skills]] | similar-risk-to | [[vercel-agent-skills]] (로그인 없는 공개 임시 배포, cautions-medium-2 137) | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-openai-skills]
+[[openai-skills]] | similar-risk-to | [[vercel-agent-skills]] (로그인 없는 공개 임시 배포, cautions-medium-2 143) | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-openai-skills]

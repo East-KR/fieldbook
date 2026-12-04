@@ -38,9 +38,9 @@ metadata:
 
 - (판정) 이관 범위 초안을 만드는 데 맞다: "코드가 지금 하는 일을 쓰라" 설명 규칙을 따르자 저장 코드 없는 배송지 폼, 40% 고정 업로드 막대, 처리 코드 없는 로그인 창, 쓰지 않는 헬퍼·라이브러리, 듣는 곳 없는 신호가 지도에 올라왔다. 도구가 찾은 것이 아니라 규칙이 에이전트에게 쓰게 한 것이라 표본 확인이 필요하다(1회). [source: 2026-12-01-floorplan | as-of: 2026-12-01]
 - (판정) 같은 7파일 jQuery·JSP 샘플에서 [[understand-anything]]과 견주면 큰 그림은 이쪽이 싸다: 읽은 지침 58,551 대 184,472바이트, 에이전트가 쓴 결과 10,229 대 35,192바이트, 설치 의존성 0 대 512 패키지. 함수 노드와 줄 범위 해설은 없어 함수 단위로 익히려면 Understand-Anything 쪽이다([[code-understanding]]). 시간(2분 34초 대 4분 46초)은 다른 세션 측정이라 참고용이다(1회). [source: 2026-12-01-floorplan | as-of: 2026-12-01]
-- (판정) 레거시 정적 화면에서는 스캐너가 거의 못 본다: import 0, HTTP 매칭 0, export 아닌 함수 정의 0이라 연결 12개를 모두 에이전트가 적었고, 흐름 단계가 실제로 이어졌는지 빌드가 확인하지 않는다. refresh는 JSP 변경을 못 보고, Health "No problems found"는 볼 것이 없었다는 뜻일 수 있다([[cautions-low]] 199번). [source: 2026-12-01-floorplan | as-of: 2026-12-01]
+- (판정) 레거시 정적 화면에서는 스캐너가 거의 못 본다: import 0, HTTP 매칭 0, export 아닌 함수 정의 0이라 연결 12개를 모두 에이전트가 적었고, 흐름 단계가 실제로 이어졌는지 빌드가 확인하지 않는다. refresh는 JSP 변경을 못 보고, Health "No problems found"는 볼 것이 없었다는 뜻일 수 있다([[cautions-low]] 227번). [source: 2026-12-01-floorplan | as-of: 2026-12-01]
 - (판정) Ask, Screens, Blueprint는 실행하지 않았거나 공식 데모로만 봤다(문서 기준). Screens는 Next.js·React Router 같은 라우트 규칙 기반이라 레거시 샘플에서는 버튼이 없었다. [source: 2026-12-01-floorplan | as-of: 2026-12-01]
-- (판정) install_risk low: 의존성 0, 훅·MCP 없음, 공급망 테스트 9개와 체크섬 61개가 맞았고 폴더 밖에 남은 것이 없었다(1회). 주의는 모두 [[cautions-low]]다: 지도 서버가 시작할 때 `claude`·`codex` `--version`을 실행하고 Ask는 그 CLI가 사용자 계정으로 코드를 읽는다(205번), `allowed-tools`의 스크립트 미리 허용(207번), 2분 뒤 대기자 명단 이메일 카드(213번, 누르기 전엔 전송 없음), `/graph.json`의 절대 경로(245번). 낮추는 법: `FLOORPLAN_NO_PROMPTS=1`, `open.mjs --no-open`, `--engine claude --claude <없는 경로>`, 공유는 `serve.mjs --export`. [source: 2026-12-01-floorplan | as-of: 2026-12-01]
+- (판정) install_risk low: 의존성 0, 훅·MCP 없음, 공급망 테스트 9개와 체크섬 61개가 맞았고 폴더 밖에 남은 것이 없었다(1회). 주의는 모두 [[cautions-low]]다: 지도 서버가 시작할 때 `claude`·`codex` `--version`을 실행하고 Ask는 그 CLI가 사용자 계정으로 코드를 읽는다(233번), `allowed-tools`의 스크립트 미리 허용(235번), 2분 뒤 대기자 명단 이메일 카드(241번, 누르기 전엔 전송 없음), `/graph.json`의 절대 경로(273번). 낮추는 법: `FLOORPLAN_NO_PROMPTS=1`, `open.mjs --no-open`, `--engine claude --claude <없는 경로>`, 공유는 `serve.mjs --export`. [source: 2026-12-01-floorplan | as-of: 2026-12-01]
 
 ## What it is
 
@@ -156,4 +156,4 @@ metadata:
 - [[archify]] — README 비교표에 함께 나오는 다이어그램 도구. [source: 2026-12-01-floorplan | as-of: 2026-12-01]
 - [[modern-web-guidance]] — 같은 레거시 샘플을 처음 만든 글의 도구. [source: 2026-12-01-floorplan | as-of: 2026-12-01]
 - [[plugin-format]] — 같은 스킬을 Claude Code·Codex 플러그인으로 내는 형식.
-- [[cautions-low]] 199·205·207·213·245번 — Health 빈칸, 시작 때 CLI 탐지와 Ask, `allowed-tools` 미리 허용, 대기자 명단 이메일, `/graph.json` 경로.
+- [[cautions-low]] 227·233·235·241·273번 — Health 빈칸, 시작 때 CLI 탐지와 Ask, `allowed-tools` 미리 허용, 대기자 명단 이메일, `/graph.json` 경로.

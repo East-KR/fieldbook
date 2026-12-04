@@ -1,6 +1,6 @@
 ---
 name: hybrid-search
-description: 하이브리드 검색. 키워드(BM25) 결과와 벡터(의미) 결과를 합쳐(RRF 등) 순위를 매기는 검색 방식. qmd, modern-web-guidance, agentmemory(BM25 + 벡터 + 그래프 매칭)와 2026-12-04 메모리 묶음의 claude-mem(FTS5 + Chroma), mempalace(코사인 + BM25), ai-memory(FTS5·엔티티·그래프·벡터 RRF)가 이 방식을 어떻게 쓰는지, 키워드·벡터·하이브리드 중 무엇을 고를지, 질의 확장이 왜 빗나가는지 볼 때 읽는다.
+description: 하이브리드 검색. 키워드(BM25) 결과와 벡터(의미) 결과를 합쳐(RRF 등) 순위를 매기는 검색 방식. qmd, modern-web-guidance, agentmemory(BM25 + 벡터 + 그래프 매칭)와 2026-12-04 메모리 묶음의 claude-mem(FTS5 + Chroma), mempalace(코사인 + BM25), ai-memory(FTS5·엔티티·그래프·벡터 RRF), 메모리 플랫폼 묶음의 hindsight(검색기 넷 RRF + 재정렬, trace), graphiti(BM25 + 코사인 RRF), cognee(`HYBRID_COMPLETION`), mem0(RRF가 아닌 가산식)가 이 방식을 어떻게 쓰는지, 키워드·벡터·하이브리드 중 무엇을 고를지, 질의 확장이 왜 빗나가는지 볼 때 읽는다.
 aliases: ["하이브리드 검색", "hybrid search", "BM25", "FTS5", "RRF", "Reciprocal Rank Fusion", "벡터 검색", "vector search", "의미 검색", "semantic search", "재정렬", "rerank", "reranker", "질의 확장", "query expansion", "구조화 질의", "lex:", "vec:", "hyde:", "그래프 매칭", "동의어 확장", "compact 검색", "memory_smart_search"]
 metadata:
   type: concept
@@ -10,7 +10,7 @@ metadata:
   tags: [로컬 검색, AI]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-ai-memory]
+  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-ai-memory, 2026-12-04-mem0, 2026-12-04-hindsight, 2026-12-04-cognee, 2026-12-04-graphiti]
 ---
 
 ## Current picture
@@ -26,6 +26,7 @@ metadata:
 - [[agentmemory]] 키 없는 모드에서는 BM25만 돌았고, 그래프가 생기자 그래프 매칭 점수가 더해져 1을 넘는 점수(1.02)가 나왔다. 점수는 1.00, 0.98, 0.97처럼 순위를 바꾼 값이라 크기로 관련도를 판단하기 어렵다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
 - [[agentsview]] 웹 검색은 전체 텍스트·시맨틱·하이브리드를 고르게 하지만 시맨틱은 기본 꺼짐("모든 Kenn 앱이 공유할" 모델 295MB)이라 전체 텍스트만 썼다. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - 2026-12-04 메모리 묶음의 세 도구도 키워드와 벡터를 합친다: [[claude-mem]](SQLite FTS5 + Chroma), [[mempalace]](코사인 유사도 + BM25, 결과마다 두 점수를 보여 줌), [[ai-memory]](FTS5·엔티티·링크 그래프·선택 벡터를 RRF로, Explain ranking 화면). 벡터를 켜면 작은 말뭉치에서는 0건이 사라져 건수가 아니라 순위를 봐야 한다. 자세한 것은 Memory tools. [source: 2026-12-04-claude-mem | as-of: 2026-12-04] [source: 2026-12-04-mempalace | as-of: 2026-12-04] [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
+- 2026-12-04 메모리 플랫폼 묶음의 넷도 신호를 합친다: [[hindsight]](semantic + BM25 + graph + temporal을 RRF로 합치고 cross-encoder 재정렬, `trace: true`로 검색기별 순위), [[graphiti]](`EDGE_HYBRID_SEARCH_RRF`, 사실에 BM25 + 코사인 유사도), [[cognee]](기본 `HYBRID_COMPLETION`, 구절·엔티티·사실 맥락), [[mem0]](RRF가 아니라 벡터 + BM25 + 엔티티 가산식, BM25는 따로 설치). 자세한 것은 Memory tools. [source: 2026-12-04-hindsight | as-of: 2026-12-04] [source: 2026-12-04-graphiti | as-of: 2026-12-04] [source: 2026-12-04-cognee | as-of: 2026-12-04] [source: 2026-12-04-mem0 | as-of: 2026-12-04]
 
 다른 섹션: qmd, modern-web-guidance, agentmemory, Memory tools, Choosing a mode, Related.
 
@@ -60,6 +61,13 @@ metadata:
 - [[ai-memory]]는 FTS5·엔티티·링크 그래프·벡터(선택)·관찰 갈래를 합쳐 순위를 매기고, 웹 검색 화면의 Explain ranking이 갈래별 시간과 결과별 갈래 순위(RRF 점수)를 보여 준다. 프로젝트를 고르지 않은 전체 검색은 FTS만 쓴다. [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
 - [[ai-memory]]에서 벡터를 켜면 작은 말뭉치에서는 상위 10개가 항상 채워져 0건이 사라진다. 관련 없는 질의도 결과를 내므로 건수가 아니라 순위를 봐야 한다. [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
 - [[ai-memory]] 임베딩은 서버 프로세스 안에서 돈다(문서: candle, 384차원). 모델을 바꾸면 저장된 벡터의 (provider, model, dim)이 달라 무시되고 시작 때 backfill이 다시 임베딩했다(15페이지 830ms). [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
+- [[mem0]]의 결합 방식은 RRF가 아니라 가산식이다: (벡터 유사도 + 시그모이드로 0~1에 맞춘 BM25 + 엔티티 가산 최대 0.5) ÷ 켜진 신호의 최댓값. 벡터 점수가 threshold 미만인 후보는 BM25가 높아도 빠진다(코드 `mem0/utils/scoring.py`). [source: 2026-12-04-mem0 | as-of: 2026-12-04]
+- [[mem0]] 기본 설치에는 BM25가 없다: `mem0ai[nlp]`와 `fastembed`(`Qdrant/bm25`)를 더 깔아야 하고, 없으면 경고만 내고 벡터 검색만 한다. 영어 질의 7개에서 벡터만 1위 6개, BM25·엔티티 포함 7개(1회). [source: 2026-12-04-mem0 | as-of: 2026-12-04]
+- [[mem0]]의 BM25 원형화 단계는 밑줄이 든 토큰을 버린다: `ERR_PNPM_OUTDATED_LOCKFILE` 질의의 BM25 점수가 0.0이었다(벡터 0.912로 1위). [source: 2026-12-04-mem0 | as-of: 2026-12-04]
+- [[hindsight]]는 semantic + BM25 + graph + temporal 네 검색기를 RRF로 합치고 cross-encoder로 재정렬하며, `trace: true`로 검색기별 순위(`source_ranks`)와 재정렬 점수를 돌려준다. [source: 2026-12-04-hindsight | as-of: 2026-12-04]
+- [[hindsight]] 작은 bank(world 사실 23개)에서는 semantic이 전부를 후보로 올려 graph 단독 후보가 0개였다. temporal은 질문에서 날짜를 읽었을 때만 돌고 `react-day-picker`를 날짜(2026-01-06)로 잘못 읽은 적이 있다(1회). [source: 2026-12-04-hindsight | as-of: 2026-12-04]
+- [[cognee]]의 `recall`은 검색 방식을 LLM 없이 규칙으로 고르고 기본이 `HYBRID_COMPLETION`이다: 관련 구절, 관련 엔티티, 관련 사실을 구역으로 묶은 맥락을 만들고 LLM이 있으면 답을, 없으면 그 프롬프트를 돌려준다. `cognee-cli demo`는 그래프·벡터를 쓰지 않는 `CHUNKS_LEXICAL`(BM25)이다. [source: 2026-12-04-cognee | as-of: 2026-12-04]
+- [[graphiti]]의 기본 검색 `EDGE_HYBRID_SEARCH_RRF`는 사실(간선)에 대해 BM25와 코사인 유사도를 RRF로 섞고 LLM을 거치지 않는다. 사실 7개 그래프에서 21~56ms였다(1회). 유효 기간으로 거르는 것은 순위가 아니라 `SearchFilters`의 몫이다. [source: 2026-12-04-graphiti | as-of: 2026-12-04]
 
 ## Choosing a mode
 
@@ -78,3 +86,4 @@ metadata:
 - [[agentmemory]] — BM25·벡터·그래프를 RRF로 합치는 세션 기억 검색, 키 없는 모드는 BM25만.
 - [[agentsview]] — 시맨틱·하이브리드 모드가 있지만 기본 꺼짐.
 - [[claude-mem]], [[mempalace]], [[ai-memory]] — 키워드와 벡터를 합치는 2026-12-04 메모리 도구.
+- [[mem0]], [[hindsight]], [[cognee]], [[graphiti]] — 메모리 플랫폼의 결합 방식(가산식, 검색기 넷 RRF, `HYBRID_COMPLETION`, `EDGE_HYBRID_SEARCH_RRF`).

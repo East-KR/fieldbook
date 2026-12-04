@@ -50,8 +50,8 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - (문서 기준) COBOL 이관 파이프라인이나 FE에 빌려 올 구조(`file:line` 근거 간선, 해시 게이트, parity 점수) → [[legacy-modernization-agents]]: 실행하지 않았고 JSP 파서·테스트 생성이 없다. install_risk high, 근거 docs-only. [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
 - to-be에서 학습 데이터보다 새 라이브러리 메이저를 쓸 때 → [[tanstack-intent]] 방식(패키지에 실린 스킬, `migrate-v8-to-v9` 등): `intent list`로 들어온 스킬을 먼저 보고 불러오게 한다. Table v9 과제에서 세 세션 모두 v9 API를 썼고 스킬을 읽은 두 세션이 첫 편집까지 45초쯤 빨랐다. 버전을 묶어 둔 as-is 의존성을 올릴 때는 [[antfu-skills]] `antfu-upgrade-deps`가 고정 규칙과 빌드 전후 비교를 지켰다(스킬 없는 비교 없음). NgModule 시절 Angular 화면이면 [[angular-skills]] `migrations.md`의 공식 schematic 순서를 따르게 하는 방법이 있다(아이디어, 돌리지 않음). install_risk low, 근거 one-run(각 1회). [source: 2026-12-04-tanstack-intent | as-of: 2026-12-04] [source: 2026-12-04-antfu-skills | as-of: 2026-12-04] [source: 2026-12-04-angular-skills | as-of: 2026-12-04]
 - (아이디어) as-is/to-be에 같은 시나리오를 돌려 행 수·합계·모달 문구를 뽑는 비교 스크립트를 에이전트에게 짜게 할 때 → [[playwright-skill]]처럼 결과물이 스크립트인 브라우저 스킬이 대화형 도구보다 다시 돌리기 쉽다. QA 실험대에서는 재현 스크립트 8개를 프로젝트에 남겼다(1회). 비교 용도로는 해 보지 않았다. install_risk medium. [source: 2026-12-04-playwright-skill | as-of: 2026-12-04]
-- 빈 목록·오류·느린 응답 같은 예외 화면을 as-is·to-be에 똑같이 주고 비교할 때 → [[msw]]: 같은 핸들러로 두 화면을 열어 예외 안내 차이만 드러냈다(데모 1회). 브라우저 도구의 네트워크 기록에는 MSW 응답이 서비스 워커 응답으로 남아 비교에 쓸 수 있다. v3에서 v2 옵션 이름 `onUnhandledRequest`는 조용히 무시되니 `onUnhandledFrame`을 쓴다([[cautions-low-2]] 382번). install_risk low, 근거 one-run(1회). [source: 2026-12-04-msw | as-of: 2026-12-04]
-- to-be 컴포넌트의 기준 이미지를 로컬에서 남길 때 → [[storybook]] 11 + Vitest `toMatchScreenshot`(스토리 `run()`으로 렌더): 버튼 여백 변화(799px 차이)를 잡았다(작게 1회, 같은 OS에서 기준 생성 필요). 텔레메트리 기본 켜짐([[cautions-medium-2]] 169번). install_risk medium, 근거 one-run(1회). [source: 2026-12-04-storybook | as-of: 2026-12-04]
+- 빈 목록·오류·느린 응답 같은 예외 화면을 as-is·to-be에 똑같이 주고 비교할 때 → [[msw]]: 같은 핸들러로 두 화면을 열어 예외 안내 차이만 드러냈다(데모 1회). 브라우저 도구의 네트워크 기록에는 MSW 응답이 서비스 워커 응답으로 남아 비교에 쓸 수 있다. v3에서 v2 옵션 이름 `onUnhandledRequest`는 조용히 무시되니 `onUnhandledFrame`을 쓴다([[cautions-low-2]] 410번). install_risk low, 근거 one-run(1회). [source: 2026-12-04-msw | as-of: 2026-12-04]
+- to-be 컴포넌트의 기준 이미지를 로컬에서 남길 때 → [[storybook]] 11 + Vitest `toMatchScreenshot`(스토리 `run()`으로 렌더): 버튼 여백 변화(799px 차이)를 잡았다(작게 1회, 같은 OS에서 기준 생성 필요). 텔레메트리 기본 켜짐([[cautions-medium-2]] 175번). install_risk medium, 근거 one-run(1회). [source: 2026-12-04-storybook | as-of: 2026-12-04]
 
 ### 이 목표와 무관한 것 (답에 늘어놓지 말 것)
 
@@ -66,14 +66,14 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 
 ## Avoid or be careful
 
-- [[page-agent]] 데모 번들은 단계마다 URL·화면 글자·입력값을 외부 무료 테스트 LLM으로 보낸다([[cautions]] 1번). `?autoInit=false`로 자기 `baseURL`을 주고, 삭제·결재 버튼은 `data-page-agent-not-interactive`로 숨기고 `maxSteps`를 낮춘다(18번). `apiKey`가 브라우저 코드에 드러난다([[cautions-medium]] 59번). [source: 2026-12-01-page-agent | as-of: 2026-12-01]
-- [[craft-anything]] `rebuild`는 PATH 밖 코딩 에이전트까지 찾아 설정에 넣고 실행했다([[cautions]] 10번). `setup`은 `~/.claude.json`에 쓰고([[cautions-medium]] 103번) 로그인 프로필 복사·Deep `page.html`에 화면 내용이 남는다(75번). 가짜 HOME·`CRAFT_ANYTHING_NO_KEYCHAIN=1`, `setup --dry-run`부터. [source: 2026-12-01-craft-anything | as-of: 2026-12-01]
+- [[page-agent]] 데모 번들은 단계마다 URL·화면 글자·입력값을 외부 무료 테스트 LLM으로 보낸다([[cautions]] 1번). `?autoInit=false`로 자기 `baseURL`을 주고, 삭제·결재 버튼은 `data-page-agent-not-interactive`로 숨기고 `maxSteps`를 낮춘다(18번). `apiKey`가 브라우저 코드에 드러난다([[cautions-medium]] 65번). [source: 2026-12-01-page-agent | as-of: 2026-12-01]
+- [[craft-anything]] `rebuild`는 PATH 밖 코딩 에이전트까지 찾아 설정에 넣고 실행했다([[cautions]] 10번). `setup`은 `~/.claude.json`에 쓰고([[cautions-medium]] 109번) 로그인 프로필 복사·Deep `page.html`에 화면 내용이 남는다(81번). 가짜 HOME·`CRAFT_ANYTHING_NO_KEYCHAIN=1`, `setup --dry-run`부터. [source: 2026-12-01-craft-anything | as-of: 2026-12-01]
 - [[chrome-devtools-mcp]]로 사내 화면을 열면 트레이스 URL이 CrUX로 나가고([[cautions]] 20번) 브라우저 내용 전체가 MCP 클라이언트로 간다(2번). `--no-performance-crux --no-usage-statistics`, `--no-javascript-evaluation`·`--allowedUrlPattern`. [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01]
-- [[rea]]는 분석 결과를 `$HOME/Library/Caches/rea/evidence`에 7일간 남기고 `--fetch-source-maps`면 원본 소스가 그대로 든다([[cautions-medium]] 78번). `--no-retain`이나 `--evidence_output`. [source: 2026-12-01-rea | as-of: 2026-12-01]
-- 0건·통과를 "문제 없음"으로 읽지 않는다: `legacy-scan` 0건, floorplan Health "No problems found"([[cautions-low]] 199번), rea 노출 점검의 `unknown`(195번). [source: 2026-12-01-modern-web-guidance-src | as-of: 2026-12-01] [source: 2026-12-01-floorplan | as-of: 2026-12-01] [source: 2026-12-01-rea | as-of: 2026-12-01]
+- [[rea]]는 분석 결과를 `$HOME/Library/Caches/rea/evidence`에 7일간 남기고 `--fetch-source-maps`면 원본 소스가 그대로 든다([[cautions-medium]] 84번). `--no-retain`이나 `--evidence_output`. [source: 2026-12-01-rea | as-of: 2026-12-01]
+- 0건·통과를 "문제 없음"으로 읽지 않는다: `legacy-scan` 0건, floorplan Health "No problems found"([[cautions-low]] 227번), rea 노출 점검의 `unknown`(223번). [source: 2026-12-01-modern-web-guidance-src | as-of: 2026-12-01] [source: 2026-12-01-floorplan | as-of: 2026-12-01] [source: 2026-12-01-rea | as-of: 2026-12-01]
 - [[headroom]]으로 as-is 그리드 HTML을 줄이면 행마다 가운데를 생략해 주문일자·금액이 모두 빠졌다. 셀 값 비교에는 쓰지 않고 그리드를 JSON으로 뽑아 넘긴다. [source: 2026-12-01-headroom | as-of: 2026-12-01]
-- AI가 같은 소스에서 추론한 기대값은 독립된 증거가 아니라는 것이 legacy-modernization-agents 문서의 입장이다. to-be 테스트 기대값은 as-is 기록에서 가져온다. 그 도구의 `./doctor.sh setup`은 묻지 않고 `npm install -g @github/copilot@latest`를 돈다([[cautions-medium]] 118번). [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
-- [[understand-anything]] `/understand-dashboard` 빠른 경로는 `npx --yes`로 GitHub 최신 tarball을 실행하고([[cautions-medium]] 86번) `--auto-update` 훅은 커밋마다 갱신을 지시한다(42번). 클론에서 뷰어를 빌드하고 범위를 좁힌다. [source: 2026-12-01-understand-anything | as-of: 2026-12-01]
+- AI가 같은 소스에서 추론한 기대값은 독립된 증거가 아니라는 것이 legacy-modernization-agents 문서의 입장이다. to-be 테스트 기대값은 as-is 기록에서 가져온다. 그 도구의 `./doctor.sh setup`은 묻지 않고 `npm install -g @github/copilot@latest`를 돈다([[cautions-medium]] 124번). [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
+- [[understand-anything]] `/understand-dashboard` 빠른 경로는 `npx --yes`로 GitHub 최신 tarball을 실행하고([[cautions-medium]] 92번) `--auto-update` 훅은 커밋마다 갱신을 지시한다(48번). 클론에서 뷰어를 빌드하고 범위를 좁힌다. [source: 2026-12-01-understand-anything | as-of: 2026-12-01]
 
 ## Compared on the same bench
 

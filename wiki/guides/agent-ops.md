@@ -4,7 +4,7 @@ description: 코딩 에이전트 여러 개를 나눠 돌리고(작업 공간, �
 metadata:
   type: guide
   last_verified: 2026-12-04
-  sources: [2026-12-01-agency-agents, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-bifrost, 2026-12-01-ecc, 2026-12-01-elephant-goldfish-model, 2026-12-01-fast-anything, 2026-12-01-git-ai, 2026-12-01-headroom, 2026-12-01-open-design, 2026-12-01-openagents, 2026-12-01-page-agent, 2026-12-01-paperclip, 2026-12-01-pipelock, 2026-12-01-qmd, 2026-12-02-orca-herdr, 2026-12-04-gstack, 2026-12-04-superpowers, 2026-12-04-planning-with-files, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-deja-vu, 2026-12-04-ai-memory, 2026-12-04-beads, 2026-12-04-engram]
+  sources: [2026-12-01-agency-agents, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-bifrost, 2026-12-01-ecc, 2026-12-01-elephant-goldfish-model, 2026-12-01-fast-anything, 2026-12-01-git-ai, 2026-12-01-headroom, 2026-12-01-open-design, 2026-12-01-openagents, 2026-12-01-page-agent, 2026-12-01-paperclip, 2026-12-01-pipelock, 2026-12-01-qmd, 2026-12-02-orca-herdr, 2026-12-04-gstack, 2026-12-04-superpowers, 2026-12-04-planning-with-files, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-deja-vu, 2026-12-04-ai-memory, 2026-12-04-beads, 2026-12-04-engram, 2026-12-04-mem0, 2026-12-04-hindsight, 2026-12-04-cognee, 2026-12-04-graphiti, 2026-12-04-openviking, 2026-12-04-letta]
 ---
 
 ## Current picture
@@ -45,10 +45,11 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - 지난 세션에서 어디서 헤맸는지, 비용이 얼마였는지 돌아볼 때 → [[agentsview]]: 감점식 세션 헬스와 `Bash(오류) → Edit` 복구 흐름, 최근 편집을 보여 줬고 세션 파일 7개 동기화가 28ms였다. 한국어 낱말 검색은 CLI 부분 문자열 검색을 쓴다. 비용 148MB, install_risk medium, 근거 one-run(1회). [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - 서브에이전트·에이전트 팀을 쓸 때 → [[claude-code]]: general-purpose 서브에이전트는 부모 대화 없이 프로젝트 지침 파일을 받았고 쓰기 도구도 막히지 않았다. 에이전트 팀은 실험 기능(`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`)이고 팀원은 리드의 권한 모드(`bypassPermissions` 포함)를 물려받는다(문서). 근거 one-run + 문서. [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01] [source: 2026-12-01-openagents | as-of: 2026-12-01]
 - 어떤 도구가 Codex를 어떤 플래그로 띄우는지 확인할 때 → [[codex]](문서 기준): OpenAgents·Orca·impeccable live는 `--dangerously-bypass-approvals-and-sandbox`, fast-anything은 `codex exec --full-auto`로 띄운다. 근거 docs-only. [source: 2026-12-01-openagents | as-of: 2026-12-01] [source: 2026-12-02-orca-herdr | as-of: 2026-12-02] [source: 2026-12-01-fast-anything | as-of: 2026-12-01]
-- 세션·에이전트를 바꿔 같은 작업을 이어 받을 때 → [[planning-with-files]]: 계획·발견·진행 파일 셋을 프로젝트에 두고 훅이 매 턴 다시 넣는다. 같은 모델 세션의 "이어서 해 줘" A/B에서 앞 세션의 결정을 넘겼다(194.8초 대 계획 없음 113.5초, 1회). Codex·Cursor·OpenCode 등으로 넘기기는 문서로만 봤다. 받은 레포의 계획 파일도 매 턴 들어간다([[cautions-medium-2]] 162번). install_risk medium, 근거 one-run. [source: 2026-12-04-planning-with-files | as-of: 2026-12-04]
+- 세션·에이전트를 바꿔 같은 작업을 이어 받을 때 → [[planning-with-files]]: 계획·발견·진행 파일 셋을 프로젝트에 두고 훅이 매 턴 다시 넣는다. 같은 모델 세션의 "이어서 해 줘" A/B에서 앞 세션의 결정을 넘겼다(194.8초 대 계획 없음 113.5초, 1회). Codex·Cursor·OpenCode 등으로 넘기기는 문서로만 봤다. 받은 레포의 계획 파일도 매 턴 들어간다([[cautions-medium-2]] 168번). install_risk medium, 근거 one-run. [source: 2026-12-04-planning-with-files | as-of: 2026-12-04]
 - 여러 세션·에이전트가 큰 작업을 나눠 하고 "지금 손댈 수 있는 일"을 넘겨야 하면 → [[beads]] → 의존성대로 ready 3·blocked 2가 갈리고 두 번째 클레임이 exit 1로 거절됐다(1회, actor 이름만 바꾼 순차 실행). 서버·키 없이 바이너리 138MB, init 3.7초. 실제 동시 쓰기는 보지 않았고 문서는 `bd init --server`를 권한다. install_risk medium, 근거 one-run. [source: 2026-12-04-beads | as-of: 2026-12-04]
 - 에이전트를 둘 이상 오가며 인수인계가 필요할 때 → [[ai-memory]] → handoff가 한 번만 넘어갔다(합성 훅, 1회). LLM 없는 자동 handoff는 얇아 `memory_handoff_begin`으로 직접 남겨야 하고, MCP 도구 27개 정의가 89,240바이트라 core 프로필(8개)을 본다. install_risk medium, 근거 one-run. [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
 - 이미 쌓인 Claude Code·Codex 세션에서 지난 수정·결정을 한국어로 찾아 에이전트에 건네려면 → [[deja-vu]]: 모델·서버 없이 세션 10개 색인 1.0초, 질의 16개 전부 적중, MCP 도구 하나. `install --auto` 대신 바이너리만 또는 대상 지정(1회, 합성 세션). 비용·세션 헬스 화면은 [[agentsview]]로 나눠 쓴다. install_risk medium, 근거 one-run. [source: 2026-12-04-deja-vu | as-of: 2026-12-04]
+- 오래 가는 개인 에이전트가 자기 프롬프트(메모리 블록)를 고쳐 가는 구조를 보려면 → [[letta]] → 커밋된 수정만 다음 대화에 반영됨을 로컬 qwen3:8b로 확인(1회), 한 턴 입력 15,771~15,788토큰, 기본값이 클라우드·unrestricted·텔레메트리 on. 쓰던 Claude Code·Codex에 기억만 더하는 용도로는 맞지 않는다(하니스 자체를 바꾼다). install_risk high, 근거 one-run. [source: 2026-12-04-letta | as-of: 2026-12-04]
 
 ### 이 목표와 무관한 것 (답에 늘어놓지 말 것)
 
@@ -61,19 +62,21 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - [[qmd]], [[agentmemory]], [[headroom]] — 컨텍스트·기억 도구다. 여러 에이전트가 같은 기억 서버를 쓰는 것은 아이디어 단계이고 guides/context-cost.md에서 고른다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-01-qmd | as-of: 2026-12-01] [source: 2026-12-01-headroom | as-of: 2026-12-01]
 - [[pipelock]], [[agentshield]] — 에이전트 보안 도구다(agent-safety). guides/agent-safety.md. [source: 2026-12-01-pipelock | as-of: 2026-12-01] [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - [[claude-mem]], [[mempalace]], [[engram]] — 세션 기억 도구다(context-cost). 여러 에이전트 운영 도구가 아니고 guides/context-cost.md에서 고른다. [source: 2026-12-04-claude-mem | as-of: 2026-12-04] [source: 2026-12-04-mempalace | as-of: 2026-12-04] [source: 2026-12-04-engram | as-of: 2026-12-04]
+- [[mem0]], [[hindsight]], [[cognee]], [[graphiti]], [[openviking]] — 앱·에이전트에 붙이는 메모리 플랫폼이다(context-cost, llm-app). 여러 에이전트 운영 도구가 아니고 guides/context-cost.md에서 고른다. [source: 2026-12-04-mem0 | as-of: 2026-12-04] [source: 2026-12-04-hindsight | as-of: 2026-12-04] [source: 2026-12-04-cognee | as-of: 2026-12-04] [source: 2026-12-04-graphiti | as-of: 2026-12-04] [source: 2026-12-04-openviking | as-of: 2026-12-04]
 
 ## Avoid or be careful
 
 - 승인 우회 플래그로 에이전트를 띄우는 운영 도구: [[cautions]] 6번(orca, 문서), 4번(openagents, 코드), 5번(open-design). 워크트리는 OS 샌드박스가 아니다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02] [source: 2026-12-01-openagents | as-of: 2026-12-01] [source: 2026-12-01-open-design | as-of: 2026-12-01]
-- 예상보다 일찍 도는 에이전트: Paperclip의 `todo` 배정 깨우기([[cautions]] 11번), 만들자마자 도는 어댑터 검증(12번), "Choose adapter"를 누르는 순간 생기는 에이전트([[cautions-low]] 194번). [source: 2026-12-01-paperclip | as-of: 2026-12-01]
-- 예산이 구독 사용량을 세지 않는다([[cautions-medium]] 58번). 상한은 호출 길목이나 계정 한도에 건다([[llm-gateway]]). [source: 2026-12-01-paperclip | as-of: 2026-12-01]
-- 같은 맥·같은 계정에 열리는 제어면: Paperclip `local_trusted`는 루프백 요청을 보드 권한으로 받고([[cautions-medium]] 73번), OpenAgents 페어링 기기는 에이전트를 만들고 지우며(38번), Orca 모바일 앱은 터미널 입력까지 한다(124번, 문서), OpenAgents `tunnel_expose`는 공개 URL을 연다(54번). [source: 2026-12-01-paperclip | as-of: 2026-12-01] [source: 2026-12-01-openagents | as-of: 2026-12-01] [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
-- 도구를 겹쳐 쓸 때: Orca 안의 Herdr는 모든 pane이 `ORCA_*`를 물려받고([[cautions-low]] 295번) 입력이 충돌한다(294번). 서버는 `ORCA_*` 없는 환경에서 띄우고 워크트리마다 `herdr --session <이름>`. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
-- 자동화에서 idle을 승인 신호로 쓰지 않는다: 낯선 승인 화면은 처음에 idle로 보일 수 있다([[cautions-low]] 296번, 문서). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
-- 기본으로 켜진 전송: Orca 익명 텔레메트리([[cautions-medium]] 126번, `ORCA_TELEMETRY_DISABLED=1`), Paperclip 텔레메트리·업데이트 확인·공지 피드(99번), Herdr 버전·감지 규칙 확인([[cautions-low]] 297번, `version_check = false`, `manifest_check = false`), OpenAgents 호스팅의 라우터 LLM·세션 리플레이([[cautions-medium]] 69번). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02] [source: 2026-12-01-paperclip | as-of: 2026-12-01] [source: 2026-12-01-openagents | as-of: 2026-12-01]
-- 작업 폴더 밖에 남는 것: Orca SSH relay 원격 세션([[cautions-low]] 298번), Herdr macOS launchd 작업(300번), `~/.paperclip` 인스턴스 폴더(256번). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02] [source: 2026-12-01-paperclip | as-of: 2026-12-01]
-- [[beads]]는 `bd init --stealth`와 `BD_DISABLE_METRICS=1`로 시작한다. 플래그 없는 init은 에이전트 설정·git 훅을 쓰고 자동 커밋하며([[cautions-medium-2]] 188·189번), 익명 사용 지표가 기본 켜짐이다(187번). [source: 2026-12-04-beads | as-of: 2026-12-04]
-- 인수인계·세션 기록 도구의 자동 연결: [[ai-memory]] `setup`·`run`([[cautions-medium-2]] 185번, 문서)과 [[deja-vu]] `install --auto`(183번)는 찾은 에이전트마다 설정을 쓴다. 대상을 지정하거나 바이너리만 쓴다. [source: 2026-12-04-ai-memory | as-of: 2026-12-04] [source: 2026-12-04-deja-vu | as-of: 2026-12-04]
+- 예상보다 일찍 도는 에이전트: Paperclip의 `todo` 배정 깨우기([[cautions]] 11번), 만들자마자 도는 어댑터 검증(12번), "Choose adapter"를 누르는 순간 생기는 에이전트([[cautions-low]] 222번). [source: 2026-12-01-paperclip | as-of: 2026-12-01]
+- 예산이 구독 사용량을 세지 않는다([[cautions-medium]] 64번). 상한은 호출 길목이나 계정 한도에 건다([[llm-gateway]]). [source: 2026-12-01-paperclip | as-of: 2026-12-01]
+- 같은 맥·같은 계정에 열리는 제어면: Paperclip `local_trusted`는 루프백 요청을 보드 권한으로 받고([[cautions-medium]] 79번), OpenAgents 페어링 기기는 에이전트를 만들고 지우며(44번), Orca 모바일 앱은 터미널 입력까지 한다(130번, 문서), OpenAgents `tunnel_expose`는 공개 URL을 연다(60번). [source: 2026-12-01-paperclip | as-of: 2026-12-01] [source: 2026-12-01-openagents | as-of: 2026-12-01] [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- 도구를 겹쳐 쓸 때: Orca 안의 Herdr는 모든 pane이 `ORCA_*`를 물려받고([[cautions-low]] 323번) 입력이 충돌한다(322번). 서버는 `ORCA_*` 없는 환경에서 띄우고 워크트리마다 `herdr --session <이름>`. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- 자동화에서 idle을 승인 신호로 쓰지 않는다: 낯선 승인 화면은 처음에 idle로 보일 수 있다([[cautions-low]] 324번, 문서). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- 기본으로 켜진 전송: Orca 익명 텔레메트리([[cautions-medium]] 132번, `ORCA_TELEMETRY_DISABLED=1`), Paperclip 텔레메트리·업데이트 확인·공지 피드(105번), Herdr 버전·감지 규칙 확인([[cautions-low]] 325번, `version_check = false`, `manifest_check = false`), OpenAgents 호스팅의 라우터 LLM·세션 리플레이([[cautions-medium]] 75번). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02] [source: 2026-12-01-paperclip | as-of: 2026-12-01] [source: 2026-12-01-openagents | as-of: 2026-12-01]
+- 작업 폴더 밖에 남는 것: Orca SSH relay 원격 세션([[cautions-low]] 326번), Herdr macOS launchd 작업(328번), `~/.paperclip` 인스턴스 폴더(284번). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02] [source: 2026-12-01-paperclip | as-of: 2026-12-01]
+- [[beads]]는 `bd init --stealth`와 `BD_DISABLE_METRICS=1`로 시작한다. 플래그 없는 init은 에이전트 설정·git 훅을 쓰고 자동 커밋하며([[cautions-medium-2]] 194·195번), 익명 사용 지표가 기본 켜짐이다(193번). [source: 2026-12-04-beads | as-of: 2026-12-04]
+- 인수인계·세션 기록 도구의 자동 연결: [[ai-memory]] `setup`·`run`([[cautions-medium-2]] 191번, 문서)과 [[deja-vu]] `install --auto`(189번)는 찾은 에이전트마다 설정을 쓴다. 대상을 지정하거나 바이너리만 쓴다. [source: 2026-12-04-ai-memory | as-of: 2026-12-04] [source: 2026-12-04-deja-vu | as-of: 2026-12-04]
+- [[letta]] Letta Code는 기본 권한 모드가 `unrestricted`라 바꾸지 않으면 모든 도구가 묻지 않고 실행된다([[cautions]] 32번, `--permission-mode standard`). 기본 백엔드는 Letta Cloud이고([[cautions-medium-2]] 202번) 텔레메트리가 기본 켜짐이다(211번). [source: 2026-12-04-letta | as-of: 2026-12-04]
 
 ## Compared on the same bench
 

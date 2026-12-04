@@ -27,7 +27,7 @@ metadata:
 - 주장(문서에 따르면, 재현 안 함): 8× Tesla V100-SXM2-32GB에서 CUDA Parity Suite 77/77, PyTorch/cuDNN/NCCL·llama.cpp 출력 해시가 독점 드라이버와 같고, V100 한 장 STREAM Triad 821.85 → 1,041.72 GB/s(+26.8%), llama.cpp pp512 31,067 → 34,884 tok/s. 큰 이득은 HBM2 메모리 오버클럭(877.5 → 1107 MHz)에서 오고, 순정 클럭 nvdriver는 tg128 461.38 대 516.84 tok/s로 독점 드라이버보다 느리다. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
 - 실물 검증은 Volta(V100, 개발 서버 `geodd03`)에 몰려 있다. README는 RTX 3090, RTX 3050 Ti Laptop, RTX 4060에서 GSP 경로를 확인했다고 적고, Maxwell·Pascal과 나머지 세대는 오프라인 검증만이다. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
 - CONFLICT(README 대 코드): README는 `v100_hbm_ndiv=82`(1107 MHz)를 기본값이라 하지만 f817744의 `kernel-open/nvidia/gpu_owner.c`는 `static unsigned int v100_hbm_ndiv = 0;`(순정 877.5 MHz)이다. 이슈 #76(NaN 로짓, GPU 멈춤, 커널 GPF, ECC 오류) 뒤 커밋 `3899321`(2026-12-02)에서 바뀌었다. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
-- 가장 중요한 주의점: 레포 생성 2026-11-27, 첫 커밋 2026-11-23의 커널 코드가 커널 권한으로 돈다. 메모리 오버클럭은 조용히 틀린 결과와 호스트 멈춤을 낸 보고가 있다([[cautions]] 24번). `install.sh`는 sudo로 원래 NVIDIA 모듈을 막고 `/etc` 등에 쓰며, README의 `tools/validate_all.sh`는 마지막에 호스트에 모듈을 올린다([[cautions-medium]] 116번). `unpriv_profiling=1` 기본값([[cautions-medium]] 117번). 디스크는 [[cautions-low]] 272번. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
+- 가장 중요한 주의점: 레포 생성 2026-11-27, 첫 커밋 2026-11-23의 커널 코드가 커널 권한으로 돈다. 메모리 오버클럭은 조용히 틀린 결과와 호스트 멈춤을 낸 보고가 있다([[cautions]] 24번). `install.sh`는 sudo로 원래 NVIDIA 모듈을 막고 `/etc` 등에 쓰며, README의 `tools/validate_all.sh`는 마지막에 호스트에 모듈을 올린다([[cautions-medium]] 122번). `unpriv_profiling=1` 기본값([[cautions-medium]] 123번). 디스크는 [[cautions-low]] 300번. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
 - 라이선스·제품 등급 제한(vGPU 라이선스 타이머, 클라우드 사업자 허용 목록, NVENC 브랜드 제한)을 푸는 일이 NVIDIA 라이선스나 클라우드 약관과 맞는지는 레포가 다루지 않는다(README·docs·AGENTS.md·CLAUDE.md에서 EULA·약관·법적 검토 언급 0건). 원문은 법적 결론을 내리지 않았다. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
 
 다른 섹션: Verdict, What it is, Architecture, How to run, Host test (tried), Claimed unlocks, Claimed performance, Verification claims, README vs code, Install and validate scripts, Maintainers and development process, Limits and gotchas, Security and privacy, Licensing as the repo states it, Safe evaluation, Use cases, Related.
@@ -37,8 +37,8 @@ metadata:
 - (판정) 코딩 에이전트 쪽 목표 13개 중 맞는 것이 없어 goals를 비웠다. 로컬 LLM용 GPU 커널 드라이버이고, 위키에서는 하드웨어를 만지는 에이전트 규칙([[agents-md]])과 녹화·재생으로 as-is/to-be를 맞대는 검증 방식([[legacy-modernization]], 아이디어)의 참고로만 이어진다. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
 - (판정) (문서 기준) 성능 주장은 골라 읽는다: 큰 이득(STREAM Triad +26.8%, pp512 31,067 → 34,884 tok/s)은 HBM2 메모리 오버클럭에서 오고 순정 클럭 nvdriver는 tg128 461.38 대 516.84 tok/s로 독점 드라이버보다 느리다. 실물 검증은 V100 한 서버에 몰려 있고, README 기본값(`v100_hbm_ndiv=82`)과 코드(`0`)가 어긋난다. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
 - (판정) 직접 확인한 범위는 좁다: Rust 코어 `cargo test --workspace`가 Apple Silicon에서 통과 984·실패 0·건너뜀 124였다(1회). 커널 모듈 빌드·로드·GPU 동작은 확인하지 않았다. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
-- (판정) install_risk high: `install.sh`가 sudo로 원래 NVIDIA 모듈을 내리고 `blacklist`·`install nvidia /bin/false`로 막으며 `/etc`·`/lib/firmware`·systemd·udev에 쓰고 V100이면 다른 레포의 설치 스크립트를 받아 실행한다. README의 첫 검증 명령 `tools/validate_all.sh`도 마지막에 `sudo -n`으로 호스트 커널에 모듈을 올린다([[cautions-medium]] 116번). 여기에 커널 권한 코드와 오버클럭의 되돌리기 어려운 실패([[cautions]] 24번), `unpriv_profiling=1` 같은 격리 해제 기본값([[cautions-medium]] 117번)이 겹친다. 낮추는 법: `make modules_install INSTALL_MOD_PATH=<스테이징 폴더>`로 결과만 보고, `CONFIGURE_MODPROBE=0`·`CONFIGURE_UDEV=0`·`BIND_DEV_NODES=0`·`SKIP_VOLTA_FOREVER=1`·`MODPROBE_ARGS="pci_target=<BDF> runtime_engines=1"`, `v100_hbm_ndiv=0`, 공유 머신이면 `unpriv_profiling=0`을 주고, 검증 스크립트도 VFIO VM(`tools/vm/run_vfio_guest.py`) 안에서 돌린다. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
-- (판정) 비용: 호스트 테스트만으로도 툴체인 451MB와 `target/` 804MB가 생기고 클론은 521MB(그중 `reports/` 421MB)다. `RUSTUP_HOME`·`CARGO_HOME`·`CARGO_TARGET_DIR`를 작업 폴더로 돌리면 한 번에 지울 수 있다([[cautions-low]] 272번). 라이선스·약관 문제는 레포가 다루지 않고 원문도 결론을 내리지 않았다. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
+- (판정) install_risk high: `install.sh`가 sudo로 원래 NVIDIA 모듈을 내리고 `blacklist`·`install nvidia /bin/false`로 막으며 `/etc`·`/lib/firmware`·systemd·udev에 쓰고 V100이면 다른 레포의 설치 스크립트를 받아 실행한다. README의 첫 검증 명령 `tools/validate_all.sh`도 마지막에 `sudo -n`으로 호스트 커널에 모듈을 올린다([[cautions-medium]] 122번). 여기에 커널 권한 코드와 오버클럭의 되돌리기 어려운 실패([[cautions]] 24번), `unpriv_profiling=1` 같은 격리 해제 기본값([[cautions-medium]] 123번)이 겹친다. 낮추는 법: `make modules_install INSTALL_MOD_PATH=<스테이징 폴더>`로 결과만 보고, `CONFIGURE_MODPROBE=0`·`CONFIGURE_UDEV=0`·`BIND_DEV_NODES=0`·`SKIP_VOLTA_FOREVER=1`·`MODPROBE_ARGS="pci_target=<BDF> runtime_engines=1"`, `v100_hbm_ndiv=0`, 공유 머신이면 `unpriv_profiling=0`을 주고, 검증 스크립트도 VFIO VM(`tools/vm/run_vfio_guest.py`) 안에서 돌린다. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
+- (판정) 비용: 호스트 테스트만으로도 툴체인 451MB와 `target/` 804MB가 생기고 클론은 521MB(그중 `reports/` 421MB)다. `RUSTUP_HOME`·`CARGO_HOME`·`CARGO_TARGET_DIR`를 작업 폴더로 돌리면 한 번에 지울 수 있다([[cautions-low]] 300번). 라이선스·약관 문제는 레포가 다루지 않고 원문도 결론을 내리지 않았다. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
 
 ## What it is
 
@@ -136,13 +136,13 @@ metadata:
 - NVIDIA에서 독립한 드라이버가 아니다. 580 패키지의 유저스페이스·GSP 펌웨어·원본 바이너리가 있어야 한다. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
 - `AGENTS.md`/`CLAUDE.md`: nvdriver나 `vfio-pci`가 만진 GPU를 독점 `nvidia.ko`로 다시 붙이지 말 것(rebind 금지). 실험한 카드는 재부팅으로 돌려놓는 전제가 필요하다. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
 - 문서 어조가 홍보에 가깝다("Smoking Gun", "(>1 TB/s!)"). README 배너도 1107 MHz를 내세우고 `sudo insmod nvdriver.ko`(실제 모듈 이름은 `nvidia_rs.ko`)를 그린다. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
-- 클론 521MB(`reports/` 421MB). 호스트 테스트만으로 툴체인 451MB, `target/` 804MB가 작업 폴더에 생겼다([[cautions-low]] 272번). [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
+- 클론 521MB(`reports/` 421MB). 호스트 테스트만으로 툴체인 451MB, `target/` 804MB가 작업 폴더에 생겼다([[cautions-low]] 300번). [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
 
 ## Security and privacy
 
 - 커널 권한: 며칠 된 커널 코드가 모든 메모리·PCI 장치에 접근한다. 이슈 #76에서 커널 GPF와 호스트 무응답이 보고됐다. 메모리 오버클럭은 NaN 로짓 같은 조용히 틀린 결과와 ECC 오류를 냈다. [[cautions]] 24번. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
-- `install.sh`는 sudo로 원래 드라이버를 막고 시스템 파일을 쓰며 Volta에서는 원격 설치 스크립트를 실행한다. `validate_all.sh` 마지막 단계는 호스트에 모듈을 올린다. [[cautions-medium]] 116번. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
-- `unpriv_profiling=1` 기본으로 일반 사용자에게 GPU 성능 카운터를 연다. (추정) 여러 사람이 쓰는 머신에서는 다른 사용자의 GPU 작업을 엿볼 여지가 생긴다. P2P·`RMDisableFeatureDisablement=1`도 기본으로 켠다. [[cautions-medium]] 117번. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
+- `install.sh`는 sudo로 원래 드라이버를 막고 시스템 파일을 쓰며 Volta에서는 원격 설치 스크립트를 실행한다. `validate_all.sh` 마지막 단계는 호스트에 모듈을 올린다. [[cautions-medium]] 122번. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
+- `unpriv_profiling=1` 기본으로 일반 사용자에게 GPU 성능 카운터를 연다. (추정) 여러 사람이 쓰는 머신에서는 다른 사용자의 GPU 작업을 엿볼 여지가 생긴다. P2P·`RMDisableFeatureDisablement=1`도 기본으로 켠다. [[cautions-medium]] 123번. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
 - 공급망: 한 조직이 이끌고 공동 메인테이너를 모집 중, 보안 제보 문서 없음, DKMS 자동 재빌드, 다른 레포 스크립트 실행. (아이디어) 태그·커밋에 고정하고 변경을 읽고 직접 빌드해 자기 MOK 키로 서명한다. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
 
 ## Licensing as the repo states it
@@ -170,5 +170,5 @@ metadata:
 - [[rea]] — `AGENTS.md`가 쓰라는 "REA MCP tools"의 도구 이름 19개가 rea-agents MCP 카탈로그와 같다(이름만 대조).
 - [[agents-md]] — 하드웨어를 만지는 에이전트용 규칙(7단계 역공학 우선 순서, 머신 안전 규칙, 증거 종류 구분) 예.
 - [[legacy-modernization]] — 녹화·재생·줄어들기만 하는 차이 목록으로 as-is와 to-be를 맞대는 방식.
-- [[cautions]] 24번, [[cautions-medium]] 116·117번, [[cautions-low]] 272번.
+- [[cautions]] 24번, [[cautions-medium]] 122·123번, [[cautions-low]] 300번.
 - 노드 없이 이름만: NVIDIA open-gpu-kernel-modules, tinygrad open-gpu-kernel-modules(P2P 연구 출처로 README가 언급), volta-forever, Unicorn, Ghidra, llama.cpp, PyTorch, NCCL. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]

@@ -40,7 +40,7 @@ metadata:
 - (판정) LLM 없이 저절로 쌓이는 기억은 얇다: 세션 페이지는 프롬프트 목록과 도구 종류별 횟수뿐이고 자동 handoff는 마지막 프롬프트 인용이다. 쓸 만하게 하려면 에이전트가 `memory_handoff_begin`과 `memory_write_page`로 직접 남겨야 한다(1회). [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
 - (판정) [[agentmemory]]보다 설치가 훨씬 가볍고(53MB 대 975MB) 토큰 없이 열리는 포트가 없었지만, agentmemory가 찾던 "고친 파일과 명령"은 도구 입력을 저장하지 않아 기본값으로는 찾지 못한다. 같은 합성 장면을 썼으나 같은 날 나란히 잰 것은 아니다(1회). [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
 - (판정) 이미 남은 세션 기록을 사후에 보기만 하면 [[agentsview]]가 훅·상주 서버 없이 가볍다. 지금 작업 하나의 상태만 넘기면 [[planning-with-files]]가 서버 없이 한다. [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
-- (판정) install_risk medium: 직접 풀어 쓴 경로는 폴더 안에서 끝났고 가짜 HOME에 아무것도 남지 않았다. 다만 README 기본 경로인 `ai-memory setup`과 `ai-memory run`의 자동 연결이 사용자 에이전트 설정을 바꾸고(묻고 진행, `--yes`로 생략 가능), 임베딩을 끄지 않으면 첫 기동에 huggingface.co에서 87MB를 받는다. 순위는 [[cautions-medium-2]] 185·186번, [[cautions-low-2]] 407~410번. [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
+- (판정) install_risk medium: 직접 풀어 쓴 경로는 폴더 안에서 끝났고 가짜 HOME에 아무것도 남지 않았다. 다만 README 기본 경로인 `ai-memory setup`과 `ai-memory run`의 자동 연결이 사용자 에이전트 설정을 바꾸고(묻고 진행, `--yes`로 생략 가능), 임베딩을 끄지 않으면 첫 기동에 huggingface.co에서 87MB를 받는다. 순위는 [[cautions-medium-2]] 191·192번, [[cautions-low-2]] 435~438번. [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
 - (판정) 비용: MCP 도구 27개의 정의가 89,240바이트라 세션 컨텍스트 부담이 있다(토큰 수는 재지 않음). 문서의 `--tool-profile core`(8개)를 먼저 본다. [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
 
 ## What it is

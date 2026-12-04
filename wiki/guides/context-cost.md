@@ -1,10 +1,10 @@
 ---
 name: context-cost
-description: 코딩 에이전트의 컨텍스트·토큰 비용을 줄이거나 세션을 넘는 기억을 붙일 때 읽는다. 호스트의 기본 기능(압축, 캐싱, 서브에이전트, MCP 서버 줄이기, 지침 파일)을 먼저 두고, Fieldbook에서 써 본 압축·기억·세션 분석 도구(2026-12-04 메모리 묶음 claude-mem, mempalace, deja-vu, ai-memory, beads, engram 포함)의 결과와 주의점을 얹는다.
+description: 코딩 에이전트의 컨텍스트·토큰 비용을 줄이거나 세션을 넘는 기억을 붙일 때 읽는다. 호스트의 기본 기능(압축, 캐싱, 서브에이전트, MCP 서버 줄이기, 지침 파일)을 먼저 두고, Fieldbook에서 써 본 압축·기억·세션 분석 도구(2026-12-04 메모리 묶음 claude-mem, mempalace, deja-vu, ai-memory, beads, engram과 앱에 붙이는 메모리 플랫폼 mem0, hindsight, cognee, graphiti, openviking, letta 포함)의 결과와 주의점을 얹는다.
 metadata:
   type: guide
   last_verified: 2026-12-04
-  sources: [2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-bifrost, 2026-12-01-chrome-devtools-mcp, 2026-12-01-ecc, 2026-12-01-elephant-goldfish-model, 2026-12-01-headroom, 2026-12-01-knowledge-work-plugins, 2026-12-01-openagents, 2026-12-01-page-agent, 2026-12-01-paperclip, 2026-12-01-pipelock, 2026-12-01-ponytail, 2026-12-01-qmd, 2026-12-01-rea, 2026-12-02-code-mode, 2026-12-02-orca-herdr, 2026-12-04-addyosmani-agent-skills, 2026-12-04-claude-plugins-official, 2026-12-04-gstack, 2026-12-04-mattpocock-skills, 2026-12-04-superpowers, 2026-12-04-taste-skill, 2026-12-04-vue-skills, 2026-12-04-angular-skills, 2026-12-04-tanstack-intent, 2026-12-04-antfu-skills, 2026-12-04-playwright-cli, 2026-12-04-dev-browser, 2026-12-04-caveman, 2026-12-04-i-have-adhd, 2026-12-04-planning-with-files, 2026-12-04-context-engineering-skills, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-deja-vu, 2026-12-04-ai-memory, 2026-12-04-beads, 2026-12-04-engram]
+  sources: [2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-bifrost, 2026-12-01-chrome-devtools-mcp, 2026-12-01-ecc, 2026-12-01-elephant-goldfish-model, 2026-12-01-headroom, 2026-12-01-knowledge-work-plugins, 2026-12-01-openagents, 2026-12-01-page-agent, 2026-12-01-paperclip, 2026-12-01-pipelock, 2026-12-01-ponytail, 2026-12-01-qmd, 2026-12-01-rea, 2026-12-02-code-mode, 2026-12-02-orca-herdr, 2026-12-04-addyosmani-agent-skills, 2026-12-04-claude-plugins-official, 2026-12-04-gstack, 2026-12-04-mattpocock-skills, 2026-12-04-superpowers, 2026-12-04-taste-skill, 2026-12-04-vue-skills, 2026-12-04-angular-skills, 2026-12-04-tanstack-intent, 2026-12-04-antfu-skills, 2026-12-04-playwright-cli, 2026-12-04-dev-browser, 2026-12-04-caveman, 2026-12-04-i-have-adhd, 2026-12-04-planning-with-files, 2026-12-04-context-engineering-skills, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-deja-vu, 2026-12-04-ai-memory, 2026-12-04-beads, 2026-12-04-engram, 2026-12-04-mem0, 2026-12-04-hindsight, 2026-12-04-cognee, 2026-12-04-graphiti, 2026-12-04-openviking, 2026-12-04-letta]
 ---
 
 ## Current picture
@@ -20,6 +20,7 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - 가장 큰 빈칸: 호스트의 자동 압축·캐싱·도구 지연 로딩이 실제 세션 토큰을 얼마나 줄이는지와, Fieldbook 도구를 실제 에이전트에 붙였을 때의 절감은 잰 적이 없다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - 답을 짧게 하는 말투 스킬은 출력은 줄여도 비용은 거의 그대로였다: [[caveman]] 설명 답 −52%·세션 출력 −44%인데 규칙과 스킬 목록이 호출마다 입력 +3,589토큰을 더해 정가 세션 비용은 −3%였다(1회). 프록시를 따로 띄워도 Claude Code 요청은 줄지 않았다(구독 사용자 에이전트는 그대로 통과). [[i-have-adhd]]는 길이보다 끝맺음(다음 행동·남은 일)을 바꿨다. [source: 2026-12-04-caveman | as-of: 2026-12-04] [source: 2026-12-04-i-have-adhd | as-of: 2026-12-04]
 - 세션 기억은 2026-12-04에 여섯 도구를 더 써 봤고 쌓는 것이 다르다: 관찰자 LLM 요약([[claude-mem]]), 원문 조각 벡터([[mempalace]]), 이미 남은 세션 기록 색인([[deja-vu]]), 한 번만 넘기는 인수인계([[ai-memory]]), 다음 할 일 그래프([[beads]]), 에이전트가 직접 적는 것만([[engram]]). 모두 합성 세션·합성 훅 1회 실험이고 비교표는 [[agent-memory]]. [source: 2026-12-04-claude-mem | as-of: 2026-12-04] [source: 2026-12-04-mempalace | as-of: 2026-12-04] [source: 2026-12-04-deja-vu | as-of: 2026-12-04] [source: 2026-12-04-ai-memory | as-of: 2026-12-04] [source: 2026-12-04-beads | as-of: 2026-12-04] [source: 2026-12-04-engram | as-of: 2026-12-04]
+- 앱·에이전트 코드에 붙이는 메모리 플랫폼 여섯도 2026-12-04에 써 봤다: 사실 추출([[mem0]]), retain/recall/reflect([[hindsight]]), 그래프 + 벡터([[cognee]]), 시간 지식 그래프([[graphiti]]), 요약 계층이 붙은 가상 폴더([[openviking]]), 스스로 고치는 메모리 블록([[letta]]). 모두 로컬 qwen3:8b로 한 번씩 돌린 결과라 큰 모델에서의 품질·비용은 판단 밖이다. 넣을 때마다 LLM을 불러 기억 비용이 토큰으로 든다(mem0 add당 입력 평균 9,059토큰, hindsight 대화 5개 + reflect 2회 + mental model 1개에 입력 146,146토큰, 각 1회). [source: 2026-12-04-mem0 | as-of: 2026-12-04] [source: 2026-12-04-hindsight | as-of: 2026-12-04] [source: 2026-12-04-cognee | as-of: 2026-12-04] [source: 2026-12-04-graphiti | as-of: 2026-12-04] [source: 2026-12-04-openviking | as-of: 2026-12-04] [source: 2026-12-04-letta | as-of: 2026-12-04]
 
 ## Pick by situation
 
@@ -36,6 +37,7 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - 큰 도구 출력 줄이기 — 출력이 큰 작업은 CLI의 `--json`과 필터, 페이지 나누기, 결과를 파일로 저장하게 하는 호스트 설정(MCP 출력 상한 등, 공식 문서 확인)을 압축 도구보다 먼저 쓴다. (Fieldbook 미검증) [일반 지식, Fieldbook 미검증 | as-of: 2026-12-04]
 - 프로젝트 지침 파일을 기억으로 — `CLAUDE.md`·`AGENTS.md`에 정한 규칙(날짜 형식, 금지 명령, 답장 언어)을 짧게 적고 커밋한다. 세션을 넘는 기억의 가장 싼 기본값이다. [[agents-md]] [일반 지식 | as-of: 2026-12-04]
 - 스킬로 긴 지침 나누기 — 가끔 쓰는 긴 절차는 늘 싣는 지침 대신 스킬로 둬서 설명만 늘 싣고 본문은 필요할 때 읽게 한다. [[agent-skills]] Fieldbook 결과는 아래. [일반 지식 | as-of: 2026-12-04]
+- 앱·에이전트의 장기 기억 계층 — 코딩 에이전트의 세션 기억은 지침 파일과 호스트 기능이 먼저다. 앱 사용자별 기억을 따로 쌓아야 하면 Mem0, Zep/Graphiti, Letta, Cognee 같은 메모리 계층이 흔한 선택이다. [[mem0]]·[[graphiti]]·[[letta]]·[[cognee]] Fieldbook 결과는 아래(로컬 모델 1회). [일반 지식 | as-of: 2026-12-04]
 
 ### Fieldbook에서 써 본 것
 
@@ -62,6 +64,13 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - 에이전트를 둘 이상 오가며 인수인계가 필요할 때 → [[ai-memory]] → handoff가 한 번만 넘어갔다(합성 훅, 1회). LLM 없는 자동 handoff는 얇아 `memory_handoff_begin`으로 직접 남겨야 하고, MCP 도구 27개 정의가 89,240바이트라 core 프로필(8개)을 본다. install_risk medium, 근거 one-run. [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
 - 지난 대화가 아니라 다음 할 일과 짧은 프로젝트 사실을 세션마다 넣고 싶으면 → [[beads]] → 세션 시작에 `bd prime` 5,388바이트(메모 전부 포함)를 한 번 주입하고 프롬프트마다는 넣지 않았다(합성 1회). 검색·임베딩은 없다. install_risk medium, 근거 one-run. [source: 2026-12-04-beads | as-of: 2026-12-04]
 - 결정·교훈만 가볍게 남기는 세션 메모리 → [[engram]](MCP만 등록) → 바이너리 21MB, 모델·상주 서버 없음, 저장 12~14ms. 도구 정의 34,015바이트가 세션마다 실리고, 한국어는 조사 뺀 명사로 찾아야 한다(합성 기억, 1회). install_risk medium, 근거 one-run. [source: 2026-12-04-engram | as-of: 2026-12-04]
+- 앱 안 챗봇에 사용자별 기억을 붙이고 영어 대화가 중심이면 → [[mem0]] → add 1회에 LLM 1회로 사실만 저장하고 검색은 LLM 없이 0.02~0.06초. add마다 입력 약 9천 토큰이 고정으로 든다(로컬 qwen3:8b, 1회). install_risk medium, 근거 one-run. [source: 2026-12-04-mem0 | as-of: 2026-12-04]
+- 한국어 대화면 [[mem0]]는 `infer=False` + 다국어 임베딩(`bge-m3`)으로: 추출을 맡기면 기억이 영어로 저장되고 `nomic-embed-text`로는 한국어 질의 7개 중 1위 0개였다(1회). [source: 2026-12-04-mem0 | as-of: 2026-12-04]
+- 기억을 서버로 따로 운영하고 추출용 LLM이 있으며 검색 근거를 보고 싶으면 → [[hindsight]] → recall은 LLM 0회·0.2초 안팎에 trace 제공, 대신 저장·답변에 LLM 23회·입력 146,146토큰(대화 5개 + reflect 2회 + mental model 1개, 로컬 qwen3:8b, 1회). install_risk medium, 근거 one-run. [source: 2026-12-04-hindsight | as-of: 2026-12-04]
+- 문서에서 관계를 뽑아 물어야 하고 LLM이 있으면 → [[cognee]] → 생각을 끈 로컬 qwen3:8b가 엔티티 21개와 맞는 관계를 뽑았다(1회). 키 없는 GLiNER 길은 원문에 없는 관계를 넣었고 추출이 비어도 `Success`라 그래프를 꺼내 검토해야 한다. 구절 검색만이면 [[qmd]]. install_risk medium, 근거 one-run. [source: 2026-12-04-cognee | as-of: 2026-12-04]
+- 바뀌는 사실의 이력이 필요하면 → [[graphiti]] → 로컬 qwen3:8b로 옛 사실 3개가 정확한 날짜로 무효 처리됨(1회), 메모 하나에 LLM 2~6번, 생각 모드는 꺼야 했고 기본 검색은 무효 사실을 섞음, MCP 서버 인증 없음. install_risk medium, 근거 one-run. [source: 2026-12-04-graphiti | as-of: 2026-12-04]
+- 문서가 많고 폴더 단위 요약·범위 검색이 필요하며 다국어 임베딩 서버를 둘 수 있으면 → [[openviking]] → 요약 세 단계와 `-u` 범위 검색이 동작, 대신 문서 5개에 VLM 13회 8,636토큰·커밋 1회 12,109토큰, 기본 임베딩은 한국어 1위 4/12(1회). install_risk medium, 근거 one-run. [source: 2026-12-04-openviking | as-of: 2026-12-04]
+- 에이전트가 자기 프롬프트를 고쳐 가는 구조를 보려면 → [[letta]] → 커밋된 수정만 다음 대화에 반영됨을 로컬 qwen3:8b로 확인(1회), 한 턴 입력 15,771~15,788토큰, 기본값이 클라우드·unrestricted·텔레메트리 on. 쓰던 Claude Code·Codex에 기억만 더하는 용도로는 맞지 않는다(하니스 자체를 바꾼다). install_risk high, 근거 one-run. [source: 2026-12-04-letta | as-of: 2026-12-04]
 
 ### 이 목표와 무관한 것 (답에 늘어놓지 말 것)
 
@@ -79,21 +88,23 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 ## Avoid or be careful
 
 - 도구 정의 토큰을 지금 세션 비용으로 옮기지 않는다: Fieldbook 노드의 "도구 정의가 매 세션 컨텍스트에 올라간다"(chrome-devtools-mcp 33개, [[mcp]])는 2026-12-01~02 기준 문장이고, 2026-12-04 Fieldbook 평가에서 도구 정의를 늦게 불러오는 지금 호스트 동작과 어긋난다고 지적됐다. 수치는 as-of와 함께 쓰고 지금 동작은 공식 문서로 확인한다. [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01] [source: 2026-12-02-code-mode | as-of: 2026-12-02]
-- 압축은 조용히 버린다: 원인 줄 누락과 hash 없는 손실은 [[cautions-low]] 196번, 버린 원본이 `~/.headroom`에 평문 SQLite로 남는 것은 [[cautions-medium]] 84번, 기본 켜진 익명 비콘은 95번, `HEADROOM_OFFLINE=1`만으로 오프라인이 아닌 것은 [[cautions-low]] 227번. 끄는 법: `HEADROOM_OFFLINE=1`, `HF_HUB_OFFLINE=1`, `TIKTOKEN_CACHE_DIR`, `HEADROOM_SKIP_UPSTREAM_CHECK=1`을 함께 준다. [source: 2026-12-01-headroom | as-of: 2026-12-01]
-- 기억·세션 도구의 노출: agentmemory 뷰어 포트가 토큰 없이 세션 전체를 내준 것은 [[cautions-medium]] 72번, agentsview 대화 화면이 비밀값을 가리지 않는 것은 74번, 인사이트 버튼이 세션 요약을 `claude -p`로 보내는 것은 37번. 공용 맥·화면 공유 때 조심한다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- 압축은 조용히 버린다: 원인 줄 누락과 hash 없는 손실은 [[cautions-low]] 224번, 버린 원본이 `~/.headroom`에 평문 SQLite로 남는 것은 [[cautions-medium]] 90번, 기본 켜진 익명 비콘은 101번, `HEADROOM_OFFLINE=1`만으로 오프라인이 아닌 것은 [[cautions-low]] 255번. 끄는 법: `HEADROOM_OFFLINE=1`, `HF_HUB_OFFLINE=1`, `TIKTOKEN_CACHE_DIR`, `HEADROOM_SKIP_UPSTREAM_CHECK=1`을 함께 준다. [source: 2026-12-01-headroom | as-of: 2026-12-01]
+- 기억·세션 도구의 노출: agentmemory 뷰어 포트가 토큰 없이 세션 전체를 내준 것은 [[cautions-medium]] 78번, agentsview 대화 화면이 비밀값을 가리지 않는 것은 80번, 인사이트 버튼이 세션 요약을 `claude -p`로 보내는 것은 43번. 공용 맥·화면 공유 때 조심한다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - 한국어 검색의 0건을 "기록 없음"으로 읽지 않는다: [[cautions]]의 "한국어 검색이 조사 붙은 낱말을 놓치는 것" 패턴. 부분 문자열, 조사 뺀 명사, 영어 식별자로 다시 찾는다. [source: 2026-12-01-agentsview | as-of: 2026-12-01] [source: 2026-12-01-qmd | as-of: 2026-12-01]
-- 비용 도구가 시작할 때 가격표를 받는다: headroom의 LiteLLM 가격표는 [[cautions-medium]] 95번, agentsview는 [[cautions-low]] 228번. 사내망에서는 막히면 동작이 갈린다. [source: 2026-12-01-headroom | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
-- 코드 모드는 승인 단위를 스크립트 한 덩어리로 바꾼다: 직접 만든 Node `vm`은 격리가 아니고([[cautions-medium]] 48번), Claude Code Code Mode의 샌드박스는 셸 명령에만 걸리며(49번), 실패한 스크립트 앞의 호출은 이미 끝나 있다([[cautions-low]] 202번). [source: 2026-12-02-code-mode | as-of: 2026-12-02]
-- 설치 크기: agentmemory 975MB([[cautions-medium]] 123번), qmd 모델 2.1GB([[cautions-low]] 269번), headroom `[proxy]` 610MB(283번). [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-01-qmd | as-of: 2026-12-01] [source: 2026-12-01-headroom | as-of: 2026-12-01]
-- 말투·형식 스킬은 출력보다 입력이 커질 수 있다: [[caveman]] 훅·스킬 목록·매 턴 알림이 호출마다 +3,589토큰이었다. 스킬 A/B의 비용은 출력 토큰이 아니라 전사의 호출별 usage(캐시 쓰기·읽기 포함)를 정가로 환산해 잰다([[llm-evals]]). caveman CLI 통계 opt-out은 [[cautions-medium-2]] 166번, setup의 `ANTHROPIC_BASE_URL` 변경은 163번, 프록시의 평문 원본 저장소 `~/.caveman/ccr.db`는 165번, Claude Code를 줄이지 않는 프록시는 [[cautions-low-2]] 367번, 캐시 데우기 재전송은 365번. [source: 2026-12-04-caveman | as-of: 2026-12-04]
-- 작업 상태 파일을 넣는 훅은 받은 레포의 `task_plan.md`도 매 턴 넣는다([[cautions-medium-2]] 162번, `PLANNING_DISABLED=1`로 끔). 훅 캐시는 `~/.cache/pwf-*`([[cautions-low-2]] 368번). [source: 2026-12-04-planning-with-files | as-of: 2026-12-04]
-- 지식 스킬 속 숫자를 출처처럼 옮기지 않는다: [[context-engineering-skills]]를 읽은 세션이 원문에 없는 "step function"을 스킬 이름을 달아 설계 문서에 옮겼다([[cautions-low-2]] 375번, [[cautions]]의 인용 수치 패턴). [source: 2026-12-04-context-engineering-skills | as-of: 2026-12-04]
-- [[claude-mem]]을 업무 장비에 설치기 그대로 넣지 말 것: 도구 입출력 원문이 관찰자 모델로 가고([[cautions]] 28번) 설치기가 유료 관찰자를 미리 선택한다(29번). 기본 켜진 분석·자동 업데이트·세션 시작 홍보 문구는 [[cautions-medium-2]] 177~179번. [source: 2026-12-04-claude-mem | as-of: 2026-12-04]
-- [[mempalace]]는 비밀값을 가리지 않고 원문을 저장하며([[cautions-medium-2]] 180번) 의존성 onnxruntime 텔레메트리가 기본 켜짐이다(181번, `ORT_DISABLE_TELEMETRY=1`). [source: 2026-12-04-mempalace | as-of: 2026-12-04]
-- [[deja-vu]] `install --auto`는 찾은 에이전트마다 사용자 설정을 쓰고([[cautions-medium-2]] 183번) 세션 시작 훅이 답변 첫 줄 문구를 안내한다(184번). 바이너리만 쓰거나 대상을 지정한다. [source: 2026-12-04-deja-vu | as-of: 2026-12-04]
-- [[ai-memory]] `setup`·`run`은 에이전트 설정을 자동 연결하고([[cautions-medium-2]] 185번, 문서) 프롬프트 원문과 절대 경로를 저장한다(186번). [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
-- [[beads]]는 `bd init --stealth`와 `BD_DISABLE_METRICS=1`로 시작한다. 플래그 없는 init은 에이전트 설정·git 훅을 쓰고 자동 커밋하며([[cautions-medium-2]] 188·189번), 익명 사용 지표가 기본 켜짐이다(187번). [source: 2026-12-04-beads | as-of: 2026-12-04]
-- [[engram]] Claude Code 플러그인은 프롬프트 원문을 저장하고([[cautions-medium-2]] 190번) 인증 없는 로컬 HTTP 서버를 남긴다(191번). 먼저 MCP만 붙인다. [source: 2026-12-04-engram | as-of: 2026-12-04]
+- 비용 도구가 시작할 때 가격표를 받는다: headroom의 LiteLLM 가격표는 [[cautions-medium]] 101번, agentsview는 [[cautions-low]] 256번. 사내망에서는 막히면 동작이 갈린다. [source: 2026-12-01-headroom | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- 코드 모드는 승인 단위를 스크립트 한 덩어리로 바꾼다: 직접 만든 Node `vm`은 격리가 아니고([[cautions-medium]] 54번), Claude Code Code Mode의 샌드박스는 셸 명령에만 걸리며(55번), 실패한 스크립트 앞의 호출은 이미 끝나 있다([[cautions-low]] 230번). [source: 2026-12-02-code-mode | as-of: 2026-12-02]
+- 설치 크기: agentmemory 975MB([[cautions-medium]] 129번), qmd 모델 2.1GB([[cautions-low]] 297번), headroom `[proxy]` 610MB(311번). [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-01-qmd | as-of: 2026-12-01] [source: 2026-12-01-headroom | as-of: 2026-12-01]
+- 말투·형식 스킬은 출력보다 입력이 커질 수 있다: [[caveman]] 훅·스킬 목록·매 턴 알림이 호출마다 +3,589토큰이었다. 스킬 A/B의 비용은 출력 토큰이 아니라 전사의 호출별 usage(캐시 쓰기·읽기 포함)를 정가로 환산해 잰다([[llm-evals]]). caveman CLI 통계 opt-out은 [[cautions-medium-2]] 172번, setup의 `ANTHROPIC_BASE_URL` 변경은 169번, 프록시의 평문 원본 저장소 `~/.caveman/ccr.db`는 171번, Claude Code를 줄이지 않는 프록시는 [[cautions-low-2]] 395번, 캐시 데우기 재전송은 393번. [source: 2026-12-04-caveman | as-of: 2026-12-04]
+- 작업 상태 파일을 넣는 훅은 받은 레포의 `task_plan.md`도 매 턴 넣는다([[cautions-medium-2]] 168번, `PLANNING_DISABLED=1`로 끔). 훅 캐시는 `~/.cache/pwf-*`([[cautions-low-2]] 396번). [source: 2026-12-04-planning-with-files | as-of: 2026-12-04]
+- 지식 스킬 속 숫자를 출처처럼 옮기지 않는다: [[context-engineering-skills]]를 읽은 세션이 원문에 없는 "step function"을 스킬 이름을 달아 설계 문서에 옮겼다([[cautions-low-2]] 403번, [[cautions]]의 인용 수치 패턴). [source: 2026-12-04-context-engineering-skills | as-of: 2026-12-04]
+- [[claude-mem]]을 업무 장비에 설치기 그대로 넣지 말 것: 도구 입출력 원문이 관찰자 모델로 가고([[cautions]] 28번) 설치기가 유료 관찰자를 미리 선택한다(29번). 기본 켜진 분석·자동 업데이트·세션 시작 홍보 문구는 [[cautions-medium-2]] 183~185번. [source: 2026-12-04-claude-mem | as-of: 2026-12-04]
+- [[mempalace]]는 비밀값을 가리지 않고 원문을 저장하며([[cautions-medium-2]] 186번) 의존성 onnxruntime 텔레메트리가 기본 켜짐이다(187번, `ORT_DISABLE_TELEMETRY=1`). [source: 2026-12-04-mempalace | as-of: 2026-12-04]
+- [[deja-vu]] `install --auto`는 찾은 에이전트마다 사용자 설정을 쓰고([[cautions-medium-2]] 189번) 세션 시작 훅이 답변 첫 줄 문구를 안내한다(190번). 바이너리만 쓰거나 대상을 지정한다. [source: 2026-12-04-deja-vu | as-of: 2026-12-04]
+- [[ai-memory]] `setup`·`run`은 에이전트 설정을 자동 연결하고([[cautions-medium-2]] 191번, 문서) 프롬프트 원문과 절대 경로를 저장한다(192번). [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
+- [[beads]]는 `bd init --stealth`와 `BD_DISABLE_METRICS=1`로 시작한다. 플래그 없는 init은 에이전트 설정·git 훅을 쓰고 자동 커밋하며([[cautions-medium-2]] 194·195번), 익명 사용 지표가 기본 켜짐이다(193번). [source: 2026-12-04-beads | as-of: 2026-12-04]
+- [[engram]] Claude Code 플러그인은 프롬프트 원문을 저장하고([[cautions-medium-2]] 196번) 인증 없는 로컬 HTTP 서버를 남긴다(197번). 먼저 MCP만 붙인다. [source: 2026-12-04-engram | as-of: 2026-12-04]
+- 메모리 플랫폼의 기본값: [[hindsight]] 서버는 `0.0.0.0`에 인증 없이 열리고([[cautions]] 30번) 코딩 에이전트 설치기는 기본으로 Hindsight Cloud에 붙는다(31번, 소스만 읽음). [[letta]] 기본 권한 모드는 `unrestricted`이고(32번) 기본 백엔드는 Letta Cloud다([[cautions-medium-2]] 202번). [[openviking]] 에이전트 플러그인 설치기는 감지한 에이전트 전부의 홈 설정을 고친다(33·34번, 읽기만). [[graphiti]] 참고 MCP 서버에는 인증이 없다(35번). 텔레메트리 기본 켜짐은 mem0·cognee·graphiti·letta([[cautions-medium-2]] 208~211번). [source: 2026-12-04-hindsight | as-of: 2026-12-04] [source: 2026-12-04-letta | as-of: 2026-12-04] [source: 2026-12-04-openviking | as-of: 2026-12-04] [source: 2026-12-04-graphiti | as-of: 2026-12-04] [source: 2026-12-04-mem0 | as-of: 2026-12-04] [source: 2026-12-04-cognee | as-of: 2026-12-04]
+- 추출형 기억은 틀린 채로 조용히 저장된다: [[cautions-patterns]]의 "추출이 틀리거나 비어도 조용히 기억이 되는 것" 줄([[cautions-medium-2]] 213~218번). [[mem0]]는 대화 속 비밀값도 기억 문장으로 저장했다(199번). 넣은 뒤 꺼내 원문과 맞춰 본다. [source: 2026-12-04-cognee | as-of: 2026-12-04] [source: 2026-12-04-graphiti | as-of: 2026-12-04] [source: 2026-12-04-openviking | as-of: 2026-12-04] [source: 2026-12-04-hindsight | as-of: 2026-12-04] [source: 2026-12-04-mem0 | as-of: 2026-12-04]
 
 ## Compared on the same bench
 
@@ -102,6 +113,7 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - 같은 12줄 diff 리뷰: mattpocock `code-review` 59,088, review-pr 65,451, gstack `/review` 188,612토큰으로 결론이 같았다(각 1회). [source: 2026-12-04-gstack | as-of: 2026-12-04] [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
 - 기억·압축 도구(headroom, agentmemory, agentsview, qmd)끼리 같은 과제로 나란히 잰 기록은 없다. 원문들은 아이디어로만 전후 비교를 제안한다. [source: 2026-12-01-headroom | as-of: 2026-12-01] [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
 - 같은 질문 5개의 답 형식(질문당 1회, 꼭 들어갈 정보 22점 만점): 스킬 없음 20.5점·7,011자, [[i-have-adhd]] 20점·5,797자, [[caveman]] 19점·5,527자. 설명 질문 하나의 정가 세션 비용(Opus 5.5 정가 환산): 스킬 없음 $0.1955, caveman $0.1897. [source: 2026-12-04-i-have-adhd | as-of: 2026-12-04] [source: 2026-12-04-caveman | as-of: 2026-12-04]
+- 메모리 플랫폼 여섯(mem0, hindsight, cognee, graphiti, openviking, letta)은 같은 모델(로컬 qwen3:8b)로 돌렸지만 자료와 과제가 원문마다 달라 같은 실험대 비교가 아니다. [source: 2026-12-04-mem0 | as-of: 2026-12-04] [source: 2026-12-04-hindsight | as-of: 2026-12-04] [source: 2026-12-04-cognee | as-of: 2026-12-04] [source: 2026-12-04-graphiti | as-of: 2026-12-04] [source: 2026-12-04-openviking | as-of: 2026-12-04] [source: 2026-12-04-letta | as-of: 2026-12-04]
 
 ## Not covered
 
@@ -109,3 +121,4 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - headroom·agentmemory·qmd를 실제 에이전트에 등록해 같은 작업의 전후 토큰·품질을 잰 적이 없다. 일반 지식·웹 검색으로 보완한다.
 - 호스트의 자체 기억 기능이나 상용 장기 기억 서비스와의 비교가 없다. 일반 지식·웹 검색으로 보완한다.
 - 토큰은 `o200k_base`로만 셌다. 모델별 토크나이저 차이, 특히 한국어 토큰 수는 공급자의 토큰 세기 API로 다시 잰다. 일반 지식·웹 검색으로 보완한다.
+- 메모리 플랫폼(mem0, hindsight, cognee, graphiti, openviking, letta)은 로컬 qwen3:8b로 한 번씩만 돌렸다. 큰 상용 모델에서의 추출 품질·비용, 관리형 플랫폼, 공개 벤치마크(LoCoMo, LongMemEval) 재현은 다루지 않는다. 일반 지식·웹 검색으로 보완한다.

@@ -50,7 +50,7 @@ metadata:
 - 다른 앱이 일을 맡기는 쪽: [[open-design]] MCP `start_run`으로 외부 에이전트가 일을 맡기면 데몬이 자기 에이전트를 묻지 않는 모드로 띄운다(코드). [source: 2026-12-01-open-design | as-of: 2026-12-01]
 
 - 리드가 워크플로를 쓰는 쪽: [[knowledge-wiki]] 원본의 리드 프롬프트(`lead_system.md`)는 실패한 추출기·분석기를 한 번 더 돌리고, 그래도 추출 못 한 배치가 있으면 이후 단계 없이 끝낸다("일부 문서로 지은 위키는 빠진 문서가 아무 말도 안 한 것처럼 답한다"). 해소·정리 실패는 기록만 한다. 리드의 도구는 read·glob뿐이다(문서). [source: 2026-12-02-knowledge-wiki | as-of: 2026-12-02]
-- 설계 지식 스킬의 관점: [[context-engineering-skills]] `multi-agent-patterns`는 하위 에이전트를 "isolate context rather than to simulate organizational roles"로 본다([[paperclip]]의 조직도 방식과 반대 관점). Gotcha의 "Multi-agent runs cost approximately 15x baseline"은 Anthropic 원문의 "15× more tokens than chats"(채팅 대비, 에이전트는 채팅 대비 4×)이고, "supervisor … 50% worse"는 LangChain 원문의 "nearly 50% increase"를 뒤집은 것이다(원문 대조, [[cautions-low-2]] 375번). [source: 2026-12-04-context-engineering-skills | as-of: 2026-12-04]
+- 설계 지식 스킬의 관점: [[context-engineering-skills]] `multi-agent-patterns`는 하위 에이전트를 "isolate context rather than to simulate organizational roles"로 본다([[paperclip]]의 조직도 방식과 반대 관점). Gotcha의 "Multi-agent runs cost approximately 15x baseline"은 Anthropic 원문의 "15× more tokens than chats"(채팅 대비, 에이전트는 채팅 대비 4×)이고, "supervisor … 50% worse"는 LangChain 원문의 "nearly 50% increase"를 뒤집은 것이다(원문 대조, [[cautions-low-2]] 403번). [source: 2026-12-04-context-engineering-skills | as-of: 2026-12-04]
 - 에이전트 교대 뒤 이어 받기: [[planning-with-files]]는 계획·발견·진행 파일을 프로젝트에 두고 훅으로 다시 넣어 다른 세션·에이전트가 이어 받게 한다(Codex·Cursor 등 넘기기는 문서로만, 같은 모델 세션 이어 하기는 1회 해 봄). [source: 2026-12-04-planning-with-files | as-of: 2026-12-04]
 
 ## Workspace and terminal layer
@@ -60,7 +60,7 @@ metadata:
 - 에이전트끼리 기다리기: Herdr `agent wait --until blocked|idle|done`(서버가 이벤트로 기다림, 관찰 1.08초·3.06초), Orca `orca terminal wait --for exit|tui-idle`과 `orca orchestration`(코디네이터·워커·디스패치·게이트, 도움말). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - 승인: Orca는 지원 에이전트를 기본으로 전권 플래그로 띄우고(문서, [[cautions]] 6번), Herdr는 에이전트를 감싸지 않아 pane에서 친 명령 그대로 돈다(README). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - 유지: 둘 다 화면(앱·클라이언트)과 프로세스 소유자(데몬·서버)를 나눠 앱을 꺼도·클라이언트를 떼도 에이전트가 돈다. 재부팅이나 서버 재시작이면 프로세스는 끝난다(문서, Herdr 떼기는 관찰). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
-- 겹쳐 쓰기(Herdr inside Orca): 이점은 Orca의 리뷰·브라우저·모바일을 유지하면서 세션을 Orca 밖(Ghostty, 폰 SSH)에서도 열고 에이전트 간 조율을 얻는 것, 대가는 상태 두 겹, 기능 중복(워크트리·알림·훅·원격), 입력 충돌(Orca 이슈 #32268·#22959·#23215), Herdr pane이 서버를 처음 띄운 탭의 `ORCA_*`를 물려받는 것(가짜 값으로 관찰, [[cautions-low]] 295번)이다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- 겹쳐 쓰기(Herdr inside Orca): 이점은 Orca의 리뷰·브라우저·모바일을 유지하면서 세션을 Orca 밖(Ghostty, 폰 SSH)에서도 열고 에이전트 간 조율을 얻는 것, 대가는 상태 두 겹, 기능 중복(워크트리·알림·훅·원격), 입력 충돌(Orca 이슈 #32268·#22959·#23215), Herdr pane이 서버를 처음 띄운 탭의 `ORCA_*`를 물려받는 것(가짜 값으로 관찰, [[cautions-low]] 323번)이다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 
 ## Choosing
 

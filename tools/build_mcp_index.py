@@ -278,6 +278,8 @@ def caution_files():
     """wiki/cautions*.md in rank order (cautions.md, cautions-medium*.md, cautions-low*.md), without cautions-history.md.
     medium and low are split by number range when a file nears 100 KB (cautions-medium-2.md, cautions-low-2.md, ...)."""
     def order(p):
+        if p.name == "cautions-patterns.md":  # unnumbered pattern lines moved out of cautions.md (100 KB limit)
+            return (0, 2)
         sev = 0 if p.name == "cautions.md" else 1 if p.name.startswith("cautions-medium") else 2
         part = re.search(r"-(\d+)\.md$", p.name)
         return (sev, int(part.group(1)) if part else 1)

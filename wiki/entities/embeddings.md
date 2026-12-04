@@ -1,7 +1,7 @@
 ---
 name: embeddings
-description: 임베딩. 문장을 벡터로 바꿔 뜻으로 검색하게 하는 모델과 그 결과 벡터. qmd의 기본·한국어 임베딩 모델과 크기, chunk 설정, 모델 교체 때 재임베딩, modern-web-guidance의 미리 계산한 벡터를 볼 때 읽는다.
-aliases: ["임베딩", "embedding", "embeddings", "벡터", "임베딩 모델", "embeddinggemma-300M", "Qwen3-Embedding-0.6B", "chunk", "Gemini 임베딩", "qmd embed"]
+description: 임베딩. 문장을 벡터로 바꿔 뜻으로 검색하게 하는 모델과 그 결과 벡터. qmd의 기본·한국어 임베딩 모델과 크기, chunk 설정, 모델 교체 때 재임베딩, modern-web-guidance의 미리 계산한 벡터, 메모리 도구의 임베딩 교체 결과(mem0의 `nomic-embed-text` 대 `bge-m3` 등)를 볼 때 읽는다.
+aliases: ["임베딩", "embedding", "embeddings", "벡터", "임베딩 모델", "embeddinggemma-300M", "Qwen3-Embedding-0.6B", "chunk", "Gemini 임베딩", "qmd embed", "nomic-embed-text", "bge-m3"]
 metadata:
   type: concept
   repo: none
@@ -10,7 +10,7 @@ metadata:
   tags: [로컬 검색, AI]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-04-mempalace, 2026-12-04-ai-memory]
+  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-04-mempalace, 2026-12-04-ai-memory, 2026-12-04-mem0, 2026-12-04-openviking, 2026-12-04-hindsight]
 ---
 
 ## Current picture
@@ -21,6 +21,7 @@ metadata:
 - Qwen3-Embedding으로 바꾼 별도 인덱스는 질문 3개 중 하나에서만 1위가 바뀌었다(정답이 1위로). 다른 한 질문은 2위만 달랐다. 문서 4개짜리 참고용 시험이다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
 - [[modern-web-guidance]]는 가이드 조각 2,125개의 Gemini 임베딩을 패키지에 미리 넣어 두어 실행 때 API 키가 필요 없다. 벡터 갱신 파이프라인은 API 키가 필요해 다루지 않았다. [source: 2026-12-01-modern-web-guidance-src | as-of: 2026-12-01]
 - CONFLICT: 2026-12-01-qmd, 2026-12-01 says qmd 기본 모델 embeddinggemma-300M-Q8_0은 영어 위주이고 한국어에는 README가 Qwen3-Embedding을 권한다; 2026-12-04-mempalace, 2026-12-04 says [[mempalace]]의 `embeddinggemma`는 다국어 모델이고 한국어로 바꿔 말한 질의 6개가 모두 3위 안이었다(영어 전용 `minilm`은 3개). 양자화·실행 환경·시험 자료가 달라 같은 조건 비교는 아니다. [source: 2026-12-01-qmd | as-of: 2026-12-01] [source: 2026-12-04-mempalace | as-of: 2026-12-04]
+- 2026-12-04 메모리 플랫폼 묶음: Ollama `nomic-embed-text`는 한국어 질의에서 뜻보다 글자를 따랐고 `bge-m3`는 통했다([[mem0]] 한국어 질의 7개 1위 0개 대 6개, 1회). 같은 방향의 결과가 [[openviking]](기본 `bge-small-zh-v1.5-f16` 1위 4/12 → `bge-m3` 12/12)과 [[hindsight]](`BAAI/bge-small-en-v1.5` semantic 6등 → 다국어 MiniLM 2등)에도 있다(각 1회). 자세한 것은 [[korean-search]]. [source: 2026-12-04-mem0 | as-of: 2026-12-04] [source: 2026-12-04-openviking | as-of: 2026-12-04] [source: 2026-12-04-hindsight | as-of: 2026-12-04]
 
 다른 섹션: qmd, modern-web-guidance, Memory tools, Related.
 
@@ -44,6 +45,7 @@ metadata:
 
 - [[mempalace]]: 기본 `minilm`(all-MiniLM-L6-v2, 영어 전용)은 ChromaDB 저장소에서 79.3MB를 받고, `embeddinggemma`(다국어)는 실행 때 Hugging Face에서 받아 캐시가 315MB다. 질의 18개(한국어 14개) 3위 안은 14/18 대 18/18이었다(drawer 12개, 1회). [source: 2026-12-04-mempalace | as-of: 2026-12-04]
 - [[ai-memory]]: 임베딩은 서버 프로세스 안에서 돈다(문서: candle, 384차원). 기본 all-MiniLM-L6-v2는 87MB, multilingual-e5-small은 465MB이고, 모델을 바꾸면 저장된 벡터가 무시되고 시작 때 backfill이 다시 임베딩했다(15페이지 830ms). 바꿔 말한 한국어 질의 12개의 1위 적중은 FTS만 5, MiniLM 5, e5 7이었다(1회). [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
+- Ollama `nomic-embed-text`(274MB, 768차원)는 한국어 질의에서 뜻보다 글자를 따랐다: [[mem0]]의 영어 기억 23개와 한국어 문장 1개 가운데 한국어 문장이 한국어 질의 7개 모두에서 3위 안이었다(벡터만, 1회). `bge-m3`(1.2GB, 1024차원)는 같은 질의 7개 중 6개를 1위로 맞혔다. [source: 2026-12-04-mem0 | as-of: 2026-12-04]
 
 ## Related
 

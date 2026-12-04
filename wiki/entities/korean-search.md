@@ -1,6 +1,6 @@
 ---
 name: korean-search
-description: 한국어 검색. 조사가 붙는 한국어 질의나 문서를 키워드·벡터·하이브리드로 찾을 때 생기는 문제와 우회법. qmd, modern-web-guidance, agentmemory, agentsview와 2026-12-04 메모리 묶음(claude-mem, mempalace, deja-vu, ai-memory, engram)에 한국어로 물었을 때의 결과(조사, 띄어쓰기 토큰, 앞부분 일치, 부분 문자열), 질의 확장 오역, 임베딩 교체 효과를 볼 때 읽는다.
+description: 한국어 검색. 조사가 붙는 한국어 질의나 문서를 키워드·벡터·하이브리드로 찾을 때 생기는 문제와 우회법. qmd, modern-web-guidance, agentmemory, agentsview와 2026-12-04 메모리 묶음(claude-mem, mempalace, deja-vu, ai-memory, engram), 메모리 플랫폼 묶음(mem0, hindsight, cognee, graphiti, openviking)에 한국어로 넣고 물었을 때의 결과(조사, 띄어쓰기 토큰, 앞부분 일치, 부분 문자열), 질의 확장 오역, 임베딩 교체 효과를 볼 때 읽는다.
 aliases: ["한국어 검색", "Korean search", "한글 검색", "한국어 질의", "CJK 검색", "조사", "한국어 임베딩", "띄어쓰기 토큰", "앞부분 일치", "prefix match", "부분 문자열 검색", "형태소 분석", "cppjieba", "make install-cjk-fts"]
 metadata:
   type: concept
@@ -10,7 +10,7 @@ metadata:
   tags: [로컬 검색, AI]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-thinkrail, 2026-12-04-ui-ux-pro-max, 2026-12-04-taste-skill, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-deja-vu, 2026-12-04-ai-memory, 2026-12-04-engram]
+  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-thinkrail, 2026-12-04-ui-ux-pro-max, 2026-12-04-taste-skill, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-deja-vu, 2026-12-04-ai-memory, 2026-12-04-engram, 2026-12-04-mem0, 2026-12-04-hindsight, 2026-12-04-cognee, 2026-12-04-graphiti, 2026-12-04-openviking]
 ---
 
 ## Current picture
@@ -31,8 +31,9 @@ metadata:
 - [[engram]]은 SQLite FTS5를 `tokenize='trigram remove_diacritics 1'`로 쓰고 세 글자 미만 검색어는 `LIKE`로 돌려서, 조사 뺀 명사가 조사 붙은 글을 찾았다: "장바구니" → "장바구니는", "로그인" → "로그인이", 두 글자 "토큰"도 2건. 같은 FTS5라도 낱말 단위인 [[agentsview]] 웹 검색과 결과가 달랐다. [source: 2026-12-04-engram | as-of: 2026-12-04] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - 반대로 [[engram]]은 검색어에 조사·어미가 붙으면 그 꼴이 글에 있을 때만 맞는다: "장바구니가", "접근성은", "갱신했다", 붙여 쓴 "가상스크롤", 문장 질문 2개가 0건이었다(기본은 모든 낱말 AND). [source: 2026-12-04-engram | as-of: 2026-12-04]
 - CONFLICT: 2026-12-04-mempalace, 2026-12-04 says [[mempalace]] `embeddinggemma`가 LLM 없는 로컬 벡터 검색으로 한국어 바꿔 말하기가 통한 Fieldbook 첫 사례다; 2026-12-01-qmd, 2026-12-01 says [[qmd]]의 벡터·하이브리드 검색이 한국어 질의에서 뜻으로 맞는 문서를 이미 찾았다(영어 문서, 그리고 Qwen3-Embedding 교체 시험). 세션 기억 도구로는 mempalace가 처음이다(agentmemory 키 없는 BM25는 "로그아웃 반복" 0건). [source: 2026-12-04-mempalace | as-of: 2026-12-04] [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- 2026-12-04 메모리 플랫폼 묶음 요약(로컬 qwen3:8b, 1회씩, 원문마다 자료가 다름): LLM이 사실을 뽑는 쪽은 저장 언어부터 흔들렸다([[mem0]]는 한국어 대화의 기억 10/10이 영어, [[hindsight]]는 한국어 대화 둘 중 하나가 두 번 다 영어, [[graphiti]]의 사실과 [[openviking]]의 요약은 원문 언어를 따름). 영어·중국어용 기본 임베딩은 한국어 질의에서 뜻보다 글자 종류를 따랐고(`nomic-embed-text` 1위 0/7, `bge-small-zh-v1.5-f16` 1위 4/12), 다국어 `bge-m3`로 바꾸면 통했다(6/7, 12/12). 영어 사전 BM25는 한국어 질의에 거의 기여하지 못했다(mem0 점수 0.0, hindsight 후보 1~4개). 자세한 것은 mem0, hindsight, cognee, graphiti, openviking 섹션. [source: 2026-12-04-mem0 | as-of: 2026-12-04] [source: 2026-12-04-hindsight | as-of: 2026-12-04] [source: 2026-12-04-graphiti | as-of: 2026-12-04] [source: 2026-12-04-openviking | as-of: 2026-12-04]
 
-다른 섹션: qmd, modern-web-guidance, agentmemory, agentsview, ui-ux-pro-max, claude-mem, mempalace, deja-vu, ai-memory, engram, Workarounds, Not checked, Related.
+다른 섹션: qmd, modern-web-guidance, agentmemory, agentsview, ui-ux-pro-max, claude-mem, mempalace, deja-vu, ai-memory, engram, mem0, hindsight, cognee, graphiti, openviking, Workarounds, Not checked, Related.
 
 ## qmd
 
@@ -97,6 +98,37 @@ metadata:
 - [[engram]] `match_mode: "any"`는 "배포할 때 접근성은 어떻게 검사하나요"에 정답 대신 한 글자 "때"가 걸린 두 건을 냈다. [source: 2026-12-04-engram | as-of: 2026-12-04]
 - 한국어 제목의 추천 `topic_key`는 `bug/what-u-619f9716e6c4`처럼 한글이 빠진 키가 됐다. [source: 2026-12-04-engram | as-of: 2026-12-04]
 
+## mem0
+
+- [[mem0]]는 한국어 대화를 영어 기억으로 저장한다(qwen3:8b, 10/10). 입력 언어를 따르게 하는 `use_input_language`가 프롬프트 빌더에 있지만 오픈소스 `Memory.add()`에서 닿지 않고, `custom_instructions`로 지시해도 바뀌지 않았다(1회). [source: 2026-12-04-mem0 | as-of: 2026-12-04]
+- [[mem0]]에서 한국어 질의 7개의 1위 적중: `nomic-embed-text` 0개, `bge-m3` 6개(영어로 저장된 기억 24개, 1회). 한국어 질의로 영어 기억을 찾는 일은 다국어 임베딩이면 됐다. [source: 2026-12-04-mem0 | as-of: 2026-12-04]
+- [[mem0]]의 BM25와 엔티티는 영어 spaCy 모델(`en_core_web_sm`) 전용이다: 한국어 질의의 BM25 점수가 모두 0.0이었고, 엔티티 추출이 한국어 한 문장을 통째로 엔티티로 잡아 무관한 기억에 가산점 0.309를 줬다. [source: 2026-12-04-mem0 | as-of: 2026-12-04]
+
+## hindsight
+
+- [[hindsight]] 기본 임베딩 `BAAI/bge-small-en-v1.5`는 영어 전용이라 한국어 질문에서 정답이 semantic 6등이었고, `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`로 바꾸니 2등이 됐다(world 사실 23개, 1회). [source: 2026-12-04-hindsight | as-of: 2026-12-04]
+- [[hindsight]]의 임베디드 PostgreSQL(pg0) BM25는 영어 사전이라 한국어 질문에 후보 1~4개만 올렸고, `HINDSIGHT_API_TEXT_SEARCH_EXTENSION_NATIVE_LANGUAGE=simple`에서도 조사 때문에 같았다. 문서에 따르면 pgroonga·pg_search는 외부 PostgreSQL이 필요하다. [source: 2026-12-04-hindsight | as-of: 2026-12-04]
+- [[hindsight]]의 기본 재정렬 모델 `hindsight-ai/hs-rerank-1`은 한국어 질문과 영어로 저장된 사실을 0.97로 맞붙여, 두 설정 모두 정답이 최종 3위 안이었다(질문 7개, 1회). 다국어 재정렬이 약한 임베딩·BM25를 덮은 사례. [source: 2026-12-04-hindsight | as-of: 2026-12-04]
+- [[hindsight]] + 로컬 qwen3:8b: 추출 프롬프트에 번역 금지가 있어도 한국어 대화 둘 중 하나가 두 번 다 영어로 저장됐다. [source: 2026-12-04-hindsight | as-of: 2026-12-04]
+
+## cognee
+
+- [[cognee]] 키 없는 GLiNER 추출(`fastino/gliner2.5-base-v1`)은 한국어 문서에서 엔티티를 셋만 뽑았고 `김다니엘이`, `박민아는`, `서울 사무실에서`처럼 조사가 붙었다. 한국어 문서에서 나온 관계는 없었다(문서 3개, 1회). [source: 2026-12-04-cognee | as-of: 2026-12-04]
+- [[cognee]]에서 생각을 끈 로컬 qwen3:8b는 한국어 엔티티 6개를 조사 없이 뽑고 `김다니엘 --writes--> 결제 어댑터` 같은 관계를 만들었지만, 영문 표기(`daniel kim`, `payment adapter`)와 한 노드로 합치지 않았다(1회). [source: 2026-12-04-cognee | as-of: 2026-12-04]
+- [[cognee]]의 키 없는 기본 임베딩 `perplexity-ai/pplx-embed-v1-0.6b`(685MB, 다국어)로 `-t CHUNKS -k 1` 검색을 하면 "결제 어댑터는 누가 작성했나요?"에 한국어 문서가 1위였다(문서 3개, 1회). [source: 2026-12-04-cognee | as-of: 2026-12-04]
+
+## graphiti
+
+- [[graphiti]] + `nomic-embed-text`: 한국어 질의 `프런트엔드 팀 테스트 러너`는 영어 문장으로 저장된 Vitest 사실을 상위 5개에서 찾지 못했고, 영어 질의는 1위로 찾았다. 추출 단계에서는 로컬 qwen3:8b가 영어 `the frontend team`·`Minji`를 한국어 엔티티 `프런트엔드 팀`·`민지`에 합쳤다(사실 7개, 1회). [source: 2026-12-04-graphiti | as-of: 2026-12-04]
+- [[graphiti]]는 에피소드가 쓰인 언어로 추출하라는 지시를 프롬프트에 붙인다(`get_extraction_language_instruction`). 한국어 메모의 사실은 한국어 문장으로 저장됐다(1회). [source: 2026-12-04-graphiti | as-of: 2026-12-04]
+
+## openviking
+
+- [[openviking]] 기본 로컬 임베딩 `bge-small-zh-v1.5-f16`(512차원, 중국어용)은 한국어 질의 8개 모두에서 같은 문서를 1위로 냈다. 한국어 문서끼리는 점수가 0.86~0.90, 영어 문서는 0.64 근처로 몰려 내용이 아니라 글자 종류로 갈렸다(원문 5개, 질의 12개 중 1위 4개, 1회). [source: 2026-12-04-openviking | as-of: 2026-12-04]
+- 같은 폴더·질의에서 임베딩만 다국어 `bge-m3`(1024차원)로 바꾸니 12개 모두 1위였고 한국어 질의 → 영어 문서, 영어 질의 → 한국어 문서도 찾았다(1회). [source: 2026-12-04-openviking | as-of: 2026-12-04]
+- [[openviking]]은 문서에 따르면 밀집 벡터만 쓰고 BM25 대체가 없다. 낱말 일치는 `ov grep`으로 따로 찾는다. [source: 2026-12-04-openviking | as-of: 2026-12-04]
+- [[openviking]]의 폴더 요약은 원문 언어를 따라 한국어 문서는 한국어로 쓰였다(로컬 qwen3:8b, 1회). [source: 2026-12-04-openviking | as-of: 2026-12-04]
+
 ## Workarounds
 
 - `intent:`/`lex: 그리드 스크롤`/`vec: 행이 많으면 표 스크롤이 끊기는 문제`처럼 질의를 직접 나눠 쓰면 정답이 0.99로 1위가 됐다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
@@ -106,6 +138,8 @@ metadata:
 - 조사 붙은 한국어는 부분 문자열 검색이 낫다: [[agentsview]] CLI 기본 `session search`가 "로그인해야", "재로그인이"를 찾았다. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - 바꿔 말한 질의([[agentmemory]] "로그아웃 반복" 0건)는 키워드로 못 찾는다. 같은 세션을 영어 "logout loop"로는 찾았다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
 - trigram 검색([[engram]])에는 조사 없는 명사 몇 개나 영어 식별자 일부(`authCli` → 2건)로 묻게 에이전트 지침에 적는다. [source: 2026-12-04-engram | as-of: 2026-12-04]
+- 추출형 메모리에 한국어 대화를 넣을 때: [[mem0]]는 `infer=False` + 다국어 임베딩(`bge-m3`)으로 쓴다. 추출을 맡기면 기억이 영어로 저장되고 `nomic-embed-text`로는 한국어 질의 7개 중 1위 0개였다(1회). [source: 2026-12-04-mem0 | as-of: 2026-12-04]
+- 기본 임베딩이 영어·중국어용이면 다국어 모델로 바꾼다: [[openviking]] `bge-small-zh-v1.5-f16` 1위 4/12 → `bge-m3` 12/12, [[hindsight]] `BAAI/bge-small-en-v1.5` semantic 6등 → `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` 2등(각 1회). [source: 2026-12-04-openviking | as-of: 2026-12-04] [source: 2026-12-04-hindsight | as-of: 2026-12-04]
 
 ## Not checked
 
@@ -127,3 +161,4 @@ metadata:
 - [[agentsview]] — FTS5 낱말 단위 대 부분 문자열, CJK 사이드카.
 - [[agent-memory]] — 세션 기록을 찾는 도구 비교.
 - [[thinkrail]] — 단어 기반 `spec_search`(BM25F, 비ASCII 어간 처리 없음, 문서).
+- [[mem0]], [[hindsight]], [[cognee]], [[graphiti]], [[openviking]] — 메모리 플랫폼의 한국어 저장 언어·임베딩·BM25 결과(로컬 qwen3:8b, 1회씩).

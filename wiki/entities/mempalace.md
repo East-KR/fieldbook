@@ -38,7 +38,7 @@ metadata:
 - (판정) 키 없이 지난 세션을 뜻으로 찾는 데 조건부로 맞다: `embeddinggemma` 궁전에서 "로그아웃 반복", "자꾸 로그인이 풀려요", "앱 용량 줄이기"가 모두 1위였다. [[agentmemory]] 키 없는 BM25는 "로그아웃 반복"이 0건이었다(같은 과제로 나란히 잰 것은 아님)(1회). [source: 2026-12-04-mempalace | as-of: 2026-12-04]
 - (판정) 한국어 세션이면 처음부터 `MEMPALACE_EMBEDDING_MODEL=embeddinggemma`로 지어야 한다. 기본 `minilm`은 한국어로 바꿔 말한 질의 6개 중 3개를 5위 안에서도 못 찾거나 5위에 뒀다(1회). [source: 2026-12-04-mempalace | as-of: 2026-12-04]
 - (판정) README의 96.6%는 재현되지만 제품 검색 품질의 근거로 쓰기 어렵다: raw 모드는 ChromaDB 기본 임베딩 기준선이고 wing·room·800자 서랍·BM25를 쓰지 않는다(코드 확인). 제품 경로로 LongMemEval을 재지는 않았다. [source: 2026-12-04-mempalace | as-of: 2026-12-04]
-- (판정) install_risk medium: 모델을 실행 때 받아 쓰고(79.3MB 또는 315MB), 의존성 onnxruntime의 텔레메트리가 기본 켜짐이며, 원문 저장이라 비밀값이 그대로 남는다. 훅·플러그인 설치는 에이전트 설정을 바꾸므로 실행하지 않았다. 순위는 [[cautions-medium-2]] 180~182번, [[cautions-low-2]] 400~403번. [source: 2026-12-04-mempalace | as-of: 2026-12-04]
+- (판정) install_risk medium: 모델을 실행 때 받아 쓰고(79.3MB 또는 315MB), 의존성 onnxruntime의 텔레메트리가 기본 켜짐이며, 원문 저장이라 비밀값이 그대로 남는다. 훅·플러그인 설치는 에이전트 설정을 바꾸므로 실행하지 않았다. 순위는 [[cautions-medium-2]] 186~188번, [[cautions-low-2]] 428~431번. [source: 2026-12-04-mempalace | as-of: 2026-12-04]
 - (판정) 비용: 상주 서버가 없고 CLI 검색이 0.45~1.1초다. MCP 도구 47개 스키마가 37,082바이트라 컨텍스트가 걱정되면 `mempalace-light-mcp`(3개, 10,239바이트)를 먼저 본다(1회). [source: 2026-12-04-mempalace | as-of: 2026-12-04]
 
 ## What it is

@@ -60,19 +60,25 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-04-axe-core.md` — Deque 제작, Playwright 통합, addyosmani·knowledge-work-plugins·vercel 리뷰·playwright-cli 기준선·react-doctor와의 보완, Axe MCP Server 10줄.
 - `relations/2026-12-04-caveman.md` — 제작자, 스킬 구현, Claude Code 연동, 컨텍스트 압축 구현, Headroom 대안, Ponytail 보완, i-have-adhd 대안 7줄.
 - `relations/2026-12-04-claude-plugins-official.md` — 플러그인 형식·외부 등재 도구, 다른 스킬 묶음 대체 관계, 코드 리뷰·현대화·Agent SDK 18줄.
+- `relations/2026-12-04-cognee.md` — 제작 조직, ladybug·LanceDB·SQLite·GLiNER 모델·onnxruntime 의존, Ollama·Claude Code·Codex 연동(플러그인은 코드만), MCP 노출(미실행), graphiti·mempalace·engram·deja-vu 대안, qmd 보완 11줄.
 - `relations/2026-12-04-context-engineering-skills.md` — 스킬 구현, Claude Code·Open Plugins 연동, 제작자, knowledge-wiki·컨텍스트 압축·에이전트 메모리·오케스트레이션 보완, 인용한 논문·글(Lost in the Middle, RULER, Context Rot, Factory 압축 평가) 13줄.
 - `relations/2026-12-04-dev-browser.md` — Puppeteer 의존, Claude Code·Codex, MCP 노출, 다른 브라우저 도구 넷 대안 9줄.
 - `relations/2026-12-04-emilkowalski-skills.md` — emilkowalski-skills의 스킬·Claude Code·Playwright·코드 리뷰·anthropic-skills·Impeccable·Ponytail·Sonner 관계 8줄.
 - `relations/2026-12-04-expo-skills.md` — agent-cli·eas-cli 의존, Expo MCP, Claude Code·Codex 플러그인, Callstack·vercel 스킬 대안 14줄.
+- `relations/2026-12-04-graphiti.md` — 제작 조직, 그래프 DB·구조화 출력 LLM·posthog 의존, 참고 MCP 서버 노출(인증 없음), hybrid-search·agent-memory 구현, mempalace·agentmemory 대안 9줄.
 - `relations/2026-12-04-gstack.md` — gstack의 스킬·코드 리뷰 구현, Claude Code·Codex·Impeccable 연동, Bun·Playwright 의존, mattpocock-skills·Ponytail 대안, LLM 평가 관계 11줄.
+- `relations/2026-12-04-hindsight.md` — 제작 조직, PostgreSQL + pgvector(pg0)·Hugging Face 모델 의존, Ollama 연동, MCP 노출(도구 36개), hybrid-search 구현, mem0·graphiti·cognee 대안, 코딩 에이전트 설치기 10줄.
 - `relations/2026-12-04-i-have-adhd.md` — 스킬 구현, Claude Code·Codex 연동, caveman 대안, karpathy-skills 보완, skills CLI 설치, 자체 평가 공개, Ponytail과 같은 실험대 8줄.
 - `relations/2026-12-04-karpathy-skills.md` — karpathy-skills의 스킬·`CLAUDE.md`·Cursor 규칙, Karpathy X 글 출처, 만든 사람·옮긴 조직, Ponytail·현대화 관계 12줄.
+- `relations/2026-12-04-letta.md` — agent-memory·agent-skills 구현, claude-mem·ai-memory·agentmemory 대안, Ollama·Claude Code·Codex 연동, git 의존, 제작 조직 10줄.
 - `relations/2026-12-04-lighthouse-ci.md` — Lighthouse 13.6.0 고정 의존, GoogleChrome·파트너사 운영, axe-core 의존(접근성 감사 76개), chrome-devtools-mcp·nextjs-skills·playwright-cli 등과의 보완 10줄.
 - `relations/2026-12-04-fieldbook-eval.md` — Fieldbook과 knowledge-wiki·GitMCP·전용 MCP 서버·guides의 관계 11줄.
 - `relations/2026-12-04-mattpocock-skills.md` — mattpocock-skills의 스킬·스펙·코드 리뷰 구현, Claude Code·Codex·AGENTS.md 연동, skills CLI·`gh`·`jq` 의존, Ponytail·ECC·addyosmani 대안, Plannotator·현대화·LLM 평가 관계 16줄.
+- `relations/2026-12-04-mem0.md` — 제작 조직, qdrant-client·posthog·spaCy·fastembed 의존, Ollama 연동, hybrid-search·agent-memory 구현, mempalace·claude-mem 대안, Claude Code 플러그인(미실행) 10줄.
 - `relations/2026-12-04-msw.md` — mswjs 제작, 인터셉터 의존, Vite·Vitest 연동, playwright-cli·chrome-devtools-mcp·playwright-test·storybook 보완, playwright 대안, 레거시 현대화 보완 10줄.
 - `relations/2026-12-04-nextjs-skills.md` — 레포 안 스킬·플러그인 `nextjs`, agent-browser·`/_next/mcp`·`next analyze` 의존, vercel-labs/next-skills 대체, AGENTS.md·vercel 규칙 스킬과의 관계 12줄.
 - `relations/2026-12-04-openai-skills.md` — OpenAI 제작, 스킬 구현, Codex 연동, skills CLI 설치, Claude Code 연동, openai/plugins 후속, anthropic-skills 대안, playwright-cli 의존 등 13줄.
+- `relations/2026-12-04-openviking.md` — 제작 조직, MCP 노출(도구 28개), llama-cpp-python·기본 임베딩 모델 의존, Ollama·코딩 에이전트 플러그인 연동(미실행), mempalace·ai-memory 대안, agent-memory 보완 9줄.
 - `relations/2026-12-04-planning-with-files.md` — 스킬·에이전트 메모리 구현, Claude Code·Codex·Cursor·OpenCode·Gemini CLI 연동, 컨텍스트 압축 보완, Superpowers 대안, mattpocock-skills·agentmemory 보완, 메인테이너 12줄.
 - `relations/2026-12-04-playwright-cli.md` — Microsoft 제작, Playwright 의존, Playwright MCP·chrome-devtools-mcp 대안, Claude Code·코드 모드·Skills over MCP와의 관계 9줄.
 - `relations/2026-12-04-playwright-skill.md` — Playwright 1.62.1 의존, Claude Code 플러그인, playwright-cli·Playwright MCP·webapp-testing 대안, 레거시 현대화 보완 9줄.
@@ -150,19 +156,25 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-04-axe-core.md` — 별, 버전, 규칙 105개와 태그, 설치, 분석 0.18~0.27초, 7곳×27상태×태그 5벌 135회, 코퍼스 61벌(29벌) 빌드·검사 시간, WCAG 태그 0건 26/29, 포커스·같은 이름 버튼·390px, 알려진 문제 15가지 중 잡은 수, 오탐 0, 대비 수치 등 24줄.
 - `metrics/2026-12-04-caveman.md` — 별·스킬 수, 설치 2.8초·332KB, 훅 출력·스킬 목록·매 턴 알림 토큰, 첫 호출 입력 +3,589, 설명 답 961 → 465, 출력 −44%, 정가 −3.0%, 채점 9/9, 과제 1 diff, 프록시 Vite −88.8%·JSON −72.5%, UA 통과, 되찾기 턴 등 26줄.
 - `metrics/2026-12-04-claude-plugins-official.md` — 마켓 항목, 플러그인 구성, feature-dev·review-pr·code-simplifier 비용, 훅 시간, SDK 433MB 등 32줄.
+- `metrics/2026-12-04-cognee.md` — 스타, 버전, 설치 시간·가상환경 크기, 데모, 모델 크기, GLiNER 첫 remember와 문서당 시간, GLiNER·qwen3:8b(기본, think 끔) 그래프 크기, recall 시간, improve 뒤 그래프, UI 설치, 디스크, 플러그인 훅 수 등 18줄.
 - `metrics/2026-12-04-context-engineering-skills.md` — 별·커밋, 스킬 수(1 대 26), 설치 2초·1.1MB, 설명 줄·본문 토큰, 주장 목록 56개, 스크립트 실행, 설계 과제 시간·도구·토큰 1.58배, 설계안 크기, 채점(분석자·눈가림), 인용 수치 대조 3/4, Lost in the Middle 원값 등 20줄.
 - `metrics/2026-12-04-dev-browser.md` — SKILL.md 1,820B·`--help` 30KB, 실행 파일 65MB, 설치 9.67초, 첫 호출, QA A·B·C, 기준선, `--help` 몫, ref 사용 0회 등 22줄.
 - `metrics/2026-12-04-emilkowalski-skills.md` — 스킬 21개 크기·설명 바이트, 설치 2.3초, 애니메이션 A/B 시간·토큰·줄 수·열림/닫힘 ms, CLS, break-ui 등 24줄.
 - `metrics/2026-12-04-expo-skills.md` — 스킬 25개, `@latest` 호출 84·285회, 설치 4.9초, agent-cli 문서 11MB, A/B 시간·도구·토큰·diff·390px 폭, 업그레이드 시간·결과 등 26줄.
+- `metrics/2026-12-04-graphiti.md` — 스타, 버전, 설치 시간·가상환경·FalkorDB 이미지·모델 크기, 생각 모드 켬·끔 처리 시간과 사실 추출 실패, 실패 요청 토큰, 스키마 불일치, 그래프 크기, 검색 시간, MCP 도구 13개와 add_memory 처리 시간, 엔티티 속성 길이 16줄.
 - `metrics/2026-12-04-gstack.md` — 별·버전·스킬 수, setup 시간·크기·Chromium, 훅 수, 가드 결정·응답 시간, mattpocock 가드 비교, 로컬 기록, `/review`·`/qa` 시간·토큰·도구, 업데이트 확인 요청 등 30줄.
+- `metrics/2026-12-04-hindsight.md` — 스타, 버전, 설치 시간·가상환경·모델 캐시·pg0 디스크, retain·consolidation·reflect·mental model의 LLM 호출과 토큰, 추출된 사실·엔티티·링크, recall 시간, 정답 3위 안 7/7, 한국어 semantic 등수, 전체 LLM 사용, MCP 도구 36개 등 23줄.
 - `metrics/2026-12-04-i-have-adhd.md` — SKILL.md·훅 출력 크기, 설치 1.9초, 별, 첫 요청 입력 토큰, 꼭 들어갈 정보 점수, 글자 수, 끝맺음·시간 추정·번호 목록 수, 출력 토큰·시간, 레포 테스트, 자체 평가 점수 등 21줄.
 - `metrics/2026-12-04-karpathy-skills.md` — 별·커밋, 원글에서 레포까지 시간, 파일 크기, 과제 1+2 추가 줄·빌드·headless, 과제 1·2·3 시간·호출, 과제 3 의존성·숨은 의도, 재설치 보정 등 24줄.
+- `metrics/2026-12-04-letta.md` — 버전·브랜치, 스타, npm 설치·node_modules 크기, 모델 크기, 첫 대화·한 턴 입력 토큰과 시간, 메모리 토큰 추정, 시스템 프롬프트 크기, 메모리 커밋 수, 거절된 쓰기 시도, reflection 기본값, 코어 메모리 한도(문서), Memory Palace HTML 등 19줄.
 - `metrics/2026-12-04-lighthouse-ci.md` — 별, @lhci/cli·Lighthouse 버전, 설치 6.6초·210MB, 첫 autorun, 실행당 시간, temporary-public-storage 보고서 크기·내용, Node·Chrome 바깥 연결, 성능 점수 표준편차, LCP 범위, 세 Next.js 앱의 JS 전송·TTI·unused-javascript, 디자인 결과의 접근성 점수와 412px 문서 폭, 렌더 차단 예상 절감 등 33줄.
 - `metrics/2026-12-04-fieldbook-eval.md` — 조건별 맹검 평균(1·2회차), 편향·안전·모름 인정 점수, 채점자 흔들림, 시간·호출·토큰 비용 35줄.
 - `metrics/2026-12-04-mattpocock-skills.md` — 별·버전·스킬 수와 크기, 설치 시간, 과제 1 줄 수·비용, diagnosing-bugs 세션·회귀 테스트, git 가드 시험, setup·grill-me·to-spec·to-tickets 결과와 비용 등 28줄.
+- `metrics/2026-12-04-mem0.md` — 스타·포크, 버전, 설치 시간·가상환경 크기, add당 LLM·임베딩 호출과 입력 토큰, add·search 시간, 영어 기억이 된 한국어 대화 10/10, 요일 오류, 영어·한국어 질의 1위(임베딩별), 데이터·모델 크기, 텔레메트리 표본 비율, README 벤치마크(플랫폼) 등 23줄.
 - `metrics/2026-12-04-msw.md` — 별, 버전, 클론·패키지 크기, 설치 시간·디스크, 워커 17,333바이트, 운영 dist의 워커, 에이전트 두 세션의 턴별 시간·도구, diff·목업 줄, 개발 의존성 5 대 1, node_modules 85 대 64MB, 브라우저 재확인 7/7, 바깥 요청 0 등 26줄.
 - `metrics/2026-12-04-nextjs-skills.md` — 별·커밋, 스킬 크기, 설치 13.6초, `/_next/mcp` 도구 9개, agent-browser 첫 open, 버그 과제 시간·토큰·diff, 번들 gzip 323,338B → 181,043B, Next 팀 평가 PR 등 31줄.
 - `metrics/2026-12-04-openai-skills.md` — 별, 분석·deprecated 커밋, 스킬 44(43), 파일·크기, 스크립트 있는 스킬 22, openai/plugins 규모, skills CLI 목록·설치 시간, quick_validate 통과 44/44·18/19, QA 5/5·439.7초·116,251토큰, 위협 모델 1·2턴과 산출물, 보안 점검 12/12·토큰 1.75배 등 28줄.
+- `metrics/2026-12-04-openviking.md` — 스타, 버전, 설치 시간·가상환경·임베딩 모델 크기, 문서 넣기의 VLM·임베딩 호출과 토큰·시간, 세션 커밋 시간·토큰, 한국어 검색 1위(기본 임베딩 4/12, bge-m3 12/12), MCP 도구 28개, LICENSE diff, 설치기 크기 17줄.
 - `metrics/2026-12-04-planning-with-files.md` — 별·버전·클론 크기, SKILL.md·번역판 크기, 설치 3.6초·668KB, 1차·이어 하기 세션 시간·도구·토큰, 끊은 지점, diff, 계획 파일 줄 수, 훅 문맥 3,714바이트·지연, 캐시 92KB, 자체 평가·벤치마크(문서) 등 24줄.
 - `metrics/2026-12-04-playwright-cli.md` — 설치 0.42초, SKILL.md 크기, 모달 흐름 CLI·MCP·스크립트 토큰, MCP 도구 정의 4,589토큰, QA 기준선·스킬 세션 결과와 비용 등 22줄.
 - `metrics/2026-12-04-playwright-skill.md` — SKILL.md 크기, 설치 1.87초, setup 31.1초·브라우저 552M, QA 시간·도구·토큰·5/5·오탐, run.js 15회, 390px 모달 폭 등 22줄.
@@ -240,19 +252,25 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-04-axe-core.md` — Axe MCP Server·axe DevTools(계정), @axe-core/cli 실행, README 57% 주장의 셈법, `label-content-name-mismatch` 실사용 영향, Lighthouse·pa11y·eslint-plugin-jsx-a11y와 같은 화면 비교, Firefox·WebKit, jsdom에서의 axe 7줄.
 - `open_questions/2026-12-04-caveman.md` — 프록시의 바깥 연결 시도, `caveman claude` 래핑, 답 언어 반복, 긴 세션 순절감, caveman-review, compress 품질, CLI 텔레메트리 실제 전송, trim-2, Auto·Cloud 9줄.
 - `open_questions/2026-12-04-claude-plugins-official.md` — 실제 플러그인 설치, 반복 측정, feature-dev가 건너뛴 에이전트, security-guidance LLM 리뷰, code-review 명령, LSP 진단 시점, 안 돌린 플러그인, 정책 스캔, 제출 화면 등 10줄.
+- `open_questions/2026-12-04-cognee.md` — 빈 그래프의 원인, "Got it." 응답의 원인, 긴 문서 규모, 다른 로컬 모델, 호스팅 LLM 품질과 BEAM 재현, 텔레메트리 전송, 한글·영문 엔티티 합치기, 플러그인·MCP·Docker, onnxruntime deviceid 9줄.
 - `open_questions/2026-12-04-context-engineering-skills.md` — 반복·다른 모델 채점, 플러그인 설치, 평범한 FE 과제에서 잘못 불림, 확인 못 한 수치 둘, 라우터 벤치마크·연구 루프, `docs/` 사본 허락 6줄.
 - `open_questions/2026-12-04-dev-browser.md` — 반복 차이의 원인, `--connect`와 평소 Chrome, ref 흐름 비용, MCP 모드 비용, `dev-browser chrome`·`install-skill` 5줄.
 - `open_questions/2026-12-04-emilkowalski-skills.md` — 비교군 경로 오염, 반복 측정, 실제 런타임, 리뷰 판정, 안 돌린 스킬, 실제 휴대폰 등 8줄.
 - `open_questions/2026-12-04-expo-skills.md` — 기기·시뮬레이터 화면, 반복 측정, 플러그인·MCP 설치, EAS 스킬, 텔레메트리 내용, 템플릿 비교 요청, 실행 안 한 agent-cli 명령 7줄.
+- `open_questions/2026-12-04-graphiti.md` — 상용 모델의 품질·비용, 생각 모드 실패 원인(추정), 다국어 임베딩, 사실 수백 개 규모, `json_object` 모드, 텔레메트리 패킷, 실제 에이전트의 invalid_at 사용, 다른 백엔드·REST 서버 8줄.
 - `open_questions/2026-12-04-gstack.md` — README 측정 재현, 오염된 비교 리뷰, 흉내에서 돌지 않은 훅, 설정 질문 뒤 흐름, 테스트 프레임워크 부트스트랩, 안 돌린 스킬, 플러그인 경로, 실제 coreutils 설치, 텔레메트리 켰을 때, 사이드바 터미널·ML 모델, Windows 가드 등 11줄.
+- `open_questions/2026-12-04-hindsight.md` — LongMemEval 재현, 큰 모델에서의 한국어 저장·엔티티, 큰 bank의 그래프 검색기, 웹 UI, 설치기 실제 동작, decision model, pgroonga·pg_search, 외부 연결 패킷, Memory Defense·무효화 9줄.
 - `open_questions/2026-12-04-i-have-adhd.md` — 실제 Claude Code에서 켜고 끄기, 반복 측정, 자체 평가 회귀, compact 재주입, 다른 에이전트, 요약본 효과, caveman 상태줄 문단, karpathy-skills와 함께 8줄.
 - `open_questions/2026-12-04-karpathy-skills.md` — 반복 측정, 구현 전 질문이 없던 것, 플러그인 설치, 두 설치 방식 비교, 영어 답장, CSV를 엑셀로, 기준선 109.7초가 누적값인지, Karpathy 본인의 인정 등 8줄.
+- `open_questions/2026-12-04-letta.md` — 큰 모델의 자발적 메모리 수정, dreaming 실행, `letta dream`, `standard` 모드 커밋 승인 원인(추정), 텔레메트리·업데이트 패킷, Letta Cloud 동기화, App Server, 한국어 메모리 검색 8줄.
 - `open_questions/2026-12-04-lighthouse-ci.md` — CI 러너·원격 사이트 편차, 단언 aggregationMethod, simulate의 서버 대기 반영, Chrome 백그라운드 요청 본문과 일반 Chrome, temporary-public-storage 보관·접근 제어, LHCI 서버·GitHub App, Agentic Browsing·WebMCP 감사, 사용자 흐름 모드, content-width 감사 이력 9줄.
 - `open_questions/2026-12-04-fieldbook-eval.md` — 반복 실행, 다른 모델 채점, 2회차 뒤 수정의 효과, 실제 MCP 클라이언트 등록 11줄.
 - `open_questions/2026-12-04-mattpocock-skills.md` — 실제 Claude Code 런타임, `tdd`를 안 고른 이유, 과제 2, `/implement`, `code-review` 실행, GitHub·GitLab 트래커, 브라우저 버그 진단, 실제 세션의 가드 우회, Codex 숨김, 안 써 본 스킬 등 10줄.
+- `open_questions/2026-12-04-mem0.md` — 오픈소스 SDK의 벤치마크 점수, 큰 모델에서의 한국어 저장, 텔레메트리 패킷, `mem0 init --agent` 실제 동작, Claude Code 플러그인, 셀프 호스팅 서버, 기억 수천 개 규모, think 끔 8줄.
 - `open_questions/2026-12-04-msw.md` — 반복 측정과 시간 차이, 브라우저를 허용한 세션, 실제 레거시 화면(다른 출처 JSP)에 같은 응답 주기, HAR→핸들러 도구, Storybook·Playwright와 핸들러 나눠 쓰기, Vitest 브라우저 모드의 `virtual:msw` 6줄.
 - `open_questions/2026-12-04-nextjs-skills.md` — 반복 측정, agent-browser만 준 스킬 없는 세션, 실제 플러그인 설치, Cache Components 스킬 넷, LAN의 `/_next/mcp`, "Found 30 skills", agentFeedback 양식 등 9줄.
 - `open_questions/2026-12-04-openai-skills.md` — Codex CLI에서 실제 실행, playwright-interactive(js_repl), Figma 스킬(계정), gh-fix-ci·gh-address-comments, vercel-deploy 대체 경로, 질문에 답하지 않을 때의 위협 모델, 동시 실행 비용, openai/plugins codex-security 8줄.
+- `open_questions/2026-12-04-openviking.md` — README 추가 문구의 효력, 플러그인의 실제 주입·전송, LoCoMo·tau2-bench 재현, 큰 모델의 요약, Ollama `bge-m3` 연결, 공백 든 파일의 `--append`, 문서 수백 개 규모, 텔레메트리 패킷, 써 보지 않은 기능 9줄.
 - `open_questions/2026-12-04-planning-with-files.md` — 끊는 지점·반복, 실제 런타임 훅, autonomous·gated 모드, 스킬 경로의 자동 호출, 다른 에이전트로 넘기기, 실제 압축, 훅 지연 차이, 번역판 8줄.
 - `open_questions/2026-12-04-playwright-cli.md` — 반복 측정, `_jsxFileName` 경로 노출, MCP 토큰 주장, 테스트 생성 흐름, `show`·`attach`, 실제 캐시 6줄.
 - `open_questions/2026-12-04-playwright-skill.md` — 반복 측정, 기준선, 보이는 창 기본값, 실제 플러그인, `allowed-tools` 동작, Playwright 1.65.1 브라우저, Firefox·WebKit 7줄.

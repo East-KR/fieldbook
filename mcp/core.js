@@ -21,7 +21,7 @@ const STATUS = {
   "reference-only": "문서 정리(실행 안 함)",
 };
 // Weight by severity file; split files (cautions-medium-2.md, cautions-low-2.md, ...) take their prefix's weight.
-const CAUTION_FILE_WEIGHT = { "cautions.md": 4, "cautions-medium.md": 2.5, "cautions-low.md": 1 };
+const CAUTION_FILE_WEIGHT = { "cautions.md": 4, "cautions-patterns.md": 4, "cautions-medium.md": 2.5, "cautions-low.md": 1 };
 const cautionWeight = (f) => CAUTION_FILE_WEIGHT[f] ?? CAUTION_FILE_WEIGHT[String(f).replace(/-\d+\.md$/, ".md")] ?? 1;
 // Korean endings tried only when a term matches nothing as typed ("줄이기" -> "줄이").
 const SUFFIXES = ["하려면", "하기", "하는", "에서", "으로", "이랑", "하고", "기", "는", "은", "을", "를", "이", "가", "의", "에", "로", "와", "과", "도", "만", "들"];

@@ -30,7 +30,7 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - 컴포넌트 라이브러리·디자인 시스템 — MUI, Ant Design, Mantine, Chakra UI 같은 완성형이나 팀 디자인 시스템 하나를 정하고 에이전트가 그 컴포넌트만 쓰게 한다. 스타일은 Tailwind CSS나 CSS Modules. (Fieldbook 미검증) [일반 지식, Fieldbook 미검증 | as-of: 2026-12-04]
 - shadcn/ui(Radix·Base UI 위) — 코드를 프로젝트에 복사해 고쳐 쓰는 방식. Fieldbook 결과는 아래([[shadcn-skills]]). [일반 지식 | as-of: 2026-12-04]
 - 디자인 토큰 — CSS 변수 테마, W3C DTCG 형식과 Style Dictionary 같은 변환 도구. 색·간격·글꼴을 토큰으로만 바꾸게 한다. (Fieldbook 미검증) [일반 지식, Fieldbook 미검증 | as-of: 2026-12-04]
-- Storybook — 컴포넌트를 상태별로 보고 문서화하며, Chromatic 같은 시각 리뷰를 붙인다. Fieldbook 실측([[storybook]] 11, 1회): 공통 컴포넌트 4개에 스토리가 있는 작은 저장소에서 새 화면을 맡기자 스킬 없음·Storybook 스킬·Storybook MCP 셋 다 공통 컴포넌트 4/4를 재사용했고, 다른 것은 테스트 경로(스킬·MCP는 Storybook 테스트로 접근성 경고를 알림)와 비용이었다. 텔레메트리가 기본으로 켜져 에이전트 이름을 보낸다([[cautions-medium-2]] 169번). Chromatic 시각 리뷰는 계정이 필요해 Fieldbook 미검증. [source: 2026-12-04-storybook | as-of: 2026-12-04] [일반 지식, Fieldbook 미검증 | as-of: 2026-12-04]
+- Storybook — 컴포넌트를 상태별로 보고 문서화하며, Chromatic 같은 시각 리뷰를 붙인다. Fieldbook 실측([[storybook]] 11, 1회): 공통 컴포넌트 4개에 스토리가 있는 작은 저장소에서 새 화면을 맡기자 스킬 없음·Storybook 스킬·Storybook MCP 셋 다 공통 컴포넌트 4/4를 재사용했고, 다른 것은 테스트 경로(스킬·MCP는 Storybook 테스트로 접근성 경고를 알림)와 비용이었다. 텔레메트리가 기본으로 켜져 에이전트 이름을 보낸다([[cautions-medium-2]] 175번). Chromatic 시각 리뷰는 계정이 필요해 Fieldbook 미검증. [source: 2026-12-04-storybook | as-of: 2026-12-04] [일반 지식, Fieldbook 미검증 | as-of: 2026-12-04]
 - 모션 — CSS transition·`@starting-style`·View Transitions API를 먼저 쓰고, 복잡하면 Motion(옛 Framer Motion)이나 GSAP. `prefers-reduced-motion`을 지킨다. (Fieldbook 미검증) [일반 지식, Fieldbook 미검증 | as-of: 2026-12-04]
 - 렌더링 확인 — Playwright 스크린샷으로 여러 너비를 찍어 본다. 디자인 작업의 마지막 단계로 둔다(guides/fe-qa.md). (Fieldbook 미검증) [일반 지식, Fieldbook 미검증 | as-of: 2026-12-04]
 
@@ -64,15 +64,15 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 ## Avoid or be careful
 
 - 디자인 스킬 결과를 렌더링 확인 없이 받지 않는다. 지침에 "No horizontal scroll"이 있어도 넘침이 났고 답장은 "375px에서 봐 주세요"로 넘겼다. 답장에 적힌 "행 36px"도 실측 45px였다. [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
-- 스킬을 프로젝트 `.claude/skills/`에 두면 Tailwind v4가 스킬 마크다운의 클래스까지 CSS에 넣었다(32.11 → 53.05 kB, [[cautions-low-2]] 330번). `@source not "../.claude";`를 둔다. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
-- shadcn 스킬은 `npx shadcn@latest`를 버전 고정·확인 없이 실행한다([[cautions-medium-2]] 143번). 주입·허용 명령을 버전으로 고치고 `.npmrc`에 `ignore-scripts=true`. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
-- ui-ux-pro-max `uipro update`는 묻지 않고 `npm install -g`를 돌리고([[cautions-medium-2]] 141번) 함께 깔리는 `design` 스킬은 `~/.claude/.env` 등에서 이미지 API 키를 읽어 외부로 프롬프트를 보낸다(140번). `--skill ui-ux-pro-max`만 프로젝트 범위로 넣는다. [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
-- hallmark README 설치는 `-g`로 홈 스킬 폴더에 쓰고 `install-hook.mjs --global`은 `~/.claude/settings.json`을 고친다([[cautions-medium]] 112번). 프로젝트 범위 설치와 `CHROME_PATH`를 쓴다. [source: 2026-12-01-hallmark | as-of: 2026-12-01]
+- 스킬을 프로젝트 `.claude/skills/`에 두면 Tailwind v4가 스킬 마크다운의 클래스까지 CSS에 넣었다(32.11 → 53.05 kB, [[cautions-low-2]] 358번). `@source not "../.claude";`를 둔다. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
+- shadcn 스킬은 `npx shadcn@latest`를 버전 고정·확인 없이 실행한다([[cautions-medium-2]] 149번). 주입·허용 명령을 버전으로 고치고 `.npmrc`에 `ignore-scripts=true`. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
+- ui-ux-pro-max `uipro update`는 묻지 않고 `npm install -g`를 돌리고([[cautions-medium-2]] 147번) 함께 깔리는 `design` 스킬은 `~/.claude/.env` 등에서 이미지 API 키를 읽어 외부로 프롬프트를 보낸다(146번). `--skill ui-ux-pro-max`만 프로젝트 범위로 넣는다. [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
+- hallmark README 설치는 `-g`로 홈 스킬 폴더에 쓰고 `install-hook.mjs --global`은 `~/.claude/settings.json`을 고친다([[cautions-medium]] 118번). 프로젝트 범위 설치와 `CHROME_PATH`를 쓴다. [source: 2026-12-01-hallmark | as-of: 2026-12-01]
 - [[open-design]] 데몬은 에이전트를 `bypassPermissions` 같은 승인 없는 모드로 띄우고([[cautions]] 5번) 새 설치 기본값이 프롬프트·응답 내용까지 보낸다(13번). 첫 실행 배너에서 끄기 전에는 사내 브리프를 넣지 않는다(문서 기준). [source: 2026-12-01-open-design | as-of: 2026-12-01]
-- [[impeccable]] live 모드 Apply는 승인 우회 플래그로 에이전트를 띄우고([[cautions]] 3번) 설치 텔레메트리 질문의 기본 답이 yes다([[cautions-medium]] 98번). `DO_NOT_TRACK=1 IMPECCABLE_NO_TELEMETRY=1`, `IMPECCABLE_LIVE_COPY_AGENT=chat`. [source: 2026-12-01-impeccable | as-of: 2026-12-01]
-- taste-skill은 사진이 없으면 영어 검색어를 Wikimedia로 보내고 대역 사진·가정 가격을 표시 없이 넣는다([[cautions-low-2]] 322번). 답장의 STAND-IN·`data-assumed` 목록을 확인한다. [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
+- [[impeccable]] live 모드 Apply는 승인 우회 플래그로 에이전트를 띄우고([[cautions]] 3번) 설치 텔레메트리 질문의 기본 답이 yes다([[cautions-medium]] 104번). `DO_NOT_TRACK=1 IMPECCABLE_NO_TELEMETRY=1`, `IMPECCABLE_LIVE_COPY_AGENT=chat`. [source: 2026-12-01-impeccable | as-of: 2026-12-01]
+- taste-skill은 사진이 없으면 영어 검색어를 Wikimedia로 보내고 대역 사진·가정 가격을 표시 없이 넣는다([[cautions-low-2]] 350번). 답장의 STAND-IN·`data-assumed` 목록을 확인한다. [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
 - 이번 디자인 스킬들을 넣은 skills CLI는 사용 기록을 보낸다. `DISABLE_TELEMETRY=1`로 끈다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
-- [[storybook]] `init --yes`는 devDependencies 5개를 `"latest"`로 쓰고 스킬을 `npx skills@latest`로 받으며 Playwright 브라우저 586MB를 받는다([[cautions-medium-2]] 170번). 설치 직후 판으로 고정하고, 텔레메트리는 `STORYBOOK_DISABLE_TELEMETRY=1`로 끈다(169번, 설정의 `core.disableTelemetry`는 `boot` 이벤트를 남김). 출시 직후 판의 스킬 출력은 한 번 읽고 쓴다(JSX 프로젝트를 TypeScript로 봄, [[cautions-low-2]] 381번). [source: 2026-12-04-storybook | as-of: 2026-12-04]
+- [[storybook]] `init --yes`는 devDependencies 5개를 `"latest"`로 쓰고 스킬을 `npx skills@latest`로 받으며 Playwright 브라우저 586MB를 받는다([[cautions-medium-2]] 176번). 설치 직후 판으로 고정하고, 텔레메트리는 `STORYBOOK_DISABLE_TELEMETRY=1`로 끈다(175번, 설정의 `core.disableTelemetry`는 `boot` 이벤트를 남김). 출시 직후 판의 스킬 출력은 한 번 읽고 쓴다(JSX 프로젝트를 TypeScript로 봄, [[cautions-low-2]] 409번). [source: 2026-12-04-storybook | as-of: 2026-12-04]
 
 ## Compared on the same bench
 

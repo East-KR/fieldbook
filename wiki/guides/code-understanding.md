@@ -55,14 +55,14 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 
 ## Avoid or be careful
 
-- Understand-Anything: `/understand-dashboard` 빠른 경로가 `npx --yes`로 GitHub 최신 릴리스를 확인 없이 실행하고([[cautions-medium]] 86번), README 원라인 설치는 `curl | bash`로 홈에 클론해 여러 에이전트 스킬 폴더에 링크하며(109번), `--auto-update` 훅은 커밋마다 확인 없이 갱신을 지시한다(42번). 클론에서 뷰어를 빌드하고, `--auto-update`는 켜지 않고, `/understand src/frontend`처럼 범위를 좁힌다. [source: 2026-12-01-understand-anything | as-of: 2026-12-01]
-- 레거시 정적 화면(`<script src>`, 전역 객체, JSP)에서는 두 도구의 관계 간선이 모두 에이전트 판단이었다. 이관 판단에 쓰기 전에 표본을 검토하고, Floorplan Health의 "No problems found"는 볼 것이 없었다는 뜻일 수 있다, [[cautions-low]] 199번. [source: 2026-12-01-understand-anything | as-of: 2026-12-01] [source: 2026-12-01-floorplan | as-of: 2026-12-01]
+- Understand-Anything: `/understand-dashboard` 빠른 경로가 `npx --yes`로 GitHub 최신 릴리스를 확인 없이 실행하고([[cautions-medium]] 92번), README 원라인 설치는 `curl | bash`로 홈에 클론해 여러 에이전트 스킬 폴더에 링크하며(115번), `--auto-update` 훅은 커밋마다 확인 없이 갱신을 지시한다(48번). 클론에서 뷰어를 빌드하고, `--auto-update`는 켜지 않고, `/understand src/frontend`처럼 범위를 좁힌다. [source: 2026-12-01-understand-anything | as-of: 2026-12-01]
+- 레거시 정적 화면(`<script src>`, 전역 객체, JSP)에서는 두 도구의 관계 간선이 모두 에이전트 판단이었다. 이관 판단에 쓰기 전에 표본을 검토하고, Floorplan Health의 "No problems found"는 볼 것이 없었다는 뜻일 수 있다, [[cautions-low]] 227번. [source: 2026-12-01-understand-anything | as-of: 2026-12-01] [source: 2026-12-01-floorplan | as-of: 2026-12-01]
 - 지도가 낡는다: Understand-Anything 증분 판단은 `Util.x = function` 추가를 SKIP했고, Floorplan refresh는 JSP만 고친 변경을 "0 edited"로 봤다. [source: 2026-12-01-understand-anything | as-of: 2026-12-01] [source: 2026-12-01-floorplan | as-of: 2026-12-01]
-- Floorplan 지도 서버는 시작할 때 `claude`·`codex` `--version`을 돌리고 Ask는 그 CLI가 사용자 계정으로 코드를 읽는다, [[cautions-low]] 205번(`FLOORPLAN_NO_PROMPTS=1`, `open.mjs --no-open`). [source: 2026-12-01-floorplan | as-of: 2026-12-01]
-- archify는 설치하면 explainer 기본값 `proactive`로 복잡한 답에 묻지 않고 HTML 페이지를 만든다, [[cautions-medium]] 47번. archify·diagram-design의 README 설치 경로인 skills CLI는 기본으로 사용 기록을 보낸다, 96번(`DISABLE_TELEMETRY=1`, 프로젝트 범위 설치). [source: 2026-12-01-archify | as-of: 2026-12-01] [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
-- rea `npx rea-agents setup`은 사용자 전체 설정(`~/.claude.json` 등)에 등록하고([[cautions-medium]] 104번), 분석 결과를 7일간 홈 캐시에 남기며 `--fetch-source-maps`면 원본 소스까지 든다(78번). `claude mcp add --scope local`, `--no-retain`을 쓴다. [source: 2026-12-01-rea | as-of: 2026-12-01]
+- Floorplan 지도 서버는 시작할 때 `claude`·`codex` `--version`을 돌리고 Ask는 그 CLI가 사용자 계정으로 코드를 읽는다, [[cautions-low]] 233번(`FLOORPLAN_NO_PROMPTS=1`, `open.mjs --no-open`). [source: 2026-12-01-floorplan | as-of: 2026-12-01]
+- archify는 설치하면 explainer 기본값 `proactive`로 복잡한 답에 묻지 않고 HTML 페이지를 만든다, [[cautions-medium]] 53번. archify·diagram-design의 README 설치 경로인 skills CLI는 기본으로 사용 기록을 보낸다, 102번(`DISABLE_TELEMETRY=1`, 프로젝트 범위 설치). [source: 2026-12-01-archify | as-of: 2026-12-01] [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
+- rea `npx rea-agents setup`은 사용자 전체 설정(`~/.claude.json` 등)에 등록하고([[cautions-medium]] 110번), 분석 결과를 7일간 홈 캐시에 남기며 `--fetch-source-maps`면 원본 소스까지 든다(84번). `claude mcp add --scope local`, `--no-retain`을 쓴다. [source: 2026-12-01-rea | as-of: 2026-12-01]
 - 검사 통과를 보기 좋음으로 믿지 않는다. archify는 네 관문을 통과한 시퀀스의 구간 이름 걸침을, diagram-design은 검사 0건 그림의 글자 잘림을 눈으로 찾았다. [source: 2026-12-01-archify | as-of: 2026-12-01] [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
-- 에이전트에 언어 서버를 붙이는 claude-plugins-official `typescript-lsp`는 README의 전역 설치가 TypeScript 7을 깔아 서버가 뜨지 않았고 플러그인은 조용히 진단을 주지 않았다, [[cautions-low-2]] 318번(`typescript@6`). [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
+- 에이전트에 언어 서버를 붙이는 claude-plugins-official `typescript-lsp`는 README의 전역 설치가 TypeScript 7을 깔아 서버가 뜨지 않았고 플러그인은 조용히 진단을 주지 않았다, [[cautions-low-2]] 346번(`typescript@6`). [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
 
 ## Compared on the same bench
 

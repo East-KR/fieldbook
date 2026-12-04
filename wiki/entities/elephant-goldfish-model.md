@@ -38,8 +38,8 @@ metadata:
 - (판정) 화면 이전 명세의 빈틈 찾기에 맞다: as-is JSP를 `GoldfishContext`로 주자 Goldfish 2명이 심은 빈틈 3개(엑셀 권한, 서버 기간 검증, 상태 복원)를 1라운드에 모두 짚었고, 심지 않은 상세 화면 404 가능성도 냈다(1회). [[legacy-modernization]]에서 'as-is와 같게'에 묻힌 동작을 드러내는 데 쓴다. [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
 - (판정) 라운드를 거듭할 값이 있었다: 2라운드 새 리뷰어가 Elephant가 1라운드 수정 때 넣은 틀린 근거(sessionStorage)와 재조회 버그를 찾았다. 다만 종료 조건(깨끗한 라운드 두 번 연속)에는 닿지 않았고, 마지막 라운드의 수정은 리뷰받지 않은 채 남는다. [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
 - (판정) 양이 많아 고르는 사람이 필요하다: 두 라운드 11분 19초·리뷰어 토큰 243,768에 40행 명세 35건이었고, 사람 결정은 대리 응답이라 실제 부담은 재지 못했다. 구현 전 확인 자리에서 [[mattpocock-skills]] `/grill-me`(질문 24개)와 [[superpowers]] brainstorming은 사람에게 묻는 쪽이고, 이쪽은 맥락 없는 리뷰어가 문서만 읽고 빈틈을 찾는 쪽이다. 같은 실험대가 아니라 수치로 견주지는 않는다(1회). [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01] [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04] [source: 2026-12-04-superpowers | as-of: 2026-12-04]
-- (판정) 격리는 대화·도구 격리일 뿐이다: 플러그인 없이 일반 서브에이전트로 흉내 내자 리뷰어 4명 모두 부모 대화는 몰랐지만 프로젝트 지침 파일이 컨텍스트에 있었고 쓰기 도구도 열려 있었다([[cautions-medium]] 57번). 문서상 어댑터(`omitClaudeMd: true`, `tools: [Read, Grep, Glob]`)가 막지만 설치해 확인하지는 않았다. [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
-- (판정) install_risk low: 런타임이 마크다운뿐이고 설치 스크립트·훅·MCP 선언이 없다(직접 확인, 텔레메트리 없음은 문서 기준). 57번은 같은 호스트 안에서 리뷰어 컨텍스트에 무엇이 들어가느냐의 문제이고, headless에서 `--add-dir` 대신 읽기 규칙만 주라는 [[cautions-low]] 235번은 문서로만 봤다. [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
+- (판정) 격리는 대화·도구 격리일 뿐이다: 플러그인 없이 일반 서브에이전트로 흉내 내자 리뷰어 4명 모두 부모 대화는 몰랐지만 프로젝트 지침 파일이 컨텍스트에 있었고 쓰기 도구도 열려 있었다([[cautions-medium]] 63번). 문서상 어댑터(`omitClaudeMd: true`, `tools: [Read, Grep, Glob]`)가 막지만 설치해 확인하지는 않았다. [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
+- (판정) install_risk low: 런타임이 마크다운뿐이고 설치 스크립트·훅·MCP 선언이 없다(직접 확인, 텔레메트리 없음은 문서 기준). 63번은 같은 호스트 안에서 리뷰어 컨텍스트에 무엇이 들어가느냐의 문제이고, headless에서 `--add-dir` 대신 읽기 규칙만 주라는 [[cautions-low]] 263번은 문서로만 봤다. [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
 
 ## What it is
 
@@ -139,6 +139,6 @@ metadata:
 - [[agents-md]] — 일반 서브에이전트 리뷰어에게도 프로젝트 지침 파일이 들어갔다(4/4). 어댑터의 `omitClaudeMd: true`가 막는 자리. [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
 - [[plugin-format]] — 스크립트·훅·MCP 없이 마크다운만 든 플러그인, Claude Code·Codex·Antigravity 매니페스트.
 - [[cowork]] — `TESTING.md`에 클라우드 쪽 검증이 남았다고 적힌 호스트.
-- [[cautions-medium]] 57번(리뷰어 격리는 파일시스템 격리가 아님), [[cautions-low]] 235번(headless 읽기 규칙, `--add-dir`).
+- [[cautions-medium]] 63번(리뷰어 격리는 파일시스템 격리가 아님), [[cautions-low]] 263번(headless 읽기 규칙, `--add-dir`).
 - [[2026-12-01-elephant-goldfish-model]] — 원문 글.
 - [[thinkrail]] — ThinkRail 계획 단계 리뷰어(`agentReviewEnabled`, 기본 false)는 분리된 서브에이전트지만 일부러 `contextFiles: true`와 spec 도구를 받아 레포 지침을 본다(Goldfish의 `omitClaudeMd: true`와 반대). ThinkRail 일반 서브에이전트는 부모 대화를 받지 않고 `AGENTS.md`는 정의에서 켤 때만 받는다. EGM `egm-draft`의 섹션별 확인과 달리 ThinkRail은 설계를 한꺼번에 승인한다(알려진 한계). (아이디어) task-spec을 Goldfish에게 보이는 조합. 문서로만. [[spec-driven-development]] [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
