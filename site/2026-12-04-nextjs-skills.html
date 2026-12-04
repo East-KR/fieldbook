@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Next.js 공식 스킬로 버그 고치기</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
@@ -69,6 +70,7 @@ details pre{font-size:13.5px}
 <script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="connect.html">MCP 연결</a><button type="button" data-fb-request>주제 요청</button></span></nav>
@@ -86,7 +88,7 @@ details pre{font-size:13.5px}
     <a class="llm" href="../wiki/entities/nextjs-skills.md">위키 노드</a>
   </div>
 
-  <div class="fb-viewbar" hidden></div>
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식"><button type="button" data-v="summary" aria-pressed="true">요약<small>9분</small></button><button type="button" data-v="full" aria-pressed="false">전체 글<small>18분</small></button></div><p class="fb-viewhint">그림과 핵심만 먼저 보여 드려요. 과정과 근거는 전체 글에 있어요.</p></div><!--/fb-viewbar-->
 <section class="fb-summary" id="summary" aria-label="요약">
 <div class="fs-hero">
 <p class="fs-one">Next.js 레포의 <code>skills/</code>에 든 공식 에이전트 스킬 7개예요. 지식 문서가 아니라 실행 중인 dev 서버와 브라우저를 보면서 일하게 하는 작업 절차인데, 버그 수정과 번들 줄이기를 각 1회씩 시켜 봤어요.</p>
@@ -106,7 +108,7 @@ details pre{font-size:13.5px}
 <p class="fs-h" role="heading" aria-level="2">빌드는 통과하는 버그 셋을 심었어요</p>
 <p>공통 실험대의 주문 조회 화면은 React + Vite라 Next.js 스킬이 쓸 수 없어요. 그래서 <code>create-next-app@16.5.0</code>으로 같은 화면을 옮기고 실제로 흔한 버그 셋을 넣었어요. 하이드레이션 불일치, 출고 전 주문에 없는 <code>shipping</code>을 읽다 죽는 상세 화면, 그리고 폼은 <code>name=&quot;id&quot;</code>인데 Server Action은 <code>orderId</code>를 읽어서 안 되는 취소예요.</p>
 <p>셋 다 <code>tsc --noEmit</code>과 <code>next build</code>를 통과해요. 브라우저로 열어야 보이는 버그인 거죠. Playwright 확인 스크립트로 먼저 재 보니 목록에서 하이드레이션 오류가 1건 났고 상세 화면은 10개 중 6개가 실패했어요. 취소는 POST 500에 상태가 그대로였고요.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="1"><figcaption>버그를 심은 앱의 상세 화면(ORD-1001). dev 오버레이가 <code>order.shipping.carrier</code> 줄을 가리켜요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2560/1600"><figcaption>버그를 심은 앱의 상세 화면(ORD-1001). dev 오버레이가 <code>order.shipping.carrier</code> 줄을 가리켜요.</figcaption></figure></div>
 <p class="fs-h" role="heading" aria-level="2">둘 다 고쳤고 확인하는 방법이 달랐어요</p>
 <p>같은 모델 Claude Opus 5.5의 새 하위 세션 둘에 같은 제보 세 건을 줬어요. B 쪽에만 스킬 7개의 설명 목록과 <code>agent-browser</code> 경로를 줬으니, 이 비교는 &quot;스킬과 그 준비물&quot; 대 &quot;아무것도 없음&quot;이에요.</p>
 <p>끝난 뒤 같은 확인 스크립트를 돌려 보니 둘 다 세 버그를 고쳤어요. B는 <code>next-dev-loop</code>를 골라 읽고 MCP와 브라우저로 목록을 열었는데 그 자리에서 세 증상이 다 나왔고, 고친 뒤에도 같은 순서로 다시 봤어요.</p>
@@ -116,7 +118,7 @@ details pre{font-size:13.5px}
 <p class="fs-h" role="heading" aria-level="2">무거운 첫 화면을 재면서 줄였어요</p>
 <p>버그 없는 앱에 관리자 화면에서 흔한 <code>xlsx</code>, <code>lodash</code>, <code>moment</code>를 넣었더니 첫 화면 JS가 gzip 180,515B에서 323,338B로 불었어요. 세 번째 하위 세션에 &quot;처음 내려받는 자바스크립트를 줄여 주세요, 화면 동작은 지금과 같아야 해요&quot;라고 시켰어요.</p>
 <p>세션은 <code>next-performance</code>를 먼저 읽고 <code>next-bundle-optimizer</code>로 넘어갔어요. 고치기 전에 headless 브라우저로 동작 기준부터 기록했고, 한 번에 하나씩 바꾸면서 바꿀 때마다 새 스냅샷을 떠서 비교했어요. 스냅샷은 5개였어요.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="2"><figcaption><code>next analyze --output</code>이 만든 분석기 화면. <code>xlsx/</code> 178.39KB, <code>lodash/</code> 48.85KB, <code>moment/</code> 39.08KB가 보여요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2880/1800"><figcaption><code>next analyze --output</code>이 만든 분석기 화면. <code>xlsx/</code> 178.39KB, <code>lodash/</code> 48.85KB, <code>moment/</code> 39.08KB가 보여요.</figcaption></figure></div>
 <div class="fs-nums"><div class="fs-num"><strong>323,338 → 181,043<em>B</em></strong><p>첫 화면 JS gzip, 제가 따로 잰 값 (1회)</p></div><div class="fs-num"><strong>139 → 98<em>KB</em></strong><p>xlsx 지연 묶음. 쓰는 함수만 가져오는 모듈로 나눈 뒤</p></div><div class="fs-num"><strong>518.7<em>초</em></strong><p>도구 호출 65회, 165,202토큰 (1회)</p></div></div>
 <p>세션 보고는 &quot;약 322KB에서 179KB로 44%&quot;였는데 제 측정과 맞았어요. 건수·합계 줄과 날짜 칸, 검색 결과가 같았고 엑셀 파일은 바이트까지 같았어요. 남은 것은 Next.js·React 런타임이라 기준 앱 바닥까지 내려온 셈이에요.</p>
 <p>쓰지 않게 된 <code>lodash</code>·<code>moment</code>는 <code>package.json</code>에서 지우지 않고 물어봤어요. 다만 바꾼 것은 세 가지였으니, 사람이 트리맵을 보고 했다면 훨씬 빨랐을 크기의 일이에요.</p>

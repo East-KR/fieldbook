@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>rea로 내 React 번들 뜯어보기</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
@@ -69,6 +70,7 @@ details pre{font-size:13.5px}
 <script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="connect.html">MCP 연결</a><button type="button" data-fb-request>주제 요청</button></span></nav>
@@ -86,7 +88,7 @@ details pre{font-size:13.5px}
     <a class="llm" href="../wiki/entities/rea.md">위키 노드</a>
   </div>
 
-  <div class="fb-viewbar" hidden></div>
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식"><button type="button" data-v="summary" aria-pressed="true">요약<small>9분</small></button><button type="button" data-v="full" aria-pressed="false">전체 글<small>21분</small></button></div><p class="fb-viewhint">그림과 핵심만 먼저 보여 드려요. 과정과 근거는 전체 글에 있어요.</p></div><!--/fb-viewbar-->
 <section class="fb-summary" id="summary" aria-label="요약">
 <div class="fs-hero">
 <p class="fs-one">rea는 에이전트가 앱을 소스 없이 들여다보게 돕는 역공학 CLI이자 MCP 서버예요. 직접 만든 Vite 번들과 Electron ASAR로 써 보니 라우트와 IPC 경계는 정확했지만 단일 번들의 API 주소는 놓쳤어요.</p>
@@ -106,7 +108,7 @@ details pre{font-size:13.5px}
 <p class="fs-h" role="heading" aria-level="2">소스맵 없는 번들에서 라우트 7개</p>
 <p>무엇을 찾고 무엇을 놓치는지 알려면 답을 아는 대상이 있어야 해요. 그래서 Vite와 React로 작은 주문 관리 백오피스를 직접 짰어요. 라우트 7개에 <code>fetch</code>와 WebSocket 호출을 넣었고, 그중 <code>admin/audit-log</code>는 메뉴에 링크를 걸지 않았어요. <code>.env.production</code>에는 가짜 Stripe 키도 일부러 넣어 뒀고요.</p>
 <p>소스맵 없는 빌드에 <code>analyze-javascript-application</code>을 돌리니 320KB 번들 하나에 37초가 걸렸고 Evidence는 45MB가 나왔어요. 화면에는 요약만 나오고 전체는 캐시에 저장되는데, 거기서 <code>javascript-routes</code> 뷰를 꺼내 보면 아래 그림이 돼요.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="1"><figcaption>소스맵 없는 번들에서 되살린 라우트 목록. 메뉴에 없는 <code>/admin/audit-log</code>까지 나왔어요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2104/580"><figcaption>소스맵 없는 번들에서 되살린 라우트 목록. 메뉴에 없는 <code>/admin/audit-log</code>까지 나왔어요.</figcaption></figure></div>
 <p>부모 경로 아래 있던 <code>orders/:orderId</code>는 <code>/orders/:orderId</code>로 이어 붙여 줬어요. 경로마다 압축된 파일 안의 줄·열 위치가 붙어 있어서 근거를 바로 확인할 수 있더라고요. 다만 신뢰도는 모두 <code>low</code>로 표시돼요.</p>
 <p class="fs-h" role="heading" aria-level="2">API 주소는 vendor를 나눠야 보였어요</p>
 <p>라우트와 달리 API 주소는 하나도 안 나왔어요. 엔드포인트 사실 10건 가운데 7건은 라우트였고 나머지 3건은 React 내부의 <code>Map.delete(&quot;index&quot;)</code> 같은 호출을 후보로 잡은 거였죠. 번들 안에 그대로 들어 있는 <code>fetch</code> 주소와 WebSocket 주소는 빠졌어요.</p>
@@ -115,7 +117,7 @@ details pre{font-size:13.5px}
 <p>파일 하나에 라이브러리와 앱 코드가 섞여 있으면 라이브러리가 노드 한도를 먼저 써 버리는 것으로 보여요. 다만 정확한 원인은 소스까지 확인하지 않았어요. 단일 번들에서도 아는 주소를 문자열 시드로 주면 호출 위치까지는 찾아 주는데, 주소를 미리 알아야 한다는 게 한계죠.</p>
 <p class="fs-h" role="heading" aria-level="2">내 번들이 무엇을 흘리는지 점검하기</p>
 <p>써 본 것 중 가장 실용적이라고 느낀 명령은 <code>audit-release-exposure</code>예요. 배포할 폴더를 읽어 소스맵에 원본이 들어갔는지, 알려진 형식의 자격 증명 문자열이 있는지를 <code>exposed</code>, <code>not_observed</code>, <code>unknown</code>으로 알려 줘요. 네 가지 빌드에 돌렸는데 한 번에 0.45초 정도면 끝났어요.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="2"><figcaption>vendor 분리 빌드의 점검 결과. 소스맵 원본과 가짜 Stripe 키가 둘 다 exposed, high예요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2104/716"><figcaption>vendor 분리 빌드의 점검 결과. 소스맵 원본과 가짜 Stripe 키가 둘 다 exposed, high예요.</figcaption></figure></div>
 <p>결과가 정직한 점이 좋았어요. 큰 번들을 다 읽지 못하면 &quot;문제 없음&quot; 대신 <code>unknown</code>이라고 하고 건너뛴 이유를 적어 두거든요. 찾은 키도 값은 빼고 규칙 이름과 위치만 남겨요. <code>--fail_on high</code>를 주면 종료 코드 3을 돌려주니 CI 관문으로도 쓸 수 있겠더라고요. 실제 CI 연동은 해 보지 않았어요.</p>
 <p>아쉬운 건 한도예요. 텍스트는 파일당 262,144바이트, 소스맵은 1,048,576바이트까지만 읽어서 vendor를 나누지 않은 320KB 번들과 1.6MB 메인 맵은 기본값으로 읽히지 않았어요. 자격 증명 규칙도 Stripe나 AWS처럼 접두사가 정해진 형식만 봐요.</p>
 <p>소스맵을 넣은 빌드를 분석하면 원본 파일 39개가 원래 경로와 해시째 나와요. 제가 쓴 파일 7개와 <code>node_modules</code> 파일 32개였어요.</p>

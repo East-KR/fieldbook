@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Pipelock, 에이전트의 바깥 길목 지키기</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
@@ -69,6 +70,7 @@ details pre{font-size:13.5px}
 <script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="connect.html">MCP 연결</a><button type="button" data-fb-request>주제 요청</button></span></nav>
@@ -86,7 +88,7 @@ details pre{font-size:13.5px}
     <a class="llm" href="../wiki/entities/pipelock.md">위키 노드</a>
   </div>
 
-  <div class="fb-viewbar" hidden></div>
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식"><button type="button" data-v="summary" aria-pressed="true">요약<small>8분</small></button><button type="button" data-v="full" aria-pressed="false">전체 글<small>27분</small></button></div><p class="fb-viewhint">그림과 핵심만 먼저 보여 드려요. 과정과 근거는 전체 글에 있어요.</p></div><!--/fb-viewbar-->
 <section class="fb-summary" id="summary" aria-label="요약">
 <div class="fs-hero">
 <p class="fs-one">Pipelock은 에이전트의 HTTP 요청과 MCP 도구 호출을 대신 받아 비밀값, 내부 주소, 프롬프트 인젝션, 도구 오염을 검사하는 47MB짜리 Go 단일 바이너리 방화벽이에요. 로컬 가짜 서버로 직접 돌려 보니 키 모양 비밀값과 메타데이터 주소는 다 막았는데, 돌려 쓴 지시와 한국어 도구 설명은 그대로 지나갔어요.</p>
@@ -103,7 +105,7 @@ details pre{font-size:13.5px}
 <p>이 맥에는 Go가 없어서 GitHub 릴리스 파일만 받았어요. 압축을 풀면 바이너리와 README, CHANGELOG, LICENSE뿐이라 설치 스크립트를 돌릴 일이 없고, 받기 전에 체크섬과 SLSA 빌드 증명도 확인할 수 있었어요.</p>
 <p>이 도구가 내세우는 건 영수증이에요. 막았든 통과시켰든 판정마다 서명된 JSON이 남고, 키만 있으면 누구나 오프라인에서 검증할 수 있다는 거죠. 내장 데모가 쓴 메타데이터 SSRF 영수증으로 확인해 봤어요. 원본은 검증을 통과했는데, 사본의 판정만 block에서 allow로 바꾸자 실패했어요.</p>
 <p>검증 출력에는 매번 &quot;이 영수증이 증명하지 못하는 것&quot; 여덟 줄이 붙어요. 서명 키를 가진 운영자가 기록을 빼는 것이나 에이전트가 프록시를 건너뛴 것은 증명할 수 없다고 도구가 스스로 밝히는 거예요.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="1"><figcaption>유출 시험 세션을 <code>pipelock evidence view</code>로 뽑은 오프라인 보고서예요. 영수증 15개의 서명과 체인은 통과했는데, 앵커가 없고 경계 밖은 증명 못 한다는 점도 따로 적어요. 캡처용 사본에서 색만 밝게 바꿨어요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2560/2000"><figcaption>유출 시험 세션을 <code>pipelock evidence view</code>로 뽑은 오프라인 보고서예요. 영수증 15개의 서명과 체인은 통과했는데, 앵커가 없고 경계 밖은 증명 못 한다는 점도 따로 적어요. 캡처용 사본에서 색만 밝게 바꿨어요.</figcaption></figure></div>
 <p class="fs-h" role="heading" aria-level="2">기본값은 고르지 않아요</p>
 <p><code>pipelock init</code>이 생성한 설정은 1,473줄이에요. 기본값을 추려 보니 막는 것과 경고만 하는 것이 섞여 있었어요. 웹 응답의 인젝션과 오염된 도구 설명은 로그에 경고만 남기고 에이전트에게 그대로 넘겨요.</p>
 <p>반대로 taint는 예상보다 셌어요. 비밀값 없는 요청이 응답을 한 번 받아 온 순간 그 세션은 &quot;믿을 수 없는 외부 내용을 본 세션&quot;이 되고, 그 뒤의 POST는 내용과 상관없이 사람 승인이 필요한 쓰기로 분류돼요. 백그라운드로 띄운 Pipelock에는 물어볼 터미널이 없으니 다 막아 버리더라고요.</p>

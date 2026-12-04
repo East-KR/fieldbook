@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Beads, 에이전트가 이어 받는 할 일 그래프</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
@@ -69,6 +70,7 @@ details pre{font-size:13.5px}
 <script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="connect.html">MCP 연결</a><button type="button" data-fb-request>주제 요청</button></span></nav>
@@ -86,7 +88,7 @@ details pre{font-size:13.5px}
     <a class="llm" href="../wiki/entities/beads.md">위키 노드</a>
   </div>
 
-  <div class="fb-viewbar" hidden></div>
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식"><button type="button" data-v="summary" aria-pressed="true">요약<small>9분</small></button><button type="button" data-v="full" aria-pressed="false">전체 글<small>17분</small></button></div><p class="fb-viewhint">그림과 핵심만 먼저 보여 드려요. 과정과 근거는 전체 글에 있어요.</p></div><!--/fb-viewbar-->
 <section class="fb-summary" id="summary" aria-label="요약">
 <div class="fs-hero">
 <p class="fs-one">Beads는 에이전트가 할 일을 의존성 그래프로 적어 두고 <code>bd ready</code>, <code>--claim</code>, <code>bd close</code>로 이어 가게 하는 이슈 트래커예요. 릴리스 바이너리로 돌려 보니 루프는 가볍고 정확했는데, 기본 <code>bd init</code>은 묻지 않고 파일 19개를 쓰고 커밋까지 했어요.</p>
@@ -113,18 +115,18 @@ details pre{font-size:13.5px}
 <p class="fs-h" role="heading" aria-level="2">막힌 일은 빠지고, 두 번째 클레임은 거절돼요</p>
 <p><code>bd init --stealth</code>로 시작했어요. 3.7초 걸렸고 프로젝트에는 <code>.beads/</code> 폴더만 생겼어요. AGENTS.md도 git 훅도 없었고 <code>git status</code>는 깨끗했어요.</p>
 <p>할 일 목록 화면을 만든다고 치고 에픽 하나에 작업 셋을 줄줄이 걸고 잡일 하나를 더했어요. 다섯 개 중 ready는 셋이었고, 앞 작업에 막힌 둘은 <code>bd blocked</code>에 나왔어요.</p>
-<div class="fs-shots"><figure data-fb-shot="1"><figcaption><code>bd ready</code>와 <code>bd blocked</code>. 에픽 자체도 ready에 들어 있어요.</figcaption></figure><figure data-fb-shot="2"><figcaption>agent-b의 클레임은 <code>issue already claimed by agent-a</code>와 종료 코드 1로 거절됐어요.</figcaption></figure></div>
+<div class="fs-shots"><figure data-fb-shot="1" style="--ar:1704/940"><figcaption><code>bd ready</code>와 <code>bd blocked</code>. 에픽 자체도 ready에 들어 있어요.</figcaption></figure><figure data-fb-shot="2" style="--ar:1704/716"><figcaption>agent-b의 클레임은 <code>issue already claimed by agent-a</code>와 종료 코드 1로 거절됐어요.</figcaption></figure></div>
 <p>목 서버 작업을 닫자 막혀 있던 컴포넌트 작업이 곧바로 ready로 올라왔어요. <code>bd close --claim-next</code>는 닫으면서 다음 일을 바로 집어 줘서 루프 한 바퀴가 명령 하나로 줄었고요.</p>
 <p>예상 밖인 것도 있었어요. <code>bd ready --claim</code>으로 아무 일이나 달라고 하자 에픽 자체를 받아 갔고, 클레임하지 않은 이슈도 경고 없이 닫혔어요. 여러 에이전트를 돌린다면 규칙을 따로 정해야 해요.</p>
 <p class="fs-h" role="heading" aria-level="2">세션이 시작될 때 에이전트가 읽는 5,388바이트</p>
 <p>훅이 세션 시작에 실행하는 건 <code>bd prime</code>이에요. 121줄, 5,388바이트가 나왔는데 저장한 메모 전부와 세션 종료 규약, 핵심 규칙, 명령 참고서 순서예요. 열려 있는 이슈 목록은 여기 없어요. 에이전트가 읽고 나서 스스로 <code>bd ready</code>를 실행해야 할 일을 알게 돼요.</p>
 <p>규칙은 꽤 단호해요. 할 일 추적에 TodoWrite, TaskCreate, 마크다운 파일을 쓰지 말라고 하고, MEMORY.md 파일도 쓰지 말라고 해요. 이미 다른 메모리 방식을 쓰는 프로젝트라면 지시가 부딪히죠.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="3"><figcaption><code>bd prime</code> 앞 45줄. 메모, 종료 체크리스트, 핵심 규칙이 보여요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:1904/2238"><figcaption><code>bd prime</code> 앞 45줄. 메모, 종료 체크리스트, 핵심 규칙이 보여요.</figcaption></figure></div>
 <p>메모 명령은 단순했어요. <code>bd remember</code>로 넣고 <code>bd memories 날짜</code>처럼 부분 문자열로 찾고 <code>bd recall</code>로 꺼내요. main의 README는 <code>bd remember date.kst</code>처럼 점 찍힌 키만 주면 꺼내 준다고 하는데, v1.3.4에서는 꺼내지 않고 새 메모를 만들었어요. 안내문은 <code>.beads/PRIME.md</code>로 바꿀 수 있고 <code>--memories-only</code>는 메모만 내보내요.</p>
 <p class="fs-h" role="heading" aria-level="2">그냥 bd init은 파일 19개를 쓰고 커밋해요</p>
 <p>플래그 없이 돌리자 3.7초 만에 끝났고 묻는 건 없었어요. 3줄짜리 AGENTS.md가 4,072바이트가 됐고 CLAUDE.md가 새로 생겼어요. Claude Code에는 SessionStart 훅 하나, Codex에는 훅 네 개, Cursor에는 훅 세 개와 항상 적용되는 규칙 파일이 들어갔어요.</p>
 <p>git 쪽도 바뀌었어요. <code>.beads/hooks/</code>에 훅 다섯 개가 깔리고 <code>core.hooksPath</code>가 그 폴더로 옮겨 갔어요. 그리고 이 전부를 <code>bd init: initialize beads issue tracking</code>이라는 커밋으로 스스로 올렸고요.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="4"><figcaption><code>bd init</code> 전후 파일 목록. 가짜 HOME에는 <code>.dolt/config_global.json</code> 하나만 생겼어요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:1704/1386"><figcaption><code>bd init</code> 전후 파일 목록. 가짜 HOME에는 <code>.dolt/config_global.json</code> 하나만 생겼어요.</figcaption></figure></div>
 <div class="fs-nums"><div class="fs-num"><strong>19<em>개</em></strong><p>자동 커밋에 든 파일, 939줄 추가</p></div><div class="fs-num"><strong>6,575<em>바이트</em></strong><p>Claude Code SessionStart 훅이 내는 JSON (합성 실행)</p></div><div class="fs-num"><strong>0<em>바이트</em></strong><p>Codex UserPromptSubmit 훅의 출력. 평소엔 세션 시작 때만 넣어요</p></div></div>
 <p>HOME의 <code>.claude</code>, <code>.codex</code>, <code>.cursor</code>에는 아무것도 쓰지 않았어요. husky를 흉내 낸 프로젝트에서는 기존 pre-commit 훅을 자기 훅 앞에 이어 붙여 살려 뒀지만 <code>core.hooksPath</code>는 <code>.husky</code>에서 <code>.beads/hooks</code>로 바뀌었어요. <code>bd hooks uninstall</code>과 <code>bd setup &lt;도구&gt; --remove</code>로 걷어 낼 수 있고, AGENTS.md의 Beads 블록과 init 커밋은 남아요.</p>
 <p class="fs-h" role="heading" aria-level="2">git 원격을 타고 새 클론까지</p>

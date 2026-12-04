@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>agentmemory, 세션이 끝나도 남는 기억</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
@@ -69,6 +70,7 @@ details pre{font-size:13.5px}
 <script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="connect.html">MCP 연결</a><button type="button" data-fb-request>주제 요청</button></span></nav>
@@ -86,7 +88,7 @@ details pre{font-size:13.5px}
     <a class="llm" href="../wiki/entities/agentmemory.md">위키 노드</a>
   </div>
 
-  <div class="fb-viewbar" hidden></div>
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식"><button type="button" data-v="summary" aria-pressed="true">요약<small>8분</small></button><button type="button" data-v="full" aria-pressed="false">전체 글<small>26분</small></button></div><p class="fb-viewhint">그림과 핵심만 먼저 보여 드려요. 과정과 근거는 전체 글에 있어요.</p></div><!--/fb-viewbar-->
 <section class="fb-summary" id="summary" aria-label="요약">
 <div class="fs-hero">
 <p class="fs-one">agentmemory는 코딩 에이전트의 세션을 훅으로 기록해 내 맥의 서버에 모아 두는 메모리 서버예요. API 키 없이 합성 세션으로 써 보니 정확한 단어로 지난 작업을 다시 찾는 데 잘 맞았어요.</p>
@@ -102,7 +104,7 @@ details pre{font-size:13.5px}
 <p>서버는 받은 기록을 관찰 하나로 저장해 BM25 키워드 인덱스에 넣어요. 관찰에 나온 파일과 개념은 지식 그래프의 노드가 되고요. Node 프로그램 하나로 끝나지는 않고, iii라는 Rust 엔진이 워커 프로세스 셋을 띄워 묶는 구조예요.</p>
 <p>&quot;키 없는 모드&quot;는 LLM 제공자를 고르지 않은 상태를 말해요. 이때는 관찰을 요약하거나 압축하지 않고, 그래프에 넣을 개념도 뽑지 않아요. 검색은 BM25만 쓰는데, 이번에는 이 기본값만 봤어요.</p>
 <ol class="fs-flow stack"><li><b>http 워커 · 5670</b><span>REST API와 MCP, 뷰어 실시간 이벤트를 받아요. 기본 포트는 3111이에요.</span></li><li><b>iii 엔진 · 5671</b><span>워커끼리 쓰는 내부 웹소켓이에요. 기본 포트는 49134예요.</span></li><li><b>Node 워커 · 5672</b><span>agentmemory 본체이고 웹 뷰어를 내줘요. 기본 포트는 3113이에요.</span></li></ol>
-<div class="fs-shots"><figure class="solo" data-fb-shot="1"><figcaption>뷰어의 개요 탭이에요. 데모 세션 3개와 합성 세션 3개를 넣은 뒤의 모습이고, 오른쪽 위 &quot;6 FEATURES OFF&quot;가 꺼져 있는 기능 수를 보여 줘요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2880/1800"><figcaption>뷰어의 개요 탭이에요. 데모 세션 3개와 합성 세션 3개를 넣은 뒤의 모습이고, 오른쪽 위 &quot;6 FEATURES OFF&quot;가 꺼져 있는 기능 수를 보여 줘요.</figcaption></figure></div>
 <p>포트 셋은 모두 <code>127.0.0.1</code>에만 열렸어요.</p>
 <p class="fs-h" role="heading" aria-level="2">설치는 무거웠고 첫 기동에서 한 번 막혔어요</p>
 <p><code>npx</code>는 설치 스크립트를 그대로 돌리니까, 먼저 같은 버전을 스크립트를 끈 채로 받아서 무엇이 실행되는지 봤어요. agentmemory 자체에는 설치 스크립트가 없었어요. 크기의 40%는 Claude Agent SDK 맥용 패키지인데, 이걸 쓰는 요약 경로는 기본이 꺼져 있고 이번에도 켜지 않았어요.</p>
@@ -112,17 +114,17 @@ details pre{font-size:13.5px}
 <p class="fs-h" role="heading" aria-level="2">훅은 가리고 나서 저장해요</p>
 <p>실제 에이전트는 붙이지 않았어요. 대신 Claude Code가 훅을 부를 때처럼 이벤트 JSON을 플러그인 훅 스크립트의 stdin에 넣었어요. 세션은 주문 목록 화면 이관, 배포 뒤 로그인 풀림, 목록 그리드 스크롤 성능까지 세 개예요. 두 번째 세션 프롬프트에는 <code>&lt;private&gt;</code> 태그를 넣었고 도구 출력에는 가짜 Bearer 토큰과 가짜 API 키를 심어 뒀어요.</p>
 <p>훅은 하나에 22~81ms가 걸렸고 모두 exit 0으로 끝났어요. 저장된 관찰을 꺼내 보니 <code>&lt;private&gt;</code> 안쪽은 <code>[REDACTED]</code>로, 토큰과 <code>sk-ant-</code>로 시작하는 키는 <code>[REDACTED_SECRET]</code>으로 바뀌어 있더라고요.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="2"><figcaption>세션 탭에서 본 합성 세션이에요. 가려진 채로 저장된 게 보여요. DIRECTORY 칸의 절대 경로는 캡처할 때 회색 상자로 가렸어요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2880/1800"><figcaption>세션 탭에서 본 합성 세션이에요. 가려진 채로 저장된 게 보여요. DIRECTORY 칸의 절대 경로는 캡처할 때 회색 상자로 가렸어요.</figcaption></figure></div>
 <p>다만 패턴으로 찾는 방식이라 <code>sid=abc</code>처럼 짧은 값은 그대로 남아요. 작업 폴더의 절대 경로도 세션마다 같이 저장되고요. 키 없는 모드여서 <code>concepts</code>와 <code>facts</code>는 비어 있었어요.</p>
 <p class="fs-h" role="heading" aria-level="2">같은 단어가 있으면 찾고, 바꿔 말하면 못 찾아요</p>
 <p>같은 질의를 검색 API 두 가지에 돌려 보니 건수와 순위는 모두 같았고 한 번에 1~39ms가 걸렸어요. 소스를 보면 한글은 띄어쓰기 단위로 토큰을 나누는데, 질의어로 시작하는 색인 단어에도 점수를 절반쯤 줘요. 그래서 조사가 붙은 한국어도 꽤 찾아내죠.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="3"><figcaption>기억 탭의 상세 패널이에요. 개념·파일·버전·출처가 보이고 MCP 호출과 curl 명령을 복사하는 버튼도 있어요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2880/1800"><figcaption>기억 탭의 상세 패널이에요. 개념·파일·버전·출처가 보이고 MCP 호출과 curl 명령을 복사하는 버튼도 있어요.</figcaption></figure></div>
 <div class="fs-compare"><div><b class="fs-name">찾은 질의</b><ul><li>&quot;로그인&quot; → &quot;로그인이 자꾸 풀린대&quot; 프롬프트 1건</li><li>&quot;날짜 표기&quot; → 세션 1 프롬프트 등 2건</li><li>&quot;logout loop&quot; → 그 단어가 든 Edit 출력 1건</li><li>&quot;스크롤 끊김&quot; → 세션 3 답변과 프롬프트 2건</li></ul></div><div><b class="fs-name">못 찾은 질의</b><ul><li>&quot;로그아웃 반복&quot; → 0건, 같은 뜻을 다른 단어로 물었어요</li><li>데모의 &quot;database performance optimization&quot; → 0건</li><li>벡터를 켜면 나아질지는 확인하지 못했어요</li></ul></div></div>
 <p>관찰이 세션의 기록이라면 기억은 &quot;이건 남겨 두자&quot; 하고 따로 저장하는 규칙이나 결정이에요. 이관 규칙 두 개를 저장하고 다시 &quot;날짜 표기&quot;로 찾으니 기억 두 개가 세션 프롬프트와 함께 1위와 3위에 올라왔어요. 점수는 순위를 바탕으로 바꾼 값이라 크기만 보고 관련도를 비교하기는 어려워요.</p>
 <p class="fs-h" role="heading" aria-level="2">그래프는 비었고 리플레이는 바로 됐어요</p>
 <p>키 없이 생긴 그래프는 노드 8개가 전부 파일이고 관계는 0개였어요. LLM 없이 도는 추출은 관찰 하나 안에 같이 나온 파일과 개념끼리만 잇는데, 개념이 비어 있고 관찰 하나에 파일도 하나뿐이라 이을 게 없거든요. 새로 만든 저장소인데도 그래프 인덱스 마이그레이션을 직접 돌리고 나서야 통계가 보였고요.</p>
 <p>LLM이 개념을 채웠을 때의 모양이 궁금해서 관찰 셋에 개념을 손으로 채워 넣어 봤어요. 그러니 그림 속 개념은 LLM이 뽑은 게 아니라 제가 쓴 값이에요.</p>
-<div class="fs-shots"><figure data-fb-shot="4"><figcaption>그래프 탭이에요. 육각형 개념은 손으로 넣은 값이고, 아래 &quot;NO RELATIONS YET&quot;의 파일 다섯 개가 키 없이 생긴 노드예요.</figcaption></figure><figure data-fb-shot="5"><figcaption>Replay 탭에서 세션 1의 세 번째 이벤트인 Write 결과로 넘긴 화면이에요.</figcaption></figure></div>
+<div class="fs-shots"><figure data-fb-shot="4" style="--ar:2880/1800"><figcaption>그래프 탭이에요. 육각형 개념은 손으로 넣은 값이고, 아래 &quot;NO RELATIONS YET&quot;의 파일 다섯 개가 키 없이 생긴 노드예요.</figcaption></figure><figure data-fb-shot="5" style="--ar:2880/1120"><figcaption>Replay 탭에서 세션 1의 세 번째 이벤트인 Write 결과로 넘긴 화면이에요.</figcaption></figure></div>
 <p>리플레이는 따로 준비할 게 없었어요. 저장된 세션을 시간 순서대로 재생하고, 화살표 키로 한 단계씩 넘길 수 있어요. 지난 Claude Code 대화 기록을 가져오는 <code>import-jsonl</code>은 제 실제 기록을 읽게 되니 실행하지 않았어요.</p>
 <p class="fs-h" role="heading" aria-level="2">꺼져 있을 때, 밖으로 나간 것, 그리고 qmd</p>
 <p>서버를 끈 채로 훅에 이벤트를 넣어 봤더니 94ms 만에 exit 0으로 끝났어요. 에이전트를 붙잡지 않고 이벤트는 로컬 spool 파일에 쌓아 두는 거죠. 서버를 다시 켜고 <code>drain</code>을 돌리자 그 1건이 세션에 들어갔어요. 다만 데이터 폴더를 옮겨 쓰면 훅이 쓰는 spool 위치와 어긋나니 에이전트 쪽 환경에도 같은 값을 줘야 해요.</p>

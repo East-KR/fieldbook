@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Headroom, 에이전트 입력 줄이기</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
@@ -69,6 +70,7 @@ details pre{font-size:13.5px}
 <script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="connect.html">MCP 연결</a><button type="button" data-fb-request>주제 요청</button></span></nav>
@@ -86,7 +88,7 @@ details pre{font-size:13.5px}
     <a class="llm" href="../wiki/entities/headroom.md">위키 노드</a>
   </div>
 
-  <div class="fb-viewbar" hidden></div>
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식"><button type="button" data-v="summary" aria-pressed="true">요약<small>7분</small></button><button type="button" data-v="full" aria-pressed="false">전체 글<small>29분</small></button></div><p class="fb-viewhint">그림과 핵심만 먼저 보여 드려요. 과정과 근거는 전체 글에 있어요.</p></div><!--/fb-viewbar-->
 <section class="fb-summary" id="summary" aria-label="요약">
 <div class="fs-hero">
 <p class="fs-one">에이전트가 읽을 도구 결과를 LLM에 보내기 전에 로컬에서 줄이는 Python 라이브러리이자 프록시예요. 써 보니 큰 JSON은 잘 줄었는데 빌드 로그에서는 원인 줄을 놓치기도 했어요.</p>
@@ -101,7 +103,7 @@ details pre{font-size:13.5px}
 <p class="fs-h" role="heading" aria-level="2">모델 앞에서 도구 결과를 줄이는 층</p>
 <p>Headroom은 메시지 목록을 받아서 같은 형식의 메시지 목록으로 돌려줘요. 그 사이에서 <code>ContentRouter</code>가 내용이 JSON인지 빌드 로그인지, HTML인지 그냥 글인지 가려 압축기를 골라요. JSON 배열은 <code>SmartCrusher</code>가 통계적으로 눈에 띄는 행만 남기고 로그는 <code>LogCompressor</code>가 에러·경고·요약 줄을 추려요.</p>
 <p>버린 내용도 그냥 사라지지는 않아요. 원본은 hash와 함께 <code>~/.headroom/ccr_store.db</code>에 저장되고 압축 결과 끝에는 <code>Retrieve more: hash=…</code> 같은 표시가 붙거든요. 쓰는 길은 <code>compress(messages)</code> 호출, <code>headroom proxy</code>, <code>headroom wrap claude</code>, MCP 서버 네 가지예요.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="1"><figcaption>압축은 로컬에서 하고 버린 원본은 로컬 SQLite에 hash로 남겨요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2360/580"><figcaption>압축은 로컬에서 하고 버린 원본은 로컬 SQLite에 hash로 남겨요.</figcaption></figure></div>
 <p class="fs-h" role="heading" aria-level="2">오프라인인데도 밖으로 나가려 했어요</p>
 <p>README에 따르면 <code>HEADROOM_OFFLINE=1</code>을 주면 네트워크 없이 돈다고 해요. 그런데 첫 압축에서 tiktoken이 OpenAI 저장소로 어휘 파일을 받으러 나가더라고요. 다운로드가 막히자 Headroom은 글자 수로 어림하는 추정기로 넘어갔는데, 이 추정치가 꽤 틀려요.</p>
 <p>어휘 파일을 넣은 뒤에도 한 군데가 더 남았어요. <code>huggingface_hub</code>가 하루 한 번 받아 오는 에이전트 하네스 목록이었죠. <code>HF_HUB_OFFLINE=1</code>까지 주고 나서야 바깥으로 나가려는 시도가 하나도 남지 않았어요. 대신 이 상태에서는 Kompress 모델을 받을 수 없어서 글로 분류된 내용은 ML 압축을 건너뛰어요.</p>
@@ -109,7 +111,7 @@ details pre{font-size:13.5px}
 <p class="fs-h" role="heading" aria-level="2">FE 샘플 여섯 개를 넣어 봤어요</p>
 <p>합성 샘플 여섯 개를 시드를 고정한 스크립트로 뽑았어요. 300건짜리 주문 API JSON, 1,004줄 Vite 빌드 실패 로그, webpack 실패 로그, Playwright 실패 로그, 레거시 주문목록 HTML, tsc 타입 에러예요. 샘플마다 에이전트가 꼭 봐야 하는 문자열 목록도 미리 정해 뒀고요.</p>
 <p>각 샘플을 에이전트 대화 한 턴처럼 감싸 <code>compress(messages, model=&quot;gpt-4o&quot;)</code> 기본값으로 줄였어요. 그다음 tool 결과만 따로 다시 세고 꼭 남아야 할 문자열이 몇 개 살아남았는지 봤어요. 같은 설정인데도 결과는 샘플마다 크게 갈렸어요.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="2"><figcaption>빨간 막대는 압축 뒤 남은 양이에요. &quot;꼭 남을 줄&quot;은 미리 정해 둔 문자열 중 살아남은 개수고요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2360/1024"><figcaption>빨간 막대는 압축 뒤 남은 양이에요. &quot;꼭 남을 줄&quot;은 미리 정해 둔 문자열 중 살아남은 개수고요.</figcaption></figure></div>
 <p>가장 큰 주문 JSON도 0.6초면 끝났어요. 되돌릴 수 있는 변환만 하는 <code>mode=&quot;agent&quot;</code>는 여섯 샘플 모두 0% 절감이었어요.</p>
 <p class="fs-h" role="heading" aria-level="2">JSON은 잘 골랐고 로그는 원인을 놓쳤어요</p>
 <p>주문 JSON이 가장 잘 줄었어요. 300행 중 31행만 남았는데 결제 실패 3건과 음수 금액 1건은 살아남았고, 남은 행은 원본과 바이트 단위로 같았어요. 다만 <code>customer</code>가 null인 행은 상태가 평범한 <code>PAID</code>라서 버려졌어요.</p>
@@ -119,7 +121,7 @@ details pre{font-size:13.5px}
 <p class="fs-h" role="heading" aria-level="2">프록시가 원본을 대신 꺼내 줬어요</p>
 <p>코드를 고치지 않고 쓰는 프록시도 세워 봤어요. 받은 요청을 파일로 남기기만 하는 가짜 OpenAI 호환 서버를 띄우고 그 앞에 Headroom 프록시를 뒀어요. 가짜 서버가 받은 메시지는 라이브러리로 줄인 결과와 같았고, 도구 목록에 <code>headroom_retrieve</code>가 하나 더 끼워져 있더라고요.</p>
 <p>가짜 서버가 이 도구를 부르게 하자 프록시가 중간에서 호출을 가로채 원본을 꺼내 다시 보냈어요. 빠졌던 원인 줄도 이렇게 돌아왔죠. 다만 원본 1,004줄이 통째로 JSON 문자열에 감싸여 돌아와서 11,076토큰이 됐어요. 원래 로그가 9,425토큰이었으니 그 턴은 오히려 더 커진 셈이에요. 그런데도 절감 기록에는 요청마다 <code>&quot;saved&quot;:8935</code>만 적혔어요.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="3"><figcaption>프록시가 띄우는 <code>/dashboard</code>. 가짜 서버가 사용량을 1토큰으로 돌려줘서 비용·퍼센트 값은 의미가 없어요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2560/1800"><figcaption>프록시가 띄우는 <code>/dashboard</code>. 가짜 서버가 사용량을 1토큰으로 돌려줘서 비용·퍼센트 값은 의미가 없어요.</figcaption></figure></div>
 <p>라이브러리로 줄였을 때는 MCP 서버의 <code>headroom_retrieve</code>로 꺼내요. 다른 프로세스가 저장한 hash도 잘 꺼내 줬는데, 저장소 행마다 <code>ttl</code>이 1800으로 적혀 있었어요.</p>
 <p class="fs-h" role="heading" aria-level="2">기본값으로는 무엇이 나갈까요?</p>
 <p>오프라인 설정을 모두 준 프록시는 3분 넘게 켜 둔 동안 루프백에만 연결했어요. 예외는 대시보드가 부르는 <code>/health</code> 하나였는데, 업스트림 상태를 본다며 <code>api.anthropic.com</code>에 HEAD 요청을 보내려 했어요.</p>

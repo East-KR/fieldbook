@@ -18,6 +18,7 @@ def plain(fragment):
 
 def summary_md(body):
     """요약 보기(.fb-summary, tools/summary.py)를 '## 요약' 절로 바꾼다. 보기 토글과 버튼은 뺀다."""
+    body = re.sub(r"<!--fb-viewbar-->.*?<!--/fb-viewbar-->", "", body, flags=re.S)
     body = re.sub(r'<div class="fb-viewbar"[^>]*>.*?</div>', "", body, flags=re.S)
     body = re.sub(r'<div class="fs-more">.*?</div>', "", body, flags=re.S)
     body = re.sub(r'<section class="fb-summary"[^>]*>', "<h2>요약</h2>", body)

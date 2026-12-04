@@ -103,6 +103,7 @@ PAGE = r"""<!doctype html>
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fieldbook</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
@@ -174,6 +175,7 @@ mark{background:#ffdfe6;color:inherit;border-radius:3px;padding:0 2px}
 </style>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <header><div class="wrap head">
@@ -193,11 +195,11 @@ mark{background:#ffdfe6;color:inherit;border-radius:3px;padding:0 2px}
       <div class="count" id="count" aria-live="polite"></div>
     </div>
   </div>
-  <div class="tabs" id="chips" role="group" aria-label="카테고리로 거르기"></div>
+  <div class="tabs" id="chips" role="group" aria-label="카테고리로 거르기"><span class="fb-sktabs" aria-hidden="true"><i class="fb-sk"></i><i class="fb-sk"></i><i class="fb-sk"></i><i class="fb-sk"></i><i class="fb-sk"></i><i class="fb-sk"></i><i class="fb-sk"></i></span></div>
 </div></div>
 
 <main class="wrap">
-  <div class="grid" id="grid"></div>
+  <div class="grid" id="grid"><div class="fb-skcard" aria-hidden="true"><i class="fb-sk img"></i><i class="fb-sk t"></i><i class="fb-sk l"></i><i class="fb-sk l"></i></div><div class="fb-skcard" aria-hidden="true"><i class="fb-sk img"></i><i class="fb-sk t"></i><i class="fb-sk l"></i><i class="fb-sk l"></i></div><div class="fb-skcard" aria-hidden="true"><i class="fb-sk img"></i><i class="fb-sk t"></i><i class="fb-sk l"></i><i class="fb-sk l"></i></div><div class="fb-skcard" aria-hidden="true"><i class="fb-sk img"></i><i class="fb-sk t"></i><i class="fb-sk l"></i><i class="fb-sk l"></i></div><div class="fb-skcard" aria-hidden="true"><i class="fb-sk img"></i><i class="fb-sk t"></i><i class="fb-sk l"></i><i class="fb-sk l"></i></div><div class="fb-skcard" aria-hidden="true"><i class="fb-sk img"></i><i class="fb-sk t"></i><i class="fb-sk l"></i><i class="fb-sk l"></i></div></div>
   <div class="empty" id="empty" hidden>
     <div>조건에 맞는 글이 없어요.</div>
     <button type="button" id="reset">검색과 필터 지우기</button>

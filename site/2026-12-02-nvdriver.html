@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>nvdriver, Rust NVIDIA 드라이버 읽기</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
@@ -69,6 +70,7 @@ details pre{font-size:13.5px}
 <script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="connect.html">MCP 연결</a><button type="button" data-fb-request>주제 요청</button></span></nav>
@@ -86,7 +88,7 @@ details pre{font-size:13.5px}
     <a class="llm" href="../wiki/entities/nvdriver.md">위키 노드</a>
   </div>
 
-  <div class="fb-viewbar" hidden></div>
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식"><button type="button" data-v="summary" aria-pressed="true">요약<small>8분</small></button><button type="button" data-v="full" aria-pressed="false">전체 글<small>31분</small></button></div><p class="fb-viewhint">그림과 핵심만 먼저 보여 드려요. 과정과 근거는 전체 글에 있어요.</p></div><!--/fb-viewbar-->
 <section class="fb-summary" id="summary" aria-label="요약">
 <div class="fs-hero">
 <p class="fs-one">nvdriver는 NVIDIA 독점 리눅스 커널 드라이버를 빼고 그 자리에 끼우는 Rust 커널 모듈 <code>nvidia_rs.ko</code>예요. 이 맥에선 드라이버를 돌릴 수 없어서 Rust 코어 호스트 테스트만 직접 돌렸고, 나머지는 README·문서·코드로 정리했어요.</p>
@@ -101,11 +103,11 @@ details pre{font-size:13.5px}
 <p class="fs-h" role="heading" aria-level="2">바뀌는 건 커널 쪽 한 칸이에요</p>
 <p>리눅스에서 llama.cpp나 PyTorch는 위층인 유저스페이스에서 돌아요. 여기서는 뭔가 잘못돼도 그 프로세스 하나만 죽죠. 드라이버는 그 아래 커널 안에 <code>.ko</code> 모듈로 들어가 커널과 같은 권한으로 돌고요. 웹에 빗대면 페이지 스크립트와 브라우저 엔진의 차이예요.</p>
 <p>CUDA 앱이 <code>libcuda.so</code>를 부르면 이 라이브러리가 장치 파일에 <code>ioctl</code>을 보내 <code>nvidia.ko</code>에게 일을 시켜요. nvdriver가 바꾸는 건 그 <code>nvidia.ko</code> 자리뿐이라, 앱이 보기에는 장치 파일도 <code>ioctl</code>도 전과 똑같아야 해요.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="1"><figcaption>위 세 칸은 그대로 두고 빨간 점선 아래, 커널 권한으로 도는 칸만 바뀌어요 (직접 그린 그림).</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2240/1480"><figcaption>위 세 칸은 그대로 두고 빨간 점선 아래, 커널 권한으로 도는 칸만 바뀌어요 (직접 그린 그림).</figcaption></figure></div>
 <p class="fs-h" role="heading" aria-level="2">C shim, Rust 코어, 그리고 두 갈래 길</p>
 <p>구조는 세 겹이에요. 맨 바깥은 리눅스 커널과 맞닿는 C 파일 26개짜리 얇은 shim이고, 그 안쪽 <code>nv_rs_kernel</code>이 실제 GPU 기동을 맡아요. 가장 큰 <code>nv_rs_core</code>는 266,168줄인데 파일 첫 줄이 <code>#![no_std]</code>와 <code>#![forbid(unsafe_code)]</code>예요. 운영체제가 없다고 가정한 순수 로직이라 커널 밖에서도 테스트할 수 있죠.</p>
 <p>GPU 세대에 따라 길이 갈려요. Turing부터는 GPU 위 펌웨어 GSP-RM을 부팅해 RPC로 일을 시키고, Maxwell~Volta는 Rust가 초기화를 직접 해요. 프로젝트 문서에 따르면 NVIDIA의 오픈 커널 모듈은 이 옛 세대를 받지 않는데, nvdriver가 Volta 세대 V100에 가장 공들인 것도 그래서예요.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="3"><figcaption><code>nvidia_rs.ko</code> 안쪽이에요. 파일 수와 줄 수는 클론에서 직접 셌고 검증 상태 꼬리표는 프로젝트 표기를 옮겼어요 (직접 그린 그림).</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2240/1510"><figcaption><code>nvidia_rs.ko</code> 안쪽이에요. 파일 수와 줄 수는 클론에서 직접 셌고 검증 상태 꼬리표는 프로젝트 표기를 옮겼어요 (직접 그린 그림).</figcaption></figure></div>
 <p>그러니 nvdriver를 써도 NVIDIA 것은 여전히 많이 필요해요. 유저스페이스 라이브러리도, GSP 펌웨어도, 옛 세대 펌웨어를 뽑을 원본 바이너리도 NVIDIA 패키지에서 오거든요.</p>
 <p class="fs-h" role="heading" aria-level="2">26%는 어디서 왔을까요</p>
 <p>README의 성능 표는 같은 V100 한 장을 똑같은 VFIO 가상 머신 두 개에 번갈아 넘겨 독점 드라이버 580.178.04와 비교한 결과라고 해요. 전부 프로젝트의 자체 측정이고 저는 재현하지 않았어요.</p>
@@ -122,7 +124,7 @@ details pre{font-size:13.5px}
 <p class="fs-h" role="heading" aria-level="2">README는 1107 MHz, 코드는 순정</p>
 <p>가장 중요한 어긋남은 V100 메모리 클럭이에요. README는 1107 MHz가 기본이라고 적고 파라미터 목록에도 <code>v100_hbm_ndiv=82</code>를 기본값으로 뒀어요. 그런데 같은 커밋의 코드를 열어 보면 기본값이 순정인 0이에요.</p>
 <p>사정은 이슈 #76에 나와 있어요. 한 사용자가 V100-PCIE-32GB에서 1107 MHz로 추론하다가 NaN 로짓과 GPU 멈춤을 겪었다고 보고했거든요. 한 빌드에서는 커널 오류로 호스트가 응답하지 않아 재부팅까지 11분쯤 걸렸다고 하고요. 메인테이너는 2026-12-02 커밋에서 기본값을 순정으로 돌렸지만 README 문장은 아직 그대로예요.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="2"><figcaption>README 맨 위의 배너예요. 그림 속 &quot;1107 MHz HBM2&quot;는 프로젝트의 홍보 문구이고 지금 코드의 기본값은 순정 클럭이에요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1400/466"><figcaption>README 맨 위의 배너예요. 그림 속 &quot;1107 MHz HBM2&quot;는 프로젝트의 홍보 문구이고 지금 코드의 기본값은 순정 클럭이에요.</figcaption></figure></div>
 <p class="fs-h" role="heading" aria-level="2">위험은 이렇게 봤어요</p>
 <p>며칠 된 코드가 커널 권한으로 도는 게 가장 큰 위험이에요. 유저스페이스의 버그는 프로세스 하나를 죽이지만 커널 모듈의 버그는 머신 전체를 멈추게 할 수 있거든요. 읽기만 한 <code>install.sh</code>는 원래 NVIDIA 드라이버가 다시 올라오지 못하게 막아 두니 되돌리는 길도 미리 알아 둬야 해요.</p>
 <p>vGPU 라이선스 검사나 브랜드별 NVENC 제한처럼 NVIDIA가 제품을 나누는 데 쓰는 장치를 푸는 일도 들어 있어요. 레포 문서에서 EULA나 이용 약관을 다룬 문장은 찾지 못했고, 이 글도 법률 판단은 내리지 않았어요.</p>

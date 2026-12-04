@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>MSW, 백엔드 없이 상태 화면 띄우기</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
@@ -69,6 +70,7 @@ details pre{font-size:13.5px}
 <script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="connect.html">MCP 연결</a><button type="button" data-fb-request>주제 요청</button></span></nav>
@@ -86,7 +88,7 @@ details pre{font-size:13.5px}
     <a class="llm" href="../wiki/entities/msw.md">위키 노드</a>
   </div>
 
-  <div class="fb-viewbar" hidden></div>
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식"><button type="button" data-v="summary" aria-pressed="true">요약<small>8분</small></button><button type="button" data-v="full" aria-pressed="false">전체 글<small>26분</small></button></div><p class="fb-viewhint">그림과 핵심만 먼저 보여 드려요. 과정과 근거는 전체 글에 있어요.</p></div><!--/fb-viewbar-->
 <section class="fb-summary" id="summary" aria-label="요약">
 <div class="fs-hero">
 <p class="fs-one">MSW는 나가는 요청을 네트워크 길목에서 붙잡아 가짜 응답을 돌려주는 API 목킹 도구예요. 에이전트에게 권해 봤더니 화면은 권하지 않은 쪽과 똑같이 고쳤고, 달라진 건 목업이 표준 도구로 남고 브라우저에서 보인다는 점이었어요.</p>
@@ -101,7 +103,7 @@ details pre{font-size:13.5px}
 <p class="fs-h" role="heading" aria-level="2">요청을 앱 밖에서 가로채는 목킹</p>
 <p>흔히 쓰는 목킹은 앱 안의 <code>fetch</code>나 axios를 가짜 함수로 바꿔치기해요. MSW는 앱이 요청을 보낸 다음에 네트워크 층에서 그 요청을 가로채고요. 브라우저에서는 같은 출처에 등록한 서비스 워커가 요청을 받아 핸들러에게 어떤 응답을 줄지 물어봐요.</p>
 <p>Node에는 서비스 워커가 없으니 <code>@mswjs/interceptors</code>가 <code>fetch</code>·<code>http</code> 모듈 수준에서 가로채는데, 핸들러는 두 곳에서 똑같이 생겼어요. 이번에 본 건 2026-11-26에 나온 v3.0.8이에요. v3부터 ESM 전용이라 Node 22 이상이 필요하고, Vite 플러그인 <code>msw/vite</code>가 새로 생겼죠.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="1"><figcaption>MSW를 권한 세션이 만든 개발 모드. 백엔드 없이 <code>/api/orders</code>에 예시 주문 10건이 오고, 오른쪽 아래 막대에서 응답을 바꿔요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2200/1280"><figcaption>MSW를 권한 세션이 만든 개발 모드. 백엔드 없이 <code>/api/orders</code>에 예시 주문 10건이 오고, 오른쪽 아래 막대에서 응답을 바꿔요.</figcaption></figure></div>
 <p>설치 전에 볼 것도 확인했어요. v3.0.8 패키지에는 <code>preinstall</code>도 <code>postinstall</code>도 없고, 소스에서 텔레메트리나 분석 코드는 찾지 못했어요. 브라우저 실행 중 localhost 밖으로 나간 요청도 0건이었고요.</p>
 <p class="fs-h" role="heading" aria-level="2">상태 처리 없는 화면에 응답 다섯 가지를 줘 봤어요</p>
 <p>예제는 주문 조회 화면 order-admin이에요. 고정 배열을 읽던 화면을 <code>GET /api/orders</code>를 부르게 바꾸고, 상태 코드 확인이나 로딩·오류 처리는 일부러 넣지 않았어요. 그 주소에 서버는 없고요.</p>
@@ -117,11 +119,11 @@ details pre{font-size:13.5px}
 <p>같은 모델 Claude Opus 5.5로 새 하위 세션 둘을 띄우고 예제 복사본을 하나씩 줬어요. 실제 Claude Code 런타임이 아니라 Agent 도구로 흉내 낸 환경이고, 세션마다 1회씩 돌렸어요. 과제 문장은 같고 A에만 MSW를 권하는 한 줄을 더했죠. 두 세션 모두 dev 서버와 브라우저는 쓸 수 없었어요.</p>
 <p>첫 턴의 화면 코드는 거의 같았어요. 둘 다 <code>&#x27;loading&#x27; | &#x27;error&#x27; | &#x27;ready&#x27;</code> 상태와 &quot;다시 시도&quot; 버튼을 넣었고, 늦게 온 응답은 <code>AbortController</code>로 막았거든요. 갈린 건 확인 방법이에요. A는 <code>msw/node</code>로 테스트 9개를 짰고, B는 <code>fetch</code>를 직접 바꿔 끼우는 259줄짜리 확인 스크립트를 손으로 만들었어요.</p>
 <p>둘째 턴에서는 개발 모드 목업이 갈렸어요. A는 설치된 msw 소스를 읽다가 <code>msw/vite</code>를 찾아내 썼고 시나리오는 36줄짜리 핸들러 파일에 모았어요. B는 <code>globalThis.fetch</code>를 감싸는 110줄짜리 <code>src/dev/ordersMock.js</code>를 새로 짰고요.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="2"><figcaption>두 세션의 개발 모드에서 &quot;오류&quot;를 고른 화면. A는 MSW가, B는 바꿔 끼운 <code>fetch</code>가 500을 돌려줘요. 제가 headless Chromium으로 열어 봤어요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2272/804"><figcaption>두 세션의 개발 모드에서 &quot;오류&quot;를 고른 화면. A는 MSW가, B는 바꿔 끼운 <code>fetch</code>가 500을 돌려줘요. 제가 headless Chromium으로 열어 봤어요.</figcaption></figure></div>
 <p class="fs-h" role="heading" aria-level="2">브라우저로 다시 확인해 보니</p>
 <p>세션들이 jsdom에서 확인한 내용이 실제 브라우저에서도 맞는지 봐야 했어요. 바꾸기 전 앱과 A, B의 운영 빌드를 띄우고 Playwright <code>page.route</code>로 같은 응답을 줬어요. 정상, 빈 목록, 500, 빈 본문 502, 네트워크 끊김, 응답 보류에 500 뒤 &quot;다시 시도&quot;까지 모두 7가지예요.</p>
 <p>바꾸기 전 앱은 500에서 하얀 화면을, 502·네트워크 오류·응답 대기에서는 &quot;0건&quot;을 보였어요. A와 B는 7가지 모두 의도한 상태를 보였고 페이지 오류도 0건이었죠.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="3"><figcaption>운영 빌드에 같은 응답을 준 결과. 행은 응답 대기 0.8초, HTTP 500, 빈 목록이고 열은 앱이에요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:3396/1564"><figcaption>운영 빌드에 같은 응답을 준 결과. 행은 응답 대기 0.8초, HTTP 500, 빈 목록이고 열은 앱이에요.</figcaption></figure></div>
 <p>개발 모드에서는 네트워크 기록이 달랐어요. A의 가짜 응답은 <code>200(SW)</code>, <code>500(SW)</code>처럼 남았는데 B의 가짜 응답은 하나도 잡히지 않더라고요. 페이지 안에서 <code>fetch</code> 함수를 바꿨으니 요청이 아예 네트워크로 나가지 않은 거예요. 에이전트가 Playwright나 DevTools로 요청을 확인하는 흐름이라면 이 차이가 커요.</p>
 <p class="fs-h" role="heading" aria-level="2">숫자로 본 두 세션, 그리고 알게 된 것</p>
 <p>A는 코드를 129줄 덜 썼고 B는 의존성을 4개 덜 넣었어요. A의 둘째 턴이 길어진 건 v3 때문이에요. 도구 호출 32번 가운데 9번을 <code>node_modules/msw</code> 안의 소스를 읽는 데 썼거든요.</p>

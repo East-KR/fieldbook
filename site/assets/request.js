@@ -10,17 +10,6 @@
   const KINDS = ["오픈소스 레포", "MCP 서버", "에이전트 스킬", "개념·아키텍처", "기타"];
 
   const css = `
-.fb-logo{vertical-align:-5px;margin-right:8px;border-radius:22%}
-.fb-home{display:inline-flex;align-items:center;font-weight:700;color:#1d1d1f!important}
-.fb-home .fb-logo{margin-right:7px;vertical-align:0}
-.fb-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.fb-navlinks{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.fb-navlinks a,.fb-navlinks button{font:inherit;font-size:14px;font-weight:600;color:#4a4a4f;text-decoration:none;background:none;border:1px solid transparent;border-radius:999px;padding:6px 12px;cursor:pointer;line-height:1.4}
-.fb-navlinks a:hover{color:#1d1d1f;background:#f4f4f6}
-.fb-navlinks a[aria-current=page]{color:#1d1d1f;background:#f4f4f6}
-.fb-navlinks button{color:#d6002a;background:#fff3f5}
-.fb-navlinks button:hover{background:#ffe1e7}
-.fb-navlinks a:focus-visible,.fb-navlinks button:focus-visible{outline:2px solid #d6002a;outline-offset:2px}
 .fb-dlg{box-sizing:border-box;width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:0;border:0;border-radius:18px;background:#fff;color:#1d1d1f;box-shadow:0 24px 64px rgba(0,0,0,.18);font:16px/1.6 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif}
 .fb-dlg::backdrop{background:rgba(20,20,24,.38)}
 .fb-dlg *{box-sizing:border-box}

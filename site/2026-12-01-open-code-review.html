@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Open Code Review, 리뷰는 내 에이전트가</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
@@ -69,6 +70,7 @@ details pre{font-size:13.5px}
 <script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="connect.html">MCP 연결</a><button type="button" data-fb-request>주제 요청</button></span></nav>
@@ -86,7 +88,7 @@ details pre{font-size:13.5px}
     <a class="llm" href="../wiki/entities/open-code-review.md">위키 노드</a>
   </div>
 
-  <div class="fb-viewbar" hidden></div>
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식"><button type="button" data-v="summary" aria-pressed="true">요약<small>8분</small></button><button type="button" data-v="full" aria-pressed="false">전체 글<small>21분</small></button></div><p class="fb-viewhint">그림과 핵심만 먼저 보여 드려요. 과정과 근거는 전체 글에 있어요.</p></div><!--/fb-viewbar-->
 <section class="fb-summary" id="summary" aria-label="요약">
 <div class="fs-hero">
 <p class="fs-one">알리바바의 오픈소스 코드 리뷰 CLI예요. 버그를 심은 브랜치를 키 없는 위임 모드로 돌려 보니 OCR이 리뷰할 파일과 규칙을 정하고 Claude Code가 심어 둔 문제 6종을 모두 잡았어요.</p>
@@ -118,17 +120,17 @@ details pre{font-size:13.5px}
 <p class="fs-h" role="heading" aria-level="2">8개 파일을 빠짐없이 리뷰하기</p>
 <p>여기서부터는 설치된 <code>SKILL.md</code>에 적힌 순서를 그대로 따랐어요. <code>ocr delegate preview</code>로 리뷰 대상 목록을 받고, <code>ocr delegate rule</code>에 8개 파일을 넘기면 같은 규칙을 쓰는 파일끼리 묶어 돌려줘요. 이번에는 기본 규칙, TS/JS 규칙, 팀 규칙, Java 규칙 네 묶음으로 나뉘었어요.</p>
 <p>리뷰는 호스트 에이전트인 Claude Code가 diff와 규칙 묶음을 읽으면서 했어요. 커버리지는 8/8이었고 코멘트는 18건 나왔는데, Critical 2건, High 7건, Medium 6건, Low 3건이에요. 심어 둔 문제 6종은 모두 Critical이나 High로 잡혔고요.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="1"><figcaption>위임 모드로 받은 리뷰 결과예요. 파일 선별과 규칙은 OCR CLI가, 지적과 보고서 작성은 Claude Code가 맡았어요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2104/1700"><figcaption>위임 모드로 받은 리뷰 결과예요. 파일 선별과 규칙은 OCR CLI가, 지적과 보고서 작성은 Claude Code가 맡았어요.</figcaption></figure></div>
 <p>심지 않은 문제까지 찾아냈더라고요. Express 4의 async 예외 미처리, <code>qty</code> 검증 누락, <code>useEffect</code> 의존성 누락 같은 것들이에요. 팀 규칙도 실제 근거로 쓰여서 <code>search.ts:14</code> 인코딩 누락 지적이 바로 이 규칙에서 나왔어요.</p>
 <p>다만 이 결과는 OCR이 아니라 Claude Code가 판단한 거예요. OCR CLI에는 위임 결과를 검증하는 명령도 없어서, 빠진 파일과 줄 범위를 확인하는 작은 스크립트를 직접 짜서 돌렸어요.</p>
 <p class="fs-h" role="heading" aria-level="2">XSS 지적을 브라우저에서 재현하기</p>
 <p>지적이 진짜인지도 확인해 봤어요. <code>search.ts</code>를 <code>tsc</code>로 변환하고 <code>127.0.0.1:5461</code>에 목 서버를 띄웠는데, 이 서버의 검색 API는 <code>bio</code>에 HTML이 든 사용자를 돌려줘요. 그 상태에서 <code>q</code> 파라미터에 <code>&lt;img onerror&gt;</code>를 넣어 헤드리스 브라우저로 열었어요.</p>
 <p>제목의 DOM XSS와 목록 <code>bio</code>의 저장형 XSS, 양쪽 다 <code>onerror</code>가 실행됐어요. 두 지적 모두 실제로 재현되는 문제였던 거죠.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="2"><figcaption><code>search.ts:11</code>과 <code>:17-19</code> 지적을 재현한 화면이에요. 보이는 문구는 <code>onerror</code> 핸들러가 바꿔 넣은 거예요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1640/480"><figcaption><code>search.ts:11</code>과 <code>:17-19</code> 지적을 재현한 화면이에요. 보이는 문구는 <code>onerror</code> 핸들러가 바꿔 넣은 거예요.</figcaption></figure></div>
 <p class="fs-h" role="heading" aria-level="2">JSP와 세션 뷰어, 그리고 남은 것</p>
 <p><code>.jsp</code>는 지원 확장자에 없어서 기본으로 <code>unsupported_ext</code> 처리돼요. <code>rule.json</code>에 <code>&quot;include&quot;: [&quot;**/*.jsp&quot;]</code>를 넣자 리뷰 대상에 들어왔어요. <code>.vue</code>와 <code>.svelte</code>는 전용 규칙이 없어 일반 규칙인 <code>default.md</code>가 적용되고요.</p>
 <p><code>ocr viewer</code>는 리뷰 세션을 브라우저로 보여 주는 내장 서버예요. 포트 5460으로 띄워 봤는데 화면이 비어 있었어요. 세션은 전체 모드로 리뷰할 때만 생기거든요.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="3"><figcaption>세션 뷰어 화면이에요. 위임 모드 결과는 뷰어에 나오지 않아 비어 있어요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:1400/460"><figcaption>세션 뷰어 화면이에요. 위임 모드 결과는 뷰어에 나오지 않아 비어 있어요.</figcaption></figure></div>
 <p>정리하면 무엇을 어떤 기준으로 볼지는 코드가 정하고, 무엇이 문제인지는 LLM에게 맡기는 도구예요. 키 없이 써 본 위임 모드에서는 앞쪽인 파일 선별과 규칙 매칭이 정확하게 동작했어요. 전체 모드의 리뷰 품질과 README의 벤치마크는 키를 넣고 따로 확인해야 해요.</p>
 <p class="fs-h" role="heading" aria-level="2">써 보니</p>
 <div class="fs-two"><div class="ok"><b class="fs-name">된 것</b><ul><li>LLM 없이 리뷰 대상을 고르고 뺀 파일마다 사유를 붙여요</li><li>lock·빌드 결과물·테스트·비밀·바이너리가 예상대로 빠졌어요</li><li>팀 규칙이 실제 지적 두 건의 근거가 됐어요</li><li><code>include</code> 한 줄로 <code>.jsp</code>도 리뷰 대상에 들어왔어요</li></ul></div><div class="no"><b class="fs-name">안 된 것 · 아쉬운 것</b><ul><li>전체 모드는 키가 없어 돌리지 못했어요</li><li>내장 규칙은 LLM 체크리스트라 결정적이지 않아요</li><li>위임 결과 JSON을 CLI가 검증하지 않아요</li><li>테스트 파일은 기본으로 리뷰하지 않아요</li></ul></div></div>

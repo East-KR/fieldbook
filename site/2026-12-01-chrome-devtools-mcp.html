@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>chrome-devtools-mcp로 망가진 화면 진단하기</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
@@ -69,6 +70,7 @@ details pre{font-size:13.5px}
 <script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 
 <body>
@@ -87,7 +89,7 @@ details pre{font-size:13.5px}
     <a class="llm" href="../wiki/entities/chrome-devtools-mcp.md">위키 노드</a>
   </div>
 
-  <div class="fb-viewbar" hidden></div>
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식"><button type="button" data-v="summary" aria-pressed="true">요약<small>7분</small></button><button type="button" data-v="full" aria-pressed="false">전체 글<small>18분</small></button></div><p class="fb-viewhint">그림과 핵심만 먼저 보여 드려요. 과정과 근거는 전체 글에 있어요.</p></div><!--/fb-viewbar-->
 <section class="fb-summary" id="summary" aria-label="요약">
 <div class="fs-hero">
 <p class="fs-one">Chrome DevTools 팀의 MCP 서버로, 에이전트가 Chrome을 띄워 콘솔·네트워크·성능 트레이스를 텍스트로 읽어 가요. 데모에 심은 404·500·TypeError·렌더 차단 스크립트는 다 찾았고 느린 API와 메인 스레드 루프는 놓쳤어요.</p>
@@ -102,7 +104,7 @@ details pre{font-size:13.5px}
 <p class="fs-h" role="heading" aria-level="2">답이 정해진 문제를 심어 뒀어요</p>
 <p>도구가 뭘 찾아내는지 보려면 답이 정해진 문제가 있어야겠죠. 그래서 로컬에 &#x27;주문 관리&#x27; 화면을 띄우고 문제를 미리 심었어요. 브라우저로 열면 오류 배너 한 줄과 &#x27;불러오는 중…&#x27;에서 멈춘 표만 보여요.</p>
 <p>도구는 에이전트 대신 MCP SDK로 짠 작은 클라이언트 스크립트가 불렀어요. 평소 쓰는 에이전트 설정은 건드리지 않았고, 설치도 작업 폴더에만 했는데 1초가 안 걸렸어요. 서버는 <code>--headless</code>와 <code>--isolated</code>를 붙이고 사용 통계와 CrUX 조회를 끈 채로 띄웠고요.</p>
-<div class="fs-shots"><figure class="solo" data-fb-shot="1"><figcaption>진단할 데모 화면이에요. 겉으로는 오류 배너와 &#x27;불러오는 중…&#x27;에 멈춘 표만 보여요.</figcaption></figure></div>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2560/1600"><figcaption>진단할 데모 화면이에요. 겉으로는 오류 배너와 &#x27;불러오는 중…&#x27;에 멈춘 표만 보여요.</figcaption></figure></div>
 <ul class="fs-points"><li>1.8초 걸리는 렌더 차단 스크립트 <code>/slow.js</code></li><li>404가 나는 배너 이미지와 500을 돌려주는 <code>/api/orders</code></li><li>실패한 응답을 그대로 <code>items.map</code> 해서 나는 TypeError</li><li>2.2초 걸리는 <code>/api/summary</code>와 450ms 동안 메인 스레드를 잡는 루프</li></ul>
 <p>서버 이름은 <code>chrome_devtools</code> 1.14.0이었고 기본 옵션에서 받은 도구는 33개였어요. 문서에는 60개가 넘게 나오는데, 힙 스냅샷 분석이나 네트워크 목 같은 도구는 플래그를 켜야 나타나거든요. 간단한 작업이라면 도구를 3개로 줄이는 <code>--slim</code>도 있어요.</p>
 <p class="fs-h" role="heading" aria-level="2">페이지를 열자마자 에러가 딸려 와요</p>
@@ -117,7 +119,7 @@ details pre{font-size:13.5px}
 <p>응답이 긴 것도 알아 둘 만해요. 122줄 가운데 56줄이 형식을 설명하는 에이전트용 안내문이라 컨텍스트를 꽤 잡아먹거든요.</p>
 <p class="fs-h" role="heading" aria-level="2">as-is와 to-be를 나란히 띄워 봤어요</p>
 <p>현대화 검증에도 쓸 수 있을지 보려고 레거시 스타일 화면을 같은 서버에 올리고 두 화면을 비교하는 스크립트를 하나 더 짰어요. as-is는 1번 탭에, to-be는 <code>new_page</code>로 연 새 탭에 띄웠고요. 화면마다 <code>evaluate_script</code>로 버튼과 컬럼, 행 수를 읽은 다음 콘솔 에러와 실패한 요청까지 모았어요.</p>
-<div class="fs-shots"><figure data-fb-shot="2"><figcaption>as-is 화면. 버튼 3개, 컬럼 5개, 데이터 3건.</figcaption></figure><figure data-fb-shot="3"><figcaption>to-be 화면. 버튼 1개, 컬럼 4개, 데이터 0건. 둘 다 <code>take_screenshot</code>이 저장한 파일이에요.</figcaption></figure></div>
+<div class="fs-shots"><figure data-fb-shot="2" style="--ar:1100/620"><figcaption>as-is 화면. 버튼 3개, 컬럼 5개, 데이터 3건.</figcaption></figure><figure data-fb-shot="3" style="--ar:1100/620"><figcaption>to-be 화면. 버튼 1개, 컬럼 4개, 데이터 0건. 둘 다 <code>take_screenshot</code>이 저장한 파일이에요.</figcaption></figure></div>
 <p>결과는 한 번에 나왔어요. to-be에서는 엑셀 다운로드·인쇄 버튼과 주문일자 컬럼이 빠져 있었고 행 수는 3 대 0이었어요. to-be에만 있는 콘솔 에러 4건과 실패 요청 2건도 함께 잡혔고요.</p>
 <p>다만 비교 로직은 제가 쓴 짧은 스크립트이고 MCP 도구는 데이터를 모으는 역할만 했어요. 정해진 시나리오를 되풀이해 비교하는 일이라면 Playwright 스크립트가 더 빠르고 재현하기도 쉬워요. 이 도구는 차이를 찾은 다음 원인을 파고들 때 쓰는 편이 맞아요.</p>
 <p class="fs-h" role="heading" aria-level="2">기본값은 꺼 두고 쓰세요</p>

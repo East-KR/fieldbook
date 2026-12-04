@@ -18,6 +18,10 @@ MARK = '<img class="fb-logo" src="assets/logo.svg" alt="" width="22" height="22"
 def fix(s):
     if OLD in s:
         s = s.replace(OLD, NEW)
+    if "assets/site.css" not in s and "</head>" in s:
+        s = s.replace("</head>", '<link rel="stylesheet" href="assets/site.css">\n</head>', 1)
+    if 'rel="preconnect"' not in s:
+        s = s.replace('<link rel="stylesheet" href="https://cdn.jsdelivr.net', '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>\n<link rel="stylesheet" href="https://cdn.jsdelivr.net', 1)
     if 'rel="icon"' not in s and "</head>" in s:
         s = s.replace("</head>", ICON + "\n</head>", 1)
     if "fb-logo" not in s:

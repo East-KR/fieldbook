@@ -41,7 +41,7 @@
     if (img) zoom(img);
   });
 
-  if (!sum || !det) { root.classList.remove("fb-views", "fb-full"); return; }
+  if (!sum || !det) { root.classList.remove("fb-views", "fb-full"); root.classList.add("fb-ready"); return; }
   root.classList.add("fb-views");
 
   // 요약 사진 채우기
@@ -52,6 +52,7 @@
     const img = src.querySelector("img").cloneNode(true);
     img.loading = "lazy";
     f.insertBefore(img, f.firstChild);
+    f.classList.add("ready");
   });
   sum.querySelectorAll(".fs-shots").forEach((s) => { if (!s.querySelector("figure")) s.remove(); });
   sum.querySelectorAll(".fs-h").forEach((h, i) => { if (!h.id) h.id = "sum-" + (i + 1); });
@@ -68,7 +69,8 @@
     return b;
   })();
   bar.hidden = false;
-  bar.innerHTML =
+  // 토글이 HTML에 이미 있으면 그대로 쓴다(늦게 그려져 화면이 밀리지 않게). 없으면 만든다.
+  if (!bar.querySelector(".fb-seg")) bar.innerHTML =
     '<div class="fb-seg" role="group" aria-label="보기 방식">' +
     `<button type="button" data-v="summary">요약<small>${sumMin}분</small></button>` +
     `<button type="button" data-v="full">전체 글${fullMin ? `<small>${fullMin}분</small>` : ""}</button>` +
@@ -156,5 +158,6 @@
   // 전체 글 제목에는 처음부터 id를 붙여 둔다(요약에서 #sec-N 링크로 들어올 수 있게)
   [...det.querySelectorAll("h2,h3")].filter((h) => !h.closest("details,.tldr")).forEach((h, i) => { if (!h.id) h.id = "sec-" + (i + 1); });
   setView(viewForHash());
+  root.classList.add("fb-ready");
   requestAnimationFrame(jump);
 })();

@@ -67,12 +67,48 @@ def r_flow(f, default="어떻게 동작하나요", head=True):
     return o
 
 
+FIG_RATIO = {}  # 전체 글 N번째 그림의 가로/세로(그림이 들어오기 전에 같은 높이를 잡아 두려고). render 전에 채운다.
+
+
 def r_shots(items, title=None):
     o = [h(title)] if title else []
     solo = ' class="solo"' if len(items) == 1 else ""
+
+    def ar(n):
+        r = FIG_RATIO.get(int(n))
+        return f' style="--ar:{r[0]}/{r[1]}"' if r else ""
     o.append('<div class="fs-shots">' + "".join(
-        f'<figure{solo} data-fb-shot="{int(x["fig"])}"><figcaption>{inline(x["caption"])}</figcaption></figure>' for x in items) + "</div>")
+        f'<figure{solo} data-fb-shot="{int(x["fig"])}"{ar(x["fig"])}><figcaption>{inline(x["caption"])}</figcaption></figure>' for x in items) + "</div>")
     return o
+
+
+def figure_ratios(page: str) -> dict:
+    """전체 글의 그림(PNG data URI) 크기를 읽는다. PNG가 아니면 건너뛴다."""
+    import base64
+    import struct
+    body = page.split('<div class="fb-detail">', 1)[-1]
+    out = {}
+    for i, m in enumerate(re.finditer(r'<figure[^>]*>\s*<img[^>]*?src="data:image/png;base64,([A-Za-z0-9+/]{44})', body), 1):
+        try:
+            raw = base64.b64decode(m.group(1))
+            w, hgt = struct.unpack(">II", raw[16:24])
+            if w and hgt:
+                out[i] = (w, hgt)
+        except Exception:
+            pass
+    return out
+
+
+def viewbar(d: dict, page: str) -> str:
+    """요약/전체 글 토글. 스크립트가 뜨기 전에도 자리가 잡혀 있게 HTML로 넣어 둔다."""
+    chars = len(re.sub(r"\s+", "", plain(d)))
+    smin = max(1, round(chars / 500))
+    m = re.search(r"읽는 데 (\d+)분", page)
+    full = f"<small>{m.group(1)}분</small>" if m else ""
+    return ('<!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식">'
+            f'<button type="button" data-v="summary" aria-pressed="true">요약<small>{smin}분</small></button>'
+            f'<button type="button" data-v="full" aria-pressed="false">전체 글{full}</button></div>'
+            '<p class="fb-viewhint">그림과 핵심만 먼저 보여 드려요. 과정과 근거는 전체 글에 있어요.</p></div><!--/fb-viewbar-->')
 
 
 def r_numbers(n, default="숫자로 보면", head=True):
@@ -206,14 +242,17 @@ def validate(d: dict, page: str) -> list[str]:
     return errs
 
 
-def apply(page: str, sec: str) -> str:
+def apply(page: str, sec: str, bar: str = "") -> str:
     if HEAD_CSS not in page:
         page = page.replace("</head>", f"{HEAD_CSS}\n{HEAD_JS}\n</head>", 1)
     if TAIL_JS not in page:
         i = page.rindex("</body>")
         page = page[:i] + TAIL_JS + "\n" + page[i:]
     if '<section class="fb-summary"' in page:
-        return re.sub(r'<section class="fb-summary".*?</section>', lambda m: sec, page, count=1, flags=re.S)
+        page = re.sub(r'<section class="fb-summary".*?</section>', lambda m: sec, page, count=1, flags=re.S)
+        if bar:
+            page = re.sub(r'<!--fb-viewbar-->.*?<!--/fb-viewbar-->|<div class="fb-viewbar" hidden></div>', lambda m: bar, page, count=1, flags=re.S)
+        return page
     m = re.search(r'<div class="byline">.*?</div>\n?', page, re.S)
     if not m:
         raise SystemExit("byline을 찾지 못함")
@@ -221,7 +260,7 @@ def apply(page: str, sec: str) -> str:
     end = page.rfind('<div class="end">', m.end(), a)
     b = end if end != -1 else a
     detail = page[m.end():b]
-    return (page[:m.end()] + '\n  <div class="fb-viewbar" hidden></div>\n' + sec + '\n<div class="fb-detail">\n'
+    return (page[:m.end()] + '\n  ' + (bar or '<div class="fb-viewbar" hidden></div>') + '\n' + sec + '\n<div class="fb-detail">\n'
             + detail + "</div>\n\n  " + page[b:])
 
 
@@ -279,7 +318,9 @@ def main(argv):
         print("ok")
         return 0
     if cmd == "render":
-        page_p.write_text(apply(page, render(d)), encoding="utf-8")
+        FIG_RATIO.clear()
+        FIG_RATIO.update(figure_ratios(page))
+        page_p.write_text(apply(page, render(d), viewbar(d, page)), encoding="utf-8")
         print(f"rendered summary into {page_p}")
         return 0
     print(__doc__)
