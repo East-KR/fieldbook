@@ -60,6 +60,10 @@
 .fb-skel i{display:block;height:44px;border-radius:12px;background:linear-gradient(90deg,#f0f0f3 25%,#e4e4ea 37%,#f0f0f3 63%);background-size:400% 100%;animation:fb-shimmer 1.4s infinite linear}
 .fb-skel i:nth-child(2){width:82%}.fb-skel i:nth-child(3){width:58%;height:18px}
 @keyframes fb-shimmer{0%{background-position:100% 0}100%{background-position:0 0}}
+.fb-src{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fb-src a{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:600;color:#d6002a;background:#fff3f5;border-radius:999px;padding:6px 12px;text-decoration:none}
+.fb-src a::after{content:"→";font-weight:700}
+.fb-src a:hover{background:#ffe1e7}
 .fb-next{align-items:center;margin-top:2px}
 .fb-next-label{font-size:12.5px;font-weight:700;color:#8a8a90;margin-right:2px}
 @media(prefers-reduced-motion:reduce){.fb-typing i,.fb-skel i{animation:none}}
@@ -245,6 +249,29 @@
     const body = m[1].replace(/\\u[0-9a-fA-F]{0,3}$/, "").replace(/\\$/, "");
     try { return JSON.parse('"' + body + '"'); } catch { return ""; }
   }
+  // 답의 근거가 된 본문 절로 가는 링크. 제목 글자로 전체 글의 h2·h3를 찾는다(못 찾으면 그 항목은 뺀다).
+  const norm = (s) => String(s || "").replace(/\s+/g, " ").trim().toLowerCase();
+  function sourceLinks(titles) {
+    const scope = art.querySelector(".fb-detail") || art;
+    const heads = [...scope.querySelectorAll("h2,h3")].filter((h) => !h.closest("details,.tldr"));
+    const wrap = el("div", "fb-src");
+    wrap.append(el("span", "fb-next-label", "본문에서 보기"));
+    const used = new Set();
+    for (const title of Array.isArray(titles) ? titles : []) {
+      const want = norm(title);
+      if (!want) continue;
+      const h = heads.find((x) => norm(x.textContent) === want) || heads.find((x) => norm(x.textContent).includes(want) || want.includes(norm(x.textContent)));
+      if (!h || used.has(h)) continue;
+      used.add(h);
+      if (!h.id) h.id = "sec-" + (heads.indexOf(h) + 1);
+      const link = el("a", "", h.textContent.trim());
+      link.href = "#" + h.id;
+      // 좁은 화면에서는 채팅창이 글을 가리니 닫고 간다.
+      link.addEventListener("click", () => { if (matchMedia("(max-width:900px)").matches) close(); });
+      wrap.append(link);
+    }
+    return used.size ? wrap : null;
+  }
   function skeleton() {
     const s = el("div", "fb-skel");
     s.setAttribute("aria-hidden", "true");
@@ -322,6 +349,8 @@
           if (ev.answer) text(ev.answer); else if (a.isConnected) a.remove();
           history.push({ q: question, a: ev.answer || "(그림으로 답했어요)" });
           if (note) add(el("div", "u-text caption", "그림 없이 답했어요: " + note));
+          const links = sourceLinks(ev.sources);
+          if (links) add(links);
           if ((ev.suggestions || []).length) {
             const chips = el("div", "fb-chips fb-next");
             chips.append(el("span", "fb-next-label", "이어서 물어보기"));

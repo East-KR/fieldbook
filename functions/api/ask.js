@@ -32,7 +32,7 @@ const BASE_RULES = `너는 Fieldbook 블로그의 글 하나에 대한 질문에
 
 const UI_RULES = `
 
-답은 JSON으로 내고, 순서는 ui → answer → suggestions야. 화면에는 그림(ui)이 먼저 그려지고 그 아래에 마무리 설명(answer)이 붙어.
+답은 JSON으로 내고, 순서는 ui → answer → sources → suggestions야. 화면에는 그림(ui)이 먼저 그려지고 그 아래에 마무리 설명(answer)이 붙어.
 
 "ui"는 답의 본론을 그림으로 보여 주는 조각 목록이야(A2UI 방식: 평평한 목록, id로 서로 가리킴). 본론은 여기에 담아. 그림으로 보여 줄 게 정말 없을 때만(인사, 거절, 글에 없는 내용) 빈 배열로 둬.
 - 첫 조각의 id는 "root"이고 Column이야. root의 children에 나머지 조각 id를 보여 줄 순서대로 적어. 조각도 그 순서대로 내.
@@ -48,20 +48,22 @@ const UI_RULES = `
   Figure: label에 글의 몇 번째 그림인지 숫자(1부터), text에 캡션. 화면이 궁금한 질문에.
 - 질문에 어울리는 모양 두세 가지를 골라 써. 조각은 12개 안쪽으로.
 
-"answer"는 그림을 다 본 사람에게 건네는 마무리 정리야. 그림 내용을 되풀이하지 말고 "정리하면" 느낌으로 결론이나 판단을 1~3문장으로 말하고, 끝에 줄을 바꿔 "근거: <절 제목>"을 붙여. ui가 비었으면 여기에 답 전체를 2~4문장으로 써.
+"answer"는 그림을 다 본 사람에게 건네는 마무리 정리야. 그림 내용을 되풀이하지 말고 "정리하면" 느낌으로 결론이나 판단을 1~3문장으로 말해. "근거:" 같은 줄은 붙이지 마. ui가 비었으면 여기에 답 전체를 2~4문장으로 써.
+
+"sources"는 이 답의 근거가 된 본문 절 제목 1~3개야. 글에 있는 "## " 또는 "### " 제목을 기호 없이 글자 그대로 옮겨 적어(화면에서 그 절로 가는 링크가 돼). "요약" 절과 그 아래 제목은 쓰지 말고 그 뒤 본문의 제목만 써. 글에 없는 내용이라 근거가 없으면 빈 배열로 둬.
 
 "suggestions"는 이어서 물을 만한 질문 2~3개야. 이 글로 답할 수 있는 것만, 방금 답과 겹치지 않게, 한 줄짜리 자연스러운 질문으로.`;
 
 const PLAIN_RULES = `
 
-답은 2~4문장의 글로만 쓰고, 끝에 줄을 바꿔 "근거: <절 제목>"을 붙여.`;
+답은 2~4문장의 글로만 써.`;
 
 // 구조화 출력은 선택 필드가 많으면 거절될 수 있어서, 모든 필드를 필수로 둔 납작한 모양으로 받는다
 // (안 쓰는 필드는 빈 문자열·빈 배열). 받은 뒤 normalize()가 컴포넌트별 속성으로 풀어 준다.
 const SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["ui", "answer", "suggestions"],
+  required: ["ui", "answer", "sources", "suggestions"],
   properties: {
     ui: {
       type: "array",
@@ -80,6 +82,7 @@ const SCHEMA = {
       },
     },
     answer: { type: "string" },
+    sources: { type: "array", items: { type: "string" } },
     suggestions: { type: "array", items: { type: "string" } },
   },
 };
@@ -272,7 +275,8 @@ export async function onRequestPost({ request, env }) {
           if (structured) { try { out = JSON.parse(raw); } catch { out = { answer: "", suggestions: [] }; } }
           const answer = clean(out.answer, 4000);
           const suggestions = (Array.isArray(out.suggestions) ? out.suggestions : []).map((q) => clean(q, 120)).filter((q) => q.length > 1).slice(0, 3);
-          if (answer || count) send({ done: true, answer, suggestions, left });
+          const sources = (Array.isArray(out.sources) ? out.sources : []).map((q) => clean(q, 160).replace(/^#+\s*/, "")).filter(Boolean).slice(0, 3);
+          if (answer || count) send({ done: true, answer, sources, suggestions, left });
           else send({ error: "empty", detail: `stop ${stop}` });
         }
       } catch (e) {
