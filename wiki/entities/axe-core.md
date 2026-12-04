@@ -38,7 +38,7 @@ metadata:
 - (판정) 개선 측정 지표로 쓰지 않는다: 포커스를 행으로 옮기고 `aria-live`·`role="alert"`를 넣은 [[addyosmani-agent-skills]] 결과와 넣지 않은 기준선이 모든 상태에서 같은 axe 결과였다. [source: 2026-12-04-axe-core | as-of: 2026-12-04]
 - (판정) 흐름 문제는 감사 스킬·브라우저 QA와 짝으로 둔다: axe 0건 화면에서 [[addyosmani-agent-skills]] `/accessibility-engineering`이 4건, [[knowledge-work-plugins]] accessibility-review가 키보드·색 문제를 더 찾았고, 브라우저 QA 세션들([[playwright-cli]] 기준선, [[agent-browser]], [[playwright-skill]], [[dev-browser]])이 취소 뒤 포커스를 찾았다. 반대로 [[vercel-agent-skills]] 리뷰가 코드로 계산한 칩 숫자 대비 3.31:1은 axe가 분석 한 번에 같은 숫자로 짚었다. [source: 2026-12-04-axe-core | as-of: 2026-12-04] [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - (판정) 태그는 `wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa` + `best-practice`로 정하고 결과와 함께 기록한다: best-practice를 빼면 빈 머리글(23/29벌)을 놓치고, AAA·experimental을 켜면 `color-contrast-enhanced`가 화면당 수십 노드 쌓였지만 새 문제는 없었다(1회 설정 비교). [source: 2026-12-04-axe-core | as-of: 2026-12-04]
-- (판정) install_risk low: axe-core·@axe-core/playwright는 배포 패키지에 설치 스크립트가 없고 검사 중 외부 요청이 0건이었다. 단 @axe-core/cli는 chromedriver 설치 스크립트와 README의 전역 설치 안내가 있어 medium으로 본다(addyosmani 원문의 [[cautions-medium-2]] 131번과 같은 경로, 4.14.1은 `chromedriver: ~154.0.0`으로 고정됨). Axe MCP Server는 Axe 계정이 필요하다(문서 기준, [[cautions-low-2]] 359번). [source: 2026-12-04-axe-core | as-of: 2026-12-04]
+- (판정) install_risk low: axe-core·@axe-core/playwright는 배포 패키지에 설치 스크립트가 없고 검사 중 외부 요청이 0건이었다. 단 @axe-core/cli는 chromedriver 설치 스크립트와 README의 전역 설치 안내가 있어 medium으로 본다(addyosmani 원문의 [[cautions-medium-2]] 133번과 같은 경로, 4.14.1은 `chromedriver: ~154.0.0`으로 고정됨). Axe MCP Server는 Axe 계정이 필요하다(문서 기준, [[cautions-low-2]] 377번). [source: 2026-12-04-axe-core | as-of: 2026-12-04]
 
 ## What it is
 

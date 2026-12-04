@@ -37,7 +37,7 @@ metadata:
 - (판정) Nuxt 4·VitePress 1 프로젝트에는 nuxt·vitepress 스킬을 넣지 않는 편이 낫다. 미출시 Nuxt 5와 VitePress 2 알파 기준이다. [source: 2026-12-04-antfu-skills | as-of: 2026-12-04]
 - (판정) 목표 dev-workflow: antfu-upgrade-deps는 짧은 SKILL.md(5,481바이트)로 고정 버전 규칙, changelog 확인, dedupe, 검증 범위 밝히기를 지키게 했다(147.8초, 1회). 스킬 없는 비교는 하지 않아 기준선보다 낫다고 단정할 수는 없다. [source: 2026-12-04-antfu-skills | as-of: 2026-12-04]
 - (판정) Vue 컴포넌트 작업용 스킬 비교는 [[vue-skills]]를 본다. Anthony Fu의 스킬 팩 `@antfu/skills`도 Vue 스킬로 자기 vue 대신 vuejs-ai 쪽을 넣었다. [source: 2026-12-04-antfu-skills | as-of: 2026-12-04]
-- (판정) install_risk low: 설치는 프로젝트 안 Markdown 복사뿐이다. antfu-create-pr는 사용할 때 브랜치 푸시·PR 생성·CI 수정 푸시를 하고 업로드 스크립트가 `gh auth token`을 쓴다. 주의점은 [[cautions-low-2]] 315번(미출시 버전 기준 생성 스킬)·316번(PR 본문의 사용자 요청과 업로드 스크립트)·317번(`npx taze@latest`)·318번(레포 `prepare`, 포크해 고치는 사람만). [source: 2026-12-04-antfu-skills | as-of: 2026-12-04]
+- (판정) install_risk low: 설치는 프로젝트 안 Markdown 복사뿐이다. antfu-create-pr는 사용할 때 브랜치 푸시·PR 생성·CI 수정 푸시를 하고 업로드 스크립트가 `gh auth token`을 쓴다. 주의점은 [[cautions-low-2]] 333번(미출시 버전 기준 생성 스킬)·334번(PR 본문의 사용자 요청과 업로드 스크립트)·335번(`npx taze@latest`)·336번(레포 `prepare`, 포크해 고치는 사람만). [source: 2026-12-04-antfu-skills | as-of: 2026-12-04]
 
 ## What it is
 

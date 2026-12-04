@@ -90,6 +90,12 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-04-vercel-agent-skills.md` — skills.sh 배포, discovery 색인, 실행 때 받는 규칙, Vercel CLI, 다른 디자인 도구 관계 13줄.
 - `relations/2026-12-04-vitest.md` — Vite 의존, jsdom·Playwright·Testing Library 연동, std-env 에이전트 감지, Claude Code·Codex 연동, playwright-cli·axe-core·antfu-skills와의 보완 12줄.
 - `relations/2026-12-04-vue-skills.md` — 비공식 제작 조직, vuejs.org 문서 파생, skills CLI·마켓 배포, antfu-skills 대안, vercel 규칙 스킬과의 관계 9줄.
+- `relations/2026-12-04-ai-memory.md` — MCP 노출, Claude Code·Codex 훅 연동, agentmemory·agentsview 대안, planning-with-files 보완, agent-memory·hybrid-search 구현, embeddings 의존, 제작자 10줄.
+- `relations/2026-12-04-beads.md` — Dolt 의존, Claude Code·Codex·Cursor·AGENTS.md 연동, agent-memory 구현, planning-with-files 대안, agentmemory·agentsview 보완, 제작 조직 10줄.
+- `relations/2026-12-04-claude-mem.md` — agent-memory 구현, MCP 노출, Claude Code 등 에이전트 연동, FTS5 + Chroma, Bun·uv·관찰자 LLM 의존, PostHog·cmem.ai 연결, agentmemory·agentsview 대안, qmd 보완, 제작자 14줄.
+- `relations/2026-12-04-deja-vu.md` — agentsview 대안·보완, agentmemory 대안, agent-memory 구현, MCP 노출, Claude Code·Codex 연동 7줄.
+- `relations/2026-12-04-engram.md` — 제작 조직, MCP 노출, agent-memory 구현, Claude Code·Codex 연동, agentmemory 대안, agentsview 보완, claude-mem 비교 문서, SQLite FTS5 trigram 의존 9줄.
+- `relations/2026-12-04-mempalace.md` — 제작 조직, ChromaDB·onnxruntime·Hugging Face 모델 의존, MCP 노출, Claude Code·Codex 세션 읽기, hybrid-search 구현, agentmemory 대안, agentsview 보완, LongMemEval 평가 11줄.
 
 ### metrics
 
@@ -174,6 +180,12 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-04-vercel-agent-skills.md` — skills.sh 설치·순위, 규칙 수, 설치 2.8초, 리뷰·디자인·성능 세션 시간·토큰, 리뷰 지적 수, 390px 폭 등 28줄.
 - `metrics/2026-12-04-vitest.md` — 별, npm 5.1.2, jsdom·Browser Mode 설치 시간·크기, Chromium 캐시, 설치 스크립트 0, 세션 A·B·C 시간·토큰·테스트 수, 잡은 버그 3/4, 변형별 실패 수, 390px 테스트, 같은 31개 0.87초 대 1.61초, `expect.element` 대기, agent reporter 출력 −17%, 바깥 연결 0 등 23줄.
 - `metrics/2026-12-04-vue-skills.md` — 스킬·참조 문서 수, 필수 읽기 44,293바이트, 설치 2.2초, 요청별 시간·도구·출력 토큰(합계 2.37배), 마지막 턴 컨텍스트, IME 조합 중 건수 등 21줄.
+- `metrics/2026-12-04-ai-memory.md` — 버전, 스타, 릴리스 tar·실행 파일 크기, 서버 기동, 훅 지연, handoff 주입 크기, MCP 27개 89,240바이트, 임베딩 모델 다운로드·backfill, 한국어 회수(같은 낱말·바꿔 말하기·영어로 묻기) 설정별 적중, 질의 시간 등 17줄.
+- `metrics/2026-12-04-beads.md` — 별, 버전, 릴리스·바이너리 크기, init 시간, `.beads` 크기, `bd prime`·세션 시작 훅 출력 크기, 기본 init 자동 커밋, AGENTS.md·CLAUDE.md 크기, ready/blocked, bootstrap 청크, 원격 저장소 크기 등 22줄.
+- `metrics/2026-12-04-claude-mem.md` — 버전, 스타, 클론 크기, 훅 이벤트 9, MCP 21개 16,808자, 스킬 30, 설정 키 271, 세션 시작 주입 801자, 관찰자 요청 수·본문 크기, 훅 소요, Chroma 준비 시간·디스크, 한국어 질의, `<private>`, 비밀값 가리기 등 20줄.
+- `metrics/2026-12-04-deja-vu.md` — 스타, 내려받기 시간, 바이너리 크기, 색인 시간·크기(세션 10개, 복제 3,000개), 검색 시간, 질의 적중 16/16 대 agentsview `--fts` 7/16, 색인에서 빠진 비밀값 9/10, MCP 도구 1개, 훅 요약·handoff 크기, 바깥 연결 0건 등 15줄.
+- `metrics/2026-12-04-engram.md` — 스타, 버전, 다운로드·바이너리 크기, MCP initialize, 도구 27개 34,015바이트, 안내문 길이, 저장·검색·컨텍스트 시간, 한국어 검색 적중 14/21, SessionStart 훅 출력, 허용 목록 46줄, `/export` 응답, sync 청크 등 19줄.
+- `metrics/2026-12-04-mempalace.md` — 스타·포크, 버전, 설치 시간·가상환경 크기, 모델 다운로드, mine·검색 시간, 검색 적중(모델별), 한국어 바꿔 말한 질의, wake-up 크기, MCP 스키마 크기, 훅·sweep, LongMemEval Recall·무작위 기준, onnxruntime 이벤트, 작업 폴더 크기 등 27줄.
 
 ### open_questions
 
@@ -258,3 +270,9 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-04-vercel-agent-skills.md` — 반복 측정, 브라우저 있는 리뷰, 세션 규칙 차이, 계정 스킬, `main` 규칙 변경, 실제 런타임 등 8줄.
 - `open_questions/2026-12-04-vitest.md` — 요청에 폭·포커스를 적은 Browser Mode 세션, 반복 측정, 로컬 headed 기본 상태의 창·Google Fonts, `--since-last-run`, `projects` 구성, happy-dom의 한계, 실패 대기 시간 조정 7줄.
 - `open_questions/2026-12-04-vue-skills.md` — 반복 측정, 실제 런타임의 "MUST" 호출, 꼼꼼한 점검의 원인, 디버그 스킬만, Pinia·Router 스킬, 플러그인 설치, 실제 한글 입력기, 평가 결과 8줄.
+- `open_questions/2026-12-04-ai-memory.md` — 실제 에이전트의 handoff, `ai-memory run codex`, LLM 제공자, `index_file_paths`, 로컬 reranker, 큰 규모 회수, 노화·중복 묶기, 텔레메트리 패킷 확인, 도구 정의 토큰 9줄.
+- `open_questions/2026-12-04-beads.md` — 사용 지표 전송 패킷, TTY에서의 init 질문, 실제 에이전트 세션, 동시 클레임, husky 훅 동작, 한국어 `bd remember` 키, beads-mcp·`bd serve`, compact, doctor 버전 확인, 메모가 많을 때 prime 크기 10줄.
+- `open_questions/2026-12-04-claude-mem.md` — 진짜 관찰자 모델의 품질, 설치기 실행, 실제 Claude Code 세션, 관찰 수백 건일 때 주입·순위, `code--ko` 모드, 다른 분석 이벤트, 실제 형식 토큰 가리기, CMEM Pro·Cloud Sync, 자동 업데이트 동작 9줄.
+- `open_questions/2026-12-04-deja-vu.md` — `DEJA_OFFLINE` 없는 실행, `install --auto`가 쓰는 파일, Cursor 저장소, 의미 검색, README의 LongMemEval·토큰 절감 주장, PostToolUse 훅, 실제 에이전트의 recall 빈도, `secrets --scrub`·암호화, 큰 저장소 등 10줄.
+- `open_questions/2026-12-04-engram.md` — 실제 에이전트의 `mem_save` 사용, 도구 정의 토큰, Engram Cloud, 기억 수천 건 규모, capture-decision 범위, setup 옵션, TUI 업데이트 확인, `sync --import` 충돌 8줄.
+- `open_questions/2026-12-04-mempalace.md` — 제품 경로의 LongMemEval, onnxruntime 전송 패킷, LLM 재정렬 벤치마크, 실제 에이전트 연결, 수천 세션 규모, LLM 단계 명령, sweep의 wing·room, 모델을 바꾸면 내려간 질의, 다른 백엔드 9줄.

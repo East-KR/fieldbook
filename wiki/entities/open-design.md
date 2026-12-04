@@ -31,7 +31,7 @@ metadata:
 - Claude Code와 두 방향으로 붙는다: (A) 데몬이 `claude -p --input-format stream-json --output-format stream-json --verbose … --permission-mode bypassPermissions`를 프로젝트 cwd에서 띄움, (B) `od mcp install claude`가 `claude mcp add --scope user open-design …`로 stdio MCP 서버를 등록하고 도구 22개(읽기 12, 쓰기 10)를 줌. [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - 가장 중요한 주의: 에이전트가 권한 확인 없이(`bypassPermissions`) 돌고, 공식 빌드의 새 설치 텔레메트리 기본값이 `metrics: true, content: true`(프롬프트·응답·도구 입출력을 잘라내고 걸러 Langfuse로)이며, MCP에 `delete_file`·`delete_project` 같은 쓰기 도구가 있다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - CONFLICT(README 대 코드, 같은 원문 안): README(2026-12-01-open-design, 2026-12-01)는 MCP 보안 모델을 "Read-only by default"라 하고, 같은 날 커밋 829d4c6의 `mcp.ts`는 쓰기 도구 10개를 조건 없이 `tools/list`에 내놓는다. 원문끼리의 충돌이 아니라 한 원문이 README와 코드를 대 본 결과다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
-- 주의점 순위: [[cautions]] 5·13번(승인 우회 실행, 동의 전 내용 텔레메트리), [[cautions-medium]] 51·81·103번. 모두 코드·문서로만 확인했다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
+- 주의점 순위: [[cautions]] 5·13번(승인 우회 실행, 동의 전 내용 텔레메트리), [[cautions-medium]] 53·83·105번. 모두 코드·문서로만 확인했다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - (추정) `od mcp`의 `od://skills/<id>/SKILL.md` 리소스는 MCP 공식 스킬 확장(SEP-2640) 이전의 비표준 형태다. 표준으로 옮기려면 `skill://` 주소와 `skills/list`가 필요하다(2026-12-02 skills-over-mcp 글의 판단, 확인 안 함). [[skills-over-mcp]] [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
 
 다른 섹션: Verdict, What it is, Brief to prototype, Design systems, Templates skills and plugins, Claude Code and MCP, Local storage, Security and privacy, Limits and gotchas, Compared with tested tools, Use cases, Related.
@@ -41,7 +41,7 @@ metadata:
 - (판정) (문서 기준) 시안·프로토타입을 만드는 작업 공간이다: 브리프 → 필요할 때만 질문 폼 → 브랜드 결정 → 시드 템플릿에 토큰 붙이기 → 5축 자기 비평 → `lint-artifact` 16개 → 미리보기 흐름이고, 제품 코드는 [[astryx]] 같은 컴포넌트 시스템으로 옮기는 흐름을 원문이 제안한다. 실행하지 않아 결과 품질은 모른다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - (판정) (문서 기준) 'AI 티'를 생성 루프 안에서 에이전트에게 되돌리는 세 번째 자리다: 있는 페이지 검사는 [[impeccable]], 새 페이지 짓기는 [[hallmark]]이고, Open Design 린트는 P0여도 저장을 막지 않는다. 기본 시스템이 Inter라 Impeccable `overused-font`와 부딪힌다. 세 검사기를 나란히 돌린 적은 없다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - (판정) (문서 기준) 디자인 시스템을 에이전트에게 주는 틀로 참고할 만하다: 글(DESIGN.md)과 값(tokens.css 56개)을 나누고 결과물 첫 `<style>`에 `:root`를 그대로 붙이게 해 raw hex를 린트로 막는다. Impeccable(앞머리 허용 목록)·Hallmark(루트 `design.md`)와 DESIGN.md 모양이 달라 섞으려면 형식부터 맞춰야 한다([[design-systems]]). [source: 2026-12-01-open-design | as-of: 2026-12-01]
-- (판정) install_risk high(기준 1, 문서·코드 기준): 데몬이 띄우는 에이전트가 기본으로 Claude `--permission-mode bypassPermissions`, Cursor `--force` 등 승인 없는 모드이고 폴더 가져오기는 내 레포를 그대로 작업 위치로 쓴다([[cautions]] 5번). 공식 빌드 새 설치 기본값이 `metrics: true, content: true`라 첫 실행 배너 전부터 프롬프트·응답·도구 입출력을 걸러 Langfuse로 보낸다(13번). MCP 쓰기 도구 10개가 README의 "Read-only by default"와 달리 조건 없이 나오고([[cautions-medium]] 51번), 미디어 키가 없으면 `~/.codex/auth.json` 키를 빌려 쓰며(81번), `od mcp install claude`는 사용자 범위에 등록한다(103번). 낮추는 법: 첫 실행 배너에서 Don't share를 고르기 전에는 사내 브리프를 넣지 않고, 새 프로젝트 폴더에서만 쓰고, MCP 권한은 읽기 도구로 묶고, `--print`로 등록 명령을 먼저 본다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
+- (판정) install_risk high(기준 1, 문서·코드 기준): 데몬이 띄우는 에이전트가 기본으로 Claude `--permission-mode bypassPermissions`, Cursor `--force` 등 승인 없는 모드이고 폴더 가져오기는 내 레포를 그대로 작업 위치로 쓴다([[cautions]] 5번). 공식 빌드 새 설치 기본값이 `metrics: true, content: true`라 첫 실행 배너 전부터 프롬프트·응답·도구 입출력을 걸러 Langfuse로 보낸다(13번). MCP 쓰기 도구 10개가 README의 "Read-only by default"와 달리 조건 없이 나오고([[cautions-medium]] 53번), 미디어 키가 없으면 `~/.codex/auth.json` 키를 빌려 쓰며(83번), `od mcp install claude`는 사용자 범위에 등록한다(105번). 낮추는 법: 첫 실행 배너에서 Don't share를 고르기 전에는 사내 브리프를 넣지 않고, 새 프로젝트 폴더에서만 쓰고, MCP 권한은 읽기 도구로 묶고, `--print`로 등록 명령을 먼저 본다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - (판정) 비용은 재지 않았다(실행 안 함). 레포가 GitHub 기준 3,661,282KB, macOS arm64 DMG가 431,797,406바이트라 받는 것만도 크다(문서 기준). [source: 2026-12-01-open-design | as-of: 2026-12-01]
 
 ## What it is
@@ -158,5 +158,5 @@ metadata:
 - [[legacy-modernization]] — to-be 시안과 토큰 정리.
 - [[pi-coding-agent]] — `od mcp install pi`는 형식을 확인하지 못해 스니펫만 출력.
 - [[agent-orchestration]] — 외부 에이전트가 MCP `start_run`으로 일을 맡기는 구조.
-- [[cautions]] 5·13번(승인 우회 실행, 동의 전 내용 텔레메트리), [[cautions-medium]] 51·81·103번(MCP 쓰기 도구, 키 차용·평문 키, 사용자 범위 MCP 등록·원격 설치 스크립트). 모두 코드·문서로만 확인.
+- [[cautions]] 5·13번(승인 우회 실행, 동의 전 내용 텔레메트리), [[cautions-medium]] 53·83·105번(MCP 쓰기 도구, 키 차용·평문 키, 사용자 범위 MCP 등록·원격 설치 스크립트). 모두 코드·문서로만 확인.
 - [[skills-over-mcp]] — `od://skills`를 표준 `skill://`·`skills/list`로 옮기는 길(추정).

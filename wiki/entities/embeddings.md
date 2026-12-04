@@ -9,8 +9,8 @@ metadata:
   license: none
   tags: [로컬 검색, AI]
   status: partly-tried
-  last_verified: 2026-12-01
-  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-04-mempalace, 2026-12-04-ai-memory]
 ---
 
 ## Current picture
@@ -20,8 +20,9 @@ metadata:
 - 임베딩 모델을 바꾸면 기존 벡터와 호환되지 않아 전부 다시 만들어야 한다(`qmd embed -f`). [source: 2026-12-01-qmd | as-of: 2026-12-01]
 - Qwen3-Embedding으로 바꾼 별도 인덱스는 질문 3개 중 하나에서만 1위가 바뀌었다(정답이 1위로). 다른 한 질문은 2위만 달랐다. 문서 4개짜리 참고용 시험이다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
 - [[modern-web-guidance]]는 가이드 조각 2,125개의 Gemini 임베딩을 패키지에 미리 넣어 두어 실행 때 API 키가 필요 없다. 벡터 갱신 파이프라인은 API 키가 필요해 다루지 않았다. [source: 2026-12-01-modern-web-guidance-src | as-of: 2026-12-01]
+- CONFLICT: 2026-12-01-qmd, 2026-12-01 says qmd 기본 모델 embeddinggemma-300M-Q8_0은 영어 위주이고 한국어에는 README가 Qwen3-Embedding을 권한다; 2026-12-04-mempalace, 2026-12-04 says [[mempalace]]의 `embeddinggemma`는 다국어 모델이고 한국어로 바꿔 말한 질의 6개가 모두 3위 안이었다(영어 전용 `minilm`은 3개). 양자화·실행 환경·시험 자료가 달라 같은 조건 비교는 아니다. [source: 2026-12-01-qmd | as-of: 2026-12-01] [source: 2026-12-04-mempalace | as-of: 2026-12-04]
 
-다른 섹션: qmd, modern-web-guidance, Related.
+다른 섹션: qmd, modern-web-guidance, Memory tools, Related.
 
 ## qmd
 
@@ -39,9 +40,15 @@ metadata:
 - 질의는 2만 9천 단어짜리 단어 벡터 표로 그 자리에서 벡터로 바꾼다(약 30µs). 단어 표가 영어 기준이다. [source: 2026-12-01-modern-web-guidance-src | as-of: 2026-12-01]
 - 가이드 작성·평가 파이프라인(`gd dev`, Gemini 임베딩 갱신)은 API 키가 필요해 다루지 않았다. [source: 2026-12-01-modern-web-guidance-src | as-of: 2026-12-01]
 
+## Memory tools
+
+- [[mempalace]]: 기본 `minilm`(all-MiniLM-L6-v2, 영어 전용)은 ChromaDB 저장소에서 79.3MB를 받고, `embeddinggemma`(다국어)는 실행 때 Hugging Face에서 받아 캐시가 315MB다. 질의 18개(한국어 14개) 3위 안은 14/18 대 18/18이었다(drawer 12개, 1회). [source: 2026-12-04-mempalace | as-of: 2026-12-04]
+- [[ai-memory]]: 임베딩은 서버 프로세스 안에서 돈다(문서: candle, 384차원). 기본 all-MiniLM-L6-v2는 87MB, multilingual-e5-small은 465MB이고, 모델을 바꾸면 저장된 벡터가 무시되고 시작 때 backfill이 다시 임베딩했다(15페이지 830ms). 바꿔 말한 한국어 질의 12개의 1위 적중은 FTS만 5, MiniLM 5, e5 7이었다(1회). [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
+
 ## Related
 
 - [[qmd]] — 로컬 GGUF 임베딩 모델을 받아 쓰는 검색 CLI.
 - [[modern-web-guidance]] — 미리 계산한 벡터를 패키지에 싣는 가이드 검색.
 - [[hybrid-search]] — 벡터 점수를 키워드 점수와 합치는 방식.
 - [[korean-search]] — 한국어용 임베딩 교체 결과.
+- [[mempalace]], [[ai-memory]] — 로컬 임베딩 모델을 고르는 메모리 도구(영어 전용 대 다국어).

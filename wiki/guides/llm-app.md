@@ -46,7 +46,7 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - 페이지가 새로 그려지지 않는 관리 화면에 화면 코드 수정 없이 자연어 도우미를 붙일 때만 → [[page-agent]]: 검색·행 열기·8칸 폼 입력이 두 번 돌려도 같은 행동·값·DOM이었다. 못 하는 일 앞에서 멈추지 않고 삭제를 9번 눌렀으니 삭제·결재 버튼은 속성으로 숨기고 `maxSteps`를 낮춘다. 비용 단계당 prompt 4,283~10,404토큰, install_risk high, 근거 repeated(작업 4개 2회). [source: 2026-12-01-page-agent | as-of: 2026-12-01]
 - 브라우저 앱이 LLM을 부를 때 → [[llm-gateway]]: page-agent의 `apiKey`는 브라우저에 드러나고, 브라우저에서 Bifrost 가상 키로 부르면 그 키가 사용자에게 보였다. 일반 사용자용 서비스는 자기 백엔드가 키를 들고 부른다. 근거 one-run. [source: 2026-12-01-page-agent | as-of: 2026-12-01] [source: 2026-12-01-bifrost | as-of: 2026-12-01]
 - 에이전트·RAG 앱의 컨텍스트 구성과 평가 계획을 짤 때 빠진 항목을 채우는 점검표로 → [[context-engineering-skills]](설계 지식 스킬, 실측 도구 아님): 설계 과제 A/B에서 스킬 쪽이 구성 요소 제거 실험·저하 실험·판정 모델 운영을 더했고(채점 분석자 10 대 11, 눈가림 8 대 11), 큰 방향은 스킬 없는 쪽과 같았다. 스킬 속 수치 7개 중 4개가 원문과 달랐다. 필요한 스킬 몇 개만 복사한다. install_risk low, 근거 one-run(1회). [source: 2026-12-04-context-engineering-skills | as-of: 2026-12-04]
-- API 키로 부르는 자체 에이전트 앱에서 도구 결과(빌드 로그·큰 JSON)를 모델 앞에서 줄일 때만 → [[caveman]] 프록시(PAYG 요청만 압축, Vite 로그 −88.8%에 원인 줄 유지, 1회). 되찾기용 원본이 `~/.caveman/ccr.db`에 평문으로 남는다([[cautions-medium-2]] 163번). guides/context-cost.md. [source: 2026-12-04-caveman | as-of: 2026-12-04]
+- API 키로 부르는 자체 에이전트 앱에서 도구 결과(빌드 로그·큰 JSON)를 모델 앞에서 줄일 때만 → [[caveman]] 프록시(PAYG 요청만 압축, Vite 로그 −88.8%에 원인 줄 유지, 1회). 되찾기용 원본이 `~/.caveman/ccr.db`에 평문으로 남는다([[cautions-medium-2]] 165번). guides/context-cost.md. [source: 2026-12-04-caveman | as-of: 2026-12-04]
 
 ### 이 목표와 무관한 것 (답에 늘어놓지 말 것)
 
@@ -62,12 +62,12 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 ## Avoid or be careful
 
 - 운영 DB를 마크다운으로 내보내 qmd로 시험하는 식의 우회를 하지 않는다. 검색 품질은 실제 저장소(예: pgvector + 형태소 분석 BM25)에서 골든셋으로 잰다. qmd의 "첫 하이브리드 검색까지 17분"은 모델 2.1GB를 받는 시간이라 다른 측정에 옮기지 않는다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
-- page-agent: 데모 번들의 화면 전송([[cautions]] 1번), 삭제 9번(18번), 마스킹이 화면 텍스트에만 걸림([[cautions-medium]] 57번), 읽기 질문에도 조회 조건을 바꿈([[cautions-low]] 175번). [source: 2026-12-01-page-agent | as-of: 2026-12-01]
-- Bifrost 기본값: 다른 localhost 페이지가 관리 API로 가상 키를 읽음([[cautions]] 9번), 요청 원문 365일([[cautions-medium]] 79번), `encryption_key` 없으면 공급자 키 평문(80번), MCP `instructions` 자동 주입(65번), 브라우저 가상 키(62번), 시작마다 가격표([[cautions-low]] 211번). "가격표를 못 받으면 시작하지 못한다"는 문서상 설명이고 Fieldbook이 확인한 것이 아니다. [source: 2026-12-01-bifrost | as-of: 2026-12-01]
-- promptfoo: 뷰어가 모든 인터페이스에 인증 없는 API로 열림([[cautions]] 23번), 끄는 설정에도 남는 텔레메트리([[cautions-medium]] 90번), 프롬프트 전체가 남는 debug 로그(83번), 레드팀 원격 생성의 프롬프트 템플릿 전송(64번), `.env` 자동 읽기와 환경 자격 증명으로 고르는 채점기(37번). [source: 2026-12-01-promptfoo | as-of: 2026-12-01]
-- Mastra: `mastra dev`가 모든 인터페이스에 열림([[cautions-medium]] 28번, `MASTRA_HOST=localhost`), 사용 통계 기본 전송(88번, `MASTRA_TELEMETRY_DISABLED=1`), 트레이스에 이메일·전화번호가 남음(75번). [source: 2026-12-01-mastra | as-of: 2026-12-01]
+- page-agent: 데모 번들의 화면 전송([[cautions]] 1번), 삭제 9번(18번), 마스킹이 화면 텍스트에만 걸림([[cautions-medium]] 59번), 읽기 질문에도 조회 조건을 바꿈([[cautions-low]] 193번). [source: 2026-12-01-page-agent | as-of: 2026-12-01]
+- Bifrost 기본값: 다른 localhost 페이지가 관리 API로 가상 키를 읽음([[cautions]] 9번), 요청 원문 365일([[cautions-medium]] 81번), `encryption_key` 없으면 공급자 키 평문(82번), MCP `instructions` 자동 주입(67번), 브라우저 가상 키(64번), 시작마다 가격표([[cautions-low]] 229번). "가격표를 못 받으면 시작하지 못한다"는 문서상 설명이고 Fieldbook이 확인한 것이 아니다. [source: 2026-12-01-bifrost | as-of: 2026-12-01]
+- promptfoo: 뷰어가 모든 인터페이스에 인증 없는 API로 열림([[cautions]] 23번), 끄는 설정에도 남는 텔레메트리([[cautions-medium]] 92번), 프롬프트 전체가 남는 debug 로그(85번), 레드팀 원격 생성의 프롬프트 템플릿 전송(66번), `.env` 자동 읽기와 환경 자격 증명으로 고르는 채점기(39번). [source: 2026-12-01-promptfoo | as-of: 2026-12-01]
+- Mastra: `mastra dev`가 모든 인터페이스에 열림([[cautions-medium]] 30번, `MASTRA_HOST=localhost`), 사용 통계 기본 전송(90번, `MASTRA_TELEMETRY_DISABLED=1`), 트레이스에 이메일·전화번호가 남음(77번). [source: 2026-12-01-mastra | as-of: 2026-12-01]
 - 시작할 때 가격표를 받는 도구(LiteLLM, Bifrost, agentsview)는 사내망에서 막히면 동작이 갈린다: [[cautions]]의 "시작할 때 가격표를 받는 것" 패턴. [source: 2026-12-01-headroom | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01] [source: 2026-12-01-bifrost | as-of: 2026-12-01]
-- 공급자 쪽 보관: Managed Agents 세션은 ZDR·HIPAA 대상이 아니고 지울 때까지 남으며([[cautions-medium]] 68번), 프로그래매틱 도구 호출 컨테이너는 최대 30일 보관·ZDR 아님([[cautions-low]] 192번, 둘 다 문서). 쓰는 기능마다 보관 정책을 확인한다. [source: 2026-12-02-knowledge-wiki | as-of: 2026-12-02] [source: 2026-12-02-code-mode | as-of: 2026-12-02]
+- 공급자 쪽 보관: Managed Agents 세션은 ZDR·HIPAA 대상이 아니고 지울 때까지 남으며([[cautions-medium]] 70번), 프로그래매틱 도구 호출 컨테이너는 최대 30일 보관·ZDR 아님([[cautions-low]] 210번, 둘 다 문서). 쓰는 기능마다 보관 정책을 확인한다. [source: 2026-12-02-knowledge-wiki | as-of: 2026-12-02] [source: 2026-12-02-code-mode | as-of: 2026-12-02]
 - 1회 실측을 단정으로 옮기지 않는다: Bifrost·promptfoo·qmd 수치는 모두 가짜 업스트림·고정 답·작은 코퍼스에서 한 번 잰 값이다. [source: 2026-12-01-bifrost | as-of: 2026-12-01] [source: 2026-12-01-promptfoo | as-of: 2026-12-01] [source: 2026-12-01-qmd | as-of: 2026-12-01]
 
 ## Compared on the same bench

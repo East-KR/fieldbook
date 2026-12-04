@@ -1,6 +1,6 @@
 ---
 name: hybrid-search
-description: 하이브리드 검색. 키워드(BM25) 결과와 벡터(의미) 결과를 합쳐(RRF 등) 순위를 매기는 검색 방식. qmd, modern-web-guidance, agentmemory(BM25 + 벡터 + 그래프 매칭)가 이 방식을 어떻게 쓰는지, 키워드·벡터·하이브리드 중 무엇을 고를지, 질의 확장이 왜 빗나가는지 볼 때 읽는다.
+description: 하이브리드 검색. 키워드(BM25) 결과와 벡터(의미) 결과를 합쳐(RRF 등) 순위를 매기는 검색 방식. qmd, modern-web-guidance, agentmemory(BM25 + 벡터 + 그래프 매칭)와 2026-12-04 메모리 묶음의 claude-mem(FTS5 + Chroma), mempalace(코사인 + BM25), ai-memory(FTS5·엔티티·그래프·벡터 RRF)가 이 방식을 어떻게 쓰는지, 키워드·벡터·하이브리드 중 무엇을 고를지, 질의 확장이 왜 빗나가는지 볼 때 읽는다.
 aliases: ["하이브리드 검색", "hybrid search", "BM25", "FTS5", "RRF", "Reciprocal Rank Fusion", "벡터 검색", "vector search", "의미 검색", "semantic search", "재정렬", "rerank", "reranker", "질의 확장", "query expansion", "구조화 질의", "lex:", "vec:", "hyde:", "그래프 매칭", "동의어 확장", "compact 검색", "memory_smart_search"]
 metadata:
   type: concept
@@ -9,8 +9,8 @@ metadata:
   license: none
   tags: [로컬 검색, AI]
   status: tried
-  last_verified: 2026-12-01
-  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-01-agentmemory, 2026-12-01-agentsview]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-ai-memory]
 ---
 
 ## Current picture
@@ -25,8 +25,9 @@ metadata:
 한국어 질의에서의 차이는 [[korean-search]], 임베딩 모델은 [[embeddings]]에 있다.
 - [[agentmemory]] 키 없는 모드에서는 BM25만 돌았고, 그래프가 생기자 그래프 매칭 점수가 더해져 1을 넘는 점수(1.02)가 나왔다. 점수는 1.00, 0.98, 0.97처럼 순위를 바꾼 값이라 크기로 관련도를 판단하기 어렵다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
 - [[agentsview]] 웹 검색은 전체 텍스트·시맨틱·하이브리드를 고르게 하지만 시맨틱은 기본 꺼짐("모든 Kenn 앱이 공유할" 모델 295MB)이라 전체 텍스트만 썼다. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- 2026-12-04 메모리 묶음의 세 도구도 키워드와 벡터를 합친다: [[claude-mem]](SQLite FTS5 + Chroma), [[mempalace]](코사인 유사도 + BM25, 결과마다 두 점수를 보여 줌), [[ai-memory]](FTS5·엔티티·링크 그래프·선택 벡터를 RRF로, Explain ranking 화면). 벡터를 켜면 작은 말뭉치에서는 0건이 사라져 건수가 아니라 순위를 봐야 한다. 자세한 것은 Memory tools. [source: 2026-12-04-claude-mem | as-of: 2026-12-04] [source: 2026-12-04-mempalace | as-of: 2026-12-04] [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
 
-다른 섹션: qmd, modern-web-guidance, agentmemory, Choosing a mode, Related.
+다른 섹션: qmd, modern-web-guidance, agentmemory, Memory tools, Choosing a mode, Related.
 
 ## qmd
 
@@ -51,6 +52,15 @@ metadata:
 - 그래프가 생긴 뒤 "AG Grid" 점수가 1.02로 1을 넘었다. 점수는 순위 기반이라 같은 목록 안에서만 비교한다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
 - `memory_recall`(본문까지)과 `memory_smart_search`(제목·`obsId`만, `expandIds`로 본문)는 이번 질의에서 건수·순위가 같았고 응답은 1~39ms였다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
 
+## Memory tools
+
+- [[claude-mem]]은 SQLite FTS5 위에 Chroma(`uvx chroma-mcp==0.2.6`, chromadb 1.5.9, 기본 켜짐)를 얹는다. Chroma를 켜는 데 캐시 약 1GB(uv 825MB + Chroma 167MB + Python 70MB), 준비 16초가 들었다(1회). [source: 2026-12-04-claude-mem | as-of: 2026-12-04]
+- [[mempalace]] `search`는 결과마다 `cosine_sim`과 `bm25`를 같이 보여 준다. 한국어에서는 BM25가 0.0인 채 벡터만으로 순위가 정해지는 질의가 많았다(바꿔 말한 질의 6개 중 4개가 1위 bm25=0.0). [source: 2026-12-04-mempalace | as-of: 2026-12-04]
+- [[mempalace]] 벤치마크 스크립트의 `hybrid_v4`(키워드·시간 근접·선호 패턴 가산)는 LongMemEval held-out 450문항 Recall@5 0.984였다(1회). 이 함수는 벤치마크 스크립트 안에 있고 제품 검색기와 같은지는 확인하지 않았다. [source: 2026-12-04-mempalace | as-of: 2026-12-04]
+- [[ai-memory]]는 FTS5·엔티티·링크 그래프·벡터(선택)·관찰 갈래를 합쳐 순위를 매기고, 웹 검색 화면의 Explain ranking이 갈래별 시간과 결과별 갈래 순위(RRF 점수)를 보여 준다. 프로젝트를 고르지 않은 전체 검색은 FTS만 쓴다. [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
+- [[ai-memory]]에서 벡터를 켜면 작은 말뭉치에서는 상위 10개가 항상 채워져 0건이 사라진다. 관련 없는 질의도 결과를 내므로 건수가 아니라 순위를 봐야 한다. [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
+- [[ai-memory]] 임베딩은 서버 프로세스 안에서 돈다(문서: candle, 384차원). 모델을 바꾸면 저장된 벡터의 (provider, model, dim)이 달라 무시되고 시작 때 backfill이 다시 임베딩했다(15페이지 830ms). [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
+
 ## Choosing a mode
 
 - [[qmd]]는 키워드 검색만 먼저 시작하고, 쓸 만하면 `qmd pull && qmd embed`로 모델을 받아 의미 검색을 켜는 순서를 권한다. 키워드 검색에는 모델이 필요 없다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
@@ -67,3 +77,4 @@ metadata:
 - [[mcp]] — qmd `query` 도구로 에이전트가 같은 검색을 부른다.
 - [[agentmemory]] — BM25·벡터·그래프를 RRF로 합치는 세션 기억 검색, 키 없는 모드는 BM25만.
 - [[agentsview]] — 시맨틱·하이브리드 모드가 있지만 기본 꺼짐.
+- [[claude-mem]], [[mempalace]], [[ai-memory]] — 키워드와 벡터를 합치는 2026-12-04 메모리 도구.

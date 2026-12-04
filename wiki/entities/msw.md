@@ -39,7 +39,7 @@ metadata:
 - (판정) 새 메이저 버전 위험이 실제로 나왔다: 모델이 v2 문법을 기억해 `onUnhandledRequest: 'error'`를 남겼고, v3는 이를 무시해 목업 없는 요청이 실제 네트워크로 나갔다(`ECONNREFUSED`). 에이전트에게 MSW를 시킬 때는 버전과 `onUnhandledFrame`을 함께 알려 줄 것. [source: 2026-12-04-msw | as-of: 2026-12-04]
 - (판정) 브라우저 QA 도구와는 보완 관계다: [[playwright-cli]]·[[chrome-devtools-mcp]] 같은 브라우저 도구로 화면을 볼 때 MSW의 가짜 응답은 서비스 워커 응답으로 보인다. 정해진 E2E 시나리오에서 응답만 바꾸려면 Playwright `page.route`로도 충분했다(이 글의 7가지 확인). [source: 2026-12-04-msw | as-of: 2026-12-04]
 - (판정) 레거시 현대화: 서비스 워커가 XHR도 가로채 as-is(XHR) 흉내와 to-be(fetch)에 같은 응답을 줬고, 빈 목록·오류 안내 차이를 끌어냈다(같은 Vite 서버의 데모). 실제 레거시 서버는 같은 출처 제약 때문에 확인 필요. [[legacy-modernization]] [source: 2026-12-04-msw | as-of: 2026-12-04]
-- (판정) install_risk low: 설치 스크립트·텔레메트리 없음, 프로젝트 안에서 끝난다. 다만 `npx msw init --save`가 package.json을 다시 쓰고(끝 줄바꿈 사라짐), `public/` 워커가 운영 `dist`에 복사되며, `--save` 없이 입력 없는 셸에서 돌리면 `ExitPromptError`가 나지만 종료 코드는 0이다. 주의점 번호: [[cautions-low-2]] 364번(v3에서 무시되는 `onUnhandledRequest`), 365번(운영 `dist`의 워커, 종료 코드 0). [source: 2026-12-04-msw | as-of: 2026-12-04]
+- (판정) install_risk low: 설치 스크립트·텔레메트리 없음, 프로젝트 안에서 끝난다. 다만 `npx msw init --save`가 package.json을 다시 쓰고(끝 줄바꿈 사라짐), `public/` 워커가 운영 `dist`에 복사되며, `--save` 없이 입력 없는 셸에서 돌리면 `ExitPromptError`가 나지만 종료 코드는 0이다. 주의점 번호: [[cautions-low-2]] 382번(v3에서 무시되는 `onUnhandledRequest`), 383번(운영 `dist`의 워커, 종료 코드 0). [source: 2026-12-04-msw | as-of: 2026-12-04]
 
 ## What it is
 

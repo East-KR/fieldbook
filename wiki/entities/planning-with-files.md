@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, 에이전트 메모리, 플러그인]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-planning-with-files]
+  sources: [2026-12-04-planning-with-files, 2026-12-04-beads]
   goals: [dev-workflow, context-cost, agent-ops]
   use_when: "며칠에 걸치거나 다른 세션·에이전트가 이어 받는 작업에서 앞 세션이 내린 결정과 남은 확인을 파일로 넘기고 싶을 때(끊긴 디스크에서 '이어서 해 줘'만 준 세션이 계획의 '기간 초기화'·뒤집힌 기간 안내를 그대로 살리고, 계획에 없던 모달 파일을 git diff로 찾아 기록했다). 코드가 생기기 전 조사·결정이 많은 작업(추정)."
   avoid_when: "로직과 테스트가 먼저 생겨 코드가 스스로 남은 일을 말해 주는 작은 FE 작업(계획 파일 없이도 남은 일 셋을 찾았고 113.5초 대 194.8초로 더 쌌다). 받은 레포의 task_plan.md를 확인하지 않은 채 플러그인 훅을 켤 때(매 프롬프트에 주입)."
@@ -38,7 +38,8 @@ metadata:
 - (판정) 스킬이 보탠 것은 "앞 세션이 정한 것"이다: 원래 요청에 없던 '기간 초기화'와 안내 방식은 스킬 쪽만 이어 갔고, 계획과 코드의 틈(기록에 없던 모달 파일)을 잡아 진행 기록에 남겼다(1회). 대가로 이어 하기 시간 194.8초 대 113.5초, 도구 16 대 10, 출력 토큰 21,422 대 12,004였다. [source: 2026-12-04-planning-with-files | as-of: 2026-12-04]
 - (판정) 계획을 파일로 남기는 다른 스킬과 비교: [[superpowers]]는 코드 전에 묻고 설계·계획 문서를 승인받는 쪽이고, [[mattpocock-skills]] `/to-spec`·`/to-tickets`는 사람이 불러 스펙·티켓을 만드는 쪽, [[addyosmani-agent-skills]]는 `tasks/plan.md`·`tasks/todo.md`를 남겼다. planning-with-files는 질문 단계가 없고 실행 중 상태를 훅으로 되읽히는 쪽이다(이번 1차 세션은 묻지 않고 계획→구현). [source: 2026-12-04-planning-with-files | as-of: 2026-12-04] [source: 2026-12-04-superpowers | as-of: 2026-12-04] [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04]
 - (판정) 세션 기억 도구와는 층이 다르다: [[agentmemory]]·[[agentsview]]는 지난 세션 기록을 쌓고 검색해 꺼내는 상주 서버·색인이고, planning-with-files는 지금 작업 하나의 상태를 프로젝트 마크다운 세 개로 들고 다닌다(검색 없음, 설치 668KB). [[agent-memory]] 비교 표의 일곱째 방식("작업 상태 파일 + 훅 재주입")이다. [source: 2026-12-04-planning-with-files | as-of: 2026-12-04] [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
-- (판정) install_risk medium: 스킬 경로는 프로젝트 폴더에 복사로 끝나고 네트워크 호출이 없지만, (1) 플러그인 훅은 작업 폴더의 계획 파일을 매 프롬프트에 넣어 남의 레포에 심어진 `task_plan.md`도 들어간다(관찰, `PLANNING_DISABLED=1`로 끔), (2) 훅이 `~/.cache/pwf-*`에 캐시를 쓴다(이번 92KB, 1회), (3) README 한 줄 설치가 `-g`(전역)다. 주의점: [[cautions-medium-2]] 160번(계획 파일 주입), [[cautions-low-2]] 350번(캐시·`-g`·홈 스크립트 대체 실행), 351번(커밋될 수 있는 `.planning/`). [source: 2026-12-04-planning-with-files | as-of: 2026-12-04]
+- (판정) install_risk medium: 스킬 경로는 프로젝트 폴더에 복사로 끝나고 네트워크 호출이 없지만, (1) 플러그인 훅은 작업 폴더의 계획 파일을 매 프롬프트에 넣어 남의 레포에 심어진 `task_plan.md`도 들어간다(관찰, `PLANNING_DISABLED=1`로 끔), (2) 훅이 `~/.cache/pwf-*`에 캐시를 쓴다(이번 92KB, 1회), (3) README 한 줄 설치가 `-g`(전역)다. 주의점: [[cautions-medium-2]] 162번(계획 파일 주입), [[cautions-low-2]] 368번(캐시·`-g`·홈 스크립트 대체 실행), 369번(커밋될 수 있는 `.planning/`). [source: 2026-12-04-planning-with-files | as-of: 2026-12-04]
+- (판정) [[beads]]와 비교: 같은 "다음 세션에 넘길 작업 상태"를 beads는 DB의 이슈 그래프로 풀어 일이 여러 개이고 집는 주체가 여럿일 때 맞고(원자적 클레임, git 원격 동기화), planning-with-files는 작업 하나의 결정·진행을 사람이 읽는 마크다운으로 매 턴 다시 넣는다. beads는 평소 세션 시작 때 한 번만 주입했다(합성 1회). [source: 2026-12-04-beads | as-of: 2026-12-04]
 
 ## What it is
 
@@ -117,6 +118,7 @@ metadata:
 
 ## Related
 
+- [[beads]] — 작업 상태를 마크다운이 아니라 의존성 그래프 이슈 DB로 넘기는 쪽(여러 일·여러 주체).
 - [[superpowers]] — 코드 전 질문·설계·계획 문서, 실행 원장 `.superpowers/sdd/<plan>/progress.md`.
 - [[mattpocock-skills]] — 사람이 부르는 `/to-spec`·`/to-tickets`.
 - [[addyosmani-agent-skills]] — `tasks/plan.md`, `tasks/todo.md`.

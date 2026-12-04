@@ -9,8 +9,8 @@ metadata:
   license: MIT
   tags: [AI, 세션 분석, 토큰 비용, Claude Code, Codex]
   status: tried
-  last_verified: 2026-12-01
-  sources: [2026-12-01-agentsview]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-agentsview, 2026-12-04-deja-vu]
   goals: [context-cost, agent-ops]
   use_when: "Claude Code·Codex가 이미 남긴 세션 파일로 토큰·비용·캐시 절감을 보거나, 실패 → 복구 흐름과 최근 편집으로 세션을 회고할 때. 하루 비용이 손 계산과 맞았고(Opus 0.2566달러 → $0.26) 세션 파일 7개 동기화가 28ms였다(가짜 세션, 1회)."
   avoid_when: "한국어 낱말로 세션을 찾을 때(웹 검색이 조사 붙은 낱말을 놓침, CLI 부분 문자열 검색을 쓴다), 화면을 공유할 때(대화 화면이 비밀값을 가리지 않음), 세션 요약이 모델로 가면 안 될 때(인사이트 버튼이 claude -p 실행). 여러 에이전트가 같이 꺼내 쓸 기억 저장소가 필요하면 agentmemory."
@@ -38,7 +38,7 @@ metadata:
 - (판정) 세션 회고·관리에도 쓸 만하다: 감점식 세션 헬스와 `Bash(오류) → Edit` 복구 흐름, 최근 편집(Claude Edit/Write와 Codex `apply_patch`)으로 어디서 헤맸는지 짚었고, MCP 읽기 도구 23개로 에이전트가 같은 데이터를 읽는다. 다만 CLI 헬스 목록의 FAILS는 0인데 상세는 실패 2였고, 같은 파일이 절대·상대 경로 두 줄로 나뉘었다. 가짜 세션 7개로만 봤다(1회). [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - (판정) 한국어 검색은 약하다: 웹 전체 텍스트(FTS5 낱말 단위)가 `스크롤`로 "스크롤이"를 못 찾았고 `session search '로그인' --fts`도 `(no matches)`였다. CLI 기본 부분 문자열 검색은 찾았다. 글자 단위 검색은 직접 빌드하는 사이드카가 필요하다([[korean-search]]). [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - (판정) 다른 방식과의 자리([[agent-memory]]): 에이전트가 이미 남긴 세션 파일을 읽어 훅·상주 서버가 필요한 [[agentmemory]](975MB)보다 가볍고, 도구 결과를 모델 앞에서 줄이는 [[headroom]]과는 반대쪽(사후 측정)이다. 같은 과제로 나란히 잰 적은 없다(1회). [source: 2026-12-01-agentsview | as-of: 2026-12-01] [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-01-headroom | as-of: 2026-12-01]
-- (판정) install_risk medium: 기준 2의 "사람이 따로 부르는 기능". "활동 인사이트 생성" 버튼이 PATH의 `claude -p`를 환경 변수 전체와 함께 실행해 세션별 프로젝트 이름·첫 사용자 메시지를 보낸다([[cautions-medium]] 35번). 웹 대화 화면은 탐지된 비밀값을 가리지 않는다(72번). 기본 실행은 127.0.0.1에만 열리고 텔레메트리는 꺼져 있으며, 바깥 연결은 공개 가격표 2건과 화면마다 업데이트 확인뿐이었다([[cautions-low]] 210번). 그 밖에 호스트 이름 라벨(194번), 세션 내용을 내보내는 Gist·PostgreSQL push(193번, 안 씀), 바이너리 148MB와 의미 검색 모델 295MB(264번, 안 받음). 공식 `curl | bash` 설치는 셸 설정을 건드리지 않는다(사용자가 고른 설치라 세지 않음). 낮추는 법: 인사이트는 누르지 않거나 `[insights]`에 로컬 endpoint, `--no-update-check`, `local_machine_name`, 화면 공유 전 `secrets list`. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- (판정) install_risk medium: 기준 2의 "사람이 따로 부르는 기능". "활동 인사이트 생성" 버튼이 PATH의 `claude -p`를 환경 변수 전체와 함께 실행해 세션별 프로젝트 이름·첫 사용자 메시지를 보낸다([[cautions-medium]] 37번). 웹 대화 화면은 탐지된 비밀값을 가리지 않는다(74번). 기본 실행은 127.0.0.1에만 열리고 텔레메트리는 꺼져 있으며, 바깥 연결은 공개 가격표 2건과 화면마다 업데이트 확인뿐이었다([[cautions-low]] 228번). 그 밖에 호스트 이름 라벨(212번), 세션 내용을 내보내는 Gist·PostgreSQL push(211번, 안 씀), 바이너리 148MB와 의미 검색 모델 295MB(282번, 안 받음). 공식 `curl | bash` 설치는 셸 설정을 건드리지 않는다(사용자가 고른 설치라 세지 않음). 낮추는 법: 인사이트는 누르지 않거나 `[insights]`에 로컬 endpoint, `--no-update-check`, `local_machine_name`, 화면 공유 전 `secrets list`. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - (판정) 비용은 작다: 다운로드 5초, 148MB, 시작 114ms, 7개 파일 동기화 28ms(1회). 가짜 세션 7개뿐이라 큰 세션 폴더의 동기화 시간은 모른다. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 
 ## What it is
@@ -80,6 +80,7 @@ metadata:
 - CLI 비교: `session search '로그인' --fts` → `(no matches)`, 기본(부분 문자열) → "로그인해야", "재로그인이" 두 건. `--fts`가 웹과 같은 방식. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - 글자 단위 CJK 검색은 `make install-cjk-fts`로 `simple`/cppjieba 사이드카를 빌드해 바이너리 옆(또는 `AGENTSVIEW_SIMPLE_DIR`)에 둬야 한다(Git, CMake 3.19+, C++14). 릴리스 압축 파일에 없다. 해 보지 않았다(CMake 없음). [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - CLI·MCP는 사용자 메시지 하나 이하인 "one-shot" 세션을 목록·검색에서 기본 제외한다(`Excluded 4 sessions by default: 4 one-shot.`). 웹 목록·검색에는 나왔다. `--include-one-shot`으로 포함. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- [[deja-vu]]와 나란히 비교(같은 계열, 세션 파일 색인): 합성 세션 10개·질의 16개에서 agentsview v0.49.1 `session search --fts`는 7개 질의만 전부 찾고 9개에서 놓쳤으며(`로그인`, `환불금액`, `재로그인`, `풀 크기`, `virtual` 0건), 기본 부분 문자열 검색은 16개 모두 찾았다. 띄어 쓴 `부분 환불`(원문 "부분환불")은 두 방식 모두 0건이었다. [source: 2026-12-04-deja-vu | as-of: 2026-12-04]
 
 ## Usage and cost
 
@@ -103,6 +104,7 @@ metadata:
 - 머신 라벨 기본값이 호스트 이름이라 화면·공유에 그대로 나온다. `local_machine_name`으로 바꾼다. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - 바깥으로 보내거나 받는 기능(이번에 안 씀): Gist 게시, PostgreSQL·ClickHouse push(세션 내용 전송), 의미 검색 모델 다운로드 295MB("모든 Kenn 앱이 공유"). [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - 소스상 브라우저 열기에 `open`, 세션을 터미널에서 이어 가기에 `osascript`를 부를 수 있다. 이번 실행에서 shim에 기록된 호출은 인사이트의 `claude` 1건뿐이었다(`--no-browser` 사용, 재개는 누르지 않음). [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- 비밀값 추가 확인(지어낸 열 가지 모양): `secrets list --confidence all`은 `github-pat`·`aws-access-key` 두 건을 냈고, `session export` 기본 마스킹은 GitHub 토큰, JWT, postgres URL 비밀번호, Slack 토큰, `SESSION_SECRET` hex를 앞뒤만 남기고 가렸으며 `mysql --password=…` 플래그와 문장 속 비밀번호는 그대로였다. 원문을 저장하므로 값 자체로 검색하면 9가지가 걸렸다. [source: 2026-12-04-deja-vu | as-of: 2026-12-04]
 
 ## Limits and gotchas
 
@@ -132,3 +134,4 @@ metadata:
 - [[agent-memory]] — `agentsview mcp --profile memory`로 지난 결정을 인용하는 아이디어, agentmemory와의 비교. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - [[cautions]] — 인사이트의 `claude -p`, 대화 화면 비밀값 노출, 호스트 이름 라벨, 가격표·업데이트 확인.
 - [[2026-12-01-agentsview]] — 원문 글.
+- [[deja-vu]] — 같은 계열(세션 파일 색인)이지만 에이전트용 recall·handoff·restore 쪽. 비용·헬스 화면은 agentsview, 에이전트에 건네는 길은 deja-vu로 나눠 쓴다(같은 세션으로 비교, 1회). [source: 2026-12-04-deja-vu | as-of: 2026-12-04]

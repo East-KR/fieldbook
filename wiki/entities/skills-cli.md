@@ -38,7 +38,7 @@ metadata:
 - (판정) 스킬을 프로젝트에 넣고 팀·CI에서 맞추는 용도로는 쓸 만하다: 잠금 파일이 커밋 고정(`ref`·`commit`)과 내용 해시로 복원·변조 감지를 실제로 했고, `check`는 exit 1로 CI 게이트가 된다(1회). [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 - (판정) 보안 게이트로는 쓰지 않는다: 감사는 공개 GitHub만 이름으로 조회하고 버전을 확인하지 않으며, `-y`면 경고 뒤 설치하고, 텔레메트리를 끄면 꺼진다. 로컬·사설 git 스킬과 `update`로 들어온 `curl | sh` 줄에는 아무 표시가 없었다. 설치 전 검토는 `skills use`로 본문을 읽거나 [[skillspector]] 같은 스캐너로 채운다. [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 - (판정) find-skills는 에이전트를 빠르게 하지만 기준이 인기다: 확인 항목이 설치 수·출처·별 수뿐이라 프로젝트 스택 적합성은 빠지기 쉬웠다(1회 A/B, 위 Current picture). 설치 명령은 `-g -y`를 권하므로 쓰려면 프로젝트 범위·설치 전 본문 읽기를 프로젝트 규칙으로 둔다. [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
-- (판정) install_risk medium: 텔레메트리 기본 켜짐(끌 수 있음, `1` 값으로), 첫 대화형 `add`의 find-skills 전역 설치 질문(기본 Yes), find-skills의 `-g -y` 권장. 묻지 않는 전역 설치·사용자 설정 변경은 `-y`·비대화형에서는 없었다. 관련 주의점은 [[cautions-medium]] 86번, 94번(이 원문으로 보내는 값을 갱신), 165번(감사 표시), [[cautions-low-2]] 352~354번(`update -y` 덮어쓰기, 전역 find-skills 질문, skills.sh 사본 다운로드). [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
+- (판정) install_risk medium: 텔레메트리 기본 켜짐(끌 수 있음, `1` 값으로), 첫 대화형 `add`의 find-skills 전역 설치 질문(기본 Yes), find-skills의 `-g -y` 권장. 묻지 않는 전역 설치·사용자 설정 변경은 `-y`·비대화형에서는 없었다. 관련 주의점은 [[cautions-medium]] 88번, 96번(이 원문으로 보내는 값을 갱신), 167번(감사 표시), [[cautions-low-2]] 370~372번(`update -y` 덮어쓰기, 전역 find-skills 질문, skills.sh 사본 다운로드). [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 - (판정) Fieldbook 실험대 관점: 스킬 글들의 기존 설치 줄(`skills@1.9.1`, 텔레메트리 끔, 아래 Earlier Fieldbook installs)은 그대로 써도 되지만, 1.10.1로 올리면 표시 차이가 없어지고, `DISABLE_TELEMETRY=1`처럼 `1`을 써야 두 버전 모두 꺼진다. [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 
 ## What it is
@@ -64,7 +64,7 @@ metadata:
 - AI 에이전트 안(`AI_AGENT` 있음)에서 `-a` 없이 `add -y`하면 Claude Code 링크와 `.agents/skills`를 읽는 universal 에이전트 20종이 대상이 됐다(`universal: Amp, Cline, Codex, Cursor, Deep Agents +15 more`, 텔레메트리 `agents`에 21종). [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 - 1.9.1은 같은 명령의 요약 칸이 `./.agents/skills/webapp-testing`(실제는 `.claude/skills`), 1.10.1은 `./.claude/skills/webapp-testing`. was 표시 차이 until 1.10.0/1.10.1(2026-12), per 2026-12-04-skills-cli. [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 - 전역 설치를 하면 `~/.agents/.skill-lock.json`(version 3)이 생기고, find-skills 질문에 답하면 `dismissed.findSkillsPrompt: true`가 적힌다(가짜 HOME). [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
-- [[storybook]] `init`(11.0.2)은 내부에서 `npx skills@latest`(버전 고정 없음)로 `storybookjs/skills#v11.0.2`를 `--agent claude-code universal --copy`로 깔고 `skills-lock.json`을 남긴다. Storybook 텔레메트리를 끄면 `DISABLE_TELEMETRY=1`을 넘기고, 켜 두면 넘기지 않는다(`code/core/src/cli/installSkills.ts`, [[cautions-medium-2]] 168번). [source: 2026-12-04-storybook | as-of: 2026-12-04]
+- [[storybook]] `init`(11.0.2)은 내부에서 `npx skills@latest`(버전 고정 없음)로 `storybookjs/skills#v11.0.2`를 `--agent claude-code universal --copy`로 깔고 `skills-lock.json`을 남긴다. Storybook 텔레메트리를 끄면 `DISABLE_TELEMETRY=1`을 넘기고, 켜 두면 넘기지 않는다(`code/core/src/cli/installSkills.ts`, [[cautions-medium-2]] 170번). [source: 2026-12-04-storybook | as-of: 2026-12-04]
 - skills@1.9.1은 숨김 폴더(`skills/.system`, `skills/.curated`)의 스킬도 찾았다: `add openai/skills --list` → "Found 43 skills"(3.39초, 폴더 44개 중 `openai-docs` 중복, [[openai-skills]]). 설치 때 "Installation Summary"에 `./.agents/skills/playwright copy → Claude Code`로 표시됐지만 실제 파일은 `.claude/skills/playwright/`에만 생겼다(관찰). [source: 2026-12-04-openai-skills | as-of: 2026-12-04]
 
 ## Telemetry
@@ -187,4 +187,4 @@ metadata:
 - [[playwright-cli]] — B 세션이 고른 스킬.
 - [[vercel-agent-skills]] — 같은 소유자의 스킬 레포(skills.sh 사본 다운로드 대상).
 - [[archify]] — well-known 출처 설치.
-- [[cautions-medium]] — 86·94·165번, [[cautions-low-2]] 352~354번. 텔레메트리 끄는 변수의 함정은 [[cautions]]의 패턴 줄.
+- [[cautions-medium]] — 88·96·167번, [[cautions-low-2]] 370~372번. 텔레메트리 끄는 변수의 함정은 [[cautions]]의 패턴 줄.

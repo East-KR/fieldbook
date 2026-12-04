@@ -1,6 +1,6 @@
 ---
 name: korean-search
-description: 한국어 검색. 조사가 붙는 한국어 질의나 문서를 키워드·벡터·하이브리드로 찾을 때 생기는 문제와 우회법. qmd, modern-web-guidance, agentmemory, agentsview에 한국어로 물었을 때의 결과(조사, 띄어쓰기 토큰, 앞부분 일치, 부분 문자열), 질의 확장 오역, 임베딩 교체 효과를 볼 때 읽는다.
+description: 한국어 검색. 조사가 붙는 한국어 질의나 문서를 키워드·벡터·하이브리드로 찾을 때 생기는 문제와 우회법. qmd, modern-web-guidance, agentmemory, agentsview와 2026-12-04 메모리 묶음(claude-mem, mempalace, deja-vu, ai-memory, engram)에 한국어로 물었을 때의 결과(조사, 띄어쓰기 토큰, 앞부분 일치, 부분 문자열), 질의 확장 오역, 임베딩 교체 효과를 볼 때 읽는다.
 aliases: ["한국어 검색", "Korean search", "한글 검색", "한국어 질의", "CJK 검색", "조사", "한국어 임베딩", "띄어쓰기 토큰", "앞부분 일치", "prefix match", "부분 문자열 검색", "형태소 분석", "cppjieba", "make install-cjk-fts"]
 metadata:
   type: concept
@@ -10,7 +10,7 @@ metadata:
   tags: [로컬 검색, AI]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-thinkrail, 2026-12-04-ui-ux-pro-max, 2026-12-04-taste-skill]
+  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-thinkrail, 2026-12-04-ui-ux-pro-max, 2026-12-04-taste-skill, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-deja-vu, 2026-12-04-ai-memory, 2026-12-04-engram]
 ---
 
 ## Current picture
@@ -27,8 +27,12 @@ metadata:
 - 두 도구 모두 한글 형태소 분석이 없다. 글자 단위 한국어 검색은 agentsview에서 직접 빌드하는 cppjieba 사이드카(`make install-cjk-fts`)가 필요하고 릴리스에 없다(해 보지 않음). agentmemory는 중·일만 선택 의존성(`@node-rs/jieba`, `tiny-segmenter`)으로 나눈다. [source: 2026-12-01-agentsview | as-of: 2026-12-01] [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
 - 우회법 3: 조사가 문제면 부분 문자열 검색(agentsview CLI 기본)을 쓰거나 영어 식별자(`SameSite`, `OrderGrid`, "logout loop")로 찾는다. 두 도구 모두 영어 식별자는 찾았다. [source: 2026-12-01-agentsview | as-of: 2026-12-01] [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
 - 문서로만 본 사례: [[thinkrail]] `spec_search`는 임베딩 없는 BM25F이고 비ASCII 단어를 어간 처리하지 않는다. 한국어 스펙에서 조사가 붙은 어절이 그대로 색인될 것은 추정이다. [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
+- 2026-12-04 메모리 묶음 요약: 글자 조각으로 색인하는 쪽은 조사에 걸리지 않았고([[deja-vu]] 질의 16개 전부, [[ai-memory]] `pages_cjk_fts` 같은 낱말 질의 6개 모두 1위, [[engram]] trigram은 조사 뺀 명사일 때), 바꿔 말한 질의는 다국어 임베딩이 있어야 통했다([[mempalace]] `embeddinggemma` 6/6이 3위 안, [[ai-memory]] multilingual-e5-small 1위 7/12, [[claude-mem]] Chroma). 영어 중심 모델(all-MiniLM-L6-v2)은 도움이 안 되거나 잡음이었다. 원문마다 자료가 다르고 1회씩이다. [source: 2026-12-04-deja-vu | as-of: 2026-12-04] [source: 2026-12-04-ai-memory | as-of: 2026-12-04] [source: 2026-12-04-engram | as-of: 2026-12-04] [source: 2026-12-04-mempalace | as-of: 2026-12-04] [source: 2026-12-04-claude-mem | as-of: 2026-12-04]
+- [[engram]]은 SQLite FTS5를 `tokenize='trigram remove_diacritics 1'`로 쓰고 세 글자 미만 검색어는 `LIKE`로 돌려서, 조사 뺀 명사가 조사 붙은 글을 찾았다: "장바구니" → "장바구니는", "로그인" → "로그인이", 두 글자 "토큰"도 2건. 같은 FTS5라도 낱말 단위인 [[agentsview]] 웹 검색과 결과가 달랐다. [source: 2026-12-04-engram | as-of: 2026-12-04] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- 반대로 [[engram]]은 검색어에 조사·어미가 붙으면 그 꼴이 글에 있을 때만 맞는다: "장바구니가", "접근성은", "갱신했다", 붙여 쓴 "가상스크롤", 문장 질문 2개가 0건이었다(기본은 모든 낱말 AND). [source: 2026-12-04-engram | as-of: 2026-12-04]
+- CONFLICT: 2026-12-04-mempalace, 2026-12-04 says [[mempalace]] `embeddinggemma`가 LLM 없는 로컬 벡터 검색으로 한국어 바꿔 말하기가 통한 Fieldbook 첫 사례다; 2026-12-01-qmd, 2026-12-01 says [[qmd]]의 벡터·하이브리드 검색이 한국어 질의에서 뜻으로 맞는 문서를 이미 찾았다(영어 문서, 그리고 Qwen3-Embedding 교체 시험). 세션 기억 도구로는 mempalace가 처음이다(agentmemory 키 없는 BM25는 "로그아웃 반복" 0건). [source: 2026-12-04-mempalace | as-of: 2026-12-04] [source: 2026-12-01-qmd | as-of: 2026-12-01]
 
-다른 섹션: qmd, modern-web-guidance, agentmemory, agentsview, ui-ux-pro-max, Workarounds, Not checked, Related.
+다른 섹션: qmd, modern-web-guidance, agentmemory, agentsview, ui-ux-pro-max, claude-mem, mempalace, deja-vu, ai-memory, engram, Workarounds, Not checked, Related.
 
 ## qmd
 
@@ -63,6 +67,36 @@ metadata:
 - [[ui-ux-pro-max]] `search.py`(BM25, 표준 라이브러리)는 `"관리자 대시보드, 표 중심"`에 `Found: 0 results`였다. 데이터와 `core.py`에 한글이 거의 없고(ux-guidelines.csv 한 곳) 질의 별칭은 아랍어·중국어(`管理后台`)·일본어(`管理画面`)만 있다(2026-12-03 커밋 #630). 영어 질의로 다시 찾아야 하고, retheme 세션은 `"korean dashboard sans" --domain typography`로 Noto Sans KR을 찾았다. [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
 - 같은 묶음의 [[taste-skill]] `copy-lint.mjs`도 영어 단어 목록이라 한국어 페이지를 "209 words, 0 FAIL, 0 WARN"으로 통과시켰다(검색은 아니지만 같은 종류의 빈칸). [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
 
+## claude-mem
+
+- [[claude-mem]]: 관찰이 영어일 때 한국어로 바꿔 말한 질의("요청이 실패할 때 다시 시도")는 FTS5만으로 0건, Chroma를 켜면 관찰 3건이 전부 나오고 맞는 관찰이 위였다. 관찰이 3건뿐이라 순위 판단은 어렵다. 한국어 관찰 모드 `code--ko`는 써 보지 않았다(1회). [source: 2026-12-04-claude-mem | as-of: 2026-12-04]
+
+## mempalace
+
+- [[mempalace]]: 임베딩 모델에 따라 갈린다. 기본 `minilm`(all-MiniLM-L6-v2, 영어 전용)은 "로그아웃 반복"·"자꾸 로그인이 풀려요"를 5위 안에서 못 찾았고, `embeddinggemma`(다국어, 캐시 315MB)는 둘 다 1위였다. 질의 18개(한국어 14개) 3위 안: 14/18 대 18/18(drawer 12개, 1회). [source: 2026-12-04-mempalace | as-of: 2026-12-04]
+- [[mempalace]] BM25 토크나이저는 `\w{2,}` 낱말 단위이고 글자 bigram은 한자·가나 범위에만 적용돼 한글은 빠진다(`mempalace/lexical.py`). "픽스처"는 "픽스처가"·"픽스처를"과 맞지 않아 bm25=0.0이었고 벡터 점수만으로 순위가 정해졌다. [source: 2026-12-04-mempalace | as-of: 2026-12-04]
+- 원문은 이것을 LLM 없는 로컬 벡터 검색으로 한국어 바꿔 말하기가 통한 Fieldbook 첫 사례로 적는다([[agentmemory]] 키 없는 BM25는 "로그아웃 반복" 0건, [[agentsview]] FTS5는 조사 붙은 낱말을 놓침). 같은 과제로 나란히 잰 것은 아니다. qmd와의 CONFLICT는 Current picture. [source: 2026-12-04-mempalace | as-of: 2026-12-04]
+
+## deja-vu
+
+- [[deja-vu]]의 세션 검색은 한국어 조사·붙여 쓰기에 걸리지 않았다: `스크롤` → "스크롤이"·"스크롤도", `로그인` → "재로그인이", 낱말 토막 `그인`도 일치(한글을 글자 조각으로 색인하는 것으로 보임, 추정). 같은 세션에서 [[agentsview]] FTS5는 `로그인`, `환불금액`, `재로그인`, `풀 크기` 0건. [source: 2026-12-04-deja-vu | as-of: 2026-12-04]
+- 띄어쓰기 변형: 원문 "부분환불"을 `부분 환불`로 물으면 deja-vu는 두 낱말이 있는 세션 2개를 찾고(AND), 원문 "가상 스크롤"을 `가상스크롤`로 물으면 정확 일치가 없어 관련도 순위로 넘어가 상관없는 세션 2개가 섞였다. [source: 2026-12-04-deja-vu | as-of: 2026-12-04]
+- 의미 검색이 없으면 못 찾는 것: 오타 `스크럴` 0건, 한국어 기록을 영어 `virtual scroll`로 묻기 0건. deja-vu의 의미 검색은 외부 임베딩 서버(`DEJA_EMBED_URL`)가 필요하고 해 보지 않았다. [source: 2026-12-04-deja-vu | as-of: 2026-12-04]
+
+## ai-memory
+
+- [[ai-memory]] FTS(`pages_cjk_fts`)는 한글 부분 문자열을 찾았다: "보내기"로 "내보내기"가 든 페이지, "가상화"로 "가상화를"이 든 페이지가 1위였고 같은 낱말이 든 한국어 질의 6개가 모두 1위였다(페이지 15개, 1회). [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
+- [[ai-memory]]에서 바꿔 말한 한국어 질의 12개의 1위 적중은 FTS만 5, 영어 중심 기본 모델 all-MiniLM-L6-v2 5, multilingual-e5-small 7(3위 안 6·6·9)이었다. 일부 질의는 페이지와 낱말이 겹쳐 FTS도 맞혔다(1회). [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
+- 다국어 모델에서도 "로그아웃 반복"은 5위, "인증이 계속 끊기는 문제"는 7위였고 "화면이 버벅거린다"는 1위였다. FTS만으로는 셋 다 0건이다. [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
+- 영어로 한국어 페이지를 찾는 질의 6개는 세 설정 모두 1위 적중이 1개였다(3위 안 1·2·3). [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
+- all-MiniLM-L6-v2를 켜면 "보내기" 질의의 1위가 다른 페이지로 밀렸다(FTS만일 때는 1위). 한국어 위키에서 영어 모델 벡터는 잡음이 될 수 있다(1회). [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
+
+## engram
+
+- 시험: 합성 기억 6건(한국어 3, 영어 2, 한국어 세션 요약 1)에 검색어 21개, 14개에 결과, 12.9~19.9ms. 형태소 분석과 임베딩은 없다. 언어를 넘는 "checkout token" → "결제 화면 토큰"은 0건. [source: 2026-12-04-engram | as-of: 2026-12-04]
+- [[engram]] `match_mode: "any"`는 "배포할 때 접근성은 어떻게 검사하나요"에 정답 대신 한 글자 "때"가 걸린 두 건을 냈다. [source: 2026-12-04-engram | as-of: 2026-12-04]
+- 한국어 제목의 추천 `topic_key`는 `bug/what-u-619f9716e6c4`처럼 한글이 빠진 키가 됐다. [source: 2026-12-04-engram | as-of: 2026-12-04]
+
 ## Workarounds
 
 - `intent:`/`lex: 그리드 스크롤`/`vec: 행이 많으면 표 스크롤이 끊기는 문제`처럼 질의를 직접 나눠 쓰면 정답이 0.99로 1위가 됐다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
@@ -71,6 +105,7 @@ metadata:
 - (아이디어) 에이전트가 검색어를 lex/vec로 나눠 쓰게 하면 한국어 질의 확장 문제를 피하기 쉽다는 것이 원문의 판단이다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
 - 조사 붙은 한국어는 부분 문자열 검색이 낫다: [[agentsview]] CLI 기본 `session search`가 "로그인해야", "재로그인이"를 찾았다. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - 바꿔 말한 질의([[agentmemory]] "로그아웃 반복" 0건)는 키워드로 못 찾는다. 같은 세션을 영어 "logout loop"로는 찾았다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
+- trigram 검색([[engram]])에는 조사 없는 명사 몇 개나 영어 식별자 일부(`authCli` → 2건)로 묻게 에이전트 지침에 적는다. [source: 2026-12-04-engram | as-of: 2026-12-04]
 
 ## Not checked
 
@@ -88,6 +123,7 @@ metadata:
 - [[hybrid-search]] — 키워드와 벡터를 합치는 방식 일반.
 - [[embeddings]] — 한국어용 임베딩 모델 교체.
 - [[agentmemory]] — 띄어쓰기 토큰 + 앞부분 일치 BM25로 조사 붙은 꼴을 찾는 세션 기억 검색.
+- [[claude-mem]], [[mempalace]], [[deja-vu]], [[ai-memory]], [[engram]] — 2026-12-04 메모리 묶음의 한국어 검색 결과(글자 조각 색인, trigram, 다국어 임베딩).
 - [[agentsview]] — FTS5 낱말 단위 대 부분 문자열, CJK 사이드카.
 - [[agent-memory]] — 세션 기록을 찾는 도구 비교.
 - [[thinkrail]] — 단어 기반 `spec_search`(BM25F, 비ASCII 어간 처리 없음, 문서).

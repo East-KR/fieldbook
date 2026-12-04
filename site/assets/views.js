@@ -11,6 +11,15 @@
   const det = art.querySelector(".fb-detail");
   const toc = document.querySelector(".toc");
 
+  // 질문 상자(assets/ask.js)를 불러온다
+  if (!document.querySelector('script[data-fb-ask]')) {
+    const s = document.createElement("script");
+    s.src = "assets/ask.js";
+    s.defer = true;
+    s.dataset.fbAsk = "1";
+    document.head.appendChild(s);
+  }
+
   // ── 그림 크게 보기 ──
   let box;
   function zoom(img) {
