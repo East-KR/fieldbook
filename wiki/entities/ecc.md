@@ -139,5 +139,5 @@ node ~/Desktop/Dev/OSS/repos/ecc/scripts/ecc.js install --target claude-project 
 - [[code-review]] — `/code-review`→code-reviewer, `react-reviewer` 에이전트. [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - [[prompt-injection]] — 에이전트 72개 모두 "Prompt Defense Baseline" 절로 시작하고, [[agentshield]]의 "Missing prompt defense" 검사가 같은 방어 문구를 본다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - [[plugin-format]] — `ecc@ecc` 플러그인. 문서에 따르면 규칙은 플러그인으로 배포하지 못해 `~/.claude/rules/ecc/`에 직접 복사한다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
-- [[cautions-medium]] 96번(프로필 설치 범위, 훅 병합), [[cautions-low]] 182번(`npm ci`가 `yarn.lock`을 다시 씀), [[cautions]]의 큰 하네스 판단 패턴.
+- [[cautions-medium]] 97번(프로필 설치 범위, 훅 병합), [[cautions-low]] 191번(`npm ci`가 `yarn.lock`을 다시 씀), [[cautions]]의 큰 하네스 판단 패턴.
 - [[2026-12-01-ecc]] — 원문 글.

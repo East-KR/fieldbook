@@ -9,8 +9,8 @@ metadata:
   license: Apache-2.0
   tags: [AI×FE, MCP, Chrome DevTools]
   status: tried
-  last_verified: 2026-12-01
-  sources: [2026-12-01-chrome-devtools-mcp, 2026-12-01-knowledge-work-plugins, 2026-12-01-ecc]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-chrome-devtools-mcp, 2026-12-01-knowledge-work-plugins, 2026-12-01-ecc, 2026-12-04-addyosmani-agent-skills]
 ---
 
 ## Current picture
@@ -106,6 +106,7 @@ metadata:
 - `evaluate_script`로 임의 JS를 실행할 수 있다. 범위를 좁히려면 `--no-javascript-evaluation`과 `--allowedUrlPattern`을 쓴다. [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01]
 - CLI 데몬 소켓은 기본으로 `/tmp/chrome-devtools-mcp-<uid>`에 생긴다. `XDG_RUNTIME_DIR`로 위치를 바꿀 수 있다. [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01]
 - 폴더 밖 잔여물: `~/.npm` 캐시, `$TMPDIR/com.google.Chrome.chrome_chrome_url_fetcher_.KRfn19`(빈 폴더, 출처 미확정). [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01]
+- 다른 스킬이 권하는 설정도 본다: [[addyosmani-agent-skills]] `browser-testing-with-devtools`는 `"args": ["-y", "chrome-devtools-mcp@latest", "--isolated"]`를 권한다. 버전이 고정되지 않았고 `--headless --no-usage-statistics --no-performance-crux`가 없어 이 노드의 기본값 주의점(창, 통계, CrUX)이 그대로 남는다([[cautions-medium]] 129번). 스킬 본문의 보안 규칙(`--autoConnect` 경계, 브라우저 내용은 untrusted data, JS 실행은 읽기 전용)은 꼼꼼하다. 실행하지 않았다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 
 ## Use cases
 
@@ -132,3 +133,4 @@ metadata:
 - [[ecc]] — 레포 루트 `.mcp.json`의 유일한 서버가 `chrome-devtools-mcp@1.10.1`이고, [[agentshield]]는 이를 "uses npx -y (auto-install)"로 지적했다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - [[cautions]] — 기본값(창, 프로필, 통계, CrUX, 업데이트 확인) 주의점 순위.
 - [[2026-12-01-chrome-devtools-mcp]] — 원문 글.
+- [[addyosmani-agent-skills]] — `browser-testing-with-devtools` 스킬이 이 서버를 `@latest --isolated`로 권한다(플래그 빠짐).

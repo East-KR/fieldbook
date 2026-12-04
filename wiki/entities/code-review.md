@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: AI 코드 리뷰. LLM이 diff를 읽고 줄 단위 지적을 남기게 하는 방식과 도구. 리뷰 대상 선별, 내장 규칙의 실체, 팀 규칙 파일, 위임(호스트 에이전트) 방식, 커버리지 확인, 지적 재현, LLM 리뷰와 결정적 탐지기를 함께 쓰는 디자인 리뷰(Impeccable critique, Hallmark 렌더 린트), 군더더기·의존성 리뷰(Ponytail), 사람이 단 리뷰를 에이전트에게 넘기는 방식과 코드 전 계획 리뷰(Plannotator), 프롬프트 회귀 테스트를 PR 게이트로 쓰는 법(promptfoo), 리뷰 역할 파일(agency-agents), 역할 플러그인의 code-review 스킬(knowledge-work-plugins), 구현 전 명세를 맥락 없는 서브에이전트가 리뷰하는 방식(Elephant-Goldfish Model), 계약부터 리뷰하자는 아이디어(Truss)를 볼 때 읽는다.
+description: AI 코드 리뷰. LLM이 diff를 읽고 줄 단위 지적을 남기게 하는 방식과 도구. 리뷰 대상 선별, 내장 규칙의 실체, 팀 규칙 파일, 위임(호스트 에이전트) 방식, 커버리지 확인, 지적 재현, LLM 리뷰와 결정적 탐지기를 함께 쓰는 디자인 리뷰(Impeccable critique, Hallmark 렌더 린트), 군더더기·의존성 리뷰(Ponytail), 사람이 단 리뷰를 에이전트에게 넘기는 방식과 코드 전 계획 리뷰(Plannotator), 프롬프트 회귀 테스트를 PR 게이트로 쓰는 법(promptfoo), 리뷰 역할 파일(agency-agents), 역할 플러그인의 code-review 스킬(knowledge-work-plugins), 구현 전 명세를 맥락 없는 서브에이전트가 리뷰하는 방식(Elephant-Goldfish Model), 계약부터 리뷰하자는 아이디어(Truss)를 볼 때 읽는다. 2026-12-04 스킬 리뷰(gstack `/review`의 비용과 contract, mattpocock-skills code-review의 Standards·Spec 두 갈래, Superpowers 최종 리뷰어, addyosmani 접근성 감사가 axe 0건 화면에서 찾은 흐름 문제)도 있다.
 aliases: ["코드 리뷰", "AI 코드 리뷰", "code review", "AI code review", "PR 리뷰", "LLM 리뷰", "위임 리뷰", "delegate review", "리뷰 커버리지", "디자인 리뷰", "design critique", "렌더 린트", "Code Reviewer 역할"]
 metadata:
   type: concept
@@ -9,13 +9,13 @@ metadata:
   license: none
   tags: [코드 리뷰, AI]
   status: partly-tried
-  last_verified: 2026-12-01
-  sources: [2026-12-01-open-code-review, 2026-12-01-modern-web-guidance-src, 2026-12-01-astryx, 2026-12-01-impeccable, 2026-12-01-understand-anything, 2026-12-01-ponytail, 2026-12-01-plannotator, 2026-12-01-hallmark, 2026-12-01-promptfoo, 2026-12-01-agency-agents, 2026-12-01-knowledge-work-plugins, 2026-12-01-elephant-goldfish-model, 2026-12-01-ecc, 2026-12-01-truss, 2026-12-01-distilly, 2026-12-01-thinkrail]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-open-code-review, 2026-12-01-modern-web-guidance-src, 2026-12-01-astryx, 2026-12-01-impeccable, 2026-12-01-understand-anything, 2026-12-01-ponytail, 2026-12-01-plannotator, 2026-12-01-hallmark, 2026-12-01-promptfoo, 2026-12-01-agency-agents, 2026-12-01-knowledge-work-plugins, 2026-12-01-elephant-goldfish-model, 2026-12-01-ecc, 2026-12-01-truss, 2026-12-01-distilly, 2026-12-01-thinkrail, 2026-12-04-gstack, 2026-12-04-superpowers, 2026-12-04-mattpocock-skills, 2026-12-04-addyosmani-agent-skills]
 ---
 
 ## Current picture
 
-- 위키에서 직접 돌린 AI 리뷰는 넷이다(was 둘 until 2026-12-01, per 2026-12-01-knowledge-work-plugins, 2026-12-01-elephant-goldfish-model; 그 전에는 하나, per 2026-12-01-open-code-review): [[open-code-review]] 위임 모드 한 번(파일과 규칙은 `ocr`가 정하고 지적은 Claude Code가 함), [[ponytail]] `/ponytail-review` 두 번(SKILL.md 절차를 새 하위 세션이 따름), [[knowledge-work-plugins]] engineering `code-review` 한 번(합성 React diff, 새 하위 세션), [[elephant-goldfish-model]] 구현 전 명세 리뷰 두 라운드(Goldfish 서브에이전트 2명씩). [source: 2026-12-01-open-code-review | as-of: 2026-12-01] [source: 2026-12-01-ponytail | as-of: 2026-12-01] [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01] [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
+- 위키에서 직접 돌린 AI 리뷰는 여덟이다(was 넷 until 2026-12-04, per 2026-12-04-gstack, 2026-12-04-superpowers, 2026-12-04-addyosmani-agent-skills; 그 전에는 둘 until 2026-12-01, per 2026-12-01-knowledge-work-plugins, 2026-12-01-elephant-goldfish-model; 그 전에는 하나, per 2026-12-01-open-code-review): [[open-code-review]] 위임 모드 한 번(파일과 규칙은 `ocr`가 정하고 지적은 Claude Code가 함), [[ponytail]] `/ponytail-review` 두 번(SKILL.md 절차를 새 하위 세션이 따름), [[knowledge-work-plugins]] engineering `code-review` 한 번(합성 React diff, 새 하위 세션), [[elephant-goldfish-model]] 구현 전 명세 리뷰 두 라운드(Goldfish 서브에이전트 2명씩), 그리고 2026-12-04의 [[gstack]] `/review` 한 번과 같은 diff 비교 세션(환경의 `code-review` 스킬) 한 번, [[superpowers]] 최종 리뷰어(opus) 한 번, [[addyosmani-agent-skills]] `/accessibility-engineering` 감사 한 번(모두 하위 세션 흉내). [source: 2026-12-01-open-code-review | as-of: 2026-12-01] [source: 2026-12-01-ponytail | as-of: 2026-12-01] [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01] [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01] [source: 2026-12-04-gstack | as-of: 2026-12-04] [source: 2026-12-04-superpowers | as-of: 2026-12-04] [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 - 버그를 심은 브랜치(13개 파일)에서 8개를 리뷰했고 커버리지 8/8, 코멘트 18건(critical 2, high 7, medium 6, low 3)이었다. 심은 문제 6종은 모두 critical이나 high로 잡혔다. [source: 2026-12-01-open-code-review | as-of: 2026-12-01]
 - 파일 선별(lock, dist, 테스트, 비밀 파일, 바이너리 제외)은 LLM 없이 결정적으로 되고, 줄 단위 지적만 LLM이 맡는 구조였다. [source: 2026-12-01-open-code-review | as-of: 2026-12-01]
 - "내장 규칙"은 정적 분석기가 아니라 LLM에게 주는 마크다운 체크리스트라 지적의 질은 모델에 달려 있다. [source: 2026-12-01-open-code-review | as-of: 2026-12-01]
@@ -32,8 +32,9 @@ metadata:
 - LLM 출력 검사를 PR 게이트로: [[promptfoo]]는 프롬프트 회귀 테스트를 종료 코드(실패 시 100)·JUnit XML·필터로 CI에 붙인다(키 없이 해 봄). 파일 선별은 CLI가, 지적은 LLM이 하는 [[open-code-review]]처럼 출력 조건 검사는 결정적 어서션이, 모델 채점은 채점 모델이 맡는다([[llm-evals]]). [source: 2026-12-01-promptfoo | as-of: 2026-12-01] [source: 2026-12-01-open-code-review | as-of: 2026-12-01]
 - [[agency-agents]]에는 Code Reviewer, Accessibility Auditor, Section 508 Accessibility Specialist, Reality Checker 같은 리뷰 역할 파일이 있다. 돌려 보지 않았다. [source: 2026-12-01-agency-agents | as-of: 2026-12-01]
 - 문서로만 본 새 리뷰 구조: [[thinkrail]] `reviewing-a-pr`은 단계를 형제 문서로 나누고 지적마다 재현·반박을 시도하며 사람 확인 뒤에만 `gh`로 올린다. (아이디어) [[distilly]] `work_analyzer.md`의 프론트엔드 항목을 사람 대신 팀 문서·머지된 PR 리뷰에 적용해 팀 리뷰 기준을 뽑는다. [source: 2026-12-01-thinkrail | as-of: 2026-12-01] [source: 2026-12-01-distilly | as-of: 2026-12-01]
+- 2026-12-04 스킬 리뷰: [[gstack]] `/review`는 12줄 diff에 605.1초·188,612토큰을 쓰고 비교 세션(112.9초·59,088토큰)과 같은 결론을 냈다(시간 5.4배, 토큰 3.2배). [[addyosmani-agent-skills]] 접근성 감사는 axe-core 위반 0건인 화면에서 흐름 문제 4건을 줄 번호·WCAG 기준과 함께 찾았고 headless로 모두 맞았다. [[superpowers]] 최종 리뷰어(opus)의 브라우저 동작 지적 1건은 절반만 재현됐다. 세부는 Skill-based reviews. [source: 2026-12-04-gstack | as-of: 2026-12-04] [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-superpowers | as-of: 2026-12-04]
 
-다른 섹션: Lessons from open-code-review, Lean review with ponytail, Human review handed to the agent, LLM review plus detector, Other review aids, Reviewing specs and contracts, Related.
+다른 섹션: Lessons from open-code-review, Lean review with ponytail, Human review handed to the agent, LLM review plus detector, Other review aids, Reviewing specs and contracts, Skill-based reviews, Related.
 
 ## Lessons from open-code-review
 
@@ -95,6 +96,17 @@ metadata:
 - (아이디어) [[truss]]처럼 함수마다 requires·ensures·effects·terminates 네 칸을 먼저 쓰게 하면, 에이전트가 쓴 코드를 리뷰할 때 구현보다 짧은 계약부터 볼 수 있다. Truss 문서 9장은 약한 계약("잔액은 늘지 않는다")이 잔액을 0으로 만드는 구현도 통과시킨다고 보여 준다. 리뷰할 곳은 계약이다. [source: 2026-12-01-truss | as-of: 2026-12-01]
 - 설계 승인 게이트의 위치 비교(훅·리뷰 루프·스킬 문장)는 [[spec-driven-development]]에 모았다. [[thinkrail]]은 brainstorming 스킬 문장으로만 승인을 요구한다(문서). [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 
+## Skill-based reviews
+
+- [[gstack]] `/review`(흉내 하위 세션, Claude Opus 5.5): 12줄 기준선 diff에 첫 답까지 605.1초·188,612토큰·도구 39회, 서브에이전트 1(적대적 리뷰), MDN 웹 검색 1. 결과 `Pre-Landing Review: 1 issues (0 critical, 1 informational) — INCOMPLETE`(브라우저 확인 불가, confidence 7/10). 같은 diff를 비교 세션(환경의 `code-review` 스킬을 스스로 사용)은 112.9초·59,088토큰·도구 8회로 "막을 문제 없음"을 냈다. 결론은 같고 비용은 시간 5.4배, 토큰 3.2배다. [source: 2026-12-04-gstack | as-of: 2026-12-04]
+- 두 리뷰 모두 기준선 작성 세션이 처음 답에 이미 밝힌 한계(키보드 입력이 min/max를 넘어 뒤집힌 기간에 안내가 없음)를 다시 찾았다. gstack만 5자리 연도 경우를, 비교 세션만 시각이 붙은 API 날짜 경우를 더 냈다. [source: 2026-12-04-gstack | as-of: 2026-12-04]
+- gstack `/review` contract 4항목(전문 리뷰어 선택 출력, "Think like an attacker and a chaos engineer" 서브에이전트, 다른 모델 의견 상태, `Pre-Landing Review` + `Gate edits`)이 모두 남았다. 막기(`CRITICAL`)는 `path:line`·원문 인용·도달 경로·호출부 확인 4조건을 요구한다. 다른 모델 의견은 기본으로 Codex에 코드·diff를 보낸다([[cautions]] 22번). [source: 2026-12-04-gstack | as-of: 2026-12-04]
+- [[mattpocock-skills]] `code-review`: 고정점 이후 diff를 Standards(레포 규칙 + Fowler 냄새 12개, 레포 규칙이 우선)와 Spec(원래 이슈) 두 하위 에이전트로 나눠 보고 결과를 합치거나 재순위하지 않는다. 문서·코드로만 확인했다(실행 안 함). [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04]
+- [[superpowers]] 최종 리뷰어(opus, 255.7초, 87,969토큰)가 Minor 6건 중 1건("반쯤 친 날짜를 기간 지우기가 못 비운다, 반쯤 쳐도 버튼 비활성")을 냈고, headless 확인에서 버튼 비활성은 맞고 "조각이 남는다"는 재현되지 않았다. LLM 리뷰의 브라우저 동작 추론이 절반만 맞은 사례로, `/ponytail-review`가 한쪽에서만 포커스 문제를 잡은 것과 같은 결이다. [source: 2026-12-04-superpowers | as-of: 2026-12-04] [source: 2026-12-01-ponytail | as-of: 2026-12-01]
+- 접근성 감사: 같은 기준선 코드(스킬 없이 만든 기간 필터 + 취소 모달)에 [[addyosmani-agent-skills]] `/accessibility-engineering`(코드 수정 금지, 브라우저 없음)을 돌리자 고칠 것 4건(주문 취소 뒤 포커스 `body`, 뒤집힌 기간 무안내, 건수 미알림, 모달 설명 미연결)과 가벼운 것 4건을 줄 번호·WCAG 기준과 함께 냈고 headless로 모두 맞았다(187.3초, 도구 6회). [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
+- 같은 화면에 axe-core 4.13.0(wcag2a~wcag22aa)은 페이지·모달 모두 위반 0건이었다. 감사가 찾은 것은 모두 흐름 문제다. [[ponytail]] 원문의 `/ponytail-review`는 같은 기준선에서 포커스 1건을 찾았다. 감사가 짚은 항목을 Playwright로 한 줄씩 확인하면 감사의 말과 실제 동작을 맞춰 볼 수 있다는 것이 원문의 판단이다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
+- 버그를 심고 QA를 맡기는 리뷰: gstack `/qa`는 기준선 diff에 심은 버그 2개를 원인 줄까지 찾아 고쳤고, [[anthropic-skills]] webapp-testing 세션은 증상 설명 없이 심은 취소 버그를 재현 단계·원인 줄과 함께 찾았다([[llm-evals]]). [source: 2026-12-04-gstack | as-of: 2026-12-04] [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
+
 ## Related
 
 - [[open-code-review]] — 파일 선별은 CLI, 지적은 LLM이 하는 리뷰 도구.
@@ -121,3 +133,7 @@ metadata:
 - [[thinkrail]] — `reviewing-a-pr` 단계 스킬과 계획 단계 리뷰어(문서).
 - [[distilly]] — Work 갈래의 CR 관점 추출을 팀 기준 정리에 빌리는 아이디어.
 - [[spec-driven-development]] — 구현 전 설계를 확인하는 게이트 비교.
+- [[gstack]] — `/review`(contract, 적대적 서브에이전트, 다른 모델 의견)와 `/qa`, 비용 비교.
+- [[mattpocock-skills]] — Standards·Spec 두 하위 에이전트로 나누는 `code-review`(문서).
+- [[superpowers]] — 계획 실행 끝의 최종 리뷰어(opus)와 requesting/receiving-code-review.
+- [[addyosmani-agent-skills]] — axe가 못 본 흐름 문제를 찾은 접근성 감사, 리뷰 페르소나 5개.

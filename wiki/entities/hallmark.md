@@ -9,8 +9,8 @@ metadata:
   license: MIT
   tags: [AI×FE, 에이전트 스킬, 디자인 QA]
   status: tried
-  last_verified: 2026-12-01
-  sources: [2026-12-01-hallmark, 2026-12-01-legacy-modernization-agents, 2026-12-01-open-design]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-hallmark, 2026-12-01-legacy-modernization-agents, 2026-12-01-open-design, 2026-12-04-anthropic-skills]
 ---
 
 ## Current picture
@@ -132,3 +132,4 @@ metadata:
 - [[2026-12-01-hallmark]] — 원문 글.
 - [[legacy-modernization-agents]] — parity 점수(COBOL이 선언한 이름이 생성 코드에 남았는지)는 `sloplint --before`/`--kept`(옮기다 잃은 요소 검사)와 같은 생각이다. 둘 다 "남았는지"만 보고 동작은 보지 않는다. [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
 - [[open-design]] — 새 결과물을 만들며 'AI 티'를 막는 다른 방식(craft 규칙 + 린트 + 5축 비평, 문서·코드로만). `craft/typography.md`에 CJK 규칙(제목 line-height 1.3~1.4, 음수 자간 금지)이 있고 `.od-keep`(keep-all)은 짧은 라벨에만 있다. 루트 `design.md`를 따르는 Hallmark와 달리 글(DESIGN.md)과 값(tokens.css)을 나눈다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
+- [[anthropic-skills]] — frontend-design은 같은 'AI 티' 목록 일부(대문자 eyebrow, 가운데점, 화살표, 한 단어 강조)를 검사기 없이 지침으로만 다룬다. 새 페이지에서 나란히 돌린 적은 없다([[ai-slop]]). [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]

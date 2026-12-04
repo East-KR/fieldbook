@@ -9,8 +9,8 @@ metadata:
   license: MIT
   tags: [AI×FE, 에이전트 스킬, 코드 리뷰]
   status: partly-tried
-  last_verified: 2026-12-01
-  sources: [2026-12-01-ponytail, 2026-12-01-agency-agents]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-ponytail, 2026-12-01-agency-agents, 2026-12-04-karpathy-skills, 2026-12-04-addyosmani-agent-skills, 2026-12-04-gstack]
 ---
 
 ## Current picture
@@ -78,6 +78,7 @@ echo '{"hook_event_name":"SessionStart","source":"startup"}' | env -i PATH="$PAT
 - 과제 1에서 ponytail 세션은 "테스트 도구가 없는 프로젝트라 테스트도 추가하지 않았습니다"라고 했다(규칙은 분기가 있는 새 로직에 테스트나 assert를 요구). plain 세션은 필터 계산을 샘플 데이터로 따로 돌려 확인했다고 적었다. [source: 2026-12-01-ponytail | as-of: 2026-12-01]
 - 과제 2(취소 확인 모달): 두 쪽 모두 네이티브 `<dialog>` + `showModal()` + 사내 `Button`, 처음 포커스는 '닫기'. plain은 별도 `CancelOrderDialog`(`useRef`·`useEffect`·`useId`, App.jsx +45줄), ponytail은 인라인 `<dialog>` + 콜백 ref + `<form method="dialog">`(App.jsx +18줄). CSS는 둘 다 +7줄. [source: 2026-12-01-ponytail | as-of: 2026-12-01]
 - 두 쪽 모두 바깥 클릭 닫기는 "요청에 없어서" 넣지 않았고, 직접 만든 `role="dialog"`·포커스 트랩·Esc 핸들러도 쓰지 않았다. [source: 2026-12-01-ponytail | as-of: 2026-12-01]
+- CONFLICT: 2026-12-01-ponytail(2026-12-01) says 세션 시간은 plain 28.6초 / 109.7초, ponytail 21.2초 / 87.4초(과제 1 / 과제 2, 하위 세션 보고)다; 2026-12-04-addyosmani-agent-skills(2026-12-04) says 같은 하위 세션을 SendMessage로 이어 쓰면 보고 시간이 첫 시작부터 누적되므로 109.7초는 끝까지의 누적값일 가능성이 크다(과제 2 한 턴 약 81.1초, 작업 기록의 추정); 2026-12-04-karpathy-skills(2026-12-04) says 109.7초가 어느 쪽 값인지 알 수 없다. 이 글의 기준선은 2026-12-04 스킬 글들의 공통 기준선이 됐다([[agent-skills]]의 Same bench comparison, [[llm-evals]]). [source: 2026-12-01-ponytail | as-of: 2026-12-01] [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
 
 ## Review results
 
@@ -126,3 +127,6 @@ echo '{"hook_event_name":"SessionStart","source":"startup"}' | env -i PATH="$PAT
 - [[cautions]] — 홈 폴더 상태 파일과 "Proactively offer" 지시, band 기록, skills CLI 텔레메트리.
 - [[agency-agents]] — 같은 방법(새 세션 두 개 + 한쪽만 역할 파일)으로 비교한 페르소나 모음. engineering의 Minimal Change Engineer("Minimum-viable diffs", "Fixing only what's asked, no scope creep")가 같은 방향이지만 돌려 보지 않았다. [source: 2026-12-01-agency-agents | as-of: 2026-12-01]
 - [[llm-evals]] — 스킬·페르소나 효과를 재는 법.
+- [[karpathy-skills]] — 같은 예제·같은 과제 1·2에서 추가한 줄 기준선 63, karpathy-guidelines 스킬 50, ponytail 33. 세 쪽 모두 사내 `Input`의 `type="date"`와 네이티브 `<dialog>`를 골랐다. Simplicity First가 ponytail 사다리와 겹치고, 묻기(1번)·수정 범위(3번)는 ponytail에 없다. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
+- [[addyosmani-agent-skills]] — 같은 예제·과제·기준선에서 "빠뜨리지 말라" 방향. 추가 줄 기준선 63 → 138(ponytail은 33), 대신 오류 문구·빈 상태·건수 알림·취소 뒤 포커스 이동이 들어갔다. 둘을 함께 켰을 때는 돌려 보지 않았다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
+- [[gstack]] — 반대편 스킬 묶음. "덜 짜라" 대신 "Boil the Ocean"을 내세우고 절차·훅·브라우저를 들고 온다. 리뷰만 보면 Ponytail 쪽이 훨씬 싸다는 것이 원문의 판단이다. [source: 2026-12-04-gstack | as-of: 2026-12-04]

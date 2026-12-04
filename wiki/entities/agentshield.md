@@ -91,5 +91,5 @@ env -i PATH=… HOME=<가짜 HOME> NODE_EXTRA_CA_CERTS=… ./node_modules/.bin/a
 - [[pipelock]] — (아이디어) 설정 정적 검사(AgentShield)와 실행 중 바깥 통신 검사(Pipelock)는 보는 곳이 다르다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - [[agent-egress]] — 외부 전송 훅은 정적 검사로 못 잡았다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - [[agency-agents]] — (아이디어) AgentShield가 지적하는 "`tools` 없는 에이전트"에 해당하는 역할 파일 모음이다(283개 중 `tools`가 있는 것은 17개). 이 모음을 스캔해 보지는 않았다. [source: 2026-12-01-ecc | as-of: 2026-12-01] [source: 2026-12-01-agency-agents | as-of: 2026-12-01]
-- [[cautions]] 19번(`--sandbox`·`--deep`), [[cautions-medium]] 56·57번(놓친 것과 점수 평균, `--path` 기본값), [[cautions-low]] 143번(HTML 보고서 경로), [[cautions]]의 큰 하네스 판단 패턴.
+- [[cautions]] 19번(`--sandbox`·`--deep`), [[cautions-medium]] 57·58번(놓친 것과 점수 평균, `--path` 기본값), [[cautions-low]] 152번(HTML 보고서 경로), [[cautions]]의 큰 하네스 판단 패턴.
 - [[2026-12-01-ecc]] — 원문 글.

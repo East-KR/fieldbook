@@ -1,0 +1,8 @@
+과제당 1회만 돌렸다. 과제 3에서 규칙 없는 쪽이 의존성을 넣고 CLAUDE.md 쪽이 넣지 않은 차이가 반복되는지 같은 조건으로 5회 이상 돌려 봐야 한다. [source: 2026-12-04-karpathy-skills]
+"구현 전 질문"이 한 번도 나오지 않았다. 질문으로 멈출 수 있는 실제 대화형 Claude Code 세션(하위 세션 흉내가 아닌)과, "don't gold-plate"·"Complete the task fully" 같은 기본 지침이 없는 세션에서 다시 봐야 한다. [source: 2026-12-04-karpathy-skills]
+README 권장인 플러그인 설치(`/plugin install andrej-karpathy-skills@karpathy-skills`)는 에이전트 설정을 바꿔서 돌리지 않았다. 열린 PR #219(marketplace.json 중복 version)가 설치를 막는지는 확인하지 못했다. 프로젝트 범위 플러그인을 켠 Claude Code 세션이 필요하다. [source: 2026-12-04-karpathy-skills]
+과제 3은 CLAUDE.md 방식만, 과제 1·2는 스킬 방식만 돌렸다. 같은 과제에서 두 설치 방식(항상 들어가는 CLAUDE.md 대 필요할 때 읽는 스킬)의 차이는 재지 않았다. [source: 2026-12-04-karpathy-skills]
+CLAUDE.md 세션이 영어로 답한 이유가 영어 규칙 파일인지는 추정이다. 프로젝트 섹션에 "답장은 한국어로"를 넣은 버전으로 다시 확인해야 한다. [source: 2026-12-04-karpathy-skills]
+과제 3 CSV는 모든 값을 따옴표로 감쌌다. 실제 엑셀에서 금액이 숫자로 읽히고 한글이 깨지지 않는지 엑셀로 열어 보지 않았다. [source: 2026-12-04-karpathy-skills]
+기준선(2026-12-01) 과제 2 시간 109.7초가 한 턴 값인지 누적값인지 알 수 없다. 같은 하위 세션을 이어 쓸 때 Agent 결과 시간이 누적되므로 기준선 기록 방식을 확인해야 한다. [source: 2026-12-04-karpathy-skills]
+Karpathy 본인이 이 레포를 알고 인정했는지는 레포 안에서 찾지 못했다. 원글 답글이나 Karpathy의 다른 글을 봐야 하지만 x.com이 자동 요청을 막는다(HTTP 402). [source: 2026-12-04-karpathy-skills]

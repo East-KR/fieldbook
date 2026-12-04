@@ -28,7 +28,7 @@ metadata:
 
 - `create-cowork-plugin` 스킬은 대화로 설계한 플러그인을 zip으로 묶은 `.plugin` 파일로 넘기고, `claude plugin validate`를 쓸 수 없으면 같은 항목을 손으로 확인하게 한다(문서, 실행 안 함). [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
 - `cowork-plugin-customizer`는 Cowork의 `mnt/.local-plugins`에서 플러그인을 찾아 `~~` 자리표시자를 실제 도구 이름으로 바꾸고(`~~Jira` → `Asana` 같은 식), 찾지 못하면 "Customizing plugins is currently only available in the desktop app's Cowork mode"라고 멈추라고 적혀 있다. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
-- 커넥터(원격 MCP 서버)는 각 서비스 계정과 OAuth 로그인이 있어야 동작하고, 권한은 커넥터의 allow·ask·block 설정에 맡긴다(문서). 순위는 [[cautions-medium]] 50번. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+- 커넥터(원격 MCP 서버)는 각 서비스 계정과 OAuth 로그인이 있어야 동작하고, 권한은 커넥터의 allow·ask·block 설정에 맡긴다(문서). 순위는 [[cautions-medium]] 51번. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
 
 ## Not checked
 

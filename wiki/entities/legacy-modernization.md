@@ -9,8 +9,8 @@ metadata:
   license: none
   tags: [레거시 현대화, AI×FE]
   status: partly-tried
-  last_verified: 2026-12-02
-  sources: [2026-12-01-modern-web-guidance-src, 2026-12-01-astryx, 2026-12-01-chrome-devtools-mcp, 2026-12-01-a2ui, 2026-12-01-open-code-review, 2026-12-01-qmd, 2026-12-01-understand-anything, 2026-12-01-craft-anything, 2026-12-01-page-agent, 2026-12-01-impeccable, 2026-12-01-diagram-design, 2026-12-01-mastra, 2026-12-01-fast-anything, 2026-12-01-ponytail, 2026-12-01-archify, 2026-12-01-rea, 2026-12-01-hallmark, 2026-12-01-plannotator, 2026-12-01-agency-agents, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-headroom, 2026-12-01-promptfoo, 2026-12-01-truss, 2026-12-01-knowledge-work-plugins, 2026-12-01-floorplan, 2026-12-01-ecc, 2026-12-01-paperclip, 2026-12-01-elephant-goldfish-model, 2026-12-01-legacy-modernization-agents, 2026-12-01-thinkrail, 2026-12-01-open-design, 2026-12-01-openagents, 2026-12-01-git-ai, 2026-12-01-distilly, 2026-12-01-gpui, 2026-12-02-nvdriver, 2026-12-02-knowledge-wiki, 2026-12-02-skills-over-mcp, 2026-12-02-code-mode, 2026-12-02-orca-herdr]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-modern-web-guidance-src, 2026-12-01-astryx, 2026-12-01-chrome-devtools-mcp, 2026-12-01-a2ui, 2026-12-01-open-code-review, 2026-12-01-qmd, 2026-12-01-understand-anything, 2026-12-01-craft-anything, 2026-12-01-page-agent, 2026-12-01-impeccable, 2026-12-01-diagram-design, 2026-12-01-mastra, 2026-12-01-fast-anything, 2026-12-01-ponytail, 2026-12-01-archify, 2026-12-01-rea, 2026-12-01-hallmark, 2026-12-01-plannotator, 2026-12-01-agency-agents, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-headroom, 2026-12-01-promptfoo, 2026-12-01-truss, 2026-12-01-knowledge-work-plugins, 2026-12-01-floorplan, 2026-12-01-ecc, 2026-12-01-paperclip, 2026-12-01-elephant-goldfish-model, 2026-12-01-legacy-modernization-agents, 2026-12-01-thinkrail, 2026-12-01-open-design, 2026-12-01-openagents, 2026-12-01-git-ai, 2026-12-01-distilly, 2026-12-01-gpui, 2026-12-02-nvdriver, 2026-12-02-knowledge-wiki, 2026-12-02-skills-over-mcp, 2026-12-02-code-mode, 2026-12-02-orca-herdr, 2026-12-04-addyosmani-agent-skills, 2026-12-04-gstack, 2026-12-04-karpathy-skills]
 ---
 
 ## Current picture
@@ -39,6 +39,7 @@ metadata:
 - COBOL 이관 파이프라인 참고(문서·코드로만, 실행 안 함): [[legacy-modernization-agents]](Project Starforge)는 의존성 간선을 LLM이 아니라 파서·정규식 스캐너가 `file:line` 근거와 함께 만들고, 모델 호출 전 해시로 묶인 strict gate, 호출 뒤 컴파일 게이트와 이름 보존 parity 점수를 둔다. 테스트 생성 에이전트는 없고 문서는 "같은 소스에서 모델이 추론한 기대값은 독립된 증거가 아니다"라고 한다. JSP·jQuery 파서는 없어 FE에는 구조만 빌려 온다. [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
 - 다섯째 묶음(문서 정리 일곱 글)에서 더한 아이디어(모두 해 보지 않음): 화면마다 결정을 남기는 스펙 규칙([[thinkrail]], [[spec-driven-development]]), to-be 디자인 규칙을 `DESIGN.md` + `tokens.css` 패키지로([[open-design]]), 화면 묶음별 스레드에 비교·이관 에이전트([[openagents]], 셀프호스팅 전제), 여러 에이전트의 결과를 서버가 착륙시키는 규칙([[git-ai]]), 떠나는 담당자가 직접 참여하는 Work 인수인계 스킬([[distilly]]). 캔버스 한 장으로 그리는 [[gpui-kit]]·[[gpui-ce]] 웹 빌드는 DOM 비교가 안 보여 이관 대상 스택으로 맞지 않는다는 판단. [source: 2026-12-01-thinkrail | as-of: 2026-12-01] [source: 2026-12-01-open-design | as-of: 2026-12-01] [source: 2026-12-01-openagents | as-of: 2026-12-01] [source: 2026-12-01-git-ai | as-of: 2026-12-01] [source: 2026-12-01-distilly | as-of: 2026-12-01] [source: 2026-12-01-gpui | as-of: 2026-12-01]
 - 2026-12-02 개념 글 셋에서 더한 것: 레거시 화면 비교 체크리스트(스킬)와 DOM 요약 비교(도구)를 한 MCP 서버에 넣어 목록·읽기·도구 호출이 한 연결로 도는 것을 프로토콜 수준에서 확인했다([[skills-over-mcp]], Claude Code 등록은 안 함). (아이디어) as-is/to-be 요청 목록을 코드 모드 스크립트 안에서 맞대고 다른 줄만 받기([[code-mode]]), as-is 화면 설명서·화면 정의서·API 명세를 [[knowledge-wiki]] 형식으로 증류하기. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02] [source: 2026-12-02-code-mode | as-of: 2026-12-02] [source: 2026-12-02-knowledge-wiki | as-of: 2026-12-02]
+- 2026-12-04 스킬 묶음에서 더한 것: 스펙 단계 질문이 as-is 동작을 끌어냈다([[addyosmani-agent-skills]] `/spec`이 레거시 [조회] 버튼 방식과 기본 기간을 물음, 해 봄). (아이디어) [[gstack]] `/qa-only`로 to-be 화면에 as-is와 같은 조작을 하고 증거를 남기기, [[karpathy-skills]] Surgical Changes로 옛 코드를 함부로 지우지 않게 하기. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-gstack | as-of: 2026-12-04] [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
 
 다른 섹션: Stage map, Onboarding the codebase, Investigating bundles without source, Scanning the as-is, Recording the as-is, Reviewing the plan, Rebuilding screens, Comparing as-is and to-be, In-page assistants, Reviewing to-be PRs, Explaining with diagrams, Finding past notes, Korean IME Enter, Splitting and assigning work, Handover of as-is knowledge, Related.
 
@@ -141,6 +142,7 @@ metadata:
 - (아이디어) 명세 빈틈은 Goldfish 리뷰로 먼저 줄이고 사람은 [[plannotator]]로 남은 결정에 집중한다. 팀 현대화 체크리스트(권한, 출력 이스케이프, 기간 검증 경계, 목록 상태 복원, 레거시 URL)를 커스텀 기준 파일로 넘긴다. [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
 - (아이디어) [[thinkrail]]의 스펙 규칙만 들여와 화면마다 `submodule-design` 스펙에 as-is 숨은 결정(권한, 서버 검증, 상태 복원)을 적고 이관 작업마다 task-spec을 열어 `done`으로 닫는다. Claude Code에는 `spec_*` 도구가 없으니 규칙과 파일 모양만 빌리고, 끊긴 링크·중복 id 검사는 작은 스크립트로. 해 보지 않음. [[spec-driven-development]] [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 - 변환 전 사람 검토 자리: [[legacy-modernization-agents]]는 문서에 따르면 시작 전 실제 프롬프트 템플릿을 보여 주는 확인 창(편집하면 시작 취소)과 `--dry-run`(모델 없이 선택 확인)을 둔다. [[plannotator]]의 계획 리뷰와 같은 자리다. [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
+- 스펙 단계 질문: [[addyosmani-agent-skills]] `/spec-driven-development` 세션의 질문 5개 가운데 둘이 예제 README의 "레거시 주문관리 화면을 React로 옮기는 중"을 보고 레거시의 [조회] 버튼 방식과 기본 기간("최근 1개월")을 물었다(하위 세션 흉내 1회). 게이트 비교는 [[spec-driven-development]]. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 
 ## Rebuilding screens
 
@@ -156,6 +158,7 @@ metadata:
 - [[legacy-modernization-agents]] 문서에 따르면 Bank-of-Z에서 업무 규칙 요약을 받은 변환기가 문단을 다 옮기지 않고 오류·abend 처리를 빠뜨려, 요약 주입(`--reuse-re`)을 기본으로 끄고 원문 → 파서 사실 순으로 우선한다. (아이디어) 화면 변환 에이전트에도 규칙 요약만 주지 말고 JSP·JS 원문을 함께 준다. [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
 - (아이디어) to-be 디자인 규칙을 [[open-design]] 패키지 모양(`manifest.json`, `DESIGN.md`, `tokens.css`, `USAGE.md`)으로 적어 에이전트가 그 토큰으로만 시안을 만들게 한다. Open Design에는 code-migration용 원자(`code-import`, `design-extract`, `token-map`, `diff-review`)가 있지만 README 로드맵의 "Refresh-existing-codebase plugin"은 미완료다(문서). [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - [[gpui-kit]]·[[gpui-ce]]의 웹 빌드는 `<canvas>` 한 장이라 headless 브라우저의 DOM 요약 기반 as-is/to-be 비교가 안을 보지 못한다. 레거시 웹 화면 이관 대상 스택으로는 맞지 않는다는 판단(아이디어 수준, 문서로만). [source: 2026-12-01-gpui | as-of: 2026-12-01]
+- (아이디어) [[karpathy-skills]]의 Surgical Changes("상관없는 죽은 코드는 지우지 말고 알려라")는 as-is 화면을 옮길 때 옛 코드를 함부로 정리하지 않게 해 as-is/to-be 비교를 쉽게 한다. 과제 3의 안 쓰는 함수 함정에서 `CLAUDE.md` 세션이 지우지 않고 알렸다. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
 
 ## Comparing as-is and to-be
 
@@ -182,7 +185,8 @@ metadata:
 - (아이디어) [[nvdriver]]의 녹화·재생 검증을 화면 비교로 옮긴다. 원래 드라이버의 `ioctl`을 `LD_PRELOAD` shim으로 JSONL에 녹화해 핸들 같은 가변 값을 뺀 황금 기록(`golden`)으로 줄이고, 새 구현에서 같은 작업을 재생해 단계별로 맞대며, 받아들인 차이는 `known-gaps.tsv`·baseline에 적되 새 차이가 생겨도, 고쳐져서 낡은 항목이 남아도 실패해 목록이 줄어들기만 하게 한다(`docs/REPLAY_TESTING.md`, 문서로만). 화면에서는 as-is 네트워크 요청·응답과 DOM 요약을 황금 기록으로, 허용한 차이 목록을 게이트로 쓸 수 있다. 해 보지 않았다. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
 
 - 같은 서버에 스킬과 도구 싣기(해 봄, 프로토콜 수준): [[skills-over-mcp]] 실험 서버는 as-is/to-be 화면 비교 체크리스트 스킬(파일 2개)과 도구 `compare_dom_summary`를 함께 내고, `server/discover` → `skills/list` → `resources/read` → `tools/call`이 한 연결로 돌았다(193ms). Claude Code에서 부르는 것은 하지 않았다. 사내 서버로 내려면 관리자가 `disableDirectMcpSkills: false`로 켜야 한다(문서). [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
-- (아이디어) [[code-mode]]: as-is/to-be 화면의 요청 목록을 스크립트 안에서 맞대고 다른 줄만 모델에 받는다. 데모에서 같은 MCP 호출 18번의 마지막 컨텍스트가 12,800 → 1,845토큰이었다(가짜 DevTools 서버). 쓰기 도구를 섞으면 실패한 스크립트 앞의 호출이 남는다([[cautions-low]] 130번). [source: 2026-12-02-code-mode | as-of: 2026-12-02]
+- (아이디어) [[code-mode]]: as-is/to-be 화면의 요청 목록을 스크립트 안에서 맞대고 다른 줄만 모델에 받는다. 데모에서 같은 MCP 호출 18번의 마지막 컨텍스트가 12,800 → 1,845토큰이었다(가짜 DevTools 서버). 쓰기 도구를 섞으면 실패한 스크립트 앞의 호출이 남는다([[cautions-low]] 139번). [source: 2026-12-02-code-mode | as-of: 2026-12-02]
+- (아이디어) [[gstack]] `/qa-only`("NEVER fix anything")로 to-be 화면에 as-is와 같은 조작을 하고 체크포인트 JSON·스크린샷을 증거로 남긴다. 실제로 돌린 `/qa`는 확인할 계약(C1–C9)을 먼저 적고 프로브마다 새 페이지에서 재현했다(심은 버그 2/2). [source: 2026-12-04-gstack | as-of: 2026-12-04]
 
 ## In-page assistants
 
@@ -288,3 +292,4 @@ metadata:
 - [[code-mode]] — 요청 목록 비교를 스크립트 하나로(아이디어).
 - [[knowledge-wiki]] — as-is 명세 묶음을 출처 붙은 위키로 증류(아이디어).
 - [[nvdriver]] — 녹화한 원래 동작을 새 구현에서 재생하고 차이 목록이 줄어들기만 하게 묶는 검증 방식(아이디어, 문서로만).
+- [[addyosmani-agent-skills]], [[gstack]], [[karpathy-skills]] — 스펙 질문이 끌어낸 as-is 동작, `/qa-only` 비교 아이디어, 옛 코드를 지우지 않는 규칙.

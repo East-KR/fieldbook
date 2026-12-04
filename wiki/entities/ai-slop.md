@@ -1,6 +1,6 @@
 ---
 name: ai-slop
-description: 'AI 슬롭'(AI가 만든 티). 코딩 에이전트가 만든 화면에 반복해 나오는 기본값 패턴(보라-파랑 그라데이션, 제목 위 키커·eyebrow, 카드 안 카드, 이모지 아이콘, Inter 글꼴, 지어낸 숫자·후기 등)을 규칙으로 정의한 개념. Impeccable(있는 페이지를 탐지하고 다듬기)과 Hallmark(새 페이지를 지을 때 막기), 문서·코드로만 본 Open Design(자기 생성 루프 안 린트)이 각각 무엇을 티로 보고 어떻게 검사하는지, 어떻게 나눠 쓰는지 볼 때 읽는다.
+description: 'AI 슬롭'(AI가 만든 티). 코딩 에이전트가 만든 화면에 반복해 나오는 기본값 패턴(보라-파랑 그라데이션, 제목 위 키커·eyebrow, 카드 안 카드, 이모지 아이콘, Inter 글꼴, 지어낸 숫자·후기 등)을 규칙으로 정의한 개념. Impeccable(있는 페이지를 탐지하고 다듬기)과 Hallmark(새 페이지를 지을 때 막기), 문서·코드로만 본 Open Design(자기 생성 루프 안 린트), 검사기 없는 지침인 Anthropic frontend-design 스킬(네 번째 정의, 관리자 화면 A/B)이 각각 무엇을 티로 보고 어떻게 검사하는지, 어떻게 나눠 쓰는지 볼 때 읽는다.
 aliases: ["AI slop", "AI 슬롭", "AI 티", "AI가 만든 티", "slop", "슬롭", "anti-AI-slop", "AI slop detector", "eyebrow", "kicker", "키커", "The Floor", "바닥 규칙", "overused-font", "anti-ai-slop.md"]
 metadata:
   type: concept
@@ -9,8 +9,8 @@ metadata:
   license: none
   tags: [AI×FE, 디자인 QA, 에이전트 스킬]
   status: partly-tried
-  last_verified: 2026-12-01
-  sources: [2026-12-01-impeccable, 2026-12-01-hallmark, 2026-12-01-open-design]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-impeccable, 2026-12-01-hallmark, 2026-12-01-open-design, 2026-12-04-anthropic-skills, 2026-12-04-addyosmani-agent-skills]
 ---
 
 ## Current picture
@@ -23,6 +23,7 @@ metadata:
 - 규칙 검사는 '티'까지만 본다. "분석 제품인데 데이터가 없다"(Impeccable), "섹션 제목이 흔하다"(Hallmark) 같은 지적은 LLM 리뷰(critique, 맥락 없는 서브에이전트 리뷰)에서 나왔다. [source: 2026-12-01-impeccable | as-of: 2026-12-01] [source: 2026-12-01-hallmark | as-of: 2026-12-01]
 - 한국어 주의: Hallmark 테마는 한글을 다루지 않아 375px에서 제목이 단어 중간에서 끊겼고 린트가 잡지 않았다. Impeccable `overused-font`는 Arial·Helvetica까지 걸어서 브랜드 글꼴이 목록에 있으면 예외가 필요하다. [source: 2026-12-01-hallmark | as-of: 2026-12-01] [source: 2026-12-01-impeccable | as-of: 2026-12-01]
 - 세 번째 정의(문서·코드로만): [[open-design]] `craft/anti-ai-slop.md`의 P0 "seven cardinal sins"와 `lint-artifact.ts` 규칙 16개(P0 10, P1 5, P2 1). 자기가 띄운 에이전트의 생성 루프 안에서 결과를 에이전트에게 되돌리고 저장은 막지 않는다. 기본 시스템이 Inter라 Impeccable `overused-font`와 부딪힌다. 세 검사기를 나란히 돌린 적은 없다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
+- 네 번째 정의(검사기 없는 지침): [[anthropic-skills]] frontend-design SKILL.md가 AI 디자인 군집 5개를 든다. 관리자 화면 A/B(1회)에서 스킬 없는 세션의 화면이 군집 (4)·(5)와 겹쳤고(둥근 흰 패널, 알약 칩, 점 달린 배지, monospace 주문번호) frontend-design 세션은 평평한 표에 강조 하나였다. [[impeccable]] 탐지기는 세 화면 모두 1280px·390px에서 0건이라 이 차이를 잡지 못했다. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
 
 다른 섹션: Definitions compared, Detect or prevent, Related.
 
@@ -37,6 +38,9 @@ metadata:
 - 세 번째 정의: [[open-design]] `craft/anti-ai-slop.md`(refero_skill을 고친 것)의 P0 "seven cardinal sins"와 `lint-artifact.ts` 규칙 16개(P0 10: `ai-default-indigo`, `purple-gradient`, `trust-gradient`, `emoji-icon`, `left-accent-card`, `sans-display`, `invented-metric`, `filler-copy`, `scroll-into-view`, `slide-theme-missing`; P1 5: `raw-hex`, `accent-overuse`, `all-caps-no-tracking`, `external-image`, `slide-rhythm`; P2 1: `missing-section-anchor`). 문서·코드로만 봤다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - 겹침: 보라-파랑 그라데이션·이모지 아이콘은 Impeccable·Hallmark·Open Design 모두, 왼쪽 색 막대 카드는 Impeccable(`side-tab`)·Open Design(`left-accent-card`), 지어낸 지표는 Hallmark(46a)·Open Design(`invented-metric`). [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - 어긋남: Impeccable은 Inter를 `overused-font`로 잡는데 [[open-design]] 기본 시스템은 제목·본문 모두 Inter이고, Open Design `sans-display`는 시드가 세리프를 묶었을 때만 Inter 제목을 잡는다. 도구끼리 기준이 다른 것이지 원문끼리 사실이 어긋난 것은 아니다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
+- 네 번째 정의: [[anthropic-skills]] frontend-design SKILL.md의 AI 디자인 군집 5개. (1) 크림 #F4F1EA + 세리프 + 테라코타 #D97757(Anthropic 자신의 Claude 강조색이라 사용자 브리프에서는 티), (2) 검정 + 형광 초록·주홍 하나, (3) 가는 선·각진 모서리 신문형, (4) 같은 둥근 카드·같은 그림자·그라데이션 SaaS 카드 키트, (5) 대문자 eyebrow·가운데점 메타·`WORD — fragment`·#0B0B0B·작은 라벨 monospace·버튼 글자 뒤 `→`. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
+- 겹침: 대문자 eyebrow, 가운데점 메타, 링크 화살표, 제목 속 한 단어 강조는 [[hallmark]] Floor와 같다. frontend-design만 Anthropic 브랜드색을 티로 짚는다. 현재 판은 Inter를 이름으로 대지 않는다(2025-12 첫 판은 "NEVER … Inter, Roboto, Arial, system fonts"). 같은 레포 web-artifacts-builder는 "avoid … Inter font"를 유지한다. 원문끼리 어긋난 것이 아니라 같은 스킬의 판이 바뀐 것이다. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
+- 다섯째로 [[addyosmani-agent-skills]] `frontend-ui-engineering`에도 "AI aesthetic" 피하기 표가 있다(문서, 다른 정의와 나란히 비교하지 않음). [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 
 ## Detect or prevent
 
@@ -50,6 +54,7 @@ metadata:
 - 끼어드는 위치: Open Design은 자기가 띄운 에이전트의 생성 루프 안에서 린트 결과를 에이전트에게 되돌리고 저장은 막지 않는다(`craft/README.md`). 있는 페이지 검사(Impeccable), 새 페이지 짓기(Hallmark)와 세 번째 자리다. 세 검사기를 나란히 돌린 적은 없다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - LLM 비평 비교에 추가: [[open-design]] 기존 프롬프트의 5축 자기 비평(philosophy, hierarchy, execution, specificity, restraint 1~5점, 3 미만이면 고침)과 Design Jury(한 세션 안 다섯 역할, 8.0/10, 최대 3라운드, 문서 기준). [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - (아이디어) Open Design `lint-artifact.ts`(16개), Impeccable 탐지기(62개), Hallmark `sloplint`(105개)를 같은 HTML에 돌려 정의가 어디서 겹치고 갈리는지 숫자로 본다. `lint-artifact.ts`는 데몬 안 모듈이라 따로 부르는 법부터 찾아야 한다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
+- 규칙 탐지기는 관리자 표 화면에서 할 일이 적었다: [[anthropic-skills]] frontend-design A/B의 세 화면(원본·스킬·스킬 없음)에 Impeccable `detect`(4.12.1)를 1280px·390px로 돌려 모두 0건. 두 디자인 세션 모두 390px에서 페이지가 가로로 밀렸고(scrollWidth 684, 573) 탐지기도 세션도 잡지 못했다. 새 페이지(랜딩)에서 frontend-design과 Hallmark·Impeccable을 나란히 돌리지는 않았다. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
 
 ## Related
 
@@ -59,3 +64,4 @@ metadata:
 - [[code-review]] — LLM 리뷰와 결정적 검사기를 함께 쓰는 디자인 리뷰.
 - [[cautions]] — Impeccable 텔레메트리·live 모드, Hallmark 홈 폴더 설치·Chrome 경로 주의점.
 - [[open-design]] — 생성 루프 안 'AI 티' 린트 16개와 5축 자기 비평(문서·코드로만).
+- [[anthropic-skills]] — 검사기 없는 지침 frontend-design(군집 5개, Anthropic 브랜드색), 관리자 화면 A/B.

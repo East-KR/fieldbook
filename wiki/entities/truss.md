@@ -117,4 +117,4 @@ metadata:
 - [[agents-md]] — 레포 루트에 `AGENTS.md`가 있다. [source: 2026-12-01-truss | as-of: 2026-12-01]
 - [[formal-verification]] — 아직 없는 노드. 계약·증명 기반 검증 개념. [source: 2026-12-01-truss | as-of: 2026-12-01]
 - [[code-review]], [[legacy-modernization]] [source: 2026-12-01-truss | as-of: 2026-12-01]
-- [[cautions-low]] 128·129번 — 약한 계약은 틀린 구현도 통과, 검증 보고서의 전제(`premises`).
+- [[cautions-low]] 137·138번 — 약한 계약은 틀린 구현도 통과, 검증 보고서의 전제(`premises`).

@@ -142,4 +142,4 @@ metadata:
 - [[archify]] — README 비교표에 함께 나오는 다이어그램 도구. [source: 2026-12-01-floorplan | as-of: 2026-12-01]
 - [[modern-web-guidance]] — 같은 레거시 샘플을 처음 만든 글의 도구. [source: 2026-12-01-floorplan | as-of: 2026-12-01]
 - [[plugin-format]] — 같은 스킬을 Claude Code·Codex 플러그인으로 내는 형식.
-- [[cautions-low]] 127·133·135·141·173번 — Health 빈칸, 시작 때 CLI 탐지와 Ask, `allowed-tools` 미리 허용, 대기자 명단 이메일, `/graph.json` 경로.
+- [[cautions-low]] 136·142·144·150·182번 — Health 빈칸, 시작 때 CLI 탐지와 Ask, `allowed-tools` 미리 허용, 대기자 명단 이메일, `/graph.json` 경로.

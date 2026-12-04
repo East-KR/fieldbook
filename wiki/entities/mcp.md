@@ -214,8 +214,8 @@ metadata:
 - [[agentshield]]는 MCP env의 하드코딩 비밀값(critical), `npx -y`(medium), 버전 없는 패키지(medium)를 잡았다. `@latest`(`postgres-mcp-server@latest`)는 지적하지 않았고, `--fix`로 토큰을 `${GITHUB_PERSONAL_ACCESS_TOKEN}` 참조로 바꾸자 `MCP server "github" forwards host secret`(medium)이 새로 나왔다(환경변수 참조여도 서드파티 서버 프로세스에 넘어간다). [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - (추정) npm 문서에 따르면 표준 입력이 TTY가 아니면 `npx`는 `--yes`로 간주하므로, 에이전트가 띄우는 MCP 서버에서는 `-y` 제거 효과가 작을 수 있다. 확인하지 않았다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
 
-- CONFLICT(README 대 코드, 같은 원문 안): [[open-design]] README(2026-12-01-open-design, 2026-12-01)는 MCP 보안 모델을 "Read-only by default"라 하고, 커밋 829d4c6의 `mcp.ts`는 쓰기 도구 10개(`write_file`, `delete_file`, `delete_project`, `start_run` 등)를 조건 없이 `tools/list`에 낸다. 도구 정의 위 주석 "Every tool here is a read …"는 예전 내용으로 보인다(추정). Claude Code 쪽 권한을 읽기 위주로 묶는다([[cautions-medium]] 47번). [source: 2026-12-01-open-design | as-of: 2026-12-01]
-- [[openagents]] `tunnel_expose`는 `cloudflared tunnel --url http://localhost:<port>`로 로컬 포트를 공개 URL에 연다. execute 모드 허용 도구에 들어 있다(코드, [[cautions-medium]] 48번). [source: 2026-12-01-openagents | as-of: 2026-12-01]
+- CONFLICT(README 대 코드, 같은 원문 안): [[open-design]] README(2026-12-01-open-design, 2026-12-01)는 MCP 보안 모델을 "Read-only by default"라 하고, 커밋 829d4c6의 `mcp.ts`는 쓰기 도구 10개(`write_file`, `delete_file`, `delete_project`, `start_run` 등)를 조건 없이 `tools/list`에 낸다. 도구 정의 위 주석 "Every tool here is a read …"는 예전 내용으로 보인다(추정). Claude Code 쪽 권한을 읽기 위주로 묶는다([[cautions-medium]] 48번). [source: 2026-12-01-open-design | as-of: 2026-12-01]
+- [[openagents]] `tunnel_expose`는 `cloudflared tunnel --url http://localhost:<port>`로 로컬 포트를 공개 URL에 연다. execute 모드 허용 도구에 들어 있다(코드, [[cautions-medium]] 49번). [source: 2026-12-01-openagents | as-of: 2026-12-01]
 
 플래그와 환경변수로 막는 방법은 [[cautions]]에 순위대로 있다.
 

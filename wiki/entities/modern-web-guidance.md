@@ -9,8 +9,8 @@ metadata:
   license: Apache-2.0
   tags: [AI×FE, 에이전트 스킬, 레거시 현대화]
   status: partly-tried
-  last_verified: 2026-12-01
-  sources: [2026-12-01-modern-web-guidance-src, 2026-12-01-ponytail, 2026-12-01-knowledge-work-plugins]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-modern-web-guidance-src, 2026-12-01-ponytail, 2026-12-01-knowledge-work-plugins, 2026-12-04-addyosmani-agent-skills]
 ---
 
 ## Current picture
@@ -156,6 +156,7 @@ npx -y modern-web-guidance@latest legacy-scan .
 - 다른 글에서 본 것: [[ponytail]] 비교의 두 세션(규칙 있음·없음) 모두 확인 모달을 네이티브 `<dialog>` + `showModal()`로 만들었고, dialog 가이드가 하지 말라는 직접 만든 `role="dialog"`·포커스 트랩·Esc 핸들러는 쓰지 않았다. 바깥 클릭 닫기는 둘 다 "요청에 없어서" 뺐으니 필요하면 가이드의 `closedby="any"`가 답이다. [source: 2026-12-01-ponytail | as-of: 2026-12-01]
 - 다른 글에서 본 것: headless Chromium에서 네이티브 모달 안 Tab은 마지막 버튼 다음 페이지 밖(브라우저 UI)으로 나갔다가 돌아왔고 페이지의 다른 요소로는 가지 않았다. 확인 버튼으로 트리거 행이 사라지면 닫힌 뒤 포커스가 `<body>`로 떨어졌다. [[ponytail]] 원문. [source: 2026-12-01-ponytail | as-of: 2026-12-01]
 - (아이디어) 무엇을 쓸지는 [[ponytail]](사내 컴포넌트 → 플랫폼 기능 → 설치된 의존성 순서), 네이티브 기능을 어떻게 쓸지는 이 가이드에 맡기는 조합. [source: 2026-12-01-ponytail | as-of: 2026-12-01]
+- 다른 글에서 본 것: [[addyosmani-agent-skills]] `frontend-ui-engineering`의 포커스 관리 예시는 `<dialog open={isOpen}>`에 "Trap focus inside dialog when open" 주석을 단다. headless 확인: `matches(':modal') | False`, 배경 버튼이 눌리고, Tab이 배경으로 나가고, Esc 뒤에도 열려 있다. 실제 세션은 예시를 베끼지 않고 `showModal()`을 썼다. dialog를 어떻게 쓸지는 이 가이드 쪽 기준이 맞다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 
 ## Related
 
@@ -173,3 +174,4 @@ npx -y modern-web-guidance@latest legacy-scan .
 - [[knowledge-work-plugins]] — `marketplace.json`에 외부 플러그인으로 올라 있다(`"source": "url"`, `https://github.com/GoogleChrome/modern-web-guidance.git`, sha `b31dc0a43ff5d19bcf386a3476a216f3b39a6f55`). [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
 - [[cautions]] — 텔레메트리 기본 켜짐과 임시 파일 주의점 순위.
 - [[2026-12-01-modern-web-guidance-src]] — 원문 글.
+- [[addyosmani-agent-skills]] — 스킬 예시의 `<dialog open>`은 모달이 아니었다(headless 확인). 무엇을 넣을지는 그 스킬, 네이티브 기능을 어떻게 쓸지는 이 가이드.

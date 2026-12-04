@@ -21,7 +21,7 @@ metadata:
 - 핵심 수치: ★ 21,782, crates.io `gpui-kit` 0.12.0, 고정한 GPUI 스냅샷 `gpui-pre` `=0.3.15`, 컴포넌트 문서 페이지 80개, 테마 파일 21개·변형 36개(라이트 11). [source: 2026-12-01-gpui | as-of: 2026-12-01]
 - 가장 중요한 주의점: 문서에 따르면 WASM 지원은 "showcase-only"(컴포넌트 시연용)이고 전체 앱의 웹 배포는 검증되지 않았다. 웹 빌드는 `<canvas>` 한 장에 그려 DOM이 없다. 접근성은 비교 문서에서 스스로 Partial로 표시한다. [source: 2026-12-01-gpui | as-of: 2026-12-01]
 - [[gpui-ce]]와 서로 참조하지 않는다(양쪽 레포 grep 0건). 백엔드는 업스트림 스냅샷 `gpui-pre`(기본) 또는 Longbridge의 GPUI Fast(`gpui-fast` 기능)만 고를 수 있다. [source: 2026-12-01-gpui | as-of: 2026-12-01]
-- 주의점은 모두 low다: [[cautions-low]] 179·194·201번(스킬·플러그인 설치, 네이티브 창과 하드코딩된 아이콘 엔드포인트, 전역 `cargo install`, 문서로만). [source: 2026-12-01-gpui | as-of: 2026-12-01]
+- 주의점은 모두 low다: [[cautions-low]] 188·203·210번(스킬·플러그인 설치, 네이티브 창과 하드코딩된 아이콘 엔드포인트, 전역 `cargo install`, 문서로만). [source: 2026-12-01-gpui | as-of: 2026-12-01]
 
 다른 섹션: What it is, How to run (docs, not run), Element model for React developers, Styling vs Tailwind, Components, Theming, WebAssembly, Testing and accessibility, gpui-shell, Limits and gotchas, Security and privacy, Use cases, Related.
 
@@ -119,4 +119,4 @@ metadata:
 ## Related
 
 - [[gpui]] (기반 프레임워크), [[gpui-ce]] (같은 뿌리의 커뮤니티 포크), [[design-systems]], [[agent-skills]], [[claude-code]], [[legacy-modernization]].
-- [[cautions-low]] 179·194·201번(스킬·플러그인 설치, 네이티브 창과 하드코딩된 아이콘 엔드포인트, 전역 `cargo install`). 모두 문서로만 확인.
+- [[cautions-low]] 188·203·210번(스킬·플러그인 설치, 네이티브 창과 하드코딩된 아이콘 엔드포인트, 전역 `cargo install`). 모두 문서로만 확인.

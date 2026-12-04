@@ -77,3 +77,18 @@
 ## 확인 못 함
 
 - news.hada.io topic 34621: GeekNews가 자동 접근을 막아 어떤 레포인지 확인하지 못함
+
+## 스킬 묶음 (2026-12-04 정리, 31개 중 이미 쓴 글 없음)
+
+개발·FE·검증에 쓰는 유명 에이전트 스킬. 공통 예제 앱과 기준선은 work/_skills-bench (ponytail 글과 같은 order-admin 앱, task1·task2).
+
+| 묶음 | 레포 |
+| --- | --- |
+| 1 | mattpocock/skills, obra/superpowers, multica-ai/andrej-karpathy-skills, addyosmani/agent-skills, garrytan/gstack, anthropics/skills |
+| 2 | anthropics/claude-plugins-official, vercel-labs/agent-skills, Leonxlnx/taste-skill, nextlevelbuilder/ui-ux-pro-max-skill, emilkowalski/skills, shadcn-ui/ui 스킬 |
+| 3 | vercel/next.js skills, antfu/skills, vuejs-ai/skills, angular/skills, TanStack/intent, expo/skills |
+| 4 | microsoft/playwright-cli, vercel-labs/agent-browser, SawyerHood/dev-browser, lackeyjb/playwright-skill, millionco/react-doctor, NVIDIA/SkillSpector |
+| 5 | trailofbits/skills, JuliusBrussee/caveman, OthmanAdi/planning-with-files, ayghri/i-have-adhd, muratcankoylan/Agent-Skills-for-Context-Engineering, vercel-labs/skills |
+| 6 | openai/skills |
+
+제외: addyosmani/web-quality-skills(2026-08-24), greensock/gsap-skills(2026-07-29), vercel-labs/next-skills(2026-09-16, next.js 레포로 옮김), ComposioHQ/awesome-claude-skills(2026-09-18) — 3개월 넘게 업데이트 없음. 마케팅·과학·영상·글쓰기·리서치·Google Cloud 전용 스킬은 범위 밖. awesome 목록은 출처로만.

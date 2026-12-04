@@ -9,8 +9,8 @@ metadata:
   license: none
   tags: [에이전트 스킬, 플러그인, Claude Code]
   status: partly-tried
-  last_verified: 2026-12-02
-  sources: [2026-12-01-knowledge-work-plugins, 2026-12-01-floorplan, 2026-12-01-ecc, 2026-12-01-elephant-goldfish-model, 2026-12-02-skills-over-mcp]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-knowledge-work-plugins, 2026-12-01-floorplan, 2026-12-01-ecc, 2026-12-01-elephant-goldfish-model, 2026-12-02-skills-over-mcp, 2026-12-04-anthropic-skills, 2026-12-04-karpathy-skills, 2026-12-04-mattpocock-skills, 2026-12-04-superpowers, 2026-12-04-addyosmani-agent-skills, 2026-12-04-gstack]
 ---
 
 ## Current picture
@@ -21,8 +21,10 @@ metadata:
 - 같은 스킬을 Codex 플러그인으로도 낸다: [[floorplan]](`.codex-plugin/`, `.agents/plugins/marketplace.json`), [[elephant-goldfish-model]](`codex plugin add egm@egm`, Antigravity `agy plugin install`). [source: 2026-12-01-floorplan | as-of: 2026-12-01] [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
 - 크기 편차가 크다: 스킬 하나짜리([[floorplan]], 스킬 폴더 2.9MB, 의존성 0), 마크다운만([[elephant-goldfish-model]], 스킬 8·페르소나 10·문서 기준 5), 역할 플러그인([[knowledge-work-plugins]] sales 원격 MCP 23개, small-business 35개, Always-on ~8,847 토큰), 하네스 묶음([[ecc]] `ecc@ecc`, 스킬 328·에이전트 72·명령 99·훅 28). [source: 2026-12-01-floorplan | as-of: 2026-12-01] [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01] [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01] [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - 스킬 머리말이 동작을 나눈다: `argument-hint`(사람이 `/플러그인:스킬`로 부름), `user-invocable: false`(Claude가 참고하는 배경 지식), `allowed-tools`(자기 스크립트를 확인 없이 실행), `disable-model-invocation: true`(사람만 부름). [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01] [source: 2026-12-01-floorplan | as-of: 2026-12-01] [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
-- 가장 중요한 주의점: 플러그인 하나가 원격 MCP 서버 수십 개나 훅 수십 개를 들여올 수 있다. 켜기 전에 `validate`의 `Hosts:` 줄과 훅 목록을 보고, 프로필 대신 필요한 스킬만 고른다([[cautions]]의 큰 하네스 판단 패턴, [[cautions-medium]] 50·96번). [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01] [source: 2026-12-01-ecc | as-of: 2026-12-01]
+- 가장 중요한 주의점: 플러그인 하나가 원격 MCP 서버 수십 개나 훅 수십 개를 들여올 수 있다. 켜기 전에 `validate`의 `Hosts:` 줄과 훅 목록을 보고, 프로필 대신 필요한 스킬만 고른다([[cautions]]의 큰 하네스 판단 패턴, [[cautions-medium]] 51·97번). [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01] [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - 플러그인과 Skills over MCP의 경계: 플러그인은 스킬·훅·서브에이전트·`.mcp.json`을 설치 묶음으로 내고, Skills over MCP는 서버가 자기 사용법 스킬만 같이 낸다(훅·권한 필드는 오지 않음, Claude Code는 서버 스킬의 `hooks`·`allowed-tools`를 무시, 문서). MCP Skills WG 헌장은 "Plugin/bundle packaging"을 범위 밖으로 둔다. 훅이 핵심인 도구는 플러그인이 계속 필요하다. [[skills-over-mcp]] [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
+- 2026-12-04 스킬 묶음: 레포 하나를 마켓 하나의 여러 플러그인으로 나누는 예([[anthropic-skills]] `"source": "./"`, `"strict": false`, 플러그인 5개), 스킬 한 줄짜리 플러그인([[karpathy-skills]]), 훅을 일부러 안 거는 플러그인([[addyosmani-agent-skills]], Codex 쪽 [[superpowers]] `"hooks": {}`)이 더해졌다. skills CLI로 스킬만 복사하면 훅·명령·페르소나·부트스트랩이 빠지고, [[gstack]]처럼 스킬이 설치 경로의 도구를 부르면 아예 동작하지 않는다. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04] [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04] [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-superpowers | as-of: 2026-12-04] [source: 2026-12-04-gstack | as-of: 2026-12-04]
+
 다른 섹션: Manifest and layout, Skill frontmatter, Measuring without installing, Codex and other hosts, What a plugin can't ship, Plugins and Skills over MCP, Security, Related.
 
 ## Manifest and layout
@@ -33,6 +35,9 @@ metadata:
 - `.mcp.json` 원격 서버: 22개 합계 http 185 + stdio 1. `"url": ""`인 서버는 이름이 커넥터 디렉터리 항목과 같으면 연결되고, `oauth`(`clientId`, `callbackPort`)는 Slack에만 있다([[mcp]]). [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
 - 예제 팀 플러그인(해 봄): `fe-team-marketplace/.claude-plugin/marketplace.json` + `plugins/fe-team/`(plugin.json, `.mcp.json`에 stdio [[chrome-devtools-mcp]], 명령형 `screen-compare`와 `user-invocable: false` `component-rules` 스킬)이 `validate`를 통과했고 Always-on ~93 토큰이었다. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
 - 스크립트를 품은 플러그인: [[floorplan]]은 SKILL.md 27KB + references 4개 + 의존성 없는 Node 스크립트 8개, 훅·MCP 서버 없음. [[ecc]] 훅 28개는 모두 `node -e` 인라인 부트스트랩으로 설치 위치를 찾아 `scripts/hooks/`를 부른다. [source: 2026-12-01-floorplan | as-of: 2026-12-01] [source: 2026-12-01-ecc | as-of: 2026-12-01]
+- 레포 하나를 여러 플러그인으로: [[anthropic-skills]] `marketplace.json`은 플러그인 항목마다 `"source": "./"`, `"strict": false`, `skills: ["./skills/xlsx", …]`로 같은 레포의 스킬을 나눠 담는다(`document-skills` 4, `example-skills` 12, `claude-api`·`academy-guide`·`discernment-nudge` 각 1). [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
+- 스킬 한 줄짜리 플러그인: [[karpathy-skills]] `plugin.json`은 `"skills": ["./skills/karpathy-guidelines"]`뿐이라 플러그인 설치가 스킬 설치와 같다. [[mattpocock-skills]] `.claude-plugin/plugin.json`에는 승격된 27개만 들어가고 `misc/`·`in-progress/`는 빠진다. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04] [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04]
+- 훅을 일부러 안 거는 매니페스트: [[superpowers]] `.codex-plugin/plugin.json`의 `"hooks": {}`는 `hooks/hooks.json` 자동 탐색을 막는 빈 객체다(필드가 없거나 `[]`면 다시 자동 탐색). [[addyosmani-agent-skills]] `hooks/session-start.sh`는 주석 "Not wired by the plugin"대로 매니페스트에 연결돼 있지 않다. [source: 2026-12-04-superpowers | as-of: 2026-12-04] [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 
 ## Skill frontmatter
 
@@ -40,6 +45,8 @@ metadata:
 - [[floorplan]] SKILL.md `allowed-tools`는 자기 스크립트 8개(`node ${CLAUDE_SKILL_DIR}/scripts/<name>.mjs *`)를 확인 없이 실행하도록 미리 허용한다. [source: 2026-12-01-floorplan | as-of: 2026-12-01]
 - [[elephant-goldfish-model]] 스킬 8개는 모두 `disable-model-invocation: true`다. 문서에 따르면 Claude Code의 Skill 도구가 이런 스킬을 거부해서 하위 스킬은 SKILL.md를 읽고 같은 대화에서 따르게 한다. [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
 - 서브에이전트 어댑터 머리말: EGM `.claude-plugin/agents/`는 `tools: [Read, Grep, Glob]`, `model: inherit`, `omitClaudeMd: true`(문서상 Claude Code 2.1.271 이상)를 쓴다. [[ecc]] 에이전트 72개는 모두 `tools`와 `model`을 적었다. [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01] [source: 2026-12-01-ecc | as-of: 2026-12-01]
+- 이식 가능한 앞머리 키는 `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`다(Claude Code 문서, [[anthropic-skills]] skill-creator `quick_validate.py`의 `ALLOWED_PROPERTIES`). API·claude.ai는 이름에 `anthropic`/`claude`를 막고 설명을 1,024자로 제한한다. 위의 `argument-hint`, `user-invocable`, `disable-model-invocation`은 이 목록 밖의 Claude Code 키다. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
+- [[mattpocock-skills]] user-invoked 스킬 16개는 `disable-model-invocation: true`와 Codex `agents/openai.yaml`의 `policy.allow_implicit_invocation: false`를 함께 쓴다. user-invoked 스킬은 model-invoked 스킬만 Skill 도구로 부를 수 있어 `grill-me`(157바이트)는 `Call the Skill tool with "grilling".` 한 줄이다. [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04]
 
 ## Measuring without installing
 
@@ -65,6 +72,7 @@ metadata:
 - [[ecc]] 문서에 따르면 플러그인은 스킬·에이전트·명령·훅을 넣지만 규칙은 배포하지 못해 `rules/common`과 쓰는 언어 하나를 `~/.claude/rules/ecc/`에 직접 복사하라고 한다. 같은 하네스에 플러그인과 수동 설치를 겹치면 훅이 두 번 돌 수 있다고도 적는다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - [[elephant-goldfish-model]] 문서에 따르면 스킬만 복사하는 설치는 실행 중 `agents/`·`resources/`를 못 읽어 깨진다. [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
 - 플러그인 루트의 `CLAUDE.md`는 로드되지 않으니 스킬로 옮기라고 `validate`가 권한다([[agents-md]]). [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+- 반대로 skills CLI가 플러그인을 다 옮기지 못한다: [[superpowers]]는 부트스트랩 훅, [[addyosmani-agent-skills]]는 명령 10개·리뷰 페르소나 5개·훅이 빠지고, [[gstack]]은 `--list`가 라우터 하나만 찾는다(`Found 1 skill`, 본문이 설치 경로의 `bin/` 도구 216개를 부름). [[ponytail]]에 이어 "스킬만 복사 ≠ 플러그인" 사례다. [source: 2026-12-04-superpowers | as-of: 2026-12-04] [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-gstack | as-of: 2026-12-04]
 
 ## Plugins and Skills over MCP
 
@@ -75,10 +83,10 @@ metadata:
 
 ## Security
 
-- 역할 플러그인 하나가 원격 MCP 서버를 수십 개 등록하고, 문서에 따르면 영업 스킬은 메일 발송·CRM 수정을 커넥터의 allow·ask·block 설정에 맡긴다. 순위는 [[cautions-medium]] 50번. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
-- (추정) `allowed-tools`로 미리 허용한 스크립트는 플러그인 업데이트로 바뀌어도 확인 없이 돈다. 업데이트 전 체크섬으로 확인한다([[cautions-low]] 135번). [source: 2026-12-01-floorplan | as-of: 2026-12-01]
-- 하네스 묶음의 프로필 설치는 `~/.claude`에 파일 수백 개와 `settings.json` 훅 28개를 넣는다(dry-run, [[cautions-medium]] 96번). 설정 정적 검사기 [[agentshield]]의 등급만으로는 안전을 판단하지 못한다([[cautions-medium]] 56번). [source: 2026-12-01-ecc | as-of: 2026-12-01]
-- 마크다운만 든 플러그인도 리뷰어 격리는 호스트 설정에 달려 있다: 어댑터 없이 일반 서브에이전트로 돌리면 프로젝트 지침 파일이 들어가고 쓰기 도구가 막히지 않았다([[cautions-medium]] 51번). [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
+- 역할 플러그인 하나가 원격 MCP 서버를 수십 개 등록하고, 문서에 따르면 영업 스킬은 메일 발송·CRM 수정을 커넥터의 allow·ask·block 설정에 맡긴다. 순위는 [[cautions-medium]] 51번. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+- (추정) `allowed-tools`로 미리 허용한 스크립트는 플러그인 업데이트로 바뀌어도 확인 없이 돈다. 업데이트 전 체크섬으로 확인한다([[cautions-low]] 144번). [source: 2026-12-01-floorplan | as-of: 2026-12-01]
+- 하네스 묶음의 프로필 설치는 `~/.claude`에 파일 수백 개와 `settings.json` 훅 28개를 넣는다(dry-run, [[cautions-medium]] 97번). 설정 정적 검사기 [[agentshield]]의 등급만으로는 안전을 판단하지 못한다([[cautions-medium]] 57번). [source: 2026-12-01-ecc | as-of: 2026-12-01]
+- 마크다운만 든 플러그인도 리뷰어 격리는 호스트 설정에 달려 있다: 어댑터 없이 일반 서브에이전트로 돌리면 프로젝트 지침 파일이 들어가고 쓰기 도구가 막히지 않았다([[cautions-medium]] 52번). [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
 
 ## Related
 
@@ -93,3 +101,4 @@ metadata:
 - [[mcp]] — 플러그인의 `.mcp.json`이 등록하는 서버.
 - [[cautions]] — 큰 하네스를 깔기 전에 판단하는 패턴.
 - [[skills-over-mcp]] — 서버가 스킬만 같이 보내는 이웃 경로, 훅·권한 필드는 오지 않음.
+- [[anthropic-skills]], [[karpathy-skills]], [[mattpocock-skills]], [[superpowers]], [[addyosmani-agent-skills]], [[gstack]] — 2026-12-04 스킬 묶음의 마켓·매니페스트·머리말과 skills CLI로 빠지는 것.

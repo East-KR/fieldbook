@@ -1,6 +1,6 @@
 ---
 name: agents-md
-description: AGENTS.md. 저장소에 두는 코딩 에이전트용 지침 파일. 도구가 AGENTS.md를 자동으로 쓰거나 고치는 동작(Astryx init의 마커 블록과 GEMINI.md·CLAUDE.md 처리, Next.js dev 서버의 재작성, Mastra 템플릿의 "학습 데이터 대신 설치된 문서를 읽어라" 지침), 규칙 파일만 읽는 에이전트용 축약판(Ponytail), 전역 규칙 파일에 스킬 설정 줄을 쓰게 하는 경우(archify), 지난 세션 실패를 지침 파일에 쓰는 명령(headroom learn), 역할 파일에서 규칙만 옮겨 쓰는 아이디어(agency-agents)를 확인할 때 읽는다.
+description: AGENTS.md. 저장소에 두는 코딩 에이전트용 지침 파일. 도구가 AGENTS.md를 자동으로 쓰거나 고치는 동작(Astryx init의 마커 블록과 GEMINI.md·CLAUDE.md 처리, Next.js dev 서버의 재작성, Mastra 템플릿의 "학습 데이터 대신 설치된 문서를 읽어라" 지침), 규칙 파일만 읽는 에이전트용 축약판(Ponytail), 전역 규칙 파일에 스킬 설정 줄을 쓰게 하는 경우(archify), 지난 세션 실패를 지침 파일에 쓰는 명령(headroom learn), 역할 파일에서 규칙만 옮겨 쓰는 아이디어(agency-agents)를 확인할 때 읽는다. 규칙 네 개짜리 `CLAUDE.md` 템플릿을 그대로 붙인 세션이 모호한 과제에서 어떻게 달라졌는지(karpathy-skills), 같은 규칙을 `CLAUDE.md`·SKILL.md·Cursor 규칙 세 벌로 배포하는 경우, 영어 규칙 파일과 한국어 답장 언어도 볼 때 읽는다.
 aliases: ["AGENTS.md", "agents.md", "에이전트 지침 파일", "GEMINI.md", "CLAUDE.md", ".claude/CLAUDE.md", "ASTRYX:START", "ASTRYX:END", "agentRules", "@AGENTS.md", "~/.claude/CLAUDE.md", "~/.codex/AGENTS.md", "전역 규칙 파일", "CLAUDE.local.md", "headroom learn"]
 metadata:
   type: concept
@@ -9,8 +9,8 @@ metadata:
   license: none
   tags: [AI×FE, 에이전트 스킬]
   status: partly-tried
-  last_verified: 2026-12-02
-  sources: [2026-12-01-astryx, 2026-12-01-a2ui, 2026-12-01-mastra, 2026-12-01-ponytail, 2026-12-01-archify, 2026-12-01-headroom, 2026-12-01-agency-agents, 2026-12-01-truss, 2026-12-01-floorplan, 2026-12-01-knowledge-work-plugins, 2026-12-01-elephant-goldfish-model, 2026-12-01-distilly, 2026-12-01-thinkrail, 2026-12-02-nvdriver]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-astryx, 2026-12-01-a2ui, 2026-12-01-mastra, 2026-12-01-ponytail, 2026-12-01-archify, 2026-12-01-headroom, 2026-12-01-agency-agents, 2026-12-01-truss, 2026-12-01-floorplan, 2026-12-01-knowledge-work-plugins, 2026-12-01-elephant-goldfish-model, 2026-12-01-distilly, 2026-12-01-thinkrail, 2026-12-02-nvdriver, 2026-12-04-karpathy-skills, 2026-12-04-mattpocock-skills, 2026-12-04-superpowers]
 ---
 
 ## Current picture
@@ -30,6 +30,7 @@ metadata:
 - [[floorplan]]은 첫 지도 뒤 동의하면 `CLAUDE.local.md`의 표시된 구역에 지도 조회 메모를 넣는다(`build.mjs <root> --claude-md`, 실행 안 함). 플러그인 루트의 `CLAUDE.md`는 `claude plugin validate`에 따르면 "not loaded as project context"다([[knowledge-work-plugins]]). [source: 2026-12-01-floorplan | as-of: 2026-12-01] [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
 - 문서로만 본 새 쓰임: [[distilly]] owner 흐름은 3,000자 이하 요약을 사용자 범위 `~/.claude/CLAUDE.md`(OpenClaw는 `USER.md`)의 표지 주석 사이에 넣고(`--dry-run`, 백업, `unlink`), [[thinkrail]] 공식 블로그는 스펙 주도 개발을 `AGENTS.md`에 섹션 하나 넣는 것부터 시작하라고 한다([[spec-driven-development]]). [source: 2026-12-01-distilly | as-of: 2026-12-01] [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 - 하드웨어를 만지는 에이전트용 규칙(문서로만): [[nvdriver]]의 `AGENTS.md`는 "every agent and subagent"에게 주는 규칙으로, 원래 드라이버를 먼저 역공학하고 오프라인 오라클·녹화 재생으로 검증한 뒤에야 실제 GPU에 가라는 7단계 순서, 관찰과 정적 추론을 나누는 증거 종류 표기, 실제 사고 두 건에서 나온 데이터센터 머신 안전 규칙(sysfs로 GPU 리셋 금지, 에이전트가 직접 `reboot` 금지, `/dev/nvidia*`를 여는 명령마다 짧은 `timeout`, 멈추면 비상 재부팅 절차를 사용자에게 알리기만)을 담는다. `CLAUDE.md`는 빌드 파이프라인과 실물 시험 경로를 요약한다. [source: 2026-12-02-nvdriver | as-of: 2026-12-02]
+- 규칙 파일 한 장의 효과(1회): [[karpathy-skills]] `CLAUDE.md`(규칙 네 개, 2,357바이트)를 프로젝트 지침으로 붙인 세션은 모호한 과제("엑셀 파일로 내려받을 수 있게 버튼")에서 새 의존성 없이 구현하고 가정 세 개를 확인받았고, 규칙 없는 세션은 xlsx 라이브러리를 넣었다. 두 세션 모두 구현 전에 묻지는 않았다. 출처인 Karpathy의 X 글(2026-01-26)은 이 실수들이 "CLAUDE.md에 지시를 넣어 고쳐 보려는 몇 번의 간단한 시도에도 불구하고" 일어난다고 썼다. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
 
 다른 섹션: Astryx init, Next.js, Mastra template, Skills that use rule files, Lessons and role files, Hardware and safety rules, Related.
 
@@ -60,6 +61,12 @@ metadata:
 - [[archify]] explainer 모드 전환 줄 `[archify explainer: on-demand]`은 프로젝트 AGENTS.md가 아니라 에이전트 전역 규칙 파일(`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` 등)에 쓰라고 한다. [source: 2026-12-01-archify | as-of: 2026-12-01]
 - [[distilly]] owner 흐름은 3,000자 이하 요약을 `~/.claude/CLAUDE.md`(OpenClaw는 `USER.md`)의 표지 주석 사이에 넣는다. `--dry-run`을 먼저 보여 주고 원 파일을 백업하며 `unlink`로 되돌린다. 사용자 범위 지침 파일이라 모든 프로젝트에 영향을 준다(문서, 실행 안 함). [source: 2026-12-01-distilly | as-of: 2026-12-01]
 - [[thinkrail]] 공식 블로그는 SDD를 `AGENTS.md`에 섹션 하나 넣는 것부터 시작하라고 한다. `importing-a-codebase` 스킬은 `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*`, `GEMINI.md`를 먼저 읽는다. ThinkRail 일반 서브에이전트는 `AGENTS.md`를 정의에서 켤 때만 받는다(문서). [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
+- 별 238,294개(2026-12-04)인 [[karpathy-skills]]는 규칙 네 개짜리 `CLAUDE.md`(2,357바이트) 템플릿이다. README Option B는 `curl -o CLAUDE.md …`로 프로젝트에 넣거나 기존 파일 뒤에 덧붙이라고 한다. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
+- 같은 규칙 본문을 `CLAUDE.md`, `SKILL.md`, Cursor `.mdc` 세 벌로 배포한다([[karpathy-skills]]). 세 파일은 frontmatter와 출처 줄만 다르고 `CURSOR.md`가 함께 고치라고 적는다. 플러그인은 스킬 쪽만 넣는다. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
+- 모호한 과제에서 이 `CLAUDE.md`를 프로젝트 지침으로 붙인 세션은 새 의존성 없이 BOM CSV를 만들고 가정 세 개를 확인받았고, 규칙 없는 세션은 `write-excel-file` 4.1.1을 넣었다(1회). 두 세션 모두 구현 전에 묻지는 않았다. Surgical Changes 규칙대로 안 쓰는 함수 함정은 지우지 않고 알렸다. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
+- (추정) 영어 규칙 파일을 붙인 세션이 한국어 과제에 영어로 답했다. 한국어 팀은 프로젝트 섹션에 답장 언어를 적어 두는 게 좋다. [[anthropic-skills]] frontend-design 세션에서도 같은 일이 있었다(1회). [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04] [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
+- 출처 글: Karpathy의 X 글(2026-01-26)은 이 실수들이 "CLAUDE.md에 지시를 넣어 고쳐 보려는 몇 번의 간단한 시도에도 불구하고" 일어난다고 썼다. 레포는 Karpathy가 만든 것이 아니다([[cautions-low]] 250번). [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
+- 스킬이 지침 파일에 쓰는 경우: [[mattpocock-skills]] `/setup-matt-pocock-skills`는 레포마다 한 번 이슈 트래커·라벨·도메인 문서 위치를 물어 `CLAUDE.md`/`AGENTS.md`의 `## Agent skills` 블록과 `docs/agents/*.md`에 적는다(이번 결과 파일 4개, 93줄). [[superpowers]] 레포의 `AGENTS.md`는 사용자 지침이 아니라 PR을 보내려는 AI 에이전트용 기여 규칙이다(모델·하네스 공개와 사람이 쓴 요약 요구). [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04] [source: 2026-12-04-superpowers | as-of: 2026-12-04]
 
 ## Lessons and role files
 
@@ -94,3 +101,5 @@ metadata:
 - [[distilly]] — owner 요약을 `~/.claude/CLAUDE.md`에, 팀 기준을 지침 파일로 두는 대안.
 - [[thinkrail]], [[spec-driven-development]] — `AGENTS.md`의 SDD 섹션과 스펙 그래프.
 - [[nvdriver]] — 하드웨어를 만지는 에이전트용 `AGENTS.md`: 역공학 우선 7단계, 증거 종류 구분, 실제 사고에서 나온 머신 안전 규칙(문서로만).
+- [[karpathy-skills]] — 규칙 네 개짜리 `CLAUDE.md` 템플릿, 같은 본문의 스킬·Cursor 규칙, 모호한 과제 A/B.
+- [[mattpocock-skills]] — setup 스킬이 `CLAUDE.md`/`AGENTS.md`에 `## Agent skills` 블록을 쓴다.
