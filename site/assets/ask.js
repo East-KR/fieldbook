@@ -235,26 +235,63 @@
     ["한눈에 정리해 줘요", "어떻게 동작해요?", "설치 전에 조심할 점은요?", "숫자로 보면 어때요?"].forEach((q) => { const b = el("button", "", q); b.type = "button"; b.addEventListener("click", () => ask(q)); chips.append(b); });
     add(chips);
   }
+  // 흘러오는 JSON에서 "text" 값만 미리 꺼내 보여 준다(끝나면 서버가 정리한 답으로 바꾼다).
+  function partialText(raw) {
+    const m = raw.match(/^\s*\{\s*"text"\s*:\s*"((?:[^"\\]|\\.)*)/);
+    if (!m) return "";
+    let body = m[1].replace(/\\u[0-9a-fA-F]{0,3}$/, "").replace(/\\$/, "");
+    try { return JSON.parse('"' + body + '"'); } catch { return ""; }
+  }
   async function send(question, a) {
     const r = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ slug, question, pass, token, history: history.slice(-3) }) });
-    const j = await r.json().catch(() => ({}));
-    if (j.pass) { pass = j.pass; try { sessionStorage.setItem("fb-ask-pass", pass); } catch {} }
-    if (j.error === "captcha" && !a.dataset.retried) {
-      a.dataset.retried = "1";
-      a.textContent = "사람인지 한 번만 확인할게요. 아래 확인이 끝나면 바로 답해 드려요.";
-      token = await needCaptcha();
-      a.textContent = "글을 읽고 있어요…";
-      return send(question, a);
+    const savePass = (p) => { if (p) { pass = p; try { sessionStorage.setItem("fb-ask-pass", pass); } catch {} } };
+    const showErr = (code, detail) => { a.className = "fb-a err"; a.textContent = (ERR[code] || "답을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.") + (detail ? "\n(" + detail + ")" : ""); };
+    if (!(r.headers.get("content-type") || "").includes("text/event-stream")) {
+      const j = await r.json().catch(() => ({}));
+      savePass(j.pass);
+      if (j.error === "captcha" && !a.dataset.retried) {
+        a.dataset.retried = "1";
+        a.textContent = "사람인지 한 번만 확인할게요. 아래 확인이 끝나면 바로 답해 드려요.";
+        token = await needCaptcha();
+        a.textContent = "글을 읽고 있어요…";
+        return send(question, a);
+      }
+      token = "";
+      return showErr(j.error, j.detail);
     }
     token = "";
-    if (!r.ok || !j.ok) { a.className = "fb-a err"; a.textContent = (ERR[j.error] || "답을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.") + (j.detail ? "\n(" + j.detail + ")" : ""); return; }
-    a.className = "fb-a";
-    a.textContent = j.answer;
-    history.push({ q: question, a: j.answer });
-    if (j.note) console.warn("ask:", j.note);
-    const ui = renderA2ui(j.a2ui);
-    if (ui) add(ui);
+    const reader = r.body.getReader(), dec = new TextDecoder();
+    let buf = "", raw = "", mode = "json", finished = false, note = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const line = buf.slice(0, i).trim();
+        buf = buf.slice(i + 2);
+        if (!line.startsWith("data:")) continue;
+        let ev;
+        try { ev = JSON.parse(line.slice(5)); } catch { continue; }
+        if (ev.start) { savePass(ev.pass); mode = ev.mode; if (ev.note) { console.warn("ask:", ev.note); note = ev.note; } }
+        else if (ev.d != null) {
+          raw += ev.d;
+          const shown = mode === "plain" ? raw : partialText(raw);
+          if (shown) { a.className = "fb-a"; a.textContent = shown; log.scrollTop = log.scrollHeight; }
+        } else if (ev.done) {
+          finished = true;
+          a.className = "fb-a";
+          a.textContent = ev.answer;
+          history.push({ q: question, a: ev.answer });
+          const ui = renderA2ui(ev.a2ui);
+          if (ui) add(ui);
+          // 그림 형식이 거절돼 글자로만 답했으면 이유를 작게 남긴다(원인 파악용).
+          if (note) add(el("div", "u-text caption", "그림 없이 답했어요: " + note));
+        } else if (ev.error) { finished = true; showErr(ev.error, ev.detail); }
+      }
+    }
+    if (!finished) showErr("upstream", "stream ended early");
   }
   async function ask(question) {
     question = question.trim();
