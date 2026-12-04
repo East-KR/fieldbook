@@ -1,0 +1,8 @@
+각 실험을 1회씩만 했다. 같은 리뷰를 여러 번 돌려 지적 수(a 8, b 10, c 5, d 12)와 "넘침을 놓친다"는 결과가 유지되는지 봐야 한다. [source: 2026-12-04-vercel-agent-skills]
+브라우저·스크린샷을 쓸 수 있는 세션에서 web-design-guidelines 리뷰가 390px 넘침을 잡는지 확인하지 못했다(세션 규칙상 브라우저 금지). [source: 2026-12-04-vercel-agent-skills]
+frontend-design과 web-design-guidelines를 함께 넣은 디자인 세션은 돌리지 않았다. 모양·범위와 세부가 둘 다 나아지는지 확인이 필요하다. [source: 2026-12-04-vercel-agent-skills]
+디자인 세션 프롬프트에 기준선 때 없던 세션 규칙 세 줄이 있었다. 이것이 범위(기능을 더하지 않음)에 영향을 줬는지 분리하지 못했다. [source: 2026-12-04-vercel-agent-skills]
+deploy-to-vercel, vercel-cli-with-tokens, vercel-optimize는 Vercel 계정·토큰·Observability Plus가 필요해 실행하지 않았다. 임시 배포의 실제 만료 시간과 클레임 흐름, optimize 보고서 품질은 계정이 있어야 확인할 수 있다. [source: 2026-12-04-vercel-agent-skills]
+react-view-transitions, composition-patterns, react-native-skills는 맞는 과제를 만들지 않아 돌리지 않았다. 특히 view-transitions의 "맞는 패턴은 전부 구현하라"가 과한 애니메이션을 만드는지 볼 만하다. [source: 2026-12-04-vercel-agent-skills]
+writing-guidelines가 실행 때 받는 main/command.md가 바뀌었을 때 에이전트 동작이 어떻게 달라지는지(또는 받기 실패 시) 확인하지 않았다. [source: 2026-12-04-vercel-agent-skills]
+실제 Claude Code 런타임에서 스킬 9개가 설치됐을 때 같은 요청에 같은 스킬이 골라지는지 확인하지 않았다(이번은 같은 모델 하위 세션 흉내). [source: 2026-12-04-vercel-agent-skills]

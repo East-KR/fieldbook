@@ -154,4 +154,4 @@ metadata:
 - [[agent-egress]] — 터널, 라우터 LLM, 분석 등 바깥으로 나가는 길. [source: 2026-12-01-openagents | as-of: 2026-12-01]
 - [[agent-orchestration]] — Paperclip·Claude Code 서브에이전트·에이전트 팀과의 비교 표를 옮긴 개념 노드.
 - [[pi-coding-agent]] — 커넥터 레지스트리 27종 중 `pi`.
-- [[cautions]] 4·8번(승인 우회 실행, 작업 폴더 SKILL.md의 토큰), [[cautions-medium]] 33·49·64·106번(페어링 기기 원격 명령, 공개 터널, 호스팅 데이터·분석, 설치 스크립트), [[cautions-low]] 183번(셀프호스팅 기본값). 모두 코드·문서로만 확인.
+- [[cautions]] 4·8번(승인 우회 실행, 작업 폴더 SKILL.md의 토큰), [[cautions-medium]] 34·50·65·107번(페어링 기기 원격 명령, 공개 터널, 호스팅 데이터·분석, 설치 스크립트), [[cautions-low]] 193번(셀프호스팅 기본값). 모두 코드·문서로만 확인.

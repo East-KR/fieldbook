@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, 디자인 QA]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-impeccable, 2026-12-01-elephant-goldfish-model, 2026-12-01-open-design, 2026-12-04-anthropic-skills]
+  sources: [2026-12-01-impeccable, 2026-12-01-elephant-goldfish-model, 2026-12-01-open-design, 2026-12-04-anthropic-skills, 2026-12-04-vercel-agent-skills, 2026-12-04-ui-ux-pro-max, 2026-12-04-taste-skill]
 ---
 
 ## Current picture
@@ -151,3 +151,6 @@ metadata:
 - [[2026-12-01-impeccable]] — 원문 글.
 - [[open-design]] — 같은 'AI 티' 패턴을 생성 루프 안 `lint-artifact`(16개)로 다루는 디자인 앱(문서·코드로만). 기본 시스템이 Inter라 `overused-font`와 부딪히고, DESIGN.md를 앞머리 허용 목록이 아니라 글(DESIGN.md)과 값(tokens.css)으로 나눈다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - [[anthropic-skills]] — frontend-design A/B의 세 화면(원본·스킬·스킬 없음)에 `detect`(4.12.1)를 1280px·390px로 돌려 모두 0건. 관리자 표 화면에서는 탐지기가 차이를 가려내지 못했다([[ai-slop]]). [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
+- [[vercel-agent-skills]] — 같은 관리자 화면에서 탐지기는 0건(anthropic-skills 글), web-design-guidelines LLM 리뷰는 개별 지적 5~12줄. 둘 다 390px 넘침은 놓쳤다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
+- [[ui-ux-pro-max]] — 관리자 과제 두 결과에 탐지기 1280·390px 0건, 스킬이 만든 `--preview` HTML에는 `kicker-above-heading` 등 5건. [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
+- [[taste-skill]] — 이 스킬의 글꼴 목록에 `overused-font`가 거르는 Geist·Fraunces가 있다([[ai-slop]]). [source: 2026-12-04-taste-skill | as-of: 2026-12-04]

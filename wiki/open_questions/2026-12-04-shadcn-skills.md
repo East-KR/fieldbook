@@ -1,0 +1,7 @@
+A/B를 1회씩만 했다. 스킬 없는 세션이 CLI를 쓰지 않은 것이 모델 기본 성향인지 세션 규칙("npm install --ignore-scripts로만") 해석 때문인지 가르려면 규칙 문장을 바꿔 여러 번 돌려야 한다. [source: 2026-12-04-shadcn-skills]
+실제 Claude Code 런타임에서 `!`npx shadcn@latest info --json`` 주입과 `allowed-tools` 자동 허용이 어떻게 보이는지 확인하지 못했다(흉내만 함, claude CLI 실행 금지). [source: 2026-12-04-shadcn-skills]
+shadcn MCP 서버를 에이전트에 등록해 스킬과 함께 쓸 때 도구 선택이 어떻게 달라지는지 보지 않았다(stdio로 도구 목록과 두 호출만 확인). [source: 2026-12-04-shadcn-skills]
+migrate-radix-to-base를 컴포넌트 두 개짜리 예제에서만 돌렸다. changelog의 "36개 25분, 컴포넌트당 약 1만 토큰"을 확인하려면 큰 Radix 프로젝트(메뉴·셀렉트·툴팁 등 포함)가 필요하다. 하위 세션은 컴포넌트별 토큰을 주지 않는다. [source: 2026-12-04-shadcn-skills]
+Base UI 모달에서 Tab 직후 포커스가 모달 밖 span·body로 잠깐 찍히는 것이 실제 보조기술 사용에 영향이 있는지 확인하지 못했다(headless Chromium에서 150ms 뒤에는 갇혀 있었다). [source: 2026-12-04-shadcn-skills]
+SKILL.md 예시 `init --preset base-nova`가 새 프로젝트(`--name`)에서는 통하는지 확인하지 않았다(기존 프로젝트에서는 Invalid preset). [source: 2026-12-04-shadcn-skills]
+DESIGN.md 디자인 시스템 워크플로(design-system.md, showcase-coverage.mjs, evals 6~9번)는 돌리지 않았다. [source: 2026-12-04-shadcn-skills]

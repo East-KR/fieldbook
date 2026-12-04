@@ -1,0 +1,8 @@
+[[emilkowalski-skills]] | implements | [[agent-skills]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-emilkowalski-skills]
+[[emilkowalski-skills]] | integrates-with | [[claude-code]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-emilkowalski-skills]
+[[emilkowalski-skills]] | depends-on | [[playwright]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-emilkowalski-skills]
+[[emilkowalski-skills]] | implements | [[code-review]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-emilkowalski-skills]
+[[emilkowalski-skills]] | complements | [[anthropic-skills]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-emilkowalski-skills]
+[[emilkowalski-skills]] | alternative-to | [[impeccable]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-emilkowalski-skills]
+[[emilkowalski-skills]] | complements | [[ponytail]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-emilkowalski-skills]
+[[emilkowalski-skills]] | integrates-with | [[sonner]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-emilkowalski-skills]

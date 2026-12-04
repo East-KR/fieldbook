@@ -9,8 +9,8 @@ metadata:
   license: Apache-2.0
   tags: [AI, 에이전트 스킬, MCP, Claude Code]
   status: partly-tried
-  last_verified: 2026-12-02
-  sources: [2026-12-02-skills-over-mcp]
+  last_verified: 2026-12-04
+  sources: [2026-12-02-skills-over-mcp, 2026-12-04-shadcn-skills]
 ---
 
 ## Current picture
@@ -23,7 +23,7 @@ metadata:
 - Claude Code(문서 기준, 실행 안 함): 스킬 이름은 `<server>:<skill>`, 기본 auto 모드에서는 분류기가 스킬을 읽지 않고 불러올지 정하고, Manual·`acceptEdits`에서는 창이 뜨며 "Allow this version"은 서버가 스킬 파일을 바꿀 때까지 유효하다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
 - 가장 중요한 주의점: 지침을 쓰는 사람이 서버 운영자가 된다("Servers can change skills at any time"). Claude Code는 서버 스킬의 `allowed-tools`, `hooks` 등 머리말 필드와 `!` 명령을 무시하고, Anthropic 보안 스캔은 claude.ai 디렉터리 커넥터와 스캔을 켠 Enterprise 커스텀 커넥터에만 하며 `claude mcp add`로 붙인 서버는 스캔하지 않는다. 조직은 관리 설정 `disableDirectMcpSkills`로 정한다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
 - CONFLICT(공식 자료끼리, 같은 원문 안): Claude Code 문서·설정 문서·ext-skills 구현 목록(2026-12-02 읽음)은 v2.1.331 이상을 요구한다고 하고, Claude Code CHANGELOG는 "Added skills from MCP servers (beta)"를 2.1.332 항목에 적는다. 이 맥의 Claude Code는 2.1.333이다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
-- 주의점 순위(정리 담당이 2026-12-02에 매김): 서버가 보낸 스킬 지침은 [[cautions-medium]] 35번(문서·실험 서버, 범례상 지시 주입이라 medium), digest 검증이 목록과 같이 바꾼 파일을 통과시키는 것은 36번(관찰)이다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
+- 주의점 순위(정리 담당이 2026-12-02에 매김): 서버가 보낸 스킬 지침은 [[cautions-medium]] 36번(문서·실험 서버, 범례상 지시 주입이라 medium), digest 검증이 목록과 같이 바꾼 파일을 통과시키는 것은 37번(관찰)이다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
 
 다른 섹션: Is this the right concept, Protocol, Observed payloads, How to run, Claude Code behavior, Compared with local skills plugins and tools, Security and trust, Support and conflicts, Fieldbook tools that could ship skills this way, Use cases, Related.
 
@@ -111,6 +111,7 @@ metadata:
 - [[qmd]]는 짧은 부트스트랩 SKILL.md와 `qmd skill show`로, [[rea]]는 머리말 `tool_count`로 스킬과 도구 버전을 각자 맞춰 왔다. Skills over MCP는 이 문제를 프로토콜 한 군데로 모은다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
 - (추정) [[open-design]] `od mcp`의 리소스 `od://skills/<id>/SKILL.md`는 SEP가 말한 "각자 만든 `skill://` 구조"의 예이고, 표준으로 옮기는 건 주소 규칙과 `skills/list`를 더하는 기계적인 일로 보인다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
 - 이미 표준을 따르는 Fieldbook 클론(문서로만 읽음): [[mastra]] 문서(커밋 817595fe)는 `MCPServer`의 `skills` 옵션으로 폴더 스킬을 `skill://`로 낸다고 적고, [[paperclip]] `doc/connections/MCP-SKILLS.md`(커밋 6678554a)는 호스트 구현(보드 검토, 승인을 manifest digest에 묶기, manifest가 바뀌면 다시 검토)을 설명한다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
+- [[shadcn-skills]]는 스킬(`shadcn`, `migrate-radix-to-base`)과 MCP 서버(`npx shadcn@latest mcp`, 레지스트리 도구 7개)를 같은 레포에서 내지만 스킬을 MCP로 보내지 않고 skills CLI로 설치하게 한다. (추정) 스킬 본문이 `` !`npx shadcn@latest info --json` ``과 `allowed-tools`에 기대므로, 그 필드와 `!` 명령을 무시하는 서버 스킬로 옮기면 지금 동작이 빠진다. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
 
 ## Use cases
 
@@ -129,4 +130,4 @@ metadata:
 - [[open-design]], [[mastra]], [[paperclip]] — 비표준 `od://skills`, 표준 서버 옵션, 표준 호스트 구현.
 - [[astryx]], [[rea]], [[diagram-design]], [[fast-anything]], [[agentmemory]], [[qmd]] — 스킬과 MCP 서버를 둘 다 내는 도구.
 - [[pipelock]] — MCP 래퍼. 도구 설명 오염 탐지기가 한국어 문장을 놓친 사례.
-- [[cautions-medium]] — 35번(서버가 보낸 스킬 지침, 문서·실험 서버), 36번(digest 검증은 목록과 같이 바꾼 파일을 통과시킴, 관찰). [[cautions]]의 "승인·점검 단위가 바뀌는 것" 패턴.
+- [[cautions-medium]] — 36번(서버가 보낸 스킬 지침, 문서·실험 서버), 37번(digest 검증은 목록과 같이 바꾼 파일을 통과시킴, 관찰). [[cautions]]의 "승인·점검 단위가 바뀌는 것" 패턴.

@@ -24,7 +24,7 @@ metadata:
 - "gets better every time you use it"은 웹사이트 스펙에 따르면 `/agentic-ide/` 페이지의 positioning test 문구이고, 근거는 living specs, reusable skills, upcoming extensions다. 모델 학습이나 숨은 기억 저장소는 없고 레포·설정의 파일(스펙, 스킬, 확장)과 로컬 Insights가 전부다. [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 - 가장 중요한 주의점: 배포판은 기본 이벤트(`app_started`, `chat_started`, `message_sent` 등)와 오류 보고를 PostHog EU(`eu.i.posthog.com`)로 늘 보내고 끄는 설정이 없다. `--no-analytics`·`THINKRAIL_NO_ANALYTICS`는 추가 데이터만 끄며, 스펙에 따르면 추가 데이터는 첫 실행 창에서 Done 전에 켜진 상태로 저장된다. [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 - 핵심 수치: 스타 8,516, 포크 545, 안정판 v0.5.0(2026-11-27), 클론 9970369(74MB, depth 1, 3.68초). 레포의 `SPEC.md` 129개(module-design 39, submodule-design 90) + 루트 스펙 5개, 합계 3,435,633바이트, 중앙값 13,607바이트, 최대 328,274바이트. CLI 바이너리 darwin-arm64 235,276,352바이트, DMG arm64 66,522,309바이트. [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
-- 엔진과 개념은 노드로 나눴다: [[pi-coding-agent]](pi 설정·패키지), [[spec-driven-development]](Plannotator·EGM과 게이트 위치 비교). 주의점은 [[cautions-medium]] 47·89번, [[cautions-low]] 179번(문서·코드로만). [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
+- 엔진과 개념은 노드로 나눴다: [[pi-coding-agent]](pi 설정·패키지), [[spec-driven-development]](Plannotator·EGM과 게이트 위치 비교). 주의점은 [[cautions-medium]] 48·90번, [[cautions-low]] 189번(문서·코드로만). [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 
 다른 섹션: What it is, Spec graph, Spec task code workflow, Workspaces and isolation, Extensions and skills, Gets better claim, Local data and egress, Comparison, Limits and gotchas, Security and privacy, Use cases, Related.
 
@@ -136,4 +136,4 @@ metadata:
 - [[korean-search]] — 단어 기반 `spec_search`와 한국어.
 - [[cautions]] — 기본 분석, 리뷰 없는 확장, 다른 도구 인증 파일 읽기.
 - [[agent-orchestration]] — 작업마다 git worktree로 나누는 쪽과 다른 오케스트레이터 비교.
-- [[cautions-medium]] 47·89번(확인 없는 확장, 끌 수 없는 기본 분석), [[cautions-low]] 179번(다른 도구 인증 파일 읽기, `~/.zshrc` PATH, `start_workspace`). 모두 문서·코드로만 확인.
+- [[cautions-medium]] 48·90번(확인 없는 확장, 끌 수 없는 기본 분석), [[cautions-low]] 189번(다른 도구 인증 파일 읽기, `~/.zshrc` PATH, `start_workspace`). 모두 문서·코드로만 확인.

@@ -1,0 +1,8 @@
+자유 과제·retheme 모두 1회씩만 돌렸다. 같은 요청을 여러 번 돌려 "추천을 버리고 규칙만 적용"과 +517줄이 유지되는지 봐야 한다. [source: 2026-12-04-ui-ux-pro-max]
+frontend-design과 ui-ux-pro-max를 함께 켠 세션(레포 stack/ 구성)이 기능 덧붙이기를 줄이는지 확인하지 못했다. 같은 과제에 두 스킬 목록을 함께 주는 실행이 필요하다. [source: 2026-12-04-ui-ux-pro-max]
+브라우저를 쓸 수 있는 세션(stack/의 Playwright·Chrome DevTools MCP)이면 390px 가로 밀림을 스스로 잡는지 확인하지 못했다(세션 규칙이 브라우저 금지). [source: 2026-12-04-ui-ux-pro-max]
+실제 Claude Code 플러그인 설치(/plugin install)에서 7개 스킬 설명이 어떻게 노출되고 어떤 스킬이 자동으로 불리는지 확인하지 못했다. 하위 세션 흉내만 했다. [source: 2026-12-04-ui-ux-pro-max]
+design 스킬의 로고·아이콘·CI 생성(Gemini, Atlas Cloud, MuAPI, UberLLM)은 키가 필요해 실행하지 않았다. 무엇이 어디로 가는지 프록시로 재려면 테스트 키가 필요하다. [source: 2026-12-04-ui-ux-pro-max]
+README "프리미엄 버전"(uupm.cc)과 무료 레포의 brand·design·banner-design·slides 스킬이 어떻게 다른지 공개 자료로 확인하지 못했다. [source: 2026-12-04-ui-ux-pro-max]
+랜딩·마케팅 페이지 과제에서 디자인 시스템 생성기가 제 역할을 하는지(관리자 화면이 아닌 원래 대상) 해 보지 않았다. Hallmark·frontend-design과 같은 새 페이지 과제로 비교해야 한다. [source: 2026-12-04-ui-ux-pro-max]
+uipro update가 npm install -g를 실행하는 흐름은 코드로만 봤다. 전역 설치를 피하는 옵션은 없다. [source: 2026-12-04-ui-ux-pro-max]

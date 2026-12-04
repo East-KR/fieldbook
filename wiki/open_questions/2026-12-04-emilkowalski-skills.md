@@ -1,0 +1,8 @@
+스킬 없는 세션의 경로에도 emilkowalski-skills가 들어 있었고 생각 요약에 "Emil Kowalski's principles"가 나왔다. 중립 경로에서 다시 돌려야 스킬 자체의 효과를 분리할 수 있다(이번 글의 3세션 한도로 다시 돌리지 않음). [source: 2026-12-04-emilkowalski-skills]
+과제마다 1회만 돌렸다. 닫힘 시간(150 대 200ms)과 상태 변경 순서 차이가 반복되는지 여러 번 돌려 봐야 한다. [source: 2026-12-04-emilkowalski-skills]
+실제 Claude Code 런타임(플러그인 설치, disable-model-invocation 처리, /emil:… 이름)이 아니라 하위 세션 흉내였다. 플러그인을 켠 세션에서 같은 스킬을 고르는지 확인이 필요하다. [source: 2026-12-04-emilkowalski-skills]
+review-animations는 같은 세션의 자기 리뷰였다. 다른 세션이 리뷰하면 판정이 같은지 확인하지 않았다. [source: 2026-12-04-emilkowalski-skills]
+improve-animations(감사·계획서), find-animation-opportunities, remove-animations, choreograph, gestures, prototype, learn-taste, mobile-native는 돌려 보지 않았다. [source: 2026-12-04-emilkowalski-skills]
+shifts.cjs를 기본 설정(시스템 Google Chrome, channel "chrome")으로 돌리지 않고 Playwright Chromium(CHROME_PATH)으로만 돌렸다. login 명령(창 있는 브라우저)도 실행하지 않았다. [source: 2026-12-04-emilkowalski-skills]
+break-ui의 1,284행 입력 반응(256ms)과 customer null 판단은 세션 보고이고 따로 재지 않았다. [source: 2026-12-04-emilkowalski-skills]
+fix-layout-shift가 바꾼 휴대폰 배치(가로 스크롤, sticky 공지)를 실제 휴대폰에서 보지 않았다. [source: 2026-12-04-emilkowalski-skills]

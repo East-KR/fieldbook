@@ -9,7 +9,7 @@ Fieldbook은 도구마다 직접 설치·실행한 결과를 사람용 글과 LL
 
 ## 어디서 읽나
 
-1. MCP가 연결돼 있으면(이 플러그인의 `fieldbook` 서버, GitMCP) 그 도구로 문서를 찾고 읽는다.
+1. MCP가 연결돼 있으면(이 플러그인의 `fieldbook` 서버, GitMCP) 그 도구로 읽는다. `fetch_fieldbook_documentation`이 `llms.txt`(노드·글 목록, 링크는 절대 주소)를 돌려주면, 필요한 노드·글 주소를 `fetch_generic_url_content`로 읽는다. `search_fieldbook_documentation`(의미 검색)과 `search_fieldbook_code`(GitHub 코드 검색)는 색인이 안 됐으면 빈 결과나 전체 문서를 돌려준다.
 2. 아니면 웹에서 읽는다. 시작점은 `https://east-kr.github.io/fieldbook/llms.txt`.
    - 읽는 법: `wiki/SKILL.md`
    - 목록과 "Where to start": `wiki/_index.md`

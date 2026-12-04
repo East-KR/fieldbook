@@ -20,7 +20,7 @@ metadata:
 - 업스트림에 없는 스타일 API가 핵심이다: `.backdrop_blur(px(12.0))`, `.blur(…)`, `.rounded_smoothing(0.8)`, `.transitions(|t| t.bg(millis(200)))`, `.hover_style(…)`, `rtl()`, `inline_flex()`, `disabled_style()`, `border_dashed_length(…)`. Zed main(9393b68)의 `styled.rs`·`elements/div.rs`에서는 이 함수 정의를 찾지 못했다. [source: 2026-12-01-gpui | as-of: 2026-12-01]
 - 핵심 수치: ★ 1,721, 포크 178, crates.io `gpui-ce` 0.3.0(2026-10-20), main의 크레이트 버전 0.4.0, 최소 Rust 1.95, `learn/` 예제 17개. [source: 2026-12-01-gpui | as-of: 2026-12-01]
 - 가장 중요한 주의점: 0.3.0에서 깨지는 변경이 많았다(텍스트 시스템 Parley로 교체, `AppContext` 분리, `hover()`→`hover_style()` 등 사용 중단). 컴포넌트는 `EditableText`, `BaseSwitch` 정도라 거의 직접 만들어야 한다. [[gpui-kit]]과 서로 참조하지 않는다. [source: 2026-12-01-gpui | as-of: 2026-12-01]
-- 주의점은 [[cautions-low]] 211번(전역 `cargo install dioxus-cli`, `trunk serve`가 브라우저 창을 엶, 문서로만). [source: 2026-12-01-gpui | as-of: 2026-12-01]
+- 주의점은 [[cautions-low]] 221번(전역 `cargo install dioxus-cli`, `trunk serve`가 브라우저 창을 엶, 문서로만). [source: 2026-12-01-gpui | as-of: 2026-12-01]
 
 다른 섹션: What it is, How to run (docs, not run), Changes vs upstream, Styling examples, WebAssembly, Hot patching, Upstream sync and AI policy, Limits and gotchas, Security and privacy, Use cases, Related.
 
@@ -95,4 +95,4 @@ metadata:
 ## Related
 
 - [[gpui]] (업스트림), [[gpui-kit]] (같은 뿌리의 컴포넌트 라이브러리), [[design-systems]], [[claude-code]] (동기화 스크립트가 `claude -p` 사용).
-- [[cautions-low]] 211번(전역 `cargo install dioxus-cli`, `trunk serve`가 브라우저 창을 엶). 문서로만 확인.
+- [[cautions-low]] 221번(전역 `cargo install dioxus-cli`, `trunk serve`가 브라우저 창을 엶). 문서로만 확인.

@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, 디자인 QA, E2E 테스트, LLM 평가]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-anthropic-skills]
+  sources: [2026-12-04-anthropic-skills, 2026-12-04-vercel-agent-skills, 2026-12-04-shadcn-skills, 2026-12-04-claude-plugins-official, 2026-12-04-ui-ux-pro-max, 2026-12-04-taste-skill]
 ---
 
 ## Current picture
@@ -116,7 +116,7 @@ metadata:
 ## Security and privacy
 
 - 훅·설치 스크립트·텔레메트리 없음. 스킬 파일만 복사하면 홈 폴더에 아무것도 쓰지 않는다(skills CLI는 가짜 HOME에 npx 캐시 9.1MB). [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
-- `init-artifact.sh`의 `npm install -g pnpm`(묻지 않음), `generate_review.py` 서버 모드의 포트 점유 프로세스 SIGTERM, `run_eval.py`의 `.claude/commands/` 임시 파일과 `claude -p` 실행, `with_server.py`의 고아 서버. [[cautions]] 후보로 `_inbox`에 적었다. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
+- `init-artifact.sh`의 `npm install -g pnpm`(묻지 않음), `generate_review.py` 서버 모드의 포트 점유 프로세스 SIGTERM, `run_eval.py`의 `.claude/commands/` 임시 파일과 `claude -p` 실행, `with_server.py`의 고아 서버. 순위는 [[cautions-medium]] 128번, [[cautions-low]] 251·256·257번. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
 - 문서: 스킬은 믿을 만한 출처(직접 만든 것, Anthropic)만 쓰고, 그 밖의 스킬은 SKILL.md·스크립트·이미지까지 감사하라. Agent Skills는 ZDR 대상이 아니다. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
 
 ## Use cases
@@ -136,3 +136,7 @@ metadata:
 - [[knowledge-work-plugins]] — 같은 Anthropic의 역할별 플러그인 마켓.
 - [[ponytail]], [[karpathy-skills]] — 같은 예제 앱으로 스킬 효과를 잰 다른 글.
 - [[legacy-modernization]] — to-be 화면 다듬기와 회귀 확인.
+- [[vercel-agent-skills]] — 디자인 기준선(frontend-design, 스킬 없음)을 다시 적용해 빌드 해시가 같음을 확인하고 Vercel 스킬 세션과 비교했다. 세 번째 같은 390px 넘침 버그. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
+- [[ui-ux-pro-max]], [[taste-skill]] — 같은 관리자 과제의 다른 디자인 스킬 세션(표는 [[agent-skills]]의 Same bench comparison). ui-ux-pro-max 레포의 `stack/` 예시는 이 레포의 frontend-design을 "취향" 담당으로 묶는다. [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04] [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
+- [[shadcn-skills]] — 레지스트리를 CLI로 실시간으로 받는다. `web-artifacts-builder`의 shadcn tarball(Tailwind 3.4.1, Radix, 43개)과 시점이 다르다. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
+- [[claude-plugins-official]] — 공식 마켓의 `frontend-design` 플러그인은 이 레포 판과 SKILL.md·LICENSE.txt가 바이트 단위로 같다. [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]

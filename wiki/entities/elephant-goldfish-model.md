@@ -125,6 +125,6 @@ metadata:
 - [[agents-md]] — 일반 서브에이전트 리뷰어에게도 프로젝트 지침 파일이 들어갔다(4/4). 어댑터의 `omitClaudeMd: true`가 막는 자리. [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
 - [[plugin-format]] — 스크립트·훅·MCP 없이 마크다운만 든 플러그인, Claude Code·Codex·Antigravity 매니페스트.
 - [[cowork]] — `TESTING.md`에 클라우드 쪽 검증이 남았다고 적힌 호스트.
-- [[cautions-medium]] 52번(리뷰어 격리는 파일시스템 격리가 아님), [[cautions-low]] 172번(headless 읽기 규칙, `--add-dir`).
+- [[cautions-medium]] 53번(리뷰어 격리는 파일시스템 격리가 아님), [[cautions-low]] 182번(headless 읽기 규칙, `--add-dir`).
 - [[2026-12-01-elephant-goldfish-model]] — 원문 글.
 - [[thinkrail]] — ThinkRail 계획 단계 리뷰어(`agentReviewEnabled`, 기본 false)는 분리된 서브에이전트지만 일부러 `contextFiles: true`와 spec 도구를 받아 레포 지침을 본다(Goldfish의 `omitClaudeMd: true`와 반대). ThinkRail 일반 서브에이전트는 부모 대화를 받지 않고 `AGENTS.md`는 정의에서 켤 때만 받는다. EGM `egm-draft`의 섹션별 확인과 달리 ThinkRail은 설계를 한꺼번에 승인한다(알려진 한계). (아이디어) task-spec을 Goldfish에게 보이는 조합. 문서로만. [[spec-driven-development]] [source: 2026-12-01-thinkrail | as-of: 2026-12-01]

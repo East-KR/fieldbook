@@ -142,5 +142,5 @@ metadata:
 - [[agent-orchestration]] — 여러 에이전트를 묶는 방식 비교 노드(2026-12-01에 만듦; was 아직 없는 노드, 사례는 이 노드뿐 until 2026-12-01, per 2026-12-01-openagents). [source: 2026-12-01-paperclip | as-of: 2026-12-01] [source: 2026-12-01-openagents | as-of: 2026-12-01]
 - [[openagents]] — 같은 "여러 코딩 에이전트를 한곳에서" 문제를 스레드·여러 사람·서버 기록으로 푸는 대안(승인은 에이전트 협조, 비용 상한 기능 없음, 문서·코드로만). openagents 글의 비교 표는 Paperclip을 "보드 한 명, 내 컴퓨터의 내장 PostgreSQL, 월 예산(청구 달러만)"으로 요약한다. [source: 2026-12-01-openagents | as-of: 2026-12-01]
 - [[git-ai]] — 나란히 놓으면 paperclip이 에이전트에게 일을 나누고 깨우는 쪽, gitai는 여러 에이전트의 결과를 한 브랜치에 서버가 rebase·compare-and-swap으로 착륙시키는 쪽. 함께 써 보지 않았다. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
-- [[cautions]] 11·12번(배정 즉시 깨우기, 생성 직후 검증), [[cautions-medium]] 53·68·94·117번(구독 사용량 $0, `local_trusted`, 텔레메트리, 디스크), [[cautions-low]] 131·193번(UI 마법사 초안, 인스턴스 비밀값 파일).
+- [[cautions]] 11·12번(배정 즉시 깨우기, 생성 직후 검증), [[cautions-medium]] 54·69·95·118번(구독 사용량 $0, `local_trusted`, 텔레메트리, 디스크), [[cautions-low]] 141·203번(UI 마법사 초안, 인스턴스 비밀값 파일).
 - [[skills-over-mcp]] — 연결한 앱의 스킬을 manifest digest 단위로 검토하는 호스트 구현(문서).

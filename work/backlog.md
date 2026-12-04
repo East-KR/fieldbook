@@ -91,4 +91,8 @@
 | 5 | trailofbits/skills, JuliusBrussee/caveman, OthmanAdi/planning-with-files, ayghri/i-have-adhd, muratcankoylan/Agent-Skills-for-Context-Engineering, vercel-labs/skills |
 | 6 | openai/skills |
 
+## 기준 도구 묶음 (2026-12-04 추가, 트렌딩 편향 줄이기)
+
+스킬·MCP 글이 비교 대상으로 삼는 주류 FE 검증 도구. 스킬 4묶음(검증·브라우저) 뒤에 진행한다. 후보: Playwright Test, Vitest, Storybook(테스트·MCP 포함), axe-core, Lighthouse CI, MSW.
+
 제외: addyosmani/web-quality-skills(2026-08-24), greensock/gsap-skills(2026-07-29), vercel-labs/next-skills(2026-09-16, next.js 레포로 옮김), ComposioHQ/awesome-claude-skills(2026-09-18) — 3개월 넘게 업데이트 없음. 마케팅·과학·영상·글쓰기·리서치·Google Cloud 전용 스킬은 범위 밖. awesome 목록은 출처로만.

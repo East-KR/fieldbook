@@ -119,5 +119,5 @@ metadata:
 - [[legacy-modernization]] — 합성 입력과 예제 팀 플러그인이 레거시 화면 이관 설정이다. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
 - [[plugin-format]] — 이 레포에서 본 플러그인 형식을 floorplan·ECC·EGM과 함께 정리한 노드.
 - [[cowork]] — Claude Cowork 데스크톱 앱(이번엔 실행 안 함, 공식 이미지만).
-- [[cautions-medium]] 51번(원격 MCP 서버 수와 쓰기 권한), [[cautions-low]] 205번(Always-on 토큰), [[cautions]]의 큰 하네스 판단 패턴.
+- [[cautions-medium]] 52번(원격 MCP 서버 수와 쓰기 권한), [[cautions-low]] 215번(Always-on 토큰), [[cautions]]의 큰 하네스 판단 패턴.
 - [[2026-12-01-knowledge-work-plugins]] — 원문 글.

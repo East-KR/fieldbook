@@ -23,7 +23,7 @@ metadata:
 - 잘 된 부분: 자격 증명을 대화에 넣지 않게 설계했고(`--setup`·`--login`은 대화형 터미널이 아니면 거부), 생성 스킬 설치기는 `SKILL.md`만 복사해 원자료를 빼며, owner 흐름은 읽기 전용 조각·민감 분류 기본 끔·사실별 출처·`--dry-run`·백업을 갖췄다. [source: 2026-12-01-distilly | as-of: 2026-12-01]
 - 핵심 수치: 스타 26,970, 포크 2,296, 버전 1.0.0, 커밋 `0afc45c`(2026-10-13), 기본 브랜치 `dot-skill`, 얕은 클론 3.4MB·파일 133개, 프롬프트 31·파이썬 도구 25·테스트 14. colleague 생성 경로 지침 1,187행·51,333바이트, owner 경로 259행·14,135바이트. [source: 2026-12-01-distilly | as-of: 2026-12-01]
 - 권하는 쪽: owner 흐름, Persona를 뺀 `work_skill.md`, 사람이 아니라 팀 문서에서 뽑는 리뷰 기준(모두 아이디어, 해 보지 않음). [source: 2026-12-01-distilly | as-of: 2026-12-01]
-- 주의점 순위: [[cautions]] 14·15번(동의 없는 수집, 1인칭 사칭), [[cautions-medium]] 71번, [[cautions-low]] 187번(모두 코드·문서로만). [source: 2026-12-01-distilly | as-of: 2026-12-01]
+- 주의점 순위: [[cautions]] 14·15번(동의 없는 수집, 1인칭 사칭), [[cautions-medium]] 72번, [[cautions-low]] 197번(모두 코드·문서로만). [source: 2026-12-01-distilly | as-of: 2026-12-01]
 
 다른 섹션: What it is, Rename, How to run (docs), Pipeline, Data collected, Output format, How agents use it, Owner profile, Consent and privacy, Limits and gotchas, Use cases, Related.
 
@@ -125,5 +125,5 @@ metadata:
 - [[code-review]] — Work 갈래의 CR 관점 추출을 팀 리뷰 기준 정리에 빌려 쓰는 아이디어.
 - [[legacy-modernization]] — 담당자 판단 기준 인수인계(당사자 참여 전제).
 - [[cautions]] — 실존 인물 메시지 수집·1인칭 사칭 주의.
-- [[cautions]] 14·15번(동의 없는 수집, 1인칭 사칭), [[cautions-medium]] 71번(Chrome 로그인 재사용), [[cautions-low]] 187번(사용자 범위 생성 스킬, 버전 없는 `npx -y feishu-mcp`). 모두 코드·문서로만 확인.
+- [[cautions]] 14·15번(동의 없는 수집, 1인칭 사칭), [[cautions-medium]] 72번(Chrome 로그인 재사용), [[cautions-low]] 197번(사용자 범위 생성 스킬, 버전 없는 `npx -y feishu-mcp`). 모두 코드·문서로만 확인.
 - [[pi-coding-agent]] — 스킬을 찾는 호스트 8개 중 하나(Pi).

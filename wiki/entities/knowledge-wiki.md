@@ -24,7 +24,7 @@ metadata:
 - 핵심 수치(프로젝트 자체 측정, 재현 안 함): 기록된 core 실행은 문서 10개 → 배치 25개, 빌드 16.5분, 세션 목록가 $16.02(추정 $25.77), 메모리 212개·버전 1,096개. 벤치마크(질문 21개, 27회, 채점 모델 둘)에서 위키의 Haiku 5.5 91.9 ± 0.7($0.0056/답) 대 원문을 뒤진 Sonnet 5.5 92.8 ± 0.5($0.086/답), 손익분기 약 240개. [source: 2026-12-02-knowledge-wiki | as-of: 2026-12-02]
 - Fieldbook에서 직접 본 것: 노드 72, 원문 39, 원문별 파일 39/39/39, 주의점 207(high 22, medium 88, low 97), `wiki.py check` 0 problems. "어떤 MCP 서버를 써 봤고 주의점은?"은 `search "띄워 본 MCP"` → `show mcp` → `show mcp --section Security`로 출처 붙은 답이 나왔다. 넓은 `search "MCP 서버" --limit 8`은 `mcp` 노드를 잘랐다(결과에 순위 없음). [source: 2026-12-02-knowledge-wiki | as-of: 2026-12-02]
 - Fieldbook의 차이: 글 하나가 배치 하나이고, 글 에이전트가 자기 노드와 원문별 파일만 쓰고 공유 노드 몫은 `_inbox/<slug>.md`로, 정리 담당 하나가 합친다. 해소·분석 단계는 없다(열린 질문 426줄, RESOLVED 0). [source: 2026-12-02-knowledge-wiki | as-of: 2026-12-02]
-- 가장 중요한 한계: 로컬로 옮기면 메모리 스토어의 버전 기록(30일 되돌리기), 플랫폼 실행 기록, 강제된 읽기 전용이 빠진다. Fieldbook 폴더는 git 저장소도 아니었다. 원본 쪽은 Managed Agents 세션이 zero data retention·HIPAA 대상이 아니라는 데이터 문제가 있다(문서에 따르면, [[cautions-medium]] 65번). [source: 2026-12-02-knowledge-wiki | as-of: 2026-12-02]
+- 가장 중요한 한계: 로컬로 옮기면 메모리 스토어의 버전 기록(30일 되돌리기), 플랫폼 실행 기록, 강제된 읽기 전용이 빠진다. Fieldbook 폴더는 git 저장소도 아니었다. 원본 쪽은 Managed Agents 세션이 zero data retention·HIPAA 대상이 아니라는 데이터 문제가 있다(문서에 따르면, [[cautions-medium]] 66번). [source: 2026-12-02-knowledge-wiki | as-of: 2026-12-02]
 - 같은 별칭을 가진 노드 쌍이 Fieldbook에 74개(원본 기록된 실행은 6개). 원본 정리 규칙 "한 실제 이름은 한 노드"를 Fieldbook 스키마는 옮겨 오지 않았다. [source: 2026-12-02-knowledge-wiki | as-of: 2026-12-02]
 
 다른 섹션: What it is, Pipeline, Schema rules, Read-only analyst, Recorded run, Benchmark and cost model, Limits and gotchas, Security and privacy, Fieldbook adaptation, Observed in Fieldbook (tried), Differences and concurrency, Use cases, Related.
@@ -155,4 +155,4 @@ metadata:
 - [[llm-evals]] — 채점 모델 둘로 잰 벤치마크.
 - [[cautions]] — Fieldbook의 `escalations.md` 자리.
 - [[managed-agents]] — 아직 노드 없음(Claude Managed Agents: 메모리 스토어, 세션, 동적 워크플로).
-- [[cautions-medium]], [[cautions-low]] — 65번(Managed Agents 세션 보관), 66번(`ALLOW_WEB_RESEARCH`), 151번(EDGAR 연락처·Office 파일), 185번(실행 기록 폴더). 모두 문서로만.
+- [[cautions-medium]], [[cautions-low]] — 66번(Managed Agents 세션 보관), 67번(`ALLOW_WEB_RESEARCH`), 161번(EDGAR 연락처·Office 파일), 195번(실행 기록 폴더). 모두 문서로만.

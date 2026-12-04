@@ -58,7 +58,7 @@ metadata:
 - 에이전트끼리 기다리기: Herdr `agent wait --until blocked|idle|done`(서버가 이벤트로 기다림, 관찰 1.08초·3.06초), Orca `orca terminal wait --for exit|tui-idle`과 `orca orchestration`(코디네이터·워커·디스패치·게이트, 도움말). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - 승인: Orca는 지원 에이전트를 기본으로 전권 플래그로 띄우고(문서, [[cautions]] 6번), Herdr는 에이전트를 감싸지 않아 pane에서 친 명령 그대로 돈다(README). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - 유지: 둘 다 화면(앱·클라이언트)과 프로세스 소유자(데몬·서버)를 나눠 앱을 꺼도·클라이언트를 떼도 에이전트가 돈다. 재부팅이나 서버 재시작이면 프로세스는 끝난다(문서, Herdr 떼기는 관찰). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
-- 겹쳐 쓰기(Herdr inside Orca): 이점은 Orca의 리뷰·브라우저·모바일을 유지하면서 세션을 Orca 밖(Ghostty, 폰 SSH)에서도 열고 에이전트 간 조율을 얻는 것, 대가는 상태 두 겹, 기능 중복(워크트리·알림·훅·원격), 입력 충돌(Orca 이슈 #32268·#22959·#23215), Herdr pane이 서버를 처음 띄운 탭의 `ORCA_*`를 물려받는 것(가짜 값으로 관찰, [[cautions-low]] 232번)이다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- 겹쳐 쓰기(Herdr inside Orca): 이점은 Orca의 리뷰·브라우저·모바일을 유지하면서 세션을 Orca 밖(Ghostty, 폰 SSH)에서도 열고 에이전트 간 조율을 얻는 것, 대가는 상태 두 겹, 기능 중복(워크트리·알림·훅·원격), 입력 충돌(Orca 이슈 #32268·#22959·#23215), Herdr pane이 서버를 처음 띄운 탭의 `ORCA_*`를 물려받는 것(가짜 값으로 관찰, [[cautions-low]] 242번)이다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 
 ## Choosing
 

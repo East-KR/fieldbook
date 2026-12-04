@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, 레거시 현대화]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-modern-web-guidance-src, 2026-12-01-ponytail, 2026-12-01-knowledge-work-plugins, 2026-12-04-addyosmani-agent-skills]
+  sources: [2026-12-01-modern-web-guidance-src, 2026-12-01-ponytail, 2026-12-01-knowledge-work-plugins, 2026-12-04-addyosmani-agent-skills, 2026-12-04-vercel-agent-skills, 2026-12-04-shadcn-skills]
 ---
 
 ## Current picture
@@ -175,3 +175,5 @@ npx -y modern-web-guidance@latest legacy-scan .
 - [[cautions]] — 텔레메트리 기본 켜짐과 임시 파일 주의점 순위.
 - [[2026-12-01-modern-web-guidance-src]] — 원문 글.
 - [[addyosmani-agent-skills]] — 스킬 예시의 `<dialog open>`은 모달이 아니었다(headless 확인). 무엇을 넣을지는 그 스킬, 네이티브 기능을 어떻게 쓸지는 이 가이드.
+- [[vercel-agent-skills]] — web-design-guidelines는 10KB 체크리스트를 통째로 읽고 LLM이 대조한다(검색·스캔 없음). [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
+- [[shadcn-skills]] — 만든 쪽이 내는 도구 설명서형 스킬이고, 정적 문서 대신 `!` 주입과 CLI `docs`로 지금 상태를 읽게 한다. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]

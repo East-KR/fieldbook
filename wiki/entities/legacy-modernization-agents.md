@@ -25,7 +25,7 @@ metadata:
 - 테스트 생성 에이전트는 없다. `IUnitTestAgent` 인터페이스와 `UnitTestModelId` 설정만 있고 구현을 찾지 못했다. 문서는 "같은 소스에서 모델이 추론한 기대값은 독립된 증거가 아니다"라고 한다. [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
 - 가장 중요한 주의(코드로만 확인): 포털 `McpChatWeb/Program.cs`가 `ListenAnyIP(portalPort)`로 열리고 인증 미들웨어가 없으며 `/api/runs/start`, `/api/models/save-config`, `/api/prompts/update`, `/api/source/upload` 같은 쓰기 엔드포인트가 있다. [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
 - FE와의 관계: 대상은 메인프레임 COBOL 백엔드이고 JSP·jQuery 파서는 없다. 화면 쪽은 BMS 맵 필드 → DTO에서 멈춘다. FE 팀에는 구조를 빌려 오는 참고 자료다. [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
-- README 대 코드: README는 `DependencyMapperAgent`가 관계를 Neo4j에 기록한다고 하지만 코드에서는 간선을 만들지 않는다(Parsing and graphs의 CONFLICT). 주의점은 [[cautions-medium]] 27·113번, [[cautions-low]] 146번(코드·문서로만). [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
+- README 대 코드: README는 `DependencyMapperAgent`가 관계를 Neo4j에 기록한다고 하지만 코드에서는 간선을 만들지 않는다(Parsing and graphs의 CONFLICT). 주의점은 [[cautions-medium]] 28·114번, [[cautions-low]] 156번(코드·문서로만). [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
 
 다른 섹션: What it is, How to run, Agent pipeline, Parsing and graphs, Portal, Human review, Parity score, Test generation, Limits and gotchas, Security and privacy, Use cases, Related.
 
@@ -143,4 +143,4 @@ metadata:
 - [[llm-evals]] — 모델이 만든 기대값은 증거가 아니라는 입장.
 - [[agent-orchestration]] — 모델 호출 일곱 곳을 결정적 코드로 잇는 파이프라인과 다른 오케스트레이터 비교.
 - [[mermaid]] — 의존성 Mermaid 그림을 모델 없이 코드로 렌더링.
-- [[cautions-medium]] 27·113번(포털 `ListenAnyIP`·쓰기 엔드포인트, 묻지 않는 전역 npm 설치), [[cautions-low]] 146번(프롬프트·로그로 나가는 소스, CDN 스크립트). 모두 코드·문서로만 확인.
+- [[cautions-medium]] 28·114번(포털 `ListenAnyIP`·쓰기 엔드포인트, 묻지 않는 전역 npm 설치), [[cautions-low]] 156번(프롬프트·로그로 나가는 소스, CDN 스크립트). 모두 코드·문서로만 확인.

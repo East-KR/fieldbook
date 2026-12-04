@@ -25,7 +25,7 @@ metadata:
 - Claude Code와 두 방향으로 붙는다: (A) 데몬이 `claude -p --input-format stream-json --output-format stream-json --verbose … --permission-mode bypassPermissions`를 프로젝트 cwd에서 띄움, (B) `od mcp install claude`가 `claude mcp add --scope user open-design …`로 stdio MCP 서버를 등록하고 도구 22개(읽기 12, 쓰기 10)를 줌. [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - 가장 중요한 주의: 에이전트가 권한 확인 없이(`bypassPermissions`) 돌고, 공식 빌드의 새 설치 텔레메트리 기본값이 `metrics: true, content: true`(프롬프트·응답·도구 입출력을 잘라내고 걸러 Langfuse로)이며, MCP에 `delete_file`·`delete_project` 같은 쓰기 도구가 있다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - CONFLICT(README 대 코드, 같은 원문 안): README(2026-12-01-open-design, 2026-12-01)는 MCP 보안 모델을 "Read-only by default"라 하고, 같은 날 커밋 829d4c6의 `mcp.ts`는 쓰기 도구 10개를 조건 없이 `tools/list`에 내놓는다. 원문끼리의 충돌이 아니라 한 원문이 README와 코드를 대 본 결과다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
-- 주의점 순위: [[cautions]] 5·13번(승인 우회 실행, 동의 전 내용 텔레메트리), [[cautions-medium]] 48·78·100번. 모두 코드·문서로만 확인했다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
+- 주의점 순위: [[cautions]] 5·13번(승인 우회 실행, 동의 전 내용 텔레메트리), [[cautions-medium]] 49·79·101번. 모두 코드·문서로만 확인했다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - (추정) `od mcp`의 `od://skills/<id>/SKILL.md` 리소스는 MCP 공식 스킬 확장(SEP-2640) 이전의 비표준 형태다. 표준으로 옮기려면 `skill://` 주소와 `skills/list`가 필요하다(2026-12-02 skills-over-mcp 글의 판단, 확인 안 함). [[skills-over-mcp]] [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
 
 다른 섹션: What it is, Brief to prototype, Design systems, Templates skills and plugins, Claude Code and MCP, Local storage, Security and privacy, Limits and gotchas, Compared with tested tools, Use cases, Related.
@@ -144,5 +144,5 @@ metadata:
 - [[legacy-modernization]] — to-be 시안과 토큰 정리.
 - [[pi-coding-agent]] — `od mcp install pi`는 형식을 확인하지 못해 스니펫만 출력.
 - [[agent-orchestration]] — 외부 에이전트가 MCP `start_run`으로 일을 맡기는 구조.
-- [[cautions]] 5·13번(승인 우회 실행, 동의 전 내용 텔레메트리), [[cautions-medium]] 48·78·100번(MCP 쓰기 도구, 키 차용·평문 키, 사용자 범위 MCP 등록·원격 설치 스크립트). 모두 코드·문서로만 확인.
+- [[cautions]] 5·13번(승인 우회 실행, 동의 전 내용 텔레메트리), [[cautions-medium]] 49·79·101번(MCP 쓰기 도구, 키 차용·평문 키, 사용자 범위 MCP 등록·원격 설치 스크립트). 모두 코드·문서로만 확인.
 - [[skills-over-mcp]] — `od://skills`를 표준 `skill://`·`skills/list`로 옮기는 길(추정).

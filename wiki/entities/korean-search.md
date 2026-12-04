@@ -9,8 +9,8 @@ metadata:
   license: none
   tags: [로컬 검색, AI]
   status: tried
-  last_verified: 2026-12-01
-  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-thinkrail]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-thinkrail, 2026-12-04-ui-ux-pro-max, 2026-12-04-taste-skill]
 ---
 
 ## Current picture
@@ -28,7 +28,7 @@ metadata:
 - 우회법 3: 조사가 문제면 부분 문자열 검색(agentsview CLI 기본)을 쓰거나 영어 식별자(`SameSite`, `OrderGrid`, "logout loop")로 찾는다. 두 도구 모두 영어 식별자는 찾았다. [source: 2026-12-01-agentsview | as-of: 2026-12-01] [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
 - 문서로만 본 사례: [[thinkrail]] `spec_search`는 임베딩 없는 BM25F이고 비ASCII 단어를 어간 처리하지 않는다. 한국어 스펙에서 조사가 붙은 어절이 그대로 색인될 것은 추정이다. [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 
-다른 섹션: qmd, modern-web-guidance, agentmemory, agentsview, Workarounds, Not checked, Related.
+다른 섹션: qmd, modern-web-guidance, agentmemory, agentsview, ui-ux-pro-max, Workarounds, Not checked, Related.
 
 ## qmd
 
@@ -57,6 +57,11 @@ metadata:
 - 글자 단위 CJK 검색은 `make install-cjk-fts`로 `simple`/cppjieba 사이드카를 빌드해 바이너리 옆(또는 `AGENTSVIEW_SIMPLE_DIR`)에 둬야 한다(Git, CMake 3.19+, C++14). 릴리스 압축 파일에 없고, CMake가 없어 해 보지 않았다. 시맨틱 검색(모델 295MB)도 켜지 않았다. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - 영어 식별자(`SameSite`, `OrderGrid`)는 메시지·도구 입력·도구 결과에서 모두 찾았다. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - 같은 SQLite FTS5라도 결과가 갈렸다: [[qmd]] 원문은 앞부분부터 맞춰지는 방식이라 `로그인`이 "로그인해야"까지 걸린다고 설명했고(소스 코드로는 확인 안 함), agentsview `--fts`는 "로그인해야"가 있는 세션에서도 `(no matches)`였다. (추정) 질의를 앞부분 일치로 만드는지의 차이라 두 원문이 어긋나는 것(CONFLICT)은 아니다. [source: 2026-12-01-qmd | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+
+## ui-ux-pro-max
+
+- [[ui-ux-pro-max]] `search.py`(BM25, 표준 라이브러리)는 `"관리자 대시보드, 표 중심"`에 `Found: 0 results`였다. 데이터와 `core.py`에 한글이 거의 없고(ux-guidelines.csv 한 곳) 질의 별칭은 아랍어·중국어(`管理后台`)·일본어(`管理画面`)만 있다(2026-12-03 커밋 #630). 영어 질의로 다시 찾아야 하고, retheme 세션은 `"korean dashboard sans" --domain typography`로 Noto Sans KR을 찾았다. [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
+- 같은 묶음의 [[taste-skill]] `copy-lint.mjs`도 영어 단어 목록이라 한국어 페이지를 "209 words, 0 FAIL, 0 WARN"으로 통과시켰다(검색은 아니지만 같은 종류의 빈칸). [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
 
 ## Workarounds
 

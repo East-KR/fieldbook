@@ -6,7 +6,7 @@ llms.txt follows the llmstxt.org shape: H1 name, a one-line summary, how to read
 llms-full.txt concatenates SKILL.md, _index.md, cautions.md and every entity node (articles stay as links, to keep it loadable).
 Run it after the wiki changes.
 """
-import pathlib, re
+import json, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 W = ROOT / "wiki"
@@ -24,8 +24,12 @@ def meta(p):
     return out
 
 
+# 공개 주소. llms.txt의 링크를 절대 주소로 써야 GitMCP의 fetch_generic_url_content나 웹을 읽는 LLM이 바로 따라갈 수 있다.
+BASE = "https://east-kr.github.io/fieldbook/"
+
+
 def rel(p):
-    return p.relative_to(ROOT).as_posix()
+    return BASE + p.relative_to(ROOT).as_posix()
 
 
 ents = sorted((W / "entities").glob("*.md"))
@@ -51,10 +55,27 @@ for t in ["tool", "mcp-server", "agent-skill", "protocol", "design-system", "con
     out += [f"## {TITLE.get(t, t.title())}", ""]
     out += [f"- [{p.stem}]({rel(p)}): {m.get('description','')}" for p, m in groups[t]]
     out.append("")
-out += ["## Articles", ""]
-out += [f"- [{meta(p).get('title', p.stem)}]({rel(p)}): {meta(p).get('date','')}, human page {('site/' + p.stem + '.html')}" for p in srcs]
+def article(p):
+    m = meta(p)
+    title = m.get("title", p.stem)
+    summary = m.get("description", "")
+    if summary.startswith("원문 글: "):
+        summary = summary[len("원문 글: "):]
+        if summary.startswith(title):
+            summary = summary[len(title):].lstrip(". ")
+    tags = m.get("tags") or ""
+    try:
+        tags = ", ".join(json.loads(tags)) if tags.startswith("[") else tags
+    except ValueError:
+        pass
+    return f"- [{title}]({rel(p)}): {m.get('date','')} · tags: {tags} · {summary} Human page: {BASE}site/{p.stem}.html"
+
+
+out += ["## Articles", "",
+        "Each article is the Markdown copy of a blog post (read these). The human pages embed their images and can be 1-2 MB, so link them for people rather than reading them.", ""]
+out += [article(p) for p in srcs]
 out += ["", "## Optional", "", f"- [Schema]({rel(W/'_schema.md')}): layout and writing rules for agents that write to the wiki",
-        "- [Full text](llms-full.txt): SKILL, index, cautions and every node in one file (articles are linked above)", ""]
+        f"- [Full text]({BASE}llms-full.txt): SKILL, index, cautions and every node in one file (articles are linked above)", ""]
 (ROOT / "llms.txt").write_text("\n".join(out), encoding="utf-8")
 
 parts = []

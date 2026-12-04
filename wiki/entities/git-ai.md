@@ -23,7 +23,7 @@ metadata:
 - 라이선스: GitHub API는 `NOASSERTION`(key `other`). LICENSE 본문은 MIT 전문 + GitLab식 `ee/` 머리말(`ee/` 폴더 없음). `proxy/`는 Apache-2.0. 빌드가 GPL-2.0 Git을 바이너리에 넣고, 이를 다룬 이슈 #5와 PR #8·#11이 열려 있다. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
 - 가장 중요한 주의: LLM 충돌 해결기를 켜면 충돌 파일 세 버전과 커밋 메시지가 운영자가 고른 공급자로 가고, 비밀값이 있어도 막지 않는다("Secrets are not a reason"). `paths_deny`로 막아야 한다. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
 - worktree·얕은 sparse 클론과 갈리는 점: graft 작업 공간은 `.git`이 없고 이력을 서버에 묻으며, 커밋·rebase·착륙을 서버가 한다. 대신 늘 서버에 붙어 있어야 한다. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
-- 주의점 순위: [[cautions-medium]] 28·63번, [[cautions-low]] 222·224·225번(문서로만). 일을 나누는 오케스트레이터와의 자리 비교는 [[agent-orchestration]]. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
+- 주의점 순위: [[cautions-medium]] 29·64번, [[cautions-low]] 232·234·235번(문서로만). 일을 나누는 오케스트레이터와의 자리 비교는 [[agent-orchestration]]. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
 
 다른 섹션: What it is, Names, Architecture, Landing, Storage core, Git compatibility, Client (graft), How to run, Project benchmarks, License, Limits and gotchas, Security and privacy, Comparison, Use cases, Related.
 
@@ -40,7 +40,7 @@ metadata:
 - 같은 이름의 다른 도구: git-ai-project/git-ai("A Git extension for tracking the AI-generated code in your repos", 별 3,025, Apache-2.0, acunniffe/git-ai가 여기로 이어짐), JGalego/git-ai("Git extension for tracking AI-made changes", MIT), git-ai-project 포크 여럿. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
 - graft는 Git의 옛 기능 grafts와도 겹친다. 레포 문서(DERIVED.md, CONFIGURATION.md)에도 "shallow commits, grafts or replace refs"처럼 Git 쪽 뜻으로 나온다. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
 - 루트 `VERSION` 파일은 Gitaly 쪽 `19.5.0-rc3`이라 README의 0.4.2와 다르다. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
-- 구별 주의(위키 규칙): 이 노드 `git-ai`는 feder-cr/git-ai(gitai)다. AI가 쓴 코드를 추적하는 Git 확장 git-ai-project/git-ai와는 관계없는 도구이니 그 도구를 다룰 때는 이 노드에 합치지 말고 소유자를 붙인 다른 slug를 쓰고, 두 노드의 aliases로 서로 가리키게 한다. 이 노드의 aliases에는 git-ai-project 이름을 넣지 않았다. [[cautions-low]] 225번. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
+- 구별 주의(위키 규칙): 이 노드 `git-ai`는 feder-cr/git-ai(gitai)다. AI가 쓴 코드를 추적하는 Git 확장 git-ai-project/git-ai와는 관계없는 도구이니 그 도구를 다룰 때는 이 노드에 합치지 말고 소유자를 붙인 다른 slug를 쓰고, 두 노드의 aliases로 서로 가리키게 한다. 이 노드의 aliases에는 git-ai-project 이름을 넣지 않았다. [[cautions-low]] 235번. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
 
 ## Architecture
 
@@ -135,4 +135,4 @@ metadata:
 
 - [[archify]], [[bifrost]], [[astryx]]: Fieldbook이 얕은·sparse 클론을 쓴 사례. [[paperclip]]: 에이전트를 조직도로 묶어 관리(누가 무엇을 맡나), gitai는 결과를 한 브랜치에 넣는 쪽. [[agent-egress]]: LLM 해결기가 코드를 밖으로 보내는 경로. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
 - [[agent-orchestration]] — 일을 나누고 깨우는 오케스트레이터(Paperclip, OpenAgents)와 결과를 착륙시키는 gitai의 자리.
-- [[cautions-medium]] 28·63번(`graft-cache --token`과 관리자 토큰, LLM 충돌 해결기의 비밀값 전송), [[cautions-low]] 222·224·225번(gc 기본 꺼짐, 섞인 라이선스, 이름 충돌). 모두 문서로만 확인.
+- [[cautions-medium]] 29·64번(`graft-cache --token`과 관리자 토큰, LLM 충돌 해결기의 비밀값 전송), [[cautions-low]] 232·234·235번(gc 기본 꺼짐, 섞인 라이선스, 이름 충돌). 모두 문서로만 확인.

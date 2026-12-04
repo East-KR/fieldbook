@@ -1,7 +1,7 @@
 ---
 name: ai-slop
-description: 'AI 슬롭'(AI가 만든 티). 코딩 에이전트가 만든 화면에 반복해 나오는 기본값 패턴(보라-파랑 그라데이션, 제목 위 키커·eyebrow, 카드 안 카드, 이모지 아이콘, Inter 글꼴, 지어낸 숫자·후기 등)을 규칙으로 정의한 개념. Impeccable(있는 페이지를 탐지하고 다듬기)과 Hallmark(새 페이지를 지을 때 막기), 문서·코드로만 본 Open Design(자기 생성 루프 안 린트), 검사기 없는 지침인 Anthropic frontend-design 스킬(네 번째 정의, 관리자 화면 A/B)이 각각 무엇을 티로 보고 어떻게 검사하는지, 어떻게 나눠 쓰는지 볼 때 읽는다.
-aliases: ["AI slop", "AI 슬롭", "AI 티", "AI가 만든 티", "slop", "슬롭", "anti-AI-slop", "AI slop detector", "eyebrow", "kicker", "키커", "The Floor", "바닥 규칙", "overused-font", "anti-ai-slop.md"]
+description: 'AI 슬롭'(AI가 만든 티). 코딩 에이전트가 만든 화면에 반복해 나오는 기본값 패턴(보라-파랑 그라데이션, 제목 위 키커·eyebrow, 카드 안 카드, 이모지 아이콘, Inter 글꼴, 지어낸 숫자·후기 등)을 규칙으로 정의한 개념. Impeccable(있는 페이지를 탐지하고 다듬기)과 Hallmark(새 페이지를 지을 때 막기), 문서·코드로만 본 Open Design(자기 생성 루프 안 린트), 검사기 없는 지침인 Anthropic frontend-design 스킬(네 번째 정의, 관리자 화면 A/B), 2026-12-04 둘째 묶음의 taste-skill(하우스 규칙과 브라우저 검사기, 여섯째 정의)과 ui-ux-pro-max(정의 없이 AVOID 칸이 있는 데이터베이스), 미감 지침이 없는 Vercel 스킬 세션이 닿은 기본값 화면이 각각 무엇을 티로 보고 어떻게 검사하는지, 어떻게 나눠 쓰는지, 영어 문구 검사가 한국어를 놓치는 것을 볼 때 읽는다.
+aliases: ["AI slop", "AI 슬롭", "AI 티", "AI가 만든 티", "slop", "슬롭", "anti-AI-slop", "AI slop detector", "eyebrow", "kicker", "키커", "The Floor", "바닥 규칙", "overused-font", "anti-ai-slop.md", "copy-lint.mjs", "consistency.mjs", "하우스 규칙"]
 metadata:
   type: concept
   repo: none
@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 디자인 QA, 에이전트 스킬]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-impeccable, 2026-12-01-hallmark, 2026-12-01-open-design, 2026-12-04-anthropic-skills, 2026-12-04-addyosmani-agent-skills]
+  sources: [2026-12-01-impeccable, 2026-12-01-hallmark, 2026-12-01-open-design, 2026-12-04-anthropic-skills, 2026-12-04-addyosmani-agent-skills, 2026-12-04-taste-skill, 2026-12-04-ui-ux-pro-max, 2026-12-04-vercel-agent-skills]
 ---
 
 ## Current picture
@@ -24,6 +24,9 @@ metadata:
 - 한국어 주의: Hallmark 테마는 한글을 다루지 않아 375px에서 제목이 단어 중간에서 끊겼고 린트가 잡지 않았다. Impeccable `overused-font`는 Arial·Helvetica까지 걸어서 브랜드 글꼴이 목록에 있으면 예외가 필요하다. [source: 2026-12-01-hallmark | as-of: 2026-12-01] [source: 2026-12-01-impeccable | as-of: 2026-12-01]
 - 세 번째 정의(문서·코드로만): [[open-design]] `craft/anti-ai-slop.md`의 P0 "seven cardinal sins"와 `lint-artifact.ts` 규칙 16개(P0 10, P1 5, P2 1). 자기가 띄운 에이전트의 생성 루프 안에서 결과를 에이전트에게 되돌리고 저장은 막지 않는다. 기본 시스템이 Inter라 Impeccable `overused-font`와 부딪힌다. 세 검사기를 나란히 돌린 적은 없다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - 네 번째 정의(검사기 없는 지침): [[anthropic-skills]] frontend-design SKILL.md가 AI 디자인 군집 5개를 든다. 관리자 화면 A/B(1회)에서 스킬 없는 세션의 화면이 군집 (4)·(5)와 겹쳤고(둥근 흰 패널, 알약 칩, 점 달린 배지, monospace 주문번호) frontend-design 세션은 평평한 표에 강조 하나였다. [[impeccable]] 탐지기는 세 화면 모두 1280px·390px에서 0건이라 이 차이를 잡지 못했다. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
+- 여섯째 정의(검사기를 품은 키트): [[taste-skill]]은 하우스 규칙 9개(이미지 캡션 금지, 섹션 하나가 화면 하나, 좌우 여백 같게, 실제 사진, 이펙트는 기술 업종만 등)와 "Never" 목록(스크롤 페이드인, 대역 사진을 의뢰인 것처럼, 그린 로고, 지어낸 후기·수치, 보라·라벤더)을 두고, `consistency.mjs`(100개 넘는 브라우저 검사)와 `copy-lint.mjs`(영어 슬롭 단어·상투 문구)로 잰다. 카페 과제(1회)에서 스킬 없는 세션의 페이지는 크림 `#f3eee6` + Gowun Batang 세리프 + 갈색 강조 + `.eyebrow` 키커 + SVG 그림으로 frontend-design 군집 (1)과 Impeccable·Hallmark 키커에 걸리는 모양이었고, taste-skill 검사기는 그 페이지에 FAIL 46(quick 1440·390: `tilt` −3.0°, 본문 대비 6.7:1(이 스킬은 7:1 요구), `cta`, 섹션 높이)을 냈다. 스킬 세션 결과는 사진이 이끄는 페이지(퍼티 바탕, 올리브 강조, Gabarito 산세리프)였다. [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
+- 정의 없는 데이터베이스: [[ui-ux-pro-max]]는 'AI 티'를 정의·검사하지 않고 스타일·팔레트·UX 규칙을 표로 주며 생성기 결과에 AVOID(Anti-patterns) 칸이 있다. 관리자 과제 결과는 스킬 없음과 닮았고(둥근 흰 패널, 색 점 배지, 상태 필터) [[impeccable]] 탐지기는 두 결과 모두 1280·390px 0건이었다(앞선 세 화면과 같음). 스킬이 만든 `--preview` HTML에는 탐지기가 `kicker-above-heading` 등 5건을 잡았다. [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
+- 미감 지침이 없으면 기본값으로 간다: [[vercel-agent-skills]] 9개(세부 규칙만)를 준 디자인 세션은 스킬 없는 기준선과 비슷한 회색 바탕·흰 카드 패널·알약 색 배지·고정폭 주문번호에 닿았다(frontend-design이 'AI 기본값'으로 꼽는 모양, 1회). 같은 관리자 과제의 다섯 세션 비교는 [[agent-skills]]의 Same bench comparison. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 
 다른 섹션: Definitions compared, Detect or prevent, Related.
 
@@ -41,6 +44,8 @@ metadata:
 - 네 번째 정의: [[anthropic-skills]] frontend-design SKILL.md의 AI 디자인 군집 5개. (1) 크림 #F4F1EA + 세리프 + 테라코타 #D97757(Anthropic 자신의 Claude 강조색이라 사용자 브리프에서는 티), (2) 검정 + 형광 초록·주홍 하나, (3) 가는 선·각진 모서리 신문형, (4) 같은 둥근 카드·같은 그림자·그라데이션 SaaS 카드 키트, (5) 대문자 eyebrow·가운데점 메타·`WORD — fragment`·#0B0B0B·작은 라벨 monospace·버튼 글자 뒤 `→`. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
 - 겹침: 대문자 eyebrow, 가운데점 메타, 링크 화살표, 제목 속 한 단어 강조는 [[hallmark]] Floor와 같다. frontend-design만 Anthropic 브랜드색을 티로 짚는다. 현재 판은 Inter를 이름으로 대지 않는다(2025-12 첫 판은 "NEVER … Inter, Roboto, Arial, system fonts"). 같은 레포 web-artifacts-builder는 "avoid … Inter font"를 유지한다. 원문끼리 어긋난 것이 아니라 같은 스킬의 판이 바뀐 것이다. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
 - 다섯째로 [[addyosmani-agent-skills]] `frontend-ui-engineering`에도 "AI aesthetic" 피하기 표가 있다(문서, 다른 정의와 나란히 비교하지 않음). [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
+- 여섯째 정의: [[taste-skill]] 하우스 규칙 9개와 "Never" 목록(위 Current picture). 겹침: 기울인 요소(`tilt`)·이미지 캡션은 `consistency.mjs` FAIL, 키커는 `copy-lint.mjs`가 5개 이상이면 WARN(`copy-eyebrows`)으로 [[hallmark]] Floor와 같은 쪽이다. 보라색 전면 금지는 Impeccable·Hallmark·Open Design의 보라-파랑 그라데이션 금지보다 넓다. [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
+- 어긋남: taste-skill 글꼴 목록(`library/type.json` 39개)에 Geist, Fraunces가 있는데 Impeccable `overused-font`는 둘 다 잡는다. 도구끼리 기준이 다른 것이지 원문끼리 사실이 어긋난 것은 아니다. [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
 
 ## Detect or prevent
 
@@ -55,6 +60,8 @@ metadata:
 - LLM 비평 비교에 추가: [[open-design]] 기존 프롬프트의 5축 자기 비평(philosophy, hierarchy, execution, specificity, restraint 1~5점, 3 미만이면 고침)과 Design Jury(한 세션 안 다섯 역할, 8.0/10, 최대 3라운드, 문서 기준). [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - (아이디어) Open Design `lint-artifact.ts`(16개), Impeccable 탐지기(62개), Hallmark `sloplint`(105개)를 같은 HTML에 돌려 정의가 어디서 겹치고 갈리는지 숫자로 본다. `lint-artifact.ts`는 데몬 안 모듈이라 따로 부르는 법부터 찾아야 한다. [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - 규칙 탐지기는 관리자 표 화면에서 할 일이 적었다: [[anthropic-skills]] frontend-design A/B의 세 화면(원본·스킬·스킬 없음)에 Impeccable `detect`(4.12.1)를 1280px·390px로 돌려 모두 0건. 두 디자인 세션 모두 390px에서 페이지가 가로로 밀렸고(scrollWidth 684, 573) 탐지기도 세션도 잡지 못했다. 새 페이지(랜딩)에서 frontend-design과 Hallmark·Impeccable을 나란히 돌리지는 않았다. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
+- 규칙 검사가 한국어를 못 보는 사례 하나 더: taste-skill `copy-lint.mjs`가 한국어 카페 페이지를 "209 words, 0 FAIL, 0 WARN"으로 통과시켰다(영어 규칙). `hero-lines`는 라틴 48자 폭 가정이라 한글 46자로 FAIL을 내 면제됐다. 위의 Hallmark 한국어 제목 끊김과 같은 쪽이다. [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
+- 렌더링 검사가 관리자 화면을 랜딩 페이지로 읽는다: taste-skill `consistency.mjs`는 원래 관리자 화면에 FAIL 26·WARN 11(`hero-fill`, `cta`, `one-section` 등)을 냈다. 대신 이 스킬의 브라우저 검사를 쓸 수 있던 세션만 관리자 화면의 390px `.sr-only` 넘침을 찾았고, 탐지기(Impeccable)와 코드만 읽는 LLM 리뷰(web-design-guidelines)는 같은 넘침을 놓쳤다([[design-systems]]). [source: 2026-12-04-taste-skill | as-of: 2026-12-04] [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
 
 ## Related
 
@@ -65,3 +72,6 @@ metadata:
 - [[cautions]] — Impeccable 텔레메트리·live 모드, Hallmark 홈 폴더 설치·Chrome 경로 주의점.
 - [[open-design]] — 생성 루프 안 'AI 티' 린트 16개와 5축 자기 비평(문서·코드로만).
 - [[anthropic-skills]] — 검사기 없는 지침 frontend-design(군집 5개, Anthropic 브랜드색), 관리자 화면 A/B.
+- [[taste-skill]] — 하우스 규칙·"Never" 목록과 브라우저 검사기(여섯째 정의).
+- [[ui-ux-pro-max]] — 정의 없이 AVOID 칸이 있는 디자인 데이터베이스.
+- [[vercel-agent-skills]] — 미감 지침 없는 규칙 스킬이 닿은 기본값 화면.

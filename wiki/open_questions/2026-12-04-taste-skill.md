@@ -1,0 +1,7 @@
+실제 Claude Code 런타임에서 SKILL.md hooks.Stop 게이트가 세션을 막는 흐름(라운드, 막기 상한, "just stop again")을 보지 못했다. 흉내 하위 세션은 훅을 실행하지 않아, 세션이 끝난 뒤 훅 명령을 손으로 돌려 통과만 확인했다. claude CLI로 실제 세션을 돌려야 한다. [source: 2026-12-04-taste-skill]
+관리자·카페 과제를 1회씩만 돌렸다. 시간 10.7배·토큰 6배, 관리자 과제에서 스킬을 내려놓는 판단이 반복되는지 5회 이상 돌려 봐야 한다. [source: 2026-12-04-taste-skill]
+software·gaming·tech 종류(셰이더, 스크롤 장면, UI 조각, icons.mjs의 jsdelivr 요청, WebGL 4개 상한)는 돌리지 않았다. 소프트웨어 랜딩 과제가 필요하다. [source: 2026-12-04-taste-skill]
+Claude Code·Codex 플러그인 설치와 install.sh는 실제 설정을 바꿔서 실행하지 않았다. 플러그인으로 설치할 때 hooks.Stop의 CLAUDE_PLUGIN_ROOT 경로가 잡히는지 확인하지 못했다. [source: 2026-12-04-taste-skill]
+카페 결과를 Impeccable 탐지기나 Hallmark sloplint와 나란히 돌리지 않았다. 세 검사기의 판정 차이를 같은 페이지로 봐야 한다. [source: 2026-12-04-taste-skill]
+스킬 쪽 세션 규칙에 "npx vite build" 문장이 남아 vite 설치·vite.config.js 작성에 시간을 썼다. 이 부분을 뺀 조건으로 다시 돌린 시간은 모른다. [source: 2026-12-04-taste-skill]
+옮겨 간 imagegen-frontend-web 등 이미지 생성 스킬은 호스트 이미지 도구가 필요해 돌리지 않았다. [source: 2026-12-04-taste-skill]
