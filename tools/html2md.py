@@ -16,6 +16,25 @@ def plain(fragment):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", fragment))).strip()
 
 
+def summary_md(body):
+    """요약 보기(.fb-summary, tools/summary.py)를 '## 요약' 절로 바꾼다. 보기 토글과 버튼은 뺀다."""
+    body = re.sub(r'<div class="fb-viewbar"[^>]*>.*?</div>', "", body, flags=re.S)
+    body = re.sub(r'<div class="fs-more">.*?</div>', "", body, flags=re.S)
+    body = re.sub(r'<section class="fb-summary"[^>]*>', "<h2>요약</h2>", body)
+    body = body.replace("</section>", "")
+    body = re.sub(r'<p class="fs-h"[^>]*>(.*?)</p>', r"<h3>\1</h3>", body, flags=re.S)
+    body = re.sub(r'<div class="fs-verdict[^"]*"><span class="fs-badge">(.*?)</span><p>(.*?)</p></div>',
+                  r"<p><strong>판정: \1</strong> \2</p>", body, flags=re.S)
+    body = re.sub(r'(<ul class="fs-facts">.*?</ul>)', lambda m: m.group(1).replace("</b>", "</b>: "), body, flags=re.S)
+    body = re.sub(r'(<ol class="fs-flow[^"]*">.*?</ol>)', lambda m: m.group(1).replace("</b><span>", "</b>: <span>"), body, flags=re.S)
+    body = re.sub(r'<div class="fs-num"><strong>(.*?)<em>(.*?)</em></strong><p>(.*?)</p></div>',
+                  lambda m: f"<li>{(m.group(1) + ' ' + m.group(2)).strip()}: {m.group(3)}</li>", body, flags=re.S)
+    body = re.sub(r'<div class="fs-nums">((?:\s*<li>.*?</li>)*)\s*</div>', r"<ul>\1</ul>", body, flags=re.S)
+    body = re.sub(r'<b class="fs-name">(.*?)</b>', r"<p><strong>\1</strong></p>", body, flags=re.S)
+    body = re.sub(r'<span class="lv [a-z]+">(.*?)</span><span>(.*?)</span>', r"[\1] \2", body, flags=re.S)
+    return body
+
+
 def convert(path):
     s = path.read_text(encoding="utf-8")
     a = re.search(r"<article>(.*?)</article>", s, re.S).group(1)
@@ -32,6 +51,7 @@ def convert(path):
     body = re.sub(r'<p class="sub">.*?</p>', "", body, flags=re.S)
     body = re.sub(r'<div class="byline">.*?</div>', "", body, flags=re.S)
     body = re.sub(r'<div class="end">.*?</div>', "", body, flags=re.S)
+    body = summary_md(body)
 
     def fig(m):
         alt = plain((re.search(r'alt="([^"]*)"', m.group(0)) or [None, ""])[1])
