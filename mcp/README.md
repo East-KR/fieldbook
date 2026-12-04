@@ -138,7 +138,7 @@ metadata:
 
 ## 배포 상태 (2026-12-04)
 
-지금은 사이트와 같은 Cloudflare Pages 프로젝트(fieldbook-wiki, GitHub 저장소 연결)의 Pages Function(`functions/mcp.js`)으로 `https://fieldbook-wiki.pages.dev/mcp`에서 돌아요. 저장소에 push하면 사이트와 MCP가 함께 다시 배포돼요(인덱스를 바꿨다면 `tools/build_mcp_index.py`를 먼저 돌려 커밋). 플러그인 `.mcp.json`도 이 주소예요(플러그인 0.3.0). 처음 배포했던 Workers 주소(fieldbook-mcp…workers.dev)는 옮긴 뒤 정리해요.
+지금은 사이트와 같은 Cloudflare Pages 프로젝트(fieldbook-wiki, GitHub 저장소 연결)의 Pages Function(`functions/mcp.js`)으로 `https://fieldbook-wiki.pages.dev/mcp`에서 돌아요. 저장소에 push하면 사이트와 MCP가 함께 다시 배포돼요(인덱스를 바꿨다면 `tools/build_mcp_index.py`를 먼저 돌려 커밋). 플러그인 `.mcp.json`도 이 주소예요(플러그인 0.3.0). 처음 배포했던 Workers 주소(fieldbook-mcp…workers.dev)는 2026-12-04 옮긴 뒤 지웠어요. `worker.js`·`wrangler.toml`은 따로 Workers에 올리고 싶을 때를 위해 남겨 뒀어요.
 
 ## 플러그인 `.mcp.json` (처음 제안했던 안)
 
