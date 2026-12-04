@@ -176,7 +176,7 @@ mark{background:#ffdfe6;color:inherit;border-radius:3px;padding:0 2px}
 <body>
 <header><div class="wrap head">
   <h1>Fieldbook</h1>
-  <nav class="llm" aria-label="LLM용 자료"><span>LLM용</span><a href="../llms.txt">llms.txt</a><a href="../wiki/_index.md">위키 목록</a><a href="../wiki/SKILL.md">읽는 법</a></nav>
+  <nav class="fb-navlinks" aria-label="사이트 메뉴"><a href="index.html" aria-current="page">글 목록</a><a href="connect.html">MCP 연결</a><button type="button" data-fb-request>주제 요청</button></nav>
 </div></header>
 
 <div class="bar"><div class="wrap">
@@ -202,6 +202,7 @@ mark{background:#ffdfe6;color:inherit;border-radius:3px;padding:0 2px}
   </div>
 </main>
 
+<script src="assets/request.js" defer></script>
 <script id="posts" type="application/json">__DATA__</script>
 <script id="cats" type="application/json">__CATS__</script>
 <script>

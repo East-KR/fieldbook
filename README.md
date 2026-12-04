@@ -7,6 +7,8 @@
 
 ## 에이전트에 붙이기
 
+클라이언트별 연결법과 도구 소개, 바로 불러 보기는 사이트의 [MCP 연결](https://fieldbook-wiki.pages.dev/site/connect) 페이지에 있어요. 써 보고 정리했으면 하는 도구는 사이트 상단의 "주제 요청"으로 보내 주세요(계정 불필요, 비공개 저장).
+
 Claude Code 플러그인(스킬 + MCP 서버를 한 번에, Claude Code 2.1.275 이상):
 
 ```
@@ -43,6 +45,9 @@ README.md          이 파일
 LICENSE            CC BY 4.0
 index.html         사이트 시작 페이지 (site/로 이동). 사이트는 Cloudflare Pages(https://fieldbook-wiki.pages.dev/)가 이 저장소를 그대로 배포해요
 functions/mcp.js   Cloudflare Pages Function: 같은 사이트의 /mcp에서 MCP 서버를 돌려요(mcp/core.js 사용)
+functions/api/     주제 요청 받기(/api/request): Turnstile 확인 뒤 Cloudflare KV에 저장
+wrangler.toml      Cloudflare Pages 설정(KV 바인딩). 비밀값은 대시보드에만
+site/connect.html  MCP 연결 안내 페이지, site/assets/request.js는 메뉴·주제 요청 팝업
 _headers           Cloudflare Pages 응답 헤더(.md는 text/markdown)
 plugins/fieldbook  Claude Code 플러그인: 스킬(skills/fieldbook) + MCP(.mcp.json)
 mcp/               Fieldbook 전용 MCP 서버 코어(의존성 없는 JS, Pages Function·Workers·Vercel·stdio 어댑터). 인덱스는 tools/build_mcp_index.py
