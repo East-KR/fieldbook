@@ -282,7 +282,6 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
   const add = (node) => { log.append(node); log.scrollTop = log.scrollHeight; return node; };
   const typing = (n) => { n.className = "fb-a wait fb-typing"; n.innerHTML = "<i></i><i></i><i></i>"; n.setAttribute("aria-label", "답을 쓰고 있어요"); return n; };
   function greet() {
-    add(el("div", "fb-a", T.hello));
     const chips = el("div", "fb-chips");
     T.chips.forEach((q) => { const b = el("button", "", q); b.type = "button"; b.addEventListener("click", () => ask(q)); chips.append(b); });
     add(chips);
@@ -324,36 +323,9 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
     }
     return used.size ? wrap : null;
   }
-  // 답 아래 버튼: 복사, 도움이 됐는지(개수만 서버에 센다).
-  function actions(turn) {
-    const row = el("div", "fb-acts");
-    const copy = el("button", "", "복사");
-    copy.type = "button";
-    copy.addEventListener("click", async () => {
-      const parts = [];
-      (turn.comps || []).forEach((c) => { if (c.text) parts.push(c.text); (c.items || []).forEach((i) => parts.push([i.title, i.detail || i.note].filter(Boolean).join(" · "))); if (c.value) parts.push(c.value + (c.label ? " " + c.label : "")); });
-      if (turn.answer) parts.push(turn.answer);
-      try { await navigator.clipboard.writeText(parts.join("\n")); copy.textContent = "복사했어요"; setTimeout(() => (copy.textContent = "복사"), 1500); } catch {}
-    });
-    row.append(copy);
-    [["up", "도움이 됐어요"], ["down", "별로예요"]].forEach(([v, label]) => {
-      const b = el("button", "", label);
-      b.type = "button";
-      b.setAttribute("aria-pressed", String(turn.fb === v));
-      b.addEventListener("click", () => {
-        if (turn.fb) return;
-        turn.fb = v; save();
-        b.setAttribute("aria-pressed", "true");
-        fetch("/api/ask-feedback", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug, v, pass }) }).catch(() => {});
-      });
-      row.append(b);
-    });
-    return row;
-  }
   function tail(turn, last) {
     const links = sourceLinks(turn.sources);
     if (links) add(links);
-    if (turn.answer || (turn.comps || []).length) add(actions(turn));
     if (last && (turn.suggestions || []).length) {
       const chips = el("div", "fb-chips fb-next");
       chips.append(el("span", "fb-next-label", "이어서 물어보기"));
