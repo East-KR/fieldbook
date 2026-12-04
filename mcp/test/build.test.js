@@ -33,7 +33,7 @@ test("index from a fixture wiki with goals, Verdict and a guide", { skip: py.sta
       const rec = await fb.recommend({ goal });
       assert.match(rec, /목표: fe-qa \(FE 화면 검증/, goal);
       assert.match(rec, /근거: 가이드 fe-qa/, goal);
-      assert.match(rec, /가이드가 피하거나 조심하라는 것: risky-tool/);
+      assert.doesNotMatch(rec, /risky-tool\*\*/, "avoid-listed tools are not shown as picks");
       assert.match(rec, /1\. \*\*screen-checker\*\* \(tool\) — 직접 써 봄 · 주의점 high 1·medium 0·low 0 · 실측 비용 화면 하나에 4\.2초, 1,200토큰 · 설치 위험 low/);
       assert.match(rec, /2\. \*\*doc-only\*\* \(tool\) — 문서 정리\(실행 안 함\) · 주의점 목록에 없음/);
       assert.match(rec, /쓸 때: 배포 전/);
@@ -71,6 +71,6 @@ test("real wiki: goal words map to the schema's goal slugs", async () => {
   for (const g of fb.ix.goals) {
     const t = await fb.recommend({ goal: g.slug });
     assert.match(t, new RegExp(`목표: ${g.slug} `));
-    assert.match(t, /### 후보|Fieldbook에 없음/, g.slug);
+    assert.match(t, /### Fieldbook에서 써 본 후보|Fieldbook에 없음/, g.slug);
   }
 });

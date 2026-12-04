@@ -314,6 +314,23 @@ def build_cautions():
     return out
 
 
+def sub_lines(lines, name):
+    """Lines under a '### <name>' heading inside a list of section lines (stops at the next ###)."""
+    out, inside = [], False
+    for line in lines:
+        if line.startswith("### "):
+            if inside:
+                break
+            inside = line[4:].strip().lower().startswith(name.lower())
+            continue
+        if inside and line.strip():
+            out.append(line.rstrip())
+    return out
+
+
+NOT_TOOLS = {"cautions", "cautions-medium", "cautions-low", "cautions-history", "_index", "_index-by-source"}
+
+
 def build_guides():
     """wiki/guides/<goal>.md per _schema.md: Current picture, Pick by situation, Avoid or be careful, ..."""
     d = W / "guides"
@@ -324,9 +341,14 @@ def build_guides():
         meta, body = parse_front(p.read_text(encoding="utf-8"))
         if str(pick(meta, "type", "guide")) not in ("guide", ""):
             continue
-        picks_from = "\n".join(section_lines(body, "Pick by situation")) or body
-        avoid = list(dict.fromkeys(LINK.findall("\n".join(section_lines(body, "Avoid")))))
-        picks = [x for x in dict.fromkeys(LINK.findall(picks_from)) if picks_from != body or x not in avoid]
+        pick_sec = section_lines(body, "Pick by situation")
+        mainstream = sub_lines(pick_sec, "주류")
+        tried = sub_lines(pick_sec, "Fieldbook")
+        unneeded = sub_lines(pick_sec, "이 목표엔")
+        picks_from = "\n".join(tried or pick_sec) or body
+        unneeded_slugs = [x for x in dict.fromkeys(LINK.findall("\n".join(unneeded))) if x not in NOT_TOOLS]
+        avoid = [x for x in dict.fromkeys(LINK.findall("\n".join(section_lines(body, "Avoid")))) if x not in NOT_TOOLS]
+        picks = [x for x in dict.fromkeys(LINK.findall(picks_from)) if x not in NOT_TOOLS and x not in unneeded_slugs]
         name = str(meta.get("name", p.stem))
         out.append({
             "slug": p.stem,
@@ -336,6 +358,9 @@ def build_guides():
             "goals": list(dict.fromkeys([name, p.stem] + as_list(pick(meta, "goals", [])))),
             "picks": picks,
             "avoid": avoid,
+            "mainstream": [SRC_TAG.sub("", l).rstrip() for l in mainstream][:10],
+            "unneeded": [SRC_TAG.sub("", l).rstrip() for l in unneeded][:8],
+            "unneeded_slugs": unneeded_slugs,
             "cp": section_lines(body, "Current picture"),
             "lines": [l.rstrip() for l in body.splitlines() if l.strip() and not l.startswith("## ")][:60],
             "sections": headings(body),

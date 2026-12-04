@@ -685,15 +685,19 @@ export class Fieldbook {
     const cms = constraints ? this.matchers(constraints) : [];
     const picked = this.goalNodes(goal);
     if (picked) out.push(`목표: ${picked.goal.slug} (${picked.goal.desc})`);
-    let candidates, concepts = [], basis;
+    let candidates, concepts = [], basis, unneededLines = [], candidatesSkip = new Set();
     if (picked?.basis) {
       basis = picked.basis;
       const ns = picked.slugs.map((s) => this.nodes.get(s));
       candidates = ns.filter((n) => CANDIDATE_TYPES.has(n.type));
       concepts = ns.filter((n) => !CANDIDATE_TYPES.has(n.type));
       if (picked.guide) {
-        out.push(`가이드: ${picked.guide.md}`);
-        if (picked.guide.avoid?.length) out.push(`가이드가 피하거나 조심하라는 것: ${picked.guide.avoid.join(", ")}`);
+        const g = picked.guide;
+        out.push(`가이드: ${g.md}`);
+        if (g.cp?.length) out.push("", "### 가이드 요약", ...g.cp.slice(0, 6).map((l) => clip(l.replace(/\s*\[source:[^\]]*\]/g, ""), 260)));
+        if (g.mainstream?.length) out.push("", "### 주류 기본값 (일반 지식 포함, '(Fieldbook 미검증)' 표시는 Fieldbook이 실행해 보지 않은 것)", ...g.mainstream.map((l) => clip(l, 260)));
+        unneededLines = g.unneeded || [];
+        if (g.unneeded_slugs?.length) candidatesSkip = new Set(g.unneeded_slugs);
       }
     } else {
       basis = picked
@@ -723,14 +727,14 @@ export class Fieldbook {
       candidates = candidates.map((n, i) => ({ n, i, s: fit(n) - (avoid(n) ? 10 : 0) }))
         .sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.n);
     }
-    candidates = candidates.slice(0, 6);
+    candidates = candidates.filter((n) => !candidatesSkip.has(n.slug)).slice(0, 6);
     concepts = concepts.slice(0, 3);
     if (!candidates.length && !concepts.length) {
       out.push("", `**Fieldbook에 없음**: ${JSON.stringify(String(goal))}에 맞는 후보가 없다.`, "", WEB_HINT);
       return out.join("\n");
     }
     if (candidates.length) {
-      out.push("", "### 후보 (Fieldbook에서 다룬 도구)");
+      out.push("", "### Fieldbook에서 써 본 후보");
       candidates.forEach((n, i) => {
         const cnt = this.cautionCount.get(n.slug);
         const bits = [statusLabel(n.status), cnt ? `주의점 high ${cnt.high}·medium ${cnt.medium}·low ${cnt.low}` : "주의점 목록에 없음",
@@ -742,6 +746,9 @@ export class Fieldbook {
         if (n.verdict?.length) out.push(`   판정 근거 ${n.verdict.length}줄: show("${n.slug}", "Verdict")`);
         out.push(`   md: ${n.md}${n.html?.[0] ? ` · 글: ${n.html[0]}` : ""}`);
       });
+    }
+    if (unneededLines.length) {
+      out.push("", "### 이 목표엔 필요 없는 것 (Fieldbook에 있어도 끌어오지 말 것)", ...unneededLines.map((l) => clip(l, 220)));
     }
     if (concepts.length) {
       out.push("", "### 먼저 볼 비교·개념 노드");
