@@ -148,37 +148,52 @@ export async function onRequestPost({ request, env }) {
   await env.REQUESTS.put(rlKey, String(mine + 1), { expirationTtl: 3600 });
   await env.REQUESTS.put(capKey, String(used + 1), { expirationTtl: 172800 });
 
-  let res;
-  try {
-    res = await fetch("https://api.anthropic.com/v1/messages", {
+  const call = (structured) =>
+    fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2026-10-21" },
       body: JSON.stringify({
         model: MODEL,
         max_tokens: 4000,
-        output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
+        output_config: structured ? { effort: "low", format: { type: "json_schema", schema: SCHEMA } } : { effort: "low" },
         // 글 전문은 글마다 같으니 캐시한다(같은 글에 질문이 이어지면 입력 비용이 준다).
         system: [
-          { type: "text", text: RULES },
+          { type: "text", text: structured ? RULES : RULES.split("\n\n답은 JSON으로")[0] + "\n\n답은 2~6문장의 글로만 쓰고, 끝에 \"근거: <절 제목>\"을 붙여." },
           { type: "text", text: `<article slug="${slug}">\n${article}\n</article>`, cache_control: { type: "ephemeral" } },
         ],
         messages: [...history, { role: "user", content: question }],
       }),
     });
-  } catch {
-    return json(502, { ok: false, error: "upstream", pass });
+  // 오류 내용은 키가 들어 있지 않은 상태 코드와 오류 종류·메시지 앞부분만 돌려준다(원인 파악용).
+  const fail = async (res, where) => {
+    const e = await res.json().catch(() => ({}));
+    const detail = `${where} ${res.status} ${clean(e?.error?.type, 60)}: ${clean(e?.error?.message, 240)}`;
+    console.log("ask upstream error", detail);
+    return detail;
+  };
+  let res, structured = true, detail = "";
+  try {
+    res = await call(true);
+    if (res.status === 400) {
+      // 구조화 출력이 거절되면 글자 답만 받는다(그림 없이).
+      detail = await fail(res, "structured");
+      structured = false;
+      res = await call(false);
+    }
+  } catch (e) {
+    return json(502, { ok: false, error: "upstream", detail: "fetch " + clean(e?.message, 120), pass });
   }
   if (res.status === 429 || res.status === 529) return json(503, { ok: false, error: "busy", pass });
-  if (!res.ok) return json(502, { ok: false, error: "upstream", pass });
+  if (!res.ok) return json(502, { ok: false, error: "upstream", detail: (detail ? detail + " | " : "") + (await fail(res, "plain")), pass });
   const msg = await res.json().catch(() => null);
-  if (!msg) return json(502, { ok: false, error: "upstream", pass });
+  if (!msg) return json(502, { ok: false, error: "upstream", detail: "bad-json", pass });
   if (msg.stop_reason === "refusal") return json(200, { ok: true, pass, answer: "이 질문에는 답하기 어려워요. 글 내용에 대한 다른 질문을 해 주세요." });
   const rawText = (msg.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
   let out;
   try { out = JSON.parse(rawText); } catch { out = { text: rawText, components: [] }; }
   const answer = clean(out.text, 4000);
-  if (!answer) return json(502, { ok: false, error: "empty", pass });
-  return json(200, { ok: true, pass, answer, a2ui: toA2ui(out.components), left: Math.max(0, PER_HOUR - mine - 1) });
+  if (!answer) return json(502, { ok: false, error: "empty", detail: `stop ${msg.stop_reason}`, pass });
+  return json(200, { ok: true, pass, answer, a2ui: structured ? toA2ui(out.components) : [], note: detail || undefined, left: Math.max(0, PER_HOUR - mine - 1) });
 }
 
 export const onRequest = () => json(405, { ok: false, error: "post-only" });

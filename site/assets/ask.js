@@ -25,7 +25,7 @@
 .fb-fab:hover{background:#000}
 .fb-fab:focus-visible{outline:3px solid #d6002a;outline-offset:3px}
 .fb-fab[aria-expanded=true] .fb-fab-open,.fb-fab[aria-expanded=false] .fb-fab-close{display:none}
-.fb-chat{position:fixed;right:24px;bottom:88px;z-index:59;width:min(440px,calc(100vw - 32px));height:min(640px,calc(100dvh - 120px));display:flex;flex-direction:column;background:#fff;border:1px solid #e3e3e8;border-radius:20px;box-shadow:0 24px 64px rgba(0,0,0,.2);overflow:hidden;font:15.5px/1.65 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;color:#1d1d1f;transform-origin:bottom right;transition:transform .2s ease,opacity .2s ease}
+.fb-chat{position:fixed;right:24px;bottom:88px;z-index:59;width:min(760px,calc(100vw - 48px));height:min(920px,calc(100dvh - 112px));display:flex;flex-direction:column;background:#fff;border:1px solid #e3e3e8;border-radius:20px;box-shadow:0 24px 64px rgba(0,0,0,.2);overflow:hidden;font:16.5px/1.7 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;color:#1d1d1f;transform-origin:bottom right;transition:transform .2s ease,opacity .2s ease}
 .fb-chat[hidden]{display:none}
 .fb-chat.closing{opacity:0;transform:translateY(24px) scale(.98)}
 .fb-chat *{box-sizing:border-box}
@@ -86,7 +86,7 @@
 .u-fig{margin:0}
 .u-fig img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #e3e3e8;cursor:zoom-in}
 .u-fig figcaption{font-size:12.5px;color:#8a8a90;margin-top:4px;text-align:left}
-@media(max-width:600px){.fb-fab{right:16px;bottom:16px}.fb-fab span{display:none}.fb-fab{padding:0;width:52px;justify-content:center}.fb-chat{right:0;left:0;bottom:0;width:100%;height:min(86dvh,720px);border-radius:20px 20px 0 0}.fb-chat:not([hidden])~.fb-fab{bottom:calc(min(86dvh,720px) + 10px)}}
+@media(max-width:600px){.fb-fab{right:16px;bottom:16px}.fb-fab span{display:none}.fb-fab{padding:0;width:52px;justify-content:center}.fb-chat{right:0;left:0;bottom:0;width:100%;height:92dvh;border-radius:20px 20px 0 0}.fb-chat:not([hidden])~.fb-fab{bottom:auto;top:calc(8dvh + 10px);right:12px;width:40px;height:40px;box-shadow:none}}
 `;
   const style = document.createElement("style");
   style.textContent = css;
@@ -248,10 +248,11 @@
       return send(question, a);
     }
     token = "";
-    if (!r.ok || !j.ok) { a.className = "fb-a err"; a.textContent = ERR[j.error] || "답을 받지 못했어요. 잠시 뒤 다시 시도해 주세요."; return; }
+    if (!r.ok || !j.ok) { a.className = "fb-a err"; a.textContent = (ERR[j.error] || "답을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.") + (j.detail ? "\n(" + j.detail + ")" : ""); return; }
     a.className = "fb-a";
     a.textContent = j.answer;
     history.push({ q: question, a: j.answer });
+    if (j.note) console.warn("ask:", j.note);
     const ui = renderA2ui(j.a2ui);
     if (ui) add(ui);
   }
