@@ -52,6 +52,17 @@
 .fb-chat form button:disabled{opacity:.45;cursor:default}
 .fb-chat form button svg{width:20px;height:20px}
 .fb-chat-note{flex:none;margin:0;padding:0 16px 10px;font-size:11.5px;line-height:1.5;color:#9a9aa0}
+.fb-typing{display:inline-flex;gap:5px;align-items:center;padding:14px 16px}
+.fb-typing i{width:7px;height:7px;border-radius:50%;background:#9a9aa0;animation:fb-dot 1.2s infinite ease-in-out}
+.fb-typing i:nth-child(2){animation-delay:.15s}.fb-typing i:nth-child(3){animation-delay:.3s}
+@keyframes fb-dot{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+.fb-skel{align-self:stretch;display:grid;gap:8px}
+.fb-skel i{display:block;height:44px;border-radius:12px;background:linear-gradient(90deg,#f0f0f3 25%,#e4e4ea 37%,#f0f0f3 63%);background-size:400% 100%;animation:fb-shimmer 1.4s infinite linear}
+.fb-skel i:nth-child(2){width:82%}.fb-skel i:nth-child(3){width:58%;height:18px}
+@keyframes fb-shimmer{0%{background-position:100% 0}100%{background-position:0 0}}
+.fb-next{align-items:center;margin-top:2px}
+.fb-next-label{font-size:12.5px;font-weight:700;color:#8a8a90;margin-right:2px}
+@media(prefers-reduced-motion:reduce){.fb-typing i,.fb-skel i{animation:none}}
 /* A2UI 컴포넌트 (Fieldbook 카탈로그) */
 .u-col{display:grid;gap:10px}
 .u-row{display:flex;flex-wrap:wrap;gap:8px}
@@ -168,16 +179,10 @@
     Figure: (c) => { const src = figs()[Number(c.figure) - 1]; if (!src) return null; const n = el("figure", "u-fig"); const img = src.querySelector("img").cloneNode(true); img.loading = "lazy"; n.append(img, el("figcaption", "", String(c.text || src.querySelector("figcaption")?.textContent || ""))); return n; },
     Suggestion: (c) => { const q = c.action?.event?.context?.question || c.label; if (!q) return null; const b = el("button", "u-sug", String(c.label || q)); b.type = "button"; b.addEventListener("click", () => ask(String(q))); return b; },
   };
-  function renderA2ui(messages) {
-    const surfaces = new Map();
-    let last = null;
-    for (const m of Array.isArray(messages) ? messages : []) {
-      if (m?.createSurface) surfaces.set(m.createSurface.surfaceId, new Map());
-      const u = m?.updateComponents;
-      if (u && surfaces.has(u.surfaceId)) { (u.components || []).forEach((c) => c && c.id && surfaces.get(u.surfaceId).set(c.id, c)); last = u.surfaceId; }
-    }
-    const comps = last && surfaces.get(last);
-    if (!comps || !comps.has("root")) return null;
+  // 지금까지 받은 컴포넌트로 surface를 다시 그린다(아직 안 온 자식은 건너뛰고, 오면 채워진다).
+  function paint(comps, wrap) {
+    wrap.textContent = "";
+    if (!comps.has("root")) return;
     const seen = new Set();
     const kid = (id, parent, depth = 0) => {
       const c = comps.get(id);
@@ -186,9 +191,7 @@
       const node = R[c.component](c, (cid, p) => kid(cid, p, depth + 1));
       if (node) parent.append(node);
     };
-    const wrap = el("div", "fb-ui");
     kid("root", wrap);
-    return wrap.childElementCount ? wrap : null;
   }
   log.addEventListener("click", (e) => { const img = e.target.closest(".u-fig img"); if (img) open_(img.currentSrc || img.src); });
   function open_(src) {
@@ -230,31 +233,45 @@
   }
   const add = (node) => { log.append(node); log.scrollTop = log.scrollHeight; return node; };
   function greet() {
-    add(el("div", "fb-a", "안녕하세요. 이 글에서 궁금한 걸 물어보세요. 표나 단계 그림으로도 보여 드려요."));
+    add(el("div", "fb-a", "안녕하세요. 이 글에서 궁금한 걸 물어보세요. 그림으로 먼저 보여 드리고 마지막에 정리해 드려요."));
     const chips = el("div", "fb-chips");
     ["한눈에 정리해 줘요", "어떻게 동작해요?", "설치 전에 조심할 점은요?", "숫자로 보면 어때요?"].forEach((q) => { const b = el("button", "", q); b.type = "button"; b.addEventListener("click", () => ask(q)); chips.append(b); });
     add(chips);
   }
-  // 흘러오는 JSON에서 "text" 값만 미리 꺼내 보여 준다(끝나면 서버가 정리한 답으로 바꾼다).
-  function partialText(raw) {
-    const m = raw.match(/^\s*\{\s*"text"\s*:\s*"((?:[^"\\]|\\.)*)/);
+  // 흘러오는 JSON에서 마무리 설명("answer") 값만 미리 꺼내 보여 준다.
+  function partialAnswer(raw) {
+    const m = raw.match(/"answer"\s*:\s*"((?:[^"\\]|\\.)*)/);
     if (!m) return "";
-    let body = m[1].replace(/\\u[0-9a-fA-F]{0,3}$/, "").replace(/\\$/, "");
+    const body = m[1].replace(/\\u[0-9a-fA-F]{0,3}$/, "").replace(/\\$/, "");
     try { return JSON.parse('"' + body + '"'); } catch { return ""; }
+  }
+  function skeleton() {
+    const s = el("div", "fb-skel");
+    s.setAttribute("aria-hidden", "true");
+    s.innerHTML = "<i></i><i></i><i></i>";
+    return s;
   }
   async function send(question, a) {
     const r = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ slug, question, pass, token, history: history.slice(-3) }) });
     const savePass = (p) => { if (p) { pass = p; try { sessionStorage.setItem("fb-ask-pass", pass); } catch {} } };
-    const showErr = (code, detail) => { a.className = "fb-a err"; a.textContent = (ERR[code] || "답을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.") + (detail ? "\n(" + detail + ")" : ""); };
+    let skel = null, textEl = null, surfaceEl = null;
+    const showErr = (code, detail) => {
+      skel?.remove();
+      const box = a.isConnected ? a : add(el("div"));
+      box.className = "fb-a err";
+      box.textContent = (ERR[code] || "답을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.") + (detail ? "\n(" + detail + ")" : "");
+    };
     if (!(r.headers.get("content-type") || "").includes("text/event-stream")) {
       const j = await r.json().catch(() => ({}));
       savePass(j.pass);
       if (j.error === "captcha" && !a.dataset.retried) {
         a.dataset.retried = "1";
+        a.className = "fb-a wait";
         a.textContent = "사람인지 한 번만 확인할게요. 아래 확인이 끝나면 바로 답해 드려요.";
         token = await needCaptcha();
-        a.textContent = "글을 읽고 있어요…";
+        a.className = "fb-a wait fb-typing";
+        a.innerHTML = "<i></i><i></i><i></i>";
         return send(question, a);
       }
       token = "";
@@ -262,7 +279,17 @@
     }
     token = "";
     const reader = r.body.getReader(), dec = new TextDecoder();
+    const comps = new Map();
     let buf = "", raw = "", mode = "json", finished = false, note = "";
+    const text = (s) => {
+      if (!textEl) {
+        skel?.remove();
+        textEl = el("div", "fb-a");
+        if (a.isConnected) a.replaceWith(textEl); else add(textEl);
+      }
+      textEl.textContent = s;
+      log.scrollTop = log.scrollHeight;
+    };
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
@@ -275,19 +302,32 @@
         let ev;
         try { ev = JSON.parse(line.slice(5)); } catch { continue; }
         if (ev.start) { savePass(ev.pass); mode = ev.mode; if (ev.note) { console.warn("ask:", ev.note); note = ev.note; } }
-        else if (ev.d != null) {
+        else if (ev.a2ui?.createSurface) {
+          // 그림이 오기 시작하면 점 세 개를 그림 자리와 뼈대로 바꾼다.
+          surfaceEl = el("div", "fb-ui");
+          a.replaceWith(surfaceEl);
+          skel = skeleton();
+          surfaceEl.after(skel);
+        } else if (ev.a2ui?.updateComponents && surfaceEl) {
+          (ev.a2ui.updateComponents.components || []).forEach((c) => c && c.id && comps.set(c.id, c));
+          paint(comps, surfaceEl);
+          log.scrollTop = log.scrollHeight;
+        } else if (ev.d != null) {
           raw += ev.d;
-          const shown = mode === "plain" ? raw : partialText(raw);
-          if (shown) { a.className = "fb-a"; a.textContent = shown; log.scrollTop = log.scrollHeight; }
+          const shown = mode === "plain" ? raw : partialAnswer(raw);
+          if (shown) text(shown);
         } else if (ev.done) {
           finished = true;
-          a.className = "fb-a";
-          a.textContent = ev.answer;
-          history.push({ q: question, a: ev.answer });
-          const ui = renderA2ui(ev.a2ui);
-          if (ui) add(ui);
-          // 그림 형식이 거절돼 글자로만 답했으면 이유를 작게 남긴다(원인 파악용).
+          skel?.remove();
+          if (ev.answer) text(ev.answer); else if (a.isConnected) a.remove();
+          history.push({ q: question, a: ev.answer || "(그림으로 답했어요)" });
           if (note) add(el("div", "u-text caption", "그림 없이 답했어요: " + note));
+          if ((ev.suggestions || []).length) {
+            const chips = el("div", "fb-chips fb-next");
+            chips.append(el("span", "fb-next-label", "이어서 물어보기"));
+            ev.suggestions.forEach((q) => { const b = el("button", "", q); b.type = "button"; b.addEventListener("click", () => ask(q)); chips.append(b); });
+            add(chips);
+          }
         } else if (ev.error) { finished = true; showErr(ev.error, ev.detail); }
       }
     }
@@ -299,21 +339,28 @@
     busy = true;
     btn.disabled = true;
     add(el("div", "fb-q", question));
-    const a = add(el("div", "fb-a wait", "글을 읽고 있어요…"));
+    log.querySelectorAll(".fb-next").forEach((n) => n.remove());
+    const a = add(el("div", "fb-a wait fb-typing"));
+    a.innerHTML = "<i></i><i></i><i></i>";
+    a.setAttribute("aria-label", "답을 쓰고 있어요");
     try {
       if (!pass && !token) {
+        a.className = "fb-a wait";
         a.textContent = "사람인지 한 번만 확인할게요. 아래 확인이 끝나면 바로 답해 드려요.";
         token = await needCaptcha();
-        a.textContent = "글을 읽고 있어요…";
+        a.className = "fb-a wait fb-typing";
+        a.innerHTML = "<i></i><i></i><i></i>";
       }
       await send(question, a);
     } catch {
-      a.className = "fb-a err";
-      a.textContent = "답을 받지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.";
+      log.querySelectorAll(".fb-skel").forEach((n) => n.remove());
+      const box = a.isConnected ? a : add(el("div"));
+      box.className = "fb-a err";
+      box.textContent = "답을 받지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.";
     } finally {
       busy = false;
       btn.disabled = false;
-      a.scrollIntoView({ block: "nearest" });
+      log.scrollTop = log.scrollHeight;
     }
   }
   form.addEventListener("submit", (e) => { e.preventDefault(); const q = ta.value; ta.value = ""; ask(q); });
