@@ -112,6 +112,10 @@
 .u-fig img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #e3e3e8;cursor:zoom-in}
 .u-fig figcaption{font-size:12.5px;color:#8a8a90;margin-top:4px;text-align:left}
 @media(max-width:600px){.fb-fab{right:16px;bottom:16px}.fb-fab span{display:none}.fb-fab{padding:0;width:52px;justify-content:center}.fb-chat{right:0;left:0;bottom:0;width:100%;height:92dvh;border-radius:20px 20px 0 0}.fb-chat:not([hidden])~.fb-fab{bottom:auto;top:calc(8dvh + 10px);right:12px;width:40px;height:40px;box-shadow:none}}
+.fb-resize{position:absolute;left:0;top:0;width:26px;height:26px;z-index:2;cursor:nwse-resize;touch-action:none}
+.fb-resize::before{content:"";position:absolute;left:7px;top:7px;width:10px;height:10px;border-left:2.5px solid #c4c4cc;border-top:2.5px solid #c4c4cc;border-radius:3px 0 0 0}
+.fb-resize:hover::before{border-color:#d6002a}
+@media(max-width:600px){.fb-resize{display:none}}
 .fb-acts{display:flex;gap:4px;align-items:center;margin-top:-4px}
 .fb-acts button{font:inherit;font-size:12.5px;font-weight:600;color:#8a8a90;background:none;border:0;border-radius:8px;padding:4px 8px;cursor:pointer}
 .fb-acts button:hover{color:#1d1d1f;background:#f0f0f3}
@@ -152,6 +156,7 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
   panel.id = "fb-chat";
   panel.setAttribute("aria-label", T.title);
   panel.innerHTML = `
+<i class="fb-resize" title="끌어서 크기 조절" aria-hidden="true"></i>
 <div class="fb-chat-head" title="아래로 끌면 닫혀요"><i class="fb-chat-grip"></i><strong></strong><span></span><button type="button" class="fb-clear">새 대화</button></div>
 <div class="fb-chat-log" aria-live="polite"></div>
 <div class="fb-chat-cap" aria-label="자동 입력 방지"></div>
@@ -206,6 +211,40 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
   };
   head.addEventListener("pointerup", drop);
   head.addEventListener("pointercancel", drop);
+
+  // 창 밖을 누르면 닫는다(질문 버튼, 그림 크게 보기, 글에서 바로 묻는 버튼은 빼고).
+  document.addEventListener("pointerdown", (e) => {
+    if (panel.hidden || resizing) return;
+    if (e.target.closest(".fb-chat,.fb-fab,.fb-sel,.fb-hask,dialog.fb-zoom")) return;
+    close();
+  });
+
+  // 크기 조절: 왼쪽 위 모서리를 끈다(창이 오른쪽 아래에 붙어 있어서). 크기는 이 브라우저에 기억한다.
+  const grip = panel.querySelector(".fb-resize");
+  let resizing = null;
+  const clampSize = (w, h) => [Math.max(340, Math.min(w, innerWidth - 32)), Math.max(380, Math.min(h, innerHeight - 110))];
+  const applySize = (w, h) => { [w, h] = clampSize(w, h); panel.style.width = w + "px"; panel.style.height = h + "px"; return [w, h]; };
+  const wide = () => matchMedia("(min-width:601px)").matches;
+  try { const s = JSON.parse(localStorage.getItem("fb-ask-size") || "null"); if (s && wide()) applySize(s[0], s[1]); } catch {}
+  grip.addEventListener("pointerdown", (e) => {
+    if (!wide()) return;
+    e.preventDefault();
+    const r = panel.getBoundingClientRect();
+    resizing = { x: e.clientX, y: e.clientY, w: r.width, h: r.height, size: null };
+    grip.setPointerCapture(e.pointerId);
+    panel.style.transition = "none";
+  });
+  grip.addEventListener("pointermove", (e) => { if (resizing) resizing.size = applySize(resizing.w + (resizing.x - e.clientX), resizing.h + (resizing.y - e.clientY)); });
+  const endResize = () => {
+    if (!resizing) return;
+    if (resizing.size) { try { localStorage.setItem("fb-ask-size", JSON.stringify(resizing.size)); } catch {} }
+    panel.style.transition = "";
+    setTimeout(() => { resizing = null; }, 0);
+  };
+  grip.addEventListener("pointerup", endResize);
+  grip.addEventListener("pointercancel", endResize);
+  grip.addEventListener("dblclick", () => { panel.style.width = ""; panel.style.height = ""; try { localStorage.removeItem("fb-ask-size"); } catch {} });
+  addEventListener("resize", () => { if (panel.style.width && wide()) applySize(parseFloat(panel.style.width), parseFloat(panel.style.height)); else if (!wide()) { panel.style.width = ""; panel.style.height = ""; } });
 
   // ── A2UI 그리기 (Fieldbook 카탈로그) ──
   const figs = () => (art ? [...(art.querySelector(".fb-detail") || art).querySelectorAll("figure")].filter((f) => f.querySelector("img")) : []);
