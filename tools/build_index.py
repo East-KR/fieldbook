@@ -203,6 +203,7 @@ mark{background:#ffdfe6;color:inherit;border-radius:3px;padding:0 2px}
 </main>
 
 <script src="assets/request.js" defer></script>
+<script src="assets/ask.js" defer></script>
 <script id="posts" type="application/json">__DATA__</script>
 <script id="cats" type="application/json">__CATS__</script>
 <script>

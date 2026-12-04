@@ -93,7 +93,9 @@
       if (!h.id) h.id = "sec-" + (i + 1);
       const a = document.createElement("a");
       a.href = "#" + h.id;
-      a.textContent = h.textContent;
+      const label = h.cloneNode(true);
+      label.querySelectorAll(".fb-hask").forEach((n) => n.remove());
+      a.textContent = label.textContent.trim();
       if (h.tagName === "H3") a.className = "lv3";
       toc.appendChild(a);
       return a;
