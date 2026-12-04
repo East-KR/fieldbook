@@ -78,7 +78,7 @@
 
 - news.hada.io topic 34621: GeekNews가 자동 접근을 막아 어떤 레포인지 확인하지 못함
 
-## 스킬 묶음 (2026-12-04 정리, 31개 중 이미 쓴 글 없음)
+## 스킬 묶음 (2026-12-04 정리, 31개 중 이미 쓴 글 없음) — 2026-12-04 31편 모두 글로 씀·공개
 
 개발·FE·검증에 쓰는 유명 에이전트 스킬. 공통 예제 앱과 기준선은 work/_skills-bench (ponytail 글과 같은 order-admin 앱, task1·task2).
 
@@ -91,7 +91,7 @@
 | 5 | trailofbits/skills, JuliusBrussee/caveman, OthmanAdi/planning-with-files, ayghri/i-have-adhd, muratcankoylan/Agent-Skills-for-Context-Engineering, vercel-labs/skills |
 | 6 | openai/skills |
 
-## 기준 도구 묶음 (2026-12-04 추가, 트렌딩 편향 줄이기)
+## 기준 도구 묶음 (2026-12-04 추가, 트렌딩 편향 줄이기) — 2026-12-04 6편 모두 글로 씀·공개(openai/skills와 함께). Fieldbook 효과 측정 글(fieldbook-eval)도 공개
 
 스킬·MCP 글이 비교 대상으로 삼는 주류 FE 검증 도구. 스킬 4묶음(검증·브라우저) 뒤에 진행한다. 후보: Playwright Test, Vitest, Storybook(테스트·MCP 포함), axe-core, Lighthouse CI, MSW.
 
