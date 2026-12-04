@@ -26,6 +26,8 @@ def fix(s):
         s = s.replace("</head>", ICON + "\n</head>", 1)
     if "fb-logo" not in s:
         s = s.replace('<a href="index.html">← Fieldbook</a>', '<a href="index.html" class="fb-home">' + MARK + 'Fieldbook</a>', 1)
+    if '<span class="fb-navlinks"><a href="connect.html">' in s:
+        s = s.replace('<span class="fb-navlinks"><a href="connect.html">', '<span class="fb-navlinks"><a href="index.html">글 목록</a><a href="connect.html">', 1)
     if 'src="assets/request.js"' not in s and "</body>" in s:
         i = s.rindex("</body>")
         s = s[:i] + SCRIPT + s[i + len("</body>"):]
