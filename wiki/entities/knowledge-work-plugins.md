@@ -38,7 +38,7 @@ metadata:
 - (판정) 커넥터 없이도 코드 리뷰 스킬로 쓸 만하다: engineering code-review를 새 하위 세션에 따르게 하니 합성 React diff 67줄에 심은 문제 8개를 모두 찾았다(Critical 5, 162.9초, 63,025토큰, 1회, 플러그인 런타임이 아닌 흉내). 접근성 3건은 리뷰 축이 없어 Maintainability로 분류돼, FE 팀용이면 Accessibility 축과 사내 컴포넌트 규칙을 더해 쓴다. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
 - (판정) 접근성 감사는 axe-core를 보완한다: design accessibility-review가 정적 HTML에서 13건을 냈고 axe-core 4.14.0 위반 4종을 모두 포함하며 axe가 못 잡은 `div` 행 키보드, placeholder만 있는 입력칸, 색으로만 구분, `outline: none`을 더 찾았고 추론한 포커스·리플로는 headless로 맞았다(1회). 스킬 표의 `2.5.5`(AAA)를 AA로 둔 오류는 고쳐 쓴다. 같은 실험대에서 다른 감사 도구와 비교한 적은 없다. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
 - (판정) 플러그인을 만들 때 기준 예로 맞다: plugin.json + `skills/` + `.mcp.json` + `CONNECTORS.md` 틀, `argument-hint`(사람이 부름)와 `user-invocable: false`(배경 지식)의 구분, `~~category` 자리표시자를 따른 예제 FE 팀 플러그인이 `claude plugin validate`를 통과했다(Always-on ~93토큰). 예제 `.mcp.json`처럼 MCP 버전을 고정하고 `--headless --no-usage-statistics --no-performance-crux`를 붙이는 쪽이 다른 스킬의 권장 예로도 인용된다([[cautions-medium-2]] 140번, [[plugin-format]]). [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01] [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
-- (판정) install_risk medium(기준 2): 역할 플러그인 하나가 원격 MCP 서버를 수십 개 등록하고(sales 23, small-business 35), 문서에 따르면 영업 스킬은 메일 발송·CRM 수정을 스스로 거절하지 않고 커넥터의 allow·ask·block에 맡긴다([[cautions-medium]] 62번). 커넥터는 사용자가 OAuth로 연결해야 동작하고, 사용자가 고른 플러그인 설치 자체는 등급에 넣지 않았다. 여러 플러그인을 켜면 쓰지 않는 스킬 설명이 매 세션 들어간다([[cautions-low]] 296번). 낮추는 법: 켜기 전에 `claude plugin validate`의 `Hosts:` 줄과 `claude --plugin-dir <폴더> plugin details <이름>`으로 재고, 필요한 플러그인만 켜고, 보내기·쓰기 도구는 ask로 둔다. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
+- (판정) install_risk medium(기준 2): 역할 플러그인 하나가 원격 MCP 서버를 수십 개 등록하고(sales 23, small-business 35), 문서에 따르면 영업 스킬은 메일 발송·CRM 수정을 스스로 거절하지 않고 커넥터의 allow·ask·block에 맡긴다([[cautions-medium]] 62번). 커넥터는 사용자가 OAuth로 연결해야 동작하고, 사용자가 고른 플러그인 설치 자체는 등급에 넣지 않았다. 여러 플러그인을 켜면 쓰지 않는 스킬 설명이 매 세션 들어간다([[cautions-low]] 310번). 낮추는 법: 켜기 전에 `claude plugin validate`의 `Hosts:` 줄과 `claude --plugin-dir <폴더> plugin details <이름>`으로 재고, 필요한 플러그인만 켜고, 보내기·쓰기 도구는 ask로 둔다. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
 - (판정) 비용: 리뷰 한 번이 162.9~212.6초·63,025~69,672토큰이었고(각 1회), 세션마다 늘 드는 토큰은 engineering ~695·design ~495로 sales ~3,286·small-business ~8,847보다 작다. 2026-12-04 실험대의 리뷰 도구([[claude-plugins-official]] review-pr 등)와는 입력이 달라 비교하지 않았다. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01] [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
 
 ## What it is
@@ -133,5 +133,5 @@ metadata:
 - [[legacy-modernization]] — 합성 입력과 예제 팀 플러그인이 레거시 화면 이관 설정이다. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
 - [[plugin-format]] — 이 레포에서 본 플러그인 형식을 floorplan·ECC·EGM과 함께 정리한 노드.
 - [[cowork]] — Claude Cowork 데스크톱 앱(이번엔 실행 안 함, 공식 이미지만).
-- [[cautions-medium]] 62번(원격 MCP 서버 수와 쓰기 권한), [[cautions-low]] 296번(Always-on 토큰), [[cautions]]의 큰 하네스 판단 패턴.
+- [[cautions-medium]] 62번(원격 MCP 서버 수와 쓰기 권한), [[cautions-low]] 310번(Always-on 토큰), [[cautions]]의 큰 하네스 판단 패턴.
 - [[2026-12-01-knowledge-work-plugins]] — 원문 글.

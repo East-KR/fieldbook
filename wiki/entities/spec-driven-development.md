@@ -38,7 +38,7 @@ metadata:
 - ThinkRail은 설계를 섹션별이 아니라 한꺼번에 승인하는 것을 알려진 한계로 적고, EGM `egm-draft`는 문서상 섹션마다 사람 확인을 받는다. [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 - diff 줄 코멘트를 구조화해 에이전트에게 보내는 기능은 Plannotator와 ThinkRail Review 탭이 비슷하다. ThinkRail은 Claude Code 플랜 모드를 쓰지 않아 Plannotator를 그대로 붙일 자리는 없다(원문 추정). [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 - addyosmani 게이트는 지켜졌다: `/spec-driven-development` + 기간 필터 과제에서 세션은 코드 없이 SPEC.md(130줄, 여섯 영역 + Success Criteria 11개 + Out of Scope (Deferred) + Open Questions 5개)를 쓰고 멈췄다. 승인 뒤 `tasks/plan.md`(`Source spec: SPEC.md`), `tasks/todo.md`를 만들고 `node --test` 13개를 먼저 썼다. 계획·작업 목록 검토는 한 번에 승인해 단계마다 멈추는 원래 흐름의 비용은 모른다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
-- Superpowers는 게이트를 스킬 문장(`<HARD-GATE>` 설계 문서 승인 전 구현 금지)과 대화로 둔다. 짧은 설계 → 계획(Global Constraints·Review Focus) → 실행 중 Ruling 원장. [[plannotator]](훅으로 막고 사람이 주석), [[elephant-goldfish-model]](맥락 없는 리뷰어)과 같은 자리를 다르게 채운다. 계획 실행 단계는 막혀도 묻지 않고 Ruling으로 진행하게 쓰여 있다([[cautions-low-2]] 334번). [source: 2026-12-04-superpowers | as-of: 2026-12-04]
+- Superpowers는 게이트를 스킬 문장(`<HARD-GATE>` 설계 문서 승인 전 구현 금지)과 대화로 둔다. 짧은 설계 → 계획(Global Constraints·Review Focus) → 실행 중 Ruling 원장. [[plannotator]](훅으로 막고 사람이 주석), [[elephant-goldfish-model]](맥락 없는 리뷰어)과 같은 자리를 다르게 채운다. 계획 실행 단계는 막혀도 묻지 않고 Ruling으로 진행하게 쓰여 있다([[cautions-low-2]] 348번). [source: 2026-12-04-superpowers | as-of: 2026-12-04]
 
 ## Spec documents
 

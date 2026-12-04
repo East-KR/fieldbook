@@ -1,10 +1,10 @@
 ---
 name: llm-app
-description: LLM을 부르는 앱(상담 보조, 요약, 검색 증강, 사내 도우미)을 만들 때 프레임워크·SDK, 게이트웨이, 평가·관측, 벡터 저장소, 모델·임베딩·한국어 검색, 데이터 정책을 고를 때 읽는다. 주류 기본값을 먼저 두고, Fieldbook에서 써 본 게이트웨이(bifrost)·평가(promptfoo)·워크플로(mastra)·한국어 검색 실측(qmd)의 결과와 주의점을 얹는다.
+description: LLM을 부르는 앱(상담 보조, 요약, 검색 증강, 사내 도우미)을 만들 때 프레임워크·SDK, 게이트웨이, 평가·관측, 벡터 저장소, 모델·임베딩·한국어 검색, 데이터 정책을 고를 때 읽는다. 주류 기본값을 먼저 두고, Fieldbook에서 써 본 게이트웨이(bifrost)·평가(promptfoo)·워크플로(mastra)·한국어 검색 실측(qmd)의 결과와 주의점을 얹는다. 2026-12-04 RAG·문서 검색 묶음의 그래프 RAG(lightrag), 목차 트리 RAG(pageindex), PDF 파서 셋(docling, markitdown, opendataloader-pdf) 실측도 얹는다.
 metadata:
   type: guide
   last_verified: 2026-12-04
-  sources: [2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-bifrost, 2026-12-01-chrome-devtools-mcp, 2026-12-01-ecc, 2026-12-01-headroom, 2026-12-01-mastra, 2026-12-01-openagents, 2026-12-01-page-agent, 2026-12-01-paperclip, 2026-12-01-pipelock, 2026-12-01-promptfoo, 2026-12-01-qmd, 2026-12-02-code-mode, 2026-12-02-knowledge-wiki, 2026-12-02-orca-herdr, 2026-12-04-gstack, 2026-12-04-shadcn-skills, 2026-12-04-superpowers, 2026-12-04-taste-skill, 2026-12-04-context-engineering-skills, 2026-12-04-caveman, 2026-12-04-mem0, 2026-12-04-hindsight, 2026-12-04-cognee, 2026-12-04-graphiti]
+  sources: [2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-bifrost, 2026-12-01-chrome-devtools-mcp, 2026-12-01-ecc, 2026-12-01-headroom, 2026-12-01-mastra, 2026-12-01-openagents, 2026-12-01-page-agent, 2026-12-01-paperclip, 2026-12-01-pipelock, 2026-12-01-promptfoo, 2026-12-01-qmd, 2026-12-02-code-mode, 2026-12-02-knowledge-wiki, 2026-12-02-orca-herdr, 2026-12-04-gstack, 2026-12-04-shadcn-skills, 2026-12-04-superpowers, 2026-12-04-taste-skill, 2026-12-04-context-engineering-skills, 2026-12-04-caveman, 2026-12-04-mem0, 2026-12-04-hindsight, 2026-12-04-cognee, 2026-12-04-graphiti, 2026-12-04-lightrag, 2026-12-04-pageindex, 2026-12-04-pdf-parsers]
 ---
 
 ## Current picture
@@ -53,6 +53,9 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - 기억을 서버로 따로 운영하고 추출용 LLM이 있으며 검색 근거를 보고 싶으면 → [[hindsight]] → recall은 LLM 0회·0.2초 안팎에 trace 제공, 대신 저장·답변에 LLM 23회·입력 146,146토큰(대화 5개 + reflect 2회 + mental model 1개, 로컬 qwen3:8b, 1회). (아이디어) 사용자별 bank + recall만 호출하는 구성이 가장 값싸다. install_risk medium, 근거 one-run. [source: 2026-12-04-hindsight | as-of: 2026-12-04]
 - 문서에서 관계를 뽑아 물어야 하고 LLM이 있으면 → [[cognee]] → 생각을 끈 로컬 qwen3:8b가 엔티티 21개와 맞는 관계를 뽑았다(1회). 키 없는 GLiNER 길은 원문에 없는 관계를 넣었고 추출이 비어도 `Success`라 그래프를 꺼내 검토해야 한다. 구절 검색만이면 [[qmd]]. install_risk medium, 근거 one-run. [source: 2026-12-04-cognee | as-of: 2026-12-04]
 - 바뀌는 사실의 이력이 필요하면 → [[graphiti]] → 로컬 qwen3:8b로 옛 사실 3개가 정확한 날짜로 무효 처리됨(1회), 메모 하나에 LLM 2~6번, 생각 모드는 꺼야 했고 기본 검색은 무효 사실을 섞음, MCP 서버 인증 없음. install_risk medium, 근거 one-run. [source: 2026-12-04-graphiti | as-of: 2026-12-04]
+- 문서 RAG에 그래프를 더해 보고 싶을 때 → [[lightrag]] → 패키지 하나에 서버·REST API·그래프 화면이 있고 `mode`만 바꿔 벡터 검색(`naive`)과 그래프 검색을 견줄 수 있다. 로컬 qwen3:8b에서는 그래프 모드가 naive보다 자주 틀렸고(질문 3개, 1회) 색인은 조각 하나에 LLM 2번(한국어 3편에 12번·19분 28초). README는 로컬 추출 모델 하한선으로 30B급을 든다. [source: 2026-12-04-lightrag | as-of: 2026-12-04]
+- 목차가 뚜렷한 긴 PDF에 근거 쪽과 함께 답 → [[pageindex]] → 질문 낱말이 본문과 어긋나도 노드 요약이 이어 줘 9/9를 맞혔지만 질문당 입력이 BM25 상위 3쪽의 9.3배(평균 18,961토큰)였다(로컬 qwen3:8b, 문서 15~48쪽, 1회). [source: 2026-12-04-pageindex | as-of: 2026-12-04]
+- RAG 앞단에서 PDF를 마크다운으로 바꿀 때 → 표·다단이 많으면 [[docling]](22점 중 15, 한 장 6~14초, 1.6GB), 가볍고 빠르게는 [[opendataloader-pdf]] 로컬 모드(14점, 0.4초, 24MB + JRE), 코드 글자를 그대로 꺼내려면 [[markitdown]](6.5점이지만 코드 2/3). 직접 만든 한국어 PDF 6장, 1회. [source: 2026-12-04-pdf-parsers | as-of: 2026-12-04]
 
 ### 이 목표와 무관한 것 (답에 늘어놓지 말 것)
 
@@ -68,14 +71,18 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 ## Avoid or be careful
 
 - 운영 DB를 마크다운으로 내보내 qmd로 시험하는 식의 우회를 하지 않는다. 검색 품질은 실제 저장소(예: pgvector + 형태소 분석 BM25)에서 골든셋으로 잰다. qmd의 "첫 하이브리드 검색까지 17분"은 모델 2.1GB를 받는 시간이라 다른 측정에 옮기지 않는다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
-- page-agent: 데모 번들의 화면 전송([[cautions]] 1번), 삭제 9번(18번), 마스킹이 화면 텍스트에만 걸림([[cautions-medium]] 65번), 읽기 질문에도 조회 조건을 바꿈([[cautions-low]] 221번). [source: 2026-12-01-page-agent | as-of: 2026-12-01]
-- Bifrost 기본값: 다른 localhost 페이지가 관리 API로 가상 키를 읽음([[cautions]] 9번), 요청 원문 365일([[cautions-medium]] 87번), `encryption_key` 없으면 공급자 키 평문(88번), MCP `instructions` 자동 주입(73번), 브라우저 가상 키(70번), 시작마다 가격표([[cautions-low]] 257번). "가격표를 못 받으면 시작하지 못한다"는 문서상 설명이고 Fieldbook이 확인한 것이 아니다. [source: 2026-12-01-bifrost | as-of: 2026-12-01]
+- page-agent: 데모 번들의 화면 전송([[cautions]] 1번), 삭제 9번(18번), 마스킹이 화면 텍스트에만 걸림([[cautions-medium]] 65번), 읽기 질문에도 조회 조건을 바꿈([[cautions-low]] 235번). [source: 2026-12-01-page-agent | as-of: 2026-12-01]
+- Bifrost 기본값: 다른 localhost 페이지가 관리 API로 가상 키를 읽음([[cautions]] 9번), 요청 원문 365일([[cautions-medium]] 87번), `encryption_key` 없으면 공급자 키 평문(88번), MCP `instructions` 자동 주입(73번), 브라우저 가상 키(70번), 시작마다 가격표([[cautions-low]] 271번). "가격표를 못 받으면 시작하지 못한다"는 문서상 설명이고 Fieldbook이 확인한 것이 아니다. [source: 2026-12-01-bifrost | as-of: 2026-12-01]
 - promptfoo: 뷰어가 모든 인터페이스에 인증 없는 API로 열림([[cautions]] 23번), 끄는 설정에도 남는 텔레메트리([[cautions-medium]] 98번), 프롬프트 전체가 남는 debug 로그(91번), 레드팀 원격 생성의 프롬프트 템플릿 전송(72번), `.env` 자동 읽기와 환경 자격 증명으로 고르는 채점기(45번). [source: 2026-12-01-promptfoo | as-of: 2026-12-01]
 - Mastra: `mastra dev`가 모든 인터페이스에 열림([[cautions-medium]] 36번, `MASTRA_HOST=localhost`), 사용 통계 기본 전송(96번, `MASTRA_TELEMETRY_DISABLED=1`), 트레이스에 이메일·전화번호가 남음(83번). [source: 2026-12-01-mastra | as-of: 2026-12-01]
 - 시작할 때 가격표를 받는 도구(LiteLLM, Bifrost, agentsview)는 사내망에서 막히면 동작이 갈린다: [[cautions]]의 "시작할 때 가격표를 받는 것" 패턴. [source: 2026-12-01-headroom | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01] [source: 2026-12-01-bifrost | as-of: 2026-12-01]
-- 공급자 쪽 보관: Managed Agents 세션은 ZDR·HIPAA 대상이 아니고 지울 때까지 남으며([[cautions-medium]] 76번), 프로그래매틱 도구 호출 컨테이너는 최대 30일 보관·ZDR 아님([[cautions-low]] 238번, 둘 다 문서). 쓰는 기능마다 보관 정책을 확인한다. [source: 2026-12-02-knowledge-wiki | as-of: 2026-12-02] [source: 2026-12-02-code-mode | as-of: 2026-12-02]
+- 공급자 쪽 보관: Managed Agents 세션은 ZDR·HIPAA 대상이 아니고 지울 때까지 남으며([[cautions-medium]] 76번), 프로그래매틱 도구 호출 컨테이너는 최대 30일 보관·ZDR 아님([[cautions-low]] 252번, 둘 다 문서). 쓰는 기능마다 보관 정책을 확인한다. [source: 2026-12-02-knowledge-wiki | as-of: 2026-12-02] [source: 2026-12-02-code-mode | as-of: 2026-12-02]
 - 1회 실측을 단정으로 옮기지 않는다: Bifrost·promptfoo·qmd 수치는 모두 가짜 업스트림·고정 답·작은 코퍼스에서 한 번 잰 값이다. [source: 2026-12-01-bifrost | as-of: 2026-12-01] [source: 2026-12-01-promptfoo | as-of: 2026-12-01] [source: 2026-12-01-qmd | as-of: 2026-12-01]
 - 메모리 플랫폼: mem0는 대화 속 비밀값을 기억으로 저장하고([[cautions-medium-2]] 199번) 텔레메트리가 기본 켜짐이며(208번) `mem0 init`은 에이전트 환경에서 클라우드 키를 만든다(200번, 코드로만). hindsight 서버는 `0.0.0.0`에 인증 없이 열리고([[cautions]] 30번) LLM 호출 전문이 `llm_requests`에 남는다([[cautions-medium-2]] 204번). cognee는 추출이 비어도 `Success`다(213번). graphiti는 같은 그룹의 나중 글이 앞 사실을 무효로 만들고(205번) 참고 MCP 서버에 인증이 없다([[cautions]] 35번). 모두 로컬 qwen3:8b 1회 실측이다. [source: 2026-12-04-mem0 | as-of: 2026-12-04] [source: 2026-12-04-hindsight | as-of: 2026-12-04] [source: 2026-12-04-cognee | as-of: 2026-12-04] [source: 2026-12-04-graphiti | as-of: 2026-12-04]
+- [[lightrag]]: 서버 기본값 `HOST=0.0.0.0`·인증 없음([[cautions-medium-2]] 221번). `HOST=127.0.0.1`이나 `LIGHTRAG_API_KEY`부터. 로컬 Ollama면 `MAX_ASYNC_LLM=1`([[cautions-low-2]] 478번). [source: 2026-12-04-lightrag | as-of: 2026-12-04]
+- microsoft/graphrag는 README가 유지보수 모드("won't be accepting new PRs or implementing new features")라고 밝힌다(Fieldbook 미실행, 문서 확인). [source: 2026-12-04-lightrag | as-of: 2026-12-04]
+- [[pageindex]]: 50쪽 안쪽 문서는 BM25 상위 3쪽이 정답 쪽 9/9였다. 스캔 PDF는 로컬 모드가 거절한다. 기본 모델이 OpenAI라 모델·backend를 지정하지 않으면 문서가 나간다([[cautions-medium-2]] 224번). [source: 2026-12-04-pageindex | as-of: 2026-12-04]
+- 한국어 스캔본은 세 파서 기본값으로 읽지 못했다(최고 71.4%). [[opendataloader-pdf]] 하이브리드 모드는 표에서 로컬 모드보다 나빴다(4점 → 0.5점, 1회). 하이브리드 서버는 `0.0.0.0`에 인증 없이 열리고([[cautions-medium-2]] 222번) 숨은 글 필터는 기본값이 아주 작은 글자만 거른다(226번). [source: 2026-12-04-pdf-parsers | as-of: 2026-12-04]
 
 ## Compared on the same bench
 

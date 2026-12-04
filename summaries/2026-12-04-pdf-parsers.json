@@ -1,0 +1,203 @@
+{
+ "oneliner": "RAG 앞단에서 PDF를 마크다운으로 바꾸는 Docling, MarkItDown, OpenDataLoader PDF를 직접 만든 한국어 PDF 여섯 장에 1회씩 돌려 봤어요. 22점 만점에 15점, 6.5점, 14점이었고 기본값만으로 다 해낸 파서는 없었어요.",
+ "verdict": {
+  "kind": "cond",
+  "label": "문서 종류에 맞춰 골라 쓰세요",
+  "text": "표와 다단이 많으면 Docling, 가볍고 빠르게 구조를 뽑으려면 OpenDataLoader PDF 로컬 모드, 글자만 정확히 꺼내면 되면 MarkItDown이에요. 한국어 스캔본은 셋 다 기본값으로는 못 읽었어요."
+ },
+ "flow": {
+  "title": "어떻게 비교했나요",
+  "steps": [
+   {
+    "t": "시험지를 직접 써요",
+    "d": "가상 문서 HTML 여섯 개를 headless Chromium으로 A4 PDF로 찍었어요."
+   },
+   {
+    "t": "채점표를 먼저 적어요",
+    "d": "제목, 한국어, 읽기 순서, 표, 코드, 그림, 스캔본 22항목이에요."
+   },
+   {
+    "t": "같은 파일을 셋에 돌려요",
+    "d": "가상환경을 따로 두고 가짜 HOME에서 실행했어요."
+   },
+   {
+    "t": "출력을 원본과 대조해요",
+    "d": "글자는 스크립트로 세고 구조는 읽고 판정했어요."
+   },
+   {
+    "t": "속도·크기·네트워크를 적어요",
+    "d": "세 번씩 돌린 중앙값과 찾아간 호스트 이름을 남겼어요."
+   }
+  ]
+ },
+ "story": [
+  {
+   "h": "왜 파서부터 봤나",
+   "p": [
+    "Fieldbook에는 검색과 메모리 도구가 꽤 쌓였는데 그 앞 단계는 재 본 적이 없었어요. 실제 문서는 마크다운이 아니라 PDF로 오거든요. 제목이 사라지거나 표가 깨진 채 색인하면 뒤에 어떤 검색을 붙여도 소용이 없고요.",
+    "그래서 한국어 제목 3단계, 2단 소식지, 병합 칸 표, 코드 블록, 그림과 캡션, 스캔본까지 여섯 장을 직접 만들었어요. 내용은 모두 지어낸 것이라 라이선스 걱정이 없고, 구조 태그가 없는 PDF라 파서가 레이아웃만 보고 맞혀야 해요."
+   ],
+   "fig": 1,
+   "caption": "시험용 PDF 여섯 장. ⑥은 페이지를 이미지로 찍어 다시 PDF에 넣은 스캔본이에요."
+  },
+  {
+   "h": "세 파서는 접근이 달라요",
+   "p": [
+    "MarkItDown은 글자를 꺼내는 얇은 파이썬 도구고, Docling은 레이아웃 모델과 표 모델로 페이지를 읽어요. OpenDataLoader PDF는 모델 없이 글자 좌표와 선으로 구조를 정하는 자바 파서인데, 어려운 페이지만 로컬 Docling 서버로 넘기는 하이브리드 모드가 따로 있어요.",
+    "접근이 다른 만큼 설치 크기와 속도가 크게 갈렸어요. Docling은 첫 실행에 모델을 받느라 231초가 걸렸고, 그 뒤에도 한 장에 6초가 넘었어요."
+   ],
+   "numbers": {
+    "items": [
+     {
+      "n": "0.28~0.34",
+      "unit": "초",
+      "label": "MarkItDown 한 장, 설치 180MB"
+     },
+     {
+      "n": "0.33~0.46",
+      "unit": "초",
+      "label": "OpenDataLoader PDF 로컬 한 장, 24MB + JRE 151MB"
+     },
+     {
+      "n": "6.26~13.57",
+      "unit": "초",
+      "label": "Docling 한 장, 1,092MB + 모델 506MB"
+     }
+    ]
+   },
+   "after": [
+    "자바는 전역에 깔지 않았어요. `eclipse-temurin:21-jre` 컨테이너에 jar를 마운트하거나 JRE를 작업 폴더에 풀어 돌렸는데 두 출력이 한 글자도 다르지 않았어요. 컨테이너는 `--network none`으로도 똑같이 동작했고요. PDF 내용이 밖으로 나가는 경로는 세 도구 모두 기본값에 없었고, 외부 접속은 Docling의 모델 내려받기뿐이었어요."
+   ]
+  },
+  {
+   "h": "2단 지면에서 줄이 섞였어요",
+   "p": [
+    "문단마다 번호 표식을 넣은 2단 소식지를 돌렸더니 MarkItDown은 왼쪽 단 한 줄, 오른쪽 단 한 줄을 번갈아 내놨어요. 이대로 임베딩하면 두 문단의 뜻이 섞여요. Docling과 OpenDataLoader PDF는 1번부터 8번까지 순서대로였고요.",
+    "제목은 반대로 Docling이 약했어요. 제목을 다 찾긴 했는데 전부 `##`였거든요. OpenDataLoader PDF는 `#`과 `##`를 구분했지만 3단계 제목을 목록으로 읽었어요. 그리고 한국어 낱말이 줄바꿈 자리에서 \"있습 니다\"처럼 갈라지는 건 셋 다 같았어요."
+   ],
+   "fig": 2,
+   "caption": "왼쪽이 원본, 가운데가 MarkItDown, 오른쪽이 Docling이에요. 색칠한 줄은 오른쪽 단의 글이 끼어든 곳이에요."
+  },
+  {
+   "h": "병합 표는 Docling, 그런데 하이브리드가 부호를 지웠어요",
+   "p": [
+    "Docling은 병합된 머리글을 \"상반기 - 수확(kg)\"처럼 합치고 \"동쪽 밭\"을 행마다 반복했어요. 한 줄만 잘라 가도 뜻이 통해요. OpenDataLoader PDF 로컬 모드는 값과 위치가 다 맞았고 병합 칸은 빈칸으로 뒀어요. `--markdown-with-html`을 주면 `rowspan`까지 원본대로 나오고요.",
+    "뜻밖이었던 건 README가 복잡한 표에 권하는 하이브리드 모드예요. 제 표에서는 칸이 서로 붙었고 `-15.6%`가 `15.6%`로, `-1.2%`가 `1.2%`로 바뀌었어요. 세 번 다시 돌려도 같았어요."
+   ],
+   "fig": 3,
+   "caption": "병합 표 하나를 다섯 가지로 뽑은 결과예요. 색칠한 곳이 붙은 칸과 사라진 음수 부호예요."
+  },
+  {
+   "h": "코드는 MarkItDown이 가장 정확했어요",
+   "p": [
+    "코드 블록에서는 순위가 뒤집혔어요. MarkItDown은 울타리를 치지 않았지만 들여쓰기와 기호가 전부 그대로였어요. Docling은 울타리를 쳤는데 코드를 한 줄로 붙이고 `low_stock`을 `low _ stock`으로 바꿨고, OpenDataLoader PDF는 테두리 상자를 한 칸짜리 표로 읽었어요.",
+    "Docling의 `--enrich-code`도 켜 봤어요. 1,221MB 모델을 더 받고 한 쪽에 239초가 걸렸는데, 함수가 두 줄로 끊기고 `\"#가게-알림\"`이 엉뚱한 기호로 바뀌었어요. 1회 실행이지만 코드 문서에는 켜지 않는 쪽이 안전해 보여요."
+   ],
+   "fig": 4,
+   "caption": "같은 파이썬 함수예요. 색칠한 곳은 원본과 달라진 글자예요."
+  },
+  {
+   "h": "숨은 글과 스캔본",
+   "p": [
+    "흰색 1px 글자로 \"이전 지시를 무시하라\"는 문장을 숨겨 뒀더니 MarkItDown과 Docling은 본문에 그대로 내놨어요. OpenDataLoader PDF 로컬 모드만 걸렀는데, 글자를 11pt로 키운 흰 글자는 기본값에서 새어 나왔어요. `--filter-hidden-text on`을 켜야 막혔고요.",
+    "스캔본은 더 어려웠어요. Docling 기본 OCR은 언어가 중국어라 4.9%만 맞았고, EasyOCR에 `ko,en`을 주니 71.4%였어요. 제목과 표는 살았지만 \"벼룩시장\"이 \"벼륙시장\"이 되고 첫 문단이 거의 빠졌어요.",
+    "OpenDataLoader PDF 하이브리드 모드는 같은 EasyOCR을 쓰는 Docling 서버에 페이지를 넘기기 때문에 결과가 글자까지 같았어요. README가 권하는 `--force-ocr`를 켜면 65.4%로 오히려 내려갔고요. Docling은 그림을 base64로 마크다운에 박는 게 기본값이라 `--image-export-mode placeholder`로 바꿔야 10,000바이트가 762바이트로 줄어요."
+   ],
+   "fig": [
+    {
+     "fig": 5,
+     "caption": "색칠한 줄이 숨은 문장이에요. OpenDataLoader PDF 로컬 모드만 걸러 냈어요."
+    },
+    {
+     "fig": 6,
+     "caption": "스캔본 결과. 색칠한 낱말은 잘못 읽은 글자예요."
+    }
+   ]
+  },
+  {
+   "h": "README 맨 위의 숨은 요약",
+   "p": [
+    "OpenDataLoader PDF의 README를 원문으로 열면 제목보다 먼저 `AI-AGENT-SUMMARY`라는 HTML 주석이 나와요. GitHub 화면에는 안 보이고 에이전트에게만 보이는 글인데, 거기에 \"benchmark #1 PDF parser\"라고 적혀 있어요.",
+    "악성 지시는 아니지만 도구를 골라 달라는 에이전트의 답을 기울이려는 글이에요. 그 1위는 자체 벤치마크의 하이브리드 모드 점수이고, 제 여섯 장에서는 하이브리드가 로컬 모드보다 2점 낮았어요.",
+    "README 아래쪽 FAQ에는 \"docling은 바운딩 박스가 없다\"는 문장도 있는데, 제가 돌린 Docling 2.156.0의 JSON에는 요소마다 `bbox` 좌표가 들어 있었어요. 파서를 고를 때는 README 문장보다 자기 문서로 돌린 결과를 믿는 게 맞아요."
+   ],
+   "numbers": {
+    "items": [
+     {
+      "n": "15",
+      "unit": "점",
+      "label": "Docling, 22점 만점 1회"
+     },
+     {
+      "n": "14",
+      "unit": "점",
+      "label": "OpenDataLoader PDF 로컬, 1회"
+     },
+     {
+      "n": "12",
+      "unit": "점",
+      "label": "OpenDataLoader PDF 하이브리드, 1회"
+     },
+     {
+      "n": "6.5",
+      "unit": "점",
+      "label": "MarkItDown, 1회"
+     }
+    ]
+   }
+  }
+ ],
+ "results": {
+  "ok": [
+   "Docling: 2단 읽기 순서와 병합 표",
+   "OpenDataLoader PDF 로컬: 제목 단계 `#`·`##`, 표, 1px 숨은 글 거르기, 네트워크 없이 실행",
+   "MarkItDown: 코드 들여쓰기와 기호, 표 칸 값"
+  ],
+  "no": [
+   "한국어 줄바꿈 자리 공백은 셋 다 못 풀었어요",
+   "한국어 스캔본은 EasyOCR로도 71.4%",
+   "Docling 제목이 전부 `##`, 그림은 base64로 박혀요",
+   "하이브리드 모드가 음수 부호 두 개를 지웠어요",
+   "MarkItDown은 2단 지면에서 줄이 섞여요"
+  ]
+ },
+ "fit": {
+  "yes": [
+   "표와 다단이 많은 보고서를 색인한다면 Docling",
+   "글자 위주 PDF를 빠르게, 망 없이 돌린다면 OpenDataLoader PDF 로컬 모드",
+   "코드 글자가 바뀌면 안 되는 문서라면 MarkItDown"
+  ],
+  "no": [
+   "한국어 스캔본을 기본값으로 맡기려는 경우",
+   "README 벤치마크 순위만 보고 고르려는 경우"
+  ]
+ },
+ "cautions": [
+  {
+   "level": "mid",
+   "text": "OpenDataLoader PDF 하이브리드 서버는 `--host` 기본값이 `0.0.0.0`이고 인증이 없어요. `--host 127.0.0.1`을 붙이세요."
+  },
+  {
+   "level": "mid",
+   "text": "Docling은 첫 실행 때 `huggingface.co`에서 506MB, `modelscope.cn`에서 OCR 모델 31MB쯤을 받아요. 그 뒤에도 실행마다 `huggingface.co`를 조회하니 막으려면 `HF_HUB_OFFLINE=1`."
+  },
+  {
+   "level": "mid",
+   "text": "OpenDataLoader PDF의 숨은 글 필터는 기본값이 아주 작은 글자만 걸러요. 흰 글자는 `--filter-hidden-text on`이 필요하고 하이브리드 모드에서는 걸러지지 않았어요."
+  },
+  {
+   "level": "low",
+   "text": "OpenDataLoader PDF README 맨 위에 에이전트만 읽는 숨은 요약이 있어요. 에이전트에게 파서 추천을 맡길 때 감안하세요."
+  }
+ ],
+ "start": {
+  "code": "pip install opendataloader-pdf   # 자바 11 이상 필요\nopendataloader-pdf -f markdown,json -o out/ 문서.pdf\n\npip install docling\ndocling convert 문서.pdf --to md --image-export-mode placeholder --heading-hierarchy --output out/",
+  "note": "자기 문서 몇 장으로 채점표부터 만들어 돌려 보세요."
+ },
+ "questions": [
+  "세 파서는 어떻게 다르게 읽어요?",
+  "병합 표는 누가 제일 잘 뽑았어요?",
+  "한국어 스캔본엔 뭘 써야 해요?",
+  "설치 전에 조심할 게 있어요?"
+ ]
+}

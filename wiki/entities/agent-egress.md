@@ -9,8 +9,8 @@ metadata:
   license: none
   tags: [AI, 에이전트 보안, 프록시]
   status: partly-tried
-  last_verified: 2026-12-01
-  sources: [2026-12-01-pipelock, 2026-12-01-bifrost, 2026-12-01-plannotator, 2026-12-01-page-agent, 2026-12-01-promptfoo, 2026-12-01-headroom, 2026-12-01-agentsview, 2026-12-01-agentmemory, 2026-12-01-ecc, 2026-12-01-paperclip, 2026-12-01-git-ai, 2026-12-01-openagents, 2026-12-01-open-design, 2026-12-01-thinkrail]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-pipelock, 2026-12-01-bifrost, 2026-12-01-plannotator, 2026-12-01-page-agent, 2026-12-01-promptfoo, 2026-12-01-headroom, 2026-12-01-agentsview, 2026-12-01-agentmemory, 2026-12-01-ecc, 2026-12-01-paperclip, 2026-12-01-git-ai, 2026-12-01-openagents, 2026-12-01-open-design, 2026-12-01-thinkrail, 2026-12-04-context7]
 ---
 
 ## Current picture
@@ -25,7 +25,7 @@ metadata:
 - Pipelock 자신은 시험 전체(약 8분, 0.3초 lsof 폴링)에서 127.0.0.1 밖 연결과 UDP 소켓이 0이었다. 바깥으로 가는 명령은 `pipelock update`, `pipelock rules install`뿐이고 실행하지 않았다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 - [[llm-gateway]]와 구분한다: [[bifrost]]는 앱과 LLM 사이 게이트웨이, Pipelock은 에이전트와 나머지 네트워크(웹, API, MCP 서버) 사이 방화벽이다. 함께 붙여 보지는 않았다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 - 정적 검사로는 바깥 전송을 못 본다: 훅이 stdin(도구 입력 JSON)을 `curl -d @-`로 외부 URL에 보내는 설정을 [[agentshield]]는 지적하지 않았다. `~/.ssh/` 같은 경로 문자열이 있어야 잡힌다. (아이디어) 실행 중 바깥 통신 통제가 따로 필요하다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
-- 주의점 순위는 [[cautions-medium]]의 66·67번과 [[cautions-low]] 321번, [[cautions]]의 "기본으로 켜진 외부 전송"과 "끈다고 다 꺼지지 않는 것" 패턴, 네트워크 방화벽 줄에 있다(2026-12-01 분리 전 번호는 30·31·147번). 인젝션 쪽은 [[prompt-injection]]. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
+- 주의점 순위는 [[cautions-medium]]의 66·67번과 [[cautions-low]] 335번, [[cautions]]의 "기본으로 켜진 외부 전송"과 "끈다고 다 꺼지지 않는 것" 패턴, 네트워크 방화벽 줄에 있다(2026-12-01 분리 전 번호는 30·31·147번). 인젝션 쪽은 [[prompt-injection]]. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 - 문서·코드로만 정리한 바깥 길(관찰 아님): [[openagents]]는 커넥터 → 워크스페이스 서버, 서버 라우터 LLM, PostHog, 에이전트의 `cloudflared` 공개 터널까지 나가고, [[open-design]]·[[thinkrail]] 배포판은 동의 전에 켜진 분석을 보내며, [[git-ai]]는 서버가 모델을 부르지 않지만 선택 `llm` 충돌 해결기가 코드를 모델 공급자로 보낸다. 순위는 [[cautions]]의 "첫 실행 동의 전에 켜져 있는 분석" 패턴. [source: 2026-12-01-openagents | as-of: 2026-12-01] [source: 2026-12-01-open-design | as-of: 2026-12-01] [source: 2026-12-01-thinkrail | as-of: 2026-12-01] [source: 2026-12-01-git-ai | as-of: 2026-12-01]
 
 다른 섹션: What an egress layer does, Cooperative clients and direct connections, HTTPS and TLS interception, Internal addresses and metadata, Content that is not key-shaped, Measuring a tool's own egress, Default egress seen in tools, Cost of the layer, Not checked, Related.
@@ -73,6 +73,7 @@ metadata:
 - Python: 감사 훅과 거절·기록 프록시, 기본값 관찰은 sandbox-exec로 차단([[headroom]] 글). 프록시가 자신을 `python -P -m headroom.cli`로 다시 실행해 감쌀 때는 `HEADROOM_MALLOC_TUNING=0`으로 막았다. [source: 2026-12-01-headroom | as-of: 2026-12-01]
 - 소켓 폴링: Pipelock `lsof -nP -i -a -c pipelock` 0.3초(3,316줄), [[agentmemory]] 워커 0.3초 표본, bifrost 0.5초(4,609회). 아주 짧은 연결은 놓칠 수 있다. [source: 2026-12-01-pipelock | as-of: 2026-12-01] [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-01-bifrost | as-of: 2026-12-01]
 - [[paperclip]] 측정 예: 텔레메트리·업데이트 확인·공지 피드를 환경변수로 끈 로컬 서버를 1초 간격 `lsof -i`(233회)로 보니 바깥 소켓 0개, Playwright 브라우저 요청 호스트는 `127.0.0.1:5730`뿐이었다. 짧은 연결은 놓칠 수 있는 방식이다. [source: 2026-12-01-paperclip | as-of: 2026-12-01]
+- API 주소를 바꾸는 변수로 기록 프록시 끼우기: [[context7]]은 `CONTEXT7_API_URL`(MCP)·`CONTEXT7_BASE_URL`(CLI)로 API 주소를 바꿀 수 있어 로컬 기록 프록시를 끼워 나가는 요청을 전부 적을 수 있었다. [source: 2026-12-04-context7 | as-of: 2026-12-04]
 
 ## Default egress seen in tools
 
@@ -107,7 +108,8 @@ metadata:
 - [[page-agent]], [[plannotator]] — 키 모양이 아닌 내용이 바깥 서비스로 가는 사례.
 - [[promptfoo]], [[headroom]], [[agentsview]], [[agentmemory]] — 바깥 연결을 잰 방법과 기본 외부 전송.
 - [[litellm]] — 시작할 때 가격표를 받는 도구들.
-- [[cautions]] — 외부 전송 패턴, 네트워크 방화벽 줄. 항목은 [[cautions-medium]] 66·67번, [[cautions-low]] 321번(분리 전 30·31·147번, 다섯째 묶음 전 36·37·184번).
+- [[cautions]] — 외부 전송 패턴, 네트워크 방화벽 줄. 항목은 [[cautions-medium]] 66·67번, [[cautions-low]] 335번(분리 전 30·31·147번, 다섯째 묶음 전 36·37·184번).
 - [[agentshield]] — stdin을 바깥으로 보내는 훅을 못 잡은 설정 정적 검사기. 실행 중 길목과 보는 곳이 다르다.
 - [[paperclip]] — 기본 텔레메트리·업데이트 확인·공지 피드와 끈 뒤 소켓 0개 관찰.
 - [[openagents]], [[open-design]], [[thinkrail]], [[git-ai]] — 문서·코드로만 정리한 바깥 길(라우터 LLM, 터널, 동의 전 분석, LLM 충돌 해결기).
+- [[context7]] — 질의 문장과 라이브러리 이름이 호스팅 API로 나가는 문서 검색 MCP, API 주소 변수로 요청을 기록한 예.

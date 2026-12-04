@@ -64,15 +64,15 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 ## Avoid or be careful
 
 - 디자인 스킬 결과를 렌더링 확인 없이 받지 않는다. 지침에 "No horizontal scroll"이 있어도 넘침이 났고 답장은 "375px에서 봐 주세요"로 넘겼다. 답장에 적힌 "행 36px"도 실측 45px였다. [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
-- 스킬을 프로젝트 `.claude/skills/`에 두면 Tailwind v4가 스킬 마크다운의 클래스까지 CSS에 넣었다(32.11 → 53.05 kB, [[cautions-low-2]] 358번). `@source not "../.claude";`를 둔다. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
+- 스킬을 프로젝트 `.claude/skills/`에 두면 Tailwind v4가 스킬 마크다운의 클래스까지 CSS에 넣었다(32.11 → 53.05 kB, [[cautions-low-2]] 372번). `@source not "../.claude";`를 둔다. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
 - shadcn 스킬은 `npx shadcn@latest`를 버전 고정·확인 없이 실행한다([[cautions-medium-2]] 149번). 주입·허용 명령을 버전으로 고치고 `.npmrc`에 `ignore-scripts=true`. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
 - ui-ux-pro-max `uipro update`는 묻지 않고 `npm install -g`를 돌리고([[cautions-medium-2]] 147번) 함께 깔리는 `design` 스킬은 `~/.claude/.env` 등에서 이미지 API 키를 읽어 외부로 프롬프트를 보낸다(146번). `--skill ui-ux-pro-max`만 프로젝트 범위로 넣는다. [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
 - hallmark README 설치는 `-g`로 홈 스킬 폴더에 쓰고 `install-hook.mjs --global`은 `~/.claude/settings.json`을 고친다([[cautions-medium]] 118번). 프로젝트 범위 설치와 `CHROME_PATH`를 쓴다. [source: 2026-12-01-hallmark | as-of: 2026-12-01]
 - [[open-design]] 데몬은 에이전트를 `bypassPermissions` 같은 승인 없는 모드로 띄우고([[cautions]] 5번) 새 설치 기본값이 프롬프트·응답 내용까지 보낸다(13번). 첫 실행 배너에서 끄기 전에는 사내 브리프를 넣지 않는다(문서 기준). [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - [[impeccable]] live 모드 Apply는 승인 우회 플래그로 에이전트를 띄우고([[cautions]] 3번) 설치 텔레메트리 질문의 기본 답이 yes다([[cautions-medium]] 104번). `DO_NOT_TRACK=1 IMPECCABLE_NO_TELEMETRY=1`, `IMPECCABLE_LIVE_COPY_AGENT=chat`. [source: 2026-12-01-impeccable | as-of: 2026-12-01]
-- taste-skill은 사진이 없으면 영어 검색어를 Wikimedia로 보내고 대역 사진·가정 가격을 표시 없이 넣는다([[cautions-low-2]] 350번). 답장의 STAND-IN·`data-assumed` 목록을 확인한다. [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
+- taste-skill은 사진이 없으면 영어 검색어를 Wikimedia로 보내고 대역 사진·가정 가격을 표시 없이 넣는다([[cautions-low-2]] 364번). 답장의 STAND-IN·`data-assumed` 목록을 확인한다. [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
 - 이번 디자인 스킬들을 넣은 skills CLI는 사용 기록을 보낸다. `DISABLE_TELEMETRY=1`로 끈다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
-- [[storybook]] `init --yes`는 devDependencies 5개를 `"latest"`로 쓰고 스킬을 `npx skills@latest`로 받으며 Playwright 브라우저 586MB를 받는다([[cautions-medium-2]] 176번). 설치 직후 판으로 고정하고, 텔레메트리는 `STORYBOOK_DISABLE_TELEMETRY=1`로 끈다(175번, 설정의 `core.disableTelemetry`는 `boot` 이벤트를 남김). 출시 직후 판의 스킬 출력은 한 번 읽고 쓴다(JSX 프로젝트를 TypeScript로 봄, [[cautions-low-2]] 409번). [source: 2026-12-04-storybook | as-of: 2026-12-04]
+- [[storybook]] `init --yes`는 devDependencies 5개를 `"latest"`로 쓰고 스킬을 `npx skills@latest`로 받으며 Playwright 브라우저 586MB를 받는다([[cautions-medium-2]] 176번). 설치 직후 판으로 고정하고, 텔레메트리는 `STORYBOOK_DISABLE_TELEMETRY=1`로 끈다(175번, 설정의 `core.disableTelemetry`는 `boot` 이벤트를 남김). 출시 직후 판의 스킬 출력은 한 번 읽고 쓴다(JSX 프로젝트를 TypeScript로 봄, [[cautions-low-2]] 423번). [source: 2026-12-04-storybook | as-of: 2026-12-04]
 
 ## Compared on the same bench
 

@@ -1,0 +1,7 @@
+[[pageindex]] | made-by | [[vectify-ai]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-pageindex]
+[[pageindex]] | implements | [[vectorless-search]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-pageindex]
+[[pageindex]] | depends-on | [[litellm]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-pageindex]
+[[pageindex]] | integrates-with | [[ollama]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-pageindex]
+[[pageindex]] | alternative-to | [[qmd]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-pageindex]
+[[pageindex]] | alternative-to | [[hybrid-search]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-pageindex]
+[[pageindex]] | exposes | [[mcp]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-pageindex]

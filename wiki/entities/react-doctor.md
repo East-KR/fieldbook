@@ -38,7 +38,7 @@ metadata:
 - (판정) 점수를 목표로 삼지 않는다: `/doctor` 결과(100점)는 취소 뒤 포커스가 BODY였고 improve-react 계획 실행 결과(91점)는 TABLE이었다. 디자인 결과의 감점은 전부 `prefer-tag-over-role`인데 aria snapshot은 바꾸기 전후가 같았다(1회). [source: 2026-12-04-react-doctor | as-of: 2026-12-04]
 - (판정) 동작·레이아웃 확인은 대신하지 못한다: QA 실험대의 로직·CSS 버그와 포커스 0/5, 디자인 결과 두 벌의 390px 넘침 0/2였다. 같은 실험대에서 브라우저를 쓴 [[playwright-cli]] 기준선 세션은 5/5였으니, 브라우저 확인과 짝으로 쓴다. 정적으로 넘침을 놓친 점은 [[vercel-agent-skills]] web-design-guidelines 리뷰와 같다. [source: 2026-12-04-react-doctor | as-of: 2026-12-04] [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - (판정) 스킬 중에는 improve-react의 감사→계획서가 가장 쓸모 있었다: 스캐너 밖 접근성 문제 7건을 짚었고, 계획서만 받은 스킬 없는 세션이 그대로 실행해 headless로 확인한 수정이 나왔다(489.1초 + 210.7초, 1회). 더 싼 모델로 실행되는지는 보지 않았다. [source: 2026-12-04-react-doctor | as-of: 2026-12-04]
-- (판정) install_risk medium: 기본 실행이 진단·SHA·저장소 이름을 점수 API로, 의존성을 Socket.dev로, 실행 기록을 Axiom으로 보내지만 `--no-score --no-supply-chain`으로 모두 끌 수 있고 소스 본문은 보내지 않는다. `install --yes`는 프로젝트에 CI 워크플로·git 훅·devDependency를 넣고 Stop 훅은 경고 하나에도 종료를 막는다. 주의점 번호: [[cautions]] 27번(점수 API 전송, 주의점 등급은 high), [[cautions-medium-2]] 165번(`install --yes`), 166번(실행 때 받는 프롬프트), [[cautions-low-2]] 380번(0개 파일 100점), 381번(npx 캐시·`/tmp` 출력), 382번(라이선스). [source: 2026-12-04-react-doctor | as-of: 2026-12-04]
+- (판정) install_risk medium: 기본 실행이 진단·SHA·저장소 이름을 점수 API로, 의존성을 Socket.dev로, 실행 기록을 Axiom으로 보내지만 `--no-score --no-supply-chain`으로 모두 끌 수 있고 소스 본문은 보내지 않는다. `install --yes`는 프로젝트에 CI 워크플로·git 훅·devDependency를 넣고 Stop 훅은 경고 하나에도 종료를 막는다. 주의점 번호: [[cautions]] 27번(점수 API 전송, 주의점 등급은 high), [[cautions-medium-2]] 165번(`install --yes`), 166번(실행 때 받는 프롬프트), [[cautions-low-2]] 394번(0개 파일 100점), 395번(npx 캐시·`/tmp` 출력), 396번(라이선스). [source: 2026-12-04-react-doctor | as-of: 2026-12-04]
 
 ## What it is
 

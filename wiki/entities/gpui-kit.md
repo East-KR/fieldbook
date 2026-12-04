@@ -27,7 +27,7 @@ metadata:
 - 핵심 수치: ★ 21,782, crates.io `gpui-kit` 0.12.0, 고정한 GPUI 스냅샷 `gpui-pre` `=0.3.15`, 컴포넌트 문서 페이지 80개, 테마 파일 21개·변형 36개(라이트 11). [source: 2026-12-01-gpui | as-of: 2026-12-01]
 - 가장 중요한 주의점: 문서에 따르면 WASM 지원은 "showcase-only"(컴포넌트 시연용)이고 전체 앱의 웹 배포는 검증되지 않았다. 웹 빌드는 `<canvas>` 한 장에 그려 DOM이 없다. 접근성은 비교 문서에서 스스로 Partial로 표시한다. [source: 2026-12-01-gpui | as-of: 2026-12-01]
 - [[gpui-ce]]와 서로 참조하지 않는다(양쪽 레포 grep 0건). 백엔드는 업스트림 스냅샷 `gpui-pre`(기본) 또는 Longbridge의 GPUI Fast(`gpui-fast` 기능)만 고를 수 있다. [source: 2026-12-01-gpui | as-of: 2026-12-01]
-- 주의점은 모두 low다: [[cautions-low]] 279·294·301번(스킬·플러그인 설치, 네이티브 창과 하드코딩된 아이콘 엔드포인트, 전역 `cargo install`, 문서로만). [source: 2026-12-01-gpui | as-of: 2026-12-01]
+- 주의점은 모두 low다: [[cautions-low]] 293·308·315번(스킬·플러그인 설치, 네이티브 창과 하드코딩된 아이콘 엔드포인트, 전역 `cargo install`, 문서로만). [source: 2026-12-01-gpui | as-of: 2026-12-01]
 
 다른 섹션: Verdict, What it is, How to run (docs, not run), Element model for React developers, Styling vs Tailwind, Components, Theming, WebAssembly, Testing and accessibility, gpui-shell, Limits and gotchas, Security and privacy, Use cases, Related.
 
@@ -36,7 +36,7 @@ metadata:
 - (판정) (문서 기준) goals는 ui-design 하나만 넣었다: 스타일 없는 동작 층 `gpui-base` 위에 shadcn식 `gpui-component`와 `$schema`가 있는 JSON 의미 토큰 테마를 둬 디자인 시스템을 Rust 데스크톱에 옮긴 구조다([[design-systems]]). 웹 화면의 디자인 품질을 다루는 스킬들과는 자리가 다르니 Rust 데스크톱일 때만 본다. [source: 2026-12-01-gpui | as-of: 2026-12-01]
 - (판정) (문서 기준) 사내 데스크톱 도구에는 맞을 수 있다: 행·열 가상화 DataTable, Tree-sitter Editor, Dock, 헤드리스 창 UI 테스트(`window.find`, `find_by_label`)를 갖췄다. 다만 Rust 뷰 핫 리로드가 문서에 없고 첫 빌드가 무거워 수정→확인 주기가 웹보다 길다. [source: 2026-12-01-gpui | as-of: 2026-12-01]
 - (판정) (문서 기준) 웹으로는 고르지 않는다: WASM은 `maturity: [showcase-only]`이고 캔버스 한 장이라 검색·번역·DOM 테스트가 안 되며, 접근성은 비교 문서에서 스스로 Partial로 표시한다. 문서 숫자도 어긋난다(README 설치 예시 `"0.7"` 대 0.12.0). [source: 2026-12-01-gpui | as-of: 2026-12-01]
-- (판정) install_risk low: 라이브러리 자체는 `Cargo.toml` 의존성이라 프로젝트 안에서 끝난다. 폴더 밖을 바꾸는 것은 사람이 골라서 하는 단계뿐이다: README의 `npx skills add longbridge/gpui-kit`·Claude Code 플러그인 설치는 에이전트 설정을 바꾸고([[cautions-low]] 279번), WASM 갤러리 문서는 전역 `cargo install wasm-bindgen-cli`와 nightly를 안내하며(301번), 갤러리·예제는 네이티브 창을 열고 WASM 갤러리는 아이콘을 gpui-kit.com에서 받는다(294번). 패키지 1,226개 첫 빌드의 디스크는 클 것이다(추정). 낮추는 법: 스킬·플러그인은 격리 환경에서 깔고 `CARGO_HOME`·`RUSTUP_HOME`을 작업 폴더로 돌린다. 모두 문서로만 확인했다. [source: 2026-12-01-gpui | as-of: 2026-12-01]
+- (판정) install_risk low: 라이브러리 자체는 `Cargo.toml` 의존성이라 프로젝트 안에서 끝난다. 폴더 밖을 바꾸는 것은 사람이 골라서 하는 단계뿐이다: README의 `npx skills add longbridge/gpui-kit`·Claude Code 플러그인 설치는 에이전트 설정을 바꾸고([[cautions-low]] 293번), WASM 갤러리 문서는 전역 `cargo install wasm-bindgen-cli`와 nightly를 안내하며(315번), 갤러리·예제는 네이티브 창을 열고 WASM 갤러리는 아이콘을 gpui-kit.com에서 받는다(308번). 패키지 1,226개 첫 빌드의 디스크는 클 것이다(추정). 낮추는 법: 스킬·플러그인은 격리 환경에서 깔고 `CARGO_HOME`·`RUSTUP_HOME`을 작업 폴더로 돌린다. 모두 문서로만 확인했다. [source: 2026-12-01-gpui | as-of: 2026-12-01]
 - (판정) 비교: [[gpui-ce]]는 같은 뿌리지만 컴포넌트가 거의 없고 스타일 API를 프레임워크 안에서 넓힌다. Kit의 백엔드 선택지는 `gpui-pre`와 `gpui-fast`뿐이라 GPUI-CE 위에서 Kit 컴포넌트를 쓰는 길은 없다(추정). 비용은 재지 않았다. [source: 2026-12-01-gpui | as-of: 2026-12-01]
 
 ## What it is
@@ -133,5 +133,5 @@ metadata:
 ## Related
 
 - [[gpui]] (기반 프레임워크), [[gpui-ce]] (같은 뿌리의 커뮤니티 포크), [[design-systems]], [[agent-skills]], [[claude-code]], [[legacy-modernization]].
-- [[cautions-low]] 279·294·301번(스킬·플러그인 설치, 네이티브 창과 하드코딩된 아이콘 엔드포인트, 전역 `cargo install`). 모두 문서로만 확인.
+- [[cautions-low]] 293·308·315번(스킬·플러그인 설치, 네이티브 창과 하드코딩된 아이콘 엔드포인트, 전역 `cargo install`). 모두 문서로만 확인.
 - [[shadcn-skills]] — 비유 대상인 shadcn/Base UI의 현재 상태(기본 프리미티브 Base UI, 프리셋, `cn`). [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]

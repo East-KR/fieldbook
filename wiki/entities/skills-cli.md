@@ -38,7 +38,7 @@ metadata:
 - (판정) 스킬을 프로젝트에 넣고 팀·CI에서 맞추는 용도로는 쓸 만하다: 잠금 파일이 커밋 고정(`ref`·`commit`)과 내용 해시로 복원·변조 감지를 실제로 했고, `check`는 exit 1로 CI 게이트가 된다(1회). [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 - (판정) 보안 게이트로는 쓰지 않는다: 감사는 공개 GitHub만 이름으로 조회하고 버전을 확인하지 않으며, `-y`면 경고 뒤 설치하고, 텔레메트리를 끄면 꺼진다. 로컬·사설 git 스킬과 `update`로 들어온 `curl | sh` 줄에는 아무 표시가 없었다. 설치 전 검토는 `skills use`로 본문을 읽거나 [[skillspector]] 같은 스캐너로 채운다. [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 - (판정) find-skills는 에이전트를 빠르게 하지만 기준이 인기다: 확인 항목이 설치 수·출처·별 수뿐이라 프로젝트 스택 적합성은 빠지기 쉬웠다(1회 A/B, 위 Current picture). 설치 명령은 `-g -y`를 권하므로 쓰려면 프로젝트 범위·설치 전 본문 읽기를 프로젝트 규칙으로 둔다. [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
-- (판정) install_risk medium: 텔레메트리 기본 켜짐(끌 수 있음, `1` 값으로), 첫 대화형 `add`의 find-skills 전역 설치 질문(기본 Yes), find-skills의 `-g -y` 권장. 묻지 않는 전역 설치·사용자 설정 변경은 `-y`·비대화형에서는 없었다. 관련 주의점은 [[cautions-medium]] 94번, 102번(이 원문으로 보내는 값을 갱신), 173번(감사 표시), [[cautions-low-2]] 398~400번(`update -y` 덮어쓰기, 전역 find-skills 질문, skills.sh 사본 다운로드). [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
+- (판정) install_risk medium: 텔레메트리 기본 켜짐(끌 수 있음, `1` 값으로), 첫 대화형 `add`의 find-skills 전역 설치 질문(기본 Yes), find-skills의 `-g -y` 권장. 묻지 않는 전역 설치·사용자 설정 변경은 `-y`·비대화형에서는 없었다. 관련 주의점은 [[cautions-medium]] 94번, 102번(이 원문으로 보내는 값을 갱신), 173번(감사 표시), [[cautions-low-2]] 412~414번(`update -y` 덮어쓰기, 전역 find-skills 질문, skills.sh 사본 다운로드). [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 - (판정) Fieldbook 실험대 관점: 스킬 글들의 기존 설치 줄(`skills@1.9.1`, 텔레메트리 끔, 아래 Earlier Fieldbook installs)은 그대로 써도 되지만, 1.10.1로 올리면 표시 차이가 없어지고, `DISABLE_TELEMETRY=1`처럼 `1`을 써야 두 버전 모두 꺼진다. [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 
 ## What it is
@@ -187,4 +187,4 @@ metadata:
 - [[playwright-cli]] — B 세션이 고른 스킬.
 - [[vercel-agent-skills]] — 같은 소유자의 스킬 레포(skills.sh 사본 다운로드 대상).
 - [[archify]] — well-known 출처 설치.
-- [[cautions-medium]] — 94·102·173번, [[cautions-low-2]] 398~400번. 텔레메트리 끄는 변수의 함정은 [[cautions]]의 패턴 줄.
+- [[cautions-medium]] — 94·102·173번, [[cautions-low-2]] 412~414번. 텔레메트리 끄는 변수의 함정은 [[cautions]]의 패턴 줄.

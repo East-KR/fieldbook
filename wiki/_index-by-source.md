@@ -1,11 +1,115 @@
 ---
 name: _index-by-source
-description: 원문(글)마다 relations·metrics·open_questions 파일이 무엇을 담는지 한 줄씩 적은 목록. 어떤 글에서 나온 관계·잰 숫자·확인 못 한 것을 찾을 때 읽는다. 2026-12-04에 _index.md가 100KB 한도에 닿아 그 절을 이 파일로 옮겼다.
+description: 원문(글)마다 relations·metrics·open_questions 파일이 무엇을 담는지 한 줄씩 적은 목록. 어떤 글에서 나온 관계·잰 숫자·확인 못 한 것을 찾을 때 읽는다. 2026-12-04에 _index.md가 100KB 한도에 닿아 그 절을 이 파일로 옮겼다. 같은 날 RAG·문서 검색 묶음 때 원문 글 한 줄 목록(`### 원문 글`, 글마다 무엇을 한 글인지와 읽는 시간)도 같은 이유로 이 파일로 옮겼다.
 ---
 
 # 원문별 관계·수치·미해결
 
 `[[2026-12-01-…]]` 링크는 원문 글을 가리킨다. 같은 이름의 원문별 파일은 경로로 연다.
+
+### 원문 글
+
+- [[2026-12-01-a2ui]] — A2UI를 모델 키 없이 Explorer, 스크립트 에이전트, Composer Theater로 돌려 본 글(24분).
+- [[2026-12-01-agency-agents]] — agency-agents 283개 역할의 설치·변환 스크립트를 읽고 Frontend Developer를 붙인 세션과 안 붙인 세션의 React 표를 diff·headless·axe로 비교한 글(24분).
+- [[2026-12-01-agentmemory]] — agentmemory를 가짜 HOME·키 없는 모드로 띄워 TLS 검사 프록시 뒤에서 워커 레지스트리를 우회하고, 합성 Claude Code 훅 세션으로 저장·BM25·그래프·리플레이·MCP와 바깥 연결을 확인한 글(26분).
+- [[2026-12-01-agentsview]] — agentsview를 가짜 HOME과 가짜 FE 세션으로 돌려 세션 보기·검색·비용 대시보드·헬스·비밀값·인사이트·MCP를 써 보고 바깥 연결을 기록한 글(28분).
+- [[2026-12-01-archify]] — archify로 캐시 미스 흐름과 Fieldbook 스크립트 구조를 그리고 코드 근거 검증·진단·구조 비교를 써 본 글(18분).
+- [[2026-12-01-astryx]] — Astryx로 회원 관리 화면을 만들고 테마 에디터와 MCP 서버를 써 본 글(23분).
+- [[2026-12-01-bifrost]] — Bifrost를 가짜 OpenAI 호환 서버 두 개 앞에 세워 키 없이 분산·폴백·예산·캐시·MCP 게이트웨이를 확인하고, localhost CORS·요청 로그 보관·평문 키·시작 시 바깥 연결을 짚은 글(28분).
+- [[2026-12-01-chrome-devtools-mcp]] — 일부러 망가뜨린 화면을 chrome-devtools-mcp로 진단하고 as-is/to-be를 비교한 글(18분).
+- [[2026-12-01-craft-anything]] — Craft Anything CLI를 직접 빌드해 목록 화면을 Clean room·Deep으로 세 너비 캡처하고, 헤더·필터 바를 다시 만들어 `web_pixels_compare`로 잰 글(22분). 공식 rebuild는 에이전트 로그인에서 멈췄다.
+- [[2026-12-01-diagram-design]] — diagram-design 스킬로 Fieldbook 구조도를 그리고 브랜드 색을 입혀 본 글(17분).
+- [[2026-12-01-distilly]] — Distilly의 create 파이프라인(intake → 수집 → Work/Persona 분석 → `skill_writer.py`), 수집기가 실제로 가져오는 데이터, 생성 SKILL.md 구조, 동의·사칭·회사 사용 문제, owner·Work·팀 기준 같은 대안 활용을 정리한 글(29분, 문서 정리, 실행 안 함).
+- [[2026-12-01-ecc]] — ECC 설치 계획을 가짜 HOME에서 dry-run으로 세고(minimal 435·core 734·full 1,291개 파일, 훅 28개) FE 스킬 세 개를 읽은 뒤, AgentShield로 위험 샘플·빈 폴더·ECC 레포를 스캔해 잡은 것과 놓친 것(한국어 지시, stdin 외부 전송 훅)을 정리한 글(29분, 일부 문서 정리).
+- [[2026-12-01-elephant-goldfish-model]] — 레거시 주문 조회 JSP 이전 명세(40행)를 EGM 지침대로 Goldfish 2명 × 2라운드 리뷰하고, 지적 35건·11분 19초·리뷰어 토큰 24만, 격리 확인, Plannotator·Impeccable critique 비교를 정리한 글(22분, 일부 문서 정리).
+- [[2026-12-01-fast-anything]] — as-is/to-be 스냅숏 diff 함수 하나를 fast-anything으로 Rust 포트하고 verify·bench·JS 비교를 해 본 글(20분).
+- [[2026-12-01-floorplan]] — Floorplan 스킬 절차를 7파일 레거시 화면에 직접 수행하고 지도·흐름·Health·Recent work를 캡처, Understand-Anything 결과와 비교, Ask·blueprint는 문서로 정리한 글(30분).
+- [[2026-12-01-git-ai]] — gitai를 문서로 읽기: 클론 대신 서버에 묻고, 머지 큐 대신 서버가 착륙시키는 에이전트용 Git(29분, 문서 정리, 실행 안 함).
+- [[2026-12-01-gpui]] — Tailwind처럼 쓰는 Rust UI, GPUI Kit과 GPUI-CE를 FE 눈으로 읽은 글. React 대응, 층 구조, 테마, 웹(WASM) 한계, 업스트림과의 API 비교(26분, 문서 정리, 실행 안 함).
+- [[2026-12-01-hallmark]] — Hallmark 흐름을 그대로 따라 Fieldbook 소개 페이지를 만들고(Furrow 테마), 렌더 린트 3 FAIL에서 0 FAIL·0 REFLEX까지 간 글(21분).
+- [[2026-12-01-headroom]] — FE 도구 출력 6종(API JSON, Vite·webpack·tsc·Playwright 로그, 레거시 HTML)을 Headroom으로 오프라인 압축하고 빠진 정보, 프록시 retrieve 왕복, 네트워크·텔레메트리를 확인한 글(29분).
+- [[2026-12-01-impeccable]] — 'AI가 만든 티' 나는 랜딩 페이지를 Impeccable 탐지기로 검사하고 critique·polish로 다듬어 본 글(30분).
+- [[2026-12-01-knowledge-work-plugins]] — 역할별 플러그인 22개의 구조를 세고 `claude plugin validate`·`details`로 설치 없이 잰 뒤, 커넥터 없이 도는 code-review·accessibility-review를 합성 입력으로 돌려 axe-core·headless와 맞추고 FE 팀 플러그인 예제를 만든 글(25분, 일부 문서 정리).
+- [[2026-12-01-legacy-modernization-agents]] — COBOL 이관 에이전트 Project Starforge를 코드로 읽어 보니 모델보다 게이트가 많았다는 글. 결정적 의존성 그래프, strict gate, parity 점수, 포털, FE 화면 이관에 빌려 올 구조(34분, 문서 정리, 실행 안 함).
+- [[2026-12-01-mastra]] — LLM 없는 가입 폼 워크플로로 Mastra Studio, 트레이스, 내장 MCP와 `MCPServer`를 써 본 글(20분).
+- [[2026-12-01-modern-web-guidance-src]] — modern-web-guidance의 검색과 `legacy-scan`을 레거시·React·JSP 샘플에 돌려 본 글(20분).
+- [[2026-12-01-open-code-review]] — open-code-review 위임 모드로 버그를 심은 브랜치를 키 없이 리뷰한 글(21분).
+- [[2026-12-01-open-design]] — Open Design을 코드로 읽어 보니 디자인 시스템은 파일 두 개이고 실제 작업은 내 Claude Code가 한다는 글. 브리프→프로토타입 흐름, 'AI 티' 린트, MCP, 텔레메트리 기본값(27분, 문서 정리, 실행 안 함).
+- [[2026-12-01-openagents]] — OpenAgents를 문서와 코드로 읽어 보니 승인 카드는 에이전트가 스스로 불러야 뜬다는 글. 로컬 에이전트 연결, 권한 모델, 호스팅 대 로컬 데이터, 셀프호스팅, Paperclip·Claude Code 멀티 에이전트 비교(39분, 문서 정리, 실행 안 함).
+- [[2026-12-01-page-agent]] — page-agent 데모 번들을 레거시 스타일 관리 화면에 붙여 여섯 작업을 시키고 LLM으로 나가는 내용을 확인한 글(25분).
+- [[2026-12-01-paperclip]] — Paperclip을 가짜 HOME 로컬 모드로 설치·기동해 에이전트 셋짜리 가짜 회사를 API로 만들고, 생성 즉시 검증·배정 즉시 깨우기·텔레메트리·구독 사용량 $0 예산을 확인한 글(24분, 에이전트는 실행 안 함, 일부 문서 정리).
+- [[2026-12-01-pipelock]] — Pipelock을 로컬 가짜 수집 서버·문서 사이트·오염된 MCP 서버 앞에 세워 비밀값 유출·SSRF·인젝션·도구 오염 차단과 영수증 검증을 시험하고, 프록시를 건너뛴 요청·HTTPS·경고뿐인 기본값·기록기 지연을 짚은 글(27분).
+- [[2026-12-01-plannotator]] — Plannotator로 에이전트 계획을 거절·재제출·승인하고 diff에 줄 코멘트를 단 뒤, 에이전트에게 돌아가는 페이로드와 바깥 요청을 확인한 글(19분).
+- [[2026-12-01-ponytail]] — '덜 짜는' 에이전트 스킬 Ponytail을 같은 FE 과제 두 번(규칙 있음·없음)으로 비교하고 `/ponytail-review`를 돌려 본 글(25분).
+- [[2026-12-01-promptfoo]] — promptfoo로 aria-label 프롬프트 회귀 테스트를 키 없이 만들고, 텔레메트리 opt-out 이벤트·인증 없는 뷰어 API·레드팀 원격 생성 페이로드를 확인한 글(24분).
+- [[2026-12-01-qmd]] — qmd의 키워드·벡터·하이브리드 검색을 영어 README와 한국어 회의록으로 비교한 글(22분).
+- [[2026-12-01-rea]] — 직접 빌드한 React 번들과 Electron ASAR를 rea로 분석해 라우트·API·소스맵·IPC를 뽑고 배포물 노출을 점검한 글(21분).
+- [[2026-12-01-thinkrail]] — ThinkRail의 스펙 그래프·task-spec 흐름·워크스페이스 격리·확장·"쓸수록 나아진다"의 실체·로컬 저장과 바깥 전송을 문서와 코드로 정리하고 Plannotator·EGM·Claude Code와 견준 글(29분, 문서 정리, 실행 안 함).
+- [[2026-12-01-truss]] — Truss 툴체인을 소스로 빌드해 가상 리스트 행 범위 함수에 계약을 붙이고 버그 5가지, package.proof, 자체 호스팅 고정점, 기계어 검증을 해 본 글(22분).
+- [[2026-12-01-understand-anything]] — Understand-Anything의 /understand Phase 0~7을 7파일 레거시 화면에 직접 수행하고 뷰어로 그래프·검색·투어를 캡처한 글(26분).
+- [[2026-12-02-code-mode]] — 코드 모드(Cloudflare, Claude API PTC, Claude Code Code Mode, Codex `code_mode`)를 공식 문서·코드·CHANGELOG로 비교하고, MCP 서버 다섯의 도구 정의를 TypeScript로 바꿔 토큰을 세고 가짜 DevTools 서버로 직접 호출과 코드 모드의 컨텍스트를 잰 글(29분).
+- [[2026-12-02-knowledge-wiki]] — Anthropic knowledge-wiki quickstart(Managed Agents 동적 워크플로로 문서를 위키에 증류)를 읽고, 그 형식으로 지은 Fieldbook 위키에 `wiki.py`를 돌려 옮긴 방식·빠진 것·동시 쓰기 위험을 본 글(31분, 문서 정리, 원본 노트북은 실행 안 함).
+- [[2026-12-02-nvdriver]] — Rust로 다시 쓴 NVIDIA 커널 드라이버 nvdriver를 로컬 LLM 개발자 눈으로 읽은 글. 커널과 유저스페이스, C shim·Rust 코어·GSP-RM·pre-GSP·브리지, 자체 측정 성능과 패리티 검증, README와 코드의 어긋남, 설치 스크립트, 커널·라이선스·오버클럭·공급망 위험과 VFIO VM 평가(31분, 문서 정리, 호스트 테스트만 실행).
+- [[2026-12-02-orca-herdr]] — 데스크톱 ADE Orca와 터미널 런타임 Herdr를 비교하고, Herdr를 Orca 안에서 돌리는 방법·이점·대가를 공개 이슈와 Herdr 실행(가짜 에이전트, 가짜 Orca 환경변수)으로 정리한 글(34분, 문서 정리: Orca는 도움말·문서로만).
+- [[2026-12-02-skills-over-mcp]] — MCP 서버가 도구와 함께 스킬을 보내는 Skills over MCP(SEP-2640)와 Claude Code 공개 베타를 문서로 정리하고, MCP TypeScript SDK 2.4.0 실험 서버와 Inspector CLI로 2026-07-28 메시지와 digest 검증을 따라간 글(30분, 문서 정리, Claude Code 등록은 안 함).
+- [[2026-12-04-addyosmani-agent-skills]] — Addy Osmani의 agent-skills 26개를 같은 주문 화면 과제에 스킬 목록·`/spec`·접근성 감사로 돌려 기준선과 비교한 글(25분).
+- [[2026-12-04-agent-browser]] — agent-browser로 QA 실험대를 맡기고 남은 세션 파일·로컬 포트·바깥 요청까지 열어 본 글(18분).
+- [[2026-12-04-ai-memory]] — ai-memory를 릴리스 바이너리로 띄워 합성 훅으로 에이전트 사이 인수인계(handoff)와 한국어 회수를 잰 글(12분).
+- [[2026-12-04-angular-skills]] — Angular 공식 스킬을 새 Angular 22 앱의 같은 과제에 스킬 없음·스킬·`CLAUDE.md` 세 세션으로 시키고 `ng new --ai-config`와 `ng mcp`를 본 글(30분).
+- [[2026-12-04-antfu-skills]] — Anthony Fu의 스킬 15개가 어디서 생성되고 어느 버전을 설명하는지 대조하고 vitest A/B와 antfu-upgrade-deps를 돌린 글(21분).
+- [[2026-12-04-anthropic-skills]] — Anthropic 예제 스킬 20개 중 frontend-design·webapp-testing·skill-creator를 같은 주문 화면에 돌리고 라이선스·설치 스크립트·세 곳 사용법을 정리한 글(31분).
+- [[2026-12-04-axe-core]] — axe-core를 Fieldbook 결과물 61벌(서로 다른 코드 29벌)과 실험대 7곳에 태그 설정별로 돌려 "0건 ≠ 접근성 통과"를 재 본 글(22분).
+- [[2026-12-04-beads]] — Beads(`bd`)로 의존성 그래프 이슈의 ready·claim·close와 `bd prime` 주입, 기본 `bd init`이 쓰는 것과 사용 지표를 확인한 글(17분).
+- [[2026-12-04-caveman]] — 말투 스킬 caveman을 설명 질문·과제 1에 A/B하고 사실 채점표·정가 비용을 잰 뒤, 프록시로 합성 빌드 로그·JSON을 줄이고 Claude Code UA 통과·되찾기·텔레메트리를 본 글(22분).
+- [[2026-12-04-claude-mem]] — claude-mem 워커를 가짜 HOME에서 합성 훅과 대역 관찰자로 돌려 저장·주입·관찰자 비용과 설치 전에 볼 기본값을 확인한 글(16분).
+- [[2026-12-04-claude-plugins-official]] — Claude Code 공식 플러그인 디렉터리에서 개발용 열한 개를 골라 feature-dev·리뷰 툴킷·code-simplifier를 같은 주문 화면에 흉내 내고 보안·hookify·ralph-loop 훅을 직접 돌린 글(26분).
+- [[2026-12-04-cognee]] — Cognee에 같은 문서 셋을 키 없는 GLiNER와 로컬 qwen3:8b로 넣어 그래프에 든 것과 빈 추출의 Success, 플러그인이 기록하는 것을 확인한 글(15분).
+- [[2026-12-04-context-engineering-skills]] — 컨텍스트 엔지니어링 스킬 20개를 에이전트 설계 과제에 A/B하고 분석자·눈가림 채점을 한 뒤, 스킬 속 인용 수치 7개를 원문과 맞춘 글(28분).
+- [[2026-12-04-context7]] — Context7 MCP 서버와 `ctx7` CLI를 키 없이 돌려 버전을 타는 질문 9개, 응답 토큰, 익명 한도, 프록시로 본 바깥 요청을 잰 글(16분).
+- [[2026-12-04-deja-vu]] — deja-vu로 합성 세션 10개를 색인해 한국어 질의·비밀값 제거·MCP·handoff를 보고 agentsview와 나란히 비교한 글(13분).
+- [[2026-12-04-dev-browser]] — Puppeteer 스크립트로 브라우저를 다루게 하는 dev-browser를 QA 실험대에서 세 번(같은 조건 2회, 소스 금지 1회) 돌린 글(21분).
+- [[2026-12-04-emilkowalski-skills]] — Emil Kowalski의 스킬 21개를 확인 모달 애니메이션 A/B, 레이아웃 밀림 수정, 최악 데이터 시험에 써 본 글(26분).
+- [[2026-12-04-engram]] — Engram 바이너리를 가짜 HOME에서 스크립트로 몰아 MCP 저장·한국어 trigram 검색, setup·플러그인 훅이 쓰는 것과 바깥 연결을 확인한 글(15분).
+- [[2026-12-04-expo-skills]] — Expo 공식 스킬 25개를 SDK 58 앱 A/B와 SDK 57→58 업그레이드에 써 보고 agent-cli·MCP·`create-expo-app` 설정을 본 글(32분).
+- [[2026-12-04-fieldbook-eval]] — Fieldbook을 MCP로 붙이면 프로젝트 시작 도구 추천이 나아지는지 시나리오 5개·조건 4개 맹검으로 두 번 잰 글(20분).
+- [[2026-12-04-graphiti]] — Graphiti를 FalkorDB + 로컬 qwen3:8b로 돌려 바뀐 사실의 무효 처리, 검색 필터, 생각 모드 실패, 인증 없는 참고 MCP 서버를 확인한 글(14분).
+- [[2026-12-04-gstack]] — gstack을 가짜 HOME에 setup하고 위험 명령 가드, `/review`, 심은 버그 `/qa`, 바깥 연결과 로컬 기록을 확인한 글(29분).
+- [[2026-12-04-hindsight]] — Hindsight 서버를 로컬 qwen3:8b로 돌려 retain·reflect의 LLM 호출 수와 토큰, 검색기 넷의 trace, 한국어 결과, 기본 보안값을 확인한 글(16분).
+- [[2026-12-04-i-have-adhd]] — 답 형식 스킬 i-have-adhd를 같은 질문 다섯 개로 스킬 없음·caveman과 세 세션 비교하고 훅·자체 평가를 본 글(24분).
+- [[2026-12-04-karpathy-skills]] — Karpathy가 만들지 않은 규칙 네 개짜리 `CLAUDE.md`를 같은 FE 과제 1·2와 모호한 과제 3으로 시험하고 출처·라이선스를 확인한 글(31분).
+- [[2026-12-04-leann]] — LEANN을 같은 임베딩 모델의 저장 기준선(numpy·FAISS)과 견줘 색인 크기·검색 지연·정답, 20초 검색의 원인, 한국어와 MCP 서버를 본 글(16분).
+- [[2026-12-04-letta]] — Letta Code를 로컬 백엔드 + qwen3:8b로 돌려 커밋된 메모리 수정만 다음 대화에 반영되는 것과 기본 권한·클라우드·텔레메트리 기본값을 확인한 글(16분).
+- [[2026-12-04-lighthouse-ci]] — Lighthouse CI로 Fieldbook 결과물 8곳을 5회씩 재 점수·편차·예산을 비교하고 공개 업로드와 문서 예제를 확인한 글(30분).
+- [[2026-12-04-lightrag]] — LightRAG 서버를 로컬 qwen3:8b + bge-m3로 돌려 한국어 문서 색인 비용, 그래프 품질, 다섯 모드의 답, 서버 기본값을 보고 GraphRAG와 견준 글(18분).
+- [[2026-12-04-mattpocock-skills]] — Matt Pocock의 스킬 40개를 같은 예제에 넣고 과제 1, 시간대 버그 진단, grill-me → to-spec → to-tickets, git 가드 훅을 돌려 본 글(27분).
+- [[2026-12-04-mem0]] — mem0 오픈소스 판을 로컬 qwen3:8b로 돌려 add당 LLM 호출·토큰, 영어로 저장되는 한국어 대화, 임베딩별 한국어 검색, 텔레메트리 내용을 확인한 글(16분).
+- [[2026-12-04-memory-benchmarks]] — 메모리 도구들이 내거는 LoCoMo·LongMemEval 점수를 재현율과 QA 정확도로 나눠 읽고 주장 표와 체크리스트를 정리한 글(문서 정리)(17분).
+- [[2026-12-04-mempalace]] — MemPalace를 합성 세션으로 돌려 원문 조각 검색의 한국어 결과(모델별), MCP 47개, LongMemEval 96.6% 재현과 그 숫자가 잰 것을 확인한 글(15분).
+- [[2026-12-04-msw]] — MSW v3로 백엔드 없이 오류·로딩·빈 목록을 띄우고 에이전트에게 MSW를 권했을 때와 안 했을 때를 비교한 글(26분).
+- [[2026-12-04-nextjs-skills]] — Next.js 레포 안 공식 스킬 7개로 심은 버그 3개 수정 A/B와 번들 줄이기를 하고 Next.js 16.5의 AGENTS.md·MCP 기본값을 본 글(18분).
+- [[2026-12-04-openai-skills]] — OpenAI의 Codex용 스킬 카탈로그를 Claude Code에 넣어 QA·보안 점검·위협 모델 과제에 돌리고 anthropic-skills와 비교한 글(33분).
+- [[2026-12-04-openviking]] — OpenViking을 로컬 임베딩 + Ollama로 돌려 폴더 요약·범위 검색·기억 추출, 기본 임베딩의 한국어 결과, 라이선스 추가 문구와 설치기를 확인한 글(18분).
+- [[2026-12-04-orama]] — Orama를 Fieldbook 글 93편 검색에 붙여 기본·korean·두 글자 토크나이저의 한국어 결과, 오타 허용, 임베딩 플러그인, 번들 크기를 본 글(14분).
+- [[2026-12-04-pageindex]] — PageIndex 로컬 모드를 Ollama qwen3:8b에 붙여 색인·질의의 LLM 호출과 토큰을 재고 쪽 단위 BM25·임베딩 기준선과 견준 글(13분).
+- [[2026-12-04-pdf-parsers]] — Docling, MarkItDown, OpenDataLoader PDF를 직접 만든 한국어 PDF 여섯 장에 돌려 제목·읽기 순서·표·코드·숨은 글·스캔본을 채점한 글(17분).
+- [[2026-12-04-planning-with-files]] — planning-with-files로 끊긴 작업을 이어 하기 A/B(2초 간격 사본에서 끊긴 지점 고르기)를 하고 훅 재주입·심은 계획 파일·캐시를 본 글(26분).
+- [[2026-12-04-playwright-cli]] — Playwright CLI 스킬과 스킬 없는 Playwright 스크립트 기준선을 같은 QA 실험대에 돌리고 Playwright MCP와 토큰을 잰 글(16분).
+- [[2026-12-04-playwright-skill]] — Playwright 코드를 에이전트가 짜게 하는 playwright-skill에 심은 버그 다섯 개로 QA를 맡긴 글(17분).
+- [[2026-12-04-playwright-test]] — Playwright Test와 테스트 에이전트에게 회귀 테스트를 맡겨 버그 하나씩 넣은 앱으로 채점하고 Playwright MCP 기본값을 본 글(17분).
+- [[2026-12-04-react-doctor]] — React Doctor로 에이전트가 짠 React 78벌과 QA 실험대를 검사하고 스킬 세션·바깥 전송·설치기를 본 글(26분).
+- [[2026-12-04-shadcn-skills]] — shadcn 공식 스킬로 에이전트가 기억 대신 CLI로 컴포넌트를 받는지 A/B하고 Radix → Base UI 이전과 MCP 서버를 본 글(27분).
+- [[2026-12-04-skills-cli]] — `npx skills`와 skills.sh를 가짜 HOME·가짜 업스트림으로 돌려 설치 위치, 잠금 파일 복원, 텔레메트리 값, 보안 감사 표시의 근거, find-skills A/B를 본 글(30분).
+- [[2026-12-04-skillspector]] — NVIDIA SkillSpector로 스킬 레포 14곳을 검사해 Fieldbook 주의점과 맞추고 skill-inspector A/B를 돌린 글(32분).
+- [[2026-12-04-storybook]] — Storybook 11의 init·스토리 테스트·에이전트 스킬·MCP를 주문 관리 예제에 붙여 새 화면 과제 세 세션을 비교한 글(31분).
+- [[2026-12-04-superpowers]] — Superpowers를 넣은 세션과 기준선에 같은 날짜 필터와 같은 버그를 맡겨 질문·설계·계획·테스트·시간을 비교하고 에이전트별 부트스트랩과 비주얼 컴패니언 텔레메트리를 본 글(23분).
+- [[2026-12-04-tanstack-intent]] — TanStack Intent로 가짜 라이브러리에 스킬을 싣고 검증한 뒤 소비 프로젝트·훅·Table v9 과제 세 세션으로 패키지에 실린 스킬을 본 글(19분).
+- [[2026-12-04-taste-skill]] — taste-skill을 관리자 화면과 지어낸 카페 홈페이지에 맡기고 뽑기·사진·검사기·Stop 훅 게이트를 본 글(33분).
+- [[2026-12-04-trailofbits-skills]] — Trail of Bits 보안 스킬을 취약점 12개·미끼 3개 예제에 스킬 유무와 semgrep+fp-check로 시험하고 Semgrep 글롭 버그를 재현한 글(23분).
+- [[2026-12-04-ui-ux-pro-max]] — 디자인 데이터베이스 스킬 UI UX Pro Max를 관리자 표 화면과 retheme 프롬프트에 써 보고 검색·생성기·설치 경로를 본 글(21분).
+- [[2026-12-04-vectorless-search]] — 벡터 없이 찾는 네 방식(에이전트 검색, BM25/FTS, 목차 트리, 그래프)을 정리하고 문서 526개·질문 12개로 rg·FTS5·bge-m3·RRF·에이전트 검색을 잰 개념 글(14분).
+- [[2026-12-04-vercel-agent-skills]] — Vercel 공식 스킬 9개로 UI 리뷰 정확도, 디자인 다듬기, 성능 리뷰, 실행 때 받던 규칙과 배포 스킬을 본 글(27분).
+- [[2026-12-04-vitest]] — 에이전트에게 Vitest 테스트를 맡겨 jsdom과 Browser Mode가 잡는 버그를 QA 실험대에서 비교한 글(22분).
+- [[2026-12-04-vue-skills]] — 비공식 Vue 스킬을 Vue 3로 옮긴 같은 주문 화면에 요청 네 개로 스킬 있음/없음 비교한 글(24분).
 
 ### relations
 
@@ -102,6 +206,14 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-04-deja-vu.md` — agentsview 대안·보완, agentmemory 대안, agent-memory 구현, MCP 노출, Claude Code·Codex 연동 7줄.
 - `relations/2026-12-04-engram.md` — 제작 조직, MCP 노출, agent-memory 구현, Claude Code·Codex 연동, agentmemory 대안, agentsview 보완, claude-mem 비교 문서, SQLite FTS5 trigram 의존 9줄.
 - `relations/2026-12-04-mempalace.md` — 제작 조직, ChromaDB·onnxruntime·Hugging Face 모델 의존, MCP 노출, Claude Code·Codex 세션 읽기, hybrid-search 구현, agentmemory 대안, agentsview 보완, LongMemEval 평가 11줄.
+- `relations/2026-12-04-context7.md` — MCP 구현, Upstash 제작, nextjs-skills·msw·vitest·storybook 보완, 공식 스킬 대안 7줄.
+- `relations/2026-12-04-leann.md` — 제작 조직과 논문, torch·sentence-transformers·Hugging Face Hub·SQLite FTS5 의존, Ollama 연동, `leann_mcp` 노출(도구 4개), stdio·HTTP 전송, qmd 대안, Claude Code 연동 10줄.
+- `relations/2026-12-04-lightrag.md` — 제작 조직, nano-vectordb·networkx·pipmaster 의존, Ollama 연동, RAG-Anything 통합, microsoft/graphrag·cognee·graphiti 대안, qmd 보완 9줄.
+- `relations/2026-12-04-memory-benchmarks.md` — agent-memory 보완, mempalace·mem0·hindsight·deja-vu·ai-memory·openviking·cognee가 내건 점수(reports-on), claude-mem의 LoCoMo 사용, AMB 하네스 운영 10줄.
+- `relations/2026-12-04-orama.md` — hybrid-search·BM25 구현, Universal Sentence Encoder 의존(임베딩 플러그인만), Vite 연동, 부분 문자열 검색 대안, qmd 보완, 제작 조직 7줄.
+- `relations/2026-12-04-pageindex.md` — 제작 조직, vectorless-search 구현, LiteLLM 의존, Ollama 연동, qmd·hybrid-search 대안, MCP 노출(Cloud 전용) 7줄.
+- `relations/2026-12-04-pdf-parsers.md` — 세 파서의 대안 관계, opendataloader-pdf 하이브리드의 docling 의존, qmd·hybrid-search 보완, MCP·스킬 연동(미실행), prompt-injection·korean-search 관계 12줄.
+- `relations/2026-12-04-vectorless-search.md` — hybrid-search 대안·보완, korean-search 보완, 구현 사례(claude-code, codex, engram, deja-vu, qmd, pageindex, graphify, understand-anything), embeddings 의존 12줄.
 
 ### metrics
 
@@ -198,6 +310,14 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-04-deja-vu.md` — 스타, 내려받기 시간, 바이너리 크기, 색인 시간·크기(세션 10개, 복제 3,000개), 검색 시간, 질의 적중 16/16 대 agentsview `--fts` 7/16, 색인에서 빠진 비밀값 9/10, MCP 도구 1개, 훅 요약·handoff 크기, 바깥 연결 0건 등 15줄.
 - `metrics/2026-12-04-engram.md` — 스타, 버전, 다운로드·바이너리 크기, MCP initialize, 도구 27개 34,015바이트, 안내문 길이, 저장·검색·컨텍스트 시간, 한국어 검색 적중 14/21, SessionStart 훅 출력, 허용 목록 46줄, `/export` 응답, sync 청크 등 19줄.
 - `metrics/2026-12-04-mempalace.md` — 스타·포크, 버전, 설치 시간·가상환경 크기, 모델 다운로드, mine·검색 시간, 검색 적중(모델별), 한국어 바꿔 말한 질의, wake-up 크기, MCP 스키마 크기, 훅·sweep, LongMemEval Recall·무작위 기준, onnxruntime 이벤트, 작업 폴더 크기 등 27줄.
+- `metrics/2026-12-04-context7.md` — 버전 질문 정답 9/9, query-docs·resolve-library-id 응답 크기, 세션 고정 비용, 검색·문서 질의 응답 시간, 익명 한도, 실험에 쓴 API 요청, 설치 시간, 별 10줄.
+- `metrics/2026-12-04-leann.md` — 별, 버전, 설치 시간·가상환경 크기, 조각 수, 색인 시간(기본·compact·no-recompute·기준선), 벡터 색인 파일 크기(FAISS 기준선·LEANN·bge-m3), passages·BM25 크기, 검색 지연(기본·오프라인·Ollama), 임베딩 요청 수, 데몬 메모리, 5위 안 정답, MCP 스키마·응답 등 35줄.
+- `metrics/2026-12-04-lightrag.md` — 별, 버전, 설치, 색인 LLM·임베딩 호출과 시간, 그래프·저장소 크기, 첫 색인 실패, 질의 평균 시간과 LLM 호출, 모드별 정답, 디스크, GraphRAG 스타·상태 16줄.
+- `metrics/2026-12-04-memory-benchmarks.md` — Fieldbook이 재현한 LongMemEval R@5와 recall_all@5, LoCoMo·LongMemEval 문항 수, 프로젝트별 주장 점수(Mem0, Hindsight, deja-vu, ai-memory, EverOS, Cognee, OpenViking), LoCoMo 정답 오류 감사 주장 17줄.
+- `metrics/2026-12-04-orama.md` — 버전, 별, 설치 시간·node_modules 크기, 코어·임베딩 번들, 모델 내려받기, 토크나이저별 색인 시간, 색인 JSON·gzip 크기, 질의 시간, 한국어 질의 0건, 부분 문자열과의 건수 일치, mcp/MCP 건수, 임베딩·벡터 질의 시간, 한글 질의 벡터 코사인 26줄.
+- `metrics/2026-12-04-pageindex.md` — 설치, 색인 LLM 호출·토큰·시간·쪽당 비용, 트리 노드 수, 질의 LLM 호출·토큰·시간, 정답 쪽 포함, 답 맞음, 기준선 입력 토큰과 9.3배, 임베딩 색인 시간, cite 태그, 저장소 크기, 별 17줄.
+- `metrics/2026-12-04-pdf-parsers.md` — 채점표 총점과 항목별 점수(제목·읽기 순서·표·코드·숨은 글·스캔본), 한 장·여섯 장 변환 시간, 설치 크기, 모델 내려받기, docling 첫 변환·`--enrich-code`, 스캔본 글자 일치율, 한국어 줄바꿈 공백, base64 이미지, README 자체 벤치마크(문서 기준) 27줄.
+- `metrics/2026-12-04-vectorless-search.md` — 코퍼스 크기, 방식별 상위 3개·1개 적중(rg, FTS5 trigram·unicode61, bge-m3, RRF), 질문 유형별 적중, 색인 시간·크기, 질의 평균 시간, 에이전트 검색의 정답·턴·시간·토큰·비용 22줄.
 
 ### open_questions
 
@@ -294,3 +414,11 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-04-deja-vu.md` — `DEJA_OFFLINE` 없는 실행, `install --auto`가 쓰는 파일, Cursor 저장소, 의미 검색, README의 LongMemEval·토큰 절감 주장, PostToolUse 훅, 실제 에이전트의 recall 빈도, `secrets --scrub`·암호화, 큰 저장소 등 10줄.
 - `open_questions/2026-12-04-engram.md` — 실제 에이전트의 `mem_save` 사용, 도구 정의 토큰, Engram Cloud, 기억 수천 건 규모, capture-decision 범위, setup 옵션, TUI 업데이트 확인, `sync --import` 충돌 8줄.
 - `open_questions/2026-12-04-mempalace.md` — 제품 경로의 LongMemEval, onnxruntime 전송 패킷, LLM 재정렬 벤치마크, 실제 에이전트 연결, 수천 세션 규모, LLM 단계 명령, sweep의 wing·room, 모델을 바꾸면 내려간 질의, 다른 백엔드 9줄.
+- `open_questions/2026-12-04-context7.md` — 익명 한도의 기준과 429 본문, 붙인 세션과 안 붙인 세션의 나란한 비교, 서버 지침이 늘리는 호출 수, 질의 저장 기간, 키가 필요한 기능, 기본 브랜치 문서의 미공개 변경, React v18 색인 누락, 색인 문서의 인젝션 거르기 8줄.
+- `open_questions/2026-12-04-leann.md` — 조각 수십만 개 이상의 지연·절감률, ContextBench 재현, DiskANN·`leann react`, 개인 데이터 커넥터, 네트워크에 따른 검색 지연, e5-small 겹침이 낮은 이유, zmq 포트, AST 조각내기, IVF 결과 순서 9줄.
+- `open_questions/2026-12-04-lightrag.md` — 30B급·호스팅 모델의 그래프 품질, 틀린 답의 원인(추출 대 답 모델), 생각 모드, 리랭커, 엔티티 중복 줄이기, 한가한 GPU의 색인 시간, 질문 수와 반복, GraphRAG 같은 자료 비교, 멀티모달 파싱·다른 저장소·인증, pipmaster 실제 설치, WebUI와 API 답 차이 11줄.
+- `open_questions/2026-12-04-memory-benchmarks.md` — QA 정확도 재현(키·큰 모델), deja-vu·ai-memory 재현, MemPalace 재정렬과 제품 경로 점수, Hindsight 독립 재현, locomo-audit 수치 검증, Mem0 49.0%·67.6%의 출처, 논문 본문, BEAM 등 다른 벤치마크, 한국어·코딩 세션 재현율 10줄.
+- `open_questions/2026-12-04-orama.md` — AnswerSession·secure-proxy(키 필요), 실제 GPU 브라우저의 임베딩 시간, 다국어 임베딩을 직접 넣는 경로, tolerance 2에서 건수가 주는 이유, 수천~수만 편 규모, 레포 korean 토크나이저의 npm 배포, 다른 플러그인 7줄.
+- `open_questions/2026-12-04-pageindex.md` — 수백 쪽 문서에서의 비교, 큰 채팅 모델의 효과, 요약과 PyPDF2 추출본의 차이, LiteLLM 모델 표 요청, Cloud 모드, `claude-code/` 모델 경로와 `as_claude_mcp()`, 여러 문서 고르기, 한국어 PDF 8줄.
+- `open_questions/2026-12-04-pdf-parsers.md` — 실제 한국어 문서(HWP 내보내기)에서의 순위, 한국어 스캔본에 맞는 OCR 엔진, 하이브리드가 음수 부호를 지운 원인, 줄바꿈 공백 옵션, 구조 태그 PDF, 세 도구의 MCP 서버·스킬, OCR 플러그인·Azure, Docling VLM 파이프라인, 큰 문서의 쪽당 속도 9줄.
+- `open_questions/2026-12-04-vectorless-search.md` — 에이전트 검색을 12문항 전체·큰 코퍼스에서, trigram이 낮았던 원인, PageIndex 실행(뒤에 [[pageindex]] 노드가 답함), Graphify 질의, 다른 임베딩 모델과 재정렬, 전용 Ollama의 색인 시간, 2차 자료로만 본 글 원문, 반복 편차 8줄.

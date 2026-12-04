@@ -39,7 +39,7 @@ metadata:
 - (판정) [[planning-with-files]]와 비교: 둘 다 "다음 세션에 넘길 작업 상태"를 다루지만 그쪽은 작업 하나의 계획을 마크다운 세 파일에 적어 매 턴 다시 넣고, Beads는 DB의 이슈 그래프에 적고 평소에는 세션 시작 때 한 번만 넣는다(Codex `UserPromptSubmit` 훅 출력 0바이트, 합성 1회). 원자적 클레임과 git 원격 동기화는 Beads 쪽에만 있고, 사람이 에디터로 고치기는 마크다운 쪽이 쉽다. [source: 2026-12-04-beads | as-of: 2026-12-04]
 - (판정) [[agentmemory]]·[[agentsview]]와는 층이 다르다: 그쪽은 지난 세션 기록을 쌓고 검색하고, Beads는 검색·임베딩 없이 할 일과 키-값 메모만 둔다. "그 에러 어디서 고쳤지"를 찾는 일은 Beads의 몫이 아니다. [source: 2026-12-04-beads | as-of: 2026-12-04]
 - (판정) 메모리 기능은 얇다: `bd remember`는 에이전트가 스스로 불러야 하고 `bd prime`이 목록을 통째로 주입한다(부분 문자열 검색 `bd memories <낱말>`). 상한은 `--max-memories`·`--max-memory-chars`(문서, 써 보지 않음). [source: 2026-12-04-beads | as-of: 2026-12-04]
-- (판정) install_risk medium: 쓰기는 프로젝트와 자기 HOME 폴더(`~/.config/bd`, `~/.beads`, `~/.dolt`)에 그쳤지만, 기본값에서 (1) 익명 사용 지표 켜짐, (2) 묻지 않는 AGENTS.md·CLAUDE.md 수정과 Claude Code·Codex·Cursor 훅 설치·자동 커밋, (3) `core.hooksPath` 변경이 일어난다. 모두 `BD_DISABLE_METRICS=1`, `--stealth`, `--skip-agents`, `--skip-hooks`로 피할 수 있다. 순위는 [[cautions-medium-2]] 193~195번, [[cautions-low-2]] 439~442번. [source: 2026-12-04-beads | as-of: 2026-12-04]
+- (판정) install_risk medium: 쓰기는 프로젝트와 자기 HOME 폴더(`~/.config/bd`, `~/.beads`, `~/.dolt`)에 그쳤지만, 기본값에서 (1) 익명 사용 지표 켜짐, (2) 묻지 않는 AGENTS.md·CLAUDE.md 수정과 Claude Code·Codex·Cursor 훅 설치·자동 커밋, (3) `core.hooksPath` 변경이 일어난다. 모두 `BD_DISABLE_METRICS=1`, `--stealth`, `--skip-agents`, `--skip-hooks`로 피할 수 있다. 순위는 [[cautions-medium-2]] 193~195번, [[cautions-low-2]] 453~456번. [source: 2026-12-04-beads | as-of: 2026-12-04]
 - (판정) 근거는 1회 실행이고 실제 에이전트 세션·동시 쓰기·MCP 서버는 보지 않았다. [source: 2026-12-04-beads | as-of: 2026-12-04]
 
 ## What it is

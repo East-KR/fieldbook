@@ -20,7 +20,7 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - 프레임워크·라이브러리 공식 스킬을 고를 때 → `guides/framework-skills.md`(생성기·패키지가 주는 지침이 먼저, 스킬은 정답보다 시간·스타일을 바꿨음), 예제 앱별 A/B 표는 [[agent-skills-bench]]의 Framework official skills bench. 노드별: 실행 중인 앱에서 재현·확인 [[nextjs-skills]], Expo 관례·SDK 업그레이드 [[expo-skills]], Angular 새 API [[angular-skills]], Vue 3.5 스타일·한글 IME [[vue-skills]], Vite·Vitest 메이저와 스킬 기준 버전 대조 [[antfu-skills]], npm 패키지에 실린 스킬·예제 타입 검사 [[tanstack-intent]]. 프레임워크 dev 서버·CLI의 MCP는 [[mcp]], 생성기가 쓰는 에이전트 설정·`@latest` CLI는 [[cautions]]의 반복 패턴
 - 리뷰와 스펙: 코드 변경 전 에이전트 계획을 사람이 리뷰 → [[plannotator]], [[claude-code]](훅 결정 JSON), 설계 결정을 코드 옆 스펙으로 → [[thinkrail]](문서 정리), 게이트 위치 비교(훅, 리뷰 루프, 스킬 문장: Superpowers, addyosmani `/spec`, mattpocock `/grill-me`) → [[spec-driven-development]]. AI 코드 리뷰 → [[code-review]], 보안 리뷰 스킬과 Semgrep·오탐 거르기 → [[trailofbits-skills]], [[open-code-review]](LLM이 지적), [[ponytail]](군더더기·의존성), [[promptfoo]](프롬프트 회귀 테스트를 PR 게이트로), [[elephant-goldfish-model]](구현 전 명세를 대화 없는 서브에이전트가), [[knowledge-work-plugins]](역할 플러그인의 code-review 스킬). 에이전트가 쓴 코드를 무엇으로 믿을지: 계약을 빌드 때 증명 → [[truss]], 녹화한 실제 호출로 대조 → [[fast-anything]], 계약부터 리뷰 → [[code-review]]
 - 여러 코딩 에이전트를 한곳에서 → [[agent-orchestration]](비교). 에이전트가 실제로 도는 작업 공간·터미널 층: 작업마다 워크트리·에이전트 터미널·브라우저 탭과 diff 리뷰·모바일을 주는 데스크톱 ADE [[orca]](문서 정리, 기본 전권 실행 플래그 주의), pane마다 working·blocked·idle을 알려 주고 떼었다 붙이는 터미널 런타임 [[herdr]], Orca 터미널 안에서 Herdr를 돌리는 방법·이점·대가(이슈 근거, 환경변수 상속) → [[herdr]]의 Herdr inside Orca. 오케스트레이터: 조직도·작업판·예산 [[paperclip]](생성 즉시 검증, 배정 즉시 깨우기, 구독 사용량 $0 주의), 여러 사람이 스레드에서 부르고 승인하는 협업 공간 [[openagents]](문서 정리, 승인 우회 실행 주의), 큰 레포 한 브랜치에 동시 착륙 [[git-ai]](문서 정리). 에이전트가 덜 짜고 플랫폼 기능을 쓰게 → [[ponytail]](무엇을), [[modern-web-guidance]]·[[baseline]](어떻게, 브라우저 지원 기준). 에이전트 프레임워크·UI: TypeScript 에이전트·워크플로·MCP 내놓기 [[mastra]], 에이전트가 화면을 그리게 [[a2ui]], [[ag-ui]], [[a2a]], Rust 네이티브 데스크톱 UI(Electron 대안) [[gpui]], [[gpui-kit]], [[gpui-ce]](문서 정리)
-- 검색·기억·지식 위키: 문서·한국어 검색 → [[hybrid-search]], [[korean-search]], [[embeddings]], [[qmd]], 세션 기록 검색의 조사 문제 → [[agentsview]], [[agentmemory]]. 세션 사이에 결정 잇기 → [[agent-memory]](방식 비교), [[agentmemory]](훅 자동 기록 서버), [[planning-with-files]](작업 상태 파일 + 훅 재주입), 2026-12-04 메모리 묶음: 관찰자 LLM 요약 [[claude-mem]], 원문 조각 벡터 [[mempalace]], 이미 남은 세션 기록 색인 [[deja-vu]], 에이전트 사이 인수인계 [[ai-memory]], 다음 할 일 그래프 [[beads]], 에이전트가 직접 적는 기준선 [[engram]], 메모리 플랫폼 묶음(로컬 qwen3:8b, 1회씩): LLM 사실 추출 [[mem0]], retain/recall/reflect 서버 [[hindsight]], 그래프 + 벡터 [[cognee]], 시간 지식 그래프 [[graphiti]], 요약 계층이 붙은 가상 폴더 [[openviking]], 스스로 고치는 메모리 블록 [[letta]], 지난 세션·토큰 비용·세션 헬스 → [[agentsview]], 결정을 레포의 스펙 문서로 → [[thinkrail]], 세션 파일 위치 → [[claude-code]]·[[codex]]. 문서 묶음을 출처 붙은 에이전트용 위키로 한 번 증류하는 패턴, 이 위키 형식(`[source | as-of]`, CONFLICT, `was X until`, 단일 작성자, Current picture, `_inbox`)의 원본과 비용 모델, 로컬로 옮길 때 빠지는 것 → [[knowledge-wiki]]
+- 검색·기억·지식 위키: 문서·한국어 검색 → [[hybrid-search]], [[korean-search]], [[embeddings]], [[qmd]], 세션 기록 검색의 조사 문제 → [[agentsview]], [[agentmemory]]. 세션 사이에 결정 잇기 → [[agent-memory]](방식 비교), [[agentmemory]](훅 자동 기록 서버), [[planning-with-files]](작업 상태 파일 + 훅 재주입), 2026-12-04 메모리 묶음: 관찰자 LLM 요약 [[claude-mem]], 원문 조각 벡터 [[mempalace]], 이미 남은 세션 기록 색인 [[deja-vu]], 에이전트 사이 인수인계 [[ai-memory]], 다음 할 일 그래프 [[beads]], 에이전트가 직접 적는 기준선 [[engram]], 메모리 플랫폼 묶음(로컬 qwen3:8b, 1회씩): LLM 사실 추출 [[mem0]], retain/recall/reflect 서버 [[hindsight]], 그래프 + 벡터 [[cognee]], 시간 지식 그래프 [[graphiti]], 요약 계층이 붙은 가상 폴더 [[openviking]], 스스로 고치는 메모리 블록 [[letta]], 메모리 벤치마크 점수 읽는 법 [[memory-benchmarks]], RAG·문서 검색 묶음(2026-12-04, 1회씩): 벡터 없이 찾기와 FTS·벡터·RRF 비교 [[vectorless-search]], 목차 트리 RAG [[pageindex]], 그래프 RAG [[lightrag]], 임베딩을 지우는 벡터 색인 [[leann]], 브라우저 검색 엔진 [[orama]], 라이브러리 문서 검색 MCP [[context7]], RAG 앞단 PDF 파서 [[docling]]·[[markitdown]]·[[opendataloader-pdf]], 지난 세션·토큰 비용·세션 헬스 → [[agentsview]], 결정을 레포의 스펙 문서로 → [[thinkrail]], 세션 파일 위치 → [[claude-code]]·[[codex]]. 문서 묶음을 출처 붙은 에이전트용 위키로 한 번 증류하는 패턴, 이 위키 형식(`[source | as-of]`, CONFLICT, `was X until`, 단일 작성자, Current picture, `_inbox`)의 원본과 비용 모델, 로컬로 옮길 때 빠지는 것 → [[knowledge-wiki]]
 - LLM 호출과 컨텍스트: 여러 모델과 키를 한곳으로(게이트웨이, 가상 키·예산·폴백) → [[llm-gateway]], [[bifrost]]. 에이전트에 넘길 로그·JSON 토큰 줄이기 → [[context-compression]], [[headroom]](무엇이 빠지는지 먼저), [[caveman]](프록시는 원인 줄 유지·Claude Code 요청은 통과, 말투 스킬은 출력 −44%에 정가 비용 −3%), 컨텍스트 설계 점검표 → [[context-engineering-skills]](인용 수치 확인), 도구 정의·중간 결과 토큰 줄이기 → [[mcp]], [[code-mode]]. 프롬프트 회귀 테스트·CI 게이트·레드팀, 채점 모델로 위키 대 원문 비교 → [[llm-evals]], [[promptfoo]]. 모델 가격표 → [[litellm]]
 
 ## Guides
@@ -67,12 +67,14 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[codex]] — 위키 도구들이 Claude Code와 함께 지원하는 호스트 에이전트 `codex`의 참고 노드로, 어떤 도구가 Codex를 찾거나 승인 없이 띄우고 `~/.codex` 설정을 쓰는지, 세션 파일(`~/.codex/sessions`)을 누가 읽는지 모았다. OpenAgents 커넥터의 `--dangerously-bypass-approvals-and-sandbox`, Open Design의 `~/.codex/auth.json` 키 차용도 있다. 개발 중인 코드 모드 `code_mode`(codex-cli 0.172.0에서 under development·기본 꺼짐, `features.code_mode.enabled`, V8 isolate `exec`)도 있다.
 - [[cognee]] — 글을 벡터와 엔티티·관계 그래프로 함께 쌓는 메모리 플랫폼. 키 없는 GLiNER와 로컬 qwen3:8b로 같은 문서를 넣어 그래프를 비교한 결과, 텔레메트리·플러그인 주의점.
 - [[context-engineering-skills]] — 에이전트 설계 지식(컨텍스트 저하·압축·메모리·멀티 에이전트·평가)을 스킬 20개로 묶은 MIT 레포로, 설계 과제 A/B에서 측정 항목을 채웠고(눈가림 채점 8 대 11, 1회) 스킬 속 인용 수치 7개 중 4개가 원문과 달라 세션이 스킬 이름을 출처처럼 옮겼다.
+- [[context7]] — 라이브러리 문서를 호스팅 색인에서 찾아 주는 MCP 서버·CLI로, 키 없이 버전을 타는 질문 9/9(각 1회), 응답 중앙값 852토큰이었다. 질의 문장과 라이브러리 이름이 요청마다 context7.com으로 나가고 익명 한도는 200회/월이다.
 - [[cowork]] — 역할별 플러그인을 claude.com/plugins에서 설치해 쓰는 Claude 데스크톱 앱 작업 모드의 참고 노드로, 실행하지 않고 문서·공식 이미지·다른 도구 설정에 나온 사실만 모았다.
 - [[craft-anything]] — 웹사이트·앱·게임을 조사하고 코딩 에이전트에게 다시 만들게 한 뒤 세 너비에서 픽셀 비교하는 Rust 앱 겸 도구 332개짜리 CLI·MCP 서버로, Fieldbook 목록 화면을 MCP로 캡처하고 한 조각을 직접 다시 만들어 비교해 봤다.
 - [[deja-vu]] — 에이전트가 이미 남긴 세션 기록을 그 자리에서 색인해 CLI·MCP 도구 하나·훅으로 다시 꺼내는 Go 바이너리. 한국어 질의 16개 전부 적중, 비밀값은 색인 단계에서 제거(직접 실행).
 - [[dev-browser]] — 에이전트가 짧은 Puppeteer 스크립트로 이름 붙인 탭을 다루게 하는 CLI와 스킬로, QA 실험대 같은 조건 2회 모두 5/5(204.7초·305.6초, 반복 차이가 도구 차이만큼 큼)였다. 기본 headed와 로그인된 Chrome에 붙는 `--connect`(high)를 조심한다.
 - [[diagram-design]] — 에이전트가 52가지 다이어그램을 브랜드에 맞춘 HTML 파일 하나(인라인 SVG)로 그리게 하는 스킬로, 검사 스크립트와 stdio MCP 검사 서버까지 써서 Fieldbook 구조도 등 세 장을 그려 봤다.
 - [[distilly]] — 실존 인물의 메시지·문서·공개 자료로 Work + Persona "Person Profile" 스킬을 만드는 메타 스킬(옛 colleague-skill)로, 동의·개인정보 문제로 실행하지 않고 문서·코드로만 수집 범위, 1인칭 사칭 위험, owner·Work·팀 기준 같은 대안을 정리했다(reference-only).
+- [[docling]] — 레이아웃·표 모델로 PDF를 읽는 로컬 파서로, 직접 만든 한국어 PDF 6장에서 병합 표와 다단은 가장 좋았고 제목 단계·코드·한국어 OCR 기본값은 손봐야 했다(22점 중 15, 1회). 모델 내려받기와 실행마다의 `huggingface.co` 조회를 조심한다.
 - [[ecc]] — Claude Code 중심 에이전트 하네스 묶음(에이전트 72, 스킬 328, 명령 99, 훅 28)으로, 설치 계획을 dry-run으로 세어 core 프로필이 `~/.claude`에 파일 734개와 훅 28개를 넣는 것을 봤고 FE 스킬 세 개(inherit-legacy-style, browser-qa, click-path-audit)를 읽었다(partly-tried).
 - [[elephant-goldfish-model]] — 맥락을 가진 Elephant가 명세를 쓰고 대화 없는 Goldfish 서브에이전트가 문서와 참조 자료만 읽고 리뷰하는 마크다운 전용 플러그인(Google 레포)으로, review-loop를 Goldfish 2명 × 2라운드 돌려 심은 빈틈 3/3과 수정 중 생긴 오류를 찾았다(partly-tried).
 - [[emilkowalski-skills]] — Emil Kowalski의 디자인 엔지니어링 스킬 21개로, 애니메이션 A/B(차이는 타이밍과 순서), `/review-animations`(Block/Approve), 레이아웃 밀림 측정 `fix-layout-shift`(CLS 0.0929 → 0, 묻지 않은 배치 변경), 최악 데이터 시험 `break-ui`(12건)를 돌려 봤다(partly-tried).
@@ -94,10 +96,13 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[impeccable]] — 에이전트용 디자인 명령 24개 스킬과 LLM 없는 'AI 슬롭' 탐지기(규칙 62개)로, 뻔한 랜딩 페이지를 검사하고 critique·polish로 렌더링 지적을 34건에서 1건으로 줄여 봤다.
 - [[karpathy-skills]] — Karpathy가 만들지 않은 "Karpathy 스킬": 규칙 네 개짜리 `CLAUDE.md` 한 장과 같은 내용의 스킬로, 같은 과제 1·2에서 기준선과 같은 선택에 줄만 63 → 50, 모호한 과제 3에서 새 의존성 없이 가정을 확인받는 것을 봤다. LICENSE 파일이 없다.
 - [[knowledge-work-plugins]] — Anthropic의 역할별 Claude 플러그인 모음(레포 안 22개, 스킬 225, MCP 186)으로, 플러그인 형식을 세고 `claude plugin validate`·`details`로 설치 없이 쟀으며 커넥터 없이 도는 code-review(심은 문제 8/8)·accessibility-review를 합성 입력으로 돌렸다(partly-tried, 문서 정리).
+- [[leann]] — 임베딩을 지우고 이웃 그래프만 남기는 로컬 벡터 색인(LEANN)과 CLI·MCP 서버로, 벡터 색인이 저장 기준선보다 85~93% 작았고 폴더 전체는 −46%였다. 검색은 기본 20초·`HF_HUB_OFFLINE=1`로 2초, 한국어는 다국어 모델이 필요했다(1회, partly-tried).
 - [[legacy-modernization-agents]] — Project Starforge(Azure-Samples/Legacy-Modernization-Agents): COBOL → Java·C# 이관 프레임워크로, 파서·정규식 스캐너가 만든 의존성 그래프(간선마다 `file:line`), 해시로 묶인 strict gate, 역할별 에이전트, 컴파일 게이트·parity 점수, 인증 없는 포털을 문서·코드로만 읽고 FE 화면 이관에 빌려 올 구조로 정리했다(reference-only).
 - [[letta]] — MemGPT 계열 Letta Code: 에이전트가 메모리 블록을 마크다운 파일로 고치고 git으로 커밋하는 MemFS, dreaming, 로컬 백엔드 + Ollama 실행 기록.
 - [[lighthouse-ci]] — GoogleChrome의 Lighthouse CI(@lhci/cli 0.16.1, Lighthouse 13.6.0 고정)로, Fieldbook 결과물 8곳 × 5회(130회)에서 로컬 편차는 거의 0이었지만 두 배 번들·412px 넘침·1.8초 렌더 차단이 점수에 안 보였고 크기 예산만 번들 회귀를 잡았다. temporary-public-storage는 스크린샷·DOM 글자가 든 보고서를 공개 URL로 보내고, 업로드만 설정하면 단언을 건너뛴다.
+- [[lightrag]] — 조각 벡터 + 엔티티·관계 그래프 RAG 서버(WebUI 내장)로, 로컬 qwen3:8b로 한국어 3편 색인에 LLM 12번·19분 28초가 들었고 질문 3개에서 그래프 모드가 naive보다 자주 틀렸다(1회). 기본 바인딩 `0.0.0.0`·인증 없음을 조심하고, GraphRAG(유지보수 모드)와의 차이도 있다.
 - [[litellm]] — 직접 쓰지 않은 참고 노드로, Headroom의 핵심 의존성(`import litellm`만으로 GitHub raw의 모델 가격표 요청)이자 agentsview 비용 계산의 가격표 출처, 그리고 가격표를 시작할 때 받는 도구들(Bifrost 포함)의 비교다.
+- [[markitdown]] — 무엇이든 마크다운으로 바꾸는 얇은 파이썬 도구로, PDF에서는 글자 추출기에 가깝고 코드 글자는 셋 중 가장 정확했다(22점 중 6.5, 1회).
 - [[mastra]] — 에이전트·워크플로·도구·MCP를 TypeScript로 정의하고 Studio에서 실행·추적하는 프레임워크로, 키 없이 가입 폼 워크플로와 내장 MCP 서버를 돌려 봤다. `MCPServer`의 `skills` 옵션(Skills over MCP 서버 쪽, 문서)과 내장 도구 정의 17,558토큰(2026-12-02)도 있다.
 - [[mattpocock-skills]] — Matt Pocock의 스킬 40개(user-invoked 16 / model-invoked 11 플러그인)로, 같은 과제 1에서는 스킬을 읽지 않았고, 시간대 버그 진단·grill-me → to-spec → to-tickets·git 가드 훅을 돌려 봤다. 가드는 다른 철자를 통과시키고 `jq`가 없으면 열리며, GitHub 트래커는 실제 저장소에 이슈를 올린다(partly-tried).
 - [[mem0]] — 대화에서 LLM이 사실만 뽑아 쌓는 메모리 라이브러리. Ollama로 돌린 결과, add당 LLM 1회·약 9천 토큰, 한국어 대화가 영어로 저장되는 문제, 텔레메트리와 클라우드 키 주의점.
@@ -111,9 +116,12 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[open-design]] — 브리프를 받아 로컬 코딩 에이전트(Claude Code 등)로 HTML 프로토타입·덱을 만드는 디자인 작업 공간으로, `DESIGN.md` + `tokens.css`(TOKEN_SCHEMA 56개) 디자인 시스템, 'AI 티' 린트 16개, `bypassPermissions` 실행과 `od mcp install claude`(도구 22개, README의 "Read-only by default"와 다른 쓰기 도구 10개)를 문서·코드로만 정리했다(reference-only).
 - [[openagents]] — Claude Code·Codex 등 로컬 코딩 에이전트와 사람을 한 스레드에 모으는 협업 워크스페이스(FastAPI·Next.js 서버, 커넥터 `agn`)로, 승인 우회 플래그로 띄우는 커넥터, 협조적 승인, 작업 폴더 SKILL.md의 토큰, 호스팅 대 로컬 데이터, 셀프호스팅 구성을 문서·코드로만 정리했다(reference-only).
 - [[openai-skills]] — OpenAI의 Codex용 공식 스킬 카탈로그(`.system` 5 + `.curated` 39, 2026-06 deprecated → openai/plugins)로, skills CLI로 Claude Code에 그대로 설치되고 머리말 규칙이 anthropic-skills와 같다. QA 실험대 playwright 5/5, 취약 예제 security-best-practices 12/12(토큰 1.75배), security-threat-model은 질문 뒤 위협 13개 문서로 결과 모양을 바꿨다. vercel-deploy의 로그인 없는 업로드와 migrate-to-codex의 묻지 않는 `~/.codex` 수정을 조심한다.
+- [[opendataloader-pdf]] — 모델 없는 자바 PDF 파서로, 24MB·0.4초에 제목 단계와 표를 뽑았고(22점 중 14) 하이브리드 모드는 표에서 로컬보다 나빴다(12점, 1회). 하이브리드 서버의 `0.0.0.0` 기본값, 숨은 글 필터 기본값, README의 AI 에이전트용 숨은 요약을 조심한다.
 - [[openviking]] — 문서·기억·스킬을 `viking://` 폴더 트리에 담고 폴더마다 L0·L1 요약을 붙이는 컨텍스트 DB 서버. 로컬 임베딩 + Ollama로 키 없이 실행, 기본 임베딩은 한국어 검색 실패(4/12 → bge-m3 12/12), AGPL + README 추가 문구.
+- [[orama]] — 브라우저 안에서 BM25·벡터·하이브리드 검색을 하는 TypeScript 검색 엔진으로, 기본 토크나이저는 한글 질의가 모두 0건이었고 두 글자 토크나이저를 직접 넣어야 부분 문자열 검색과 맞았다. 임베딩 플러그인은 영어 전용이다.
 - [[orca]] — 작업마다 git worktree·에이전트 터미널·브라우저 탭을 주고 diff 리뷰·`orca` CLI·SSH·모바일 앱·봇·자동화를 넣은 데스크톱 ADE로, 작성자가 쓰는 앱이라 CLI 도움말과 공식 문서로만 세션 유지 범위, 기본 전권 실행 플래그(`--dangerously-skip-permissions`), 텔레메트리, 모바일 페어링 권한, Herdr와의 비교와 겹쳐 쓰기를 정리했다(reference-only).
 - [[page-agent]] — 스크립트 한 줄로 웹 페이지 안에 넣는 알리바바의 자연어 GUI 에이전트로, 레거시 스타일 관리 화면에서 검색·등록은 해냈고 캔버스 차트 앞에서는 삭제 버튼을 눌렀다.
+- [[pageindex]] — PDF마다 목차 트리를 만들고 LLM이 트리를 읽어 쪽을 고르는 벡터 없는 RAG로, 로컬 qwen3:8b로 109쪽 색인에 102회 호출이 들었고 질문당 입력이 BM25 상위 3쪽의 9.3배였다(답 9/9, 1회). 스캔 PDF·MCP 서버는 Cloud 전용이고 기본 모델이 OpenAI다.
 - [[paperclip]] — AI 에이전트를 조직도·목표·예산·결재로 묶어 관리하는 오픈소스 서버·React 대시보드(npm `paperclipai`)로, 로컬 모드에 가짜 회사를 만들어 에이전트 생성 즉시 검증, 스케줄러를 꺼도 배정 즉시 깨우기, 기본 텔레메트리, 구독 사용량이 예산에 $0인 점을 확인했다(에이전트는 실행 안 함, partly-tried).
 - [[pi-coding-agent]] — ThinkRail이 엔진으로 품은 pi 코딩 에이전트(`@earendil-works/pi-coding-agent`)의 참고 노드로, `~/.pi/agent` 구성과 pi를 지원 대상으로 적은 도구들(Distilly, Paperclip, OpenAgents, Open Design)을 모았다(reference-only).
 - [[pipelock]] — 에이전트의 HTTP·MCP 트래픽에서 비밀값·SSRF·프롬프트 인젝션·도구 설명 오염을 검사하고 판정마다 서명 영수증을 남기는 Go AI 에이전트 방화벽으로, 로컬 가짜 서버로 키·메타데이터·영어 도구 오염·rug pull 차단과 영수증 변조 탐지를 확인했고 프록시를 건너뛴 요청, TLS를 풀지 않은 HTTPS, 돌려 쓴 지시, 한국어 도구 설명은 못 막았다.
@@ -171,107 +179,17 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[legacy-modernization]] — 레거시 화면 현대화의 단계(온보딩, "지금 하는 일" 정리, 명세 리뷰, 소스 없는 번들 조사, 스캔, as-is 기록, 계획 리뷰, 다시 만들기, 비교, 도우미, 검토, 설명 그림, 작업 나누기, 인수인계)마다 어떤 도구를 써 봤고 무엇이 미확인인지 보여 주는 지도다. COBOL 이관 파이프라인(Starforge)과 다섯째 묶음의 문서 정리 아이디어도 있다. 2026-12-02에는 비교 체크리스트 스킬과 DOM 비교 도구를 한 MCP 서버에 싣기(프로토콜 수준에서 해 봄), 요청 목록 비교를 코드 모드 스크립트로, as-is 명세를 knowledge-wiki 형식으로 증류하기(아이디어)를 더했다.
 - [[llm-evals]] — 출력이 지켜야 할 조건을 어서션으로 걸어 채점하는 LLM 평가(promptfoo 회귀 테스트·CI·레드팀), 같은 과제 두 세션으로 스킬·페르소나 효과 재기, LLM 리뷰 결과 검증 스크립트, 모델이 추론한 기대값은 독립된 증거가 아니라는 Starforge의 입장과 parity 점수를 정리한다. 채점 모델 둘로 위키 대 원문 분석가를 비교한 knowledge-wiki 벤치마크(문서로만, 재현 불가)와 부재 주장을 가설로 다루는 규칙, 2026-12-04 공통 실험대 비교와 하위 세션 흉내의 한계(이어 쓴 세션의 시간이 누적인지 턴별인지 CONFLICT, 기준선 109.7초 CONFLICT, 환경의 다른 스킬 호출, 비교군 경로 이름 오염, 브라우저 허용 조건), 코드만 읽는 UI 리뷰 대조, skill-creator 평가 형식도 있다.
 - [[llm-gateway]] — 앱과 여러 모델 공급자 사이의 게이트웨이(가상 키, 예산, 폴백, 캐시, 로그)를 Bifrost로 시험한 결과와, 브라우저에 키가 드러나는 page-agent의 대안, 기본값이 저장·노출하는 것을 정리한다. 에이전트 작업판(Paperclip)의 예산이 구독 사용량을 $0으로 세는 점과 비교한다.
+- [[memory-benchmarks]] — 에이전트 메모리 벤치마크(LoCoMo, LongMemEval) 점수 읽는 법: 재현율과 QA 정확도의 차이, 프로젝트별 주장과 조건 표, Fieldbook이 재현한 숫자, 체크리스트(reference-only, 문서 정리).
 - [[plugin-format]] — Claude Code·Cowork·Codex 플러그인 형식(plugin.json, marketplace.json, skills/, .mcp.json, .codex-plugin/)과 스킬 머리말, 설치 없이 `claude plugin validate`·`details`로 재는 법, 플러그인이 들여오는 원격 MCP 서버·훅을 knowledge-work-plugins, floorplan, ECC, EGM으로 정리한다. 플러그인과 Skills over MCP의 경계(서버 스킬에는 훅·권한 필드가 오지 않음)와 `<name>@skills-dir`, 레포 하나를 여러 플러그인으로 나누는 마켓(anthropic-skills), 이식 가능한 머리말 키, skills CLI로 옮기면 빠지는 훅·명령·부트스트랩, Claude Code 기본 마켓의 구조와 정책 스캔도 있다.
 - [[prompt-injection]] — 웹 페이지·README·MCP 도구 설명과 결과에 숨긴 지시, 훅·MCP `instructions`로 들어가는 지시를 위키 사례로 모으고, Pipelock 탐지 결과(잡은 것·놓친 것)와 taint, promptfoo 레드팀을 정리한다. 설정 파일 정적 검사(AgentShield)가 영어 지시만 잡고 한국어를 놓친 결과도 있다. MCP 서버가 보낸 스킬 본문이라는 새 통로(digest 검증 통과 실험)와 knowledge-wiki 증류 프롬프트의 데이터 규칙도 있다.
 - [[skills-over-mcp]] — MCP 서버가 도구와 함께 Agent Skills를 보내는 MCP 공식 확장(SEP-2640, `skill://`, `skills/list`·`skills/get`)과 Claude Code 공개 베타(v2.1.331/2.1.332 CONFLICT)를 정리하고, SDK 2.4.0 실험 서버로 2026-07-28 프로토콜 페이로드와 digest 검증(목록과 같이 바꾸면 통과)을 실측했다. 버전 승인, 무시되는 머리말 필드, `disableDirectMcpSkills`도 있다(partly-tried, 문서 정리).
 - [[source-maps]] — 배포물에 남은 소스맵(`sourcesContent`)이 원본 소스를 얼마나 드러내는지 rea로 잰 결과, 노출 점검의 한도, 원본 위치 매핑이다.
 - [[spec-driven-development]] — 코드 전에 설계를 문서로 쓰고 확인하는 방식을 Plannotator(훅으로 막음, 해 봄), Elephant-Goldfish Model(맥락 없는 리뷰어, 부분 실행), ThinkRail(스킬 문장과 SPEC.md 그래프, 문서로만), 2026-12-04의 Superpowers(`<HARD-GATE>`), addyosmani `/spec`("STOP YOUR TURN IMMEDIATELY"), mattpocock `/grill-me` → `/to-spec` → `/to-tickets`(셋 다 하위 세션 흉내로 해 봄)의 게이트 위치와 비용으로 비교한다.
+- [[vectorless-search]] — 벡터 없이 찾는 네 방식(에이전트 grep, BM25/FTS, 목차 트리, 그래프)과 벡터·하이브리드를 문서 526개·질문 12개로 1회 비교한 개념 노드. 상위 3개 적중 rg 7, FTS5 6~7, bge-m3 9, RRF 10, 에이전트 검색 5/5와 토큰 비용(partly-tried).
 
 ## 원문 글
 
-- [[2026-12-01-a2ui]] — A2UI를 모델 키 없이 Explorer, 스크립트 에이전트, Composer Theater로 돌려 본 글(24분).
-- [[2026-12-01-agency-agents]] — agency-agents 283개 역할의 설치·변환 스크립트를 읽고 Frontend Developer를 붙인 세션과 안 붙인 세션의 React 표를 diff·headless·axe로 비교한 글(24분).
-- [[2026-12-01-agentmemory]] — agentmemory를 가짜 HOME·키 없는 모드로 띄워 TLS 검사 프록시 뒤에서 워커 레지스트리를 우회하고, 합성 Claude Code 훅 세션으로 저장·BM25·그래프·리플레이·MCP와 바깥 연결을 확인한 글(26분).
-- [[2026-12-01-agentsview]] — agentsview를 가짜 HOME과 가짜 FE 세션으로 돌려 세션 보기·검색·비용 대시보드·헬스·비밀값·인사이트·MCP를 써 보고 바깥 연결을 기록한 글(28분).
-- [[2026-12-01-archify]] — archify로 캐시 미스 흐름과 Fieldbook 스크립트 구조를 그리고 코드 근거 검증·진단·구조 비교를 써 본 글(18분).
-- [[2026-12-01-astryx]] — Astryx로 회원 관리 화면을 만들고 테마 에디터와 MCP 서버를 써 본 글(23분).
-- [[2026-12-01-bifrost]] — Bifrost를 가짜 OpenAI 호환 서버 두 개 앞에 세워 키 없이 분산·폴백·예산·캐시·MCP 게이트웨이를 확인하고, localhost CORS·요청 로그 보관·평문 키·시작 시 바깥 연결을 짚은 글(28분).
-- [[2026-12-01-chrome-devtools-mcp]] — 일부러 망가뜨린 화면을 chrome-devtools-mcp로 진단하고 as-is/to-be를 비교한 글(18분).
-- [[2026-12-01-craft-anything]] — Craft Anything CLI를 직접 빌드해 목록 화면을 Clean room·Deep으로 세 너비 캡처하고, 헤더·필터 바를 다시 만들어 `web_pixels_compare`로 잰 글(22분). 공식 rebuild는 에이전트 로그인에서 멈췄다.
-- [[2026-12-01-diagram-design]] — diagram-design 스킬로 Fieldbook 구조도를 그리고 브랜드 색을 입혀 본 글(17분).
-- [[2026-12-01-distilly]] — Distilly의 create 파이프라인(intake → 수집 → Work/Persona 분석 → `skill_writer.py`), 수집기가 실제로 가져오는 데이터, 생성 SKILL.md 구조, 동의·사칭·회사 사용 문제, owner·Work·팀 기준 같은 대안 활용을 정리한 글(29분, 문서 정리, 실행 안 함).
-- [[2026-12-01-ecc]] — ECC 설치 계획을 가짜 HOME에서 dry-run으로 세고(minimal 435·core 734·full 1,291개 파일, 훅 28개) FE 스킬 세 개를 읽은 뒤, AgentShield로 위험 샘플·빈 폴더·ECC 레포를 스캔해 잡은 것과 놓친 것(한국어 지시, stdin 외부 전송 훅)을 정리한 글(29분, 일부 문서 정리).
-- [[2026-12-01-elephant-goldfish-model]] — 레거시 주문 조회 JSP 이전 명세(40행)를 EGM 지침대로 Goldfish 2명 × 2라운드 리뷰하고, 지적 35건·11분 19초·리뷰어 토큰 24만, 격리 확인, Plannotator·Impeccable critique 비교를 정리한 글(22분, 일부 문서 정리).
-- [[2026-12-01-fast-anything]] — as-is/to-be 스냅숏 diff 함수 하나를 fast-anything으로 Rust 포트하고 verify·bench·JS 비교를 해 본 글(20분).
-- [[2026-12-01-floorplan]] — Floorplan 스킬 절차를 7파일 레거시 화면에 직접 수행하고 지도·흐름·Health·Recent work를 캡처, Understand-Anything 결과와 비교, Ask·blueprint는 문서로 정리한 글(30분).
-- [[2026-12-01-git-ai]] — gitai를 문서로 읽기: 클론 대신 서버에 묻고, 머지 큐 대신 서버가 착륙시키는 에이전트용 Git(29분, 문서 정리, 실행 안 함).
-- [[2026-12-01-gpui]] — Tailwind처럼 쓰는 Rust UI, GPUI Kit과 GPUI-CE를 FE 눈으로 읽은 글. React 대응, 층 구조, 테마, 웹(WASM) 한계, 업스트림과의 API 비교(26분, 문서 정리, 실행 안 함).
-- [[2026-12-01-hallmark]] — Hallmark 흐름을 그대로 따라 Fieldbook 소개 페이지를 만들고(Furrow 테마), 렌더 린트 3 FAIL에서 0 FAIL·0 REFLEX까지 간 글(21분).
-- [[2026-12-01-headroom]] — FE 도구 출력 6종(API JSON, Vite·webpack·tsc·Playwright 로그, 레거시 HTML)을 Headroom으로 오프라인 압축하고 빠진 정보, 프록시 retrieve 왕복, 네트워크·텔레메트리를 확인한 글(29분).
-- [[2026-12-01-impeccable]] — 'AI가 만든 티' 나는 랜딩 페이지를 Impeccable 탐지기로 검사하고 critique·polish로 다듬어 본 글(30분).
-- [[2026-12-01-knowledge-work-plugins]] — 역할별 플러그인 22개의 구조를 세고 `claude plugin validate`·`details`로 설치 없이 잰 뒤, 커넥터 없이 도는 code-review·accessibility-review를 합성 입력으로 돌려 axe-core·headless와 맞추고 FE 팀 플러그인 예제를 만든 글(25분, 일부 문서 정리).
-- [[2026-12-01-legacy-modernization-agents]] — COBOL 이관 에이전트 Project Starforge를 코드로 읽어 보니 모델보다 게이트가 많았다는 글. 결정적 의존성 그래프, strict gate, parity 점수, 포털, FE 화면 이관에 빌려 올 구조(34분, 문서 정리, 실행 안 함).
-- [[2026-12-01-mastra]] — LLM 없는 가입 폼 워크플로로 Mastra Studio, 트레이스, 내장 MCP와 `MCPServer`를 써 본 글(20분).
-- [[2026-12-01-modern-web-guidance-src]] — modern-web-guidance의 검색과 `legacy-scan`을 레거시·React·JSP 샘플에 돌려 본 글(20분).
-- [[2026-12-01-open-code-review]] — open-code-review 위임 모드로 버그를 심은 브랜치를 키 없이 리뷰한 글(21분).
-- [[2026-12-01-open-design]] — Open Design을 코드로 읽어 보니 디자인 시스템은 파일 두 개이고 실제 작업은 내 Claude Code가 한다는 글. 브리프→프로토타입 흐름, 'AI 티' 린트, MCP, 텔레메트리 기본값(27분, 문서 정리, 실행 안 함).
-- [[2026-12-01-openagents]] — OpenAgents를 문서와 코드로 읽어 보니 승인 카드는 에이전트가 스스로 불러야 뜬다는 글. 로컬 에이전트 연결, 권한 모델, 호스팅 대 로컬 데이터, 셀프호스팅, Paperclip·Claude Code 멀티 에이전트 비교(39분, 문서 정리, 실행 안 함).
-- [[2026-12-01-page-agent]] — page-agent 데모 번들을 레거시 스타일 관리 화면에 붙여 여섯 작업을 시키고 LLM으로 나가는 내용을 확인한 글(25분).
-- [[2026-12-01-paperclip]] — Paperclip을 가짜 HOME 로컬 모드로 설치·기동해 에이전트 셋짜리 가짜 회사를 API로 만들고, 생성 즉시 검증·배정 즉시 깨우기·텔레메트리·구독 사용량 $0 예산을 확인한 글(24분, 에이전트는 실행 안 함, 일부 문서 정리).
-- [[2026-12-01-pipelock]] — Pipelock을 로컬 가짜 수집 서버·문서 사이트·오염된 MCP 서버 앞에 세워 비밀값 유출·SSRF·인젝션·도구 오염 차단과 영수증 검증을 시험하고, 프록시를 건너뛴 요청·HTTPS·경고뿐인 기본값·기록기 지연을 짚은 글(27분).
-- [[2026-12-01-plannotator]] — Plannotator로 에이전트 계획을 거절·재제출·승인하고 diff에 줄 코멘트를 단 뒤, 에이전트에게 돌아가는 페이로드와 바깥 요청을 확인한 글(19분).
-- [[2026-12-01-ponytail]] — '덜 짜는' 에이전트 스킬 Ponytail을 같은 FE 과제 두 번(규칙 있음·없음)으로 비교하고 `/ponytail-review`를 돌려 본 글(25분).
-- [[2026-12-01-promptfoo]] — promptfoo로 aria-label 프롬프트 회귀 테스트를 키 없이 만들고, 텔레메트리 opt-out 이벤트·인증 없는 뷰어 API·레드팀 원격 생성 페이로드를 확인한 글(24분).
-- [[2026-12-01-qmd]] — qmd의 키워드·벡터·하이브리드 검색을 영어 README와 한국어 회의록으로 비교한 글(22분).
-- [[2026-12-01-rea]] — 직접 빌드한 React 번들과 Electron ASAR를 rea로 분석해 라우트·API·소스맵·IPC를 뽑고 배포물 노출을 점검한 글(21분).
-- [[2026-12-01-thinkrail]] — ThinkRail의 스펙 그래프·task-spec 흐름·워크스페이스 격리·확장·"쓸수록 나아진다"의 실체·로컬 저장과 바깥 전송을 문서와 코드로 정리하고 Plannotator·EGM·Claude Code와 견준 글(29분, 문서 정리, 실행 안 함).
-- [[2026-12-01-truss]] — Truss 툴체인을 소스로 빌드해 가상 리스트 행 범위 함수에 계약을 붙이고 버그 5가지, package.proof, 자체 호스팅 고정점, 기계어 검증을 해 본 글(22분).
-- [[2026-12-01-understand-anything]] — Understand-Anything의 /understand Phase 0~7을 7파일 레거시 화면에 직접 수행하고 뷰어로 그래프·검색·투어를 캡처한 글(26분).
-- [[2026-12-02-code-mode]] — 코드 모드(Cloudflare, Claude API PTC, Claude Code Code Mode, Codex `code_mode`)를 공식 문서·코드·CHANGELOG로 비교하고, MCP 서버 다섯의 도구 정의를 TypeScript로 바꿔 토큰을 세고 가짜 DevTools 서버로 직접 호출과 코드 모드의 컨텍스트를 잰 글(29분).
-- [[2026-12-02-knowledge-wiki]] — Anthropic knowledge-wiki quickstart(Managed Agents 동적 워크플로로 문서를 위키에 증류)를 읽고, 그 형식으로 지은 Fieldbook 위키에 `wiki.py`를 돌려 옮긴 방식·빠진 것·동시 쓰기 위험을 본 글(31분, 문서 정리, 원본 노트북은 실행 안 함).
-- [[2026-12-02-nvdriver]] — Rust로 다시 쓴 NVIDIA 커널 드라이버 nvdriver를 로컬 LLM 개발자 눈으로 읽은 글. 커널과 유저스페이스, C shim·Rust 코어·GSP-RM·pre-GSP·브리지, 자체 측정 성능과 패리티 검증, README와 코드의 어긋남, 설치 스크립트, 커널·라이선스·오버클럭·공급망 위험과 VFIO VM 평가(31분, 문서 정리, 호스트 테스트만 실행).
-- [[2026-12-02-orca-herdr]] — 데스크톱 ADE Orca와 터미널 런타임 Herdr를 비교하고, Herdr를 Orca 안에서 돌리는 방법·이점·대가를 공개 이슈와 Herdr 실행(가짜 에이전트, 가짜 Orca 환경변수)으로 정리한 글(34분, 문서 정리: Orca는 도움말·문서로만).
-- [[2026-12-02-skills-over-mcp]] — MCP 서버가 도구와 함께 스킬을 보내는 Skills over MCP(SEP-2640)와 Claude Code 공개 베타를 문서로 정리하고, MCP TypeScript SDK 2.4.0 실험 서버와 Inspector CLI로 2026-07-28 메시지와 digest 검증을 따라간 글(30분, 문서 정리, Claude Code 등록은 안 함).
-- [[2026-12-04-addyosmani-agent-skills]] — Addy Osmani의 agent-skills 26개를 같은 주문 화면 과제에 스킬 목록·`/spec`·접근성 감사로 돌려 기준선과 비교한 글(25분).
-- [[2026-12-04-agent-browser]] — agent-browser로 QA 실험대를 맡기고 남은 세션 파일·로컬 포트·바깥 요청까지 열어 본 글(18분).
-- [[2026-12-04-ai-memory]] — ai-memory를 릴리스 바이너리로 띄워 합성 훅으로 에이전트 사이 인수인계(handoff)와 한국어 회수를 잰 글(12분).
-- [[2026-12-04-angular-skills]] — Angular 공식 스킬을 새 Angular 22 앱의 같은 과제에 스킬 없음·스킬·`CLAUDE.md` 세 세션으로 시키고 `ng new --ai-config`와 `ng mcp`를 본 글(30분).
-- [[2026-12-04-antfu-skills]] — Anthony Fu의 스킬 15개가 어디서 생성되고 어느 버전을 설명하는지 대조하고 vitest A/B와 antfu-upgrade-deps를 돌린 글(21분).
-- [[2026-12-04-anthropic-skills]] — Anthropic 예제 스킬 20개 중 frontend-design·webapp-testing·skill-creator를 같은 주문 화면에 돌리고 라이선스·설치 스크립트·세 곳 사용법을 정리한 글(31분).
-- [[2026-12-04-axe-core]] — axe-core를 Fieldbook 결과물 61벌(서로 다른 코드 29벌)과 실험대 7곳에 태그 설정별로 돌려 "0건 ≠ 접근성 통과"를 재 본 글(22분).
-- [[2026-12-04-beads]] — Beads(`bd`)로 의존성 그래프 이슈의 ready·claim·close와 `bd prime` 주입, 기본 `bd init`이 쓰는 것과 사용 지표를 확인한 글(17분).
-- [[2026-12-04-caveman]] — 말투 스킬 caveman을 설명 질문·과제 1에 A/B하고 사실 채점표·정가 비용을 잰 뒤, 프록시로 합성 빌드 로그·JSON을 줄이고 Claude Code UA 통과·되찾기·텔레메트리를 본 글(22분).
-- [[2026-12-04-claude-mem]] — claude-mem 워커를 가짜 HOME에서 합성 훅과 대역 관찰자로 돌려 저장·주입·관찰자 비용과 설치 전에 볼 기본값을 확인한 글(16분).
-- [[2026-12-04-claude-plugins-official]] — Claude Code 공식 플러그인 디렉터리에서 개발용 열한 개를 골라 feature-dev·리뷰 툴킷·code-simplifier를 같은 주문 화면에 흉내 내고 보안·hookify·ralph-loop 훅을 직접 돌린 글(26분).
-- [[2026-12-04-cognee]] — Cognee에 같은 문서 셋을 키 없는 GLiNER와 로컬 qwen3:8b로 넣어 그래프에 든 것과 빈 추출의 Success, 플러그인이 기록하는 것을 확인한 글(15분).
-- [[2026-12-04-context-engineering-skills]] — 컨텍스트 엔지니어링 스킬 20개를 에이전트 설계 과제에 A/B하고 분석자·눈가림 채점을 한 뒤, 스킬 속 인용 수치 7개를 원문과 맞춘 글(28분).
-- [[2026-12-04-deja-vu]] — deja-vu로 합성 세션 10개를 색인해 한국어 질의·비밀값 제거·MCP·handoff를 보고 agentsview와 나란히 비교한 글(13분).
-- [[2026-12-04-dev-browser]] — Puppeteer 스크립트로 브라우저를 다루게 하는 dev-browser를 QA 실험대에서 세 번(같은 조건 2회, 소스 금지 1회) 돌린 글(21분).
-- [[2026-12-04-emilkowalski-skills]] — Emil Kowalski의 스킬 21개를 확인 모달 애니메이션 A/B, 레이아웃 밀림 수정, 최악 데이터 시험에 써 본 글(26분).
-- [[2026-12-04-engram]] — Engram 바이너리를 가짜 HOME에서 스크립트로 몰아 MCP 저장·한국어 trigram 검색, setup·플러그인 훅이 쓰는 것과 바깥 연결을 확인한 글(15분).
-- [[2026-12-04-expo-skills]] — Expo 공식 스킬 25개를 SDK 58 앱 A/B와 SDK 57→58 업그레이드에 써 보고 agent-cli·MCP·`create-expo-app` 설정을 본 글(32분).
-- [[2026-12-04-graphiti]] — Graphiti를 FalkorDB + 로컬 qwen3:8b로 돌려 바뀐 사실의 무효 처리, 검색 필터, 생각 모드 실패, 인증 없는 참고 MCP 서버를 확인한 글(14분).
-- [[2026-12-04-gstack]] — gstack을 가짜 HOME에 setup하고 위험 명령 가드, `/review`, 심은 버그 `/qa`, 바깥 연결과 로컬 기록을 확인한 글(29분).
-- [[2026-12-04-hindsight]] — Hindsight 서버를 로컬 qwen3:8b로 돌려 retain·reflect의 LLM 호출 수와 토큰, 검색기 넷의 trace, 한국어 결과, 기본 보안값을 확인한 글(16분).
-- [[2026-12-04-i-have-adhd]] — 답 형식 스킬 i-have-adhd를 같은 질문 다섯 개로 스킬 없음·caveman과 세 세션 비교하고 훅·자체 평가를 본 글(24분).
-- [[2026-12-04-karpathy-skills]] — Karpathy가 만들지 않은 규칙 네 개짜리 `CLAUDE.md`를 같은 FE 과제 1·2와 모호한 과제 3으로 시험하고 출처·라이선스를 확인한 글(31분).
-- [[2026-12-04-letta]] — Letta Code를 로컬 백엔드 + qwen3:8b로 돌려 커밋된 메모리 수정만 다음 대화에 반영되는 것과 기본 권한·클라우드·텔레메트리 기본값을 확인한 글(16분).
-- [[2026-12-04-lighthouse-ci]] — Lighthouse CI로 Fieldbook 결과물 8곳을 5회씩 재 점수·편차·예산을 비교하고 공개 업로드와 문서 예제를 확인한 글(30분).
-- [[2026-12-04-fieldbook-eval]] — Fieldbook을 MCP로 붙이면 프로젝트 시작 도구 추천이 나아지는지 시나리오 5개·조건 4개 맹검으로 두 번 잰 글(20분).
-- [[2026-12-04-mattpocock-skills]] — Matt Pocock의 스킬 40개를 같은 예제에 넣고 과제 1, 시간대 버그 진단, grill-me → to-spec → to-tickets, git 가드 훅을 돌려 본 글(27분).
-- [[2026-12-04-mem0]] — mem0 오픈소스 판을 로컬 qwen3:8b로 돌려 add당 LLM 호출·토큰, 영어로 저장되는 한국어 대화, 임베딩별 한국어 검색, 텔레메트리 내용을 확인한 글(16분).
-- [[2026-12-04-mempalace]] — MemPalace를 합성 세션으로 돌려 원문 조각 검색의 한국어 결과(모델별), MCP 47개, LongMemEval 96.6% 재현과 그 숫자가 잰 것을 확인한 글(15분).
-- [[2026-12-04-msw]] — MSW v3로 백엔드 없이 오류·로딩·빈 목록을 띄우고 에이전트에게 MSW를 권했을 때와 안 했을 때를 비교한 글(26분).
-- [[2026-12-04-nextjs-skills]] — Next.js 레포 안 공식 스킬 7개로 심은 버그 3개 수정 A/B와 번들 줄이기를 하고 Next.js 16.5의 AGENTS.md·MCP 기본값을 본 글(18분).
-- [[2026-12-04-openai-skills]] — OpenAI의 Codex용 스킬 카탈로그를 Claude Code에 넣어 QA·보안 점검·위협 모델 과제에 돌리고 anthropic-skills와 비교한 글(33분).
-- [[2026-12-04-openviking]] — OpenViking을 로컬 임베딩 + Ollama로 돌려 폴더 요약·범위 검색·기억 추출, 기본 임베딩의 한국어 결과, 라이선스 추가 문구와 설치기를 확인한 글(18분).
-- [[2026-12-04-planning-with-files]] — planning-with-files로 끊긴 작업을 이어 하기 A/B(2초 간격 사본에서 끊긴 지점 고르기)를 하고 훅 재주입·심은 계획 파일·캐시를 본 글(26분).
-- [[2026-12-04-playwright-cli]] — Playwright CLI 스킬과 스킬 없는 Playwright 스크립트 기준선을 같은 QA 실험대에 돌리고 Playwright MCP와 토큰을 잰 글(16분).
-- [[2026-12-04-playwright-skill]] — Playwright 코드를 에이전트가 짜게 하는 playwright-skill에 심은 버그 다섯 개로 QA를 맡긴 글(17분).
-- [[2026-12-04-playwright-test]] — Playwright Test와 테스트 에이전트에게 회귀 테스트를 맡겨 버그 하나씩 넣은 앱으로 채점하고 Playwright MCP 기본값을 본 글(17분).
-- [[2026-12-04-react-doctor]] — React Doctor로 에이전트가 짠 React 78벌과 QA 실험대를 검사하고 스킬 세션·바깥 전송·설치기를 본 글(26분).
-- [[2026-12-04-shadcn-skills]] — shadcn 공식 스킬로 에이전트가 기억 대신 CLI로 컴포넌트를 받는지 A/B하고 Radix → Base UI 이전과 MCP 서버를 본 글(27분).
-- [[2026-12-04-skills-cli]] — `npx skills`와 skills.sh를 가짜 HOME·가짜 업스트림으로 돌려 설치 위치, 잠금 파일 복원, 텔레메트리 값, 보안 감사 표시의 근거, find-skills A/B를 본 글(30분).
-- [[2026-12-04-skillspector]] — NVIDIA SkillSpector로 스킬 레포 14곳을 검사해 Fieldbook 주의점과 맞추고 skill-inspector A/B를 돌린 글(32분).
-- [[2026-12-04-storybook]] — Storybook 11의 init·스토리 테스트·에이전트 스킬·MCP를 주문 관리 예제에 붙여 새 화면 과제 세 세션을 비교한 글(31분).
-- [[2026-12-04-superpowers]] — Superpowers를 넣은 세션과 기준선에 같은 날짜 필터와 같은 버그를 맡겨 질문·설계·계획·테스트·시간을 비교하고 에이전트별 부트스트랩과 비주얼 컴패니언 텔레메트리를 본 글(23분).
-- [[2026-12-04-tanstack-intent]] — TanStack Intent로 가짜 라이브러리에 스킬을 싣고 검증한 뒤 소비 프로젝트·훅·Table v9 과제 세 세션으로 패키지에 실린 스킬을 본 글(19분).
-- [[2026-12-04-taste-skill]] — taste-skill을 관리자 화면과 지어낸 카페 홈페이지에 맡기고 뽑기·사진·검사기·Stop 훅 게이트를 본 글(33분).
-- [[2026-12-04-trailofbits-skills]] — Trail of Bits 보안 스킬을 취약점 12개·미끼 3개 예제에 스킬 유무와 semgrep+fp-check로 시험하고 Semgrep 글롭 버그를 재현한 글(23분).
-- [[2026-12-04-ui-ux-pro-max]] — 디자인 데이터베이스 스킬 UI UX Pro Max를 관리자 표 화면과 retheme 프롬프트에 써 보고 검색·생성기·설치 경로를 본 글(21분).
-- [[2026-12-04-vercel-agent-skills]] — Vercel 공식 스킬 9개로 UI 리뷰 정확도, 디자인 다듬기, 성능 리뷰, 실행 때 받던 규칙과 배포 스킬을 본 글(27분).
-- [[2026-12-04-vitest]] — 에이전트에게 Vitest 테스트를 맡겨 jsdom과 Browser Mode가 잡는 버그를 QA 실험대에서 비교한 글(22분).
-- [[2026-12-04-vue-skills]] — 비공식 Vue 스킬을 Vue 3로 옮긴 같은 주문 화면에 요청 네 개로 스킬 있음/없음 비교한 글(24분).
+원문 글마다 한 줄 설명(읽는 시간 포함)은 `_index-by-source.md`의 `### 원문 글`에 있다(2026-12-04 RAG·문서 검색 묶음 때 이 파일의 100KB 한도 때문에 옮김, 101편). 원문은 `sources/<날짜>-<이름>.md`로 바로 열어도 된다.
 
 ## 원문별 관계·수치·미해결
 
@@ -279,13 +197,13 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 
 ## 위키 안내
 
-- [[cautions]] — 실행하며(일부는 문서·코드로만) 찾은 주의점 458개(high 35, medium 185, low 238; was 416개 until 2026-12-04 메모리 플랫폼 묶음 여섯 글, 그 전에는 379개·350개·325개·297개·277개·251개·228개·217개·207개·203개·172개·147개)의 첫 파일: 등급 정의와 high 1~35번.
-- [[cautions-patterns]] — 여러 도구에서 반복되는 패턴(큰 하네스를 깔기 전 판단법, 끈다고 다 꺼지지 않는 전송, 문서와 코드가 다른 안전 설명, 승인 우회 플래그, 묻지 않는 전역 설치, 버전 고정 없이 받아 쓰는 스킬·규칙, 가드 훅이 막는 범위, 조용히 통과하는 검사, 에이전트 감지로 바뀌는 기본값, 인증 없이 열리는 메모리 서버, 조용히 저장되는 틀린 추출 등). 2026-12-04 메모리 플랫폼 묶음 때 cautions에서 옮겼다.
+- [[cautions]] — 실행하며(일부는 문서·코드로만) 찾은 주의점 486개(high 35, medium 199, low 252; was 458개 until 2026-12-04 RAG·문서 검색 묶음 여덟 글, 그 전에는 416개·379개·350개·325개·297개·277개·251개·228개·217개·207개·203개·172개·147개)의 첫 파일: 등급 정의와 high 1~35번.
+- [[cautions-patterns]] — 여러 도구에서 반복되는 패턴(큰 하네스를 깔기 전 판단법, 끈다고 다 꺼지지 않는 전송, 문서와 코드가 다른 안전 설명, 승인 우회 플래그, 묻지 않는 전역 설치, 버전 고정 없이 받아 쓰는 스킬·규칙, 가드 훅이 막는 범위, 조용히 통과하는 검사, 에이전트 감지로 바뀌는 기본값, 인증 없이 열리는 메모리 서버, 조용히 저장되는 틀린 추출, RAG·문서 변환 서버의 `0.0.0.0` 기본값, 실행 중 모델 허브 조회, README의 에이전트용 숨은 문구 등). 2026-12-04 메모리 플랫폼 묶음 때 cautions에서 옮겼다.
 - [[cautions-medium]] — medium 첫 파일 36~132번(2026-12-01·02 원문): 같은 네트워크에 열리는 서버, 확인 없이 도는 에이전트·서브에이전트, 지시 주입(MCP 서버가 보낸 스킬 포함), 코드 모드의 실행 범위(Node `vm`, Claude Code Code Mode), 모델 제공자 쪽 세션 보관, 디스크에 남는 민감한 값, 다른 도구의 키·로그인 빌려 쓰기, 기본 텔레메트리, 짝지은 모바일 앱의 원격 조작 권한, 홈·전역 설정과 셸 설정을 바꾸는 설치, GB 단위 디스크.
-- [[cautions-medium-2]] — medium 둘째 파일 133~220번(2026-12-04 스킬 묶음, 주류 기준 도구 묶음, 에이전트 메모리 묶음, 메모리 플랫폼 묶음): 실제 저장소에 이슈를 올리는 트래커 스킬, 열리는 가드 훅, setup의 전역 훅·전역 패키지 설치, 턴마다 diff를 보내는 리뷰 훅, 공개 임시 배포, 인증 없는 dev 서버 MCP, Storybook 텔레메트리, Playwright healer, Lighthouse CI 공개 업로드, 메모리 도구의 기본 분석·원문 저장·인증 없는 서버, 메모리 플랫폼의 텔레메트리·클라우드 기본값·틀린 추출. 항목별 목록은 그 파일의 description.
-- [[cautions-low]] — low 첫 파일 221~328번(2026-12-01·02 원문): 엉뚱한 화면 조작, 조용한 실패(코드 모드 스크립트의 부분 반영 포함), PTC 컨테이너 보관, 가벼운 텔레메트리·업데이트 확인, 폴더 밖 캐시·임시 파일, 디스크 크기, 라이선스·이름 충돌, 실행 편의, 도구를 겹쳐 쓸 때의 입력 충돌·환경변수 상속.
-- [[cautions-low-2]] — low 둘째 파일 329~458번(2026-12-04 스킬 묶음, 주류 기준 도구 묶음, 에이전트 메모리 묶음, 메모리 플랫폼 묶음): 업데이트 확인·가벼운 텔레메트리, `claude -p` 평가 스크립트, 포트 헬퍼, 파일을 고쳐 쓰는 훅, 폴더 밖 파일, 라이선스, 조용히 무시되는 옵션, 보이는 창·디스크 프로필 기본값, 메모리 도구의 모델 내려받기·디스크·기본 경로. 항목별 목록은 그 파일의 description.
-- [[cautions-history]] — 주의점 번호를 다시 매긴 기록(묶음마다 넣은 항목, 인박스와 등급을 달리 둔 이유, 직접 본 항목, 옛 번호 대응표). 2026-12-04 다섯째 스킬 묶음 때 cautions에서 옮겼다. 2026-12-04 마지막 묶음 때 medium·low를 번호 범위로 나눈 기록과 옛 350개 → 새 번호 대응표, 에이전트 메모리 묶음 때의 옛 379개 → 새 번호 대응표, 메모리 플랫폼 묶음 때의 옛 416개 → 새 번호 대응표도 있다.
-- `_index-by-source.md` — 원문마다 relations·metrics·open_questions 파일이 담은 것 한 줄씩(이 파일에서 옮김).
+- [[cautions-medium-2]] — medium 둘째 파일 133~234번(2026-12-04 스킬 묶음, 주류 기준 도구 묶음, 에이전트 메모리 묶음, 메모리 플랫폼 묶음, RAG·문서 검색 묶음): 실제 저장소에 이슈를 올리는 트래커 스킬, 열리는 가드 훅, setup의 전역 훅·전역 패키지 설치, 턴마다 diff를 보내는 리뷰 훅, 공개 임시 배포, 인증 없는 dev 서버 MCP, Storybook 텔레메트리, Playwright healer, Lighthouse CI 공개 업로드, 메모리 도구의 기본 분석·원문 저장·인증 없는 서버, 메모리 플랫폼의 텔레메트리·클라우드 기본값·틀린 추출. 항목별 목록은 그 파일의 description.
+- [[cautions-low]] — low 첫 파일 235~342번(2026-12-01·02 원문): 엉뚱한 화면 조작, 조용한 실패(코드 모드 스크립트의 부분 반영 포함), PTC 컨테이너 보관, 가벼운 텔레메트리·업데이트 확인, 폴더 밖 캐시·임시 파일, 디스크 크기, 라이선스·이름 충돌, 실행 편의, 도구를 겹쳐 쓸 때의 입력 충돌·환경변수 상속.
+- [[cautions-low-2]] — low 둘째 파일 343~486번(2026-12-04 스킬 묶음, 주류 기준 도구 묶음, 에이전트 메모리 묶음, 메모리 플랫폼 묶음, RAG·문서 검색 묶음): 업데이트 확인·가벼운 텔레메트리, `claude -p` 평가 스크립트, 포트 헬퍼, 파일을 고쳐 쓰는 훅, 폴더 밖 파일, 라이선스, 조용히 무시되는 옵션, 보이는 창·디스크 프로필 기본값, 메모리 도구의 모델 내려받기·디스크·기본 경로. 항목별 목록은 그 파일의 description.
+- [[cautions-history]] — 주의점 번호를 다시 매긴 기록(묶음마다 넣은 항목, 인박스와 등급을 달리 둔 이유, 직접 본 항목, 옛 번호 대응표). 2026-12-04 다섯째 스킬 묶음 때 cautions에서 옮겼다. 2026-12-04 마지막 묶음 때 medium·low를 번호 범위로 나눈 기록과 옛 350개 → 새 번호 대응표, 에이전트 메모리 묶음 때의 옛 379개 → 새 번호 대응표, 메모리 플랫폼 묶음 때의 옛 416개 → 새 번호 대응표, RAG·문서 검색 묶음 때의 옛 458개 → 새 번호 대응표도 있다.
+- `_index-by-source.md` — 원문 글 한 줄 목록(101편)과 원문마다 relations·metrics·open_questions 파일이 담은 것 한 줄씩(이 파일에서 옮김).
 - `SKILL.md` — 에이전트가 이 위키를 읽는 법이다.
 - `_schema.md` — 위키 구조와 작성 규칙이다. 위키에 쓰기 전에 읽는다.

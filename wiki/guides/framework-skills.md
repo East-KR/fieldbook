@@ -4,7 +4,7 @@ description: 프레임워크·라이브러리(Next.js, Expo, Angular, Vue·Vite,
 metadata:
   type: guide
   last_verified: 2026-12-04
-  sources: [2026-12-01-ecc, 2026-12-01-modern-web-guidance-src, 2026-12-01-openagents, 2026-12-01-ponytail, 2026-12-01-rea, 2026-12-02-orca-herdr, 2026-12-04-angular-skills, 2026-12-04-anthropic-skills, 2026-12-04-antfu-skills, 2026-12-04-claude-plugins-official, 2026-12-04-expo-skills, 2026-12-04-gstack, 2026-12-04-mattpocock-skills, 2026-12-04-nextjs-skills, 2026-12-04-shadcn-skills, 2026-12-04-superpowers, 2026-12-04-tanstack-intent, 2026-12-04-taste-skill, 2026-12-04-vercel-agent-skills, 2026-12-04-vue-skills, 2026-12-01-impeccable, 2026-12-04-ui-ux-pro-max, 2026-12-04-emilkowalski-skills, 2026-12-04-react-doctor, 2026-12-04-vitest, 2026-12-04-lighthouse-ci, 2026-12-04-openai-skills]
+  sources: [2026-12-01-ecc, 2026-12-01-modern-web-guidance-src, 2026-12-01-openagents, 2026-12-01-ponytail, 2026-12-01-rea, 2026-12-02-orca-herdr, 2026-12-04-angular-skills, 2026-12-04-anthropic-skills, 2026-12-04-antfu-skills, 2026-12-04-claude-plugins-official, 2026-12-04-expo-skills, 2026-12-04-gstack, 2026-12-04-mattpocock-skills, 2026-12-04-nextjs-skills, 2026-12-04-shadcn-skills, 2026-12-04-superpowers, 2026-12-04-tanstack-intent, 2026-12-04-taste-skill, 2026-12-04-vercel-agent-skills, 2026-12-04-vue-skills, 2026-12-01-impeccable, 2026-12-04-ui-ux-pro-max, 2026-12-04-emilkowalski-skills, 2026-12-04-react-doctor, 2026-12-04-vitest, 2026-12-04-lighthouse-ci, 2026-12-04-openai-skills, 2026-12-04-context7]
 ---
 
 ## Current picture
@@ -31,7 +31,7 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - 설치된 패키지의 타입 정의·소스·문서를 읽게 하기 — "설치된 버전을 확인하고 그 API를 쓰라"를 요청에 적는다. 라이브러리가 패키지에 스킬을 싣는 경우(TanStack)도 같은 자리다. Fieldbook 결과는 아래([[tanstack-intent]]). [일반 지식 | as-of: 2026-12-04]
 - 공식 MCP 서버 — Next.js dev 서버의 `/_next/mcp`와 next-devtools-mcp, Angular CLI `ng mcp`, Expo MCP(계정 필요). 등록 명령은 공식 문서로 확인한다. Fieldbook 결과는 [[mcp]]의 Framework dev servers and CLIs. [일반 지식 | as-of: 2026-12-04]
 - 공식 플러그인·스킬 — 프레임워크 팀이 내는 것(Expo 플러그인, Next.js `skills/`, Angular `angular-developer`)을 범용 스킬 묶음보다 앞에 두되, 지침·문서 위에 얹는 것으로 본다. 이름이 공식처럼 보여도 비공식일 수 있다(vuejs-ai). Fieldbook 결과는 아래. [일반 지식 | as-of: 2026-12-04]
-- 문서 검색 — Context7 같은 문서 검색 MCP. 버전이 맞는 문서를 찾는지, 질의가 바깥으로 나가는지 본다. (Fieldbook 미검증) [일반 지식, Fieldbook 미검증 | as-of: 2026-12-04]
+- 문서 검색 — [[context7]]. 키 없이 버전을 타는 질문 9개(React·Next.js·Vite·MSW·Vitest·Storybook)가 모두 현재 메이저 기준으로 답했고(각 1회), 응답 중앙값 852토큰·고정 비용 1,605토큰이었다. 질의 문장과 라이브러리 이름이 context7.com으로 나간다(was "Context7 같은 문서 검색 MCP, Fieldbook 미검증" until 2026-12-04, per 2026-12-04-context7). [source: 2026-12-04-context7 | as-of: 2026-12-04]
 - 공식 업그레이드 도구·codemod — `ng update`와 Angular schematic, Next.js codemod, `npx expo install --fix` 같은 기계적 변환을 에이전트 수작업보다 먼저 돌린다. (Fieldbook 미검증) [일반 지식, Fieldbook 미검증 | as-of: 2026-12-04]
 
 ### Fieldbook에서 써 본 것
@@ -48,6 +48,8 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - React 성능 리뷰 기준표 → [[vercel-agent-skills]] react-best-practices: 고칠 것이 없다는 판단과 `useMemo`를 쓰지 말 이유를 냈고 `content-visibility` 지적이 측정과 맞았다. 정적 규칙이라 번들을 재야 아는 것은 next-bundle-optimizer 쪽이고, React Native 규칙은 Expo SDK·EAS를 다루지 않는다. 비용 66.8초·68,728토큰, install_risk high(9개 통째일 때), 근거 one-run(1회). [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-nextjs-skills | as-of: 2026-12-04] [source: 2026-12-04-expo-skills | as-of: 2026-12-04]
 - 네이티브 HTML·CSS·JS 패턴과 Baseline 지원 → [[modern-web-guidance]]: 에이전트가 짜기 전에 `search` → `retrieve`로 읽게 하는 쓰임은 문서 기준이고, 실측은 to-be 코드에서 IME `isComposing` 누락을 잡은 1회다. 한국어 질의는 빈 결과. install_risk medium, 근거 one-run. [source: 2026-12-01-modern-web-guidance-src | as-of: 2026-12-01]
 - React 코드의 흔한 실수 거름망 → [[react-doctor]] CLI(`--no-score --no-supply-chain`, 1벌 1초 안쪽): 직접 만든 React 안티패턴 9개 중 7개를 잡았고 Next.js 버그 앱에서는 하이드레이션 분기만(1/3) 잡았으며, 하이드레이션 0을 확인한 `use(browser())` 수정에는 오탐 error를 냈다. 점수를 목표로 삼지 말고 `prefer-tag-over-role`처럼 프로젝트에서 의미 없는 규칙은 끈다. install_risk medium, 근거 one-run(1회). [source: 2026-12-04-react-doctor | as-of: 2026-12-04]
+- 메이저가 막 바뀐 공개 라이브러리 → [[context7]] → [[msw]] 실험에서 에이전트가 틀린 `onUnhandledFrame`을 맞게 답했다(나란히 비교는 아님). 버전을 안 주면 기본 브랜치(`canary`·`next`·`main`) 문서이고 태그 없는 버전은 "Version note"와 함께 현재 문서로 대신한다. [source: 2026-12-04-context7 | as-of: 2026-12-04]
+- 셸을 쓸 수 있으면 MCP 대신 `ctx7 library`/`ctx7 docs` → 같은 답에 도구 정의 1,227토큰이 없다. [source: 2026-12-04-context7 | as-of: 2026-12-04]
 
 ### 이 목표와 무관한 것 (답에 늘어놓지 말 것)
 
@@ -65,16 +67,17 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 
 ## Avoid or be careful
 
-- [[expo-skills]] 본문은 `npx --yes @expo/agent-cli@latest`·`eas-cli@latest`를 버전 고정 없이 부르고 여섯 스킬이 `allowed-tools`로 미리 허용한다([[cautions-medium-2]] 155번). agent-cli 텔레메트리는 기본 켜짐이라 `EXPO_NO_TELEMETRY=1`(156번), `eas-simulator`는 다시 묻지 않고 과금 세션을 연다(157번). `create-expo-app`은 `~/.claude`가 있으면 `.claude/settings.json`에 Expo 플러그인을 켜고(`--no-agents-md`로 끔, [[cautions-low-2]] 369번), `agents:setup`은 기본으로 홈에 깐다(370번). [source: 2026-12-04-expo-skills | as-of: 2026-12-04]
+- [[expo-skills]] 본문은 `npx --yes @expo/agent-cli@latest`·`eas-cli@latest`를 버전 고정 없이 부르고 여섯 스킬이 `allowed-tools`로 미리 허용한다([[cautions-medium-2]] 155번). agent-cli 텔레메트리는 기본 켜짐이라 `EXPO_NO_TELEMETRY=1`(156번), `eas-simulator`는 다시 묻지 않고 과금 세션을 연다(157번). `create-expo-app`은 `~/.claude`가 있으면 `.claude/settings.json`에 Expo 플러그인을 켜고(`--no-agents-md`로 끔, [[cautions-low-2]] 383번), `agents:setup`은 기본으로 홈에 깐다(384번). [source: 2026-12-04-expo-skills | as-of: 2026-12-04]
 - [[nextjs-skills]] `next-dev-loop`는 `npm i -g agent-browser@latest`로 이어지고([[cautions-medium-2]] 150번), `next-cache-components-adoption`은 비대화형이면 묻지 말고 스킬을 깔라고 한다(151번). `/_next/mcp`는 인증 없이 Origin만 검사하니 dev 서버를 127.0.0.1에 묶고(152번), `--restore` 세션 파일은 평문 쿠키다(153번). agent-browser를 미리 프로젝트에 깔고 경로를 알려 준다. [source: 2026-12-04-nextjs-skills | as-of: 2026-12-04]
-- [[angular-skills]] `ng new --ai-config`의 `.mcp.json`은 버전 고정 없는 `npx -y @angular/cli mcp`를 등록하고([[cautions-low-2]] 367번), `ng mcp`의 `search_documentation`은 질의를 Algolia로 보낸다(366번, `--local-only`). `angular-new-app`이 권하는 `--ai-config=agents`는 CLI 22.3.0이 거부했다. [source: 2026-12-04-angular-skills | as-of: 2026-12-04]
-- [[tanstack-intent]]는 허용 목록(`intent.skills`)이 없으면 전이 의존성 스킬까지 띄우고 `npm update`로 바뀌어도 알리지 않는다([[cautions-medium-2]] 154번). 훅 게이트는 편집을 막지 않는다([[cautions-low-2]] 368번). [source: 2026-12-04-tanstack-intent | as-of: 2026-12-04]
-- [[shadcn-skills]]는 `npx shadcn@latest`를 확인 없이 실행하고([[cautions-medium-2]] 149번) 프로젝트 범위 스킬 폴더를 Tailwind v4가 훑는다([[cautions-low-2]] 358번). 버전을 고정하고 `@source not "../.claude";`를 둔다. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
+- [[angular-skills]] `ng new --ai-config`의 `.mcp.json`은 버전 고정 없는 `npx -y @angular/cli mcp`를 등록하고([[cautions-low-2]] 381번), `ng mcp`의 `search_documentation`은 질의를 Algolia로 보낸다(380번, `--local-only`). `angular-new-app`이 권하는 `--ai-config=agents`는 CLI 22.3.0이 거부했다. [source: 2026-12-04-angular-skills | as-of: 2026-12-04]
+- [[tanstack-intent]]는 허용 목록(`intent.skills`)이 없으면 전이 의존성 스킬까지 띄우고 `npm update`로 바뀌어도 알리지 않는다([[cautions-medium-2]] 154번). 훅 게이트는 편집을 막지 않는다([[cautions-low-2]] 382번). [source: 2026-12-04-tanstack-intent | as-of: 2026-12-04]
+- [[shadcn-skills]]는 `npx shadcn@latest`를 확인 없이 실행하고([[cautions-medium-2]] 149번) 프로젝트 범위 스킬 폴더를 Tailwind v4가 훑는다([[cautions-low-2]] 372번). 버전을 고정하고 `@source not "../.claude";`를 둔다. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
 - skills CLI로 넣은 스킬은 전체 에이전트 권한으로 돌고([[cautions-medium]] 94번) CLI가 사용 기록을 보낸다(102번). `DISABLE_TELEMETRY=1`로 끄고 SKILL.md를 먼저 읽는다. [source: 2026-12-04-vue-skills | as-of: 2026-12-04]
 - [[vercel-agent-skills]] 9개를 통째로 깔면 `vercel-cli-with-tokens`가 토큰 값을 대화에 남긴다([[cautions]] 25번). 규칙 스킬만 고른다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - [[modern-web-guidance]]는 검색어·가이드 ID·에이전트 이름을 기본으로 Google에 보낸다([[cautions-medium]] 97번). 회사 코드에서는 `DISABLE_TELEMETRY=1`부터 건다. [source: 2026-12-01-modern-web-guidance-src | as-of: 2026-12-01]
-- 스킬 판과 프레임워크 판을 맞춰 본다: expo 스킬의 옛 `unstable-native-tabs` 경로, antfu의 미출시 Nuxt 5 기준처럼 어긋나면 공식 문서·템플릿 diff를 따른다([[cautions-low-2]] 361번). [[vue-skills]]는 이름과 달리 비공식이고 원시값 `shallowRef` 같은 강한 규칙이 있다(365번). antfu-create-pr는 PR 본문에 사용자 요청 요약을 싣는다(362번). [source: 2026-12-04-expo-skills | as-of: 2026-12-04] [source: 2026-12-04-antfu-skills | as-of: 2026-12-04] [source: 2026-12-04-vue-skills | as-of: 2026-12-04]
+- 스킬 판과 프레임워크 판을 맞춰 본다: expo 스킬의 옛 `unstable-native-tabs` 경로, antfu의 미출시 Nuxt 5 기준처럼 어긋나면 공식 문서·템플릿 diff를 따른다([[cautions-low-2]] 375번). [[vue-skills]]는 이름과 달리 비공식이고 원시값 `shallowRef` 같은 강한 규칙이 있다(379번). antfu-create-pr는 PR 본문에 사용자 요청 요약을 싣는다(376번). [source: 2026-12-04-expo-skills | as-of: 2026-12-04] [source: 2026-12-04-antfu-skills | as-of: 2026-12-04] [source: 2026-12-04-vue-skills | as-of: 2026-12-04]
 - [[react-doctor]] 기본 실행은 진단·경로·커밋 SHA·저장소 이름을 점수 API로 보낸다([[cautions]] 27번). `install --yes`는 CI 워크플로·git 훅·Stop 훅까지 쓰고([[cautions-medium-2]] 165번) 스킬은 실행마다 원격 프롬프트를 받는다(166번). [source: 2026-12-04-react-doctor | as-of: 2026-12-04]
+- [[context7]]: 사내 패키지 이름을 질의에 넣지 않게 규칙을 둔다. 없는 이름도 전송되고 다른 라이브러리 5개가 정상 응답으로 온다([[cautions-medium-2]] 223·225번). 익명 한도는 헤더 기준 200회/월([[cautions-low-2]] 473번). [source: 2026-12-04-context7 | as-of: 2026-12-04]
 
 ## Compared on the same bench
 
@@ -87,5 +90,5 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 
 - React 자체, Svelte·SvelteKit, Nuxt(antfu의 nuxt 스킬은 버전만 대조), Remix·React Router, Astro, SolidJS 같은 다른 프레임워크의 공식 에이전트 지원과 React Native 일반 스킬(Callstack 스킬은 구성만 봄)은 실측이 없다. 같은 Vue 실험대에서 antfu-skills의 vue 스킬과 vue-skills를 견주지도 않았다. 일반 지식·웹 검색으로 보완한다.
 - Expo MCP 서버는 계정이 필요해 붙이지 않았고, EAS 빌드·제출 흐름과 Next.js `next-devtools-mcp`를 클라이언트에 등록한 사용은 돌리지 않았다. 일반 지식·웹 검색으로 보완한다.
-- Context7 같은 문서 검색 MCP와 공식 문서 직접 읽기를 공식 스킬과 나란히 비교한 기록이 없다. 일반 지식·웹 검색으로 보완한다.
+- Context7 같은 문서 검색 MCP와 공식 문서 직접 읽기를 공식 스킬과 나란히 비교한 기록이 없다. Context7 단독 실측은 [[context7]]. 일반 지식·웹 검색으로 보완한다.
 - 큰 기존 앱에서의 효과와 Next.js·Angular 메이저 업그레이드는 재지 않았다(업그레이드 실측은 Expo SDK 57→58 한 번). 일반 지식·웹 검색으로 보완한다.

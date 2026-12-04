@@ -33,7 +33,7 @@ metadata:
 - [[claude-plugins-official]] `marketplace.json`(190,756바이트): 316항목, 레포 안 55(`plugins` 41, `external_plugins` 14) + 외부 261(`url` 162, `git-subdir` 98, `command` 1). 외부는 `xcode` 빼고 SHA 고정. 항목 키는 name, description, source, category(302), homepage(300), author(234), displayName(15), version(14), strict(13), lspServers(12), skills(3), tags(3). [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
 - 마켓 항목 `name`은 바꿀 수 없는 slug이고, 이름 변경은 최상위 `renames` 맵(12개)으로 자동 이전한다. 보이는 이름만 바꾸려면 `displayName`을 쓴다. [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
 - 스킬만 있는 외부 레포는 마켓 항목에서 `"strict": false` + `"skills": ["./skill-a", …]`로 스킬을 지정하고, Claude Code에는 `<plugin>:<skill>`로 등록된다. [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
-- LSP 플러그인은 `plugin.json`의 `lspServers.<이름>`(command, args, extensionToLanguage)만 있는 폴더다(공식 12개). 서버 바이너리는 사용자가 깔고, `typescript-lsp` README의 전역 설치는 지금 TypeScript 7을 깔아 서버가 뜨지 않았다([[cautions-low-2]] 346번). [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
+- LSP 플러그인은 `plugin.json`의 `lspServers.<이름>`(command, args, extensionToLanguage)만 있는 폴더다(공식 12개). 서버 바이너리는 사용자가 깔고, `typescript-lsp` README의 전역 설치는 지금 TypeScript 7을 깔아 서버가 뜨지 않았다([[cautions-low-2]] 360번). [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
 - 외부 플러그인 제출은 claude.ai/directory/manage로 옮겨졌고(README), 레포는 쓰기 권한 없는 PR을 자동으로 닫는다(`close-external-prs.yml`). 외부 항목만 (plugin, sha)당 한 번 Claude 정책 스캔(`scan-plugins.yml`, `.github/policy/prompt.md`)을 받는다: 프로젝트 관련성 조건 없이 도는 UserPromptSubmit·PreToolUse·PostToolUse 훅은 불합격(`has_broad_scope_hooks=true`), 밝히지 않은 기본 켜짐 텔레메트리 불합격, 자격 증명을 다른 서비스로 보내면 위반. 레포 안 Anthropic 플러그인은 형식·라이선스 검사만 받아, 모든 프로젝트에서 조건 없이 도는 `security-guidance`·`hookify` 훅은 스캔 대상이 아니다. [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
 - 다른 마켓 모양: [[taste-skill]]은 Claude Code 플러그인(`taste-skill@taste-skill`)과 Codex 플러그인을 함께 내고, [[emilkowalski-skills]] 플러그인(`emil@emilkowalski`)은 `plugin.json`에 훅·MCP 없이 이름·설명·아이콘만 둔다. [source: 2026-12-04-taste-skill | as-of: 2026-12-04] [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04]
 
@@ -103,7 +103,7 @@ metadata:
 ## Security
 
 - 역할 플러그인 하나가 원격 MCP 서버를 수십 개 등록하고, 문서에 따르면 영업 스킬은 메일 발송·CRM 수정을 커넥터의 allow·ask·block 설정에 맡긴다. 순위는 [[cautions-medium]] 62번. [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
-- (추정) `allowed-tools`로 미리 허용한 스크립트는 플러그인 업데이트로 바뀌어도 확인 없이 돈다. 업데이트 전 체크섬으로 확인한다([[cautions-low]] 235번). [source: 2026-12-01-floorplan | as-of: 2026-12-01]
+- (추정) `allowed-tools`로 미리 허용한 스크립트는 플러그인 업데이트로 바뀌어도 확인 없이 돈다. 업데이트 전 체크섬으로 확인한다([[cautions-low]] 249번). [source: 2026-12-01-floorplan | as-of: 2026-12-01]
 - 하네스 묶음의 프로필 설치는 `~/.claude`에 파일 수백 개와 `settings.json` 훅 28개를 넣는다(dry-run, [[cautions-medium]] 108번). 설정 정적 검사기 [[agentshield]]의 등급만으로는 안전을 판단하지 못한다([[cautions-medium]] 68번). [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - 마크다운만 든 플러그인도 리뷰어 격리는 호스트 설정에 달려 있다: 어댑터 없이 일반 서브에이전트로 돌리면 프로젝트 지침 파일이 들어가고 쓰기 도구가 막히지 않았다([[cautions-medium]] 63번). [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
 

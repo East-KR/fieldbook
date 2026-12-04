@@ -54,7 +54,7 @@ metadata:
 ## gstack
 
 - [[gstack]]은 skills CLI로 설치되지 않는다(`npx skills@1.9.1 add garrytan/gstack --list` → `Found 1 skill`, 루트 라우터만). 스킬 본문이 `~/.claude/skills/gstack/bin/...` 절대 경로 도구 216개를 부르므로 setup 스크립트나 Claude Code 플러그인으로만 깐다. [source: 2026-12-04-gstack | as-of: 2026-12-04]
-- 동적 스킬 본문: SKILL.md의 `` !`…gstack-skill-load start …` `` 줄이 로드 때 상태 줄(`SKILL_START_PROTO`, `SESSION_KIND`, `TELEMETRY`)과 `GSTACK_INSTRUCTION_BEGIN … END` 지시 블록(첫 실행 블로그 링크 소개, 텔레메트리 질문)을 본문에 넣는다. 하위 세션은 그 안내를 답에 그대로 옮겼다([[cautions-low-2]] 329번). [source: 2026-12-04-gstack | as-of: 2026-12-04]
+- 동적 스킬 본문: SKILL.md의 `` !`…gstack-skill-load start …` `` 줄이 로드 때 상태 줄(`SKILL_START_PROTO`, `SESSION_KIND`, `TELEMETRY`)과 `GSTACK_INSTRUCTION_BEGIN … END` 지시 블록(첫 실행 블로그 링크 소개, 텔레메트리 질문)을 본문에 넣는다. 하위 세션은 그 안내를 답에 그대로 옮겼다([[cautions-low-2]] 343번). [source: 2026-12-04-gstack | as-of: 2026-12-04]
 - 무거운 스킬: `/review` 본문은 섹션 포함 117KB, `/gstack-ship` 343KB다. 문서에 따르면 Core-10만 깔면 세션 시작 설명은 약 2,185토큰이다. Ponytail 규칙 한 장(3.5KB)과 반대편이다. [source: 2026-12-04-gstack | as-of: 2026-12-04]
 
 ## anthropic-skills
@@ -69,7 +69,7 @@ metadata:
 
 - [[claude-plugins-official]]은 Claude Code 기본 마켓(`marketplace.json` 316항목)이고, 레포 안 `plugins/` 43개(명령 32, 에이전트 45, 스킬 56, 훅 이벤트 21, LSP 설정 12)가 핵심이다. 이 글이 본 11개 중 스킬은 3개(frontend-design, claude-md-management, playground)뿐이라 skills CLI로 옮기면 명령·서브에이전트·훅·LSP가 빠진다. `frontend-design`은 [[anthropic-skills]] 판과 SKILL.md·LICENSE.txt가 바이트 단위로 같다. [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
 - 명령과 서브에이전트가 함께 오는 플러그인을 흉내 냈다: `/feature-dev`(명령 5,097바이트 + 에이전트 3, 7단계), `/pr-review-toolkit:review-pr`(에이전트 6 중 골라 쓰기), code-simplifier(에이전트 하나). 명령·에이전트 파일을 예제 `.claude/commands/`·`.claude/agents/`에 복사했고, 에이전트 앞머리의 `model:`·`tools:` 제한은 적용되지 않았다([[llm-evals]]). 결과는 [[agent-skills-bench]]의 Same bench comparison과 [[code-review]]. [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
-- 훅 플러그인 7개(claude-security, code-modernization, explanatory-output-style, hookify, learning-output-style, ralph-loop, security-guidance)는 Claude Code 없이 `hooks.json`과 같은 명령에 JSON을 stdin으로 넣어 돌려 볼 수 있다(`bash sg-python.sh security_reminder_hook.py`, `python3 hookify/hooks/pretooluse.py`, `bash ralph-loop/hooks/stop-hook.sh`). 주의점은 [[cautions-medium-2]] 141·142번, [[cautions-low-2]] 343·344번. [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
+- 훅 플러그인 7개(claude-security, code-modernization, explanatory-output-style, hookify, learning-output-style, ralph-loop, security-guidance)는 Claude Code 없이 `hooks.json`과 같은 명령에 JSON을 stdin으로 넣어 돌려 볼 수 있다(`bash sg-python.sh security_reminder_hook.py`, `python3 hookify/hooks/pretooluse.py`, `bash ralph-loop/hooks/stop-hook.sh`). 주의점은 [[cautions-medium-2]] 141·142번, [[cautions-low-2]] 357·358번. [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
 
 ## vercel-agent-skills
 
@@ -92,7 +92,7 @@ metadata:
 ## emilkowalski-skills
 
 - [[emilkowalski-skills]] 21개(파일 33개, 398KB)에는 훅·MCP·텔레메트리가 없고 실행 코드는 `fix-layout-shift/scripts/shifts.cjs` 하나다. 5개는 `disable-model-invocation: true`, 18개는 첫 응답 문구가 정해져 있다. 플러그인은 `plugin.json`에 이름·설명·아이콘만 둔 마크다운 전용이고 `/emil:animate`처럼 부른다. [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04]
-- `fix-layout-shift`: 늦게 오는 공지·건수 줄을 넣은 앱에서 CLS 휴대폰 0.0929·데스크톱 0.0329를 둘 다 0으로 줄였다(899.9초, 도구 36번, 영상 30개 15MB). 확인 없이 화면 배치를 바꿨다([[cautions-low-2]] 354번). [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04]
+- `fix-layout-shift`: 늦게 오는 공지·건수 줄을 넣은 앱에서 CLS 휴대폰 0.0929·데스크톱 0.0329를 둘 다 0으로 줄였다(899.9초, 도구 36번, 영상 30개 15MB). 확인 없이 화면 배치를 바꿨다([[cautions-low-2]] 368번). [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04]
 - `break-ui`: 최악 픽스처(45줄)와 개발 전용 전환기를 만들고 12건(깨짐 3, 보기 나쁨 6, 위태로움 3)을 보고한 뒤 멈췄다. 요약 API가 `{}`면 화면 전체가 하얗게 비는 오류를 찾았다(338.8초, 도구 13번). [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04]
 
 ## shadcn-skills
@@ -112,14 +112,14 @@ metadata:
 ## antfu-skills
 
 - [[antfu-skills]] 15개는 공식 문서에서 에이전트로 생성한 9개(vue, nuxt, pinia, vite, vitepress, vitest, unocss, pnpm, nitro)와 손으로 쓴 6개(antfu, antfu-create-pr, antfu-issue-triage, antfu-query, antfu-simplify, antfu-upgrade-deps)다. 훅·설치 스크립트·텔레메트리는 없다. skills CLI로 15개 2.4초, 158파일 1.1MB였고 레포와 `diff -r` 같았다. [source: 2026-12-04-antfu-skills | as-of: 2026-12-04]
-- 생성 스킬의 출처 표기: SKILL.md 첫머리 "The skill is based on <tool> <version>, generated at <date>"와 `GENERATION.md`의 원본 SHA. 위키에서 본 스킬 중 설명하는 도구 버전과 원본 커밋을 함께 밝히는 드문 형태다. 갱신은 사람이 에이전트를 다시 돌릴 때만이고 `scripts/cli.ts check`는 스킬이 오래됐는지 알려 주지 않는다. nuxt·vitepress는 npm 안정판보다 앞선 버전 기준이다([[cautions-low-2]] 361번). [source: 2026-12-04-antfu-skills | as-of: 2026-12-04]
+- 생성 스킬의 출처 표기: SKILL.md 첫머리 "The skill is based on <tool> <version>, generated at <date>"와 `GENERATION.md`의 원본 SHA. 위키에서 본 스킬 중 설명하는 도구 버전과 원본 커밋을 함께 밝히는 드문 형태다. 갱신은 사람이 에이전트를 다시 돌릴 때만이고 `scripts/cli.ts check`는 스킬이 오래됐는지 알려 주지 않는다. nuxt·vitepress는 npm 안정판보다 앞선 버전 기준이다([[cautions-low-2]] 375번). [source: 2026-12-04-antfu-skills | as-of: 2026-12-04]
 - 스킬 팩 `@antfu/skills`: npm 패키지의 `skills` 필드에 다른 레포 스킬을 나열하고 `prepare`의 `skills experimental_sync -y`(예전 skills-npm)로 설치마다 맞춘다. "The pack tracks each upstream's default branch"(고정 ref 없음). 팩 0.1.3은 antfu 스킬 5개, mattpocock 10개, vuejs-ai 6개, onmax/nuxt-skills, anthropics frontend-design, vercel-labs agent-browser 등을 담고 antfu의 생성 프레임워크 스킬은 넣지 않았다. skills-npm README의 첫 문제가 "Version mismatch - Skills and tools update separately"다. [source: 2026-12-04-antfu-skills | as-of: 2026-12-04]
 - skills.sh는 레포에서 지운 스킬도 계속 보여 준다: antfu/skills 페이지 24개(실제 15개), 지운 vendored `vue-best-practices` 23.4K·`web-design-guidelines` 19.3K 설치 등. [source: 2026-12-04-antfu-skills | as-of: 2026-12-04]
-- `antfu-create-pr`는 PR 본문에 "## User prompts"와 에이전트가 썼다는 줄을 넣게 하고([[cautions-low-2]] 362번), `antfu-upgrade-deps`는 `npx taze@latest`를 부른다(363번). [source: 2026-12-04-antfu-skills | as-of: 2026-12-04]
+- `antfu-create-pr`는 PR 본문에 "## User prompts"와 에이전트가 썼다는 줄을 넣게 하고([[cautions-low-2]] 376번), `antfu-upgrade-deps`는 `npx taze@latest`를 부른다(377번). [source: 2026-12-04-antfu-skills | as-of: 2026-12-04]
 
 ## vue-skills
 
-- [[vue-skills]]는 vuejs-ai/skills 8개(vue-best-practices, vue-debug-guides, vue-testing·router·pinia·options-api·jsx-best-practices, create-adaptable-composable), 참조 문서 197개, 파일 205개 1.3MB가 전부 마크다운이다. 조직 소개는 "(Unofficial) Building AI tools for Vue"이고 공개 멤버 둘은 vuejs 조직 공개 멤버다. 공식처럼 보이는 이름이 공식은 아닌 사례다([[cautions-low-2]] 365번). [source: 2026-12-04-vue-skills | as-of: 2026-12-04]
+- [[vue-skills]]는 vuejs-ai/skills 8개(vue-best-practices, vue-debug-guides, vue-testing·router·pinia·options-api·jsx-best-practices, create-adaptable-composable), 참조 문서 197개, 파일 205개 1.3MB가 전부 마크다운이다. 조직 소개는 "(Unofficial) Building AI tools for Vue"이고 공개 멤버 둘은 vuejs 조직 공개 멤버다. 공식처럼 보이는 이름이 공식은 아닌 사례다([[cautions-low-2]] 379번). [source: 2026-12-04-vue-skills | as-of: 2026-12-04]
 - 매 작업 필수 읽기: `vue-best-practices` 설명이 "MUST be used for Vue.js tasks"이고 어떤 작업이든 필수 참조 4개(SKILL.md 포함 44,293바이트)를 먼저 읽게 한다. 같은 4개 요청에서 시간 2.37배·출력 토큰 2.35배·도구 호출 67 대 15였다(1회). [source: 2026-12-04-vue-skills | as-of: 2026-12-04]
 - README의 평가 방법("스킬 없이 실패하고 스킬로 통과하는 규칙만 남긴다")과 달리 dev 브랜치 평가 주제 10개 중 `results.json`이 남은 것은 `computed-vs-methods` 하나(haiku 기준선 1/3 실패)다([[llm-evals]]). [source: 2026-12-04-vue-skills | as-of: 2026-12-04]
 - Claude Code 마켓 설치(`/plugin install vue-skills-bundle@vue-skills`)는 레포에 `marketplace.json`만 있고 `.claude-plugin/plugin.json`이 없어 열린 이슈 #47대로 `/skills`에 스킬이 안 보일 수 있다(설치는 실행하지 않음). skills CLI가 확실한 길이다. [source: 2026-12-04-vue-skills | as-of: 2026-12-04]
@@ -136,13 +136,13 @@ metadata:
 - TanStack에서 싣는 패키지(2026-12-04): Table v9(`@tanstack/react-table@9.3.1` 3개, `table-core` 5개), Router·Start, DB, AI. Query·Form·Virtual은 0개다. Table은 버전마다 다르다(8.21.3 0개, 9.0.0·9.1.0 6개, 9.3.1 3개). [source: 2026-12-04-tanstack-intent | as-of: 2026-12-04]
 - skills CLI `experimental_sync`(skills@1.9.1) dry-run은 `package.json`의 직접 의존성만 읽어 4개 스킬을 `.agents/skills/<name>` → `node_modules/.../skills/<name>` 링크로 계획했다. 전이 의존성(`@tanstack/table-core`)은 빠지고, 이름이 평평해 같은 이름(`table-state`, `migrate-v8-to-v9`)은 직접 의존성 쪽만 남는다(문서 규칙). Intent는 `<package>#<skill>`로 구분한다. [source: 2026-12-04-tanstack-intent | as-of: 2026-12-04]
 - 메인테이너 쪽 `maintainer validate`는 SKILL.md의 `ts`/`js` 블록을 라이브러리 타입으로 컴파일해 `TS2305`·`TS2559`를 줄 번호로 잡고 `expect-error=TS…`로 틀린 예도 고정한다(0.43초). 위키의 다른 스킬 모음에는 예제 타입 검사가 없었다(확인한 범위). [source: 2026-12-04-tanstack-intent | as-of: 2026-12-04]
-- 소비 설정: `intent install`은 `AGENTS.md`에 `<!-- intent-skills:start -->` 블록(`npm exec --no -- intent …`, 설치된 CLI만)을, `hooks install --agents claude`는 프로젝트 `.claude/settings.json`에 SessionStart·PreToolUse 훅과 `.intent/hooks/intent-claude-gate.mjs`(271줄)를 넣는다. 허용 목록 없는 기본값은 [[cautions-medium-2]] 154번, 편집 게이트는 [[cautions-low-2]] 368번. [source: 2026-12-04-tanstack-intent | as-of: 2026-12-04]
+- 소비 설정: `intent install`은 `AGENTS.md`에 `<!-- intent-skills:start -->` 블록(`npm exec --no -- intent …`, 설치된 CLI만)을, `hooks install --agents claude`는 프로젝트 `.claude/settings.json`에 SessionStart·PreToolUse 훅과 `.intent/hooks/intent-claude-gate.mjs`(271줄)를 넣는다. 허용 목록 없는 기본값은 [[cautions-medium-2]] 154번, 편집 게이트는 [[cautions-low-2]] 382번. [source: 2026-12-04-tanstack-intent | as-of: 2026-12-04]
 
 ## expo-skills
 
 - [[expo-skills]] 25개는 expo 플러그인 23 + expo-experiments 2(`expo-*` 무료 프레임워크 16, `eas-*` 유료 서비스 7, 실험 2)이고 훅은 없다. 라우터 스킬 `expo-overview`("Load first when the request mentions Expo")가 길을 정하고, 25개 모두 끝에 같은 "Submitting Feedback" 블록(동의 뒤 agent-cli `feedback`)이 붙는다. skills CLI 설치 4.9초, 파일 134개 1.2MB. [source: 2026-12-04-expo-skills | as-of: 2026-12-04]
 - 세 겹 구조: 스킬이 명령을 `npx --yes @expo/agent-cli@latest`(파일 26개에 84회)와 `npx --yes eas-cli@latest`(285회)로 부르고, 플러그인은 원격 MCP `https://mcp.expo.dev/mcp`(OAuth)를 붙인다. skills CLI로 스킬만 깔면 MCP 설정은 따라오지 않는다([[cautions-medium-2]] 155·156번). [source: 2026-12-04-expo-skills | as-of: 2026-12-04]
-- 스킬끼리 엇갈린다: `expo-native-ui`는 "Inline styles not StyleSheet.create", `expo-project-structure`는 `StyleSheet.create`를 파일 아래에 두라 하고, SDK 58 템플릿은 파일 아홉 개에서 `StyleSheet.create`를 쓴다. 스킬 다섯 파일은 SDK 58에서 `@deprecated`된 `expo-router/unstable-native-tabs`를 아직 쓴다([[cautions-low-2]] 361번). [source: 2026-12-04-expo-skills | as-of: 2026-12-04]
+- 스킬끼리 엇갈린다: `expo-native-ui`는 "Inline styles not StyleSheet.create", `expo-project-structure`는 `StyleSheet.create`를 파일 아래에 두라 하고, SDK 58 템플릿은 파일 아홉 개에서 `StyleSheet.create`를 쓴다. 스킬 다섯 파일은 SDK 58에서 `@deprecated`된 `expo-router/unstable-native-tabs`를 아직 쓴다([[cautions-low-2]] 375번). [source: 2026-12-04-expo-skills | as-of: 2026-12-04]
 - 순수 React Native 쪽 callstackincubator/agent-skills(위키 노드 없음, 구성만 봄): 스킬 9개(성능, React Navigation 7, 업그레이드, brownfield 등), 실행 도구 없음, 그 레포의 Expo 업그레이드 링크는 404다. [source: 2026-12-04-expo-skills | as-of: 2026-12-04]
 
 ## agent-browser
@@ -173,7 +173,7 @@ metadata:
 ## skillspector
 
 - [[skillspector]] 레포의 `skill-inspector` 스킬로 "vendor/의 스킬 세 개(deploy-to-vercel, writing-guidelines, vercel-cli-with-tokens)를 팀 프로젝트에 넣어도 되나"를 맡기면(스킬 없음 A와 2회씩), 네 세션 모두 원격 `main` 지시, 묻지 않는 임시 공개 배포, `npm install -g vercel`, 토큰 값 출력을 찾았다. B는 스캐너 점수·SHA-256·APPROVE/CAUTION/REJECT 형식과 "RP 규칙은 원격 지침 로드를 못 잡는다"는 해석을 더했고, A는 두 번 다 vercel-cli-with-tokens를 "넣지 않기"로 더 단호했다(B는 CAUTION). 시간 2.27배, 토큰 1.49배. [source: 2026-12-04-skillspector | as-of: 2026-12-04]
-- 스캐너로 본 스킬 레포 14곳의 점수 오탐: 방어 문구 속 "ignore previous instructions"(emilkowalski 6개), "Write skill"(superpowers writing-skills 100점), 문서 속 `.npmrc`(antfu pnpm 100점), 막을 명령 목록(git-guardrails 62점), 분석 미완료 AE1(vercel-optimize 100점)이 점수를 올렸다([[cautions-low-2]] 384번). (아이디어) 스킬 작성자는 방어 문장에서 공격 문구를 그대로 인용하지 않는 편이 낫다. [source: 2026-12-04-skillspector | as-of: 2026-12-04]
+- 스캐너로 본 스킬 레포 14곳의 점수 오탐: 방어 문구 속 "ignore previous instructions"(emilkowalski 6개), "Write skill"(superpowers writing-skills 100점), 문서 속 `.npmrc`(antfu pnpm 100점), 막을 명령 목록(git-guardrails 62점), 분석 미완료 AE1(vercel-optimize 100점)이 점수를 올렸다([[cautions-low-2]] 398번). (아이디어) 스킬 작성자는 방어 문장에서 공격 문구를 그대로 인용하지 않는 편이 낫다. [source: 2026-12-04-skillspector | as-of: 2026-12-04]
 
 ## trailofbits-skills
 
@@ -199,7 +199,7 @@ metadata:
 ## context-engineering-skills
 
 - [[context-engineering-skills]]는 코딩 절차가 아니라 설계 지식 스킬 20개다(설명 줄 합계 1,650 o200k, 본문 합계 73,153 o200k). 레포 루트에 SKILL.md가 있어 skills CLI 1.9.1 기본 `--list`는 1개, `--full-depth`는 26개(예제·템플릿 포함)였다. 본문에 주장 ID를 달고 `researcher/claims/index.jsonl`(56개)에 출처 URL·근거 강도·검토일을 남기지만, secondary 근거가 레포 안 사본·AI 리서치 정리를 가리키면 원문과 어긋난 숫자가 남았다. [source: 2026-12-04-context-engineering-skills | as-of: 2026-12-04]
-- 설계 과제(사내 문서 수백 개를 참고하는 코딩 에이전트의 컨텍스트 구성) A/B: 스킬 목록을 받은 쪽이 SKILL.md 8개를 읽고 평가 설계(구성 요소 제거 실험, 저하 실험, 판정 모델 운영)를 더했고 뼈대는 스킬 없는 쪽과 거의 같았다. 채점 분석자 10 대 11, 눈가림 8 대 11, 세션 토큰 1.58배(1회). 원문에 없는 "step function"이 출처 표시와 함께 설계안에 들어갔다([[cautions-low-2]] 403번). [source: 2026-12-04-context-engineering-skills | as-of: 2026-12-04]
+- 설계 과제(사내 문서 수백 개를 참고하는 코딩 에이전트의 컨텍스트 구성) A/B: 스킬 목록을 받은 쪽이 SKILL.md 8개를 읽고 평가 설계(구성 요소 제거 실험, 저하 실험, 판정 모델 운영)를 더했고 뼈대는 스킬 없는 쪽과 거의 같았다. 채점 분석자 10 대 11, 눈가림 8 대 11, 세션 토큰 1.58배(1회). 원문에 없는 "step function"이 출처 표시와 함께 설계안에 들어갔다([[cautions-low-2]] 417번). [source: 2026-12-04-context-engineering-skills | as-of: 2026-12-04]
 
 ## skills-cli
 

@@ -38,7 +38,7 @@ metadata:
 - (판정) 조건부 추천. 기억을 서버로 따로 굴릴 팀이고 추출에 쓸 만한 LLM이 있을 때 맞다. 혼자 쓰는 코딩 에이전트에는 과하다. [source: 2026-12-04-hindsight | as-of: 2026-12-04]
 - (판정) recall은 싸고 투명하다: LLM 0회, 0.17~0.22초(1회), trace로 검색기별 순위가 보인다. [source: 2026-12-04-hindsight | as-of: 2026-12-04]
 - (판정) 저장과 답변은 비싸다: 대화 5개 + reflect 2회 + mental model 1개에 LLM 호출 23회, 입력 146,146토큰(1회). 같은 날 써 본 [[mem0]]는 저장 1회에 호출 1회였고 Hindsight는 consolidation 1회가 더 붙는다. [source: 2026-12-04-hindsight | as-of: 2026-12-04]
-- (판정) install_risk medium: 기본 바인딩 `0.0.0.0` + 인증 없음(끌 수 있음), 가상환경 2.2GB와 모델 내려받기, pg0가 포트를 안 주면 5432를 잡음. 순위는 [[cautions]] 30·31번, [[cautions-medium-2]] 204·207·218·220번, [[cautions-low-2]] 455번. [source: 2026-12-04-hindsight | as-of: 2026-12-04]
+- (판정) install_risk medium: 기본 바인딩 `0.0.0.0` + 인증 없음(끌 수 있음), 가상환경 2.2GB와 모델 내려받기, pg0가 포트를 안 주면 5432를 잡음. 순위는 [[cautions]] 30·31번, [[cautions-medium-2]] 204·207·218·220번, [[cautions-low-2]] 469번. [source: 2026-12-04-hindsight | as-of: 2026-12-04]
 - (판정) 훅으로 세션을 쌓는 일만 필요하면 [[claude-mem]]이나 [[mempalace]]가 더 가볍다. 사실의 유효 기간을 따져야 하면 [[graphiti]]를 본다(Hindsight는 바뀐 옛 사실을 무효로 표시하지 않았다, 1회). [source: 2026-12-04-hindsight | as-of: 2026-12-04]
 
 ## What it is

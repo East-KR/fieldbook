@@ -26,7 +26,7 @@ metadata:
 - 업스트림에 없는 스타일 API가 핵심이다: `.backdrop_blur(px(12.0))`, `.blur(…)`, `.rounded_smoothing(0.8)`, `.transitions(|t| t.bg(millis(200)))`, `.hover_style(…)`, `rtl()`, `inline_flex()`, `disabled_style()`, `border_dashed_length(…)`. Zed main(9393b68)의 `styled.rs`·`elements/div.rs`에서는 이 함수 정의를 찾지 못했다. [source: 2026-12-01-gpui | as-of: 2026-12-01]
 - 핵심 수치: ★ 1,721, 포크 178, crates.io `gpui-ce` 0.3.0(2026-10-20), main의 크레이트 버전 0.4.0, 최소 Rust 1.95, `learn/` 예제 17개. [source: 2026-12-01-gpui | as-of: 2026-12-01]
 - 가장 중요한 주의점: 0.3.0에서 깨지는 변경이 많았다(텍스트 시스템 Parley로 교체, `AppContext` 분리, `hover()`→`hover_style()` 등 사용 중단). 컴포넌트는 `EditableText`, `BaseSwitch` 정도라 거의 직접 만들어야 한다. [[gpui-kit]]과 서로 참조하지 않는다. [source: 2026-12-01-gpui | as-of: 2026-12-01]
-- 주의점은 [[cautions-low]] 302번(전역 `cargo install dioxus-cli`, `trunk serve`가 브라우저 창을 엶, 문서로만). [source: 2026-12-01-gpui | as-of: 2026-12-01]
+- 주의점은 [[cautions-low]] 316번(전역 `cargo install dioxus-cli`, `trunk serve`가 브라우저 창을 엶, 문서로만). [source: 2026-12-01-gpui | as-of: 2026-12-01]
 
 다른 섹션: Verdict, What it is, How to run (docs, not run), Changes vs upstream, Styling examples, WebAssembly, Hot patching, Upstream sync and AI policy, Limits and gotchas, Security and privacy, Use cases, Related.
 
@@ -35,7 +35,7 @@ metadata:
 - (판정) 13개 목표 중 딱 맞는 것이 없어 goals를 비웠다. 애니메이션·시각 효과 API가 늘었지만 UI 디자인 품질을 높이는 도구가 아니라 GPUI 자리를 대신하는 프레임워크 포크다. Rust 데스크톱 UI를 디자인 언어부터 직접 만들 때 본다(문서 기준). [source: 2026-12-01-gpui | as-of: 2026-12-01]
 - (판정) (문서 기준) 업스트림에 없는 스타일 API가 고를 이유다: `backdrop_blur`, `rounded_smoothing`, `transitions`(시간 기반과 `spring`을 속성별로), `rtl()`, `inline_flex()` 등 함수 10개 중 9개가 Zed main에서 0건이었다(함수 이름 grep). [source: 2026-12-01-gpui | as-of: 2026-12-01]
 - (판정) (문서 기준) 대가는 직접 만들 몫이다: 컴포넌트는 `EditableText`, `BaseSwitch` 정도이고 문서 사이트는 두 장이라 `learn/` 예제 17개를 읽으며 시작해야 한다. 업스트림 동기화는 2026-09-03이 마지막이고, 웹 예제는 멀티스레드라 COOP/COEP 헤더를 붙일 서버가 필요하며, 한글 글꼴은 직접 넣어야 할 것이다(추정). [source: 2026-12-01-gpui | as-of: 2026-12-01]
-- (판정) install_risk low: 라이브러리 자체는 `Cargo.toml` 의존성이다. 핫 패칭을 쓰려면 문서대로 전역 `cargo install dioxus-cli --version 0.7.10 --locked`를 사람이 직접 하고, `hello_web`은 `trunk serve` 때 브라우저 창을 연다([[cautions-low]] 302번). 낮추는 법: `CARGO_HOME`을 작업 폴더로 돌린다. `sync-upstream`의 `claude -p` 호출은 유지 보수자용이다. 모두 문서로만 확인했다. [source: 2026-12-01-gpui | as-of: 2026-12-01]
+- (판정) install_risk low: 라이브러리 자체는 `Cargo.toml` 의존성이다. 핫 패칭을 쓰려면 문서대로 전역 `cargo install dioxus-cli --version 0.7.10 --locked`를 사람이 직접 하고, `hello_web`은 `trunk serve` 때 브라우저 창을 연다([[cautions-low]] 316번). 낮추는 법: `CARGO_HOME`을 작업 폴더로 돌린다. `sync-upstream`의 `claude -p` 호출은 유지 보수자용이다. 모두 문서로만 확인했다. [source: 2026-12-01-gpui | as-of: 2026-12-01]
 - (판정) 비교: [[gpui-kit]]은 같은 일을 라이브러리 층(`gpui-base` 모션 API)으로 풀고 컴포넌트·테마를 갖췄다. 완성된 컴포넌트가 필요하면 그쪽이다. 비용은 재지 않았다. [source: 2026-12-01-gpui | as-of: 2026-12-01]
 
 ## What it is
@@ -109,4 +109,4 @@ metadata:
 ## Related
 
 - [[gpui]] (업스트림), [[gpui-kit]] (같은 뿌리의 컴포넌트 라이브러리), [[design-systems]], [[claude-code]] (동기화 스크립트가 `claude -p` 사용).
-- [[cautions-low]] 302번(전역 `cargo install dioxus-cli`, `trunk serve`가 브라우저 창을 엶). 문서로만 확인.
+- [[cautions-low]] 316번(전역 `cargo install dioxus-cli`, `trunk serve`가 브라우저 창을 엶). 문서로만 확인.

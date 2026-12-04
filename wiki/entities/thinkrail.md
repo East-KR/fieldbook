@@ -30,7 +30,7 @@ metadata:
 - "gets better every time you use it"은 웹사이트 스펙에 따르면 `/agentic-ide/` 페이지의 positioning test 문구이고, 근거는 living specs, reusable skills, upcoming extensions다. 모델 학습이나 숨은 기억 저장소는 없고 레포·설정의 파일(스펙, 스킬, 확장)과 로컬 Insights가 전부다. [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 - 가장 중요한 주의점: 배포판은 기본 이벤트(`app_started`, `chat_started`, `message_sent` 등)와 오류 보고를 PostHog EU(`eu.i.posthog.com`)로 늘 보내고 끄는 설정이 없다. `--no-analytics`·`THINKRAIL_NO_ANALYTICS`는 추가 데이터만 끄며, 스펙에 따르면 추가 데이터는 첫 실행 창에서 Done 전에 켜진 상태로 저장된다. [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 - 핵심 수치: 스타 8,516, 포크 545, 안정판 v0.5.0(2026-11-27), 클론 9970369(74MB, depth 1, 3.68초). 레포의 `SPEC.md` 129개(module-design 39, submodule-design 90) + 루트 스펙 5개, 합계 3,435,633바이트, 중앙값 13,607바이트, 최대 328,274바이트. CLI 바이너리 darwin-arm64 235,276,352바이트, DMG arm64 66,522,309바이트. [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
-- 엔진과 개념은 노드로 나눴다: [[pi-coding-agent]](pi 설정·패키지), [[spec-driven-development]](Plannotator·EGM과 게이트 위치 비교). 주의점은 [[cautions-medium]] 58·100번, [[cautions-low]] 270번(문서·코드로만). [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
+- 엔진과 개념은 노드로 나눴다: [[pi-coding-agent]](pi 설정·패키지), [[spec-driven-development]](Plannotator·EGM과 게이트 위치 비교). 주의점은 [[cautions-medium]] 58·100번, [[cautions-low]] 284번(문서·코드로만). [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 
 다른 섹션: Verdict, What it is, Spec graph, Spec task code workflow, Workspaces and isolation, Extensions and skills, Gets better claim, Local data and egress, Comparison, Limits and gotchas, Security and privacy, Use cases, Related.
 
@@ -39,7 +39,7 @@ metadata:
 - (판정) (문서 기준) 스펙 주도 개발을 IDE 하나로 묶은 도구다: 매 턴 `<pi-spec-graph>` 규칙, `spec_*` 도구 8개, brainstorming(task-spec → 인터뷰 → 설계 승인 → 구현 → 스펙 고치기), 작업마다 git worktree가 한 흐름이다. 실행하지 않았고, 문서 스스로 두 단계 인터뷰와 스펙 자동 고치기를 "unverified by use"라 적는다. [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 - (판정) (문서 기준) 게이트가 약하다: "skills-only"라 설계 승인은 스킬 문장이고 막는 훅이 없다. 같은 자리에서 [[plannotator]]는 훅 결정 JSON으로 실제로 막았고(1회), 스킬 문장 게이트인 [[superpowers]]·[[addyosmani-agent-skills]]는 하위 세션 흉내에서 지켜졌지만 시간이 들었다(673.7초, 380.9초). ThinkRail 게이트가 지켜지는지는 재지 않았다([[spec-driven-development]]). [source: 2026-12-01-thinkrail | as-of: 2026-12-01] [source: 2026-12-01-plannotator | as-of: 2026-12-01] [source: 2026-12-04-superpowers | as-of: 2026-12-04] [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 - (판정) (문서 기준) 코드베이스 이해 쪽으로는 `importing-a-codebase`가 `AGENTS.md`·README·매니페스트·코드 순으로 첫 스펙 그래프를 만든다. 다만 레포 자신의 SPEC.md 중앙값이 13,607바이트(최대 328,274바이트)라 "Keep specs lean"과 달리 맥락이 크게 들 수 있고(추정), `spec_search`는 비ASCII 낱말을 어간 처리하지 않는다([[korean-search]]). [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
-- (판정) install_risk high: 설치 스크립트가 `~/.zshrc` 등에 PATH 블록을 쓰는 것이 기본이다(`--no-modify-path`로 끔, [[cautions-low]] 270번). 같은 항목에 첫 실행 때 Claude Code·Codex 인증 파일을 읽는 것(문서: "suggests, never borrows")과 개수 제한·확인 없는 `start_workspace`가 있다. 배포판은 기본 이벤트와 오류 보고를 PostHog EU로 끌 수 없게 보내고([[cautions-medium]] 100번, 내용 없는 사용 이벤트라 이것만이면 medium), 설치형 확장은 확인·격리 없이 호스트 프로세스에서 돈다(58번). 낮추는 법: DMG를 쓰거나 스크립트를 받아 읽고 `--no-modify-path`, 분석은 소스 빌드(`posthogProjectKey = ""`)나 네트워크 차단, 확장은 코드를 읽고 설치한다. 모두 문서·코드로만 확인했다. [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
+- (판정) install_risk high: 설치 스크립트가 `~/.zshrc` 등에 PATH 블록을 쓰는 것이 기본이다(`--no-modify-path`로 끔, [[cautions-low]] 284번). 같은 항목에 첫 실행 때 Claude Code·Codex 인증 파일을 읽는 것(문서: "suggests, never borrows")과 개수 제한·확인 없는 `start_workspace`가 있다. 배포판은 기본 이벤트와 오류 보고를 PostHog EU로 끌 수 없게 보내고([[cautions-medium]] 100번, 내용 없는 사용 이벤트라 이것만이면 medium), 설치형 확장은 확인·격리 없이 호스트 프로세스에서 돈다(58번). 낮추는 법: DMG를 쓰거나 스크립트를 받아 읽고 `--no-modify-path`, 분석은 소스 빌드(`posthogProjectKey = ""`)나 네트워크 차단, 확장은 코드를 읽고 설치한다. 모두 문서·코드로만 확인했다. [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 - (판정) 비용은 재지 않았다. 배포 크기만 CLI 바이너리 약 235MB, DMG 약 67MB이고, 세션을 돌리려면 모델 키나 JetBrains AI 로그인이 있어야 한다(문서 기준). [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 
 ## What it is
@@ -150,4 +150,4 @@ metadata:
 - [[korean-search]] — 단어 기반 `spec_search`와 한국어.
 - [[cautions]] — 기본 분석, 리뷰 없는 확장, 다른 도구 인증 파일 읽기.
 - [[agent-orchestration]] — 작업마다 git worktree로 나누는 쪽과 다른 오케스트레이터 비교.
-- [[cautions-medium]] 58·100번(확인 없는 확장, 끌 수 없는 기본 분석), [[cautions-low]] 270번(다른 도구 인증 파일 읽기, `~/.zshrc` PATH, `start_workspace`). 모두 문서·코드로만 확인.
+- [[cautions-medium]] 58·100번(확인 없는 확장, 끌 수 없는 기본 분석), [[cautions-low]] 284번(다른 도구 인증 파일 읽기, `~/.zshrc` PATH, `start_workspace`). 모두 문서·코드로만 확인.

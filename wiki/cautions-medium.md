@@ -1,9 +1,9 @@
 ---
 name: cautions-medium
-description: 위키 주의점 순위의 medium 등급 첫 파일(36~132번, 2026-12-01·02 원문). 인증 없이 같은 네트워크에 열리는 서버, 에이전트·서브에이전트가 확인 없이 도는 것, 확인 없이 행동하라는 지시 주입(MCP 서버가 보낸 스킬 지침과 digest 검증의 한계 포함), 코드 모드에서 모델이 쓴 코드가 도는 범위(Node `vm`, Claude Code Code Mode), 모델 제공자 쪽 세션 보관, 디스크에 남는 민감한 값, 다른 도구의 키·로그인 빌려 쓰기, 기본으로 켜진 사용 기록 전송, 짝지은 모바일 앱의 원격 조작 권한, 홈·전역 에이전트 설정과 셸 설정을 바꾸는 설치, 묻지 않는 전역 설치(`npm install -g @github/copilot@latest`), GB 단위 디스크 사용. 2026-12-04 스킬 묶음과 주류 기준 도구 묶음의 medium(133~220번)은 cautions-medium-2에, 등급 정의·high 항목은 cautions에, 반복 패턴은 cautions-patterns에 있다.
+description: 위키 주의점 순위의 medium 등급 첫 파일(36~132번, 2026-12-01·02 원문). 인증 없이 같은 네트워크에 열리는 서버, 에이전트·서브에이전트가 확인 없이 도는 것, 확인 없이 행동하라는 지시 주입(MCP 서버가 보낸 스킬 지침과 digest 검증의 한계 포함), 코드 모드에서 모델이 쓴 코드가 도는 범위(Node `vm`, Claude Code Code Mode), 모델 제공자 쪽 세션 보관, 디스크에 남는 민감한 값, 다른 도구의 키·로그인 빌려 쓰기, 기본으로 켜진 사용 기록 전송, 짝지은 모바일 앱의 원격 조작 권한, 홈·전역 에이전트 설정과 셸 설정을 바꾸는 설치, 묻지 않는 전역 설치(`npm install -g @github/copilot@latest`), GB 단위 디스크 사용. 2026-12-04 스킬 묶음과 주류 기준 도구 묶음의 medium(133~234번)은 cautions-medium-2에, 등급 정의·high 항목은 cautions에, 반복 패턴은 cautions-patterns에 있다.
 ---
 
-[[cautions]]에서 이어진다. 번호는 다섯 파일에 걸친 전체 순위다: high 1~35번은 [[cautions]], medium 36~132번은 [[cautions-medium]], 133~220번은 [[cautions-medium-2]], low 221~328번은 [[cautions-low]], 329~458번은 [[cautions-low-2]]. 2026-12-04 마지막 묶음(주류 기준 도구와 openai-skills) 때 medium·low 파일이 100KB 한도에 닿아 번호 범위로 둘씩 나눴다(앞 파일은 2026-12-01·02 원문, 뒤 파일은 2026-12-04 스킬 묶음, 주류 기준 도구 묶음, 에이전트 메모리 묶음, 메모리 플랫폼 묶음). 등급 정의는 [[cautions]]에, 반복되는 패턴은 [[cautions-patterns]]에, 번호를 다시 매긴 기록은 [[cautions-history]]에 있다.
+[[cautions]]에서 이어진다. 번호는 다섯 파일에 걸친 전체 순위다: high 1~35번은 [[cautions]], medium 36~132번은 [[cautions-medium]], 133~234번은 [[cautions-medium-2]], low 235~342번은 [[cautions-low]], 343~486번은 [[cautions-low-2]]. 2026-12-04 마지막 묶음(주류 기준 도구와 openai-skills) 때 medium·low 파일이 100KB 한도에 닿아 번호 범위로 둘씩 나눴다(앞 파일은 2026-12-01·02 원문, 뒤 파일은 2026-12-04 스킬 묶음, 주류 기준 도구 묶음, 에이전트 메모리 묶음, 메모리 플랫폼 묶음, RAG·문서 검색 묶음). 등급 정의는 [[cautions]]에, 반복되는 패턴은 [[cautions-patterns]]에, 번호를 다시 매긴 기록은 [[cautions-history]]에 있다.
 
 ## medium
 

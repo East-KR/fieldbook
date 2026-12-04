@@ -39,7 +39,7 @@ metadata:
 - (판정) 설치 범위를 미리 보는 도구는 쓸 만하다: `ecc install --dry-run [--json]`이 0.12초에 파일 734개와 `settings.json` 훅 28개 병합 계획을 보여 주고 아무것도 쓰지 않았고, `--target claude-project --skills`는 스킬 3개에 파일 3개·훅 없음이었다. 묻지 않고 전역 훅을 넣는 [[gstack]] `./setup`과 달리 core부터는 `--enable-hooks`/`--no-hooks` 결정을 요구한다(1회). [source: 2026-12-01-ecc | as-of: 2026-12-01] [source: 2026-12-04-gstack | as-of: 2026-12-04]
 - (판정) 규모가 다르다: 스킬 328개(이름+설명만 105,173바이트, 세션에서 실제로 차지하는 크기는 미측정)로 모델에게 11개만 보이는 [[mattpocock-skills]], 스킬 15개인 [[superpowers]]와 다르고, `consult`는 단어 일치라 "react frontend accessibility and e2e testing"에 `windows-desktop-e2e`·`yoruba-localization-testing`이 상위에 왔다. [source: 2026-12-01-ecc | as-of: 2026-12-01] [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04] [source: 2026-12-04-superpowers | as-of: 2026-12-04]
 - (판정) 역할 에이전트 72개는 모두 `tools`·`model`을 적어 [[agency-agents]](283개 중 `tools` 17개)보다 권한이 좁게 정의돼 있다(파일로만 확인, 58개는 Write·Edit·Bash 중 하나를 허용). [source: 2026-12-01-ecc | as-of: 2026-12-01]
-- (판정) install_risk medium: 프로필 설치는 minimal부터 `~/.claude`에 파일 435개(언어 규칙 22개 폴더 전부)를 쓰고 core부터 `~/.claude/settings.json`에 훅 28개(문서상 Stop 때 편집한 JS/TS 일괄 포맷·`tsc`, 세션·비용 기록)를 병합하지만, 훅 병합은 명시적 결정을 요구한다([[cautions-medium]] 108번, 실제 설치·훅 실행은 안 함). 훅 명령에 `curl`·`wget`은 없다. 플러그인 경로는 훅을 함께 넣는다(문서 기준). 낮추는 법: dry-run 먼저, `--skills`로 프로젝트 범위, 클론에서 `npm ci` 뒤 `yarn.lock` 되돌리기([[cautions-low]] 282번). [source: 2026-12-01-ecc | as-of: 2026-12-01]
+- (판정) install_risk medium: 프로필 설치는 minimal부터 `~/.claude`에 파일 435개(언어 규칙 22개 폴더 전부)를 쓰고 core부터 `~/.claude/settings.json`에 훅 28개(문서상 Stop 때 편집한 JS/TS 일괄 포맷·`tsc`, 세션·비용 기록)를 병합하지만, 훅 병합은 명시적 결정을 요구한다([[cautions-medium]] 108번, 실제 설치·훅 실행은 안 함). 훅 명령에 `curl`·`wget`은 없다. 플러그인 경로는 훅을 함께 넣는다(문서 기준). 낮추는 법: dry-run 먼저, `--skills`로 프로젝트 범위, 클론에서 `npm ci` 뒤 `yarn.lock` 되돌리기([[cautions-low]] 296번). [source: 2026-12-01-ecc | as-of: 2026-12-01]
 
 ## What it is
 
@@ -153,5 +153,5 @@ node ~/Desktop/Dev/OSS/repos/ecc/scripts/ecc.js install --target claude-project 
 - [[code-review]] — `/code-review`→code-reviewer, `react-reviewer` 에이전트. [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - [[prompt-injection]] — 에이전트 72개 모두 "Prompt Defense Baseline" 절로 시작하고, [[agentshield]]의 "Missing prompt defense" 검사가 같은 방어 문구를 본다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - [[plugin-format]] — `ecc@ecc` 플러그인. 문서에 따르면 규칙은 플러그인으로 배포하지 못해 `~/.claude/rules/ecc/`에 직접 복사한다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
-- [[cautions-medium]] 108번(프로필 설치 범위, 훅 병합), [[cautions-low]] 282번(`npm ci`가 `yarn.lock`을 다시 씀), [[cautions]]의 큰 하네스 판단 패턴.
+- [[cautions-medium]] 108번(프로필 설치 범위, 훅 병합), [[cautions-low]] 296번(`npm ci`가 `yarn.lock`을 다시 씀), [[cautions]]의 큰 하네스 판단 패턴.
 - [[2026-12-01-ecc]] — 원문 글.

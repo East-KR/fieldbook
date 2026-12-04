@@ -9,8 +9,8 @@ metadata:
   license: none
   tags: [AI×FE, 코드 이해, 레거시 현대화]
   status: partly-tried
-  last_verified: 2026-12-01
-  sources: [2026-12-01-understand-anything, 2026-12-01-diagram-design, 2026-12-01-floorplan, 2026-12-01-legacy-modernization-agents]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-understand-anything, 2026-12-01-diagram-design, 2026-12-01-floorplan, 2026-12-01-legacy-modernization-agents, 2026-12-04-vectorless-search]
 ---
 
 ## Current picture
@@ -36,6 +36,7 @@ metadata:
 - 결과(`.ua/`)를 커밋하면 팀원은 LLM 없이 뷰어로 본다는 것이 README의 권장이다. 뷰어 실행까지는 해 봤다. [source: 2026-12-01-understand-anything | as-of: 2026-12-01]
 - `--language ko`로 요약·레이어·투어·대시보드 UI가 한국어로 나온다. [source: 2026-12-01-understand-anything | as-of: 2026-12-01]
 - 결정적 코드 그래프의 예: [[legacy-modernization-agents]] estate 그래프(`Estate/EstateSourceScanner.cs` 정규식, 간선당 근거 최대 20줄)와 REKT 그래프(cobol-rekt AST·CFG·데이터 구조 → Neo4j `ASTNode` `CONTAINS`, `FOLLOWED_BY`, `JUMPS_TO`, `FLOWS_INTO`). 클러스터는 방문 순서를 고정한 Louvain이라 같은 소스면 같은 결과. 이름이 `DependencyMapperAgent`인 에이전트도 간선을 만들지 않는다. 코드로만 확인했다. [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
+- 코드 그래프는 벡터 없이 찾는 네 갈래 중 하나로, 관계 질문(호출·의존·경로)에 맞는다는 정리가 [[vectorless-search]]에 있다. (문서 기준) Graphify README는 임베딩·벡터 저장소 없이 tree-sitter로 코드를 파싱하고 간선에 `EXTRACTED`/`INFERRED`를 붙인다고 적는다(실행 안 함, 커밋 32836e2). [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
 
 ## Legacy code
 
@@ -73,3 +74,4 @@ metadata:
 - [[claude-code]] — 플러그인의 기본 실행 환경.
 - [[archify]] — Floorplan README 비교표에 함께 나오는 다이어그램 도구.
 - [[legacy-modernization-agents]] — 파서·스캐너가 간선을 만드는 COBOL estate 그래프(문서·코드로만).
+- [[vectorless-search]] — 그래프를 벡터 없이 찾는 네 갈래 중 하나로 놓은 개념 노드.

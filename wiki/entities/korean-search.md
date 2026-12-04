@@ -1,6 +1,6 @@
 ---
 name: korean-search
-description: 한국어 검색. 조사가 붙는 한국어 질의나 문서를 키워드·벡터·하이브리드로 찾을 때 생기는 문제와 우회법. qmd, modern-web-guidance, agentmemory, agentsview와 2026-12-04 메모리 묶음(claude-mem, mempalace, deja-vu, ai-memory, engram), 메모리 플랫폼 묶음(mem0, hindsight, cognee, graphiti, openviking)에 한국어로 넣고 물었을 때의 결과(조사, 띄어쓰기 토큰, 앞부분 일치, 부분 문자열), 질의 확장 오역, 임베딩 교체 효과를 볼 때 읽는다.
+description: 한국어 검색. 조사가 붙는 한국어 질의나 문서를 키워드·벡터·하이브리드로 찾을 때 생기는 문제와 우회법. qmd, modern-web-guidance, agentmemory, agentsview와 2026-12-04 메모리 묶음(claude-mem, mempalace, deja-vu, ai-memory, engram), 메모리 플랫폼 묶음(mem0, hindsight, cognee, graphiti, openviking)에 한국어로 넣고 물었을 때의 결과(조사, 띄어쓰기 토큰, 앞부분 일치, 부분 문자열), 질의 확장 오역, 임베딩 교체 효과를 볼 때 읽는다. 2026-12-04 RAG·문서 검색 묶음의 orama(한글을 버리는 기본 토크나이저와 두 글자 토크나이저), leann·lightrag(임베딩과 엔티티 이름), PDF 파서(줄바꿈 공백, 스캔본 OCR), 같은 코퍼스의 FTS5 trigram·unicode61·bge-m3 비교(vectorless-search)도 있다.
 aliases: ["한국어 검색", "Korean search", "한글 검색", "한국어 질의", "CJK 검색", "조사", "한국어 임베딩", "띄어쓰기 토큰", "앞부분 일치", "prefix match", "부분 문자열 검색", "형태소 분석", "cppjieba", "make install-cjk-fts"]
 metadata:
   type: concept
@@ -10,7 +10,7 @@ metadata:
   tags: [로컬 검색, AI]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-thinkrail, 2026-12-04-ui-ux-pro-max, 2026-12-04-taste-skill, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-deja-vu, 2026-12-04-ai-memory, 2026-12-04-engram, 2026-12-04-mem0, 2026-12-04-hindsight, 2026-12-04-cognee, 2026-12-04-graphiti, 2026-12-04-openviking]
+  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-thinkrail, 2026-12-04-ui-ux-pro-max, 2026-12-04-taste-skill, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-deja-vu, 2026-12-04-ai-memory, 2026-12-04-engram, 2026-12-04-mem0, 2026-12-04-hindsight, 2026-12-04-cognee, 2026-12-04-graphiti, 2026-12-04-openviking, 2026-12-04-orama, 2026-12-04-leann, 2026-12-04-lightrag, 2026-12-04-pdf-parsers, 2026-12-04-vectorless-search]
 ---
 
 ## Current picture
@@ -129,6 +129,37 @@ metadata:
 - [[openviking]]은 문서에 따르면 밀집 벡터만 쓰고 BM25 대체가 없다. 낱말 일치는 `ov grep`으로 따로 찾는다. [source: 2026-12-04-openviking | as-of: 2026-12-04]
 - [[openviking]]의 폴더 요약은 원문 언어를 따라 한국어 문서는 한국어로 쓰였다(로컬 qwen3:8b, 1회). [source: 2026-12-04-openviking | as-of: 2026-12-04]
 
+## orama
+
+- 브라우저 검색 라이브러리 [[orama]]의 기본 토크나이저(`english`)는 한글을 구분자로 버려 한국어 질의 16개가 모두 0건이었다. 오류나 경고가 없다. [source: 2026-12-04-orama | as-of: 2026-12-04]
+- [[orama]] 레포의 실험용 `korean` 토크나이저는 `Intl.Segmenter('ko')`로 낱말만 자른다(형태소 분석 아님, npm 3.1.18에는 없음). 앞부분 일치 덕에 '스킬'이 '스킬을'을 찾았고(51건, 부분 문자열과 같음), 낱말 뒷부분 '라우저'는 0건이었다. 소문자화가 없어 `mcp` 4건·`MCP` 36건이었다. [source: 2026-12-04-orama | as-of: 2026-12-04]
+- [[orama]]에 한글을 겹치는 두 글자로 자르는 토크나이저를 직접 넣고 `threshold: 0`을 주면 한국어 질의 16개 중 14개가 부분 문자열 검색과 건수까지 같았다('라우저' 23건). 글자 조각 색인이 조사·부분 낱말에 덜 걸린다는 메모리 묶음 결과와 같은 방향이다. [source: 2026-12-04-orama | as-of: 2026-12-04]
+- 조사를 붙인 질의 '스킬을'은 [[orama]] 세 방식 모두 '스킬을'이라고 적힌 10편만 찾았다. 낱말 단위 토크나이저에 `tolerance: 1`을 주면 '텔레메트리가'가 2건에서 25건이 돼 한 글자 조사를 오타처럼 흡수했다. [source: 2026-12-04-orama | as-of: 2026-12-04]
+- [[orama]] 임베딩 플러그인의 Universal Sentence Encoder는 한글만 든 질의 둘('브라우저 자동화', '토큰 아끼기')을 코사인 1의 같은 벡터로 만들었다. 영어 전용 임베딩은 한국어에서 못 쓴다는 사례가 하나 더 늘었다. [source: 2026-12-04-orama | as-of: 2026-12-04]
+
+## leann
+
+- [[leann]]의 기본 임베딩 `all-MiniLM-L6-v2`는 Fieldbook 위키에서 한국어 질문 6개 중 5위 안 3개·1위 0개, 합성 문서에서는 한국어가 낀 질문 7개를 모두 놓쳤다. `intfloat/multilingual-e5-small`로 바꾸면 위키 한국어 6개 중 4개가 5위 안에 들었다(1회). [source: 2026-12-04-leann | as-of: 2026-12-04]
+- [[leann]]에서 Ollama `bge-m3`는 전수 비교로 합성 질문 10개 중 8개를 맞혔지만, 다시 계산하는 색인에서는 질문당 27~72초가 걸려 쓰기 어려웠다(조각 2,664개). [source: 2026-12-04-leann | as-of: 2026-12-04]
+
+## lightrag
+
+- [[lightrag]](qwen3:8b 추출, `SUMMARY_LANGUAGE=Korean`, 1회): 엔티티 설명은 한국어로 써졌지만 이름이 글자 그대로 같아야 합쳐져서 `민지`/`Minji`, `결제 어댑터`/`payment adapter`, `토스페이먼츠 sdk`/`toss payments sdk`가 따로 섰다. 조사가 붙은 검색어 예시 `장바구니가`, `접근성은`, 용언 `갱신했다`가 엔티티가 됐다. [source: 2026-12-04-lightrag | as-of: 2026-12-04]
+- [[lightrag]]의 임베딩은 `bge-m3`(1024차원, README가 로컬용으로 권함)를 썼다. 한국어 검색 순위는 따로 재지 않았다. [source: 2026-12-04-lightrag | as-of: 2026-12-04]
+
+## PDF parsers
+
+- PDF 파서 단계에서 한국어 낱말이 갈라진다: 한국어는 낱말 중간에서 줄이 바뀌는데 [[docling]]과 [[opendataloader-pdf]]는 줄을 이을 때 공백을 넣어 "쓸 수 있습니다"가 "쓸 수 있습 니다"가 됐다(줄바꿈이 낱말을 가른 11곳 중 11곳). [[markitdown]]은 공백 대신 문단을 갈랐다. 키워드 검색에서 "있습니다"로 안 걸리는 문장이 생긴다. [source: 2026-12-04-pdf-parsers | as-of: 2026-12-04]
+- 한국어 스캔본 OCR: [[docling]] 기본 엔진 RapidOCR은 언어 기본값이 `ch`라 4.9%만 맞았고, EasyOCR `ko,en`으로 71.4%("벼룩시장"→"벼륙시장", 첫 문단 누락)였다(기준 185자, 1회). [source: 2026-12-04-pdf-parsers | as-of: 2026-12-04]
+
+## vectorless-search
+
+- 한국어 위키 526개 문서에서 조사 붙은 한국어 질문 3개는 FTS5 trigram·unicode61·`bge-m3` 모두 상위 3개 안에 3개를 넣었고 `rg`는 2개였다(질문 문장을 띄어쓰기로 잘라 OR, 1회). [[vectorless-search]] [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
+- 바꿔 말한 한국어 질문 3개는 `bge-m3` 2개, unicode61 1개, `rg` 1개, trigram 0개였다(1회). [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
+- 이 측정에서는 FTS5 trigram(6/12)이 unicode61(7/12)보다 하나 적었다. (추정) 질문을 문장째 넣어 흔한 말끝 토막이 순위를 흐린 것으로 보이며, 조사 뗀 명사 질의로는 재지 않았다. trigram 색인은 48.5MB로 unicode61 23.5MB의 두 배였다. [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
+- 영어로 한국어 문서를 묻는 3문항은 `bge-m3` 2개, `rg` 1개, FTS5 둘 다 0개였다(1회). [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
+- 에이전트 검색(`claude -p`, Grep·Glob·Read)은 한국어 바꿔 말하기를 `(다운로드|내려받|download).{0,40}(분|min)` 같은 패턴으로 풀어 5문항 모두 1위로 찾았다(1회). [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
+
 ## Workarounds
 
 - `intent:`/`lex: 그리드 스크롤`/`vec: 행이 많으면 표 스크롤이 끊기는 문제`처럼 질의를 직접 나눠 쓰면 정답이 0.99로 1위가 됐다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
@@ -162,3 +193,4 @@ metadata:
 - [[agent-memory]] — 세션 기록을 찾는 도구 비교.
 - [[thinkrail]] — 단어 기반 `spec_search`(BM25F, 비ASCII 어간 처리 없음, 문서).
 - [[mem0]], [[hindsight]], [[cognee]], [[graphiti]], [[openviking]] — 메모리 플랫폼의 한국어 저장 언어·임베딩·BM25 결과(로컬 qwen3:8b, 1회씩).
+- [[orama]], [[leann]], [[lightrag]], [[docling]], [[opendataloader-pdf]], [[markitdown]], [[vectorless-search]] — 2026-12-04 RAG·문서 검색 묶음의 한국어 결과(한글을 버리는 기본 토크나이저, 영어 전용 기본 임베딩, 한영 표기가 따로 서는 엔티티, 줄바꿈에서 갈라지는 낱말과 스캔본 OCR, 같은 코퍼스의 FTS5·벡터 비교).

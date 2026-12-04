@@ -37,7 +37,7 @@ metadata:
 - (판정) 한국어 검색은 Fieldbook에서 본 세션 도구 중 가장 잘 통했다: 질의 16개 모두 찾았고 [[agentsview]] FTS는 9개에서 놓쳤다. `부분 환불`처럼 띄어 쓴 질의도 두 낱말이 있는 세션 2개를 찾았다(agentsview는 FTS·부분 문자열 모두 0건). 다만 의미 검색이 아니라 오타·바꿔 말하기에는 약하다([[korean-search]])(1회). [source: 2026-12-04-deja-vu | as-of: 2026-12-04]
 - (판정) 비밀값 처리 방식이 [[agentsview]]와 다르다: deja는 색인할 때 값을 빼고(열 가지 중 아홉), agentsview는 원문을 저장해 값으로 검색이 되고 내보낼 때 가린다(`--password=` 플래그는 내보내기에 그대로). 둘 다 문장 속 비밀번호는 못 가린다(1회). [source: 2026-12-04-deja-vu | as-of: 2026-12-04] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - (판정) 자리([[agent-memory]]): agentsview가 사람이 세션을 다시 보는 화면·비용 집계라면 deja-vu는 에이전트가 다시 읽는 통로다. 비용·세션 헬스는 agentsview에만 있어 대체가 아니라 보완이다. 훅으로 기록하는 [[agentmemory]](975MB, 상주 서버)보다 훨씬 가볍다. [source: 2026-12-04-deja-vu | as-of: 2026-12-04]
-- (판정) install_risk medium: `install --auto`가 여러 에이전트의 사용자 설정·훅·지침 파일을 쓴다(사용자가 고른 명령이지만 범위가 넓다), 평문 색인, 기본값의 하루 한 번 버전 확인, `deja view` HTML에 절대 경로 포함. 낮추는 법: 바이너리만 쓰기, `deja install claude-code`처럼 대상 지정, `--no-guidance`, `DEJA_OFFLINE=1`, 공유 전 view 페이지 확인. 순위는 [[cautions-medium-2]] 189·190번, [[cautions-low-2]] 432~434번. [source: 2026-12-04-deja-vu | as-of: 2026-12-04]
+- (판정) install_risk medium: `install --auto`가 여러 에이전트의 사용자 설정·훅·지침 파일을 쓴다(사용자가 고른 명령이지만 범위가 넓다), 평문 색인, 기본값의 하루 한 번 버전 확인, `deja view` HTML에 절대 경로 포함. 낮추는 법: 바이너리만 쓰기, `deja install claude-code`처럼 대상 지정, `--no-guidance`, `DEJA_OFFLINE=1`, 공유 전 view 페이지 확인. 순위는 [[cautions-medium-2]] 189·190번, [[cautions-low-2]] 446~448번. [source: 2026-12-04-deja-vu | as-of: 2026-12-04]
 - (판정) MCP 비용이 작다: 도구 하나(`deja`, 모드 8개), `tools/list` JSON 2,340자. README의 "477토큰"은 직접 세지 않았다. [source: 2026-12-04-deja-vu | as-of: 2026-12-04]
 
 ## What it is

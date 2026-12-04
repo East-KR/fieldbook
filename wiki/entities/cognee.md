@@ -39,7 +39,7 @@ metadata:
 - (판정) "키 없이 된다"는 구절 검색까지만 믿는다: 키 없는 `recall`은 답이 아니라 질문·구절·엔티티를 묶은 프롬프트를 돌려주고, `-t CHUNKS -k 1`에서 한국어 질문에 한국어 문서가 1위였다(1회). 그 용도면 [[qmd]]가 훨씬 가볍다. [source: 2026-12-04-cognee | as-of: 2026-12-04]
 - (판정) 새 LLM을 붙이면 `Success`를 믿지 말고 그래프를 꺼내 확인한다: `qwen3:8b` 기본 설정에서 세 문서 중 둘이 엔티티 없이 통과했다(1회). [source: 2026-12-04-cognee | as-of: 2026-12-04]
 - (판정) 코딩 에이전트 세션 기억으로는 과하다: 가상환경 1.9GB에 모델 1.4GB이고, 플러그인은 서버와 관찰자 프로세스를 띄운다(코드 확인). 가벼운 대안은 [[engram]], [[deja-vu]]. 관계 그래프 계열의 다른 선택은 [[graphiti]]. [source: 2026-12-04-cognee | as-of: 2026-12-04]
-- (판정) install_risk medium: 텔레메트리 기본 켜짐(끌 수 있음), HOME에 모델 캐시 1.4GB와 onnxruntime `deviceid`, UI 런처가 소스 zip을 받고 `npm install` 뒤 브라우저를 연다. 순위는 [[cautions-medium-2]] 201·209·213·214·215번, [[cautions-low-2]] 447·448·449번. [source: 2026-12-04-cognee | as-of: 2026-12-04]
+- (판정) install_risk medium: 텔레메트리 기본 켜짐(끌 수 있음), HOME에 모델 캐시 1.4GB와 onnxruntime `deviceid`, UI 런처가 소스 zip을 받고 `npm install` 뒤 브라우저를 연다. 순위는 [[cautions-medium-2]] 201·209·213·214·215번, [[cautions-low-2]] 461·462·463번. [source: 2026-12-04-cognee | as-of: 2026-12-04]
 
 ## What it is
 

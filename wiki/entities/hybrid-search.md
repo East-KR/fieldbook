@@ -1,6 +1,6 @@
 ---
 name: hybrid-search
-description: 하이브리드 검색. 키워드(BM25) 결과와 벡터(의미) 결과를 합쳐(RRF 등) 순위를 매기는 검색 방식. qmd, modern-web-guidance, agentmemory(BM25 + 벡터 + 그래프 매칭)와 2026-12-04 메모리 묶음의 claude-mem(FTS5 + Chroma), mempalace(코사인 + BM25), ai-memory(FTS5·엔티티·그래프·벡터 RRF), 메모리 플랫폼 묶음의 hindsight(검색기 넷 RRF + 재정렬, trace), graphiti(BM25 + 코사인 RRF), cognee(`HYBRID_COMPLETION`), mem0(RRF가 아닌 가산식)가 이 방식을 어떻게 쓰는지, 키워드·벡터·하이브리드 중 무엇을 고를지, 질의 확장이 왜 빗나가는지 볼 때 읽는다.
+description: 하이브리드 검색. 키워드(BM25) 결과와 벡터(의미) 결과를 합쳐(RRF 등) 순위를 매기는 검색 방식. qmd, modern-web-guidance, agentmemory(BM25 + 벡터 + 그래프 매칭)와 2026-12-04 메모리 묶음의 claude-mem(FTS5 + Chroma), mempalace(코사인 + BM25), ai-memory(FTS5·엔티티·그래프·벡터 RRF), 메모리 플랫폼 묶음의 hindsight(검색기 넷 RRF + 재정렬, trace), graphiti(BM25 + 코사인 RRF), cognee(`HYBRID_COMPLETION`), mem0(RRF가 아닌 가산식)가 이 방식을 어떻게 쓰는지, 키워드·벡터·하이브리드 중 무엇을 고를지, 질의 확장이 왜 빗나가는지 볼 때 읽는다. 2026-12-04 RAG·문서 검색 묶음의 orama(브라우저 하이브리드), leann(`vector_weight`), lightrag(그래프 모드 이름 "hybrid")와 같은 코퍼스에서 rg·FTS5·bge-m3·RRF를 잰 비교(vectorless-search)도 있다.
 aliases: ["하이브리드 검색", "hybrid search", "BM25", "FTS5", "RRF", "Reciprocal Rank Fusion", "벡터 검색", "vector search", "의미 검색", "semantic search", "재정렬", "rerank", "reranker", "질의 확장", "query expansion", "구조화 질의", "lex:", "vec:", "hyde:", "그래프 매칭", "동의어 확장", "compact 검색", "memory_smart_search"]
 metadata:
   type: concept
@@ -10,7 +10,7 @@ metadata:
   tags: [로컬 검색, AI]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-ai-memory, 2026-12-04-mem0, 2026-12-04-hindsight, 2026-12-04-cognee, 2026-12-04-graphiti]
+  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-ai-memory, 2026-12-04-mem0, 2026-12-04-hindsight, 2026-12-04-cognee, 2026-12-04-graphiti, 2026-12-04-orama, 2026-12-04-leann, 2026-12-04-lightrag, 2026-12-04-vectorless-search]
 ---
 
 ## Current picture
@@ -69,6 +69,23 @@ metadata:
 - [[cognee]]의 `recall`은 검색 방식을 LLM 없이 규칙으로 고르고 기본이 `HYBRID_COMPLETION`이다: 관련 구절, 관련 엔티티, 관련 사실을 구역으로 묶은 맥락을 만들고 LLM이 있으면 답을, 없으면 그 프롬프트를 돌려준다. `cognee-cli demo`는 그래프·벡터를 쓰지 않는 `CHUNKS_LEXICAL`(BM25)이다. [source: 2026-12-04-cognee | as-of: 2026-12-04]
 - [[graphiti]]의 기본 검색 `EDGE_HYBRID_SEARCH_RRF`는 사실(간선)에 대해 BM25와 코사인 유사도를 RRF로 섞고 LLM을 거치지 않는다. 사실 7개 그래프에서 21~56ms였다(1회). 유효 기간으로 거르는 것은 순위가 아니라 `SearchFilters`의 몫이다. [source: 2026-12-04-graphiti | as-of: 2026-12-04]
 
+## RAG and document search tools
+
+- [[orama]]는 브라우저 안에서 BM25와 벡터를 섞는 `mode: 'hybrid'`를 준다. 임베딩은 직접 넣거나 `@orama/plugin-embeddings`(TensorFlow.js + Universal Sentence Encoder, 512차원, 키 없음)로 만든다. [source: 2026-12-04-orama | as-of: 2026-12-04]
+- [[orama]] 하이브리드에서 한국어 질의 '브라우저 자동화'는 낱말이 맞은 글 1편이 0.905로 1위였고 나머지 92편이 0.50 언저리로 전부 따라 나왔다(유사도 문턱 0.3). 벡터 쪽이 한글을 구분하지 못해서다. [source: 2026-12-04-orama | as-of: 2026-12-04]
+- [[orama]] 벡터 검색의 기본 유사도 문턱은 0.8인데 영어 질의 5개의 최고 점수가 0.3대라 그대로 두면 모두 0건이었다. [source: 2026-12-04-orama | as-of: 2026-12-04]
+- [[orama]] 임베딩 플러그인 npm 3.1.18은 훅이 ES5로 컴파일돼 Orama가 기다리지 않아 벡터 검색이 `TypeError`로 끝났다. 훅을 async 함수로 감싸고 `@tensorflow/tfjs@3.21.0`을 써야 돌았다. [source: 2026-12-04-orama | as-of: 2026-12-04]
+- [[leann]]은 색인마다 SQLite FTS5 BM25 색인을 함께 만들고 `vector_weight`로 섞는다. 다만 벡터 점수(0~1)와 BM25 점수(10 이상)를 눈금을 맞추지 않고 더해서 `vector_weight=0.5`의 정답 표가 BM25와 같았다. CLI `search`에는 이 옵션이 없다(1회). [source: 2026-12-04-leann | as-of: 2026-12-04]
+- [[leann]]에서 식별자 `ERR_GRID_4012`·`LadybugAdapter`는 벡터 검색이 놓치고 BM25가 1위로 찾았다(1회). [source: 2026-12-04-leann | as-of: 2026-12-04]
+- [[lightrag]]의 "hybrid"는 BM25 + 벡터가 아니라 그래프의 local(엔티티) + global(관계) 검색을 합친 모드 이름이다. 조각 벡터까지 더한 것은 `mix`(기본값). 키워드(BM25) 검색 단계는 기본 구성에 없다. [source: 2026-12-04-lightrag | as-of: 2026-12-04]
+- 같은 색인에서 모드만 바꿔 물은 결과(질문 3개, 로컬 qwen3:8b, 1회씩): 조각 벡터만 쓰는 `naive`가 가장 정확·빨랐고(평균 37.1초), `mix` 63.0초, `hybrid` 75.3초. 검색 방식을 더한다고 답이 나아지지 않은 사례. [source: 2026-12-04-lightrag | as-of: 2026-12-04]
+
+## Same-corpus measurement
+
+- 같은 코퍼스(Fieldbook wiki 사본 526개 문서, 6,019조각)에 질문 12개를 1회 던진 결과, 상위 3개 적중은 `rg` 7, FTS5 trigram 6, FTS5 unicode61 7, `bge-m3` 벡터 9, RRF(trigram + bge-m3, k=60) 10이었다. 자세한 것은 [[vectorless-search]]. [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
+- 식별자 3문항은 키워드 방식이 모두 1위였고 벡터는 식별자에 한국어 한마디를 붙인 질문에서 9위였다. 바꿔 말한 질문과 영어 질문 6개에서는 벡터 4개, 키워드 0~2개였다. RRF는 두 쪽을 모두 살려 10개였다(1회). [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
+- 색인 비용 차이(1회): FTS5 0.2~1.1초·23.5~48.5MB 대 bge-m3 411.6초·24.7MB(공유 Ollama). 질의는 FTS5 7~8ms 대 bge-m3 136.7ms. [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
+
 ## Choosing a mode
 
 - [[qmd]]는 키워드 검색만 먼저 시작하고, 쓸 만하면 `qmd pull && qmd embed`로 모델을 받아 의미 검색을 켜는 순서를 권한다. 키워드 검색에는 모델이 필요 없다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
@@ -87,3 +104,5 @@ metadata:
 - [[agentsview]] — 시맨틱·하이브리드 모드가 있지만 기본 꺼짐.
 - [[claude-mem]], [[mempalace]], [[ai-memory]] — 키워드와 벡터를 합치는 2026-12-04 메모리 도구.
 - [[mem0]], [[hindsight]], [[cognee]], [[graphiti]] — 메모리 플랫폼의 결합 방식(가산식, 검색기 넷 RRF, `HYBRID_COMPLETION`, `EDGE_HYBRID_SEARCH_RRF`).
+- [[vectorless-search]] — 벡터 없이 찾는 네 방식과 벡터·하이브리드를 같은 문서로 잰 개념 노드.
+- [[orama]], [[leann]], [[lightrag]] — 2026-12-04 RAG·문서 검색 묶음의 결합 방식(브라우저 안 `mode: 'hybrid'`, 눈금을 맞추지 않은 `vector_weight`, 그래프 local + global을 뜻하는 "hybrid").

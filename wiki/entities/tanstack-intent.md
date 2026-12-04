@@ -35,8 +35,8 @@ metadata:
 - (판정) 소비 쪽 Intent 설정(허용 목록, AGENTS.md 블록, 훅)은 선택 사항으로 본다. Table v9 과제에서 설정 세션과 설정 없는 세션이 같은 스킬을 읽고 import 목록까지 거의 같은 코드를 냈다. 이득은 "패키지 안에 스킬이 있다"에서 나왔다. [source: 2026-12-04-tanstack-intent | as-of: 2026-12-04]
 - (판정) 스킬 자체의 효과는 정답 여부가 아니라 비용이었다: 스킬 폴더를 지운 세션도 타입 정의를 읽어 맞혔지만 첫 편집까지 45초쯤, 그때 맥락 11k~20k 토큰 더 썼다(각 1회). [source: 2026-12-04-tanstack-intent | as-of: 2026-12-04]
 - (판정) 레포에서 복사하는 스킬과 달리 버전이 설치된 패키지에 묶인다. [[antfu-skills]]의 스킬 팩은 upstream 기본 브랜치를 따라가 도구 버전과 어긋났고, [[shadcn-skills]]는 실행 때 CLI로 현재 상태를 받아 같은 문제를 푼다. [source: 2026-12-04-tanstack-intent | as-of: 2026-12-04]
-- (판정) install_risk low: 설치·쓰기가 프로젝트 안에서 끝나고(`.claude/settings.json`, `.intent/hooks/`, `AGENTS.md`, `package.json`), 텔레메트리 코드가 없으며, 네트워크는 `maintainer stale`의 npm 레지스트리 조회뿐이다. 사용자 범위 훅은 `--scope user`를 줄 때만 쓴다. 다만 허용 목록 없는 기본값과 내용 변경 무알림은 [[cautions-medium-2]] 154번, 막지 않는 편집 게이트는 [[cautions-low-2]] 368번이다. [source: 2026-12-04-tanstack-intent | as-of: 2026-12-04]
-- (판정) 편집을 막는 장치로는 쓰지 않는다: 0.5.7 게이트는 SessionStart 카탈로그를 검사로 기록해 보통 세션에서 아무것도 막지 않고, Bash 편집과 heredoc 글자를 거르지 못한다([[cautions-low-2]] 368번). [source: 2026-12-04-tanstack-intent | as-of: 2026-12-04]
+- (판정) install_risk low: 설치·쓰기가 프로젝트 안에서 끝나고(`.claude/settings.json`, `.intent/hooks/`, `AGENTS.md`, `package.json`), 텔레메트리 코드가 없으며, 네트워크는 `maintainer stale`의 npm 레지스트리 조회뿐이다. 사용자 범위 훅은 `--scope user`를 줄 때만 쓴다. 다만 허용 목록 없는 기본값과 내용 변경 무알림은 [[cautions-medium-2]] 154번, 막지 않는 편집 게이트는 [[cautions-low-2]] 382번이다. [source: 2026-12-04-tanstack-intent | as-of: 2026-12-04]
+- (판정) 편집을 막는 장치로는 쓰지 않는다: 0.5.7 게이트는 SessionStart 카탈로그를 검사로 기록해 보통 세션에서 아무것도 막지 않고, Bash 편집과 heredoc 글자를 거르지 못한다([[cautions-low-2]] 382번). [source: 2026-12-04-tanstack-intent | as-of: 2026-12-04]
 
 ## What it is
 

@@ -1,6 +1,6 @@
 ---
 name: embeddings
-description: 임베딩. 문장을 벡터로 바꿔 뜻으로 검색하게 하는 모델과 그 결과 벡터. qmd의 기본·한국어 임베딩 모델과 크기, chunk 설정, 모델 교체 때 재임베딩, modern-web-guidance의 미리 계산한 벡터, 메모리 도구의 임베딩 교체 결과(mem0의 `nomic-embed-text` 대 `bge-m3` 등)를 볼 때 읽는다.
+description: 임베딩. 문장을 벡터로 바꿔 뜻으로 검색하게 하는 모델과 그 결과 벡터. qmd의 기본·한국어 임베딩 모델과 크기, chunk 설정, 모델 교체 때 재임베딩, modern-web-guidance의 미리 계산한 벡터, 메모리 도구의 임베딩 교체 결과(mem0의 `nomic-embed-text` 대 `bge-m3` 등)를 볼 때 읽는다. 임베딩을 저장하지 않는 색인(leann)의 저장 기준값·절감률과 bge-m3 색인 시간·적중(vectorless-search)도 있다.
 aliases: ["임베딩", "embedding", "embeddings", "벡터", "임베딩 모델", "embeddinggemma-300M", "Qwen3-Embedding-0.6B", "chunk", "Gemini 임베딩", "qmd embed", "nomic-embed-text", "bge-m3"]
 metadata:
   type: concept
@@ -10,7 +10,7 @@ metadata:
   tags: [로컬 검색, AI]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-04-mempalace, 2026-12-04-ai-memory, 2026-12-04-mem0, 2026-12-04-openviking, 2026-12-04-hindsight]
+  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-04-mempalace, 2026-12-04-ai-memory, 2026-12-04-mem0, 2026-12-04-openviking, 2026-12-04-hindsight, 2026-12-04-leann, 2026-12-04-vectorless-search]
 ---
 
 ## Current picture
@@ -47,6 +47,13 @@ metadata:
 - [[ai-memory]]: 임베딩은 서버 프로세스 안에서 돈다(문서: candle, 384차원). 기본 all-MiniLM-L6-v2는 87MB, multilingual-e5-small은 465MB이고, 모델을 바꾸면 저장된 벡터가 무시되고 시작 때 backfill이 다시 임베딩했다(15페이지 830ms). 바꿔 말한 한국어 질의 12개의 1위 적중은 FTS만 5, MiniLM 5, e5 7이었다(1회). [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
 - Ollama `nomic-embed-text`(274MB, 768차원)는 한국어 질의에서 뜻보다 글자를 따랐다: [[mem0]]의 영어 기억 23개와 한국어 문장 1개 가운데 한국어 문장이 한국어 질의 7개 모두에서 3위 안이었다(벡터만, 1회). `bge-m3`(1.2GB, 1024차원)는 같은 질의 7개 중 6개를 1위로 맞혔다. [source: 2026-12-04-mem0 | as-of: 2026-12-04]
 
+## RAG and vector index tools
+
+- [[leann]]은 임베딩을 저장하지 않고 검색 때 다시 계산한다. 절감률은 차원에 비례한다: 384차원에서 벡터 색인 −84.9%, 1024차원(bge-m3)에서 −93.8%(1회). [source: 2026-12-04-leann | as-of: 2026-12-04]
+- 임베딩 저장 비용의 기준값: 조각 67,223개 × 384차원 float32 = 103,254,656바이트, FAISS HNSW Flat(M=32)으로는 121,549,814바이트. 이 크기에서 numpy 전수 비교가 4.7ms였다(1회). [source: 2026-12-04-leann | as-of: 2026-12-04]
+- `bge-m3`(Ollama 0.32.5, 566.70M F16, 1,024차원)로 6,019조각(6,402,534자)을 임베딩하는 데 411.6초가 걸렸다(초당 15조각쯤, 배치 16, 다른 작업과 같이 쓰는 Ollama, Apple M5 Pro, 1회). 벡터 파일은 float32 `.npy` 24.7MB. [[vectorless-search]] [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
+- 같은 코퍼스에서 `bge-m3`는 12문항 중 상위 3개 9개·상위 1개 8개였고, 식별자에 한국어를 붙인 질문 하나에서 9위로 밀렸다(1회). [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
+
 ## Related
 
 - [[qmd]] — 로컬 GGUF 임베딩 모델을 받아 쓰는 검색 CLI.
@@ -54,3 +61,5 @@ metadata:
 - [[hybrid-search]] — 벡터 점수를 키워드 점수와 합치는 방식.
 - [[korean-search]] — 한국어용 임베딩 교체 결과.
 - [[mempalace]], [[ai-memory]] — 로컬 임베딩 모델을 고르는 메모리 도구(영어 전용 대 다국어).
+- [[leann]] — 임베딩을 저장하지 않고 검색 때 다시 계산하는 벡터 색인(저장 기준값과 절감률).
+- [[vectorless-search]] — 같은 코퍼스에서 `bge-m3` 벡터와 키워드 방식을 잰 비교.

@@ -39,7 +39,7 @@ metadata:
 - (판정) 내장 `local` 공급자는 모델 표에 `bge-small-zh-v1.5-f16` 하나뿐이라 다국어 GGUF를 끼울 수 없다(코드 확인). 다국어 임베딩은 Ollama나 OpenAI 호환 엔드포인트를 따로 둬야 한다. [source: 2026-12-04-openviking | as-of: 2026-12-04]
 - (판정) LLM 비용이 고정으로 든다: 메시지 4개짜리 세션 커밋에 프롬프트 11,735토큰이 들었다(1회). 요약 없이 원문을 쌓는 [[mempalace]]나 에이전트가 직접 적는 [[engram]]보다 저장 비용이 크다(같은 과제로 나란히 잰 것은 아님). [source: 2026-12-04-openviking | as-of: 2026-12-04]
 - (판정) 로컬 8B 모델 요약에는 원문에 없는 내용이 들어갔다("React 기반" 3회, "병합하지 않아요" → "무시하지 않습니다"). 요약은 길잡이로만 쓰고 사실은 L2로 확인한다(1회). [source: 2026-12-04-openviking | as-of: 2026-12-04]
-- (판정) install_risk medium: 서버 자체는 가짜 HOME과 작업 폴더 안에서 끝났고 텔레메트리 전송 주소를 코드에서 찾지 못했다. 다만 기본 인증이 `dev`(키 없음)이고, 에이전트 설치기는 홈의 에이전트 설정을 고치며 `npm install -g`를 한다(실행하지 않음). 순위는 [[cautions]] 33·34번, [[cautions-medium-2]] 206·212·217·219번, [[cautions-low-2]] 450·456·457번. [source: 2026-12-04-openviking | as-of: 2026-12-04]
+- (판정) install_risk medium: 서버 자체는 가짜 HOME과 작업 폴더 안에서 끝났고 텔레메트리 전송 주소를 코드에서 찾지 못했다. 다만 기본 인증이 `dev`(키 없음)이고, 에이전트 설치기는 홈의 에이전트 설정을 고치며 `npm install -g`를 한다(실행하지 않음). 순위는 [[cautions]] 33·34번, [[cautions-medium-2]] 206·212·217·219번, [[cautions-low-2]] 464·470·471번. [source: 2026-12-04-openviking | as-of: 2026-12-04]
 - (판정) 프로젝트가 내세우는 LoCoMo 80~83%·tau2-bench 수치는 Doubao 모델 기준 주장이고 재현하지 않았다. 로컬 qwen3:8b 결과와 섞지 않는다. [source: 2026-12-04-openviking | as-of: 2026-12-04]
 
 ## What it is

@@ -39,7 +39,7 @@ metadata:
 - (판정) 한국어 서비스라면 `infer=False`로 문장을 직접 넣고 임베더를 다국어(`bge-m3`)로 고르는 쪽이 현실적이다. BM25와 엔티티는 영어 spaCy 모델 전용이라 한국어 질의에서 BM25 점수가 모두 0.0이었다(1회). [source: 2026-12-04-mem0 | as-of: 2026-12-04]
 - (판정) 원문 없이 사실만 남기는 구조라 추출 오류를 되짚을 수 없다: "매주 화요일 오전 10시"가 3회 중 2회 `every Monday at 10:00 AM`로 저장됐다(로컬 qwen3:8b). 원문 조각을 그대로 넣는 [[mempalace]]에는 없는 위험이다. [source: 2026-12-04-mem0 | as-of: 2026-12-04]
 - (판정) 코딩 에이전트 세션 기억 용도로는 맞지 않는다: 라이브러리는 세션을 읽지 않고, Claude Code 플러그인은 플랫폼 API 키를 요구한다(README). 키 없이 세션을 찾으려면 [[mempalace]], [[deja-vu]]. [source: 2026-12-04-mem0 | as-of: 2026-12-04]
-- (판정) install_risk medium: 텔레메트리 기본 켜짐(끌 수 있음), 실행 중 spaCy 영어 모델과 Hugging Face BM25 모델 자동 다운로드, Qdrant 기본 경로 `/tmp/qdrant`, CLI의 클라우드 키 자동 생성(코드 확인). 순위는 [[cautions-medium-2]] 199·200·208번, [[cautions-low-2]] 445·446·458번. [source: 2026-12-04-mem0 | as-of: 2026-12-04]
+- (판정) install_risk medium: 텔레메트리 기본 켜짐(끌 수 있음), 실행 중 spaCy 영어 모델과 Hugging Face BM25 모델 자동 다운로드, Qdrant 기본 경로 `/tmp/qdrant`, CLI의 클라우드 키 자동 생성(코드 확인). 순위는 [[cautions-medium-2]] 199·200·208번, [[cautions-low-2]] 459·460·472번. [source: 2026-12-04-mem0 | as-of: 2026-12-04]
 - (판정) 비용: add마다 약 9천 입력 토큰이 고정으로 든다. 턴마다 부르면 대화보다 메모리가 비싸진다. search·update·delete는 LLM 0회(1회). [source: 2026-12-04-mem0 | as-of: 2026-12-04]
 
 ## What it is

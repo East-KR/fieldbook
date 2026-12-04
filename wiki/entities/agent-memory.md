@@ -1,6 +1,6 @@
 ---
 name: agent-memory
-description: 에이전트 메모리(세션 기억). 코딩 에이전트의 세션 기록·결정·교훈을 세션과 에이전트를 넘어 다시 꺼내 쓰게 하는 저장소와 방식. 훅으로 자동 기록하는 서버(agentmemory), 에이전트가 남긴 세션 파일을 색인하는 뷰어(agentsview), 작업 메모를 문서 검색으로 대신하는 방식(qmd), 지난 실패를 지침 파일에 쓰는 명령(headroom learn), 문서 묶음을 한 번 증류한 읽기 전용 위키(knowledge-wiki), 지금 작업의 상태를 파일로 들고 다니며 훅으로 다시 넣는 계획 스킬(planning-with-files), 그리고 2026-12-04 메모리 묶음 여섯(훅 + LLM 관찰자가 요약해 쌓는 플러그인 claude-mem, 요약 없이 원문 조각을 벡터로 넣는 mempalace, 이미 남은 세션 기록을 색인해 에이전트에 건네는 deja-vu, 마크다운 위키와 한 번만 넘기는 인수인계 ai-memory, 다음 할 일의 의존성 그래프 beads, 에이전트가 MCP 도구로 직접 적는 저장소 engram), 앱·에이전트 코드에 붙이는 메모리 플랫폼 여섯(LLM으로 사실을 뽑는 mem0, retain/recall/reflect 서버 hindsight, 그래프 + 벡터 cognee, 시간 지식 그래프 graphiti, 요약 계층이 붙은 가상 폴더 openviking, 스스로 고치는 메모리 블록 letta, 로컬 qwen3:8b로 1회씩)을 비교하고, 무엇을 고를지와 세션 기록에 남는 민감한 내용을 볼 때 읽는다.
+description: 에이전트 메모리(세션 기억). 코딩 에이전트의 세션 기록·결정·교훈을 세션과 에이전트를 넘어 다시 꺼내 쓰게 하는 저장소와 방식. 훅으로 자동 기록하는 서버(agentmemory), 에이전트가 남긴 세션 파일을 색인하는 뷰어(agentsview), 작업 메모를 문서 검색으로 대신하는 방식(qmd), 지난 실패를 지침 파일에 쓰는 명령(headroom learn), 문서 묶음을 한 번 증류한 읽기 전용 위키(knowledge-wiki), 지금 작업의 상태를 파일로 들고 다니며 훅으로 다시 넣는 계획 스킬(planning-with-files), 그리고 2026-12-04 메모리 묶음 여섯(훅 + LLM 관찰자가 요약해 쌓는 플러그인 claude-mem, 요약 없이 원문 조각을 벡터로 넣는 mempalace, 이미 남은 세션 기록을 색인해 에이전트에 건네는 deja-vu, 마크다운 위키와 한 번만 넘기는 인수인계 ai-memory, 다음 할 일의 의존성 그래프 beads, 에이전트가 MCP 도구로 직접 적는 저장소 engram), 앱·에이전트 코드에 붙이는 메모리 플랫폼 여섯(LLM으로 사실을 뽑는 mem0, retain/recall/reflect 서버 hindsight, 그래프 + 벡터 cognee, 시간 지식 그래프 graphiti, 요약 계층이 붙은 가상 폴더 openviking, 스스로 고치는 메모리 블록 letta, 로컬 qwen3:8b로 1회씩)을 비교하고, 무엇을 고를지와 세션 기록에 남는 민감한 내용을 볼 때 읽는다. 메모리 벤치마크(LoCoMo, LongMemEval) 점수 읽는 법은 memory-benchmarks, 색인 없는 검색과 FTS·벡터 비교는 vectorless-search에 있다.
 aliases: ["에이전트 메모리", "agent memory", "세션 기억", "세션 메모리", "에이전트 기억", "세션을 넘는 기억 저장소", "cross-session memory", "memory_recall", "agentsview mcp --profile memory", "import-jsonl", "메모리 도구 비교", "관찰자 LLM", "원문 저장 메모리", "명시 저장 메모리", "메모리 플랫폼", "memory platform", "장기 기억 계층"]
 metadata:
   type: concept
@@ -10,7 +10,7 @@ metadata:
   tags: [AI, 에이전트 메모리, Claude Code, Codex, 로컬 검색]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-qmd, 2026-12-01-headroom, 2026-12-01-thinkrail, 2026-12-02-knowledge-wiki, 2026-12-04-planning-with-files, 2026-12-04-context-engineering-skills, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-deja-vu, 2026-12-04-ai-memory, 2026-12-04-beads, 2026-12-04-engram, 2026-12-04-mem0, 2026-12-04-hindsight, 2026-12-04-cognee, 2026-12-04-graphiti, 2026-12-04-openviking, 2026-12-04-letta]
+  sources: [2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-qmd, 2026-12-01-headroom, 2026-12-01-thinkrail, 2026-12-02-knowledge-wiki, 2026-12-04-planning-with-files, 2026-12-04-context-engineering-skills, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-deja-vu, 2026-12-04-ai-memory, 2026-12-04-beads, 2026-12-04-engram, 2026-12-04-mem0, 2026-12-04-hindsight, 2026-12-04-cognee, 2026-12-04-graphiti, 2026-12-04-openviking, 2026-12-04-letta, 2026-12-04-memory-benchmarks, 2026-12-04-lightrag, 2026-12-04-vectorless-search, 2026-12-04-pageindex]
 ---
 
 ## Current picture
@@ -23,7 +23,7 @@ metadata:
 - 인수인계 위키: [[ai-memory]]는 훅 기록을 git으로 관리되는 마크다운 위키에 쌓고, 세션이 끝나면 생기는 인수인계(handoff)를 다음 세션 시작 훅 하나에게만 돌려준다. 합성 훅에서 Claude Code가 남긴 handoff를 Codex 세션 시작이 1,417바이트로 받았고 그다음 세션은 `{}`만 받았다(1회). LLM 없는 자동 handoff는 마지막 프롬프트 인용 수준이었다. [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
 - 작업 그래프: [[beads]]는 지난 일을 기억하지 않고 다음 할 일을 의존성 그래프 이슈로 프로젝트의 임베디드 Dolt DB(`.beads/`)에 적는다. `bd ready` → `--claim` → `bd close` 루프와 키-값 메모 `bd remember`가 전부이고 검색·임베딩·LLM·상주 서버가 없다. 이슈 5개 실험에서 ready 3·blocked 2로 갈렸고 두 번째 클레임은 exit 1로 거절됐다(1회). [source: 2026-12-04-beads | as-of: 2026-12-04]
 - 명시 저장 기준선: [[engram]]은 훅 자동 기록이 아니라 에이전트가 `mem_save`·`mem_session_summary` 같은 MCP 도구로 고른 것만 `~/.engram/engram.db`(SQLite FTS5 trigram)에 적는다. LLM·임베딩·모델 다운로드가 없고 MCP만 쓰면 상주 서버도 없다. v3.7.2 바이너리(21MB)를 가짜 HOME에서 스크립트로 몰아 저장 12~14ms, 검색 11~20ms를 봤고 실제 에이전트에는 붙이지 않았다(1회). [source: 2026-12-04-engram | as-of: 2026-12-04]
-- 여섯의 주의점은 기본값에 몰려 있다: claude-mem은 도구 입출력 원문이 관찰자 모델로 가고 가리기가 기본 off, mempalace는 비밀값을 가리지 않고, engram 플러그인 훅은 프롬프트 원문을 저장하며, beads `bd init`과 deja-vu `install --auto`·ai-memory `setup`은 에이전트 설정을 쓴다. 순위는 [[cautions]] 28·29번, [[cautions-medium-2]] 183~198번, [[cautions-low-2]] 426~444번. [source: 2026-12-04-claude-mem | as-of: 2026-12-04] [source: 2026-12-04-mempalace | as-of: 2026-12-04] [source: 2026-12-04-deja-vu | as-of: 2026-12-04] [source: 2026-12-04-ai-memory | as-of: 2026-12-04] [source: 2026-12-04-beads | as-of: 2026-12-04] [source: 2026-12-04-engram | as-of: 2026-12-04]
+- 여섯의 주의점은 기본값에 몰려 있다: claude-mem은 도구 입출력 원문이 관찰자 모델로 가고 가리기가 기본 off, mempalace는 비밀값을 가리지 않고, engram 플러그인 훅은 프롬프트 원문을 저장하며, beads `bd init`과 deja-vu `install --auto`·ai-memory `setup`은 에이전트 설정을 쓴다. 순위는 [[cautions]] 28·29번, [[cautions-medium-2]] 183~198번, [[cautions-low-2]] 440~458번. [source: 2026-12-04-claude-mem | as-of: 2026-12-04] [source: 2026-12-04-mempalace | as-of: 2026-12-04] [source: 2026-12-04-deja-vu | as-of: 2026-12-04] [source: 2026-12-04-ai-memory | as-of: 2026-12-04] [source: 2026-12-04-beads | as-of: 2026-12-04] [source: 2026-12-04-engram | as-of: 2026-12-04]
 - [[mem0]]는 코딩 에이전트 옆이 아니라 앱 코드 안에서 부르는 추출형 메모리 라이브러리다: add 1회에 LLM 1회로 사실 문장만 뽑아 임베디드 Qdrant에 쌓고 원문은 저장하지 않는다. 로컬 qwen3:8b로 add마다 입력 평균 9,059토큰, 14~46초가 들었다(1회). [source: 2026-12-04-mem0 | as-of: 2026-12-04]
 - 추출형의 위험을 [[mem0]]에서 봤다: 한국어 대화 3개의 기억 10개가 모두 영어로 저장됐고 "화요일"이 3회 중 2회 Monday가 됐다(qwen3:8b). 원문 저장형 [[mempalace]]에는 없는 종류의 손실이다. [source: 2026-12-04-mem0 | as-of: 2026-12-04]
 - [[hindsight]] LLM 호출: retain 1회당 추출 1회 + consolidation 1회, reflect 질문당 4회(입력 약 3만 2천 토큰), mental model 생성 5회, recall 0회. 대화 5개 + reflect 2회 + mental model 1개에 23회·입력 146,146토큰(로컬 qwen3:8b, 1회). 저장 1회에 호출 1회인 [[mem0]]보다 단계가 많다. [source: 2026-12-04-hindsight | as-of: 2026-12-04]
@@ -31,7 +31,7 @@ metadata:
 - 바뀌는 사실: [[graphiti]]는 새 사실이 옛 사실을 뒤집으면 지우지 않고 `invalid_at`을 닫는다. 한국어·영어 메모 4개에서 사실 7개 중 3개가 정확한 날짜로 무효가 됐고, 영어 메모가 한국어 사실을 닫았다(로컬 qwen3:8b, 1회). [source: 2026-12-04-graphiti | as-of: 2026-12-04]
 - 폴더 트리 + 요약 계층: [[openviking]]은 문서·기억·스킬을 `viking://` 가상 폴더 하나에 두고 폴더마다 LLM 요약 L0·L1을 붙인다. 기억은 세션 커밋 때 LLM이 뽑아 마크다운 파일로 쓰고 `memory_diff.json`으로 변경 이력을 남긴다. 메시지 4개 커밋에 12,109토큰(프롬프트 11,735)이 들었다(로컬 qwen3:8b, 합성 대화, 1회). [source: 2026-12-04-openviking | as-of: 2026-12-04]
 - 에이전트가 스스로 고치는 메모리: [[letta]](Letta Code)는 훅이 받아 적는 대신 에이전트가 메모리 폴더(MemFS, git 저장소) 루트의 마크다운 파일을 `Edit`으로 고치고 `git commit`한다. 루트 파일이 시스템 프롬프트의 블록(`<human>`, `<persona>`, `<memory>`)으로 들어가고, 하위 폴더는 색인 `MEMORY.md`만 보였다가 `Memory` 도구로 열린다. [source: 2026-12-04-letta | as-of: 2026-12-04]
-- 플랫폼 여섯의 주의점도 기본값에 몰려 있다: hindsight 서버는 `0.0.0.0`에 인증 없이 열리고, graphiti 참고 MCP 서버에는 인증이 없으며, letta 기본 권한 모드는 `unrestricted`이고, mem0·cognee·graphiti·letta는 텔레메트리가 기본 켜짐이다. 순위는 [[cautions]] 30~35번, [[cautions-medium-2]] 199~220번, [[cautions-low-2]] 445~458번. [source: 2026-12-04-mem0 | as-of: 2026-12-04] [source: 2026-12-04-hindsight | as-of: 2026-12-04] [source: 2026-12-04-cognee | as-of: 2026-12-04] [source: 2026-12-04-graphiti | as-of: 2026-12-04] [source: 2026-12-04-openviking | as-of: 2026-12-04] [source: 2026-12-04-letta | as-of: 2026-12-04]
+- 플랫폼 여섯의 주의점도 기본값에 몰려 있다: hindsight 서버는 `0.0.0.0`에 인증 없이 열리고, graphiti 참고 MCP 서버에는 인증이 없으며, letta 기본 권한 모드는 `unrestricted`이고, mem0·cognee·graphiti·letta는 텔레메트리가 기본 켜짐이다. 순위는 [[cautions]] 30~35번, [[cautions-medium-2]] 199~220번, [[cautions-low-2]] 459~472번. [source: 2026-12-04-mem0 | as-of: 2026-12-04] [source: 2026-12-04-hindsight | as-of: 2026-12-04] [source: 2026-12-04-cognee | as-of: 2026-12-04] [source: 2026-12-04-graphiti | as-of: 2026-12-04] [source: 2026-12-04-openviking | as-of: 2026-12-04] [source: 2026-12-04-letta | as-of: 2026-12-04]
 - 2026-12-01 글에서 다룬 방식은 넷이다(was "위키에서 세션을 넘는 기억을 다룬 방식은 넷" until 2026-12-04, per 위 여섯 원문): [[agentmemory]]는 훅이 보내는 프롬프트·도구 호출·답변을 상주 서버에 자동 기록하고, [[agentsview]]는 에이전트가 이미 남긴 세션 파일(`~/.claude/projects`, `~/.codex/sessions`)을 SQLite에 색인하며, [[qmd]]는 작업 메모를 다시 색인하는 아이디어, [[headroom]] `learn`은 지난 실패를 지침 파일에 쓰는 명령이다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01] [source: 2026-12-01-qmd | as-of: 2026-12-01] [source: 2026-12-01-headroom | as-of: 2026-12-01]
 - 직접 해 본 것: agentmemory를 키 없는 모드로 띄워 합성 Claude Code 훅 세션 3개로 저장·BM25 검색(1~39ms)·리플레이·MCP 48개를 확인했고, agentsview로 가짜 세션 7개(Claude Code 4, Codex 3)를 읽어 검색·최근 편집·MCP 도구 호출까지 했다. 둘 다 실제 에이전트에 붙이지는 않았다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - 결과: agentmemory에 "날짜 표기"를 물으니 `memory_save`로 저장한 이관 규칙(yyyy.MM.dd)과 그 세션 프롬프트가 같이 나왔고, `SameSite`·"logout loop"로 고친 파일과 명령 출력이 나왔다. agentsview는 `OrderGrid`를 메시지·도구 입력·도구 결과에서 찾았다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
@@ -76,6 +76,8 @@ metadata:
 - 무게(2026-12-04 묶음): deja-vu는 바이너리 26MB에 세션 10개 색인 1.0초·상주 프로세스 없음(agentsview 148MB, agentmemory 975MB), ai-memory는 릴리스 tar 24MB(실행 파일 하나 54.5MB)에 임베딩 모델은 선택(87MB 또는 465MB), beads는 바이너리 138MB·`.beads` 2.2~3.2MB·init 3.7초(1회), engram은 바이너리 21MB다. [source: 2026-12-04-deja-vu | as-of: 2026-12-04] [source: 2026-12-04-ai-memory | as-of: 2026-12-04] [source: 2026-12-04-beads | as-of: 2026-12-04] [source: 2026-12-04-engram | as-of: 2026-12-04]
 - 도구 정의 크기: [[engram]] 27개 34,015바이트, agent 프로필 23개 31,097바이트(토큰은 재지 않음). agentmemory 48개와 같이 볼 것. 다른 도구의 크기는 [[mcp]]의 Tool definition size and code mode. [source: 2026-12-04-engram | as-of: 2026-12-04]
 - [[mempalace]] README의 LongMemEval R@5 96.6%는 레포 스크립트로 0.966이 재현되지만(1회), 그 raw 모드는 mempalace 모듈을 부르지 않는 ChromaDB 기본 임베딩 기준선이다. 메모리 도구의 LongMemEval 숫자는 무엇을 넣고 무엇을 적중으로 세는지부터 본다. [source: 2026-12-04-mempalace | as-of: 2026-12-04]
+- 메모리 도구의 LoCoMo·LongMemEval 숫자는 검색 재현율(R@k, hit@k)과 QA 정확도(LLM judge) 두 종류가 섞여 있고 문항 수·top-k·답변 모델·judge가 프로젝트마다 달라 순위로 읽을 수 없다. 누가 무엇을 어떤 조건에서 주장하는지는 [[memory-benchmarks]]에 모았다. [source: 2026-12-04-memory-benchmarks | as-of: 2026-12-04]
+- Fieldbook이 직접 재현한 벤치마크 숫자는 [[mempalace]]의 LongMemEval R@5 0.966·0.984(각 1회)뿐이고, [[mem0]] 94.4(관리형 플랫폼), [[hindsight]] 94.6%(AMB, Gemini judge), [[deja-vu]] R@5 97.2%, [[ai-memory]] hit@5 0.953(470문항), [[cognee]] LoCoMo 약 91%(1,762문항), [[openviking]] LoCoMo 80~83%는 문서의 주장이다. [source: 2026-12-04-memory-benchmarks | as-of: 2026-12-04]
 - 설계 지식 쪽: [[context-engineering-skills]] `memory-systems` 스킬은 Mem0·Zep/Graphiti·Letta·Cognee·LangMem·파일 시스템을 문서로 비교하고 "Default to the simplest layer that meets retrieval needs"로 정리한다(벤치마크 숫자는 "Published high score" 같은 말로 바꿔 둠). 그 스킬 유무와 관계없이 설계 과제의 두 세션 모두 파일 기반 메모리(한 줄에 사실 하나, PR 승인)를 골랐다(1회). [source: 2026-12-04-context-engineering-skills | as-of: 2026-12-04]
 - 그 스킬이 문서로 비교한 것 가운데 Mem0·Zep/Graphiti·Letta·Cognee는 2026-12-04에 로컬 모델로 직접 돌려 봤다([[mem0]], [[graphiti]], [[letta]], [[cognee]], 아래 Memory platforms). [source: 2026-12-04-mem0 | as-of: 2026-12-04] [source: 2026-12-04-graphiti | as-of: 2026-12-04] [source: 2026-12-04-letta | as-of: 2026-12-04] [source: 2026-12-04-cognee | as-of: 2026-12-04]
 
@@ -125,6 +127,10 @@ metadata:
 - [[letta]]의 메모리 관리는 모델 몫이라 로컬 qwen3:8b는 혼자서는 frontmatter 없는 새 파일을 쓰고 커밋하지 않은 채 저장했다고 답했다(1회). pre-commit 훅이 그 파일의 커밋을 막았다. [source: 2026-12-04-letta | as-of: 2026-12-04]
 - [[letta]]는 메모리가 208토큰 추정일 때도 한 턴 입력이 15,771~15,788토큰이었다(기본 시스템 프롬프트와 도구 설명, 1회). [source: 2026-12-04-letta | as-of: 2026-12-04]
 - 로컬 qwen3:8b의 생각 모드가 추출을 갈랐다: [[graphiti]]는 생각 모드를 켠 채 사실 추출이 2번 중 2번 빈 응답이었고, [[cognee]]는 기본 설정에서 문서 둘의 그래프가 비었다가 `LLM_ARGS={"think":false}`에서 채워졌다(각 1회). [[hindsight]]의 Ollama 공급자는 `think: false`로 호출하고, [[openviking]] 마법사의 Ollama 기본값도 `think` false다. [[mem0]]의 Ollama 공급자는 thinking 옵션을 넘기지 않아 호출마다 thinking 글이 따로 나왔다. [source: 2026-12-04-graphiti | as-of: 2026-12-04] [source: 2026-12-04-cognee | as-of: 2026-12-04] [source: 2026-12-04-hindsight | as-of: 2026-12-04] [source: 2026-12-04-openviking | as-of: 2026-12-04] [source: 2026-12-04-mem0 | as-of: 2026-12-04]
+- [[lightrag]]는 메모리 도구가 아니라 문서 RAG 서버지만 [[cognee]]와 같은 "벡터 + 엔티티·관계 그래프" 구조다. 로컬 qwen3:8b가 뽑은 그래프(한국어 3편, 노드 196·간선 173)는 대소문자·한영 표기 중복과 일반 명사 노드가 많았고, 그래프를 쓰는 검색 모드가 조각 벡터만 쓰는 `naive`보다 자주 틀렸다(질문 3개, 1회). "그래프 메모리는 추출기 품질만큼만 좋다"를 RAG에서 다시 본 사례. [source: 2026-12-04-lightrag | as-of: 2026-12-04]
+- [[lightrag]]는 훅·MCP 서버가 없고 조각 하나에 LLM을 2번 불러서 코딩 에이전트 세션 기억으로는 맞지 않는다. [source: 2026-12-04-lightrag | as-of: 2026-12-04]
+- 로컬 qwen3:8b를 생각 없이 부른 다른 예: [[pageindex]]는 LiteLLM 이름 `openai/qwen3:8b`와 `backend`의 `reasoning_effort: "none"`으로 Ollama OpenAI 호환 주소에 붙었고, 146회 호출 모두 생각 토큰 0·실패 0이었다. [source: 2026-12-04-pageindex | as-of: 2026-12-04]
+- 여러 작업이 같이 쓰는 Ollama(11434)에서 호출 하나가 520초까지 걸려 [[pageindex]] 실행은 전용 인스턴스(`OLLAMA_HOST=127.0.0.1:<포트> ollama serve`)로 옮겼다. [source: 2026-12-04-pageindex | as-of: 2026-12-04]
 
 ## Notes and instruction files
 
@@ -145,6 +151,8 @@ metadata:
 - 쓰던 Claude Code·Codex에 기억만 더하려면 [[letta]]는 맞지 않는다(하니스 자체를 바꾼다). 에이전트가 자기 프롬프트를 고쳐 가는 구조의 참고 구현으로 본다. [source: 2026-12-04-letta | as-of: 2026-12-04]
 - 키 없이 코딩 에이전트 세션을 기억시키는 용도로는 [[mem0]]가 맞지 않는다(Claude Code 플러그인은 플랫폼 키 필요, 실행 안 함). [source: 2026-12-04-mem0 | as-of: 2026-12-04]
 - 문서에서 관계를 뽑아 물어야 하고 LLM이 있으면 [[cognee]](1회, 추출 결과 검토 필요), 구절 검색만이면 [[qmd]]. [source: 2026-12-04-cognee | as-of: 2026-12-04]
+- 메모리 도구의 검색 방식 선택(모델 없는 FTS·BM25 대 임베딩)을 같은 문서 526개로 잰 비교가 [[vectorless-search]]에 있다: 정확한 이름은 키워드, 바꿔 말한 질문은 다국어 벡터, 합친 RRF가 10/12로 가장 많이 맞혔다(1회). [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
+- 색인 없이 에이전트가 Grep·Glob·Read로 찾는 방식은 키워드가 놓친 5문항을 모두 찾았지만 문항당 입력 43,923~105,588토큰이 들었다(1회). 질문이 많으면 색인이 싸다. [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
 
 ## Security and privacy
 
@@ -180,6 +188,9 @@ metadata:
 - [[graphiti]] — 사실에 유효 기간을 붙이는 시간 지식 그래프(Zep 엔진).
 - [[openviking]] — `viking://` 가상 폴더와 L0·L1 요약 계층.
 - [[letta]] — 에이전트가 메모리 블록을 고치고 git으로 커밋하는 Letta Code.
+- [[memory-benchmarks]] — LoCoMo·LongMemEval 점수 읽는 법과 주장 표.
+- [[vectorless-search]] — 색인 없는 에이전트 검색, FTS, 벡터, RRF를 같은 문서로 잰 비교.
+- [[lightrag]] — 같은 벡터 + 그래프 구조의 문서 RAG 서버(메모리 도구는 아님).
 - [[claude-mem]] — 훅 + 관찰자 LLM이 요약해 쌓는 플러그인, 기본값 주의.
 - [[mempalace]] — 요약 없이 원문 조각을 ChromaDB에 넣는 벡터 + BM25 메모리.
 - [[deja-vu]] — 이미 남은 세션 기록을 색인해 MCP 도구 하나·훅으로 건네는 바이너리.
@@ -197,6 +208,6 @@ metadata:
 - [[korean-search]], [[hybrid-search]] — 세션 기록 검색의 한국어·하이브리드 문제.
 - [[mcp]] — 세 도구가 MCP로 기억을 내놓는다.
 - [[legacy-modernization]] — 이관 규칙·결정을 세션 사이에 잇는 용도.
-- [[cautions]] — 뷰어 포트 무토큰 읽기, 비밀값 노출, 인사이트의 `claude -p`, 2026-12-04 메모리 묶음의 28·29번과 [[cautions-medium-2]] 183~198번, 메모리 플랫폼 묶음의 30~35번과 [[cautions-medium-2]] 199~220번.
+- [[cautions]] — 뷰어 포트 무토큰 읽기, 비밀값 노출, 인사이트의 `claude -p`, 2026-12-04 메모리 묶음의 28·29번과 [[cautions-medium-2]] 183~198번, 메모리 플랫폼 묶음의 30~35번과 [[cautions-medium-2]] 199~220번, RAG·문서 검색 묶음의 [[cautions-medium-2]] 221~234번.
 - [[knowledge-wiki]] — 문서 묶음을 한 번 증류한 읽기 전용 위키(이 위키 형식의 원본).
 - [[thinkrail]], [[spec-driven-development]] — 결정을 숨은 기억 대신 커밋하는 스펙 문서로 남기는 방식(문서). [source: 2026-12-01-thinkrail | as-of: 2026-12-01]

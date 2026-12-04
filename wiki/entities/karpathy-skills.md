@@ -36,7 +36,7 @@ metadata:
 - (판정) 덜 짜게 하는 규칙이다: 같은 과제 1+2에서 추가 줄 50으로 기준선 63보다 적고 [[ponytail]] 33보다 많았으며, 답이 분명한 과제의 구현 선택은 기준선과 같았다(1회). [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
 - (판정) 모호한 요청에서 차이가 컸다: 규칙 세션은 새 패키지 없이 숨은 의도 5/5를 맞췄고 규칙 없는 세션은 `write-excel-file` 패키지를 넣어 JS가 222.58 → 293.72 kB가 됐다(1회). [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
 - (판정) "구현 전에 묻게" 하는 용도로는 근거가 없다: 세 세션 모두 질문 0회였고 먼저 구현한 뒤 가정을 확인받았다. 묻기·계획을 강제하려면 [[superpowers]]나 [[mattpocock-skills]] `/grill-me`처럼 절차를 거는 쪽이다. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04] [source: 2026-12-04-superpowers | as-of: 2026-12-04] [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04]
-- (판정) install_risk low: 실행 코드·훅·네트워크가 없고 설치는 텍스트 복사다. 주의는 LICENSE 파일 없음([[cautions-low-2]] 341번)뿐이고, 하위 세션의 프로젝트 밖 쓰기(340번)는 규칙과 무관했다. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
+- (판정) install_risk low: 실행 코드·훅·네트워크가 없고 설치는 텍스트 복사다. 주의는 LICENSE 파일 없음([[cautions-low-2]] 355번)뿐이고, 하위 세션의 프로젝트 밖 쓰기(354번)는 규칙과 무관했다. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
 - (판정) 영어 규칙을 읽은 세션이 한국어 요청에 영어로 답했으니(추정, 1회) 프로젝트 지침에 답장 언어를 적는다. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
 
 ## What it is

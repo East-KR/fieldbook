@@ -37,7 +37,7 @@ metadata:
 - (판정) 메모리 구조는 약속대로 동작했다: 조립된 프롬프트(`system-prompt.json`)에 `memfsRevision`이 커밋 `30fbb92`로 찍혔고 `<human>` 블록 첫 줄이 고친 문장이었다(1회). [source: 2026-12-04-letta | as-of: 2026-12-04]
 - (판정) 메모리 관리가 전부 모델 몫이라 작은 모델에는 맞지 않는다: qwen3:8b는 엉뚱한 파일을 쓰고 커밋하지 않았으며, 커밋 전 대화에서는 같은 쓰기 시도를 다섯 번 되풀이했다(1회). [source: 2026-12-04-letta | as-of: 2026-12-04]
 - (판정) [[claude-mem]]·[[ai-memory]]·[[agentmemory]]는 쓰던 에이전트 옆에 붙이는 부품이고 Letta Code는 에이전트 하니스를 바꾸는 선택이다. Claude Code에 기억만 더하려는 목적에는 맞지 않는다. [source: 2026-12-04-letta | as-of: 2026-12-04]
-- (판정) install_risk high: 기본 권한 모드가 `unrestricted`(`src/permissions/mode.ts`)이고 기본 백엔드가 Letta Cloud이며 텔레메트리가 기본으로 켜져 있다. README 설치는 `npm install -g`에 자동 업데이트다. 직접 돌린 경로는 폴더 설치·가짜 HOME·`standard` 모드로 피했다. 순위는 [[cautions]] 32번, [[cautions-medium-2]] 202·203·211번, [[cautions-low-2]] 453·454번. [source: 2026-12-04-letta | as-of: 2026-12-04]
+- (판정) install_risk high: 기본 권한 모드가 `unrestricted`(`src/permissions/mode.ts`)이고 기본 백엔드가 Letta Cloud이며 텔레메트리가 기본으로 켜져 있다. README 설치는 `npm install -g`에 자동 업데이트다. 직접 돌린 경로는 폴더 설치·가짜 HOME·`standard` 모드로 피했다. 순위는 [[cautions]] 32번, [[cautions-medium-2]] 202·203·211번, [[cautions-low-2]] 467·468번. [source: 2026-12-04-letta | as-of: 2026-12-04]
 - (판정) 비용: 메모리 세 파일은 208토큰 추정인데 한 턴 입력은 15,771~15,788토큰이었다. 기본 시스템 프롬프트와 도구 설명이 대부분이다(1회). [source: 2026-12-04-letta | as-of: 2026-12-04]
 - (판정) 로컬 백엔드는 실험 단계다: `--memfs`는 "not supported by this backend yet"으로 끝났고, `standard` 모드에서 메모리 폴더의 커밋 명령이 자동 허용되지 않았다(1회). [source: 2026-12-04-letta | as-of: 2026-12-04]
 

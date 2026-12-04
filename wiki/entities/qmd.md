@@ -9,8 +9,8 @@ metadata:
   license: MIT
   tags: [AI, 로컬 검색, MCP]
   status: tried
-  last_verified: 2026-12-01
-  sources: [2026-12-01-qmd, 2026-12-01-agentmemory]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-qmd, 2026-12-01-agentmemory, 2026-12-04-leann, 2026-12-04-orama]
   goals: [context-cost, mcp-integration]
   use_when: "이미 글로 남긴 문서(명세, 회의록, 라이브러리 README)를 API 키 없이 로컬에서 찾아 에이전트에 MCP로 줄 때. 코드 심볼·에러 문구는 `search`(0.2초), 기억나는 대로 묻는 질문은 하이브리드 `query`(3초 안팎)가 맞혔다(1회)."
   avoid_when: "한국어 문서를 자연어 질문 그대로 던질 때(기본 질의 확장이 엉뚱한 말로 바꿔 순위가 틀어짐, lex:/vec:로 나눠 쓰거나 Qwen3 임베딩으로 바꾼다), 2GB 넘는 모델을 받을 여유가 없을 때(키워드만 쓴다), 에이전트 세션 흔적을 자동으로 쌓을 때(agentmemory)."
@@ -39,7 +39,7 @@ metadata:
 - (판정) 로컬 문서 검색에 맞다: 정확한 문자열(`GGML_METAL_NO_RESIDENCY`)은 `search`가 한 문서만 정확히 냈고, 영어 질문에는 하이브리드 `query`가 1위를 크게 벌렸으며(1.00, 0.59, 0.28), 한국어 질문으로 영어 문서도 찾았다. 코퍼스는 영어 22개와 직접 쓴 한국어 회의록 4개다(1회, [[hybrid-search]]). [source: 2026-12-01-qmd | as-of: 2026-12-01]
 - (판정) 한국어는 손을 대야 한다: 키워드는 "로그인이 자꾸 풀리는 문제"가 0건이었고, 기본 질의 확장이 "표가 느려지는 문제"를 "자동차 수선"으로 바꿔 정답을 밀어냈다. `lex:`(조사 뺀 명사)·`vec:`(풀어 쓴 문장)로 나누면 정답이 0.99로 1위였고, Qwen3-Embedding으로 바꾸면 한 질문에서 1위로 올랐다(문서 4개, 참고용, [[korean-search]])(1회). [source: 2026-12-01-qmd | as-of: 2026-12-01]
 - (판정) 에이전트 연결은 절반만 봤다: MCP stdio 도구 5개와 HTTP `/query`(새 질의 약 2.1초)까지 확인했고 실제 에이전트 등록은 하지 않았다. 세션 흔적을 자동으로 쌓는 [[agentmemory]]와 달리 이미 쓴 글을 색인하는 쪽이고, 작업 메모를 다시 색인해 세션 기억으로 쓰는 것은 아이디어 단계다([[agent-memory]])(1회). [source: 2026-12-01-qmd | as-of: 2026-12-01] [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
-- (판정) install_risk medium: 기준 2의 "GB 단위 내려받기". `vsearch`·`query`에는 모델 3개 2.1GB가 필요하고 받는 데 843.5초가 걸렸다([[cautions-low]] 297번). HTTP MCP 서버는 인증이 없고 기본은 localhost와 Origin/Host 검사지만 `--host 0.0.0.0`이면 Host 검사가 꺼진다([[cautions-medium]] 106번, 문서 기준). 클론에서 `npm install`하면 `prepare`가 클론의 `.git/hooks/pre-push`에 훅을 깐다(107번). README의 `npm install -g`는 사용자가 고른 설치이고, `qmd skill install --global`·플러그인 설치는 따로 부르면 전역 에이전트 설정을 바꾼다(277번). 기본 데이터는 `~/.cache/qmd`·`~/.config/qmd`(289번), HTTP 서버는 직접 꺼야 한다(291번). 낮추는 법: 키워드 검색만 먼저 쓰고, `XDG_CACHE_HOME`·`XDG_CONFIG_HOME`이나 `qmd init`으로 프로젝트 안에 두며, HTTP는 localhost로만 연다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
+- (판정) install_risk medium: 기준 2의 "GB 단위 내려받기". `vsearch`·`query`에는 모델 3개 2.1GB가 필요하고 받는 데 843.5초가 걸렸다([[cautions-low]] 311번). HTTP MCP 서버는 인증이 없고 기본은 localhost와 Origin/Host 검사지만 `--host 0.0.0.0`이면 Host 검사가 꺼진다([[cautions-medium]] 106번, 문서 기준). 클론에서 `npm install`하면 `prepare`가 클론의 `.git/hooks/pre-push`에 훅을 깐다(107번). README의 `npm install -g`는 사용자가 고른 설치이고, `qmd skill install --global`·플러그인 설치는 따로 부르면 전역 에이전트 설정을 바꾼다(291번). 기본 데이터는 `~/.cache/qmd`·`~/.config/qmd`(303번), HTTP 서버는 직접 꺼야 한다(305번). 낮추는 법: 키워드 검색만 먼저 쓰고, `XDG_CACHE_HOME`·`XDG_CONFIG_HOME`이나 `qmd init`으로 프로젝트 안에 두며, HTTP는 localhost로만 연다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
 - (판정) 비용: 설치 59초, 첫 키워드 검색까지 3분이지만 첫 하이브리드 검색까지 17분(모델 받기 843.5초)이고, 모델 캐시는 한국어 임베딩까지 더하면 2.7GB다. 질의당 `search` 0.2초, `query` 3초 안팎이었다(1회). [source: 2026-12-01-qmd | as-of: 2026-12-01]
 
 ## What it is
@@ -213,3 +213,5 @@ metadata:
 - [[2026-12-01-qmd]] — 원문 글.
 - [[agentmemory]] — 문서 검색(qmd)과 세션 기억(agentmemory) 비교. qmd 글의 "에이전트 작업 메모를 다시 색인해 기억 저장소로" 아이디어를 agentmemory는 훅으로 자동화하지만 상주 서버와 975MB 의존성이 든다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
 - [[agent-memory]] — 세션을 넘는 기억 저장소 방식 비교(qmd는 문서 검색으로 대신하는 쪽).
+- [[leann]] — 임베딩을 지워 색인을 줄이는 벡터 색인. 문서 몇백 개 규모에서는 qmd가 낫고(하이브리드 융합, 검색 3초 안팎), 색인 크기가 문제일 때 LEANN. [source: 2026-12-04-leann | as-of: 2026-12-04]
+- [[orama]] — 같은 하이브리드 검색을 브라우저 라이브러리로 준다. 한국어는 토크나이저를 직접 정해야 했다. [source: 2026-12-04-orama | as-of: 2026-12-04]
