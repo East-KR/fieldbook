@@ -1,12 +1,37 @@
 /* Fieldbook 글 두 가지 보기.
  * 기본은 요약(.fb-summary). "전체 글"을 누르거나 주소에 #full 또는 본문 제목 앵커가 있으면 전체 글(.fb-detail)을 보여 준다.
  * 요약 속 사진 자리(figure[data-fb-shot="N"])에는 전체 글의 N번째 그림을 복제해 넣는다(이미지를 두 번 싣지 않으려고).
+ * 목차는 지금 보는 쪽(요약 또는 전체 글)의 제목으로 다시 만들고, 그림은 누르면 크게 본다.
  */
 (() => {
   const root = document.documentElement;
   const art = document.querySelector("article");
-  const sum = art && art.querySelector(".fb-summary");
-  const det = art && art.querySelector(".fb-detail");
+  if (!art) return;
+  const sum = art.querySelector(".fb-summary");
+  const det = art.querySelector(".fb-detail");
+  const toc = document.querySelector(".toc");
+
+  // ── 그림 크게 보기 ──
+  let box;
+  function zoom(img) {
+    if (!box) {
+      box = document.createElement("dialog");
+      box.className = "fb-zoom";
+      box.innerHTML = '<button type="button" aria-label="닫기">×</button><img alt=""><p></p>';
+      document.body.appendChild(box);
+      box.addEventListener("click", () => box.close());
+    }
+    const big = box.querySelector("img");
+    big.src = img.currentSrc || img.src;
+    big.alt = img.alt || "";
+    box.querySelector("p").textContent = img.closest("figure")?.querySelector("figcaption")?.textContent || "";
+    box.showModal();
+  }
+  art.addEventListener("click", (e) => {
+    const img = e.target.closest("figure img");
+    if (img) zoom(img);
+  });
+
   if (!sum || !det) { root.classList.remove("fb-views", "fb-full"); return; }
   root.classList.add("fb-views");
 
@@ -19,12 +44,8 @@
     img.loading = "lazy";
     f.insertBefore(img, f.firstChild);
   });
-  const shots = sum.querySelector(".fs-shots");
-  if (shots && !shots.querySelector("figure")) {
-    const head = shots.previousElementSibling;
-    if (head && head.classList.contains("fs-h")) head.remove();
-    shots.remove();
-  }
+  sum.querySelectorAll(".fs-shots").forEach((s) => { if (!s.querySelector("figure")) s.remove(); });
+  sum.querySelectorAll(".fs-h").forEach((h, i) => { if (!h.id) h.id = "sum-" + (i + 1); });
 
   // 읽는 시간
   const fullMin = (art.querySelector(".byline")?.textContent.match(/읽는 데 (\d+)분/) || [])[1];
@@ -47,17 +68,60 @@
   const hint = bar.querySelector(".fb-viewhint");
   const btns = [...bar.querySelectorAll("button")];
 
+  // ── 목차: 지금 보는 쪽의 제목으로 만든다 ──
+  let heads = [], links = [], raf = 0;
+  function buildToc() {
+    if (!toc) return;
+    const full = !sum || root.classList.contains("fb-full");
+    const scope = full ? (det || art) : sum;
+    heads = [...scope.querySelectorAll(full ? "h2,h3" : ".fs-h")].filter((h) => !h.closest("details,.tldr"));
+    toc.textContent = "";
+    if (!heads.length) return;
+    const t = document.createElement("strong");
+    t.textContent = full ? "목차" : "요약 목차";
+    toc.appendChild(t);
+    links = heads.map((h, i) => {
+      if (!h.id) h.id = "sec-" + (i + 1);
+      const a = document.createElement("a");
+      a.href = "#" + h.id;
+      a.textContent = h.textContent;
+      if (h.tagName === "H3") a.className = "lv3";
+      toc.appendChild(a);
+      return a;
+    });
+    const top = document.createElement("a");
+    top.href = "#";
+    top.textContent = "↑ 맨 위로";
+    top.className = "top";
+    toc.appendChild(top);
+    spy();
+  }
+  function spy() {
+    raf = 0;
+    let cur = -1;
+    heads.forEach((h, i) => { if (h.getBoundingClientRect().top < 160) cur = i; });
+    // 끝까지 내렸으면 마지막 제목을 켠다(짧은 마지막 절은 위쪽 기준선에 닿지 못한다)
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = heads.length - 1;
+    links.forEach((a, i) => a.classList.toggle("on", i === cur));
+    const on = links[cur];
+    if (on && toc.scrollHeight > toc.clientHeight) {
+      const r = on.offsetTop - toc.clientHeight / 2;
+      toc.scrollTop = Math.max(0, r);
+    }
+  }
+  addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(spy); }, { passive: true });
+  toc?.addEventListener("click", (e) => {
+    const a = e.target.closest("a");
+    if (a && a.getAttribute("href") === "#") { e.preventDefault(); scrollTo({ top: 0 }); }
+  });
+
   function setView(v, opts = {}) {
     const full = v === "full";
     root.classList.toggle("fb-full", full);
     btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
     hint.textContent = full ? "실행 과정, 명령, 출력, 근거까지 담은 전체 글이에요." : "그림과 핵심만 먼저 보여 드려요. 과정과 근거는 전체 글에 있어요.";
-    const tocHead = document.querySelector(".toc strong");
-    if (tocHead) tocHead.textContent = full ? "목차" : "전체 글 목차";
-    if (opts.push) {
-      const url = location.pathname + location.search + (full ? "#full" : "");
-      history.replaceState(null, "", url);
-    }
+    buildToc();
+    if (opts.push) history.replaceState(null, "", location.pathname + location.search + (full ? "#full" : ""));
     if (opts.scroll) bar.scrollIntoView({ block: "start" });
   }
 
@@ -68,35 +132,18 @@
     const t = document.getElementById(h);
     return t && det.contains(t) ? "full" : "summary";
   }
+  function jump() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const t = id && id !== "full" && id !== "summary" && document.getElementById(id);
+    if (t) t.scrollIntoView({ block: "start" });
+  }
 
   btns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.v, { push: true, scroll: true })));
   sum.querySelectorAll("[data-fb-full]").forEach((b) => b.addEventListener("click", () => setView("full", { push: true, scroll: true })));
+  addEventListener("hashchange", () => { const v = viewForHash(); if ((v === "full") !== root.classList.contains("fb-full")) setView(v); jump(); });
 
-  // 목차는 전체 글 기준이다. 요약에서 목차를 누르면 전체 글로 바꾸고 그 자리로 간다.
-  document.querySelector(".toc")?.addEventListener("click", (e) => {
-    const a = e.target.closest("a[href^='#']");
-    if (!a) return;
-    const id = decodeURIComponent(a.getAttribute("href").slice(1));
-    if (!id) { e.preventDefault(); scrollTo({ top: 0 }); return; }
-    const t = document.getElementById(id);
-    if (t && det.contains(t) && !root.classList.contains("fb-full")) {
-      e.preventDefault();
-      setView("full");
-      history.replaceState(null, "", "#" + id);
-      t.scrollIntoView({ block: "start" });
-    }
-  });
-
-  addEventListener("hashchange", () => {
-    const v = viewForHash();
-    setView(v);
-    const id = decodeURIComponent(location.hash.slice(1));
-    const t = id && id !== "full" && document.getElementById(id);
-    if (t) t.scrollIntoView({ block: "start" });
-  });
-
+  // 전체 글 제목에는 처음부터 id를 붙여 둔다(요약에서 #sec-N 링크로 들어올 수 있게)
+  [...det.querySelectorAll("h2,h3")].filter((h) => !h.closest("details,.tldr")).forEach((h, i) => { if (!h.id) h.id = "sec-" + (i + 1); });
   setView(viewForHash());
-  const id = decodeURIComponent(location.hash.slice(1));
-  const t = id && id !== "full" && id !== "summary" && document.getElementById(id);
-  if (t) requestAnimationFrame(() => t.scrollIntoView({ block: "start" }));
+  requestAnimationFrame(jump);
 })();
