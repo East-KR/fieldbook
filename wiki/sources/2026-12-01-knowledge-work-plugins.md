@@ -143,6 +143,14 @@ README에 따르면 Cowork에서는 claude.com/plugins에서 설치하고 Claude
 
 - 역할 플러그인을 여러 개 통째로 켜 둘 때 (쓰지 않는 스킬 설명도 매 세션 들어가요)
 
+### 어디에 써먹을 수 있을까
+
+- **팀 스킬을 플러그인 하나로 묶어 배포할 때** [일부만 해 봤어요]: `plugin.json`과 `marketplace.json` 한 장씩으로 묶어 `validate`와 `details`까지 했어요. 실제 설치와 실행은 하지 않았어요.
+- **새 화면 PR에 코드·접근성 리뷰를 걸 때** [해 봤어요]: code-review와 accessibility-review가 커넥터 없이 diff와 HTML만으로 돌았어요. 그대로보다 팀 기준에 맞게 고쳐 쓰는 편이 좋아요.
+- **스킬 결과를 axe와 headless로 맞춰 볼 때** [해 봤어요]: 스킬은 코드를 읽고 추론하고 axe는 렌더링된 화면을 봐서 서로 빈틈을 채워 줬어요. 추론만 한 포커스·리플로는 headless로 확인했어요.
+- **CI에서 플러그인 형식과 토큰 예산을 지킬 때** [아이디어]: `validate --strict`와 `details`의 Always-on 값을 CI에 넣으면 스킬 설명이 불어나는 걸 잡을 수 있어요. 명령이 빠르다는 것까지만 확인했어요.
+- **여러 팀이 도구만 바꿔 같은 스킬을 쓸 때** [아이디어]: 스킬 본문에는 `~~project tracker`처럼 범주만 적고 대응표는 `CONNECTORS.md`에 둬요. 직접 해 보지는 않았어요.
+
 ### 설치 전에 알아 둘 것
 
 - [중간] 플러그인 하나에 원격 MCP 서버가 수십 개예요(sales 23, small-business 35). 켜기 전에 `validate`의 `Hosts:` 줄로 어디에 붙는지 보세요.

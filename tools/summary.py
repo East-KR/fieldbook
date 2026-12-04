@@ -41,6 +41,7 @@ HEAD_JS = ("<script>(function(d,h){d.classList.add('fb-views');"
 TAIL_JS = '<script src="assets/views.js" defer></script>'
 KINDS = {"try", "cond", "watch", "skip"}
 LEVELS = {"high": "높음", "mid": "중간", "low": "낮음"}
+USES = {"tried": "해 봤어요", "partly": "일부만 해 봤어요", "idea": "아이디어"}
 
 
 def inline(s: str) -> str:
@@ -180,6 +181,11 @@ def render(d: dict) -> str:
         o.append('<div class="fs-two">'
                  f'<div class="yes"><b class="fs-name">이럴 때 좋아요</b>{ul(f.get("yes", []))}</div>'
                  f'<div class="meh"><b class="fs-name">이럴 땐 글쎄요</b>{ul(f.get("no", []))}</div></div>')
+    if d.get("uses"):
+        o.append(h("어디에 써먹을 수 있을까"))
+        o.append('<ul class="fs-uses">' + "".join(
+            f'<li><span class="st {u["status"]}">{USES[u["status"]]}</span><b>{inline(u["when"])}</b><p>{inline(u["text"])}</p></li>'
+            for u in d["uses"]) + "</ul>")
     if d.get("cautions"):
         o.append(h("설치 전에 알아 둘 것"))
         o.append('<ul class="fs-cautions">' + "".join(
@@ -234,8 +240,14 @@ def validate(d: dict, page: str) -> list[str]:
     chars = len(re.sub(r"\s+", "", plain(d)))
     if d.get("story") and chars < 3000:
         errs.append(f"요약이 짧다({chars}자). 7~10분 분량(3,500~5,000자)을 목표로 story를 채운다")
-    if chars > 5600:
+    if chars > 6000:
         errs.append(f"요약이 길다({chars}자). 5,000자 안팎으로 줄인다")
+    us = d.get("uses") or []
+    if not 3 <= len(us) <= 5:
+        errs.append("uses(어디에 써먹을 수 있을까)는 3~5개. 요약에 항상 들어간다")
+    for u in us:
+        if u.get("status") not in USES or not u.get("when") or not u.get("text"):
+            errs.append("uses 항목은 when, text, status(tried|partly|idea)")
     for c in d.get("cautions") or []:
         if c.get("level") not in LEVELS:
             errs.append("cautions.level은 high|mid|low")
@@ -293,6 +305,8 @@ def plain(d: dict) -> str:
         out += c["a"]["items"] + c["b"]["items"]
     f = d.get("fit") or {}
     out += f.get("yes", []) + f.get("no", [])
+    for u in d.get("uses") or []:
+        out.append(f'{u["when"]}. {u["text"]}')
     out += [c["text"] for c in d.get("cautions") or []]
     if d.get("start") and d["start"].get("note"):
         out.append(d["start"]["note"])

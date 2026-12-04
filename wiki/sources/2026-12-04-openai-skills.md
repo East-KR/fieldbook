@@ -160,6 +160,13 @@ npx -y skills@1.9.1 add openai/skills --agent claude-code --skill 'playwright' -
 - 이미 Playwright를 쓰고 있어 브라우저 QA 결과가 달라지길 바라는 경우
 - 갱신되는 카탈로그가 필요한 경우(openai/plugins를 먼저 보세요)
 
+### 어디에 써먹을 수 있을까
+
+- **보안 리뷰를 문서로 남겨야 할 때** [해 봤어요]: `security-threat-model`에 배포 환경 질문만 답하면 우선순위가 붙은 위협 표와 검토 경로 목록이 나와요. 예제에서 1회 해 봤어요.
+- **Claude Code와 Codex를 같이 쓸 때** [아이디어]: 같은 스킬 폴더를 두 에이전트에 나눠 줄 수 있어요. 본문에 `$CODEX_HOME`이나 샌드박스 용어가 있으면 몇 줄 다듬어야 해요.
+- **브라우저 QA를 맡길 때** [일부만 해 봤어요]: playwright 스킬을 넣어도 결과는 같았어요. 이미 Playwright를 쓴다면 넣을 필요가 없고, QA inventory와 체크리스트만 요청 문장에 옮겨 쓰세요.
+- **팀 스킬을 만들 때 견본이 필요할 때** [해 봤어요]: `agents/openai.yaml`의 UI 칸과 MCP 의존성 선언을 참고할 수 있어요. `quick_validate.py`는 직접 돌려 봤고 두 곳의 스킬 모두에 쓸 수 있었어요.
+
 ### 설치 전에 알아 둘 것
 
 - [중간] vercel-deploy는 Vercel CLI가 로그인돼 있지 않으면 프로젝트를 묶어 `codex-deploy-skills.vercel.sh`로 올려요. `.env`는 빼지만 소스에 하드코딩된 키는 같이 나가고 공개 미리보기 URL이 생겨요.

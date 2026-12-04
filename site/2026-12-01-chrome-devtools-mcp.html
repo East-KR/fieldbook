@@ -89,7 +89,7 @@ details pre{font-size:13.5px}
     <a class="llm" href="../wiki/entities/chrome-devtools-mcp.md">위키 노드</a>
   </div>
 
-  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식"><button type="button" data-v="summary" aria-pressed="true">요약<small>7분</small></button><button type="button" data-v="full" aria-pressed="false">전체 글<small>18분</small></button></div><p class="fb-viewhint">그림과 핵심만 먼저 보여 드려요. 과정과 근거는 전체 글에 있어요.</p></div><!--/fb-viewbar-->
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식"><button type="button" data-v="summary" aria-pressed="true">요약<small>8분</small></button><button type="button" data-v="full" aria-pressed="false">전체 글<small>18분</small></button></div><p class="fb-viewhint">그림과 핵심만 먼저 보여 드려요. 과정과 근거는 전체 글에 있어요.</p></div><!--/fb-viewbar-->
 <section class="fb-summary" id="summary" aria-label="요약">
 <div class="fs-hero">
 <p class="fs-one">Chrome DevTools 팀의 MCP 서버로, 에이전트가 Chrome을 띄워 콘솔·네트워크·성능 트레이스를 텍스트로 읽어 가요. 데모에 심은 404·500·TypeError·렌더 차단 스크립트는 다 찾았고 느린 API와 메인 스레드 루프는 놓쳤어요.</p>
@@ -130,6 +130,8 @@ details pre{font-size:13.5px}
 <div class="fs-two"><div class="ok"><b class="fs-name">된 것</b><ul><li>페이지만 열어도 콘솔 에러가 응답에 붙어 와요</li><li>500 응답에서 TypeError까지 도구 응답만으로 이어졌어요</li><li>to-be의 빠진 버튼·컬럼·실패 요청을 한 번에 뽑았어요</li></ul></div><div class="no"><b class="fs-name">안 된 것 · 아쉬운 것</b><ul><li>요청별 소요 시간이 없어 2.2초 API를 놓쳤어요</li><li>450ms 메인 스레드 루프는 잡아내지 않았어요</li><li>기본 도구 33개 정의가 매 세션 컨텍스트에 올라가요</li></ul></div></div>
 <p class="fs-h" role="heading" aria-level="2">누구에게 맞을까요</p>
 <div class="fs-two"><div class="yes"><b class="fs-name">이럴 때 좋아요</b><ul><li>FE 버그 원인 찾기를 에이전트에게 맡길 때</li><li>as-is/to-be 차이를 찾은 뒤 원인을 파고들 때</li></ul></div><div class="meh"><b class="fs-name">이럴 땐 글쎄요</b><ul><li>정해진 시나리오를 반복 비교할 때 (Playwright가 더 빨라요)</li><li>느린 요청이나 메인 스레드 루프를 잡아야 할 때</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">어디에 써먹을 수 있을까</p>
+<ul class="fs-uses"><li><span class="st tried">해 봤어요</span><b>옮기기 전후 화면을 비교할 때</b><p>두 화면을 같은 브라우저에 띄워 빠진 버튼 2개와 컬럼 1개, 500 API, TypeError를 한 번에 뽑았어요. 로그인이 필요한 실제 화면은 해 보지 않았어요.</p></li><li><span class="st partly">일부만 해 봤어요</span><b>에이전트에게 프런트 버그 원인 찾기를 맡길 때</b><p>스크립트로 같은 호출을 해 보니 500 응답에서 <code>renderRows</code>의 TypeError까지 이어지는 흐름이 드러났어요. 고친 뒤 재확인은 아이디어예요.</p></li><li><span class="st tried">해 봤어요</span><b>화면 로딩 성능을 점검할 때</b><p>성능 트레이스 한 번으로 LCP와 렌더 차단 요청을 찾았어요. <code>emulate</code>로 느린 환경을 걸어 재는 건 아직 아이디어예요.</p></li><li><span class="st idea">아이디어</span><b>스타일이 깨진 원인을 찾을 때</b><p><code>get_css_styles</code>로 요소의 계산된 스타일과 덮어써진 선언을 볼 수 있어요. 이번에는 호출해 보지 않았어요.</p></li><li><span class="st partly">일부만 해 봤어요</span><b>배포 전 스모크 체크를 할 때</b><p><code>chrome-devtools</code> CLI로 페이지 열기, 실패 요청 목록, 스크린샷을 셸 스크립트 하나에 담아 돌렸어요. CI 연동은 아이디어예요.</p></li></ul>
 <p class="fs-h" role="heading" aria-level="2">설치 전에 알아 둘 것</p>
 <ul class="fs-cautions"><li><span class="lv high">높음</span><span>쿠키와 화면 데이터가 MCP 클라이언트로 넘어가고 <code>evaluate_script</code>로 임의의 JS를 실행할 수 있어요. 사내 화면이면 <code>--no-javascript-evaluation</code>과 <code>--allowedUrlPattern</code>으로 범위를 좁히세요.</span></li><li><span class="lv mid">중간</span><span>기본값은 Google 사용 통계 수집이 켜져 있고 트레이스 URL을 CrUX API로 보내요. <code>--no-usage-statistics</code>, <code>--no-performance-crux</code>로 꺼요.</span></li><li><span class="lv mid">중간</span><span>플래그 없이 띄우면 Chrome 창이 뜨고 프로필이 <code>~/.cache/chrome-devtools-mcp/chrome-profile</code>에 남아요. <code>--headless --isolated</code>를 주세요.</span></li></ul>
 <p class="fs-h" role="heading" aria-level="2">바로 시작하려면</p>

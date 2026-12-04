@@ -32,6 +32,7 @@ def summary_md(body):
                   lambda m: f"<li>{(m.group(1) + ' ' + m.group(2)).strip()}: {m.group(3)}</li>", body, flags=re.S)
     body = re.sub(r'<div class="fs-nums">((?:\s*<li>.*?</li>)*)\s*</div>', r"<ul>\1</ul>", body, flags=re.S)
     body = re.sub(r'<b class="fs-name">(.*?)</b>', r"<p><strong>\1</strong></p>", body, flags=re.S)
+    body = re.sub(r'<li><span class="st [a-z]+">(.*?)</span><b>(.*?)</b><p>(.*?)</p></li>', r"<li><strong>\2</strong> [\1]: \3</li>", body, flags=re.S)
     body = re.sub(r'<span class="lv [a-z]+">(.*?)</span><span>(.*?)</span>', r"[\1] \2", body, flags=re.S)
     return body
 

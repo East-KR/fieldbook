@@ -145,6 +145,13 @@ anthropics/skills는 "공식 스킬 팩"이라기보다 스킬을 어떻게 짜�
 - frontend-design 세션은 한국어 요청에 영어로 답했어요
 - web-artifacts-builder는 두 군데를 손봐야 묶였어요
 
+### 어디에 써먹을 수 있을까
+
+- **화면을 다듬어 달라고 맡길 때 frontend-design을 켜 둘 때** [해 봤어요]: 스킬 없이는 기능과 라벨까지 바꿨는데, 켜 두면 기존 컴포넌트와 표기를 지키고 겉모습만 다듬는 쪽으로 기울었어요. 좁은 폭으로 꼭 열어 보세요.
+- **에이전트가 고친 화면을 headless로 회귀 확인할 때** [해 봤어요]: webapp-testing을 넣어 두면 한 줄 요청에 서버를 띄우고 시나리오를 짜서 확인해요. 검색과 취소를 섞은 시나리오에서 버그를 잡았어요.
+- **팀 스킬을 skill-creator로 있음과 없음 비교할 때** [일부만 해 봤어요]: 같은 과제를 스킬 있음과 없음으로 돌려 `grading.json`에 담고 `aggregate_benchmark.py`로 보여 줘요. 트리거 최적화는 돌리지 않았어요.
+- **Hallmark와 Impeccable을 단계별로 나눠 쓸 때** [아이디어]: 새 페이지는 Hallmark, 있는 화면 손질은 frontend-design, 점검은 Impeccable로 나누는 구상이에요. 표 위주 화면은 탐지기 할 일이 적었어요.
+
 ### 설치 전에 알아 둘 것
 
 - [높음] web-artifacts-builder의 `init-artifact.sh`는 pnpm이 없으면 묻지 않고 `npm install -g pnpm`을 돌려요(코드로 확인).
