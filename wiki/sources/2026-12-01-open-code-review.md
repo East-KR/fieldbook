@@ -8,7 +8,7 @@ metadata:
   repo: "alibaba/open-code-review"
   tags: ["AI", "코드 리뷰", "에이전트 스킬"]
   reading_minutes: 21
-  byline: "2026년 12월 1일 읽는 데 21분 github.com/alibaba/open-code-review v1.14.6 (9791d18)"
+  byline: "github.com/alibaba/open-code-review 읽는 데 21분 v1.14.6 (9791d18)"
   human_page: "../../site/2026-12-01-open-code-review.html"
 ---
 

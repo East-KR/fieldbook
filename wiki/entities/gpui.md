@@ -11,6 +11,12 @@ metadata:
   status: reference-only
   last_verified: 2026-12-01
   sources: [2026-12-01-gpui]
+  goals: []
+  use_when: "(문서 기준) Rust로 GPU 가속 데스크톱 UI를 짜려는 팀이 GPUI Kit·GPUI-CE의 뿌리와 세 갈래(gpui-pre 스냅샷, GPUI Fast, GPUI-CE)의 차이, 요소 모델을 먼저 이해하려 할 때."
+  avoid_when: "(문서 기준) 웹이 주 무대인 제품이나 레거시 웹 화면 이관(웹 빌드가 `<canvas>` 한 장이라 DOM이 없음), 버전마다 깨지는 변경을 감당하기 어려운 팀(1.0 전). 완성된 컴포넌트가 필요하면 gpui-kit."
+  install_risk: low
+  cost: "미측정(실행 안 함)."
+  evidence: docs-only
 ---
 
 ## Current picture
@@ -21,7 +27,14 @@ metadata:
 - 핵심 수치: Zed 레포 ★ 96,112, crates.io `gpui` 0.2.2, 라이선스 Apache-2.0(2026-12-01). [source: 2026-12-01-gpui | as-of: 2026-12-01]
 - FE 눈으로 본 요점: CSS 선택자·캐스케이드·반응형 접두사가 없고, 웹 빌드는 `<canvas>` 한 장에 그려 DOM이 없다. 레거시 웹 화면 이관 대상 스택으로는 맞지 않는다는 것이 원문의 판단이다(아이디어 수준). [source: 2026-12-01-gpui | as-of: 2026-12-01]
 
-다른 섹션: Crates, Element model, Web platform, Branches, Related.
+다른 섹션: Verdict, Crates, Element model, Web platform, Branches, Related.
+
+## Verdict
+
+- (판정) 13개 목표 중 맞는 것이 없어 goals를 비웠다. Rust 데스크톱 UI 프레임워크이고, [[gpui-kit]](컴포넌트·테마)과 [[gpui-ce]](프레임워크 포크) 가운데 어느 쪽으로 갈지 정하기 전에 보는 지도 역할이다(문서 기준). [source: 2026-12-01-gpui | as-of: 2026-12-01]
+- (판정) (문서 기준) FE 눈으로는 Tailwind식 메서드 이름이 익숙하지만 CSS 선택자·캐스케이드·반응형 접두사가 없고, 웹 빌드는 캔버스 한 장이라 headless 브라우저의 DOM 요약이 안을 보지 못한다. 그래서 레거시 웹 화면 이관 대상 스택으로는 맞지 않는다는 것이 원문 판단이다([[legacy-modernization]]). [source: 2026-12-01-gpui | as-of: 2026-12-01]
+- (판정) (문서 기준) 갈래가 갈라지는 중이라 코드가 그대로 옮겨지지 않는다: 업스트림 `hover` 대 GPUI-CE `hover_style`, GPUI Kit은 `gpui-pre` `=0.3.15`로 고정하고 두 파생은 서로 참조하지 않는다. 업스트림 웹 플랫폼에는 한글 음절을 로컬 글꼴로 대신 그리는 `CanvasFontFallback`이 있고 GPUI-CE에는 아직 없다. [source: 2026-12-01-gpui | as-of: 2026-12-01]
+- (판정) install_risk low(근거 약함): cautions 항목 없음. 노드에 Security 사실도 없어, crates.io·Zed 모노레포의 크레이트를 의존성으로 쓰는 것이라 프로젝트 안에서 끝난다고 봤다(추정). macOS 텍스트 렌더링에는 `gpui_platform`의 `font-kit` 기능이 필요하다(README). 비용은 재지 않았다. [source: 2026-12-01-gpui | as-of: 2026-12-01]
 
 ## Crates
 

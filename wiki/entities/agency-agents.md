@@ -11,6 +11,12 @@ metadata:
   status: partly-tried
   last_verified: 2026-12-01
   sources: [2026-12-01-agency-agents, 2026-12-01-knowledge-work-plugins, 2026-12-01-ecc, 2026-12-01-distilly]
+  goals: []
+  use_when: "역할 파일 하나만 프로젝트 `.claude/agents/`에 넣어 `tools`를 좁힌 서브에이전트로 쓰거나 규칙 몇 줄을 가져오고 싶을 때(설치 4.05초, 파일 하나). 역할을 다른 도구 형식으로 바꿔야 할 때(`convert.sh`로 Antigravity용 SKILL.md 283개, 6.6초)."
+  avoid_when: "역할 파일로 FE 품질이 오르길 기대할 때(Frontend Developer 페르소나는 핵심 설계를 바꾸지 않고 추가 줄 +45%, 시간 +49%, 토큰 +18%, 코드를 줄이려면 ponytail). 인자 없이 `install.sh`를 돌릴 때(감지된 모든 도구의 홈 폴더에 283개)."
+  install_risk: medium
+  cost: "역할 1개 프로젝트 설치 4.05초, 페르소나 세션 212.9초·74,887토큰·추가 줄 217 대 plain 142.8초·63,503·150(1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -28,7 +34,15 @@ metadata:
 - 다른 역할 묶음과 비교: [[ecc]] 에이전트 72개는 72개 모두 `tools`와 `model`을 적었고(이 레포는 283개 중 `tools` 17, `model` 0), [[knowledge-work-plugins]]는 역할을 서브에이전트(전체 5개) 대신 스킬+MCP 커넥터 플러그인으로 묶는다. [source: 2026-12-01-ecc | as-of: 2026-12-01] [source: 2026-12-01-knowledge-work-plugins | as-of: 2026-12-01]
 - 비교 대상이 생겼다: [[distilly]]는 같은 1인칭 역할 지침을 가상 전문가가 아니라 실존 인물의 메시지로 만든다(문서·코드로만, 동의·사칭 주의). [source: 2026-12-01-distilly | as-of: 2026-12-01]
 
-다른 섹션: What it is, Structure, How to run, Persona comparison, Observed results, Overlap with subagents and skills, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, Structure, How to run, Persona comparison, Observed results, Overlap with subagents and skills, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 이미 접근성을 아는 모델에는 효과가 작았다: 같은 DataTable 과제에서 두 세션 모두 네이티브 `<table>`·`aria-sort`·`role="status"`를 골랐고 headless 27줄·axe 위반 0건이 같았으며, 페르소나 쪽만 덤(행 머리글, 스크롤 상자, 검색어 지우기)이 붙어 추가 줄 150 → 217, 시간 142.8 → 212.9초, 토큰 63,503 → 74,887이 됐다(1회, 과제 문장이 이미 키보드·스크린리더를 요구). [source: 2026-12-01-agency-agents | as-of: 2026-12-01]
+- (판정) 같은 비교 방법으로 잰 [[ponytail]]은 코드를 줄였고(63 → 33) 이 페르소나는 늘렸다. 덤이 붙는 방향은 [[addyosmani-agent-skills]] 스킬 목록 세션(63 → 138)과 비슷하지만, 그쪽은 기준선이 놓친 취소 뒤 포커스가 들어갔고 이쪽은 정렬·빈 상태·axe 결과가 같고 Tab 정거장만 하나 늘었다(서로 다른 과제). [source: 2026-12-01-agency-agents | as-of: 2026-12-01] [source: 2026-12-01-ponytail | as-of: 2026-12-01] [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
+- (판정) 역할 파일 품질이 고르지 않다: Frontend Developer의 예시(`@tanstack/react-virtual` + `div role="table"`)는 세션이 스스로 버렸고 TypeScript·테스트 요구도 따르지 않았으며, 첫 임무가 에디터 연동이다. 파일 전체보다 팀에 맞는 규칙 몇 줄을 [[agents-md]]로 옮기자는 것이 원문의 아이디어다(해 보지 않음). [source: 2026-12-01-agency-agents | as-of: 2026-12-01]
+- (판정) 권한: 283개 중 `tools`를 적은 파일이 17개라 넣으면 메인 세션 도구를 모두 물려받는다(추정, [[cautions-medium]] 53번). [[ecc]] 에이전트 72개는 모두 `tools`·`model`을 적었다. 넣은 뒤 `tools`를 직접 좁힌다(리뷰 역할이면 `Read, Grep, Glob`). [source: 2026-12-01-agency-agents | as-of: 2026-12-01] [source: 2026-12-01-ecc | as-of: 2026-12-01]
+- (판정) install_risk medium: 스크립트에 네트워크 호출은 없지만 `install.sh`를 인자 없이 돌리면 감지된 모든 도구의 홈 폴더(`~/.claude/agents/`, `~/.codex/agents/` 등)에 283개를 넣고 Hermes는 켜기까지 한다. TTY면 선택 화면이 뜨고 `--no-interactive`면 묻지 않는다([[cautions-medium]] 112번). 낮추는 법: `--tool claude-code --agent <이름> --path <프로젝트>/.claude/agents`(이번에 가짜 HOME에 파일 0개). README 1순위인 데스크톱 앱·`brew install --cask`는 쓰지 않았다. [source: 2026-12-01-agency-agents | as-of: 2026-12-01]
 
 ## What it is
 

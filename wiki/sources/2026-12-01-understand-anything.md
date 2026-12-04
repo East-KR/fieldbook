@@ -8,7 +8,7 @@ metadata:
   repo: "Egonex-AI/Understand-Anything"
   tags: ["AI×FE", "코드 이해", "지식 그래프", "에이전트 스킬", "레거시 현대화"]
   reading_minutes: 26
-  byline: "2026년 12월 1일 읽는 데 26분 github.com/Egonex-AI/Understand-Anything v2.9.8 (b232f35)"
+  byline: "github.com/Egonex-AI/Understand-Anything 읽는 데 26분 v2.9.8 (b232f35)"
   human_page: "../../site/2026-12-01-understand-anything.html"
 ---
 

@@ -8,7 +8,7 @@ metadata:
   repo: "ChromeDevTools/chrome-devtools-mcp"
   tags: ["AI×FE", "MCP", "Chrome DevTools"]
   reading_minutes: 18
-  byline: "2026년 12월 1일 읽는 데 18분 github.com/ChromeDevTools/chrome-devtools-mcp npm 1.14.0 · 클론 b4a7e6b"
+  byline: "github.com/ChromeDevTools/chrome-devtools-mcp 읽는 데 18분 npm 1.14.0 · 클론 b4a7e6b"
   human_page: "../../site/2026-12-01-chrome-devtools-mcp.html"
 ---
 

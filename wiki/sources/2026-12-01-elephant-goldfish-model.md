@@ -8,7 +8,7 @@ metadata:
   repo: "google/elephant-goldfish-model"
   tags: ["AI", "플랜 리뷰", "서브에이전트", "레거시 현대화", "문서 정리"]
   reading_minutes: 22
-  byline: "2026년 12월 1일 읽는 데 22분 github.com/google/elephant-goldfish-model v0.1.1 (d306fb1)"
+  byline: "github.com/google/elephant-goldfish-model 읽는 데 22분 v0.1.1 (d306fb1)"
   human_page: "../../site/2026-12-01-elephant-goldfish-model.html"
 ---
 

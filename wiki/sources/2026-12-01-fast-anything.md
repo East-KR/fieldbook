@@ -8,7 +8,7 @@ metadata:
   repo: "EL4CTEO/fast-anything"
   tags: ["AI×FE", "성능", "Rust", "MCP"]
   reading_minutes: 20
-  byline: "2026년 12월 1일 읽는 데 20분 github.com/EL4CTEO/fast-anything npm 0.9.0 · 레포 0.9.2 (53161c9)"
+  byline: "github.com/EL4CTEO/fast-anything 읽는 데 20분 npm 0.9.0 · 레포 0.9.2 (53161c9)"
   human_page: "../../site/2026-12-01-fast-anything.html"
 ---
 

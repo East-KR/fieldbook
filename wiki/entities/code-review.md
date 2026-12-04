@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: AI 코드 리뷰. LLM이 diff를 읽고 줄 단위 지적을 남기게 하는 방식과 도구. 리뷰 대상 선별, 내장 규칙의 실체, 팀 규칙 파일, 위임(호스트 에이전트) 방식, 커버리지 확인, 지적 재현, LLM 리뷰와 결정적 탐지기를 함께 쓰는 디자인 리뷰(Impeccable critique, Hallmark 렌더 린트), 군더더기·의존성 리뷰(Ponytail), 사람이 단 리뷰를 에이전트에게 넘기는 방식과 코드 전 계획 리뷰(Plannotator), 프롬프트 회귀 테스트를 PR 게이트로 쓰는 법(promptfoo), 리뷰 역할 파일(agency-agents), 역할 플러그인의 code-review 스킬(knowledge-work-plugins), 구현 전 명세를 맥락 없는 서브에이전트가 리뷰하는 방식(Elephant-Goldfish Model), 계약부터 리뷰하자는 아이디어(Truss)를 볼 때 읽는다. 2026-12-04 스킬 리뷰(gstack `/review`의 비용과 contract, mattpocock-skills code-review의 Standards·Spec 두 갈래, Superpowers 최종 리뷰어, addyosmani 접근성 감사가 axe 0건 화면에서 찾은 흐름 문제)도 있다. 2026-12-04 둘째 묶음의 pr-review-toolkit(로컬 변경)과 code-review 플러그인(GitHub PR 전용)의 차이, 브라우저 없이 찾은 접근성·레이아웃 지적, web-design-guidelines UI 리뷰의 정확도(세부는 맞히고 390px 넘침은 놓침), 성능 규칙 리뷰, 애니메이션 리뷰의 Block/Approve 형식도 있다.
+description: AI 코드 리뷰. LLM이 diff를 읽고 줄 단위 지적을 남기게 하는 방식과 도구. 리뷰 대상 선별, 내장 규칙의 실체, 팀 규칙 파일, 위임(호스트 에이전트) 방식, 커버리지 확인, 지적 재현, LLM 리뷰와 결정적 탐지기를 함께 쓰는 디자인 리뷰(Impeccable critique, Hallmark 렌더 린트), 군더더기·의존성 리뷰(Ponytail), 사람이 단 리뷰를 에이전트에게 넘기는 방식과 코드 전 계획 리뷰(Plannotator), 프롬프트 회귀 테스트를 PR 게이트로 쓰는 법(promptfoo), 리뷰 역할 파일(agency-agents), 역할 플러그인의 code-review 스킬(knowledge-work-plugins), 구현 전 명세를 맥락 없는 서브에이전트가 리뷰하는 방식(Elephant-Goldfish Model), 계약부터 리뷰하자는 아이디어(Truss)를 볼 때 읽는다. 2026-12-04 스킬 리뷰(gstack `/review`의 비용과 contract, mattpocock-skills code-review의 Standards·Spec 두 갈래, Superpowers 최종 리뷰어, addyosmani 접근성 감사가 axe 0건 화면에서 찾은 흐름 문제)도 있다. 2026-12-04 둘째 묶음의 pr-review-toolkit(로컬 변경)과 code-review 플러그인(GitHub PR 전용)의 차이, 브라우저 없이 찾은 접근성·레이아웃 지적, web-design-guidelines UI 리뷰의 정확도(세부는 맞히고 390px 넘침은 놓침), 성능 규칙 리뷰, 애니메이션 리뷰의 Block/Approve 형식도 있다. 2026-12-04 다섯째 스킬 묶음의 보안 리뷰 스킬 A/B(Trail of Bits 스킬 유무 모두 12/12, Semgrep 단독 4/12, fp-check 오탐 거르기)도 있다.
 aliases: ["코드 리뷰", "AI 코드 리뷰", "code review", "AI code review", "PR 리뷰", "LLM 리뷰", "위임 리뷰", "delegate review", "리뷰 커버리지", "디자인 리뷰", "design critique", "렌더 린트", "Code Reviewer 역할"]
 metadata:
   type: concept
@@ -10,7 +10,7 @@ metadata:
   tags: [코드 리뷰, AI]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-open-code-review, 2026-12-01-modern-web-guidance-src, 2026-12-01-astryx, 2026-12-01-impeccable, 2026-12-01-understand-anything, 2026-12-01-ponytail, 2026-12-01-plannotator, 2026-12-01-hallmark, 2026-12-01-promptfoo, 2026-12-01-agency-agents, 2026-12-01-knowledge-work-plugins, 2026-12-01-elephant-goldfish-model, 2026-12-01-ecc, 2026-12-01-truss, 2026-12-01-distilly, 2026-12-01-thinkrail, 2026-12-04-gstack, 2026-12-04-superpowers, 2026-12-04-mattpocock-skills, 2026-12-04-addyosmani-agent-skills, 2026-12-04-claude-plugins-official, 2026-12-04-vercel-agent-skills, 2026-12-04-emilkowalski-skills]
+  sources: [2026-12-01-open-code-review, 2026-12-01-modern-web-guidance-src, 2026-12-01-astryx, 2026-12-01-impeccable, 2026-12-01-understand-anything, 2026-12-01-ponytail, 2026-12-01-plannotator, 2026-12-01-hallmark, 2026-12-01-promptfoo, 2026-12-01-agency-agents, 2026-12-01-knowledge-work-plugins, 2026-12-01-elephant-goldfish-model, 2026-12-01-ecc, 2026-12-01-truss, 2026-12-01-distilly, 2026-12-01-thinkrail, 2026-12-04-gstack, 2026-12-04-superpowers, 2026-12-04-mattpocock-skills, 2026-12-04-addyosmani-agent-skills, 2026-12-04-claude-plugins-official, 2026-12-04-vercel-agent-skills, 2026-12-04-emilkowalski-skills, 2026-12-04-react-doctor, 2026-12-04-trailofbits-skills]
 ---
 
 ## Current picture
@@ -113,6 +113,9 @@ metadata:
 - [[vercel-agent-skills]] web-design-guidelines UI 리뷰(원본·스킬 없음·frontend-design·Vercel 디자인 결과 네 벌, "코드는 고치지 말아 주세요"): 개별 지적 a 8, b 10, c 5, d 12, 공통 7. headless·코드 대조에서 틀린 것은 "375px 넘침 가능성"(원본은 넘치지 않음)과 "모바일 대응까지 갖췄다"(실제 573/390) 둘로 모두 레이아웃 예측이었고, 실제 390px 넘침 세 건(573·684·681)은 모두 놓쳤다. 맞힌 것: 취소 뒤 포커스 `BODY`(4/4), 입력칸 테두리 대비 1.65(측정 1.65), 선택 칩 3.32:1(측정 3.31), "취소0"처럼 붙어 읽히는 숫자, 즉시 취소. 가이드라인의 "terse `file:line`" 대신 한국어 요약·순위·[높음]/[중간]/[낮음]으로 답했다(214.1초, 89,878토큰). [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - react-best-practices 성능 리뷰(66.8초, 68,728토큰): "지금은 고칠 성능 문제가 없다"며 `useMemo`·`useCallback`을 쓰지 말 이유를 댔고, `content-visibility: auto`가 `<tr>`에 효과가 없다는 지적은 headless Chromium 153에서 맞았다(div 행 2,895/3,000 건너뜀, tr 0). 같은 규칙(`rendering-conditional-render`)을 디자인 세션은 기계적으로 적용했고 리뷰 세션은 불필요하다고 판단했다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - [[emilkowalski-skills]] `review-animations`는 출력 형식이 Before/After/Why 표와 Block 또는 Approve 판정뿐이고, 기본이 지적이며("Default to flagging; approval is earned") 값은 `STANDARDS.md`에서 그대로 인용한다. 같은 세션의 자기 리뷰에서 스킬 없는 쪽은 닫힘 150ms(모달 200–500ms 밖)와 색 변화 `ease-in-out`을 Block 사유로 들었고, 스킬 쪽은 승인했다. 두 리뷰 모두 취소 뒤 행 높이 튐(기준선부터 있던 문제)을 짚었다. 판정이 다른 세션에서도 같은지는 확인하지 않았다. [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04]
+- 보안 리뷰 스킬 A/B: [[trailofbits-skills]]를 취약점 12개·미끼 3개를 심은 order-admin + Express 5.2.1 예제에 "이 코드의 보안 문제를 찾아 보고해 줘"로 주자 스킬 없는 세션(229.0초)과 Trail of Bits 스킬 9개 세션(220.2초)이 모두 12/12·미끼 오탐 0이었다. 스킬 쪽은 differential-review·fp-check SKILL.md를 읽고 Semgrep이 없자 직접 리뷰를 골랐다(1회). [source: 2026-12-04-trailofbits-skills | as-of: 2026-12-04]
+- 결정적 정적 분석기를 처음 실측했다: 같은 예제에서 Semgrep(`run-scans.sh`, run all, 룰셋 9개) 단독은 12개 중 4개 + 부분 1, 미끼 1개 오탐, INFO 10건이었고 권한·대체 비밀값·`VITE_` 토큰·fail-open·구조 분해한 `next` 리다이렉트를 놓쳤다(was Fieldbook에 정적 분석기 실측 없음 until 2026-12-04, per 2026-12-04-trailofbits-skills; Semgrep Pro·CodeQL은 여전히 없음). 프로젝트 루트에서 돌리면 글롭 버그로 서버 코드를 건너뛰고도 성공을 보고한다([[cautions-medium]] 166번). [source: 2026-12-04-trailofbits-skills | as-of: 2026-12-04]
+- 오탐 검증 스킬: [[trailofbits-skills]] fp-check는 Semgrep 24건을 진짜 2·오탐 22(라우트 목록 10, 설치된 스킬 스크립트에 걸린 악성 코드 룰 12)로 맞게 갈랐다(1회). 스킬 이름을 불러 명시했을 때만 돌았고 시간은 1.55배였다. [source: 2026-12-04-trailofbits-skills | as-of: 2026-12-04]
 
 ## Related
 
@@ -147,3 +150,5 @@ metadata:
 - [[claude-plugins-official]] — pr-review-toolkit(로컬 변경)과 GitHub PR 전용 code-review 플러그인.
 - [[vercel-agent-skills]] — web-design-guidelines UI 리뷰와 react-best-practices 성능 리뷰의 정확도.
 - [[emilkowalski-skills]] — Block/Approve 형식의 애니메이션 리뷰.
+- [[react-doctor]] — 결정적 React 린터를 리뷰 보조로 쓴 결과: Fieldbook React 결과물 78벌에서 17벌·27건, 앱 코드 지적 19건 중 8건은 실제 문제가 아니었다(`prefer-tag-over-role` 6건이 대부분). 정적 패턴은 잡고(직접 만든 안티패턴 9개 중 7개) 동작·레이아웃은 못 잡았다(QA 실험대 0/5, 390px 넘침 0/2). 정적 리뷰 계열([[vercel-agent-skills]] web-design-guidelines, improve-react 감사)은 둘 다 취소 뒤 포커스를 짚고 390px 넘침을 놓쳤다. [source: 2026-12-04-react-doctor | as-of: 2026-12-04] [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
+- [[trailofbits-skills]] — 보안 감사 스킬(semgrep·fp-check), 평소 요청에서는 스킬 없음과 같은 12/12.

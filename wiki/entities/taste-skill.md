@@ -10,7 +10,13 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, 디자인 QA, 화면 비교]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-taste-skill]
+  sources: [2026-12-04-taste-skill, 2026-12-04-react-doctor, 2026-12-04-skills-cli]
+  goals: [ui-design]
+  use_when: "회사·가게 소개 페이지를 빈 폴더에서 지을 때(카페 과제에서 사진이 이끄는 7화면 페이지를 게이트 PASS까지 만들었다). 마케팅 페이지 QA에 브라우저 검사기(`consistency.mjs`, `perf.mjs`)만 따로 쓸 때."
+  avoid_when: "관리자·앱 화면 작업(검사기가 원래 관리자 화면에 FAIL 26을 냈고 세션이 스스로 내려놓았다, anthropic-skills frontend-design이나 webapp-testing 쪽). 시간·토큰이 빠듯하거나, 의뢰인 사진·가격 없이 결과를 바로 내보낼 때(대역 사진 10장·가정 가격 8개가 표시 없이 들어감). 한국어 페이지를 그대로 맡길 때(글꼴·문구 검사가 한글을 보지 못함)."
+  install_risk: medium
+  cost: "설치 4.4초·39MB, 관리자 과제 468.8초·128,272토큰·코드 350줄(1회), 카페 과제 5,979.3초·617,037토큰 대 스킬 없음 557.4초·103,171토큰(시간 10.7배, 토큰 6.0배, 1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -25,7 +31,16 @@ metadata:
 - 가장 중요한 주의점: SKILL.md 앞머리 `hooks.Stop`이 `gate.mjs --hook claude`를 부른다. 켜진 빌드가 있으면 멈출 때마다 headless Chrome 검사(최대 9.5분)를 돌리고 끝내기를 막는다. `CHROME_PATH`가 없으면 `/Applications/Google Chrome.app`을 쓰고, 스크립트 포트가 5200~5399·5740~5779에 흩어져 있으며 `check.mjs`는 5770~5779 고정이다. [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
 - 한국어: 글꼴 짝 39개 모두 라틴 글꼴, `copy-lint.mjs`는 영어 규칙, `hero-lines`는 라틴 폭 가정, 키트 `system.js`가 `aria-label="Show 메뉴 links"`와 "Open now, until …"을 영어로 만든다. [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
 
-다른 섹션: What it is, Kit and scripts, Photos and network, Browser checks and gate, How to run, Admin screen A/B, Cafe landing A/B, Korean pages, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, Kit and scripts, Photos and network, Browser checks and gate, How to run, Admin screen A/B, Cafe landing A/B, Korean pages, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 새 회사·가게 페이지에서는 결과가 확실히 달랐다: 카페 과제에서 스킬 쪽은 사진이 이끄는 페이지로 게이트 PASS(면제 2)에 닿았고, 스킬 없는 쪽은 크림+세리프+키커+SVG 그림으로 frontend-design 군집 (1)과 키커 규칙에 걸리는 모양이라 이 스킬 검사기에 FAIL 46을 냈다(1회). 새 페이지를 지으며 'AI 티'를 막는 [[hallmark]]와 같은 자리이고, 둘을 나란히 돌린 적은 없다. [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
+- (판정) 비용과 사실 확인이 부담이다: 카페 과제 5,979.3초·239회·617,037토큰으로 스킬 없는 쪽(557.4초·10회·103,171토큰)의 시간 10.7배, 토큰 6.0배였고, 결과 폴더는 키트 복사로 27MB가 됐다([[cautions-low]] 297번). 대역 사진·가정 가격이 페이지에 표시 없이 들어가니 답장의 STAND-IN·`data-assumed` 목록을 꼭 확인한다(296번)(1회). [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
+- (판정) 관리자 화면에는 맞지 않는다: 검사기는 원래 관리자 화면을 랜딩으로 읽어 FAIL 26·WARN 11(`hero-fill`, `cta` 등)을 냈고, 세션은 "회사 홍보 사이트용"이라며 게이트를 켜지 않고 색·움직임 변수·포커스만 가져와 검색·필터·확인 창을 붙였다(코드 350줄, 468.8초, 1회). 같은 과제의 [[anthropic-skills]] frontend-design(167줄, 175.8초)보다 크고 느리다. [source: 2026-12-04-taste-skill | as-of: 2026-12-04] [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
+- (판정) 같은 과제에서 390px `.sr-only` 넘침을 고친 유일한 세션이었지만, 스킬 덕이라기보다 화면을 볼 수 있던 조건 차이다: 이 세션만 headless Chrome을 허용받았고 `shoot.mjs`를 본뜬 CDP 스크립트로 찍어 찾았다(규칙 이탈). 브라우저 없이 돈 [[anthropic-skills]]·[[vercel-agent-skills]]·[[ui-ux-pro-max]] 세션은 모두 같은 넘침을 냈다. [source: 2026-12-04-taste-skill | as-of: 2026-12-04] [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04] [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
+- (판정) install_risk medium(기준 2): 설치는 스킬 파일 복사이고 텔레메트리 코드는 없지만, 기본 경로에서 사진이 없으면 영어 검색어를 Wikimedia Commons로 보내고(카페 세션 Node 요청 48건, 가게 이름은 안 나감, [[cautions-low]] 296번), 검사마다 사용자의 Chrome을 `--use-mock-keychain` 없이 headless로 띄우며(295번), 스킬을 한 번 읽은 세션 끝까지 Stop 훅 게이트가 남는다(294번, 문서·코드 기준). 나가는 것이 일반 검색어라 high의 작업 데이터 전송으로는 보지 않았다(추정). 낮추는 법: 회사·가게 사이트 프로젝트에만 설치하고, 의뢰인 사진을 먼저 주고, `CHROME_PATH`에 따로 받은 Chromium을 준다. 하위 세션이 후보 사진을 프로젝트 밖에 받은 일은 286번. [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
+- (판정) 한국어 페이지에는 보강이 필요하다: 글꼴 짝 39개가 모두 라틴 글꼴이고 `copy-lint.mjs`는 한국어 페이지를 "0 FAIL"로 통과시켰으며 `hero-lines`는 라틴 폭 가정으로 FAIL을 냈고 키트가 영어 `aria-label`을 만든다. 한글 글꼴과 문구 검사는 따로 챙긴다(1회). [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
 
 ## What it is
 
@@ -63,7 +78,7 @@ metadata:
 
 ## How to run
 
-- 프로젝트 범위 설치: `env -i PATH="$PATH" HOME=$W/home … DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx -y skills@1.9.1 add Leonxlnx/taste-skill --agent claude-code --skill 'design-taste-frontend' -y < /dev/null`(4.4초). `.claude/skills/design-taste-frontend` 39MB, `skills-lock.json`에 커밋 `952435f…`. 설치 요약의 `./.agents/skills/…`는 생기지 않았다. [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
+- 프로젝트 범위 설치: `env -i PATH="$PATH" HOME=$W/home … DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx -y skills@1.9.1 add Leonxlnx/taste-skill --agent claude-code --skill 'design-taste-frontend' -y < /dev/null`(4.4초). `.claude/skills/design-taste-frontend` 39MB, `skills-lock.json`에 커밋 `952435f…`. 설치 요약의 `./.agents/skills/…`는 생기지 않았다. 이 요약 표시는 skills 1.9.1의 차이이고 1.10.1에서 고쳐졌다(was 요약 `./.agents/skills/…` 대 실제 `.claude/skills` until skills 1.10.1, per 2026-12-04-skills-cli, [[skills-cli]]). [source: 2026-12-04-taste-skill | as-of: 2026-12-04] [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 - 벤치 환경: `CHROME_PATH`에 `--use-mock-keychain`을 붙인 Chrome for Testing 래퍼, `TASTE_SKILL_TMP`·`TASTE_SKILL_ICON_CACHE`·`TMPDIR`을 작업 폴더로, `NODE_OPTIONS=--import=portguard.mjs`로 5231~5239·5770~5779 밖 listen을 "사용 중"으로 실패시켰다. 게이트의 consistency는 5200~5230을 건너 5231에 붙었다. [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
 - 검사기 단독: `node <skill>/scripts/consistency.mjs dist/index.html --root dist --quick --widths 1440,390 --port 5238`(원래 관리자 화면 47.5초), `perf.mjs index.html --port 5233`(약 29초), `shoot.mjs --url index.html --w 1440 --out … --port 5232`(약 20초). [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
 
@@ -120,3 +135,4 @@ metadata:
 
 - [[hallmark]]: 같은 "새 페이지를 뽑아 짓고 브라우저 린트" 계열. taste-skill은 대상을 회사·가게 사이트로 좁히고 사진을 구해 오며 Stop 훅 게이트를 둔다. [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
 - [[impeccable]]: 있는 화면을 탐지·다듬는 쪽. [[anthropic-skills]] frontend-design: 검사기 없는 지침 한 장. [[ai-slop]]: '티' 정의 비교. [[agent-skills]], [[claude-code]](스킬 앞머리 훅). [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
+- [[react-doctor]] — 관리자 화면 결과의 `<dialog onClick>`(바깥 클릭 닫기)에 `no-noninteractive-element-interactions`가 걸리지만 Enter로 열리고 Esc로 닫혀 키보드 문제는 없었다(headless). [source: 2026-12-04-react-doctor | as-of: 2026-12-04]

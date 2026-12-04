@@ -8,7 +8,7 @@ metadata:
   repo: "anthropics/skills"
   tags: ["AI×FE", "에이전트 스킬", "디자인 QA", "E2E 테스트", "LLM 평가"]
   reading_minutes: 31
-  byline: "2026년 12월 4일 읽는 데 31분 github.com/anthropics/skills 커밋 6e83444 (2026-12-01)"
+  byline: "github.com/anthropics/skills 읽는 데 31분 커밋 6e83444 (2026-12-01)"
   human_page: "../../site/2026-12-04-anthropic-skills.html"
 ---
 

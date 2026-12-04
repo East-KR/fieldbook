@@ -10,7 +10,7 @@ metadata:
   tags: [AI, 에이전트 스킬, MCP, Claude Code]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-02-skills-over-mcp, 2026-12-04-shadcn-skills]
+  sources: [2026-12-02-skills-over-mcp, 2026-12-04-shadcn-skills, 2026-12-04-tanstack-intent]
 ---
 
 ## Current picture
@@ -23,7 +23,7 @@ metadata:
 - Claude Code(문서 기준, 실행 안 함): 스킬 이름은 `<server>:<skill>`, 기본 auto 모드에서는 분류기가 스킬을 읽지 않고 불러올지 정하고, Manual·`acceptEdits`에서는 창이 뜨며 "Allow this version"은 서버가 스킬 파일을 바꿀 때까지 유효하다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
 - 가장 중요한 주의점: 지침을 쓰는 사람이 서버 운영자가 된다("Servers can change skills at any time"). Claude Code는 서버 스킬의 `allowed-tools`, `hooks` 등 머리말 필드와 `!` 명령을 무시하고, Anthropic 보안 스캔은 claude.ai 디렉터리 커넥터와 스캔을 켠 Enterprise 커스텀 커넥터에만 하며 `claude mcp add`로 붙인 서버는 스캔하지 않는다. 조직은 관리 설정 `disableDirectMcpSkills`로 정한다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
 - CONFLICT(공식 자료끼리, 같은 원문 안): Claude Code 문서·설정 문서·ext-skills 구현 목록(2026-12-02 읽음)은 v2.1.331 이상을 요구한다고 하고, Claude Code CHANGELOG는 "Added skills from MCP servers (beta)"를 2.1.332 항목에 적는다. 이 맥의 Claude Code는 2.1.333이다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
-- 주의점 순위(정리 담당이 2026-12-02에 매김): 서버가 보낸 스킬 지침은 [[cautions-medium]] 36번(문서·실험 서버, 범례상 지시 주입이라 medium), digest 검증이 목록과 같이 바꾼 파일을 통과시키는 것은 37번(관찰)이다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
+- 주의점 순위(정리 담당이 2026-12-02에 매김): 서버가 보낸 스킬 지침은 [[cautions-medium]] 38번(문서·실험 서버, 범례상 지시 주입이라 medium), digest 검증이 목록과 같이 바꾼 파일을 통과시키는 것은 39번(관찰)이다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
 
 다른 섹션: Is this the right concept, Protocol, Observed payloads, How to run, Claude Code behavior, Compared with local skills plugins and tools, Security and trust, Support and conflicts, Fieldbook tools that could ship skills this way, Use cases, Related.
 
@@ -81,6 +81,7 @@ metadata:
 - 플러그인([[plugin-format]])은 스킬·훅·서브에이전트·서버 설정을 통째로 설치하는 묶음이고, Skills over MCP는 서버가 자기 사용법을 같이 내는 통로다. MCP Skills WG 헌장은 "Plugin/bundle packaging"을 범위 밖으로 둔다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
 - 방향이 반대인 예: [[knowledge-work-plugins]]는 `~~category` 자리표시자와 `CONNECTORS.md`로 스킬과 서버를 떼어 놓고, Skills over MCP는 스킬을 그 서버에 붙인다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
 - MCP 도구만 쓸 때는 "어떤 순서로 쓰나"를 `instructions` 한 덩어리에 넣어야 했고, 스킬은 이름·설명만 먼저 보이고 본문·딸린 파일을 필요할 때 읽힌다. [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
+- 같은 문제("스킬을 설명 대상과 함께 움직이게")의 다른 경로가 생겼다: [[tanstack-intent]]는 스킬을 npm 패키지에 실어 설치된 라이브러리 버전에 묶는다. 내용이 바뀔 때 Claude Code는 MCP 서버 스킬을 버전마다 다시 승인받지만("Allow this version"), Intent 0.5.7 스킬은 의존성 업데이트로 조용히 바뀌고(문서 "Update notifications are not available yet") 레포 복사 스킬은 `skills update` 때 diff가 보인다([[cautions-medium]] 146번). [source: 2026-12-04-tanstack-intent | as-of: 2026-12-04]
 
 ## Security and trust
 
@@ -130,4 +131,5 @@ metadata:
 - [[open-design]], [[mastra]], [[paperclip]] — 비표준 `od://skills`, 표준 서버 옵션, 표준 호스트 구현.
 - [[astryx]], [[rea]], [[diagram-design]], [[fast-anything]], [[agentmemory]], [[qmd]] — 스킬과 MCP 서버를 둘 다 내는 도구.
 - [[pipelock]] — MCP 래퍼. 도구 설명 오염 탐지기가 한국어 문장을 놓친 사례.
-- [[cautions-medium]] — 36번(서버가 보낸 스킬 지침, 문서·실험 서버), 37번(digest 검증은 목록과 같이 바꾼 파일을 통과시킴, 관찰). [[cautions]]의 "승인·점검 단위가 바뀌는 것" 패턴.
+- [[cautions-medium]] — 38번(서버가 보낸 스킬 지침, 문서·실험 서버), 39번(digest 검증은 목록과 같이 바꾼 파일을 통과시킴, 관찰). [[cautions]]의 "승인·점검 단위가 바뀌는 것" 패턴.
+- [[tanstack-intent]] — 스킬을 MCP 서버 대신 npm 패키지에 실어 나르는 경로.

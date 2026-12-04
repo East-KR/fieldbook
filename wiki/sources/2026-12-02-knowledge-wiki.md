@@ -8,7 +8,7 @@ metadata:
   repo: "anthropics/claude-quickstarts"
   tags: ["AI", "에이전트 메모리", "지식 위키", "문서 정리"]
   reading_minutes: 31
-  byline: "2026년 12월 2일 읽는 데 31분 github.com/anthropics/claude-quickstarts main · 4a4224b (2026-11-06) · managed-agents/knowledge-wiki"
+  byline: "github.com/anthropics/claude-quickstarts 읽는 데 31분 main · 4a4224b (2026-11-06) · managed-agents/knowledge-wiki"
   human_page: "../../site/2026-12-02-knowledge-wiki.html"
 ---
 

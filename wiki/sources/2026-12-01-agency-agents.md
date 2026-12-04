@@ -8,7 +8,7 @@ metadata:
   repo: "msitarzewski/agency-agents"
   tags: ["AI×FE", "서브에이전트", "에이전트 스킬", "접근성"]
   reading_minutes: 24
-  byline: "2026년 12월 1일 읽는 데 24분 github.com/msitarzewski/agency-agents 릴리스 없음 · 커밋 8ae6164 (2026-11-08)"
+  byline: "github.com/msitarzewski/agency-agents 읽는 데 24분 릴리스 없음 · 커밋 8ae6164 (2026-11-08)"
   human_page: "../../site/2026-12-01-agency-agents.html"
 ---
 

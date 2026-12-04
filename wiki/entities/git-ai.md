@@ -11,6 +11,12 @@ metadata:
   status: reference-only
   last_verified: 2026-12-01
   sources: [2026-12-01-git-ai]
+  goals: [agent-ops]
+  use_when: "(문서 기준) 에이전트 수십 개가 큰 레포 하나의 같은 브랜치에 짧은 변경을 계속 올려 push 경합·머지 큐가 병목일 때. 서버가 rebase·compare-and-swap으로 착륙시키는 구조나 에이전트별 토큰·임시 브랜치 정책을 설계 본보기로 볼 때."
+  avoid_when: "(문서 기준) 에이전트가 몇 개뿐일 때(worktree + PR로 충분하다는 원문 판단). 오프라인 작업, 웹 UI·MR·CI가 필요할 때, 라이선스 검토 없이 사내에 들일 때(NOASSERTION, GPL-2.0 Git 포함). AI 코드 추적 도구 git-ai-project/git-ai를 찾을 때(다른 도구)."
+  install_risk: medium
+  cost: "미측정(실행 안 함), `--depth 1` 클론 50MB·2.54초"
+  evidence: docs-only
 ---
 
 ## Current picture
@@ -23,9 +29,17 @@ metadata:
 - 라이선스: GitHub API는 `NOASSERTION`(key `other`). LICENSE 본문은 MIT 전문 + GitLab식 `ee/` 머리말(`ee/` 폴더 없음). `proxy/`는 Apache-2.0. 빌드가 GPL-2.0 Git을 바이너리에 넣고, 이를 다룬 이슈 #5와 PR #8·#11이 열려 있다. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
 - 가장 중요한 주의: LLM 충돌 해결기를 켜면 충돌 파일 세 버전과 커밋 메시지가 운영자가 고른 공급자로 가고, 비밀값이 있어도 막지 않는다("Secrets are not a reason"). `paths_deny`로 막아야 한다. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
 - worktree·얕은 sparse 클론과 갈리는 점: graft 작업 공간은 `.git`이 없고 이력을 서버에 묻으며, 커밋·rebase·착륙을 서버가 한다. 대신 늘 서버에 붙어 있어야 한다. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
-- 주의점 순위: [[cautions-medium]] 29·64번, [[cautions-low]] 232·234·235번(문서로만). 일을 나누는 오케스트레이터와의 자리 비교는 [[agent-orchestration]]. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
+- 주의점 순위: [[cautions-medium]] 31·66번, [[cautions-low]] 259·261·262번(문서로만). 일을 나누는 오케스트레이터와의 자리 비교는 [[agent-orchestration]]. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
 
-다른 섹션: What it is, Names, Architecture, Landing, Storage core, Git compatibility, Client (graft), How to run, Project benchmarks, License, Limits and gotchas, Security and privacy, Comparison, Use cases, Related.
+다른 섹션: Verdict, What it is, Names, Architecture, Landing, Storage core, Git compatibility, Client (graft), How to run, Project benchmarks, License, Limits and gotchas, Security and privacy, Comparison, Use cases, Related.
+
+## Verdict
+
+- (판정) (문서 기준) 결과를 한 브랜치에 넣는 쪽의 도구다: [[paperclip]]이 일을 나누고 깨운다면 gitai는 여러 에이전트의 짧은 변경을 서버가 `UserLand`(rebase·CAS·배치)로 착륙시킨다. 둘을 함께 써 본 적은 없다([[agent-orchestration]]). [source: 2026-12-01-git-ai | as-of: 2026-12-01]
+- (판정) (문서 기준) 효과는 프로젝트가 잰 값뿐이다: 에이전트 50 × 변경 5, 충돌 20%에서 classic(같은 서버, 배치 끔) 착륙 100~106·시도 26.5~28.7 대 gitai 200·시도 1.0이었고 결정적 해결기를 켜면 250개 모두 착륙했다(16코어 한 대, 0.4.0 이후 재측정 없음). 빌드 도구가 없어 Fieldbook은 재지 않았다. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
+- (판정) (문서 기준) 고르는 기준은 레포 크기보다 같은 브랜치에 동시에 쓰는 주체 수다: graft 작업 공간은 `.git`이 없고 이력·커밋·착륙을 서버가 해 늘 서버에 붙어 있어야 한다. 에이전트 몇 개나 받아 읽기만 하는 용도에는 git worktree나 얕은·sparse 클론이 맞다는 것이 원문의 판단이고, 1.0 전이라 인터페이스가 바뀔 수 있다. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
+- (판정) install_risk medium(기준 2, 문서 기준): 서버는 언어 모델을 부르지 않고 AI는 기본 꺼짐이다. 켜야 생기는 위험으로 `graft-cache`에 `--token`을 주면 캐시에 닿는 모든 클라이언트가 그 토큰의 권한을 얻고(공유 `auth.token`은 관리자 자격, [[cautions-medium]] 31번), 선택 LLM 충돌 해결기는 충돌 파일 세 버전과 커밋 메시지를 비밀값이 있어도 운영자가 고른 공급자로 보낸다(66번, `paths_deny`로 막음). `make build`는 gitlab.com에서 Git 소스를 받아 컴파일하고 Go 1.26·Meson·Ninja가 필요하다. 그 밖에 `gc` 기본 꺼짐([[cautions-low]] 259번), 라이선스 혼재(261번), 이름 충돌(262번). [source: 2026-12-01-git-ai | as-of: 2026-12-01]
+- (판정) 비용은 재지 않았다(실행 안 함, 빌드 도구 없음). 받은 것은 `--depth 1` 클론 50MB(2.54초)뿐이고 릴리스 7개 모두 바이너리가 없어 쓰려면 직접 빌드해야 한다. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
 
 ## What it is
 
@@ -40,7 +54,7 @@ metadata:
 - 같은 이름의 다른 도구: git-ai-project/git-ai("A Git extension for tracking the AI-generated code in your repos", 별 3,025, Apache-2.0, acunniffe/git-ai가 여기로 이어짐), JGalego/git-ai("Git extension for tracking AI-made changes", MIT), git-ai-project 포크 여럿. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
 - graft는 Git의 옛 기능 grafts와도 겹친다. 레포 문서(DERIVED.md, CONFIGURATION.md)에도 "shallow commits, grafts or replace refs"처럼 Git 쪽 뜻으로 나온다. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
 - 루트 `VERSION` 파일은 Gitaly 쪽 `19.5.0-rc3`이라 README의 0.4.2와 다르다. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
-- 구별 주의(위키 규칙): 이 노드 `git-ai`는 feder-cr/git-ai(gitai)다. AI가 쓴 코드를 추적하는 Git 확장 git-ai-project/git-ai와는 관계없는 도구이니 그 도구를 다룰 때는 이 노드에 합치지 말고 소유자를 붙인 다른 slug를 쓰고, 두 노드의 aliases로 서로 가리키게 한다. 이 노드의 aliases에는 git-ai-project 이름을 넣지 않았다. [[cautions-low]] 235번. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
+- 구별 주의(위키 규칙): 이 노드 `git-ai`는 feder-cr/git-ai(gitai)다. AI가 쓴 코드를 추적하는 Git 확장 git-ai-project/git-ai와는 관계없는 도구이니 그 도구를 다룰 때는 이 노드에 합치지 말고 소유자를 붙인 다른 slug를 쓰고, 두 노드의 aliases로 서로 가리키게 한다. 이 노드의 aliases에는 git-ai-project 이름을 넣지 않았다. [[cautions-low]] 262번. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
 
 ## Architecture
 
@@ -135,4 +149,4 @@ metadata:
 
 - [[archify]], [[bifrost]], [[astryx]]: Fieldbook이 얕은·sparse 클론을 쓴 사례. [[paperclip]]: 에이전트를 조직도로 묶어 관리(누가 무엇을 맡나), gitai는 결과를 한 브랜치에 넣는 쪽. [[agent-egress]]: LLM 해결기가 코드를 밖으로 보내는 경로. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
 - [[agent-orchestration]] — 일을 나누고 깨우는 오케스트레이터(Paperclip, OpenAgents)와 결과를 착륙시키는 gitai의 자리.
-- [[cautions-medium]] 29·64번(`graft-cache --token`과 관리자 토큰, LLM 충돌 해결기의 비밀값 전송), [[cautions-low]] 232·234·235번(gc 기본 꺼짐, 섞인 라이선스, 이름 충돌). 모두 문서로만 확인.
+- [[cautions-medium]] 31·66번(`graft-cache --token`과 관리자 토큰, LLM 충돌 해결기의 비밀값 전송), [[cautions-low]] 259·261·262번(gc 기본 꺼짐, 섞인 라이선스, 이름 충돌). 모두 문서로만 확인.

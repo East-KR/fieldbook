@@ -8,7 +8,7 @@ metadata:
   repo: "Leonxlnx/taste-skill"
   tags: ["AI×FE", "에이전트 스킬", "디자인 QA", "화면 비교"]
   reading_minutes: 33
-  byline: "2026년 12월 4일 읽는 데 33분 github.com/Leonxlnx/taste-skill 커밋 952435f (2026-11-27), tasteskill 2.5.1"
+  byline: "github.com/Leonxlnx/taste-skill 읽는 데 33분 커밋 952435f (2026-11-27), tasteskill 2.5.1"
   human_page: "../../site/2026-12-04-taste-skill.html"
 ---
 

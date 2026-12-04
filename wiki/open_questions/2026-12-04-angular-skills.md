@@ -1,0 +1,7 @@
+옛 문법(NgModule, *ngIf, 수동 구독)이 섞인 기존 Angular 프로젝트에서 스킬이 옛 문법을 막는지, migrations.md의 schematic을 실제로 쓰게 하는지 확인하지 못했다. v17 이하 예제 프로젝트가 필요하다. [source: 2026-12-04-angular-skills]
+세 세션을 각 1회만 돌렸다. 시간·토큰 차이(313초 대 492·548초)가 스킬 때문인지 실행마다 흔들리는 값인지 가르려면 여러 번 돌려야 한다. [source: 2026-12-04-angular-skills]
+실제 Claude Code 런타임에서 스킬 설명만 보고 angular-developer를 부르는지, 참고 문서를 어떤 순서로 읽는지 확인하지 못했다(흉내만 함, claude CLI 실행 금지). [source: 2026-12-04-angular-skills]
+ng mcp를 에이전트에 등록해 스킬과 함께 쓸 때(문서의 "Feature Development & TDD Loop") 도구 선택과 비용이 어떻게 달라지는지 보지 않았다. devserver_start·run_target은 호출하지 않았다. [source: 2026-12-04-angular-skills]
+angular-new-app의 --ai-config 목록(agents, claude, copilot, jetbrains, windsurf)이 어디서 왔는지(다음 CLI 버전 계획인지 오류인지) 확인하지 못했다. angular-cli main 스키마에는 없다. [source: 2026-12-04-angular-skills]
+skills.sh의 angular-developer Snyk Warn 이유는 페이지에 표시되지 않아 알 수 없다. [source: 2026-12-04-angular-skills]
+Angular 22 기준 스킬 지시가 v19~v21 프로젝트에서 버전 확인 지시("Always analyze the project's Angular version") 덕에 맞게 바뀌는지 보지 않았다. [source: 2026-12-04-angular-skills]

@@ -1,0 +1,6 @@
+QA 비교는 각 1회이고 두 세션을 동시에 돌렸다. 토큰 3%·시간 4% 차이가 의미 있는지 보려면 같은 조건으로 여러 번 반복해야 한다. [source: 2026-12-04-playwright-cli]
+기준선 세션이 Vite가 내려 준 JSX의 `_jsxFileName`에서 도구 이름이 든 실제 경로를 봤다. 경로를 완전히 감춘 실험대(빌드 결과를 서빙하거나 중립 폴더에 실제 복사)로 다시 돌려야 깨끗한 기준선이 된다. [source: 2026-12-04-playwright-cli]
+README의 "MCP보다 토큰 효율적" 주장은 지금 버전 MCP와 명령별 출력이 같았다. 예전 @playwright/mcp(액션마다 스냅숏을 응답에 넣던 버전)와의 차이, Claude Code의 MCP 도구 지연 로딩 환경에서의 실제 차이는 재지 않았다. [source: 2026-12-04-playwright-cli]
+plan → generate → heal 테스트 생성 흐름(`npx playwright test --debug=cli` + `playwright-cli attach tw-XXXX`), `recording-start/stop`, 트레이스·영상은 돌리지 않았다. 시간이 범위 밖이었다. [source: 2026-12-04-playwright-cli]
+`show` 대시보드(창을 띄움), `attach --extension`/`--cdp=chrome`(사용자 브라우저)은 headless·격리 규칙 때문에 실행하지 않았다. 원격 조종 대시보드의 인증 여부는 확인하지 못했다. [source: 2026-12-04-playwright-cli]
+같은 시간대에 실제 캐시 `~/Library/Caches/ms-playwright/b/`의 오래된 브라우저 기록 11개가 지워졌다. 코드상 `serverRegistry.list()`가 연결 안 되는 기록을 지우지만, 스킬 세션이 지웠는지 다른 작업이 지웠는지는 확정하지 못했다. [source: 2026-12-04-playwright-cli]

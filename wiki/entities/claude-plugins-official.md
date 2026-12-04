@@ -10,7 +10,13 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, 플러그인, 서브에이전트, 코드 리뷰, 에이전트 보안]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-claude-plugins-official]
+  sources: [2026-12-04-claude-plugins-official, 2026-12-04-skillspector]
+  goals: [dev-workflow, code-review, agent-safety]
+  use_when: "코드 전에 질문(추천 답 포함)과 설계안을 받고 승인 뒤 구현하는 절차를 문서 없이 대화 안에서 돌리고 싶을 때(`/feature-dev`). 커밋 전 로컬 변경을 필요한 리뷰 에이전트만 골라 보고 싶을 때(review-pr이 모달 diff에서 포커스·넘침 2건을 브라우저 없이 찾음)."
+  avoid_when: "코드를 줄이려고 code-simplifier를 쓰거나(+13줄, 덜 짜게는 ponytail·karpathy-skills) 로컬 변경에 GitHub PR 전용 `code-review` 플러그인을 쓸 때. 끄는 변수를 정하지 않고 security-guidance를 켤 때(자격 증명 없이도 433MB venv를 받음)."
+  install_risk: medium
+  cost: "/feature-dev 342.6초·96,239토큰·도구 19(기준선 28.6초·49,014·4), review-pr 12줄 diff 221.0초·65,451토큰·52줄 diff 701.2초, security-guidance venv 433MB·15.2초(각 1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -23,7 +29,15 @@ metadata:
 - `code-simplifier`(디자인 기준선 스킬 없는 결과에 실행): +58/-42로 코드가 13줄 늘었고(기준 대비 코드 282→295, `App.jsx` 177→191줄), 동작은 같았다(ab_check 같음, 스크린샷 4장 픽셀 차이 0, 정렬·필터 13항목 같음). [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
 - 가장 중요한 주의점: `security-guidance` SessionStart 훅이 자격 증명이 없어도 PyPI에서 `claude-agent-sdk`(버전 고정 없음, 0.2.189)를 받아 `~/.claude/security/agent-sdk-venv`에 433MB를 만든다(직접 확인, 15.2초). 자격 증명이 있으면 턴마다 diff를 최신 Opus로 보내 리뷰한다(README). [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
 
-다른 섹션: What it is, Directory policy, How to run, feature-dev, pr-review-toolkit, code-review, code-simplifier, security-guidance, hookify, ralph-loop, typescript-lsp, Other plugins, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, Directory policy, How to run, feature-dev, pr-review-toolkit, code-review, code-simplifier, security-guidance, hookify, ralph-loop, typescript-lsp, Other plugins, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) `/feature-dev`는 과정을 늘리되 문서를 남기지 않는 쪽이다: 질문 10개(모두 추천 포함) → 설계안 3개 → 승인 뒤 구현 → 리뷰 3으로 342.6초·96,239토큰이 들었고, 결과는 기준선과 같은 선택에 뒤집힌 기간 `role="alert"` 안내만 더했다(1회). 같은 자리의 [[superpowers]](673.7초, 설계·계획 문서와 테스트 9개)·[[addyosmani-agent-skills]] `/spec`(380.9초, SPEC.md와 테스트 13개)보다 가볍지만, 탐색·설계 에이전트는 작은 프로젝트라며 건너뛰어 명령의 절차가 그대로 돌지 않을 수 있다. [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04] [source: 2026-12-04-superpowers | as-of: 2026-12-04] [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
+- (판정) review-pr은 로컬 변경 리뷰에 쓸 만하다: 12줄 diff에 221.0초·65,451토큰으로 [[gstack]] `/review`(605.1초·188,612)·[[mattpocock-skills]] `code-review`(112.9초·59,088)와 같은 결론을 냈고, 52줄 모달 diff에서는 취소 뒤 포커스 `body`와 408px 미만 10px 넘침을 브라우저 없이 찾아 headless로 둘 다 맞았다(701.2초, 1회). 이름이 같은 `code-review` 플러그인은 GitHub PR 전용이다. [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04] [source: 2026-12-04-gstack | as-of: 2026-12-04]
+- (판정) code-simplifier는 줄이지 않고 읽기 쉽게 바꾼다: 디자인 기준선 결과에 +58/-42, 코드 282 → 295줄, 동작·스크린샷은 같았다(1회). 고정 규칙(`function` 키워드 등)이 팀 규칙과 다를 수 있다([[cautions-low]] 293번). 코드를 줄이려면 [[ponytail]]·[[karpathy-skills]] 쪽이다. [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
+- (판정) 가드·보안 훅은 규칙과 패턴만큼만 막는다: hookify는 예제 규칙 하나로 같은 32개에 deny 8·allow 24였고(커밋 메시지 속 `rm -rf`도 막고 `${IFS}`·base64 변형은 통과), 규칙이 없어도 호출마다 `python3`이 약 29ms 돈다([[cautions-low]] 289번). [[gstack]] 가드(허용 12·묻기 15·막기 5)처럼 정해진 목록이 아니라 쓰는 사람이 범위를 정한다. security-guidance 패턴 층은 위험 샘플 13개 중 11개에 경고했고 하드코딩 키는 놓쳤다. [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04] [source: 2026-12-04-gstack | as-of: 2026-12-04]
+- (판정) install_risk medium(플러그인마다 다름): `security-guidance`는 켜면 자격 증명이 없어도 버전 고정 없이 `claude-agent-sdk`를 받아 `~/.claude/security/agent-sdk-venv`에 433MB를 만들고([[cautions-medium]] 134번), 자격 증명이 있으면 턴마다 diff·관련 파일을 같은 제공자의 Opus로 보내 비용 표시 밖에서 리뷰한다(README·코드 기준, [[cautions-medium]] 133번). `typescript-lsp`는 README가 사람에게 `npm install -g`를 시키고 TypeScript 7에서는 뜨지 않으며([[cautions-low]] 292번), `ralph-loop`는 기본 무제한 반복이고([[cautions-low]] 290번), `playground`는 `open`으로 브라우저를 연다(문서 기준, [[cautions-low]] 291번). 낮추는 법: `ENABLE_CODE_SECURITY_REVIEW=0` 또는 `SECURITY_GUIDANCE_DISABLE=1`, `--max-iterations`, `typescript@6`. feature-dev·pr-review-toolkit만 쓰면 명령·에이전트 파일뿐이라 low에 가깝다(추정). [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
 
 ## What it is
 
@@ -125,3 +139,4 @@ metadata:
 ## Related
 
 [[agent-skills]], [[plugin-format]], [[claude-code]], [[code-review]], [[gstack]], [[mattpocock-skills]], [[superpowers]], [[addyosmani-agent-skills]], [[anthropic-skills]], [[legacy-modernization]], [[llm-evals]], [[cautions]]
+- [[skillspector]] — 스캐너 RA2 지적으로 찾은 것: `claude-security`의 `install-cli` 스킬은 `~/.local/bin`에 명령을 쓰고(`disable-model-invocation: true`), `code-modernization`의 `modernize-harden`은 git이 아닌 폴더에서 `SECRETS.local.md`·`.local.patch`를 `~/.modernize/<system>/`에 쓴다(원문으로 확인, 실행 안 함, [[cautions-low]] 332번). 예전 글에서 돌린 클론의 `__pycache__`(security-guidance·hookify) 때문에 "배포물에 바이트코드"(SC8)가 내 흔적으로 나올 수 있다. [source: 2026-12-04-skillspector | as-of: 2026-12-04]

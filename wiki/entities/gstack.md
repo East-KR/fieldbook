@@ -11,6 +11,12 @@ metadata:
   status: partly-tried
   last_verified: 2026-12-04
   sources: [2026-12-04-gstack]
+  goals: [fe-qa, code-review, agent-safety]
+  use_when: "에이전트가 만든 FE 변경을 머지 전에 실제 브라우저로 재현·수정·재확인시키고 싶을 때(`/qa`가 증상 설명 없이 심은 버그 2개를 원인 줄까지 찾아 기준선과 같은 코드로 고침). 위험 명령 가드가 필요하면 `check-careful.sh`만 떼어 쓴다(bash·python3로 동작 확인)."
+  avoid_when: "작은 diff 리뷰나 전역 훅·2.2GB 설치를 피하고 싶을 때(12줄에 605.1초·188,612토큰, mattpocock-skills code-review나 claude-plugins-official review-pr이 같은 결론을 더 싸게 냄). (문서 기준) 회사 코드에 기본 설정 그대로 쓸 때(codex_reviews 기본 켜짐이라 Codex가 있으면 코드·diff를 보냄)."
+  install_risk: high
+  cost: "setup 62.44초·2.2GB, /review 12줄 diff 605.1초·188,612토큰(비교 세션 112.9초·59,088), /qa 첫 답 652.1초·189,778토큰 + 수정 202.3초(각 1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -22,9 +28,17 @@ metadata:
 - 위험 명령 가드(`careful/bin/check-careful.sh`)에 샘플 32개를 넣자 허용 12, 묻기 15, 막기 5였다(평균 103ms). 헤드리스 세션(`CLAUDE_CODE_ENTRYPOINT=sdk-cli`)에서는 묻기가 `systemMessage` 경고로 바뀌어 통과하고, 훅 환경에 `bun`이 없으면 래퍼가 아무것도 출력하지 않아 `rm -rf /`도 통과한다(FAIL-OPEN). [source: 2026-12-04-gstack | as-of: 2026-12-04]
 - `/qa`(흉내 하위 세션)는 기준선 diff에 일부러 넣은 버그 2개(종료일 `<`, 건수 `orders.length`)를 원인 줄까지 찾고, 이슈마다 `fix(qa): ISSUE-NNN` 커밋으로 고친 뒤 브라우저로 재확인했다. 고친 코드는 기준선과 같았다(blob `1b13407`). [source: 2026-12-04-gstack | as-of: 2026-12-04]
 - `/review`(흉내 하위 세션)는 기준선 diff(12줄)에 첫 답까지 605.1초·188,612토큰·도구 39회를 쓰고 `Pre-Landing Review: 1 issues (0 critical, 1 informational) — INCOMPLETE`를 냈다. 비교 세션(다른 리뷰 스킬 `code-review`를 스스로 사용)은 112.9초·59,088토큰·도구 8회였고 결론은 같았다. [source: 2026-12-04-gstack | as-of: 2026-12-04]
-- 주의(high): macOS에서 Homebrew가 있고 `timeout`·`gtimeout`이 없으면 setup이 출력 없이 `brew install coreutils`를 실행한다(`GSTACK_SKIP_COREUTILS=1`로 끔). 다른 모델 리뷰(`codex_reviews`)와 업데이트 확인(`update_check`)은 기본으로 켜져 있다. [source: 2026-12-04-gstack | as-of: 2026-12-04]
+- 주의(high): macOS에서 Homebrew가 있고 `timeout`·`gtimeout`이 없으면 setup이 묻지 않고 `brew install coreutils`를 실행한다(안내 한 줄만 찍고 brew 출력은 숨김)(`GSTACK_SKIP_COREUTILS=1`로 끔). 다른 모델 리뷰(`codex_reviews`)와 업데이트 확인(`update_check`)은 기본으로 켜져 있다. [source: 2026-12-04-gstack | as-of: 2026-12-04]
 
-다른 섹션: What it is, How to run, Destructive-command guard, Review run, QA run and browse, Network and local state, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Destructive-command guard, Review run, QA run and browse, Network and local state, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 브라우저 QA에 가장 맞다: `/qa`가 머지 전 QA 요청만 받고 심은 버그 2개(종료일 `<`, 건수 `orders.length`)를 원인 줄까지 찾아 이슈별 커밋으로 고쳤고, 고친 코드가 기준선 blob과 같았다(첫 답 652.1초·도구 66, 수정 202.3초, 1회). 버그 신고를 받고 고친 [[mattpocock-skills]] `diagnosing-bugs`(68.4초)·[[superpowers]] 디버깅(135.7초)보다 훨씬 오래 걸렸지만, 증상 설명 없이 찾고 브라우저로 재확인한 것은 이쪽이다(서로 다른 버그). [source: 2026-12-04-gstack | as-of: 2026-12-04] [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04] [source: 2026-12-04-superpowers | as-of: 2026-12-04]
+- (판정) 리뷰는 같은 결론에 가장 비쌌다: 같은 12줄 diff에 `/review`는 605.1초·188,612토큰으로 [[mattpocock-skills]] `code-review`(112.9초·59,088)·[[claude-plugins-official]] review-pr(221.0초·65,451)과 결론이 같았다(각 1회). contract 4항목은 모두 남았으니 큰 변경에서 이득이 있는지는 따로 봐야 한다(추정). 리뷰만 필요하면 [[ponytail]] 쪽이 훨씬 싸다는 것이 원문의 판단이다. [source: 2026-12-04-gstack | as-of: 2026-12-04] [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
+- (판정) 위험 명령 가드는 비교한 셋 가운데 범위가 가장 넓다: 같은 32개에 허용 12·묻기 15·막기 5로 [[mattpocock-skills]] git 가드(막기 7·허용 25)·[[claude-plugins-official]] hookify 예제 규칙(deny 8·allow 24)보다 많은 경우를 보지만, 헤드리스에서는 묻기가 경고로 바뀌어 통과하고 훅 PATH에 `bun`이 없으면 `rm -rf /`도 통과한다([[cautions-medium]] 126번). 진짜로 막을 명령은 권한 deny 규칙에 둔다. [source: 2026-12-04-gstack | as-of: 2026-12-04] [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
+- (판정) install_risk high: README의 `./setup`이 묻지 않고 `~/.claude/settings.json`에 훅 3개를 넣고([[cautions-medium]] 128번), macOS에서 Homebrew가 있으면 묻지 않고 `brew install coreutils`를 돌릴 수 있으며(안내 한 줄, brew 출력은 숨김)(코드 기준, [[cautions-medium]] 129번), 다른 모델 리뷰 `codex_reviews`가 기본 켜짐이라 Codex가 있으면 리뷰 때 코드·diff를 Codex로 보낸다(설정·문서 기준, [[cautions]] 22번). 낮추는 법: 가짜 HOME에서 먼저 setup, `GSTACK_SKIP_COREUTILS=1`, `gstack-config set codex_reviews disabled`, `GSTACK_SKIP_ASIDE=1`, `gstack-config set update_check false`(스킬 시작마다 GitHub 확인, [[cautions-low]] 275번). 사이드바 Bun 프로세스가 무작위 포트에 열리는 것은 [[cautions-low]] 285번. [source: 2026-12-04-gstack | as-of: 2026-12-04]
+- (판정) 한계: 작업 중 설정 질문(learnings 범위, 텔레메트리, 테스트 프레임워크)으로 멈추고, 스킬 시작 안내(블로그 링크, (recommended)가 붙은 텔레메트리 질문)가 에이전트 답에 섞인다. 계획 리뷰(`/plan-*`, `/autoplan`)는 README도 측정된 효과가 없다고 적어 개발 절차 용도로는 근거가 없다(문서 기준). [source: 2026-12-04-gstack | as-of: 2026-12-04]
 
 ## What it is
 
@@ -98,7 +112,7 @@ metadata:
 
 ## Security and privacy
 
-- (high) setup이 macOS에서 `brew install coreutils`를 출력 없이 실행할 수 있다(Homebrew 있고 `timeout`/`gtimeout` 없을 때). `GSTACK_SKIP_COREUTILS=1`. 리눅스에서는 `sudo -n apt-get install fonts-noto-color-emoji` 등을 시도한다. [source: 2026-12-04-gstack | as-of: 2026-12-04]
+- (high) setup이 macOS에서 `brew install coreutils`를 묻지 않고 실행할 수 있다(안내 한 줄만 찍고 brew 출력은 숨김)(Homebrew 있고 `timeout`/`gtimeout` 없을 때). `GSTACK_SKIP_COREUTILS=1`. 리눅스에서는 `sudo -n apt-get install fonts-noto-color-emoji` 등을 시도한다. [source: 2026-12-04-gstack | as-of: 2026-12-04]
 - (high) setup이 `~/.claude/settings.json`에 훅 3개를 묻지 않고 등록한다(변경 전 `.bak` 백업). [source: 2026-12-04-gstack | as-of: 2026-12-04]
 - (medium) 가드는 헤드리스에서 ask를 통과시키고, 훅 환경에 Bun이 없으면 전부 통과시킨다. [source: 2026-12-04-gstack | as-of: 2026-12-04]
 - (medium) Codex·Aside가 설치돼 있으면 각각 코드 전송, 로그인된 실제 브라우저 사용이 기본 경로가 된다. [source: 2026-12-04-gstack | as-of: 2026-12-04]

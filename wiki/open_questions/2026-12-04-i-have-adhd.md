@@ -1,0 +1,8 @@
+- 실제 Claude Code에서 `/i-have-adhd`로 켰을 때와 "stop adhd mode"로 끌 때의 동작. 하위 세션 흉내에서는 끄기 요청이 "다른 에이전트를 거쳐 온 메시지"로 표시돼 거절됐다. 확인하려면 플러그인을 격리된 설정 폴더에 설치하고 사람이 직접 입력해야 한다. [source: 2026-12-04-i-have-adhd]
+- 질문당 1회라 형식 차이(번호 목록·시간 추정·다음 단계)와 덤 정보 차이가 우연인지 알 수 없다. 같은 질문을 3회 이상 반복해야 한다. [source: 2026-12-04-i-have-adhd]
+- 레포 자체 평가의 partial-success 회귀(근거 없이 원인 단정)가 이번 Q5 1회에서는 나오지 않았다. 레포의 `evals/`를 같은 모델로 돌리려면 `claude` CLI와 비용 한도가 필요하다. [source: 2026-12-04-i-have-adhd]
+- compact 뒤 재주입(matcher `compact`)이 긴 세션에서 실제로 규칙을 되살리는지 확인하지 않았다. [source: 2026-12-04-i-have-adhd]
+- Gemini 확장(`GEMINI.md`), Kimi(`sessionStart.skill`), OpenCode에서 설치만으로 항상 켜지는지 문서·매니페스트로만 봤다. [source: 2026-12-04-i-have-adhd]
+- INSTALL.md가 Codex·Antigravity용으로 주는 10줄 요약본이 원본 SKILL.md와 같은 효과를 내는지 돌려 보지 않았다. [source: 2026-12-04-i-have-adhd]
+- caveman 세션은 caveman 분석이 받아 둔 SessionStart 훅 출력에서 상태줄 설정 제안 문단을 빼고 썼다. 그 문단을 넣으면 첫 답이 달라지는지는 보지 않았다. [source: 2026-12-04-i-have-adhd]
+- i-have-adhd와 karpathy-skills를 함께 넣었을 때 규칙이 부딪치는지 돌려 보지 않았다. [source: 2026-12-04-i-have-adhd]

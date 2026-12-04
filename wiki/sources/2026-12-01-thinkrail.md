@@ -8,7 +8,7 @@ metadata:
   repo: "JetBrains/thinkrail"
   tags: ["AI", "에이전트", "에이전트 스킬", "플랜 리뷰", "에이전트 메모리", "문서 정리"]
   reading_minutes: 29
-  byline: "2026년 12월 1일 읽는 데 29분 github.com/JetBrains/thinkrail v0.5.0 · 클론 9970369"
+  byline: "github.com/JetBrains/thinkrail 읽는 데 29분 v0.5.0 · 클론 9970369"
   human_page: "../../site/2026-12-01-thinkrail.html"
 ---
 

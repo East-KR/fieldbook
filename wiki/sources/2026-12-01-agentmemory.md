@@ -8,7 +8,7 @@ metadata:
   repo: "rohitg00/agentmemory"
   tags: ["AI", "에이전트 메모리", "MCP", "Claude Code", "로컬 검색"]
   reading_minutes: 26
-  byline: "2026년 12월 1일 읽는 데 26분 github.com/rohitg00/agentmemory v0.9.34 (da093fa)"
+  byline: "github.com/rohitg00/agentmemory 읽는 데 26분 v0.9.34 (da093fa)"
   human_page: "../../site/2026-12-01-agentmemory.html"
 ---
 

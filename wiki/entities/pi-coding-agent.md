@@ -11,6 +11,12 @@ metadata:
   status: reference-only
   last_verified: 2026-12-01
   sources: [2026-12-01-thinkrail, 2026-12-01-distilly, 2026-12-01-paperclip, 2026-12-01-openagents, 2026-12-01-open-design]
+  goals: []
+  use_when: "(문서 기준) pi를 엔진으로 품은 thinkrail을 보거나, 어떤 도구가 pi를 지원 대상으로 올렸는지(Paperclip 어댑터, OpenAgents 커넥터, Distilly, Open Design) 확인할 때. 클론한 레포의 `.pi/` 설정·MCP 서버를 프로젝트 신뢰 뒤에만 읽는 방식을 참고할 때."
+  avoid_when: "(문서 기준) pi 자체의 품질·비용을 판단할 때(위키에서 pi를 돌린 적이 없고 사실은 모두 ThinkRail 문서와 다른 도구의 지원 목록에서 왔다)."
+  install_risk: low
+  cost: "미측정(실행 안 함)"
+  evidence: docs-only
 ---
 
 ## Current picture
@@ -21,7 +27,14 @@ metadata:
 - pi를 지원 대상으로 적은 도구: [[distilly]](스킬을 찾는 호스트 8개 중 하나, 문서), [[paperclip]](새 에이전트 마법사의 어댑터 목록, 화면으로 확인), [[openagents]](커넥터 레지스트리 27종 중 `pi`, 코드), [[open-design]](`od mcp install`이 형식을 확인하지 못해 pi 설정에는 쓰지 않고 스니펫만 출력, 코드). [source: 2026-12-01-distilly | as-of: 2026-12-01] [source: 2026-12-01-paperclip | as-of: 2026-12-01] [source: 2026-12-01-openagents | as-of: 2026-12-01] [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - 가장 중요한 주의점(ThinkRail 문서 기준): 클론한 레포의 `.pi/` 설정·확장·스킬·서브에이전트 정의와 레포가 정의한 MCP 서버는 프로젝트 신뢰를 준 뒤에만 읽는다. 레포 MCP 서버는 항목마다 승인하고 항목이 바뀌면 승인이 풀린다. [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 
-다른 섹션: Extensions and skills, Used by, Related.
+다른 섹션: Verdict, Extensions and skills, Used by, Related.
+
+## Verdict
+
+- (판정) (문서 기준) 참고 노드다: 위키에서 pi를 직접 돌린 원문이 없고 [[thinkrail]] 문서(`@earendil-works/pi-coding-agent` 1.6.1을 라이브러리로 품음)와 다른 도구의 지원 목록뿐이라 pi를 고르는 판단에는 쓰지 않는다. 목표별 근거가 없어 goals는 비웠다. [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
+- (판정) (문서 기준) 클론한 레포를 다루는 방식은 참고할 만하다: 레포의 `.pi/` 설정·확장·스킬·서브에이전트 정의와 레포 MCP 서버는 프로젝트 신뢰를 준 뒤에만 읽고, 레포 MCP 서버는 항목마다 승인하며 항목이 바뀌면 승인이 풀린다(ThinkRail 문서). [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
+- (판정) 여러 도구가 pi를 붙일 자리를 둔다: [[paperclip]] 마법사의 Pi 어댑터(화면으로 확인), [[openagents]] 커넥터 레지스트리의 `pi`(코드), [[distilly]] 스킬 호스트 목록(문서), [[open-design]]은 형식을 몰라 스니펫만 출력한다(코드). 붙인 결과는 어디에서도 보지 않았다. [source: 2026-12-01-paperclip | as-of: 2026-12-01] [source: 2026-12-01-openagents | as-of: 2026-12-01] [source: 2026-12-01-distilly | as-of: 2026-12-01] [source: 2026-12-01-open-design | as-of: 2026-12-01]
+- (판정) install_risk low(문서 기준, 근거 적음): pi 자체의 cautions 항목 없음. 설정 폴더 `~/.pi/agent`(패키지·스킬·`models.json`·`mcp.json`·세션)는 자기 폴더라 세지 않았다. [[thinkrail]]의 high는 ThinkRail 설치 스크립트·사용 이벤트·설치형 확장에서 온 것이라 pi에 옮기지 않았다. 비용은 재지 않았다. [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 
 ## Extensions and skills
 

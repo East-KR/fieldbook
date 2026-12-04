@@ -8,7 +8,7 @@ metadata:
   repo: "cathrynlavery/diagram-design"
   tags: ["AI×FE", "에이전트 스킬", "다이어그램", "MCP"]
   reading_minutes: 17
-  byline: "2026년 12월 1일 읽는 데 17분 github.com/cathrynlavery/diagram-design 커밋 c2ca51d · 플러그인 2.6.185"
+  byline: "github.com/cathrynlavery/diagram-design 읽는 데 17분 커밋 c2ca51d · 플러그인 2.6.185"
   human_page: "../../site/2026-12-01-diagram-design.html"
 ---
 

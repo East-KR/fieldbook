@@ -11,6 +11,12 @@ metadata:
   status: tried
   last_verified: 2026-12-01
   sources: [2026-12-01-bifrost, 2026-12-01-pipelock]
+  goals: [llm-app, mcp-integration]
+  use_when: "팀이나 FE 앱의 LLM 호출을 OpenAI 호환 주소 하나로 모으고 가상 키마다 모델·가중치·예산·MCP 도구를 나눠 줄 때. 가짜 업스트림 둘로 가중치 분산(200건 중 134:66), 500 폴백, $0.01 예산 초과 402, 캐시, MCP 도구 자동 실행이 SDK `baseURL`만 바꿔 동작했다(1회)."
+  avoid_when: "관리자 대시보드를 평소 브라우저에서 열어 둘 개발 머신(다른 localhost 페이지가 가상 키 전체를 읽음), 요청 원문을 남기면 안 되는 서비스에 기본값 그대로 쓸 때(365일 보관), 바깥 연결 없이 바로 띄워야 할 때(시작마다 가격표를 받음). 에이전트의 웹·API 바깥 길목 통제는 pipelock 쪽이다."
+  install_risk: high
+  cost: "npx 런처가 바이너리 162.7MB 받기 12.5초, 첫 실행 /health까지 7.77초(재시작 0.59~0.84초), 요청당 자체 처리 평균 169~257µs, RSS 497MB, config.db 36MB(1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -25,7 +31,15 @@ metadata:
 - 게이트웨이 개념과 다른 도구(page-agent, headroom, promptfoo)와의 자리는 [[llm-gateway]]에 있다. [source: 2026-12-01-bifrost | as-of: 2026-12-01]
 - 다른 자리의 길목: Bifrost는 앱과 LLM 사이 게이트웨이이고, [[pipelock]]은 에이전트와 나머지 네트워크(웹, API, MCP 서버) 사이 방화벽이다([[agent-egress]]). 둘 다 로컬 가짜 업스트림으로 키 없이 시험했고 함께 붙여 보지는 않았다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 
-다른 섹션: What it is, How to run, Routing and governance, Caching, MCP, FE and CORS, Observed results, Limits and gotchas, Security and privacy, Network egress, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Routing and governance, Caching, MCP, FE and CORS, Observed results, Limits and gotchas, Security and privacy, Network egress, Use cases, Related.
+
+## Verdict
+
+- (판정) 팀 공용 LLM 게이트웨이에 맞다: 가짜 OpenAI 호환 서버 둘을 공급자로 붙여 0.7/0.3 가중치가 200건 중 134:66, A가 500이면 B로 폴백(`X-Bifrost-Routing-Info-Is-Fallback: true`), $0.01 예산이 23건 뒤 402, 완전 일치·의미 유사 캐시(유사도 0.983)가 동작했고 앱은 OpenAI SDK `baseURL`만 바꿨다. 실제 공급자별 형식 변환은 해 보지 않았다(1회, [[llm-gateway]]). [source: 2026-12-01-bifrost | as-of: 2026-12-01]
+- (판정) MCP 게이트웨이로도 쓸 수 있다: stdio 서버 하나를 `/mcp`에 모아 가상 키가 허용한 도구만 `tools/list`에 냈고 허용 안 한 도구는 거절했으며, 요청 1회에 모델 → 도구 자동 실행 → 모델 재호출이 됐다. 다만 MCP를 허용한 가상 키의 요청에는 질문과 상관없이 도구 정의와 서버 `instructions`가 붙어(240/240건) 모델 공급자로 가므로, MCP가 필요 없는 앱에는 MCP 설정 없는 가상 키를 준다. [source: 2026-12-01-bifrost | as-of: 2026-12-01]
+- (판정) 한계: OSS에는 죽은 공급자를 빼는 서킷 브레이커가 없어 폴백 때마다 실패한 공급자에 재시도 시간(0.17~0.22초)을 쓰고, 예산은 요청 전에 확인해 마지막 한 건만큼 넘는다. 빠른 시작 문서와 달리 첫 실행은 `BIFROST_SETUP_TOKEN` 없이 잠겨 있어 설정 토큰부터 정해야 한다(1회). [source: 2026-12-01-bifrost | as-of: 2026-12-01]
+- (판정) install_risk high: 기준 1의 "같은 머신의 다른 페이지가 키를 읽을 수 있음". 관리자가 로그인한 브라우저에서 localhost 다른 포트 페이지가 `credentials:'include'` fetch로 관리 API를 읽어 가상 키 값 42자 전체를 받았고, `allowed_origins`를 좁혀도 localhost·127.0.0.1은 늘 허용됐다([[cautions]] 9번). 그 밖에 기본 요청 원문 365일 보관([[cautions-medium]] 79번), `encryption_key`가 없으면 공급자 키 평문 저장(80번), MCP `instructions`·도구 결과 자동 주입(65번), 브라우저에 넣은 가상 키 노출(62번), 시작마다 가격표·카탈로그와 대시보드 뉴스·`latest-release` 호출([[cautions-low]] 203번), 실행 때 최신 바이너리를 받는 npx 런처(213번)가 있다. 낮추는 법: 대시보드는 별도 브라우저 프로필에서 쓰고 로그아웃, 첫 실행 전에 `encryption_key`·`disable_content_logging: true`·짧은 보관 기간, `file://` 가격표와 `mcp_library_sync_interval: 0`·뉴스 끄기(서버 쪽 바깥 연결 0 확인), `-app-dir`로 데이터 위치 지정. [source: 2026-12-01-bifrost | as-of: 2026-12-01]
+- (판정) 비용: 바이너리 162.7MB, RSS 497MB, `config.db` 36MB로 가볍지 않지만 요청당 자체 처리는 평균 169~257µs였다(1회). [[pipelock]]은 에이전트와 나머지 네트워크 사이라 자리가 달라 같은 조건으로 비교한 적은 없다([[agent-egress]]). [source: 2026-12-01-bifrost | as-of: 2026-12-01] [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 
 ## What it is
 

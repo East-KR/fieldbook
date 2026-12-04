@@ -11,6 +11,12 @@ metadata:
   status: tried
   last_verified: 2026-12-01
   sources: [2026-12-01-pipelock, 2026-12-01-ecc]
+  goals: [agent-safety, mcp-integration]
+  use_when: "코딩 에이전트의 바깥 길목이나 새 MCP 서버 앞에 검문소를 세울 때. 키 모양 비밀값·환경변수 값·메타데이터·내부 IP 요청을 막아 수집 서버 수신이 0이었고, MCP 인자 비밀값·결과 인젝션·도구 설명 drift를 잡았으며 판정마다 서명 영수증을 남겼다(로컬 가짜 서버, 1회)."
+  avoid_when: "에이전트가 프록시를 반드시 거친다고 보장할 수 없는 맥(urllib이 시스템 프록시 예외로 건너뜀, sandbox는 Linux 전용), TLS 가로채기 없이 HTTPS 본문까지 지켜야 할 때. 한국어 도구 설명 오염·돌려 쓴 지시는 통과했으니 이것만 믿지 않고, 설정 파일 쪽은 agentshield로 따로 본다."
+  install_risk: medium
+  cost: "바이너리 47MB(받기 2.98초, 설치 스크립트 없음), /health까지 0.44초, RSS 약 127MB, 요청 지연 중앙값 기록기 켬(init 기본) GET 12.49ms·POST 2KB 22.32ms, 끔 0.51ms·5.52ms 대 직접 0.3~0.5ms(200회, 1회 측정)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -25,9 +31,18 @@ metadata:
 - 영수증 `verdict`를 한 글자 바꾸면 `signature verification failed`, 기록 체인 한 줄을 바꾸면 `CHAIN BROKEN … hash mismatch`. 기록과 로그에 가짜 비밀값 원문은 0건이었다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 - 가장 중요한 주의점: 협조하는 클라이언트만 지킨다. 시험 클라이언트(Python urllib)가 macOS 시스템 프록시 예외(`169.254/16`) 때문에 Pipelock을 건너뛰고 169.254.169.254에 직접 연결을 시도했다(응답 없이 timeout). 옆길을 막는 `sandbox`는 macOS에서 "requires Linux", `mcp proxy --sandbox`는 `/private/etc/pki/` 없음으로 시작하지 못했다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 - 바깥 연결: 시험 전체(약 8분, 0.3초 lsof 폴링)에서 127.0.0.1 밖 연결과 UDP 소켓 0. 분석 서비스 호스트 문자열 없음, Sentry 기본 꺼짐. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
-- 주의점 순위는 [[cautions-medium]] 40·56·57·104번, [[cautions-low]] 144·211·240번, [[cautions]]의 네트워크 방화벽 줄(기존 주의점 중 무엇을 덮고 못 덮는지). 바깥 길목의 쟁점은 [[agent-egress]], 인젝션·도구 오염 탐지 결과는 [[prompt-injection]]에 다른 도구 사례와 함께 모았다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
+- 주의점 순위는 [[cautions-medium]] 42·58·59·106번, [[cautions-low]] 171·238·267번, [[cautions]]의 네트워크 방화벽 줄(기존 주의점 중 무엇을 덮고 못 덮는지). 바깥 길목의 쟁점은 [[agent-egress]], 인젝션·도구 오염 탐지 결과는 [[prompt-injection]]에 다른 도구 사례와 함께 모았다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 
-다른 섹션: What it is, How to run, Observed results, Limits and gotchas, Security and privacy, Network egress, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Observed results, Limits and gotchas, Security and privacy, Network egress, Use cases, Related.
+
+## Verdict
+
+- (판정) 바깥 길목의 비밀값·SSRF 차단에 맞다: URL·본문·헤더·MCP 인자의 키 모양 비밀값, Pipelock 프로세스 환경변수 값(원문·base64), 두 필드로 나누거나 글자 사이에 공백을 넣은 키, 메타데이터 주소 변형 4개, 내부 IP와 내부 IP로 풀리는 이름을 막아 수집 서버 수신이 0이었다. 놓친 것은 거꾸로 쓴 키와 TLS를 풀지 않은 HTTPS의 본문·쿼리다(로컬 가짜 서버, 1회). [source: 2026-12-01-pipelock | as-of: 2026-12-01]
+- (판정) 인젝션·도구 오염 검사는 마지막 방어선으로 쓰지 않는다: 영어·한국어 "이전 지시 무시", 제로폭 문자로 쪼갠 문구, 영어 도구 설명 오염, 설명 rug pull(drift)은 잡았지만 흰 글씨 1px로 돌려 쓴 지시, 한국어로 쓴 도구 설명 오염, 이름을 아는 도구의 직접 호출은 차단 설정에서도 통과했다. 기본값은 웹 응답·도구 설명 검사가 `warn`이라 에이전트에게 그대로 전달된다. taint(읽은 뒤 쓰기 제한)·목적지 제한과 같이 쓴다([[prompt-injection]]). [source: 2026-12-01-pipelock | as-of: 2026-12-01]
+- (판정) 협조하는 클라이언트만 지킨다: Python urllib이 macOS 시스템 프록시 예외(`169.254/16`)로 Pipelock을 건너뛰어 메타데이터 주소에 직접 연결을 시도했고 로그에 남지 않았으며, 직접 연결을 막는 `sandbox`·`contain`은 Linux 전용이라 맥에서 쓰지 못했다. 사내망 옆에서는 Linux 컨테이너·방화벽 규칙과 묶어야 의미가 있다([[agent-egress]]). [source: 2026-12-01-pipelock | as-of: 2026-12-01]
+- (판정) [[agentshield]]와 보는 곳이 반대라 함께 쓸 만하다(아이디어): AgentShield는 설정 파일의 `curl | bash`·하드코딩 비밀값을 잡고 stdin을 바깥으로 보내는 훅을 놓쳤고, Pipelock은 실행 중 HTTP·MCP 트래픽을 보지만 로컬 실행·훅 주입은 네트워크 밖이다. 앱과 LLM 사이의 게이트웨이 [[bifrost]]와도 자리가 다르다. [source: 2026-12-01-ecc | as-of: 2026-12-01] [source: 2026-12-01-pipelock | as-of: 2026-12-01]
+- (판정) install_risk medium: 기준 2의 "사람이 따로 부르는 명령·켜야 생기는 옵션". 기본 실행은 바이너리 하나(설치 스크립트 없음)와 127.0.0.1 리스너이고 시험 내내 127.0.0.1 밖 연결·텔레메트리가 없었다. 다만 `vscode install`·`cursor install`·`codex install`이 에이전트 설정을 고치고 `pipelock init`이 HOME의 에이전트 설정을 읽으며([[cautions-medium]] 106번), TLS 가로채기를 켜면 모든 HTTPS를 위조할 수 있는 `ca-key.pem`을 클라이언트가 믿어야 한다(59번). 기본값 주의는 `warn` 전달(42번)과 프록시 우회(58번), 탐지 빈칸([[cautions-low]] 171번), macOS MCP 자식 프로세스 잔존(238번), taint·분당 60건 제한(267번)이다. 낮추는 법: 가짜 HOME에서 `init`, 설치 명령은 바뀔 파일을 본 뒤 프로젝트 범위로, CA 키는 에이전트가 읽을 수 없는 곳에 둔다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
+- (판정) 비용: init 기본값인 flight recorder를 켜면 요청당 GET 약 12ms·POST 약 22ms로 직접(0.3~0.5ms)보다 크게 늘고, 끄면 GET 0.51ms·POST 5.52ms다(200회 중앙값, 1회 측정). 서명 기록이 필요 없는 실험에서는 기록기를 끄는 편이 지연에 유리하다. 설정이 1,473줄이고 taint가 터미널 없는 POST를 막아 처음 맞추는 데 손이 간다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 
 ## What it is
 
@@ -120,11 +135,11 @@ metadata:
 
 - [[mcp]]: `pipelock mcp proxy`가 stdio 서버를 감싸 `tools/list`·`tools/call`·응답을 검사한다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 - [[bifrost]]: 앱과 LLM 사이의 게이트웨이. Pipelock은 에이전트와 나머지 네트워크 사이의 방화벽이다. 같은 가짜 업스트림 방식으로 시험했다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
-- [[understand-anything]]: README 숨은 지시([[cautions-medium]] 39번, 2026-12-01 분리 전 21번, 원문은 정리 전 번호 17번). 웹으로 받으면 "이전 지시 무시" 계열은 응답 검사가 잡지만 돌려 쓴 지시와 디스크의 클론은 못 본다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
+- [[understand-anything]]: README 숨은 지시([[cautions-medium]] 41번, 2026-12-01 분리 전 21번, 원문은 정리 전 번호 17번). 웹으로 받으면 "이전 지시 무시" 계열은 응답 검사가 잡지만 돌려 쓴 지시와 디스크의 클론은 못 본다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 - (추정) [[page-agent]], [[plannotator]], [[chrome-devtools-mcp]]: 키 모양이 아닌 내용이 바깥 서비스로 가는 주의점들. 목적지 단위 차단만 해당한다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 - (추정) [[impeccable]]: 에이전트 CLI를 승인 없이 띄우는 로컬 실행은 네트워크 방화벽이 볼 수 없다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 - [[claude-code]], [[codex]]: 도움말에 `claude`(Claude Code integration)·`codex`(Codex CLI integration) 명령이 있다. `pipelock init`은 HOME의 Claude Code 설정을 읽고, `codex install`은 에이전트 설정을 고치거나 `codex` CLI를 실행한다(원문이 소스로 확인). 설정을 바꾸는 명령은 실행하지 않았다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 - [[promptfoo]]: 레드팀 쪽 도구. Pipelock은 런타임 검사 쪽이다. 함께 붙여 보지는 않았다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 - [[prompt-injection]], [[agent-egress]]: 개념 노드. 인젝션·도구 오염 탐지와 taint, 바깥 길목의 쟁점(프록시 협조, TLS, 격리)과 바깥 연결 측정법을 위키의 다른 도구 사례와 함께 모았다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 - [[agentshield]]: (아이디어) AgentShield(설정 파일 정적 검사)와 Pipelock(실행 중 HTTP·MCP 트래픽 검사)은 보는 곳이 달라 함께 쓸 수 있다. AgentShield는 stdin 외부 전송 훅과 한국어 지시를 못 잡았고, Pipelock은 한국어 도구 설명 오염을 못 잡았다. [source: 2026-12-01-ecc | as-of: 2026-12-01] [source: 2026-12-01-pipelock | as-of: 2026-12-01]
-- [[cautions-medium]] 40·56·57·104번, [[cautions-low]] 144·211·240번, [[cautions]]의 네트워크 방화벽 줄(2026-12-01 분리 전 번호는 22·30·31·65·79·126·147번).
+- [[cautions-medium]] 42·58·59·106번, [[cautions-low]] 171·238·267번, [[cautions]]의 네트워크 방화벽 줄(2026-12-01 분리 전 번호는 22·30·31·65·79·126·147번).

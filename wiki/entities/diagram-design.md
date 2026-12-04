@@ -9,8 +9,14 @@ metadata:
   license: MIT
   tags: [AI×FE, 에이전트 스킬, 다이어그램, MCP]
   status: tried
-  last_verified: 2026-12-01
-  sources: [2026-12-01-diagram-design, 2026-12-01-open-design, 2026-12-02-skills-over-mcp]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-diagram-design, 2026-12-01-open-design, 2026-12-02-skills-over-mcp, 2026-12-04-skills-cli]
+  goals: [code-understanding]
+  use_when: "설계 문서·발표·온보딩에 브랜드 토큰을 입힌 정적 그림(52종)을 에이전트에게 맡길 때. 세 장 모두 두 검사기 0건으로 첫 초안이 나왔고 style-guide.md 토큰 표 하나로 브랜드가 바뀌었다(1회)."
+  avoid_when: "Git에 두고 자주 고치는 문서 그림(같은 시퀀스가 mermaid 617바이트 대 15,329바이트, README도 Mermaid를 권함), 코드 근거를 달고 눌러 보는 구조도(archify), 렌더링해서 볼 수단(Playwright)이 없는 환경(검사 통과 뒤 글자 잘림을 눈으로 찾음)."
+  install_risk: medium
+  cost: "설치본 327개 6.3MB(75%가 예제 HTML), 시퀀스 한 장 HTML 15,329바이트(Mermaid 617바이트), MCP check 11~27ms·render 1.6초, PNG 미리보기 1.8초(1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -25,7 +31,15 @@ metadata:
 - [[open-design]]도 토큰을 결과물에 그대로 구워 넣어(`:root` 블록), 디자인 시스템을 바꿔도 이미 만든 결과물은 그대로일 것으로 보인다(원문 추정). [source: 2026-12-01-open-design | as-of: 2026-12-01]
 - (아이디어, 2026-12-02) 설치본 327개 6.3MB는 MCP 스킬 확장(SEP-2640)이 권하는 한도(파일 512개, 16MiB) 안이지만 예제 HTML이 75%라 Claude Code 디렉터리 커넥터 스캔 한도(스킬 400KB)는 넘는다. 스킬 안에 서버를 넣은 지금 구조는 Skills over MCP와 방향이 반대다. [[skills-over-mcp]] [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
 
-다른 섹션: What it is, How to run, Brand onboarding, Checks and gates, MCP server, Mermaid comparison, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Brand onboarding, Checks and gates, MCP server, Mermaid comparison, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 브랜드를 입힌 정적 그림에 맞다: 규칙(4px 격자, 노드 9개·화살표 12개 한도)과 두 검사기를 따르자 세 장 모두 첫 초안부터 검사 0건이었고, 브랜드는 style-guide.md 토큰 표 하나로 바뀌었으며 레포의 대비 검사기가 3.95:1 미달 색을 잡았다(1회). [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
+- (판정) 검사기만으로는 부족하다: 시퀀스 LOOP 가드 문구 잘림과 트리맵 범례 한글 잘림은 검사 0건인 그림을 PNG로 렌더링해서 볼 때만 나왔다. 렌더링 단계에 Playwright가 필요하고, 대비·트리맵·CI 검사기는 설치본이 아니라 레포 클론에만 있다(1회). [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
+- (판정) 그림 도구 나눠 쓰기: 같은 시퀀스가 [[mermaid]]로 19줄 617바이트, 이 스킬로 HTML 15,329바이트였고 README도 자주 바뀌는 문서에는 Mermaid를 권한다. 코드 근거를 검증하는 눌러 보는 구조도는 [[archify]]다(다른 그림, 939,724바이트). 브랜드가 hex로 인라인돼 브랜드를 바꾸면 다시 생성해야 한다(1회). [source: 2026-12-01-diagram-design | as-of: 2026-12-01] [source: 2026-12-01-archify | as-of: 2026-12-01]
+- (판정) install_risk medium: 스킬 자체는 프로젝트 안에서 끝난다(스크립트에 네트워크·홈 폴더 쓰기 코드 없음, grep). medium은 README 첫 설치 경로인 skills CLI가 기본으로 사용 기록을 보내기 때문이다(기준 2, [[cautions-medium]] 94번). 스킬은 에이전트 권한 그대로 돈다(86번). 그 밖에 결과 HTML·SVG가 열 때마다 Google Fonts에 요청하고(그림 내용은 안 감, [[cautions-low]] 192번), URL 브랜드 onboarding은 사이트를 방문하며(208번), 프로필 백업을 `~/.diagram-design/profiles/`에 쓴다(236번). 낮추는 법: `DISABLE_TELEMETRY=1`로 프로젝트 범위 설치, style-guide.md 직접 수정, `Font source`를 `system`으로(문서 기준). [source: 2026-12-01-diagram-design | as-of: 2026-12-01] [source: 2026-12-01-ponytail | as-of: 2026-12-01]
+- (판정) 비용: 설치본 6.3MB 중 75%가 예제 HTML이고 한 장에 실제로 읽는 것은 SKILL.md·타입 문서·스타일 가이드·템플릿 정도다(추정). 동봉 MCP `check`는 11~27ms, `render`는 1.6초였다(1회). [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
 
 ## What it is
 
@@ -41,7 +55,7 @@ metadata:
 ## How to run
 
 - 프로젝트 범위 설치(실행함, 가짜 HOME과 `DISABLE_TELEMETRY=1 DO_NOT_TRACK=1`): `npx -y skills add cathrynlavery/diagram-design --skill diagram-design --agent claude-code --yes`. skills CLI 1.9.1. [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
-- 설치 결과는 `./.claude/skills/diagram-design`(레포 `skills/diagram-design`과 `diff -rq` 동일)과 커밋 SHA가 적힌 `skills-lock.json`이다. 요약 문구에는 `./.agents/skills/diagram-design`이 나왔지만 그 폴더는 생기지 않았다. [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
+- 설치 결과는 `./.claude/skills/diagram-design`(레포 `skills/diagram-design`과 `diff -rq` 동일)과 커밋 SHA가 적힌 `skills-lock.json`이다. 요약 문구에는 `./.agents/skills/diagram-design`이 나왔지만 그 폴더는 생기지 않았다. 이 요약 표시는 skills 1.9.1의 차이이고 1.10.1에서 고쳐졌다(was 요약 `./.agents/skills/…` 대 실제 `.claude/skills` until skills 1.10.1, per 2026-12-04-skills-cli, [[skills-cli]]). [source: 2026-12-01-diagram-design | as-of: 2026-12-01] [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 - 검사: 스킬 폴더에서 `python3 scripts/self_check.py <file>`, `python3 scripts/verify_geometry.py <file>`. 표준 라이브러리만 쓴다. [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
 - 미리보기: `uv run --with playwright==1.63.0 python -I scripts/export_png.py <file> preview/<name>.png 1`(1.8초). [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
 - SVG 내보내기: `python3 scripts/export_svg.py <file> <out.svg>`. 표준 라이브러리만으로 돌았고, 13,955바이트 SVG에 Google Fonts `@import`가 들어 있었다. [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
@@ -113,7 +127,7 @@ metadata:
 
 ## Related
 
-- [[agent-skills]] — 같은 skills CLI 설치 경로와 경고. [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
+- [[skills-cli]] — 같은 skills CLI 설치 경로와 경고. [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
 - [[mcp]] — 동봉된 stdio 검사 서버. [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
 - [[design-systems]] — 토큰 표로 브랜드를 입히는 방식. [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
 - [[mermaid]] — 텍스트로 쓰고 자동 배치하는 대안. Git에서 자주 바뀌는 문서 그림에 낫다. [source: 2026-12-01-diagram-design | as-of: 2026-12-01]

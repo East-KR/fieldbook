@@ -10,7 +10,7 @@ metadata:
   tags: [MCP, AI×FE]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-chrome-devtools-mcp, 2026-12-01-astryx, 2026-12-01-qmd, 2026-12-01-a2ui, 2026-12-01-modern-web-guidance-src, 2026-12-01-mastra, 2026-12-01-diagram-design, 2026-12-01-craft-anything, 2026-12-01-understand-anything, 2026-12-01-page-agent, 2026-12-01-fast-anything, 2026-12-01-rea, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-headroom, 2026-12-01-bifrost, 2026-12-01-promptfoo, 2026-12-01-pipelock, 2026-12-01-knowledge-work-plugins, 2026-12-01-ecc, 2026-12-01-paperclip, 2026-12-01-open-design, 2026-12-01-openagents, 2026-12-01-thinkrail, 2026-12-02-skills-over-mcp, 2026-12-02-code-mode, 2026-12-04-shadcn-skills, 2026-12-04-ui-ux-pro-max]
+  sources: [2026-12-01-chrome-devtools-mcp, 2026-12-01-astryx, 2026-12-01-qmd, 2026-12-01-a2ui, 2026-12-01-modern-web-guidance-src, 2026-12-01-mastra, 2026-12-01-diagram-design, 2026-12-01-craft-anything, 2026-12-01-understand-anything, 2026-12-01-page-agent, 2026-12-01-fast-anything, 2026-12-01-rea, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-headroom, 2026-12-01-bifrost, 2026-12-01-promptfoo, 2026-12-01-pipelock, 2026-12-01-knowledge-work-plugins, 2026-12-01-ecc, 2026-12-01-paperclip, 2026-12-01-open-design, 2026-12-01-openagents, 2026-12-01-thinkrail, 2026-12-02-skills-over-mcp, 2026-12-02-code-mode, 2026-12-04-shadcn-skills, 2026-12-04-ui-ux-pro-max, 2026-12-04-nextjs-skills, 2026-12-04-angular-skills, 2026-12-04-expo-skills, 2026-12-04-agent-browser, 2026-12-04-playwright-cli, 2026-12-04-dev-browser]
 ---
 
 ## Current picture
@@ -34,7 +34,7 @@ metadata:
 - MCP 설정 정적 검사: [[agentshield]]는 env 하드코딩 비밀값(critical), `npx -y`(medium), 버전 없는 패키지(medium)를 잡지만 `@latest`는 지적하지 않았고, `--fix` 뒤 `${VAR}` 참조로 바꾸면 "forwards host secret"(medium)을 새로 낸다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - 문서·코드로만 본 서버(띄우지 않음): [[open-design]] `od mcp`(상태 없는 stdio 서버, 모든 호출을 로컬 데몬 HTTP로, 도구 22개 = 읽기 12·쓰기 10)와 [[openagents]] `openagents-workspace`(`agn mcp-server`, 승인·터널 도구 포함). CONFLICT(README 대 코드, 같은 원문 안): Open Design README는 MCP를 "Read-only by default"라 하고 코드는 쓰기 도구 10개를 낸다(Security, [[open-design]]). [[thinkrail]]은 레포가 정의한 MCP 서버를 항목별 승인 뒤에만 켠다. [source: 2026-12-01-open-design | as-of: 2026-12-01] [source: 2026-12-01-openagents | as-of: 2026-12-01] [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 
-다른 섹션: Servers compared, chrome-devtools-mcp server, astryx server, qmd server, mastra servers, diagram-design server, craft-anything server, fast-anything server, rea server, agentmemory server, agentsview server, headroom server, bifrost gateway, Skills extension and 2026-07-28, Tool definition size and code mode, Registering in an agent, Other tools and MCP, Security, Related.
+다른 섹션: Browser automation servers vs CLIs(Playwright MCP·agent-browser·dev-browser), Framework dev servers and CLIs(Next.js `/_next/mcp`, `ng mcp`, Expo MCP), Servers compared, chrome-devtools-mcp server, astryx server, qmd server, mastra servers, diagram-design server, craft-anything server, fast-anything server, rea server, agentmemory server, agentsview server, headroom server, bifrost gateway, Skills extension and 2026-07-28, Tool definition size and code mode, Registering in an agent, Other tools and MCP, Security, Related.
 
 ## Servers compared
 
@@ -143,6 +143,22 @@ metadata:
 - MCP 게이트웨이 `/mcp`: `initialize`(serverInfo `bifrost` v2.7.0, `instructions`에 서버 안내문 합본, `mcp-session-id` 헤더), `tools/list`(가상 키가 허용한 도구만), `tools/call` 성공. 허용 안 한 도구는 `isError: true`, `… is not allowed for virtual key 'team-dev'`. 가상 키가 없으면 401 `virtual key required to access mcp server`. 요청에는 `accept: application/json, text/event-stream` 헤더를 줬다. [source: 2026-12-01-bifrost | as-of: 2026-12-01]
 - 자동 주입은 MCP 도구를 허용한 가상 키의 요청 모두에 붙었다(부하 분산 요청 240/240). MCP 설정이 없는 가상 키의 요청에는 붙지 않았다. `mcp_disable_auto_tool_inject`로 끈다(문서, 시험 안 함). 게이트웨이 일반은 [[llm-gateway]]. [source: 2026-12-01-bifrost | as-of: 2026-12-01]
 
+## Framework dev servers and CLIs
+
+- Next.js 16.5 `next dev` 내장 MCP `/_next/mcp`(streamable HTTP, 응답 SSE, 기본 켜짐 `experimental.mcpServer: true`): 도구 9개 `get_project_metadata`, `get_errors`, `get_page_metadata`, `get_logs`, `get_server_action_by_id`, `get_routes`, `get_request_insights`, `get_compilation_issues`, `compile_route`. `get_errors`는 브라우저 세션이 붙어야 값을 준다("No browser sessions connected"). 클라이언트 연결용 패키지는 `next-devtools-mcp`(등록은 하지 않음). 인증 없이 Origin만 검사한다([[cautions-medium]] 144번). [source: 2026-12-04-nextjs-skills | as-of: 2026-12-04]
+- 스킬 없는 Next.js 세션도 `AGENTS.md`를 따라 번들 문서를 읽다 `/_next/mcp`를 스스로 찾아 불렀다([[agents-md]], 1회). [[nextjs-skills]] 스킬 문서의 도구 표(7개)는 실제 `tools/list`(9개)와 달랐다. [source: 2026-12-04-nextjs-skills | as-of: 2026-12-04]
+- Angular CLI 22.3.0 `ng mcp`(stdio로 직접 JSON-RPC, 에이전트에 등록하지 않음): 도구 9개(`ai_tutor`, `get_best_practices`, `search_documentation`, `list_projects`, `onpush_zoneless_migration`, `run_target`, `devserver_start`, `devserver_stop`, `devserver_wait_for_build`), 리소스 `instructions://best-practices`. `--local-only`는 8개(`search_documentation`이 빠짐), `--read-only --local-only`는 `list_projects`, `get_best_practices`, `onpush_zoneless_migration`, `ai_tutor`, `devserver_wait_for_build`만 남는다. 숨은 `--experimental-tool`에는 실험 도구가 없었다. `list_projects`는 클라이언트 `roots/list` 응답이 필요하고 없으면 60초 뒤 "Request timed out"이다. `search_documentation`은 질의를 Algolia로 보낸다([[cautions-low]] 312번). `onpush_zoneless_migration`은 zone.js 없는 v22 앱에도 `ChangeDetectionStrategy.Eager`를 붙이라고 안내한다. [source: 2026-12-04-angular-skills | as-of: 2026-12-04]
+- `ng new --ai-config=<tool>`은 규칙 파일과 함께 MCP 설정 파일을 프로젝트에 만든다(`.mcp.json`, `.cursor/mcp.json`, `.gemini/settings.json`, `.codex/config.toml`, `.vscode/mcp.json`, [[cautions-low]] 313번). [source: 2026-12-04-angular-skills | as-of: 2026-12-04]
+- Expo MCP 서버(`https://mcp.expo.dev/mcp`, Streamable HTTP, OAuth): 문서에 따르면 `read_documentation`·`search_documentation`(유료 플랜), `build_*`, `workflow_*`, `simulator_*`, `automation_*`, `observe_*`, TestFlight·스토어 도구를 준다. 로컬 도구(`expo_router_sitemap`, `collect_app_logs`, 스크린샷)는 `expo-mcp` 개발 패키지와 `EXPO_UNSTABLE_MCP_SERVER=1 npx expo start`가 필요하다. expo 플러그인이 `.mcp.json`으로 자동 등록하고, skills CLI로 스킬만 깔면 따라오지 않는다. 계정이 필요해 붙이지 않았다(문서 기준). [source: 2026-12-04-expo-skills | as-of: 2026-12-04]
+- 같은 팀이 스킬과 MCP 서버를 나눠 내는 사례가 셋째 묶음에서 늘었다: [[shadcn-skills]](레지스트리 도구 7개)에 이어 [[angular-skills]](angular.dev/ai/mcp: 스킬은 지침과 코딩 표준, MCP 서버는 실제로 실행하는 도구), [[expo-skills]](스킬은 방법, agent-cli는 로컬 실행, MCP는 계정에 묶인 원격 작업). [source: 2026-12-04-angular-skills | as-of: 2026-12-04] [source: 2026-12-04-expo-skills | as-of: 2026-12-04] [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
+
+## Browser automation servers vs CLIs
+
+- Playwright MCP(`@playwright/mcp` 0.0.86과 같은 playwright-core `1.66.0-alpha-2026-11-18` 내장 서버, `--headless --isolated`)의 기본 도구는 25개이고 `tools/list` 정의가 4,589토큰(21,199바이트, `o200k_base`)이다. 이 버전은 클릭 뒤 스냅숏을 파일로 빼고 링크만 주며 명시적 `browser_snapshot`만 응답에 싣는다. `browser_click` 인자는 `ref`가 아니라 `target`이다. [source: 2026-12-04-playwright-cli | as-of: 2026-12-04]
+- 같은 모달 흐름 10단계의 출력은 [[playwright-cli]] 3,296토큰 대 Playwright MCP 3,262토큰으로 같았다. "스킬 + CLI가 MCP보다 싸다"는 주장은 이 버전에서 도구 정의를 미리 싣는 몫(약 4.6천 토큰)으로 좁혀졌다. 같은 확인을 스크립트 한 번으로 하면 304토큰이었다([[code-mode]]). [source: 2026-12-04-playwright-cli | as-of: 2026-12-04]
+- [[agent-browser]] `agent-browser mcp`: stdio, 프로토콜 2025-11-25 기본. `--tools core`(기본, 33개, 정의 JSON 29,399B) / `network` / `state` / `debug` 등 프로필, `--tools all` 64개, `mcp call <tool>`로 단발 호출. [source: 2026-12-04-agent-browser | as-of: 2026-12-04]
+- [[dev-browser]] 1.0.0 `dev-browser mcp`(stdio, 프로토콜 2025-06-18): 도구 5개(`dev_browser_run`(script, browser, headless, connect, timeout), `dev_browser_pages`, `dev_browser_browsers`, `dev_browser_stop`, `dev_browser_help`). 스크립트 한 덩어리를 받는 도구가 중심이라 [[code-mode]]와 같은 방향이고, 서버 플래그는 기본값일 뿐 모델이 호출마다 `connect`를 고를 수 있다([[cautions]] 26번). [source: 2026-12-04-dev-browser | as-of: 2026-12-04]
+
 ## Skills extension and 2026-07-28
 
 - 공식 확장 `io.modelcontextprotocol/skills`(SEP-2640, Status Final, 2026-09-13 병합)는 서버가 스킬 폴더의 파일을 하나씩 리소스(`skill://<skill-path>/<file-path>`)로 내고 `skills/list`·`skills/get`과 (`directoryRead: true`일 때) `resources/directory/read`를 더한다. 확장을 선언한 서버는 `resources` capability도 선언해야 한다. [[skills-over-mcp]] [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
@@ -194,7 +210,7 @@ metadata:
 - [[openagents]] 커넥터 MCP 서버 `openagents-workspace`(`agn mcp-server`, 토큰은 `OA_WORKSPACE_TOKEN` 환경변수): `workspace_get_history`, 파일·지식·이미지 검색·브라우저(`workspace_browser_*`)·투두·타이머·루틴 도구, 승인 `workspace_request_approval`·`workspace_check_approval`(항상 켜짐), 공개 링크 요청, 터널 `tunnel_expose`. 코드 주석은 MCP 모드를 기본이라 부르지만 데몬이 넘기는 기본은 스킬 모드다. Python SDK에는 MCP 전송도 있다. 실행 안 함. [source: 2026-12-01-openagents | as-of: 2026-12-01]
 - [[thinkrail]]은 pi의 `mcp.json`을 쓰고, 레포가 정의한 MCP 서버는 프로젝트 신뢰와 항목별 승인(항목이 바뀌면 풀림) 뒤에만 켜며, 서버가 읽기 전용으로 표시하지 않은 호출은 채팅에서 확인을 받는다(README·스펙, 실행 안 함). [[pi-coding-agent]] [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 - [[shadcn-skills]]: shadcn CLI의 MCP 서버(`npx shadcn@latest mcp`, 4.24.0)는 레지스트리 도구 7개만 낸다. 프로젝트 설정을 읽는 도구는 없고, 같은 레포의 `shadcn` 스킬이 `npx shadcn@latest info --json`을 쓰라고 한다. 스킬 문서의 `shadcn:` 접두어 이름(클라이언트 표시 이름)으로 부르면 `-32602 … not found`다. 스킬과 MCP 서버를 같이 내지만 스킬을 MCP로 보내지는 않는다([[skills-over-mcp]]와 대비, 스킬은 skills CLI로 설치). [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
-- [[ui-ux-pro-max]] 레포의 `stack/` 예시는 `.mcp.json`에 버전 고정 없는 `@playwright/mcp@latest`·`chrome-devtools-mcp@latest`·`shadcn@latest`를 두고 `.claude/settings.json`의 `"enableAllProjectMcpServers": true`로 확인 없이 켠다(실행 안 함, [[cautions-low]] 271번). [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
+- [[ui-ux-pro-max]] 레포의 `stack/` 예시는 `.mcp.json`에 버전 고정 없는 `@playwright/mcp@latest`·`chrome-devtools-mcp@latest`·`shadcn@latest`를 두고 `.claude/settings.json`의 `"enableAllProjectMcpServers": true`로 확인 없이 켠다(실행 안 함, [[cautions-low]] 298번). [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
 
 ## Security
 
@@ -217,8 +233,8 @@ metadata:
 - [[agentshield]]는 MCP env의 하드코딩 비밀값(critical), `npx -y`(medium), 버전 없는 패키지(medium)를 잡았다. `@latest`(`postgres-mcp-server@latest`)는 지적하지 않았고, `--fix`로 토큰을 `${GITHUB_PERSONAL_ACCESS_TOKEN}` 참조로 바꾸자 `MCP server "github" forwards host secret`(medium)이 새로 나왔다(환경변수 참조여도 서드파티 서버 프로세스에 넘어간다). [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - (추정) npm 문서에 따르면 표준 입력이 TTY가 아니면 `npx`는 `--yes`로 간주하므로, 에이전트가 띄우는 MCP 서버에서는 `-y` 제거 효과가 작을 수 있다. 확인하지 않았다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
 
-- CONFLICT(README 대 코드, 같은 원문 안): [[open-design]] README(2026-12-01-open-design, 2026-12-01)는 MCP 보안 모델을 "Read-only by default"라 하고, 커밋 829d4c6의 `mcp.ts`는 쓰기 도구 10개(`write_file`, `delete_file`, `delete_project`, `start_run` 등)를 조건 없이 `tools/list`에 낸다. 도구 정의 위 주석 "Every tool here is a read …"는 예전 내용으로 보인다(추정). Claude Code 쪽 권한을 읽기 위주로 묶는다([[cautions-medium]] 49번). [source: 2026-12-01-open-design | as-of: 2026-12-01]
-- [[openagents]] `tunnel_expose`는 `cloudflared tunnel --url http://localhost:<port>`로 로컬 포트를 공개 URL에 연다. execute 모드 허용 도구에 들어 있다(코드, [[cautions-medium]] 50번). [source: 2026-12-01-openagents | as-of: 2026-12-01]
+- CONFLICT(README 대 코드, 같은 원문 안): [[open-design]] README(2026-12-01-open-design, 2026-12-01)는 MCP 보안 모델을 "Read-only by default"라 하고, 커밋 829d4c6의 `mcp.ts`는 쓰기 도구 10개(`write_file`, `delete_file`, `delete_project`, `start_run` 등)를 조건 없이 `tools/list`에 낸다. 도구 정의 위 주석 "Every tool here is a read …"는 예전 내용으로 보인다(추정). Claude Code 쪽 권한을 읽기 위주로 묶는다([[cautions-medium]] 51번). [source: 2026-12-01-open-design | as-of: 2026-12-01]
+- [[openagents]] `tunnel_expose`는 `cloudflared tunnel --url http://localhost:<port>`로 로컬 포트를 공개 URL에 연다. execute 모드 허용 도구에 들어 있다(코드, [[cautions-medium]] 52번). [source: 2026-12-01-openagents | as-of: 2026-12-01]
 
 플래그와 환경변수로 막는 방법은 [[cautions]]에 순위대로 있다.
 
@@ -256,3 +272,5 @@ metadata:
 - [[open-design]] — 읽기 12·쓰기 10 도구의 stdio 서버와 세 방식 설치기, README 대 코드 CONFLICT.
 - [[openagents]] — 워크스페이스 도구를 MCP로 붙이는 커넥터, 공개 터널 도구.
 - [[thinkrail]], [[pi-coding-agent]] — pi `mcp.json`과 레포 MCP 서버 항목별 승인.
+- [[nextjs-skills]], [[angular-skills]], [[expo-skills]] — 프레임워크 dev 서버·CLI가 내는 MCP와 그 옆의 공식 스킬.
+- [[playwright-cli]], [[agent-browser]], [[dev-browser]] — 같은 브라우저 조작을 MCP 대신 CLI + 스킬로 주는 도구들.

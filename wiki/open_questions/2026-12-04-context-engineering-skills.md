@@ -1,0 +1,6 @@
+설계 과제와 채점을 1회씩만 돌렸다. 스킬 쪽이 측정 방법 항목에서 앞선 것이 반복되는지 같은 조건으로 여러 번, 그리고 다른 계열 모델 판정으로 다시 봐야 한다. [source: 2026-12-04-context-engineering-skills]
+플러그인 설치(`/plugin install context-engineering@context-engineering-marketplace`)는 에이전트 설정을 바꿔 돌리지 않았다. 실제 Claude Code에서 20개 설명이 어떻게 보이고 어떤 스킬이 자동으로 불리는지는 흉내로만 봤다. [source: 2026-12-04-context-engineering-skills]
+스킬 20개를 넣은 상태에서 평범한 FE 코딩 과제(공통 task1·task2)를 줄 때 설계 스킬이 잘못 불려 토큰만 쓰는지 확인하지 않았다(하위 세션 3개 한도). [source: 2026-12-04-context-engineering-skills]
+"Tool schemas inflate 2-3x after JSON serialization"(context-fundamentals)과 "observations comprise 83.9% of tokens"(docs/claude_research.md)는 원문을 확인하지 못했다. 후자는 The Complexity Trap(arXiv 2508.21433)의 약 84%로 보이나 확정하지 않았다. [source: 2026-12-04-context-engineering-skills]
+README의 라우터 벤치마크(Cursor SDK, 모델 4개 × 50문항 × 3회)와 연구 루프(launchd)는 키·계정과 전역 작업 등록이 필요해 돌리지 않았다. [source: 2026-12-04-context-engineering-skills]
+docs/의 외부 블로그 전문 사본이 원 저작권자 허락을 받은 것인지 확인하지 않았다. [source: 2026-12-04-context-engineering-skills]

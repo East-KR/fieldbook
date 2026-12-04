@@ -252,7 +252,7 @@ function render(){
 <div class="ctags">${p.tags.map(t=>`<button type="button" class="ctag" data-t="${esc(t)}">${hl(t,words)}</button>`).join("")}</div>
 <h2><a href="${esc(p.file)}">${hl(p.title,words)}</a></h2>
 <p class="s">${hl(p.sub,words)}</p>${sn?`<p class="snip"><b>본문</b>${hl(sn,words)}</p>`:""}
-<p class="by">${esc(p.dateLabel)} · 읽는 데 ${p.min}분 · ${esc(p.repo)}</p></article>`;
+<p class="by">${p.repo?esc(p.repo)+" · ":""}읽는 데 ${p.min}분</p></article>`;
   }).join("");
   $("empty").hidden=list.length>0;
   $("clear").hidden=!q;

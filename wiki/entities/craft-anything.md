@@ -11,6 +11,12 @@ metadata:
   status: partly-tried
   last_verified: 2026-12-01
   sources: [2026-12-01-craft-anything]
+  goals: [legacy-modernization, fe-qa]
+  use_when: "레거시 화면을 옮기기 전에 as-is를 세 너비(1440·768·390px) 스크린샷과 디자인 토큰·너비별 레이아웃으로 남기거나, 다시 만든 화면 조각을 as-is와 픽셀 유사도로 잴 때. Clean room 조사 세션이 7.6초였고 직접 다시 만든 헤더·필터 바는 섹션만 잘라 평균 98.0점이었다(정적 화면 하나, 1회)."
+  avoid_when: "콘솔·네트워크·성능으로 원인을 찾을 때(chrome-devtools-mcp), 짧은 페이지를 통째로 비교할 때(빈 영역이 점수를 올림), 격리 없이 `rebuild`를 돌릴 때(PATH 밖 코딩 에이전트까지 찾아 설정에 넣고 실행했다). (문서 기준) Build·Check 재구현 품질은 로그인에서 멈춰 확인하지 못했다."
+  install_risk: high
+  cost: "CLI 소스 빌드 3분 40초(target 1.5GB, cargo 698MB, 바이너리 33.7MB), Clean room 조사 세션 7.6초(세 너비 캡처 4.5초), Deep 캡처 page.html 1.1MB(1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -23,7 +29,16 @@ metadata:
 - 가장 중요한 주의점: 가짜 HOME으로 격리하면 macOS Chrome이 키체인을 기다리며 `Page.navigate`에 답하지 않아 `web_site_open`이 95초 뒤 `timed_out`으로 실패한다. `--use-mock-keychain`을 붙이는 래퍼를 `engines.tools.chromium`에 지정해 풀었다. [source: 2026-12-01-craft-anything | as-of: 2026-12-01]
 - 또 하나: `rebuild`는 PATH 밖 알려진 위치(ChatGPT.app 안의 Codex)까지 뒤져 코딩 에이전트를 찾고 실행해 로그인 여부를 확인한다. Clean room은 OS 샌드박스가 아니다(README). [source: 2026-12-01-craft-anything | as-of: 2026-12-01]
 
-다른 섹션: What it is, How to run, Tools and modes, Capture outputs, Rebuild and Check flow, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Tools and modes, Capture outputs, Rebuild and Check flow, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) as-is 기록 도구로 맞다: Clean room `web_site_capture` 한 번(4.5초)이 세 너비 전체 페이지 스크린샷과 `capture.json`(디자인 토큰, 너비별 레이아웃, 요소 79개 outline)을 남겼고, Deep은 브레이크포인트·실패 요청·렌더링 HTML까지 더했다(정적 목록 화면 하나, 1회). [source: 2026-12-01-craft-anything | as-of: 2026-12-01]
+- (판정) to-be 픽셀 비교는 영역을 잘라야 숫자가 뜻을 갖는다: 직접 다시 만든 헤더·필터 바가 900px 전체로는 평균 99.3, 섹션만 잘라 98.0이었고 차이는 대부분 1px 글자 어긋남과 자간이었다. 짧은 페이지는 빈 흰 영역이 유사도를 올린다. Clean room 캡처에는 브레이크포인트·로드 오류가 없어 재구현 때 짐작해야 했다. [source: 2026-12-01-craft-anything | as-of: 2026-12-01]
+- (판정) 같은 Chrome CDP 도구라도 쓰임이 갈린다: 다시 만들기용 캡처·픽셀 점수는 이 도구, 콘솔·네트워크·성능 원인 찾기는 [[chrome-devtools-mcp]], 배포물 정적 분석은 [[rea]]다([[legacy-modernization]] 단계 지도). [source: 2026-12-01-craft-anything | as-of: 2026-12-01] [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01]
+- (판정) 핵심인 `rebuild`(Build·Check 루프)는 코딩 에이전트 로그인에서 멈춰 재구현 품질은 판단 근거가 없다. STATUS.md의 "1.5분 만에 96%" 기록과 로그인 화면용 `web_site_sign_in`은 문서 기준이다. [source: 2026-12-01-craft-anything | as-of: 2026-12-01]
+- (판정) install_risk high: 기준 1의 "다른 코딩 에이전트를 찾아 설정에 넣고 실행". `rebuild`가 PATH 밖 앱 위치(ChatGPT.app 안의 Codex)까지 뒤져 백엔드로 설정에 넣고 실행해 로그인을 확인했다(관찰, [[cautions]] 10번). 빌더는 사용자 계정·권한으로 돌고 Clean room은 OS 샌드박스가 아니다(README). 그 밖에 사람이 부르는 `setup`의 `~/.claude.json`·`~/.claude/skills` 쓰기([[cautions-medium]] 101번), `--allow-run`(48번), 로그인 프로필 복사와 Deep `page.html`(73번), 키체인·GoogleUpdater([[cautions-low]] 232번), 빌드 디스크(244번). 낮추는 법: `env -i`·가짜 HOME·`CRAFT_ANYTHING_CONFIG_DIR`·`CRAFT_ANYTHING_NO_KEYCHAIN=1`로 감싸거나 별도 계정에서 쓰고, `setup`은 `--dry-run`부터 보고, `--allow-run`은 자기 페이지에만 켠다. [source: 2026-12-01-craft-anything | as-of: 2026-12-01]
+- (판정) 비용: 조사·캡처는 초 단위로 가볍지만 CLI 소스 빌드가 3분 40초에 target 1.5GB·cargo 698MB를 쓴다. macOS에서 가짜 HOME으로 격리하면 `--use-mock-keychain` 래퍼 없이는 `web_site_open`이 95초 뒤 실패한다(1회). [source: 2026-12-01-craft-anything | as-of: 2026-12-01]
 
 ## What it is
 

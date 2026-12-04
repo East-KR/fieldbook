@@ -1,0 +1,7 @@
+insecure-defaults(`/insecure-defaults:audit`)와 semgrep-scan 등 동적 워크플로는 Claude Code 플러그인과 Workflow 도구가 필요해 돌리지 않았다. 이번 예제의 V6(대체 비밀값)·V12(fail-open)를 잡는지, sonnet·opus 서브에이전트 비용이 얼마인지 보려면 프로젝트 범위 플러그인 설치가 필요하다. [source: 2026-12-04-trailofbits-skills]
+플러그인으로 설치했을 때의 fp-check Stop·SubagentStop 프롬프트 훅과 `sharp-edges-analyzer`·`adversarial-modeler` 에이전트는 skills CLI로 오지 않아 시험하지 못했다. 훅이 있으면 C 세션이 "놓친 후보 9개"까지 fp-check를 돌렸을지 모른다. [source: 2026-12-04-trailofbits-skills]
+differential-review를 PR 형태 과제(마지막 커밋 리뷰)에 명시적으로 부르지 않았다. 보고서 파일·git blame·blast radius가 실제로 무엇을 더하는지 확인하려면 하위 세션 하나가 더 필요하다. [source: 2026-12-04-trailofbits-skills]
+CodeQL 스킬은 CodeQL CLI(번들 수백 MB)와 DB 빌드가 필요해 돌리지 않았다. Semgrep OSS가 놓친 SSRF·오픈 리다이렉트를 CodeQL JS 쿼리가 잡는지 모른다. [source: 2026-12-04-trailofbits-skills]
+A/B는 과제당 1회다. B가 영어로 답한 것, 스킬을 읽고도 직접 리뷰를 고른 것이 반복되는지 모른다. [source: 2026-12-04-trailofbits-skills]
+run-scans.sh 글롭 버그가 동적 워크플로(`/static-analysis:semgrep-scan`)에서도 같은 cwd로 돌아 재현되는지 확인하지 않았다(워크플로 실행 위치를 모름). [source: 2026-12-04-trailofbits-skills]
+Semgrep Pro(로그인 필요)의 파일 간 taint 분석은 키·계정이 필요해 돌리지 않았다. 스킬은 Pro가 "~250% more true positives"라고 적는다. [source: 2026-12-04-trailofbits-skills]

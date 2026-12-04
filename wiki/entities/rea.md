@@ -11,6 +11,12 @@ metadata:
   status: partly-tried
   last_verified: 2026-12-02
   sources: [2026-12-01-rea, 2026-12-02-nvdriver, 2026-12-02-skills-over-mcp, 2026-12-02-code-mode]
+  goals: [legacy-modernization, code-understanding]
+  use_when: "소스를 잃은 as-is 웹 번들에서 라우트·호출 API를 뽑거나, 배포 전 번들 폴더에 원본 포함 소스맵과 접두사 있는 키가 남았는지 볼 때. 직접 만든 Vite 번들에서 메뉴에 없는 경로까지 라우트 7개를 복원했고 `audit-release-exposure`는 0.45초에 소스맵·가짜 키를 exposed high로 잡았다(1회). Electron ASAR의 IPC 경계도 1초에 코드와 맞게 뽑았다."
+  avoid_when: "vendor를 나누지 않은 큰 단일 번들에서 API 주소를 기대할 때(`request` 0건), `audit-release-exposure`에 exposed가 없다고 통과로 볼 때(큰 파일은 `unknown`). 화면 조작·콘솔·성능 진단은 chrome-devtools-mcp, 소스가 있는 저장소의 이해는 floorplan이나 understand-anything. 네이티브·.NET 분석은 해 보지 않아 근거가 없다."
+  install_risk: medium
+  cost: "설치 6.7초(128 packages, node_modules 255MB), 320KB 번들 분석 32~44초·Evidence 45MB(한도 상향 194MB), ASAR 1.0초, MCP 도구 정의 82,922토큰(1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -25,7 +31,16 @@ metadata:
 - Node `^22.23.4 || ^24.22.1 || >=26.12.1`만 받는다. 22.23.3과 24.18.0은 시작 시 거부됐다. [source: 2026-12-01-rea | as-of: 2026-12-01]
 - `tools/list` 크기 정정(2026-12-02 rea 7.0.0 재실행, 518ms): `{"tools":…}` UTF-8로 412,649바이트다. 2026-12-01 글의 412,622는 도구 배열 문자열 길이였다. 모델용 JSON 정의는 82,922토큰(`o200k_base`)으로 위키가 잰 서버 가운데 가장 크고, TypeScript로 바꾸면 72,632토큰(−12%, 다섯 서버 중 rea만 줄었음), 이름+첫 문장 목록은 7,424토큰(9.0%)이다. [[code-mode]] [source: 2026-12-02-code-mode | as-of: 2026-12-02]
 
-다른 섹션: What it is, How to run, Static JavaScript analysis, Source maps, Release exposure audit, Web bundle via CDP, Electron and ASAR, Version comparison, MCP server, Setup, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Static JavaScript analysis, Source maps, Release exposure audit, Web bundle via CDP, Electron and ASAR, Version comparison, MCP server, Setup, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 소스 없는 as-is 번들 조사에 맞다: 소스맵 없는 Vite 8 번들에서 메뉴에 없는 `/admin/audit-log`까지 라우트 7개를 복원했고, 소스맵이 남아 있으면 원본 파일 39개를 경로·해시와 함께 짚었다(직접 만든 번들, 1회). Electron ASAR의 창 설정·노출 API·IPC 짝·발신자 검사 위치도 코드와 정확히 맞았다. [source: 2026-12-01-rea | as-of: 2026-12-01]
+- (판정) 한계: vendor를 나누지 않은 320KB 단일 번들에서는 `fetch`·WebSocket 주소가 하나도 안 나왔고(시맨틱 한도를 15배 올려도 0건) vendor 청크를 나눈 빌드에서만 나왔다. ASAR 버전 비교는 위치가 밀린 표현식까지 삭제 후 추가로 잡아 잡음이 컸다(1회). [source: 2026-12-01-rea | as-of: 2026-12-01]
+- (판정) 배포 전 노출 점검은 `unknown`까지 실패로 다룰 때만 믿는다: 원본 포함 소스맵과 가짜 Stripe 키를 키 값 없이 exposed high로 잡았지만, 파일당 262,144바이트·맵 1MB 한도라 메인 번들과 1.6MB 맵은 `unknown`이었고 `--fail_on high`는 이를 무시한다([[cautions-low]] 169번, [[source-maps]]). [source: 2026-12-01-rea | as-of: 2026-12-01]
+- (판정) 같은 CDP를 써도 [[chrome-devtools-mcp]]는 화면 조작·콘솔·성능, rea `analyze-web-bundle`은 이미 띄운 루프백 브라우저가 불러온 스크립트의 정적 분석과 소스맵 역매핑이다. 다시 만들기용 화면 캡처는 [[craft-anything]], 코드가 남은 저장소의 이해는 [[floorplan]]·[[understand-anything]] 쪽이다([[legacy-modernization]] 단계 지도). [source: 2026-12-01-rea | as-of: 2026-12-01] [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01]
+- (판정) install_risk medium: 기준 2의 큰 디스크. CLI는 요약을 넘는 결과를 `$HOME/Library/Caches/rea/evidence`에 7일간 남기는데 번들 하나에 45~194MB이고 `--fetch-source-maps`면 원본 소스(`sourcesContent`)가 그대로 든다([[cautions-medium]] 76번). README의 `npx rea-agents setup`은 고른 에이전트의 사용자 전체 설정(`~/.claude.json`, `~/.cursor/mcp.json`, `~/.codex/config.toml`)과 `~/.claude/skills`에 등록한다(102번, dry-run만 함). 사용자가 고른 도구 자체를 등록하는 것이라 high로 세지 않았다. 그 밖에 `frida` 설치 스크립트([[cautions-low]] 211번), 하루 한 번 업데이트 확인(200번), 결과가 모델 제공자로 가는 것(182번). 낮추는 법: `--no-retain`이나 `--evidence_output`, `npm install --ignore-scripts`, `NO_UPDATE_NOTIFIER=1`, 문서의 `claude mcp add --scope local`. [source: 2026-12-01-rea | as-of: 2026-12-01]
+- (판정) 비용: 무겁다. 320KB 번들 하나가 32~44초에 Evidence 45MB였고, MCP 도구 정의는 82,922토큰으로 위키가 잰 서버 중 가장 커서 `REA_MCP_TOOL_FAMILIES`로 계열을 좁혀 붙이는 편이 낫다(1회). [source: 2026-12-01-rea | as-of: 2026-12-01] [source: 2026-12-02-code-mode | as-of: 2026-12-02]
 
 ## What it is
 

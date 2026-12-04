@@ -8,7 +8,7 @@ metadata:
   repo: "mattpocock/skills"
   tags: ["AI×FE", "에이전트 스킬", "플랜 리뷰", "Git"]
   reading_minutes: 27
-  byline: "2026년 12월 4일 읽는 데 27분 github.com/mattpocock/skills v1.3.2 · 소스 58af1d7"
+  byline: "github.com/mattpocock/skills 읽는 데 27분 v1.3.2 · 소스 58af1d7"
   human_page: "../../site/2026-12-04-mattpocock-skills.html"
 ---
 

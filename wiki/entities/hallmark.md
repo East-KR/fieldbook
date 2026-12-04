@@ -10,7 +10,13 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, 디자인 QA]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-hallmark, 2026-12-01-legacy-modernization-agents, 2026-12-01-open-design, 2026-12-04-anthropic-skills, 2026-12-04-vercel-agent-skills, 2026-12-04-ui-ux-pro-max, 2026-12-04-taste-skill]
+  sources: [2026-12-01-hallmark, 2026-12-01-legacy-modernization-agents, 2026-12-01-open-design, 2026-12-04-anthropic-skills, 2026-12-04-vercel-agent-skills, 2026-12-04-ui-ux-pro-max, 2026-12-04-taste-skill, 2026-12-04-skills-cli]
+  goals: [ui-design]
+  use_when: "마케팅·소개 페이지를 새로 지으며 처음부터 'AI 티'를 막고 싶을 때(테마 뽑기·히어로 린트·서브에이전트 리뷰 두 번으로 3 FAIL 2 REFLEX에서 0 FAIL 0 REFLEX). 결정 기록과 자료 요청을 함께 넘겨받고 싶을 때."
+  avoid_when: "있는 페이지를 검사·다듬을 때(사용자가 `/hallmark redesign`·`audit`로 불러야만 손봄, impeccable 쪽). 관리자·업무 화면(해 보지 않았고 같은 새 페이지용 taste-skill 검사기는 관리자 화면을 랜딩으로 읽었다, anthropic-skills frontend-design 쪽). 한국어 페이지를 테마 그대로 쓸 때(49개가 라틴 Google Fonts, `keep-all` 없음)."
+  install_risk: medium
+  cost: "설치 5.3초·7.1MB + puppeteer-core 0.89초(32MB), 렌더 린트 1.5~3.4초, 서브에이전트 리뷰 1분 12초·3분 2초, 페이지 하나에 린트 15회(1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -24,7 +30,15 @@ metadata:
 - 주의: `CHROME_PATH`가 없으면 렌더 린트와 캡처가 `/Applications/Google Chrome.app`을 headless로 띄운다. README 설치 명령은 `-g`(홈 폴더)와 `npm i -g puppeteer-core`다. [source: 2026-12-01-hallmark | as-of: 2026-12-01]
 - 같은 생각의 다른 사례: [[legacy-modernization-agents]] parity 점수(이름이 남았는지)는 `--before`/`--kept`와 같은 생각이고, [[open-design]]은 생성 루프 안 린트 16개와 글·값을 나눈 `DESIGN.md` + `tokens.css`로 'AI 티'를 막는다(둘 다 문서·코드로만). [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01] [source: 2026-12-01-open-design | as-of: 2026-12-01]
 
-다른 섹션: What it is, How to run, Build flow as followed, Sloplint results, Fresh-context reviews, Edit-time hook, Korean pages, External services, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Build flow as followed, Sloplint results, Fresh-context reviews, Edit-time hook, Korean pages, External services, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 새 페이지에서 'AI 티'를 막는 쪽으로 맞다: 스킬 흐름대로 소개 페이지 하나를 지어 히어로 린트 3 FAIL 2 REFLEX에서 최종 0 FAIL 0 REFLEX(1 DISMISSED)까지 갔고, 렌더 린트(1.5~3.4초)가 리뷰를 고치다 생긴 회귀(1920px 히어로 넘침, 다른 요소 밑에 깔린 글자)를 숫자로 잡았다. 맥락 없는 서브에이전트 리뷰 두 번은 린트 밖 지적(흔한 섹션 제목, 캡처 잘림 등) 11건을 냈다(1회). [source: 2026-12-01-hallmark | as-of: 2026-12-01]
+- (판정) 'AI 티' 검사를 나눠 쓴다: 처음부터 짓는 쪽은 Hallmark, 있는 페이지를 찾아 고치는 쪽은 [[impeccable]]이다. 같은 "새 회사 페이지 + 브라우저 검사기" 계열인 [[taste-skill]]은 대상을 회사·가게 사이트로 좁히고 사진을 구해 오며 카페 과제에 5,979.3초가 들었다. 셋을 같은 페이지에 나란히 돌린 적은 없다(1회). [source: 2026-12-01-hallmark | as-of: 2026-12-01] [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
+- (판정) 검사기 없는 지침과의 차이: [[anthropic-skills]] frontend-design과 'AI 티' 목록(대문자 eyebrow, 가운데점 메타, 링크 화살표, 한 단어 강조)이 겹치지만 Hallmark는 그것을 게이트 105개 린트로 검사한다. 관리자 화면 과제에는 넣어 보지 않았고, 같은 새 페이지용인 taste-skill 검사기가 관리자 화면에 FAIL 26을 낸 것으로 보아 업무 화면에는 기대를 낮춘다(추정). [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04] [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
+- (판정) 한국어 페이지는 미리 손봐야 한다: 테마 50개 중 49개가 라틴 Google Fonts이고 `base.css`에 `word-break: keep-all`이 없어 375px 제목이 단어 중간에서 끊겼는데 린트가 잡지 않았다. 한글 글꼴 토큰과 `keep-all`을 먼저 둔다(1회). [source: 2026-12-01-hallmark | as-of: 2026-12-01]
+- (판정) install_risk medium(기준 2): 스킬 스크립트는 LLM·텔레메트리가 없지만, README 설치가 `-g`로 홈의 스킬 폴더에 쓰고 `npm i -g puppeteer-core`를 권하며, `install-hook.mjs --global`은 켜면 `~/.claude/settings.json`을 고친다([[cautions-medium]] 110번). README 명령의 skills CLI는 사용 기록을 기본으로 보낸다(94번). `TOGETHER_API_KEY`가 환경에 있으면 comp 단계에서 Together AI를 부르고([[cautions-low]] 195번), 렌더 린트는 `CHROME_PATH`가 없으면 사용자 Chrome을 띄운다(214번). 낮추는 법: `-g` 없이 프로젝트 범위 설치, `npm install -D puppeteer-core --ignore-scripts`, `CHROME_PATH`, `DISABLE_TELEMETRY=1`(이번 방식, 홈 설정 폴더 수정 시각이 전후 같았다). 결과 페이지의 Google Fonts·위키미디어 핫링크는 194번. [source: 2026-12-01-hallmark | as-of: 2026-12-01]
 
 ## What it is
 
@@ -39,7 +53,7 @@ metadata:
 
 ## How to run
 
-- 프로젝트 범위 설치: `npx -y skills@1.9.1 add nutlope/hallmark --skill hallmark --agent claude-code --yes`(가짜 HOME, `DISABLE_TELEMETRY=1 DO_NOT_TRACK=1`, 5.3초). `.claude/skills/hallmark`에 레포와 같은 7.1MB가 복사되고 커밋이 `skills-lock.json`에 남았다. 요약 문구의 `./.agents/skills/hallmark`는 생기지 않았다. [source: 2026-12-01-hallmark | as-of: 2026-12-01]
+- 프로젝트 범위 설치: `npx -y skills@1.9.1 add nutlope/hallmark --skill hallmark --agent claude-code --yes`(가짜 HOME, `DISABLE_TELEMETRY=1 DO_NOT_TRACK=1`, 5.3초). `.claude/skills/hallmark`에 레포와 같은 7.1MB가 복사되고 커밋이 `skills-lock.json`에 남았다. 요약 문구의 `./.agents/skills/hallmark`는 생기지 않았다. 이 요약 표시는 skills 1.9.1의 차이이고 1.10.1에서 고쳐졌다(was 요약 `./.agents/skills/…` 대 실제 `.claude/skills` until skills 1.10.1, per 2026-12-04-skills-cli, [[skills-cli]]). [source: 2026-12-01-hallmark | as-of: 2026-12-01] [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 - 렌더 린트 준비: 전역 대신 `npm install -D puppeteer-core@25.19.0 --ignore-scripts`(0.89초, 25개 패키지, 설치 스크립트 없음). `CHROME_PATH`로 Playwright 캐시의 Chrome for Testing 153을 가리켰다. puppeteer 기본 인자에 `--use-mock-keychain`이 있어 가짜 HOME에서 멈추지 않았다. [source: 2026-12-01-hallmark | as-of: 2026-12-01]
 - 린트: `node <skill-dir>/scripts/sloplint.mjs <files> --genre <genre> --render [--stage hero] [--json] [--scope page|component|app] [--url http://localhost:<port>/<route>]`. 스크린샷은 대상 옆 `.hallmark/shots/`에 쓴다. [source: 2026-12-01-hallmark | as-of: 2026-12-01]
 - 테마: `theme.mjs deal --genre <g> --prompt "<p>" --log .hallmark/log.json [--reroll 1]`, `theme.mjs draw --material photo|product|words --job <job> --theme <slug>`, `theme.mjs scaffold <slug> --dealt "<n>/3, seed <seed>" --dir .`, `theme.mjs log --entry '<json>'`. [source: 2026-12-01-hallmark | as-of: 2026-12-01]
@@ -122,7 +136,7 @@ metadata:
 ## Related
 
 - [[impeccable]] — 비교 대상. Hallmark는 새 페이지를 짓는 쪽, Impeccable은 있는 페이지를 탐지기와 명령으로 다듬는 쪽. README의 영감 목록 첫 줄. 두 검사기를 같은 페이지에 나란히 돌리지는 않았다. [source: 2026-12-01-hallmark | as-of: 2026-12-01]
-- [[agent-skills]] — skills CLI로 프로젝트 범위 설치, 서브에이전트 리뷰를 요구하는 스킬. [source: 2026-12-01-hallmark | as-of: 2026-12-01]
+- [[agent-skills]] — 서브에이전트 리뷰를 요구하는 스킬. 프로젝트 범위 설치는 [[skills-cli]]. [source: 2026-12-01-hallmark | as-of: 2026-12-01]
 - [[design-systems]] — 테마 토큰(`tokens.css`), `design.md`가 있으면 테마 뽑기를 건너뛴다. [source: 2026-12-01-hallmark | as-of: 2026-12-01]
 - [[ai-slop]] — 'AI가 만든 티'. Hallmark Floor와 Impeccable slop 규칙의 정의 비교. [source: 2026-12-01-hallmark | as-of: 2026-12-01]
 - [[code-review]] — 렌더 린트가 회귀를 잡고 서브에이전트 리뷰가 린트 밖 지적을 낸 사례. [source: 2026-12-01-hallmark | as-of: 2026-12-01]

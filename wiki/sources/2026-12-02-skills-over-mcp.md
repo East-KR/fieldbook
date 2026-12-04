@@ -8,7 +8,7 @@ metadata:
   repo: "modelcontextprotocol/ext-skills"
   tags: ["AI", "에이전트 스킬", "MCP", "Claude Code", "문서 정리"]
   reading_minutes: 30
-  byline: "2026년 12월 2일 읽는 데 30분 github.com/modelcontextprotocol/ext-skills SEP-2640 Final · ext-skills c040fe2 (2026-11-29) · Claude Code 2.1.333"
+  byline: "github.com/modelcontextprotocol/ext-skills 읽는 데 30분 SEP-2640 Final · ext-skills c040fe2 (2026-11-29) · Claude Code 2.1.333"
   human_page: "../../site/2026-12-02-skills-over-mcp.html"
 ---
 

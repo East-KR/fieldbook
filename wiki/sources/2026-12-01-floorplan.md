@@ -8,7 +8,7 @@ metadata:
   repo: "haydenschmitty/floorplan"
   tags: ["AI×FE", "코드 이해", "에이전트 스킬", "레거시 현대화"]
   reading_minutes: 30
-  byline: "2026년 12월 1일 읽는 데 30분 github.com/haydenschmitty/floorplan v0.11.0 (94f81b4)"
+  byline: "github.com/haydenschmitty/floorplan 읽는 데 30분 v0.11.0 (94f81b4)"
   human_page: "../../site/2026-12-01-floorplan.html"
 ---
 

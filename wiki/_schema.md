@@ -15,6 +15,7 @@ cautions.md   직접 실행하며 발견한 주의점(보안, 개인정보, 텔�
 
 ## 폴더
 
+guides/<goal>.md                 목표별 추천 페이지. 판정 칸과 같은 실험대 비교를 묶어 "이 목표면 무엇을, 왜, 무엇을 조심하며" 고르는지 쓴다.
 sources/<source-slug>.md         원문. 사람이 읽는 글(../site/<source-slug>.html)을 마크다운으로 옮긴 것이고 모든 사실의 근거다. ../tools/html2md.py가 만든다. 손으로 고치지 않는다.
 entities/<slug>.md               노드. 도구, 프로토콜, 개념, 아키텍처, 조직 하나에 파일 하나.
 relations/<source-slug>.md       원문 하나에서 나온 관계. 한 줄에 하나.
@@ -40,6 +41,12 @@ open_questions/<source-slug>.md  원문 하나를 쓰며 확인하지 못한 것
       status: tried | partly-tried | not-tried | reference-only
       last_verified: <YYYY-MM-DD>
       sources: [<source-slug>, ...]
+      goals: [<목표 slug>, ...]          # 판정 칸(도구·MCP 서버·스킬 노드만). 아래 "판정 칸"
+      use_when: "<이럴 때 추천, 한두 문장>"
+      avoid_when: "<이럴 때 비추천, 한두 문장>"
+      install_risk: low | medium | high
+      cost: "<실측 비용 한 줄(시간·토큰·디스크), 재지 않았으면 미측정>"
+      evidence: one-run | repeated | docs-only
     ---
 
 본문:
@@ -50,6 +57,49 @@ open_questions/<source-slug>.md  원문 하나를 쓰며 확인하지 못한 것
 - 다른 노드를 말할 때는 [[slug]]로 링크한다. 아직 없는 노드로의 링크도 괜찮다(앞으로 채울 곳).
 - 직접 해 본 것과 아닌 것을 구분한다. 해 보지 않은 활용법이나 추정은 줄 앞에 `(아이디어)` 또는 `(추정)`을 붙인다.
 - 바뀐 사실은 지우지 않고 `was X until <date>, per <source>`로 남긴다. 원문끼리 맞지 않으면 `CONFLICT: <source A, date> says …; <source B, date> says …`로 둘 다 적는다.
+
+## 판정 칸 (2026-12-04 추가)
+
+도구·MCP 서버·에이전트 스킬 노드는 추천에 쓰이도록 frontmatter에 판정 칸 여섯 개를 두고, 본문에 `## Verdict` 섹션을 둔다(Current picture 바로 아래). 개념·프로토콜·아키텍처·조직 노드에는 두지 않는다.
+
+- goals: 이 도구가 도움이 되는 목표. 아래 목록의 slug만 쓴다. 0~3개.
+- use_when / avoid_when: 원문에서 실제로 본 결과에 근거한 판단. 근거가 문서뿐이면 문장 앞에 `(문서 기준)`.
+- install_risk: high = 묻지 않고 전역 설치·사용자 설정 변경·비밀값 노출·코드를 외부로 보냄 중 하나가 기본값, medium = 끄거나 피할 수 있는 그런 동작이나 큰 디스크·네트워크, low = 프로젝트 안에서 끝남. cautions 번호를 Verdict 섹션에 적는다.
+- cost: 원문의 실측(설치 시간, 디스크, 세션 시간·토큰 배수 등). 없으면 `미측정`.
+- evidence: 판단의 근거 강도. `one-run` = 실험이 한 번씩뿐(한 원문, 과제당 1회), `repeated` = 같은 판단을 여러 번 돌리거나 여러 원문에서 다시 써 봄, `docs-only` = 실행하지 않고 문서·코드로만 판단. Verdict 줄에서 1회 실측 수치에는 `(1회)` 단서를 붙인다.
+- `## Verdict` 섹션: 위 판단의 근거를 사실 줄로(줄마다 `(판정)`으로 시작하고 `[source | as-of]`로 끝남). 다른 노드와 비교한 판단은 [[slug]]로 링크.
+
+목표 slug:
+- fe-qa: FE 화면 검증·QA·E2E·접근성 감사
+- ui-design: UI 디자인 품질·디자인 시스템·애니메이션
+- dev-workflow: 개발 절차(스펙·계획·TDD·디버깅·검증)
+- code-review: 코드·PR 리뷰
+- code-understanding: 코드베이스 이해·문서화·다이어그램
+- context-cost: 컨텍스트·토큰 비용·에이전트 메모리
+- agent-safety: 에이전트 보안·권한·비밀값·네트워크 통제
+- mcp-integration: MCP로 도구·데이터 연결, MCP 서버 만들기
+- agent-ops: 여러 에이전트 운영·오케스트레이션·세션 관리
+- llm-app: LLM 앱 개발(프레임워크·게이트웨이·평가)
+- legacy-modernization: 레거시 화면 현대화(as-is/to-be 비교·이전)
+- framework-skills: 프레임워크·라이브러리 공식 스킬(React, Next.js, Vue, Angular, Expo 등)
+- skill-authoring: 스킬 만들기·평가·배포
+
+## guides/<goal>.md (목표별 추천 페이지)
+
+    ---
+    name: <goal slug>
+    description: <이 목표로 무엇을 고를 때 읽는지 한 줄>
+    metadata:
+      type: guide
+      last_verified: <YYYY-MM-DD>
+      sources: [<source-slug>, ...]
+    ---
+
+본문:
+- `## Current picture`(추천 요약 10줄 안팎). 첫 줄은 "Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주의점 층이다."
+- `## Pick by situation`을 세 칸으로 나눈다. (a) `### 주류 기본값`: 이 목표에서 흔히 쓰는 주류 도구·방식. Fieldbook에 노드가 없으면 `(Fieldbook 미검증)`을 붙인다. 이 칸만 사실 줄 출처 규칙의 예외로 일반 지식을 쓰고, 줄 끝에 `[일반 지식, Fieldbook 미검증 | as-of: <날짜>]`를 단다. (b) `### Fieldbook에서 써 본 것`: 조건 → [[도구]] → 이유와 비용, 판정 칸과 같은 실험대 비교에 근거한 사실 줄. (c) `### 이 목표엔 필요 없는 것`: Fieldbook에 있지만 이 목표와 거리가 먼 도구를 이름으로 적어 끌려오지 않게 한다.
+- 그다음 `## Avoid or be careful`(피할 것·주의점과 cautions 번호) → `## Compared on the same bench`(같은 조건 비교가 있으면) → `## Not covered`(Fieldbook이 다루지 않는 영역과, 일반 지식·웹 검색으로 보완하라는 안내).
+- (a) 칸 밖의 사실 줄 규칙은 노드와 같다. Fieldbook에 있다는 이유만으로 추천하지 않는다. 근거가 하나뿐이거나 1회 실험이면 그렇게 쓴다.
 
 ## relations/<source-slug>.md
 

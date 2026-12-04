@@ -11,6 +11,12 @@ metadata:
   status: tried
   last_verified: 2026-12-01
   sources: [2026-12-01-agentmemory, 2026-12-02-skills-over-mcp]
+  goals: [context-cost, mcp-integration]
+  use_when: "문서로 남지 않은 작업 흔적(고친 파일, 명령 출력, 정한 규칙)을 여러 에이전트가 다음 세션에서 정확한 문자열로 다시 찾게 할 때. 키 없는 모드로 `SameSite`·`logout loop`·「날짜 표기」 검색이 1~39ms에 관련 세션과 저장한 규칙을 찾았고 MCP 도구 48개가 stdio·HTTP로 동작했다(합성 세션, 1회)."
+  avoid_when: "이미 글로 남긴 명세·회의록 검색(qmd), 에이전트가 남긴 세션 파일을 사후에 보기만 할 때(agentsview가 가볍다), 바꿔 말한 한국어 질의(「로그아웃 반복」 0건), 키 없이 지식 그래프를 기대할 때(엣지 0), 공용 맥·원격 접속 환경(뷰어 포트가 토큰 없이 세션 전체를 내줌)."
+  install_risk: medium
+  cost: "의존성 설치 12초(190개, 975MB, 작업 폴더 1.4GB), 첫 기동 때 엔진 27MB·워커를 받음, 기동 4초, 훅 22~81ms, 검색 1~39ms(1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -27,7 +33,15 @@ metadata:
 - 세션 기억 방식(qmd 문서 검색, agentsview 세션 파일 색인, headroom `learn` 지침 파일)과의 비교는 [[agent-memory]]에 있다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
 - (아이디어, 2026-12-02) 스킬 17개는 Skills over MCP로 서버가 보낼 수 있지만 훅 12개는 MCP로 오지 않아(Claude Code는 서버 스킬의 `hooks` 필드도 무시, 문서) 기록 기능에는 플러그인이 계속 필요하다. [[skills-over-mcp]] [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
 
-다른 섹션: What it is, How to run, TLS inspection proxy workaround, Hooks and capture, Search, Memories, Knowledge graph, Replay, MCP server, Attaching to Claude Code, Offline spool, Network egress, Observed results, Limits and gotchas, Security and privacy, Compared with qmd, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, TLS inspection proxy workaround, Hooks and capture, Search, Memories, Knowledge graph, Replay, MCP server, Attaching to Claude Code, Offline spool, Network egress, Observed results, Limits and gotchas, Security and privacy, Compared with qmd, Use cases, Related.
+
+## Verdict
+
+- (판정) 키 없는 모드로도 정확한 문자열로 지난 작업 찾기에 맞다: 합성 Claude Code 훅 세션 3개에서 `SameSite`·"logout loop"로 고친 파일과 명령 출력이, "날짜 표기"로 `memory_save`한 이관 규칙과 그 세션 프롬프트가 나왔고 검색은 1~39ms였다. 실제 에이전트에 붙이지는 않았다(1회). [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
+- (판정) 한계: 키 없는 모드의 지식 그래프는 파일 노드만 생기고 엣지가 0개였고, 한국어 BM25는 조사 붙은 꼴("로그인이")은 찾지만 바꿔 말한 질의("로그아웃 반복")는 0건이었다. 벡터 검색과 LLM 요약은 켜지 않아 판단 밖이다([[korean-search]])(1회). [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
+- (판정) 고르는 법은 [[agent-memory]] 비교대로다: 이미 글로 남긴 지식은 [[qmd]], 문서로 남지 않은 작업 흔적과 여러 에이전트가 같이 볼 결정은 agentmemory다. 에이전트가 이미 남긴 세션 파일을 사후에 찾고 비용을 보는 것만이면 [[agentsview]](바이너리 하나 148MB)가 훅·상주 서버 없이 가볍다. 셋을 같은 과제로 나란히 잰 적은 없다(1회). [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- (판정) install_risk medium: 기준 2의 "실행 때 `@latest`에서 받아 쓰는 것"과 "수백 MB". README 설치가 `npx -y @agentmemory/agentmemory@latest`이고 의존성이 975MB(그중 Claude Agent SDK `claude` 384MB, [[cautions-medium]] 121번), 첫 기동에 엔진·워커를 GitHub와 iii 레지스트리에서 받는다([[cautions-low]] 212번). `connect claude-code --with-hooks`는 따로 부르면 `~/.claude.json`·`~/.claude/settings.json`을 고친다(104번, 실행 안 함). 경계에 있는 것: 뷰어 포트가 루프백 요청에 서버 비밀값을 붙여 같은 맥의 프로세스가 토큰 없이 세션 전체(절대 경로·프롬프트·도구 출력)를 읽었다(70번). 다른 출처의 브라우저 페이지는 Host·Origin 검사와 허용 출처 불일치로 막혀 기준 1의 "다른 페이지가 키를 읽음"까지는 확인되지 않아 medium에 뒀다. 세션 내용은 LLM 제공자를 고르지 않으면 나가지 않았다(서버 동작 중 바깥 연결 0). 데이터 폴더를 옮기면 훅 spool 위치가 어긋난다(172번). 낮추는 법: 버전 고정, `AGENTMEMORY_ALLOW_AGENT_SDK`를 켜지 않기, 공용 환경에서는 뷰어 포트를 열지 않기, 연결 명령은 가짜 HOME에서 먼저. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
+- (판정) 비용: 설치 12초·975MB(작업 폴더 1.4GB)에 상주 서버(엔진 + 워커 3개, 기동 4초)가 필요하다. 훅은 22~81ms였고 서버가 꺼져 있어도 94ms에 끝나 에이전트를 붙잡지 않았다(1회). MCP 도구 48개 정의가 세션 컨텍스트를 차지하니(추정, 재지 않음) 문서의 `AGENTMEMORY_TOOLS=core`(9개)를 먼저 본다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
 
 ## What it is
 

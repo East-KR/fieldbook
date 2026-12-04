@@ -11,6 +11,12 @@ metadata:
   status: partly-tried
   last_verified: 2026-12-01
   sources: [2026-12-01-truss]
+  goals: [dev-workflow]
+  use_when: "에이전트가 쓴 코드를 테스트가 아니라 계약 증명으로 믿는 방식을 작게 체험하거나, 경계 계산(행 범위·페이지네이션·바이트 파서)의 빠진 조건을 찾고 싶을 때. `window_end`에 넣은 버그 5개를 컴파일러가 모두 빌드 전에 거부했다(1회)."
+  avoid_when: "FE·업무 코드에 바로 쓸 언어가 필요할 때(공개 이틀째 프로토타입, 미리 빌드한 바이너리 없음). 진단 위치가 꼭 필요하거나 기계어 검증을 넓게 기대할 때(정수 세 개 받는 함수도 거부)."
+  install_risk: low
+  cost: "C0 cargo 빌드 23.5초(12MB), 작은 패키지 check 0.013~0.023초, cargo부터 자체 호스팅 C3까지 약 1분 10초(1회). Rust·Cargo가 있어야 한다."
+  evidence: one-run
 ---
 
 ## Current picture
@@ -23,7 +29,16 @@ metadata:
 - 아쉬운 점: 산술 실패 메시지는 위치가 없거나(C0) 함수 이름 줄까지만(C2) 나온다. 기계어 검증(`verify --function`)은 지원 범위가 좁아 정수 세 개를 받는 함수도 거부했다. 생성 기계어는 스택에 넣고 빼는 단순한 코드였고, 증명으로 필요 없다고 확인한 트랩 검사(`brk #0`)가 남아 있었다. [source: 2026-12-01-truss | as-of: 2026-12-01]
 - 가장 중요한 주의점: 컴파일러는 계약에 적은 것만 증명한다. 약한 계약은 틀린 구현도 통과시키므로 사람이 볼 곳은 구현이 아니라 계약이다. 호스트 OS, 검증하지 않은 코드 생성, SQLite·TLS 엔진 동작은 전제로 남는다(문서). [source: 2026-12-01-truss | as-of: 2026-12-01]
 - 폴더 밖에 남긴 파일은 없었다. 외부 크레이트 0개, 네트워크 없이(`--offline --locked`) 빌드됐다. [source: 2026-12-01-truss | as-of: 2026-12-01]
-- 다른 섹션: What it is, Design (docs), How to run, Observed results, Self-hosting, Package proofs, Native verification, Limits and gotchas, Security and privacy, Use cases, Related. [source: 2026-12-01-truss | as-of: 2026-12-01]
+- 다른 섹션: Verdict, What it is, Design (docs), How to run, Observed results, Self-hosting, Package proofs, Native verification, Limits and gotchas, Security and privacy, Use cases, Related. [source: 2026-12-01-truss | as-of: 2026-12-01]
+
+## Verdict
+
+- (판정) 에이전트가 쓴 코드를 무엇으로 믿을지를 계약으로 푸는 방식을 체험하기에 맞다: 테스트 입력으로는 통과하는 `if first + visible > total` 오버플로까지 버그 5/5가 빌드 전에 막혔고, provider 동작을 바꾸면 lock·증거 불일치로 멈췄다(1회). [source: 2026-12-01-truss | as-of: 2026-12-01]
+- (판정) 사람이 볼 곳이 구현에서 계약으로 옮겨 갈 뿐 리뷰가 없어지지 않는다: 약한 계약은 틀린 구현도 통과시키고(문서 9장, [[cautions-low]] 174번), `verify` 보고서의 `premises`는 호출 쪽 책임으로 남는다(175번). (아이디어) TS 코드에서도 구현 전에 requires·ensures·effects·terminates를 먼저 리뷰하는 습관만 빌릴 수 있다([[code-review]]). [source: 2026-12-01-truss | as-of: 2026-12-01]
+- (판정) 실무 언어로는 이르다: 미리 빌드한 바이너리가 없고, 산술 실패 진단은 위치가 없거나(C0) 함수 이름 줄까지만(C2) 나오며, 기계어 검증은 정수 세 개를 받는 함수도 거부했다. `Math.min` 한 줄이 계약과 비교 순서 선택이 필요한 코드가 됐다. [source: 2026-12-01-truss | as-of: 2026-12-01]
+- (판정) install_risk low: 외부 크레이트 0개, `--offline --locked` 빌드, 원격 스크립트 없음이고 가짜 HOME이 비어 있어 폴더 밖에 남은 파일이 없었다(1회). 설치 위험에 해당하는 cautions 항목은 없고 [[cautions-low]] 174·175번은 결과를 읽는 법의 주의다. 공식 `tools/install-truss.sh <새 폴더>`는 실행하지 않았다(문서 기준). [source: 2026-12-01-truss | as-of: 2026-12-01]
+- (판정) 비용은 가볍다: cargo 빌드 한 번 23.5초로 C0를 만들고 작은 패키지 check는 0.02초 안팎이었다. 자체 호스팅 컴파일러 C1·C2는 같은 소스를 15초 안팎에 빌드해 C0(1.0초)보다 느렸다(1회). [source: 2026-12-01-truss | as-of: 2026-12-01]
+- (판정) 비교: [[fast-anything]]은 녹화한 실제 호출로 대조해 믿고, Truss는 계약으로 모든 입력에 대해 증명한다. 같은 실험대 비교는 없다. [source: 2026-12-01-truss | as-of: 2026-12-01]
 
 ## What it is
 
@@ -117,4 +132,4 @@ metadata:
 - [[agents-md]] — 레포 루트에 `AGENTS.md`가 있다. [source: 2026-12-01-truss | as-of: 2026-12-01]
 - [[formal-verification]] — 아직 없는 노드. 계약·증명 기반 검증 개념. [source: 2026-12-01-truss | as-of: 2026-12-01]
 - [[code-review]], [[legacy-modernization]] [source: 2026-12-01-truss | as-of: 2026-12-01]
-- [[cautions-low]] 147·148번 — 약한 계약은 틀린 구현도 통과, 검증 보고서의 전제(`premises`).
+- [[cautions-low]] 174·175번 — 약한 계약은 틀린 구현도 통과, 검증 보고서의 전제(`premises`).

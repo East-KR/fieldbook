@@ -8,7 +8,7 @@ metadata:
   repo: "pbakaus/impeccable"
   tags: ["AI×FE", "에이전트 스킬", "디자인 QA"]
   reading_minutes: 30
-  byline: "2026년 12월 1일 읽는 데 30분 github.com/pbakaus/impeccable 커밋 d0a9235 · npm 4.12.1 · 엔진 0.1.33"
+  byline: "github.com/pbakaus/impeccable 읽는 데 30분 커밋 d0a9235 · npm 4.12.1 · 엔진 0.1.33"
   human_page: "../../site/2026-12-01-impeccable.html"
 ---
 

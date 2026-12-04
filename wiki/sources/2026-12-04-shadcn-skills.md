@@ -8,7 +8,7 @@ metadata:
   repo: "shadcn-ui/ui"
   tags: ["AI×FE", "에이전트 스킬", "디자인 시스템", "React", "MCP"]
   reading_minutes: 27
-  byline: "2026년 12월 4일 읽는 데 27분 github.com/shadcn-ui/ui 커밋 4057453 (2026-12-03), shadcn CLI 4.24.0"
+  byline: "github.com/shadcn-ui/ui 읽는 데 27분 커밋 4057453 (2026-12-03), shadcn CLI 4.24.0"
   human_page: "../../site/2026-12-04-shadcn-skills.html"
 ---
 

@@ -1,0 +1,8 @@
+실제 Claude Code 런타임에서 SessionStart 카탈로그가 어떻게 보이고 에이전트가 `intent load`를 얼마나 자주 고르는지 확인하지 못했다(Agent 도구 흉내만 함, claude CLI 실행 금지). [source: 2026-12-04-tanstack-intent]
+Table 과제는 세 조건 모두 1회씩이다. 첫 편집까지 45초 차이가 반복되는지, 요청에 "설치된"이라는 말이 없을 때 스킬 없는 세션이 v8 API를 쓰는지 보려면 여러 번, 다른 문장으로 돌려야 한다. [source: 2026-12-04-tanstack-intent]
+대화형 `intent install`의 패키지 고르기 화면에서 가상 터미널로 보낸 Tab·Space가 선택으로 먹지 않았다. 실제 터미널에서 패키지 단위 선택이 어떻게 저장되는지는 문서로만 확인했다. [source: 2026-12-04-tanstack-intent]
+레지스트리가 `@tanstack/table-core`를 "0 skills"로, keyword 없는 `@tanstack/router-core`를 10 skills로 보여 주는 이유(색인 시점, 옛 버전 keyword 등)를 확인하지 못했다. [source: 2026-12-04-tanstack-intent]
+`maintainer setup --distribution repo`가 만드는 Claude·Cursor 플러그인 매니페스트와 `npx skills add … --full-depth` 경로는 문서로만 봤다(실제 GitHub 레포 필요). [source: 2026-12-04-tanstack-intent]
+Codex·Copilot 훅(`.codex/hooks.json`, 사용자 범위 Copilot)은 코드와 문서만 봤고 실행하지 않았다. [source: 2026-12-04-tanstack-intent]
+레포 evals(intent-discovery, Copilot 라이브 하네스)의 결과 파일은 레포에 없어 Intent 팀이 잰 발견률을 확인하지 못했다. [source: 2026-12-04-tanstack-intent]
+TanStack Query 스킬 PR(#10879)이 닫힌 이유를 확인하지 않았다(댓글에 결정 설명 없음). [source: 2026-12-04-tanstack-intent]

@@ -8,7 +8,7 @@ metadata:
   repo: "nextlevelbuilder/ui-ux-pro-max-skill"
   tags: ["AI×FE", "에이전트 스킬", "디자인 시스템", "디자인 QA", "접근성"]
   reading_minutes: 21
-  byline: "2026년 12월 4일 읽는 데 21분 github.com/nextlevelbuilder/ui-ux-pro-max-skill v2.15.0 · 커밋 eceaaca (2026-12-03)"
+  byline: "github.com/nextlevelbuilder/ui-ux-pro-max-skill 읽는 데 21분 v2.15.0 · 커밋 eceaaca (2026-12-03)"
   human_page: "../../site/2026-12-04-ui-ux-pro-max.html"
 ---
 

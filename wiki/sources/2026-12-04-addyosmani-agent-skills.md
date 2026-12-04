@@ -8,7 +8,7 @@ metadata:
   repo: "addyosmani/agent-skills"
   tags: ["AI×FE", "에이전트 스킬", "접근성", "플랜 리뷰"]
   reading_minutes: 25
-  byline: "2026년 12월 4일 읽는 데 25분 github.com/addyosmani/agent-skills v0.6.19 · 소스 57d90c8"
+  byline: "github.com/addyosmani/agent-skills 읽는 데 25분 v0.6.19 · 소스 57d90c8"
   human_page: "../../site/2026-12-04-addyosmani-agent-skills.html"
 ---
 

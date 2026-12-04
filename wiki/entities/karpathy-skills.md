@@ -10,7 +10,13 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, LLM 평가]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-karpathy-skills]
+  sources: [2026-12-04-karpathy-skills, 2026-12-04-i-have-adhd, 2026-12-04-skills-cli]
+  goals: [dev-workflow]
+  use_when: "작은 기능 과제에서 요청 밖 기능·새 패키지를 덜 붙이고 가정을 모아 확인받게 하고 싶을 때. 프로젝트 CLAUDE.md의 바탕으로 쓴다."
+  avoid_when: "구현 전에 질문하게 하거나 테스트·계획 절차를 강제하고 싶을 때(세 세션 모두 질문 0회, superpowers나 mattpocock-skills의 /grill-me 쪽). LICENSE 파일이 꼭 있어야 하는 저장소."
+  install_risk: low
+  cost: "설치 2초(텍스트 복사), 과제 1+2 추가 줄 50(기준선 63), 과제 1 43.5초 대 기준선 28.6초(1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -23,7 +29,15 @@ metadata:
 - 모호한 과제 3("엑셀 파일로 내려받을 수 있게 버튼")에서 CLAUDE.md 세션은 새 패키지 없이 BOM CSV를 만들고 가정 세 개를 "Please confirm these choices"로 확인받았다. 규칙 없는 세션은 `write-excel-file` 4.1.1을 넣어 JS가 222.58 → 293.72 kB가 됐다. 두 세션 모두 구현 전에 묻지는 않았다. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
 - 주의: LICENSE 파일이 없다. README·SKILL.md·plugin.json에 MIT라고만 적혀 있고 GitHub API `license`는 `null`이다. 마지막 커밋 2026-04-20, 열린 PR 110개, 이슈 탭 꺼짐. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
 
-다른 섹션: What it is, Origin and mapping, How to run, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, Origin and mapping, How to run, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 덜 짜게 하는 규칙이다: 같은 과제 1+2에서 추가 줄 50으로 기준선 63보다 적고 [[ponytail]] 33보다 많았으며, 답이 분명한 과제의 구현 선택은 기준선과 같았다(1회). [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
+- (판정) 모호한 요청에서 차이가 컸다: 규칙 세션은 새 패키지 없이 숨은 의도 5/5를 맞췄고 규칙 없는 세션은 `write-excel-file` 패키지를 넣어 JS가 222.58 → 293.72 kB가 됐다(1회). [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
+- (판정) "구현 전에 묻게" 하는 용도로는 근거가 없다: 세 세션 모두 질문 0회였고 먼저 구현한 뒤 가정을 확인받았다. 묻기·계획을 강제하려면 [[superpowers]]나 [[mattpocock-skills]] `/grill-me`처럼 절차를 거는 쪽이다. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04] [source: 2026-12-04-superpowers | as-of: 2026-12-04] [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04]
+- (판정) install_risk low: 실행 코드·훅·네트워크가 없고 설치는 텍스트 복사다. 주의는 LICENSE 파일 없음([[cautions-low]] 287번)뿐이고, 하위 세션의 프로젝트 밖 쓰기(286번)는 규칙과 무관했다. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
+- (판정) 영어 규칙을 읽은 세션이 한국어 요청에 영어로 답했으니(추정, 1회) 프로젝트 지침에 답장 언어를 적는다. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
 
 ## What it is
 
@@ -49,7 +63,7 @@ metadata:
 
 ## How to run
 
-- skills CLI로 예제 프로젝트에만 설치했다(가짜 HOME, 텔레메트리 끔). 2초, 결과는 `.claude/skills/karpathy-guidelines/SKILL.md`와 출처 커밋·해시를 적은 `skills-lock.json`. 요약 표의 `./.agents/skills/…`와 달리 실제 위치는 `.claude/skills`. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
+- skills CLI로 예제 프로젝트에만 설치했다(가짜 HOME, 텔레메트리 끔). 2초, 결과는 `.claude/skills/karpathy-guidelines/SKILL.md`와 출처 커밋·해시를 적은 `skills-lock.json`. 요약 표의 `./.agents/skills/…`와 달리 실제 위치는 `.claude/skills`. 이 요약 표시는 skills 1.9.1의 차이이고 1.10.1에서 고쳐졌다(was 요약 `./.agents/skills/…` 대 실제 `.claude/skills` until skills 1.10.1, per 2026-12-04-skills-cli, [[skills-cli]]). [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04] [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 
 ```
 env -i PATH="$PATH" HOME=$W/home TERM=dumb NODE_EXTRA_CA_CERTS="$NODE_EXTRA_CA_CERTS" \
@@ -103,3 +117,4 @@ env -i PATH="$PATH" HOME=$W/home TERM=dumb NODE_EXTRA_CA_CERTS="$NODE_EXTRA_CA_C
 
 - [[ponytail]]: Simplicity First와 겹친다. Ponytail에는 재사용 사다리·줄이지 말 것 목록·코드베이스 지도 훅·리뷰 명령이 있고, 이 규칙에는 묻기(1번)와 수정 범위(3번)가 있다. 과제 1·2 추가 줄: 기준선 63, 이 스킬 50, Ponytail 33. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
 - [[agents-md]], [[agent-skills]], [[claude-code]], [[llm-evals]]. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
+- [[i-have-adhd]] — 겹치지 않는 규칙: karpathy는 무엇을 하느냐(가정·범위·덜 짜기), i-have-adhd는 어떻게 말하느냐를 바꾼다(함께 돌려 보지 않음).

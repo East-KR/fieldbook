@@ -8,7 +8,7 @@ metadata:
   repo: "anthropics/claude-plugins-official"
   tags: ["AI×FE", "에이전트 스킬", "플러그인", "서브에이전트", "코드 리뷰", "에이전트 보안"]
   reading_minutes: 26
-  byline: "2026년 12월 4일 읽는 데 26분 github.com/anthropics/claude-plugins-official 커밋 e599fbc (2026-12-02)"
+  byline: "github.com/anthropics/claude-plugins-official 읽는 데 26분 커밋 e599fbc (2026-12-02)"
   human_page: "../../site/2026-12-04-claude-plugins-official.html"
 ---
 

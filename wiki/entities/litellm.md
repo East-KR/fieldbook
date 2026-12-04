@@ -11,6 +11,12 @@ metadata:
   status: reference-only
   last_verified: 2026-12-01
   sources: [2026-12-01-headroom, 2026-12-01-agentsview, 2026-12-01-open-code-review, 2026-12-01-bifrost]
+  goals: [llm-app]
+  use_when: "(문서 기준) LiteLLM 자체를 실행해 본 원문은 없다. headroom·agentsview처럼 LiteLLM 가격표로 토큰 비용을 세는 도구를 사내망·오프라인에서 쓸 때, 가격표 요청과 못 받았을 때의 대체 동작을 확인하는 참고로 쓴다."
+  avoid_when: "(문서 기준) 게이트웨이나 SDK를 고르는 근거로 쓰지 않는다(위키에 실행 근거 없음, 실측한 게이트웨이는 bifrost). 바깥 연결이 막힌 환경에서는 `import litellm`이 GitHub raw `main`의 가격표를 받으려다 경고 후 로컬 백업으로 넘어간다."
+  install_risk: medium
+  cost: "미측정(실행 안 함). 의존성으로 headroom 가상환경에서 140MB"
+  evidence: docs-only
 ---
 
 ## Current picture
@@ -24,7 +30,14 @@ metadata:
 - 같은 계열: [[bifrost]]는 LiteLLM 대신 자기 가격표(`https://getbifrost.ai/datasheet`)를 시작할 때마다 받고, 못 받으면 시작하지 못한다(문서). `file://`로 바꿔 바깥 연결 0을 확인했다. [source: 2026-12-01-bifrost | as-of: 2026-12-01]
 - 주의점: 가격표 요청은 공개 JSON GET이라 세션 내용은 실리지 않지만, 사내망에서는 시작할 때마다 바깥 연결이 생기고 막히면 경고·대체 동작이 생긴다. 패턴은 [[cautions]]의 "시작할 때 가격표를 받는 것". [source: 2026-12-01-agentsview | as-of: 2026-12-01] [source: 2026-12-01-headroom | as-of: 2026-12-01]
 
-다른 섹션: Price table requests, Related.
+다른 섹션: Verdict, Price table requests, Related.
+
+## Verdict
+
+- (판정) 위키에서 LiteLLM을 직접 실행해 평가한 원문은 없다. 근거는 다른 도구 안에서 본 가격표 요청과 내장 스냅숏뿐이라 게이트웨이·SDK로서의 판정은 하지 않는다. 실측한 게이트웨이는 [[bifrost]]다([[llm-gateway]]). [source: 2026-12-01-headroom | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01] [source: 2026-12-01-bifrost | as-of: 2026-12-01]
+- (판정) 가격표는 막혀도 계산이 이어졌다: [[headroom]] 안에서 `import litellm`이 GitHub raw `main`의 `model_prices_and_context_window.json`을 받으려다 막히자 `Falling back to local backup.`으로 계속 동작했고, [[agentsview]]는 같은 JSON을 막아도 바이너리 내장 스냅숏으로 손 계산과 맞는 비용을 냈다. 자기 가격표를 쓰는 bifrost는 못 받으면 시작하지 못한다(문서 기준). [source: 2026-12-01-headroom | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01] [source: 2026-12-01-bifrost | as-of: 2026-12-01]
+- (판정) install_risk medium(다른 도구 안에서 관찰한 동작 기준): 기준 2의 "실행 때 `main`에서 받아 쓰는 것". `import litellm`만으로 GitHub raw `main`의 가격표를 받으려 한다(공개 JSON GET, 세션 내용 없음). litellm 자신의 cautions 항목은 없고, [[cautions]]의 "시작할 때 가격표를 받는 것" 패턴과 headroom 경로를 다룬 [[cautions-medium]] 93번에 나온다. headroom에서는 `HEADROOM_OFFLINE=1`일 때 이 요청이 없었다. 직접 설치·실행했을 때의 다른 동작은 모른다. [source: 2026-12-01-headroom | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- (판정) 비용은 재지 않았다. 의존성으로 들어온 크기만 있다: headroom `[proxy]` 가상환경 610MB 중 litellm 1.111.1이 140MB로 가장 컸다. [source: 2026-12-01-headroom | as-of: 2026-12-01]
 
 ## Price table requests
 

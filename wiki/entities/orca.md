@@ -11,6 +11,12 @@ metadata:
   status: reference-only
   last_verified: 2026-12-02
   sources: [2026-12-02-orca-herdr, 2026-12-01-elephant-goldfish-model, 2026-12-01-thinkrail]
+  goals: [agent-ops]
+  use_when: "(문서 기준) 코딩 에이전트 두세 개에서 다섯 개를 작업마다 git worktree·터미널·브라우저 탭으로 나눠 돌리고 diff 리뷰·커밋·PR까지 한 앱에서 끝내고 싶을 때(원문의 추천). 앱 종료·크래시에도 에이전트가 계속 돌아야 할 때."
+  avoid_when: "(문서 기준) 기본 실행 플래그를 바꾸기 전에 사내 레포에서 쓸 때(Claude `--dangerously-skip-permissions`, Codex `--dangerously-bypass-approvals-and-sandbox`가 기본). 가벼운 런타임으로 SSH 서버 세션을 떼었다 붙이거나 에이전트끼리 기다리게 하는 것이 주라면 herdr."
+  install_risk: high
+  cost: "미측정(실행 안 함)"
+  evidence: docs-only
 ---
 
 ## Current picture
@@ -18,11 +24,19 @@ metadata:
 - 데스크톱 ADE다. 문서는 "a desktop IDE for running multiple AI coding agents side by side"라 소개하고, 작업 하나에 git worktree 하나, 에이전트 터미널, 브라우저 탭이 붙는다. diff 리뷰·커밋·PR, `orca` CLI, SSH 호스트·Remote Orca Server·Cloud VM, iOS·Android 앱(베타), 봇·자동화·오케스트레이션까지 앱 하나에 있다. MIT, ★150,280(2026-12-02). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - 해 본 범위: 실행하지 않았다(reference-only). 작성자가 작업에 쓰는 Orca라서 워크트리·터미널·탭을 만들거나 닫지 않기로 했고, 설치된 1.4.286의 `orca --version`과 `--help`류 도움말만 봤다. 나머지는 레포 문서 소스(`docs/site/content/docs`, main ec56b6a)다. onorca.dev/docs는 orca.dev/docs로 넘어간다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - 세션 유지(문서): 백그라운드 데몬이 PTY를 들고 있어 Cmd-Q, 업데이트 재시작, 앱 크래시에도 에이전트가 계속 돈다. 재부팅이면 프로세스는 끝나고 레이아웃·스크롤백만 돌아온다. SSH 워크트리는 원격 relay가 PTY를 들고 "Keep terminals alive until reset"이 기본이다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
-- 가장 중요한 주의점: 지원 에이전트를 기본으로 전권 플래그로 띄운다(Claude `--dangerously-skip-permissions`, Codex `--dangerously-bypass-approvals-and-sandbox`, "the worktree itself is the sandbox"). [[cautions]] 6번(문서). 모바일 페어링 권한은 [[cautions-medium]] 120번, 텔레메트리는 122번, SSH relay는 [[cautions-low]] 245번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- 가장 중요한 주의점: 지원 에이전트를 기본으로 전권 플래그로 띄운다(Claude `--dangerously-skip-permissions`, Codex `--dangerously-bypass-approvals-and-sandbox`, "the worktree itself is the sandbox"). [[cautions]] 6번(문서). 모바일 페어링 권한은 [[cautions-medium]] 122번, 텔레메트리는 124번, SSH relay는 [[cautions-low]] 272번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - Herdr를 Orca 터미널 안에서 돌리는 사람이 있다(이슈 여러 건, 공식 통합 없음). 비교표와 방법·이점·대가는 아래 Compared with Herdr, Herdr inside Orca와 [[herdr]]. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - Fieldbook의 분석 에이전트 자체가 Orca 안의 Claude Code 에이전트로 돌았다(elephant-goldfish-model·thinkrail 원문의 환경 줄). [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01] [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 
-다른 섹션: What it is (docs), CLI (help), Agent state and launch (docs), Remote and mobile (docs), Telemetry (docs), Compared with Herdr, Herdr inside Orca, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is (docs), CLI (help), Agent state and launch (docs), Remote and mobile (docs), Telemetry (docs), Compared with Herdr, Herdr inside Orca, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) (문서 기준) 작업 공간 층의 데스크톱 ADE다: 에이전트마다 워크트리·터미널·브라우저 탭을 붙이고 diff 메모·커밋·PR·Design Mode로 FE 일의 뒷부분을 앱 안에서 끝내는 쪽이 강하다는 것이 원문의 판단이다. 실행하지 않고 1.4.286의 `--help`류 도움말과 레포 문서 소스만 봤다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- (판정) (문서 기준) [[herdr]]와 견주면 Orca는 리뷰·브라우저·모바일 앱이 있고, Herdr는 가볍고(서버 RSS 25,440KB, 관찰) 어느 터미널에서나 돌며 `agent wait`로 에이전트끼리 기다리게 한다. 원문은 에이전트 두세~다섯 개를 돌리는 FE 개발자에게 Orca 하나로 시작하고 SSH 서버의 오래 도는 세션은 Herdr를 서버 쪽에 두라고 본다([[agent-orchestration]]). 겹쳐 쓰면 입력 충돌과 `ORCA_*` 상속이 생긴다([[cautions-low]] 268·269번). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- (판정) (문서 기준) 상태는 OSC 제목과 Orca가 관리하는 훅으로 판단해, 에이전트 선택 상자로 띄우지 않은 바이너리는 못 알아볼 수 있고 Herdr pane 안의 에이전트도 모를 것이다(추정). 자원 사용·훅 동작은 재지 않았다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- (판정) install_risk high(기준 1, 문서 기준): 지원 에이전트를 기본으로 전권 플래그(Claude `--dangerously-skip-permissions`, Codex `--dangerously-bypass-approvals-and-sandbox`)로 띄우고 "the worktree itself is the sandbox"라 설명하지만 워크트리는 OS 샌드박스가 아니다([[cautions]] 6번). 그 밖에 익명 사용 텔레메트리 기본 켜짐([[cautions-medium]] 124번), 짝지은 모바일 앱의 파일 읽기·터미널 입력(122번), 앱을 닫아도 남는 SSH relay 원격 세션([[cautions-low]] 272번). 낮추는 법: 사내 레포 전에 Settings → Agents의 launch arguments에서 플래그를 빼고, Settings → Privacy나 `ORCA_TELEMETRY_DISABLED=1`, (아이디어) 사내 코드 호스트는 폰과 짝짓지 않는다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- (판정) 비용은 재지 않았다(실행 안 함). 레포 `--depth 1` 클론만 479MB였다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 
 ## What it is (docs)
 
@@ -46,13 +60,13 @@ metadata:
 
 ## Remote and mobile (docs)
 
-- SSH 워크트리: Settings → SSH에 호스트를 넣고 Run on으로 고르면 Orca가 첫 연결 때 원격에 relay를 설치하고 그 위에서 git worktree와 터미널을 연다. 원격 PTY는 relay가 들고 "Keep terminals alive until reset"이 기본이라 노트북 앱을 닫아도 남는다. [[cautions-low]] 245번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- SSH 워크트리: Settings → SSH에 호스트를 넣고 Run on으로 고르면 Orca가 첫 연결 때 원격에 relay를 설치하고 그 위에서 git worktree와 터미널을 연다. 원격 PTY는 relay가 들고 "Keep terminals alive until reset"이 기본이라 노트북 앱을 닫아도 남는다. [[cautions-low]] 272번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - Remote Orca Server(`orca serve`)와 Cloud VM 레시피도 있다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
-- 모바일 앱(베타): 상태 보기, 답장, Chat UI, 푸시 알림, 커밋. 페어링은 "not an enterprise read-only or per-repository sandbox"라 짝지은 폰은 파일을 읽고 터미널에 입력할 수 있다. [[cautions-medium]] 120번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- 모바일 앱(베타): 상태 보기, 답장, Chat UI, 푸시 알림, 커밋. 페어링은 "not an enterprise read-only or per-repository sandbox"라 짝지은 폰은 파일을 읽고 터미널에 입력할 수 있다. [[cautions-medium]] 122번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 
 ## Telemetry (docs)
 
-- 익명 사용 텔레메트리(PostHog, 미국 리전)가 기본으로 켜져 있다. 프롬프트·출력·경로는 보내지 않는다고 적는다. Settings → Privacy, `ORCA_TELEMETRY_DISABLED=1`, `DO_NOT_TRACK=1`로 끈다. 전송은 관찰하지 않았다. [[cautions-medium]] 122번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- 익명 사용 텔레메트리(PostHog, 미국 리전)가 기본으로 켜져 있다. 프롬프트·출력·경로는 보내지 않는다고 적는다. Settings → Privacy, `ORCA_TELEMETRY_DISABLED=1`, `DO_NOT_TRACK=1`로 끈다. 전송은 관찰하지 않았다. [[cautions-medium]] 124번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 
 ## Compared with Herdr
 
@@ -75,7 +89,7 @@ metadata:
 
 - 실제로 쓰는 사람이 있다: Orca #32268("I use Herdr in Orca's terminal", 우클릭 메뉴 겹침), #32566, #38551(Chat UI도), #22959(접두키), #23215(Ctrl+Space), #15502 댓글(붙여넣기). 공식 통합은 없다(#10397 not_planned). 서드파티 `orca-link`, herdr-orca-mirror. 자세한 근거와 절차는 [[herdr]]의 같은 섹션. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - Orca 쪽에서 보이는 것(추정): Herdr 클라이언트가 바깥 제목을 `<호스트>: <워크스페이스>`로 써서(관찰) Orca는 그 탭을 에이전트로 알아보지 못할 것이고, 휴면·세션 기록·Chat UI·모바일 목록은 Herdr pane 안의 에이전트를 모를 것이다. Herdr pane에서 손으로 띄운 `claude`에는 Orca의 기본 전권 플래그가 붙지 않는다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
-- Orca 변수 상속: Herdr pane은 서버를 처음 띄운 Orca 탭의 `ORCA_*`를 물려받는다(가짜 값으로 관찰). [[cautions-low]] 242번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- Orca 변수 상속: Herdr pane은 서버를 처음 띄운 Orca 탭의 `ORCA_*`를 물려받는다(가짜 값으로 관찰). [[cautions-low]] 269번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 
 ## Limits and gotchas
 
@@ -85,7 +99,7 @@ metadata:
 ## Security and privacy
 
 - [[cautions]] 6번: 기본 전권 실행 플래그(문서). 승인 우회 플래그로 띄우는 도구 패턴의 넷째 도구다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
-- [[cautions-medium]] 120·122번(모바일 페어링 권한, 텔레메트리), [[cautions-low]] 241·242·245번(Herdr를 안에서 돌릴 때의 입력 충돌과 변수 상속, SSH relay). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- [[cautions-medium]] 122·124번(모바일 페어링 권한, 텔레메트리), [[cautions-low]] 268·269·272번(Herdr를 안에서 돌릴 때의 입력 충돌과 변수 상속, SSH relay). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 
 ## Use cases
 
@@ -99,4 +113,4 @@ metadata:
 - [[agent-orchestration]] — 작업판·협업 공간·오케스트레이터와 작업 공간 층의 비교.
 - [[claude-code]], [[codex]] — Orca가 띄우는 에이전트와 기본 플래그.
 - [[thinkrail]] — 작업마다 git worktree를 만드는 다른 도구.
-- [[cautions]] — 6번과 승인 우회 플래그 패턴, [[cautions-medium]] 120·122번, [[cautions-low]] 241·242·245번.
+- [[cautions]] — 6번과 승인 우회 플래그 패턴, [[cautions-medium]] 122·124번, [[cautions-low]] 268·269·272번.

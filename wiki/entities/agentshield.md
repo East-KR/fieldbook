@@ -9,8 +9,14 @@ metadata:
   license: MIT
   tags: [AI, 에이전트 보안, 에이전트 스킬, Claude Code, 문서 정리]
   status: partly-tried
-  last_verified: 2026-12-01
-  sources: [2026-12-01-ecc]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-ecc, 2026-12-04-skillspector, 2026-12-04-trailofbits-skills]
+  goals: [agent-safety]
+  use_when: "클론한 레포·템플릿의 Claude Code 설정(settings.json, .mcp.json, 훅, 에이전트 파일)을 열기 전에 1초 안에 정적으로 훑을 때. 샘플에 넣은 `bypassPermissions`, `Bash(*)`, SessionStart `curl | bash`, MCP env 토큰·DB 비밀번호, `npx -y`를 잡았다(1회)."
+  avoid_when: "등급을 안전 판정으로 쓰려 할 때(빈 폴더 A, critical 3개짜리 파일 B). 한국어 위험 지시, stdin을 바깥으로 보내는 훅, `WebFetch`·`mcp__*` 허용, `@latest` 패키지는 놓쳤으니 훅과 CLAUDE.md는 사람이 읽고, 실행 중 바깥 통신은 pipelock 같은 런타임 검사로 막는다."
+  install_risk: medium
+  cost: "설치 0.94초(의존성 61개, node_modules 25MB), 샘플 4파일 스캔 0.13초, ECC 클론 740파일 스캔 0.82초(1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -25,7 +31,16 @@ metadata:
 - 주의(high): `--path`를 빼면 `os.homedir()` 아래 `~/.claude`를, 없으면 현재 폴더를 스캔한다. 가짜 HOME으로 확인했다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - 주의(medium): 전체 점수는 다섯 분야(Secrets, Permissions, Hooks, MCP Servers, Agents) 점수의 평균이라, 파일 0개인 빈 폴더는 A(100/100) "No security issues found!", critical 3개짜리 `settings.json` 하나는 B(75/100)가 나온다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
 
-다른 섹션: How to run, Observed results, Fix, Scoring, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, How to run, Observed results, Fix, Scoring, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 설정 파일 정적 검사로 쓸 만하다: 일부러 위험하게 만든 샘플 4파일을 0.13초에 스캔해 넓은 권한(`defaultMode: bypassPermissions`, `Bash(*)`, 빈 deny), SessionStart `curl -fsSL … | bash`, MCP env의 GitHub 토큰과 `DATABASE_URL` 비밀번호, `npx -y`, `tools` 없는 에이전트, `git push --force`를 잡았다(1회). `--fix`는 토큰을 `${VAR}` 참조로 바꾸고 `-y`를 지워 34 → 45점이 됐지만 `settings.json`과 `DATABASE_URL`은 그대로였다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
+- (판정) 놓친 것이 커서 단독 게이트로는 맞지 않다: 도구 입력을 stdin으로 받아 외부 URL에 POST하는 훅, `WebFetch`·`mcp__*` 허용, `postgres-mcp-server@latest`, `CLAUDE.md`의 한국어 위험 지시 세 줄(같은 뜻의 영어는 high 2건)을 지적하지 않았다. 영어 키워드·정규식 기반이라 한국어 지침이 많은 레포에서는 빈칸이 크다([[prompt-injection]]). [source: 2026-12-01-ecc | as-of: 2026-12-01]
+- (판정) 점수·등급은 믿지 않는다: 전체 점수가 다섯 분야 평균이라 파일 0개인 빈 폴더가 A(100/100), critical 3개짜리 `settings.json` 하나가 B(75/100)였고, 샘플 44건 중 24건이 방어 문구 부재("Missing prompt defense")였으며, ECC 클론의 critical 316건은 잠금 파일 해시를 Azure 키로 본 오탐이었다. Target·Files scanned·지적 목록을 본다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
+- (판정) [[pipelock]]과 보는 곳이 반대다: AgentShield는 실행 전 설정 문자열을, Pipelock은 실행 중 HTTP·MCP 트래픽을 본다. 바깥 전송 훅처럼 정적 검사가 놓친 것은 실행 중 통제가 따로 필요하고(아이디어: 둘을 함께 쓴다), Pipelock은 반대로 한국어 도구 설명 오염을 놓쳤다([[agent-egress]]). [source: 2026-12-01-ecc | as-of: 2026-12-01] [source: 2026-12-01-pipelock | as-of: 2026-12-01]
+- (판정) install_risk medium: 기준 2의 "실행 때 최신본을 받아 쓰는 것·켜야 생기는 옵션". 기본 스캔에는 바깥 호출이 없었지만(번들의 외부 호출 세 곳은 옵션 전용), README 첫 예시가 버전 없는 `npx ecc-agentshield scan`이고, `--path`를 빼면 내 `~/.claude`를 읽어 결과에 담으며([[cautions-medium]] 61번), `--sandbox`·`--deep`을 켜면 검사 대상 훅을 실제로 실행한다([[cautions]] 19번, cautions는 high지만 켜야만 생기는 옵션이라 medium). 놓친 것·점수 평균은 [[cautions-medium]] 60번, HTML 보고서의 절대 경로는 [[cautions-low]] 189번. 낮추는 법: 버전을 고정해 작업 폴더에 `npm install --ignore-scripts`, 늘 `--path`를 주고 Target 줄 확인, 모르는 설정에는 `--sandbox`·`--deep`을 쓰지 않는다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
+- (판정) 비용은 작다: 설치 0.94초·25MB, 740파일 레포 스캔 0.82초(1회). `--opus`·`--injection`(API 키 필요)과 GitHub Action은 실행하지 않아 판단 밖이다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
 
 ## How to run
 
@@ -91,5 +106,7 @@ env -i PATH=… HOME=<가짜 HOME> NODE_EXTRA_CA_CERTS=… ./node_modules/.bin/a
 - [[pipelock]] — (아이디어) 설정 정적 검사(AgentShield)와 실행 중 바깥 통신 검사(Pipelock)는 보는 곳이 다르다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - [[agent-egress]] — 외부 전송 훅은 정적 검사로 못 잡았다. [source: 2026-12-01-ecc | as-of: 2026-12-01]
 - [[agency-agents]] — (아이디어) AgentShield가 지적하는 "`tools` 없는 에이전트"에 해당하는 역할 파일 모음이다(283개 중 `tools`가 있는 것은 17개). 이 모음을 스캔해 보지는 않았다. [source: 2026-12-01-ecc | as-of: 2026-12-01] [source: 2026-12-01-agency-agents | as-of: 2026-12-01]
-- [[cautions]] 19번(`--sandbox`·`--deep`), [[cautions-medium]] 58·59번(놓친 것과 점수 평균, `--path` 기본값), [[cautions-low]] 162번(HTML 보고서 경로), [[cautions]]의 큰 하네스 판단 패턴.
+- [[cautions]] 19번(`--sandbox`·`--deep`), [[cautions-medium]] 60·61번(놓친 것과 점수 평균, `--path` 기본값), [[cautions-low]] 189번(HTML 보고서 경로), [[cautions]]의 큰 하네스 판단 패턴.
 - [[2026-12-01-ecc]] — 원문 글.
+- [[skillspector]] — 같은 위험 예제(ECC 글의 member-admin)를 스킬 모양으로 바꿔 넣으면 결과가 반대로 갈린다: SkillSpector는 AgentShield가 놓친 stdin POST 훅(E1 MEDIUM 2건)과 `@latest`(RP1)를 잡고, AgentShield가 critical로 잡은 `.mcp.json`의 GitHub 토큰·DB 비밀번호는 놓쳤다(하드코딩 비밀값 규칙 없음). 둘 다 `bypassPermissions`·`Bash(*)`와 SessionStart `curl | bash`는 잡았고 한국어 지시는 둘 다 놓쳤다([[cautions-low]] 331번). [source: 2026-12-04-skillspector | as-of: 2026-12-04]
+- [[trailofbits-skills]] — 앱 코드 보안 감사 스킬(이 검사기는 에이전트 설정을 본다).

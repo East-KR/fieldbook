@@ -11,6 +11,12 @@ metadata:
   status: reference-only
   last_verified: 2026-12-04
   sources: [2026-12-01-craft-anything, 2026-12-01-impeccable, 2026-12-01-mastra, 2026-12-01-understand-anything, 2026-12-01-astryx, 2026-12-01-modern-web-guidance-src, 2026-12-01-open-code-review, 2026-12-01-chrome-devtools-mcp, 2026-12-01-fast-anything, 2026-12-01-rea, 2026-12-01-archify, 2026-12-01-hallmark, 2026-12-01-ponytail, 2026-12-01-plannotator, 2026-12-01-agentsview, 2026-12-01-headroom, 2026-12-01-bifrost, 2026-12-01-promptfoo, 2026-12-01-agency-agents, 2026-12-01-pipelock, 2026-12-01-floorplan, 2026-12-01-paperclip, 2026-12-01-elephant-goldfish-model, 2026-12-01-ecc, 2026-12-01-open-design, 2026-12-01-openagents, 2026-12-01-thinkrail, 2026-12-02-code-mode, 2026-12-02-orca-herdr, 2026-12-04-mattpocock-skills, 2026-12-04-superpowers, 2026-12-04-addyosmani-agent-skills, 2026-12-04-gstack]
+  goals: []
+  use_when: "(문서 기준) 어떤 도구가 Codex를 찾아 띄우는지(PATH 밖 앱 위치 탐색, `--dangerously-bypass-approvals-and-sandbox`, `codex exec --full-auto`), `~/.codex`에 무엇을 쓰거나 읽는지 설치 전에 확인할 때. Codex용 플러그인·스킬이 있는 도구를 찾을 때."
+  avoid_when: "(문서 기준) Codex 자체의 품질·비용·코드 모드 동작을 판단할 때(위키는 `--help`와 `features list`만 돌렸고 `code_mode`는 개발 중·기본 꺼짐). Claude Code 쪽 같은 사실은 claude-code."
+  install_risk: low
+  cost: "미측정(실행 안 함, `--help`·`features list`만)"
+  evidence: docs-only
 ---
 
 ## Current picture
@@ -30,10 +36,19 @@ metadata:
 - [[paperclip]]은 Codex를 내장 어댑터 `codex_local`로 붙이고, npm 설치 때 `@openai/codex-darwin-arm64` 325MB가 선택 의존성으로 들어온다. 문서에 따르면 `OPENAI_API_KEY` 없이 돌면 구독 과금으로 잡혀 예산에 $0으로 기록된다. 에이전트는 실행하지 않았다. [source: 2026-12-01-paperclip | as-of: 2026-12-01]
 - [[floorplan]] 지도 서버는 `/Applications/Codex.app/Contents/Resources/codex`를 찾아 `--version`을 실행하고, Ask는 `codex exec` 읽기 전용 샌드박스로 기록에 남기지 않고 돈다(문서). [source: 2026-12-01-floorplan | as-of: 2026-12-01]
 - 서브에이전트 리뷰어 격리: EGM 문서에 따르면 Codex용으로는 이름 붙은 페르소나를 싣지 않고 general-purpose 서브에이전트가 페르소나 파일을 읽는다. 이슈 #237에 따르면 Codex CLI 0.166.0이 `fork_turns: "none"`에도 프로젝트·사용자 AGENTS.md를 리뷰어에게 넣었다. [[elephant-goldfish-model]] [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
-- 승인 없이 띄우는 새 사례(코드 기준, 실행 안 함): [[openagents]] 커넥터는 모드와 상관없이 `codex exec --json --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check`로 띄우고 plan 모드는 프롬프트로만 넘긴다. [[open-design]]은 Codex만 `workspace-write`(네트워크 허용)로 띄우지만 미디어 키가 없으면 `~/.codex/auth.json`의 `OPENAI_API_KEY`를 빌려 쓴다. [[thinkrail]]은 Codex를 띄우지 않고 `~/.codex` 스킬과 `~/.codex/auth.json`을 읽는다. 순위는 [[cautions]] 4번, [[cautions-medium]] 79번, [[cautions-low]] 189번. [source: 2026-12-01-openagents | as-of: 2026-12-01] [source: 2026-12-01-open-design | as-of: 2026-12-01] [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
+- 승인 없이 띄우는 새 사례(코드 기준, 실행 안 함): [[openagents]] 커넥터는 모드와 상관없이 `codex exec --json --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check`로 띄우고 plan 모드는 프롬프트로만 넘긴다. [[open-design]]은 Codex만 `workspace-write`(네트워크 허용)로 띄우지만 미디어 키가 없으면 `~/.codex/auth.json`의 `OPENAI_API_KEY`를 빌려 쓴다. [[thinkrail]]은 Codex를 띄우지 않고 `~/.codex` 스킬과 `~/.codex/auth.json`을 읽는다. 순위는 [[cautions]] 4번, [[cautions-medium]] 81번, [[cautions-low]] 216번. [source: 2026-12-01-openagents | as-of: 2026-12-01] [source: 2026-12-01-open-design | as-of: 2026-12-01] [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 - 2026-12-04 스킬 묶음: [[superpowers]]는 Codex에만 부트스트랩 훅을 두지 않고(`"hooks": {}`), [[mattpocock-skills]]는 `agents/openai.yaml`의 `policy.allow_implicit_invocation: false`로 사람만 부르는 스킬을 숨기며, [[gstack]] 리뷰 스킬은 Claude Code 안에서 Codex를 두 번째 리뷰어로 기본 호출해 코드·diff를 사용자 Codex 계정으로 보낸다([[cautions]] 22번, high). [source: 2026-12-04-superpowers | as-of: 2026-12-04] [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04] [source: 2026-12-04-gstack | as-of: 2026-12-04]
 
-다른 섹션: Launched or detected by other tools, Configuration written, Plugins and skills, Session files read by other tools, code_mode, Related.
+다른 섹션: Verdict, Launched or detected by other tools, Configuration written, Plugins and skills, Session files read by other tools, code_mode, Related.
+
+## Verdict
+
+- (판정) (문서 기준) 호스트 참고 노드다: 위키는 Codex를 평가하지 않았고 가짜 HOME에서 `codex --help`·`codex features list`만 돌렸다. 다른 도구가 Codex를 어떻게 찾고 띄우는지, Codex 설정에 무엇을 쓰는지를 설치 전에 찾아보는 용도다. 목표별로 추천할 근거가 없어 goals는 비웠다. [source: 2026-12-01-craft-anything | as-of: 2026-12-01] [source: 2026-12-02-code-mode | as-of: 2026-12-02]
+- (판정) (문서·코드 기준) 주의는 Codex를 띄우는 쪽에서 온다: [[openagents]] 커넥터는 모드와 상관없이(plan 모드도 프롬프트로만) `--dangerously-bypass-approvals-and-sandbox`로 띄우고([[cautions]] 4번), [[orca]]도 기본으로 같은 플래그를 붙이며(6번), [[impeccable]] live 모드는 PATH의 `codex`를 먼저 같은 플래그로(3번), [[fast-anything]]은 `codex exec --full-auto`로 띄운다([[cautions-medium]] 34번). [[gstack]]은 Claude Code 안에서 Codex를 두 번째 리뷰어로 기본 호출해 코드·diff를 사용자 Codex 계정으로 보낸다([[cautions]] 22번). [source: 2026-12-01-openagents | as-of: 2026-12-01] [source: 2026-12-02-orca-herdr | as-of: 2026-12-02] [source: 2026-12-01-impeccable | as-of: 2026-12-01] [source: 2026-12-01-fast-anything | as-of: 2026-12-01] [source: 2026-12-04-gstack | as-of: 2026-12-04]
+- (판정) 자동 탐색도 넓다: [[craft-anything]] `rebuild`는 PATH를 `/usr/bin:/bin`으로 좁혀도 ChatGPT.app 안의 Codex CLI를 찾아 실행했고(관찰, [[cautions]] 10번), [[promptfoo]]는 `@openai/codex-sdk`와 `~/.codex/auth.json`이 있으면 Codex SDK를 기본 채점기로 쓸 수 있다(추정, [[cautions-medium]] 37번). 격리 실행 때는 `codex`가 든 폴더를 PATH에서 빼고 HOME을 작업 폴더로 돌린다. [source: 2026-12-01-craft-anything | as-of: 2026-12-01] [source: 2026-12-01-promptfoo | as-of: 2026-12-01] [source: 2026-12-01-fast-anything | as-of: 2026-12-01]
+- (판정) (문서 기준) 코드 모드는 아직 고를 근거가 없다: codex-cli 0.172.0에서 `code_mode`는 under development·기본 false이고 공개 안내 페이지를 찾지 못했다. 레포 코드 설명은 V8 isolate에서 Node·파일·네트워크 없이 돈다고 해 Claude Code Code Mode(셸 밖은 샌드박스 밖)와 경계가 다르다([[code-mode]]). [source: 2026-12-02-code-mode | as-of: 2026-12-02]
+- (판정) install_risk low(문서 기준, 근거 적음): 자기 설정 폴더(`~/.codex`, `--help`만으로도 `.codex/tmp`가 생김)와 사용자가 고른 모델 제공자로 가는 것은 세지 않았고, 위키에서 Codex 자체의 텔레메트리·전역 변경 사실은 찾지 못했다. Codex 자체의 cautions 항목 없음. 위 런처들의 위험은 각 도구 노드의 등급으로 본다. [source: 2026-12-02-code-mode | as-of: 2026-12-02]
+- (판정) 비용은 재지 않았다(로그인하지 않아 세션 없음). 다른 도구가 함께 들여오는 크기로 [[paperclip]] 선택 의존성 `@openai/codex-darwin-arm64` 325MB가 있다. [source: 2026-12-01-paperclip | as-of: 2026-12-01]
 
 ## Launched or detected by other tools
 

@@ -11,6 +11,12 @@ metadata:
   status: partly-tried
   last_verified: 2026-12-02
   sources: [2026-12-01-paperclip, 2026-12-01-openagents, 2026-12-01-git-ai, 2026-12-02-skills-over-mcp]
+  goals: [agent-ops]
+  use_when: "여러 코딩 에이전트를 조직도·목표·작업 트리로 묶어 한 화면에서 배정과 기록을 보고 싶을 때(로컬 모드 기동 11초, REST API로 가짜 조직·작업 트리를 만들어 봄). (문서 기준) 보드가 채용·전략을 결재하고 에이전트를 멈추는 구조가 필요할 때."
+  avoid_when: "(문서 기준) 예산으로 구독 에이전트 비용을 막으려 할 때(구독 사용량은 $0으로 기록, 상한은 llm-gateway 쪽). 만든 에이전트를 바로 멈춰 둘 수 없을 때(스케줄러를 꺼도 `todo` 배정이 담당자를 깨웠고 생성 직후 어댑터 검증이 돈다)."
+  install_risk: medium
+  cost: "설치 442 packages 48초, node_modules 2.5GB(에이전트 CLI 약 820MB 포함) + npm 캐시 1.8GB, 기동 11초, 인스턴스 DB 91MB(1회, 에이전트 실행 안 함)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -24,7 +30,16 @@ metadata:
 - 다른 오케스트레이터와의 비교(문서·코드로만 본 [[openagents]], Claude Code 서브에이전트·에이전트 팀)는 [[agent-orchestration]], 여러 에이전트의 결과를 한 브랜치에 착륙시키는 쪽은 [[git-ai]]에 있다. [source: 2026-12-01-openagents | as-of: 2026-12-01] [source: 2026-12-01-git-ai | as-of: 2026-12-01]
 - Skills over MCP 호스트 쪽(문서로만, 2026-12-02): `doc/connections/MCP-SKILLS.md`(커밋 6678554a)는 연결한 앱의 스킬을 보드가 검토하고, 승인을 manifest digest에 묶고, manifest가 바뀌면 다시 검토로 돌리는 호스트 구현을 설명한다. 실행하지 않았다. [[skills-over-mcp]] [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
 
-다른 섹션: What it is, How to run, Observed results, Agent lifecycle and wakeups, UI, Budgets and costs (docs), Heartbeats (docs), Network and telemetry, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Observed results, Agent lifecycle and wakeups, UI, Budgets and costs (docs), Heartbeats (docs), Network and telemetry, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 위키에서 직접 띄워 본 유일한 오케스트레이터라 판단 근거가 가장 많다: 로컬 모드(내장 PostgreSQL)가 11초에 떴고 REST API로 CEO 1·엔지니어 2·목표 3·작업 5를 만들어 조직도·작업 트리·대시보드가 그려졌다. 에이전트는 한 번도 실행하지 않아 실제 작업 품질과 비용은 모른다(1회). [source: 2026-12-01-paperclip | as-of: 2026-12-01]
+- (판정) 자동으로 깨우는 지점을 먼저 막아야 한다: 에이전트를 만들면 곧바로 검증 단계가 어댑터 환경 테스트를 돌고(Claude Code 어댑터는 코드 기준 `claude`에 hello probe, [[cautions]] 12번), `todo` 배정은 `HEARTBEAT_SCHEDULER_ENABLED=false`여도 담당자를 깨웠다(멈춘 에이전트라 409, 11번). UI 마법사는 "Choose adapter"를 누르는 순간 에이전트를 만든다([[cautions-low]] 168번). 만든 즉시 `POST /api/agents/:id/pause`, 작업은 `backlog`로 넣는다. [source: 2026-12-01-paperclip | as-of: 2026-12-01]
+- (판정) (문서 기준) 예산은 비용 안전장치가 아니다: 청구 비용 `billed_cents`만 세서 `ANTHROPIC_API_KEY`·`OPENAI_API_KEY` 없이 도는 구독 에이전트는 $0으로 기록되고 상한에 닿지 않는다([[cautions-medium]] 56번). 상한이 필요하면 호출 길목([[llm-gateway]])에서 건다. [source: 2026-12-01-paperclip | as-of: 2026-12-01]
+- (판정) [[openagents]]와 견주면 Paperclip은 보드 한 명·내 컴퓨터의 내장 PostgreSQL·월 예산(청구 달러만)이고 OpenAgents는 여러 사람·스레드·서버 기록이다. 혼자 터미널에서 에이전트 몇 개면 [[claude-code]] 서브에이전트가 가볍다는 것이 openagents 글의 판단이고, 결과를 한 브랜치에 넣는 쪽은 [[git-ai]]다([[agent-orchestration]]). [source: 2026-12-01-openagents | as-of: 2026-12-01] [source: 2026-12-01-paperclip | as-of: 2026-12-01] [source: 2026-12-01-git-ai | as-of: 2026-12-01]
+- (판정) install_risk medium(기준 2): README 빠른 시작이 `npx paperclipai@latest onboard --yes`(실행 때 최신판)이고, 텔레메트리·업데이트 확인·공지 피드가 기본으로 켜져 있으며(README상 프롬프트·이슈 내용 없음, [[cautions-medium]] 97번), `local_trusted`는 로그인 없이 127.0.0.1 요청을 보드 권한으로 받고(71번), 에이전트를 안 써도 `node_modules`가 2.5GB다(120번). 인스턴스 폴더의 비밀값 파일은 권한 600이다([[cautions-low]] 230번). [[cautions]] 11·12번(high)은 고른 에이전트가 예상보다 일찍 도는 문제라 기준 1에 넣지 않았고, 어댑터가 `claude`를 어떤 권한 플래그로 띄우는지는 위키에 없다. 낮추는 법: 버전 고정, `PAPERCLIP_TELEMETRY_DISABLED=1`·`PAPERCLIP_UPDATE_CHECK=0`·`PAPERCLIP_ANNOUNCEMENTS_ENABLED=false`(끈 뒤 1초 간격 233회 관찰에서 바깥 소켓 0개), `PAPERCLIP_HOME`을 작업 폴더로. [source: 2026-12-01-paperclip | as-of: 2026-12-01]
+- (판정) 비용은 설치 쪽이 크다: 442 packages 48초, `node_modules` 2.5GB(Codex 325MB·Claude Agent SDK 192MB 등 에이전트 CLI 약 820MB), 가짜 HOME npm 캐시 1.8GB, 기동 11초, 끝난 뒤 인스턴스 DB 91MB(1회). [source: 2026-12-01-paperclip | as-of: 2026-12-01]
 
 ## What it is
 
@@ -142,5 +157,5 @@ metadata:
 - [[agent-orchestration]] — 여러 에이전트를 묶는 방식 비교 노드(2026-12-01에 만듦; was 아직 없는 노드, 사례는 이 노드뿐 until 2026-12-01, per 2026-12-01-openagents). [source: 2026-12-01-paperclip | as-of: 2026-12-01] [source: 2026-12-01-openagents | as-of: 2026-12-01]
 - [[openagents]] — 같은 "여러 코딩 에이전트를 한곳에서" 문제를 스레드·여러 사람·서버 기록으로 푸는 대안(승인은 에이전트 협조, 비용 상한 기능 없음, 문서·코드로만). openagents 글의 비교 표는 Paperclip을 "보드 한 명, 내 컴퓨터의 내장 PostgreSQL, 월 예산(청구 달러만)"으로 요약한다. [source: 2026-12-01-openagents | as-of: 2026-12-01]
 - [[git-ai]] — 나란히 놓으면 paperclip이 에이전트에게 일을 나누고 깨우는 쪽, gitai는 여러 에이전트의 결과를 한 브랜치에 서버가 rebase·compare-and-swap으로 착륙시키는 쪽. 함께 써 보지 않았다. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
-- [[cautions]] 11·12번(배정 즉시 깨우기, 생성 직후 검증), [[cautions-medium]] 54·69·95·118번(구독 사용량 $0, `local_trusted`, 텔레메트리, 디스크), [[cautions-low]] 141·203번(UI 마법사 초안, 인스턴스 비밀값 파일).
+- [[cautions]] 11·12번(배정 즉시 깨우기, 생성 직후 검증), [[cautions-medium]] 56·71·97·120번(구독 사용량 $0, `local_trusted`, 텔레메트리, 디스크), [[cautions-low]] 168·230번(UI 마법사 초안, 인스턴스 비밀값 파일).
 - [[skills-over-mcp]] — 연결한 앱의 스킬을 manifest digest 단위로 검토하는 호스트 구현(문서).

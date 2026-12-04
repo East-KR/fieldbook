@@ -9,8 +9,8 @@ metadata:
   license: none
   tags: [AI, MCP, 코드 모드, 토큰, Claude Code]
   status: partly-tried
-  last_verified: 2026-12-02
-  sources: [2026-12-02-code-mode]
+  last_verified: 2026-12-04
+  sources: [2026-12-02-code-mode, 2026-12-04-playwright-cli, 2026-12-04-dev-browser]
 ---
 
 ## Current picture
@@ -23,7 +23,7 @@ metadata:
 - 도구 정의 고정 비용은 코드 모드가 더 컸다: 도구 4개 서버에서 직접 458토큰, 코드 도구 1개(설명에 TS 포함) 732토큰. 단건 조회에서는 모델 호출 수가 같았다(2번). [source: 2026-12-02-code-mode | as-of: 2026-12-02]
 - Node `vm`은 샌드박스가 아니다: 전역은 `console`·`codemode`뿐이었지만 함수 바인딩의 `constructor.constructor`로 호스트 `process`에 닿았다. Node 문서도 "not a security mechanism"이라고 한다. [source: 2026-12-02-code-mode | as-of: 2026-12-02]
 - 가장 중요한 주의점: 코드가 도는 곳이 구현마다 다르다. Cloudflare는 네트워크 없는 Worker isolate, PTC는 Anthropic 컨테이너, Codex는 V8 isolate, Claude Code는 내 터미널 세션에서 내장 도구와 MCP에 그대로 닿고 auto 모드 분류기는 코드 한 덩어리를 실행 전에 한 번만 본다. [source: 2026-12-02-code-mode | as-of: 2026-12-02]
-- 주의점 순위(정리 담당이 2026-12-02에 매김): 코드 모드는 위험을 도구 호출 하나하나에서 스크립트 한 덩어리로 옮긴다. 직접 만든 Node `vm` 실행기는 격리가 아니고([[cautions-medium]] 44번, 관찰), Claude Code Code Mode는 분류기가 코드를 한 번만 보고 샌드박스는 셸에만 적용되며(45번, 문서), 실패한 스크립트 앞의 호출은 남고(149번, 관찰), PTC 컨테이너는 30일 보관·ZDR 아님이다(157번, 문서). [source: 2026-12-02-code-mode | as-of: 2026-12-02]
+- 주의점 순위(정리 담당이 2026-12-02에 매김): 코드 모드는 위험을 도구 호출 하나하나에서 스크립트 한 덩어리로 옮긴다. 직접 만든 Node `vm` 실행기는 격리가 아니고([[cautions-medium]] 46번, 관찰), Claude Code Code Mode는 분류기가 코드를 한 번만 보고 샌드박스는 셸에만 적용되며(47번, 문서), 실패한 스크립트 앞의 호출은 남고(176번, 관찰), PTC 컨테이너는 30일 보관·ZDR 아님이다(184번, 문서). [source: 2026-12-02-code-mode | as-of: 2026-12-02]
 
 다른 섹션: Implementations, Claude Code Code Mode, Codex code_mode, Observed results, Security and isolation, When it pays off, Limits and gotchas, Use cases, Related.
 
@@ -80,6 +80,7 @@ metadata:
 - 이득: 여러 항목에 같은 호출을 퍼뜨릴 때, 결과가 크고 일부만 필요할 때, 페이지 넘김·조건 분기가 있을 때. 데모에서 MCP 호출 수는 같고 컨텍스트만 12,800 → 1,845토큰. [source: 2026-12-02-code-mode | as-of: 2026-12-02]
 - 손해이거나 이득 없음: 도구 한두 번에 결과가 작을 때(코드 도구 정의가 고정 비용), 단계마다 모델 판단이 필요할 때, 호출 사이 사람 확인이 필요할 때, 결과 모양을 모를 때(`unknown`), 도구가 많은데 TS 변환만 할 때. [source: 2026-12-02-code-mode | as-of: 2026-12-02]
 - 도구 정의를 줄이는 것은 TS 변환이 아니라 "다 싣지 않기"(이름 목록, 검색, 단계적 공개)다: Cloudflare `search()`, Anthropic `search_tools`, Codex `tools.tool_search`. [source: 2026-12-02-code-mode | as-of: 2026-12-02]
+- 브라우저 확인 비용 비교(2026-12-04): 같은 모달 확인(열기·확정·포커스·390px 넘침)을 [[playwright-cli]] 명령 10번(명령 99 + 출력 3,296토큰), Playwright MCP 10번(정의 4,589 + 인자 219 + 출력 3,262토큰), Playwright 스크립트 1번(231 + 73토큰)으로 쟀다. 단 스크립트는 요소 이름을 이미 안다는 전제이고, 실제 QA 세션에서는 스크립트 기준선(103,420토큰)과 CLI 세션(106,670토큰)이 비슷했다. playwright-cli `run-code`가 CLI 안의 코드 모드 역할을 하고, [[dev-browser]]는 스크립트 한 덩어리를 받는 CLI·MCP다. [source: 2026-12-04-playwright-cli | as-of: 2026-12-04] [source: 2026-12-04-dev-browser | as-of: 2026-12-04]
 
 ## Limits and gotchas
 
@@ -104,4 +105,4 @@ metadata:
 - [[context-compression]] — 도구 결과를 줄이는 다른 방식(압축).
 - [[prompt-injection]] — 도구 결과 속 지시가 모델에 닿는 통로.
 - [[agent-skills]] — Anthropic 글의 "잘 된 코드를 스킬로 저장" 아이디어.
-- [[cautions-medium]], [[cautions-low]] — 44번(Node `vm`은 격리가 아님, 관찰), 45번(Claude Code Code Mode의 코드 한 덩어리, 문서), 149번(실패한 스크립트 앞의 호출은 남음, 관찰), 157번(PTC 컨테이너 30일·ZDR 아님, 문서). [[cautions]]의 "격리·검증이라는 이름과 실제 경계가 다른 것", "승인·점검 단위가 바뀌는 것" 패턴.
+- [[cautions-medium]], [[cautions-low]] — 46번(Node `vm`은 격리가 아님, 관찰), 47번(Claude Code Code Mode의 코드 한 덩어리, 문서), 176번(실패한 스크립트 앞의 호출은 남음, 관찰), 184번(PTC 컨테이너 30일·ZDR 아님, 문서). [[cautions]]의 "격리·검증이라는 이름과 실제 경계가 다른 것", "승인·점검 단위가 바뀌는 것" 패턴.

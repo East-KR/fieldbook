@@ -8,7 +8,7 @@ metadata:
   repo: "multica-ai/andrej-karpathy-skills"
   tags: ["AI×FE", "에이전트 스킬", "LLM 평가"]
   reading_minutes: 31
-  byline: "2026년 12월 4일 읽는 데 31분 github.com/multica-ai/andrej-karpathy-skills 커밋 2c60614 (2026-04-20)"
+  byline: "github.com/multica-ai/andrej-karpathy-skills 읽는 데 31분 커밋 2c60614 (2026-04-20)"
   human_page: "../../site/2026-12-04-karpathy-skills.html"
 ---
 

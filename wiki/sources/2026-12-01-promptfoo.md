@@ -8,7 +8,7 @@ metadata:
   repo: "promptfoo/promptfoo"
   tags: ["AI", "LLM 평가", "레드팀", "CI", "접근성"]
   reading_minutes: 24
-  byline: "2026년 12월 1일 읽는 데 24분 github.com/promptfoo/promptfoo v0.126.0 (4993336)"
+  byline: "github.com/promptfoo/promptfoo 읽는 데 24분 v0.126.0 (4993336)"
   human_page: "../../site/2026-12-01-promptfoo.html"
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: agent-memory
-description: 에이전트 메모리(세션 기억). 코딩 에이전트의 세션 기록·결정·교훈을 세션과 에이전트를 넘어 다시 꺼내 쓰게 하는 저장소와 방식. 훅으로 자동 기록하는 서버(agentmemory), 에이전트가 남긴 세션 파일을 색인하는 뷰어(agentsview), 작업 메모를 문서 검색으로 대신하는 방식(qmd), 지난 실패를 지침 파일에 쓰는 명령(headroom learn), 문서 묶음을 한 번 증류한 읽기 전용 위키(knowledge-wiki)를 비교하고, 무엇을 고를지와 세션 기록에 남는 민감한 내용을 볼 때 읽는다.
+description: 에이전트 메모리(세션 기억). 코딩 에이전트의 세션 기록·결정·교훈을 세션과 에이전트를 넘어 다시 꺼내 쓰게 하는 저장소와 방식. 훅으로 자동 기록하는 서버(agentmemory), 에이전트가 남긴 세션 파일을 색인하는 뷰어(agentsview), 작업 메모를 문서 검색으로 대신하는 방식(qmd), 지난 실패를 지침 파일에 쓰는 명령(headroom learn), 문서 묶음을 한 번 증류한 읽기 전용 위키(knowledge-wiki), 지금 작업의 상태를 파일로 들고 다니며 훅으로 다시 넣는 계획 스킬(planning-with-files)을 비교하고, 무엇을 고를지와 세션 기록에 남는 민감한 내용을 볼 때 읽는다.
 aliases: ["에이전트 메모리", "agent memory", "세션 기억", "세션 메모리", "에이전트 기억", "세션을 넘는 기억 저장소", "cross-session memory", "memory_recall", "agentsview mcp --profile memory", "import-jsonl"]
 metadata:
   type: concept
@@ -9,8 +9,8 @@ metadata:
   license: none
   tags: [AI, 에이전트 메모리, Claude Code, Codex, 로컬 검색]
   status: partly-tried
-  last_verified: 2026-12-02
-  sources: [2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-qmd, 2026-12-01-headroom, 2026-12-01-thinkrail, 2026-12-02-knowledge-wiki]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-qmd, 2026-12-01-headroom, 2026-12-01-thinkrail, 2026-12-02-knowledge-wiki, 2026-12-04-planning-with-files, 2026-12-04-context-engineering-skills]
 ---
 
 ## Current picture
@@ -25,6 +25,7 @@ metadata:
 - 가장 중요한 주의점: 세션 기록에는 작업 폴더 절대 경로(사용자 이름 포함)·프롬프트·도구 입력·출력이 들어간다. agentmemory 뷰어 포트는 같은 맥의 프로세스에 토큰 없이 세션 전체를 내줬고, agentsview 대화 화면은 탐지된 비밀값을 가리지 않았으며, agentsview 인사이트는 세션 요약을 `claude -p`로 보낸다. 순위는 [[cautions]]. [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - 문서로만 본 다섯째 방식: [[thinkrail]]은 숨은 기억 저장소나 훅 기록 대신 결정을 레포의 `SPEC.md`(커밋)와 task-spec(`.thinkrail/context/`, git 밖)에 남기고 BM25F `spec_search`로 꺼낸다. "gets better every time"의 실체는 스펙·스킬·확장 파일과 로컬 Insights다. [[spec-driven-development]] [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 - 문서로만 본 여섯째 방식: [[knowledge-wiki]]는 세션 기록이 아니라 천천히 바뀌는 문서 묶음을 빌드 실행 한 번(새 문서가 오면 다시)으로 출처 붙은 마크다운 위키에 증류하고, 분석가는 Managed Agents 메모리 스토어를 `read_only`로 붙여 `_index.md` 지도 → 노드 Current picture → 섹션 순으로 읽는다. 분석가가 위키에 쓰지 못하게 한 이유는 질문 때의 추측이 다음 분석가의 사실이 되지 않게 하려는 것이다. 위키 갱신을 세션 기록으로 하는 길은 별도 "Dreaming with a dynamic workflow" 쿡북(읽지 않음). Fieldbook 위키가 같은 형식이다. [source: 2026-12-02-knowledge-wiki | as-of: 2026-12-02]
+- 일곱째 방식(2026-12-04, 해 봄): [[planning-with-files]]는 지난 일을 찾는 기억이 아니라 지금 작업 하나의 실행 상태를 프로젝트 마크다운 세 개로 들고 다니고 훅이 매 턴 다시 넣는다. 끊긴 디스크에서 "이어서 해 줘" A/B에서 남은 일은 계획 파일 없는 세션도 코드로 찾았고, 계획 파일이 넘긴 것은 앞 세션의 결정과 남은 확인이었다(1회). [source: 2026-12-04-planning-with-files | as-of: 2026-12-04]
 
 다른 섹션: Approaches compared, Recording with hooks, Indexing session files, Notes and instruction files, Choosing, Security and privacy, Not checked, Related.
 
@@ -38,8 +39,11 @@ metadata:
 | 지침 파일에 교정 쓰기 | [[headroom]] `learn` | 명령을 돌릴 때 | 지침 파일로 매 세션 읽힘 | `CLAUDE.local.md`, `CLAUDE.md`, `AGENTS.md` | README만, 실행 안 함 | 2026-12-01-headroom |
 | 결정을 레포의 스펙 문서로 | [[thinkrail]] | brainstorming·amending-specs 스킬을 따를 때 | BM25F `spec_search`, `spec_graph` | pi 확장 `pi-spec-graph`(도구 8개), 매 턴 규칙 | 문서·코드로만 | 2026-12-01-thinkrail |
 | 문서 묶음을 한 번 증류한 읽기 전용 위키 | [[knowledge-wiki]] | 빌드 실행 한 번(새 문서가 오면 다시) | `_index.md` 지도 → 노드 Current picture → 섹션, read·glob·grep | Managed Agents 메모리 스토어를 `read_only`로 | 문서로만(원본), Fieldbook 위키가 같은 형식 | 2026-12-02-knowledge-wiki |
+| 작업 상태 파일 + 훅 재주입 | [[planning-with-files]] | 에이전트가 단계마다 `task_plan.md`·`findings.md`·`progress.md`를 고칠 때 | 검색 없음(SessionStart·UserPromptSubmit 훅이 계획 머리말과 progress 끝부분을 매 턴 넣음) | 플러그인 훅 6개 또는 스킬 | 끊긴 디스크에서 이어 하기 A/B 1회 | 2026-12-04-planning-with-files |
 
 - 세션 기록을 모으는 [[agentmemory]]·[[agentsview]]와 달리 [[knowledge-wiki]]는 대상이 문서 묶음이고 분석가가 위키에 쓰지 못한다. 한 번 지어 두고 질문마다 싸게 읽는 쪽이라, 원본은 손익분기를 약 240개 질문으로 적는다(프로젝트 자체 측정). [source: 2026-12-02-knowledge-wiki | as-of: 2026-12-02]
+- [[planning-with-files]] README FAQ는 메모리 도구(벡터·그래프)는 지난 사실 회상, planning-with-files는 지금 작업의 실행 상태라 서로 보완이라고 한다. 지난 세션 기록은 `session-catchup.py --metadata|--replay`를 직접 줄 때만 읽는다(코드 확인). 받은 레포의 계획 파일도 매 턴 들어가는 점은 [[cautions-medium]] 160번. [source: 2026-12-04-planning-with-files | as-of: 2026-12-04]
+- 설계 지식 쪽: [[context-engineering-skills]] `memory-systems` 스킬은 Mem0·Zep/Graphiti·Letta·Cognee·LangMem·파일 시스템을 문서로 비교하고 "Default to the simplest layer that meets retrieval needs"로 정리한다(벤치마크 숫자는 "Published high score" 같은 말로 바꿔 둠). 그 스킬 유무와 관계없이 설계 과제의 두 세션 모두 파일 기반 메모리(한 줄에 사실 하나, PR 승인)를 골랐다(1회). [source: 2026-12-04-context-engineering-skills | as-of: 2026-12-04]
 
 ## Recording with hooks
 
@@ -86,6 +90,8 @@ metadata:
 
 ## Related
 
+- [[planning-with-files]] — 작업 상태 파일 + 훅 재주입(일곱째 방식).
+- [[context-engineering-skills]] — 메모리 계층을 비교하는 지식 스킬.
 - [[agentmemory]] — 훅 자동 기록 메모리 서버, BM25·그래프·리플레이·MCP 48개.
 - [[agentsview]] — 세션 파일 뷰어, 검색·비용·헬스, `--profile memory` MCP.
 - [[qmd]] — 문서 검색으로 작업 메모를 다시 찾는 방식.

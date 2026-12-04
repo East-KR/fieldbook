@@ -1,0 +1,6 @@
+- vite·vitest 스킬이 설정을 바꾸는 마이그레이션 과제(예: `poolOptions`·`workspace`를 쓰는 Vitest 3/4 설정을 5로)에서 스킬 없는 세션보다 나은지 확인하지 못했다. 이번 과제는 jsdom 환경 한 줄만 필요했다. 확인하려면 예전 설정이 든 예제로 같은 A/B를 돌린다. [source: 2026-12-04-antfu-skills]
+- antfu-upgrade-deps를 스킬 없는 세션과 비교하지 않았다(하위 세션 3개 한도). 같은 요청을 스킬 없이 주면 고정 버전·changelog·dedupe를 같은 수준으로 다루는지 모른다. [source: 2026-12-04-antfu-skills]
+- nuxt 스킬(Nuxt 5 기준)을 Nuxt 4.7 프로젝트에 넣었을 때 실제로 틀린 코드가 나오는지 시험하지 않았다. `nuxt/server` export는 4.7.1에도 있다. [source: 2026-12-04-antfu-skills]
+- antfu-create-pr, antfu-issue-triage, antfu-simplify, antfu-query는 실행하지 않았다(GitHub 쓰기·원격 레포가 필요하거나 범위 밖). 업로드 스크립트의 비공개 엔드포인트 동작도 확인하지 않았다. [source: 2026-12-04-antfu-skills]
+- Vue 스킬 과제는 돌리지 않고 [[vue-skills]] 글에 맡겼다. [source: 2026-12-04-antfu-skills]
+- 하위 세션은 같은 모델 흉내이고 각 1회라 분산을 모른다. 동시 실행 한도 때문에 A·B 시작 시각이 2분 차이 났다. [source: 2026-12-04-antfu-skills]

@@ -11,6 +11,12 @@ metadata:
   status: partly-tried
   last_verified: 2026-12-02
   sources: [2026-12-01-mastra, 2026-12-02-skills-over-mcp, 2026-12-02-code-mode]
+  goals: [llm-app, mcp-integration]
+  use_when: "TypeScript 앱의 결정적 서버 로직(검증 → 변환 → 분기)을 워크플로로 떼어 Studio에서 입력을 바꿔 돌리고 단계별 트레이스를 남기거나, 고른 도구만 `MCPServer`로 코딩 에이전트에 내줄 때. 키 없이 세 입력이 모두 맞는 갈래로 갔고 워크플로 실행은 2~7ms였다(1회)."
+  avoid_when: "LLM 에이전트·RAG·평가 기능을 근거로 고를 때(에이전트는 정의만 하고 부르지 않아 위키에 근거가 없다). 무거운 기본 템플릿을 그대로 쓰거나 `MASTRA_TELEMETRY_DISABLED=1`·`MASTRA_HOST=localhost` 없이 `mastra dev`를 띄울 때. LLM 호출을 한곳에 모으는 일은 bifrost, 출력 채점은 promptfoo 쪽이다."
+  install_risk: medium
+  cost: "프로젝트 생성 8.1초, npm install 396개 16.8초·node_modules 378MB, dev 준비 2.9초(재시작 0.6초), 워크플로 실행 2~7ms, 내장 MCP 도구 44개 정의 17,558토큰(1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -25,7 +31,15 @@ metadata:
 - 트레이스에는 이메일·전화번호 같은 입력이 그대로 저장된다. 기본 `SensitiveDataFilter`는 `password`, `token`, `key` 같은 키 이름만 가린다. [source: 2026-12-01-mastra | as-of: 2026-12-01]
 - 2026-12-02 개념 글 둘이 다시 본 것: Mastra 문서(커밋 817595fe)에 따르면 `MCPServer`의 `skills` 옵션으로 폴더의 스킬을 `skill://`로 낸다(Skills over MCP 서버 쪽, 실행 안 함). 내장 `/api/mcp` 도구 44개의 모델용 JSON 정의는 17,558토큰(`o200k_base`)이고, 위키가 띄운 다섯 서버 도구 412개 중 `outputSchema`가 있는 도구는 Mastra의 1개뿐이었다(저장된 로그로 셈). [[skills-over-mcp]] [[code-mode]] [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02] [source: 2026-12-02-code-mode | as-of: 2026-12-02]
 
-다른 섹션: What it is, How to run, Project template, Workflows, Tools, Agents and model keys, Studio and traces, MCP, Client SDK, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Project template, Workflows, Tools, Agents and model keys, Studio and traces, MCP, Client SDK, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 결정적 워크플로와 추적에 맞다: LLM 없는 가입 폼 워크플로(검증 → 변환 → 3갈래 `.branch()`)에 세 입력이 각각 맞는 갈래로 갔고, Studio가 `inputSchema`로 실행 폼을 만들고 단계별 입출력 트레이스를 남겼으며, `@mastra/client-js`로 HTTP 실행(0.129초)까지 됐다(1회). 스텝 안에서 직접 부른 도구는 별도 스팬으로 남지 않았다. [source: 2026-12-01-mastra | as-of: 2026-12-01]
+- (판정) MCP로 도구를 내줄 때는 `MCPServer`로 고른 것만 낸다: curl과 `MCPClient`로 불렀다. 내장 `/api/mcp`는 에이전트·워크플로·도구·메모리·관측 44개를 통째로 내놓고 그 정의가 17,558토큰(`o200k_base`)이라 코딩 에이전트에 붙이기엔 크다([[code-mode]]). `MCPServer`는 `2026-07-28`만 받아 `2025-06-18` 요청을 거절했으니 클라이언트 지원판을 먼저 본다([[mcp]])(1회). [source: 2026-12-01-mastra | as-of: 2026-12-01] [source: 2026-12-02-code-mode | as-of: 2026-12-02]
+- (판정) 에이전트·RAG·평가·모델 라우팅은 실행하지 않아 판단 밖이다. 키 없이 Studio 에이전트 화면이 "Set OPENAI_API_KEY to use this provider"를 띄우는 것까지만 봤다. 게이트웨이는 [[bifrost]], 출력 채점은 [[promptfoo]]가 실측 쪽이고 Mastra와 붙여 보지 않았다. [source: 2026-12-01-mastra | as-of: 2026-12-01]
+- (판정) install_risk medium: 기준 2의 "기본으로 켜진 사용 기록 텔레메트리"와 "인증 없이 모든 인터페이스에 열리는 서버". CLI·Studio·서버 세 곳이 PostHog로 사용 통계를 기본 전송하고 CLI는 호스트 이름 원문을 `machine_id`로 보낸다([[cautions-medium]] 88번, 대화·코드 내용은 없음). `mastra dev`는 `*:<port>`에 열려 인증 없는 `/api/tools`가 LAN IP로 200이었다(28번). 도구 실행·워크플로 시작·에이전트 호출 경로까지 LAN에 열리는지는 추정이라 high로 올리지 않았다. 내장 MCP `call_agent`는 셸 샌드박스가 붙은 템플릿 에이전트를 부를 수 있고(32번), 트레이스에는 이메일·전화번호가 그대로 남으며(75번), `create-mastra`는 `--no-skills`가 없으면 묻지 않고 프로젝트 폴더에서 `npx skills add … -y`를 돌린다(87번, 코드). 폴더 밖 잔여물은 `~/.mastra/analytics.json`과 npx 캐시다([[cautions-low]] 253번). 낮추는 법: 셸에서 먼저 `MASTRA_TELEMETRY_DISABLED=1`, `MASTRA_HOST=localhost`(그러면 `[::1]`에만 열림), `--no-skills`, 이름과 `--llm`을 함께 줘 플랫폼 로그인 질문을 피하고, 바깥 클라이언트에는 `MCPServer`로 고른 것만 낸다. [source: 2026-12-01-mastra | as-of: 2026-12-01]
+- (판정) 비용: 생성 8.1초, 설치 16.8초·378MB, dev 준비 2.9초로 시작은 가볍지만, 기본 템플릿에 셸 샌드박스·웹 검색·스케줄·Observational Memory가 켜져 있어 작은 기능부터 붙이려면 지우는 일이 먼저다. 분석 당일에도 커밋이 있었고 dist-tag가 수십 개라 버전을 고정한다(1회). [source: 2026-12-01-mastra | as-of: 2026-12-01]
 
 ## What it is
 
@@ -144,7 +158,7 @@ metadata:
 ## Related
 
 - [[mcp]] — 내장 `/api/mcp`와 `MCPServer`로 MCP 서버를 내놓는 방식, 프로토콜 버전 차이.
-- [[agent-skills]] — `create-mastra`가 기본으로 실행하는 `npx skills add mastra-ai/skills`.
+- [[agent-skills]] — `create-mastra`가 기본으로 실행하는 `npx skills add mastra-ai/skills`(CLI는 [[skills-cli]]).
 - [[agents-md]] — 템플릿이 넣는 `AGENTS.md`와 `CLAUDE.md`.
 - [[legacy-modernization]] — as-is/to-be 비교 워크플로 아이디어.
 - [[claude-code]] — Studio가 보여 주는 `claude mcp add` 등록 명령, `create-mastra`가 PATH에서 찾는 에이전트.

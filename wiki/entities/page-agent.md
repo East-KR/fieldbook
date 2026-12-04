@@ -11,6 +11,12 @@ metadata:
   status: tried
   last_verified: 2026-12-01
   sources: [2026-12-01-page-agent, 2026-12-01-bifrost, 2026-12-01-pipelock]
+  goals: [llm-app, legacy-modernization]
+  use_when: "페이지가 새로 그려지지 않는 관리 화면에 화면 코드 수정 없이 자연어 도우미(검색, 행 열기, 폼 입력)를 붙일 때. 스크립트 한 줄로 작업 4개가 성공했고 두 번 돌려도 행동·입력값·최종 DOM이 같았다(작업 4개 2회). LLM 없이 `getBrowserState()`로 to-be 화면이 에이전트에게 어떻게 보이는지 볼 때도."
+  avoid_when: "폼 제출·링크 이동으로 페이지가 새로 그려지는 JSP식 화면(작업이 끊김), 캔버스·네이티브 대화상자가 있는 화면, 삭제 버튼을 숨기지 않고 맡길 때(캔버스 질문에 삭제를 9번 누름). 확정 시나리오 E2E는 Playwright 스크립트, 바깥에서 브라우저를 조종해 진단하려면 chrome-devtools-mcp."
+  install_risk: high
+  cost: "설치 651ms(8 packages, 9.0MB), 데모 번들 228KB(gzip 63KB), 작업당 12.5~70.7초(LLM 호출 중앙값 5.8초), 단계당 prompt 4,283~10,404토큰, 실패한 캔버스 작업은 35단계 262,879토큰(작업 4개 2회, 실패 2건)"
+  evidence: repeated
 ---
 
 ## Current picture
@@ -24,7 +30,15 @@ metadata:
 - 브라우저에 드러나는 `apiKey` 대신 키를 게이트웨이 뒤에 두는 구성은 [[bifrost]] 글에서 같은 가짜 OpenAI 호환 서버 방식으로 시험했다. page-agent의 `baseURL`을 Bifrost로 둔 조합은 시험하지 않았다([[llm-gateway]]). [source: 2026-12-01-bifrost | as-of: 2026-12-01]
 - (추정) 화면 글자 전송은 키 모양이 아니라 [[pipelock]]의 balanced DLP로는 못 잡고, 브라우저가 Pipelock을 프록시로 쓰게 한 뒤 테스트 LLM 호스트를 차단 목록이나 strict 허용 목록 밖에 두면 호스트 이름으로 막을 수 있다([[agent-egress]]). 시험하지 않았다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 
-다른 섹션: What it is, How to run, How it reads the DOM, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, How it reads the DOM, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 레거시 관리 화면의 현대화 기간 도우미로 쓸 만하다: 합성 데이터 화면에 스크립트 한 줄로 붙여 검색(3단계 19.5초), 두 번째 행 열기, 8칸 등록 폼(10단계 70.7초, 8개 값 일치), 표 질문을 해냈고 반복 실행에서 행동·입력값·최종 DOM이 같았다(작업 4개 2회). [source: 2026-12-01-page-agent | as-of: 2026-12-01]
+- (판정) 못 하는 일 앞에서 멈추지 않는 것이 가장 큰 한계다: 캔버스 차트 질문에 35단계 동안 짐작한 번호를 눌러 삭제를 9번 했고 스스로 실패라 적고도 반복했다([[cautions]] 18번). 폼 제출 새로고침에서는 `execute()`가 돌아오지 않았다. 삭제·결재 버튼을 `data-page-agent-not-interactive`로 숨기고 `maxSteps`를 낮춰야 맡길 수 있다. 프롬프트 규칙만으로는 지켜지지 않았다. [source: 2026-12-01-page-agent | as-of: 2026-12-01]
+- (판정) 자연어 E2E로는 느리고 비싸다: 값 하나에 한 단계라 8칸 폼이 70초, 단계당 prompt 4천~1만 토큰이었다. 확정 시나리오는 Playwright, 원인 진단은 바깥 에이전트가 Chrome을 조종하는 [[chrome-devtools-mcp]]가 맞고, 이 도구는 페이지 안에서 스스로 LLM을 부르는 쪽이다. `getBrowserState()`는 LLM 없이 번호 없는 메뉴·사라지는 캔버스 숫자를 보여 줘 to-be 점검에 쓸 만했다([[legacy-modernization]]). [source: 2026-12-01-page-agent | as-of: 2026-12-01] [source: 2026-12-01-chrome-devtools-mcp | as-of: 2026-12-01]
+- (판정) install_risk high: 기준 1의 "작업 데이터를 고르지 않은 외부 서비스로 보냄". README의 한 줄 스크립트(데모 번들)가 단계마다 URL·제목·화면 글자 전체·`value` 입력값을 중국 본토에서 처리하는 무료 테스트 LLM으로 보냈다(관찰 54회, [[cautions]] 1번). 끄는 법: 데모 번들 대신 `?autoInit=false`로 불러 자기 `baseURL`을 주고 `transformPageContent`로 가린다. 다만 마스킹은 화면 텍스트에만 걸리고 `apiKey`가 브라우저 코드에 드러나니 진짜 키는 게이트웨이 뒤에 둔다([[cautions-medium]] 57번, [[bifrost]] 조합은 시험 안 함). 읽기 질문에도 조회 조건을 바꾸는 것([[cautions-low]] 167번), 기본 꺼짐인 `experimentalScriptExecutionTool`(206번)도 본다. [source: 2026-12-01-page-agent | as-of: 2026-12-01] [source: 2026-12-01-bifrost | as-of: 2026-12-01]
+- (판정) 비용: 설치는 1초 안이고 실행 비용은 LLM 몫이다. 첫 실행 작업 1~5에 요청 54회·1.4MB가 나갔고, 실패한 캔버스 작업 하나가 prompt 262,879토큰으로 성공한 넷의 합(약 9만 토큰)보다 많았다(1회). [source: 2026-12-01-page-agent | as-of: 2026-12-01]
 
 ## What it is
 

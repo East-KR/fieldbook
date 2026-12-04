@@ -1,0 +1,7 @@
+iOS·Android에서 스킬 세션의 네이티브 `Alert.alert` 확인 창과 두 결과의 화면을 보지 못했다(시뮬레이터 금지). 기기나 시뮬레이터에서 같은 시나리오를 돌려야 한다. [source: 2026-12-04-expo-skills]
+각 과제를 1회씩만 했다. 도구 호출 +66%·토큰 +28%, 탭 삭제 같은 범위 결정이 반복해서 나오는지 확인이 필요하다. [source: 2026-12-04-expo-skills]
+실제 Claude Code 플러그인 설치(MCP 서버 포함)와 스킬 목록 흉내의 차이를 재지 않았다. 플러그인 경로에서는 MCP `read_documentation` 등이 결과를 바꿀 수 있다. [source: 2026-12-04-expo-skills]
+EAS 스킬 7개와 Expo MCP 서버는 계정이 필요해 실행하지 않았다(문서 기준). 과금 세션을 묻지 않고 시작하는지(eas-simulator) 확인하지 못했다. [source: 2026-12-04-expo-skills]
+agent-cli 텔레메트리가 실제로 보내는 내용(cdp.expo.dev/v1/batch)을 네트워크로 확인하지 않았다(모든 실행에서 끔). [source: 2026-12-04-expo-skills]
+요청에 "새·옛 기본 템플릿 비교"를 적으면 스킬이 모르는 SDK 변화도 찾는다는 활용법은 추정이다. 업그레이드 세션은 스스로 템플릿을 비교했지만 그 요청을 받지는 않았다. [source: 2026-12-04-expo-skills]
+agent-cli `agents:setup`·`feedback`·`dev`·`smoke`는 HOME 변경·외부 전송·시뮬레이터가 필요해 돌리지 않았다. [source: 2026-12-04-expo-skills]

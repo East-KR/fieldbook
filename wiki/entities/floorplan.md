@@ -11,6 +11,12 @@ metadata:
   status: partly-tried
   last_verified: 2026-12-01
   sources: [2026-12-01-floorplan]
+  goals: [code-understanding, legacy-modernization]
+  use_when: "작은 앱이나 레거시 화면의 큰 그림을 쉬운 말 지도로 보고, 이관 전에 코드가 지금 실제로 하는 일(저장 안 하는 폼, 쓰지 않는 헬퍼 등)을 목록으로 뽑을 때. 같은 7파일 샘플에서 Understand-Anything의 3분의 1 지침을 읽고 약 2분 34초에 지도를 만들었다(1회)."
+  avoid_when: "함수 단위 노드와 줄 범위 해설이 필요할 때(understand-anything), 스캐너가 연결을 찾아 주길 기대하는 레거시 정적 화면(`<script src>`·JSP는 import·요청 0개라 연결 12개를 에이전트가 적음), JSP 변경을 refresh로 따라가야 할 때(0 edited)."
+  install_risk: low
+  cost: "의존성 0, 스킬 폴더 2.9MB, 7파일 샘플 스캔~지도 서버 약 2분 34초, 읽은 지침 58,551바이트(Understand-Anything 184,472), 에이전트가 쓴 결과 10,229바이트(1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -26,7 +32,15 @@ metadata:
 - `refresh.mjs`는 `Util.x = function`·`function` 선언 추가를 "1 edited"로 세지만 설명에 검토 표시는 붙이지 않는다(export 추가만 표시). JSP 변경은 감지하지 못했다(0 edited). [source: 2026-12-01-floorplan | as-of: 2026-12-01]
 - 가장 중요한 주의점: 지도 서버는 시작할 때 `claude`·`codex` CLI를 찾아 `--version`을 실행하고, Ask는 그 CLI가 사용자 계정으로 코드를 읽는다(읽기 전용). 문서에 따르면 2분 뒤 대기자 명단 카드가 뜨고 "Use my Claude email"이 로그인 이메일을 채운다. `FLOORPLAN_NO_PROMPTS=1`로 끈다. [source: 2026-12-01-floorplan | as-of: 2026-12-01]
 
-다른 섹션: What it is, How to run, Pipeline, Observed results, Compared with Understand-Anything, Incremental updates, Viewer and server, Docs-only features, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Pipeline, Observed results, Compared with Understand-Anything, Incremental updates, Viewer and server, Docs-only features, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 이관 범위 초안을 만드는 데 맞다: "코드가 지금 하는 일을 쓰라" 설명 규칙을 따르자 저장 코드 없는 배송지 폼, 40% 고정 업로드 막대, 처리 코드 없는 로그인 창, 쓰지 않는 헬퍼·라이브러리, 듣는 곳 없는 신호가 지도에 올라왔다. 도구가 찾은 것이 아니라 규칙이 에이전트에게 쓰게 한 것이라 표본 확인이 필요하다(1회). [source: 2026-12-01-floorplan | as-of: 2026-12-01]
+- (판정) 같은 7파일 jQuery·JSP 샘플에서 [[understand-anything]]과 견주면 큰 그림은 이쪽이 싸다: 읽은 지침 58,551 대 184,472바이트, 에이전트가 쓴 결과 10,229 대 35,192바이트, 설치 의존성 0 대 512 패키지. 함수 노드와 줄 범위 해설은 없어 함수 단위로 익히려면 Understand-Anything 쪽이다([[code-understanding]]). 시간(2분 34초 대 4분 46초)은 다른 세션 측정이라 참고용이다(1회). [source: 2026-12-01-floorplan | as-of: 2026-12-01]
+- (판정) 레거시 정적 화면에서는 스캐너가 거의 못 본다: import 0, HTTP 매칭 0, export 아닌 함수 정의 0이라 연결 12개를 모두 에이전트가 적었고, 흐름 단계가 실제로 이어졌는지 빌드가 확인하지 않는다. refresh는 JSP 변경을 못 보고, Health "No problems found"는 볼 것이 없었다는 뜻일 수 있다([[cautions-low]] 173번). [source: 2026-12-01-floorplan | as-of: 2026-12-01]
+- (판정) Ask, Screens, Blueprint는 실행하지 않았거나 공식 데모로만 봤다(문서 기준). Screens는 Next.js·React Router 같은 라우트 규칙 기반이라 레거시 샘플에서는 버튼이 없었다. [source: 2026-12-01-floorplan | as-of: 2026-12-01]
+- (판정) install_risk low: 의존성 0, 훅·MCP 없음, 공급망 테스트 9개와 체크섬 61개가 맞았고 폴더 밖에 남은 것이 없었다(1회). 주의는 모두 [[cautions-low]]다: 지도 서버가 시작할 때 `claude`·`codex` `--version`을 실행하고 Ask는 그 CLI가 사용자 계정으로 코드를 읽는다(179번), `allowed-tools`의 스크립트 미리 허용(181번), 2분 뒤 대기자 명단 이메일 카드(187번, 누르기 전엔 전송 없음), `/graph.json`의 절대 경로(219번). 낮추는 법: `FLOORPLAN_NO_PROMPTS=1`, `open.mjs --no-open`, `--engine claude --claude <없는 경로>`, 공유는 `serve.mjs --export`. [source: 2026-12-01-floorplan | as-of: 2026-12-01]
 
 ## What it is
 
@@ -142,4 +156,4 @@ metadata:
 - [[archify]] — README 비교표에 함께 나오는 다이어그램 도구. [source: 2026-12-01-floorplan | as-of: 2026-12-01]
 - [[modern-web-guidance]] — 같은 레거시 샘플을 처음 만든 글의 도구. [source: 2026-12-01-floorplan | as-of: 2026-12-01]
 - [[plugin-format]] — 같은 스킬을 Claude Code·Codex 플러그인으로 내는 형식.
-- [[cautions-low]] 146·152·154·160·192번 — Health 빈칸, 시작 때 CLI 탐지와 Ask, `allowed-tools` 미리 허용, 대기자 명단 이메일, `/graph.json` 경로.
+- [[cautions-low]] 173·179·181·187·219번 — Health 빈칸, 시작 때 CLI 탐지와 Ask, `allowed-tools` 미리 허용, 대기자 명단 이메일, `/graph.json` 경로.

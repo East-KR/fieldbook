@@ -1,0 +1,8 @@
+[[i-have-adhd]] | implements | [[agent-skills]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-i-have-adhd]
+[[i-have-adhd]] | integrates-with | [[claude-code]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-i-have-adhd]
+[[i-have-adhd]] | integrates-with | [[codex]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-i-have-adhd]
+[[i-have-adhd]] | alternative-to | [[caveman]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-i-have-adhd]
+[[i-have-adhd]] | complements | [[karpathy-skills]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-i-have-adhd]
+[[i-have-adhd]] | installable-with | [[agent-skills]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-i-have-adhd]
+[[i-have-adhd]] | ships | [[llm-evals]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-i-have-adhd]
+[[i-have-adhd]] | compared-on-same-bench-with | [[ponytail]] | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-04-i-have-adhd]

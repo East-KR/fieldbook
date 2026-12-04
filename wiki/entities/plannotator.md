@@ -11,6 +11,12 @@ metadata:
   status: tried
   last_verified: 2026-12-01
   sources: [2026-12-01-plannotator, 2026-12-01-pipelock, 2026-12-01-elephant-goldfish-model, 2026-12-01-legacy-modernization-agents, 2026-12-01-thinkrail]
+  goals: [dev-workflow, code-review]
+  use_when: "에이전트가 코드를 바꾸기 전에 계획을 사람이 줄 단위로 거르고 거절·재제출·승인을 Claude Code `ExitPlanMode` 훅으로 강제하고 싶을 때. 거절하면 줄 번호와 인용이 붙은 피드백이 훅 결정 JSON(`deny`)으로 갔고, diff 줄 코멘트도 검증 전 입력으로 넘겼다(1회, 훅 입력은 stdin으로)."
+  avoid_when: "사내 URL을 `annotate`하거나 사내 계획을 공유 링크로 보낼 때(기본값이 Jina 경유, 링크는 압축만 됨), 끄는 환경변수를 걸 수 없는 환경. LLM이 지적을 만들게 하려면 open-code-review, 맥락 없는 리뷰어로 명세를 거르려면 elephant-goldfish-model."
+  install_risk: high
+  cost: "바이너리 241MB(tar.xz 49MB), 받기 2.6초, 첫 `--version` 1.7초, 데이터 폴더 96KB(1회). 리뷰 시간은 사람 몫이라 재지 않았다."
+  evidence: one-run
 ---
 
 ## Current picture
@@ -27,7 +33,16 @@ metadata:
 - (추정) URL 주석의 Jina 전송은 키 모양이 아니라 내용 검사로 못 잡고, `r.jina.ai`를 [[pipelock]] 목적지 차단 목록에 넣으면 TLS를 풀지 않아도 호스트 이름으로 막힌다([[agent-egress]]). 시험하지 않았다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 - 게이트 위치 비교: Plannotator는 훅으로 계획을 막고, [[thinkrail]]은 스킬 문장으로만 설계 승인을 요구한다(문서). 비교는 [[spec-driven-development]]. 변환 전 프롬프트 확인 창·`--dry-run`을 둔 [[legacy-modernization-agents]]도 같은 자리다. [source: 2026-12-01-thinkrail | as-of: 2026-12-01] [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
 
-다른 섹션: What it is, How to run, Feedback payloads, Observed results, Security and privacy, Claude Code integration, Limits and gotchas, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Feedback payloads, Observed results, Security and privacy, Claude Code integration, Limits and gotchas, Use cases, Related.
+
+## Verdict
+
+- (판정) 코드 전 계획 리뷰를 실제로 막는 장치가 필요할 때 맞다: 훅 결정 JSON의 `behavior: "deny"`로 계획을 돌려보냈고, 고친 계획은 `+5/-4` 버전 비교 뒤 승인됐다(1회). 다만 Claude Code에 실제로 붙이지 않고 훅 입력을 stdin으로 넣어 본 것이다. [source: 2026-12-01-plannotator | as-of: 2026-12-01]
+- (판정) 같은 자리의 스킬 문장 게이트([[superpowers]] `<HARD-GATE>`, [[addyosmani-agent-skills]] `/spec-driven-development`, [[thinkrail]] brainstorming)는 모델이 따르느냐에 달리고 Plannotator는 훅으로 막는다. 스킬 쪽은 설계·스펙 문서까지 쓰는 대신 시간이 들었다(Superpowers 673.7초, `/spec` 380.9초, 기준선 과제 1 28.6초). Plannotator는 문서를 써 주지 않고 사람의 주석만 나르므로 둘을 겹쳐 쓸 수 있다(추정). 같은 실험대 비교는 없다([[spec-driven-development]]). [source: 2026-12-01-plannotator | as-of: 2026-12-01] [source: 2026-12-04-superpowers | as-of: 2026-12-04] [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
+- (판정) diff 리뷰는 사람 → 에이전트 방향이라 LLM 리뷰([[open-code-review]])를 대신하지 않는다. stdout 끝에 "unverified review input" 지시가 붙어 에이전트가 지적을 판정(Confirmed / Partly / Not a bug / Intended)한 뒤 고치게 한다. [source: 2026-12-01-plannotator | as-of: 2026-12-01]
+- (판정) 한계: Claude Code 계획 리뷰에서는 승인하면서 메모를 같이 보낼 수 없고, 첫 창의 권한 모드 기본 선택이 Auto-accept Edits라 그대로 누르면 승인 결과에 `acceptEdits`가 실려 세션이 편집을 묻지 않게 된다([[cautions-medium]] 33번). Manual Approval을 고른다. [source: 2026-12-01-plannotator | as-of: 2026-12-01]
+- (판정) install_risk high: `annotate https://…`가 기본값에서 사내 이름 주소까지 Jina Reader(`r.jina.ai`)로 넘기고([[cautions]] 21번), 공식 설치 스크립트는 각 에이전트 설정(`~/.claude/skills` 등)에 훅·스킬·슬래시 명령을 쓴다([[cautions-medium]] 108번). 기본 사용 집계 ping(91번), 압축만 된 공유 링크(63번), SSH 원격 모드의 `0.0.0.0`(29번)도 있다. 낮추는 법: 릴리스 바이너리를 `.sha256`으로 확인해 쓰고 `PLANNOTATOR_JINA=0`, `NO_ANON_PING=1`, `PLANNOTATOR_UPDATE_CHECK=0`, `PLANNOTATOR_SHARE=disabled`, `PLANNOTATOR_REMOTE=0`, `PLANNOTATOR_DATA_DIR`·`PLANNOTATOR_BROWSER=none`을 건다. 이 상태에서 바깥 연결 시도 0건이었다(1회). 그 밖에 [[cautions-low]] 177·178·204·229번. [source: 2026-12-01-plannotator | as-of: 2026-12-01]
+- (판정) 비용: 바이너리 241MB로 무겁고 닷새에 릴리스 5번(v0.29.6~v0.29.10)이라 버전을 고정해 쓰는 편이 낫다(추정). [source: 2026-12-01-plannotator | as-of: 2026-12-01]
 
 ## What it is
 

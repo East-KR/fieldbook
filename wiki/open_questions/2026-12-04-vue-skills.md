@@ -1,0 +1,8 @@
+각 요청을 1회씩만 돌렸다. 시간·토큰 2.4배와 "동작은 같다"는 결과가 반복해도 유지되는지 여러 번 돌려 봐야 한다. [source: 2026-12-04-vue-skills]
+실제 Claude Code 런타임이 아니라 하위 세션 흉내다. 실제 런타임에서 `vue-best-practices`가 "MUST" 설명만으로 매번 불리는지, README가 권하는 "use vue skill" 접두어가 필요한지 확인하지 못했다. [source: 2026-12-04-vue-skills]
+스킬 쪽 세션의 꼼꼼한 점검(happy-dom, 일부러 망가뜨리기)이 스킬 때문인지 실행 우연인지 가르지 못했다. 스킬 하나씩 넣은 세션으로 나눠 봐야 한다. [source: 2026-12-04-vue-skills]
+`vue-debug-guides`만 넣은 구성의 비용과 효과는 돌리지 않았다. [source: 2026-12-04-vue-skills]
+Pinia·Vue Router·테스트 스킬은 예제에 해당 코드가 없어 한 번도 불리지 않았다. 스토어·라우터가 있는 예제가 필요하다. [source: 2026-12-04-vue-skills]
+Claude Code 플러그인 설치(`/plugin install vue-skills-bundle@vue-skills`)는 사용자 설정을 바꾸므로 하지 않았다. 이슈 #47(plugin.json 없음)대로 스킬이 안 보이는지 확인하지 못했다. [source: 2026-12-04-vue-skills]
+한글 IME 확인은 Chromium CDP `Input.imeSetComposition`으로 조합 상태를 만든 것이다. 실제 macOS·Windows 한글 입력기와 Safari·Firefox에서 같은지는 보지 않았다. [source: 2026-12-04-vue-skills]
+dev 브랜치 평가는 results.json이 한 주제뿐이다. 197개 규칙 중 어느 것이 실제로 "스킬 없이 실패, 스킬로 통과"했는지 레포 밖 기록이 있는지 확인하지 못했다. [source: 2026-12-04-vue-skills]

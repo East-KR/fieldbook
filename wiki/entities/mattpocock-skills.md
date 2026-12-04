@@ -11,6 +11,12 @@ metadata:
   status: partly-tried
   last_verified: 2026-12-04
   sources: [2026-12-04-mattpocock-skills]
+  goals: [dev-workflow, code-review]
+  use_when: "구현 전에 `/grill-me` → `/to-spec` → `/to-tickets`를 사람이 불러 질문·스펙·티켓을 받고 싶을 때(일괄 취소 한 줄에 질문 24개, 스펙 144줄, 티켓 4개). 환경에 따라 재현이 갈리는 버그 신고를 `diagnosing-bugs`로 회귀 테스트까지 고치고 싶을 때."
+  avoid_when: "스킬을 깔아 두기만 해도 기능 과제가 바뀌길 기대하거나(과제 1에서 스킬 0개를 읽음, 늘 켜는 규칙은 karpathy-skills CLAUDE.md나 ponytail) 위험 명령을 확실히 막아야 할 때(git 가드는 다른 철자 10개 중 8개 통과, 권한 deny 규칙을 쓴다). (문서 기준) 남의 레포 클론에서 GitHub 트래커를 고를 때."
+  install_risk: medium
+  cost: "skills CLI 설치 1.5초(27개, 436KB), 과제 1 44.1초·52,099토큰 대 기준선 28.6초·49,014, grill-me→to-spec→to-tickets 약 794초, diagnosing-bugs 68.4초(각 1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -25,7 +31,16 @@ metadata:
 - 주의(medium): `git-guardrails-claude-code` 훅은 문자열 포함 검사라 `git -C . push`, `git clean -xdf`, `git checkout -- .`을 통과시키고, 커밋 메시지 속 "git push"는 막으며, `jq`가 없으면 통과(fail-open)한다. [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04]
 - 주의(medium): GitHub·GitLab 트래커를 고르면 `to-spec`·`to-tickets`·`triage`가 `gh issue create`·`gh label create`로 실제 저장소에 쓴다. 남의 레포 클론에서 돌린 에이전트가 `mattpocock/skills`에 이슈를 올린 일(#541~#550)이 CHANGELOG 1.3.2에 있다. [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04]
 
-다른 섹션: What it is, Invocation model, How to run, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, Invocation model, How to run, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 사람이 부르는 계획 절차로 쓸 때 효과가 컸다: 일괄 취소 한 줄 요청에 `/grill-me`가 질문 24개(3라운드, 레거시 기준 여부·검색으로 숨은 선택분 등)를 묻고 `/to-spec` 144줄, 막는 관계가 적힌 `/to-tickets` 4개까지 냈다(약 794초, 1회). 구현 전에 묻게 하는 쪽에서 [[superpowers]]는 질문 뒤 설계·계획 문서로 갔고 [[karpathy-skills]]는 질문 0회였다. [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04] [source: 2026-12-04-superpowers | as-of: 2026-12-04] [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
+- (판정) 깔아 두기만 해서는 바뀌지 않는다: 과제 1에서 model-invoked 11개 중 아무것도 읽지 않아 추가 줄 15 대 기준선 11, headless 7항목이 같았다(1회). 설명이 넓은 [[addyosmani-agent-skills]]는 같은 조건에서 스스로 스킬을 골라 52줄이 됐다. TDD를 원하면 요청에 쓰거나 `/tdd`를 직접 부른다. [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04] [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
+- (판정) 버그 신고 문장에는 `diagnosing-bugs`가 첫 호출로 읽혀, KST 재현 → TZ 고정 `node --test` 회귀 테스트(수정 전 0/4, 후 4/4)로 68.4초에 고치고 신고하지 않은 경계 버그도 찾았다(1회, 가설·계측 단계는 건너뜀). 다른 심은 버그를 고친 [[superpowers]] systematic-debugging(135.7초)은 vitest·jsdom을 새로 넣었고, 이쪽은 새 의존성 없이 끝냈다. [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04] [source: 2026-12-04-superpowers | as-of: 2026-12-04]
+- (판정) 같은 diff 리뷰 셋 가운데 가장 쌌다: `code-review` 스킬은 [[gstack]] 글의 비교 세션이 스스로 불러 12줄 diff에 112.9초·59,088토큰으로 막을 문제 없음을 냈고, [[gstack]] `/review`(605.1초·188,612)·[[claude-plugins-official]] review-pr(221.0초·65,451)과 결론이 같았다(1회, 의도한 실행이 아님). [source: 2026-12-04-gstack | as-of: 2026-12-04] [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
+- (판정) git 가드레일 훅은 실수 방지용이다: 같은 명령 32개에 막기 7·허용 25로 [[gstack]] 가드(허용 12·묻기 15·막기 5)보다 좁고, [[claude-plugins-official]] hookify 예제 규칙(deny 8)처럼 문자열 일치라 자체 샘플에서 다른 철자 10개 중 8개가 통과했으며 `jq`가 없으면 아무것도 막지 않는다. `misc/`(동결) 버킷이라 플러그인에도 없다. [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04] [source: 2026-12-04-gstack | as-of: 2026-12-04] [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
+- (판정) install_risk medium: 플러그인에 훅·설치 스크립트·텔레메트리가 없어 기본 경로는 프로젝트 안에서 끝나지만, setup에서 GitHub·GitLab 트래커를 고르면 `to-spec`·`to-tickets`가 `gh issue create`로 실제 저장소에 쓴다(남의 레포에 올라간 사례, 코드·CHANGELOG 기준, [[cautions-medium]] 125번). 로컬 마크다운 트래커(`.scratch/`)를 고르면 이 경로가 없다. git 가드 fail-open은 [[cautions-medium]] 127번, 메인테이너용 `link-skills.sh`는 [[cautions-low]] 282번(설치기 아님), 하위 세션의 프로젝트 밖 쓰기는 [[cautions-low]] 286번이다. [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04]
 
 ## What it is
 
@@ -89,7 +104,7 @@ metadata:
 
 ## Related
 
-- [[agent-skills]]: 머리말 `disable-model-invocation`, skills CLI 설치 방식. [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04]
+- [[agent-skills]]: 머리말 `disable-model-invocation`, skills CLI 설치 방식([[skills-cli]]). [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04]
 - [[ponytail]]: 같은 예제·같은 task1로 비교한 스킬. Ponytail은 SessionStart 훅으로 규칙을 늘 켜 두고, 이 레포는 훅 없이 대부분 사람이 부르는 절차다. [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04]
 - [[addyosmani-agent-skills]]: 같은 날 같은 실험대. 그쪽은 목록만 준 세션이 task1에서 `frontend-ui-engineering`을 골라 추가 줄 11 → 52가 됐고(그 글 기준), 이쪽은 아무 스킬도 고르지 않았다. 넓은 설명의 model-invoked 스킬 대 좁은 트리거 + user-invoked 절차의 차이로 보인다(추정). [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04]
 - [[ecc]]: 수백 개를 한꺼번에 까는 묶음. 이쪽은 27개, 모델에게 보이는 것은 11개. [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04]

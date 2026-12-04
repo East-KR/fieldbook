@@ -8,7 +8,7 @@ metadata:
   repo: "backnotprop/plannotator"
   tags: ["AI", "코드 리뷰", "플랜 리뷰", "Claude Code"]
   reading_minutes: 19
-  byline: "2026년 12월 1일 읽는 데 19분 github.com/backnotprop/plannotator v0.29.10 (d4ba91b)"
+  byline: "github.com/backnotprop/plannotator 읽는 데 19분 v0.29.10 (d4ba91b)"
   human_page: "../../site/2026-12-01-plannotator.html"
 ---
 

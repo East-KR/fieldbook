@@ -10,7 +10,13 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, 애니메이션, 디자인 QA, 성능]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-emilkowalski-skills]
+  sources: [2026-12-04-emilkowalski-skills, 2026-12-04-react-doctor, 2026-12-04-skills-cli]
+  goals: [ui-design, fe-qa]
+  use_when: "모션을 짠 뒤 `/review-animations`로 시간·곡선을 점검할 때(닫힘 150ms·`ease-in-out`을 잡아 Block). 느린 4G에서 레이아웃 밀림을 재고 고칠 때 `fix-layout-shift`(CLS 0.0929 → 0), 실데이터 전에 최악 데이터 시험이 필요할 때 `break-ui`(요약 `{}`의 흰 화면을 찾음)."
+  avoid_when: "스킬이 모션 품질을 크게 바꿀 것이라 기대할 때(스킬 없는 세션도 같은 곡선·구조를 냈고 차이는 타이밍·순서, 토큰은 1.35배). 배치 변경을 묻고 하길 원하면서 `fix-layout-shift`를 그냥 부를 때(휴대폰 표를 가로 스크롤로, 공지를 sticky로 묻지 않고 바꿈, `audit only`로 부른다). 클릭 직후 값을 읽는 E2E가 있는데 모션 순서 변경을 그대로 받을 때."
+  install_risk: medium
+  cost: "설치 2.3초·398KB(21개), 모달 애니메이션 378.8초·120,326토큰·코드 67줄 대 스킬 없음 377.9초·89,420토큰·89줄, fix-layout-shift 899.9초·영상 15MB, break-ui 338.8초(각 1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -25,7 +31,15 @@ metadata:
 - `break-ui`: 최악 픽스처(45줄)와 개발 전용 전환기(Demo/Worst/Empty/One/1,284 rows, `?data=`)를 만들고 12건(깨짐 3, 보기 나쁨 6, 위태로움 3)을 보고한 뒤 멈췄다. 요약 API가 `{}`면 화면 전체가 하얗게 비는 오류를 찾았다. 338.8초, 도구 13번. [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04]
 - 주의: `shifts.cjs`는 기본으로 시스템 Google Chrome(`channel: "chrome"`)을 쓰고 `compare`에 ffmpeg가 필요하다. 스킬은 `npm i -D playwright-core`와 `npx playwright-core install ffmpeg`를 시킨다. `login`은 로그인 세션을 `storageState`(기본 `auth.json`)에 저장한다. [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04]
 
-다른 섹션: What it is, How to run, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 애니메이션 스킬의 효과는 작게 보였다: 모달 애니메이션 요청에 스킬 세션은 `animate`·`choreograph`를 따랐지만 스킬 없는 세션도 같은 곡선 `cubic-bezier(0.23, 1, 0.32, 1)`·`scale(0.96)`·`@starting-style`을 냈다(경로 이름 영향 가능, 분리 못 함). 차이는 열림·닫힘 200/150 대 250/200ms, 상태 변경을 모달이 닫힌 뒤로 미룸, 행 글자를 움직이지 않음이었다(1회). [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04]
+- (판정) 점검·측정 스킬이 더 쓸모 있었다: `/review-animations`는 스킬 없는 결과를 닫힘 150ms·`ease-in-out`으로 Block했고, `fix-layout-shift`는 느린 4G CLS 0.0929·0.0329를 0으로 만들며 넣지 않은 원인 4개도 찾았고, `break-ui`는 요약 API가 `{}`면 화면이 하얗게 비는 오류를 찾고 고치기 전에 멈췄다(각 1회). `review-animations`는 `disable-model-invocation`이라 사람이 불러야 돈다. [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04]
+- (판정) 고치는 스킬은 범위를 넓힌다: `fix-layout-shift`는 묻지 않고 휴대폰 표를 가로 스크롤로, 공지를 화면 아래 sticky로 바꿨고, 다음 `break-ui`가 그 결정에서 320px 126px 가림을 찾았다([[cautions-low]] 300번). 모션 순서 변경은 상태 반영을 약 200ms 늦춰 클릭 직후 값을 읽는 확인을 깨뜨렸다(302번). `audit only`로 부르고 E2E는 상태를 기다리게 한다(1회). [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04]
+- (판정) 같은 예제 앱의 후속 과제 비교([[agent-skills]] Other tasks): 기준선 모달(네이티브 `<dialog>`)에 모션을 더하는 일에서 스킬 쪽이 코드 67줄로 스킬 없음 89줄보다 적고 시간은 같았지만(378.8 대 377.9초) 토큰 1.35배·도구 23 대 11회였다. 같은 모달을 라이브러리로 다시 짠 [[shadcn-skills]](새 의존성 8)와 달리 새 의존성은 0이다(각 1회). [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04] [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
+- (판정) install_risk medium(기준 2, 켜야 생기는 로그인 모드): 스킬은 마크다운과 `shifts.cjs` 하나이고 훅·텔레메트리·실행 중 외부 자료 받기가 없지만, 로그인 화면을 재려고 `node shifts.cjs login`을 쓰면 쿠키가 든 `storageState`(기본 `auth.json`)가 프로젝트에 평문으로 남는다(사람이 직접 로그인, [[cautions-medium]] 140번, 코드 기준). `fix-layout-shift`는 `npm i -D playwright-core`와 Playwright 캐시로 ffmpeg 받기를 시키고 시스템 Chrome을 쓴다([[cautions-low]] 301번). 애니메이션 스킬만 쓰면 low에 가깝다. 낮추는 법: `auth.json`과 영상 폴더를 `.gitignore`에 넣고 `CHROME_PATH`로 따로 받은 브라우저를 준다. [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04]
 
 ## What it is
 
@@ -39,7 +53,7 @@ metadata:
 
 ## How to run
 
-- 프로젝트 범위 설치(실행함, 2.3초, 가짜 HOME): `npx -y skills@1.9.1 add emilkowalski/skills --agent claude-code --skill '*' -y` + `DISABLE_TELEMETRY=1 DO_NOT_TRACK=1`. `.claude/skills/`에 33개 파일이 클론과 같게 복사되고 `skills-lock.json`이 생긴다. 요약 표시는 `./.agents/skills/…`지만 실제로는 `.claude/skills`만 생긴다. [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04]
+- 프로젝트 범위 설치(실행함, 2.3초, 가짜 HOME): `npx -y skills@1.9.1 add emilkowalski/skills --agent claude-code --skill '*' -y` + `DISABLE_TELEMETRY=1 DO_NOT_TRACK=1`. `.claude/skills/`에 33개 파일이 클론과 같게 복사되고 `skills-lock.json`이 생긴다. 요약 표시는 `./.agents/skills/…`지만 실제로는 `.claude/skills`만 생긴다. 이 요약 표시는 skills 1.9.1의 차이이고 1.10.1에서 고쳐졌다(was 요약 `./.agents/skills/…` 대 실제 `.claude/skills` until skills 1.10.1, per 2026-12-04-skills-cli, [[skills-cli]]). [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04] [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 - 플러그인(실행 안 함, README): `/plugin marketplace add emilkowalski/skills` → `/plugin install emil@emilkowalski`, 이름은 `/emil:animate`. `plugin.json`에는 이름·설명·아이콘뿐이다. [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04]
 - `shifts.cjs`(하위 세션이 실행): `npm install --ignore-scripts -D playwright-core@1.63.0`, `CHROME_PATH=<chromium> node shifts.cjs run shifts.config.cjs before`, 수정 뒤 `after`, `node shifts.cjs compare before after`(시스템 ffmpeg libx264). 측정 한 번(대상 5개 × 2폭) 약 110~120초. [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04]
 
@@ -81,3 +95,4 @@ metadata:
 ## Related
 
 - [[agent-skills]], [[claude-code]], [[llm-evals]], [[ponytail]](같은 모달 과제, 코드 양만 달랐음), [[impeccable]](탐지기 기반, `/animate` 명령), [[anthropic-skills]](frontend-design의 모션 원칙 한 문단), [[design-systems]]. [source: 2026-12-04-emilkowalski-skills | as-of: 2026-12-04]
+- [[react-doctor]] — CLS 측정 앱의 effect 안 `fetch().then(res => res.json())`(상태 확인·catch 없음)는 API가 500을 주면 "is not valid JSON" pageerror 4번을 낸다(평소 0). 측정 결과 `out/**/report.json`은 `public-debug-artifact`로 잡힌다. [source: 2026-12-04-react-doctor | as-of: 2026-12-04]

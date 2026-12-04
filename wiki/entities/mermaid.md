@@ -11,6 +11,12 @@ metadata:
   status: partly-tried
   last_verified: 2026-12-01
   sources: [2026-12-01-diagram-design, 2026-12-01-archify, 2026-12-01-legacy-modernization-agents]
+  goals: [code-understanding]
+  use_when: "Git에 두고 자주 고치는 설계·문서 그림을 텍스트 diff로 리뷰하고 싶을 때. 같은 시퀀스(생명선 4, 메시지 12, loop 1)가 19줄 617바이트로 diagram-design HTML(15,329바이트)의 약 4%였고 기본 테마로도 메시지와 loop가 다 들어갔다(1회 렌더링)."
+  avoid_when: "핵심 강조·범례·브랜드가 필요한 발표·문서용 그림(기본 테마 그대로면 무엇이 핵심인지 안 드러남, diagram-design), 코드 근거를 달고 눌러 보며 읽을 구조도(archify). 위키에 Mermaid 자체를 평가한 글은 없다."
+  install_risk: low
+  cost: "같은 시퀀스 원본 19줄 617바이트(diagram-design HTML 193줄 15,329바이트), 렌더링 시간 미측정(1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -22,7 +28,14 @@ metadata:
 - diagram-design에는 Mermaid 원본을 읽어 다시 그리는 import 절차(`scripts/mermaid_extract.py`)가 있다. 다이제스트까지만 확인했다. [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
 - [[legacy-modernization-agents]]는 의존성 Mermaid 그림을 모델 없이 코드로 렌더링한다(코드로만). [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
 
-다른 섹션: Comparison, Import into diagram-design, Related.
+다른 섹션: Verdict, Comparison, Import into diagram-design, Related.
+
+## Verdict
+
+- (판정) 자주 고치는 문서 그림의 기본값으로 맞다: 같은 시퀀스가 19줄 617바이트로 diagram-design HTML의 약 4%였고, mermaid 11.4.1 기본 테마 렌더링도 메시지 12개와 loop를 다 담았다(1회). diagram-design README와 archify 글이 둘 다 Git에 두고 바뀌는 문서 그림은 Mermaid로 두자고 결론 냈다. [source: 2026-12-01-diagram-design | as-of: 2026-12-01] [source: 2026-12-01-archify | as-of: 2026-12-01]
+- (판정) 한계: 강조·범례를 따로 지정하지 않으면 무엇이 핵심인지, 선 종류가 무엇을 뜻하는지 그림에 드러나지 않는다. 보여 줄 그림은 [[diagram-design]]으로 다시 그리고(Mermaid 원본 import 절차가 있으나 다이제스트까지만 확인), 코드 근거를 단 눌러 보는 구조도는 [[archify]]다. Mermaid와 archify를 같은 그림으로 재지는 않았다. [source: 2026-12-01-diagram-design | as-of: 2026-12-01] [source: 2026-12-01-archify | as-of: 2026-12-01]
+- (판정) 근거가 얕다: 위키에 Mermaid 자체를 평가한 글은 없고 비교용으로 한 장을 그린 것이 전부다. [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
+- (판정) install_risk low(근거 약함): cautions 항목 없음. 노드에 Security 사실이 없고, 이번에는 mermaid 11.4.1을 CDN에서 불러 headless로 렌더링했을 뿐이라 프로젝트 안에서 끝난다고 봤다(추정). 비용은 원본 크기 말고 재지 않았다. [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
 
 ## Comparison
 

@@ -1,0 +1,8 @@
+skills.sh가 install 이벤트를 어떻게 세는지(같은 사용자 반복, `ci=1`, `agent` 값, 전역 find-skills 질문 응답) 모른다. 서버 쪽이라 밖에서 확인할 수 없다. [source: 2026-12-04-skills-cli]
+`/tele/audit` 요약 응답의 실제 모양과, 실제 값으로 webapp-testing·find-skills에 경고가 붙는지 확인하지 않았다. 텔레메트리 경로라 실제 요청을 보내지 않았다. 확인하려면 텔레메트리를 켠 실제 설치 1회가 필요하다. [source: 2026-12-04-skills-cli]
+GitLab·자체 호스팅 GitLab·Azure 출처에서 설치 텔레메트리에 source가 들어가는지 보지 않았다(일반 http .git 주소는 보내지 않았다). 문서는 "may include"라고만 한다. [source: 2026-12-04-skills-cli]
+well-known, 직접 다운로드, Notion, skills.sh packs 출처와 `skills use --agent`(에이전트 실행)는 돌리지 않았다. 마지막은 claude·codex CLI를 띄우지 않는 규칙 때문이다. [source: 2026-12-04-skills-cli]
+실제 Claude Code와 Codex가 `.claude/skills/<이름>` 상대 심볼릭 링크와 `.agents/skills/`를 읽는지 런타임으로 확인하지 않았다. [source: 2026-12-04-skills-cli]
+skills.sh `api/download` 사본이 레포 커밋과 다를 때(캐시 지연) 잠금 파일의 `commit`(GitHub 최신 커밋 API)과 실제 내용이 어긋나는지 보지 않았다. 이번에는 바이트 단위로 같았다. [source: 2026-12-04-skills-cli]
+find-skills A/B는 각 1회다. 같은 과제를 여러 번 돌리거나 텔레메트리를 켜 감사 경고가 보일 때 에이전트가 멈추는지 확인하지 않았다. [source: 2026-12-04-skills-cli]
+`update -y`가 감사에 걸린 업데이트를 경고 뒤 설치한다는 것은 문서 기준이다(공개 GitHub 레포의 위험 업데이트를 재현하지 않았다). [source: 2026-12-04-skills-cli]

@@ -9,8 +9,14 @@ metadata:
   license: Apache-2.0
   tags: [AI×FE, 토큰, 프록시, MCP]
   status: tried
-  last_verified: 2026-12-01
-  sources: [2026-12-01-headroom]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-headroom, 2026-12-04-caveman]
+  goals: [context-cost]
+  use_when: "큰 JSON API 응답처럼 구조가 뚜렷한 도구 결과를 에이전트에 넘기기 전에 줄일 때. 주문 JSON이 83,636 → 5,762토큰(93.1%)으로 줄었고 이상 행(취소·결제 실패·음수 금액)은 원본 그대로 남았다(합성 데이터, 1회)."
+  avoid_when: "빌드·타입 에러 목록처럼 한 줄도 빠지면 안 되는 출력(Vite 원인 줄이 빠지고 tsc 에러 8개가 hash 없이 사라짐), as-is/to-be 셀 값 비교용 HTML(가운데 값 생략), 짧은 대화. 토큰·비용을 사후에 재는 것은 agentsview 쪽이다."
+  install_risk: medium
+  cost: "`[proxy]` 설치 3.7초(95개, 가상환경 610MB), 라이브러리 압축 6~605ms, 프록시 왕복 428ms, retrieve한 턴은 원본보다 커짐(9,425 → 11,076토큰)(1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -25,7 +31,16 @@ metadata:
 - 프록시는 요청에 `headroom_retrieve` 도구를 끼워 넣고, 모델이 부르면 스스로 원본을 꺼내 업스트림을 한 번 더 부른다. 돌아온 원본은 전체를 JSON 문자열로 감싸 11,076토큰으로 원래 로그 9,425토큰보다 컸다. [source: 2026-12-01-headroom | as-of: 2026-12-01]
 - 가장 중요한 주의점: 익명 비콘이 기본으로 켜져 있어(opt-out) 프록시 종료 시 `headroom-beacon.headroom-beacon.workers.dev/v1/logs`로 약 10KB를 POST한다(로그 내용은 없음 확인). 완전한 오프라인은 `HEADROOM_OFFLINE=1`만으로 안 되고 `HF_HUB_OFFLINE=1`, tiktoken 어휘 캐시, `HEADROOM_SKIP_UPSTREAM_CHECK=1`이 더 필요했다. 버린 원본이 로컬 SQLite에 평문으로 남는다. [source: 2026-12-01-headroom | as-of: 2026-12-01]
 - 개념 정리는 [[context-compression]](압축 방식과 위험), 핵심 의존성 LiteLLM은 [[litellm]], 압축 전후 비용을 세는 쪽은 [[agentsview]]에 있다. [source: 2026-12-01-headroom | as-of: 2026-12-01]
-- 다른 섹션: What it is, How to run, Tokenizer and offline, Observed results, Routing and detection, Proxy and CCR, MCP server, Network and telemetry, Limits and gotchas, Security and privacy, Use cases, Related. [source: 2026-12-01-headroom | as-of: 2026-12-01]
+- 다른 섹션: Verdict, What it is, How to run, Tokenizer and offline, Observed results, Routing and detection, Proxy and CCR, MCP server, Network and telemetry, Limits and gotchas, Security and privacy, Use cases, Related. [source: 2026-12-01-headroom | as-of: 2026-12-01]
+
+## Verdict
+
+- (판정) 큰 JSON 결과 줄이기에 맞다: 주문 API JSON 300건이 93.1% 줄었고 남은 31행(취소 27, 결제 실패 3, 음수 금액 1)이 원본과 바이트 단위로 같았다. 빠진 것은 `customer: null` 행 하나와 첫·끝 행이었다(합성 데이터, 1회). [source: 2026-12-01-headroom | as-of: 2026-12-01]
+- (판정) 로그 압축은 원인을 조용히 버린다: Vite 실패 로그는 94.8% 줄었지만 원인 줄(`"formatKRW" is not exported by …`)과 코드 프레임이 빠지고 rollup 스택만 남았으며, tsc는 결과가 원본의 50%를 넘어 에러 8개를 hash 없이 버렸고, Playwright·webpack 로그는 라우터 판별 때문에 0%였다. 에러 목록이 중요한 출력은 압축 대상에서 빼고 retrieve 경로를 붙인다([[context-compression]])(1회). [source: 2026-12-01-headroom | as-of: 2026-12-01]
+- (판정) 되찾기는 절감을 되돌린다: 프록시가 `headroom_retrieve`를 가로채 원본 전체를 JSON 문자열로 다시 실어 그 턴이 11,076토큰으로 원래 로그 9,425토큰보다 컸다. 무손실 `mode="agent"`는 여섯 샘플 모두 0% 절감이었다. 줄어드는 만큼 내용을 버린다고 보고 고른다(1회). [source: 2026-12-01-headroom | as-of: 2026-12-01]
+- (판정) [[agentsview]]와는 반대쪽 자리다: Headroom은 모델 앞에서 도구 결과를 줄이고 agentsview는 세션이 쓴 토큰·비용과 큰 도구 결과를 사후에 센다. 같은 과제로 전후를 잰 적은 없다(아이디어: Headroom 전후 세션을 agentsview로 비교). 세션 기억을 남기는 `headroom learn`은 실행하지 않았다([[agent-memory]]). [source: 2026-12-01-headroom | as-of: 2026-12-01] [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- (판정) install_risk medium: 기준 2의 "기본으로 켜진 사용 기록 텔레메트리"와 "수백 MB". 익명 비콘이 기본 켜짐이라 프록시 종료 때 약 10KB(통계·모델 이름·OS·무작위 설치 ID, 로그 내용 없음)를 보내고, 시작 때 PyPI 업데이트 확인·LiteLLM 가격표·Hugging Face 모델 받기를 한다([[cautions-medium]] 93번). 버린 원본은 `~/.headroom`에 평문 SQLite로 남고(82번), `headroom mcp install`·`wrap claude`·`learn`은 따로 부르면 에이전트 설정·지침 파일을 고친다(105번, 실행 안 함). `HEADROOM_OFFLINE=1`만으로는 오프라인이 아니고([[cautions-low]] 201번), `[proxy]` 가상환경이 610MB다(257번). 조용한 정보 손실은 170번. 낮추는 법: `HEADROOM_OFFLINE=1`, `HF_HUB_OFFLINE=1`, 미리 받은 어휘 파일의 `TIKTOKEN_CACHE_DIR`, `HEADROOM_SKIP_UPSTREAM_CHECK=1`을 함께 주면 루프백 밖 연결이 0이었다. README 권장 전역 `uv tool install` 대신 프로젝트 venv에 필요한 extra만 넣는다. [source: 2026-12-01-headroom | as-of: 2026-12-01]
+- (판정) 비용: 설치 3.7초·610MB, 압축은 라이브러리 6~605ms, 프록시 왕복 428ms였다(1회). 오프라인에서 어휘 파일이 없으면 토큰 수가 추정치로 바뀌어(같은 JSON 75% 대 실제 60%) 절감률이 부풀 수 있으니 토크나이저부터 확인한다. [source: 2026-12-01-headroom | as-of: 2026-12-01]
 
 ## What it is
 
@@ -111,6 +126,7 @@ metadata:
 - `HEADROOM_OFFLINE=1`만으로는 tiktoken 어휘 다운로드와 `huggingface_hub` 하네스 목록 요청을 막지 못했다. 어휘가 없으면 토큰 수가 추정치가 된다. [source: 2026-12-01-headroom | as-of: 2026-12-01]
 - `[proxy]` 설치만으로 가상환경 610MB. objc 경고 `Class MATStreamingSessionDelegate is implemented in both …libonnxruntime.1.32.0.dylib … and …onnxruntime_pybind11_state.so`가 매번 출력됐다. [source: 2026-12-01-headroom | as-of: 2026-12-01]
 - CCR 저장소 행의 `ttl`이 1800이라 (추정) 30분 뒤에는 hash로 되찾을 수 없다. [source: 2026-12-01-headroom | as-of: 2026-12-01]
+- 같은 종류의 Vite 실패 로그에서 [[caveman]] 프록시는 원인 줄 `"formatKRW" is not exported by …`와 위치를 남겼다(−88.8%, 샘플은 이 노드의 것과 다름, 1회). 빌드 로그를 줄여야 하면 그쪽을 비교해 본다([[context-compression]]). [source: 2026-12-04-caveman | as-of: 2026-12-04]
 
 ## Security and privacy
 
@@ -144,3 +160,4 @@ metadata:
 - [[agent-memory]] — `headroom learn`이 지난 세션 실패를 지침 파일에 쓰는 방식. [source: 2026-12-01-headroom | as-of: 2026-12-01]
 - [[cautions]] — 기본 비콘, 평문 원본 저장, 완전하지 않은 오프라인, 조용한 정보 손실.
 - [[2026-12-01-headroom]] — 원문 글.
+- [[caveman]] — 같은 자리의 로컬 프록시(빌드 로그 원인 줄 유지, Claude Code UA는 통과).

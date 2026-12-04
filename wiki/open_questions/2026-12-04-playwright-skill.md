@@ -1,0 +1,7 @@
+QA 세션을 한 번만 돌렸다. 같은 요청을 여러 번 돌려 정답 1~5를 찾는 비율과 오탐 수가 유지되는지 봐야 한다. [source: 2026-12-04-playwright-skill]
+스킬 없는 기준선(qa-bench/baseline, "필요하면 npx playwright로 직접 스크립트를 써도 된다")과 같은 조건 비교는 이 글을 쓸 때 기준선이 아직 없어 묶음 정리로 미뤘다. [source: 2026-12-04-playwright-skill]
+스킬 기본값(보이는 창)으로 돌린 세션은 없다. 세션 규칙에 headless를 넣었으니, 창을 띄우는 쪽이 결과·시간이 다른지는 확인하지 못했다(사용자 화면에 창을 열지 않는 규칙). [source: 2026-12-04-playwright-skill]
+Claude Code 플러그인(`/plugin install playwright-skill@playwright-skill`) 경로와 실제 Claude Code 런타임에서 스킬이 저절로 골라지는지는 확인하지 못했다. 하위 세션에 스킬 목록을 글로 주는 흉내였다. [source: 2026-12-04-playwright-skill]
+frontmatter `allowed-tools: Bash(node:*) Bash(npm:*) Read Write`가 실제 Claude Code에서 권한 확인을 얼마나 건너뛰는지는 문서 기준이고 실행해 보지 않았다. [source: 2026-12-04-playwright-skill]
+dependabot 브랜치(Playwright 1.65.1)가 main에 합쳐지면 setup이 받는 브라우저 빌드가 바뀐다. 합쳐진 뒤 chromium 리비전과 크기를 다시 봐야 한다. [source: 2026-12-04-playwright-skill]
+Firefox·WebKit(`npm run install-all-browsers`)은 받지 않았다. 디스크와 시간은 미측정. [source: 2026-12-04-playwright-skill]

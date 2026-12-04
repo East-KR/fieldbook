@@ -8,7 +8,7 @@ metadata:
   repo: "GoogleChrome/modern-web-guidance-src"
   tags: ["AI×FE", "에이전트 스킬", "레거시 현대화"]
   reading_minutes: 20
-  byline: "2026년 12월 1일 읽는 데 20분 github.com/GoogleChrome/modern-web-guidance-src npm 1.0.3 · 소스 48ba143"
+  byline: "github.com/GoogleChrome/modern-web-guidance-src 읽는 데 20분 npm 1.0.3 · 소스 48ba143"
   human_page: "../../site/2026-12-01-modern-web-guidance-src.html"
 ---
 

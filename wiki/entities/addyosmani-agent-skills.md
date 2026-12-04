@@ -11,6 +11,12 @@ metadata:
   status: partly-tried
   last_verified: 2026-12-04
   sources: [2026-12-04-addyosmani-agent-skills]
+  goals: [dev-workflow, fe-qa]
+  use_when: "FE 화면 과제에서 오류·빈 상태·aria 연결·포커스 처리를 빠뜨리지 않게 하고 싶을 때(frontend-ui-engineering이 기준선이 놓친 취소 뒤 포커스를 넣음). 코드 전에 스펙·질문에서 멈추는 게이트(`/spec`)나 axe가 못 보는 접근성 흐름 감사가 필요할 때."
+  avoid_when: "코드 양·토큰을 줄이려 할 때(추가 줄 63 → 138, 토큰 1.7배, 덜 짜게는 ponytail·karpathy-skills). 26개를 모두 깔아 TDD와 frontend-ui-engineering 지시가 부딪히게 두거나 한국어 과제로 라우팅 평가를 돌릴 때(Tier 2 점수 0)."
+  install_risk: medium
+  cost: "skills CLI 설치 2.5초(55파일, 708KB), 스킬 목록 과제 1+2 추가 줄 138·누적 97,748토큰·348.0초(기준선 63·56,550·109.7초), /spec 과제 1 380.9초·121,551토큰, 접근성 감사 187.3초(각 1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -25,7 +31,15 @@ metadata:
 - 주의(medium): `audit-a11y.sh`의 `npx --yes @axe-core/cli@4.13.0`은 `chromedriver: 'latest'`를, `npx --yes pa11y@9.1.1`은 puppeteer를 끌어와 설치 때 드라이버·Chrome을 받는다. `browser-testing-with-devtools`의 권장 설정 `chrome-devtools-mcp@latest --isolated`에는 headless·통계·CrUX 끄기가 없다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 - 설치 스크립트·텔레메트리 코드는 없고 훅은 플러그인에 연결돼 있지 않다(선택 훅은 사용자가 settings.json에 직접 넣음). [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 
-다른 섹션: What it is, How to run, Routing, Same-task comparison, Spec-first run, Accessibility audit, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Routing, Same-task comparison, Spec-first run, Accessibility audit, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 빠뜨리지 말게 하는 쪽이다: 스킬 설명 목록만 줘도 `frontend-ui-engineering`을 골라 오류 문구·빈 상태·건수 알림·취소 뒤 포커스 이동을 넣었고, headless 21줄 중 기준선과 다른 한 줄이 그 포커스였다(1회). 대가는 추가 줄 63 → 138, 토큰 1.7배, 누적 시간 3.2배로, 같은 실험대의 덜 짜게 쪽 [[ponytail]](33줄)·[[karpathy-skills]](50줄)와 방향이 반대다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04] [source: 2026-12-01-ponytail | as-of: 2026-12-01] [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
+- (판정) `/spec-driven-development`는 게이트를 지켰다: 코드 없이 SPEC.md 130줄과 질문 5개(레거시 [조회] 버튼·기본 기간 포함)에서 멈췄고, 승인 뒤 설치 없는 `node:test` 13개를 먼저 썼다(380.9초·121,551토큰, 1회). 과정을 늘리는 다른 둘 가운데 [[superpowers]](673.7초)보다 짧고 [[claude-plugins-official]] `/feature-dev`(342.6초, 문서 없음)와 비슷한 시간에 스펙 파일을 남겼다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-superpowers | as-of: 2026-12-04] [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
+- (판정) 접근성 감사에 맞다: axe-core 4.13.0 위반 0건인 기준선 화면에서 `/accessibility-engineering`이 흐름 문제 4건(취소 뒤 포커스, 뒤집힌 기간 무안내, 건수 미알림, 모달 설명 미연결)을 줄 번호·WCAG 기준과 함께 찾았고 headless로 모두 맞았다(187.3초, 1회). 같은 기준선에서 [[ponytail]] `/ponytail-review`는 포커스 1건을 찾았다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
+- (판정) 한계: 스킬끼리 지시가 부딪혀(TDD의 실패 테스트부터, frontend-ui-engineering의 테스트 러너 설치 금지) 스킬 목록 세션은 테스트를 쓰지 않았고, 확인하지 않은 Tab 동작을 확인한 듯 답했다. `frontend-ui-engineering`의 `<dialog open>` 예시는 모달이 아니니 베끼지 않게 한다. 26개 전부보다 필요한 스킬만 고른다(1회). [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
+- (판정) install_risk medium: 설치 스크립트·텔레메트리가 없고 훅은 플러그인에 연결돼 있지 않지만, 모델이 고르는 `accessibility-engineering`의 `audit-a11y.sh`가 `npx --yes`로 axe CLI·pa11y를 받으며 `chromedriver: 'latest'`와 Chrome을 묻지 않고 내려받는다(npm 메타데이터 기준, 실행 안 함, [[cautions-medium]] 131번). `browser-testing-with-devtools`의 권장 MCP 설정은 `@latest`에 사용 통계가 켜진 기본값이다(문서 기준, 사용자가 MCP를 붙일 때만, [[cautions-medium]] 132번). 낮추는 법: axe-core를 Playwright 페이지에 주입하고, MCP는 버전을 고정해 `--headless --no-usage-statistics --no-performance-crux`를 붙인다. 교차 모델 리뷰는 사용자가 고를 때만 부르고([[cautions]] 22번의 [[gstack]]과 대비), 선택 훅 `simplify-ignore`([[cautions-low]] 281번)와 기여자용 행동 평가([[cautions-low]] 279번)는 따로 켤 때만이다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-gstack | as-of: 2026-12-04]
 
 ## What it is
 

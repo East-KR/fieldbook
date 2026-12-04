@@ -9,8 +9,14 @@ metadata:
   license: Apache-2.0
   tags: [AI×FE, 에이전트 스킬, 다이어그램, 코드 이해]
   status: tried
-  last_verified: 2026-12-01
-  sources: [2026-12-01-archify, 2026-12-01-floorplan, 2026-12-01-git-ai]
+  last_verified: 2026-12-04
+  sources: [2026-12-01-archify, 2026-12-01-floorplan, 2026-12-01-git-ai, 2026-12-04-skills-cli]
+  goals: [code-understanding]
+  use_when: "코드 근거(파일·줄 범위)를 커밋 기준으로 검증한 구조도나 요청 흐름 그림을 눌러 보며 읽게 만들 때. Fieldbook `tools/` 구조도의 근거 31곳이 `verified`였고 한 장이 약 10초에 실제 Chrome 검사를 포함한 네 관문을 통과했다(1회)."
+  avoid_when: "문서에 두고 자주 고치는 정적 그림(결과 HTML 한 장 0.94MB, mermaid나 diagram-design), 검사 통과를 보기 좋음으로 믿을 때(구간 이름·경계선 라벨 걸침은 눈으로 찾음), 한국어 문장으로 타입 추천을 받을 때(`guide`가 low 신뢰도라 타입을 직접 지정)."
+  install_risk: medium
+  cost: "설치 0.91초(448 파일 23MB), 한 장 finalize 약 10초(위치 지정 재실행 1.8초), 결과 HTML 939,724바이트(diagram-design 시퀀스 15,329바이트)(1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -24,7 +30,15 @@ metadata:
 - 가장 중요한 주의점: explainer 기본값이 `proactive`라 설치하면 에이전트가 복잡한 답에 묻지 않고 HTML 페이지를 만든다. `finalize`는 약 24시간마다 업데이트를 확인한다(`ARCHIFY_UPDATE_CHECK_DISABLED=1`로 끔). [source: 2026-12-01-archify | as-of: 2026-12-01]
 - 이 글의 얕은·blobless·sparse 클론(41MB)은 [[git-ai]] 글이 `.git` 없는 graft 작업 공간과 견주는 기준 예로 쓰였다. [source: 2026-12-01-git-ai | as-of: 2026-12-01]
 
-다른 섹션: What it is, How to run, Observed results, Repository evidence, Code Analysis, Architecture Delta, Viewer and exports, Comparison with diagram-design, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Observed results, Repository evidence, Code Analysis, Architecture Delta, Viewer and exports, Comparison with diagram-design, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 코드 기반 구조도에 맞다: 노드마다 파일·줄 근거를 달아 `--repo-root`로 커밋 기준 검증(31곳 `verified`)을 받고, 노드를 누르면 줄 범위가 보인다. 결과 HTML은 열 때 외부 요청 0건이었다(1회). [source: 2026-12-01-archify | as-of: 2026-12-01]
+- (판정) 검사 통과가 보기 좋음을 보장하지 않는다: 시퀀스는 첫 초안이 네 관문을 통과했지만 구간 이름이 상자 안에 들어간 것을 눈으로 보고 고쳤고, 13노드 구조도의 자동 배치는 교차 9개를 만들어 위치를 직접 정해야 했다(결과 기록이 먼저 경고함)(1회). [source: 2026-12-01-archify | as-of: 2026-12-01]
+- (판정) 그림 도구 나눠 쓰기: 정적 브랜드 그림은 [[diagram-design]](같은 성격 시퀀스 15,329바이트, 열 때 Google Fonts 요청), 눌러 보는 코드 근거 구조도는 archify(939,724바이트, 외부 요청 0), Git에 두고 자주 고치는 문서 그림은 [[mermaid]]다. 두 스킬 모두 검사 뒤 눈으로 한 번 더 봐야 했다. 서로 다른 그림을 잰 비교다. [source: 2026-12-01-archify | as-of: 2026-12-01] [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
+- (판정) Code Analysis와 Architecture Delta는 가볍게만 확인했다: 파이썬 7파일 진단 0.8초(복잡도 지적 2), 스킬 예제 구조도 비교 0.65초. JS·JSP 레거시 결합도 진단과 as-is/to-be 비교는 아이디어 단계이고([[legacy-modernization]]), Delta는 작성한 IR끼리의 비교라 런타임 영향은 추론하지 않는다(1회). [source: 2026-12-01-archify | as-of: 2026-12-01]
+- (판정) install_risk medium: 기준 2의 기본 켜짐 사용 기록 텔레메트리. README 설치 경로인 skills CLI가 기본으로 사용 기록을 보낸다([[cautions-medium]] 94번, `DISABLE_TELEMETRY=1`로 끔). 설치하면 explainer가 기본 `proactive`라 복잡한 답에 묻지 않고 HTML 페이지를 만들고, 끄려면 전역 규칙 파일에 `[archify explainer: on-demand]`를 쓰라고 한다(45번). README 기본 설치는 `--global`이고 원격 `llms.txt`를 에이전트에게 따르게 한다([[cautions-low]] 210번). 그 밖에 24시간마다 업데이트 확인(199번), 127.0.0.1 로컬 서버(218번), 결과·레포 크기(250번). 낮추는 법: 프로젝트 범위 설치, `ARCHIFY_UPDATE_CHECK_DISABLED=1`, 서버 없이 `code-analysis prepare`. [source: 2026-12-01-archify | as-of: 2026-12-01] [source: 2026-12-01-ponytail | as-of: 2026-12-01]
 
 ## What it is
 
@@ -51,7 +65,7 @@ metadata:
 ## Observed results
 
 - 설치 출처는 GitHub이 아니라 `archify.si`의 `/.well-known/agent-skills/index.json`(sha256 붙은 ZIP)이다. `skills-lock.json`에는 커밋 대신 digest(`sourceType: "well-known"`)가 남는다. [source: 2026-12-01-archify | as-of: 2026-12-01]
-- 설치본은 클론 `archify/`와 비교해 스크립트 목록을 뺀 `package.json` 하나 말고 같았다. 요약 문구의 `./.agents/skills/archify`는 생기지 않았고 실제는 `./.claude/skills/archify`였다. [source: 2026-12-01-archify | as-of: 2026-12-01]
+- 설치본은 클론 `archify/`와 비교해 스크립트 목록을 뺀 `package.json` 하나 말고 같았다. 요약 문구의 `./.agents/skills/archify`는 생기지 않았고 실제는 `./.claude/skills/archify`였다. 이 요약 표시는 skills 1.9.1의 차이이고 1.10.1에서 고쳐졌다(was 요약 `./.agents/skills/…` 대 실제 `.claude/skills` until skills 1.10.1, per 2026-12-04-skills-cli, [[skills-cli]]). [source: 2026-12-01-archify | as-of: 2026-12-01] [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 - `guide`: 영어 문장 → `API request chain [sequence]`, Confidence medium. 같은 내용의 한국어 문장 → `System overview [architecture]`, Confidence low. [source: 2026-12-01-archify | as-of: 2026-12-01]
 - 시퀀스(참가자 4, 메시지 11, 구간 2, 카드 2, `meta.locale: "ko"`): 1차 10.1초, 2차 9.9초 통과. browser-check는 라이트 4개 화면 크기 + 다크 2개를 재고, 최소 글자 노드 7px·라벨 8.5px였다. 통과 기록에는 `visualReview: "not-requested"`가 남는다. [source: 2026-12-01-archify | as-of: 2026-12-01]
 - 구조도(노드 13, 관계 15, 경계 1): 1차 10.3초, `resolvedCrossovers: 9`, `routesOverSuggestedBends: 1`. 위치만 고친 2차 1.8초, `visualReviewRecommendation: null`. 남은 흠: "글 한 파일" 라벨이 경계선 위에 걸침. [source: 2026-12-01-archify | as-of: 2026-12-01]
@@ -116,7 +130,7 @@ metadata:
 
 ## Related
 
-- [[agent-skills]] — skills CLI well-known 출처 설치와 프로젝트 범위 설치. [source: 2026-12-01-archify | as-of: 2026-12-01]
+- [[skills-cli]] — skills CLI well-known 출처 설치와 프로젝트 범위 설치. [source: 2026-12-01-archify | as-of: 2026-12-01]
 - [[diagram-design]] — 좌표를 직접 쓰는 정적 다이어그램 스킬, 비교 대상. [source: 2026-12-01-archify | as-of: 2026-12-01]
 - [[mermaid]] — 문서에 둘 자주 고치는 정적 그림은 Mermaid나 diagram-design으로 두고 나눠 쓰자는 결론. [source: 2026-12-01-archify | as-of: 2026-12-01]
 - [[legacy-modernization]] — 화면 흐름 설명과 as-is/to-be 비교의 후보. [source: 2026-12-01-archify | as-of: 2026-12-01]

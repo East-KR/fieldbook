@@ -8,7 +8,7 @@ metadata:
   repo: "paperclipai/paperclip"
   tags: ["AI", "에이전트", "오케스트레이션", "셀프호스팅", "문서 정리"]
   reading_minutes: 24
-  byline: "2026년 12월 1일 읽는 데 24분 github.com/paperclipai/paperclip npm paperclipai 2026.1117.0 · 클론 6678554"
+  byline: "github.com/paperclipai/paperclip 읽는 데 24분 npm paperclipai 2026.1117.0 · 클론 6678554"
   human_page: "../../site/2026-12-01-paperclip.html"
 ---
 

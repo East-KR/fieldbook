@@ -11,6 +11,12 @@ metadata:
   status: partly-tried
   last_verified: 2026-12-01
   sources: [2026-12-01-open-code-review, 2026-12-01-promptfoo]
+  goals: [code-review]
+  use_when: "코딩 에이전트로 커밋·PR 전 셀프 리뷰를 하면서 리뷰할 파일 선별과 경로별 팀 규칙(`.opencodereview/rule.json`)을 저장소에 고정하고 싶을 때. 키 없는 위임 모드에서 심은 문제 6종이 모두 critical·high로 잡혔고 건너뛴 파일은 커버리지(8/8)로 드러났다(1회)."
+  avoid_when: "설정 없이 회사 PC에서 `ocr review`를 돌릴 때(셸 rc의 `ANTHROPIC_*` 키를 찾아 씀)나 결정적인 정적 분석이 필요할 때(내장 규칙은 LLM 체크리스트). 사람이 단 코멘트를 에이전트에게 넘기려면 plannotator."
+  install_risk: high
+  cost: "바이너리 61MB, 받기 8초, 설치부터 첫 실행까지 약 1분(1회). 위임 리뷰의 시간·토큰은 재지 않았고 호스트 에이전트가 쓴다."
+  evidence: one-run
 ---
 
 ## Current picture
@@ -25,7 +31,15 @@ metadata:
 - 위임 결과 JSON은 SKILL.md의 형식 약속일 뿐이고 CLI가 검증하지 않는다. 검증 스크립트는 직접 만들었다. [source: 2026-12-01-open-code-review | as-of: 2026-12-01]
 - LLM 출력 평가 쪽에서 같은 구조를 쓰는 도구는 [[promptfoo]]다. OCR은 리뷰 대상 선별·규칙 매칭을, promptfoo는 출력 조건 검사(JSON 스키마, JS 규칙, 정규식, ROUGE)를 결정적으로 하고 판단은 LLM에 맡긴다([[llm-evals]]). [source: 2026-12-01-promptfoo | as-of: 2026-12-01] [source: 2026-12-01-open-code-review | as-of: 2026-12-01]
 
-다른 섹션: What it is, How to run, Team rule file, Delegate result format, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Team rule file, Delegate result format, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 키 없는 위임 모드로 쓸 만하다: 리뷰할 파일 선별(13개 중 8개, 제외 사유 `secret_exclude`·`default_path`·`binary`)과 규칙 매칭은 LLM 없이 결정적으로 되고, 호스트 에이전트(Claude Code)가 심은 문제 6종을 모두 critical·high로 잡았으며 XSS 2건은 브라우저에서 재현됐다(1회). 지적의 질은 OCR이 아니라 호스트 모델 몫이다. [source: 2026-12-01-open-code-review | as-of: 2026-12-01]
+- (판정) 팀 규칙을 저장소에 두는 용도에 맞다: `rule.json`의 FE 보안 규칙이 실제 지적(`search.ts:14` 인코딩 누락, `UserCard.tsx:8-12` useEffect 의존성 누락)의 근거가 됐고, 기본으로 빠지는 `.jsp`도 `include`로 넣을 수 있었다. [source: 2026-12-01-open-code-review | as-of: 2026-12-01]
+- (판정) 한계: 내장 규칙은 정적 분석기가 아니라 LLM 체크리스트라 결과가 결정적이지 않고, 위임 결과 JSON은 CLI가 검증하지 않아 커버리지 대조 스크립트를 따로 둬야 했으며, 테스트 파일은 기본으로 리뷰하지 않는다. 전체 모드와 README 벤치마크(Claude Code 대비 토큰 약 1/9)는 키가 없어 확인하지 못했다(문서 기준). [source: 2026-12-01-open-code-review | as-of: 2026-12-01]
+- (판정) install_risk high: 설정이 없으면 `ANTHROPIC_*` 환경변수와 `~/.zshrc` 등 셸 rc의 `export ANTHROPIC_*`를 찾아 키로 쓰고([[cautions]] 7번), README의 `install.sh`는 `/usr/local/bin`에 필요하면 sudo로 쓴다([[cautions-medium]] 113번). 낮추는 법: 릴리스 바이너리를 `sha256sum.txt`로 맞춰 받고, `--skill open-code-review-delegate`로 위임 스킬만 프로젝트 범위에 넣고(스킬 권한은 [[cautions-medium]] 86번), 전체 모드는 `ocr config`로 제공자를 먼저 정하거나 `env -i`·가짜 HOME 래퍼로 돌린다. 그 밖에 [[cautions-low]] 205번(목록 밖 비밀 파일), 221번(저장소 밖 diff 조각), 255번(61MB). [source: 2026-12-01-open-code-review | as-of: 2026-12-01]
+- (판정) 비교: [[plannotator]]는 사람이 단 줄 코멘트를 에이전트에게 넘기는 반대 방향이라 대체가 아니라 짝이다. 같은 실험대에 올린 적은 없고, 2026-12-04 스킬 리뷰([[claude-plugins-official]] `review-pr` 221.0초·65,451토큰, [[gstack]] `/review` 605.1초)는 12줄 diff에서 잰 값이라 이 도구의 13개 파일 브랜치와 바로 비교하지 않는다([[code-review]])(1회). [source: 2026-12-01-open-code-review | as-of: 2026-12-01] [source: 2026-12-01-plannotator | as-of: 2026-12-01] [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04] [source: 2026-12-04-gstack | as-of: 2026-12-04]
 
 ## What it is
 
@@ -126,7 +140,7 @@ metadata:
 ## Related
 
 - [[code-review]] — AI 코드 리뷰 일반과 이 도구에서 얻은 교훈. [source: 2026-12-01-open-code-review | as-of: 2026-12-01]
-- [[agent-skills]] — `open-code-review`, `open-code-review-delegate` 스킬과 `npx skills add`. [source: 2026-12-01-open-code-review | as-of: 2026-12-01]
+- [[agent-skills]] — `open-code-review`, `open-code-review-delegate` 스킬과 `npx skills add`([[skills-cli]]). [source: 2026-12-01-open-code-review | as-of: 2026-12-01]
 - [[legacy-modernization]] — JSP `include`와 to-be PR 검토 아이디어. [source: 2026-12-01-open-code-review | as-of: 2026-12-01]
 - [[claude-code]] — 이번 위임 모드의 호스트 에이전트. [source: 2026-12-01-open-code-review | as-of: 2026-12-01]
 - [[codex]] — 위임 모드가 지원하는 다른 호스트 에이전트. [source: 2026-12-01-open-code-review | as-of: 2026-12-01]

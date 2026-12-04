@@ -8,7 +8,7 @@ metadata:
   repo: "openagents-org/openagents"
   tags: ["AI", "에이전트", "오케스트레이션", "협업", "셀프호스팅", "문서 정리"]
   reading_minutes: 39
-  byline: "2026년 12월 1일 읽는 데 39분 github.com/openagents-org/openagents develop 60c45a4 · 커넥터 0.2.250 · 런처 v1.1.18"
+  byline: "github.com/openagents-org/openagents 읽는 데 39분 develop 60c45a4 · 커넥터 0.2.250 · 런처 v1.1.18"
   human_page: "../../site/2026-12-01-openagents.html"
 ---
 

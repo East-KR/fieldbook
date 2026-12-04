@@ -11,6 +11,12 @@ metadata:
   status: tried
   last_verified: 2026-12-01
   sources: [2026-12-01-agentsview]
+  goals: [context-cost, agent-ops]
+  use_when: "Claude Code·Codex가 이미 남긴 세션 파일로 토큰·비용·캐시 절감을 보거나, 실패 → 복구 흐름과 최근 편집으로 세션을 회고할 때. 하루 비용이 손 계산과 맞았고(Opus 0.2566달러 → $0.26) 세션 파일 7개 동기화가 28ms였다(가짜 세션, 1회)."
+  avoid_when: "한국어 낱말로 세션을 찾을 때(웹 검색이 조사 붙은 낱말을 놓침, CLI 부분 문자열 검색을 쓴다), 화면을 공유할 때(대화 화면이 비밀값을 가리지 않음), 세션 요약이 모델로 가면 안 될 때(인사이트 버튼이 claude -p 실행). 여러 에이전트가 같이 꺼내 쓸 기억 저장소가 필요하면 agentmemory."
+  install_risk: medium
+  cost: "다운로드 5초, 바이너리 148MB(압축 55.8MB), serve 시작 114ms, 세션 파일 7개 동기화 28ms(1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -24,7 +30,16 @@ metadata:
 - 한국어: 웹 검색(FTS5 낱말 단위)은 조사가 붙은 낱말을 놓친다(`스크롤`로 `스크롤이`, `스크롤도` 못 찾음). CLI `session search` 기본(부분 문자열)은 찾는다. 글자 단위 한국어 검색은 직접 빌드하는 cppjieba 사이드카(`make install-cjk-fts`)가 필요하다. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - 관련 개념: 세션 기록을 다음 세션에 잇는 방식은 [[agent-memory]], 비용 계산의 가격표는 [[litellm]], 토큰을 미리 줄이는 쪽은 [[headroom]]이다. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 
-다른 섹션: What it is, How to run, Observed results, Search and Korean, Usage and cost, Security and privacy, Limits and gotchas, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Observed results, Search and Korean, Usage and cost, Security and privacy, Limits and gotchas, Use cases, Related.
+
+## Verdict
+
+- (판정) 세션 비용 사후 추적에 맞다: `report usage daily --breakdown`, 모델 비교, 캐시 절감액이 나왔고 Claude·Codex 하루 비용이 손 계산과 맞았다(Opus 0.2566달러 → `$0.26`, Codex 0.0687달러 → `$0.07`). 가격표 요청을 막아도 내장 LiteLLM 스냅숏으로 계산됐다. 금액은 공개 단가 기준이라 구독 청구액과 다를 수 있다([[litellm]]). [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- (판정) 세션 회고·관리에도 쓸 만하다: 감점식 세션 헬스와 `Bash(오류) → Edit` 복구 흐름, 최근 편집(Claude Edit/Write와 Codex `apply_patch`)으로 어디서 헤맸는지 짚었고, MCP 읽기 도구 23개로 에이전트가 같은 데이터를 읽는다. 다만 CLI 헬스 목록의 FAILS는 0인데 상세는 실패 2였고, 같은 파일이 절대·상대 경로 두 줄로 나뉘었다. 가짜 세션 7개로만 봤다(1회). [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- (판정) 한국어 검색은 약하다: 웹 전체 텍스트(FTS5 낱말 단위)가 `스크롤`로 "스크롤이"를 못 찾았고 `session search '로그인' --fts`도 `(no matches)`였다. CLI 기본 부분 문자열 검색은 찾았다. 글자 단위 검색은 직접 빌드하는 사이드카가 필요하다([[korean-search]]). [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- (판정) 다른 방식과의 자리([[agent-memory]]): 에이전트가 이미 남긴 세션 파일을 읽어 훅·상주 서버가 필요한 [[agentmemory]](975MB)보다 가볍고, 도구 결과를 모델 앞에서 줄이는 [[headroom]]과는 반대쪽(사후 측정)이다. 같은 과제로 나란히 잰 적은 없다(1회). [source: 2026-12-01-agentsview | as-of: 2026-12-01] [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-01-headroom | as-of: 2026-12-01]
+- (판정) install_risk medium: 기준 2의 "사람이 따로 부르는 기능". "활동 인사이트 생성" 버튼이 PATH의 `claude -p`를 환경 변수 전체와 함께 실행해 세션별 프로젝트 이름·첫 사용자 메시지를 보낸다([[cautions-medium]] 35번). 웹 대화 화면은 탐지된 비밀값을 가리지 않는다(72번). 기본 실행은 127.0.0.1에만 열리고 텔레메트리는 꺼져 있으며, 바깥 연결은 공개 가격표 2건과 화면마다 업데이트 확인뿐이었다([[cautions-low]] 202번). 그 밖에 호스트 이름 라벨(186번), 세션 내용을 내보내는 Gist·PostgreSQL push(185번, 안 씀), 바이너리 148MB와 의미 검색 모델 295MB(256번, 안 받음). 공식 `curl | bash` 설치는 셸 설정을 건드리지 않는다(사용자가 고른 설치라 세지 않음). 낮추는 법: 인사이트는 누르지 않거나 `[insights]`에 로컬 endpoint, `--no-update-check`, `local_machine_name`, 화면 공유 전 `secrets list`. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
+- (판정) 비용은 작다: 다운로드 5초, 148MB, 시작 114ms, 7개 파일 동기화 28ms(1회). 가짜 세션 7개뿐이라 큰 세션 폴더의 동기화 시간은 모른다. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 
 ## What it is
 

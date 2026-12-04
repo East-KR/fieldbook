@@ -8,7 +8,7 @@ metadata:
   repo: "obra/superpowers"
   tags: ["AI×FE", "에이전트 스킬", "플러그인", "서브에이전트", "플랜 리뷰"]
   reading_minutes: 23
-  byline: "2026년 12월 4일 읽는 데 23분 github.com/obra/superpowers v7.0.2 · 소스 22f0b46"
+  byline: "github.com/obra/superpowers 읽는 데 23분 v7.0.2 · 소스 22f0b46"
   human_page: "../../site/2026-12-04-superpowers.html"
 ---
 

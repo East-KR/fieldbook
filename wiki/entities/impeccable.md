@@ -11,6 +11,12 @@ metadata:
   status: tried
   last_verified: 2026-12-04
   sources: [2026-12-01-impeccable, 2026-12-01-elephant-goldfish-model, 2026-12-01-open-design, 2026-12-04-anthropic-skills, 2026-12-04-vercel-agent-skills, 2026-12-04-ui-ux-pro-max, 2026-12-04-taste-skill]
+  goals: [ui-design, fe-qa]
+  use_when: "이미 있는 마케팅·랜딩 페이지에서 'AI 티'를 찾아 고칠 때(일부러 뻔하게 만든 페이지의 렌더링 검사 34건이 critique·polish 한 번 뒤 1건). DESIGN.md 앞머리로 팀 색·글꼴·모서리 규칙 위반을 기계로 찾을 때(77건). LLM 없이 CI에 넣을 빠른 검사기가 필요할 때(정적 0.27초, 렌더링 5.0초)."
+  avoid_when: "관리자 표 화면의 품질 차이나 레이아웃 넘침을 잡으려 할 때(원본 포함 관리자 화면 다섯 벌 모두 1280·390px 0건, 실제 390px 넘침도 놓침, headless 확인 쪽). 새 페이지를 처음부터 티 안 나게 지을 때(hallmark 쪽). `IMPECCABLE_LIVE_COPY_AGENT`를 정하지 않고 live 모드를 켤 때."
+  install_risk: medium
+  cost: "npm 설치 1.9초 + 스킬 install 4.3초, 엔진 21.5MB, 정적 검사 0.27초·렌더링 검사 5.0초, critique 격리 리뷰 3분 29초(1회)"
+  evidence: repeated
 ---
 
 ## Current picture
@@ -26,7 +32,16 @@ metadata:
 - 같은 'AI 티'를 새 페이지를 지을 때 막는 쪽은 [[hallmark]]이고, 두 도구의 정의 비교는 [[ai-slop]]에 있다. 두 검사기를 같은 페이지에 나란히 돌리지는 않았다. [source: 2026-12-01-hallmark | as-of: 2026-12-01]
 - 세 번째 'AI 티' 정의: [[open-design]] `lint-artifact` 16개(문서·코드로만). 기본 시스템이 Inter라 `overused-font`와 부딪힌다([[ai-slop]]). [source: 2026-12-01-open-design | as-of: 2026-12-01]
 
-다른 섹션: What it is, How to run, Detector rules, Detector results, Skill commands and playbooks, Critique workflow, Polish workflow, Design hook, Team rules with DESIGN.md, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Detector rules, Detector results, Skill commands and playbooks, Critique workflow, Polish workflow, Design hook, Team rules with DESIGN.md, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 있는 페이지의 'AI 티' 검사·다듬기에 맞다: 탐지기는 LLM·키 없이 규칙 62개로 일부러 뻔하게 만든 랜딩 페이지에서 렌더링 34건을 찾았고, critique(15/32)와 polish 한 번 뒤 1건(`overused-font`, Inter)만 남았다. LLM 리뷰와 탐지기가 서로 놓친 것(끊긴 링크·폰 가로 스크롤 대 Inter·키커)을 잡아 둘을 함께 써야 한다(1회). [source: 2026-12-01-impeccable | as-of: 2026-12-01]
+- (판정) 'AI 티' 검사는 있는 페이지는 Impeccable, 새 페이지는 [[hallmark]]로 나눈다: Hallmark는 짓는 흐름 안에서 Floor와 렌더 린트를 걸고, 기존 페이지는 사용자가 `/hallmark redesign`·`audit`로 불러야만 손본다. 두 검사기를 같은 페이지에 나란히 돌린 적은 없고, [[open-design]] `lint-artifact`(문서 기준)와는 Inter 기준이 부딪힌다. [source: 2026-12-01-hallmark | as-of: 2026-12-01] [source: 2026-12-01-open-design | as-of: 2026-12-01]
+- (판정) 관리자 표 화면에서는 할 일이 적었다: [[anthropic-skills]] A/B 세 화면과 [[ui-ux-pro-max]] 두 결과 모두 1280·390px 0건이라, 스킬 없는 화면이 frontend-design의 'AI 티' 군집과 겹친 차이도 가리지 못했고 실제 390px `.sr-only` 넘침(573~684px)도 놓쳤다. 넘침은 화면을 찍어 본 [[taste-skill]] 세션만 찾았다. 반대로 ui-ux-pro-max의 `--preview` 랜딩 HTML에서는 `kicker-above-heading` 등 5건을 잡았다(각 1회). [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04] [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04] [source: 2026-12-04-taste-skill | as-of: 2026-12-04] [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
+- (판정) DESIGN.md 팀 규칙 검사는 [[astryx]] `doctor`(디자인 시스템 컴포넌트·토큰 준수)와 다른 축이다: 색 5개·글꼴·모서리만 적은 DESIGN.md로 원본 페이지에서 `design-system-*` 77건을 냈다. 브랜드 글꼴이 `overused-font`(Arial·Helvetica 포함)에 있으면 예외를 먼저 둔다(1회). [source: 2026-12-01-impeccable | as-of: 2026-12-01]
+- (판정) install_risk medium(기준 2): live 모드 Apply가 승인 우회 플래그로 `codex`/`claude`를 띄우는 것은 켜야 생기는 모드이고(README 기준, [[cautions]] 3번), 설치·업데이트는 텔레메트리를 묻되 기본 답이 yes다([[cautions-medium]] 96번). 훅 3개는 `-y` 동의로 `.claude/settings.local.json`에 들어가 모델 명령을 거부해도 돌고 첫 편집 때 엔진을 받을 수 있다(43번). `critique-storage write`가 `DO_NOT_TRACK` 없이 Impeccable에 무엇을 저장하는지는 확인하지 못했다. 낮추는 법: `DO_NOT_TRACK=1 IMPECCABLE_NO_TELEMETRY=1 IMPECCABLE_NO_SIGN_IN_OFFER=1`, `IMPECCABLE_LIVE_COPY_AGENT=chat` 또는 `off`, `IMPECCABLE_HOME`을 작업 폴더로, 예제 폴더에 `git init`(위쪽 저장소 설치 방지). 그 밖에 [[cautions-low]] 191번(로그인 시 health 업로드), 226번(`~/.impeccable/bin`). [source: 2026-12-01-impeccable | as-of: 2026-12-01]
+- (판정) 검사 비용은 가볍고 리뷰가 무겁다: 탐지기는 정적 0.27초·렌더링 5.0초로 CI에 넣을 만하고, critique는 지침 약 825줄을 읽고 격리 서브에이전트 리뷰에 3분 29초가 들었다(1회). [source: 2026-12-01-impeccable | as-of: 2026-12-01]
 
 ## What it is
 

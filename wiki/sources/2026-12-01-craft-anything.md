@@ -8,7 +8,7 @@ metadata:
   repo: "storytold/craft-anything"
   tags: ["AI×FE", "MCP", "레거시 현대화", "화면 비교"]
   reading_minutes: 22
-  byline: "2026년 12월 1일 읽는 데 22분 github.com/storytold/craft-anything 0.7.0 · 클론 5eb87e3 직접 빌드"
+  byline: "github.com/storytold/craft-anything 읽는 데 22분 0.7.0 · 클론 5eb87e3 직접 빌드"
   human_page: "../../site/2026-12-01-craft-anything.html"
 ---
 

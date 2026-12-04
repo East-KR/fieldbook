@@ -8,7 +8,7 @@ metadata:
   repo: "vercel-labs/agent-skills"
   tags: ["AI×FE", "에이전트 스킬", "접근성", "디자인 QA", "코드 리뷰", "성능"]
   reading_minutes: 27
-  byline: "2026년 12월 4일 읽는 데 27분 github.com/vercel-labs/agent-skills 커밋 5a37a63 (2026-11-20)"
+  byline: "github.com/vercel-labs/agent-skills 읽는 데 27분 커밋 5a37a63 (2026-11-20)"
   human_page: "../../site/2026-12-04-vercel-agent-skills.html"
 ---
 

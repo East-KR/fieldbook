@@ -8,7 +8,7 @@ metadata:
   repo: "emilkowalski/skills"
   tags: ["AI×FE", "에이전트 스킬", "애니메이션", "디자인 QA", "성능"]
   reading_minutes: 26
-  byline: "2026년 12월 4일 읽는 데 26분 github.com/emilkowalski/skills 커밋 f2a50de (2026-12-02)"
+  byline: "github.com/emilkowalski/skills 읽는 데 26분 커밋 f2a50de (2026-12-02)"
   human_page: "../../site/2026-12-04-emilkowalski-skills.html"
 ---
 

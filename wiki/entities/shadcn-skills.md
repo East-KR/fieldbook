@@ -11,6 +11,12 @@ metadata:
   status: tried
   last_verified: 2026-12-04
   sources: [2026-12-04-shadcn-skills]
+  goals: [framework-skills, ui-design]
+  use_when: "화면을 shadcn/ui로 옮기거나 컴포넌트를 더할 때(스킬 세션은 CLI로 지금 레지스트리의 Base UI·`base-nova`를 받았고, 스킬 없는 세션은 기억으로 옛 `new-york`·Radix를 써넣었다). shadcn+Radix 래퍼를 Base UI로 하나씩 옮길 때 `migrate-radix-to-base`(먼저 멈춰 묻고, 팀 수정 폭 448px을 지켰다)."
+  avoid_when: "의존성을 늘리지 않을 작은 모달·표 작업(기준선 네이티브 `<dialog>`는 +48줄·의존성 0, shadcn 전환은 +660줄·의존성 8·node_modules 195MB). 기존 앱에 Tailwind를 붙이는 일(스킬이 다루지 않음). 프로젝트 범위에 깔고 Tailwind v4에 `@source not` 설정을 하지 않을 때(CSS +65%)."
+  install_risk: medium
+  cost: "설치 3.4초·420KB, shadcn 전환 488.6초·150,267토큰·+660줄 대 스킬 없음 387.4초·95,526토큰·+543줄(node_modules 195MB 대 57MB), Radix→Base UI 이전 100.4초+267.6초(각 1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -21,7 +27,16 @@ metadata:
 - `migrate-radix-to-base`는 alert-dialog 이전 요청에 "button이 아직 Radix"라며 먼저 멈춰 물었고, 답을 받은 뒤 button→alert-dialog 순서로 커밋 2개, `git merge-file` 3-way 병합, `.migration/*.md` 보고서를 남겼다. 팀이 바꾼 폭(448px)과 모달 동작이 이전 뒤에도 같았다. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
 - 가장 중요한 주의점: Tailwind v4가 프로젝트의 `.claude/skills/` 마크다운까지 훑어 CSS가 32.11 kB → 53.05 kB(+65%)로 늘었다. `@source not "../.claude";`로 해결된다. 또 스킬은 `npx shadcn@latest`를 확인 없이, 버전 고정 없이 실행하게 허용한다. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
 
-다른 섹션: What it is, How to run, Observed results, Migration run, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Observed results, Migration run, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 라이브러리를 지금 판으로 쓰게 하는 효과가 분명했다: 스킬 세션은 shadcn CLI를 9번 돌려 현재 기본인 Base UI·`base-nova`와 `cn` 패키지를 받았고, Base UI `AlertDialogAction`이 모달을 닫지 않는 것을 문서로 확인해 열림 상태를 직접 관리했으며 취소 뒤 포커스를 그 행으로 돌렸다. 스킬 없는 세션은 CLI 없이 기억으로 옛 `new-york`·Radix를 썼다. 모달 동작은 둘 다 같은 headless 시나리오를 통과했다(1회씩). [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
+- (판정) `migrate-radix-to-base`는 점진 이전에 맞다: button이 아직 Radix인 것을 보고 변경 없이 먼저 물었고, 답 뒤 컴포넌트별 커밋 2개·`git merge-file` 3-way 병합·`.migration/` 보고서를 남기며 팀 수정 폭 448px과 모달 동작을 지켰다(100.4초 + 267.6초, 1회). changelog의 60개 넘는 컴포넌트 규모 주장과는 견주지 못했다. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
+- (판정) 무게와 부작용이 있다: shadcn 전환은 기준선 네이티브 `<dialog>`(+48줄, 의존성 0)보다 +660줄·의존성 8·`node_modules` 195MB(CLI 패키지 `shadcn`이 앱 런타임 의존성으로 들어감)이고, 스킬을 `.claude/skills`에 두면 Tailwind v4가 스킬 마크다운의 클래스까지 훑어 CSS가 32.11 → 53.05 kB가 된다(`@source not "../.claude";`로 해결, [[cautions-low]] 304번). 스킬 빠른 참조의 `--preset base-nova`는 CLI 4.24.0에서 실패했다(1회). [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
+- (판정) 같은 예제 앱의 디자인 스킬과 역할이 다르다: [[anthropic-skills]] frontend-design·[[ui-ux-pro-max]]·[[taste-skill]]이 모양과 범위를 다루는 데 비해 이 스킬은 라이브러리 사용법이고 모양은 레지스트리 프리셋을 따른다. 스킬 세션은 기본 Geist(한글 없음)를 지우고 Pretendard로 맞춰, 한글을 다루지 않은 다른 디자인 스킬들과 달리 한국어 화면을 챙겼다(1회). [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04] [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
+- (판정) install_risk medium(기준 2, 실행 때 `@latest`): 모델이 스스로 부르는 `shadcn` 스킬이 `allowed-tools: Bash(npx shadcn@latest *)`와 로드 때 `npx shadcn@latest info --json` 주입으로 npm 최신 CLI를 버전 고정·확인 없이 실행하고, CLI 안의 `npm install`은 설치 스크립트를 막지 않는다([[cautions-medium]] 141번). `owner/repo` GitHub 레지스트리를 쓸 때만 `gh`의 저장된 인증을 쓴다([[cautions-low]] 303번). 낮추는 법: 주입·허용 명령을 `npx shadcn@<버전>`으로 고치고 `.npmrc`에 `ignore-scripts=true`(이번 설정), skills CLI 사용 기록은 `DISABLE_TELEMETRY=1`. 스킬 세션이 프로젝트 밖 임시 폴더에 파일 8개를 쓴 것(286번)은 스킬이 시킨 일이 아니었다. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
+- (판정) 비용은 스킬 없는 쪽보다 컸다: 488.6초·도구 47회·150,267토큰 대 387.4초·23회·95,526토큰(시간 약 1.3배, 토큰 약 1.6배, 1회). 그 몫으로 문서 확인·`add --dry-run`·현재 레지스트리 판을 얻는다. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
 
 ## What it is
 
@@ -72,7 +87,7 @@ metadata:
 - `allowed-tools: Bash(npx shadcn@latest *)`와 `!`npx shadcn@latest info --json`` 주입은 npm의 최신 shadcn을 버전 고정 없이 받아 확인 없이 실행하게 한다. CLI가 안에서 돌리는 `npm install`은 설치 스크립트를 막지 않는다(이번에는 `.npmrc` `ignore-scripts=true`; 세 앱 의존성 트리에 설치 스크립트 있는 패키지 0). [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
 - shadcn CLI 소스에 텔레메트리 코드 없음. 레지스트리 요청은 `https://ui.shadcn.com/r`(`REGISTRY_URL`로 변경), `User-Agent: shadcn`, 검색어는 쿼리 파라미터. `owner/repo` GitHub 레지스트리는 `GH_TOKEN`·`GITHUB_TOKEN` 또는 `gh` CLI의 저장된 github.com 인증을 쓴다. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
 - CONNECT 프록시로 본 연결: `info --json`은 registry.npmjs.org만(npx 다운로드), `init`(기존 앱)은 ui.shadcn.com 2회, 템플릿 `init`은 github.com 3·ui.shadcn.com 4·npm 31, `add`는 ui.shadcn.com 1. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
-- skills CLI 1.9.1 텔레메트리는 `DISABLE_TELEMETRY=1 DO_NOT_TRACK=1`로 껐다. [[agent-skills]] [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
+- skills CLI 1.9.1 텔레메트리는 `DISABLE_TELEMETRY=1 DO_NOT_TRACK=1`로 껐다. [[skills-cli]] [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
 
 ## Use cases
 

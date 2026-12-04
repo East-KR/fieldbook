@@ -8,7 +8,7 @@ metadata:
   repo: "nexu-io/open-design"
   tags: ["AI×FE", "디자인 시스템", "MCP", "Claude Code", "문서 정리"]
   reading_minutes: 27
-  byline: "2026년 12월 1일 읽는 데 27분 github.com/nexu-io/open-design 커밋 829d4c6 · package.json 0.27.3 · 릴리스 v0.27.2"
+  byline: "github.com/nexu-io/open-design 읽는 데 27분 커밋 829d4c6 · package.json 0.27.3 · 릴리스 v0.27.2"
   human_page: "../../site/2026-12-01-open-design.html"
 ---
 

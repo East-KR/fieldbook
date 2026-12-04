@@ -1,0 +1,8 @@
+점수 계산식(서버 쪽 가중치·규칙 우선순위)은 확인하지 못했다. 경고 1건이 91, 12건이 58이었다는 것만 안다. 확인하려면 서버 응답의 `rules` 우선순위를 여러 조합으로 비교해야 한다. [source: 2026-12-04-react-doctor]
+GitHub 원격이 있을 때 `gh api graphql`로 조회한 `viewerPermission`이 실제로 점수 요청에 실리는지는 코드로만 봤다(`gh`를 PATH에서 뺐음). 로그인된 `gh`가 있는 가짜 HOME에서 요청 본문을 기록하면 확인된다. [source: 2026-12-04-react-doctor]
+`--agent-hooks`가 쓰는 Stop 훅을 실제 Claude Code에서 돌리지 않았다(하위 세션 흉내는 훅을 실행하지 않음). 경고가 있을 때 에이전트가 GitHub 이슈를 만들려 하는지는 실제 런타임이 필요하다. [source: 2026-12-04-react-doctor]
+improve-react 계획서를 더 싼 모델(Sonnet, Haiku)이 실행해도 같은 결과가 나오는지 보지 않았다. 이번 실행자는 같은 모델이었다. [source: 2026-12-04-react-doctor]
+`dangerous-html-sink`와 `no-mutate-then-set-or-return-same-reference`가 켜져 있는데 심은 패턴에 걸리지 않은 이유(security-scan 태그 모드, 탐지 범위)를 확인하지 못했다. [source: 2026-12-04-react-doctor]
+`performance`와 `improve-threejs` 스킬 세션은 돌리지 않았다. `scan`의 기본(창을 띄우는) 모드도 쓰지 않고 headless `--cdp`만 썼다. [source: 2026-12-04-react-doctor]
+원격 플레이북·규칙 프롬프트가 언제 얼마나 바뀌는지 추적하지 않았다. 2026-12-04에 받은 사본은 work/react-doctor/logs/에 있다. [source: 2026-12-04-react-doctor]
+라이선스의 "evaluation data" 제한이 도구를 실행해 에이전트 결과를 비교하는 이런 용도에도 걸리는지는 판단하지 않았다(문구만 기록). [source: 2026-12-04-react-doctor]

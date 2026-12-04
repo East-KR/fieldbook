@@ -10,7 +10,13 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, 코드 리뷰]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-ponytail, 2026-12-01-agency-agents, 2026-12-04-karpathy-skills, 2026-12-04-addyosmani-agent-skills, 2026-12-04-gstack]
+  sources: [2026-12-01-ponytail, 2026-12-01-agency-agents, 2026-12-04-karpathy-skills, 2026-12-04-addyosmani-agent-skills, 2026-12-04-gstack, 2026-12-04-caveman, 2026-12-04-i-have-adhd, 2026-12-04-skills-cli]
+  goals: [dev-workflow, code-review]
+  use_when: "사내 컴포넌트가 있는 FE 레포에서 에이전트가 기존 컴포넌트·브라우저 기능부터 쓰고 코드를 덜 쓰게 하고 싶을 때(과제 1+2 추가 줄 33 대 기준선 63, 선택은 같음). PR 전에 군더더기·의존성 기준의 싼 리뷰가 필요할 때(headless 확인과 함께)."
+  avoid_when: "구현 전 질문·테스트를 강제하거나(테스트 도구가 없다며 건너뜀, superpowers 쪽) 빠진 접근성 처리를 채우고 싶을 때(addyosmani-agent-skills 쪽). 리뷰의 Ship 판정만 믿을 때(같은 포커스 문제를 한쪽에서만 잡음)."
+  install_risk: medium
+  cost: "skills CLI 설치 2.3초(SKILL.md 6개, 32KB), 과제 1+2 추가 줄 33(기준선 63), 세션 21.2초/87.4초 대 28.6초/109.7초(1회, 누적값 여부 CONFLICT), /ponytail-review 118~160초"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -25,7 +31,15 @@ metadata:
 - 주의(medium): 플러그인 훅은 `~/.claude/.ponytail-active`, `~/.claude/ponytail-modes/<sha256>`, `~/.claude/.ponytail-statusline-nudged`, `~/.claude/ponytail-statusline.sh`를 쓰고, 첫 세션에 `settings.json` 상태줄 설정을 "Proactively offer"하라고 에이전트에게 지시한다. 제거 전 `node scripts/uninstall.js`가 필요하다. [source: 2026-12-01-ponytail | as-of: 2026-12-01]
 - 같은 비교 방법(같은 모델 새 세션 두 개 + 한쪽만 규칙 파일)을 [[agency-agents]] Frontend Developer 페르소나에 쓰자 이번에는 페르소나 쪽 코드가 늘었다(추가 줄 150 대 217). 두 비교 모두 핵심 선택은 같았다([[llm-evals]]). [source: 2026-12-01-agency-agents | as-of: 2026-12-01]
 
-다른 섹션: What it is, How to run, Session hook and codebase map, Same-task comparison, Review results, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Session hook and codebase map, Same-task comparison, Review results, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 덜 짜게 하는 규칙 가운데 줄이는 폭이 가장 컸다: 같은 과제 1+2에서 추가 줄 33으로 기준선 63, [[karpathy-skills]] 50보다 적었고, 선택(사내 `Input`의 `type="date"`, 네이티브 `<dialog>`)과 headless 21줄은 기준선과 같았다(1회). README의 335줄 → 10줄은 이 조건에서 재현되지 않았다. [source: 2026-12-01-ponytail | as-of: 2026-12-01] [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
+- (판정) 줄이기만 하고 빠진 것을 채우지는 않는다: 주문 취소 뒤 포커스가 `<body>`로 떨어지는 문제는 기준선과 같이 남았고, 반대 방향인 [[addyosmani-agent-skills]](138줄)는 같은 과제에서 포커스를 행으로 옮겼다. 묻기·수정 범위 규칙은 [[karpathy-skills]]에 있고 이쪽에는 없다(1회). [source: 2026-12-01-ponytail | as-of: 2026-12-01] [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
+- (판정) 규칙은 분기 있는 새 로직에 테스트나 assert를 요구하지만, 세션은 테스트 도구가 없는 프로젝트라며 건너뛰었다(1회). 테스트를 먼저 쓰게 하려면 [[superpowers]]다. [source: 2026-12-01-ponytail | as-of: 2026-12-01] [source: 2026-12-04-superpowers | as-of: 2026-12-04]
+- (판정) `/ponytail-review`는 싸지만 한쪽만 잡았다: plain 쪽에서 취소 뒤 포커스 문제를 줄 번호와 함께 찾았고(160초) 같은 문제가 있는 ponytail 쪽에는 Ship을 냈다(118초). [[gstack]] `/review`(12줄 diff 605.1초)보다 훨씬 싸다는 것이 gstack 원문의 판단이고, 결과는 headless 확인으로 보완한다(1회). [source: 2026-12-01-ponytail | as-of: 2026-12-01] [source: 2026-12-04-gstack | as-of: 2026-12-04]
+- (판정) install_risk medium: Claude Code 플러그인의 SessionStart 훅이 묻지 않고 `~/.claude`에 상태 파일과 `ponytail-statusline.sh`를 쓰고 플러그인을 지워도 남기며, 첫 대화에서 `settings.json` 상태줄 설정을 먼저 제안하라고 에이전트에게 지시한다(설정 변경 자체는 물음, [[cautions-medium]] 44번). SubagentStart 훅은 모든 하위 에이전트에 규칙을 넣고([[cautions-low]] 180번), band `ledger`는 기본으로 작업 이름·비용을 `~/.config/ponytail/`에 쓴다(코드 기준, [[cautions-low]] 196번). 낮추는 법: 규칙만 필요하면 skills CLI 프로젝트 범위 설치(훅 없음, `DISABLE_TELEMETRY=1`로 skills CLI 전송도 끔, [[cautions-medium]] 94번)나 `AGENTS.md` 복사, 제거 전 `node scripts/uninstall.js`. [source: 2026-12-01-ponytail | as-of: 2026-12-01]
 
 ## What it is
 
@@ -50,7 +64,7 @@ env -i PATH="$PATH" HOME=$W/home TERM=dumb XDG_CONFIG_HOME=$W/home/.config XDG_S
 ```
 
 - skills CLI 1.9.1은 기본으로 skills.sh에 사용 기록을 보내고(`https://www.skills.sh/tele/t`, `https://www.skills.sh/tele/audit`, work 로그 `16-skills-cli-telemetry.txt`), `DISABLE_TELEMETRY` 또는 `DO_NOT_TRACK`이 있으면 끈다. [source: 2026-12-01-ponytail | as-of: 2026-12-01]
-- 설치 요약 표에는 `./.agents/skills/…`로 나오지만 실제로 남은 것은 `.claude/skills`뿐이었다. skills CLI는 스킬만 복사하고 항상 켜지는 규칙·훅은 넣지 않는다. [source: 2026-12-01-ponytail | as-of: 2026-12-01]
+- 설치 요약 표에는 `./.agents/skills/…`로 나오지만 실제로 남은 것은 `.claude/skills`뿐이었다. skills CLI는 스킬만 복사하고 항상 켜지는 규칙·훅은 넣지 않는다. 이 요약 표시는 skills 1.9.1의 차이이고 1.10.1에서 고쳐졌다(was 요약 `./.agents/skills/…` 대 실제 `.claude/skills` until skills 1.10.1, per 2026-12-04-skills-cli, [[skills-cli]]). [source: 2026-12-01-ponytail | as-of: 2026-12-01] [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 - SessionStart 훅을 가짜 HOME으로 직접 실행했다. [source: 2026-12-01-ponytail | as-of: 2026-12-01]
 
 ```
@@ -79,6 +93,7 @@ echo '{"hook_event_name":"SessionStart","source":"startup"}' | env -i PATH="$PAT
 - 과제 2(취소 확인 모달): 두 쪽 모두 네이티브 `<dialog>` + `showModal()` + 사내 `Button`, 처음 포커스는 '닫기'. plain은 별도 `CancelOrderDialog`(`useRef`·`useEffect`·`useId`, App.jsx +45줄), ponytail은 인라인 `<dialog>` + 콜백 ref + `<form method="dialog">`(App.jsx +18줄). CSS는 둘 다 +7줄. [source: 2026-12-01-ponytail | as-of: 2026-12-01]
 - 두 쪽 모두 바깥 클릭 닫기는 "요청에 없어서" 넣지 않았고, 직접 만든 `role="dialog"`·포커스 트랩·Esc 핸들러도 쓰지 않았다. [source: 2026-12-01-ponytail | as-of: 2026-12-01]
 - CONFLICT: 2026-12-01-ponytail(2026-12-01) says 세션 시간은 plain 28.6초 / 109.7초, ponytail 21.2초 / 87.4초(과제 1 / 과제 2, 하위 세션 보고)다; 2026-12-04-addyosmani-agent-skills(2026-12-04) says 같은 하위 세션을 SendMessage로 이어 쓰면 보고 시간이 첫 시작부터 누적되므로 109.7초는 끝까지의 누적값일 가능성이 크다(과제 2 한 턴 약 81.1초, 작업 기록의 추정); 2026-12-04-karpathy-skills(2026-12-04) says 109.7초가 어느 쪽 값인지 알 수 없다. 이 글의 기준선은 2026-12-04 스킬 글들의 공통 기준선이 됐다([[agent-skills]]의 Same bench comparison, [[llm-evals]]). [source: 2026-12-01-ponytail | as-of: 2026-12-01] [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
+- 같은 과제 1(날짜 필터)에서 말투 스킬 [[caveman]]의 컨텍스트를 붙인 세션 diff는 기준선과 같은 +11/−1이었다(ponytail 8줄). 답을 짧게 하는 규칙은 코드 양을 바꾸지 않았다(1회). [[caveman]] 플러그인의 상태줄 안내도 ponytail과 같은 `STATUSLINE SETUP NEEDED … Proactively offer …` 형식이다. [source: 2026-12-04-caveman | as-of: 2026-12-04]
 
 ## Review results
 
@@ -118,7 +133,7 @@ echo '{"hook_event_name":"SessionStart","source":"startup"}' | env -i PATH="$PAT
 
 ## Related
 
-- [[agent-skills]] — Ponytail은 SKILL.md 기반 에이전트 스킬이고 skills CLI(`npx skills add`)로 설치된다. [source: 2026-12-01-ponytail | as-of: 2026-12-01]
+- [[agent-skills]] — Ponytail은 SKILL.md 기반 에이전트 스킬이고 skills CLI(`npx skills add`, [[skills-cli]])로 설치된다. [source: 2026-12-01-ponytail | as-of: 2026-12-01]
 - [[agents-md]] — 규칙 파일만 읽는 에이전트용으로 `AGENTS.md`를 배포한다. [source: 2026-12-01-ponytail | as-of: 2026-12-01]
 - [[code-review]] — `/ponytail-review`, `/ponytail-audit`. [source: 2026-12-01-ponytail | as-of: 2026-12-01]
 - [[modern-web-guidance]] — 네이티브 `<dialog>` 사용과 짝을 이루는 가이드. [source: 2026-12-01-ponytail | as-of: 2026-12-01]
@@ -130,3 +145,5 @@ echo '{"hook_event_name":"SessionStart","source":"startup"}' | env -i PATH="$PAT
 - [[karpathy-skills]] — 같은 예제·같은 과제 1·2에서 추가한 줄 기준선 63, karpathy-guidelines 스킬 50, ponytail 33. 세 쪽 모두 사내 `Input`의 `type="date"`와 네이티브 `<dialog>`를 골랐다. Simplicity First가 ponytail 사다리와 겹치고, 묻기(1번)·수정 범위(3번)는 ponytail에 없다. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
 - [[addyosmani-agent-skills]] — 같은 예제·과제·기준선에서 "빠뜨리지 말라" 방향. 추가 줄 기준선 63 → 138(ponytail은 33), 대신 오류 문구·빈 상태·건수 알림·취소 뒤 포커스 이동이 들어갔다. 둘을 함께 켰을 때는 돌려 보지 않았다. [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04]
 - [[gstack]] — 반대편 스킬 묶음. "덜 짜라" 대신 "Boil the Ocean"을 내세우고 절차·훅·브라우저를 들고 온다. 리뷰만 보면 Ponytail 쪽이 훨씬 싸다는 것이 원문의 판단이다. [source: 2026-12-04-gstack | as-of: 2026-12-04]
+- [[caveman]] — 같은 실험대의 말투 스킬(코드 양은 기준선과 같음), 같은 상태줄 안내 형식.
+- [[i-have-adhd]] — 답 형식 스킬(무엇을 짜느냐가 아니라 어떻게 말하느냐).

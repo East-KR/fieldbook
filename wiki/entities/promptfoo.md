@@ -11,6 +11,12 @@ metadata:
   status: partly-tried
   last_verified: 2026-12-01
   sources: [2026-12-01-promptfoo, 2026-12-01-pipelock]
+  goals: [llm-app]
+  use_when: "LLM이 만드는 문구·JSON에 프롬프트 회귀 테스트를 키 없이 결정적 어서션으로 걸고 CI에서 막을 때. `is-json`·`javascript`·`icontains`·`not-regex`·`rouge-n`이 서로 다른 실수를 잡았고 30케이스가 약 1.2초, 실패하면 exit=100과 JUnit XML이 나왔다(고정 답, 1회)."
+  avoid_when: "공용망·사내망에서 뷰어를 띄울 때(모든 인터페이스에 인증 없는 API가 열리고 평가 실행까지 받음), 텔레메트리를 설정만으로 완전히 꺼야 할 때, 사내 시스템 프롬프트로 레드팀을 기본값(원격 생성)으로 돌릴 때. 모델 채점과 레드팀 채점은 키가 없어 돌리지 않았으니 그 품질로 고르지 않는다."
+  install_risk: high
+  cost: "설치 22초(575개, node_modules 653MB), 30케이스 평가 약 1.2초(npx 포함), eval 한 번 debug 로그 197KB(1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -28,7 +34,15 @@ metadata:
 - 개념 정리와 다른 평가 방식(같은 과제 두 세션 비교, 리뷰 결과 검증)은 [[llm-evals]], PR 게이트로 쓰는 법은 [[code-review]]에 있다. [source: 2026-12-01-promptfoo | as-of: 2026-12-01]
 - promptfoo는 레드팀·평가 쪽이고, 런타임에 에이전트 트래픽의 인젝션·도구 오염을 검사하는 쪽은 [[pipelock]]이다([[prompt-injection]]). 함께 붙여 보지 않았다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 
-다른 섹션: What it is, How to run, Config and assertions, Observed results, Web viewer, Red team, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Config and assertions, Observed results, Web viewer, Red team, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 키 없는 프롬프트 회귀 테스트에 맞다: aria-label 프롬프트 2 × 프로바이더 3 × 테스트 5를 약 1.2초에 돌렸고 어서션마다 다른 실수를 잡았다(`is-json` 코드 블록·남는 필드, `javascript` 역할 단어 "버튼", `icontains` 대상 누락, `not-regex` 마침표·이모지, `rouge-n` 맞지 않는 동사). 응답은 손으로 쓴 고정 답이라 모델 품질 비교는 아니다(1회, [[llm-evals]]). [source: 2026-12-01-promptfoo | as-of: 2026-12-01]
+- (판정) CI 게이트로 바로 쓸 수 있다: `--filter-providers`·`--filter-prompts`로 5/5 통과 exit=0, 실패가 있으면 exit=100, JUnit XML, Node 테스트 안의 `promptfoo.evaluate()`가 모두 됐다. `echo` 프로바이더로 운영 로그 4건을 모델 호출 없이 사후 검사해 3건의 실패를 찾았다. [source: 2026-12-01-promptfoo | as-of: 2026-12-01]
+- (판정) 한계: 어서션도 틀린다(이모지 정규식이 ✏️를 놓쳤다). 일부러 틀린 답을 섞어 어서션부터 검사한다. 모델 채점(`llm-rubric` 등)과 `redteam eval`은 키가 없어 판단 밖이고, 키 없는 레드팀 생성은 직접 쓴 공격 문장과 단순 변형 6개까지였다. 위키의 스킬 평가(skill-creator 형식, 같은 과제 세션 비교)에는 promptfoo가 쓰이지 않아 skill-authoring 근거는 없다. [source: 2026-12-01-promptfoo | as-of: 2026-12-01] [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
+- (판정) install_risk high: 기준 1(인증 없는 API로 평가 실행까지 열림). `promptfoo view`가 바인드 주소 옵션 없이 모든 인터페이스에 열리고, 인증 없는 `POST /api/eval/job`이 요청 본문의 설정으로 평가를 실행했으며(localhost curl로 확인, LAN에서는 부르지 않음), `SECURITY.md`는 로컬 API로 들어온 프로바이더 설정을 신뢰된 코드로 다룬다([[cautions]] 23번). 그 밖에 끌 수 없는 "telemetry disabled" 이벤트([[cautions-medium]] 90번), 프롬프트 전체가 남는 debug 로그(83번), 레드팀 원격 생성의 프롬프트 템플릿 전송과 업무 이메일 요구(64번), `.env` 자동 읽기와 환경 자격 증명으로 고르는 기본 채점기(37번, 문서 기준), 653MB와 `~/.promptfoo`([[cautions-low]] 258번)가 있다. 낮추는 법: 뷰어는 공용망에서 띄우지 않거나 루프백으로 묶고(이번엔 직접 만든 프리로드 `FORCE_LOOPBACK_LISTEN=1`), `PROMPTFOO_DISABLE_TELEMETRY=1`·`PROMPTFOO_DISABLE_UPDATE=1`에 더해 promptfoo 도메인을 네트워크에서 막으며, 레드팀은 `PROMPTFOO_DISABLE_REDTEAM_REMOTE_GENERATION=true`, 채점기는 `--grader`로 명시, `env -i`와 가짜 HOME으로 돌린다. [source: 2026-12-01-promptfoo | as-of: 2026-12-01]
+- (판정) 비용: 설치 22초에 575개·653MB로 무겁지만 평가 자체는 30케이스 약 1.2초였고, 기본값 eval 한 번이 바깥 요청 6건을 보내려 했다(모두 막음, 1회). 런타임에 에이전트 트래픽을 검사하는 쪽은 [[pipelock]]이고 둘을 붙여 보지는 않았다. [source: 2026-12-01-promptfoo | as-of: 2026-12-01] [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 
 ## What it is
 

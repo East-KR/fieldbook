@@ -8,7 +8,7 @@ metadata:
   repo: "anthropics/knowledge-work-plugins"
   tags: ["AI×FE", "플러그인", "에이전트 스킬", "MCP", "접근성", "문서 정리"]
   reading_minutes: 25
-  byline: "2026년 12월 1일 읽는 데 25분 github.com/anthropics/knowledge-work-plugins 릴리스 없음 · 커밋 0f94653 (2026-11-30)"
+  byline: "github.com/anthropics/knowledge-work-plugins 읽는 데 25분 릴리스 없음 · 커밋 0f94653 (2026-11-30)"
   human_page: "../../site/2026-12-01-knowledge-work-plugins.html"
 ---
 

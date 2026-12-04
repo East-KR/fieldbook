@@ -8,7 +8,7 @@ metadata:
   repo: "Azure-Samples/Legacy-Modernization-Agents"
   tags: ["AI", "레거시 현대화", "오케스트레이션", "코드 이해", "문서 정리"]
   reading_minutes: 34
-  byline: "2026년 12월 1일 읽는 데 34분 github.com/Azure-Samples/Legacy-Modernization-Agents 커밋 8a876dd (2026-11-19) · CHANGELOG 3.0.0 이후 Unreleased"
+  byline: "github.com/Azure-Samples/Legacy-Modernization-Agents 읽는 데 34분 커밋 8a876dd (2026-11-19) · CHANGELOG 3.0.0 이후 Unreleased"
   human_page: "../../site/2026-12-01-legacy-modernization-agents.html"
 ---
 

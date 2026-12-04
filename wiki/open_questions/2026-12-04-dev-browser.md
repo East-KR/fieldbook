@@ -1,0 +1,5 @@
+QA는 같은 조건 2회(A·B)라 시간·토큰 차이(약 100초, 15,000토큰)가 도구 탓인지 세션 차이인지 가를 수 없다. 여러 번 반복하고 동시 실행을 피해야 한다. [source: 2026-12-04-dev-browser]
+--connect가 Chrome 자체 원격 디버깅(실행 플래그 없이 127.0.0.1:9222에서 듣는 평소 Chrome)에 실제로 붙는지는 시도하지 않았다. 버리는 프로필의 Chrome으로 재현해야 확인된다. [source: 2026-12-04-dev-browser]
+ref·증분 스냅숏 흐름이 소스를 모르는 큰 화면에서 비용을 줄이는지는 재지 않았다. 이번 세션들은 소스를 읽거나 DOM을 직접 평가하느라 그 흐름을 거의 쓰지 않았다. [source: 2026-12-04-dev-browser]
+MCP 모드(dev-browser mcp)로 같은 QA를 돌렸을 때의 비용, 이미지 응답 크기는 재지 않았다(tools/list만 확인). [source: 2026-12-04-dev-browser]
+dev-browser chrome(실제 Chrome을 전용 프로필로 띄우기)과 dev-browser install(Chrome for Testing 약 150MB)은 실행하지 않았다. [source: 2026-12-04-dev-browser]

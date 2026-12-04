@@ -10,7 +10,13 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, 디자인 QA, E2E 테스트, LLM 평가]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-anthropic-skills, 2026-12-04-vercel-agent-skills, 2026-12-04-shadcn-skills, 2026-12-04-claude-plugins-official, 2026-12-04-ui-ux-pro-max, 2026-12-04-taste-skill]
+  sources: [2026-12-04-anthropic-skills, 2026-12-04-vercel-agent-skills, 2026-12-04-shadcn-skills, 2026-12-04-claude-plugins-official, 2026-12-04-ui-ux-pro-max, 2026-12-04-taste-skill, 2026-12-04-skills-cli]
+  goals: [ui-design, fe-qa, skill-authoring]
+  use_when: "있는 관리자·업무 화면을 보기 좋게 다듬되 기능·라벨·표기는 그대로 두고 싶을 때 frontend-design(같은 관리자 과제 다섯 세션 중 코드 167줄로 가장 작았고 필터·검색을 일부러 뺐다). 브라우저로 한 줄 QA를 맡길 때 webapp-testing(심은 취소 버그를 원인 줄까지 찾음), 팀 스킬 A/B를 키 없이 검증·집계·공유할 때 skill-creator 스크립트."
+  avoid_when: "결과를 화면으로 확인할 수 없는 세션에 다듬기만 맡길 때(390px 넘침을 내고 밀리지 않는다고 답함, headless 확인을 붙인다). 검사기가 필요할 때(지침 한 장뿐, impeccable·hallmark 쪽). (문서 기준) README의 example-skills를 통째로 깔면 web-artifacts-builder의 묻지 않는 `npm install -g pnpm`이 따라오니 필요한 스킬만 넣는다."
+  install_risk: high
+  cost: "skills CLI 설치 2.22초(frontend-design 1개), 관리자 다듬기 175.8초·66,827토큰·코드 167줄 대 스킬 없음 287.7초·77,096토큰·282줄(재설치 포함, 1회), webapp-testing QA 137.7초(재설치 33.7초 포함, 1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -24,7 +30,16 @@ metadata:
 - 가장 중요한 주의점: `web-artifacts-builder/scripts/init-artifact.sh`는 pnpm이 없으면 `npm install -g pnpm`을 묻지 않고 실행한다. `with_server.py`는 `cd … && npm run dev` 형태에서 vite를 고아 프로세스로 남긴다. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
 - [[impeccable]] 탐지기(4.12.1)는 원본·스킬·스킬 없음 세 화면 모두 1280px·390px에서 0건이었다. 관리자 표 화면에서는 차이를 가려내지 못했다([[ai-slop]]). [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
 
-다른 섹션: What it is, Skills, Licenses, Surfaces, How to run, frontend-design A/B, webapp-testing, skill-creator, web-artifacts-builder, Other skills, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, Skills, Licenses, Surfaces, How to run, frontend-design A/B, webapp-testing, skill-creator, web-artifacts-builder, Other skills, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 있는 화면 다듬기에서 frontend-design이 범위를 가장 잘 지켰다: 같은 관리자 과제 다섯 세션 중 코드 167줄로 가장 작았고, 필터·검색을 "기능이지 다듬기가 아니라서" 뺐으며 라벨·`₩` 표기를 지켰다(분석자 채점 6/7 대 스킬 없음 5/7, 1회). 기능을 덧붙이지 않은 것은 [[vercel-agent-skills]](174줄)도 같았고, [[ui-ux-pro-max]](452줄)·[[taste-skill]](350줄)·스킬 없음(282줄)은 검색·필터·확인 창을 더했다. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04] [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04] [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
+- (판정) 지침만으로는 레이아웃 버그를 막지 못한다: frontend-design 세션도 390px에서 페이지를 684px로 밀고 "페이지는 밀리지 않는다"고 답했다. 브라우저 없는 네 세션이 모두 같은 `.sr-only` 넘침을 냈고 화면을 찍어 본 [[taste-skill]] 세션만 고쳤으니, 버그를 가른 것은 스킬보다 렌더링 확인이었다. 스킬 없는 화면이 'AI 티' 군집 (4)·(5)와 겹쳤는데도 [[impeccable]] 탐지기는 세 화면 모두 0건이었다. 다듬기 뒤에는 webapp-testing이나 headless 390px 확인을 붙인다(1회). [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04] [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
+- (판정) webapp-testing은 "브라우저로 확인해 줘" 한 줄 QA에 맞다: 증상 설명 없이 심은 취소 버그를 재현 단계·원인 줄·고칠 법까지 찾았다(137.7초 중 재설치 33.7초, 1회). 서버 명령에 `cd … &&`를 넣으면 vite가 고아로 남으니 포트를 고정하고 `cd` 없이 준다([[cautions-low]] 284번). [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
+- (판정) skill-creator는 검증·패키징·집계·정적 뷰어까지는 키 없이 돌아 팀 스킬 A/B를 담기에 쓸 만했다. 트리거 평가(`run_eval.py`)는 `claude -p`와 설치된 로그인을 써서 돌리지 않았다(문서 기준, [[cautions-low]] 278번). `aggregate_benchmark.py`는 SKILL.md 서술대로 파일을 두면 빈 집계가 나오고 1회에도 "3 runs"를 찍으니 `eval-*/<config>/run-*/` 구조를 맞춘다. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
+- (판정) install_risk high(기준 1, 기본 설치에 든 모델 호출 스킬의 동작): README의 `example-skills` 플러그인에는 12개 구성상 web-artifacts-builder가 들어 있고(추정), 그 `init-artifact.sh`는 pnpm이 없으면 묻지 않고 `npm install -g pnpm`을 돈다([[cautions-medium]] 130번, 코드 기준). 낮추는 법: 필요한 스킬만 프로젝트 범위로 넣으면(`npx skills add anthropics/skills --skill frontend-design`, 이번 방식) 훅·텔레메트리 없는 마크다운이라 low에 가깝고, web-artifacts-builder를 쓸 때는 작업 폴더 PATH 앞에 `exec corepack pnpm "$@"` 대체 파일을 둔다. 그 밖에 [[cautions-low]] 283번(뷰어 서버 모드가 포트 점유 프로세스를 끔, `--static`으로 피함), 288번(스킬 단위 라이선스, `doc-coauthoring`·`template`은 파일 없음). [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
+- (판정) 비용은 기준선보다 적었다: frontend-design 세션 175.8초·66,827토큰 대 스킬 없음 287.7초·77,096토큰(둘 다 재설치 포함, 1회)이고, 같은 과제의 [[ui-ux-pro-max]] 428.8초·131,086토큰, [[taste-skill]] 468.8초·128,272토큰보다 훨씬 가볍다. 한국어 요청에 영어로 답했으니 프로젝트 지침에 답장 언어를 적는다. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04] [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04] [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
 
 ## What it is
 
@@ -83,6 +98,7 @@ metadata:
 - `--server "cd app-base && npm run dev -- --port 5264 --strictPort"` 형태(SKILL.md 여러 서버 예시와 같은 꼴)에서는 "All servers stopped" 뒤에도 vite가 5264에서 듣고, 부모 npm은 PPID 1 고아가 됐다. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
 - 예제 `console_logging.py`, `static_html_automation.py`는 `/mnt/user-data/outputs/`(claude.ai 컨테이너 경로)에 쓴다. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
 - QA 세션(5265 포트, headless만 허용, "검색과 취소를 확인하고 원인까지, 코드는 고치지 말 것"): SKILL.md → 소스 읽기 → `with_server.py --help` → 87줄 시험 스크립트 → 헬퍼로 실행 → 스크린샷 확인. '도' 검색 후 장도현 취소 → 이도윤(배송중) 취소, '한유나' 검색 후 취소 → 김하늘 취소를 재현하고 원인(visible 인덱스를 orders 인덱스로 씀)과 수정(`cancelOrder(o.id)`)을 적었다. 0건 결과 안내 없음, IME 조합 미확인도 적었다. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
+- skills.sh의 `webapp-testing` 감사 값(공개 API, 2026-09-14 감사): Gen `pass`, Socket `warn`("1 alert: gptAnomaly"), Snyk `warn`(Risk: MEDIUM), 설치 수 222.6K. [[skills-cli]] 스킬 찾기 A/B에서 find-skills 세션이 설치 수 1위라 이 스킬을 골랐고(107.0초), Python Playwright가 필요해 JS 프로젝트에는 바로 준비되지 않았다(1회). [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 
 ## skill-creator
 
@@ -116,7 +132,7 @@ metadata:
 ## Security and privacy
 
 - 훅·설치 스크립트·텔레메트리 없음. 스킬 파일만 복사하면 홈 폴더에 아무것도 쓰지 않는다(skills CLI는 가짜 HOME에 npx 캐시 9.1MB). [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
-- `init-artifact.sh`의 `npm install -g pnpm`(묻지 않음), `generate_review.py` 서버 모드의 포트 점유 프로세스 SIGTERM, `run_eval.py`의 `.claude/commands/` 임시 파일과 `claude -p` 실행, `with_server.py`의 고아 서버. 순위는 [[cautions-medium]] 128번, [[cautions-low]] 251·256·257번. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
+- `init-artifact.sh`의 `npm install -g pnpm`(묻지 않음), `generate_review.py` 서버 모드의 포트 점유 프로세스 SIGTERM, `run_eval.py`의 `.claude/commands/` 임시 파일과 `claude -p` 실행, `with_server.py`의 고아 서버. 순위는 [[cautions-medium]] 130번, [[cautions-low]] 278·283·284번. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
 - 문서: 스킬은 믿을 만한 출처(직접 만든 것, Anthropic)만 쓰고, 그 밖의 스킬은 SKILL.md·스크립트·이미지까지 감사하라. Agent Skills는 ZDR 대상이 아니다. [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
 
 ## Use cases
@@ -128,7 +144,7 @@ metadata:
 
 ## Related
 
-- [[agent-skills]] — 스킬 형식, skills CLI, 설치 위치.
+- [[agent-skills]] — 스킬 형식, 설치 위치(설치 CLI는 [[skills-cli]]).
 - [[claude-code]] — 플러그인 마켓 설치, 스킬 위치·앞머리.
 - [[ai-slop]], [[impeccable]], [[hallmark]], [[open-design]] — 'AI 티'를 다루는 다른 도구. frontend-design은 검사기 없는 지침 한 장이다.
 - [[llm-evals]] — skill-creator의 with/without 비교와 채점 형식.
@@ -140,3 +156,4 @@ metadata:
 - [[ui-ux-pro-max]], [[taste-skill]] — 같은 관리자 과제의 다른 디자인 스킬 세션(표는 [[agent-skills]]의 Same bench comparison). ui-ux-pro-max 레포의 `stack/` 예시는 이 레포의 frontend-design을 "취향" 담당으로 묶는다. [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04] [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
 - [[shadcn-skills]] — 레지스트리를 CLI로 실시간으로 받는다. `web-artifacts-builder`의 shadcn tarball(Tailwind 3.4.1, Radix, 43개)과 시점이 다르다. [source: 2026-12-04-shadcn-skills | as-of: 2026-12-04]
 - [[claude-plugins-official]] — 공식 마켓의 `frontend-design` 플러그인은 이 레포 판과 SKILL.md·LICENSE.txt가 바이트 단위로 같다. [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
+- [[skills-cli]] — 이 레포를 설치한 CLI와 skills.sh 순위·감사 표시.

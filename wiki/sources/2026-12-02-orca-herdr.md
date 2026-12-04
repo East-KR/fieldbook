@@ -8,7 +8,7 @@ metadata:
   repo: "stablyai/orca"
   tags: ["AI", "에이전트", "오케스트레이션", "터미널", "Claude Code", "문서 정리"]
   reading_minutes: 34
-  byline: "2026년 12월 2일 읽는 데 34분 github.com/stablyai/orca github.com/herdrdev/herdr Orca 1.4.286 (main ec56b6a) · herdr 0.9.5 (master e8d7d97)"
+  byline: "github.com/stablyai/orca 읽는 데 34분 github.com/herdrdev/herdr Orca 1.4.286 (main ec56b6a) · herdr 0.9.5 (master e8d7d97)"
   human_page: "../../site/2026-12-02-orca-herdr.html"
 ---
 

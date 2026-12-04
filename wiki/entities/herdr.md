@@ -11,6 +11,12 @@ metadata:
   status: partly-tried
   last_verified: 2026-12-02
   sources: [2026-12-02-orca-herdr]
+  goals: [agent-ops]
+  use_when: "스크립트나 다른 에이전트가 pane의 에이전트를 기다려야 할 때(`agent wait --until blocked` 1.08초, 가짜 에이전트). SSH 서버에서 오래 도는 세션을 떼었다가 Ghostty·폰 SSH 등 어느 터미널에서든 다시 붙이고 싶을 때(뗀 8초 동안 계속 실행)."
+  avoid_when: "(문서 기준) diff 리뷰·브라우저·모바일 앱까지 한 앱에서 원할 때(Herdr에는 없음, orca 쪽). (문서 기준) idle 상태만 보고 승인 입력을 자동으로 보내는 스크립트를 짤 때(낯선 승인 화면은 처음에 idle로 보일 수 있음)."
+  install_risk: medium
+  cost: "바이너리 22,536,176바이트(내려받기 2.0초), 서버 RSS 25,440KB·클라이언트 14,752KB, 가짜 HOME 40KB, pane당 스크롤백 최대 10,000,000바이트(1회, 가짜 에이전트)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -20,9 +26,18 @@ metadata:
 - 핵심 결과: `agent wait --until blocked` 1.08초, 답한 뒤 `--until idle --until done` 3.06초, 워크스페이스 상태가 blocked로 올라감, Ctrl+B q로 뗀 8초 동안 바쁜 pane이 step 9 → 18(다시 붙였을 때 22), 서버 RSS 25,440KB·클라이언트 14,752KB, 가짜 HOME 40KB. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - 바깥 연결: 서버가 뜨자마자 `curl`로 `https://herdr.dev/latest.json`과 `https://herdr.dev/agent-detection/index.toml`을 받으려 했다(가짜 `curl`로 막음, 인터넷 소켓 0개). 코드상 30분마다 다시 확인하고 `[update] version_check = false`, `manifest_check = false`로 끈다. 텔레메트리 설정은 없다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - Orca 안에서 겹쳐 쓰는 사람이 있다(Orca 이슈 #32268·#32566·#38551·#22959·#23215, 서드파티 orca-link·herdr-orca-mirror). 공식 통합은 없다(Orca #10397 not_planned, Herdr 메인테이너 "herdr shouldn't have specific integrations to different wrappers"). 비교와 겹쳐 쓰기는 [[orca]]와 [[agent-orchestration]]. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
-- 가장 중요한 주의점: pane은 서버를 처음 띄운 터미널의 환경을 물려받는다(가짜 `ORCA_PANE_KEY`로 관찰, [[cautions-low]] 242번). `herdr integration install claude`는 `~/.claude/settings.json`을 고친다([[cautions-medium]] 121번, 문서). 업데이트·감지 규칙 확인은 [[cautions-low]] 244번, macOS launchd 작업은 247번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- 가장 중요한 주의점: pane은 서버를 처음 띄운 터미널의 환경을 물려받는다(가짜 `ORCA_PANE_KEY`로 관찰, [[cautions-low]] 269번). `herdr integration install claude`는 `~/.claude/settings.json`을 고친다([[cautions-medium]] 123번, 문서). 업데이트·감지 규칙 확인은 [[cautions-low]] 271번, macOS launchd 작업은 274번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 
-다른 섹션: What it is, How to run, Observed results, Agent state and automation, Persistence and remote (docs), Network and files, Herdr inside Orca, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Observed results, Agent state and automation, Persistence and remote (docs), Network and files, Herdr inside Orca, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 에이전트끼리 기다리게 하는 터미널 런타임으로 쓸 만하다: 가짜 에이전트 셋에서 `agent wait --until blocked`가 1.08초, 답한 뒤 `--until idle --until done`이 3.06초에 돌아왔고 blocked가 워크스페이스로 올라갔으며 blocked 에이전트에는 `agent prompt`가 입력을 보내지 않았다(`agent_blocked`, 1회). 진짜 Claude Code·Codex로는 돌리지 않았다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- (판정) 떼었다 붙이기가 된다: Ctrl+B q로 뗀 8초 동안 바쁜 pane이 step 9 → 18로 계속 돌았고 다시 붙였을 때 화면과 대화가 그대로였다(1회). 서버 재시작 복원과 원격(`--remote`, `machine add`)은 해 보지 않았다(문서 기준). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- (판정) [[orca]]와는 대신하기보다 쌓는 관계다: Herdr는 에이전트를 감싸지 않아 손으로 띄운 `claude`에 Orca의 전권 플래그가 붙지 않지만 diff 리뷰·브라우저·모바일 앱은 없다. Orca 안에서 겹치면 모든 pane이 서버를 처음 띄운 탭의 `ORCA_*`를 물려받고(관찰, [[cautions-low]] 269번) 우클릭·접두키·붙여넣기 충돌이 보고됐다(이슈, 268번). 겹친다면 워크트리마다 `herdr --session <이름>`, 서버는 `ORCA_*` 없는 환경에서 띄운다([[agent-orchestration]]). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- (판정) 자동화에서 idle을 승인 신호로 쓰지 않는다: 문서가 낯선 승인 화면은 처음에 idle로 보일 수 있다고 적고([[cautions-low]] 270번), 손으로 띄운 에이전트에는 `agent send-keys`가 `agent_not_ready`라 `pane send-keys`를 써야 했다(관찰). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- (판정) install_risk medium(기준 2): 서버가 뜨자마자, 그리고 코드상 30분마다 herdr.dev에서 새 버전과 에이전트 화면 감지 규칙을 받으려 했고(가짜 `curl`로 2건 관찰) 감지 규칙은 재시작 없이 적용된다(문서, [[cautions-low]] 271번). `herdr integration install claude`는 `~/.claude/settings.json`에 훅을 넣지만 따로 골라야 깔린다(문서, [[cautions-medium]] 123번). macOS 자동 서버 시작은 사용자 GUI launchd에 한 번짜리 작업을 등록한다(코드, 274번). README가 먼저 권하는 설치는 `curl -fsSL https://herdr.dev/install.sh | sh`이고 이번에는 쓰지 않았다. 낮추는 법: `config.toml`에 `[update] version_check = false`, `manifest_check = false`, 릴리스 바이너리를 GitHub digest와 맞춰 받고, 시험 때는 `herdr server`를 직접 띄운다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- (판정) 비용이 작다: 바이너리 22,536,176바이트(내려받기 2.0초), 서버 RSS 25,440KB·클라이언트 14,752KB, 가짜 HOME 40KB였고, pane마다 스크롤백을 최대 10,000,000바이트까지 둔다(1회). Electron 앱인 [[orca]]의 자원 사용은 재지 않아 직접 비교는 없다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 
 ## What it is
 
@@ -56,19 +71,19 @@ metadata:
 ## Agent state and automation
 
 - CLI와 소켓 API(줄 단위 JSON, Unix 소켓 `~/.config/herdr/herdr.sock`)가 같은 기능을 낸다: `agent list/wait/prompt/read/explain`, `pane split/run/read/send-keys/report-agent`, 이벤트 구독(문서·관찰). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
-- 문서: 낯선 승인 화면은 처음에 idle로 보일 수 있고 "idle status is not authorization to approve an action". `agent prompt`는 blocked 에이전트에 입력을 보내지 않는다(관찰). [[cautions-low]] 243번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- 문서: 낯선 승인 화면은 처음에 idle로 보일 수 있고 "idle status is not authorization to approve an action". `agent prompt`는 blocked 에이전트에 입력을 보내지 않는다(관찰). [[cautions-low]] 270번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - 내장 스케줄러는 0.9.5 문서에 없다. 예약 실행은 서드파티 herdr-automations(문서·GitHub). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 
 ## Persistence and remote (docs)
 
 - 클라이언트를 떼도 서버가 프로세스를 들고 있다(관찰). 서버가 재시작되면 프로세스는 끝나고 레이아웃이 돌아오며, 통합을 깐 에이전트는 대화를 이어 받는다(기본 켜짐, 문서). 재시작 복원은 해 보지 않았다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
-- 원격: `ssh host` 뒤 `herdr`(tmux식), `herdr --remote host`(UI만 로컬), `herdr machine add`로 여러 머신을 한 창에. 원격에 맞는 herdr가 없으면 물어보고 `~/.local/bin/herdr`에 설치한다(비대화형이면 실패, [[cautions-low]] 246번). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
-- macOS에서 서버를 자동으로 띄우면 사용자 GUI launchd 도메인에 한 번짜리 작업 `dev.herdr.server.<pid>.<시각>`을 등록한다(코드 `src/platform/macos/launchd_spawn.rs`, herdr#4920, 0.9.5 문서에는 없음). `herdr server`를 직접 띄우면 등록하지 않았다(`launchctl list`의 `dev.herdr` 전후 0개). [[cautions-low]] 247번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- 원격: `ssh host` 뒤 `herdr`(tmux식), `herdr --remote host`(UI만 로컬), `herdr machine add`로 여러 머신을 한 창에. 원격에 맞는 herdr가 없으면 물어보고 `~/.local/bin/herdr`에 설치한다(비대화형이면 실패, [[cautions-low]] 273번). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- macOS에서 서버를 자동으로 띄우면 사용자 GUI launchd 도메인에 한 번짜리 작업 `dev.herdr.server.<pid>.<시각>`을 등록한다(코드 `src/platform/macos/launchd_spawn.rs`, herdr#4920, 0.9.5 문서에는 없음). `herdr server`를 직접 띄우면 등록하지 않았다(`launchctl list`의 `dev.herdr` 전후 0개). [[cautions-low]] 274번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 
 ## Network and files
 
 - 가짜 `curl` 기록: `curl -sfL --retry 3 --connect-timeout 10 --max-time 20 https://herdr.dev/latest.json`, `curl -sfL --retry 2 --connect-timeout 5 --max-time 15 --max-filesize 262144 https://herdr.dev/agent-detection/index.toml`. 1초 간격 26회 `lsof -nP -i`에서 인터넷 소켓 0개. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
-- 새 버전은 알림만 하고 설치는 `herdr update`(코드). 감지 규칙은 받으면 재시작 없이 적용된다(문서). [[cautions-low]] 244번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- 새 버전은 알림만 하고 설치는 `herdr update`(코드). 감지 규칙은 받으면 재시작 없이 적용된다(문서). [[cautions-low]] 271번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - 가짜 HOME에 남은 것(40KB): `config.toml`(`onboarding = false`), `session.json`, `session-snapshots/` 1개, `herdr-server.log`, `herdr-client.log`, `.plugins.lock`, `~/.local/state/herdr/agent-detection/status.toml`. 서버 로그에 `pane_scrollback_limit_bytes=10000000`. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 
 ## Herdr inside Orca
@@ -76,7 +91,7 @@ metadata:
 - 근거: Orca #32268(2026-10-23, "I use Herdr in Orca's terminal", 우클릭 메뉴 겹침), #32566(SSH 너머 herdr, `ui.mouse_capture = false` 우회는 마우스 UI 전체를 끔), #38551(2026-11-05, 우클릭·Chat UI), #22959(접두키), #23215(kitty 키보드에서 Ctrl+Space), #15502 댓글(원격 relay에서 붙여넣기가 줄마다 실행), Herdr #3438(제보 환경 "Terminal: Orca"). Reddit·X·HN에서는 겹쳐 쓴다는 글을 못 찾았다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - 공식 통합 없음: Orca #10397(Herdr를 Orca 터미널 멀티플렉서로, PR #10384 머지 안 됨, not_planned), Herdr 토론 #1490 메인테이너 답 "herdr's server runtime is open to build on … but herdr shouldn't have specific integrations to different wrappers"(2026-07-23). 두 레포의 코드·문서는 서로를 언급하지 않는다(클론 검색 0건). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - 서드파티: 92khsang/herdr-in-orca(`orca-link`, MIT)는 Herdr pane의 에이전트가 맞는 Orca 탭으로 상태를 보고하게 하고, Little-Z7/herdr-orca-mirror(herdr 플러그인)는 herdr 터미널을 Orca 워크트리 탭으로 한 방향 미러한다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
-- 환경변수 상속(관찰): 서버를 `ORCA_PANE_KEY=fake-orca-pane-A`로 띄우고 `fake-orca-pane-B`를 가진 CLI로 탭을 만들자 그 pane에 A 값과 `ORCA_TERMINAL_HANDLE=fake-term-A`가 들어갔다. `TERM_PROGRAM`은 `herdr`로 바뀌고 iTerm·WezTerm·Kitty·tmux·Zellij 식별 변수는 지워지지만 `ORCA_*`는 남는다(코드 `src/pane.rs`). [[cautions-low]] 242번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- 환경변수 상속(관찰): 서버를 `ORCA_PANE_KEY=fake-orca-pane-A`로 띄우고 `fake-orca-pane-B`를 가진 CLI로 탭을 만들자 그 pane에 A 값과 `ORCA_TERMINAL_HANDLE=fake-term-A`가 들어갔다. `TERM_PROGRAM`은 `herdr`로 바뀌고 iTerm·WezTerm·Kitty·tmux·Zellij 식별 변수는 지워지지만 `ORCA_*`는 남는다(코드 `src/pane.rs`). [[cautions-low]] 269번. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - (아이디어) 절차: Orca 워크트리 터미널에서 `herdr --session <워크트리 이름>`(기본 세션은 사용자당 하나라 워크트리마다 이름 있는 세션), 같은 세션을 Ghostty·폰 SSH에서 `herdr session attach <이름>`. SSH 워크트리라면 Herdr 서버는 원격에서 돈다. Orca CLI로 탭을 만들려면 `orca terminal create --worktree active --title herdr --command "herdr --session feat-login"`(도움말에만 있는 명령, 실행 안 함). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - (아이디어) 설정: Orca 탭 제목을 Orca가 정하게 `ui.window_title = ""`(문서: "Empty leaves the outer title alone"), 사내망이면 업데이트 확인 끄기, Orca 훅이 맞는 탭으로 가게 서버를 `ORCA_*` 없는 환경에서 띄우기. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - 이점(원문): Orca의 diff·브라우저·모바일은 그대로, 세션을 Orca 밖(Ghostty, 폰 SSH)에서도 열 수 있음, 에이전트끼리 `agent wait`로 조율, 한 탭에 여러 에이전트, 손으로 띄운 `claude`에 Orca 기본 전권 플래그가 붙지 않음. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
@@ -90,8 +105,8 @@ metadata:
 
 ## Security and privacy
 
-- [[cautions-medium]] 121번: `herdr integration install claude`가 `~/.claude/settings.json`에 훅과 `hooks/herdr-agent-state.sh`를 쓴다(문서, 실행 안 함). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
-- [[cautions-low]] 241~244·246·247번: Orca 안의 입력 충돌(이슈), 환경변수 상속(관찰), idle은 승인 아님(문서), herdr.dev 확인(관찰), 원격 설치(문서), launchd 작업(코드). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- [[cautions-medium]] 123번: `herdr integration install claude`가 `~/.claude/settings.json`에 훅과 `hooks/herdr-agent-state.sh`를 쓴다(문서, 실행 안 함). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+- [[cautions-low]] 268~271·273·274번: Orca 안의 입력 충돌(이슈), 환경변수 상속(관찰), idle은 승인 아님(문서), herdr.dev 확인(관찰), 원격 설치(문서), launchd 작업(코드). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 
 ## Use cases
 
@@ -105,4 +120,4 @@ metadata:
 - [[agent-orchestration]] — 작업판·오케스트레이터와 작업 공간 층 비교.
 - [[claude-code]], [[codex]] — pane에서 도는 에이전트와 통합 훅.
 - [[agent-skills]] — 에이전트에게 Herdr 사용법을 주는 스킬 파일(`herdr --skill`).
-- [[cautions-medium]], [[cautions-low]] — 121, 241~244, 246, 247번.
+- [[cautions-medium]], [[cautions-low]] — 123, 261~264, 266, 274번.

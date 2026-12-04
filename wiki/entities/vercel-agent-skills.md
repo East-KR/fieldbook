@@ -10,7 +10,13 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, 접근성, 디자인 QA, 코드 리뷰, 성능]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-vercel-agent-skills]
+  sources: [2026-12-04-vercel-agent-skills, 2026-12-04-nextjs-skills, 2026-12-04-expo-skills, 2026-12-04-react-doctor, 2026-12-04-skills-cli]
+  goals: [framework-skills, ui-design, code-review]
+  use_when: "React 코드 성능 리뷰의 기준표가 필요할 때 react-best-practices(고칠 것이 없다는 판단과 `useMemo`를 쓰지 말 이유를 냈고 `content-visibility` 지적은 측정과 맞았다). PR 전 UI 세부 점검·다듬기에 web-design-guidelines(포커스·대비·즉시 취소 지적이 headless 측정과 맞았고, 다듬기 세션은 기능을 붙이지 않았다)."
+  avoid_when: "레이아웃 넘침을 리뷰로 잡으려 할 때(실제 390px 넘침 세 건을 모두 놓침, headless 확인을 따로 붙인다), 화면 모양을 바꾸고 싶을 때(미감 지침이 없어 기준선과 비슷한 카드 화면, anthropic-skills frontend-design 쪽). (문서 기준) 토큰이 든 환경에 9개를 통째로 까는 것(vercel-cli-with-tokens가 토큰 값을 출력하게 함)."
+  install_risk: high
+  cost: "설치 2.8초·2.0MB(9개), 디자인 세션 191.8초·82,678토큰·코드 174줄(스킬 없음 287.7초·77,096토큰·282줄), UI 리뷰 214.1초·89,878토큰, React 리뷰 66.8초·68,728토큰(각 1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -24,7 +30,15 @@ metadata:
 - 가장 중요한 주의점: `vercel-cli-with-tokens`는 `printenv VERCEL_TOKEN`, `grep -i 'vercel' .env`로 토큰 값을 출력하게 하고, 이 스킬과 `deploy-to-vercel`은 `npm install -g vercel`을 실행한다. `deploy-to-vercel`은 로그인이 없으면 `npx vercel@latest deploy --temporary -y`로 공개 production 임시 배포를 한다(코드로 확인, 실행 안 함). [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - 모든 실행은 같은 모델(Claude Opus 5.5) 하위 세션 흉내로 1회씩이다. 실제 Claude Code 런타임이 아니다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 
-다른 섹션: What it is, Skills, Remote rules and pinning, How to run, Review accuracy, Design task, React review, Account-bound skills, Repo hygiene, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, Skills, Remote rules and pinning, How to run, Review accuracy, Design task, React review, Account-bound skills, Repo hygiene, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 세부 규칙 스킬이다: web-design-guidelines 리뷰의 코드로 판단할 수 있는 지적(포커스가 `BODY`로 떨어짐, 대비 1.65:1·3.32:1, 즉시 취소)은 headless 측정과 맞았고, 다듬기 세션은 `type="search"`·`tabular-nums`·`role="status"` 같은 세부를 옮기며 기능을 더하지 않았다(코드 174줄, 1회). 범위를 지킨 점은 [[anthropic-skills]] frontend-design(167줄)과 같다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
+- (판정) 렌더링 문제와 모양은 맡기지 못한다: 리뷰는 실제 390px 넘침 세 건(573·684·681)을 모두 놓치고 넘치지 않는 원본에 넘칠 것이라 했으며, 다듬기 세션도 같은 `.sr-only` 넘침(681)을 냈고 화면은 스킬 없는 기준선과 비슷한 회색 바탕·흰 카드였다(미감 지침 없음). 넘침은 브라우저를 쓸 수 있던 [[taste-skill]] 세션만 고쳤으니 headless 확인을 따로 붙이고, 모양은 frontend-design 쪽이다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
+- (판정) react-best-practices는 규칙을 그대로 밀어붙이지 않는 리뷰 기준으로 맞다: 리뷰 세션은 "지금은 고칠 성능 문제가 없다"며 `useMemo`·`useCallback`을 쓰지 말 이유를 댔고, `content-visibility`가 `<tr>`에 효과가 없다는 지적은 Chromium 153에서 맞았다(tr 0, div 2,895/3,000). 같은 규칙(`rendering-conditional-render`)을 디자인 세션은 기계적으로 적용했다(각 1회). [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
+- (판정) install_risk high(기준 1, 토큰 노출과 묻지 않는 전역 설치가 기본 설치의 모델 호출 스킬에 있음, 코드 기준·실행 안 함): README 명령 `npx skills add vercel-labs/agent-skills`로 9개를 깔면 `vercel-cli-with-tokens`가 `printenv VERCEL_TOKEN`·`grep -i 'vercel' .env`로 토큰 값을 대화 기록에 남기고([[cautions]] 25번), 이 스킬과 `deploy-to-vercel`은 CLI가 없으면 `npm install -g vercel`을 돈다([[cautions-medium]] 136번). 로그인이 없으면 묻지 않고 공개 임시 배포(135번), `writing-guidelines`는 실행마다 `main`의 규칙을 받는다(137번). 낮추는 법: `--skill web-design-guidelines --skill vercel-react-best-practices`처럼 규칙 스킬만 넣으면 고정 사본(SHA-256 기록)을 읽는 마크다운이라 low에 가깝고, skills CLI 사용 기록은 `DISABLE_TELEMETRY=1`로 끈다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
+- (판정) 비용은 기준선보다 적었다: 디자인 세션 191.8초·82,678토큰·코드 174줄로 스킬 없음(287.7초·77,096토큰·282줄, 재설치 포함)보다 짧고 [[anthropic-skills]] frontend-design(175.8초·66,827토큰·167줄)과 비슷했다. 따르기 전에 스킬 폴더를 `grep`으로 훑어 지시 주입을 확인했다(1회). [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
 
 ## What it is
 
@@ -53,7 +67,7 @@ metadata:
 
 ## How to run
 
-- `env -i PATH="$PATH" HOME=$W/home … DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx -y skills@1.9.1 add vercel-labs/agent-skills --agent claude-code --skill '*' -y < /dev/null` → 2.8초, `.claude/skills/` 9개(파일 297개, 2.0MB)와 `skills-lock.json`. 요약은 `./.agents/skills/`라고 표시하지만 실제는 `.claude/skills/`만 생긴다. `metadata.json`은 복사되지 않는다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
+- `env -i PATH="$PATH" HOME=$W/home … DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx -y skills@1.9.1 add vercel-labs/agent-skills --agent claude-code --skill '*' -y < /dev/null` → 2.8초, `.claude/skills/` 9개(파일 297개, 2.0MB)와 `skills-lock.json`. 요약은 `./.agents/skills/`라고 표시하지만 실제는 `.claude/skills/`만 생긴다. `metadata.json`은 복사되지 않는다. 이 요약 표시는 skills 1.9.1의 차이이고 1.10.1에서 고쳐졌다(was 요약 `./.agents/skills/…` 대 실제 `.claude/skills` until skills 1.10.1, per 2026-12-04-skills-cli, [[skills-cli]]). [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 - `npx -y tsx@4.20.6 src/validate.ts` → `✓ All 70 rule files are valid`. `src/build.ts --all`로 세 `AGENTS.md`를 다시 만들면 커밋된 것과 차이가 없다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - `node scripts/build-discovery-index.mjs https://example.com/skills`(0.48초) → `dist/index.json`(스키마 `https://schemas.agentskills.io/discovery/0.2.0/schema.json`)과 스킬별 `.md`/`.tar.gz`. 릴리스와 sha256이 5개 같고, 4개 `.tar.gz`는 gzip 구현 차이로 다르다(풀어 낸 tar 해시는 같음). [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 
@@ -107,7 +121,7 @@ metadata:
 - `vercel-cli-with-tokens`의 토큰 찾기 명령은 토큰 값을 도구 출력으로 내보내 대화 기록에 남긴다(코드로 확인). [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - `deploy-to-vercel`, `vercel-cli-with-tokens`는 CLI가 없으면 `npm install -g vercel`을 실행한다. `deploy-to-vercel`의 무로그인 경로는 `vercel@latest`(버전 고정 없음)로 프로젝트를 올려 공개 URL을 만든다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - `writing-guidelines`는 실행 때 변경 가능한 `main`의 지시를 받아 따른다. web-design-guidelines는 2026-11-20에 고정 사본으로 바꿨다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
-- `npx skills add`는 기본으로 skills.sh에 사용 기록을 보낸다. `DISABLE_TELEMETRY=1`·`DO_NOT_TRACK=1`로 끄고 가짜 HOME에서 설치했다([[agent-skills]]). [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
+- `npx skills add`는 기본으로 skills.sh에 사용 기록을 보낸다. `DISABLE_TELEMETRY=1`·`DO_NOT_TRACK=1`로 끄고 가짜 HOME에서 설치했다([[skills-cli]]). [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 
 ## Use cases
 
@@ -115,11 +129,14 @@ metadata:
 - 성능 리뷰 기준표: react-best-practices로 적용할 것과 하지 않을 것을 이유와 함께 받기. 해 봤다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - (아이디어) 스킬 도입 때 `main/`·WebFetch 줄을 찾아 고정 사본과 해시로 바꾸는 절차. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - (아이디어) 모양·범위는 [[anthropic-skills]] frontend-design, 세부는 web-design-guidelines, 화면 확인은 headless 시험으로 나눠 쓰기. 함께 넣은 실행은 안 했다. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
+- 층이 다른 Next.js 스킬과 나눠 쓰기: 옛 vercel-labs/next-skills README는 React 패턴에 `vercel-react-best-practices`를 쓰라고 안내했다. 그 `bundle-*` 규칙 6개(`bundle-dynamic-imports`, `bundle-barrel-imports` 등)는 코드만 보고 적용하는 정적 규칙이고, [[nextjs-skills]]의 `next-bundle-optimizer`는 `next analyze`로 재고 바꾸고 다시 재는 루프라 정적 import를 별도 모듈로 나눠야 지연 묶음이 139KB → 98KB가 된다는 것을 찾았다(1회). [source: 2026-12-04-nextjs-skills | as-of: 2026-12-04]
+- React Native: 묶음의 `vercel-react-native-skills`는 expo-router·expo-image 예시가 섞인 규칙집이지만 Expo SDK 버전별 변화·업그레이드·EAS는 다루지 않는다. Expo 앱은 [[expo-skills]] 쪽이다. [source: 2026-12-04-expo-skills | as-of: 2026-12-04]
 
 ## Related
 
-- [[agent-skills]] — skills CLI, 같은 예제·기준선 비교. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
+- [[agent-skills]] — 같은 예제·기준선 비교. 설치 CLI는 [[skills-cli]]. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - [[anthropic-skills]] — 디자인 기준선(frontend-design, 스킬 없음)과 `.sr-only` 넘침 원인. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - [[modern-web-guidance]] — 웹 플랫폼 규칙을 검색으로 꺼내 읽게 하는 다른 방식. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - [[impeccable]], [[hallmark]] — 규칙 탐지기와 렌더 린트. 넘침 같은 렌더링 문제는 화면을 여는 도구 몫. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 - [[claude-code]], [[llm-evals]], [[ai-slop]], [[design-systems]]. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
+- [[react-doctor]] — react-best-practices와 `rendering-conditional-render` 같은 이름의 규칙을 공유한다(문서 대 결정적 실행). 둘 다 정적이라 390px 넘침은 잡지 못했다. [source: 2026-12-04-react-doctor | as-of: 2026-12-04]

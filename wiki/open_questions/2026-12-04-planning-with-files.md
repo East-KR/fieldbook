@@ -1,0 +1,8 @@
+과제당 1회, 끊는 지점도 하나(로직·테스트가 생긴 뒤)만 봤다. 코드가 생기기 전(요구 정리·조사 단계)에 끊으면 계획 파일 없는 세션이 요청을 복원하지 못할 것으로 보이지만 재지 않았다. 여러 끊는 지점과 반복 실행이 필요하다. [source: 2026-12-04-planning-with-files]
+실제 Claude Code 런타임이 아니라 하위 세션 흉내였다. 세션 도중 훅(PreToolUse 계획 재주입, PostToolUse "progress.md를 고쳐라", Stop)이 1차 세션의 계획 갱신 빈도(31번 중 3번)를 바꾸는지 보려면 플러그인을 켠 실제 세션이 필요하다. [source: 2026-12-04-planning-with-files]
+autonomous·gated 모드, attestation, Stop 게이트의 실제 차단, /plan-goal·/plan-loop는 돌리지 않았다. 플러그인 설치가 필요하다. [source: 2026-12-04-planning-with-files]
+스킬 경로(npx skills add)에서 모델이 "이어서 해 줘"만 보고 스킬을 스스로 부르는지(SessionStart 없음)는 재지 않았다. 2차 A에는 플러그인 훅 출력을 붙였다. [source: 2026-12-04-planning-with-files]
+Codex·Cursor·OpenCode 등 다른 에이전트로 같은 계획을 넘겨 이어 받기는 문서로만 봤다. [source: 2026-12-04-planning-with-files]
+자동 압축이 실제로 일어나는 긴 세션에서 PreCompact·SessionStart(compact) 복구는 보지 않았다. [source: 2026-12-04-planning-with-files]
+README의 훅 한 번 289ms와 이 맥의 33~69ms 차이가 운영체제(Windows 측정)·계획 크기·캐시 때문인지 확인하지 않았다. [source: 2026-12-04-planning-with-files]
+번역판(zh·de 등)을 실제 세션에 넣어 보지 않았다. 한국어판이 없을 때 한국어 요청이 영어 템플릿 품질에 주는 영향도 재지 않았다. [source: 2026-12-04-planning-with-files]

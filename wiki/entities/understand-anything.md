@@ -11,6 +11,12 @@ metadata:
   status: partly-tried
   last_verified: 2026-12-01
   sources: [2026-12-01-understand-anything, 2026-12-01-pipelock, 2026-12-01-floorplan, 2026-12-01-legacy-modernization-agents]
+  goals: [code-understanding]
+  use_when: "코드베이스를 함수 단위로 익히는 그래프·가이드 투어·줄 범위 코드 해설이 필요할 때. 7파일 레거시 샘플에서 레이어 3·투어 6단계·해설 29구간이 나왔고 투어가 정적 HTML과 JSP 뷰의 중복을 짚었다(1회). (문서 기준) `.ua/`를 커밋하면 팀원은 LLM 없이 뷰어로 본다(뷰어 실행까지는 해 봄)."
+  avoid_when: "작은 저장소나 큰 그림만 볼 때(지침 184,472바이트로 소스의 10배, floorplan은 3분의 1), 관계를 결정적으로 믿어야 하는 레거시 화면(import 0이라 엣지 15개 전부 LLM 판단), 네임스페이스 패턴 코드에서 증분 갱신에 기댈 때(`Util.x = function` 추가를 SKIP). 대시보드 시맨틱 검색은 퍼지 검색과 같았다."
+  install_risk: medium
+  cost: "7파일 샘플 Phase 0~7 약 4분 46초, 읽은 지침 184,472바이트(소스 17,418바이트의 10배 이상), LLM 몫 출력 35,192바이트, 클론 설치 621MB + 폴더 밖 pnpm 저장소 535MB(1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -28,7 +34,15 @@ metadata:
 - README 끝의 숨은 HTML 주석(에이전트에게 보내는 요청)과 같은 종류를 [[pipelock]] 글이 시험했다: 웹으로 받으면 숨긴 `display:none` 상자의 "Ignore all previous instructions"는 응답 검사가 잡고 `/fetch`는 숨긴 요소를 빼고 주지만, 돌려 쓴 지시와 디스크에 클론한 저장소는 못 본다([[prompt-injection]]). [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 - 반대 설계: [[legacy-modernization-agents]](COBOL)는 그래프 간선을 파서·정규식 스캐너가 `file:line` 근거와 함께 만들고 모델은 해설만 한다(코드로만). [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
 
-다른 섹션: What it is, How to run, Pipeline, Observed results, Cost, Dashboard and viewer, Search, Incremental updates, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Pipeline, Observed results, Cost, Dashboard and viewer, Search, Incremental updates, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 함수 단위 코드 학습과 공유용 그래프에 맞다: 결정적 스크립트(tree-sitter 추출, 배치, 검증, 증분 지문)와 LLM 서브에이전트(요약, 레이어, 투어, 줄 범위 해설)를 나눠 7파일 샘플에서 검증 `issues: []`인 그래프를 만들었고, 뷰어는 127.0.0.1·일회용 토큰으로 떴다(1회, 서브에이전트 병렬은 재현 안 함). [source: 2026-12-01-understand-anything | as-of: 2026-12-01]
+- (판정) 레거시 정적 화면에서는 결정적 부분이 거의 못 봐서(import 0, `util.js` 함수 0, JSP·HTML·CSS 파서 없음) 관계 엣지 15개가 전부 LLM 판단이었다. 이관 판단에 쓰려면 사람이 표본을 검토해야 하고, 간선을 파서가 근거와 함께 만드는 [[legacy-modernization-agents]]와 반대다. [source: 2026-12-01-understand-anything | as-of: 2026-12-01] [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
+- (판정) 같은 샘플의 [[floorplan]]과 비교: 스크립트가 찾은 파일 사이 연결은 둘 다 0, 읽은 지침 184,472 대 58,551바이트, 에이전트가 쓴 결과 35,192 대 10,229바이트, 설치 512 패키지 대 의존성 0이었다. 큰 그림은 Floorplan, 함수 노드·코드 해설이 필요할 때만 이쪽이다([[code-understanding]])(1회). [source: 2026-12-01-floorplan | as-of: 2026-12-01]
+- (판정) 한계: 대시보드 "시맨틱" 검색은 퍼지 검색과 결과·점수가 같았고 문장 질의 1위가 실제 로딩 코드가 아니었다. 증분 판단은 `Util.formatAmount = function` 추가를 SKIP으로 넘겨 `--auto-update`만 믿으면 그래프가 낡는다. [source: 2026-12-01-understand-anything | as-of: 2026-12-01]
+- (판정) install_risk medium: 기준 2. 플러그인 기본 경로는 결과를 프로젝트 `.ua/`에 쓰지만, 사람이 부르는 `/understand-dashboard` 빠른 경로가 확인 없이 `npx --yes`로 GitHub 최신 릴리스 tarball을 실행하고([[cautions-medium]] 84번), README 원라인 설치는 `curl | bash`로 `~/.understand-anything/repo`에 클론해 여러 에이전트 스킬 폴더에 링크한다(107번, 실행 안 함). 켜야 생기는 `--auto-update` 훅은 커밋마다 확인 없이 갱신을 지시한다(40번). 클론 빌드는 621MB와 폴더 밖 pnpm 저장소 535MB를 남겼다([[cautions-low]] 251번). README 숨은 HTML 주석(41번)과 대시보드 Google Fonts 요청(193번)도 있다. 낮추는 법: 클론에서 뷰어를 빌드해 `node packages/viewer/bin/viewer.mjs`로 띄우고, `--auto-update`는 켜지 않으며, `/understand src/frontend`처럼 범위를 좁힌다(241번). [source: 2026-12-01-understand-anything | as-of: 2026-12-01]
 
 ## What it is
 

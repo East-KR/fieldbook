@@ -11,6 +11,12 @@ metadata:
   status: tried
   last_verified: 2026-12-01
   sources: [2026-12-01-fast-anything, 2026-12-01-truss, 2026-12-02-skills-over-mcp]
+  goals: [dev-workflow]
+  use_when: "Node·TypeScript 스크립트에서 순수 함수 하나가 실행 시간 대부분을 쓰고, 에이전트가 쓴 Rust 포트를 녹화한 실제 호출과 엣지 케이스로 대조해 같을 때만 바꿔 끼우고 싶을 때. as-is/to-be 스냅숏 비교 스크립트가 1.78s → 222ms(8.1배)였고 verify가 빈 입력 버그(27/460)를 잡았다(1회)."
+  avoid_when: "브라우저 코드(Node 네이티브 애드온이라 `process is not defined`), DOM·I/O 코드나 호출당 가벼운 함수, JS 알고리즘부터 고칠 여지가 있을 때(같은 요령을 JS로만 적용해도 6배였고 Rust 몫은 약 1.3배), 팀·CI에 Rust 툴체인을 둘 수 없을 때."
+  install_risk: medium
+  cost: "npm 설치 1.4초(바이너리 2.8MB), 포트 하나에 .fast/ 192MB, 첫 cargo check 6.3초(크레이트 26MB), verify 6.4~7.4초, 앱 1.78s → 222ms(JS만 고치면 0.30s)(1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -25,7 +31,14 @@ metadata:
 - 브라우저에서는 쓸 수 없다. 포트는 `target-cpu=native` Node 네이티브 애드온이고, enable된 모듈은 headless Chromium에서 `process is not defined`로 실행되지 않았다. [source: 2026-12-01-fast-anything | as-of: 2026-12-01]
 - 가장 중요한 주의점: `go --agent claude`/`--agent codex`는 에이전트 CLI를 `acceptEdits`/`--full-auto`로 띄우고, TASK.md(실제 인자 값 일부)가 모델 제공자로 간다. `recordings.jsonl`에는 실제 인자가 통째로 남는다. [source: 2026-12-01-fast-anything | as-of: 2026-12-01]
 - (아이디어, 2026-12-02) 스킬을 Skills over MCP로 옮기면 지침(`fast_scan` 실행 안내)과 명령 실행 통로(`fast_scan`)가 같은 서버가 된다. 서버 스킬이 시키는 Bash는 Claude Code 평소 권한 규칙을 따르므로 `fast_scan` 호출 승인을 유지한다. [[skills-over-mcp]] [source: 2026-12-02-skills-over-mcp | as-of: 2026-12-02]
-- 다른 섹션: What it is, How to run, Node backend, Verify, Observed results, JS vs Rust, MCP server, Plugins and skill, Limits and gotchas, Security and privacy, Use cases, Related. [source: 2026-12-01-fast-anything | as-of: 2026-12-01]
+- 다른 섹션: Verdict, What it is, How to run, Node backend, Verify, Observed results, JS vs Rust, MCP server, Plugins and skill, Limits and gotchas, Security and privacy, Use cases, Related. [source: 2026-12-01-fast-anything | as-of: 2026-12-01]
+
+## Verdict
+
+- (판정) 에이전트가 쓴 성능 포트를 검증하는 장치로 쓸 만하다: `scan`이 실행 시간의 92.2%를 쓰는 함수를 짚었고, verify는 460개 케이스(녹화 128 + 숨김 32 + 엣지 100 + 변형 200)로 `.lines()`를 쓴 1차 포트의 빈 입력 불일치(27/460)를 잡았다. 앱이 실제로 넘긴 160개에는 빈 문자열이 없어 녹화만으로는 놓쳤을 버그다(1회). [source: 2026-12-01-fast-anything | as-of: 2026-12-01]
+- (판정) 배수는 항상 원래 JS 대비라 JS부터 고친다: 같은 줄 번호 요령을 JS에만 적용해도 1.80s → 0.30s(6배)였고 Rust 포트는 0.23s로 Rust만의 몫은 약 1.3배였다. `disable` 뒤 원본 파일은 바이트 단위로 복원됐다(1회). [source: 2026-12-01-fast-anything | as-of: 2026-12-01]
+- (판정) 쓰지 말 곳: 브라우저 코드(enable된 모듈이 `process is not defined`로 통째로 실패), 엔트리 스크립트의 함수, I/O·DOM 코드. 애드온은 `target-cpu=native`라 머신마다 다시 빌드하고, 로드 실패는 `catch {}`로 조용히 원본으로 돈다([[cautions-low]] 264번). [[legacy-modernization]]의 비교 스크립트 가속처럼 Node 검증 스크립트에 맞다. [source: 2026-12-01-fast-anything | as-of: 2026-12-01]
+- (판정) install_risk medium: 기준 2(켜야 생기는 모드와 큰 디스크). 기본 흐름은 작업 폴더에서 끝나지만(설치 스크립트 없음, 가짜 HOME 비어 있음, 네트워크 포트 없음), `go --agent`를 줄 때 에이전트 CLI를 `acceptEdits`·`--full-auto`로 띄우고 실제 인자 일부가 든 TASK.md를 모델 제공자로 넘긴다(소스 기준, [[cautions-medium]] 34번). MCP `fast_scan`은 받은 명령을 그대로 실행하고(49번), `recordings.jsonl`에 실제 인자가 통째로 남으며 TASK.md는 커밋될 수 있다(77번). 포트 하나에 `.fast/` 192MB, 크레이트는 기본 `~/.cargo`에 받고([[cautions-low]] 245번), `doctor`는 PATH의 `claude`·`codex` `--version`을 실행한다(215번). 낮추는 법: 합성 워크로드로 `port`, `--agent` 없이 TASK.md를 확인한 뒤 넘기기, `CARGO_HOME`을 작업 폴더로, MCP는 호출마다 승인. [source: 2026-12-01-fast-anything | as-of: 2026-12-01]
 
 ## What it is
 

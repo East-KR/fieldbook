@@ -11,6 +11,12 @@ metadata:
   status: partly-tried
   last_verified: 2026-12-04
   sources: [2026-12-01-modern-web-guidance-src, 2026-12-01-ponytail, 2026-12-01-knowledge-work-plugins, 2026-12-04-addyosmani-agent-skills, 2026-12-04-vercel-agent-skills, 2026-12-04-shadcn-skills]
+  goals: [legacy-modernization, framework-skills, code-review]
+  use_when: "레거시 HTML·JS·CSS를 옮기기 전에 네이티브 대체 후보를 파일·줄 단위로 뽑거나(`legacy-scan`, 5개 파일 27건 0.6초) 에이전트가 만든 to-be 코드를 PR 전에 점검할 때(한글 IME `isComposing` 누락을 잡음, 1회). (문서 기준) 에이전트가 HTML·CSS·JS를 짜기 전에 `search` → `retrieve`로 최신 패턴과 Baseline 지원을 읽게 할 때."
+  avoid_when: "JSP·ERB 같은 서버 템플릿 화면(0건), 0건을 문제 없음으로 읽으려 할 때(XHR·`var`·jQuery·div 모달은 규칙이 없어 놓침), 한국어 질의(`[]`만 돌아옴). `DISABLE_TELEMETRY=1`을 걸지 못하는 회사 코드."
+  install_risk: medium
+  cost: "npx 첫 실행에 17MB 받기(수 초), `search` 0.4초 안팎, `legacy-scan` 파일 5개 0.6초, 프로젝트 스킬 설치 2.5MB(1회)."
+  evidence: one-run
 ---
 
 ## Current picture
@@ -27,7 +33,16 @@ metadata:
 - 결과가 있어도 종료 코드는 0이라 CI 차단에는 별도 스크립트가 필요하다. [source: 2026-12-01-modern-web-guidance-src | as-of: 2026-12-01]
 - 다른 글: [[ponytail]] 비교의 두 세션(규칙 있음·없음) 모두 dialog 가이드가 권하는 네이티브 `<dialog>`를 골랐고 가이드가 하지 말라는 포커스 트랩·Esc 핸들러는 쓰지 않았다. 무엇을 쓸지는 Ponytail, 어떻게 쓸지는 이 가이드라는 조합 후보다. [source: 2026-12-01-ponytail | as-of: 2026-12-01]
 
-다른 섹션: What it is, How to run, Guide structure, Search quality, legacy-scan coverage, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+다른 섹션: Verdict, What it is, How to run, Guide structure, Search quality, legacy-scan coverage, Observed results, Limits and gotchas, Security and privacy, Use cases, Related.
+
+## Verdict
+
+- (판정) 레거시 화면 이관에서 네이티브로 바꿀 곳 목록을 뽑는 데 맞다: 2015년식 샘플 5개 파일에서 27건(가이드 19개)을 0.6초에 찾았고, `--json`에 `keepWhen`/`dropWhen`과 바로 칠 `retrieveCommand`가 붙어 에이전트가 거르고 고치기 좋다(1회). [source: 2026-12-01-modern-web-guidance-src | as-of: 2026-12-01]
+- (판정) 결과는 후보일 뿐이다: 규칙이 가이드 38개(약 20%)의 52개뿐이라 XHR·`var`·jQuery·div 모달·Esc 핸들러를 놓쳤고, JSP는 같은 마크업도 0건이며, 결과가 있어도 종료 코드 0이다. ESLint·stylelint와 브라우저 확인을 같이 쓴다. [source: 2026-12-01-modern-web-guidance-src | as-of: 2026-12-01]
+- (판정) 에이전트 출력 점검에도 쓸 만하다: 에이전트 출력을 흉내 낸 React 샘플에서 한글 입력을 깨는 `isComposing` 누락을 `ime-safe-enter-submit`로 잡았다(1회). 에이전트가 스스로 `search` → `retrieve`를 돌려 처음부터 최신 패턴으로 짜는지는 계정이 없어 확인하지 못했고, 레포 자체 평가(통과율 49~56% → 85~97%)도 직접 검증하지 않았다(문서 기준). [source: 2026-12-01-modern-web-guidance-src | as-of: 2026-12-01]
+- (판정) 다른 스킬과 겹쳐 쓸 자리: [[ponytail]] 비교의 두 세션은 이 가이드가 권하는 네이티브 `<dialog>`를 골랐고, [[addyosmani-agent-skills]] 예시의 `<dialog open>`은 headless에서 모달이 아니었다. 무엇을 넣을지는 그 스킬들, 네이티브 기능을 어떻게 쓸지는 이 가이드를 기준으로 삼는다(추정, 같은 실험대에서 이 도구를 돌리지는 않음). [[vercel-agent-skills]] web-design-guidelines가 10KB 체크리스트를 통째로 읽는 것과 달리 이 도구는 검색으로 필요한 가이드만 꺼낸다(`retrieve dialog` 13KB). [source: 2026-12-01-modern-web-guidance-src | as-of: 2026-12-01] [source: 2026-12-01-ponytail | as-of: 2026-12-01] [source: 2026-12-04-addyosmani-agent-skills | as-of: 2026-12-04] [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
+- (판정) install_risk medium: 기본으로 켜진 사용 기록 전송이 근거다. 검색어·꺼낸 가이드 ID·에이전트 이름을 Google로 보내고([[cautions-medium]] 89번, cautions는 이를 사용 기록으로 분류), 검색어가 작업에서 나온 질의라 high와의 경계에 있다. 스킬로 깔면 에이전트가 묻지 않고 검색을 부르니 사내 코드에서는 `DISABLE_TELEMETRY=1`부터 건다(npm 1.0.3에서 끄는 길은 이것뿐이고 README의 `--telemetry=false`와 `.mwgrc` 설정은 배포 코드에 없다). `install`은 기본으로 사용 기록을 보내는 skills CLI로 GitHub에서 받고([[cautions-medium]] 94번) 스킬은 전체 에이전트 권한으로 돈다(86번). 권장 실행이 `npx -y modern-web-guidance@latest`라 실행 때 최신판을 받는다. 그 밖에 [[cautions-low]] 233번(`$TMPDIR` 임시 파일), 254번(npx 캐시 17MB), 265번(렌더링 때 `<dialog>` 태그). [source: 2026-12-01-modern-web-guidance-src | as-of: 2026-12-01]
+- (판정) `set-baseline 2023`으로 팀 지원 기준을 `.mwgrc`에 적으면 `retrieve`가 대체 코드를 빼라는 안내를 붙였다(1회, [[baseline]]). `--help`에 없는 명령이라 팀 문서에 적어 둔다. [source: 2026-12-01-modern-web-guidance-src | as-of: 2026-12-01]
 
 ## What it is
 

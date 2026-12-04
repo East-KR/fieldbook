@@ -8,7 +8,7 @@ metadata:
   repo: "alibaba/page-agent"
   tags: ["AI×FE", "웹 에이전트", "레거시 현대화", "E2E 테스트"]
   reading_minutes: 25
-  byline: "2026년 12월 1일 읽는 데 25분 github.com/alibaba/page-agent npm 1.12.4 · 클론 d8dd334"
+  byline: "github.com/alibaba/page-agent 읽는 데 25분 npm 1.12.4 · 클론 d8dd334"
   human_page: "../../site/2026-12-01-page-agent.html"
 ---
 

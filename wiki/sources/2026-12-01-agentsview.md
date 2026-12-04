@@ -8,7 +8,7 @@ metadata:
   repo: "kenn-io/agentsview"
   tags: ["AI", "세션 분석", "토큰 비용", "Claude Code", "Codex"]
   reading_minutes: 28
-  byline: "2026년 12월 1일 읽는 데 28분 github.com/kenn-io/agentsview v0.49.1 (71c4134)"
+  byline: "github.com/kenn-io/agentsview 읽는 데 28분 v0.49.1 (71c4134)"
   human_page: "../../site/2026-12-01-agentsview.html"
 ---
 
