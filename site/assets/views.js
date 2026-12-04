@@ -20,6 +20,15 @@
     document.head.appendChild(s);
   }
 
+  // 글 찾기 버튼(assets/finder.js)을 불러온다
+  if (!document.querySelector('script[data-fb-find]')) {
+    const s = document.createElement("script");
+    s.src = "assets/finder.js";
+    s.defer = true;
+    s.dataset.fbFind = "1";
+    document.head.appendChild(s);
+  }
+
   // ── 그림 크게 보기 ──
   let box;
   function zoom(img) {
