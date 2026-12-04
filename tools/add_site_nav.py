@@ -1,7 +1,7 @@
 """Add the site menu (MCP 연결, 주제 요청) and the request popup script to Fieldbook posts.
 
 python3 -I tools/add_site_nav.py [site/<post>.html ...]   (default: every dated post in site/ and tools/template.html)
-Idempotent. The popup and menu styles live in site/assets/request.js.
+Also adds the favicon links and the logo mark in the nav. Idempotent. The popup and menu styles live in site/assets/request.js.
 """
 import pathlib, sys
 
@@ -10,11 +10,18 @@ OLD = '<nav class="nav"><a href="index.html">← Fieldbook</a></nav>'
 NEW = ('<nav class="nav fb-nav"><a href="index.html">← Fieldbook</a><span class="fb-navlinks">'
        '<a href="connect.html">MCP 연결</a><button type="button" data-fb-request>주제 요청</button></span></nav>')
 SCRIPT = '<script src="assets/request.js" defer></script>\n</body>'
+ICON = ('<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">\n'
+        '<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">')
+MARK = '<img class="fb-logo" src="assets/logo.svg" alt="" width="22" height="22">'
 
 
 def fix(s):
     if OLD in s:
         s = s.replace(OLD, NEW)
+    if 'rel="icon"' not in s and "</head>" in s:
+        s = s.replace("</head>", ICON + "\n</head>", 1)
+    if "fb-logo" not in s:
+        s = s.replace('<a href="index.html">← Fieldbook</a>', '<a href="index.html" class="fb-home">' + MARK + 'Fieldbook</a>', 1)
     if 'src="assets/request.js"' not in s and "</body>" in s:
         i = s.rindex("</body>")
         s = s[:i] + SCRIPT + s[i + len("</body>"):]

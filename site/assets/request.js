@@ -10,6 +10,9 @@
   const KINDS = ["오픈소스 레포", "MCP 서버", "에이전트 스킬", "개념·아키텍처", "기타"];
 
   const css = `
+.fb-logo{vertical-align:-5px;margin-right:8px;border-radius:22%}
+.fb-home{display:inline-flex;align-items:center;font-weight:700;color:#1d1d1f!important}
+.fb-home .fb-logo{margin-right:7px;vertical-align:0}
 .fb-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .fb-navlinks{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .fb-navlinks a,.fb-navlinks button{font:inherit;font-size:14px;font-weight:600;color:#4a4a4f;text-decoration:none;background:none;border:1px solid transparent;border-radius:999px;padding:6px 12px;cursor:pointer;line-height:1.4}
