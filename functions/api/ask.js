@@ -173,7 +173,7 @@ async function addUsage(env, day, u) {
   try {
     const key = `askuse:${day}`;
     const cur = JSON.parse((await env.REQUESTS.get(key)) || "{}");
-    for (const k of ["n", "in", "out", "cache_read", "cache_write"]) cur[k] = (cur[k] || 0) + (u[k] || 0);
+    for (const k of ["n", "in", "out", "cache_read", "cache_write", "cache_write_1h"]) cur[k] = (cur[k] || 0) + (u[k] || 0);
     await env.REQUESTS.put(key, JSON.stringify(cur), { expirationTtl: 60 * 86400 });
   } catch {}
 }
@@ -263,10 +263,12 @@ export async function onRequestPost({ request, env }) {
         thinking: { type: "disabled" },
         output_config: structured ? { effort: "low", format: { type: "json_schema", schema: SCHEMA } } : { effort: "low" },
         // 글 전문은 글마다 같으니 캐시한다(같은 글에 질문이 이어지면 입력 비용과 시간이 준다).
-        // 규칙과 글 목록은 모든 글에서 같고, 그 뒤 글 전문은 글마다 같다. 두 군데에 캐시 지점을 둔다.
+        // 프롬프트 캐싱: 접두사가 같아야 적중하므로 가장 안 바뀌는 것부터 둔다.
+        // 1) 글 목록은 모든 질문(글 하나·전체 글)에서 같다 → 맨 앞, 1시간 캐시(방문이 뜸해도 적중하게. 1시간 항목은 5분 항목보다 앞에 와야 한다).
+        // 2) 규칙은 질문 종류에 따라 다르다 → 그 뒤. 3) 글 전문은 글마다 같다 → 5분 캐시(이어지는 질문용).
         system: [
+          { type: "text", text: `<posts>\n${POST_LIST}\n</posts>`, cache_control: { type: "ephemeral", ttl: "1h" } },
           { type: "text", text: (site ? SITE_RULES : BASE_RULES) + (structured ? UI_RULES + (site ? SITE_UI_NOTE : "") : PLAIN_RULES) },
-          { type: "text", text: `<posts>\n${POST_LIST}\n</posts>`, cache_control: { type: "ephemeral" } },
           { type: "text", text: context, ...(site ? {} : { cache_control: { type: "ephemeral" } }) },
         ],
         messages: [...history, { role: "user", content: question }],
@@ -304,7 +306,7 @@ export async function onRequestPost({ request, env }) {
       send({ start: true, mode: structured ? "json" : "plain", pass, note: detail || undefined });
       const scan = makeUiScanner();
       let buf = "", raw = "", stop = "", surface = false, count = 0;
-      const use = { n: 1, in: 0, out: 0, cache_read: 0, cache_write: 0 };
+      const use = { n: 1, in: 0, out: 0, cache_read: 0, cache_write: 0, cache_write_1h: 0 };
       try {
         const reader = res.body.getReader();
         for (;;) {
@@ -332,7 +334,7 @@ export async function onRequestPost({ request, env }) {
               send({ d: ev.delta.text });
             } else if (ev.type === "message_start") {
               const u = ev.message?.usage || {};
-              use.in = u.input_tokens || 0; use.cache_read = u.cache_read_input_tokens || 0; use.cache_write = u.cache_creation_input_tokens || 0;
+              use.in = u.input_tokens || 0; use.cache_read = u.cache_read_input_tokens || 0; use.cache_write = u.cache_creation_input_tokens || 0; use.cache_write_1h = u.cache_creation?.ephemeral_1h_input_tokens || 0;
             } else if (ev.type === "message_delta") {
               if (ev.usage?.output_tokens) use.out = ev.usage.output_tokens;
               if (ev.delta?.stop_reason) stop = ev.delta.stop_reason;
