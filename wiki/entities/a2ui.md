@@ -9,7 +9,7 @@ metadata:
   license: Apache-2.0
   tags: [AI×FE, 에이전트 UI, A2A, React, Lit]
   status: partly-tried
-  last_verified: 2026-12-01
+  last_verified: 2026-12-05
   sources: [2026-12-01-a2ui, 2026-12-01-qmd, 2026-12-05-json-render]
 ---
 
@@ -48,7 +48,7 @@ metadata:
 - v1.0 메시지는 `{"version": "1.0", "updateComponents": {"surfaceId": ..., "components": [...]}}` 모양이다. [source: 2026-12-01-a2ui | as-of: 2026-12-01]
 - 컴포넌트 예: `Column`, `Row`, `Text`(`variant`: caption, body; markdown), `Card`, `List`, `TextField`, `DateTimeInput`(`enableDate`, `enableTime`), `Button`(`variant: primary`). [source: 2026-12-01-a2ui | as-of: 2026-12-01]
 - `Column`/`Row`는 `weight`, `align` 속성을 쓴다. [source: 2026-12-01-a2ui | as-of: 2026-12-01]
-- 메시지는 카탈로그 스키마로 검증된다는 것이 README의 설명이다. 카탈로그에 없는 컴포넌트를 보냈을 때의 동작은 시험하지 않았다. [source: 2026-12-01-a2ui | as-of: 2026-12-01]
+- 메시지는 카탈로그 스키마로 검증된다는 것이 README의 설명이다. was 카탈로그에 없는 컴포넌트 미시험 until 2026-12-05, per json-render 보강; 아래 비교에서 기본 설정 허용·strict 거절을 확인했다. [source: 2026-12-05-json-render | as-of: 2026-12-05]
 - 렌더러가 보내는 요청 메타데이터에 `a2uiRendererCapabilities`로 `supportedCatalogIds`를 실어 어떤 카탈로그를 지원하는지 알린다. 기본 카탈로그 id는 `https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json`이다. [source: 2026-12-01-a2ui | as-of: 2026-12-01]
 - v0.8 형식은 `beginRendering`, `surfaceUpdate`를 쓰며 deprecated다. v1.0과 메시지 이름이 다르다. [source: 2026-12-01-a2ui | as-of: 2026-12-01]
 
@@ -151,7 +151,7 @@ metadata:
 - 중간: `.yarnrc.yml`의 `@a2ui` 스코프는 인증이 필요한 Google Artifact Registry를 가리킨다. 레포 안에서는 워크스페이스 링크로 토큰 없이 설치됐지만, 레포 밖에서 패키지를 받을 때는 확인이 필요하다. [source: 2026-12-01-a2ui | as-of: 2026-12-01]
 - 낮음: Composer를 띄우면 CopilotKit 런타임 익명 텔레메트리가 켜져 있다는 로그가 찍힌다. `COPILOTKIT_TELEMETRY_DISABLED=true`로 끈다. Next.js는 `NEXT_TELEMETRY_DISABLED=1`로 껐다. [source: 2026-12-01-a2ui | as-of: 2026-12-01]
 - 낮음: 폴더 밖에 `~/.cache/node/corepack/v1/yarn` 2.9MB와 빈 `~/Library/Preferences/nextjs-nodejs`도 남는다. [source: 2026-12-01-a2ui | as-of: 2026-12-01]
-- 확인 못 함: 카탈로그에 없는 컴포넌트를 보냈을 때의 거부 동작과 허용 부모·자식 제한의 오류 케이스는 직접 시험하지 않았다. [source: 2026-12-01-a2ui | as-of: 2026-12-01]
+- 허용 부모·자식 제한의 오류 케이스는 직접 시험하지 않았다. 미등록 컴포넌트 거부는 was 미시험 until 2026-12-05, per 아래 json-render 비교. 기본 설정만으로 unknown 거부를 가정하지 않는다. [source: 2026-12-05-json-render | as-of: 2026-12-05]
 
 ## Use cases
 
@@ -176,4 +176,8 @@ metadata:
 
 ## json-render comparison
 
-- [[json-render]]의 고정 답변 React·SpecStream 실험과 기존 A2UI 실행 기록을 구조로 비교했다. A2UI를 같은 입력으로 다시 실행하지 않았고 성능 우열을 판단하지 않았다. [source: 2026-12-05-json-render | as-of: 2026-12-05]
+- [[json-render]]와 같은 의미의 고정 답변을 공식 React/web_core 0.16.1 basicCatalog에 다섯 단계로 실제 재생했다. 기존 780bb6f 빌드를 재사용했고 프로토콜1.0, 모델 호출0회였다. was 기존 기록의 구조 비교 only until 이번 보강, per 2026-12-05-json-render. [source: 2026-12-05-json-render | as-of: 2026-12-05]
+- 첫 카드·제목은 양쪽 논리 단계2, 본문 변경은 단계4였고 TextField `@path:/note`의 실제 입력이 data model과 echo에 반영됐다. 다른 payload 수를 같은 의미의 UI 상태로 묶었으며 속도·토큰 비교가 아니다. [source: 2026-12-05-json-render | as-of: 2026-12-05]
+- 기본 MessageProcessor는 literal `Text.text:42`를 `Validation failed`로 거절하지만 unknown `Script`는 받아 빈 화면이었다. `validationConfig:{allowUnknownElements:false}`를 명시하면 unknown을 `Unknown component type`으로 거절했다. [source: 2026-12-05-json-render | as-of: 2026-12-05]
+- 정상 Text를 경로에 연결한 뒤 data model 값만42로 바꾸면42가 표시됐다. 리터럴 스키마와 상태 값 검사는 다른 경계다. createSurface 전 updateComponents는 `Surface not found for message: fieldbook-answer`였다. [source: 2026-12-05-json-render | as-of: 2026-12-05]
+- Markdown renderer 미설정 경고가 있었고 평문만 확인했다. HTTP(S) 차단 중 요청 시도0건·uncaught page error0건이었다. 메시지는 파싱된 객체로 주어 전송 청크 조립·재연결·모바일은 비교하지 않았다. [source: 2026-12-05-json-render | as-of: 2026-12-05]

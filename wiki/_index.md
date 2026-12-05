@@ -43,7 +43,7 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 
 ## 도구
 
-- [[json-render]] — 고정 답변의 React·SpecStream 5패치, 카탈로그 검증과 개별 props 검사의 차이.
+- [[json-render]] — 같은 고정 답변을 A2UI와 실제 재생한 첫 표시·상태·폼 비교, 전체·개별 props·strict·바인딩 검증 경계.
 - [[anydoc]] — 같은 합성 Office 파일로 MarkItDown과 표·읽기 순서·시트 구조 비교.
 
 - [[a2ui]] — 에이전트가 JSON으로 보낸 컴포넌트 목록을 앱이 등록한 카탈로그로만 그리는 프로토콜·렌더러로, 키 없이 React·Lit 렌더와 A2A 3턴을 돌려 봤다.

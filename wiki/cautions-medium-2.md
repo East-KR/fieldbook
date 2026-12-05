@@ -112,5 +112,5 @@ description: 위키 주의점 순위의 medium 등급 둘째 파일(133~234번 �
 
 ## medium
 
-490. [[json-render]] — 공개 core·react 0.23.2에서 Text.text=42가 catalog.validate를 통과했다. Text의 개별 props.safeParse는 거부했으므로 타입 목록 제한과 속성 검증, 액션 권한을 분리한다. [source: 2026-12-05-json-render | as-of: 2026-12-05]
+490. [[json-render]] — 공개 core·react 0.23.2에서 Text.text=42가 catalog.validate를 통과하고 개별 props.safeParse는 거부했다. [[a2ui]] 0.16.1 기본 설정은 literal 숫자 Text를 거부하지만 미등록 Script를 허용하고 strict allowUnknownElements:false는 거부했다. 바인딩된 값42는 둘 다 표시됐다. 타입 목록·속성·해석된 데이터·액션 권한을 분리한다. [source: 2026-12-05-json-render | as-of: 2026-12-05]
 491. [[anydoc]] — (문서·코드 기준) ocr="hosted"는 스캔 문서 전체를 Firecrawl Parse로 보내고 환경변수 키를 읽을 수 있다. 기본 reject와 외부 전송 경로를 구분한다. 이번에는 env -i·가짜 HOME의 로컬 Office 변환만 실행했다. [source: 2026-12-05-anydoc | as-of: 2026-12-05]

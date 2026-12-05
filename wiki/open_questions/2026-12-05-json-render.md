@@ -1,4 +1,6 @@
 실제 모델의 catalog 준수율과 첫 응답 지연은 시험하지 않았다. 고정 답변만 사용했다. [source: 2026-12-05-json-render]
-A2UI와 같은 입력·모델의 성능 비교는 하지 않았다. 기존 기록의 구조 비교만 했다. [source: 2026-12-05-json-render]
+A2UI와 같은 의미의 고정 UI는 실제 비교했지만 같은 모델·같은 바이트·성능 비교는 하지 않았다. was 구조 비교 only until 이번 보강, per 2026-12-05-json-render. [source: 2026-12-05-json-render]
 공개 패키지 다음 버전에서 숫자 text의 카탈로그 검사가 달라지는지 확인해야 한다. [source: 2026-12-05-json-render]
 액션 권한, 접근성, 연결 중단과 입력 크기·깊이 제한은 시험하지 않았다. [source: 2026-12-05-json-render]
+바인딩 값의 도메인 검증, 사용자 오류 안내·재시도·SSE 재연결과 A2UI 모바일 렌더러 간 동일성은 미검증이다. [source: 2026-12-05-json-render]
+새 환경에서 A2UI 레포 밖 독립 npm 설치가 인증 없이 되는지는 확인하지 않았다. 기존 workspace와 빌드를 재사용했다. [source: 2026-12-05-json-render]
