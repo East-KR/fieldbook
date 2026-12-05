@@ -219,3 +219,5 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[agent-desktop]] — OS 접근성 CLI 1.4.0의 세 합성 AppKit 조건과 직접 AX 읽기를 대조했다. 창은 찾지만 정상 요소·클릭은 실패해 추천 보류, 재현 소스 공개(partly-tried).
 
 - [[skillopt]] — Sleep mock의 채택/재생과 qwen3:8b 실제 편집 실패를 나눠 검증했다. 보호 영역·평균/과제별 gate 경계와 재현 코드를 제공한다(partly-tried).
+
+- [[openresearch]] — 공개 문헌 CLI의 실제 검색·원문 버전·수동 인용 경계. [source: 2026-12-06-openresearch]
