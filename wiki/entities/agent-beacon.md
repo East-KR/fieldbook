@@ -10,7 +10,7 @@ metadata:
   tags: [AI, 에이전트 메모리]
   status: partly-tried
   last_verified: 2026-12-06
-  sources: [2026-12-06-agent-beacon]
+  sources: [2026-12-06-agent-beacon, 2026-12-06-tencentdb-agent-memory]
   goals: [context-cost, agent-ops]
   use_when: "여러 하네스 형식의 trace에서 사람이 검토한 교훈을 같은 로컬 저장소로 공유할 때. 실제 앱 자동 회상은 별도 검증한다."
   avoid_when: "프로젝트 scope를 ACL로 쓰거나 자동 학습 품질·물리 삭제를 보장해야 할 때."
@@ -58,6 +58,8 @@ metadata:
 - 실제 앱 설치·자동회상·evaluator·네트워크패킷·Cloud·대량trace·다중사용자·소거 미검증이다. verify PASS는 작은 합성 입력의 보존과 실패 경계이며 성능 점수가 아니다. [source: 2026-12-06-agent-beacon | as-of: 2026-12-06]
 
 ## Related
+
+- [[tencentdb-agent-memory]] — Core SQLite직접실험은L1행삭제·L0유지를확인했다. Beacon의supersede원본행잔존과겹치는범위만비교하며서로다른통합층의성능·권한우열로쓰지않는다. [source: 2026-12-06-tencentdb-agent-memory | as-of: 2026-12-06]
 
 - [[mcp]] — stdio의 로컬메모리 조회와 clientInfo·프로젝트 범위의 한계를 시험했다. [source: 2026-12-06-agent-beacon | as-of: 2026-12-06]
 - [[agent-skills]] — 승인 기억을 스킬로 승격하는 기능은 문서로만 읽고 설치하지 않았다. [source: 2026-12-06-agent-beacon | as-of: 2026-12-06]

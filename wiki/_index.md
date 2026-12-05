@@ -225,3 +225,5 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[pocket-tts]] — 공식 프리셋의 CPU 합성·첫 PCM·길이·언어·반복 경계. [source: 2026-12-06-pocket-tts]
 
 - [[genoffice]] — 실제 OOXML 생성·구조 편집·원자성과 AnyDoc/Open Slide 교차·런타임 경계. [source: 2026-12-06-genoffice]
+
+- [[tencentdb-agent-memory]] — 실제 Core SQLite/FTS의 저장·범위·삭제와 API 경계. [source: 2026-12-06-tencentdb-agent-memory]
