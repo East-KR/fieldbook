@@ -211,3 +211,5 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - `_index-by-source.md` — 원문 글 한 줄 목록(102편)과 원문마다 relations·metrics·open_questions 파일이 담은 것 한 줄씩(이 파일에서 옮김).
 - `SKILL.md` — 에이전트가 이 위키를 읽는 법이다.
 - `_schema.md` — 위키 구조와 작성 규칙이다. 위키에 쓰기 전에 읽는다.
+
+- [[agent-desktop]] — OS 접근성 CLI 1.4.0 로컬 설치·ref 거절을 확인했지만 합성 창의 요소 snapshot은 실패했다(partly-tried).
