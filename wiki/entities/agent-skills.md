@@ -167,3 +167,7 @@ metadata:
 - [[skillopt]]는 자연어 스킬을 수정하고 별도 과제로 검증하는 실험 도구다. Sleep mock의 고정 점수 상승과 중복 과제 거절은 확인했지만 실제 LLM 개선은 미검증이다. [source: 2026-12-05-skillopt | as-of: 2026-12-05]
 
 - [[openresearch]] — (코드 기준) install-skills는 하네스별 전역 경로에 파일을 쓴다. 이번 공개 문헌 CLI 시험에서는 설치기를 실행하지 않고 격리 환경에서 검색·조회만 실행했다. [source: 2026-12-06-openresearch | as-of: 2026-12-06]
+
+## Cordis 실행 플러그인과 구분
+
+- [[deepseek-harness]]는 자작 JavaScript 플러그인의 서비스 주입과 설정 교체를 실행했다. 지침 문서인 스킬과 실행 모듈의 권한을 혼동하지 않는다. 기존 사용자 스킬·하네스 설정은 변경하지 않았다. [source: 2026-12-06-deepseek-harness | as-of: 2026-12-06]

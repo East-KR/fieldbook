@@ -227,3 +227,5 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[genoffice]] — 실제 OOXML 생성·구조 편집·원자성과 AnyDoc/Open Slide 교차·런타임 경계. [source: 2026-12-06-genoffice]
 
 - [[tencentdb-agent-memory]] — 실제 Core SQLite/FTS의 저장·범위·삭제와 API 경계. [source: 2026-12-06-tencentdb-agent-memory]
+
+[[deepseek-harness]] — 실제 설정 덤프·자작 Cordis 플러그인의 의존성과 실패 상태, 모델 실행 미검증.

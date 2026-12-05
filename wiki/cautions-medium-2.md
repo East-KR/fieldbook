@@ -120,3 +120,5 @@ description: 위키 주의점 순위의 medium 등급 둘째 파일(133~234번 �
 495. [[pocket-tts]] — 실제 공개 no-cloning 모델과 공식alba 프리셋만 CPU에서 사용했다. 첫 HF 모델·프리셋 다운로드와 이후 offline 캐시 실행을 구분한다. 코드MIT·weights CC BY4.0·Alba MacKenna 음성CC BY4.0 출처를 따로 표시했다. 다른 프리셋의 조건을 동일하다고 가정하지 않는다. 개인 녹음·키·기존 설정·서버·실제 음성 모방은 사용하지 않았다. [source: 2026-12-06-pocket-tts | as-of: 2026-12-06]
 496. [[genoffice]] — 루트postinstall의Electron설치를ignore-scripts로막고CLI만빌드했다. 소스클론의외부절대경로release링크는대상에접근하지않고링크만해제했다. fake HOME/user-data·빈provider설정·allowed roots·작업용audit를쓰며기존앱자동발견도막았다. 실제사용자문서/키/설정은사용하지않았고native계산·정상앱렌더는미검증이다. [source: 2026-12-06-genoffice | as-of: 2026-12-06]
 497. [[tencentdb-agent-memory]] — 실제Core의team/agent필터는호출자가주는조건이며Hub인증·ACL을검증한결과가아니다. L1삭제후L0원본이남았고물리소거는미검증이다. postinstall하네스패치명령을실행하지않고fake HOME·자작L0/L1만썼다. DB600모드는driver umask077의결과다. [source: 2026-12-06-tencentdb-agent-memory | as-of: 2026-12-06]
+
+498. [[deepseek-harness]] — 개발자 미리보기의 일반 JavaScript 플러그인은 OS 사용자 권한으로 돈다. fake HOME과 파일 목록은 OS 격리가 아니다. 소스 postinstall의 lefthook은 실행하지 않고 npm ignore-scripts로 설치했다. 최소 Cordis에서 누락·설정·입력 실패도 exit0이었으므로 상태·await 오류·산출물을 함께 검사한다. 전체 하네스 종료 정책·격리는 미검증이다. [source: 2026-12-06-deepseek-harness | as-of: 2026-12-06]

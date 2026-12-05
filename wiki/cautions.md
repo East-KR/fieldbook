@@ -67,3 +67,5 @@ description: 위키의 도구를 직접 실행하며(일부는 문서·코드로
 - [[pocket-tts]]의 공개 모델 다운로드·offline 범위와 프리셋 라이선스는 [[cautions-medium-2]] 495번에 있다. [source: 2026-12-06-pocket-tts | as-of: 2026-12-06]
 - [[genoffice]]의 격리 CLI·외부 링크 비활성화·audit와 런타임 범위는 [[cautions-medium-2]] 496번에 있다. [source: 2026-12-06-genoffice | as-of: 2026-12-06]
 - [[tencentdb-agent-memory]]의 저장층 필터·원본보존·격리 설치 범위는 [[cautions-medium-2]] 497번에 있다. [source: 2026-12-06-tencentdb-agent-memory | as-of: 2026-12-06]
+
+- [[deepseek-harness]]의 개발자 미리보기·플러그인 권한·설치 경계는 [[cautions-medium-2]] 498번에 있다. [source: 2026-12-06-deepseek-harness | as-of: 2026-12-06]
