@@ -1,0 +1,8 @@
+생성 | DOCX/XLSX/PPTX exit0 | 작성한공통합성사실·형식별입력 | as-of=2026-12-06 | [source: 2026-12-06-genoffice]
+DOCX | 5블록·1표·공통payload6/8불변 | 방이름편집·재조회·변경document.xml/core.xml | as-of=2026-12-06 | [source: 2026-12-06-genoffice]
+PPTX | 3장·native p:sp6·p:pic0·공통payload37/38불변 | 요소ID편집·slide1.xml만변경 | as-of=2026-12-06 | [source: 2026-12-06-genoffice]
+XLSX | 8셀·수식1·캐시없음 | create0경고·read/edit3·native sidecar미설치 | as-of=2026-12-06 | [source: 2026-12-06-genoffice]
+실패원자성 | DOCX/PPTX exit1·전후hash동일 | unknown op배치/slide999 | as-of=2026-12-06 | [source: 2026-12-06-genoffice]
+Open Slide교차 | 5장·native shape65·마커수정성공 | 이전공개PPTX import/edit/reopen·외형미검증 | as-of=2026-12-06 | [source: 2026-12-06-genoffice]
+AnyDoc비교 | 동일5파일·Python socket0 | 0.2.5·OCRreject·XLSX합계빈칸 | as-of=2026-12-06 | [source: 2026-12-06-genoffice]
+비용 | deps1.2GB·전체클론1.4GB·유료API0 | CLI만빌드·모델호출0 | as-of=2026-12-06 | [source: 2026-12-06-genoffice]

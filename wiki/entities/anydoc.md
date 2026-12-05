@@ -10,7 +10,7 @@ metadata:
   tags: [AI, 문서 파싱, RAG]
   status: tried
   last_verified: 2026-12-05
-  sources: [2026-12-05-anydoc]
+  sources: [2026-12-05-anydoc, 2026-12-06-genoffice]
   goals: [llm-app, context-cost]
   use_when: "Office 문서의 표를 Markdown으로 옮기며 세로줄 이스케이프와 빈 셀을 보존할 때. 문서별 읽기 순서를 따로 확인한다."
   avoid_when: "슬라이드의 좌우 읽기 순서나 표 병합 범위, 수식 재계산을 자동으로 보장해야 할 때. 스캔 OCR은 로컬 기능이 아니다."
@@ -69,6 +69,8 @@ metadata:
 - (문서·코드 기준) `ocr="hosted"`는 스캔 문서 전체를 Firecrawl Parse에 보낸다. 키가 없어도 경로를 선택할 수 있고 환경변수 FIRECRAWL_API_KEY를 읽을 수 있다. 이번에는 사용하지 않았다. [source: 2026-12-05-anydoc | as-of: 2026-12-05]
 
 ## Related
+
+- [[genoffice]] — 같은실제출력5개를0.2.5로추출해DOCX/PPTX수정문구전달과native좌표손실,계산캐시없는XLSX Total빈칸을확인했다. 수식삭제·재계산성공이아니다. [source: 2026-12-06-genoffice | as-of: 2026-12-06]
 
 - [[markitdown]] — 같은 파일로 비교해 표와 좌우 읽기 순서의 차이를 확인했다. [source: 2026-12-05-anydoc | as-of: 2026-12-05]
 - [[2026-12-05-anydoc]] — 합성 입력 조건, 출력, 시간, 해석 한계가 있는 원문. [source: 2026-12-05-anydoc | as-of: 2026-12-05]

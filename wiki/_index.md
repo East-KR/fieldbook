@@ -223,3 +223,5 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[openresearch]] — 공개 문헌 CLI의 실제 검색·원문 버전·수동 인용 경계. [source: 2026-12-06-openresearch]
 
 - [[pocket-tts]] — 공식 프리셋의 CPU 합성·첫 PCM·길이·언어·반복 경계. [source: 2026-12-06-pocket-tts]
+
+- [[genoffice]] — 실제 OOXML 생성·구조 편집·원자성과 AnyDoc/Open Slide 교차·런타임 경계. [source: 2026-12-06-genoffice]

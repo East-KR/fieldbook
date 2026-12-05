@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, React]
   status: partly-tried
   last_verified: 2026-12-05
-  sources: [2026-12-05-open-slide]
+  sources: [2026-12-05-open-slide, 2026-12-06-genoffice]
   goals: [ui-design]
   use_when: "React로 확정된 발표를 작성하고 HTML·PDF·native 또는 이미지 PPTX로 보낼 때. 결과 파일 검수를 포함한다."
   avoid_when: "모든 CSS·표·차트 의미·현재 React 상태와 이벤트·Office 시각 일치를 자동 보장해야 할 때."
@@ -56,6 +56,8 @@ metadata:
 - Office native 렌더의 픽셀·폰트 치환·그룹 해제, 원격 media·복잡한 animation·임의 React, 에이전트 생성 품질·협업·데스크톱은 미검증이다. verify PASS는 한 입력의 손실까지 재현한 결과이며 범용 fidelity 점수가 아니다. [source: 2026-12-05-open-slide | as-of: 2026-12-05]
 
 ## Related
+
+- [[genoffice]] — 이전공개합성library.pptx를실제로읽고요소ID로문구수정·재조회했다.5장/native shape65개·새마커확인,slide1.xml만변경됐다. 새로운시각렌더/전체호환성평가는아니다. [source: 2026-12-06-genoffice | as-of: 2026-12-06]
 
 - [[anydoc]] — 발표의 실제 읽기 순서와 객체/텍스트를 분리해 검사한다는 연결점이다. 생성·파싱은 다른 역할이다. [source: 2026-12-05-open-slide | as-of: 2026-12-05]
 - [[2026-12-05-open-slide]] — 출력과 재현 입력, 소스·직접 수정 파일이 있는 원문. [source: 2026-12-05-open-slide | as-of: 2026-12-05]
