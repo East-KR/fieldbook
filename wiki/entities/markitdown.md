@@ -77,3 +77,6 @@ metadata:
 ## Office comparison
 
 - [[anydoc]] 0.2.5와 같은 합성 DOCX·PPTX·XLSX를 0.1.10으로 변환했다. PPTX는 좌→우 순서를 지켰고 DOCX 셀 안의 세로줄은 이스케이프하지 않았으며 XLSX 빈 셀에는 NaN을 출력했다. [source: 2026-12-05-anydoc | as-of: 2026-12-05]
+- 추가 합성4파일에서 동일좌표·서로 다른 생성순서의 두 PPTX 모두 top·left 순서 A→B→C→D였다. 이는 행 우선 정책과 맞았고 다단 문서의 의미를 자동 판단했다는 뜻은 아니다. [source: 2026-12-05-anydoc | as-of: 2026-12-05]
+- 중첩·병합 DOCX의 Mammoth 중간 HTML에는 표2개·rowspan2·colspan3이 남았지만 마지막 Markdown은 중첩 구분선이 바깥 행에 들어갔고 span이 없었다. 세로 병합 뒤 빈 첫 자리도 최종 텍스트에서 빠졌다. [source: 2026-12-05-anydoc | as-of: 2026-12-05]
+- 동일 수식·입력의 XLSX 캐시30·오래된999·없음은 각각30·999·NaN으로 출력됐고 식은 빠졌다. fullCalcOnLoad=true여도 이 입력에서 재계산하지 않았다. AnyDoc도 같은 캐시를 따라갔다. [source: 2026-12-05-anydoc | as-of: 2026-12-05]

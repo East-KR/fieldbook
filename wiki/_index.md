@@ -44,7 +44,7 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 ## 도구
 
 - [[json-render]] — 같은 고정 답변을 A2UI와 실제 재생한 첫 표시·상태·폼 비교, 전체·개별 props·strict·바인딩 검증 경계.
-- [[anydoc]] — 같은 합성 Office 파일로 MarkItDown과 표·읽기 순서·시트 구조 비교.
+- [[anydoc]] — 같은 합성 Office 파일의 중첩·병합·동일좌표 생성순서·수식 캐시 비교와 중간 모델/HTML 보존 대안.
 
 - [[a2ui]] — 에이전트가 JSON으로 보낸 컴포넌트 목록을 앱이 등록한 카탈로그로만 그리는 프로토콜·렌더러로, 키 없이 React·Lit 렌더와 A2A 3턴을 돌려 봤다.
 - [[addyosmani-agent-skills]] — Addy Osmani의 단계별 엔지니어링 스킬 26개(명령 10, 리뷰 페르소나 5)로, 같은 예제·과제에 스킬 목록 세션은 접근성·상태 처리를 더해 138줄(기준선 63), `/spec-driven-development`는 코드 없이 SPEC.md에서 멈춘 뒤 테스트 13개를 먼저 썼고, 접근성 감사는 axe 0건 화면에서 흐름 문제 4건을 찾았다. `audit-a11y.sh`가 `chromedriver: 'latest'`를 받는 것과 `chrome-devtools-mcp@latest` 권장 설정을 조심한다(partly-tried).
