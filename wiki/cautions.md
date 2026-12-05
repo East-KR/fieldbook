@@ -62,3 +62,4 @@ description: 위키의 도구를 직접 실행하며(일부는 문서·코드로
 
 - [[json-render]]의 카탈로그 검증과 개별 props 검사의 차이는 [[cautions-medium-2]] 490번에 있다. [source: 2026-12-05-json-render | as-of: 2026-12-05]
 - [[anydoc]]의 선택 가능한 hosted OCR 외부 전송은 [[cautions-medium-2]] 491번에 있다. [source: 2026-12-05-anydoc | as-of: 2026-12-05]
+- [[agent-beacon]]의 프로젝트 필터·논리 대체·hook 메타데이터 범위는 [[cautions-medium-2]] 493번에 있다. [source: 2026-12-06-agent-beacon | as-of: 2026-12-06]

@@ -277,6 +277,8 @@ metadata:
 
 ## Related
 
+- [[agent-beacon]] — 실제 stdio 서버와 두 합성 client에서 승인 메모리를 공유했다. caller 프로젝트 기본값은 검색 필터이며 다른 프로젝트 지정·직접 ID 조회를 막는 ACL은 아니었다. [source: 2026-12-06-agent-beacon | as-of: 2026-12-06]
+
 - [[chrome-devtools-mcp]] — 브라우저 디버깅 MCP 서버, 도구 33개.
 - [[astryx]] — 디자인 시스템 CLI를 MCP 도구 56개로 내준다.
 - [[qmd]] — 로컬 문서 검색 MCP 서버, 도구 5개, HTTP 가능.

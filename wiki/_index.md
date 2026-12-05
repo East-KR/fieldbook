@@ -43,6 +43,8 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 
 ## 도구
 
+- [[agent-beacon]] — 합성 Claude·Codex hook과 로컬 승인기억 공유, 프로젝트 필터·검토·대체·삭제 경계.
+
 - [[open-slide]] — 자체5장 HTML·PDF·PPTX 출력, native 객체 실제 수정과 효과·상태·텍스트 순서 경계.
 
 - [[json-render]] — 같은 고정 답변을 A2UI와 실제 재생한 첫 표시·상태·폼 비교, 전체·개별 props·strict·바인딩 검증 경계.
