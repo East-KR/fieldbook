@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 에이전트 UI, A2A, React, Lit]
   status: partly-tried
   last_verified: 2026-12-01
-  sources: [2026-12-01-a2ui, 2026-12-01-qmd]
+  sources: [2026-12-01-a2ui, 2026-12-01-qmd, 2026-12-05-json-render]
 ---
 
 ## Current picture
@@ -173,3 +173,7 @@ metadata:
 - [[qmd]] — qmd 검색 시험에서 "render UI from agent JSON"의 1위 문서가 A2UI README였다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
 - [[cautions]] — 액션 context·데이터 모델 전송과 설치 주의점 순위.
 - [[2026-12-01-a2ui]] — 원문 글.
+
+## json-render comparison
+
+- [[json-render]]의 고정 답변 React·SpecStream 실험과 기존 A2UI 실행 기록을 구조로 비교했다. A2UI를 같은 입력으로 다시 실행하지 않았고 성능 우열을 판단하지 않았다. [source: 2026-12-05-json-render | as-of: 2026-12-05]

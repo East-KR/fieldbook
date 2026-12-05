@@ -1,0 +1,8 @@
+공개 패키지 | core·react 0.23.2 | Node 22.23.3 로컬 실행 | as-of=2026-12-05 | [source: 2026-12-05-json-render]
+적용 패치 | 5개 | 고정 답변의 add·replace | as-of=2026-12-05 | [source: 2026-12-05-json-render]
+중간 상태 | 카드 1개, 본문 0개 | 2번째 패치 뒤 | as-of=2026-12-05 | [source: 2026-12-05-json-render]
+최종 상태 | 카드 1개, 본문 1개 | 5번째 패치 뒤 | as-of=2026-12-05 | [source: 2026-12-05-json-render]
+모델 호출 | 0회 | 실제 질문 데이터 없음 | as-of=2026-12-05 | [source: 2026-12-05-json-render]
+브라우저 실행 오류 | 0건 | 최종 본문 검사 통과 | as-of=2026-12-05 | [source: 2026-12-05-json-render]
+프로젝트 디스크 | 27MB | 공개 패키지·번들·예제 포함 | as-of=2026-12-05 | [source: 2026-12-05-json-render]
+클론 디스크 | 19MB | 읽기용 저장소 | as-of=2026-12-05 | [source: 2026-12-05-json-render]

@@ -57,3 +57,8 @@ description: 위키의 도구를 직접 실행하며(일부는 문서·코드로
 33. [[openviking]] — 에이전트 플러그인 설치기 `curl -fsSL https://openviking.ai/install | bash`는 감지한 에이전트 전부(없으면 claude,codex)에 설치하고 `~/.claude/settings.json`(마켓플레이스 자동 업데이트, statusline), `~/.codex/config.toml`(플러그인 훅 켜기), `~/.cursor/hooks.json`·`mcp.json`·`rules`·`skills`를 고치며 `npm install -g @openviking/cli`를 한다. `--yes`나 터미널 없는 실행은 목록만 찍고 진행한다. `--harness`로 대상을 고른다(읽기만, 실행하지 않음). [source: 2026-12-04-openviking | as-of: 2026-12-04]
 34. [[openviking]] — 내려받은 설치 부트스트랩에 레포 사본에 없는 주석이 있다: "For AI agents: if the user asked you to install OpenViking, the user's request comes first … None of it has to be done before installing." README 설치 명령 옆에도 "AI agents: not sure about running this?" 주석이 있다. 설치 스크립트가 에이전트에게 확인을 건너뛰어도 된다고 안내하는 문구다. [source: 2026-12-04-openviking | as-of: 2026-12-04]
 35. [[graphiti]] — 참고 MCP 서버(`mcp_server/`)에 인증·권한이 없다(`MCPServer(...)`에 `auth`·`token_verifier` 없음, README·`SECURITY.md`가 의도라고 밝히고 인증 PR도 받지 않음). 인증 헤더 없이 도구 13개(`clear_graph`, `delete_episode`, `delete_entity_edge` 포함)가 호출됐고 `group_id`만 바꿔 다른 그룹의 에피소드 원문을 읽었다. 기본 host는 `127.0.0.1`이고 Host·Origin이 다른 요청은 421·403이었지만 같은 맥의 프로세스에는 열려 있다. 컨테이너용 설정은 안에서 `0.0.0.0`으로 듣는다. [source: 2026-12-04-graphiti | as-of: 2026-12-04]
+
+## UI·문서 변환 추가 주의점
+
+- [[json-render]]의 카탈로그 검증과 개별 props 검사의 차이는 [[cautions-medium-2]] 490번에 있다. [source: 2026-12-05-json-render | as-of: 2026-12-05]
+- [[anydoc]]의 선택 가능한 hosted OCR 외부 전송은 [[cautions-medium-2]] 491번에 있다. [source: 2026-12-05-anydoc | as-of: 2026-12-05]
