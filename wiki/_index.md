@@ -221,3 +221,5 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[skillopt]] — Sleep mock의 채택/재생과 qwen3:8b 실제 편집 실패를 나눠 검증했다. 보호 영역·평균/과제별 gate 경계와 재현 코드를 제공한다(partly-tried).
 
 - [[openresearch]] — 공개 문헌 CLI의 실제 검색·원문 버전·수동 인용 경계. [source: 2026-12-06-openresearch]
+
+- [[pocket-tts]] — 공식 프리셋의 CPU 합성·첫 PCM·길이·언어·반복 경계. [source: 2026-12-06-pocket-tts]

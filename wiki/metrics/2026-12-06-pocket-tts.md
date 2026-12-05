@@ -1,0 +1,7 @@
+CPU첫PCM | 43.72ms/20.65ms | 짧은첫실행/반복·준비/청취장치제외·각1회 | as-of=2026-12-06 | [source: 2026-12-06-pocket-tts]
+준비 | model7.273s/preset2.205s | 빈격리캐시·import제외1회 | as-of=2026-12-06 | [source: 2026-12-06-pocket-tts]
+긴입력 | 626자·4텍스트청크·31.60s오디오/2.045s생성 | CPU영어alba1회 | as-of=2026-12-06 | [source: 2026-12-06-pocket-tts]
+반복차이 | 48,000샘플동일길이·70샘플차이·최대1PCM단위 | seed42·2파일·비트동일성없음 | as-of=2026-12-06 | [source: 2026-12-06-pocket-tts]
+신호 | 7WAV·mono24kHzPCM16·clipping0 | 유한값/RMS>0/hashPASS·발음품질점수아님 | as-of=2026-12-06 | [source: 2026-12-06-pocket-tts]
+offline CLI | wall1.868s·생성144ms·오디오1.920s | 캐시사용·seed미설정·1회 | as-of=2026-12-06 | [source: 2026-12-06-pocket-tts]
+설치범위 | clone3.8MB·venv823MB·HF231MB·WAV2.9MB | 작업폴더·유료API0 | as-of=2026-12-06 | [source: 2026-12-06-pocket-tts]

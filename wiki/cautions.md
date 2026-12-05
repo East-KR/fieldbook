@@ -64,3 +64,4 @@ description: 위키의 도구를 직접 실행하며(일부는 문서·코드로
 - [[anydoc]]의 선택 가능한 hosted OCR 외부 전송은 [[cautions-medium-2]] 491번에 있다. [source: 2026-12-05-anydoc | as-of: 2026-12-05]
 - [[agent-beacon]]의 프로젝트 필터·논리 대체·hook 메타데이터 범위는 [[cautions-medium-2]] 493번에 있다. [source: 2026-12-06-agent-beacon | as-of: 2026-12-06]
 - [[openresearch]]의 외부 문헌 질의와 선택적 하네스 설치 경로는 [[cautions-medium-2]] 494번에 있다. [source: 2026-12-06-openresearch | as-of: 2026-12-06]
+- [[pocket-tts]]의 공개 모델 다운로드·offline 범위와 프리셋 라이선스는 [[cautions-medium-2]] 495번에 있다. [source: 2026-12-06-pocket-tts | as-of: 2026-12-06]
