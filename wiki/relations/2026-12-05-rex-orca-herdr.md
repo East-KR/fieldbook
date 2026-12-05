@@ -1,0 +1,7 @@
+[[rex]] | made-by | [[superlogical]] | valid_from=2026-10-05 | valid_to=open | [source: 2026-12-05-rex-orca-herdr]
+[[rex]] | depends-on | [[ghostty]] (libghostty 터미널 코어) | valid_from=2026-12-05 | valid_to=open | [source: 2026-12-05-rex-orca-herdr]
+[[rex]] | alternative-to | [[orca]] (터미널·원격만 대 워크트리·리뷰·브라우저까지) | valid_from=2026-12-05 | valid_to=open | [source: 2026-12-05-rex-orca-herdr]
+[[rex]] | alternative-to | [[herdr]] (Herdr 앱과 같은 Ghostty 코어, Herdr TUI와 같은 멀티플렉서 자리) | valid_from=2026-12-05 | valid_to=open | [source: 2026-12-05-rex-orca-herdr]
+[[rex]] | integrates-with | [[claude-code]] (`rex skill setup`이 skill과 hook 설치, 서버 재시작 뒤 재개) | valid_from=2026-12-05 | valid_to=open | [source: 2026-12-05-rex-orca-herdr]
+[[rex]] | integrates-with | [[codex]] (`rex skill setup`이 skill과 hook 설치, 재개는 아직 안 됨) | valid_from=2026-12-05 | valid_to=open | [source: 2026-12-05-rex-orca-herdr]
+[[herdr]] | implements | [[rex]] (Herdr 앱·core가 OSC 7501·7577을 받아 씀, 앱 README가 Rex 문서 링크) | valid_from=2026-12-05 | valid_to=open | [source: 2026-12-05-rex-orca-herdr]

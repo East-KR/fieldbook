@@ -1,6 +1,6 @@
 ---
 name: herdr
-description: Herdr(herdrdev/herdr, 옛 ogulcancelik/herdr). 코딩 에이전트를 터미널 pane에 살려 두고 pane마다 working·blocked·idle 상태를 알려 주는 Rust 터미널 런타임(멀티플렉서)으로, 서버 + TUI 클라이언트 구조라 떼었다 다시 붙일 수 있고 CLI·소켓 API로 에이전트끼리 서로를 기다리게 한다. 공식 릴리스 바이너리를 가짜 HOME에서 가짜 에이전트 셋으로 돌린 결과, 바깥 연결(herdr.dev 업데이트·감지 규칙 확인), macOS launchd 동작, Orca 터미널 안에서 겹쳐 쓸 때의 방법·이점·문제가 필요할 때 읽는다.
+description: Herdr(herdrdev/herdr, 옛 ogulcancelik/herdr). 2026-12-05 기준 Herdr는 데스크톱 앱(herdr-app)·런타임 herdr-core(`hc`)·모바일 앱·원래의 Herdr TUI 넷이고, 이 노드의 2026-12-02 사실은 TUI 이야기다(앱·core·모바일은 Herdr app, core and mobile 섹션). 코딩 에이전트를 터미널 pane에 살려 두고 pane마다 working·blocked·idle 상태를 알려 주는 Rust 터미널 런타임(멀티플렉서)으로, 서버 + TUI 클라이언트 구조라 떼었다 다시 붙일 수 있고 CLI·소켓 API로 에이전트끼리 서로를 기다리게 한다. 공식 릴리스 바이너리를 가짜 HOME에서 가짜 에이전트 셋으로 돌린 결과, 바깥 연결(herdr.dev 업데이트·감지 규칙 확인), macOS launchd 동작, Orca 터미널 안에서 겹쳐 쓸 때의 방법·이점·문제가 필요할 때 읽는다.
 aliases: ["herdr", "Herdr", "herdrdev/herdr", "ogulcancelik/herdr", "허더", "herdr.dev", "terminal workspace manager", "에이전트 터미널 멀티플렉서", "the runtime your coding agents live on"]
 metadata:
   type: tool
@@ -9,8 +9,8 @@ metadata:
   license: Apache-2.0
   tags: [AI, 에이전트, 오케스트레이션, 터미널, Claude Code, 문서 정리]
   status: partly-tried
-  last_verified: 2026-12-02
-  sources: [2026-12-02-orca-herdr]
+  last_verified: 2026-12-05
+  sources: [2026-12-02-orca-herdr, 2026-12-05-rex-orca-herdr]
   goals: [agent-ops]
   use_when: "스크립트나 다른 에이전트가 pane의 에이전트를 기다려야 할 때(`agent wait --until blocked` 1.08초, 가짜 에이전트). SSH 서버에서 오래 도는 세션을 떼었다가 Ghostty·폰 SSH 등 어느 터미널에서든 다시 붙이고 싶을 때(뗀 8초 동안 계속 실행)."
   avoid_when: "(문서 기준) diff 리뷰·브라우저·모바일 앱까지 한 앱에서 원할 때(Herdr에는 없음, orca 쪽). (문서 기준) idle 상태만 보고 승인 입력을 자동으로 보내는 스크립트를 짤 때(낯선 승인 화면은 처음에 idle로 보일 수 있음)."
@@ -113,6 +113,20 @@ metadata:
 - (해 봄) 스크립트로 에이전트 기다리기: `herdr agent wait <pane> --until blocked`가 1.08초, `--until idle`이 3.06초에 돌아왔다(가짜 에이전트). [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - (아이디어) 사내 스크립트에 상태 표시: E2E 테스트가 2단계 인증에서 사람을 기다릴 때 `pane report-agent --state blocked`를 보고해 여러 pane 중 볼 곳을 알린다. `HERDR_ENV=1`일 때만 보고. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - (아이디어) SSH 개발 서버의 긴 작업을 Herdr 세션에 두고 노트북 Orca는 SSH 워크트리로 리뷰, 밖에서는 폰 SSH로 blocked pane만 확인. [[legacy-modernization]] [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+
+## Herdr app, core and mobile (docs, 2026-12-05)
+
+- Herdr라는 이름 아래 프로그램이 넷이다: Herdr 앱(`herdrdev/herdr-app`, 0.1.20, 2026-12-03), 런타임 herdr-core(`hc`, 0.1.23), iOS·Android 모바일 앱, Herdr TUI(`herdrdev/herdr`, 0.9.5). 넷 다 무료·계정 없음, 레포 셋은 Apache-2.0. 앱·core·모바일은 실행하지 않고 문서·코드로만 봤다. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- 앱과 TUI는 에이전트를 공유하지 않는다(FAQ "what runs in one doesn't show up in the other"). 모바일 앱은 herdr-core에만 SSH로 붙고 TUI는 지원하지 않는다. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- 이 노드의 "모바일 앱 없음, diff·브라우저 없음, 텔레메트리 없음"은 was true of Herdr as a whole until 2026-12-05, per 2026-12-02-orca-herdr; 지금은 TUI에만 맞다. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- Herdr 앱: Ghostty 터미널 코어 + GPUI 네이티브 GUI. macOS(Apple silicon), Linux x86_64·arm64, Windows x64. 구조는 space → tab → pane, 기본 레이아웃에 Spaces·Agents 사이드바와 Files·Changes 패널. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- 앱의 Changes 패널은 diff를 보여 주고 `git add -A` 뒤 커밋한다(코드 `defaults/mods/changes/main.js`). 파일별 스테이징·push·PR·줄 메모는 없다. Files 패널은 읽기 전용 미리보기다. 내장 브라우저는 없다(#1082). [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- 앱의 상태 표시는 화면을 읽지 않고 OSC 7501 보고만 쓴다. 재부팅 뒤에는 OSC 7577을 보고하는 프로그램만 다시 띄우고 문서가 든 예는 pi뿐이다(Claude Code는 herdr-core #510 열림). TUI는 화면 규칙으로 23종을 감지하고 통합을 깐 18종을 `--resume`으로 다시 띄운다. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- 앱 설정은 `~/.config/herdr-app/`의 파일(layouts, keys.json, settings.json, mods)이고 설명서는 그 안의 `AGENTS.md`(약 94KB)다. mod는 샌드박스가 없다: "A mod is trusted JavaScript… There is no permission prompt." [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- 앱은 사용 텔레메트리가 기본 켜짐이다(하루 한 번 `https://telemetry.herdr.dev/v1/report`, Settings → Privacy·`DO_NOT_TRACK=1`·`HERDR_TELEMETRY=0`으로 끔). 자동 업데이트를 끄는 설정은 없다(#207). core와 TUI는 텔레메트리가 없다. [[cautions-low-2]] 489번. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- `hc` 명령: `run`, `ls`, `attach`, `read`, `send`, `keys`, `wait`, `machine add`, `exec`, `file`, `events`, `schema`. hc 터미널에서 띄운 에이전트는 자식이 되고 끝나면 부모 입력창에 `<hc from=...>` 메모가 들어간다. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- TUI 저장소는 2026-11-20 커밋 `e8d7d97` 뒤로 머지된 PR이 없고 최신 안정판은 2026-10-14의 v0.9.5다. 앱은 2026-10-23~12-03에 17번 릴리스했다. 스타는 herdr 54,246, herdr-app 3,888, herdr-core 1,080. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- (판정) 오픈소스이고 화면을 에이전트에게 시켜 바꾸고 싶을 때 Herdr 앱, 아무 터미널·SSH 세션에서 붙어야 할 때 TUI. 앱은 0.1대라 macOS 알림 센터 알림(#120)·창 여러 개(#475)가 아직 없다. 비교는 [[rex]], [[orca]]. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
 
 ## Related
 

@@ -110,6 +110,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-04-vercel-agent-skills]] — Vercel 공식 스킬 9개로 UI 리뷰 정확도, 디자인 다듬기, 성능 리뷰, 실행 때 받던 규칙과 배포 스킬을 본 글(27분).
 - [[2026-12-04-vitest]] — 에이전트에게 Vitest 테스트를 맡겨 jsdom과 Browser Mode가 잡는 버그를 QA 실험대에서 비교한 글(22분).
 - [[2026-12-04-vue-skills]] — 비공식 Vue 스킬을 Vue 3로 옮긴 같은 주문 화면에 요청 네 개로 스킬 있음/없음 비교한 글(24분).
+- [[2026-12-05-rex-orca-herdr]] — 새 터미널 Rex와 Orca, Herdr 앱, Herdr TUI를 값·화면·터미널·세션·원격·에이전트 상태·자동화·git·브라우저·설정·단축키·프라이버시 열두 개 표로 비교하고 Rex 서버·CLI를 Docker에서 돌린 글(29분, 문서 정리: 앱 셋은 문서·코드로만).
 
 ### relations
 
@@ -200,6 +201,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-04-vercel-agent-skills.md` — skills.sh 배포, discovery 색인, 실행 때 받는 규칙, Vercel CLI, 다른 디자인 도구 관계 13줄.
 - `relations/2026-12-04-vitest.md` — Vite 의존, jsdom·Playwright·Testing Library 연동, std-env 에이전트 감지, Claude Code·Codex 연동, playwright-cli·axe-core·antfu-skills와의 보완 12줄.
 - `relations/2026-12-04-vue-skills.md` — 비공식 제작 조직, vuejs.org 문서 파생, skills CLI·마켓 배포, antfu-skills 대안, vercel 규칙 스킬과의 관계 9줄.
+- `relations/2026-12-05-rex-orca-herdr.md` — Rex의 제작사·libghostty 의존, Orca·Herdr와의 대안 관계, Claude Code·Codex 연동, Herdr 앱이 OSC 7501·7577을 받아 쓰는 관계 7줄.
 - `relations/2026-12-04-ai-memory.md` — MCP 노출, Claude Code·Codex 훅 연동, agentmemory·agentsview 대안, planning-with-files 보완, agent-memory·hybrid-search 구현, embeddings 의존, 제작자 10줄.
 - `relations/2026-12-04-beads.md` — Dolt 의존, Claude Code·Codex·Cursor·AGENTS.md 연동, agent-memory 구현, planning-with-files 대안, agentmemory·agentsview 보완, 제작 조직 10줄.
 - `relations/2026-12-04-claude-mem.md` — agent-memory 구현, MCP 노출, Claude Code 등 에이전트 연동, FTS5 + Chroma, Bun·uv·관찰자 LLM 의존, PostHog·cmem.ai 연결, agentmemory·agentsview 대안, qmd 보완, 제작자 14줄.
@@ -304,6 +306,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-04-vercel-agent-skills.md` — skills.sh 설치·순위, 규칙 수, 설치 2.8초, 리뷰·디자인·성능 세션 시간·토큰, 리뷰 지적 수, 390px 폭 등 28줄.
 - `metrics/2026-12-04-vitest.md` — 별, npm 5.1.2, jsdom·Browser Mode 설치 시간·크기, Chromium 캐시, 설치 스크립트 0, 세션 A·B·C 시간·토큰·테스트 수, 잡은 버그 3/4, 변형별 실패 수, 390px 테스트, 같은 31개 0.87초 대 1.61초, `expect.element` 대기, agent reporter 출력 −17%, 바깥 연결 0 등 23줄.
 - `metrics/2026-12-04-vue-skills.md` — 스킬·참조 문서 수, 필수 읽기 44,293바이트, 설치 2.2초, 요청별 시간·도구·출력 토큰(합계 2.37배), 마지막 턴 컨텍스트, IME 조합 중 건수 등 21줄.
+- `metrics/2026-12-05-rex-orca-herdr.md` — Rex 버전·tarball 크기·릴리스 항목 수·종료 코드 전달, awesome-rex 항목 수, Orca·Herdr 스타와 버전, Herdr 앱 릴리스·이슈 수 14줄.
 - `metrics/2026-12-04-ai-memory.md` — 버전, 스타, 릴리스 tar·실행 파일 크기, 서버 기동, 훅 지연, handoff 주입 크기, MCP 27개 89,240바이트, 임베딩 모델 다운로드·backfill, 한국어 회수(같은 낱말·바꿔 말하기·영어로 묻기) 설정별 적중, 질의 시간 등 17줄.
 - `metrics/2026-12-04-beads.md` — 별, 버전, 릴리스·바이너리 크기, init 시간, `.beads` 크기, `bd prime`·세션 시작 훅 출력 크기, 기본 init 자동 커밋, AGENTS.md·CLAUDE.md 크기, ready/blocked, bootstrap 청크, 원격 저장소 크기 등 22줄.
 - `metrics/2026-12-04-claude-mem.md` — 버전, 스타, 클론 크기, 훅 이벤트 9, MCP 21개 16,808자, 스킬 30, 설정 키 271, 세션 시작 주입 801자, 관찰자 요청 수·본문 크기, 훅 소요, Chroma 준비 시간·디스크, 한국어 질의, `<private>`, 비밀값 가리기 등 20줄.
@@ -408,6 +411,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-04-vercel-agent-skills.md` — 반복 측정, 브라우저 있는 리뷰, 세션 규칙 차이, 계정 스킬, `main` 규칙 변경, 실제 런타임 등 8줄.
 - `open_questions/2026-12-04-vitest.md` — 요청에 폭·포커스를 적은 Browser Mode 세션, 반복 측정, 로컬 headed 기본 상태의 창·Google Fonts, `--since-last-run`, `projects` 구성, happy-dom의 한계, 실패 대기 시간 조정 7줄.
 - `open_questions/2026-12-04-vue-skills.md` — 반복 측정, 실제 런타임의 "MUST" 호출, 꼼꼼한 점검의 원인, 디버그 스킬만, Pinia·Router 스킬, 플러그인 설치, 실제 한글 입력기, 평가 결과 8줄.
+- `open_questions/2026-12-05-rex-orca-herdr.md` — Rex 앱 체감·OSC 7501 지원 에이전트·스크롤백 복원·원격·EULA, Herdr 모바일·hc home, 세 앱 자원 사용, Orca 오케스트레이션 기본값 9줄.
 - `open_questions/2026-12-04-ai-memory.md` — 실제 에이전트의 handoff, `ai-memory run codex`, LLM 제공자, `index_file_paths`, 로컬 reranker, 큰 규모 회수, 노화·중복 묶기, 텔레메트리 패킷 확인, 도구 정의 토큰 9줄.
 - `open_questions/2026-12-04-beads.md` — 사용 지표 전송 패킷, TTY에서의 init 질문, 실제 에이전트 세션, 동시 클레임, husky 훅 동작, 한국어 `bd remember` 키, beads-mcp·`bd serve`, compact, doctor 버전 확인, 메모가 많을 때 prime 크기 10줄.
 - `open_questions/2026-12-04-claude-mem.md` — 진짜 관찰자 모델의 품질, 설치기 실행, 실제 Claude Code 세션, 관찰 수백 건일 때 주입·순위, `code--ko` 모드, 다른 분석 이벤트, 실제 형식 토큰 가리기, CMEM Pro·Cloud Sync, 자동 업데이트 동작 9줄.

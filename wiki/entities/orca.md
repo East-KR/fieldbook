@@ -9,8 +9,8 @@ metadata:
   license: MIT
   tags: [AI, 에이전트, 오케스트레이션, 터미널, Claude Code, 문서 정리]
   status: reference-only
-  last_verified: 2026-12-02
-  sources: [2026-12-02-orca-herdr, 2026-12-01-elephant-goldfish-model, 2026-12-01-thinkrail]
+  last_verified: 2026-12-05
+  sources: [2026-12-02-orca-herdr, 2026-12-01-elephant-goldfish-model, 2026-12-01-thinkrail, 2026-12-05-rex-orca-herdr]
   goals: [agent-ops]
   use_when: "(문서 기준) 코딩 에이전트 두세 개에서 다섯 개를 작업마다 git worktree·터미널·브라우저 탭으로 나눠 돌리고 diff 리뷰·커밋·PR까지 한 앱에서 끝내고 싶을 때(원문의 추천). 앱 종료·크래시에도 에이전트가 계속 돌아야 할 때."
   avoid_when: "(문서 기준) 기본 실행 플래그를 바꾸기 전에 사내 레포에서 쓸 때(Claude `--dangerously-skip-permissions`, Codex `--dangerously-bypass-approvals-and-sandbox`가 기본). 가벼운 런타임으로 SSH 서버 세션을 떼었다 붙이거나 에이전트끼리 기다리게 하는 것이 주라면 herdr."
@@ -106,6 +106,18 @@ metadata:
 - (아이디어) 레거시 화면 이관: 화면 묶음마다 워크트리, 같은 워크트리의 브라우저 탭으로 to-be 확인, diff 메모로 되돌리기. 실행 플래그부터 바꾼다. [[legacy-modernization]] [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - (아이디어) SSH 개발 서버의 긴 작업은 서버 쪽 Herdr 세션에 두고 Orca는 SSH 워크트리로 리뷰만. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - 원문의 추천: 에이전트 두세 개에서 다섯 개를 돌리는 FE 개발자는 Orca 하나로 시작하고, 시작 전에 Settings → Agents의 기본 전권 플래그와 텔레메트리를 확인한다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
+
+## Update 2026-12-05 (docs and code)
+
+- 기준이 1.4.290(main `84262c2`, 2026-12-04)으로 올랐다. was 1.4.286 until 2026-12-05, per 2026-12-02-orca-herdr. 스타 156,453. 2026-11 안정판 35개. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- 문서가 권한 기본값에 경고를 단다: "A worktree is an isolated checkout, not a security sandbox", Settings → Agents → Agent Permissions에서 Manual 권장. 코드 기본값은 `agentPermissionDefault: 'full-access'`, 채팅도 `nativeChatPermissionMode: 'full-access'`. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- CONFLICT: 문서(2026-12-05)는 Jump Palette를 `Cmd-J`, 터미널 분할을 `Cmd-\`로 적지만; 코드(2026-12-05) 기본값은 `Mod+K`와 `Mod+D`/`Mod+Shift+D`다. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- 터미널은 xterm.js(WebGL, 실패 시 DOM), 스크롤백 기본 5,000줄·최대 50,000줄, Kitty·Sixel·iTerm2 이미지, kitty 키보드 프로토콜. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- 재부팅하면 에이전트 프로세스는 끝나고 워크트리·탭·분할·스크롤백만 돌아온다. 대화는 오른쪽 사이드바 Agent Session History에서 Resume한다(18종, 로컬 워크스페이스만). [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- 12-02 이후 추가: Copilot·Antigravity·DeepSeek Harness 채팅 UI, Minimal·PR focused 워크트리 카드, Activity inbox(실험), `orca pair devices`·`orca pair revoke`, Off/Check/Install 업데이트 설정. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- 열린 한글 IME 이슈: #50201(macOS 채팅 입력창에서 조합 취소), #41915·#38889·#40211(Windows). 성능 이슈 #10928, #9576, #40261(제목 기준). [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- 텔레메트리는 새 설치에서 켜진 채 시작하고 PostHog Cloud 미국 리전으로 간다(코드 주석, 문서). `DO_NOT_TRACK=1`, `ORCA_TELEMETRY_DISABLED=1`로 끈다. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- 넷 비교([[rex]], [[herdr]] 앱·TUI)에서 줄 메모 리뷰(Annotate AI Diff), PR, 내장 브라우저, 예약 자동화·봇, 폰 푸시는 Orca에만 있다. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
 
 ## Related
 
