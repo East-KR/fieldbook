@@ -122,3 +122,5 @@ description: 위키 주의점 순위의 medium 등급 둘째 파일(133~234번 �
 497. [[tencentdb-agent-memory]] — 실제Core의team/agent필터는호출자가주는조건이며Hub인증·ACL을검증한결과가아니다. L1삭제후L0원본이남았고물리소거는미검증이다. postinstall하네스패치명령을실행하지않고fake HOME·자작L0/L1만썼다. DB600모드는driver umask077의결과다. [source: 2026-12-06-tencentdb-agent-memory | as-of: 2026-12-06]
 
 498. [[deepseek-harness]] — 개발자 미리보기의 일반 JavaScript 플러그인은 OS 사용자 권한으로 돈다. fake HOME과 파일 목록은 OS 격리가 아니다. 소스 postinstall의 lefthook은 실행하지 않고 npm ignore-scripts로 설치했다. 최소 Cordis에서 누락·설정·입력 실패도 exit0이었으므로 상태·await 오류·산출물을 함께 검사한다. 전체 하네스 종료 정책·격리는 미검증이다. [source: 2026-12-06-deepseek-harness | as-of: 2026-12-06]
+
+499. [[auto-ontology]] — 전체 서비스는 스키마·샘플/질의 문맥을 설정한 모델에 보내는 단계가 있고 공식 Compose는 서비스를 host에 공개한다(문서). 이번에는 계정/모델/서버 없이 부분 모듈만 실행했다. typed-document 생성과 parse recognized-table은 의미 무결성·SQL 실행·집계 정확도 보장이 아니며 전체 DAL import/validator 검증과 구분한다. [source: 2026-12-06-auto-ontology | as-of: 2026-12-06]

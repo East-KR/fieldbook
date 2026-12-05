@@ -315,3 +315,7 @@ metadata:
 - [[nextjs-skills]], [[angular-skills]], [[expo-skills]] — 프레임워크 dev 서버·CLI가 내는 MCP와 그 옆의 공식 스킬.
 - [[playwright-cli]], [[agent-browser]], [[dev-browser]] — 같은 브라우저 조작을 MCP 대신 CLI + 스킬로 주는 도구들.
 - [[context7]], [[leann]], [[pageindex]] — 2026-12-04 RAG·문서 검색 묶음의 MCP 서버(문서 검색 도구 2개와 `alwaysLoad`, 로컬 색인 도구 4개, Cloud 전용 서버).
+
+## 온톨로지 의미 계층
+
+- (문서) [[auto-ontology]]는 정의·질의 도구를 MCP로 제공한다. Fieldbook은 수동 문서 타입과 SQL 분석만 실행했으며 제품 MCP·check_answerable·자연어 답변은 미검증이다. [source: 2026-12-06-auto-ontology | as-of: 2026-12-06]

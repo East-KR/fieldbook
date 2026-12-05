@@ -69,3 +69,5 @@ description: 위키의 도구를 직접 실행하며(일부는 문서·코드로
 - [[tencentdb-agent-memory]]의 저장층 필터·원본보존·격리 설치 범위는 [[cautions-medium-2]] 497번에 있다. [source: 2026-12-06-tencentdb-agent-memory | as-of: 2026-12-06]
 
 - [[deepseek-harness]]의 개발자 미리보기·플러그인 권한·설치 경계는 [[cautions-medium-2]] 498번에 있다. [source: 2026-12-06-deepseek-harness | as-of: 2026-12-06]
+
+- [[auto-ontology]]의 모델 문맥 전송·전체 서비스 노출과 부분 검사 경계는 [[cautions-medium-2]] 499번에 있다. [source: 2026-12-06-auto-ontology | as-of: 2026-12-06]
