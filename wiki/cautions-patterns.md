@@ -71,3 +71,5 @@ description: 위키 주의점 순위(cautions, cautions-medium, cautions-medium-
 - [[skillopt]]의 Sleep mock은 고정 규칙으로 점수를 올리며 실제 LLM 성능을 입증하지 않는다. 공식 문서상 real backend의 dry-run은 모델 호출과 비용을 수반하고 세션 파생 내용이 외부 제공자로 나갈 수 있다. 이번에는 합성 입력·가짜 HOME만 쓰고 네트워크·외부 프로세스 시도 0을 확인했다. [source: 2026-12-05-skillopt | as-of: 2026-12-05]
 
 - [[agent-desktop]] 보강: status의 Accessibility granted, 창 목록의 visible:true, 직접 AXWindows 오류0이 함께 있어도 정상 창 요소를 뜻하지 않았다. 자기 PID의 합성 입력과 직접 AX 역할·동일 객체 비교로 경계를 확인했고 정상 ref가 없어 클릭을 건너뛰었다. [source: 2026-12-05-agent-desktop | as-of: 2026-12-05]
+
+- [[skillopt]]의 strict-improvement gate는 기본 평균지표 기준이다. 고정제어에서 평균1/3→2/3이어도 한 과제가1→0으로 회귀했고 gate_no_regression=false는 승인, true는 거절했다. 통과를 모든과제/권한/안전성 보장으로 확대하지 않는다. [source: 2026-12-05-skillopt | as-of: 2026-12-05]
