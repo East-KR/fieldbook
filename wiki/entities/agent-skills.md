@@ -163,3 +163,5 @@ metadata:
 - [[shadcn-skills]] — `!` 주입과 CLI로 지금 상태를 읽는 도구 설명서 스킬, Tailwind v4 스캔.
 - [[design-systems]] — 디자인 스킬 일반의 관찰(한글, 랜딩 편향, 화면을 못 보는 세션).
 - [[nextjs-skills]], [[antfu-skills]], [[vue-skills]], [[angular-skills]], [[tanstack-intent]], [[expo-skills]] — 셋째 묶음 프레임워크·라이브러리 공식 스킬(확인·측정 절차, 생성 스킬, 비공식 규칙, 규칙 파일·MCP와 나눈 팀 스킬, npm 패키지에 실은 스킬, 스킬 + CLI + MCP).
+
+- [[skillopt]]는 자연어 스킬을 수정하고 별도 과제로 검증하는 실험 도구다. Sleep mock의 고정 점수 상승과 중복 과제 거절은 확인했지만 실제 LLM 개선은 미검증이다. [source: 2026-12-05-skillopt | as-of: 2026-12-05]

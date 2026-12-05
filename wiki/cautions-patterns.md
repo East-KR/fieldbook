@@ -65,3 +65,7 @@ description: 위키 주의점 순위(cautions, cautions-medium, cautions-medium-
 ### 접근성 출력도 민감한 내용이다
 
 - [[agent-desktop]]의 공식 경고와 합성 앱 실험: snapshot·메뉴·클립보드·디버그 출력에는 창 제목과 값이 포함될 수 있다. headless 조작과 공개 가능한 출력은 별개이며 테스트 앱 범위를 지정하고 공개 전 점검한다. [source: 2026-12-05-agent-desktop | as-of: 2026-12-05]
+
+### mock과 dry-run의 비용 경계를 구분한다
+
+- [[skillopt]]의 Sleep mock은 고정 규칙으로 점수를 올리며 실제 LLM 성능을 입증하지 않는다. 공식 문서상 real backend의 dry-run은 모델 호출과 비용을 수반하고 세션 파생 내용이 외부 제공자로 나갈 수 있다. 이번에는 합성 입력·가짜 HOME만 쓰고 네트워크·외부 프로세스 시도 0을 확인했다. [source: 2026-12-05-skillopt | as-of: 2026-12-05]

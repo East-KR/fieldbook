@@ -213,3 +213,5 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - `_schema.md` — 위키 구조와 작성 규칙이다. 위키에 쓰기 전에 읽는다.
 
 - [[agent-desktop]] — OS 접근성 CLI 1.4.0 로컬 설치·ref 거절을 확인했지만 합성 창의 요소 snapshot은 실패했다(partly-tried).
+
+- [[skillopt]] — 자연어 스킬 편집 도구의 Sleep mock과 검증 중복 거절·staging을 확인했으며 실제 LLM 개선은 미검증이다(partly-tried).
