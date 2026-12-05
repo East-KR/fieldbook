@@ -1,0 +1,8 @@
+합성 입력 | 5장 | 동일 React deck, 모델0회 | as-of=2026-12-05 | [source: 2026-12-05-open-slide]
+기본 PPTX | p:sp65 /p:pic2 | 5장 OOXML, native수는 컴포넌트 수 아님 | as-of=2026-12-05 | [source: 2026-12-05-open-slide]
+장별 native/그림 | 8/0·11/0·33/0·6/2·7/0 | 표 a:tbl0·native chart0 | as-of=2026-12-05 | [source: 2026-12-05-open-slide]
+이미지 PPTX | 그림1·native0 /장 | 5장 | as-of=2026-12-05 | [source: 2026-12-05-open-slide]
+PDF | 5쪽1440×810pt | 공식print DOM/CSS+Chromium headless PDF | as-of=2026-12-05 | [source: 2026-12-05-open-slide]
+외부 HTTP(S)·page error | 각각0 | 원본 viewer·출력HTML route 실험 | as-of=2026-12-05 | [source: 2026-12-05-open-slide]
+상태 | live2→출력0 | HTML/PDF/기본PPTX 새마운트 | as-of=2026-12-05 | [source: 2026-12-05-open-slide]
+디스크 | clone17MB·project174MB·output3.2MB | 실행폴더별, 캐시 제외 | as-of=2026-12-05 | [source: 2026-12-05-open-slide]
