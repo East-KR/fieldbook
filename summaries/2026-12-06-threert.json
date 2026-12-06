@@ -1,0 +1,126 @@
+{
+  "oneliner": "MeshyAI의 MIT 네이티브 3D 런타임 meshy-dev/ThreeRT(commit bc7f815)를 소스부터 해부하고, Apple M4 Pro에서 패스 트레이서(--renderer path), 2.99 MiB 네이티브 WebGPU(--renderer webgpu), 브라우저 WASM(renderer/web) 세 타깃을 직접 빌드해 표준 Three.js r187과 같은 씬으로 겨뤄 봤어요. 물리 GI·유리·96개 광원에서는 화질 오차(ΔE76)를 2~6배 줄이고 Electron 대체 런타임은 68.55 MiB RSS로 130 ms 만에 떴지만, 14~16 ms 바닥 비용과 Chromium Tint 버그·Rust 테스트 3건 실패도 확인했어요.",
+  "verdict": {
+    "kind": "cond",
+    "label": "목적에 따라 나눠 써요",
+    "text": "실시간 60 fps 동적 GI·유리 굴절·다중 발광체나 AI 에이전트 3D 렌더 루프, 또는 macOS·Linux에서 Electron(445 MB)을 2.99 MiB 네이티브 Three.js로 대체할 때 강력해요. 반대로 소형 웹 3D·저사양 모바일·Windows 네이티브·기존 GLSL 생태계가 필수라면 표준 브라우저 Three.js가 맞아요."
+  },
+  "flow": {
+    "title": "ThreeRT가 Three.js를 실행하는 세 갈래 경로",
+    "kind": "stack",
+    "steps": [
+      {"t": "--renderer path (네이티브 패스 트레이서)", "d": "Rust + wgpu 30 + QuickJS + Rapier(29.97 MiB). Metal/Vulkan HW 레이 쿼리, ReSTIR DI·GI, MetalFX로 60 fps 실시간 추적해요."},
+      {"t": "--renderer webgpu (초소형 네이티브 Three.js)", "d": "JavaScriptCore + 네이티브 navigator.gpu(wgpu 25). 패스 트레이서 크레이트 0개 링크, 2.99 MiB로 Three.js r187+TSL을 무수정 실행해요."},
+      {"t": "renderer/web (브라우저 WASM + WebGPU)", "d": "엔진 코어를 wasm32(brotli 2.08 MiB) + SW-BVH로 빌드해 브라우저에서 60 fps로 돌려요(bc7f815는 Tint 1줄 패치 필요)."},
+      {"t": "PS3 실험 경로 (PocketJS)", "d": "QuickJS + RSX C 셰이더로 Three.js 씬 그래프를 1080p 16~30 fps로 그려요(별도 레포 빌드)."}
+    ]
+  },
+  "story": [
+    {
+      "h": "브라우저를 들어낸 단방향 네이티브 런타임 구조",
+      "p": [
+        "`meshy-dev/ThreeRT`(v0.1.1, MIT, ★ 812)는 AI 에이전트용 서버리스 3D 런타임에서 분리된 프로젝트예요. 빌드 타임에 `path`와 `webgpu`를 갈라 `threert-path → threert-runtime ← threert-webgpu` 단방향 의존성만 허용해요.",
+        "CI 게이트(`check-webgpu-gate.ts`)가 `webgpu` 그래프에서 `threert-render`, `rapier3d`, `rquickjs`, `oidn`, `dlss`, `wesl` 등 17종을 차단해요. M4 Pro 실측에서도 89개 크레이트 중 금지 크레이트 0개, 스트립 바이너리 `2.99 MiB`(예산 4.50 MiB 이내)로 통과했어요."
+      ],
+      "fig": [
+        {"fig": 1, "caption": "직접 짠 studio-glass 씬을 Three.js WebGL2·WebGPU(SSGI+SSR+TRAA)·ThreeRT MetalFX로 비교한 실캡처예요 (직접 실행)."},
+        {"fig": 2, "caption": "공유 런타임 위에 path·renderer/web·webgpu 세 경로가 갈라지는 전체 아키텍처예요 (직접 제작)."}
+      ],
+      "after": ["macOS·iOS 소비자 앱은 클로즈드 소스 프리웨어지만, 엔진·런타임·패키지·빌드 도구는 모두 MIT 오픈소스예요."]
+    },
+    {
+      "h": "60 fps 패스 트레이싱의 속살 — HWRT, WESL, ReSTIR DI·GI, Radiance Cache",
+      "p": [
+        "`renderer/`는 Metal/Vulkan 하드웨어 레이 쿼리(`trace_hw.wgsl` + 증분 TLAS 패치 `wgpu-core`)와 16-bin SAH SW-BVH(`bvh.rs`, 최대 깊이 48)를 `wesl 0.6`의 13개 `@if` 플래그로 조건부 컴파일해요. GGX 다중 산란 BSDF, 클리어코트, 다중 경계 유리 체인, WGSL `MaterialFunction`·`PostFunction`을 지원해요.",
+        "실시간 60 fps를 위해 1 spp만 추적하고 Light Tree(8 RIS 후보) + 2-Pass ReSTIR DI·GI + 서브그룹 가속 Radiance Cache + 동적 해상도 거버너(0.50~1.00)로 16.67 ms 예산을 지켜요."
+      ],
+      "fig": [
+        {"fig": 3, "caption": "QuickJS 업데이트부터 레이 트레이싱, ReSTIR·RC, 재구성, UE5 후처리와 동적 해상도 피드백까지 이어지는 프레임 파이프라인이에요 (직접 제작)."},
+        {"fig": 4, "caption": "M4 Pro 로컬 빌드(path 50.37s · webgpu 41.50s), 게이트 통과, cargo test(308/322, 3건 실패) 실제 CLI 로그예요 (직접 실행)."}
+      ],
+      "numbers": {
+        "items": [
+          {"n": "111.1", "unit": "M/s", "label": "M4 Pro HWRT 최대 처리량 (256 spp)"},
+          {"n": "14.08", "unit": "ms", "label": "studio-glass 라이브 60fps (MetalFX, ΔE 3.06)"},
+          {"n": "2.99", "unit": "MiB", "label": "네이티브 WebGPU 바이너리 (RSS 68.55 MiB)"},
+          {"n": "2.08", "unit": "MiB", "label": "브라우저 WASM 전송 크기 (brotli)"}
+        ]
+      },
+      "after": ["`cargo test --release` 322건 중 308건은 통과했지만 `inplace_tests` 3건이 0.22~0.62 스텝 미세 오차로 직렬 재실행에서도 실패했어요."]
+    },
+    {
+      "h": "오프라인 SPP 수렴과 표준 Three.js r187 같은 씬 정면 비교",
+      "p": [
+        "오프라인 `cornell-box`(1280×720, 디노이저 OFF)는 1→4→16→64→256 spp에서 추적 시간 33.5→54.3→143.5→552.1→2,185 ms(107.95M/s), ΔE76이 10.14→5.58→2.79→1.27로 수렴했어요. 라이브 60 fps(64프레임)는 15.89 ms로 ΔE 1.05를 기록했어요.",
+        "같은 5개 씬을 Playwright Chromium의 Three.js r187 WebGL2·WebGPU(SSGI+SSR+TRAA)와 겨뤄 보니, ThreeRT가 모든 씬에서 ΔE76을 2.2~6.2배 줄였어요. 특히 `sun-room`은 Three.js 기본 WebGPU에서 하늘빛이 벽을 뚫어 ΔE 53.75(프로브 20.68)였지만 ThreeRT는 3.98이었어요."
+      ],
+      "fig": [
+        {"fig": 5, "caption": "Cornell Box 1~256 spp 오프라인 수렴 실측이에요. BLAS/TLAS는 5.6 ms, 최대 107.95M samples/s예요 (직접 캡처)."},
+        {"fig": 6, "caption": "sun-room 실내 간접광과 neon-reflections 발광 반사 비교예요. 하늘 누수와 면광원 그림자 차이가 뚜렷해요 (직접 캡처)."}
+      ],
+      "after": ["반면 소형 씬 프레임 비용은 Three.js WebGL2가 2.95~9.41 ms로 ThreeRT의 15.4~15.9 ms 바닥 비용보다 2~5배 가벼워요."]
+    },
+    {
+      "h": "재구성 5종 실측과 오빗 회전·96개 광원 스트레스 테스트",
+      "p": [
+        "M4 Pro(macOS 27.2.1)에서 고정 스케일 0.67로 `off`, `fsr`, `metalfx`, `builtin`, `metalfx-denoised` 5종 모두 폴백 없이 실행됐어요. `metalfx`가 기본 `builtin`보다 1.2~1.5 ms 빠르면서도(`studio-glass` 14.08 vs 15.61 ms) SSIM(0.7394)은 가장 높았고, `metalfx-denoised`는 1프레임 즉시 품질(f1 ΔE 3.71)이 최고였어요.",
+        "30프레임 오빗 회전 중에도 15.80 ms(60 fps)를 지켰지만 투명 구면 유리 내부에는 비선형 굴절로 재투영 노이즈가 일시적으로 보였어요. 반대로 96개 광원이 얽힌 `lamp-rooms`는 Light Tree + ReSTIR로 16.65 ms에 처리했어요."
+      ],
+      "fig": [
+        {"fig": 7, "caption": "고정 스케일 0.67에서의 재구성 모드 5종 비교예요. Apple Silicon에서는 metalfx 효율이 가장 좋았어요 (직접 캡처)."},
+        {"fig": 8, "caption": "오빗 회전 중 유리구 내부 노이즈(왼쪽, 15.80 ms)와 96개 광원 lamp-rooms(오른쪽, 16.65 ms) 실측이에요 (직접 캡처)."}
+      ],
+      "after": ["다중 광원·실내 GI는 압도적이지만 빠른 회전 시 곡면 굴절 유리의 재투영 노이즈는 실시간 패스 트레이싱의 명확한 한계예요."]
+    },
+    {
+      "h": "WebGPU 두 갈래 — Chromium Tint 버그 패치와 2.99 MiB 네이티브 앱",
+      "p": [
+        "`renderer/web` WASM 빌드(52.93s, brotli 2.08 MiB)를 Chromium WebGPU에 띄우자 커밋 `bc7f815` 원본은 `post_optics.wgsl:47`의 중복 조기 반환 때문에 Tint uniformity 검사에서 `workgroupBarrier()` 오류가 나며 검은 화면이 떴어요. 해당 1줄을 지우자 경고 0건으로 Chromium에서 SW-BVH 패스 트레이싱이 60 fps(GPU 13.8 ms, scale 0.60)로 동작했어요.",
+        "네이티브 `--renderer webgpu`(`threert-webgpu-sample`, 2.99 MiB)는 표준 Three.js r187+TSL 1280×720 4프레임을 콜드 스타트 130 ms(렌더 88.9 ms), 최대 RSS 68.55 MiB로 끝냈어요."
+      ],
+      "fig": [
+        {"fig": 9, "caption": "1줄 패치 후 Chromium에서 60 fps로 도는 WASM 패스 트레이서(왼쪽)와 2.99 MiB 네이티브 WebGPU 샘플(오른쪽)이에요 (직접 캡처)."},
+        {"fig": 10, "caption": "5개 씬 ΔE76, 재구성 GPU 분해, Cornell Box 수렴 곡선 종합 차트예요 (직접 제작)."}
+      ],
+      "after": ["표준 Three.js, three-gpu-pathtracer, ThreeRT webgpu, ThreeRT path 중 타깃 OS와 물리 GI 필요도에 맞춰 선택하는 것이 핵심이에요."]
+    }
+  ],
+  "results": {
+    "title": "Apple M4 Pro 직접 빌드·실측 요약",
+    "ok_label": "좋았던 점",
+    "no_label": "아쉬웠던 점",
+    "ok": [
+      "물리 GI·유리·96개 광원: 섀도맵·프로브 튜닝 없이 Three.js WebGPU 대비 ΔE76 오차를 2.2~6.2배 줄였어요.",
+      "M4 Pro 60 fps + MetalFX: HWRT 최대 111.1M/s, `metalfx`가 `builtin`보다 1.53 ms 빠르고 SSIM(0.7394)도 최고였어요.",
+      "2.99 MiB 네이티브 WebGPU: 금지 크레이트 0개 게이트 통과, 130 ms 콜드 스타트·68.55 MiB RSS로 Three.js+TSL을 실행해요.",
+      "에이전트 친화적 CLI·WASM: `render`·`stats`·`compare`·`live` CLI 완비, 1줄 패치 후 브라우저 WASM(brotli 2.08 MiB)도 60 fps예요."
+    ],
+    "no": [
+      "브라우저 WASM 업스트림 버그: 커밋 `bc7f815` 원본은 `post_optics.wgsl:47` 때문에 Chromium Tint에서 컴파일 실패해요.",
+      "Rust 릴리스 테스트 3건 실패: `inplace_tests` 3건이 0.22~0.62 스텝 오차로 직렬 실행에서도 재현됐어요.",
+      "14~16 ms 바닥 비용·곡면 유리 노이즈: 소형 씬 여유가 적고, 급회전 중 구면 유리 내부 재투영 노이즈가 보여요.",
+      "플랫폼·생태계 제약: `--renderer webgpu`는 Windows 미지원, 기존 GLSL `ShaderMaterial`·`onBeforeCompile` 직접 이식 불가예요."
+    ]
+  },
+  "uses": [
+    {"when": "AI 에이전트가 3D 씬을 짜고 물리 스냅샷·ΔE로 자동 검증할 때", "text": "`@threert/scene` + QuickJS CLI(`render`, `compare`, `live`)로 브라우저 없이 2~7초 만에 256 spp 검증 루프를 직접 확인했어요.", "status": "tried"},
+    {"when": "macOS·Linux에서 Electron 없이 초소형 네이티브 Three.js 앱을 만들 때", "text": "`--renderer webgpu`로 2.99 MiB 바이너리·68.55 MiB RSS·130 ms 콜드 스타트를 직접 검증했어요(Windows 미지원).", "status": "tried"},
+    {"when": "실내 채광·유리 굴절·다중 발광체·파괴 물리 뷰포트가 필요할 때", "text": "`LiveCore`(C ABI + SwiftUI 템플릿)로 60 fps 실시간 GI·96개 광원을 섀도맵 튜닝 없이 구현할 수 있어요.", "status": "idea"},
+    {"when": "일반 웹 3D·저사양 모바일·기존 GLSL/R3F 프로젝트일 때", "text": "바닥 비용과 API 차이 때문에 표준 브라우저 Three.js나 정적 수렴용 `three-gpu-pathtracer`가 훨씬 합리적이에요.", "status": "partly"}
+  ],
+  "cautions": [
+    {"level": "mid", "text": "커밋 `bc7f815` 원본의 `renderer/web`(WASM+WebGPU) 빌드는 `post_optics.wgsl:47` 중복 조기 반환이 Chromium Dawn/Tint uniformity 검사를 위반해 검은 화면이 나와요. 해당 1줄 제거 패치가 필요해요."},
+    {"level": "low", "text": "엔진 소스는 MIT지만 `threert.dev/download`의 macOS·iOS 소비자 클라이언트는 클로즈드 소스 프리웨어이며, `bun scripts/setup.ts` 데모 에셋은 CC BY 4.0·ODbL 등 별도 라이선스를 따라요."},
+    {"level": "low", "text": "`rust-toolchain.toml`이 Rust `1.100.0`에 고정돼 있어 격리 설치를 권하며, `--renderer webgpu`는 macOS·Linux만 지원해요(Windows 미지원)."}
+  ],
+  "start": {
+    "code": "git clone https://github.com/meshy-dev/ThreeRT.git && cd ThreeRT\nnpm install && node tools/build-scenes.ts\nnode tools/build.ts --renderer path\n./renderer/target/release/threert-render render out/bundles/cornell-box.js -o cornell.png --spp 32\nnode tools/build.ts --renderer webgpu && node tools/check-webgpu-gate.ts --render",
+    "note": "MIT 라이선스(엔진·패키지). Node 24, Bun, Rust 1.100.0으로 Apple Silicon(Metal) 또는 Vulkan RT GPU에서 바로 빌드·실측할 수 있어요."
+  },
+  "questions": [
+    "ThreeRT가 표준 Three.js WebGPU(SSGI+SSR)보다 화질이 얼마나 달라요?",
+    "Electron 대신 ThreeRT webgpu로 2.99 MiB 앱을 만들면 뭐가 안 되나요?",
+    "브라우저 WebGPU(WASM)에서 왜 오류가 났고 어떻게 고쳤나요?",
+    "M4 Pro에서 MetalFX랑 기본 디노이저 중 뭐가 더 빠른가요?"
+  ]
+}
