@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>extract-taste, 화면의 감각을 새 UI로 옮기기</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"실행 결과";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.taste-demo {
+  --taste-ground: #132826;
+  --taste-ink: #f2efdd;
+  --taste-accent: #f2c978;
+  --taste-line: #67807a;
+  --taste-radius: 12px;
+}
+.tide-pieces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.tide-kind { margin: 0 0 8px; color: var(--sub); font-size: 14px; }
+.tide-card {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--taste-line);
+  border-radius: var(--taste-radius);
+  background: var(--taste-ground);
+  color: var(--taste-ink);
+  font: 14px/20px system-ui, sans-serif;
+}
+.tide-reading { display: grid; gap: 8px; }
+.tide-number { font: 600 32px/36px system-ui, sans-serif; }
+.tide-scale {
+  position: relative;
+  height: 12px;
+  border-bottom: 1px solid var(--taste-line);
+  background: repeating-linear-gradient(90deg, var(--taste-line) 0 1px, transparent 1px 10%);
+}
+.tide-marker {
+  position: absolute;
+  inset: 0 auto 0 71%;
+  width: 2px;
+  background: var(--taste-accent);
+}
+.tide-range { display: flex; justify-content: space-between; margin-top: -8px; }
+.tide-choice { display: flex; align-items: flex-start; gap: 8px; }
+.tide-choice input { accent-color: var(--taste-accent); }
+.tide-choice input:focus-visible {
+  outline: 2px solid var(--taste-accent);
+  outline-offset: 3px;
+}
+@media (max-width: 660px) {
+  .tide-pieces { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+<link rel="stylesheet" href="assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">글 목록</a><a href="connect.html">MCP 연결</a><button type="button" data-fb-request>주제 요청</button></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">에이전트 스킬</span><span class="tag">디자인 시스템</span><span class="tag">화면 비교</span></div>
+  <h1>extract-taste, 화면의 감각을 새 UI로 옮기기</h1>
+  <p class="sub">레퍼런스에서 잰 값을 CSS로 정리하고, 가장 기억에 남는 조각과 새로운 UI에 같은 규칙을 적용하는 에이전트 스킬이에요.</p>
+  <div class="byline">
+    <a href="https://github.com/ibelick/skills">github.com/ibelick/skills</a>
+    <span>읽는 데 7분</span>
+    <span>SKILL.md · 354dab8</span>
+    <a class="llm" href="../wiki/sources/2026-12-06-extract-taste.md">LLM용 마크다운</a>
+    <a class="llm" href="../wiki/entities/extract-taste.md">위키 노드</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식"><button type="button" data-v="summary" aria-pressed="true">요약<small>1분</small></button><button type="button" data-v="full" aria-pressed="false">전체 글<small>7분</small></button></div><p class="fb-viewhint">그림과 핵심만 먼저 보여 드려요. 과정과 근거는 전체 글에 있어요.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="요약">
+<div class="fs-hero">
+<p class="fs-one">extract-taste는 레퍼런스에서 읽은 CSS 값과 규칙을 실제 코드 조각으로 만들고, 그 조각의 감각을 새 UI까지 옮기는 스킬이에요.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">레퍼런스가 있을 때 읽어 볼 만해요</span><p>기존 화면에서 무엇을 가져올지 합의해야 할 때 잘 맞아요. 이 글은 공식 스킬을 문서로 읽고, 자체 조위 카드와 알림 카드에서 규칙을 공유해 봤어요.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">어떻게 동작하나요</p>
+<ol class="fs-flow"><li><b>측정</b><span>URL은 계산된 스타일과 상태를 보고, 캡처는 배율을 확인해 픽셀을 CSS 값으로 옮겨요.</span></li><li><b>값과 규칙</b><span>색과 크기는 토큰에, 쓰는 위치와 간격의 관계는 문장에 적어요.</span></li><li><b>Signature</b><span>솔섬 조위 관측 카드에 1.42m 수위와 눈금을 그렸어요.</span></li><li><b>Application</b><span>같은 카드 규칙으로 1.60m를 기준으로 한 알림 설정을 만들었어요.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">어디에 써먹을 수 있을까</p>
+<ul class="fs-uses"><li><span class="st tried">해 봤어요</span><b>기존 디자인에 없던 설정을 추가할 때</b><p>관측 카드와 알림 카드에서 글자 크기, 카드 여백, 호박색의 역할을 함께 썼어요. 전체 글에서 실제 체크박스를 조작해 볼 수 있어요.</p></li><li><span class="st idea">아이디어</span><b>팀에 레퍼런스의 상태까지 넘길 때</b><p>버튼의 기본·호버·포커스 상태를 코드 조각에 담으면 스크린샷 한 장에 빠지는 동작을 전달할 수 있어요.</p></li><li><span class="st idea">아이디어</span><b>팀이 간격이나 색의 쓰임을 합의할 때</b><p>실제 픽셀 값과 상대적인 간격 규칙을 나란히 적어 두면 새 화면에 적용한 근거를 서로 확인할 수 있어요.</p></li></ul>
+<div class="fs-more"><button type="button" data-fb-full>과정과 근거까지 전체 글 보기 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>세 줄 요약</strong>
+    <ul>
+      <li>extract-taste는 화면에서 잰 값, 배치와 상태의 규칙, 바로 렌더링할 수 있는 HTML 조각을 캔버스 하나에 모아요.</li>
+      <li>Signature는 레퍼런스에서 기억에 남는 장면을 설명하고, Application은 같은 규칙으로 레퍼런스에 없던 UI를 만들어요.</li>
+      <li>가상의 조위 카드와 알림 카드에서 CSS를 공유해 봤어요. 공식 측정·검사 도구와 에이전트 세션은 문서로 살폈어요.</li>
+    </ul>
+  </div>
+
+  <p>관측 화면의 스크린샷을 건네고 “이 느낌으로 알림 설정도 만들어 줘”라고 하면 어디까지 가져와야 할까요? 짙은 배경은 금방 눈에 들어오지만, 제목보다 관측값이 먼저 읽히는 이유나 포인트 색을 언제 쓰는지는 따로 짚어야 해요. 그 차이를 설명할 수 있어야 원래 화면에 없던 기능도 같은 제품처럼 보이거든요.</p>
+  <p>ibelick의 extract-taste는 이 설명을 브라우저에서 열리는 캔버스로 남겨요. 이 글은 원문의 절차를 읽고, 직접 만든 가상의 ‘솔섬 조위 관측소’에서 관측 카드의 규칙을 새 알림 설정 카드에 적용해 봐요. 예시의 디자인 값은 직접 정했고, 브라우저에서 읽은 결과는 따로 표시했어요. <a href="https://github.com/ibelick/skills/blob/main/skills/extract-taste/SKILL.md">원문</a> · <a href="https://github.com/ibelick/skills/blob/354dab8ac275c87e2096dd9ffe664126857b1c0b/skills/extract-taste/SKILL.md">고정 커밋의 원문</a></p>
+
+  <h2 id="measure">1. 화면에서 값을 읽어요</h2>
+  <p>레퍼런스가 URL이면 원문의 <code>measure.mjs site</code>는 데스크톱과 모바일을 캡처하고 첫 화면의 주요 조작 요소를 기본 상태와 호버 상태에서 살펴요. 렌더링된 글꼴과 크기, 색, 간격, 경계선, 전환 시간 등을 함께 읽으면 같은 색이 배경에 쓰였는지 상태 표시에 쓰였는지 연결할 수 있어요. 문서에는 이 스크립트의 실행 환경으로 Node 18 이상과 Chromium 계열 브라우저가 나와요.</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">레퍼런스</th><th scope="col">읽을 수 있는 것</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">HTML·CSS</th><td>폰트 선언, 여백, 전환 시간은 코드에서 읽어요. 반응형이나 상속이 얽힌 값은 대상 화면에서 계산된 스타일도 확인해요.</td></tr>
+      <tr><th scope="row">이미지·앱 캡처</th><td><code>measure.mjs image</code>의 격자로 길이를 재고 <code>pick</code>으로 픽셀 색을 확인해요. 2배 캡처에서 48픽셀이면 CSS 기준 24px이에요. 스케일을 모르면 길이는 추정으로 표시해요.</td></tr>
+      <tr><th scope="row">영상</th><td>프레임에서 구성과 색을 보고, 시간은 프레임 간격으로 계산해요. 초당 10프레임에서 시작과 끝이 6프레임 간격이면 약 600ms예요.</td></tr>
+    </tbody>
+  </table></div>
+  <p>스크린샷에 보이는 글자 높이는 CSS의 <code>font-size</code>와 달라요. 원문은 대문자 높이로 글꼴 크기를 어림하고, 연속한 두 줄의 기준선 간격으로 줄 높이를 읽어요. 호버나 전환 시간은 정지 화면만으로 확인하기 어려워요. 예시에서는 직접 쓴 CSS를 출발점으로 삼았어요.</p>
+
+  <h2 id="rules">2. CSS 값에 사용 규칙을 붙여요</h2>
+  <p>원문은 색·글꼴·반경 같은 값 4~12개를 <code>:root</code>에 역할별로 두고, 캔버스 머리에 숫자를 담은 규칙 3~6개를 적도록 해요. 어떤 글꼴을 대체했는지(Swaps), 어느 표현을 피할지(Avoid)도 여기에 들어가요. 색상 토큰이 포인트 색을 알려 준다면, 규칙은 그 색을 어디에 써야 하는지 알려 줘요.</p>
+  <p>솔섬 예시에선 아래 다섯 값을 공유해요. 글 안에서는 Fieldbook 전체에 스타일이 퍼지지 않도록 예시 영역에 변수를 선언했어요. 스킬의 캔버스로 옮길 때는 이 선언이 <code>:root</code>에 들어가요.</p>
+  <pre><code>--taste-ground: #132826;
+--taste-ink: #f2efdd;
+--taste-accent: #f2c978;
+--taste-line: #67807a;
+--taste-radius: 12px;</code></pre>
+  <ol>
+    <li><strong>읽는 순서.</strong> 14px 라벨 뒤에 가장 중요한 숫자를 32px/36px, 굵기 600으로 둬요.</li>
+    <li><strong>카드의 리듬.</strong> 1px 테두리와 12px 모서리, 24px 안쪽 여백을 써요. 작은 라벨과 숫자는 8px, 정보 묶음과 다음 영역은 그 두 배인 16px만큼 띄워요.</li>
+    <li><strong>색으로 읽는 상태.</strong> 관측 눈금 위 현재 수위 표시와 선택된 알림 체크박스에 같은 호박색 1종을 써요. 숫자와 체크 표시를 함께 두어 색 없이도 의미를 읽을 수 있어요.</li>
+    <li><strong>키보드 포커스.</strong> 설정 컨트롤에 2px 외곽선과 3px 오프셋을 써요.</li>
+  </ol>
+  <p>예시의 글꼴은 시스템 글꼴을 썼어요. 이처럼 레퍼런스에서 얻은 값을 문서로 옮길 때에는 측정 조건과 대체한 재료를 함께 남겨야 다음 구현자가 같은 결과에 가까이 갈 수 있어요. 배치도 “카드 왼쪽에서 24px 안쪽”이나 “묶음 사이가 내부 간격의 두 배”처럼 다른 화면에서 다시 계산할 수 있는 형태로 적어요.</p>
+
+  <h2 id="pieces">3. 실제 코드로 조각을 만들어요</h2>
+  <p>원문의 결과물은 <code>taste/&lt;source-slug&gt;/index.html</code>과 제공된 <code>canvas.js</code>예요. HTML에 Palette, Fonts, Type scale을 두면 색의 면적, 실제 글꼴 모양, 글자 위계를 눈으로 볼 수 있어요. 웹 캔버스는 주로 카드, 버튼처럼 한 요소씩 골라 6~14개 조각을 구성해요. 각 조각은 <code>&lt;template&gt;</code> 안에 이름, 너비, 마크업과 자체 스타일을 담고 공통 토큰을 함께 참조해요. 누르거나 포커스를 옮길 수 있는 요소라면 실제 HTML 컨트롤로 만들고 상태를 CSS로 표현해요.</p>
+  <p>원문은 비교용 레퍼런스 이미지를 별도 Source 조각에 한 번만 두고, 완성 조각의 문구와 그림은 새로 만들도록 해요. 에이전트에 캔버스를 넘길 때는 공통 값과 규칙, Signature, 만들 화면과 관련된 요소, Application을 함께 읽게 해요. 알림 카드에서처럼 기존에 없던 동작을 정할 때 어떤 단서를 그대로 활용할 수 있는지 확인할 수 있어요.</p>
+  <p>아래 두 카드는 이 글을 위해 만든 실제 HTML/CSS예요. 관측 카드의 눈금은 CSS 반복 그라디언트로 그렸고, 알림 카드에는 키보드로도 조작할 수 있는 기본 체크박스를 넣었어요. 체크 여부는 페이지 안에서만 바뀌어요.</p>
+
+  <figure class="taste-demo">
+    <div class="tide-pieces">
+      <div>
+        <p class="tide-kind">Signature · 조위 관측</p>
+        <div class="tide-card">
+          <div class="tide-reading">
+            <span>솔섬 현재 수위</span>
+            <strong class="tide-number">1.42 m</strong>
+          </div>
+          <div class="tide-scale" aria-hidden="true"><span class="tide-marker"></span></div>
+          <div class="tide-range" aria-hidden="true"><span>0 m</span><span>2 m</span></div>
+        </div>
+      </div>
+      <div>
+        <p class="tide-kind">Application · 조위 알림</p>
+        <div class="tide-card">
+          <div class="tide-reading">
+            <span>알림 기준 수위</span>
+            <strong class="tide-number">1.60 m</strong>
+          </div>
+          <label class="tide-choice"><input type="checkbox" checked> 기준 수위에 도달하면 알림</label>
+        </div>
+      </div>
+    </div>
+    <figcaption>직접 만든 관측 카드와 알림 카드예요. 알림 체크박스를 클릭하거나 Tab으로 이동한 뒤 Space를 눌러 보세요.</figcaption>
+  </figure>
+  <p>아래는 두 조각이 함께 쓰는 핵심 코드예요. 줄 높이와 안쪽 여백이 한 곳에 있어서 카드 두 개의 위계를 함께 바꿀 수 있어요.</p>
+  <pre><code>.tide-card {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--taste-line);
+  border-radius: var(--taste-radius);
+  background: var(--taste-ground);
+  color: var(--taste-ink);
+}
+.tide-reading { display: grid; gap: 8px; }
+.tide-number { font: 600 32px/36px system-ui, sans-serif; }
+.tide-choice input { accent-color: var(--taste-accent); }
+.tide-choice input:focus-visible {
+  outline: 2px solid var(--taste-accent);
+  outline-offset: 3px;
+}</code></pre>
+
+  <h2 id="transfer">4. Signature에서 Application으로 옮겨요</h2>
+  <p><strong>Signature</strong>는 연습의 기준이 되는 장면이에요. 솔섬에선 크게 표시한 수위 바로 아래 얇은 눈금이 있고, 호박색 표시가 0~2m 구간의 71% 지점에 있어요. 현재 값 1.42m를 범위에서 어디쯤인지 읽게 하는 게 이 장면의 역할이에요.</p>
+  <p><strong>Application</strong>은 같은 매체 안에서 레퍼런스에 없던 기능을 보여 줘요. 알림 화면은 기준 수위 1.60m를 먼저 읽고, 그 아래에서 알림을 켤지 결정하도록 구성했어요. 여기에 같은 눈금을 옮기면 사용자가 수위를 조절하는 컨트롤로 읽을 수 있어요. 그래서 숫자의 위계, 간격의 비율, 포인트 색의 역할을 이어받고 조작에는 체크박스를 썼어요.</p>
+  <p>두 조각의 확인 방법도 달라요. Signature는 레퍼런스와 같은 배율로 놓고 글자 크기와 무게, 행간과 자간, 색, 테두리와 모서리, 여백, 상태 순으로 살펴요. Application에는 맞춰 볼 원본 화면이 없으니 “라벨보다 기준 수위가 먼저 읽히나?”, “선택 여부를 색과 체크 표시로 읽을 수 있나?”처럼 규칙마다 확인해요. 원문의 <code>measure.mjs check</code>는 조각 구성, 규칙 형식, 글꼴 로딩, 포커스 스타일, 콘솔 오류 등을 점검하고 조각별 1:1 캡처를 남겨 비교를 도와요.</p>
+
+  <h2 id="verified">이 글에서 확인한 범위</h2>
+  <p>자체 예시는 로컬 Chromium에서 화면 너비 390px과 1280px로 열었어요. 두 카드의 숫자는 계산된 스타일에서 32px/36px와 굵기 600, 공통 여백은 24px, 모서리는 12px로 읽혔어요. 좁은 화면에서는 카드가 한 열로, 넓은 화면에서는 두 열로 배치됐어요. 체크박스 포커스의 2px 외곽선과 Space로 선택 상태를 바꾸는 동작도 확인했어요.</p>
+  <p>공식 스킬의 설치와 에이전트 호출, <code>measure.mjs site</code>·<code>check</code> 실행은 문서 검토 범위예요. 본문의 두 카드는 그 절차를 설명하는 자체 예시이며 <code>canvas.js</code>로 만든 전체 캔버스의 검사 결과는 없어요. 별도의 레퍼런스에서 새 UI로 옮겼을 때 에이전트가 규칙을 얼마나 잘 지키는지도 측정하지 않았어요.</p>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook 목록으로</a></div>
+</article>
+<aside class="toc" aria-label="목차"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="목차";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 맨 위로";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="assets/request.js" defer></script>
+<script src="assets/views.js" defer></script>
+</body>
+</html>
