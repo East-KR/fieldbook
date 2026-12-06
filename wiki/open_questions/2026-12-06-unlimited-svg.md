@@ -1,0 +1,4 @@
+NVIDIA BF16 GPU + vLLM 0.33.0 서버 추론 속도 및 VRAM 실측: 로컬 환경이 Apple Silicon Mac(M4 Pro 24GB)이라 CUDA·vLLM 경로는 실행하지 못하고 공식 코드 분석과 MPS 패치 추론까지만 검증함. 확인하려면 NVIDIA BF16 GPU(RTX 4090/A100 등)에서 `vllm serve baidu/Unlimited-SVG`로 같은 입력의 tok/s와 피크 VRAM을 측정한다. [source: 2026-12-06-unlimited-svg]
+커뮤니티 Apple Silicon MLX/Metal 포트(`ultimate-svg-metal` 등)의 실측 속도 비교: 이번에는 공식 Transformers 가중치에 직접 MPS 패치를 얹어 8.59 tok/s를 측정했고, 별도 커뮤니티 MLX 바이너리는 설치·측정하지 않음. 확인하려면 동일 입력 PNG로 MLX 포트를 돌려 tok/s와 출력 일치도를 비교한다. [source: 2026-12-06-unlimited-svg]
+온도(temperature) 조절에 따른 차트 막대 평탄화 개선 여부: 공식 기본값(`do_sample=False`, greedy)으로 1회 검증했으며, `temperature=0.2~0.3` 샘플링 시 막대 높이 정확도나 버튼 정렬이 나아지는지는 미측정. [source: 2026-12-06-unlimited-svg]
+복잡한 웹 UI(다중 중첩 `backdrop-filter`, CSS Grid, 한글 웹폰트 서브셋, 장문 줄바꿈)에 대한 DOM→SVG 변환 및 `satori` 라이브러리 직접 벤치마크: 이번 프로토타입은 640×400 단일 대시보드 카드로 검증함. 확인하려면 장문·반응형·블러 포함 실서비스 페이지에서 `satori`와 브라우저 DOM 변환기를 나란히 비교한다. [source: 2026-12-06-unlimited-svg]

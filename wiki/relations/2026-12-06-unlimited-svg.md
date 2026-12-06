@@ -1,0 +1,5 @@
+[[unlimited-svg]] | depends-on | DeepSeek-OCR (DeepEncoder SAM ViT-B + CLIP-L-14 및 DeepSeek-V2 MoE 12층 기반) | valid_from=2026-12-01 | valid_to=open | [source: 2026-12-06-unlimited-svg]
+[[unlimited-svg]] | made-by | Baidu ERNIE Multimodal Team | valid_from=2026-12-01 | valid_to=open | [source: 2026-12-06-unlimited-svg]
+[[unlimited-svg]] | complements | DOM→네이티브 SVG 변환기 (UI 뼈대는 DOM→SVG가 3ms·0.1px 정밀도로 맡고, 원본 없는 삽화·도표만 Unlimited-SVG가 맡는 하이브리드 편집 파이프라인) | valid_from=2026-12-06 | valid_to=open | [source: 2026-12-06-unlimited-svg]
+[[unlimited-svg]] | alternative-to | `<foreignObject>` 래핑 및 Satori / 브라우저 DOM→네이티브 SVG 변환 (HTML→SVG 변환의 3가지 경로) | valid_from=2026-12-06 | valid_to=open | [source: 2026-12-06-unlimited-svg]
+[[unlimited-svg]] | integrates-with | [[playwright-test]] (Playwright Chromium에서 HTML 카드 PNG 캡처·실시간 편집기 드래그·꼭지점 리사이즈 검증 수행) | valid_from=2026-12-06 | valid_to=open | [source: 2026-12-06-unlimited-svg]

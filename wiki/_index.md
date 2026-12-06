@@ -148,6 +148,7 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[truss]] — 에이전트가 쓰는 코드를 전제로 함수 계약(requires·ensures·effects·terminates)을 빌드 때 증명하는 프로토타입 언어로, cargo 23.5초 빌드 후 일부러 넣은 버그 5개를 모두 빌드 전에 막았고 자체 호스팅 C2=C3을 확인했다(partly-tried).
 - [[ui-ux-pro-max]] — 스타일·팔레트·UX 지침 CSV와 BM25 검색·디자인 시스템 생성기를 담은 디자인 스킬(보조 포함 7개)로, 관리자 화면에서 랜딩 쪽 추천을 버리고 접근성 규칙만 적용해 가장 큰 diff(+517)와 같은 390px 넘침을 냈다. 한국어 질의 0건, npm 판과 레포 판 차이, 홈 `.env`의 키를 읽는 보조 스크립트를 조심한다.
 - [[understand-anything]] — 코드베이스를 tree-sitter 스크립트와 LLM 서브에이전트로 지식 그래프·투어·대시보드로 만드는 Claude Code 플러그인으로, jQuery·JSP 레거시 샘플에 /understand 절차를 손으로 돌려 봤다.
+- [[unlimited-svg]] — 바이두의 DeepSeek-OCR 기반 MIT Image-to-SVG 모델(6.67 GB, 3.34B / ~0.5B 활성 MoE)로, Apple M4 Pro에서 MPS 패치로 실제 HTML 카드 추론(215.71초·1,729토큰·OCR 24/24)을 완주하고 DOM→네이티브 SVG 실시간 드래그·꼭지점 리사이즈 프로토타입과 3경로 비교를 수행했다.
 - [[vercel-agent-skills]] — Vercel 공식 스킬 9개로, web-design-guidelines 리뷰는 세부를 맞히고 390px 넘침을 놓쳤고, 디자인 세션은 스킬 없음과 비슷한 화면에 같은 넘침을 냈으며, react-best-practices 리뷰는 규칙을 과하게 적용하지 않았다. 실행 때 `main`에서 받던 규칙의 고정 사본, 토큰을 대화에 출력하는 배포 스킬(high)을 조심한다(partly-tried).
 - [[vitest]] — Vite 기반 테스트 러너와 Browser Mode로, QA 실험대 버그 앱에 "Vitest로 단위·컴포넌트 테스트를 써 달라"를 준 세션 셋(jsdom, Browser Mode, jsdom + 엣지 케이스)이 모두 로직 버그 3개를 헛실패 0으로 잡고 390px·포커스는 놓쳤다. jsdom은 폭 0이라 넘침 테스트가 늘 통과, Browser Mode 직접 테스트는 784px로 잡았다. 에이전트 감지 reporter, `headless` 기본값이 `isCI`인 것을 조심한다.
 - [[vue-skills]] — vuejs-ai의 비공식 Vue 스킬 8개로, Vue로 옮긴 같은 주문 화면 네 요청에서 동작은 스킬 없음과 같고 Vue 3.5 스타일(`shallowRef`, `useTemplateRef`)이 들어왔으며 시간은 2.37배였다. 한글 IME와 `v-model` 차이를 짚을 때 쓸 만하다.
