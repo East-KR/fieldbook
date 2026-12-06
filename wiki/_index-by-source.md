@@ -114,7 +114,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-06-unlimited-svg]] — baidu/Unlimited-SVG(MIT) 아키텍처 해부와 Apple M4 Pro 로컬 MPS 추론 실측, HTML→SVG 3경로 비교 및 실시간 드래그·꼭지점 리사이즈 프로토타입 검증 글(22분).
 - [[2026-12-06-threert]] — meshy-dev/ThreeRT(MIT, commit `bc7f815`) 아키텍처 해부와 Apple M4 Pro 세 타깃(`path`·`webgpu`·`wasm`) 빌드·실측, 표준 Three.js r187 같은 씬 비교 및 Chromium Tint 버그·패치 검증 글(22분).
 - [[2026-12-06-agent-runtime-patterns]] — `arXiv:2605.20173v2` 확률-결정 경계(SDB)·3관심사·6런타임 패턴(P1~P6)·5단계 선택 방법론 그림 해설, MIT 공식 레포 실행 검증, Temporal·Restate·DBOS·PydanticAI·LangGraph·OPA 등 유사 오픈소스 12종 비교 및 PydanticAI·DBOS 로컬 실측 글(19분).
-- [[2026-12-06-extract-taste]] — 출시 데모 세 편의 견본과 자체 일정표·수령증의 스타일 재사용을 검증한 글(19분).
+- [[2026-12-06-extract-taste]] — 출시 데모 세 편과 인쇄소 실습, 동일 HTML의 Dembrandt 측정 및 문서형 대안을 비교한 글(23분).
 - [[2026-12-06-vercel-ai-cli]] — `vercel-labs/ai-cli`(v0.9.2, commit `fcdf85b`) 아키텍처 해부, Apple M4 Pro 빌드·399/399 테스트·격리 설치(44 MB)·61 ms 콜드 스타트·무인증 공개 카탈로그 482모델·로컬 Mock Gateway 페이로드·`image | video` 파이프·`ai mcp` 2026-07-28 보안 경계 실증 및 `llm`·`mods`·`aichat`·`claude -p`·`codex exec` 비교 글(19분).
 
 ### relations
