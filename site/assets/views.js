@@ -11,20 +11,102 @@
   const det = art.querySelector(".fb-detail");
   const toc = document.querySelector(".toc");
 
-  // 워드마크에 다가갈 때마다 다른 East 애니메이션을 고른다.
+  // East는 실제 워드마크 글자 위치를 기준으로 움직인다.
   const home = document.querySelector(".fb-home");
-  if (home) {
-    const motions = ["roll", "peek", "rain", "spring", "flip", "unfold", "focus", "drift"];
-    function chooseEast() {
-      const choices = motions.filter((motion) => motion !== home.dataset.east);
-      home.dataset.east = choices[Math.floor(Math.random() * choices.length)];
+  const label = [...(home?.childNodes || [])].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim() === "Fieldbook");
+  if (label) {
+    const wordmark = document.createElement("span");
+    wordmark.className = "fb-wordmark";
+    const glyphs = [...label.textContent.trim()].map((char) => {
+      const glyph = document.createElement("span");
+      glyph.textContent = char;
+      wordmark.append(glyph);
+      return glyph;
+    });
+    const signature = document.createElement("span");
+    signature.className = "fb-east-letters";
+    signature.setAttribute("aria-hidden", "true");
+    const letters = [..."East"].map((char) => {
+      const letter = document.createElement("span");
+      letter.textContent = char;
+      signature.append(letter);
+      return letter;
+    });
+    wordmark.append(signature);
+    label.replaceWith(wordmark);
+
+    // x는 글자 중심, 워드마크 폭, 글자 순서를 받는다.
+    const effects = [
+      { anchors: [4, 5, 6, 7], x: (center, _width, i) => center + [-1.5, 1.5, 0, 0][i], y: () => 19, from: [0, -12], scale: .65, tilt: 0, stagger: 55, size: 6 },
+      { anchors: [5, 6, 7, 8], y: () => -3, from: [0, 12], scale: .45, tilt: 0, stagger: 48, spring: true },
+      { anchors: [0, 2, 4, 6], y: () => -4, from: [0, -32], scale: 1.35, tilt: -12, stagger: 65 },
+      { anchors: [1, 3, 5, 7], y: () => 34, from: [-13, 0], scale: .7, tilt: -80, stagger: 55 },
+      { anchors: [0, 1, 2, 3], y: (i) => -7 + Math.abs(i - 1.5) * 5, from: [12, 15], scale: .5, tilt: 65, stagger: 45 },
+      { anchors: [3, 4, 5, 6], y: (i) => 35 - i * 3, from: [7, 10], scale: .6, tilt: 0, stagger: 45, spring: true },
+      { anchors: [7, 6, 5, 4], x: (center) => center + 2, y: (i) => 35 + i * 5, from: [24, -20], scale: .4, tilt: 35, stagger: 40 },
+      { anchors: [8, 8, 8, 8], x: (_center, right, i) => right + 8 + 5 * i, y: () => 27, from: [-15, 0], scale: .75, tilt: -105, stagger: 38 },
+    ];
+    const hover = matchMedia("(hover:hover) and (pointer:fine)");
+    const reducedMotion = matchMedia("(prefers-reduced-motion:reduce)");
+    let previous = -1;
+    let animations = [];
+    let isHovered = false;
+    let visible = false;
+
+    function updateEast() {
+      const show = isHovered || home.matches(":focus-visible");
+      if (show === visible) return;
+      visible = show;
+      if (!show) {
+        animations.forEach((animation) => {
+          if ((animation.currentTime ?? 0) <= animation.effect.getTiming().delay) animation.cancel();
+          else animation.reverse();
+        });
+        return;
+      }
+
+      animations.forEach((animation) => animation.cancel());
+      const count = effects.length - (previous < 0 ? 0 : 1);
+      const choice = Math.floor(Math.random() * count);
+      previous = previous >= 0 && choice >= previous ? choice + 1 : choice;
+      const effect = effects[previous];
+      const box = wordmark.getBoundingClientRect();
+      const glyphBoxes = glyphs.map((glyph) => glyph.getBoundingClientRect());
+      const reduced = reducedMotion.matches;
+
+      animations = letters.map((letter, index) => {
+        const glyph = glyphBoxes[effect.anchors[index]];
+        const center = glyph.left - box.left + glyph.width / 2;
+        const x = effect.x?.(center, box.width, index) ?? center;
+        const y = effect.y(index);
+        letter.style.fontSize = `${effect.size || 10}px`;
+        const place = (left, top, rotation, scale) =>
+          `translate(${left}px,${top}px) translate(-50%,-50%) rotate(${rotation}deg) scale(${scale})`;
+        const end = { opacity: 1, transform: place(x, y, 0, 1) };
+        const start = { opacity: 0, transform: place(x + effect.from[0], y + effect.from[1], effect.tilt, effect.scale) };
+        return letter.animate([reduced ? { ...end, opacity: 0 } : start, end], {
+          duration: reduced ? 1 : 320,
+          delay: reduced ? 0 : index * effect.stagger,
+          easing: effect.spring ? "cubic-bezier(.18,.9,.32,1.45)" : "ease",
+          fill: "both",
+        });
+      });
     }
+
     home.addEventListener("pointerenter", (event) => {
-      if (event.pointerType === "mouse" && !home.matches(":focus-visible")) chooseEast();
+      isHovered = event.pointerType === "mouse" && hover.matches;
+      updateEast();
     });
-    home.addEventListener("focus", () => {
-      if (!home.matches(":hover")) chooseEast();
-    });
+    home.addEventListener("pointerleave", () => { isHovered = false; updateEast(); });
+    home.addEventListener("focus", updateEast);
+    home.addEventListener("blur", updateEast);
+    function syncEast() {
+      home.toggleAttribute("data-east-ready", hover.matches);
+      if (!hover.matches) isHovered = false;
+      updateEast();
+    }
+    hover.addEventListener("change", syncEast);
+    syncEast();
   }
 
   // 질문 상자(assets/ask.js)를 불러온다
