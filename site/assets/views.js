@@ -11,6 +11,22 @@
   const det = art.querySelector(".fb-detail");
   const toc = document.querySelector(".toc");
 
+  // 워드마크에 다가갈 때마다 다른 East 애니메이션을 고른다.
+  const home = document.querySelector(".fb-home");
+  if (home) {
+    const motions = ["roll", "peek", "rain", "spring", "flip", "unfold", "focus", "drift"];
+    function chooseEast() {
+      const choices = motions.filter((motion) => motion !== home.dataset.east);
+      home.dataset.east = choices[Math.floor(Math.random() * choices.length)];
+    }
+    home.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse" && !home.matches(":focus-visible")) chooseEast();
+    });
+    home.addEventListener("focus", () => {
+      if (!home.matches(":hover")) chooseEast();
+    });
+  }
+
   // 질문 상자(assets/ask.js)를 불러온다
   if (!document.querySelector('script[data-fb-ask]')) {
     const s = document.createElement("script");
