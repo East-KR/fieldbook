@@ -16,10 +16,10 @@
   const SITEKEY = window.FB_TURNSTILE_SITEKEY || "0x4AAAAAAGfWyksdM8qpbHki";
   const STORE = "fb-ask:" + slug;
   const T = SITE
-    ? { title: "Fieldbook에 질문하기", sub: "모든 글을 근거로 답해요", fab: "질문하기", hello: "안녕하세요. 어떤 도구를 찾는지, 무엇이 궁금한지 물어보세요. Fieldbook 글들을 근거로 답하고 읽을 글도 골라 드려요.",
-        chips: ["화면 테스트엔 뭘 쓰면 좋아요?", "에이전트 메모리 도구를 비교해 줘요", "토큰 비용을 줄이는 방법은요?", "설치할 때 조심할 도구는요?"], note: "AI(Claude Haiku)가 Fieldbook 글을 읽고 답해요. 틀릴 수 있어요. 질문은 Anthropic API로 보내고 저장하지 않아요." }
-    : { title: "이 글에 질문하기", sub: "이 글 내용만 근거로 답해요", fab: "질문하기", hello: "안녕하세요. 이 글에서 궁금한 걸 물어보세요. 그림으로 먼저 보여 드리고 마지막에 정리해 드려요.",
-        chips: ["한눈에 정리해 줘요", "어떻게 동작해요?", "설치 전에 조심할 점은요?", "숫자로 보면 어때요?"], note: "AI(Claude Haiku)가 이 글을 읽고 답해요. 틀릴 수 있어요. 질문은 Anthropic API로 보내고 저장하지 않아요." };
+    ? { title: "Fieldbook에 질문하기", fab: "질문하기", hello: "안녕하세요. 어떤 도구를 찾는지, 무엇이 궁금한지 물어보세요. Fieldbook 글들을 근거로 답하고 읽을 글도 골라 드려요.",
+        chips: ["화면 테스트엔 뭘 쓰면 좋아요?", "에이전트 메모리 도구를 비교해 줘요", "토큰 비용을 줄이는 방법은요?", "설치할 때 조심할 도구는요?"] }
+    : { title: "이 글에 질문하기", fab: "질문하기", hello: "안녕하세요. 이 글에서 궁금한 걸 물어보세요. 그림으로 먼저 보여 드리고 마지막에 정리해 드려요.",
+        chips: ["한눈에 정리해 줘요", "어떻게 동작해요?", "설치 전에 조심할 점은요?", "숫자로 보면 어때요?"] };
   const ERR = {
     "rate-limited": "한 시간에 물을 수 있는 횟수를 다 썼어요. 조금 뒤에 다시 물어봐 주세요.",
     "daily-cap": "오늘 받을 수 있는 질문이 모두 찼어요. 내일 다시 물어봐 주세요.",
@@ -43,7 +43,6 @@
 .fb-chat-head:active{cursor:grabbing}
 .fb-chat-grip{display:block;width:40px;height:4px;border-radius:2px;background:#d5d5db;margin:0 auto 10px}
 .fb-chat-head strong{display:block;font-size:16px;font-weight:800}
-.fb-chat-head span{display:block;font-size:13px;color:#8a8a90;line-height:1.4}
 .fb-chat-log{flex:1 1 auto;overflow-y:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
 .fb-q{align-self:flex-end;max-width:85%;background:#1d1d1f;color:#fff;border-radius:16px 16px 4px 16px;padding:9px 14px;white-space:pre-wrap}
 .fb-a{align-self:flex-start;max-width:100%;background:#f5f6f8;border-radius:16px 16px 16px 4px;padding:12px 14px;white-space:pre-wrap}
@@ -55,13 +54,12 @@
 .fb-chips button:hover,.u-sug:hover{color:#d6002a;border-color:#d6002a}
 .fb-chat-cap{flex:none;padding:0 16px}
 .fb-chat-cap:empty{display:none}
-.fb-chat form{flex:none;display:flex;gap:8px;align-items:flex-end;padding:10px 12px 8px;border-top:1px solid #ebebef}
-.fb-chat textarea{flex:1 1 auto;font:inherit;font-size:16px;line-height:1.5;color:#1d1d1f;background:#f5f6f8;border:1.5px solid transparent;border-radius:12px;padding:10px 12px;height:44px;max-height:120px;resize:none}
+.fb-chat form{flex:none;display:flex;gap:8px;align-items:flex-end;padding:10px 12px max(10px,env(safe-area-inset-bottom));border-top:1px solid #ebebef}
+.fb-chat textarea{flex:1 1 auto;font:inherit;font-size:16px;line-height:1.5;color:#1d1d1f;background:#f5f6f8;border:1.5px solid transparent;border-radius:12px;padding:10px 12px;min-width:0;min-height:46px;max-height:max(46px,35dvh);field-sizing:content;width:0;resize:none;scrollbar-width:none}
 .fb-chat textarea:focus{outline:0;background:#fff;border-color:#d6002a}
 .fb-chat form button{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:#d6002a;color:#fff;cursor:pointer;display:grid;place-items:center}
 .fb-chat form button:disabled{opacity:.45;cursor:default}
 .fb-chat form button svg{width:20px;height:20px}
-.fb-chat-note{flex:none;margin:0;padding:0 16px 10px;font-size:11.5px;line-height:1.5;color:#9a9aa0}
 .fb-typing{display:inline-flex;gap:5px;align-items:center;padding:14px 16px}
 .fb-typing i{width:7px;height:7px;border-radius:50%;background:#9a9aa0;animation:fb-dot 1.2s infinite ease-in-out}
 .fb-typing i:nth-child(2){animation-delay:.15s}.fb-typing i:nth-child(3){animation-delay:.3s}
@@ -157,14 +155,11 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
   panel.setAttribute("aria-label", T.title);
   panel.innerHTML = `
 <i class="fb-resize" title="끌어서 크기 조절" aria-hidden="true"></i>
-<div class="fb-chat-head" title="아래로 끌면 닫혀요"><i class="fb-chat-grip"></i><strong></strong><span></span><button type="button" class="fb-clear">새 대화</button></div>
+<div class="fb-chat-head" title="아래로 끌면 닫혀요"><i class="fb-chat-grip"></i><strong></strong><button type="button" class="fb-clear">새 대화</button></div>
 <div class="fb-chat-log" aria-live="polite"></div>
 <div class="fb-chat-cap" aria-label="자동 입력 방지"></div>
-<form><textarea maxlength="500" rows="1" aria-label="질문" placeholder="궁금한 걸 물어보세요"></textarea><button type="submit" aria-label="보내기">${ICON_SEND}</button></form>
-<p class="fb-chat-note"></p>`;
+<form><textarea maxlength="500" rows="1" aria-label="질문" placeholder="궁금한 걸 물어보세요"></textarea><button type="submit" aria-label="보내기">${ICON_SEND}</button></form>`;
   panel.querySelector(".fb-chat-head strong").textContent = T.title;
-  panel.querySelector(".fb-chat-head span").textContent = T.sub;
-  panel.querySelector(".fb-chat-note").textContent = T.note;
   const fab = el("button", "fb-fab");
   fab.type = "button";
   fab.setAttribute("aria-controls", "fb-chat");

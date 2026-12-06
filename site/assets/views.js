@@ -90,6 +90,11 @@
 
   // ── 목차: 지금 보는 쪽의 제목으로 만든다 ──
   let heads = [], links = [], raf = 0;
+  if (toc) {
+    const fitToc = () => toc.classList.toggle("fb-toc-sticky", toc.offsetHeight + 28 <= innerHeight);
+    new ResizeObserver(fitToc).observe(toc);
+    addEventListener("resize", fitToc);
+  }
   function buildToc() {
     if (!toc) return;
     const full = !sum || root.classList.contains("fb-full");
@@ -125,11 +130,6 @@
     // 끝까지 내렸으면 마지막 제목을 켠다(짧은 마지막 절은 위쪽 기준선에 닿지 못한다)
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = heads.length - 1;
     links.forEach((a, i) => a.classList.toggle("on", i === cur));
-    const on = links[cur];
-    if (on && toc.scrollHeight > toc.clientHeight) {
-      const r = on.offsetTop - toc.clientHeight / 2;
-      toc.scrollTop = Math.max(0, r);
-    }
   }
   addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(spy); }, { passive: true });
   toc?.addEventListener("click", (e) => {
