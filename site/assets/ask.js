@@ -16,7 +16,7 @@
   const SITEKEY = window.FB_TURNSTILE_SITEKEY || "0x4AAAAAAGfWyksdM8qpbHki";
   const STORE = "fb-ask:" + slug;
   const T = SITE
-    ? { title: "Fieldbook에 질문하기", sub: "모든 글을 근거로 답해요", fab: "무엇이든 질문", hello: "안녕하세요. 어떤 도구를 찾는지, 무엇이 궁금한지 물어보세요. Fieldbook 글들을 근거로 답하고 읽을 글도 골라 드려요.",
+    ? { title: "Fieldbook에 질문하기", sub: "모든 글을 근거로 답해요", fab: "질문하기", hello: "안녕하세요. 어떤 도구를 찾는지, 무엇이 궁금한지 물어보세요. Fieldbook 글들을 근거로 답하고 읽을 글도 골라 드려요.",
         chips: ["화면 테스트엔 뭘 쓰면 좋아요?", "에이전트 메모리 도구를 비교해 줘요", "토큰 비용을 줄이는 방법은요?", "설치할 때 조심할 도구는요?"], note: "AI(Claude Haiku)가 Fieldbook 글을 읽고 답해요. 틀릴 수 있어요. 질문은 Anthropic API로 보내고 저장하지 않아요." }
     : { title: "이 글에 질문하기", sub: "이 글 내용만 근거로 답해요", fab: "질문하기", hello: "안녕하세요. 이 글에서 궁금한 걸 물어보세요. 그림으로 먼저 보여 드리고 마지막에 정리해 드려요.",
         chips: ["한눈에 정리해 줘요", "어떻게 동작해요?", "설치 전에 조심할 점은요?", "숫자로 보면 어때요?"], note: "AI(Claude Haiku)가 이 글을 읽고 답해요. 틀릴 수 있어요. 질문은 Anthropic API로 보내고 저장하지 않아요." };
