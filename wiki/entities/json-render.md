@@ -15,7 +15,7 @@ metadata:
   use_when: "Vercel AI SDK 기반 웹 앱이나 멀티 타깃(React·Vue·Svelte·Solid·이메일·PDF·TUI·MCP Apps)에서 사내 디자인 시스템을 깨지 않고 안전한 동적 UI를 스트리밍할 때."
   avoid_when: "원격 멀티 에이전트(A2A) 크로스-조직 표준이 필요할 때([[a2ui]]), 기존 LangGraph/ADK 에이전트에 채팅·HITL·공유 상태 풀스택을 빠르게 붙일 때(CopilotKit+[[ag-ui]]), 또는 임의 레이아웃 조합 없이 고정 도구 카드와 채팅 UX만 필요할 때(assistant-ui)."
   install_risk: medium
-  cost: "소비자 최소 설치 6패키지 18 MB(1.73초) · 모노레포 전체 `pnpm install` 4.2 GB(41.31초) · 31패키지 빌드 11.68초 · Vitest 94파일 1,582통과(6.57초) · `catalog.prompt()` 기본 16.2 KB(~4,000토큰)(1회)"
+  cost: "소비자 최소 설치 6패키지 18 MB(1.73초) · 모노레포 전체 `pnpm install` 4.2 GB(41.31초) · 31패키지 빌드 11.68초 · Vitest 94파일 1,582통과(6.57초) · `catalog.prompt()` 0종 16,091자 / shadcn 36종 24,464자 → 6종 분할 17,410자(-84.2% 컴포넌트 스키마)(1회)"
   evidence: one-run
 ---
 
@@ -24,7 +24,7 @@ metadata:
 - `vercel-labs/json-render`(v0.23.2, commit `edab026`, Apache-2.0, ★ 19,977, 포크 1,068, 오픈 이슈 115)는 LLM이 임의 HTML/JSX 코드를 실행하는 대신 Zod 4 카탈로그 화이트리스트 안에서 평탄화 JSON 스펙(`{ root, elements, state }`)을 RFC 6902 JSONL 패치(SpecStream)나 YAML 1.2로 스트리밍해 15개 이상 타깃으로 그리는 Generative UI 프레임워크다. [source: 2026-12-06-json-render | as-of: 2026-12-06]
 - 모델 호출을 직접 하지 않아 Vercel AI SDK v6(`pipeJsonRender`) 등 어떤 모델 SDK에도 결합할 수 있고, `@json-render/core` 런타임 의존성은 `zod@^4.3.6` 하나뿐이지만 모노레포는 34개 패키지·24개 예제·32개 에이전트 스킬·SwiftUI(`Package.swift`)를 포함한다. [source: 2026-12-06-json-render | as-of: 2026-12-06]
 - Apple M4 Pro(24 GB)에서 소비자 앱 최소 설치(`@json-render/core`+`react`+`zod`+`react-dom`)는 6패키지 18 MB(1.73초), 모노레포 전체 `pnpm install`은 4.2 GB(41.31초), 31패키지 빌드 11.68초 후 Vitest 94파일 1,582/1,582 통과(6.57초)를 확인했다(1회). [source: 2026-12-06-json-render | as-of: 2026-12-06]
-- `examples/no-ai`(shadcn 36종 Status Dashboard·`validateForm`), `examples/vite-renderers`(React 19·Vue 3·Svelte 5·SolidJS 동일 스펙 4-프레임워크 독립 상태 2/3/4/5), 로컬 모의 `pipeJsonRender` 스트림을 붙인 `examples/devtools`(`+500 Steps` 8,420→9,420, 미등록 `ScriptInjector` 차단, DevTools Stream·Actions 기록)와 Node 엔진 검증(JSONL 852B/0.19ms vs YAML 773B/12.46ms, 프로토타입 오염 0건, 64스텝 액션 순환 상한, `autoFixSpec` 무손실/손실 분리, `react-email` 1,373B)을 실증했다(1회). [source: 2026-12-06-json-render | as-of: 2026-12-06]
+- `examples/no-ai`(shadcn 36종 Status Dashboard·`validateForm`), `examples/vite-renderers`(React 19·Vue 3·Svelte 5·SolidJS 동일 스펙 4-프레임워크 독립 상태 2/3/4/5 및 `visible: { $state: "/count", gte: 10 }` Milestone 배지·Todo 3/3 동기화), 로컬 모의 `pipeJsonRender` 스트림을 붙인 `examples/devtools`(260ms/줄 3단계 점진 조립 `Spec 2→8→12`, `+500 Steps` 8,420→9,420/8,920, 미등록 `ScriptInjector` 차단, DevTools Stream·Actions·Spec·State·Catalog 인스펙터)와 Node 엔진·프로덕션 패턴 검증(shadcn 36→6종 분할 24,464→17,410자 -84.2% 컴포넌트 스키마, JSONL 852B/0.19ms vs YAML 773B/12.46ms, `Object.create(null)`/`Object.hasOwn` 프로토타입 키 방어, 프로토타입 오염 0건, 64스텝 액션 순환 상한, 깨진 JSONL 스트림 `autoFixSpec` 2단계 복구, `react-email` 1,373B)을 실증했다(1회). [source: 2026-12-06-json-render | as-of: 2026-12-06]
 - 유료 `AI_GATEWAY_API_KEY` 없이 정적 스펙과 로컬 모의 스트림으로 검증했으므로 실제 클라우드 LLM 1회 통과율과 Thesys OpenUI Lang과의 실측 토큰 비교는 재지 않았다. [source: 2026-12-06-json-render | as-of: 2026-12-06]
 - 가장 중요한 주의점: `packages/mcp/src/server.ts:52-53`은 `catalog.validate(spec)` 실패 시에도 원본 `spec`을 그대로 iframe에 넘기고 95-98줄 기본 CSP가 `["https:"]` 전체를 허용하며, `packages/react/src/renderer.tsx:675`는 `Object.hasOwn` 없이 `registry[type]`을 조회한다. [[cautions-medium-2]] 236번, [[cautions-low-2]] 501번. [source: 2026-12-06-json-render | as-of: 2026-12-06]
 
@@ -52,7 +52,8 @@ metadata:
 ## Observed results
 
 - 설치·빌드·테스트(Apple M4 Pro, Node v24.16.0): 최소 설치 6패키지 18 MB(1.73초), 모노레포 원본 25 MB / 설치 후 4.2 GB(41.31초), 31개 패키지 Turbo 빌드 11.68초. 패키지 선빌드 전 `pnpm test`는 67/94파일 실패(`Failed to resolve entry for package "@json-render/core"`), 빌드 후 Vitest 94/94파일 1,582/1,582 통과(6.57초)(1회). [source: 2026-12-06-json-render | as-of: 2026-12-06]
-- 라이브 웹 앱 3종(Chrome Playwright, 페이지 오류 0건): `examples/no-ai` Status Dashboard 및 Registration Form `validateForm` 인라인 검증, `examples/vite-renderers` React 19(2)·Vue 3(3)·Svelte 5(4)·SolidJS(5) 동일 스펙 동시 실행, `examples/devtools` 로컬 모의 `pipeJsonRender` 스트림(Fitness Tracker 렌더링, `+500 Steps` 2회 8,420→9,420, DevTools Stream·Actions `setState ok 0ms`, 미등록 `ScriptInjector` 차단 경고)(1회). [source: 2026-12-06-json-render | as-of: 2026-12-06]
+- 라이브 웹 앱 3종(Chrome Playwright, 페이지 오류 0건): `examples/no-ai` Status Dashboard 및 Registration Form `validateForm` 인라인 검증, `examples/vite-renderers` React 19(2)·Vue 3(3)·Svelte 5(4)·SolidJS(5) 동일 스펙 동시 실행 및 `+` 10회 클릭 조건부 가시성(`visible: gte 10`) Milestone 배지 출현·Todo 3/3 동기화(React 19·Svelte 5), `examples/devtools` 로컬 모의 `pipeJsonRender` 스트림(260ms/줄 3단계 점진 렌더링 `Spec 2→8→12`, `+500 Steps` 8,420→9,420/8,920, DevTools Stream·Actions `setState ok 0ms`·Spec 트리/Props·State·Catalog 17종, 미등록 `ScriptInjector` 차단 경고)(1회). [source: 2026-12-06-json-render | as-of: 2026-12-06]
+- 프로덕션 방어 패턴 실측(`verify-production-patterns.mjs`): `catalog.prompt()` 빈 카탈로그(0종) 16,091자(~4,023토큰) · `@json-render/shadcn` 전체 36종 24,464자(~6,116토큰) → Dashboard 슬라이스 6종 17,410자(-28.8%, 컴포넌트 스키마 8,373→1,319자 -84.2%) · Form 슬라이스 6종 19,695자(-19.5%) · Minimal 커스텀 2종 16,598자(-32.2%). 커스텀 Zod 4 카탈로그 정상 `KpiCard` 통과·미등록 `EvilIframe`·잘못된 props/enum 차단, `Object.create(null)`/`Object.hasOwn`으로 `toString`·`constructor`·`__proto__` 조회 `undefined` 차단, 깨진 JSONL 3청크(1깨짐) `threw=0` 스킵 후 `autoFixSpec(lossy:false→true)` 2단계 복구, 하드닝된 MCP 핸들러(`isError:true` 거부 + 사내 도메인 CSP Allowlist) 검증(1회). [source: 2026-12-06-json-render | as-of: 2026-12-06]
 - 엔진 CLI 실측(`verify-engine.mjs`): `catalog.prompt()` 1컴포넌트 16,211자(3컴포넌트 standalone 16,533자 / inline 17,099자), `jsonSchema({ strict: true }).properties.elements` 빈 객체 확인, JSONL(852B·6패치·6프레임·0.19ms) vs YAML(773B·9.3% 절감·41패치·25프레임·12.46ms), Mixed Stream 6패치 분리, `ScriptInjector` Zod 차단, `/__proto__/polluted`·`/constructor/prototype/polluted2` 오염 0건, `autoFixSpec`(lossy:false 2수정 vs lossy:true 3수정), `$format` currency `"$128,450.00"`, `DEFAULT_MAX_ACTION_STEPS=64` 순환 차단(65스텝 중단), `@json-render/codegen` 추출 및 `@json-render/react-email` 1,373B HTML·평문 생성(1회). [source: 2026-12-06-json-render | as-of: 2026-12-06]
 
 ## Limits and gotchas
@@ -67,7 +68,7 @@ metadata:
 
 - 임의 HTML/JS 실행 없이 카탈로그 등록 컴포넌트만 렌더링하고, `applySpecStreamPatch`는 `__proto__` 세그먼트 거부 + `Object.hasOwn` 중간 경로 검사로 프로토타입 오염을 차단하며(`packages/core/src/types.ts:422, 441`), 액션 체인은 64스텝 예산으로 무한 루프를 막는다. [source: 2026-12-06-json-render | as-of: 2026-12-06]
 - `packages/mcp/src/server.ts:52-53`은 `catalog.validate(spec)` 실패 시에도 원본 `spec`을 그대로 반환하고, 95-98줄 기본 CSP는 `resourceDomains: ["https:"]`, `connectDomains: ["https:"]`로 모든 HTTPS 오리진을 허용한다. [[cautions-medium-2]] 236번. [source: 2026-12-06-json-render | as-of: 2026-12-06]
-- `packages/react/src/renderer.tsx:675`는 `Object.hasOwn` 없이 `registry[resolvedElement.type]`을 조회하므로 외부 입력 스펙은 렌더링 전 반드시 `catalog.validate()`를 거쳐야 한다. [[cautions-medium-2]] 236번. [source: 2026-12-06-json-render | as-of: 2026-12-06]
+- `packages/react/src/renderer.tsx:675`는 `Object.hasOwn` 없이 `registry[resolvedElement.type]`을 조회하므로 외부 입력 스펙은 렌더링 전 반드시 `catalog.validate()`를 거치고 `registry`를 `Object.create(null)` 또는 `Object.hasOwn` 프록시로 감싸 프로토타입 키 조회를 차단해야 한다. [[cautions-medium-2]] 236번. [source: 2026-12-06-json-render | as-of: 2026-12-06]
 
 ## Use cases
 

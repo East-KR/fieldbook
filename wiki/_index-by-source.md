@@ -118,7 +118,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-06-vercel-ai-cli]] — `vercel-labs/ai-cli`(v0.9.2) 아키텍처·M4 Pro 실측·Mock Gateway·`ai mcp` 보안·CLI 5종 비교 글(19분).
 - [[2026-12-06-auto-ontology]] — auto-ontology 실증·비교(18분).
 - [[2026-12-06-voxl]] — tembo/voxl v0.4.1 내부 해부·M4 Pro `--stripes=1/2/4`·에이전트 E2E·GPL-2.0·7종 비교(24분).
-- [[2026-12-06-json-render]] — vercel-labs/json-render v0.23.2 아키텍처·실측·6종 비교(17분).
+- [[2026-12-06-json-render]] — vercel-labs/json-render v0.23.2 아키텍처·라이브 실측(14캡처)·프로덕션 방어 패턴·6종 비교(22분).
 - [[2026-12-06-harness2]] — google-research/harness2 v0.1.0 2단계 재귀·M4 Pro 실측·6종 비교(16분).
 - [[2026-12-06-vercel-ui]] — vercel-labs/ui(UI SDK) v0.1.0-beta.24 5계층·6프레임워크·Agent 실측·7종 비교(19분).
 

@@ -1,105 +1,105 @@
 {
-  "oneliner": "Vercel Labs의 오픈소스 `vercel-labs/json-render`(v0.23.2, commit edab026, Apache-2.0, ★ 19,977)를 소스 끝까지 해부하고, Apple M4 Pro에서 31개 패키지 빌드·1,582개 테스트·3개 라이브 웹 앱(`no-ai`, React·Vue·Svelte·Solid 4대 프레임워크 동시 실행, `devtools` 로컬 모의 스트림)과 가드레일·YAML 포맷을 실측한 뒤 Google A2UI·CopilotKit(AG-UI)·Thesys OpenUI·assistant-ui·Tambo·MCP Apps와 정면 비교했어요.",
+  "oneliner": "Vercel Labs의 오픈소스 `vercel-labs/json-render`(v0.23.2, commit edab026, Apache-2.0, ★ 19,977)를 소스 끝까지 해부하고, Apple M4 Pro에서 31패키지 빌드·1,582테스트·3개 라이브 앱(`no-ai`, 4대 프레임워크 동시 실행·상태 동기화, `devtools` 점진 스트리밍·인스펙터)과 프로덕션 방어 패턴(카탈로그 분할 -84.2%·프로토타입 방어·MCP CSP 강화)을 실측한 뒤 6종 대안과 비교했어요.",
   "verdict": {
     "kind": "try",
     "label": "목적에 맞으면 바로 써 볼 만해요",
-    "text": "Vercel AI SDK 기반 웹 앱이나 멀티 타깃(웹+이메일+PDF+TUI+MCP Apps)에서 사내 디자인 시스템을 깨지 않고 안전한 동적 UI를 스트리밍할 때 가장 실용적이에요. 반면 원격 멀티 에이전트(A2A) 표준은 Google A2UI, 기존 LangGraph/ADK 풀스택 코파일럿은 CopilotKit+AG-UI, 출력 토큰 극한 절감은 Thesys OpenUI, 고정 도구 카드+채팅 UX는 assistant-ui가 더 맞아요."
+    "text": "Vercel AI SDK 기반 웹 앱이나 멀티 타깃(웹+이메일+PDF+TUI+MCP Apps)에서 사내 디자인 시스템을 깨지 않고 안전한 동적 UI를 스트리밍할 때 가장 실용적이에요. 원격 에이전트 표준(A2A)은 Google A2UI, LangGraph 코파일럿은 CopilotKit+AG-UI, 고정 도구 카드 채팅은 assistant-ui가 더 맞아요."
   },
   "flow": {
     "title": "json-render가 자연어 요청을 안전한 UI로 바꾸는 4단계",
     "kind": "stack",
     "steps": [
-      {"t": "1. Zod 4 카탈로그 화이트리스트 선언", "d": "`defineCatalog()`로 허용 컴포넌트·Props·Slots·Actions를 정의하고 `catalog.prompt()`·`jsonSchema()`·`validate()`를 한 곳에서 생성해요."},
-      {"t": "2. SpecStream(JSONL RFC 6902) / YAML 스트리밍", "d": "모델이 줄 단위 패치를 뱉으면 `pipeJsonRender()`가 대화 텍스트와 `spec` 블록을 분리해 즉시 증분 패치를 흘려보내요."},
-      {"t": "3. 스키마 검증 · 자동 복구 · 동적 바인딩", "d": "`catalog.validate()`와 `validateSpec()`·`autoFixSpec()`(무손실/손실 분리)이 환각을 거르고 `$bindState`·`$cond`·`watch`를 해석해요."},
-      {"t": "4. 격리 런타임 & 15+ 멀티 타깃 렌더링", "d": "등록된 컴포넌트만 마운트해 미등록 태그를 차단하고, 요소별 `ElementErrorBoundary`·64스텝 액션 상한·`<JsonRenderDevtools />`로 운영해요."}
+      {"t": "1. 도메인별 Zod 4 카탈로그 선언", "d": "`defineCatalog()`로 허용 컴포넌트·Props·Actions를 도메인별 5~8종으로 분할 선언하고 `prompt()`·`validate()`를 한 곳에서 뽑아요."},
+      {"t": "2. SpecStream(JSONL RFC 6902) / YAML 스트리밍", "d": "모델이 줄 단위 패치를 뱉으면 `pipeJsonRender()`가 텍스트와 `spec` 블록을 분리해 증분 패치를 흘려보내요."},
+      {"t": "3. 스키마 검증 · 2단계 자동 복구 · 바인딩", "d": "`catalog.validate()`와 `autoFixSpec()`(무손실/손실 분리)이 환각을 거르고 `$bindState`·`visible`·`watch`를 해석해요."},
+      {"t": "4. 격리 런타임 & 15+ 멀티 타깃 렌더링", "d": "Null-Proto 레지스트리로 등록 컴포넌트만 마운트하고, `ElementErrorBoundary`·64스텝 상한·DevTools로 운영해요."}
     ]
   },
   "story": [
     {
       "h": "코드 실행 0건, 문법과 어휘를 분리한 34-패키지 멀티 타깃 설계",
       "p": [
-        "`vercel-labs/json-render`(v0.23.2, ★ 19,977)는 LLM에게 Raw HTML/JSX를 생성시키지 않아요. 대신 개발자가 Zod 4로 등록한 컴포넌트·액션 카탈로그 안에서만 평탄화 JSON 스펙(`{ root, elements, state }`)을 RFC 6902 JSON Patch 줄 단위로 스트리밍해 화면을 점진적으로 조립해요.",
-        "모델 호출을 직접 하지 않아 Vercel AI SDK v6(`pipeJsonRender`)나 어떤 모델 SDK에도 끼워 넣을 수 있어요. 코어 런타임 의존성은 `zod@^4.3.6` 하나뿐이지만, 모노레포에는 React·Vue·Svelte·Solid·shadcn 36종·React Native·SwiftUI·Ink TUI·PDF·이메일·Satori 이미지·Remotion 영상·R3F 3D·MCP Apps·DevTools까지 34개 패키지가 갖춰져 있어요."
+        "`vercel-labs/json-render`(v0.23.2, ★ 19,977)는 LLM에게 Raw HTML/JSX를 생성시키지 않아요. 개발자가 Zod 4로 등록한 카탈로그 안에서만 평탄화 JSON 스펙(`{ root, elements, state }`)을 RFC 6902 패치 줄 단위로 스트리밍해 화면을 점진 조립해요.",
+        "모델 호출을 분리해 Vercel AI SDK v6(`pipeJsonRender`) 등 어떤 모델 SDK에도 붙일 수 있고, 코어 의존성은 `zod@^4.3.6` 하나뿐이지만 React·Vue·Svelte·Solid·shadcn 36종·RN·SwiftUI·Ink·PDF·이메일·영상·3D·MCP Apps·DevTools까지 34개 패키지를 갖췄어요."
       ],
       "fig": [
-        {"fig": 1, "caption": "`examples/devtools` 로컬 `pipeJsonRender` 모의 스트림 실화면이에요. Fitness Tracker 렌더링과 함께 미등록 `ScriptInjector`가 차단되고 오른쪽 Stream 패널에 RFC 6902 패치가 쌓여요 (직접 실행)."},
+        {"fig": 1, "caption": "`examples/devtools` 로컬 `pipeJsonRender` 모의 스트림 실화면이에요. Fitness Tracker 렌더링·`ScriptInjector` 차단·실시간 패치 스트림이 함께 보여요 (직접 실행)."},
         {"fig": 2, "caption": "`packages/core/src/` 근거로 정리한 4계층 아키텍처와 15+ 출력 타깃·보안 가드레일 구조도예요 (직접 제작)."}
       ],
-      "after": ["후속 수정은 전체 UI를 다시 뽑지 않고 RFC 6902 `patch`, RFC 7396 `merge`, POSIX `diff` 3가지 Edit Mode 중 골라 변경분만 반영해요."]
+      "after": ["후속 수정은 전체 재생성 대신 RFC 6902 `patch`, RFC 7396 `merge`, POSIX `diff` 3종 Edit Mode로 변경분만 반영해요."]
     },
     {
-      "h": "AI 키 없이 검증한 shadcn 36종, 4대 프레임워크 동시 실행, DevTools",
+      "h": "AI 키 없이 검증한 shadcn 36종, 4대 프레임워크 상태 동기화, 점진 스트림",
       "p": [
-        "Apple M4 Pro에서 소비자 앱 최소 설치(`@json-render/core`+`react`+`zod`)는 6개 패키지 18 MB(1.73초)로 가벼웠고, 34개 패키지 전체 모노레포는 4.2 GB(41.31초)였어요. 사전 빌드 없이 `pnpm test`를 치면 67파일이 엔트리 해석에 실패하지만, 31개 패키지를 빌드(11.68초)한 뒤 다시 돌리면 Vitest 94파일 1,582/1,582가 6.57초 만에 전부 통과했어요.",
-        "`examples/no-ai`에서 shadcn 36종 기반 Status Dashboard와 `validateForm` 인라인 오류 검증을 확인했고, `examples/vite-renderers`에서는 완전히 같은 `spec.ts`를 React 19·Vue 3·Svelte 5·SolidJS 4개 렌더러로 돌려 독립 상태 갱신(카운터 2·3·4·5)과 오류 0건을 검증했어요."
+        "Apple M4 Pro에서 최소 설치(`core`+`react`+`zod`)는 6패키지 18 MB(1.73초), 모노레포 전체는 4.2 GB(41.31초)였어요. 31패키지 선빌드(11.68초) 후 Vitest 94파일 1,582/1,582가 6.57초 만에 통과했고, `examples/no-ai`에서 shadcn Status Dashboard와 `validateForm` 인라인 검증을 확인했어요.",
+        "`examples/vite-renderers`에서는 같은 `spec.ts`로 React 19·Vue 3·Svelte 5·SolidJS를 동시 실행했고, `+` 10회 클릭 시 조건부 가시성(`visible: gte 10`) Milestone 배지 출현과 Todo 3/3 완료가 React·Svelte에서 동일하게 반응함을 실캡처했어요."
       ],
       "fig": [
-        {"fig": 3, "caption": "`examples/no-ai` Status Dashboard 실화면이에요. LLM 없이 정적 JSON 스펙만으로 `@json-render/shadcn` Alert·Table·Accordion이 그려져요 (직접 실행)."},
-        {"fig": 5, "caption": "`examples/vite-renderers` 4개 탭을 실구동해 모은 2×2 캡처예요. 같은 JSON Spec이 React(2)·Vue(3)·Svelte(4)·Solid(5)에서 동일하게 반응해요 (직접 실행)."}
+        {"fig": 6, "caption": "`examples/vite-renderers` 조건부 가시성(`visible: gte 10`)·Todo 인터랙션 전/후 실캡처예요. React 19와 Svelte 5 모두 10회 클릭 즉시 Milestone 배지가 나타나요 (직접 실행)."},
+        {"fig": 7, "caption": "`examples/devtools`에서 260ms/줄 SpecStream 패치가 도착하며 `Spec 2 → 8 → 12`로 점진 조립되고 `ScriptInjector`가 차단되는 3단계 실캡처예요 (직접 실행)."}
       ],
       "numbers": {
         "items": [
           {"n": "1,582", "unit": "통과", "label": "Vitest 94파일 100% 통과 (31패키지 빌드 11.68초)"},
           {"n": "18", "unit": "MB", "label": "최소 소비자 설치 6패키지 (모노레포 전체 4.2 GB)"},
-          {"n": "0.19", "unit": "ms", "label": "JSONL 852B 스트림 파싱 (YAML 773B는 12.46ms)"},
-          {"n": "16.2", "unit": "KB", "label": "컴포넌트 1개 기준 `catalog.prompt()` 기본 길이"}
+          {"n": "-84.2", "unit": "%", "label": "shadcn 36→6종 분할 시 컴포넌트 스키마 절감 (8,373→1,319자)"},
+          {"n": "0.19", "unit": "ms", "label": "JSONL 852B 스트림 파싱 (YAML 773B는 12.46ms)"}
         ]
       },
-      "after": ["`examples/devtools`에서는 `+500 Steps` 2회 클릭(8,420 → 9,420)과 `setState` 0ms 실행 기록, `ScriptInjector` 런타임 차단을 모두 라이브 확인했어요."]
+      "after": ["`<JsonRenderDevtools />`에서 `+500 Steps` 클릭 직후 `Actions`(`setState 0ms`)·`Spec` 트리+Props·`State`(`steps: 8920`)·`Catalog`(17종)를 라이브 확인했어요."]
     },
     {
-      "h": "엔진 실측에서 드러난 프롬프트 무게, YAML 트레이드오프, 보안 방어",
+      "h": "프로덕션 도입 아키텍처: 카탈로그 분할·프로토타입 방어·MCP CSP·스트림 복구",
       "p": [
-        "`verify-engine.mjs`로 엔진 내부를 찔러 보니 문서 밖의 현실 수치가 드러났어요. 컴포넌트가 1개뿐이어도 `catalog.prompt()`가 16,211자(약 4,000토큰 이상)라 운영에서는 프롬프트 캐싱이 사실상 필수이고, `catalog.jsonSchema({ strict: true })`는 OpenAI/Gemini 제약 때문에 `elements` 동적 맵을 빈 객체(`additionalProperties: false`)로 비워 둬요.",
-        "`@json-render/yaml`은 JSONL보다 와이어 크기를 9.3% 줄였지만(773B vs 852B), 개행마다 전체 재파싱+diff를 수행해 CPU 시간이 약 65배(12.46ms vs 0.19ms) 늘었어요. 보안 프로브에서는 미등록 `ScriptInjector` Zod 차단, `/__proto__/polluted`·`/constructor/prototype/polluted2` 프로토타입 오염 0건, 64스텝 액션 순환 차단(`DEFAULT_MAX_ACTION_STEPS`), `autoFixSpec` 무손실/손실 분리를 모두 실증했어요."
+        "빈 카탈로그(0종)의 `catalog.prompt()` 고정 프리앰블이 16,091자(~4,023토큰), shadcn 36종 전체는 24,464자(~6,116토큰)예요. 고정 프리앰블을 Prompt Caching으로 묶고 도메인별 6종 서브 카탈로그로 쪼개면 전체 프롬프트가 17,410자(-28.8%), 컴포넌트 정의부는 84.2% 줄어요.",
+        "보안·안정성은 `catalog.validate(spec, { directives })` 강제, `renderer.tsx:675` 일반 객체 조회를 막는 `Object.create(null)` 레지스트리, `@json-render/mcp` 검증 실패 거부 + CSP Allowlist, `<Renderer loading={isStreaming} />` + `autoFixSpec` 2단계 복구로 보강하고 `verify-production-patterns.mjs`로 실증했어요."
       ],
       "fig": [
-        {"fig": 6, "caption": "`<JsonRenderDevtools />` Actions 패널 실화면이에요. `+500 Steps` 클릭 2건이 `setState` `ok 0ms`로 기록돼요 (직접 실행)."},
-        {"fig": 7, "caption": "`verify-engine.mjs` 터미널 실측 결과예요. 프롬프트 길이, JSONL vs YAML, 보안 프로브, `autoFixSpec`, 64스텝 상한, `react-email` HTML 생성까지 확인했어요 (직접 실행)."}
+        {"fig": 11, "caption": "프로덕션 도입 4단계 방어 아키텍처와 shadcn 카탈로그 분할 실측 차트·체크리스트예요 (직접 제작 · Apple M4 Pro 실측)."},
+        {"fig": 12, "caption": "`verify-production-patterns.mjs` 실측 터미널이에요. 카탈로그 분할·Zod 4 차단·`Object.create(null)` 방어·스트림 복구·MCP 정책을 검증했어요 (직접 실행)."}
       ],
-      "after": ["유료 `AI_GATEWAY_API_KEY` 없이 모의 스트림으로 검증했기 때문에, 실제 클라우드 LLM의 복잡한 카탈로그 1회 통과율과 응답 지연은 측정하지 않았어요."]
+      "after": ["`@json-render/yaml`은 바이트를 9.3% 줄이지만(773B vs 852B) 매 줄 재파싱+diff로 JSONL보다 65배 느려(12.46ms vs 0.19ms) 대형 스펙엔 JSONL이 유리해요."]
     },
     {
-      "h": "메이저 Generative UI 오픈소스 6종 비교와 상황별 선택 기준",
+      "h": "메이저 Generative UI 오픈소스 6종 와이어 페이로드·선택 플로우차트 비교",
       "p": [
-        "2026년 Generative UI 생태계는 경쟁이 아니라 4개 계층으로 나뉘어요. UI 포맷 계층(`json-render` ★19,977 · `Google A2UI` ★19,404 · `Thesys OpenUI` ★18,672), 전송 계층(`AG-UI` ★22,675 · `Vercel AI SDK` ★28,397), 채팅·코파일럿 상위 SDK(`CopilotKit` ★39,153 · `assistant-ui` ★13,554 · `Tambo` ★11,225), 외부 호스트 표준(`MCP Apps` ★3,203)이에요.",
-        "웹 DX·shadcn 36종·15+ 멀티 타깃(이메일/PDF/TUI/MCP)이 필요하면 `json-render`, 원격 에이전트(A2A)와 Flutter·Android Compose·SwiftUI 크로스 조직 표준은 `Google A2UI`, LangGraph/ADK 에이전트 풀스택 코파일럿은 `CopilotKit+AG-UI`, 압축 DSL 토큰 절감은 `Thesys OpenUI`, 완성형 채팅 UX+고정 도구 카드는 `assistant-ui`가 맞아요. `Tambo`는 2026-10-31부로 Tambo Cloud가 종료돼 셀프호스팅만 유지된다는 점을 꼭 확인해야 해요."
+        "2026년 Generative UI는 4계층으로 나뉘어요. UI 포맷(`json-render` ★19,977 · `Google A2UI` ★19,404 · `Thesys OpenUI` ★18,672), 전송(`AG-UI` ★22,675 · `Vercel AI SDK` ★28,397), 채팅·코파일럿 SDK(`CopilotKit` ★39,153 · `assistant-ui` ★13,554 · `Tambo` ★11,225), 외부 호스트 표준(`MCP Apps` ★3,203)이에요.",
+        "웹 DX·shadcn·15+ 멀티 타깃은 `json-render`, 원격 에이전트(A2A)·Flutter/Compose는 `Google A2UI`, LangGraph 풀스택 코파일럿은 `CopilotKit+AG-UI`, 압축 DSL은 `Thesys OpenUI`, 고정 도구 카드 채팅은 `assistant-ui`가 맞아요. `Tambo`는 2026-10-31 Tambo Cloud가 종료돼 셀프호스팅만 남았어요."
       ],
       "fig": [
-        {"fig": 4, "caption": "`examples/no-ai` Registration Form에서 `validateForm`이 필수 입력 4건의 인라인 오류를 띄운 실화면이에요 (직접 실행)."},
-        {"fig": 8, "caption": "2026-12-06 GitHub API 실측 기반 Generative UI 4계층 지도와 6종 메이저 오픈소스 비교 매트릭스예요 (직접 제작)."}
+        {"fig": 9, "caption": "`<JsonRenderDevtools />` 인스펙터 3개 탭(`Spec` 트리+Props · `State` `steps: 8920` · `Catalog` 17종) 실캡처예요 (직접 실행)."},
+        {"fig": 14, "caption": "동일 KPI 카드의 6종 와이어 페이로드 비교와 팀 상황별 스택 선택 의사결정 플로우차트예요 (직접 제작)."}
       ],
-      "after": ["`MCP Apps`는 경쟁 도구가 아니라 Claude·ChatGPT·Cursor 안에 UI를 띄우는 iframe 표준이며, `@json-render/mcp`가 바로 이 표준을 구현해요."]
+      "after": ["`MCP Apps`는 경쟁 도구가 아니라 Claude·ChatGPT·Cursor 안 iframe 임베드 표준이며, `@json-render/mcp`가 이 규격을 구현해요."]
     }
   ],
   "results": {
-    "title": "Apple M4 Pro 로컬 빌드·3개 앱·가드레일 실측 요약",
+    "title": "Apple M4 Pro 로컬 빌드·3개 앱·프로덕션 패턴 실측 요약",
     "ok_label": "좋았던 점",
     "no_label": "아쉬웠던 점 · 미실측",
     "ok": [
       "가벼운 최소 설치(6패키지 18 MB, 1.73초)와 압도적인 출력 타깃 폭(React·Vue·Svelte·Solid·shadcn 36종·RN·SwiftUI·Ink·PDF·Email·Image·Remotion·R3F·MCP Apps).",
-      "실전 LLM 실패 모드에 맞춘 방어 계층: Zod 4 화이트리스트, `autoFixSpec` 무손실/손실 분리, 요소별 `ElementErrorBoundary`, 64스텝 액션 순환 상한, `__proto__`·`Object.hasOwn` 오염 방어.",
-      "4대 웹 프레임워크 동일 스펙 패리티(`examples/vite-renderers`)와 Spec·State·Actions·Stream을 한눈에 보는 `<JsonRenderDevtools />`의 뛰어난 디버깅 경험.",
+      "실전 방어 계층: Zod 4 화이트리스트, 도메인 분할(-84.2% 스키마), `Object.create(null)` 방어, `autoFixSpec` 2단계 복구, `ElementErrorBoundary`, 64스텝 상한.",
+      "4대 웹 프레임워크 동일 스펙 패리티(`visible: gte 10`·Todo 동기화 포함)와 Spec·State·Actions·Stream·Catalog을 한눈에 보는 `<JsonRenderDevtools />`.",
       "모델 호출을 분리한 깔끔한 경계 덕분에 Vercel AI SDK(`pipeJsonRender`), Zustand/Redux/Jotai/XState, 정적 `no-ai` 렌더링까지 자유롭게 조합 가능해요."
     ],
     "no": [
-      "컴포넌트 1개짜리 카탈로그도 `catalog.prompt()`가 16.2 KB(약 4,000토큰 이상)로 커서 프롬프트 캐싱이 필수예요.",
-      "`@json-render/yaml`은 바이트를 9.3% 줄이지만 매 줄 전체 재파싱+diff 비용으로 JSONL보다 65배 느려요(12.46ms vs 0.19ms).",
-      "`@json-render/mcp` 서버가 검증 실패 스펙을 fallback으로 통과시키고 기본 CSP에 `https:` 전체를 열어 둔 점 등 보안 기본값 강화가 필요해요.",
+      "빈 카탈로그(0종)도 `catalog.prompt()`가 16,091자, shadcn 36종은 24,464자로 커서 프롬프트 캐싱과 도메인 분할이 필수예요.",
+      "`@json-render/yaml`은 바이트를 9.3% 줄이지만 매 줄 재파싱+diff로 JSONL보다 65배 느려요(12.46ms vs 0.19ms).",
+      "`@json-render/mcp` 서버의 검증 실패 fallback 통과와 기본 CSP `https:` 전체 허용은 운영 전 강화가 필요해요.",
       "유료 `AI_GATEWAY_API_KEY` 없이 로컬 모의 스트림으로 검증해 실제 클라우드 LLM 1회 통과율과 OpenUI Lang 실측 토큰 비교는 재지 않았어요."
     ]
   },
   "uses": [
-    {"when": "Vercel AI SDK 웹 앱에서 사내 디자인 시스템을 지키며 동적 대시보드·폼을 스트리밍할 때", "text": "`@json-render/shadcn` 36종(`no-ai`), `pipeJsonRender` 모의 스트림(`devtools`), `validateForm`, 미등록 `ScriptInjector` 차단까지 직접 검증했어요.", "status": "tried"},
-    {"when": "같은 AI UI 스펙을 React·Vue·Svelte·Solid와 이메일·PDF·코드 생성까지 멀티 타깃으로 재활용할 때", "text": "`vite-renderers` 4대 프레임워크 동시 실행(오류 0건)과 `@json-render/react-email`(1,373B HTML)·`codegen` 추출을 직접 확인했어요.", "status": "tried"},
-    {"when": "Claude·ChatGPT·Cursor 안에 인터랙티브 대시보드를 띄우는 MCP Apps 서버를 만들 때", "text": "`@json-render/mcp`가 `render-ui` 도구와 `ui://` 리소스를 구성하는 코드를 확인했어요(실제 MCP 호스트 연동은 미실행, 검증 실패 차단·CSP 강화 권장).", "status": "idea"},
+    {"when": "Vercel AI SDK 웹 앱에서 사내 디자인 시스템을 지키며 동적 대시보드·폼을 스트리밍할 때", "text": "`@json-render/shadcn` 36종(`no-ai`), 6종 분할, `pipeJsonRender` 3단계 점진 스트림(`devtools`), `validateForm`, `ScriptInjector` 차단을 직접 검증했어요.", "status": "tried"},
+    {"when": "같은 AI UI 스펙을 React·Vue·Svelte·Solid와 이메일·PDF·코드 생성까지 멀티 타깃으로 재활용할 때", "text": "`vite-renderers` 4대 프레임워크 실행 및 `visible: gte 10`·Todo 동기화(오류 0건), `react-email`(1,373B)·`codegen`을 직접 확인했어요.", "status": "tried"},
+    {"when": "Claude·ChatGPT·Cursor 안에 인터랙티브 대시보드를 띄우는 MCP Apps 서버를 만들 때", "text": "`@json-render/mcp` 구조와 검증 실패 거부·CSP 화이트리스트 래퍼 패턴을 확인했어요(외부 MCP 호스트 실연동은 미실행).", "status": "idea"},
     {"when": "원격 멀티 에이전트(A2A) 표준·기존 LangGraph 코파일럿·고정 도구 카드 채팅만 필요할 때", "text": "각각 `Google A2UI`, `CopilotKit + AG-UI`, `assistant-ui`가 목적에 더 정확히 맞아요.", "status": "partly"}
   ],
   "cautions": [
-    {"level": "mid", "text": "`packages/mcp/src/server.ts:52-53`은 `catalog.validate(spec)` 실패 시에도 원본 `spec`을 그대로 iframe에 넘기고, 95-98줄 기본 CSP는 `resourceDomains`/`connectDomains`에 `[\"https:\"]` 전체를 허용해요. MCP Apps 운영 시 검증 실패 거부와 도메인 화이트리스트로 반드시 강화해야 해요."},
-    {"level": "mid", "text": "`packages/react/src/renderer.tsx:675`는 `Object.hasOwn` 없이 일반 객체 `registry[type]`을 조회해요. 외부·LLM 입력 스펙은 렌더링 전에 항상 `catalog.validate()`를 통과시켜 `toString` 같은 프로토타입 키 유입을 막아야 해요."},
-    {"level": "low", "text": "`catalog.prompt()`는 기본 약 16.2 KB(~4,000토큰)이고, `jsonSchema({ strict: true })`는 `elements`를 빈 객체로 내보내요. 모노레포 개발 시 `node_modules` 4.2 GB, `pnpm test` 전 패키지 선빌드, `pnpm dev`의 전역 `portless` 의존성도 미리 알아 두세요."}
+    {"level": "mid", "text": "`packages/mcp/src/server.ts:52-53`은 검증 실패 시에도 원본 `spec`을 그대로 iframe에 넘기고 95-98줄 기본 CSP는 `[\"https:\"]` 전체를 허용해요. 운영 시 `isError: true` 거부와 사내 도메인 화이트리스트로 강화하세요."},
+    {"level": "mid", "text": "`packages/react/src/renderer.tsx:675`는 `Object.hasOwn` 없이 `registry[type]`을 조회해요. 렌더링 전 `catalog.validate()`를 강제하고 `registry`를 `Object.create(null)` 프록시로 감싸세요."},
+    {"level": "low", "text": "`catalog.prompt()`는 기본 16,091자(shadcn 36종 24,464자)이고 `jsonSchema({ strict: true })`는 `elements`를 빈 객체로 내보내요. 프롬프트 캐싱+도메인 분할을 쓰고, 모노레포 4.2 GB·선빌드·`portless`도 유의하세요."}
   ],
   "start": {
     "code": "# 내 React/Next.js 앱에 최소 설치 (6개 패키지 · 18 MB)\nnpm install @json-render/core @json-render/react zod\n\n# AI 키 없이 공식 예제(shadcn 36종 · 4대 프레임워크) 바로 실행\ngit clone https://github.com/vercel-labs/json-render.git && cd json-render\npnpm install --frozen-lockfile && pnpm turbo run build --filter='./packages/*'\n(cd examples/no-ai && ./node_modules/.bin/next dev --port 3411)\n(cd examples/vite-renderers && ./node_modules/.bin/vite --port 3412)",
@@ -107,8 +107,8 @@
   },
   "questions": [
     "json-render는 Google A2UI·CopilotKit·OpenUI와 뭐가 달라요?",
-    "JSONL SpecStream과 YAML 포맷 중 어떤 걸 써야 하나요?",
-    "카탈로그 밖 악성 컴포넌트나 무한 액션 루프는 어떻게 막나요?",
-    "MCP Apps(@json-render/mcp)나 프롬프트 캐싱에서 주의할 점은?"
+    "16 KB 시스템 프롬프트 토큰 부담을 어떻게 줄이나요?",
+    "카탈로그 밖 악성 컴포넌트와 프로토타입 키 조회는 어떻게 막나요?",
+    "MCP Apps(@json-render/mcp) CSP 강화와 스트리밍 복구 패턴은?"
   ]
 }
