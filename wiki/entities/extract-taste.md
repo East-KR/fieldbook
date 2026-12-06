@@ -23,14 +23,14 @@ metadata:
 
 - `extract-taste`는 레퍼런스에서 읽은 CSS 값, 규칙, 렌더링하는 HTML 조각을 `taste/<source-slug>/index.html`과 `canvas.js`에 모은다. [source: 2026-12-06-extract-taste | as-of: 2026-12-06]
 - Signature는 레퍼런스의 대표 장면을, Application은 같은 규칙을 적용한 새 기능을 보여 준다. [source: 2026-12-06-extract-taste | as-of: 2026-12-06]
-- 자체 버튼 두 개에 공식 측정기를 실행해 동일한 전환 선언과 서로 다른 호버 캡처를 대조했다. [source: 2026-12-06-extract-taste | as-of: 2026-12-06]
+- 제작자 영상의 iPhone Duo·SpaceXSI·앨범 커버를 확인하고 자체 일정표에서 새 수령증을 구현했다. [source: 2026-12-06-extract-taste | as-of: 2026-12-06]
 
 다른 섹션: Verdict, Limits and gotchas.
 
 ## Verdict
 
-- (판정) (1회) 같은 전환 선언이 서로 다른 호버 결과를 내는 버튼을 구별할 때 상태별 캡처가 도움이 됐다. [source: 2026-12-06-extract-taste | as-of: 2026-12-06]
+- (판정) (1회) 자체 캔버스의 일곱 조각이 공식 check를 통과했고 독립 수령증은 390·1280px에서 여백과 구분선을 유지했다. [source: 2026-12-06-extract-taste | as-of: 2026-12-06]
 
 ## Limits and gotchas
 
-- 첫 화면의 호버 표본은 최대 네 개다. 완성 캔버스와 에이전트의 새 요소 생성은 검증하지 않았다. [source: 2026-12-06-extract-taste | as-of: 2026-12-06]
+- 첫 화면의 호버 표본은 최대 네 개다. 별도 에이전트가 독립적으로 새 화면을 생성하는 과정은 검증하지 않았다. [source: 2026-12-06-extract-taste | as-of: 2026-12-06]

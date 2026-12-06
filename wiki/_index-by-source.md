@@ -114,7 +114,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-06-unlimited-svg]] — baidu/Unlimited-SVG(MIT) 아키텍처 해부와 Apple M4 Pro 로컬 MPS 추론 실측, HTML→SVG 3경로 비교 및 실시간 드래그·꼭지점 리사이즈 프로토타입 검증 글(22분).
 - [[2026-12-06-threert]] — meshy-dev/ThreeRT(MIT, commit `bc7f815`) 아키텍처 해부와 Apple M4 Pro 세 타깃(`path`·`webgpu`·`wasm`) 빌드·실측, 표준 Three.js r187 같은 씬 비교 및 Chromium Tint 버그·패치 검증 글(22분).
 - [[2026-12-06-agent-runtime-patterns]] — `arXiv:2605.20173v2` 확률-결정 경계(SDB)·3관심사·6런타임 패턴(P1~P6)·5단계 선택 방법론 그림 해설, MIT 공식 레포 실행 검증, Temporal·Restate·DBOS·PydanticAI·LangGraph·OPA 등 유사 오픈소스 12종 비교 및 PydanticAI·DBOS 로컬 실측 글(19분).
-- [[2026-12-06-extract-taste]] — 자체 버튼 두 개의 동일한 전환 선언과 다른 호버 결과를 대조한 글(4분).
+- [[2026-12-06-extract-taste]] — 출시 데모 세 편의 견본과 자체 일정표·수령증의 스타일 재사용을 검증한 글(19분).
 - [[2026-12-06-vercel-ai-cli]] — `vercel-labs/ai-cli`(v0.9.2, commit `fcdf85b`) 아키텍처 해부, Apple M4 Pro 빌드·399/399 테스트·격리 설치(44 MB)·61 ms 콜드 스타트·무인증 공개 카탈로그 482모델·로컬 Mock Gateway 페이로드·`image | video` 파이프·`ai mcp` 2026-07-28 보안 경계 실증 및 `llm`·`mods`·`aichat`·`claude -p`·`codex exec` 비교 글(19분).
 
 ### relations
@@ -320,7 +320,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-06-unlimited-svg.md` — 가중치 크기·다운로드 시간·공식 샘플 파싱·M4 Pro MPS 추론 속도(215.71초, 8.59 tok/s)·DOM→SVG 변환 및 드래그/리사이즈 실측 10줄.
 - `metrics/2026-12-06-threert.md` — 세 타깃 빌드·바이너리/WASM 크기·2.99 MiB WebGPU RSS·오프라인 SPP 수렴(최대 111.1M/s)·Three.js r187 5씬 비교·재구성 5종·오빗/96광원·Chromium WASM 실측 11줄.
 - `metrics/2026-12-06-agent-runtime-patterns.md` — 논문 5개 프레임워크 SDB 감사(19/21)·21건 장애 분류(71.4%·81.0%), 공식 레포 Telco 7,043건 투영·모의 평가(P3 120콜 대 P5 80콜), PydanticAI·DBOS 로컬 실측, 유사 OSS 11종 스타·라이선스 실측 8줄.
-- `metrics/2026-12-06-extract-taste.md` — 버튼 두 개의 전환 선언 집계.
+- `metrics/2026-12-06-extract-taste.md` — 자체 캔버스 검사와 두 화면의 여백·선 두께.
 - `metrics/2026-12-06-vercel-ai-cli.md` — GitHub ★ 959, 빌드 0.22초·`tsc-ts` 0.87초·Vitest 399/399(10.13초), 격리 설치 44 MB(18패키지·취약점 0건), 콜드 스타트 60.7~62.1 ms(Max RSS 75.8 MiB), 공개 카탈로그 482모델(1.22초), 로컬 Mock Gateway·`ai mcp`(144.9 ms) 실측 7줄.
 - `metrics/2026-12-04-ai-memory.md` — 버전, 스타, 릴리스 tar·실행 파일 크기, 서버 기동, 훅 지연, handoff 주입 크기, MCP 27개 89,240바이트, 임베딩 모델 다운로드·backfill, 한국어 회수(같은 낱말·바꿔 말하기·영어로 묻기) 설정별 적중, 질의 시간 등 17줄.
 - `metrics/2026-12-04-beads.md` — 별, 버전, 릴리스·바이너리 크기, init 시간, `.beads` 크기, `bd prime`·세션 시작 훅 출력 크기, 기본 init 자동 커밋, AGENTS.md·CLAUDE.md 크기, ready/blocked, bootstrap 청크, 원격 저장소 크기 등 22줄.

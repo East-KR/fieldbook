@@ -80,7 +80,7 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[emilkowalski-skills]] — Emil Kowalski의 디자인 엔지니어링 스킬 21개로, 애니메이션 A/B(차이는 타이밍과 순서), `/review-animations`(Block/Approve), 레이아웃 밀림 측정 `fix-layout-shift`(CLS 0.0929 → 0, 묻지 않은 배치 변경), 최악 데이터 시험 `break-ui`(12건)를 돌려 봤다(partly-tried).
 - [[engram]] — 에이전트가 MCP 도구로 직접 적는 SQLite FTS5 메모리(Go 바이너리 하나). 한국어 trigram 검색 결과, setup·훅이 쓰는 것, 바깥 연결.
 - [[expo-skills]] — Expo 공식 스킬 25개와 그 뒤의 `@expo/agent-cli`·원격 MCP로, SDK 58 앱 A/B에서 기능은 같고 코드가 Expo식으로 바뀌었으며 SDK 57→58 업그레이드는 기본 템플릿과 같은 상태에 닿았다. `@latest` 실행, agent-cli 텔레메트리, `create-expo-app`이 쓰는 `.claude/settings.json`을 조심한다(partly-tried).
-- [[extract-taste]] — 레퍼런스의 값·규칙과 Signature를 HTML로 남겨 Application에 적용하는 스킬. 자체 버튼의 전환 선언과 호버 캡처를 대조했다.
+- [[extract-taste]] — 레퍼런스의 값·규칙과 Signature를 HTML로 남겨 Application에 적용하는 스킬. 출시 데모와 자체 인쇄소 캔버스의 독립 화면 재사용을 다뤘다.
 - [[fast-anything]] — 앱을 프로파일링해 느린 순수 함수만 코딩 에이전트가 Rust로 옮기게 하고 녹화 호출로 검증해 바꿔 끼우는 CLI·MCP 서버로, Node diff 함수 하나를 옮겨 8.1배(JS로 고쳐도 6배)를 봤다.
 - [[floorplan]] — 의존성 없는 Node 스크립트와 에이전트가 나눠 코드베이스를 쉬운 말 대화형 지도(floorplan/index.html)로 만드는 Claude Code·Codex 스킬로, Understand-Anything과 같은 jQuery·JSP 레거시 샘플에 SKILL.md 절차를 따라 돌리고 비교했다(partly-tried).
 - [[git-ai]] — feder-cr/git-ai(gitai, 내부 이름 Graft): Anthropic Scion 글을 따라 Gitaly를 포크한 서버 중심 버전 관리 서버와 `.git` 없는 sparse 작업 공간 CLI `graft`로, 에이전트 여럿이 한 브랜치에 착륙하는 구조(`UserLand`, 배치), storage core, worktree·얕은 sparse 클론과의 차이, NOASSERTION 라이선스를 문서로만 정리했다(reference-only). AI 코드 추적 확장 git-ai-project/git-ai와 다른 도구다.
