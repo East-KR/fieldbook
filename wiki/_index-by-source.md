@@ -113,6 +113,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-06-rex-orca-herdr]] — Rex 1.0, Orca 1.4.291, Herdr 앱 0.1.20(hc 0.1.23), Herdr TUI 0.9.5를 같은 Mac에 직접 설치·실행해 실캡처 10장·다이어그램 4장·실측 용량/RSS/OSC 7501/CLI 비교를 담은 심층 비교 글(26분).
 - [[2026-12-06-unlimited-svg]] — baidu/Unlimited-SVG(MIT) 아키텍처 해부와 Apple M4 Pro 로컬 MPS 추론 실측, HTML→SVG 3경로 비교 및 실시간 드래그·꼭지점 리사이즈 프로토타입 검증 글(22분).
 - [[2026-12-06-threert]] — meshy-dev/ThreeRT(MIT, commit `bc7f815`) 아키텍처 해부와 Apple M4 Pro 세 타깃(`path`·`webgpu`·`wasm`) 빌드·실측, 표준 Three.js r187 같은 씬 비교 및 Chromium Tint 버그·패치 검증 글(22분).
+- [[2026-12-06-agent-runtime-patterns]] — `arXiv:2605.20173v2` 확률-결정 경계(SDB)·3관심사·6런타임 패턴(P1~P6)·5단계 선택 방법론 그림 해설, MIT 공식 레포 실행 검증, Temporal·Restate·DBOS·PydanticAI·LangGraph·OPA 등 유사 오픈소스 12종 비교 및 PydanticAI·DBOS 로컬 실측 글(19분).
 
 ### relations
 
@@ -206,6 +207,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-06-rex-orca-herdr.md` — Rex의 제작사·libghostty 의존, Orca·Herdr와의 대안 관계, Claude Code·Codex 연동, Herdr 앱의 OSC 7501 실시간 구현 확인 7줄.
 - `relations/2026-12-06-unlimited-svg.md` — Unlimited-SVG의 DeepSeek-OCR 의존, 제작사, DOM→네이티브 SVG 보완·대안 관계, Playwright 검증 연동 5줄.
 - `relations/2026-12-06-threert.md` — ThreeRT의 제작사(MeshyAI), Rust/wgpu/wesl/QuickJS/Rapier/PocketJS 의존, Three.js r187 연동, Electron·표준 Three.js·three-gpu-pathtracer 대안 관계, Playwright 검증 5줄.
+- `relations/2026-12-06-agent-runtime-patterns.md` — `arXiv:2605.20173v2` 저자·동반 구현(LangGraph·Google ADK·Telco·τ-bench), 내구 실행·에이전트 런타임(Temporal·Restate·DBOS·Inngest·PydanticAI·Mastra)·정책 게이트(OPA·Cedar·NeMo·Pipelock·Promptfoo) 보완 관계, SagaLLM·ALAS 확장 관계 5줄.
 - `relations/2026-12-04-ai-memory.md` — MCP 노출, Claude Code·Codex 훅 연동, agentmemory·agentsview 대안, planning-with-files 보완, agent-memory·hybrid-search 구현, embeddings 의존, 제작자 10줄.
 - `relations/2026-12-04-beads.md` — Dolt 의존, Claude Code·Codex·Cursor·AGENTS.md 연동, agent-memory 구현, planning-with-files 대안, agentmemory·agentsview 보완, 제작 조직 10줄.
 - `relations/2026-12-04-claude-mem.md` — agent-memory 구현, MCP 노출, Claude Code 등 에이전트 연동, FTS5 + Chroma, Bun·uv·관찰자 LLM 의존, PostHog·cmem.ai 연결, agentmemory·agentsview 대안, qmd 보완, 제작자 14줄.
@@ -313,6 +315,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-06-rex-orca-herdr.md` — Apple Silicon Mac 실측 설치 용량·메모리(RSS)·CLI 명령 수·22종 관리형 훅·24개 JS mod·GitHub 스타 등 19줄.
 - `metrics/2026-12-06-unlimited-svg.md` — 가중치 크기·다운로드 시간·공식 샘플 파싱·M4 Pro MPS 추론 속도(215.71초, 8.59 tok/s)·DOM→SVG 변환 및 드래그/리사이즈 실측 10줄.
 - `metrics/2026-12-06-threert.md` — 세 타깃 빌드·바이너리/WASM 크기·2.99 MiB WebGPU RSS·오프라인 SPP 수렴(최대 111.1M/s)·Three.js r187 5씬 비교·재구성 5종·오빗/96광원·Chromium WASM 실측 11줄.
+- `metrics/2026-12-06-agent-runtime-patterns.md` — 논문 5개 프레임워크 SDB 감사(19/21)·21건 장애 분류(71.4%·81.0%), 공식 레포 Telco 7,043건 투영·모의 평가(P3 120콜 대 P5 80콜), PydanticAI·DBOS 로컬 실측, 유사 OSS 11종 스타·라이선스 실측 8줄.
 - `metrics/2026-12-04-ai-memory.md` — 버전, 스타, 릴리스 tar·실행 파일 크기, 서버 기동, 훅 지연, handoff 주입 크기, MCP 27개 89,240바이트, 임베딩 모델 다운로드·backfill, 한국어 회수(같은 낱말·바꿔 말하기·영어로 묻기) 설정별 적중, 질의 시간 등 17줄.
 - `metrics/2026-12-04-beads.md` — 별, 버전, 릴리스·바이너리 크기, init 시간, `.beads` 크기, `bd prime`·세션 시작 훅 출력 크기, 기본 init 자동 커밋, AGENTS.md·CLAUDE.md 크기, ready/blocked, bootstrap 청크, 원격 저장소 크기 등 22줄.
 - `metrics/2026-12-04-claude-mem.md` — 버전, 스타, 클론 크기, 훅 이벤트 9, MCP 21개 16,808자, 스킬 30, 설정 키 271, 세션 시작 주입 801자, 관찰자 요청 수·본문 크기, 훅 소요, Chroma 준비 시간·디스크, 한국어 질의, `<private>`, 비밀값 가리기 등 20줄.
@@ -420,6 +423,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-06-rex-orca-herdr.md` — 한국어 키보드 IME 포그라운드 타건·원격 Linux SSH 연결·모바일 실기기·OSC 7501 에이전트별 기본 송출·Rex EULA·Orca 빈 세션 최소 RSS 6줄.
 - `open_questions/2026-12-06-unlimited-svg.md` — NVIDIA BF16 vLLM 실측·커뮤니티 MLX 포트 속도 비교·온도 조절에 따른 막대 평탄화 개선·복잡 실서비스 UI Satori 벤치마크 4줄.
 - `open_questions/2026-12-06-threert.md` — NVIDIA RTX Vulkan/DLSS-RR/OIDN 실측·대형 glTF/복셀 에셋 실측·네이티브 창/모바일 장시간 주행·`inplace_tests` 3건 및 Tint 패치 업스트림 반영 4줄.
+- `open_questions/2026-12-06-agent-runtime-patterns.md` — 라이브 LLM 전체 τ-bench 어블레이션(`Δpass^k`) 실측, Temporal·Restate·Inngest·OPA 멀티테넌트 클러스터 비교, 5개 워크로드 독립 운영 재현, arXiv 라이선스 표기 불일치 4줄.
 - `open_questions/2026-12-04-ai-memory.md` — 실제 에이전트의 handoff, `ai-memory run codex`, LLM 제공자, `index_file_paths`, 로컬 reranker, 큰 규모 회수, 노화·중복 묶기, 텔레메트리 패킷 확인, 도구 정의 토큰 9줄.
 - `open_questions/2026-12-04-beads.md` — 사용 지표 전송 패킷, TTY에서의 init 질문, 실제 에이전트 세션, 동시 클레임, husky 훅 동작, 한국어 `bd remember` 키, beads-mcp·`bd serve`, compact, doctor 버전 확인, 메모가 많을 때 prime 크기 10줄.
 - `open_questions/2026-12-04-claude-mem.md` — 진짜 관찰자 모델의 품질, 설치기 실행, 실제 Claude Code 세션, 관찰 수백 건일 때 주입·순위, `code--ko` 모드, 다른 분석 이벤트, 실제 형식 토큰 가리기, CMEM Pro·Cloud Sync, 자동 업데이트 동작 9줄.

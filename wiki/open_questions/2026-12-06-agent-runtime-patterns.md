@@ -1,0 +1,4 @@
+- 라이브 LLM(`claude-sonnet-4-5` vs `claude-sonnet-4-6`) 기반 전체 τ-bench 스파인 어블레이션(`evals/run_full_ablation.py --stage full --live`, 예상 API 비용 $240~400)의 실제 `Δpass^k` 수치 — API 키·비용 범위 밖으로 모의 실행(`--mock`)만 수행. 확인하려면 유료 API 키로 `lean`(N=30, k=4) 이상 라이브 실행 필요. [source: 2026-12-06-agent-runtime-patterns]
+- `Temporal`, `Restate`, `Inngest`, `OPA/Cedar`의 대규모 멀티테넌트 클러스터 운영 지연·메모리·장애 복구 비교 — 로컬 SQLite 기반 `DBOS 3.7.0`과 `PydanticAI 2.79.0`만 직접 실행했고 나머지는 공식 문서·코드·라이선스 기준으로 정리. 확인하려면 컨테이너 클러스터 벤치마크 구성 필요. [source: 2026-12-06-agent-runtime-patterns]
+- 논문 §7.2에서 언급된 5개 워크로드(청구 보조, 주문 스캐너, 번호 이동, 리드 육성, 90일 계약 갱신)의 실제 프로덕션 배포 사례와 독립 제3자 팀의 ADR 재현 일치도 — 논문 자체가 비배포 구성 사례만 제시. 확인하려면 실제 운영 팀의 독립 적용 보고서 필요. [source: 2026-12-06-agent-runtime-patterns]
+- 논문 본문(`CC-BY 4.0`)과 arXiv 초록 메타데이터(`CC BY-NC-ND 4.0`) 간 라이선스 표기 불일치의 공식 정정 여부 — arXiv v2 메타데이터와 `main.tex` 원문만 확인. 확인하려면 저자 확인 또는 arXiv v3 갱신 필요. [source: 2026-12-06-agent-runtime-patterns]
