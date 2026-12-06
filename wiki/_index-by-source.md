@@ -117,7 +117,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-06-extract-taste]] — 출시 데모 세 편과 인쇄소 실습, 동일 HTML의 Dembrandt 측정 및 문서형 대안을 비교한 글(23분).
 - [[2026-12-06-vercel-ai-cli]] — `vercel-labs/ai-cli`(v0.9.2) 아키텍처·M4 Pro 실측·Mock Gateway·`ai mcp` 보안·CLI 5종 비교 글(19분).
 - [[2026-12-06-auto-ontology]] — auto-ontology 실증·비교(18분).
-- [[2026-12-06-voxl]] — tembo/voxl v0.4.1 아키텍처·M4 Pro 실측·API·7종 비교(17분).
+- [[2026-12-06-voxl]] — tembo/voxl v0.4.1 내부 해부·M4 Pro `--stripes=1/2/4`·에이전트 E2E·GPL-2.0·7종 비교(24분).
 - [[2026-12-06-json-render]] — vercel-labs/json-render v0.23.2 아키텍처·실측·6종 비교(17분).
 - [[2026-12-06-harness2]] — google-research/harness2 v0.1.0 2단계 재귀·M4 Pro 실측·6종 비교(16분).
 - [[2026-12-06-vercel-ui]] — vercel-labs/ui(UI SDK) v0.1.0-beta.24 5계층·6프레임워크·Agent 실측·7종 비교(19분).
@@ -333,7 +333,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-06-extract-taste.md` — 자체 캔버스 검사와 두 화면의 여백·선 두께.
 - `metrics/2026-12-06-vercel-ai-cli.md` — 빌드·Vitest 399/399·설치 44 MB·콜드 스타트 61 ms·카탈로그 482모델·Mock/`ai mcp` 실측 7줄.
 - `metrics/2026-12-06-auto-ontology.md` — 7줄.
-- `metrics/2026-12-06-voxl.md` — 빌드·테스트·라이브·API 8줄.
+- `metrics/2026-12-06-voxl.md` — 빌드·테스트·`--stripes=1/2/4`·에이전트 E2E 10줄.
 - `metrics/2026-12-06-json-render.md` — 설치·빌드·테스트·YAML·가드레일 7줄.
 - `metrics/2026-12-06-harness2.md` — 설치·테스트·데모·스케일링·가드레일 7줄.
 - `metrics/2026-12-06-vercel-ui.md` — 7줄.
