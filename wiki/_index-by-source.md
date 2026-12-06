@@ -118,6 +118,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-06-vercel-ai-cli]] — `vercel-labs/ai-cli`(v0.9.2) 아키텍처·M4 Pro 실측·Mock Gateway·`ai mcp` 보안·CLI 5종 비교 글(19분).
 - [[2026-12-06-auto-ontology]] — auto-ontology 실증·비교(18분).
 - [[2026-12-06-voxl]] — tembo/voxl v0.4.1 아키텍처·M4 Pro 실측·API·7종 비교(17분).
+- [[2026-12-06-json-render]] — vercel-labs/json-render v0.23.2 아키텍처·실측·6종 비교(17분).
 
 ### relations
 
@@ -216,6 +217,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-06-vercel-ai-cli.md` — Vercel Labs·AI SDK 7·MCP·Agent Skills 의존 및 `llm`·`mods`·`aichat` 대안 관계 6줄.
 - `relations/2026-12-06-auto-ontology.md` — 6줄.
 - `relations/2026-12-06-voxl.md` — libx264·WebCodecs·대안 6줄.
+- `relations/2026-12-06-json-render.md` — Zod 4·AI SDK·MCP Apps·6종 대안 6줄.
 - `relations/2026-12-04-ai-memory.md` — MCP 노출, Claude Code·Codex 훅 연동, agentmemory·agentsview 대안, planning-with-files 보완, agent-memory·hybrid-search 구현, embeddings 의존, 제작자 10줄.
 - `relations/2026-12-04-beads.md` — Dolt 의존, Claude Code·Codex·Cursor·AGENTS.md 연동, agent-memory 구현, planning-with-files 대안, agentmemory·agentsview 보완, 제작 조직 10줄.
 - `relations/2026-12-04-claude-mem.md` — agent-memory 구현, MCP 노출, Claude Code 등 에이전트 연동, FTS5 + Chroma, Bun·uv·관찰자 LLM 의존, PostHog·cmem.ai 연결, agentmemory·agentsview 대안, qmd 보완, 제작자 14줄.
@@ -328,6 +330,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-06-vercel-ai-cli.md` — 빌드·Vitest 399/399·설치 44 MB·콜드 스타트 61 ms·카탈로그 482모델·Mock/`ai mcp` 실측 7줄.
 - `metrics/2026-12-06-auto-ontology.md` — 7줄.
 - `metrics/2026-12-06-voxl.md` — 빌드·테스트·라이브·API 8줄.
+- `metrics/2026-12-06-json-render.md` — 설치·빌드·테스트·YAML·가드레일 7줄.
 - `metrics/2026-12-04-ai-memory.md` — 버전, 스타, 릴리스 tar·실행 파일 크기, 서버 기동, 훅 지연, handoff 주입 크기, MCP 27개 89,240바이트, 임베딩 모델 다운로드·backfill, 한국어 회수(같은 낱말·바꿔 말하기·영어로 묻기) 설정별 적중, 질의 시간 등 17줄.
 - `metrics/2026-12-04-beads.md` — 별, 버전, 릴리스·바이너리 크기, init 시간, `.beads` 크기, `bd prime`·세션 시작 훅 출력 크기, 기본 init 자동 커밋, AGENTS.md·CLAUDE.md 크기, ready/blocked, bootstrap 청크, 원격 저장소 크기 등 22줄.
 - `metrics/2026-12-04-claude-mem.md` — 버전, 스타, 클론 크기, 훅 이벤트 9, MCP 21개 16,808자, 스킬 30, 설정 키 271, 세션 시작 주입 801자, 관찰자 요청 수·본문 크기, 훅 소요, Chroma 준비 시간·디스크, 한국어 질의, `<private>`, 비밀값 가리기 등 20줄.
@@ -440,6 +443,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-06-vercel-ai-cli.md` — 유료 Gateway 품질·Kitty/Ghostty 프리뷰·OIDC 폴백·`text`/`audio` 통합 여부 4줄.
 - `open_questions/2026-12-06-auto-ontology.md` — 4줄.
 - `open_questions/2026-12-06-voxl.md` — Xvfb·WAN·Win·마이크 4줄.
+- `open_questions/2026-12-06-json-render.md` — 실모델·OpenUI·MCP호스트·비웹 4줄.
 - `open_questions/2026-12-04-ai-memory.md` — 실제 에이전트의 handoff, `ai-memory run codex`, LLM 제공자, `index_file_paths`, 로컬 reranker, 큰 규모 회수, 노화·중복 묶기, 텔레메트리 패킷 확인, 도구 정의 토큰 9줄.
 - `open_questions/2026-12-04-beads.md` — 사용 지표 전송 패킷, TTY에서의 init 질문, 실제 에이전트 세션, 동시 클레임, husky 훅 동작, 한국어 `bd remember` 키, beads-mcp·`bd serve`, compact, doctor 버전 확인, 메모가 많을 때 prime 크기 10줄.
 - `open_questions/2026-12-04-claude-mem.md` — 진짜 관찰자 모델의 품질, 설치기 실행, 실제 Claude Code 세션, 관찰 수백 건일 때 주입·순위, `code--ko` 모드, 다른 분석 이벤트, 실제 형식 토큰 가리기, CMEM Pro·Cloud Sync, 자동 업데이트 동작 9줄.
