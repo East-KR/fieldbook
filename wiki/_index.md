@@ -90,7 +90,7 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[gstack]] — Garry Tan의 스킬 62개 + 훅 3개 + headless 브라우저 묶음으로, 가짜 HOME에서 setup(62초, 2.2GB, 전역 훅 등록), 위험 명령 가드에 샘플 32개, `/review`(12줄 diff에 605초·19만 토큰), `/qa`(심은 버그 2/2)를 돌려 봤다. 다른 모델 리뷰가 기본으로 코드·diff를 Codex 계정으로 보내는 것(high), 묻지 않는 `brew install coreutils`, `bun`이 없으면 열리는 가드를 조심한다(partly-tried).
 - [[hallmark]] — 새 페이지를 지을 때 'AI 티'를 막는 디자인 스킬(바닥 규칙 16개, 테마 50개 뽑기, 골격 21개, 렌더 린트 `sloplint` 게이트 105개, 서브에이전트 리뷰 두 번)로, Fieldbook 소개 페이지를 3 FAIL에서 0 FAIL·0 REFLEX까지 지어 봤다.
 - [[headroom]] — 도구 결과를 LLM 앞에서 로컬 압축하고 원본은 hash로 되찾게 하는 라이브러리·프록시·MCP 서버로, FE 샘플에서 API JSON 93% 절감·행 보존, 빌드 로그는 원인 줄 누락, 기본 비콘 켜짐을 확인했다.
-- [[herdr]] — 코딩 에이전트를 터미널 pane에 살려 두고 pane마다 working·blocked·idle을 알려 주는 Rust 터미널 런타임으로, 0.9.5 릴리스 바이너리를 가짜 HOME에서 가짜 에이전트 셋으로 돌려 상태 구분(`agent wait --until blocked` 1.08초), 떼었다 붙이기(뗀 8초 동안 계속 실행), herdr.dev 업데이트·감지 규칙 확인 2건, pane이 서버를 처음 띄운 터미널의 `ORCA_*` 변수를 물려받는 것을 확인했다(partly-tried).
+- [[herdr]] — Apache-2.0 에이전트 터미널 제품군(데스크톱 앱 `Herdr.app 0.1.20` + `herdr-core 0.1.23` 및 `Herdr TUI 0.9.5`). 직접 설치·실행해 앱 62 MB·실측 211 MB RSS·OSC 7501·Changes 패널·24개 JS mod·통계 기본 ON(`today.json`)과 TUI 서버 19.8 MB RSS·`sun_path` 104B 제한을 확인했다(tried).
 - [[hindsight]] — retain/recall/reflect 메모리 서버 Hindsight: 로컬 qwen3:8b로 잰 LLM 호출 수·토큰, 검색기 넷의 기여(trace), 한국어 결과, 기본 보안값, 코딩 에이전트 설치기가 쓰는 파일.
 - [[i-have-adhd]] — 다음 행동 먼저·번호 단계·끝은 다음 행동 하나로 답 형식을 바꾸는 스킬로, 같은 질문 다섯에서 꼭 들어갈 정보는 스킬 없음과 같았고(20 대 20.5점) 끝맺음·시간 추정만 붙었다. 기준선이 이미 답을 첫 줄에 뒀다. 에이전트 주도 설치 안내를 조심한다.
 - [[impeccable]] — 에이전트용 디자인 명령 24개 스킬과 LLM 없는 'AI 슬롭' 탐지기(규칙 62개)로, 뻔한 랜딩 페이지를 검사하고 critique·polish로 렌더링 지적을 34건에서 1건으로 줄여 봤다.
@@ -119,8 +119,8 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[opendataloader-pdf]] — 모델 없는 자바 PDF 파서로, 24MB·0.4초에 제목 단계와 표를 뽑았고(22점 중 14) 하이브리드 모드는 표에서 로컬보다 나빴다(12점, 1회). 하이브리드 서버의 `0.0.0.0` 기본값, 숨은 글 필터 기본값, README의 AI 에이전트용 숨은 요약을 조심한다.
 - [[openviking]] — 문서·기억·스킬을 `viking://` 폴더 트리에 담고 폴더마다 L0·L1 요약을 붙이는 컨텍스트 DB 서버. 로컬 임베딩 + Ollama로 키 없이 실행, 기본 임베딩은 한국어 검색 실패(4/12 → bge-m3 12/12), AGPL + README 추가 문구.
 - [[orama]] — 브라우저 안에서 BM25·벡터·하이브리드 검색을 하는 TypeScript 검색 엔진으로, 기본 토크나이저는 한글 질의가 모두 0건이었고 두 글자 토크나이저를 직접 넣어야 부분 문자열 검색과 맞았다. 임베딩 플러그인은 영어 전용이다.
-- [[orca]] — 작업마다 git worktree·에이전트 터미널·브라우저 탭을 주고 diff 리뷰·`orca` CLI·SSH·모바일 앱·봇·자동화를 넣은 데스크톱 ADE로, 작성자가 쓰는 앱이라 CLI 도움말과 공식 문서로만 세션 유지 범위, 기본 전권 실행 플래그(`--dangerously-skip-permissions`), 텔레메트리, 모바일 페어링 권한, Herdr와의 비교와 겹쳐 쓰기를 정리했다(reference-only).
-- [[rex]] — Superlogical이 2026-12-03 공개한 비공개 소스 무료 터미널로, libghostty 네이티브 앱(macOS·iOS)과 멀티플렉서 서버를 합쳤고 OSC 7501·7577 규격, `rex run/wait/capture`, SSH·내장 Tailscale 원격이 있으며 git·diff·브라우저는 없다. Linux 서버·CLI만 Docker에서 돌렸고 Orca·Herdr 앱·Herdr TUI와의 열두 개 표 비교가 원문에 있다.
+- [[orca]] — 작업마다 git worktree·에이전트 터미널·내장 브라우저·diff 줄 메모·PR·오케스트레이션·봇을 넣은 MIT 데스크톱 ADE(1.4.291, 637 MB). 310개 CLI 명령, 22종 관리형 훅, `diagnostics memory`(앱 코어 1,041 MB / 실사용 전체 2,419 MB), `terminal create/read --screen`과 기본 전권 플래그 주의점을 확인했다(partly-tried).
+- [[rex]] — Superlogical이 2026-12-03 공개한 비공개 소스 무료 터미널(Mac 1.0.0·Server 1.0.1, 204 MB). 직접 설치·실행해 실측 RSS(263/337 MB), OSC 7501 Activity 보기, `rex run --wait` 종료 코드 전달, GUI 종료 유지 vs 서버 재시작 스크롤백 초기화, 동명 세션 중복을 확인했다(tried).
 - [[page-agent]] — 스크립트 한 줄로 웹 페이지 안에 넣는 알리바바의 자연어 GUI 에이전트로, 레거시 스타일 관리 화면에서 검색·등록은 해냈고 캔버스 차트 앞에서는 삭제 버튼을 눌렀다.
 - [[pageindex]] — PDF마다 목차 트리를 만들고 LLM이 트리를 읽어 쪽을 고르는 벡터 없는 RAG로, 로컬 qwen3:8b로 109쪽 색인에 102회 호출이 들었고 질문당 입력이 BM25 상위 3쪽의 9.3배였다(답 9/9, 1회). 스캔 PDF·MCP 서버는 Cloud 전용이고 기본 모델이 OpenAI다.
 - [[paperclip]] — AI 에이전트를 조직도·목표·예산·결재로 묶어 관리하는 오픈소스 서버·React 대시보드(npm `paperclipai`)로, 로컬 모드에 가짜 회사를 만들어 에이전트 생성 즉시 검증, 스케줄러를 꺼도 배정 즉시 깨우기, 기본 텔레메트리, 구독 사용량이 예산에 $0인 점을 확인했다(에이전트는 실행 안 함, partly-tried).

@@ -7,16 +7,16 @@ metadata:
   repo: stablyai/orca
   homepage: https://orca.dev
   license: MIT
-  tags: [AI, 에이전트, 오케스트레이션, 터미널, Claude Code, 문서 정리]
-  status: reference-only
-  last_verified: 2026-12-05
-  sources: [2026-12-02-orca-herdr, 2026-12-01-elephant-goldfish-model, 2026-12-01-thinkrail, 2026-12-05-rex-orca-herdr]
+  tags: [AI, 에이전트, 오케스트레이션, 터미널, Claude Code]
+  status: partly-tried
+  last_verified: 2026-12-06
+  sources: [2026-12-02-orca-herdr, 2026-12-01-elephant-goldfish-model, 2026-12-01-thinkrail, 2026-12-06-rex-orca-herdr]
   goals: [agent-ops]
-  use_when: "(문서 기준) 코딩 에이전트 두세 개에서 다섯 개를 작업마다 git worktree·터미널·브라우저 탭으로 나눠 돌리고 diff 리뷰·커밋·PR까지 한 앱에서 끝내고 싶을 때(원문의 추천). 앱 종료·크래시에도 에이전트가 계속 돌아야 할 때."
-  avoid_when: "(문서 기준) 기본 실행 플래그를 바꾸기 전에 사내 레포에서 쓸 때(Claude `--dangerously-skip-permissions`, Codex `--dangerously-bypass-approvals-and-sandbox`가 기본). 가벼운 런타임으로 SSH 서버 세션을 떼었다 붙이거나 에이전트끼리 기다리게 하는 것이 주라면 herdr."
+  use_when: "코딩 에이전트 여러 개를 작업마다 git worktree·터미널·내장 브라우저 탭으로 나눠 돌리고 diff 줄 메모(Annotate AI Diff)·PR·22종 관리형 훅·오케스트레이션·봇까지 한 앱에서 끝내고 싶을 때."
+  avoid_when: "기본 권한 우회 플래그를 Manual로 바꾸기 전에 사내 레포에서 쓸 때(Claude `--dangerously-skip-permissions`, Codex `--dangerously-bypass-approvals-and-sandbox`가 기본). 200~340 MB급 경량 네이티브 터미널이나 SSH 점프 서버 환경이 주라면 rex 또는 herdr."
   install_risk: high
-  cost: "미측정(실행 안 함)"
-  evidence: docs-only
+  cost: "앱 번들 637 MB · 실사용 중 `orca diagnostics memory` 앱 코어 1,041.2 MB(Main 339.1 + Renderer 340.7 + Other 361.4 MB) / 전체 23 프로세스 RSS 2,418.9 MB (1회)"
+  evidence: one-run
 ---
 
 ## Current picture
@@ -107,17 +107,16 @@ metadata:
 - (아이디어) SSH 개발 서버의 긴 작업은 서버 쪽 Herdr 세션에 두고 Orca는 SSH 워크트리로 리뷰만. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - 원문의 추천: 에이전트 두세 개에서 다섯 개를 돌리는 FE 개발자는 Orca 하나로 시작하고, 시작 전에 Settings → Agents의 기본 전권 플래그와 텔레메트리를 확인한다. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 
-## Update 2026-12-05 (docs and code)
+## Update 2026-12-06 (hands-on CLI & diagnostics)
 
-- 기준이 1.4.290(main `84262c2`, 2026-12-04)으로 올랐다. was 1.4.286 until 2026-12-05, per 2026-12-02-orca-herdr. 스타 156,453. 2026-11 안정판 35개. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
-- 문서가 권한 기본값에 경고를 단다: "A worktree is an isolated checkout, not a security sandbox", Settings → Agents → Agent Permissions에서 Manual 권장. 코드 기본값은 `agentPermissionDefault: 'full-access'`, 채팅도 `nativeChatPermissionMode: 'full-access'`. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
-- CONFLICT: 문서(2026-12-05)는 Jump Palette를 `Cmd-J`, 터미널 분할을 `Cmd-\`로 적지만; 코드(2026-12-05) 기본값은 `Mod+K`와 `Mod+D`/`Mod+Shift+D`다. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
-- 터미널은 xterm.js(WebGL, 실패 시 DOM), 스크롤백 기본 5,000줄·최대 50,000줄, Kitty·Sixel·iTerm2 이미지, kitty 키보드 프로토콜. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
-- 재부팅하면 에이전트 프로세스는 끝나고 워크트리·탭·분할·스크롤백만 돌아온다. 대화는 오른쪽 사이드바 Agent Session History에서 Resume한다(18종, 로컬 워크스페이스만). [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
-- 12-02 이후 추가: Copilot·Antigravity·DeepSeek Harness 채팅 UI, Minimal·PR focused 워크트리 카드, Activity inbox(실험), `orca pair devices`·`orca pair revoke`, Off/Check/Install 업데이트 설정. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
-- 열린 한글 IME 이슈: #50201(macOS 채팅 입력창에서 조합 취소), #41915·#38889·#40211(Windows). 성능 이슈 #10928, #9576, #40261(제목 기준). [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
-- 텔레메트리는 새 설치에서 켜진 채 시작하고 PostHog Cloud 미국 리전으로 간다(코드 주석, 문서). `DO_NOT_TRACK=1`, `ORCA_TELEMETRY_DISABLED=1`로 끈다. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
-- 넷 비교([[rex]], [[herdr]] 앱·TUI)에서 줄 메모 리뷰(Annotate AI Diff), PR, 내장 브라우저, 예약 자동화·봇, 폰 푸시는 Orca에만 있다. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- 실행 중인 1.4.291(`/Applications/Orca.app`, 번들 637 MB, ★158,574)에서 기존 워크스페이스를 건드리지 않는 범위로 CLI와 진단을 직접 실행했다. was 1.4.286 until 2026-12-05, per 2026-12-02-orca-herdr. [source: 2026-12-06-rex-orca-herdr | as-of: 2026-12-06]
+- `orca --help` 하위 명령은 310개다. `orca agent hooks status --json`으로 Claude Code(`~/.claude/settings.json`), Codex(`~/.codex/hooks.json`), Cursor, Amp, Antigravity, Copilot, Kimi, Hermes 등 22종 에이전트 훅을 런타임이 자동 관리하는 것을 확인했다(1회). [source: 2026-12-06-rex-orca-herdr | as-of: 2026-12-06]
+- `orca diagnostics memory --json` 실측(다수 워크트리 열린 실사용 중 1회): 앱 코어 1,041.2 MB(Main 339.1 + Renderer 340.7 + Other 361.4 MB), `ps -eo rss` 전체 23개 프로세스 합계 2,418.9 MB(2.42 GB). [source: 2026-12-06-rex-orca-herdr | as-of: 2026-12-06]
+- `orca terminal create --title "fieldbook-probe" --command "..." --json` → `orca terminal read --terminal <handle> --screen --json` → `orca terminal close --terminal <handle> --tab --json`을 직접 실행해 한글 출력, `source: "screen"` 프레임 읽기, `tailRows` 메타데이터, 커서 페이징을 확인했다. 대화형 셸 탭이라 명령 종료 뒤에도 `status: "running"`으로 남는다(1회). [source: 2026-12-06-rex-orca-herdr | as-of: 2026-12-06]
+- 문서가 권한 기본값에 경고를 단다: "A worktree is an isolated checkout, not a security sandbox", Settings → Agents → Agent Permissions에서 Manual 권장. [source: 2026-12-06-rex-orca-herdr | as-of: 2026-12-06]
+- 재부팅하면 에이전트 프로세스는 끝나고 워크트리·탭·분할·스크롤백만 돌아온다. 대화는 Agent Session History에서 수동 Resume(18종). [source: 2026-12-06-rex-orca-herdr | as-of: 2026-12-06]
+- 텔레메트리는 새 설치에서 PostHog 익명 통계가 기본 ON이며 Settings → Privacy나 `DO_NOT_TRACK=1`, `ORCA_TELEMETRY_DISABLED=1`로 끈다. [source: 2026-12-06-rex-orca-herdr | as-of: 2026-12-06]
+- 넷 비교([[rex]], [[herdr]] 앱·TUI)에서 줄 메모 리뷰(Annotate AI Diff), PR, 내장 브라우저·Design Mode, 예약 자동화·봇, 폰 푸시는 Orca에만 있다. [source: 2026-12-06-rex-orca-herdr | as-of: 2026-12-06]
 
 ## Related
 

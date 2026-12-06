@@ -1,0 +1,6 @@
+Rex·Orca·Herdr 앱의 실제 한국어 키보드 IME 조합 타건 체감: UTF-8 한글 출력·렌더링은 모두 확인했으나, 백그라운드 테스트 제약으로 실제 포그라운드 키보드 조합 입력은 확인하지 못함. 확인하려면 각 앱 창에 포커스를 두고 한국어 IME로 직접 입력해 봐야 한다. [source: 2026-12-06-rex-orca-herdr]
+원격 Linux SSH 호스트 연결·Tailscale 페어링·원격 localhost ⌘-클릭 자동 포워딩 실측: 외부 원격 리눅스 서버가 없어 로컬 macOS 서버와 CLI까지만 검증함. 확인하려면 원격 Linux 머신에 `rex server install ssh://...`와 `orca` SSH 호스트를 연결해 테스트한다. [source: 2026-12-06-rex-orca-herdr]
+Rex·Orca·Herdr iOS/Android 모바일 앱 실기기 푸시·페어링 체험: 외부 모바일 기기가 없어 문서 기준으로 정리함. 확인하려면 실기기에 각 모바일 앱을 깔아 페어링한다. [source: 2026-12-06-rex-orca-herdr]
+어떤 실제 코딩 에이전트가 OSC 7501을 기본으로 송출하는지: Rex와 Herdr 앱이 표준 OSC 7501 신호를 동일하게 수신·표시하는 것은 실측 확인했으나, 각 에이전트 CLI별 기본 송출 여부 전체 목록은 미측정. [source: 2026-12-06-rex-orca-herdr]
+Rex 라이선스 조문(EULA): 비공개 소스 배포이며 공개 저장소가 없어 상세 EULA 원문은 확인하지 못함. [source: 2026-12-06-rex-orca-herdr]
+Orca 신규 빈 세션(워크트리 1개) 기준 최소 RSS: 이번 측정은 여러 워크트리가 열린 실사용 환경(앱 코어 1,041 MB, 전체 2,419 MB)이라 완전 초기 상태 RSS는 미측정. [source: 2026-12-06-rex-orca-herdr]

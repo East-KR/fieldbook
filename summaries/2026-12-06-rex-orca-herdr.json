@@ -1,0 +1,134 @@
+{
+  "oneliner": "Rex 1.0, Orca 1.4.291, Herdr 앱 0.1.20(hc 0.1.23)과 Herdr TUI 0.9.5를 같은 Mac에 직접 깔아 띄워 보고 화면 캡처와 실측 숫자로 비교했어요. 터미널 품질과 원격은 Rex, diff 리뷰·브라우저·봇까지 한 앱은 Orca, 경량 오픈소스와 UI 개조는 Herdr 앱이 갈려요.",
+  "verdict": {
+    "kind": "cond",
+    "label": "쓰임에 따라 골라요",
+    "text": "FE 리뷰·PR·내장 브라우저가 중요하면 Orca(1.04GB 코어·권한 기본값 주의), 원격 Linux와 네이티브 터미널 품질이 먼저면 Rex(337MB·비공개 소스), 오픈소스 경량 앱에 UI를 직접 개조하고 싶으면 Herdr 앱(211MB·통계 기본 ON)이 맞아요. 아무 SSH 세션 안에서나 붙어야 하면 19.8MB Herdr TUI고요."
+  },
+  "flow": {
+    "title": "터미널 바깥의 일을 어디까지 앱이 맡나요",
+    "kind": "stack",
+    "steps": [
+      {"t": "Rex 1.0", "d": "libghostty 터미널, 꺼도 도는 서버, 원격 Linux·포트 포워딩까지 맡고 git·브라우저는 비워 뒀어요."},
+      {"t": "Herdr 앱 0.1.20", "d": "Ghostty+GPUI에 워크트리·Changes·Files 패널을 더했고, 24개 JS mod로 화면 전체를 개조해요."},
+      {"t": "Orca 1.4.291", "d": "워크트리, Annotate AI Diff, PR, 내장 브라우저·Design Mode, 22종 훅, 오케스트레이션·봇까지 한 앱이에요."},
+      {"t": "Herdr TUI 0.9.5", "d": "창 없이 아무 터미널·SSH 안에서 도는 19.8MB 초경량 서버예요. Herdr 앱과는 완전히 별개 프로그램이에요."}
+    ]
+  },
+  "story": [
+    {
+      "h": "네 도구를 같은 Mac에 직접 깔아 봤어요",
+      "p": [
+        "12월 3일에 Ghostty 창시자의 회사 Superlogical이 Rex를 공개했어요. 이번에는 문서만 읽지 않고 Rex 1.0.0, Herdr 앱 0.1.20(herdr-core 0.1.23), Herdr TUI 0.9.5를 Mac에 직접 설치하고, 이미 실행 중인 Orca 1.4.291의 CLI·훅·메모리 진단까지 한자리에서 검증했어요.",
+        "네 도구 모두 창을 닫아도 에이전트가 안 죽지만, 터미널 바깥의 일을 어디까지 앱이 책임지느냐가 완전히 달라요."
+      ],
+      "fig": 1,
+      "caption": "직접 설치·실행한 결과를 기준으로 네 도구가 맡는 범위를 16개 항목으로 그렸어요 (직접 그린 그림).",
+      "after": ["직접 깔아 보니 문서만 볼 때는 놓치기 쉬운 차이도 바로 보였어요. Herdr 앱은 첫 실행 때 herdr-core를 따로 깔아야 하고, Rex는 macOS에서 서버를 재시작하면 pane은 돌아오지만 이전 출력은 비워졌어요."]
+    },
+    {
+      "h": "Rex 1.0: 설정 없이 뜨는 libghostty와 깔끔한 Activity 보기",
+      "p": [
+        "DMG(77MB → 설치 204MB)로 깐 Rex는 첫 화면부터 비터미널 온보딩 블록으로 반겼고, 별도 설정 없이 바로 분할·한글 UTF-8·리가처가 선명하게 나왔어요.",
+        "실제로 표준 OSC 7501 상태 신호를 보내자 오른쪽 위 Activity 보기(`⌘.`)에 Blocked(Waiting for permission), Working(65% 원형 파이), Done이 실시간으로 묶였어요. `Rex.app`을 완전히 종료해도 `Rex Server`(71.5MB)가 살아 있어 출력이 그대로 남았고요."
+      ],
+      "fig": [
+        {"fig": 3, "caption": "Rex 1.0.0에서 builder·reviewer·shell-info 세 pane을 분할해 띄운 실제 화면이에요 (직접 캡처)."},
+        {"fig": 4, "caption": "Activity 보기(⌘.)를 열면 OSC 7501 신호가 Blocked·Working(65% 파이)·Done으로 분류돼요 (직접 캡처)."}
+      ],
+      "code": "rex run -s fieldbook-lab --label test-run --split=right --wait -- sh -c 'exit 3'  # exit=3\nrex block call -s fieldbook-lab -b builder program_status  # OSC 7501 JSON 조회",
+      "after": ["다만 소스가 비공개고, git·diff·브라우저가 전혀 없어요. 안정판 1.0.1에 문서의 `rex send --submit`이 빠져 있거나 동명 세션이 중복 생성되는 엣지도 확인했어요."]
+    },
+    {
+      "h": "Orca 1.4.291: 310개 CLI, 22종 훅, diff 줄 메모까지 올인원",
+      "p": [
+        "Orca는 작업 하나마다 git worktree, 터미널, 내장 브라우저, Monaco 에디터, diff·PR 화면을 묶어 주는 MIT 오픈소스 ADE예요. 바뀐 코드 줄에 메모를 달아 에이전트에게 돌려보내는 Annotate AI Diff와 브라우저 요소 찍기(Design Mode)는 넷 가운데 Orca에만 있어요.",
+        "실행 중인 1.4.291에서 CLI를 직접 확인해 보니 하위 명령이 310개였고, `orca agent hooks status`는 Claude Code·Codex·Cursor·Amp·Antigravity 등 22종 에이전트 훅을 자동 관리하고 있었어요. `orca terminal read --screen --json`은 실제 렌더링된 화면 프레임과 커서 페이징을 돌려줬고요."
+      ],
+      "fig": [
+        {"fig": 6, "caption": "diff 줄에 메모를 달아 한꺼번에 에이전트에게 보내는 Annotate AI Diff예요 (출처: stablyai/orca, MIT)."},
+        {"fig": 7, "caption": "Orca 1.4.291에서 22종 훅, diagnostics memory, terminal create/read --screen을 실측한 출력이에요 (직접 실행)."}
+      ],
+      "after": ["대가는 무게와 기본 권한이에요. 앱 번들이 637MB이고, `orca diagnostics memory` 기준 앱 코어만 1,041MB(여러 워크트리 실사용 전체 2,419MB)였어요. 새 에이전트가 권한 우회 플래그로 뜨니 회사 레포 전에 Manual로 꼭 바꾸세요."]
+    },
+    {
+      "h": "Herdr 앱 0.1.20과 TUI 0.9.5: 가볍고 무한 개조, 대신 두 세계가 분리",
+      "p": [
+        "Homebrew로 깐 `Herdr.app`(62MB)은 처음 열면 런타임 `herdr-core`(`hc 0.1.23`)를 `~/.local/bin`에 따로 설치하는 창부터 떠요. 설치 뒤 아까 Rex에 쏜 똑같은 OSC 7501 신호를 보내자 왼쪽 Agents 사이드바에 `Needs you`와 `Working`이 즉시 떴어요.",
+        "오른쪽 Changes 패널에서 수정한 `index.js`의 unified diff와 일괄 커밋 상자를 바로 쓸 수 있었고, `herdr-app do app.restart`를 해도 터미널이 안 끊겼어요. 심지어 `layout.switch --name win98` 한 줄로 앱 화면 전체를 Windows 98 스타일로 바꿀 만큼 24개 JS mod 개조 자유도가 높았어요."
+      ],
+      "fig": [
+        {"fig": 10, "caption": "Herdr 앱 0.1.20에서 OSC 7501 상태 감지와 오른쪽 Changes 패널의 실시간 diff를 확인한 화면이에요 (직접 캡처)."},
+        {"fig": 11, "caption": "Settings → Privacy에서 익명 통계가 기본 ON이지만, 실제 나가는 today.json 내용을 그대로 보여 줘요 (직접 캡처)."}
+      ],
+      "after": ["원래의 Herdr TUI 0.9.5는 격리 서버 기준 RSS 19.8MB로 초경량이지만 Herdr 앱과 세션을 전혀 공유하지 않아요. 긴 HOME 경로(>104B)에서 Unix 소켓 `sun_path` 초과 에러가 나는 점도 실측으로 확인했어요."]
+    },
+    {
+      "h": "아키텍처와 실측 메모리: 숫자로 보면 성격이 갈려요",
+      "p": [
+        "같은 Apple Silicon Mac에서 네 프로그램을 직접 띄워 잰 용량과 메모리(RSS) 차이는 분명해요. Herdr TUI 서버 19.8MB, Herdr 앱+core 211MB(2 pane), Rex+Server 337MB(4 pane), Orca 앱 코어 1,041MB(실사용 전체 2,419MB) 순이에요.",
+        "네 도구 모두 백그라운드 서버·데몬 덕분에 앱 창을 닫아도 에이전트가 살지만, 상태 감지(OSC 7501 vs 22종 훅 vs 화면 매니페스트)와 재부팅 뒤 복구 범위가 서로 달라요."
+      ],
+      "fig": [
+        {"fig": 14, "caption": "네 도구의 클라이언트·백그라운드 서버·PTY 및 상태 신호 흐름을 비교한 아키텍처 도식이에요 (직접 그린 그림)."},
+        {"fig": 15, "caption": "같은 Mac에서 직접 잰 설치 용량, 실측 RSS 메모리, CLI 자동화 응답 비교 차트예요 (직접 그린 그림)."}
+      ],
+      "numbers": {
+        "items": [
+          {"n": "211", "unit": "MB", "label": "Herdr 앱 + herdr-core (2 pane 실측 RSS)"},
+          {"n": "337", "unit": "MB", "label": "Rex 앱 + Server (4 pane 실측 RSS)"},
+          {"n": "1,041", "unit": "MB", "label": "Orca 앱 코어 (diagnostics memory 실측)"},
+          {"n": "19.8", "unit": "MB", "label": "Herdr TUI 0.9.5 서버 단독 RSS"}
+        ]
+      }
+    },
+    {
+      "h": "30초 선택 가이드: 단독 또는 하이브리드 조합",
+      "p": [
+        "어느 하나가 절대 우위가 아니라, 터미널 밖의 리뷰·브라우저·자동화를 앱에 맡길지 여부가 기준이에요. FE 화면 확인과 diff 주석이 잦다면 Orca, 원격 Linux와 네이티브 터미널 품질이 우선이면 Rex, 오픈소스 경량 앱과 UI 개조를 원하면 Herdr 앱, SSH 점프 서버 안이라면 Herdr TUI를 고르면 돼요."
+      ],
+      "fig": 16,
+      "caption": "작업 방식에 따라 네 도구 중 하나나 하이브리드 조합을 고르는 30초 선택 가이드예요 (직접 그린 그림)."
+    }
+  ],
+  "results": {
+    "title": "직접 써 보고 정리한 장단점",
+    "ok_label": "좋았던 점",
+    "no_label": "아쉬웠던 점",
+    "ok": [
+      "Rex: 설정 없이 뜨는 libghostty 품질, 65% 진행률 파이·권한 대기 카드가 보이는 Activity 보기, 종료 코드를 돌려주는 `rex run --wait`.",
+      "Orca: Annotate AI Diff, 내장 브라우저 Design Mode, 22종 관리형 훅, 310개 CLI, 오케스트레이션·봇·모바일 푸시까지 올인원.",
+      "Herdr 앱: 62MB·211MB 경량 Apache-2.0, 워크트리·Changes 패널 기본 제공, 24개 JS mod와 `herdr-app do/shot` 개조 자유도.",
+      "Herdr TUI: 19.8MB 서버로 아무 터미널·SSH에서 실행, 텔레메트리 없음, 23종 감지와 18종 재부팅 대화 복구."
+    ],
+    "no": [
+      "Rex: 비공개 소스, git·diff·브라우저 부재, 안정판 1.0.1의 `--submit` 누락·동명 세션 중복·서버 재시작 시 스크롤백 초기화.",
+      "Orca: Electron 무게(번들 637MB, 앱 코어 1.04GB, 실사용 2.42GB)와 새 설치 기본값인 에이전트 전권 우회 플래그.",
+      "Herdr 앱: 첫 실행 `herdr-core` 분리 설치, 0.1대라 macOS 알림센터·다중 창 미지원, 익명 통계 기본 ON, mod 샌드박스 없음.",
+      "Herdr TUI: Herdr 앱과 세션 비공유, 긴 HOME 경로 `sun_path` 104B 제한, 2026-10-14 이후 안정판 릴리스 정체."
+    ]
+  },
+  "uses": [
+    {"when": "에이전트가 쓴 FE 코드를 리뷰하고 화면까지 볼 때", "text": "Orca는 Annotate AI Diff와 내장 브라우저 Design Mode, 22종 관리형 훅이 한 앱에 있어요. 1.4.291 CLI와 훅 상태를 직접 확인했고, 권한 기본값은 Manual로 바꾸길 권해요.", "status": "tried"},
+    {"when": "원격 Linux 서버에서 에이전트를 오래 돌릴 때", "text": "Rex는 원격 서버 한 줄 설치와 localhost ⌘-클릭 자동 포워딩이 강점이에요. Mac GUI·Activity 보기·서버 유지까지 직접 확인했고 원격 SSH 연결은 문서 기준이에요.", "status": "partly"},
+    {"when": "오픈소스 경량 앱에 워크트리·diff와 UI 개조를 원할 때", "text": "Herdr 앱은 211MB 실측 메모리에 OSC 7501 상태 감지, Changes 패널, 24개 JS mod를 직접 확인했어요. Settings → Privacy에서 익명 통계를 끄고 시작하세요.", "status": "tried"},
+    {"when": "스크립트로 pane을 띄우고 결과를 자동 검증할 때", "text": "`rex run --wait`(종료 코드 3), `hc exec`(종료 코드 7), `orca terminal read --screen --json`의 차이를 직접 실행해 확인했어요.", "status": "tried"},
+    {"when": "GUI를 못 까는 점프 서버·SSH 환경에서 에이전트를 묶을 때", "text": "Herdr TUI 0.9.5를 격리 환경에서 돌려 19.8MB RSS와 상태 보고를 확인했어요. 로컬은 Orca나 Rex, 원격 점프 서버는 Herdr TUI 조합도 깔끔해요.", "status": "partly"}
+  ],
+  "cautions": [
+    {"level": "high", "text": "Orca는 새 에이전트를 권한 우회 플래그(`--dangerously-skip-permissions` 등)로 띄워요. 회사 레포를 열기 전에 Settings → Agents → Agent Permissions를 Manual로 바꾸세요."},
+    {"level": "mid", "text": "Rex는 소스가 비공개라 텔레메트리가 없다는 약속을 코드로 확인할 수 없고, 자체 인증 없이 SSH·Tailscale 연결을 신뢰하며 재개 명령을 평문 저장해요."},
+    {"level": "mid", "text": "Herdr 앱은 익명 사용 통계(`today.json`)가 기본 ON이고 JS mod에 샌드박스가 없어요. 남이 만든 레이아웃·mod는 내 권한으로 실행돼요."},
+    {"level": "low", "text": "Orca 모바일을 페어링하면 폰이 워크스페이스 파일을 읽고 터미널에 입력할 수 있고, Herdr TUI는 긴 HOME 경로(>104B)에서 Unix 소켓 생성에 실패해요."}
+  ],
+  "start": {
+    "code": "# Rex (macOS 15+)\nbrew install --cask rex-app\n\n# Orca\nbrew install --cask stablyai/orca/orca\n\n# Herdr 앱 (첫 실행 시 herdr-core 설치) / Herdr TUI\nbrew install --cask herdr-app\nbrew install herdr",
+    "note": "넷 다 무료예요. Rex만 소스가 닫혀 있고, Orca와 Herdr 앱은 첫 실행 뒤 권한·통계 설정부터 확인하세요."
+  },
+  "questions": [
+    "셋 중에 FE 개발자한테 맞는 건요?",
+    "실측 메모리 차이가 얼마나 커요?",
+    "앱을 닫거나 재부팅하면 어떻게 돼요?",
+    "회사 PC에 깔 때 뭘 조심해야 해요?"
+  ]
+}

@@ -7,15 +7,15 @@ metadata:
   repo: herdrdev/herdr
   homepage: https://herdr.dev
   license: Apache-2.0
-  tags: [AI, 에이전트, 오케스트레이션, 터미널, Claude Code, 문서 정리]
-  status: partly-tried
-  last_verified: 2026-12-05
-  sources: [2026-12-02-orca-herdr, 2026-12-05-rex-orca-herdr]
+  tags: [AI, 에이전트, 오케스트레이션, 터미널, Claude Code]
+  status: tried
+  last_verified: 2026-12-06
+  sources: [2026-12-02-orca-herdr, 2026-12-06-rex-orca-herdr]
   goals: [agent-ops]
-  use_when: "스크립트나 다른 에이전트가 pane의 에이전트를 기다려야 할 때(`agent wait --until blocked` 1.08초, 가짜 에이전트). SSH 서버에서 오래 도는 세션을 떼었다가 Ghostty·폰 SSH 등 어느 터미널에서든 다시 붙이고 싶을 때(뗀 8초 동안 계속 실행)."
-  avoid_when: "(문서 기준) diff 리뷰·브라우저·모바일 앱까지 한 앱에서 원할 때(Herdr에는 없음, orca 쪽). (문서 기준) idle 상태만 보고 승인 입력을 자동으로 보내는 스크립트를 짤 때(낯선 승인 화면은 처음에 idle로 보일 수 있음)."
+  use_when: "오픈소스 경량 네이티브 앱(62 MB, 2 pane 211 MB RSS)에 워크트리·Changes diff 패널과 JS mod UI 개조를 원할 때(Herdr 앱). 또는 GUI 없이 SSH 서버·아무 터미널 안에서 19.8 MB 서버로 에이전트를 기다리고 붙이고 싶을 때(Herdr TUI)."
+  avoid_when: "diff 줄 메모·PR·내장 브라우저·모바일 푸시까지 한 앱에서 원할 때(orca 쪽). 익명 통계 기본 ON과 mod 샌드박스 부재를 검토하기 전에 사내 PC에 깔 때(Herdr 앱)."
   install_risk: medium
-  cost: "바이너리 22,536,176바이트(내려받기 2.0초), 서버 RSS 25,440KB·클라이언트 14,752KB, 가짜 HOME 40KB, pane당 스크롤백 최대 10,000,000바이트(1회, 가짜 에이전트)"
+  cost: "Herdr 앱 62 MB(+herdr-core 별도), 실측 RSS 대기 144.5 MB / 2 pane 211.4 MB; Herdr TUI 24.6 MB, 격리 서버 RSS 19.8 MB (1회)"
   evidence: one-run
 ---
 
@@ -114,19 +114,18 @@ metadata:
 - (아이디어) 사내 스크립트에 상태 표시: E2E 테스트가 2단계 인증에서 사람을 기다릴 때 `pane report-agent --state blocked`를 보고해 여러 pane 중 볼 곳을 알린다. `HERDR_ENV=1`일 때만 보고. [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 - (아이디어) SSH 개발 서버의 긴 작업을 Herdr 세션에 두고 노트북 Orca는 SSH 워크트리로 리뷰, 밖에서는 폰 SSH로 blocked pane만 확인. [[legacy-modernization]] [source: 2026-12-02-orca-herdr | as-of: 2026-12-02]
 
-## Herdr app, core and mobile (docs, 2026-12-05)
+## Herdr app, core and mobile (hands-on, 2026-12-06)
 
-- Herdr라는 이름 아래 프로그램이 넷이다: Herdr 앱(`herdrdev/herdr-app`, 0.1.20, 2026-12-03), 런타임 herdr-core(`hc`, 0.1.23), iOS·Android 모바일 앱, Herdr TUI(`herdrdev/herdr`, 0.9.5). 넷 다 무료·계정 없음, 레포 셋은 Apache-2.0. 앱·core·모바일은 실행하지 않고 문서·코드로만 봤다. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
-- 앱과 TUI는 에이전트를 공유하지 않는다(FAQ "what runs in one doesn't show up in the other"). 모바일 앱은 herdr-core에만 SSH로 붙고 TUI는 지원하지 않는다. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
-- 이 노드의 "모바일 앱 없음, diff·브라우저 없음, 텔레메트리 없음"은 was true of Herdr as a whole until 2026-12-05, per 2026-12-02-orca-herdr; 지금은 TUI에만 맞다. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
-- Herdr 앱: Ghostty 터미널 코어 + GPUI 네이티브 GUI. macOS(Apple silicon), Linux x86_64·arm64, Windows x64. 구조는 space → tab → pane, 기본 레이아웃에 Spaces·Agents 사이드바와 Files·Changes 패널. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
-- 앱의 Changes 패널은 diff를 보여 주고 `git add -A` 뒤 커밋한다(코드 `defaults/mods/changes/main.js`). 파일별 스테이징·push·PR·줄 메모는 없다. Files 패널은 읽기 전용 미리보기다. 내장 브라우저는 없다(#1082). [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
-- 앱의 상태 표시는 화면을 읽지 않고 OSC 7501 보고만 쓴다. 재부팅 뒤에는 OSC 7577을 보고하는 프로그램만 다시 띄우고 문서가 든 예는 pi뿐이다(Claude Code는 herdr-core #510 열림). TUI는 화면 규칙으로 23종을 감지하고 통합을 깐 18종을 `--resume`으로 다시 띄운다. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
-- 앱 설정은 `~/.config/herdr-app/`의 파일(layouts, keys.json, settings.json, mods)이고 설명서는 그 안의 `AGENTS.md`(약 94KB)다. mod는 샌드박스가 없다: "A mod is trusted JavaScript… There is no permission prompt." [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
-- 앱은 사용 텔레메트리가 기본 켜짐이다(하루 한 번 `https://telemetry.herdr.dev/v1/report`, Settings → Privacy·`DO_NOT_TRACK=1`·`HERDR_TELEMETRY=0`으로 끔). 자동 업데이트를 끄는 설정은 없다(#207). core와 TUI는 텔레메트리가 없다. [[cautions-low-2]] 489번. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
-- `hc` 명령: `run`, `ls`, `attach`, `read`, `send`, `keys`, `wait`, `machine add`, `exec`, `file`, `events`, `schema`. hc 터미널에서 띄운 에이전트는 자식이 되고 끝나면 부모 입력창에 `<hc from=...>` 메모가 들어간다. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
-- TUI 저장소는 2026-11-20 커밋 `e8d7d97` 뒤로 머지된 PR이 없고 최신 안정판은 2026-10-14의 v0.9.5다. 앱은 2026-10-23~12-03에 17번 릴리스했다. 스타는 herdr 54,246, herdr-app 3,888, herdr-core 1,080. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
-- (판정) 오픈소스이고 화면을 에이전트에게 시켜 바꾸고 싶을 때 Herdr 앱, 아무 터미널·SSH 세션에서 붙어야 할 때 TUI. 앱은 0.1대라 macOS 알림 센터 알림(#120)·창 여러 개(#475)가 아직 없다. 비교는 [[rex]], [[orca]]. [source: 2026-12-05-rex-orca-herdr | as-of: 2026-12-05]
+- Herdr라는 이름 아래 프로그램이 넷이다: Herdr 앱(`herdrdev/herdr-app`, 0.1.20, ★3,930), 런타임 herdr-core(`hc 0.1.23`), iOS·Android 모바일 앱, Herdr TUI(`herdrdev/herdr`, 0.9.5, ★54,356). 넷 다 무료·계정 없음, Apache-2.0. 2026-12-06에 macOS Apple Silicon에서 `brew install --cask herdr-app`과 `brew install herdr`로 둘 다 직접 설치·실행해 캡처했다. [source: 2026-12-06-rex-orca-herdr | as-of: 2026-12-06]
+- 첫 실행 실측: `/Applications/Herdr.app`(62 MB, 단일 GPUI 바이너리 63.8 MB)을 처음 열면 `herdr-core`가 번들에 없어 `"Herdr needs herdr-core"` 안내 창이 뜬다. `curl -fsSL https://releases.herdr.dev/core/install.sh | sh`로 `~/.local/bin/hc`(0.1.23)를 설치한 뒤 정상 가동됐다(1회). [source: 2026-12-06-rex-orca-herdr | as-of: 2026-12-06]
+- 실측 자원(1회): Herdr 앱 + herdr-core 대기 144.5 MB RSS(GUI 126.5 + core 18.0 MB), 2 pane 실행 시 211.4 MB RSS(GUI 152.0 + core 59.4 MB). Herdr TUI 0.9.5 격리 서버는 19.8 MB RSS였다. [source: 2026-12-06-rex-orca-herdr | as-of: 2026-12-06]
+- OSC 7501 실측: [[rex]]에 보낸 것과 동일한 OSC 7501 시퀀스(`working 65%`, `blocked:permission`)를 `hc send`로 보내자 `hc ls --table`과 왼쪽 Agents 사이드바(Needs you / Working)에 즉시 반영됐다. `herdr-app do app.restart`로 앱을 재시작해도 `herdr-core` 덕분에 `t1`·`t2` 터미널이 끊기지 않고 1초 만에 다시 붙었다(1회). [source: 2026-12-06-rex-orca-herdr | as-of: 2026-12-06]
+- Changes 패널 실측: `herdr-app do layout.show --id panel`과 `layout.select --stack panel-body --child changes`로 오른쪽 Changes 패널을 열어 `demo-repo/index.js`의 unified diff(`+7 -1`)와 하단 일괄 커밋 상자를 확인했다. 줄 단위 리뷰 메모나 파일별 스테이징·PR은 없다. [source: 2026-12-06-rex-orca-herdr | as-of: 2026-12-06]
+- 개조 구조 실측: 첫 실행 시 `~/.config/herdr-app/`에 `AGENTS.md`(92 KB), `gpui-kit.d.ts`(779 KB), `herdr.d.ts`(30 KB), 내장 JS mod 24개(`agents`, `changes`, `files`, `worktree`, `win98` 등)가 생성됐다. `herdr-app do layout.switch --name win98`과 `herdr-app shot`으로 전체 화면 전환을 직접 확인했다. mod는 샌드박스가 없어 내 권한으로 실행된다. [source: 2026-12-06-rex-orca-herdr | as-of: 2026-12-06]
+- 텔레메트리 실측: Settings → Privacy에서 익명 사용 통계가 기본 ON이며 `"What we send"`로 실제 전송 JSON을 보여 준다. 디스크의 `~/.config/herdr-app/telemetry/today.json`을 열어 보니 실행 시간·스페이스/탭 수·mod 목록만 담고 터미널 내용이나 경로는 없었다. `DO_NOT_TRACK=1` 또는 Privacy 설정으로 끈다. [[cautions-low-2]] 489번. [source: 2026-12-06-rex-orca-herdr | as-of: 2026-12-06]
+- CLI 실측: `hc exec -- sh -c 'echo "exec-test"; exit 7'`이 종료 코드 7을 그대로 반환했고 `hc run --bg`가 백그라운드 터미널을 실행했다. Herdr TUI 0.9.5는 긴 HOME 경로(>104B)에서 macOS Unix 소켓 `sun_path` 길이 제한 에러(`local socket name length exceeds capacity of sun_path`)를 냈다(1회). [source: 2026-12-06-rex-orca-herdr | as-of: 2026-12-06]
+- 앱과 TUI는 에이전트·소켓을 공유하지 않는다. 이 노드의 "모바일 앱 없음, diff·브라우저 없음, 텔레메트리 없음"은 was true of Herdr as a whole until 2026-12-05, per 2026-12-02-orca-herdr; 지금은 TUI에만 맞다. [source: 2026-12-06-rex-orca-herdr | as-of: 2026-12-06]
+- (판정) 오픈소스 경량 앱(211 MB)에 워크트리·diff와 UI 개조를 원하면 Herdr 앱, 아무 터미널·SSH 세션 안에서 붙어야 하면 TUI(19.8 MB). 앱은 0.1대라 macOS 알림 센터(#120)·다중 창(#475)이 아직 없다. 비교는 [[rex]], [[orca]]. [source: 2026-12-06-rex-orca-herdr | as-of: 2026-12-06]
 
 ## Related
 

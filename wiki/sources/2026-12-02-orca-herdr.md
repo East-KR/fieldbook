@@ -170,7 +170,7 @@ chmod +x herdr && HOME=~/herdr-try ./herdr
 
 > **주의: 2026-12-05에 덧붙여요**
 >
-> 이 글에서 Herdr라고 부른 것은 지금 Herdr TUI라는 이름의 원래 Herdr예요. Herdr에는 따로 데스크톱 앱과 iPhone·Android 앱이 있고, 그 앱에는 변경 사항 패널과 파일 패널, 기본으로 켜진 사용 통계가 있어요. 그래서 아래의 "모바일 앱 없음, diff 보기 없음, 텔레메트리 없음"은 TUI에만 맞는 말이에요. 자세한 비교는 [Rex·Orca·Herdr, 에이전트 터미널 비교](2026-12-05-rex-orca-herdr.html)에 있어요.
+> 이 글에서 Herdr라고 부른 것은 지금 Herdr TUI라는 이름의 원래 Herdr예요. Herdr에는 따로 데스크톱 앱과 iPhone·Android 앱이 있고, 그 앱에는 변경 사항 패널과 파일 패널, 기본으로 켜진 사용 통계가 있어요. 그래서 아래의 "모바일 앱 없음, diff 보기 없음, 텔레메트리 없음"은 TUI에만 맞는 말이에요. 자세한 비교는 [Rex·Orca·Herdr, 에이전트 터미널 직접 써 보고 비교](2026-12-06-rex-orca-herdr.html)에 있어요.
 
 > **주의: 이 글은 일부만 직접 실행했고 나머지는 공식 문서와 공개 이슈로 정리했어요**
 >
