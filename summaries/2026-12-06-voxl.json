@@ -1,0 +1,113 @@
+{
+  "oneliner": "GPU 없는 원격 VM과 에이전트 샌드박스의 화면을 단일 WebSocket과 37 KB 내장 WebCodecs 클라이언트로 스트리밍하는 Rust 서버 `tembo/voxl`(v0.4.1, commit cafffbd)을 해부하고 Apple M4 Pro에서 직접 빌드·검증했어요. 2516×1626 라이브 캡처(1.46 ms)·인코딩(3.56 ms)·Chrome WebCodecs 디코드(1.6 ms), `/screenshot`(16.4 ms)·`/wait`·무재인코딩 `/record` MP4, DNS Rebinding 차단까지 확인했지만 `libx264` 링크에 따른 바이너리 GPL 배포 제약과 Wayland·패킷 손실망 한계도 분명해요.",
+  "verdict": {
+    "kind": "try",
+    "label": "써 볼 만해요",
+    "text": "TURN·UDP 개방이 막힌 프록시·iframe 뒤의 원격 VM·에이전트 샌드박스에서 `noVNC`를 60 FPS로 대체하고 `/screenshot`·`/wait`·`/record` API까지 한 번에 얻고 싶을 때 가장 먼저 써 볼 만해요. 반면 패킷 손실이 큰 모바일 망, GPU 게임 스트리밍(`Sunshine`), 개인 PC 원격 지원(`RustDesk`), 바이너리 MIT 재배포가 필수라면 다른 도구가 맞아요."
+  },
+  "flow": {
+    "title": "voxl이 변경 영역(Damage) 하나로 스트리밍과 에이전트 API를 처리하는 네 단계",
+    "kind": "stack",
+    "steps": [
+      {"t": "OS 변경 영역(Damage) 무유휴 캡처", "d": "X11(`XDamage`+`MIT-SHM`), macOS `ScreenCaptureKit`(NV12+DirtyRects), Windows `DXGI`가 바뀐 사각형만 전달해 정지 시 CPU를 0.00 코어로 유지해요."},
+      {"t": "16×16 MB 힌트 x264 & 적응 제어", "d": "`X264_MBINFO_CONSTANT`로 미변경 블록 분석을 생략하고 ACK 기반 `RateCtl`, 300 ms 정지 지역 선명화(`Refiner`), `MotionQuality`가 화질과 지연을 조율해요."},
+      {"t": "단일 Axum HTTP + WebSocket 서버", "d": "`access.rs`(Host·Origin 403)와 `login.rs`(128-bit 기본 인증) 뒤에 `/ws`(16B 헤더 H.264·Opus·입력)와 `/screenshot`·`/wait`·`/record`·`/files/*`를 묶어요."},
+      {"t": "37 KB 내장 WebCodecs 뷰어", "d": "Web Worker(`worker.js` 4.8 KB)가 `VideoDecoder`로 즉시 디코딩하고 Chrome은 `MediaStreamTrackGenerator`로 `<video class=\"stripe\">`에 직접 출력해요."}
+    ]
+  },
+  "story": [
+    {
+      "h": "단일 WebSocket + 37 KB 내장 WebCodecs 뷰어로 프록시와 지연을 동시에 풀어요",
+      "p": [
+        "`tembo/voxl`(v0.4.1, ★ 2,163)은 에이전트 샌드박스의 느린 `x11vnc + noVNC`(6~8 FPS)를 대체하는 Rust + TypeScript(16,750줄) 원격 데스크톱 서버예요. WebRTC의 TURN·UDP 부담 없이 웹페이지가 닿는 곳이면 어디든 통과하는 단일 WebSocket에 H.264, Opus 오디오, 커서, 클립보드, 입력을 태워요.",
+        "`build.rs`가 웹 클라이언트 4개(`client.js` 31 KB, `worker.js` 4.8 KB, `audio.js` 889 B, `mic.js` 358 B)를 5.8 MB 단일 바이너리에 내장하고, Chrome에서는 2D 캔버스 복사 없이 `MediaStreamTrackGenerator`로 YUV를 직접 출력해요."
+      ],
+      "fig": [
+        {"fig": 1, "caption": "실제 `voxl` 내장 웹 클라이언트의 `?stats` HUD, 툴바, Files 패널 캡처예요(개인 화면 보호를 위해 비디오 페이로드만 합성 H.264로 치환)."},
+        {"fig": 2, "caption": "Damage 캡처, x264 적응형 인코딩, 단일 Axum 서버, 37 KB WebCodecs 클라이언트 아키텍처예요 (직접 제작)."}
+      ],
+      "after": ["`voxl` 소스는 MIT지만 `libx264`(GPL-2.0)를 링크하므로 컴파일된 바이너리 외부 배포 시 GPL 조건이 적용돼요."]
+    },
+    {
+      "h": "Apple M4 Pro 32.8초 빌드 · 22/22 테스트 · 순정 x264 CPU 40.5% 절감 실측",
+      "p": [
+        "Apple M4 Pro(macOS 27.2.1, 격리 Rust 1.100.1, Homebrew `x264 0.165.3222`·`opus 1.6.1`)에서 웹 검증(`oxfmt`·`oxlint`·`tsc`) 0오류, `cargo build --release` 32.82초(5.8 MB, 기동 4.49 ms), `cargo test --release` 22/22 통과(1.14초)를 확인했어요.",
+        "내장 2560×1600 벤치마크(`encode_cost`, 640×360 변경)에서 `X264_MBINFO_CONSTANT` 힌트만으로 순정 x264 1스레드가 5.41 → 3.82 ms(-29.4%, 997 B 동일), 4스레드는 벽시계 2.55 → 1.72 ms(-32.5%)·총 CPU 9.19 → 5.47 ms(-40.5%)로 줄었어요. Nix의 `patches/x264` 6종 패치를 더하면 추가 34%가 단축돼요."
+      ],
+      "fig": [
+        {"fig": 3, "caption": "M4 Pro `npm run check`, 릴리즈 빌드(5.8 MB), 22/22 테스트, `encode_cost` 실측 터미널 캡처예요 (직접 실행)."},
+        {"fig": 4, "caption": "M4 Pro 순정 x264 `mb_info` 실측과 공식 `patches/x264` 6종 패치 단계별 단축 차트예요 (직접 실측 + 공식 커밋)."}
+      ],
+      "numbers": {
+        "items": [
+          {"n": "5.8", "unit": "MB", "label": "웹 UI(37 KB) 내장 단일 바이너리"},
+          {"n": "-40.5", "unit": "% CPU", "label": "2560×1600 4스레드 `mb_info` 절감"},
+          {"n": "1.6→1.1", "unit": "ms", "label": "2516×1626 Chrome 디코드 (1→4 stripe)"},
+          {"n": "16.4", "unit": "ms", "label": "2516×1626 라이브 `GET /screenshot`"}
+        ]
+      }
+    },
+    {
+      "h": "라이브 ScreenCaptureKit(2516×1626) 스트리밍과 `--stripes=4` · 에이전트 API 실증",
+      "p": [
+        "라이브 Mac 화면(1728×1117 pt → 자동 스케일 2516×1626)을 Chrome WebCodecs로 수신하자 288프레임 평균 grab 1.46 ms, 변환 0.02 ms, 인코드 3.56 ms, 서버 송신 8.26 ms, 디코드 1.6 ms, RTT 1 ms(`q=0`)로 57 fps를 유지했어요. `--stripes=4 --adaptive-threads=true`에서는 인코드 3.12 ms(-12.4%), 디코드 1.1 ms(-31.3%)로 더 빨라졌고 시청자 0명일 땐 `encoded: 0`이었어요.",
+        "에이전트 API는 `GET /screenshot` 16.4 ms(930.4 KiB PNG, `X-Voxl-Seq`), 정지 영역 `GET /wait?region=…` 202 ms, 무재인코딩 `GET /record?seconds=2` 416.7 KiB MP4(116프레임, `moov@36 < mdat@1755`)를 확인했어요. 비인증 401, DNS Rebinding·Origin 403, 심볼릭 링크 탈출 403, `0600` 자체 서명 `--tls`, `--read-only` 403도 모두 검증했어요."
+      ],
+      "fig": [
+        {"fig": 5, "caption": "M4 Pro 라이브 ScreenCaptureKit(2516×1626) + Chrome WebCodecs 단일·4-stripe 실측 로그예요 (직접 실행)."},
+        {"fig": 6, "caption": "에이전트 HTTP API(`/screenshot`·`/wait`·`/record`), 파일 격리, DNS Rebinding·Origin·`--tls` 실측 로그예요 (직접 실행)."}
+      ],
+      "after": ["`WebCodecs` 보안 컨텍스트 제약 때문에 `127.0.0.1` HTTP에서는 `Connecting…`에 머무르며 반드시 `localhost`나 HTTPS로 접속해야 해요."]
+    },
+    {
+      "h": "공식 무GPU VM 벤치마크와 원격 데스크톱 7종 비교",
+      "p": [
+        "공식 16 vCPU AMD EPYC(무GPU) 2560×1600 Xvfb 벤치마크(미직접 재측정)에서 5 Mbps / 60 ms RTT 스크롤 시 `voxl`은 60.0 FPS · 98 ms, 유휴 CPU 0.00 코어를 기록한 반면 `selkies`(27.9 FPS·2.7초), `KasmVNC`(4.9 FPS), `noVNC`(1.6 FPS), `Neko tuned`(stalls)는 크게 밀렸어요.",
+        "단, 공식 회선 테스트는 패킷 손실이 없는 깊은 큐 기준이에요. 패킷 손실이 잦은 모바일 무선망은 WebRTC/UDP, GPU 게임은 `Sunshine + Moonlight`, 개인 PC 원격 지원·Wayland는 `RustDesk`가 더 맞아요."
+      ],
+      "fig": [
+        {"fig": 7, "caption": "공식 무GPU VM 2560×1600 5 Mbps/60 ms RTT 스크롤 성능과 서버 CPU 비교예요 (출처: `tembo/voxl` README)."},
+        {"fig": 8, "caption": "`voxl` 포함 원격 데스크톱 도구 7종 비교 매트릭스예요 (직접 제작)."}
+      ],
+      "after": ["Linux Xvfb + 패치 x264, Windows DXGI, 패킷 손실 WAN, BlackHole 가상 마이크는 직접 실행하지 않았어요."]
+    }
+  ],
+  "results": {
+    "title": "Apple M4 Pro 직접 빌드·라이브 스트리밍 실측 요약",
+    "ok_label": "좋았던 점",
+    "no_label": "아쉬운 점 · 한계",
+    "ok": [
+      "5.8 MB 단일 바이너리(웹 UI 37 KB 내장), 32.8초 빌드, 22/22 테스트 통과, 4.49 ms 기동을 확인했어요.",
+      "2516×1626 라이브 캡처(1.46 ms)·인코딩(3.56 ms)·디코드(1.1~1.6 ms)와 유휴 인코딩 0건을 실증했어요.",
+      "`/screenshot`(16.4 ms), `region` `/wait`(202 ms), 무재인코딩 `moov` 선두 `/record` MP4까지 갖췄어요.",
+      "기본 128-bit 인증, DNS Rebinding·Origin 403, 심볼릭 링크 차단, `0600` `--tls`, `--read-only`가 기본이에요."
+    ],
+    "no": [
+      "소스는 MIT지만 `libx264`(GPL-2.0) 링크 때문에 바이너리 외부 배포 시 GPL 조건이 적용돼요.",
+      "Linux Wayland·GPU 인코딩 미지원이며 패킷 손실이 큰 무선망에서는 TCP HOL 블로킹에 취약해요.",
+      "`localhost` 외 원격 접속에는 WebCodecs 제약 때문에 `--tls`나 앞단 TLS 프록시가 필수예요.",
+      "`cargo install`도 시스템 `x264`·`opus`·`pkg-config`·`esbuild`가 필요하고 XDnD 파일 드롭은 X11 전용이에요."
+    ]
+  },
+  "uses": [
+    {"when": "컴퓨터 유즈 에이전트 샌드박스의 `noVNC`를 60 FPS로 교체하고 `/screenshot`·`/wait`·`/record`를 붙일 때", "text": "macOS 라이브 환경에서 16.4 ms PNG(`X-Voxl-Seq`), `region` `/wait`(202 ms), 무재인코딩 MP4, `--read-only`를 직접 검증했어요.", "status": "tried"},
+    {"when": "TURN/UDP 없이 사내 리버스 프록시나 대시보드 iframe에 원격 데스크톱을 임베드할 때", "text": "단일 WebSocket과 `--allowed-hosts`·`--allowed-origins` 403/200 분기를 직접 확인했어요(실제 프록시·iframe 배포는 아이디어).", "status": "partly"},
+    {"when": "로컬 Mac·Windows 화면을 별도 앱 없이 SSH 터널·Tailscale 브라우저로 공유할 때", "text": "M4 Pro 2516×1626 Retina 화면의 Chrome WebCodecs 57 fps 스트리밍과 `--tls` 자동 인증서 생성을 직접 확인했어요.", "status": "tried"},
+    {"when": "GPU 게임 스트리밍이나 불안정한 모바일 망·Wayland·개인 PC 원격 지원이 필요할 때", "text": "`voxl`은 CPU x264·TCP WebSocket·X11 중심이라 `Sunshine + Moonlight`나 `RustDesk`가 훨씬 적합해요.", "status": "idea"}
+  ],
+  "cautions": [
+    {"level": "mid", "text": "소스는 MIT지만 GPL-2.0인 `libx264`를 링크해요(`otool -L` 확인). 컴파일된 바이너리를 외부 배포할 때 GPL 조건을 검토해야 해요."},
+    {"level": "mid", "text": "Linux 기본 바인딩은 `0.0.0.0`이고 기본은 평문 HTTP예요. 원격에서는 `--tls`나 TLS 프록시 뒤에 두고 `?token=` URL을 비밀번호처럼 관리하세요."},
+    {"level": "low", "text": "`--files-root` 기본값이 `$HOME` 전체예요. `--files-root=/지정폴더`나 `--file-transfers=none`으로 범위를 좁히는 편이 안전해요."}
+  ],
+  "start": {
+    "code": "brew install x264 opus pkgconf esbuild\ncargo install voxl-server\nvoxl --port=6901 --files-root=/tmp/voxl-share --read-only",
+    "note": "Rust 1.86+, `x264`, `opus`, `pkg-config`, `esbuild`가 필요해요. 원격에서는 `--tls`나 TLS 프록시를 두고 `https://` 또는 `localhost`로 열어야 WebCodecs가 동작해요."
+  },
+  "questions": [
+    "voxl이 WebRTC 대신 단일 WebSocket으로 60fps를 내는 비결은 뭐예요?",
+    "에이전트가 /wait와 /record API를 어떻게 활용하나요?",
+    "MIT 라이선스인데 바이너리 배포 시 왜 GPL이 적용되나요?",
+    "noVNC·selkies·Sunshine·RustDesk와 언제 무엇을 골라야 해요?"
+  ]
+}
