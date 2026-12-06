@@ -114,7 +114,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-06-unlimited-svg]] — baidu/Unlimited-SVG(MIT) 아키텍처 해부와 Apple M4 Pro 로컬 MPS 추론 실측, HTML→SVG 3경로 비교 및 실시간 드래그·꼭지점 리사이즈 프로토타입 검증 글(22분).
 - [[2026-12-06-threert]] — meshy-dev/ThreeRT(MIT, commit `bc7f815`) 아키텍처 해부와 Apple M4 Pro 세 타깃(`path`·`webgpu`·`wasm`) 빌드·실측, 표준 Three.js r187 같은 씬 비교 및 Chromium Tint 버그·패치 검증 글(22분).
 - [[2026-12-06-agent-runtime-patterns]] — `arXiv:2605.20173v2` 확률-결정 경계(SDB)·3관심사·6런타임 패턴(P1~P6)·5단계 선택 방법론 그림 해설, MIT 공식 레포 실행 검증, Temporal·Restate·DBOS·PydanticAI·LangGraph·OPA 등 유사 오픈소스 12종 비교 및 PydanticAI·DBOS 로컬 실측 글(19분).
-- [[2026-12-06-extract-taste]] — 측정값과 규칙, Signature와 Application의 관계를 자체 조위 관측·알림 카드로 설명한 글(7분).
+- [[2026-12-06-extract-taste]] — 자체 버튼 두 개의 동일한 전환 선언과 다른 호버 결과를 대조한 글(4분).
 - [[2026-12-06-vercel-ai-cli]] — `vercel-labs/ai-cli`(v0.9.2, commit `fcdf85b`) 아키텍처 해부, Apple M4 Pro 빌드·399/399 테스트·격리 설치(44 MB)·61 ms 콜드 스타트·무인증 공개 카탈로그 482모델·로컬 Mock Gateway 페이로드·`image | video` 파이프·`ai mcp` 2026-07-28 보안 경계 실증 및 `llm`·`mods`·`aichat`·`claude -p`·`codex exec` 비교 글(19분).
 
 ### relations
@@ -320,7 +320,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-06-unlimited-svg.md` — 가중치 크기·다운로드 시간·공식 샘플 파싱·M4 Pro MPS 추론 속도(215.71초, 8.59 tok/s)·DOM→SVG 변환 및 드래그/리사이즈 실측 10줄.
 - `metrics/2026-12-06-threert.md` — 세 타깃 빌드·바이너리/WASM 크기·2.99 MiB WebGPU RSS·오프라인 SPP 수렴(최대 111.1M/s)·Three.js r187 5씬 비교·재구성 5종·오빗/96광원·Chromium WASM 실측 11줄.
 - `metrics/2026-12-06-agent-runtime-patterns.md` — 논문 5개 프레임워크 SDB 감사(19/21)·21건 장애 분류(71.4%·81.0%), 공식 레포 Telco 7,043건 투영·모의 평가(P3 120콜 대 P5 80콜), PydanticAI·DBOS 로컬 실측, 유사 OSS 11종 스타·라이선스 실측 8줄.
-- `metrics/2026-12-06-extract-taste.md` — 자체 카드의 계산된 글자 스타일.
+- `metrics/2026-12-06-extract-taste.md` — 버튼 두 개의 전환 선언 집계.
 - `metrics/2026-12-06-vercel-ai-cli.md` — GitHub ★ 959, 빌드 0.22초·`tsc-ts` 0.87초·Vitest 399/399(10.13초), 격리 설치 44 MB(18패키지·취약점 0건), 콜드 스타트 60.7~62.1 ms(Max RSS 75.8 MiB), 공개 카탈로그 482모델(1.22초), 로컬 Mock Gateway·`ai mcp`(144.9 ms) 실측 7줄.
 - `metrics/2026-12-04-ai-memory.md` — 버전, 스타, 릴리스 tar·실행 파일 크기, 서버 기동, 훅 지연, handoff 주입 크기, MCP 27개 89,240바이트, 임베딩 모델 다운로드·backfill, 한국어 회수(같은 낱말·바꿔 말하기·영어로 묻기) 설정별 적중, 질의 시간 등 17줄.
 - `metrics/2026-12-04-beads.md` — 별, 버전, 릴리스·바이너리 크기, init 시간, `.beads` 크기, `bd prime`·세션 시작 훅 출력 크기, 기본 init 자동 커밋, AGENTS.md·CLAUDE.md 크기, ready/blocked, bootstrap 청크, 원격 저장소 크기 등 22줄.
@@ -430,7 +430,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-06-unlimited-svg.md` — NVIDIA BF16 vLLM 실측·커뮤니티 MLX 포트 속도 비교·온도 조절에 따른 막대 평탄화 개선·복잡 실서비스 UI Satori 벤치마크 4줄.
 - `open_questions/2026-12-06-threert.md` — NVIDIA RTX Vulkan/DLSS-RR/OIDN 실측·대형 glTF/복셀 에셋 실측·네이티브 창/모바일 장시간 주행·`inplace_tests` 3건 및 Tint 패치 업스트림 반영 4줄.
 - `open_questions/2026-12-06-agent-runtime-patterns.md` — 라이브 LLM 전체 τ-bench 어블레이션(`Δpass^k`) 실측, Temporal·Restate·Inngest·OPA 멀티테넌트 클러스터 비교, 5개 워크로드 독립 운영 재현, arXiv 라이선스 표기 불일치 4줄.
-- `open_questions/2026-12-06-extract-taste.md` — 공식 측정·검사 도구 실행과 에이전트의 규칙 준수.
+- `open_questions/2026-12-06-extract-taste.md` — 새 화면에서 에이전트의 규칙 준수.
 - `open_questions/2026-12-06-vercel-ai-cli.md` — 유료 Vercel AI Gateway 실모델 응답 품질·과금, Kitty·Ghostty 실터미널 육안 프리뷰, Vercel OIDC 자동 인증 폴백, `text`·`audio` 비대칭·비스트리밍 통합 여부 4줄.
 - `open_questions/2026-12-04-ai-memory.md` — 실제 에이전트의 handoff, `ai-memory run codex`, LLM 제공자, `index_file_paths`, 로컬 reranker, 큰 규모 회수, 노화·중복 묶기, 텔레메트리 패킷 확인, 도구 정의 토큰 9줄.
 - `open_questions/2026-12-04-beads.md` — 사용 지표 전송 패킷, TTY에서의 init 질문, 실제 에이전트 세션, 동시 클레임, husky 훅 동작, 한국어 `bd remember` 키, beads-mcp·`bd serve`, compact, doctor 버전 확인, 메모가 많을 때 prime 크기 10줄.
