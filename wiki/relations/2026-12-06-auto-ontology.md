@@ -1,0 +1,6 @@
+[[auto-ontology]] | made-by | NVIDIA (`NVIDIA/auto-ontology`, v1.4.0, commit `5d5a7cb0`, Apache-2.0) | valid_from=2026-04-27 | valid_to=open | [source: 2026-12-06-auto-ontology]
+[[auto-ontology]] | depends-on | PostgreSQL 17 + `pgvector`(2048d), FastAPI, SQLAlchemy Core + Alembic, `sqlglot[c]`, Next.js 16 + Better Auth 1.7.4 + Prisma 7, Sigma.js 3.0, FastMCP, `apache-ossie-nvidia-auto-ontology` | valid_from=2026-12-06 | valid_to=open | [source: 2026-12-06-auto-ontology]
+[[auto-ontology]] | implements | [[mcp]] (읽기 전용 FastMCP `:3003`, 121개 공개 연산 중 9개 화이트리스트, OAuth UserInfo 대리 검증) | valid_from=2026-12-06 | valid_to=open | [source: 2026-12-06-auto-ontology]
+[[auto-ontology]] | exposes | [[agent-skills]] (`nvidia-ontology-setup`, `nvidia-ontology-management`, `nvidia-ontology-query` 3종 동봉) | valid_from=2026-12-06 | valid_to=open | [source: 2026-12-06-auto-ontology]
+[[auto-ontology]] | integrates-with | Apache Ossie (`0.3.0.dev0` YAML 입출력), 11종 SQL DB 커넥터, HashiCorp Vault(선택), KumoRFM(선택) | valid_from=2026-12-06 | valid_to=open | [source: 2026-12-06-auto-ontology]
+[[auto-ontology]] | alternative-to | [[lightrag]], Microsoft GraphRAG (비정형 문서 KG RAG), [[graphiti]], [[cognee]] (시간축 대화 메모리), `OntoGPT` (학술 OWL/RDF 추출), `dbt Semantic Layer`, `Cube` (코드 작성형 시맨틱 레이어) | valid_from=2026-12-06 | valid_to=open | [source: 2026-12-06-auto-ontology]

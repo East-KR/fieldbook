@@ -1,0 +1,114 @@
+{
+  "oneliner": "NVIDIA의 오픈소스 `NVIDIA/auto-ontology`(v1.4.0, commit 5d5a7cb0, Apache-2.0, ★ 19,423)를 소스 끝까지 해부하고, Apple M4 Pro에서 5-서비스 전체 스택(Postgres 17+pgvector·FastAPI·인제스천·Next.js 16·FastMCP)을 띄워 PostgreSQL·SQLite 3개 DB의 시맨틱 컴파일, 결정적 SQL 가드레일, Apache Ossie YAML 내보내기까지 검증했어요. 문서에서 OWL/RDF를 뽑는 도구가 아니라 정형 DB Text-to-SQL 거버넌스에 특화된 플랫폼이에요.",
+  "verdict": {
+    "kind": "cond",
+    "label": "목적에 따라 나눠 써요",
+    "text": "문서화가 끊긴 멀티 DW(11종 DB)에서 온톨로지 초안을 뽑고, 전문가가 웹 UI에서 인증한 뒤 OAuth 기반 읽기 전용 MCP와 검증된 Text-to-SQL로 에이전트를 붙일 때 강력해요. 반대로 PDF·위키 RAG, 대화 메모리, 소규모 단일 DB에는 `LightRAG`·`Graphiti`나 직접 SQL이 훨씬 가벼워요."
+  },
+  "flow": {
+    "title": "NVIDIA/auto-ontology가 DB를 검증된 에이전트 답변으로 바꾸는 4단계",
+    "kind": "stack",
+    "steps": [
+      {"t": "1. 카탈로그 수집 & 1,000행 SQL 프로파일링", "d": "11종 커넥터로 스키마·PK/FK·쿼리 이력을 읽고, SQL 샘플링으로 `distinct_ratio`·열거값·날짜 포맷을 먼저 뽑아요."},
+      {"t": "2. 2-패스 시맨틱 컴파일 & SQL 실증", "d": "LLM이 Term·FK 후보를 제안하면, 접두사 `Term Family` 분리와 `SELECT DISTINCT`+`JOIN LIMIT 1` 실증, 브리지 `RERANK`로 오탐을 걸러요."},
+      {"t": "3. 사람 인증 & Apache Ossie YAML 교환", "d": "웹 UI(`/terms`)에서 이름·설명·SQL 지표를 개별 인증하고, 재컴파일 시 편집을 보존하며 Apache Ossie YAML로 입출력해요."},
+      {"t": "4. 사전 거절 & ReAct 가드레일 질의", "d": "MCP `check_answerable`로 미지원 질문을 미리 걸러내고, ReAct 루프가 `retrieve` → `sqlglot` `run_sql` → Fan-out 검증 `submit`으로 답해요."}
+    ]
+  },
+  "story": [
+    {
+      "h": "문서 OWL 추출기가 아닌 5-서비스 정형 DB 시맨틱 플랫폼",
+      "p": [
+        "`NVIDIA/auto-ontology`(v1.4.0, ★ 19,423)는 PDF에서 OWL/RDF 트리플을 뽑는 학술 도구가 아니에요. PostgreSQL·Snowflake·Databricks·BigQuery·DuckDB·SQLite 등 11종 정형 DB의 스키마와 샘플값에서 비즈니스 용어(Term), 컬럼 매핑, 조인 관계, 검증된 SQL 지표를 뽑아 Text-to-SQL 에이전트에 공급해요.",
+        "별도 그래프 DB 없이 PostgreSQL 17 + pgvector 하나에 카탈로그(`catalog_*`), 온톨로지(`term`, `column__semantic_fk`, `sql_attribute`), 2048차원 벡터를 모두 담아요. Next.js 16(`:3000`)이 `rewrites()` 없이 모든 `/api/*`에서 Better Auth 세션과 RBAC를 검사해 `x-auto-ontology-user-id`로 백엔드(`:3001`)에 넘기며, 인제스천(`:3002`)은 자체 인증이 없어 사설망 격리가 필수예요."
+      ],
+      "fig": [
+        {"fig": 1, "caption": "로컬 Auto Ontology `/chat` 실화면이에요. `pagila` PostgreSQL 6개 테이블 조인 SQL을 실행해 카테고리 매출 8건과 CSV를 돌려줘요 (직접 실행)."},
+        {"fig": 2, "caption": "5-서비스 구조와 Next.js 게이트웨이 중심 인증 신뢰 경계 다이어그램이에요. `:3001`과 무인증 `:3002`는 외부 노출 금지예요 (직접 제작)."}
+      ],
+      "after": ["FastMCP(`:3003`)는 121개 공개 연산 중 읽기 전용 9개 도구만 화이트리스트로 노출하며, 사용자 OAuth 권한을 그대로 상속해요."]
+    },
+    {
+      "h": "결정적 SQL 검증과 LLM 추론을 분리한 2단계 파이프라인",
+      "p": [
+        "시맨틱 컴파일은 LLM에게 모든 판단을 맡기지 않아요. 테이블별 패스(`visit_enter.py`)가 SQL 1,000행 샘플링으로 고유키 비율과 날짜 포맷을 먼저 기록하고, 교차 테이블 패스(`compile.py`)는 `OLD_`/`NEW_` 복제 스키마를 `Term Family`(Jaccard 유사도)로 분리해요. 추론 외래키는 `SELECT DISTINCT` 포함도와 실제 `JOIN ... LIMIT 1` 행 반환을 통과해야만 저장돼요.",
+        "질의 단계에서는 ReAct 에이전트가 스키마 없이 시작해 최대 24회 도구 호출 안에서 `retrieve` → `run_sql` → `submit`을 돌아요. `run_sql.py`가 `sqlglot[c]` AST로 DML·CTE 우회·`pg_*` 함수를 차단하고, 컬럼 오타엔 `difflib`로 실제 이름을 제안하며, 미조회 테이블 환각도 `Not in view`로 막아요."
+      ],
+      "fig": [
+        {"fig": 3, "caption": "결정적 SQL/규칙과 LLM/Embed/Rerank 호출을 색으로 구분한 2단계(생성 · ReAct 질의) 파이프라인이에요 (직접 제작)."},
+        {"fig": 4, "caption": "웹 UI `/data` 카탈로그 실화면이에요. PostgreSQL(`pagila`)과 SQLite(`chinook`, `fieldbook_shop`) 3개 DB가 통합돼 있어요 (직접 실행)."}
+      ],
+      "after": ["`RERANK` 모델은 순수 FK 브리지 테이블의 소유 Term을 고를 때만 호출되고, 실제 질의 응답에는 쓰이지 않아요."]
+    },
+    {
+      "h": "Apple M4 Pro 5-서비스 라이브 실증 — 컴파일, Ossie YAML, 가드레일 7종",
+      "p": [
+        "Apple M4 Pro(24 GB)에서 의존성은 Backend `.venv` 650 MB(5.29초), MCP `.venv` 57 MB(0.44초), Frontend `node_modules` 1.0 GB(10초)로 총 1.7 GB였어요. `ruff` 0오류, Backend `pytest` 3,408통과(Kumo 미설치 등 23실패·Postgres 미연결 VDB 5에러·961스킵, 220.9초), MCP `pytest` 88/88통과(1.89초), Frontend `vitest` 25/25통과(122ms)를 확인했어요.",
+        "격리 `pgvector:pg17`과 로컬 OpenAI 호환 2048차원 Mock 모델(`:18080`)로 5-서비스를 띄워 새 SQLite DB `fieldbook_shop`을 실시간 컴파일(0.8초)했어요. `YYYY-MM-DD` 포맷 탐지, 기존 `Customer`와의 이름 충돌 자동 분리, `RERANK` 기반 브리지 소유 Term `'Order'`(점수 3.9362) 배정, 3개 DB 통합 Apache Ossie YAML 80,209 bytes(2,229줄) 내보내기까지 그대로 동작했어요."
+      ],
+      "fig": [
+        {"fig": 5, "caption": "`fieldbook_shop.sqlite` 실시간 컴파일 로그(0.8초)와 Apache Ossie YAML(`0.3.0.dev0`, 80.2 KB) 내보내기 실출력이에요 (직접 실행)."},
+        {"fig": 8, "caption": "`sqlglot` 가드레일 7종, `check_answerable`(1.0 vs 0.0), FastMCP OAuth 401, SQLite `chinook` 실실행 캡처예요 (직접 실행)."}
+      ],
+      "numbers": {
+        "items": [
+          {"n": "3,408", "unit": "통과", "label": "Backend pytest (MCP 88 · Frontend 25 통과)"},
+          {"n": "1.7", "unit": "GB", "label": "로컬 개발 의존성 (.venv 650M + node 1.0G + mcp 57M)"},
+          {"n": "0.8", "unit": "초", "label": "`fieldbook_shop` 4테이블 컴파일 + Rerank (Mock)"},
+          {"n": "80.2", "unit": "KB", "label": "Apache Ossie YAML 내보내기 (2,229줄 · 3개 DB)"}
+        ]
+      },
+      "after": ["유료 NVIDIA NIM 키 없이 로컬 Mock 모델로 검증했기 때문에, 실제 Nemotron-3.5 모델의 BIRD/BEAVER 정확도는 측정하지 않았어요."]
+    },
+    {
+      "h": "직접 밟은 설정 함정 3가지와 유사 도구 5종 선택 기준",
+      "p": [
+        "라이브 기동 중 숨은 함정 셋을 확인했어요. ① `llm_invoke.py:228`은 모델 이름이 `openai/`·`azure/`·`aws/`로 시작할 때만 `ChatOpenAI`를 쓰고 나머지는 `ChatNVIDIA`로 보내요. ② `pgvector` 스키마가 2048차원에 고정돼 128차원 임베딩에서 즉시 `DataError`가 났어요. ③ Better Auth Origin 검증 때문에 `APP_URL`의 `localhost`와 `127.0.0.1`이 섞이면 로그인이 막혀요.",
+        "PDF·문서 RAG는 `LightRAG`/`GraphRAG`, 시간축 대화 메모리는 `Graphiti`/`Cognee`, 학술 OWL/RDF는 `OntoGPT`, 코드화된 지표는 `dbt Semantic Layer`/`Cube`가 맞아요. Auto Ontology는 문서화 안 된 멀티 DW에 AI 초안 + 사람 인증 + OAuth MCP를 한 번에 얹을 때 제값을 해요."
+      ],
+      "fig": [
+        {"fig": 6, "caption": "웹 UI `/terms`의 Customer 용어 상세(`Partially Certified`, 동의어, 관련 용어) 실화면이에요 (직접 실행)."},
+        {"fig": 10, "caption": "M4 Pro 실측 스펙과 `LightRAG`·`Graphiti`·`OntoGPT`·`dbt Semantic Layer` 5종 비교 매트릭스예요 (직접 제작)."}
+      ],
+      "after": ["`Settings → Import / Export`에서 `Apache Ossie`를 고르면 온톨로지·매핑 3개 파일 `.zip` 내보내기까지 지원해요."]
+    }
+  ],
+  "results": {
+    "title": "Apple M4 Pro 5-서비스 전체 스택 직접 실행·검증 요약",
+    "ok_label": "좋았던 점",
+    "no_label": "아쉬웠던 점",
+    "ok": [
+      "결정적 검증 중심 설계: 추론 FK는 `JOIN LIMIT 1`로 실증하고, 질의 SQL은 `sqlglot` AST(CTE DELETE·`pg_read_file` 차단), `difflib` 오타 제안, 미조회 테이블 차단, Fan-out 검사로 방어해요.",
+      "사람 인증과 Apache Ossie 교환: 용어·설명별 개별 인증, 재컴파일 시 편집 보존, 80.2 KB Apache Ossie YAML 입출력과 충돌 롤백(HTTP 409)을 확인했어요.",
+      "보안 경계가 명확한 읽기 전용 MCP: 121개 연산 중 9개만 화이트리스트로 노출하고 사용자 OAuth 권한을 상속하며 무인증 요청을 401로 막아요.",
+      "다중 방언 통합 실행: 같은 배포에서 PostgreSQL(`pagila`)과 SQLite(`chinook`, `fieldbook_shop`)을 함께 카탈로그화하고 실시간 SQL 질의·CSV 추출을 처리해요."
+    ],
+    "no": [
+      "무거운 5-서비스 인프라와 1.7 GB 의존성: Postgres 17+pgvector, Next.js, FastAPI, 인제스천, FastMCP를 모두 굴려야 해서 소규모 DB엔 과해요.",
+      "비-NVIDIA 모델 교체 시 숨은 제약: `openai/` 접두사 분기, 2048차원 pgvector 고정, NIM `/reranking` 규격 때문에 커스텀 모델 연동 시 코드 확인이 필요해요.",
+      "비정형 문서 미지원 & WebGL 그래프 의존: 정형 DB Text-to-SQL 전용이며 `/exploration`은 Sigma.js WebGL 캔버스라 헤드리스 환경에 제약이 있어요.",
+      "실제 클라우드 LLM 정확도 미측정: 유료 `nvapi-` 키 대신 로컬 Mock 모델 서버로 인프라·파이프라인·가드레일을 실증했어요."
+    ]
+  },
+  "uses": [
+    {"when": "문서화가 끊긴 멀티-DW에 안전한 Text-to-SQL 에이전트를 붙일 때", "text": "PostgreSQL(`pagila`)과 SQLite(`chinook`, `fieldbook_shop`) 3개 DB 통합, 0.8초 컴파일, 7종 SQL 가드레일과 `check_answerable` 사전 거절을 직접 검증했어요.", "status": "tried"},
+    {"when": "Cursor·Claude Desktop에 사내 RBAC 그대로 읽기 전용 데이터 조회를 열 때", "text": "FastMCP(`:3003`) 9개 도구, OAuth 메타데이터 광고, 무인증 401 차단, 88개 MCP 단위 테스트 통과를 직접 확인했어요.", "status": "tried"},
+    {"when": "도메인 전문가가 AI 초안을 인증하고 Apache Ossie YAML로 모델을 관리할 때", "text": "웹 UI `/terms` 인증 화면과 `POST /api/model/export`의 80.2 KB Apache Ossie `0.3.0.dev0` YAML 내보내기를 직접 확인했어요.", "status": "tried"},
+    {"when": "PDF·위키 RAG, 대화 메모리, 소규모 단일 DB 리포트가 필요할 때", "text": "정형 DB 전용이고 5-서비스 무게가 커서 `LightRAG`·`Graphiti`나 직접 SQL이 훨씬 합리적이에요.", "status": "partly"}
+  ],
+  "cautions": [
+    {"level": "high", "text": "인제스천(`:3002`)은 자체 인증이 없고 백엔드(`:3001`)는 `x-auto-ontology-user-id`를 그대로 신뢰해요. `docker-compose.yml`은 내부 포트를 호스트에 모두 게시하므로 운영에서는 반드시 `:3000`·`:3003`만 노출하고 내부 포트를 사설망에 격리해야 해요."},
+    {"level": "mid", "text": "기본 OFF인 `KUMO_PREDICTION_ENABLED=true`를 켜면 예측 시 검색된 테이블의 실제 행(최대 20개 테이블)을 외부 KumoRFM으로 업로드해요. 데이터 반출 심의 없이 켜면 안 돼요."},
+    {"level": "low", "text": "OpenAI 호환 모델은 이름에 `openai/`·`azure/`·`aws/` 접두사가 없으면 `ChatNVIDIA`로 가고, pgvector는 2048차원에 고정돼 있어요. Better Auth `APP_URL`의 `localhost`/`127.0.0.1` 표기도 반드시 일치시켜야 해요."}
+  ],
+  "start": {
+    "code": "git clone https://github.com/NVIDIA/auto-ontology.git && cd auto-ontology\ncp .env.example .env   # DEFAULT_MODELS_API_KEY(nvapi-...), AUTH_SECRET, POSTGRES_PASSWORD 설정\ndocker compose up -d --build\n# 읽기 전용 FastMCP 서버 실행:\nAUTO_ONTOLOGY_API_URL=http://localhost:3000 \\\n  uvx --from \"git+https://github.com/NVIDIA/auto-ontology.git#subdirectory=mcp\" auto-ontology-mcp",
+    "note": "Docker Compose v2, `uv`, NVIDIA API 키(`nvapi-...`) 또는 OpenAI 호환 엔드포인트(`openai/` 접두사 + 2048차원 임베딩 호환)가 필요해요."
+  },
+  "questions": [
+    "auto-ontology는 GraphRAG·LightRAG와 뭐가 달라요?",
+    "로컬·OpenAI 호환 모델로 바꿀 때 주의할 점은?",
+    "SQL 환각이나 DELETE 쿼리는 어떻게 막나요?",
+    "운영 배포 시 꼭 막아야 하는 보안 포트가 있나요?"
+  ]
+}

@@ -116,6 +116,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-06-agent-runtime-patterns]] — `arXiv:2605.20173v2` 확률-결정 경계(SDB)·3관심사·6런타임 패턴(P1~P6)·5단계 선택 방법론 그림 해설, MIT 공식 레포 실행 검증, Temporal·Restate·DBOS·PydanticAI·LangGraph·OPA 등 유사 오픈소스 12종 비교 및 PydanticAI·DBOS 로컬 실측 글(19분).
 - [[2026-12-06-extract-taste]] — 출시 데모 세 편과 인쇄소 실습, 동일 HTML의 Dembrandt 측정 및 문서형 대안을 비교한 글(23분).
 - [[2026-12-06-vercel-ai-cli]] — `vercel-labs/ai-cli`(v0.9.2, commit `fcdf85b`) 아키텍처 해부, Apple M4 Pro 빌드·399/399 테스트·격리 설치(44 MB)·61 ms 콜드 스타트·무인증 공개 카탈로그 482모델·로컬 Mock Gateway 페이로드·`image | video` 파이프·`ai mcp` 2026-07-28 보안 경계 실증 및 `llm`·`mods`·`aichat`·`claude -p`·`codex exec` 비교 글(19분).
+- [[2026-12-06-auto-ontology]] — auto-ontology 실증·비교(18분).
 
 ### relations
 
@@ -212,6 +213,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-06-agent-runtime-patterns.md` — `arXiv:2605.20173v2` 저자·동반 구현(LangGraph·Google ADK·Telco·τ-bench), 내구 실행·에이전트 런타임(Temporal·Restate·DBOS·Inngest·PydanticAI·Mastra)·정책 게이트(OPA·Cedar·NeMo·Pipelock·Promptfoo) 보완 관계, SagaLLM·ALAS 확장 관계 5줄.
 - `relations/2026-12-06-extract-taste.md` — Agent Skills 형식과의 관계.
 - `relations/2026-12-06-vercel-ai-cli.md` — Vercel Labs 제작, AI SDK 7·`@ai-sdk/gateway`·`sharp`·`undici`·OpenH264 WASM 의존, MCP 2026-07-28/2025-11-25 구현, Agent Skills 동봉, `llm`·`mods`·`aichat` 대안 및 `claude -p`·`codex exec` 보완 관계 6줄.
+- `relations/2026-12-06-auto-ontology.md` — 6줄.
 - `relations/2026-12-04-ai-memory.md` — MCP 노출, Claude Code·Codex 훅 연동, agentmemory·agentsview 대안, planning-with-files 보완, agent-memory·hybrid-search 구현, embeddings 의존, 제작자 10줄.
 - `relations/2026-12-04-beads.md` — Dolt 의존, Claude Code·Codex·Cursor·AGENTS.md 연동, agent-memory 구현, planning-with-files 대안, agentmemory·agentsview 보완, 제작 조직 10줄.
 - `relations/2026-12-04-claude-mem.md` — agent-memory 구현, MCP 노출, Claude Code 등 에이전트 연동, FTS5 + Chroma, Bun·uv·관찰자 LLM 의존, PostHog·cmem.ai 연결, agentmemory·agentsview 대안, qmd 보완, 제작자 14줄.
@@ -322,6 +324,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-06-agent-runtime-patterns.md` — 논문 5개 프레임워크 SDB 감사(19/21)·21건 장애 분류(71.4%·81.0%), 공식 레포 Telco 7,043건 투영·모의 평가(P3 120콜 대 P5 80콜), PydanticAI·DBOS 로컬 실측, 유사 OSS 11종 스타·라이선스 실측 8줄.
 - `metrics/2026-12-06-extract-taste.md` — 자체 캔버스 검사와 두 화면의 여백·선 두께.
 - `metrics/2026-12-06-vercel-ai-cli.md` — GitHub ★ 959, 빌드 0.22초·`tsc-ts` 0.87초·Vitest 399/399(10.13초), 격리 설치 44 MB(18패키지·취약점 0건), 콜드 스타트 60.7~62.1 ms(Max RSS 75.8 MiB), 공개 카탈로그 482모델(1.22초), 로컬 Mock Gateway·`ai mcp`(144.9 ms) 실측 7줄.
+- `metrics/2026-12-06-auto-ontology.md` — 7줄.
 - `metrics/2026-12-04-ai-memory.md` — 버전, 스타, 릴리스 tar·실행 파일 크기, 서버 기동, 훅 지연, handoff 주입 크기, MCP 27개 89,240바이트, 임베딩 모델 다운로드·backfill, 한국어 회수(같은 낱말·바꿔 말하기·영어로 묻기) 설정별 적중, 질의 시간 등 17줄.
 - `metrics/2026-12-04-beads.md` — 별, 버전, 릴리스·바이너리 크기, init 시간, `.beads` 크기, `bd prime`·세션 시작 훅 출력 크기, 기본 init 자동 커밋, AGENTS.md·CLAUDE.md 크기, ready/blocked, bootstrap 청크, 원격 저장소 크기 등 22줄.
 - `metrics/2026-12-04-claude-mem.md` — 버전, 스타, 클론 크기, 훅 이벤트 9, MCP 21개 16,808자, 스킬 30, 설정 키 271, 세션 시작 주입 801자, 관찰자 요청 수·본문 크기, 훅 소요, Chroma 준비 시간·디스크, 한국어 질의, `<private>`, 비밀값 가리기 등 20줄.
@@ -432,6 +435,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-06-agent-runtime-patterns.md` — 라이브 LLM 전체 τ-bench 어블레이션(`Δpass^k`) 실측, Temporal·Restate·Inngest·OPA 멀티테넌트 클러스터 비교, 5개 워크로드 독립 운영 재현, arXiv 라이선스 표기 불일치 4줄.
 - `open_questions/2026-12-06-extract-taste.md` — 새 화면에서 에이전트의 규칙 준수.
 - `open_questions/2026-12-06-vercel-ai-cli.md` — 유료 Vercel AI Gateway 실모델 응답 품질·과금, Kitty·Ghostty 실터미널 육안 프리뷰, Vercel OIDC 자동 인증 폴백, `text`·`audio` 비대칭·비스트리밍 통합 여부 4줄.
+- `open_questions/2026-12-06-auto-ontology.md` — 4줄.
 - `open_questions/2026-12-04-ai-memory.md` — 실제 에이전트의 handoff, `ai-memory run codex`, LLM 제공자, `index_file_paths`, 로컬 reranker, 큰 규모 회수, 노화·중복 묶기, 텔레메트리 패킷 확인, 도구 정의 토큰 9줄.
 - `open_questions/2026-12-04-beads.md` — 사용 지표 전송 패킷, TTY에서의 init 질문, 실제 에이전트 세션, 동시 클레임, husky 훅 동작, 한국어 `bd remember` 키, beads-mcp·`bd serve`, compact, doctor 버전 확인, 메모가 많을 때 prime 크기 10줄.
 - `open_questions/2026-12-04-claude-mem.md` — 진짜 관찰자 모델의 품질, 설치기 실행, 실제 Claude Code 세션, 관찰 수백 건일 때 주입·순위, `code--ko` 모드, 다른 분석 이벤트, 실제 형식 토큰 가리기, CMEM Pro·Cloud Sync, 자동 업데이트 동작 9줄.
