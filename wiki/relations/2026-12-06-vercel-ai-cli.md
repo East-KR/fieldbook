@@ -1,0 +1,6 @@
+[[vercel-ai-cli]] | made-by | Vercel Labs (`vercel-labs/ai-cli`, v0.9.2, commit `fcdf85b`) | valid_from=2025-07-28 | valid_to=open | [source: 2026-12-06-vercel-ai-cli]
+[[vercel-ai-cli]] | depends-on | Vercel AI SDK (`ai@7.0.139`), `@ai-sdk/gateway@4.0.112` (`@vercel/oidc` 포함), `sharp@0.35.5` (지연 로드), `undici@7.30.2`, Cisco OpenH264 WASM (`openh264.wasm`) | valid_from=2026-12-06 | valid_to=open | [source: 2026-12-06-vercel-ai-cli]
+[[vercel-ai-cli]] | implements | [[mcp]] (0-dep 동시성 stdio 서버: MCP `2026-07-28` `server/discover` + 레거시 `2025-11-25`~`2024-11-05` `initialize`, `core`/`media`/`all` 프로파일, `--base-url`/`--scope` 주입 차단) | valid_from=2026-12-06 | valid_to=open | [source: 2026-12-06-vercel-ai-cli]
+[[vercel-ai-cli]] | exposes | [[agent-skills]] (`skills/ai-cli/SKILL.md` 내장 스킬 문서 동봉) | valid_from=2026-12-06 | valid_to=open | [source: 2026-12-06-vercel-ai-cli]
+[[vercel-ai-cli]] | alternative-to | `llm` (Simon Willison), `mods` (Charm), `aichat` (로컬 모델·BYOK·스트리밍 텍스트 영역) | valid_from=2026-12-06 | valid_to=open | [source: 2026-12-06-vercel-ai-cli]
+[[vercel-ai-cli]] | complements | `claude -p`, `codex exec` (코딩 에이전트에 `ai mcp`를 붙여 멀티모달 생성·`decide` 확률 분기 위임) | valid_from=2026-12-06 | valid_to=open | [source: 2026-12-06-vercel-ai-cli]

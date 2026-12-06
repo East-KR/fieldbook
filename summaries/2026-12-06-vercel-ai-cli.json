@@ -1,0 +1,114 @@
+{
+  "oneliner": "Vercel Labs의 멀티모달 터미널 도구 `vercel-labs/ai-cli`(v0.9.2, commit fcdf85b)를 소스부터 해부하고, Apple M4 Pro에서 직접 빌드·격리 설치(44 MB, 61 ms 기동)·라이브 공개 카탈로그(482모델) 조회·로컬 Mock Gateway 페이로드 추적까지 검증했어요. 이미지→영상 Unix 파이핑, `ai decide` 확률 평가, 키 탈취를 막는 2026-07-28 MCP 서버는 탄탄하지만, Vercel AI Gateway 전용 종속과 `text`·`audio`의 `baseURL` 무시·비스트리밍 비대칭도 분명히 확인했어요.",
+  "verdict": {
+    "kind": "cond",
+    "label": "목적에 따라 나눠 써요",
+    "text": "Vercel AI Gateway 계정으로 이미지·영상·음성 파이프라인이나 `ai decide` 확률 분기를 셸·CI에 얹거나, Claude Code·Codex 같은 코딩 에이전트에 `ai mcp`로 미디어 생성 도구를 한 번에 붙일 때 강력해요. 반대로 Ollama 로컬 모델, BYOK 직접 API 키, 텍스트 스트리밍·대화 이력이 필요하면 `llm`·`mods`·`aichat`이 맞아요."
+  },
+  "flow": {
+    "title": "vercel-labs/ai-cli가 요청을 처리하는 네 갈래 흐름",
+    "kind": "stack",
+    "steps": [
+      {"t": "단일 번들 진입 & 3단계 인증", "d": "`dist/index.js`(222.5 kB)가 61 ms 만에 기동해요. `AI_GATEWAY_API_KEY` → `0600 auth.json` → `@vercel/oidc` 순으로 인증해요."},
+      {"t": "커스텀 Gateway 경로 (`decide`·`image`·`video`·`models`)", "d": "`mediaSettings()`가 `--base-url`·`--scope`·`--headers`와 `seed=0` 패치를 적용해 Vercel AI Gateway v4 전용 경로로 호출해요."},
+      {"t": "싱글턴 고정 경로 (`text`·`audio`) — 비대칭", "d": "기본 `gateway()` 싱글턴을 그대로 써서 `AI_GATEWAY_BASE_URL`을 무시하고 `generateText` 버퍼링(비스트리밍)으로 동작해요."},
+      {"t": "출력·프리뷰 & 내장 MCP 서버 (`ai mcp`)", "d": "TTY엔 파일+Kitty/OpenH264 WASM 프리뷰, Pipe엔 원시 바이너리를 보내고, `ai mcp`는 detached 자식 프로세스로 8개 도구를 노출해요."}
+    ]
+  },
+  "story": [
+    {
+      "h": "의존성 4개로 짠 멀티모달 파이프 CLI와 공개 카탈로그 482모델",
+      "p": [
+        "`vercel-labs/ai-cli`(v0.9.2, commit `fcdf85b`, ★ 959)는 챗봇이나 코드 수정 에이전트가 아니에요. 대화 이력과 스트리밍을 과감히 빼고, 텍스트·이미지·영상·음성 생성과 `ai decide` 확률 판단을 예측 가능한 파일·JSON·종료 코드(0/1/2)로 실행하는 데 집중해요.",
+        "런타임 의존성은 `ai`, `@ai-sdk/gateway`, 지연 로드 `sharp`, `undici` 단 4개예요. CLI 파서, MP4 파서, Kitty 프리뷰, MCP 2026-07-28 서버까지 전부 직접 짰어요. API 키 없이 빈 설정 폴더에서 `ai models`를 돌려 보니 공개 엔드포인트로 56개 크리에이터의 482개 모델과 실시간 프로바이더 지연·TPS·가동률을 바로 받아 왔어요."
+      ],
+      "fig": [
+        {"fig": 1, "caption": "API 키 없이 조회한 Vercel AI Gateway 공개 카탈로그(482개 모델)와 `claude-opus-4.6`·`--type evaluation` 실캡처예요 (직접 실행)."},
+        {"fig": 2, "caption": "단일 번들, 3단계 인증 체인, 그리고 `mediaSettings()`와 싱글턴 `gateway()`의 라우팅 비대칭 아키텍처예요 (직접 제작)."}
+      ],
+      "after": ["`packages/ai-cli/package.json`에는 `Apache-2.0`이 적혀 있지만 저장소 어디에도 실제 `LICENSE` 파일이 없어 GitHub API가 `license: null`을 반환해요."]
+    },
+    {
+      "h": "Apple M4 Pro 빌드·399개 테스트·격리 설치(44 MB)·61 ms 기동 실측",
+      "p": [
+        "Apple M4 Pro(Node v24.16.0)에서 `ai-cli` 단일 빌드는 0.22초(`index.js` 222.5 kB + `openh264.wasm` 387.6 kB), `tsc-ts` 타입체크는 0.87초(0오류), `oxlint`는 14 ms(0오류, 경고 25건), `vitest`는 28개 파일 399개 테스트 전부를 10.13초 만에 통과했어요.",
+        "`npm pack`(198.2 kB)을 빈 폴더에 `npm install --omit=dev`로 깔아 보니 18패키지·0.82초·취약점 0건·총 44 MB였어요. 터미널 프리뷰용 `sharp`(libvips 포함 19 MB)가 용량의 43%를 차지하지만 동적 `import()`라 기동 시 로드되지 않아, 콜드 스타트 중앙값은 60.7~62.1 ms(Max RSS 75.8 MiB)로 `codex --version`(59.9 ms)과 거의 같았어요."
+      ],
+      "fig": [
+        {"fig": 4, "caption": "M4 Pro 로컬 빌드·타입체크·399/399 테스트 통과 기록과 격리 설치 44 MB 분해 실캡처예요 (직접 실행)."},
+        {"fig": 5, "caption": "44 MB 디스크 구성, `claude`·`codex`·`ai-cli` 콜드 스타트 비교, 공개 카탈로그 482개 모델 분포 차트예요 (직접 제작)."}
+      ],
+      "numbers": {
+        "items": [
+          {"n": "482", "unit": "모델", "label": "무인증 공개 카탈로그 (56개 크리에이터)"},
+          {"n": "61.4", "unit": "ms", "label": "`ai --help` 중앙값 (Max RSS 75.8 MiB)"},
+          {"n": "44", "unit": "MB", "label": "격리 설치 18패키지 (취약점 0, sharp 43%)"},
+          {"n": "399/399", "unit": "통과", "label": "Vitest 28개 테스트 파일 (10.13초)"}
+        ]
+      },
+      "after": ["영상 프리뷰는 `ffmpeg` 설치 없이 378 KiB `openh264.wasm`과 자체 MP4 파서로 중간 키프레임을 뽑아 Kitty 그래픽스로 출력해요."]
+    },
+    {
+      "h": "로컬 Mock Gateway 실증 — 와이어 페이로드, 멀티모달 파이프, 라우팅 비대칭",
+      "p": [
+        "바이너리를 손대지 않고 `127.0.0.1` 로컬 HTTP Mock Gateway를 띄워 실제 요청을 추적했어요. `ai login`은 `/v1/credits` 401 시 파일을 만들지 않고, 200 시 `0700` 디렉터리와 `0600` `auth.json`을 원자적으로 저장했어요. `ai decide`는 `POST /v4/ai/decision-model`에 `ai-decision-model-specification-version: 4`, `ai-model-id`, `x-vercel-ai-gateway-team`, `http-referer`, `x-title` 헤더를 실어 보내며 1차 503 장애를 자동 재시도해 성공했어요.",
+        "`ai image \"a glass dragon\" -q | ai video \"animate wings\"`는 비-TTY에서 68바이트 원시 PNG를 곧장 파이핑해 `video-model/start`와 2회 상태 폴링을 거쳐 `.webm`을 저장했어요. `--seed 0` 패치와 멀티모델 부분 실패 종료 코드 `2`도 정상 동작했지만, `AI_GATEWAY_BASE_URL`을 준 `ai text`는 로컬 서버 적중 0건으로 실제 프로덕션 게이트웨이를 치며 실패해 코드에서 본 비대칭을 그대로 확증했어요."
+      ],
+      "fig": [
+        {"fig": 6, "caption": "로컬 Mock Gateway가 수신한 `ai decide` 와이어 헤더·JSON 본문과 503 자동 재시도 실캡처예요 (직접 실행)."},
+        {"fig": 7, "caption": "`ai image | ai video` 원시 파이프, `seed=0` 패치, 부분 실패 exit 2, `ai text` baseURL 비대칭 실증이에요 (직접 실행)."}
+      ],
+      "after": ["공백 포함 모델 ID, 깨진 JSON stdin, 일반 파일 `AI_CLI_OUTPUT_DIR`, 503 카탈로그 실패(`exit 1`) 등 엣지 케이스 5종도 모두 정확히 차단됐어요."]
+    },
+    {
+      "h": "내장 MCP 서버(`ai mcp`)와 대표 AI CLI 5종 포지셔닝 비교",
+      "p": [
+        "`ai mcp`는 외부 MCP SDK 없이 4 MiB 프레임 디코더와 최대 8개 동시 실행 레지스트리를 직접 구현해, 최신 MCP `2026-07-28`(`server/discover`, `ttlMs: 3600000`)과 레거시 `2025-11-25`(`initialize`)를 모두 지원해요. 특히 `extraArgs`에 `--base-url`·`--scope`·`--headers`를 넣으려는 에이전트 호출을 차단해 서버의 `AI_GATEWAY_API_KEY` 탈취를 원천 봉쇄해요.",
+        "`llm`은 SQLite 이력·임베딩·로컬 모델, `mods`는 스트리밍 텍스트 필터, `aichat`은 Rust REPL·RAG, `claude -p`·`codex exec`는 자율 코드 편집에 강해요. `ai-cli`는 이들과 싸우기보다 코딩 에이전트에 `ai mcp`로 붙어 멀티모달 생성과 확률 분기(`decide`)를 맡는 보완재로 쓸 때 가장 빛나요."
+      ],
+      "fig": [
+        {"fig": 8, "caption": "`ai mcp`의 2026-07-28 `server/discover`, `--base-url` 주입 차단, 144.9 ms `decide` 도구 실행 실캡처예요 (직접 실행)."},
+        {"fig": 9, "caption": "`vercel-labs/ai-cli`와 `llm`·`mods`·`aichat`·`claude -p`·`codex exec` 7개 축 비교 매트릭스예요 (직접 제작)."}
+      ],
+      "after": ["유료 개인 API 키가 필요한 실제 클라우드 모델 응답 품질과 Kitty 터미널 육안 렌더링, Vercel OIDC 자동 인증 경로는 직접 실행하지 않았어요."]
+    }
+  ],
+  "results": {
+    "title": "Apple M4 Pro 직접 빌드·로컬 Mock Gateway 실측 요약",
+    "ok_label": "좋았던 점",
+    "no_label": "아쉬웠던 점",
+    "ok": [
+      "극도로 얇은 런타임: 의존성 4개(총 18패키지·취약점 0건), 0.22초 빌드, 61 ms대 기동 속도, 399/399 테스트 통과를 직접 확인했어요.",
+      "멀티모달 1급 파이핑과 타입드 결정: `image | video` 원시 바이너리 파이프, 0/1/2 종료 코드, `ai decide` 확률 JSON과 503 자동 재시도가 깔끔해요.",
+      "보안 경계가 분명한 내장 MCP: 0-dep 동시성 stdio로 MCP `2026-07-28`·`2025-11-25`를 겸용하며 `extraArgs`의 `--base-url` 탈취 시도를 정확히 막아요.",
+      "무인증 공개 모델 카탈로그: API 키 없이 482개 모델의 가격과 프로바이더별 실시간 지연·TPS·가동률을 바로 조회할 수 있어요."
+    ],
+    "no": [
+      "Vercel AI Gateway 강제 종속: OpenAI·Anthropic 직접 키(BYOK)나 Ollama 같은 로컬 모델·OpenAI 호환 서버는 쓸 수 없어요.",
+      "`text`·`audio` 라우팅 비대칭과 비스트리밍: `decide`·`image`·`video`와 달리 `AI_GATEWAY_BASE_URL`을 무시하고 `generateText` 버퍼링이라 스트리밍이 없어요.",
+      "대화 이력·REPL 부재 & Labs 실험 단계: stateless 단발 실행만 지원하며 프리-1.0(`v0.9.2`)이라 플래그 변경 이력이 잦아요.",
+      "저장소 `LICENSE` 파일 누락: `package.json`은 `Apache-2.0`이지만 실제 `LICENSE` 파일이 없어 GitHub API가 `license: null`을 돌려줘요."
+    ]
+  },
+  "uses": [
+    {"when": "코딩 에이전트(Claude Code·Codex)에 이미지·영상·음성·분류 도구를 붙일 때", "text": "`ai mcp --profile all`의 2026-07-28·2025-11-25 듀얼 프로토콜과 `--base-url` 보안 차단, 144.9 ms `decide` 도구 실행을 직접 확인했어요.", "status": "tried"},
+    {"when": "셸·CI 파이프라인에서 Boolean/Choice/Score 확률 분기나 멀티모델 이미지 비교를 돌릴 때", "text": "로컬 Mock Gateway로 `ai decide | jq` 구조, 503 재시도, `image | video` 파이프, 부분 실패 종료 코드 `2`를 직접 검증했어요.", "status": "tried"},
+    {"when": "API 키 없이 멀티 프로바이더 모델 가격·실시간 지연·TPS를 빠르게 조회할 때", "text": "`ai models`와 `ai models <id>`로 482개 모델과 프로바이더별 실시간 지연·TPS·가동률을 무인증으로 직접 확인했어요.", "status": "tried"},
+    {"when": "로컬 Ollama 추론, BYOK 직접 과금, 실시간 스트리밍 터미널 요약이 필요할 때", "text": "`ai-cli`는 Gateway v4 전용이고 `text` 스트리밍이 없어 `llm`, `mods`, `aichat`을 쓰는 편이 훨씬 합리적이에요.", "status": "partly"}
+  ],
+  "cautions": [
+    {"level": "mid", "text": "`ai text`와 `ai audio`는 싱글턴 `gateway()`를 써서 `AI_GATEWAY_BASE_URL`을 무시하고 프로덕션 `ai-gateway.vercel.sh`로만 접속해요. 사내 프록시나 커스텀 게이트웨이 환경에서는 `decide`·`image`·`video`·`models`와 다르게 동작하니 주의해야 해요."},
+    {"level": "low", "text": "`packages/ai-cli/package.json`에는 `Apache-2.0`이 선언돼 있지만 저장소 어디에도 `LICENSE` 파일이 없어 GitHub API가 `license: null`을 반환해요. 또한 `ai video start -o operation.json`의 `providerMetadata`에는 웹훅 서명 비밀값이 포함될 수 있어 비공개로 관리해야 해요."},
+    {"level": "low", "text": "모든 생성·판단 입력은 Vercel AI Gateway를 거쳐 외부 업스트림 프로바이더로 전송돼요. `ai login` 키는 `~/.config/ai-cli/auth.json`(0600)에 평문 JSON으로 저장되며 `AI_GATEWAY_API_KEY` 환경변수가 우선해요."}
+  ],
+  "start": {
+    "code": "npm install -g ai-cli\nai models claude-opus-4.6          # API 키 없이 공개 카탈로그 조회\nai login                           # ~/.config/ai-cli/auth.json (0600)\nai image \"a dragon\" | ai video \"animate this\" -o ./clips/\nai decide --boolean \"refund=Refund requested?\" < ticket.txt\nai mcp --profile all               # MCP 2026-07-28 + 2025-11-25 stdio 서버",
+    "note": "Node.js 22+ 필요(`npm install --omit=dev` 18패키지, 44 MB). `ai models`는 무인증으로 바로 쓸 수 있고, 생성·결정은 Vercel AI Gateway API 키가 필요해요."
+  },
+  "questions": [
+    "vercel-labs/ai-cli가 llm이나 mods와 가장 크게 다른 점은 뭐예요?",
+    "ai-cli에서 Ollama 같은 로컬 모델이나 OpenAI 직접 API 키를 쓸 수 있나요?",
+    "ai text가 AI_GATEWAY_BASE_URL을 무시한다는 게 무슨 뜻이에요?",
+    "Claude Code나 Codex에 ai mcp를 붙이면 어떤 보안 장치가 작동하나요?"
+  ]
+}
