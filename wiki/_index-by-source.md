@@ -9,9 +9,6 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 
 ### 원문 글
 
-- [[2026-12-05-json-render]] — 공개 패키지 0.23.2로 모델 없이 고정 답변을 점진 렌더하고 카탈로그 검증을 시험한 글.
-- [[2026-12-05-anydoc]] — AnyDoc 0.2.5와 MarkItDown 0.1.10에 같은 합성 DOCX·PPTX·XLSX를 넣어 비교한 글.
-
 - [[2026-12-01-a2ui]] — A2UI를 모델 키 없이 Explorer, 스크립트 에이전트, Composer Theater로 돌려 본 글(24분).
 - [[2026-12-01-agency-agents]] — agency-agents 283개 역할의 설치·변환 스크립트를 읽고 Frontend Developer를 붙인 세션과 안 붙인 세션의 React 표를 diff·headless·axe로 비교한 글(24분).
 - [[2026-12-01-agentmemory]] — agentmemory를 가짜 HOME·키 없는 모드로 띄워 TLS 검사 프록시 뒤에서 워커 레지스트리를 우회하고, 합성 Claude Code 훅 세션으로 저장·BM25·그래프·리플레이·MCP와 바깥 연결을 확인한 글(26분).
@@ -429,6 +426,3 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-04-pageindex.md` — 수백 쪽 문서에서의 비교, 큰 채팅 모델의 효과, 요약과 PyPDF2 추출본의 차이, LiteLLM 모델 표 요청, Cloud 모드, `claude-code/` 모델 경로와 `as_claude_mcp()`, 여러 문서 고르기, 한국어 PDF 8줄.
 - `open_questions/2026-12-04-pdf-parsers.md` — 실제 한국어 문서(HWP 내보내기)에서의 순위, 한국어 스캔본에 맞는 OCR 엔진, 하이브리드가 음수 부호를 지운 원인, 줄바꿈 공백 옵션, 구조 태그 PDF, 세 도구의 MCP 서버·스킬, OCR 플러그인·Azure, Docling VLM 파이프라인, 큰 문서의 쪽당 속도 9줄.
 - `open_questions/2026-12-04-vectorless-search.md` — 에이전트 검색을 12문항 전체·큰 코퍼스에서, trigram이 낮았던 원인, PageIndex 실행(뒤에 [[pageindex]] 노드가 답함), Graphify 질의, 다른 임베딩 모델과 재정렬, 전용 Ollama의 색인 시간, 2차 자료로만 본 글 원문, 반복 편차 8줄.
-
-- `relations/2026-12-05-json-render.md`, `metrics/2026-12-05-json-render.md`, `open_questions/2026-12-05-json-render.md` — A2UI와 구조 비교, 패치와 검증, 미확인 모델·권한.
-- `relations/2026-12-05-anydoc.md`, `metrics/2026-12-05-anydoc.md`, `open_questions/2026-12-05-anydoc.md` — MarkItDown 같은 입력 비교, 1회 시간, 미확인 OCR·큰 파일.

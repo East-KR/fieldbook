@@ -1,7 +1,0 @@
-합성입력 | 3세션·7이벤트 | 실제 hook, claude_code/codex_cli | as-of=2026-12-06 | [source: 2026-12-06-agent-beacon]
-승인전 | approved0 | candidate는 별도초안 | as-of=2026-12-06 | [source: 2026-12-06-agent-beacon]
-CLI범위 | A2/B1/C2 | C는A와동일remote, 갱신전목록 | as-of=2026-12-06 | [source: 2026-12-06-agent-beacon]
-MCP B조회 | 기본offline0 /명시A1 /ID읽기성공 | scope는필터 | as-of=2026-12-06 | [source: 2026-12-06-agent-beacon]
-대체후SQL | 4행·superseded1·0600 | 구메모리get실패·행은남음 | as-of=2026-12-06 | [source: 2026-12-06-agent-beacon]
-모델/evaluator | 0/0회 | dry-run만예상1회·$0.00035 | as-of=2026-12-06 | [source: 2026-12-06-agent-beacon]
-디스크 | clone112MB·bin58MB·run272KB | 허용캐시제외 | as-of=2026-12-06 | [source: 2026-12-06-agent-beacon]

@@ -43,13 +43,6 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 
 ## 도구
 
-- [[agent-beacon]] — 합성 Claude·Codex hook과 로컬 승인기억 공유, 프로젝트 필터·검토·대체·삭제 경계.
-
-- [[open-slide]] — 자체5장 HTML·PDF·PPTX 출력, native 객체 실제 수정과 효과·상태·텍스트 순서 경계.
-
-- [[json-render]] — 같은 고정 답변을 A2UI와 실제 재생한 첫 표시·상태·폼 비교, 전체·개별 props·strict·바인딩 검증 경계.
-- [[anydoc]] — 같은 합성 Office 파일의 중첩·병합·동일좌표 생성순서·수식 캐시 비교와 중간 모델/HTML 보존 대안.
-
 - [[a2ui]] — 에이전트가 JSON으로 보낸 컴포넌트 목록을 앱이 등록한 카탈로그로만 그리는 프로토콜·렌더러로, 키 없이 React·Lit 렌더와 A2A 3턴을 돌려 봤다.
 - [[addyosmani-agent-skills]] — Addy Osmani의 단계별 엔지니어링 스킬 26개(명령 10, 리뷰 페르소나 5)로, 같은 예제·과제에 스킬 목록 세션은 접근성·상태 처리를 더해 138줄(기준선 63), `/spec-driven-development`는 코드 없이 SPEC.md에서 멈춘 뒤 테스트 13개를 먼저 썼고, 접근성 감사는 axe 0건 화면에서 흐름 문제 4건을 찾았다. `audit-a11y.sh`가 `chromedriver: 'latest'`를 받는 것과 `chrome-devtools-mcp@latest` 권장 설정을 조심한다(partly-tried).
 - [[agency-agents]] — 18개 분야 역할 283개를 Claude Code 서브에이전트 형식 마크다운으로 모은 페르소나 모음과 17개 도구용 변환·설치 bash 스크립트로, Frontend Developer를 붙인 세션과 안 붙인 세션에 같은 React 표 과제를 줘 핵심은 같고 코드만 45% 늘어난 것을 봤다.
@@ -215,19 +208,3 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - `_index-by-source.md` — 원문 글 한 줄 목록(102편)과 원문마다 relations·metrics·open_questions 파일이 담은 것 한 줄씩(이 파일에서 옮김).
 - `SKILL.md` — 에이전트가 이 위키를 읽는 법이다.
 - `_schema.md` — 위키 구조와 작성 규칙이다. 위키에 쓰기 전에 읽는다.
-
-- [[agent-desktop]] — OS 접근성 CLI 1.4.0의 세 합성 AppKit 조건과 직접 AX 읽기를 대조했다. 창은 찾지만 정상 요소·클릭은 실패해 추천 보류, 재현 소스 공개(partly-tried).
-
-- [[skillopt]] — Sleep mock의 채택/재생과 qwen3:8b 실제 편집 실패를 나눠 검증했다. 보호 영역·평균/과제별 gate 경계와 재현 코드를 제공한다(partly-tried).
-
-- [[openresearch]] — 공개 문헌 CLI의 실제 검색·원문 버전·수동 인용 경계. [source: 2026-12-06-openresearch]
-
-- [[pocket-tts]] — 공식 프리셋의 CPU 합성·첫 PCM·길이·언어·반복 경계. [source: 2026-12-06-pocket-tts]
-
-- [[genoffice]] — 실제 OOXML 생성·구조 편집·원자성과 AnyDoc/Open Slide 교차·런타임 경계. [source: 2026-12-06-genoffice]
-
-- [[tencentdb-agent-memory]] — 실제 Core SQLite/FTS의 저장·범위·삭제와 API 경계. [source: 2026-12-06-tencentdb-agent-memory]
-
-[[deepseek-harness]] — 실제 설정 덤프·자작 Cordis 플러그인의 의존성과 실패 상태, 모델 실행 미검증.
-
-[[auto-ontology]] — 수동 정의·실제 SQL 근거 분석과 SQLite 대조, 집계·스키마·타입 검사 경계.

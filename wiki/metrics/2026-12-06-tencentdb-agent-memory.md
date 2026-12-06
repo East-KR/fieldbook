@@ -1,7 +1,0 @@
-저장 | L0 3/L1 4 | 실제SQLite+FTS·수동사실·모델0 | as-of=2026-12-06 | [source: 2026-12-06-tencentdb-agent-memory]
-범위 | A3/B1/Awriter2/Areader1/BqueryA0 | caller filter·Hub권한미검증 | as-of=2026-12-06 | [source: 2026-12-06-tencentdb-agent-memory]
-삭제 | wrongscope false/correct true·L1 4→3/L0 3유지 | exactID SQL0·FTS0 | as-of=2026-12-06 | [source: 2026-12-06-tencentdb-agent-memory]
-clear | L0 2/L1 1삭제·최종L0 1/L1 2 | A writer/user만·reader/B유지 | as-of=2026-12-06 | [source: 2026-12-06-tencentdb-agent-memory]
-FTS후보경계 | 9행·A limit1 0/limit2 1 | 상위B8·Core직접호출고정입력 | as-of=2026-12-06 | [source: 2026-12-06-tencentdb-agent-memory]
-recordIds | 1ID요청→4행 | queryL1Records구체메서드관측 | as-of=2026-12-06 | [source: 2026-12-06-tencentdb-agent-memory]
-비용 | deps768MB·clone853MB·LLM0/embedding0/API0 | 로컬저장만·서비스없음 | as-of=2026-12-06 | [source: 2026-12-06-tencentdb-agent-memory]

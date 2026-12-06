@@ -211,5 +211,3 @@ metadata:
 - [[cautions]] — 뷰어 포트 무토큰 읽기, 비밀값 노출, 인사이트의 `claude -p`, 2026-12-04 메모리 묶음의 28·29번과 [[cautions-medium-2]] 183~198번, 메모리 플랫폼 묶음의 30~35번과 [[cautions-medium-2]] 199~220번, RAG·문서 검색 묶음의 [[cautions-medium-2]] 221~234번.
 - [[knowledge-wiki]] — 문서 묶음을 한 번 증류한 읽기 전용 위키(이 위키 형식의 원본).
 - [[thinkrail]], [[spec-driven-development]] — 결정을 숨은 기억 대신 커밋하는 스펙 문서로 남기는 방식(문서). [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
-
-- [[tencentdb-agent-memory]] — 합성L0와수동L1의실제SQLite저장·범위·삭제를확인했다. 원본대화·구조화기억·caller filter·Hub인증·물리소거를구분하며자동추출성공은미검증이다. [source: 2026-12-06-tencentdb-agent-memory | as-of: 2026-12-06]

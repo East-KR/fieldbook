@@ -277,8 +277,6 @@ metadata:
 
 ## Related
 
-- [[agent-beacon]] — 실제 stdio 서버와 두 합성 client에서 승인 메모리를 공유했다. caller 프로젝트 기본값은 검색 필터이며 다른 프로젝트 지정·직접 ID 조회를 막는 ACL은 아니었다. [source: 2026-12-06-agent-beacon | as-of: 2026-12-06]
-
 - [[chrome-devtools-mcp]] — 브라우저 디버깅 MCP 서버, 도구 33개.
 - [[astryx]] — 디자인 시스템 CLI를 MCP 도구 56개로 내준다.
 - [[qmd]] — 로컬 문서 검색 MCP 서버, 도구 5개, HTTP 가능.
@@ -315,7 +313,3 @@ metadata:
 - [[nextjs-skills]], [[angular-skills]], [[expo-skills]] — 프레임워크 dev 서버·CLI가 내는 MCP와 그 옆의 공식 스킬.
 - [[playwright-cli]], [[agent-browser]], [[dev-browser]] — 같은 브라우저 조작을 MCP 대신 CLI + 스킬로 주는 도구들.
 - [[context7]], [[leann]], [[pageindex]] — 2026-12-04 RAG·문서 검색 묶음의 MCP 서버(문서 검색 도구 2개와 `alwaysLoad`, 로컬 색인 도구 4개, Cloud 전용 서버).
-
-## 온톨로지 의미 계층
-
-- (문서) [[auto-ontology]]는 정의·질의 도구를 MCP로 제공한다. Fieldbook은 수동 문서 타입과 SQL 분석만 실행했으며 제품 MCP·check_answerable·자연어 답변은 미검증이다. [source: 2026-12-06-auto-ontology | as-of: 2026-12-06]

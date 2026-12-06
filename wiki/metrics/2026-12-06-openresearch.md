@@ -1,8 +1,0 @@
-문헌검색 | 기본4회·후속3회 | 제목2개·top3·각조건1회 | as-of=2026-12-06 | [source: 2026-12-06-openresearch]
-기본원논문순위 | Attention keyword3/embedding없음; RAG1/없음 | top3밖미조사 | as-of=2026-12-06 | [source: 2026-12-06-openresearch]
-후속순위 | Attention keyword1/embedding없음; RAGembedding1 | historical+날짜제한을함께변경 | as-of=2026-12-06 | [source: 2026-12-06-openresearch]
-본문stdout | Attention25,011/40,157B·v1full37,503B; RAG25,291/70,037B | 기본/full관측·품질점수아님 | as-of=2026-12-06 | [source: 2026-12-06-openresearch]
-실패코드 | limit0=2·invalidPMID=1·미추출ID=1 | 실제stderr·exit | as-of=2026-12-06 | [source: 2026-12-06-openresearch]
-문자열검사 | 10조건PASS | 별도수동주장4개·자동함의점수아님 | as-of=2026-12-06 | [source: 2026-12-06-openresearch]
-비용 | agent model0회·유료API0 | 서버추론비용미측정 | as-of=2026-12-06 | [source: 2026-12-06-openresearch]
-디스크 | clone39MB·bin88MB·run1,611,325B | 허용캐시제외 | as-of=2026-12-06 | [source: 2026-12-06-openresearch]
