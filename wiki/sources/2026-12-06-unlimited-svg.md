@@ -1,6 +1,6 @@
 ---
 name: 2026-12-06-unlimited-svg
-description: "원문 글: Unlimited-SVG, HTML도 SVG로 실시간 편집할 수 있을까. 바이두의 MIT 오픈소스 Image-to-SVG 모델 Unlimited-SVG를 Apple Silicon에서 직접 돌려 분석하고, HTML을 SVG로 바꿔 꼭지점 리사이즈와 드래그 이동을 실시간으로 다루는 프로토타입까지 검증했어요."
+description: "원문 글: Unlimited-SVG, HTML도 SVG로 실시간 편집할 수 있을까. 이미지를 구조화된 SVG 코드로 바꿔 주는 바이두의 오픈소스 Image-to-SVG 모델이에요."
 metadata:
   type: "article"
   title: "Unlimited-SVG, HTML도 SVG로 실시간 편집할 수 있을까"
@@ -14,11 +14,11 @@ metadata:
 
 # Unlimited-SVG, HTML도 SVG로 실시간 편집할 수 있을까
 
-바이두의 MIT 오픈소스 Image-to-SVG 모델 Unlimited-SVG를 Apple Silicon에서 직접 돌려 분석하고, HTML을 SVG로 바꿔 꼭지점 리사이즈와 드래그 이동을 실시간으로 다루는 프로토타입까지 검증했어요.
+이미지를 구조화된 SVG 코드로 바꿔 주는 바이두의 오픈소스 Image-to-SVG 모델이에요.
 
 ## 요약
 
-바이두의 MIT 오픈소스 Image-to-SVG 모델 baidu/Unlimited-SVG를 Apple M4 Pro에서 직접 돌려 해부하고, 'HTML도 SVG로 바꿔 꼭지점 리사이즈와 드래그 이동을 실시간으로 할 수 있을까?'라는 아이디어를 프로토타입으로 검증했어요. UI 편집의 정답은 AI 벡터화가 아니라 3ms짜리 DOM→네이티브 SVG 변환이고, 원본 없는 일러스트·차트만 Unlimited-SVG에 맡겨 합치는 하이브리드 구성이 가장 현실적이에요.
+Unlimited-SVG는 DeepSeek-OCR 기반 멀티모달 모델로, 그림 한 장을 받아 `<g>`·`<rect>`·`<text>`·`<path>` 계층이 살아 있는 SVG를 생성해요. Text-to-SVG나 SVG 부분 편집은 하지 않아요.
 
 **판정: 목적에 따라 나눠 써요** 원본 벡터가 없는 사진·일러스트·도표를 의미 계층 SVG로 되살릴 때는 Unlimited-SVG(MIT, 6.67GB, 0.5B 활성 MoE)가 탁월해요. 반대로 HTML 소스가 있는 UI를 꼭지점 리사이즈·드래그로 실시간 편집하려면 3ms에 0.1px 정밀도를 내는 브라우저 DOM→네이티브 SVG 변환이 훨씬 정확해요.
 
