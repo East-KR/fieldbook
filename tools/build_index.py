@@ -58,40 +58,61 @@ for f in sorted(DIR.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*.html")):
 CATS = json.loads((pathlib.Path(__file__).resolve().parent / "categories.json").read_text(encoding="utf-8"))
 for p in posts:
     p["cats"] = [c["name"] for c in CATS if set(c["tags"]) & set(p["tags"])]
-    p["docs"] = "문서 정리" in p["tags"]
 uncat = [p["file"] for p in posts if not p["cats"]]
 known = {t for c in CATS for t in c["tags"]} | {"AI", "AI×FE", "FE", "문서 정리"}
 unmapped = sorted({t for p in posts for t in p["tags"]} - known)
-posts.sort(key=lambda p: (p["date"], p["file"]), reverse=False)
-posts.sort(key=lambda p: p["date"], reverse=True)
 
 
-def mix(items):
-    """같은 종류 글이 몰리지 않게 섞는다(2026-12-04 요청). 글마다 묶음 하나를 정하고(에이전트 스킬 카테고리면 그것,
-    아니면 categories.json 순서로 첫 카테고리), 묶음 크기에 비례해 고르게 번갈아 꺼낸다(smooth weighted round robin).
-    바로 앞 글과 같은 묶음은 다른 묶음이 남아 있으면 피하고, '문서 정리' 글이 연달아 오는 것도 덜 고른다.
-    묶음 안은 최신순이다. 같은 입력이면 늘 같은 순서다."""
-    groups = {}
-    for p in items:
-        g = "에이전트 스킬" if "에이전트 스킬" in p["cats"] else (p["cats"][0] if p["cats"] else "기타")
-        groups.setdefault(g, []).append(p)
-    total = len(items)
-    cur = {g: 0 for g in groups}
-    out, last = [], None
-    while len(out) < total:
-        live = [g for g in groups if groups[g]]
-        for g in live:
-            cur[g] += len(groups[g])
-        last_docs = bool(out) and out[-1]["docs"]
-        pick = [g for g in live if g != last] or live
-        g = max(pick, key=lambda g: (cur[g] - (0.5 if last_docs and groups[g][0]["docs"] else 0), len(groups[g]), g))
-        last = g
-        cur[g] -= sum(len(groups[x]) for x in live)
-        out.append(groups[g].pop(0))
-    return out
+def git_added_times(site_dir):
+    """각 글이 현재 파일로 추가된 git 커밋 시각(author timestamp)과 커밋 순서를 돌려준다.
+
+    --diff-filter=A --no-renames만 보므로 글을 나중에 수정/보강(M)해도 맨 위로 올라가지 않고,
+    삭제 후 재집필해 다시 추가된 글은 현재 파일이 추가된 커밋 시각을 쓴다.
+    git 저장소가 아니거나 조회에 실패하면 (False, {})를 돌려준다."""
+    try:
+        r = subprocess.run(
+            ["git", "-C", str(site_dir), "-c", "core.quotepath=false",
+             "log", "--relative", "--diff-filter=A", "--no-renames",
+             "--format=COMMIT|%at", "--name-only", "--", "*.html"],
+            capture_output=True, text=True, check=False,
+        )
+    except OSError:
+        return False, {}
+    if r.returncode != 0:
+        return False, {}
+    added = {}
+    commit_idx = 0
+    cur = None
+    for line in r.stdout.splitlines():
+        if line.startswith("COMMIT|"):
+            cur = (int(line.split("|", 1)[1]), -commit_idx)
+            commit_idx += 1
+        elif line.strip() and cur is not None:
+            name = line.strip()
+            if "/" not in name and name not in added:
+                added[name] = cur
+    return True, added
 
 
-posts = mix(posts)
+has_git, git_added = git_added_times(DIR)
+
+
+def post_sort_key(p):
+    """글 작성 순서(최신순, 최근 글이 최상단) 정렬 키.
+
+    1) git 저장소: 아직 커밋되지 않은 새 글은 최상단(1, mtime), 커밋된 글은 추가 커밋 시각·순서(0, ts, seq).
+       같은 커밋에 여러 글이 함께 추가된 경우(일괄 추가/초기 마이그레이션)에는 파일명 날짜 내림차순 → 파일명 내림차순.
+    2) git 밖(폴백): 파일명 날짜 내림차순 → mtime 내림차순 → 파일명 내림차순."""
+    mtime = (DIR / p["file"]).stat().st_mtime
+    if has_git:
+        if p["file"] in git_added:
+            ts, seq = git_added[p["file"]]
+            return (0, ts, seq, p["date"], p["file"])
+        return (1, mtime, 0, p["date"], p["file"])
+    return (0, p["date"], mtime, p["file"])
+
+
+posts.sort(key=post_sort_key, reverse=True)
 latest = posts[0]["dateLabel"] if posts else ""
 data = json.dumps(posts, ensure_ascii=False).replace("</", "<\\/")
 cats_json = json.dumps(CATS, ensure_ascii=False).replace("</", "<\\/")
