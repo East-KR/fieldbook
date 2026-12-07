@@ -1,6 +1,7 @@
 /* 글 목록 검색줄 오른쪽의 작은 탐험가. 그림은 pixelcore 스킬로 만든 스프라이트(assets/mascot.png: 40×60 칸이 12×5,
  * 1 CSS px에 1 px). 머리가 몸의 절반인 꼬마가 너무 큰 모자를 쓰고 몸만 한 책을 안고 뒤뚱뒤뚱 걷는다. 가끔 발이 걸려
- * 휘청하고, 오래 걸으면 땀을 닦는다. 걷다가 멈춰 필드북을 펼쳐 읽고, 검색어를 넣으면 돋보기를 들고, 결과가 0건이면 머리에 손을 얹고
+ * 휘청하고, 오래 걸으면 땀을 닦는다. 넓은 PC 화면에서는 마우스가 머문 카드까지 사다리를 놓으며 찾아간다(아래 roam).
+ * 걷다가 멈춰 필드북을 펼쳐 읽고, 검색어를 넣으면 돋보기를 들고, 결과가 0건이면 머리에 손을 얹고
  * "?", 누르면 고개를 들고 "?" 말풍선을 띄운다. 마우스가 있는 넓은 화면에서는 마우스의 가로 위치 쪽으로 걸어가고
  * (띠 끝을 넘으면 끝에서 그쪽을 바라본다), 도착해 마우스가 3.5초 멈춰 있으면 다시 책을 읽는다. 검색·필터 동작은 건드리지 않고
  * #q와 #empty를 읽기만 한다. 움직임 줄이기면 책 읽는 한 장, 탭이 안 보이면 멈춘다. 좁은 화면에서는 CSS가 숨긴다.
@@ -12,7 +13,8 @@
   const COLS = 12, CW = 40, CH = 60, TICK = 1000 / 12;
   const R = (a, n) => Array.from({ length: n }, (_, i) => a + i);
   const F = { walkR: R(0, 8), tripR: R(8, 4), walkL: R(12, 8), tripL: R(20, 4), phew: [48, 49], stand: 24, turnR: 25, turnL: 26, read: R(27, 6), search: R(33, 4),
-    puzzled: R(37, 3), ask: [40, 41], lookR: 42, lookL: 43, blink: 44, breath: 45, wave: [46, 47] };
+    puzzled: R(37, 3), ask: [40, 41], lookR: 42, lookL: 43, blink: 44, breath: 45, wave: [46, 47],
+    runR: R(50, 6), ham: [56, 57], climb: [58, 59] };   // 모험(아래 roam): 달리기·망치질·사다리 오르기, 오른쪽만 그리고 왼쪽은 뒤집는다
   // [칸, 몇 틱 머무나]: 12틱 = 1초. 읽기: 눈 내림, 줄 따라 보기, 책장 넘김(들어 올림 → 접힌 선 위), 숨
   const READ = [[0, 3], [1, 12], [2, 3], [1, 9], [3, 3], [4, 3], [1, 12], [5, 3], [1, 6]].map(([i, n]) => [F.read[i], n]);
   const SEARCH = [[0, 4], [1, 4], [0, 4], [1, 4], [2, 4], [3, 4], [2, 4], [3, 4]].map(([i, n]) => [F.search[i], n]);
@@ -38,7 +40,7 @@
   const ptr = { x: 0, t: -1e9 };                                                 // 마우스의 마지막 가로 위치와 그 시각
 
   let mode = "", seq = [], si = 0, left = 0, loop = true, then = null, mood = "", step = 0;
-  let shown = -1, raf = 0, last = 0, acc = 0, wide = true, ready = false, nudge = 0, walked = 0, calm = 0;
+  let shown = -1, raf = 0, last = 0, acc = 0, wide = true, ready = false, nudge = 0, walked = 0, calm = 0, out = false;   // out: 모험 중(집 그림은 숨고 쉰다)
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const fine = matchMedia("(hover: hover) and (pointer: fine)");                 // 마우스가 있는 화면만 따라 걷는다
 
@@ -163,7 +165,7 @@
     if (!ready) return;
     cancelAnimationFrame(raf); raf = 0; last = 0; acc = 0;
     if (still.matches) { draw(F.read[1]); return; }        // 움직임 줄이기: 책 읽는 한 장
-    if (!document.hidden && wide) raf = requestAnimationFrame(frame);   // 탭이 안 보이거나 숨겨질 만큼 좁으면 쉰다
+    if (!document.hidden && wide && !out) raf = requestAnimationFrame(frame);   // 탭이 안 보이거나 숨겨질 만큼 좁으면 쉰다
   };
   const fits = () => stage.clientWidth > 110;                // CSS의 @container (max-width:110px)와 같은 선
   if (window.ResizeObserver) new ResizeObserver(() => { if (fits() !== wide) { wide = !wide; run(); } }).observe(stage);
@@ -187,5 +189,539 @@
     wide = fits(); ready = true;
     el.classList.add("on");
     run();
+    roam();
   });
+
+  /* 모험(roam): 넓은 PC 화면에서 마우스가 카드에 0.5초 머물면 널빤지·사다리를 놓으며 그 카드까지 간다(A*). */
+  function roam() {
+    const bar = document.querySelector(".bar"), grid = document.getElementById("grid"), chips = document.getElementById("chips");
+    const hdr = bar && bar.previousElementSibling, KEY = "fb-roam";
+    if (!hdr || !grid || !chips) return;
+    let roamOn = true;
+    try { roamOn = localStorage.getItem(KEY) !== "0"; } catch (e) { }
+    const SINK = 2, BODY = 46, WALK = 98, UP = 77, DOWN = 160, T_PLANK = 0.6, T_LAD = 0.8;
+    const DWELL = 500, CALM = 1400, IDLE = 9000, OUTT = 1200, TTL = 3500, SAME = 140, DEAD = 24;
+    const now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const O = "#3a2416", W1 = "#ac8458", W2 = "#86603a";
+    const css = document.createElement("style");
+    css.textContent = `.fb-rl{position:absolute;left:0;top:0;pointer-events:none;z-index:4}.bar>.fb-rl{z-index:3}
+.fb-rme{position:absolute;left:0;top:0;z-index:1;width:40px;height:60px;background:url(assets/mascot.png) 0 0/480px 300px no-repeat;image-rendering:pixelated}
+.fb-rme::after{content:"";position:absolute;left:10px;top:8px;width:20px;height:46px;pointer-events:auto;cursor:pointer}
+.fb-lad,.fb-plk{position:absolute;left:0;top:0;transition:transform .35s steps(7),opacity .45s}
+.fb-lad{width:14px;background:linear-gradient(90deg,${O} 1px,${W1} 1px 2px,${W2} 2px 3px,${O} 3px 4px,#0000 4px 10px,${O} 10px 11px,${W1} 11px 12px,${W2} 12px 13px,${O} 13px),repeating-linear-gradient(#0000 0 7px,${O} 7px 8px,${W1} 8px 9px,${W2} 9px 10px,${O} 10px 11px)}
+.fb-plk{height:6px;background:linear-gradient(${O} 1px,${W1} 1px 2px,${W2} 2px 4px,#5e3e22 4px 5px,${O} 5px);box-shadow:inset 1px 0 ${O},inset -1px 0 ${O}}
+.fb-plk::before,.fb-plk::after{content:"";position:absolute;top:2px;width:2px;height:2px;background:${O}}.fb-plk::before{left:3px}.fb-plk::after{right:3px}
+.fb-gone{opacity:0}`;
+    document.head.append(css);
+    const mk = (t, c, p) => { const e = document.createElement(t); e.className = c; p.append(e); return e; };
+    const docL = mk("div", "fb-rl", document.body), barL = mk("div", "fb-rl", bar), ex = mk("i", "fb-rme", barL);
+    docL.ariaHidden = barL.ariaHidden = "true"; ex.hidden = true; ex.dataset.n = ex.dataset.f = 0;
+    const tip = () => { el.title = ex.title = "두 번 누르면 따라다니기를 " + (roamOn ? "꺼요" : "켜요"); };
+    tip();
+
+    /* 발판: 시작과 배치가 바뀔 때만 잰다 */
+    let G = null, dirty = true;
+    function measure() {
+      dirty = false;
+      const sy = scrollY, br = bar.getBoundingClientRect(), sr = stage.getBoundingClientRect(), cr = chips.getBoundingClientRect();
+      const rows = [], bands = [], gaps = [];
+      for (const c of grid.children) {
+        if (!c.classList.contains("card")) continue;
+        const r = c.getBoundingClientRect(), top = Math.round(r.top + sy);
+        let w = rows.at(-1);
+        if (!w || Math.abs(w.top - top) > 4) rows.push(w = { top, cs: [] });
+        w.cs.push([Math.round(r.left), Math.round(r.right), c]);
+      }
+      rows.forEach((w) => { w.L = w.cs[0][0]; w.R = w.cs.at(-1)[1]; w.y = w.top + SINK; });
+      const full = rows.reduce((a, w) => (!a || w.cs.length > a.cs.length ? w : a), null), vw = document.documentElement.clientWidth;
+      if (full) {
+        if (full.L - 20 >= 16) bands.push({ x: full.L - 20, e: [full.L - 30, full.L + 8] });
+        for (let i = 0; i + 1 < full.cs.length; i++) {
+          const a = full.cs[i][1], b = full.cs[i + 1][0];
+          if (b - a >= 20) bands.push({ x: Math.round((a + b) / 2), e: [a - 8, b + 8] });
+        }
+        if (full.R + 20 <= vw - 16) bands.push({ x: full.R + 20, e: [full.R - 8, full.R + 30], shaft: 1 });
+      }
+      rows.forEach((w) => { w.J = bands.map((b) => b.x >= w.L - 24 && b.x <= w.R + 24); });
+      const tabs = [...chips.querySelectorAll(".tab")].map((t) => t.getBoundingClientRect());
+      for (let i = 0; i < tabs.length; i++) {
+        const a = tabs[i].right, b = i + 1 < tabs.length ? tabs[i + 1].left : cr.right;
+        if (b - a >= 22 && a >= cr.left && b <= cr.right + 1) gaps.push(Math.round((a + b) / 2));
+      }
+      const sx0 = Math.round(sr.left) + 20, sx1 = Math.round(sr.right) - 20, shaft = bands.findIndex((b) => b.shaft);
+      G = { rows, bands, shaft, sx0, sx1, hx1: shaft >= 0 ? bands[shaft].x : sx1, gaps: gaps.filter((g) => g >= sx0 && g <= sx1),
+        Hy: Math.round(sr.bottom - br.top) - 2, barH: Math.round(br.height), natTop: Math.round(hdr.getBoundingClientRect().bottom + sy) };
+      return G;
+    }
+    const geo = () => (dirty || !G ? measure() : G), barTop = () => Math.max(G.natTop, scrollY), natural = () => scrollY <= G.natTop + 1;
+
+    /* 놓은 것: 널빤지 p, 사다리 l, 집 사다리 c */
+    const E = new Map(), has = (k) => E.has(k);
+    function piece(c, L, t, o, grow, s) {
+      const e = mk("i", c, L);
+      e.style.transformOrigin = o; e.dataset.t = t; e.style.transform = t + (grow ? s : "");
+      return e;
+    }
+    function ladderEl(L, x, y0, y1, grow, off) {
+      const e = piece("fb-lad", L, `translate(${x - 7}px,${y0}px)`, grow > 0 ? "top" : "bottom", grow, " scaleY(0)");
+      e.style.height = `${y1 - y0}px`; e.style.backgroundPosition = `0 0,0 ${-(((y0 + off) % 11) + 11) % 11}px`;
+      return e;
+    }
+    function make(k, s, grow) {
+      const it = { k, ...s, used: now(), els: [] };
+      if (s.kind === "p") {
+        const b = G.bands[s.b], top = G.rows[s.r].top;
+        it.els.push(piece("fb-plk", docL, `translate(${b.e[0]}px,${top - 2}px)`, grow < 0 ? "right" : "left", grow, " scaleX(0)"));
+        it.els[0].style.width = `${b.e[1] - b.e[0]}px`; it.box = [b.e[0], top - 50, b.e[1], top + 6];
+      } else if (s.kind === "l") {
+        const x = G.bands[s.b].x, y0 = G.rows[s.r].top - 12, y1 = G.rows[s.r + 1].top + 3;
+        it.els.push(ladderEl(docL, x, y0, y1, grow, 0)); it.box = [x - 20, y0 - 40, x + 20, y1];
+      } else {
+        it.els.push(ladderEl(barL, s.x, G.Hy - 12, G.barH + 1, grow, s.bt), ladderEl(docL, s.x, s.bt + 4, s.y + 1, grow, 0));
+        it.box = [s.x - 20, s.bt + G.Hy - 60, s.x + 20, s.y + 1];
+      }
+      E.set(k, it);
+      if (grow) requestAnimationFrame(() => requestAnimationFrame(() => it.els.forEach((e) => { e.style.transform = e.dataset.t; })));
+      return it;
+    }
+    function drop(k, fast) {
+      const it = E.get(k);
+      if (it) { E.delete(k); it.els.forEach((e) => { e.classList.add("fb-gone"); setTimeout(() => e.remove(), fast ? 0 : 500); }); }
+    }
+    const dropAll = (fast) => [...E.keys()].forEach((k) => drop(k, fast));
+    let sweepT = 0;
+    function sweep(t, p) {
+      for (const it of [...E.values()]) {
+        const b = it.box;
+        if (p && p.x > b[0] && p.x < b[2] && p.y > b[1] && p.y < b[3] + 4) it.used = t; else if (t - it.used > TTL) drop(it.k);
+      }
+      clearTimeout(sweepT);
+      if (E.size) sweepT = setTimeout(() => { if (!rafE) sweep(now(), null); }, TTL + 200);
+    }
+
+    /* 길 찾기. at: H 집, row 카드 줄, lad 사다리, con 집 사다리 */
+    const needP = (n) => n.t === "J" && !has(`p${n.r}_${n.b}`), plank = (n, grow) => ({ k: `p${n.r}_${n.b}`, kind: "p", r: n.r, b: n.b, grow });
+    const walkTo = (r, x) => (r == null ? { t: "walk", f: "bar", y: G.Hy, x, on: { on: "H" } } : { t: "walk", f: "doc", y: G.rows[r].y, x, on: { on: "row", r } });
+    function route(S, T) {
+      const w = geo(), bt = barTop(), bb = bt + w.barH, rows = w.rows, N = [], Hs = [], R = rows.map(() => []), J = rows.map(() => []);
+      const node = (o) => (o.i = N.length, o.e = [], N.push(o), o);
+      const link = (a, b, k, ab, ba) => { a.e.push({ to: b, k, c: ab }); b.e.push({ to: a, k, c: ba }); };
+      const hN = (x) => { const n = node({ t: "H", x, y: w.Hy + bt }); Hs.push(n); return n; };
+      const pN = (r, x) => { const n = node({ t: "P", r, x, y: rows[r].y }); R[r].push(n); return n; };
+      rows.forEach((row, r) => w.bands.forEach((b, i) => { if (row.J[i]) R[r].push(J[r][i] = node({ t: "J", r, b: i, x: b.x, y: row.y })); }));
+      const cons = [];
+      if (w.shaft >= 0) {
+        const r = rows.findIndex((row) => row.J[w.shaft] && row.y - BODY >= bb - 1);
+        if (r >= 0) cons.push({ x: w.bands[w.shaft].x, r, j: J[r][w.shaft] });
+      }
+      if (natural() && rows[0]) for (const g of w.gaps) if (rows[0].cs.some((c) => g >= c[0] + 16 && g <= c[1] - 16)) cons.push({ x: g, r: 0, j: pN(0, g) });
+      for (const c of cons) {
+        const k = `c${c.x}`, it = E.get(k), ok = it && Math.abs(it.bt - bt) < 1 && it.r === c.r, dy = rows[c.r].y - w.Hy - bt;
+        link(hN(c.x), c.j, { con: k, x: c.x, r: c.r, y: rows[c.r].top }, dy / DOWN + (ok ? 0 : T_LAD), dy / UP + (ok ? 0 : T_LAD));
+      }
+      w.bands.forEach((b, i) => {
+        for (let r = 0; r + 1 < rows.length; r++) if (J[r][i] && J[r + 1][i]) {
+          const dy = rows[r + 1].y - rows[r].y, ok = has(`l${r}_${i}`);
+          link(J[r][i], J[r + 1][i], { lad: `l${r}_${i}`, r, b: i }, dy / DOWN + (ok ? 0 : T_LAD), dy / UP + (ok ? 0 : T_LAD));
+        }
+      });
+      const put = (a) => {
+        if (a.on === "H") return hN(a.x);
+        if (a.on === "row") return pN(a.r, a.x);
+        const it = a.on === "con" && E.get(a.k), n = node({ t: "M", x: it ? it.x : w.bands[a.b].x, y: a.y });
+        if (a.on === "lad") {
+          const k = { lad: `l${a.r}_${a.b}`, r: a.r, b: a.b }, top = J[a.r][a.b], foot = J[a.r + 1] && J[a.r + 1][a.b];
+          if (top) n.e.push({ to: top, k, c: (a.y - top.y) / UP });
+          if (foot) n.e.push({ to: foot, k, c: (foot.y - a.y) / DOWN });
+        } else if (it) {
+          const k = { con: a.k, x: it.x, r: it.r, y: it.y }, c = cons.find((v) => v.x === it.x && v.r === it.r);
+          n.e.push({ to: Hs.find((h) => h.x === it.x) || hN(it.x), k, c: Math.max(0, a.y - w.Hy - bt) / UP });
+          if (c) n.e.push({ to: c.j, k, c: Math.max(0, c.j.y - a.y) / DOWN });
+        }
+        return n;
+      };
+      const s = put(S), g = put(T);
+      const line = (l) => {
+        l.sort((a, b) => a.x - b.x);
+        for (let i = 0; i + 1 < l.length; i++) { const d = (l[i + 1].x - l[i].x) / WALK; link(l[i], l[i + 1], { walk: 1 }, d, d); }
+      };
+      line(Hs); R.forEach(line);
+      const gs = new Float64Array(N.length).fill(Infinity), from = [], open = new Set([s]), done = new Uint8Array(N.length);
+      const h = (n) => Math.abs(n.x - g.x) / WALK + Math.abs(n.y - g.y) / DOWN;
+      let found = false;
+      gs[s.i] = 0;
+      while (open.size) {
+        let u = null, f = Infinity;
+        for (const n of open) { const v = gs[n.i] + h(n); if (v < f) { f = v; u = n; } }
+        open.delete(u);
+        if (u === g) { found = true; break; }
+        done[u.i] = 1;
+        for (const e of u.e) {
+          const v = e.to, c = gs[u.i] + e.c + (needP(v) ? T_PLANK : 0);
+          if (!done[v.i] && c < gs[v.i]) { gs[v.i] = c; from[v.i] = { u, e }; open.add(v); }
+        }
+      }
+      let end = g;
+      if (!found) {
+        let best = Infinity;
+        for (const n of N) if (gs[n.i] < Infinity) { const d = Math.hypot(n.x - g.x, n.y - g.y); if (d < best) { best = d; end = n; } }
+        if (end === g) return null;
+      }
+      const path = [];
+      for (let n = end; n !== s; n = from[n.i].u) path.unshift({ n, ...from[n.i] });
+      const list = toSteps(path, bt);
+      if (!found && "HJP".includes(end.t)) list.push(walkTo(end.r, end.t === "H" ? clamp(g.x, w.sx0, w.hx1) : rowX(end.r, g.x)));
+      return { steps: list, lost: !found };
+    }
+    function rowX(r, x) {
+      let best = x, d = Infinity;
+      for (const c of G.rows[r].cs) { const v = clamp(x, c[0] + 14, c[1] - 14); if (Math.abs(v - x) < d) { d = Math.abs(v - x); best = v; } }
+      return best;
+    }
+    const dur = (what) => what.reduce((a, v) => a + (v.kind !== "p" ? T_LAD : what.length > 1 ? 0.3 : T_PLANK), 0);
+    function toSteps(path, bt) {
+      const w = G, list = [];
+      for (const { n, e, u } of path) {
+        const k = e.k, down = n.y > u.y, what = [];
+        if (k.walk) {
+          if (needP(n)) {
+            const b = w.bands[n.b], d = n.x > u.x ? 1 : -1, edge = d > 0 ? b.e[0] + 4 : b.e[1] - 4;
+            if ((edge - u.x) * d > 2) list.push(walkTo(n.r, edge));
+            list.push({ t: "build", what: [plank(n, d)], d: T_PLANK, face: d });
+          }
+          list.push(walkTo(n.r, n.x));
+          continue;
+        }
+        if (k.lad) {
+          if (!has(k.lad)) what.push({ k: k.lad, kind: "l", r: k.r, b: k.b, grow: down ? 1 : -1 });
+          if (needP(n)) what.push(plank(n, 1));
+        } else {
+          const it = E.get(k.con), j = down ? n : u;
+          if (!it || Math.abs(it.bt - bt) >= 1 || it.r !== k.r) what.push({ k: k.con, kind: "c", x: k.x, r: k.r, bt, y: k.y, grow: down ? 1 : -1 });
+          if (needP(j)) what.push(plank(j, 1));
+        }
+        if (what.length) list.push({ t: "build", what, d: dur(what) });
+        if (k.lad) { list.push({ t: "climb", f: "doc", x: w.bands[k.b].x, y: n.y, on: { on: "lad", r: k.r, b: k.b } }); continue; }
+        const on = { on: "con", k: k.con }, mid = Math.min(w.rows[k.r].y - bt, w.barH + BODY);
+        if (down) {
+          if (u.y - bt < mid) list.push({ t: "climb", f: "bar", x: k.x, y: mid, on });
+          list.push({ t: "climb", f: "doc", x: k.x, y: w.rows[k.r].y, on, land: { on: "row", r: k.r } });
+        } else {
+          if (u.y - bt > mid) list.push({ t: "climb", f: "doc", x: k.x, y: mid + bt, on });
+          list.push({ t: "climb", f: "bar", x: k.x, y: w.Hy, on, land: { on: "H" } });
+        }
+      }
+      return list;
+    }
+
+    /* 움직이기: 움직일 때만 rAF. 모험 그림은 오른쪽만 있고 ~칸은 뒤집어 그린다 */
+    let P = { f: "bar", x: 0, y: 0 }, at = null, dir = 1, steps = [], sI = 0, cur = null, goal = null, lost = false, homeX = 0;
+    let rafE = 0, lastE = 0, frozen = false, seqE = null, fallE = null, shownE = -1, walked = 0, climbed = 0, arrived = 0, pend = null, nudE = 0, flipE = false;
+    const halt = () => { steps = []; sI = 0; cur = seqE = fallE = pend = null; };
+    const CLIMB = [...F.climb, F.climb[0], ~F.climb[1]];
+    const cellE = (c) => {
+      if (c === shownE) return;
+      const f = c < 0, k = f ? ~c : c, n = k >= F.runR[0] && k <= F.ham[1] ? (f ? -4 : 4) : 0;   // 챙이 길어 4 px 뒤로 그린 칸
+      shownE = c; ex.style.backgroundPosition = `${-(k % COLS) * CW}px ${-Math.floor(k / COLS) * CH}px`;
+      if (n !== nudE || f !== flipE) { nudE = n; flipE = f; putE(); }
+    };
+    const face = (c, d) => cellE(d > 0 ? c : ~c), sec = (a) => a.map(([c, n]) => [c, n / 12]);
+    const say = (s) => { if (ex.dataset.s !== s) ex.dataset.s = s; };
+    const layer = (f) => (f === "bar" ? barL : docL);
+    function putE() {
+      if (ex.parentNode !== layer(P.f)) layer(P.f).append(ex);
+      ex.style.transform = `translate(${Math.round(P.x) - 20 + nudE}px,${Math.round(P.y) - 54}px)${flipE ? " scaleX(-1)" : ""}`;
+    }
+    const docY = () => (P.f === "doc" ? P.y : P.y + barTop());
+    const goE = () => { if (!rafE && !frozen && out) { lastE = 0; rafE = requestAnimationFrame(loopE); } };
+    const stopE = () => { cancelAnimationFrame(rafE); rafE = 0; };
+    const busy = () => !!(cur || sI < steps.length || seqE || fallE);
+    function loopE(t) {
+      const dt = Math.min(0.05, lastE ? (t - lastE) / 1000 : 1 / 60);
+      rafE = 0; lastE = t;
+      if (tickE(dt, t)) rafE = requestAnimationFrame(loopE); else sweep(t, { x: P.x, y: docY() });
+    }
+    const playE = (s, then) => { seqE = { s, i: 0, left: s[0][1], then }; cellE(s[0][0]); };
+    function tickE(dt, t) {
+      if (fallE) {
+        fallE.v = Math.min(900, fallE.v + 1800 * dt);
+        P.y = Math.min(fallE.y, P.y + fallE.v * dt); P.x += clamp(fallE.x - P.x, -120 * dt, 120 * dt);
+        cellE(F.climb[1]); putE(); say("fall");
+        if (P.y >= fallE.y) { const f = fallE; fallE = null; P.x = f.x; at = f.at; putE(); playE([[F.stand, 0.15]], replan); }
+        return true;
+      }
+      if (seqE) {
+        seqE.left -= dt;
+        while (seqE && seqE.left <= 0) {
+          if (++seqE.i >= seqE.s.length) { const th = seqE.then; seqE = null; if (th) th(); break; }
+          seqE.left += seqE.s[seqE.i][1]; cellE(seqE.s[seqE.i][0]);
+        }
+        return busy();
+      }
+      if (!cur) {
+        if (sI >= steps.length) return arriveE();
+        cur = steps[sI++]; cur.t0 = t; say(cur.t);
+        const o = cur.on;
+        if (cur.t === "build") {
+          for (const v of cur.what) { const it = E.get(v.k); if (!it || (v.kind === "c" && it.bt !== v.bt)) { drop(v.k, true); make(v.k, v, v.grow); } }
+          cur.left = cur.d;
+        } else {
+          if (P.f !== cur.f) { const bt = barTop(); P = { f: cur.f, x: P.x, y: P.y + (cur.f === "doc" ? bt : -bt) }; }
+          if (cur.t === "climb" && o.on === "lad" && !has(`l${o.r}_${o.b}`)) {
+            steps.splice(--sI, 0, { t: "build", what: [{ k: `l${o.r}_${o.b}`, kind: "l", r: o.r, b: o.b, grow: cur.y > P.y ? 1 : -1 }], d: T_LAD });
+            cur = null; return true;
+          }
+        }
+      }
+      if (cur.t === "walk") {
+        const d = cur.x - P.x, m = Math.min(Math.abs(d), WALK * dt);
+        if (Math.abs(d) > 0.5) dir = Math.sign(d);
+        P.x += Math.sign(d) * m; P.y = cur.y; walked += m; at = { ...cur.on, x: P.x };
+        face(F.runR[Math.floor(walked / 6) % 6], dir); putE();
+        if (Math.abs(cur.x - P.x) < 0.5) { P.x = cur.x; cur = null; pending(); }
+      } else if (cur.t === "climb") {
+        const d = cur.y - P.y, m = Math.min(Math.abs(d), (d < 0 ? UP : DOWN) * dt), o = cur.on;
+        P.x = cur.x; P.y += Math.sign(d) * m; climbed += m; at = { ...o, y: docY() };
+        cellE(CLIMB[Math.floor(climbed / (d < 0 ? 4.4 : 8.8)) % 4]); putE();
+        if (Math.abs(cur.y - P.y) < 0.5) {
+          P.y = cur.y;
+          at = cur.land ? { ...cur.land, x: P.x } : o.on === "lad" ? { on: "row", r: Math.abs(P.y - G.rows[o.r].y) < 1 ? o.r : o.r + 1, x: P.x } : at;
+          cur = null; pending();
+        }
+      } else {
+        cur.left -= dt; face(F.ham[Math.floor((t - cur.t0) / 150) % 2], cur.face || dir);
+        if (cur.left <= 0) { cur = null; pending(); }
+      }
+      return true;
+    }
+    function arriveE() {
+      halt(); arrived = now(); idleCheck();
+      if (goal && goal.on === "H" && at && at.on === "H") return homeAgain();
+      const turn = dir > 0 ? F.turnR : F.turnL;
+      say(lost ? "lost" : "stand");
+      playE(lost ? [[turn, 0.1], ...sec(ASK), [F.stand, 0.1]] : [[turn, 0.12], [F.stand, 0.6], [F.blink, 0.1], [F.stand, 0.1]], blinkLater);
+      lost = false;
+      return true;
+    }
+    let blinkT = 0;
+    function blinkLater() {
+      clearTimeout(blinkT);
+      if (out && !busy()) blinkT = setTimeout(() => {
+        if (!out || rafE || busy()) return;
+        cellE(F.blink);
+        blinkT = setTimeout(() => { if (!rafE && !busy()) cellE(F.stand); blinkLater(); }, 130);
+      }, 2500 + Math.random() * 3000);
+    }
+
+    /* 목표와 정책 */
+    let mouse = null, movedAt = 0, dwellT = 0, outT = 0, idleT = 0, calmUntil = 0, recent = [], scrolling = false, scrollT = 0;
+    const enabled = () => roamOn && fine.matches && !still.matches && wide && innerWidth >= 900 && innerHeight >= 560;
+    const SKIP = ".fb-chat,.fb-fab,.fb-find,.fb-findfab,.fb-sel,dialog,.fb-dlg,.fb-rme,#mascot";
+    function target() {
+      if (!mouse) return null;
+      const w = geo(), vt = barTop() + w.barH, vb = scrollY + innerHeight, y = mouse.y + scrollY;
+      if (y < vt || !w.rows.length) return { on: "H", x: clamp(mouse.x, w.sx0, w.sx1) };
+      let best = null;
+      w.rows.forEach((row, i) => {
+        if (row.y - BODY < vt - 4 || row.y > vb - 4) return;
+        const own = y >= row.top - 48 && y < (w.rows[i + 1] ? w.rows[i + 1].top - 48 : Infinity), d = own ? -1 : Math.abs(row.y - y);
+        if (!best || d < best.d) best = { d, r: i };
+      });
+      return best && { on: "row", r: best.r, x: rowX(best.r, mouse.x) };
+    }
+    const same = (a, b) => a && b && a.on === b.on && (a.on === "H" || a.r === b.r);
+    const gapBetween = (T, x0) => T.on === "row" && G.bands.some((b, i) => G.rows[T.r].J[i] && b.x > Math.min(x0, T.x) && b.x < Math.max(x0, T.x) && !has(`p${T.r}_${i}`));
+    function decide(fromScroll) {
+      dwellT = 0;
+      if (!enabled() || frozen || scrolling) return;
+      const T = target();
+      if (!T) return;
+      if (!out) { if (T.on === "row") leave(T); } else retarget(T, fromScroll !== true);
+    }
+    function retarget(T, byMouse) {
+      if (same(T, goal) && Math.abs(T.x - goal.x) < SAME && !gapBetween(T, goal.x)) {
+        if (Math.abs(T.x - goal.x) < DEAD) return;
+        const last = steps.at(-1);
+        goal = T;
+        if (busy() && !seqE) { if (last && last.t === "walk" && same(last.on, T)) last.x = T.x; else pend = T; }
+        else if (at && same(at, T)) { seqE = null; steps = [walkTo(T.r, T.x)]; sI = 0; lost = false; goE(); }
+        return;
+      }
+      if (byMouse) {
+        const t = now();
+        recent = recent.filter((v) => t - v < 4000); recent.push(t);
+        if (recent.length >= 3) { recent = []; return fluster(); }
+      }
+      goal = T;
+      if (!cur || cur.t === "walk") { cur = null; replan(); } else pend = T;   // 사다리는 하던 칸을 마친다
+    }
+    function pending() {
+      const p = pend;
+      pend = null;
+      if (typeof p === "function") p(); else if (p) replan();
+    }
+    function replan() {
+      pend = seqE = null; arrived = 0;
+      if (!goal || !at) return;
+      const r = route(at, goal);
+      steps = r ? r.steps : []; sI = 0; cur = null; lost = !r || r.lost; ex.dataset.n++;
+      goE();
+    }
+    function fluster() {
+      ex.dataset.f++; calmUntil = now() + CALM;
+      const stopHere = () => {
+        steps = []; sI = 0; cur = goal = null; say("fluster");
+        playE([[dir > 0 ? F.turnR : F.turnL, 0.1], ...sec([...PUZZLED_IN, ...PUZZLED, ...PUZZLED]), [F.breath, 0.4], [F.stand, 0.1]], blinkLater);
+        goE();
+      };
+      if (cur && cur.t !== "walk") { steps = steps.slice(0, sI); pend = stopHere; } else stopHere();
+    }
+    function leave(T) {
+      const w = geo();
+      out = true; cancelAnimationFrame(raf); raf = 0;
+      P = { f: "bar", x: clamp(w.sx0 + me.x, w.sx0, w.hx1), y: w.Hy }; at = { on: "H", x: P.x }; homeX = P.x;
+      dir = T.x >= P.x ? 1 : -1; shownE = -1; cellE(shown); putE();
+      ex.hidden = false; el.classList.remove("on");
+      goal = T; replan();
+    }
+    function goHome() {
+      if (!out) return;
+      if (offscreen()) return homeAgain();
+      const T = { on: "H", x: clamp(homeX, G.sx0, G.sx1) };
+      goal = T; pend = null; recent = [];
+      if (!cur || cur.t === "walk") { cur = null; replan(); } else pend = T;
+    }
+    function homeAgain() {
+      stopE(); clearTimeout(blinkT); halt(); goal = null;
+      const x = at && at.on === "H" ? at.x : homeX;
+      me.x = me.goal = 2 * Math.round(clamp(x - geo().sx0, 0, world.span()[1]) / 2); me.dir = dir; me.chase = false;
+      mode = "walk"; mood = ""; place();
+      ex.hidden = true; say("home"); dropAll();
+      out = false; el.classList.add("on"); run();
+      return false;
+    }
+    function offscreen() {
+      const vt = barTop() + G.barH, vb = scrollY + innerHeight;
+      return P.f !== "bar" && (P.y <= vt + 2 || P.y - BODY >= vb - 2);
+    }
+
+    /* 스크롤: 멈췄다가, 화면 밖이면 가장자리 사다리로 들어온다 */
+    addEventListener("scroll", () => {
+      scrolling = true; clearTimeout(scrollT); scrollT = setTimeout(scrollEnd, 180);
+      if (out && !frozen) { frozen = true; stopE(); }
+    }, { passive: true });
+    function scrollEnd() {
+      scrolling = false; clearTimeout(dwellT);
+      if (mouse) dwellT = setTimeout(() => decide(true), out ? 300 : DWELL);
+      if (!out) return;
+      frozen = false; reattach();
+      if (offscreen()) return reenter();
+      if (pend && sI < steps.length) return goE();
+      if (busy() && (!cur || cur.t === "walk") && goal && !seqE && !fallE) { cur = null; replan(); }
+      goE();
+    }
+    function reattach() {
+      const bt = barTop();
+      for (const it of [...E.values()]) if (it.kind === "c" && Math.abs(it.bt - bt) >= 1) {
+        if (!(at && at.on === "con" && at.k === it.k)) { drop(it.k); continue; }
+        const on = { on: "con", k: it.k };
+        it.bt = NaN;
+        if (P.f === "bar") { it.els[1].classList.add("fb-gone"); steps = [{ t: "climb", f: "bar", x: it.x, y: G.Hy, on, land: { on: "H" } }]; }
+        else steps = [{ t: "climb", f: "doc", x: it.x, y: it.y + SINK, on, land: { on: "row", r: it.r } }];
+        sI = 0; cur = null; pend = goal;
+      }
+    }
+    function reenter() {
+      const T = target();
+      if (!T || T.on === "H") return homeAgain();
+      const w = G, vt = barTop() + w.barH, vb = scrollY + innerHeight, above = P.y <= vt + 2, edge = above ? vt : vb;
+      let best = null;
+      w.bands.forEach((b, i) => {
+        for (let r = 0; r + 1 < w.rows.length; r++) {
+          const y0 = w.rows[r].y, y1 = w.rows[r + 1].y;
+          if (!w.rows[r].J[i] || !w.rows[r + 1].J[i] || !(y0 < edge && y1 > edge)) continue;
+          const d = Math.abs(b.x - T.x) + Math.abs((above ? y1 : y0) - w.rows[T.r].y) / 2;
+          if (!best || d < best.d) best = { d, r, i, y: above ? vt : vb + BODY + 2 };
+        }
+      });
+      if (!best) return homeAgain();
+      dropAll(true); halt();
+      make(`l${best.r}_${best.i}`, { kind: "l", r: best.r, b: best.i }, above ? 1 : -1);
+      P = { f: "doc", x: w.bands[best.i].x, y: best.y }; at = { on: "lad", r: best.r, b: best.i, y: best.y };
+      cellE(F.climb[0]); putE(); say("enter");
+      goal = T; replan();
+    }
+
+    /* 배치가 바뀌면 서 있던 카드를 따라간다(없으면 떨어지거나 집으로) */
+    let layT = 0;
+    const soon = () => { dirty = true; clearTimeout(layT); layT = setTimeout(relayout, 120); };
+    function relayout() {
+      if (!out) return;
+      if (!enabled()) return homeAgain();
+      const was = { ...P }, wasY = docY(), row = was.f === "doc" && G && G.rows.find((w) => Math.abs(w.y - wasY) < 3);
+      const c = row && row.cs.find((c) => was.x >= c[0] - 12 && was.x <= c[1] + 12), k = c && (was.x - c[0]) / Math.max(1, c[1] - c[0]);
+      measure(); dropAll(); stopE(); halt();
+      if (was.f === "bar") { P = { f: "bar", x: clamp(was.x, G.sx0, G.hx1), y: G.Hy }; at = { on: "H", x: P.x }; putE(); return replan(); }
+      const kr = c && c[2].isConnected ? G.rows.findIndex((w) => w.cs.some((v) => v[2] === c[2])) : -1;
+      if (kr >= 0) {
+        const v = G.rows[kr].cs.find((v) => v[2] === c[2]), x = rowX(kr, v[0] + k * (v[1] - v[0]));
+        P = { f: "doc", x, y: G.rows[kr].y }; at = { on: "row", r: kr, x };
+        if (offscreen()) return homeAgain();
+        putE(); return replan();
+      }
+      const r = G.rows.findIndex((row) => row.y >= wasY - 2 && was.x >= row.L - 10 && was.x <= row.R + 10);
+      if (r < 0 || G.rows[r].y - BODY > scrollY + innerHeight || offscreen()) return homeAgain();
+      const x = rowX(r, was.x);
+      if (Math.abs(G.rows[r].y - wasY) < 1 && Math.abs(x - was.x) < 1) { at = { on: "row", r, x }; return replan(); }
+      fallE = { y: G.rows[r].y, x, v: 0, at: { on: "row", r, x } };
+      goE();
+    }
+    if (window.ResizeObserver) { const ro = new ResizeObserver(soon); ro.observe(grid); ro.observe(stage); ro.observe(chips); }
+    new MutationObserver(soon).observe(grid, { childList: true });
+    chips.addEventListener("scroll", () => { dirty = true; }, { passive: true });
+    addEventListener("resize", soon);
+    const offNow = () => { if (out && !enabled()) homeAgain(); };
+    fine.addEventListener("change", offNow); still.addEventListener("change", offNow);
+
+    /* 마우스: 0.5초 머물면 출발, 9초 가만히 있거나 창을 나가면 집으로 */
+    function idleCheck() {
+      clearTimeout(idleT);
+      if (!out) return;
+      const due = Math.max(movedAt + IDLE, arrived ? arrived + 4000 : 0);
+      idleT = setTimeout(() => { if (out) { if (busy() || !arrived || now() < movedAt + IDLE - 5) idleCheck(); else goHome(); } }, Math.max(200, due - now()));
+    }
+    document.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      clearTimeout(outT);
+      if (e.target.closest && e.target.closest(SKIP)) return;
+      if (mouse && Math.abs(e.clientX - mouse.x) + Math.abs(e.clientY - mouse.y) < 6) return;
+      mouse = { x: e.clientX, y: e.clientY }; movedAt = now();
+      clearTimeout(dwellT); dwellT = setTimeout(decide, now() < calmUntil ? CALM : DWELL);
+      idleCheck();
+    }, { passive: true });
+    document.addEventListener("mouseout", (e) => {
+      if (e.relatedTarget) return;
+      clearTimeout(dwellT); mouse = null;
+      outT = setTimeout(goHome, OUTT);
+    });
+
+    /* 한 번 누르면 "?", 두 번은 모험 끄기·켜기 */
+    let tapAt = 0;
+    function tap(onEx) {
+      const t = now(), back = { mode: "ask", loop: false, then: () => { mode = ""; settle(want()); } };
+      if (t - tapAt > 380) {
+        tapAt = t;
+        if (onEx && !busy()) { playE([...sec(ASK), [F.stand, 0.1]], blinkLater); goE(); }
+        return;
+      }
+      tapAt = 0; roamOn = !roamOn; tip();
+      try { localStorage.setItem(KEY, +roamOn); } catch (e) { }
+      if (!roamOn) { if (out) goHome(); else front([[F.breath, 8], [F.stand, 4]], back); }
+      else if (out) { playE([...sec([...WAVE, ...WAVE]), [F.stand, 0.1]], blinkLater); goE(); }
+      else front([...WAVE, ...WAVE], back);
+    }
+    ex.addEventListener("mousedown", (e) => e.preventDefault());
+    ex.addEventListener("click", () => tap(true));
+    el.addEventListener("click", () => tap(false));
+  }
 })();
