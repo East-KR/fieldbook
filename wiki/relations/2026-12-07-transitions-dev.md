@@ -1,0 +1,7 @@
+[[transitions-dev]] | exposes | [[mcp]] | valid_from=2026-12-07 | valid_to=open | [source: 2026-12-07-transitions-dev]
+[[transitions-dev]] | implements | [[agent-skills]] | valid_from=2026-12-07 | valid_to=open | [source: 2026-12-07-transitions-dev]
+[[transitions-dev]] | alternative-to | [[emilkowalski-skills]] | valid_from=2026-12-07 | valid_to=open | [source: 2026-12-07-transitions-dev]
+[[transitions-dev]] | complements | [[impeccable]] | valid_from=2026-12-07 | valid_to=open | [source: 2026-12-07-transitions-dev]
+[[pen-dev]] | integrates-with | [[transitions-dev]] | valid_from=2026-12-07 | valid_to=open | [source: 2026-12-07-transitions-dev]
+[[transitions-dev]] | integrates-with | [[claude-code]] | valid_from=2026-12-07 | valid_to=open | [source: 2026-12-07-transitions-dev]
+[[transitions-dev]] | integrates-with | [[codex]] | valid_from=2026-12-07 | valid_to=open | [source: 2026-12-07-transitions-dev]
