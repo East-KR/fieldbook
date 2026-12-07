@@ -1,0 +1,8 @@
+[[oss-tier-list]] | summarizes | [[deja-vu]] | valid_from=2026-12-08 | valid_to=open | [source: 2026-12-08-oss-tier-list]
+[[oss-tier-list]] | summarizes | [[qmd]] | valid_from=2026-12-08 | valid_to=open | [source: 2026-12-08-oss-tier-list]
+[[oss-tier-list]] | summarizes | [[playwright-test]] | valid_from=2026-12-08 | valid_to=open | [source: 2026-12-08-oss-tier-list]
+[[oss-tier-list]] | summarizes | [[storybook]] | valid_from=2026-12-08 | valid_to=open | [source: 2026-12-08-oss-tier-list]
+[[oss-tier-list]] | summarizes | [[karpathy-skills]] | valid_from=2026-12-08 | valid_to=open | [source: 2026-12-08-oss-tier-list]
+[[oss-tier-list]] | summarizes | [[orca]] | valid_from=2026-12-08 | valid_to=open | [source: 2026-12-08-oss-tier-list]
+[[oss-tier-list]] | summarizes | [[promptfoo]] | valid_from=2026-12-08 | valid_to=open | [source: 2026-12-08-oss-tier-list]
+[[oss-tier-list]] | summarizes | [[agentsview]] | valid_from=2026-12-08 | valid_to=open | [source: 2026-12-08-oss-tier-list]

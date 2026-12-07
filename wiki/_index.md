@@ -201,6 +201,7 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[source-maps]] — 배포물에 남은 소스맵(`sourcesContent`)이 원본 소스를 얼마나 드러내는지 rea로 잰 결과, 노출 점검의 한도, 원본 위치 매핑이다.
 - [[spec-driven-development]] — 코드 전에 설계를 문서로 쓰고 확인하는 방식을 Plannotator(훅으로 막음, 해 봄), Elephant-Goldfish Model(맥락 없는 리뷰어, 부분 실행), ThinkRail(스킬 문장과 SPEC.md 그래프, 문서로만), 2026-12-04의 Superpowers(`<HARD-GATE>`), addyosmani `/spec`("STOP YOUR TURN IMMEDIATELY"), mattpocock `/grill-me` → `/to-spec` → `/to-tickets`(셋 다 하위 세션 흉내로 해 봄)의 게이트 위치와 비용으로 비교한다.
 - [[vectorless-search]] — 벡터 없이 찾는 네 방식(에이전트 grep, BM25/FTS, 목차 트리, 그래프)과 벡터·하이브리드를 문서 526개·질문 12개로 1회 비교한 개념 노드. 상위 3개 적중 rg 7, FTS5 6~7, bge-m3 9, RRF 10, 에이전트 검색 5/5와 토큰 비용(partly-tried).
+- [[oss-tier-list]] — Fieldbook 전체 116편(오픈소스 112종)을 용도별 1:1 분류해 4종+ 11대 카테고리(101종)의 S(14)·A(41)·B(32)·C(14) 티어 순위와 2026-12-08 GitHub API 실측 미소개 강자·대안 42종, 6대 보안 함정, 상황별 추천 스택, 다음 리뷰 TOP 12 로드맵을 정리한 종합 지도.
 
 ## 원문 글
 
