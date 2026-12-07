@@ -1,0 +1,5 @@
+- `starter-godot` 및 `starter-unity` 엔진 템플릿의 실제 WebGL 익스포트 빌드와 `ga verify` 연동 결과 — 로컬에 Unity 미설치 및 범위 밖이라 미확인. Godot 4.7.2·Unity 6 LTS WebGL 모듈로 템플릿을 빌드한 뒤 `ga verify`로 확인 필요. [source: 2026-12-07-game-anything]
+- `ga mod build`로 생성한 결정론적 ZIP을 Minecraft(NeoForge+Create)·Cities: Skylines 등 실제 PC 게임 클라이언트에 설치해 플레이한 뒤 `ga mod verify` 통과 여부 — 대상 상용 PC 게임 미보유로 미확인. 보유 PC 게임에서 실제 챌린지를 완주해 실행 기록을 첨부해야 확인 가능. [source: 2026-12-07-game-anything]
+- `ga arena --policies llm+provider`를 통한 Codex·Claude 실시간 LLM 대전 성능 및 토큰 비용 — API 호출 비용 및 시간 범위 밖이라 미확인. 프로바이더 설정 JSON으로 held-out 시드 대전을 실행해 측정 필요. [source: 2026-12-07-game-anything]
+- `ga verify --only anim`이 `games/sorter`에서 180초 이상 지연된 근본 원인 및 다른 런치 게임 15종에서의 통과율 — 시간 제약으로 180초 시점에 중단해 미확인. `harness/cli/lib/`의 `anim` 스위트 타임아웃·프레임 캡처 조건을 디버깅하고 16종 전체를 돌려야 확인 가능. [source: 2026-12-07-game-anything]
+- `agx.cool` 온라인 GameHub PR 제출·심사 절차, 라이브 아레나 리더보드, 및 Windows WSL 환경에서의 `scripts/install.sh` 실제 설치 동작 — 원격 플랫폼·Windows 호스트 부재로 미확인. WSL2 배포판과 실제 GitHub PR 워크플로에서 검증 필요. [source: 2026-12-07-game-anything]

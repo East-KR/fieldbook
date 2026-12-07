@@ -1,0 +1,7 @@
+[[game-anything]] | implements | [[agent-skills]] | valid_from=2026-12-07 | valid_to=open | [source: 2026-12-07-game-anything]
+[[game-anything]] | integrates-with | [[claude-code]] | valid_from=2026-12-07 | valid_to=open | [source: 2026-12-07-game-anything]
+[[game-anything]] | integrates-with | [[codex]] | valid_from=2026-12-07 | valid_to=open | [source: 2026-12-07-game-anything]
+[[game-anything]] | integrates-with | [[playwright]] | valid_from=2026-12-07 | valid_to=open | [source: 2026-12-07-game-anything]
+[[game-anything]] | integrates-with | [[gymnasium]] | valid_from=2026-12-07 | valid_to=open | [source: 2026-12-07-game-anything]
+[[game-anything]] | alternative-to | [[rosebud-ai]] | valid_from=2026-12-07 | valid_to=open | [source: 2026-12-07-game-anything]
+[[game-anything]] | complements | [[pixelcore]] | valid_from=2026-12-07 | valid_to=open | [source: 2026-12-07-game-anything]
