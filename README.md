@@ -86,6 +86,7 @@ python3 tools/wiki.py check                      # 형식 검사
 ## 글 하나를 더할 때
 
 1. 분석하고 `site/<YYYY-MM-DD>-<이름>.html`에 글을 써요 (`tools/template.html`, 캡처는 `tools/capture.py`, 이미지 넣기는 `tools/embed.py`).
+   - 제목 아래 부제(`p.sub`)와 요약 맨 위 한 줄(`p.fs-one`, `summaries/<글>.json`의 `oneliner`)에는 그 도구(또는 글의 주제)가 무엇이고 무엇을 하는지만 1~2문장으로 적어요. 버전·커밋·스타 수·라이선스·실행 환경·테스트 개수·검증 항목 나열은 byline과 본문에 두고요. `tools/summary.py`의 `check`·`render`가 어긋난 곳을 `?`로 알려 줘요.
 2. `uv run --with markdownify python -I tools/html2md.py site/<글>.html` 로 `wiki/sources/`에 원문을 만들어요.
 3. 원문에서 위키 노드를 뽑고(`wiki/_schema.md` 규칙), 정리 담당이 공유 노드·`_index.md`·`cautions.md`를 갱신해요.
 4. `python3 -I tools/build_index.py` (사이트 목록), `python3 -I tools/build_llms.py` (llms.txt), `python3 tools/wiki.py check`.

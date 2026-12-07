@@ -1,6 +1,6 @@
 ---
 name: 2026-12-06-json-render
-description: "원문 글: json-render, JSON 스펙으로 안전하게 그리는 Generative UI. Vercel Labs의 오픈소스 vercel-labs/json-render(v0.23.2, commit edab026, Apache-2.0, ★ 19,977)를 소스 끝까지 해부하고, Apple M4 Pro에서 31개 패키지 빌드·1,582개 테스트·3개 라이브 웹 앱(no-ai·4대 프레임워크 동시 실행·devtools 로컬 모의 스트림)과 가드레일·YAML 포맷을 실측한 뒤, Google A2UI·CopilotKit(AG-UI)·Thesys OpenUI·assistant-ui·Tambo·MCP Apps와 정면 비교했어요."
+description: "원문 글: json-render, JSON 스펙으로 안전하게 그리는 Generative UI. LLM이 미리 등록해 둔 컴포넌트 카탈로그 안에서만 JSON 스펙으로 화면을 그리게 하는 Vercel Labs의 Generative UI 프레임워크예요."
 metadata:
   type: "article"
   title: "json-render, JSON 스펙으로 안전하게 그리는 Generative UI"
@@ -14,11 +14,11 @@ metadata:
 
 # json-render, JSON 스펙으로 안전하게 그리는 Generative UI
 
-Vercel Labs의 오픈소스 vercel-labs/json-render(v0.23.2, commit edab026, Apache-2.0, ★ 19,977)를 소스 끝까지 해부하고, Apple M4 Pro에서 31개 패키지 빌드·1,582개 테스트·3개 라이브 웹 앱(no-ai·4대 프레임워크 동시 실행·devtools 로컬 모의 스트림)과 가드레일·YAML 포맷을 실측한 뒤, Google A2UI·CopilotKit(AG-UI)·Thesys OpenUI·assistant-ui·Tambo·MCP Apps와 정면 비교했어요.
+LLM이 미리 등록해 둔 컴포넌트 카탈로그 안에서만 JSON 스펙으로 화면을 그리게 하는 Vercel Labs의 Generative UI 프레임워크예요.
 
 ## 요약
 
-Vercel Labs의 오픈소스 `vercel-labs/json-render`(v0.23.2, commit edab026, Apache-2.0, ★ 19,977)를 소스 끝까지 해부하고, Apple M4 Pro에서 31패키지 빌드·1,582테스트·3개 라이브 앱(`no-ai`, 4대 프레임워크 동시 실행·상태 동기화, `devtools` 점진 스트리밍·인스펙터)과 프로덕션 방어 패턴(카탈로그 분할 -84.2%·프로토타입 방어·MCP CSP 강화)을 실측한 뒤 6종 대안과 비교했어요.
+json-render는 LLM이 HTML·JSX 코드 대신 JSONL 패치나 YAML 스펙을 스트리밍하게 해요. 같은 스펙을 React·Vue·Svelte·Solid부터 React Native, PDF, 이메일까지 여러 렌더러가 그려요.
 
 **판정: 목적에 맞으면 바로 써 볼 만해요** Vercel AI SDK 기반 웹 앱이나 멀티 타깃(웹+이메일+PDF+TUI+MCP Apps)에서 사내 디자인 시스템을 깨지 않고 안전한 동적 UI를 스트리밍할 때 가장 실용적이에요. 원격 에이전트 표준(A2A)은 Google A2UI, LangGraph 코파일럿은 CopilotKit+AG-UI, 고정 도구 카드 채팅은 assistant-ui가 더 맞아요.
 

@@ -1,6 +1,6 @@
 ---
 name: 2026-12-07-game-anything
-description: "원문 글: Game-Anything, 플레이하며 배우는 5계층 게임·RL 하네스. HKUDS의 오픈소스 게임·강화학습 하네스 Game-Anything(v0.1.1 · MIT · ★1,632)을 Apple M4 Pro에서 직접 설치·검증하고, 이 하네스로 직접 제작해 ga verify 21개 스위트를 통과시킨 메타 HTML5 게임 하네스 출하 작전(Harness Dispatch)을 전체 화면(#full)에 탑재했어요. 게임 안에서 5계층·9단계·6대 검증·Agent API를 직접 플레이하고, 인게임 도감 · 실측 리포트 패널에서 14장 실측 자료와 메이저 대안 6종 비교를 함께 확인할 수 있어요."
+description: "원문 글: Game-Anything, 플레이하며 배우는 5계층 게임·RL 하네스. 코딩 에이전트로 학습용 게임과 강화학습 환경을 함께 만드는 HKUDS의 오픈소스 게임 제작·RL 하네스예요."
 metadata:
   type: "article"
   title: "Game-Anything, 플레이하며 배우는 5계층 게임·RL 하네스"
@@ -14,7 +14,7 @@ metadata:
 
 # Game-Anything, 플레이하며 배우는 5계층 게임·RL 하네스
 
-HKUDS의 오픈소스 게임·강화학습 하네스 Game-Anything(v0.1.1 · MIT · ★1,632)을 Apple M4 Pro에서 직접 설치·검증하고, 이 하네스로 직접 제작해 ga verify 21개 스위트를 통과시킨 메타 HTML5 게임 하네스 출하 작전(Harness Dispatch)을 전체 화면(#full)에 탑재했어요. 게임 안에서 5계층·9단계·6대 검증·Agent API를 직접 플레이하고, 인게임 도감 · 실측 리포트 패널에서 14장 실측 자료와 메이저 대안 6종 비교를 함께 확인할 수 있어요.
+코딩 에이전트로 학습용 게임과 강화학습 환경을 함께 만드는 HKUDS의 오픈소스 게임 제작·RL 하네스예요.
 
 ## 요약
 
@@ -30,7 +30,7 @@ HKUDS의 오픈소스 게임·강화학습 하네스 Game-Anything(v0.1.1 · MIT
 - **직접 제작해 검증한 메타 게임 '하네스 출하 작전':** `#full`에 탑재된 192 KB HTML5 게임을 직접 만들고 `ga verify`를 돌려 `feel` p95 **17.7 ms**·`notext` 44/44·`groundTruth`(오개념 0~6% vs 정상 100%)·`mastery` **0%→100%** 등 21개 스위트를 통과시켰어요.
 - **현실적 한계와 대안 비교:** 13종 스타일 팩이 모두 `preview`이고 `ga trust` 정책 서브프로세스 권한 경계가 있지만, 교육 시뮬레이션+자동 규칙 검증+RL 훈련을 한 번에 묶는 영역에선 대안 6종 중 독보적이에요.
 
-HKUDS가 공개한 오픈소스 게임 제작·RL 훈련 하네스 `Game-Anything`(v0.1.1 · MIT · ★1,632)을 Apple M4 Pro에서 직접 클론·실행하고, 이 하네스 자체를 플레이하며 배우는 메타 게임 `하네스 출하 작전(Harness Dispatch)`을 직접 만들어 `ga verify` 24개 스위트와 헤드리스 `ga arena`·Python Q-Learning까지 실측한 뒤 메이저 대안 5대 진영(6종)과 비교했어요.
+Game-Anything은 퀴즈를 붙이는 대신 게임 규칙 자체에 지식을 심어요. 순수 `rules.js` 하나에서 사람이 하는 브라우저 게임과 헤드리스 RL 환경을 동시에 뽑고, `ga verify`로 결과를 검증해요.
 
 **판정: 학습용 인터랙티브 게임과 RL 환경을 한 번에 만들고 검증하려면 강력해요** 단일 순수 `rules.js` 커널로 브라우저 게임과 헤드리스 Gymnasium·PettingZoo 환경을 동시에 구동하고, `feel`·`ux`·`notext`·`dominance`·`groundTruth`·`mastery` 6대 자동 검증으로 '편법 승리'와 '규칙 이탈'을 수치로 잡아내는 설계가 독보적이에요. 다만 13종 스타일 팩이 전부 `preview` 단계이고, 641 MB 저장소·293 MB Chromium 캐시와 `anim` 180초+ 지연, `ga trust` 정책 서브프로세스 권한 경계는 알고 도입해야 해요.
 

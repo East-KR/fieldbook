@@ -10,7 +10,9 @@ work/<이름>/summary.json을 HTML로 바꿔 site/<글>.html의 byline 바로 �
   python3 -I tools/summary.py text work/<이름>/summary.json      # 요약을 평문으로(말투 점검용)
 
 summary.json 필드 (글자는 평문, `백틱`은 코드로 바뀜):
-  oneliner   (필수) 이 도구가 무엇이고 써 보니 어땠는지 한두 문장
+  oneliner   (필수) 이 도구(또는 글의 주제)가 무엇이고 무엇을 하는지 1~2문장, 60~120자 안팎. 글 맨 위 부제(p.sub)와 같은 핵심을 담는다.
+             버전·커밋·스타 수·라이선스·실행 환경(Apple M4 Pro 등)·테스트 개수·검증 항목 나열은 넣지 않는다(byline, verdict, story에 적는다).
+             render·check가 이런 낱말이나 긴 문장을 보면 "? "로 알려 준다(막지는 않는다).
   verdict    (필수) {"kind": "try|cond|watch|skip", "label": "써 볼 만해요", "text": "왜 그런지 한두 문장"}
   facts      (쓰지 않음: 요약에 그리지 않는다)
   flow       {"title"?, "kind": "line|stack", "steps": [{"t": "제목", "d": "설명"}]} 3~5단계
@@ -254,6 +256,30 @@ def validate(d: dict, page: str) -> list[str]:
     return errs
 
 
+LEAD_NOISE = [
+    (r"\bcommit\b|커밋\s*[0-9a-f]{7}", "커밋"),
+    (r"★|스타\s*[\d,]+|별\s*[\d,.만천 ]+개", "스타 수"),
+    (r"\bv\d+\.\d+", "버전"),
+    (r"Apache-2\.0|\bMIT\b|GPL|BSD", "라이선스"),
+    (r"Apple M\d|Apple Silicon", "실행 환경"),
+    (r"\d[\d,]*\s*(?:개|건)?\s*(?:단위\s*)?테스트", "테스트 개수"),
+]
+
+
+def lead_warnings(d: dict, page: str) -> list[str]:
+    """글 맨 위 부제(p.sub)와 한 줄 요약(oneliner)은 '무엇인지'만 짧게 말한다. 검증 나열이 섞였는지 알려 준다."""
+    m = re.search(r'<p class="sub">(.*?)</p>', page, re.S)
+    sub = html.unescape(re.sub(r"<[^>]+>", "", m.group(1))) if m else ""
+    out = []
+    for name, s, limit in (("부제(p.sub)", sub, 160), ("oneliner", d.get("oneliner") or "", 200)):
+        hits = [label for pat, label in LEAD_NOISE if re.search(pat, s)]
+        if hits:
+            out.append(f"{name}에 {'·'.join(hits)}: 이 자리에는 도구가 무엇이고 무엇을 하는지만 적는다")
+        if len(s) > limit:
+            out.append(f"{name}가 길다({len(s)}자). 1~2문장, 60~120자 안팎으로 줄인다")
+    return out
+
+
 def apply(page: str, sec: str, bar: str = "") -> str:
     if HEAD_CSS not in page:
         page = page.replace("</head>", f"{HEAD_CSS}\n{HEAD_JS}\n</head>", 1)
@@ -328,6 +354,8 @@ def main(argv):
     if errs:
         print("! " + "\n! ".join(errs))
         return 1
+    for w in lead_warnings(d, page):
+        print("? " + w)
     if cmd == "check":
         print("ok")
         return 0

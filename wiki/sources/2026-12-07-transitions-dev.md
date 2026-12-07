@@ -1,6 +1,6 @@
 ---
 name: 2026-12-07-transitions-dev
-description: "원문 글: Transitions.dev, CSS 모션 토큰·에이전트 스킬·스캐너·라이브 Refine을 한 묶음으로. 단순한 복붙 CSS 갤러리인 줄 알고 열어 본 Jakubantalik/transitions.dev를 Apple M4 Pro에서 직접 클론·실행·프로브 실측하고 메이저 웹 모션 대안 6종과 비교해 봤어요."
+description: "원문 글: Transitions.dev, CSS 모션 토큰·에이전트 스킬·스캐너·라이브 Refine을 한 묶음으로. 복붙해 쓰는 CSS 모션 레시피에 에이전트 스킬, CLI, 모션 스캐너, 라이브 조정 패널을 묶은 웹 모션 도구 모음이에요."
 metadata:
   type: "article"
   title: "Transitions.dev, CSS 모션 토큰·에이전트 스킬·스캐너·라이브 Refine을 한 묶음으로"
@@ -14,11 +14,11 @@ metadata:
 
 # Transitions.dev, CSS 모션 토큰·에이전트 스킬·스캐너·라이브 Refine을 한 묶음으로
 
-단순한 복붙 CSS 갤러리인 줄 알고 열어 본 Jakubantalik/transitions.dev를 Apple M4 Pro에서 직접 클론·실행·프로브 실측하고 메이저 웹 모션 대안 6종과 비교해 봤어요.
+복붙해 쓰는 CSS 모션 레시피에 에이전트 스킬, CLI, 모션 스캐너, 라이브 조정 패널을 묶은 웹 모션 도구 모음이에요.
 
 ## 요약
 
-바닐라 `index.html`(793 KB) 하나에서 CSS 모션 토큰·3종 에이전트 스킬·60fps 무의존 UI 생성 엔진·CLI·정적 스캐너·원격 MCP·라이브 Refine 타임라인까지 뻗어 나가는 `Jakubantalik/transitions.dev`(★6,733 · commit `0216a76`)를 Apple M4 Pro에서 직접 설치·실행·통합 프로브 실측하고 메이저 대안 6종과 비교했어요.
+transitions.dev는 바닐라 `index.html` 하나를 원천으로 CSS 모션 토큰과 레시피를 내놓아요. 에이전트 스킬과 CLI가 이를 프로젝트에 넣고, 스캐너가 모션을 채점하고, Refine 패널로 브라우저에서 바로 다듬어요.
 
 **판정: CSS 모션 토큰과 정적 CI 스캔은 훌륭하지만 보안·설정 경계를 꼭 챙겨야 해요** 공개 npm 패키지 4종 모두 런타임 의존성이 0개이고 무료 레시피 35종은 100% `prefers-reduced-motion` 가드를 품었으며, 정적 스캐너는 예제 앱 점수를 42→100점으로 정확히 판정했어요. 반면 일반 `scan`이 묻지 않고 `~/.claude/skills`·`~/.codex/AGENTS.md`를 쓰고, `transitions-refine` 릴레이는 `0.0.0.0:7331`·`CORS: *`로 열린 채 전권 에이전트를 자동 연결하며, 레시피·스킬은 비경쟁 커스텀 라이선스예요.
 

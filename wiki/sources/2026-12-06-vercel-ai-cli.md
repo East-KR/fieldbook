@@ -1,6 +1,6 @@
 ---
 name: 2026-12-06-vercel-ai-cli
-description: "원문 글: vercel-labs/ai-cli, 멀티모달 생성·타입드 결정·MCP를 묶은 터미널 AI CLI. Vercel Labs가 만든 공식 터미널 도구 ai-cli(v0.9.2, commit fcdf85b)를 소스 코드 끝까지 해부하고, Apple M4 Pro에서 직접 빌드·격리 설치·실시간 공개 카탈로그(482모델) 조회·로컬 Mock Gateway 페이로드 추적까지 돌려 봤어요. llm·mods·aichat·claude -p·codex exec와 어디서 갈라지는지도 정리했어요."
+description: "원문 글: vercel-labs/ai-cli, 멀티모달 생성·타입드 결정·MCP를 묶은 터미널 AI CLI. 텍스트·이미지·영상·음성 생성과 타입드 판단을 터미널 명령으로 부르는 Vercel Labs의 멀티모달 AI CLI예요."
 metadata:
   type: "article"
   title: "vercel-labs/ai-cli, 멀티모달 생성·타입드 결정·MCP를 묶은 터미널 AI CLI"
@@ -14,11 +14,11 @@ metadata:
 
 # vercel-labs/ai-cli, 멀티모달 생성·타입드 결정·MCP를 묶은 터미널 AI CLI
 
-Vercel Labs가 만든 공식 터미널 도구 ai-cli(v0.9.2, commit fcdf85b)를 소스 코드 끝까지 해부하고, Apple M4 Pro에서 직접 빌드·격리 설치·실시간 공개 카탈로그(482모델) 조회·로컬 Mock Gateway 페이로드 추적까지 돌려 봤어요. llm·mods·aichat·claude -p·codex exec와 어디서 갈라지는지도 정리했어요.
+텍스트·이미지·영상·음성 생성과 타입드 판단을 터미널 명령으로 부르는 Vercel Labs의 멀티모달 AI CLI예요.
 
 ## 요약
 
-Vercel Labs의 멀티모달 터미널 도구 `vercel-labs/ai-cli`(v0.9.2, commit fcdf85b)를 소스부터 해부하고, Apple M4 Pro에서 직접 빌드·격리 설치(44 MB, 61 ms 기동)·라이브 공개 카탈로그(482모델) 조회·로컬 Mock Gateway 페이로드 추적까지 검증했어요. 이미지→영상 Unix 파이핑, `ai decide` 확률 평가, 키 탈취를 막는 2026-07-28 MCP 서버는 탄탄하지만, Vercel AI Gateway 전용 종속과 `text`·`audio`의 `baseURL` 무시·비스트리밍 비대칭도 분명히 확인했어요.
+ai-cli는 대화형 챗봇이 아니라 셸 파이프라인과 코딩 에이전트가 부르는 도구예요. Vercel AI Gateway로 생성한 결과를 파일·JSON·종료 코드로 돌려주고, `ai decide` 판단과 내장 MCP 서버(`ai mcp`)도 제공해요.
 
 **판정: 목적에 따라 나눠 써요** Vercel AI Gateway 계정으로 이미지·영상·음성 파이프라인이나 `ai decide` 확률 분기를 셸·CI에 얹거나, Claude Code·Codex 같은 코딩 에이전트에 `ai mcp`로 미디어 생성 도구를 한 번에 붙일 때 강력해요. 반대로 Ollama 로컬 모델, BYOK 직접 API 키, 텍스트 스트리밍·대화 이력이 필요하면 `llm`·`mods`·`aichat`이 맞아요.
 

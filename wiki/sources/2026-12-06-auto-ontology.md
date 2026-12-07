@@ -1,6 +1,6 @@
 ---
 name: 2026-12-06-auto-ontology
-description: "원문 글: NVIDIA/auto-ontology, DB에서 온톨로지를 뽑고 검증 SQL로 답하다. NVIDIA의 오픈소스 auto-ontology(v1.4.0, commit 5d5a7cb0, Apache-2.0)를 소스 끝까지 해부하고, Apple M4 Pro에서 5-서비스 전체 스택(Postgres 17+pgvector·FastAPI 백엔드·인제스천·Next.js 16 웹 UI·FastMCP 서버)을 직접 띄워 PostgreSQL·SQLite 3개 DB로 시맨틱 컴파일, 결정적 SQL 가드레일, Apache Ossie YAML 내보내기까지 실증했어요."
+description: "원문 글: NVIDIA/auto-ontology, DB에서 온톨로지를 뽑고 검증 SQL로 답하다. 정형 DB에서 비즈니스 용어·조인·지표를 자동으로 뽑아 Text-to-SQL의 근거로 쓰는 NVIDIA의 오픈소스 시맨틱 레이어 플랫폼이에요."
 metadata:
   type: "article"
   title: "NVIDIA/auto-ontology, DB에서 온톨로지를 뽑고 검증 SQL로 답하다"
@@ -14,11 +14,11 @@ metadata:
 
 # NVIDIA/auto-ontology, DB에서 온톨로지를 뽑고 검증 SQL로 답하다
 
-NVIDIA의 오픈소스 auto-ontology(v1.4.0, commit 5d5a7cb0, Apache-2.0)를 소스 끝까지 해부하고, Apple M4 Pro에서 5-서비스 전체 스택(Postgres 17+pgvector·FastAPI 백엔드·인제스천·Next.js 16 웹 UI·FastMCP 서버)을 직접 띄워 PostgreSQL·SQLite 3개 DB로 시맨틱 컴파일, 결정적 SQL 가드레일, Apache Ossie YAML 내보내기까지 실증했어요.
+정형 DB에서 비즈니스 용어·조인·지표를 자동으로 뽑아 Text-to-SQL의 근거로 쓰는 NVIDIA의 오픈소스 시맨틱 레이어 플랫폼이에요.
 
 ## 요약
 
-NVIDIA의 오픈소스 `NVIDIA/auto-ontology`(v1.4.0, commit 5d5a7cb0, Apache-2.0, ★ 19,423)를 소스 끝까지 해부하고, Apple M4 Pro에서 5-서비스 전체 스택(Postgres 17+pgvector·FastAPI·인제스천·Next.js 16·FastMCP)을 띄워 PostgreSQL·SQLite 3개 DB의 시맨틱 컴파일, 결정적 SQL 가드레일, Apache Ossie YAML 내보내기까지 검증했어요. 문서에서 OWL/RDF를 뽑는 도구가 아니라 정형 DB Text-to-SQL 거버넌스에 특화된 플랫폼이에요.
+auto-ontology는 DB의 스키마·샘플값·쿼리 이력으로 온톨로지 초안을 만들고, 사람이 인증하면 Text-to-SQL·MCP·Apache Ossie YAML로 서빙해요. 문서에서 OWL/RDF를 뽑는 도구는 아니에요.
 
 **판정: 목적에 따라 나눠 써요** 문서화가 끊긴 멀티 DW(11종 DB)에서 온톨로지 초안을 뽑고, 전문가가 웹 UI에서 인증한 뒤 OAuth 기반 읽기 전용 MCP와 검증된 Text-to-SQL로 에이전트를 붙일 때 강력해요. 반대로 PDF·위키 RAG, 대화 메모리, 소규모 단일 DB에는 `LightRAG`·`Graphiti`나 직접 SQL이 훨씬 가벼워요.
 
