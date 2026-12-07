@@ -170,6 +170,14 @@ mark{background:#ffdfe6;color:inherit;border-radius:3px;padding:0 2px}
 .by{margin:auto 0 0;font-size:13.5px;color:var(--mute)}
 .empty{padding:90px 0 120px;text-align:center;color:var(--sub)}
 .empty button{font:inherit;font-weight:600;margin-top:14px;padding:9px 18px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}
+/* 검색줄 오른쪽의 작은 탐험가(assets/mascot.js, 그림은 pixelcore로 만든 assets/mascot.png): 자리는 처음부터 잡혀 있고,
+   검색창이 먼저 넓어진 뒤 남는 자리만 쓴다. 좁으면 숨긴다 */
+.fb-mascot{position:relative;flex:1 1 0;align-self:stretch;container-type:inline-size;pointer-events:none}
+.fb-mascot i{position:absolute;left:0;bottom:-4px;width:40px;height:60px;background:url(assets/mascot.png) 0 0/480px 240px no-repeat;image-rendering:pixelated;opacity:0;pointer-events:none;cursor:pointer}
+.fb-mascot i.on{opacity:1;pointer-events:auto}
+@container (max-width:110px){.fb-mascot i{display:none}}
+@media(min-width:701px){.search{flex-grow:999}}
+@media(max-width:700px){.fb-mascot{display:none}}
 @media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.wrap{padding:0 20px}header{padding-top:36px;padding-bottom:22px}.grid{grid-template-columns:minmax(0,1fr);gap:40px;padding-top:32px}.bar{position:static}.bar .wrap{gap:6px;padding-top:14px}.row{flex-wrap:wrap;gap:12px}.search{flex:1 1 100%;max-width:none}.tools{margin-left:0;width:100%;justify-content:space-between;gap:10px}.tagpill{order:-1}.count{margin-left:auto}.tabs{gap:22px;margin:0 -20px}.tab:first-child{margin-left:20px}.tab:last-child{margin-right:20px}.tab{font-size:14.5px}}
 </style>
@@ -190,6 +198,7 @@ mark{background:#ffdfe6;color:inherit;border-radius:3px;padding:0 2px}
       <input id="q" type="search" placeholder="제목, 본문, 태그로 검색" autocomplete="off" aria-label="글 검색">
       <button class="clear" id="clear" type="button" aria-label="검색어 지우기" hidden>×</button>
     </div>
+    <div class="fb-mascot" aria-hidden="true"><i id="mascot"></i></div>
     <div class="tools" id="tools" hidden>
       <button type="button" class="tagpill" id="tagpill" hidden></button>
       <div class="count" id="count" aria-live="polite"></div>
@@ -209,6 +218,7 @@ mark{background:#ffdfe6;color:inherit;border-radius:3px;padding:0 2px}
 <script src="assets/request.js" defer></script>
 <script src="assets/ask.js" defer></script>
 <script src="assets/finder.js" defer></script>
+<script src="assets/mascot.js" defer></script>
 <script id="posts" type="application/json">__DATA__</script>
 <script id="cats" type="application/json">__CATS__</script>
 <script>
