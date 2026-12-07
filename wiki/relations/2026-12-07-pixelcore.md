@@ -1,0 +1,8 @@
+[[pixelcore]] | made-by | xikhar (`xikhar/pixelcore`, 0.2.0, commit `d6ed15e`, MIT) | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-07-pixelcore]
+[[pixelcore]] | implements | [[agent-skills]] (SKILL.md + references/ + assets/ + scripts/, `npx skills add xikhar/pixelcore`) | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-07-pixelcore]
+[[pixelcore]] | renders-with | 자체 WebGL2 + Web Audio 엔진 (`assets/engine/pixelcore.js`, ES 모듈 146개, 의존성 0) | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-07-pixelcore]
+[[pixelcore]] | depends-on | Node.js 22+ (내장 WebSocket), Chrome/Chromium(헤드리스), ffmpeg(선택, MP4·GIF) | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-07-pixelcore]
+[[pixelcore]] | integrates-with | [[skills-cli]] (`npx skills add xikhar/pixelcore`, `-g`, `-a claude-code`) | valid_from=2026-12-04 | valid_to=open | [source: 2026-12-07-pixelcore]
+[[pixelcore]] | alternative-to | Aseprite MCP 서버(`diivi/aseprite-mcp`, `willibrandon/pixel-mcp`): 편집기 조작으로 스프라이트 에셋을 만드는 방식 (문서 기준 비교) | valid_from=2026-12-07 | valid_to=open | [source: 2026-12-07-pixelcore]
+[[pixelcore]] | alternative-to | PixelLab MCP(호스팅 이미지 모델, 키 필요): 픽셀 아트 캐릭터·애니메이션 생성 (문서 기준 비교) | valid_from=2026-12-07 | valid_to=open | [source: 2026-12-07-pixelcore]
+[[pixelcore]] | alternative-to | `PlayableIntelligence/game-creator`(Phaser 2D·Three.js 3D용 Claude 플러그인): 게임 엔진 사용법 중심, 그림은 에셋 (문서 기준 비교) | valid_from=2026-12-07 | valid_to=open | [source: 2026-12-07-pixelcore]

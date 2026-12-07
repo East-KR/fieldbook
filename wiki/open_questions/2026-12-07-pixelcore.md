@@ -1,0 +1,6 @@
+`npx skills add xikhar/pixelcore`가 실제로 어느 경로에 무엇을 쓰는지: 에이전트 설정을 바꾸지 않으려고 실행하지 않고 수동 복사로 대신함. 확인하려면 빈 가짜 HOME에서 `npx skills add`를 돌려 생긴 파일을 비교한다. [source: 2026-12-07-pixelcore]
+결과물 종류 중 still, film, ui는 돌리지 않음(game, loop, character 첫 페이지, refkit 그림 계획만 함). 확인하려면 `new-project --kind ui`·`--kind film`으로 같은 예산 흐름을 돌린다. [source: 2026-12-07-pixelcore]
+같은 요청을 스킬 있음/없음으로 여러 번(다른 에이전트·다른 모델 포함) 돌렸을 때의 차이: 이번 기준선은 스킬을 읽은 뒤 같은 에이전트가 한 번 쓴 것이라 오염된 대조군이다. 확인하려면 스킬을 모르는 새 세션에서 같은 요청을 여러 번 돌린다. [source: 2026-12-07-pixelcore]
+README 기본 예산(루프·게임 90분)을 다 썼을 때 열린 검사 항목이 얼마나 더 닫히는지: 이번엔 60분·40분 예산으로 한 판씩만 함. [source: 2026-12-07-pixelcore]
+Aseprite MCP·PixelLab MCP·game-creator와의 같은 과제 비교: 직접 실행하지 않았다(Aseprite 설치, PixelLab 키 필요). [source: 2026-12-07-pixelcore]
+소리(`assets/engine/audio`, `record.mjs` WAV): 요청에 소리가 없어 돌리지 않음. [source: 2026-12-07-pixelcore]

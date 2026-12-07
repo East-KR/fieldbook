@@ -29,7 +29,7 @@ description: Fieldbook 위키. 목표별 추천 페이지(guides) 13개와 도�
 4. 검색(셸이 있으면 `~/Desktop/Dev/OSS`에서)
    - `python3 tools/wiki.py search "<terms>"`: 노드와 사실 줄을 `path:line`으로 찾는다. 한국어·영어 모두 된다.
    - `python3 tools/wiki.py show <slug>`: 노드의 Current picture. `--section "How to run"`이나 `--all`도 된다.
-   - `list`(`--goal <goal>`·`--risk high`로 판정 칸 거르기), `goals`, `guide <goal>`, `links <slug>`로 노드 목록, 목표 페이지, 역링크를 본다. 원문 글 한 줄 목록과 원문별 relations·metrics·open_questions 목록은 `_index-by-source.md`.
+   - `list`(`--goal <goal>`·`--risk high`로 판정 칸 거르기), `goals`, `guide <goal>`, `links <slug>`로 노드 목록, 목표 페이지, 역링크를 본다. 원문 글 한 줄 목록과 원문별 relations·metrics·open_questions 목록은 `_index-by-source.md`(2026-12-04 이후 글)와, 100KB 한도로 나눈 `_index-by-source-2.md`(2026-12-01~02 글). 더 나뉘면 `_index-by-source-3.md`처럼 번호가 붙고, 검색은 모두 읽는다.
 
 5. 주의
    - 위키는 도구보다 늦다. 버전, 기본값, 플래그처럼 결정에 쓰는 사실은 as-of 날짜를 보고 도구의 현재 문서나 실행으로 다시 확인한다.

@@ -1,57 +1,16 @@
 ---
 name: _index-by-source
-description: 원문(글)마다 relations·metrics·open_questions 파일이 무엇을 담는지 한 줄씩 적은 목록. 어떤 글에서 나온 관계·잰 숫자·확인 못 한 것을 찾을 때 읽는다. 2026-12-04에 _index.md가 100KB 한도에 닿아 그 절을 이 파일로 옮겼다. 같은 날 RAG·문서 검색 묶음 때 원문 글 한 줄 목록(`### 원문 글`, 글마다 무엇을 한 글인지와 읽는 시간)도 같은 이유로 이 파일로 옮겼다.
+description: 원문(글)마다 relations·metrics·open_questions 파일이 무엇을 담는지 한 줄씩 적은 목록. 어떤 글에서 나온 관계·잰 숫자·확인 못 한 것을 찾을 때 읽는다. 2026-12-04에 _index.md가 100KB 한도에 닿아 그 절을 이 파일로 옮겼다. 같은 날 RAG·문서 검색 묶음 때 원문 글 한 줄 목록(`### 원문 글`, 글마다 무엇을 한 글인지와 읽는 시간)도 같은 이유로 이 파일로 옮겼다. 2026-12-07에 이 파일도 100KB 한도에 닿아 2026-12-01~02 글의 줄을 [[_index-by-source-2]]로 나눴다. 이 파일은 2026-12-04 이후 글을 담는다.
 ---
 
 # 원문별 관계·수치·미해결
 
-`[[2026-12-01-…]]` 링크는 원문 글을 가리킨다. 같은 이름의 원문별 파일은 경로로 연다.
+`[[날짜-이름]]` 링크는 원문 글을 가리킨다. 같은 이름의 원문별 파일은 경로로 연다.
+
+2026-12-01~02 글의 줄은 [[_index-by-source-2]]에 있다. 이 파일은 2026-12-04 이후 글이다. 나중에 이 파일이 다시 100KB에 닿으면 오래된 날짜부터 `_index-by-source-3.md`로 옮긴다(도구는 `_index-by-source*.md`를 모두 읽는다).
 
 ### 원문 글
 
-- [[2026-12-01-a2ui]] — A2UI를 모델 키 없이 Explorer, 스크립트 에이전트, Composer Theater로 돌려 본 글(24분).
-- [[2026-12-01-agency-agents]] — agency-agents 283개 역할의 설치·변환 스크립트를 읽고 Frontend Developer를 붙인 세션과 안 붙인 세션의 React 표를 diff·headless·axe로 비교한 글(24분).
-- [[2026-12-01-agentmemory]] — agentmemory를 가짜 HOME·키 없는 모드로 띄워 TLS 검사 프록시 뒤에서 워커 레지스트리를 우회하고, 합성 Claude Code 훅 세션으로 저장·BM25·그래프·리플레이·MCP와 바깥 연결을 확인한 글(26분).
-- [[2026-12-01-agentsview]] — agentsview를 가짜 HOME과 가짜 FE 세션으로 돌려 세션 보기·검색·비용 대시보드·헬스·비밀값·인사이트·MCP를 써 보고 바깥 연결을 기록한 글(28분).
-- [[2026-12-01-archify]] — archify로 캐시 미스 흐름과 Fieldbook 스크립트 구조를 그리고 코드 근거 검증·진단·구조 비교를 써 본 글(18분).
-- [[2026-12-01-astryx]] — Astryx로 회원 관리 화면을 만들고 테마 에디터와 MCP 서버를 써 본 글(23분).
-- [[2026-12-01-bifrost]] — Bifrost를 가짜 OpenAI 호환 서버 두 개 앞에 세워 키 없이 분산·폴백·예산·캐시·MCP 게이트웨이를 확인하고, localhost CORS·요청 로그 보관·평문 키·시작 시 바깥 연결을 짚은 글(28분).
-- [[2026-12-01-chrome-devtools-mcp]] — 일부러 망가뜨린 화면을 chrome-devtools-mcp로 진단하고 as-is/to-be를 비교한 글(18분).
-- [[2026-12-01-craft-anything]] — Craft Anything CLI를 직접 빌드해 목록 화면을 Clean room·Deep으로 세 너비 캡처하고, 헤더·필터 바를 다시 만들어 `web_pixels_compare`로 잰 글(22분). 공식 rebuild는 에이전트 로그인에서 멈췄다.
-- [[2026-12-01-diagram-design]] — diagram-design 스킬로 Fieldbook 구조도를 그리고 브랜드 색을 입혀 본 글(17분).
-- [[2026-12-01-distilly]] — Distilly의 create 파이프라인(intake → 수집 → Work/Persona 분석 → `skill_writer.py`), 수집기가 실제로 가져오는 데이터, 생성 SKILL.md 구조, 동의·사칭·회사 사용 문제, owner·Work·팀 기준 같은 대안 활용을 정리한 글(29분, 문서 정리, 실행 안 함).
-- [[2026-12-01-ecc]] — ECC 설치 계획을 가짜 HOME에서 dry-run으로 세고(minimal 435·core 734·full 1,291개 파일, 훅 28개) FE 스킬 세 개를 읽은 뒤, AgentShield로 위험 샘플·빈 폴더·ECC 레포를 스캔해 잡은 것과 놓친 것(한국어 지시, stdin 외부 전송 훅)을 정리한 글(29분, 일부 문서 정리).
-- [[2026-12-01-elephant-goldfish-model]] — 레거시 주문 조회 JSP 이전 명세(40행)를 EGM 지침대로 Goldfish 2명 × 2라운드 리뷰하고, 지적 35건·11분 19초·리뷰어 토큰 24만, 격리 확인, Plannotator·Impeccable critique 비교를 정리한 글(22분, 일부 문서 정리).
-- [[2026-12-01-fast-anything]] — as-is/to-be 스냅숏 diff 함수 하나를 fast-anything으로 Rust 포트하고 verify·bench·JS 비교를 해 본 글(20분).
-- [[2026-12-01-floorplan]] — Floorplan 스킬 절차를 7파일 레거시 화면에 직접 수행하고 지도·흐름·Health·Recent work를 캡처, Understand-Anything 결과와 비교, Ask·blueprint는 문서로 정리한 글(30분).
-- [[2026-12-01-git-ai]] — gitai를 문서로 읽기: 클론 대신 서버에 묻고, 머지 큐 대신 서버가 착륙시키는 에이전트용 Git(29분, 문서 정리, 실행 안 함).
-- [[2026-12-01-gpui]] — Tailwind처럼 쓰는 Rust UI, GPUI Kit과 GPUI-CE를 FE 눈으로 읽은 글. React 대응, 층 구조, 테마, 웹(WASM) 한계, 업스트림과의 API 비교(26분, 문서 정리, 실행 안 함).
-- [[2026-12-01-hallmark]] — Hallmark 흐름을 그대로 따라 Fieldbook 소개 페이지를 만들고(Furrow 테마), 렌더 린트 3 FAIL에서 0 FAIL·0 REFLEX까지 간 글(21분).
-- [[2026-12-01-headroom]] — FE 도구 출력 6종(API JSON, Vite·webpack·tsc·Playwright 로그, 레거시 HTML)을 Headroom으로 오프라인 압축하고 빠진 정보, 프록시 retrieve 왕복, 네트워크·텔레메트리를 확인한 글(29분).
-- [[2026-12-01-impeccable]] — 'AI가 만든 티' 나는 랜딩 페이지를 Impeccable 탐지기로 검사하고 critique·polish로 다듬어 본 글(30분).
-- [[2026-12-01-knowledge-work-plugins]] — 역할별 플러그인 22개의 구조를 세고 `claude plugin validate`·`details`로 설치 없이 잰 뒤, 커넥터 없이 도는 code-review·accessibility-review를 합성 입력으로 돌려 axe-core·headless와 맞추고 FE 팀 플러그인 예제를 만든 글(25분, 일부 문서 정리).
-- [[2026-12-01-legacy-modernization-agents]] — COBOL 이관 에이전트 Project Starforge를 코드로 읽어 보니 모델보다 게이트가 많았다는 글. 결정적 의존성 그래프, strict gate, parity 점수, 포털, FE 화면 이관에 빌려 올 구조(34분, 문서 정리, 실행 안 함).
-- [[2026-12-01-mastra]] — LLM 없는 가입 폼 워크플로로 Mastra Studio, 트레이스, 내장 MCP와 `MCPServer`를 써 본 글(20분).
-- [[2026-12-01-modern-web-guidance-src]] — modern-web-guidance의 검색과 `legacy-scan`을 레거시·React·JSP 샘플에 돌려 본 글(20분).
-- [[2026-12-01-open-code-review]] — open-code-review 위임 모드로 버그를 심은 브랜치를 키 없이 리뷰한 글(21분).
-- [[2026-12-01-open-design]] — Open Design을 코드로 읽어 보니 디자인 시스템은 파일 두 개이고 실제 작업은 내 Claude Code가 한다는 글. 브리프→프로토타입 흐름, 'AI 티' 린트, MCP, 텔레메트리 기본값(27분, 문서 정리, 실행 안 함).
-- [[2026-12-01-openagents]] — OpenAgents를 문서와 코드로 읽어 보니 승인 카드는 에이전트가 스스로 불러야 뜬다는 글. 로컬 에이전트 연결, 권한 모델, 호스팅 대 로컬 데이터, 셀프호스팅, Paperclip·Claude Code 멀티 에이전트 비교(39분, 문서 정리, 실행 안 함).
-- [[2026-12-01-page-agent]] — page-agent 데모 번들을 레거시 스타일 관리 화면에 붙여 여섯 작업을 시키고 LLM으로 나가는 내용을 확인한 글(25분).
-- [[2026-12-01-paperclip]] — Paperclip을 가짜 HOME 로컬 모드로 설치·기동해 에이전트 셋짜리 가짜 회사를 API로 만들고, 생성 즉시 검증·배정 즉시 깨우기·텔레메트리·구독 사용량 $0 예산을 확인한 글(24분, 에이전트는 실행 안 함, 일부 문서 정리).
-- [[2026-12-01-pipelock]] — Pipelock을 로컬 가짜 수집 서버·문서 사이트·오염된 MCP 서버 앞에 세워 비밀값 유출·SSRF·인젝션·도구 오염 차단과 영수증 검증을 시험하고, 프록시를 건너뛴 요청·HTTPS·경고뿐인 기본값·기록기 지연을 짚은 글(27분).
-- [[2026-12-01-plannotator]] — Plannotator로 에이전트 계획을 거절·재제출·승인하고 diff에 줄 코멘트를 단 뒤, 에이전트에게 돌아가는 페이로드와 바깥 요청을 확인한 글(19분).
-- [[2026-12-01-ponytail]] — '덜 짜는' 에이전트 스킬 Ponytail을 같은 FE 과제 두 번(규칙 있음·없음)으로 비교하고 `/ponytail-review`를 돌려 본 글(25분).
-- [[2026-12-01-promptfoo]] — promptfoo로 aria-label 프롬프트 회귀 테스트를 키 없이 만들고, 텔레메트리 opt-out 이벤트·인증 없는 뷰어 API·레드팀 원격 생성 페이로드를 확인한 글(24분).
-- [[2026-12-01-qmd]] — qmd의 키워드·벡터·하이브리드 검색을 영어 README와 한국어 회의록으로 비교한 글(22분).
-- [[2026-12-01-rea]] — 직접 빌드한 React 번들과 Electron ASAR를 rea로 분석해 라우트·API·소스맵·IPC를 뽑고 배포물 노출을 점검한 글(21분).
-- [[2026-12-01-thinkrail]] — ThinkRail의 스펙 그래프·task-spec 흐름·워크스페이스 격리·확장·"쓸수록 나아진다"의 실체·로컬 저장과 바깥 전송을 문서와 코드로 정리하고 Plannotator·EGM·Claude Code와 견준 글(29분, 문서 정리, 실행 안 함).
-- [[2026-12-01-truss]] — Truss 툴체인을 소스로 빌드해 가상 리스트 행 범위 함수에 계약을 붙이고 버그 5가지, package.proof, 자체 호스팅 고정점, 기계어 검증을 해 본 글(22분).
-- [[2026-12-01-understand-anything]] — Understand-Anything의 /understand Phase 0~7을 7파일 레거시 화면에 직접 수행하고 뷰어로 그래프·검색·투어를 캡처한 글(26분).
-- [[2026-12-02-code-mode]] — 코드 모드(Cloudflare, Claude API PTC, Claude Code Code Mode, Codex `code_mode`)를 공식 문서·코드·CHANGELOG로 비교하고, MCP 서버 다섯의 도구 정의를 TypeScript로 바꿔 토큰을 세고 가짜 DevTools 서버로 직접 호출과 코드 모드의 컨텍스트를 잰 글(29분).
-- [[2026-12-02-knowledge-wiki]] — Anthropic knowledge-wiki quickstart(Managed Agents 동적 워크플로로 문서를 위키에 증류)를 읽고, 그 형식으로 지은 Fieldbook 위키에 `wiki.py`를 돌려 옮긴 방식·빠진 것·동시 쓰기 위험을 본 글(31분, 문서 정리, 원본 노트북은 실행 안 함).
-- [[2026-12-02-nvdriver]] — Rust로 다시 쓴 NVIDIA 커널 드라이버 nvdriver를 로컬 LLM 개발자 눈으로 읽은 글. 커널과 유저스페이스, C shim·Rust 코어·GSP-RM·pre-GSP·브리지, 자체 측정 성능과 패리티 검증, README와 코드의 어긋남, 설치 스크립트, 커널·라이선스·오버클럭·공급망 위험과 VFIO VM 평가(31분, 문서 정리, 호스트 테스트만 실행).
-- [[2026-12-02-orca-herdr]] — 데스크톱 ADE Orca와 터미널 런타임 Herdr를 비교하고, Herdr를 Orca 안에서 돌리는 방법·이점·대가를 공개 이슈와 Herdr 실행(가짜 에이전트, 가짜 Orca 환경변수)으로 정리한 글(34분, 문서 정리: Orca는 도움말·문서로만).
-- [[2026-12-02-skills-over-mcp]] — MCP 서버가 도구와 함께 스킬을 보내는 Skills over MCP(SEP-2640)와 Claude Code 공개 베타를 문서로 정리하고, MCP TypeScript SDK 2.4.0 실험 서버와 Inspector CLI로 2026-07-28 메시지와 digest 검증을 따라간 글(30분, 문서 정리, Claude Code 등록은 안 함).
 - [[2026-12-04-addyosmani-agent-skills]] — Addy Osmani의 agent-skills 26개를 같은 주문 화면 과제에 스킬 목록·`/spec`·접근성 감사로 돌려 기준선과 비교한 글(25분).
 - [[2026-12-04-agent-browser]] — agent-browser로 QA 실험대를 맡기고 남은 세션 파일·로컬 포트·바깥 요청까지 열어 본 글(18분).
 - [[2026-12-04-ai-memory]] — ai-memory를 릴리스 바이너리로 띄워 합성 훅으로 에이전트 사이 인수인계(handoff)와 한국어 회수를 잰 글(12분).
@@ -122,52 +81,10 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-06-harness2]] — google-research/harness2 v0.1.0 2단계 재귀·M4 Pro 실측·6종 비교(16분).
 - [[2026-12-06-vercel-ui]] — vercel-labs/ui(UI SDK) v0.1.0-beta.24 5계층·6프레임워크·Agent 실측·7종 비교(19분).
 - [[2026-12-07-pen-dev]] — pen.dev v2.0.1·CLI v0.3.22 해부·Codex 실측·6종 비교(22분).
+- [[2026-12-07-pixelcore]] — pixelcore 0.2.0 게임·루프 실측·기준선·5종 비교(20분).
 
 ### relations
 
-- `relations/2026-12-01-a2ui.md` — A2UI의 전송(AG-UI, A2A, MCP), 렌더러, CopilotKit 관계 11줄.
-- `relations/2026-12-01-agency-agents.md` — agency-agents의 Claude Code·Codex·Cursor·Antigravity 연동, 서브에이전트 형식, 스킬 변환, 기본 서브에이전트·코드 리뷰·Ponytail·AGENTS.md·현대화 관계 13줄.
-- `relations/2026-12-01-agentmemory.md` — agentmemory의 MCP(stdio·HTTP), Claude Code 플러그인, 스킬, iii 엔진·워커, Agent SDK, 하이브리드·한국어 검색, qmd, 에이전트 메모리, 현대화 관계 16줄.
-- `relations/2026-12-01-agentsview.md` — agentsview의 Claude Code·Codex 세션 읽기, MCP, 가격표·업데이트 의존, 계획 리뷰·코드 리뷰·현대화·한국어 검색 관계 11줄.
-- `relations/2026-12-01-archify.md` — archify의 스킬, diagram-design, Mermaid, Chrome, Pyright, well-known 출처, gh, 현대화 관계 11줄.
-- `relations/2026-12-01-astryx.md` — Astryx의 StyleX, MCP, AGENTS.md, 스킬, 디자인 시스템 관계 12줄.
-- `relations/2026-12-01-bifrost.md` — Bifrost의 OpenAI 호환 API, MCP 게이트웨이·클라이언트, OpenAI SDK, Prometheus, getbifrost.ai 가격표, 내장 벡터 저장소, page-agent·Claude Code 관계 11줄.
-- `relations/2026-12-01-chrome-devtools-mcp.md` — chrome-devtools-mcp의 MCP, Puppeteer, 에이전트, Playwright, CrUX 관계 13줄.
-- `relations/2026-12-01-craft-anything.md` — Craft Anything의 MCP, Chrome, Rust, Claude Code·Codex, 현대화, 디자인 시스템 관계 11줄.
-- `relations/2026-12-01-diagram-design.md` — diagram-design의 스킬, MCP, Mermaid, Playwright, Google Fonts, 디자인 시스템 관계 11줄.
-- `relations/2026-12-01-distilly.md` — 제작자, 에이전트 스킬, Claude Code·Codex 연동, 사용자 지침 파일 쓰기, agency-agents 대비, 코드 리뷰·레거시 현대화 보완, feishu-mcp 의존 9줄.
-- `relations/2026-12-01-ecc.md` — ECC의 Claude Code·Codex·Cursor 연동, 스킬, 플러그인, AgentShield 의존, chrome-devtools-mcp, MCP 예시, agency-agents 대안, 현대화·메모리·코드 리뷰, AgentShield의 Claude Code·MCP 검사와 Pipelock·프롬프트 인젝션 관계 20줄.
-- `relations/2026-12-01-elephant-goldfish-model.md` — EGM의 제작사, 에이전트 스킬, Claude Code·Codex 연동, 코드 리뷰, Plannotator 보완, Impeccable 대안, 레거시 현대화 관계 8줄.
-- `relations/2026-12-01-fast-anything.md` — fast-anything의 MCP, stdio, napi-rs, cargo, V8 프로파일러, Claude Code·Codex, 스킬, 현대화 관계 10줄.
-- `relations/2026-12-01-floorplan.md` — Floorplan의 스킬·Claude Code·Codex·Understand-Anything·Archify·현대화·elkjs 관계 12줄.
-- `relations/2026-12-01-git-ai.md` — gitai의 제작자, Gitaly 포크, Scion 설계, 번들 Git, worktree·sparse checkout 대안, paperclip·agent-egress·Slack·DB·버킷 관계 10줄.
-- `relations/2026-12-01-gpui.md` — GPUI Kit·GPUI-CE의 GPUI 의존·포크, GPUI Fast, 디자인 시스템, GPU 페인트, AccessKit·Taffy, gpui-shell, 스킬·Claude Code, Dioxus·Parley, Electron 대안, 제작자 관계 19줄.
-- `relations/2026-12-01-hallmark.md` — Hallmark의 스킬, Impeccable, puppeteer·Chrome, 훅, Together AI, 위키미디어, Google Fonts, 디자인 시스템, 코드 리뷰, 현대화 관계 12줄.
-- `relations/2026-12-01-headroom.md` — Headroom의 MCP, OpenAI·Anthropic 호환 프록시, 컨텍스트 압축, tiktoken·LiteLLM·onnxruntime·Kompress 의존, Claude Code·AGENTS.md·현대화 관계 12줄.
-- `relations/2026-12-01-impeccable.md` — Impeccable의 스킬, Claude Code 훅, 브라우저, 디자인 시스템, 코드 리뷰, Astryx 관계 10줄.
-- `relations/2026-12-01-knowledge-work-plugins.md` — knowledge-work-plugins의 제작사, Claude Code·Cowork 연동, 스킬, MCP, modern-web-guidance 외부 항목, agency-agents 대안, code-review·axe-core·chrome-devtools-mcp·현대화·LLM 평가 관계 12줄.
-- `relations/2026-12-01-legacy-modernization-agents.md` — Starforge의 제작자, cobol-rekt·Neo4j·`IChatClient` 의존, 모델 제공자, 포털 렌더러, Mermaid, understand-anything 대안, 현대화·hallmark·plannotator 보완 관계 11줄.
-- `relations/2026-12-01-mastra.md` — Mastra의 MCP(내장·`MCPServer`·`MCPClient`), 스킬, AGENTS.md, 저장소, PostHog 관계 13줄.
-- `relations/2026-12-01-modern-web-guidance-src.md` — modern-web-guidance의 스킬, Baseline, 하이브리드 검색, 에이전트 관계 12줄.
-- `relations/2026-12-01-open-code-review.md` — open-code-review의 스킬, 코드 리뷰, 호스트 에이전트, CI 관계 10줄.
-- `relations/2026-12-01-open-design.md` — Open Design의 제작자, Claude Code 두 방향 연동, MCP, Codex, 스킬·디자인 시스템·AI 슬롭 구현, Claude Design 대안, impeccable·hallmark·astryx 보완, refero_skill·awesome-design-md 의존 관계 14줄.
-- `relations/2026-12-01-openagents.md` — OpenAgents의 Claude Code·Codex·기타 에이전트 연동, ONM 이벤트 API, `agn`, MCP 서버, 승인 API, 스킬 모드, 전송(A2A·MCP 포함), PostgreSQL·Firebase·cloudflared 의존, paperclip·Claude Code 대안, 현대화 관계 16줄.
-- `relations/2026-12-01-page-agent.md` — page-agent의 browser-use, OpenAI 호환 API, 무료 테스트 LLM, Playwright, 현대화 관계 10줄.
-- `relations/2026-12-01-paperclip.md` — Paperclip의 Claude Code·Codex·기타 어댑터, HTTP 웹훅, Node·내장 PostgreSQL 의존, REST API·CLI·대시보드, 스킬·MCP·현대화·LLM 게이트웨이·Mastra 관계 15줄.
-- `relations/2026-12-01-pipelock.md` — Pipelock의 제작사·라이선스, 프록시 경로, MCP 래퍼, 프록시 협조·로컬 CA 의존, Bifrost·promptfoo 보완, Claude Code·Codex 연동, understand-anything·page-agent·plannotator 주의점과의 관계 10줄.
-- `relations/2026-12-01-plannotator.md` — Plannotator의 Claude Code 훅·스킬, 코드 리뷰, open-code-review, 현대화, Jina·공유 서비스 의존, Bun 바이너리 관계 10줄.
-- `relations/2026-12-01-ponytail.md` — Ponytail의 스킬, 코드 리뷰, Claude Code·Codex, AGENTS.md, skills CLI, modern-web-guidance, 현대화 관계 11줄.
-- `relations/2026-12-01-promptfoo.md` — promptfoo의 LLM 평가, OpenAI 호환 API, JUnit XML, GitHub Actions, 뷰어 API, MCP, 원격 생성 API, SQLite, Codex 채점기, open-code-review·현대화 관계 12줄.
-- `relations/2026-12-01-qmd.md` — qmd의 MCP, 하이브리드 검색, 모델, 스킬 관계 15줄.
-- `relations/2026-12-01-rea.md` — rea의 MCP(stdio·HTTP), CLI, Node, frida, 네이티브 엔진, Chrome CDP, Claude Code·Cursor·Codex, 소스맵, Electron, craft-anything·chrome-devtools-mcp 관계 20줄.
-- `relations/2026-12-01-thinkrail.md` — 제작사, pi 의존, SDD·스킬 구현, Claude Code·Codex·MCP 연동, Plannotator 대안, EGM 보완, 에이전트 메모리 대안, 레거시 현대화 관계 11줄.
-- `relations/2026-12-01-truss.md` — Truss의 제작자, 형식 검증, cargo, Lean, 스킬, AGENTS.md, fast-anything·코드 리뷰·현대화 관계 9줄.
-- `relations/2026-12-01-understand-anything.md` — Understand-Anything의 스킬, Claude Code, MCP, tree-sitter, 현대화, floorplan 관계 12줄.
-- `relations/2026-12-02-code-mode.md` — 코드 모드와 MCP·직접 도구 호출, 구현(Cloudflare `@cloudflare/codemode`, Claude API PTC, Claude Code, Codex), 컨텍스트 압축, 데모가 흉내 낸 chrome-devtools-mcp의 관계 8줄.
-- `relations/2026-12-02-knowledge-wiki.md` — knowledge-wiki의 제작자·Managed Agents·SDK 의존, Agent Knowledge format, 원문 검색 기준선·qmd 대안, Dreaming 쿡북, 오케스트레이션·에이전트 메모리, Fieldbook 위키·cautions·Claude Code와의 관계 12줄.
-- `relations/2026-12-02-nvdriver.md` — nvdriver의 독점 드라이버 대체, NVIDIA 유저스페이스·uvm·modeset·drm 연동, GSP 펌웨어·원본 바이너리·volta-forever 의존, 오픈 커널 모듈과의 관계, QuixiAI, REA·AGENTS.md·Ghidra·Unicorn, 레거시 현대화 아이디어 15줄.
-- `relations/2026-12-02-orca-herdr.md` — Orca·Herdr의 대안·보완 관계, Claude Code·Codex 연동, 오케스트레이션, Herdr의 소켓 API·스킬·curl·launchd 의존, Paperclip·OpenAgents·현대화, 서드파티 orca-link·herdr-orca-mirror·herdr-automations·herdrm 관계 19줄.
-- `relations/2026-12-02-skills-over-mcp.md` — Skills over MCP와 MCP·Agent Skills·Claude Code·플러그인 형식, 표준을 따르는 Mastra·Paperclip, 비표준 Open Design, 반대 방향 knowledge-work-plugins, 프롬프트 인젝션의 관계 10줄.
 - `relations/2026-12-04-addyosmani-agent-skills.md` — addyosmani agent-skills의 스킬·스펙·리뷰 구현, Claude Code·Codex, chrome-devtools-mcp 의존, modern-web-guidance·Ponytail·Superpowers·mattpocock-skills·현대화·LLM 평가 관계 12줄.
 - `relations/2026-12-04-agent-browser.md` — Vercel Labs 제작, 스텁 + CLI 안내서, `agent-browser mcp`, CDP·BiDi 의존, Claude Code 플러그인, 다른 브라우저 도구 대안 10줄.
 - `relations/2026-12-04-angular-skills.md` — angular/angular에서 내보냄, `ng mcp`·`--ai-config` 규칙 파일과의 보완, Claude Code·Angular CLI 의존 9줄.
@@ -224,6 +141,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-06-harness2.md` — OpenCode·Codex·3벤치마크·6종 대안 6줄.
 - `relations/2026-12-06-vercel-ui.md` — 6줄.
 - `relations/2026-12-07-pen-dev.md` — 6줄.
+- `relations/2026-12-07-pixelcore.md` — 8줄.
 - `relations/2026-12-04-ai-memory.md` — MCP 노출, Claude Code·Codex 훅 연동, agentmemory·agentsview 대안, planning-with-files 보완, agent-memory·hybrid-search 구현, embeddings 의존, 제작자 10줄.
 - `relations/2026-12-04-beads.md` — Dolt 의존, Claude Code·Codex·Cursor·AGENTS.md 연동, agent-memory 구현, planning-with-files 대안, agentmemory·agentsview 보완, 제작 조직 10줄.
 - `relations/2026-12-04-claude-mem.md` — agent-memory 구현, MCP 노출, Claude Code 등 에이전트 연동, FTS5 + Chroma, Bun·uv·관찰자 LLM 의존, PostHog·cmem.ai 연결, agentmemory·agentsview 대안, qmd 보완, 제작자 14줄.
@@ -241,49 +159,6 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 
 ### metrics
 
-- `metrics/2026-12-01-a2ui.md` — A2UI 설치 시간·크기, 번들 크기, A2A 턴 시간 등 32줄.
-- `metrics/2026-12-01-agency-agents.md` — 역할 수·파일 크기, `tools` 있는 파일 수, 설치·변환 시간, 페르소나 비교의 줄·시간·토큰·axe 결과 등 26줄.
-- `metrics/2026-12-01-agentmemory.md` — 설치 크기·시간, 엔진·워커 크기, 기동 시간, 훅·검색 시간, 질의별 검색 건수, 그래프 수치, MCP 도구 수·왕복 시간 등 55줄.
-- `metrics/2026-12-01-agentsview.md` — 바이너리 크기, 시작·동기화 시간, 비용·캐시 수치와 손 계산, 헬스 점수, MCP 도구 수, 바깥 연결 시도 수 등 36줄.
-- `metrics/2026-12-01-archify.md` — 레포·설치본 크기, finalize·visual-check·export 시간, 근거 검증·교차 수, Code Analysis 지적, Architecture Delta 등 27줄.
-- `metrics/2026-12-01-astryx.md` — Astryx 컴포넌트·템플릿 수, Storybook 기동, 번들 크기, doctor 결과 등 34줄.
-- `metrics/2026-12-01-bifrost.md` — 내려받기·시작 시간, 분산 비율, 자체 처리 시간, 폴백 지연, 예산 초과 시점, 캐시 유사도, 시작 시 바깥 연결 크기, 메모리·데이터 크기 등 24줄.
-- `metrics/2026-12-01-chrome-devtools-mcp.md` — 도구 호출별 시간, LCP·CLS, as-is/to-be 차이 수 등 40줄.
-- `metrics/2026-12-01-craft-anything.md` — 빌드 시간·크기, 도구 수, 조사 도구별 시간, 캡처 크기, 너비별 `web_pixels_compare` 점수 등 33줄.
-- `metrics/2026-12-01-diagram-design.md` — 설치본 크기·구성 비율, MCP 응답 시간, Mermaid 대비 크기, 대비·트리맵 검사 결과 등 18줄.
-- `metrics/2026-12-01-distilly.md` — 스타, 버전, 클론 크기, 레포 구성, 지침 분량(colleague 51,333바이트 대 owner 14,135바이트), 태그 사전 크기, 수집 기본 상한, 동의 관련 단어 수 등 14줄.
-- `metrics/2026-12-01-ecc.md` — 별·버전·클론, 레포 파일, 에이전트·스킬·명령·훅·규칙·MCP 예시 수, 프로필별 dry-run 파일 수·크기, 스킬 3개 선택 설치, FE 스킬 크기, AgentShield 설치·샘플 스캔·분야 점수·변형·`--fix`·빈 폴더·ECC 레포 스캔 결과 등 38줄.
-- `metrics/2026-12-01-elephant-goldfish-model.md` — 스타, 런타임 구성, 읽기 분량, 라운드별 지적 수·시간·토큰, 정리 분류, 명세 크기 변화, 격리 표지 결과 등 25줄.
-- `metrics/2026-12-01-fast-anything.md` — 설치 시간, scan 비율, 녹화·holdout 크기, verify 케이스와 불일치, 호출당·앱 전체 속도, JS·Rust 3가지 비교, `.fast` 크기 등 30줄.
-- `metrics/2026-12-01-floorplan.md` — 버전, 스타, 스캔 0.1초, 지침 58,551바이트, 에이전트 출력 10,229바이트, refresh 시험 결과 등 24줄.
-- `metrics/2026-12-01-git-ai.md` — 별·버전·클론 크기·파일 수·문서 분량과 프로젝트가 잰 착륙 벤치마크(classic 대 gitai), 배치·재시도 기본값 17줄.
-- `metrics/2026-12-01-gpui.md` — 세 레포의 스타, crates.io 버전, 클론 크기, `Cargo.lock` 패키지·워크스페이스 멤버 수, 컴포넌트 문서·테마 변형 수, CJK 글꼴 서브셋, 업스트림 대비 새 스타일 API, 최소 Rust 버전 등 22줄(빌드·실행 수치 없음).
-- `metrics/2026-12-01-hallmark.md` — 설치·puppeteer 시간, 게이트·테마·골격 수, 린트 결과(전·후)와 반복 횟수, 리뷰 시간·지적 수, 훅 결과 등 25줄.
-- `metrics/2026-12-01-headroom.md` — 설치 크기, 추정기 대 실제 토큰, 샘플 6종별 절감과 남은 행, retrieve 원본 크기, 프록시 시작·왕복, 비콘 크기, 기본값 바깥 연결 등 24줄.
-- `metrics/2026-12-01-impeccable.md` — 탐지기 규칙 수, 정적·렌더링 검사 건수(전·후), critique 점수, DESIGN.md 지적 수 등 27줄.
-- `metrics/2026-12-01-knowledge-work-plugins.md` — 별·버전·클론, marketplace 항목, 플러그인·스킬·MCP 수, SKILL.md 머리말 키, plugin.json 키, Always-on 토큰, validate 결과·시간, code-review·accessibility-review 하위 세션 시간·토큰·결과, axe-core 결과, 예제 팀 플러그인 등 24줄.
-- `metrics/2026-12-01-legacy-modernization-agents.md` — 별, 커밋, 클론, C#·테스트·포털 줄 수, 프롬프트·문서·패치 수, parity 가중치·기준·보정 표, 컴파일 게이트, estate 가중치·carve score, 청크 기준, 공식 예제 수치(재현 안 함) 등 19줄.
-- `metrics/2026-12-01-mastra.md` — 생성·설치·dev 기동 시간, Studio 실행 시간, 내장 MCP 도구 수, 폴더 밖 파일 크기 등 30줄.
-- `metrics/2026-12-01-modern-web-guidance-src.md` — 가이드 수, 검색·스캔 시간, `legacy-scan` 건수 등 31줄.
-- `metrics/2026-12-01-open-code-review.md` — 바이너리 크기, 리뷰 대상·커버리지·코멘트 수 등 25줄.
-- `metrics/2026-12-01-open-design.md` — 별, 버전, 레포·sparse 클론·DMG 크기, 디자인 시스템·템플릿·스킬·craft·플러그인 수, 런타임 정의, TOKEN_SCHEMA 56개, 린트 16개, MCP 도구 22개, 설치 대상 17종, SQLite 테이블, Design Jury 기준 등 19줄.
-- `metrics/2026-12-01-openagents.md` — 스타, 클론, 커넥터·런처·SDK 버전, 레지스트리 27종, 마이그레이션 수, 셀프호스팅 태그 0, 스레드·라우터 맥락 상한, 승인 대기, 하트비트·폴링 주기, 업로드 상한, 세션 리플레이 10% 등 17줄.
-- `metrics/2026-12-01-page-agent.md` — 설치·번들 크기, 작업별 단계 수와 시간, LLM 요청 크기·지연·토큰 등 23줄.
-- `metrics/2026-12-01-paperclip.md` — 스타, npm 버전, 클론, 설치 시간·크기, 동봉 에이전트 CLI 바이너리, 내장 PostgreSQL, npm 캐시, 기동 시간, 마이그레이션, doctor, DB 크기, 스킬 패키지, 바깥 소켓, 배정 깨우기 거절, 텔레메트리 이벤트 종류 등 20줄.
-- `metrics/2026-12-01-pipelock.md` — 바이너리·압축 크기, 받기·demo·init·시작 시간, 메모리, DLP 패턴 수, 유출·HTTPS·인젝션·SSRF·MCP 오염 시험 결과, 기록기 켬·끔 지연, 요청 한도, 기록 폴더·보고서 크기, 바깥 연결 등 28줄.
-- `metrics/2026-12-01-plannotator.md` — 바이너리 크기, 릴리스 빈도, 훅 timeout, 계획 주석·버전 차이, 공유 링크 길이, 바깥 연결 시도 수 등 28줄.
-- `metrics/2026-12-01-ponytail.md` — 스킬·AGENTS.md 크기, 설치 시간, SessionStart 출력, 과제별 추가 줄, 세션 시간·토큰, 리뷰 결과, README 벤치마크 등 24줄.
-- `metrics/2026-12-01-promptfoo.md` — 설치 크기, 평가 케이스·시간·결과, 열·어서션별 통과, echo 로그 검사, CI·Node API, 바깥 요청 수, debug 로그 크기, 레드팀 생성 수 등 30줄.
-- `metrics/2026-12-01-qmd.md` — 모델 크기·다운로드 시간, 모드별 검색 시간과 점수, MCP 응답 시간 등 71줄.
-- `metrics/2026-12-01-rea.md` — 설치 크기, CLI 명령·MCP 도구 수와 계열별 수, 번들별 분석 시간·Evidence 크기, 라우트·엔드포인트 수, audit 한도, ASAR·버전 비교 결과 등 59줄.
-- `metrics/2026-12-01-thinkrail.md` — 스타, 릴리스, 클론 크기, SPEC.md 개수·크기, 도구·스킬 수, 바이너리 크기, 스킬 목록 예산 등 16줄.
-- `metrics/2026-12-01-truss.md` — cargo 빌드 시간, 코드·라이브러리 규모, 예제 check 시간, C0~C3 빌드 시간, package.proof 크기 등 24줄.
-- `metrics/2026-12-01-understand-anything.md` — 설치·빌드 시간, Phase 0~7 시간, 읽은 지침 크기, 그래프 노드·엣지·레이어·투어 수 등 28줄(`util.js` 헬퍼 수는 2026-12-01-floorplan에 따라 10개로 고침).
-- `metrics/2026-12-02-code-mode.md` — 서버 다섯의 도구 정의 토큰(모델용 JSON·TS·이름 목록)과 TS 변환 증감, 데모 MCP·모델 호출 수와 컨텍스트·입력 토큰, 도구 정의 고정 비용, 단건 조회, npm 설치, Claude Code CHANGELOG Code Mode 줄 수와 2.1.323 게시 시각 18줄.
-- `metrics/2026-12-02-knowledge-wiki.md` — 레포 스타·커밋·클론 크기, 원본의 기록된 실행(코퍼스, 시간, 비용, 토큰, 해소 결과, 스토어, 위키 검사)과 벤치마크·비용 모델(프로젝트 자체 측정), Fieldbook 위키의 노드·주의점·llms·검사·공유 별칭·표시·원문별 파일·`_index.md`·검색 결과 31줄.
-- `metrics/2026-12-02-nvdriver.md` — 스타·커밋·기여자·이슈, 클론 크기, Rust·C 줄 수, 호스트 테스트 결과(984/0/124)와 시간, 툴체인·target 크기, 문서별 테스트 수, (자체 측정) 패리티·STREAM·GEMM·llama.cpp·NCCL, 이슈 #76 ECC·재부팅 등 36줄.
-- `metrics/2026-12-02-orca-herdr.md` — 스타, Orca 버전·CLI 명령 수·클론 크기, Herdr 바이너리 크기·내려받기·소켓 생성, `agent wait` 시간, 뗀 동안 진행, 서버·클라이언트 RSS, 스크롤백 한도, 바깥 요청·소켓, launchd 작업, 가짜 HOME 크기, 관련 이슈 수 21줄.
-- `metrics/2026-12-02-skills-over-mcp.md` — npm 설치 시간·크기, 연결부터 닫기까지(2026-07-28, 2025 방식), 메시지 수, Inspector 검증 시간과 종료 코드, 예제 스킬 크기, Claude Code·SEP-2640 한도, 스타, 구현 목록 수 13줄.
 - `metrics/2026-12-04-addyosmani-agent-skills.md` — 별·버전·스킬 크기, skills CLI 설치, 라우팅 평가, 과제 1·2 추가 줄, 세션 누적 토큰·시간·도구 호출, 빌드 크기, headless, 테스트, SPEC.md, 접근성 감사, axe 위반, 대비 등 21줄.
 - `metrics/2026-12-04-agent-browser.md` — 설치 964ms·20MB, 스텁 3,306B, 안내서 10개, MCP 도구 33/64, 첫 open, QA 5/5·334.2초·112,383토큰, CVE 확인 요청, state 파일 권한 등 25줄.
 - `metrics/2026-12-04-angular-skills.md` — 스킬 크기, 설치 1.3초, CLAUDE.md 2,909바이트, `ng mcp` 도구 9개, 세 세션 시간·도구·토큰·내부 코드 읽기·첫 화면 JS, 명암비 등 29줄.
@@ -340,6 +215,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-06-harness2.md` — 설치·테스트·데모·스케일링·가드레일 7줄.
 - `metrics/2026-12-06-vercel-ui.md` — 7줄.
 - `metrics/2026-12-07-pen-dev.md` — 7줄.
+- `metrics/2026-12-07-pixelcore.md` — 15줄.
 - `metrics/2026-12-04-ai-memory.md` — 버전, 스타, 릴리스 tar·실행 파일 크기, 서버 기동, 훅 지연, handoff 주입 크기, MCP 27개 89,240바이트, 임베딩 모델 다운로드·backfill, 한국어 회수(같은 낱말·바꿔 말하기·영어로 묻기) 설정별 적중, 질의 시간 등 17줄.
 - `metrics/2026-12-04-beads.md` — 별, 버전, 릴리스·바이너리 크기, init 시간, `.beads` 크기, `bd prime`·세션 시작 훅 출력 크기, 기본 init 자동 커밋, AGENTS.md·CLAUDE.md 크기, ready/blocked, bootstrap 청크, 원격 저장소 크기 등 22줄.
 - `metrics/2026-12-04-claude-mem.md` — 버전, 스타, 클론 크기, 훅 이벤트 9, MCP 21개 16,808자, 스킬 30, 설정 키 271, 세션 시작 주입 801자, 관찰자 요청 수·본문 크기, 훅 소요, Chroma 준비 시간·디스크, 한국어 질의, `<private>`, 비밀값 가리기 등 20줄.
@@ -357,49 +233,6 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 
 ### open_questions
 
-- `open_questions/2026-12-01-a2ui.md` — 카탈로그 거부 동작, 실제 모델 연동, 모바일 렌더러 등 확인 못 한 것 12줄.
-- `open_questions/2026-12-01-agency-agents.md` — 반복 비교, 실제 서브에이전트 위임, 이름 식별자, `tools` 상속, 전역 설치 컨텍스트 비용, 리뷰 역할, 데스크톱 앱 등 확인 못 한 것 10줄.
-- `open_questions/2026-12-01-agentmemory.md` — 벡터·LLM 모드, 실제 Claude Code 연결, 사설 루트 인증서 환경의 엔진 TLS 등 확인 못 한 것 14줄.
-- `open_questions/2026-12-01-agentsview.md` — 실제 규모 세션, 가격표 수신, CJK 사이드카, 의미 검색, 진짜 인사이트, PG push, `--profile memory` 등 확인 못 한 것 11줄.
-- `open_questions/2026-12-01-archify.md` — 업데이트 확인 내용, 실제 에이전트 자율 그리기, 로컬 서버, web 링크 근거, JS/TS 진단 등 확인 못 한 것 9줄.
-- `open_questions/2026-12-01-astryx.md` — 실제 에이전트 품질, 호스팅 MCP, 그리드 편집 등 확인 못 한 것 12줄.
-- `open_questions/2026-12-01-bifrost.md` — 실제 공급자 형식 변환, 죽은 공급자 제외, 자동 주입 끄기, 하위 도메인 쿠키, localhost CORS 끄기, 암호화 전환, page-agent 연결 등 확인 못 한 것 13줄.
-- `open_questions/2026-12-01-chrome-devtools-mcp.md` — 소스맵, 느린 API와 메인 스레드 루프, 로그인 화면 비교 등 확인 못 한 것 14줄.
-- `open_questions/2026-12-01-craft-anything.md` — 공식 rebuild 루프, 로그인 화면·JSP 캡처, 실제 HOME 키체인 동작 등 확인 못 한 것 13줄.
-- `open_questions/2026-12-01-diagram-design.md` — 실제 에이전트 자율 그리기, URL onboarding, 프로필 저장, 오프라인 글꼴 모드 등 확인 못 한 것 9줄.
-- `open_questions/2026-12-01-distilly.md` — 실제 생성 품질, 갤러리 운영 조건, 보고서 전문 대조, 수집 범위, WeChat 경로, feishu-mcp, Work 전용 설치 경로 7줄.
-- `open_questions/2026-12-01-ecc.md` — 플러그인·setup 실제 설치, 훅 28개 실행, 규칙 하위 폴더 로딩, 스킬 328개 컨텍스트 비용, FE 스킬 실행, AgentShield `--opus`·`--injection`·`--sandbox`, `--fix`의 `-y` 제거 효과, 규칙 수, CI 게이트, 다른 하네스 등 확인 못 한 것 12줄.
-- `open_questions/2026-12-01-elephant-goldfish-model.md` — 플러그인 실제 설치와 omitClaudeMd, 수렴까지 라운드 수, 전체 /egm-review, 사람 결정 시간, CONTEST·ESCALATE 작동, 비결정성 등 확인 못 한 것 10줄.
-- `open_questions/2026-12-01-fast-anything.md` — `go --agent` 흐름, 플러그인·MCP 등록, 번들러·SSR에서의 바꿔치기, CI 배포 등 확인 못 한 것 12줄.
-- `open_questions/2026-12-01-floorplan.md` — Ask, 실제 플러그인 설치, 서버 있는 앱, blueprint, 큰 저장소, 재현성 등 10줄.
-- `open_questions/2026-12-01-git-ai.md` — 빌드·퀵스타트 미실행, storage core 미실행, 일반 git 앞단, NOASSERTION 이유, GPL 이슈 결말, 벤치마크 재현, 심볼릭 링크, 다중 머신·클라우드 버킷, Pando 관계 9줄.
-- `open_questions/2026-12-01-gpui.md` — 첫 빌드 시간·디스크, 갤러리 실제 성능, WASM 갤러리 크기, 한글 IME·글꼴 대체, 스크린 리더, GPUI-CE 스타일 실제 모습, 업스트림 같은 기능, Kit을 CE 위에서, 핫 패칭, `container_query` 포함 여부, gpui-shell, GPUI Fast 13줄.
-- `open_questions/2026-12-01-hallmark.md` — 다른 하네스, 실제 `/hallmark` 세션, 이미지 생성, redesign·`--before`/`--kept`, App screens, Impeccable과 나란히 비교 등 확인 못 한 것 10줄.
-- `open_questions/2026-12-01-headroom.md` — Kompress ML 압축, 실제 LLM 답 품질, 에이전트 설정을 바꾸는 명령, `[all]` extra, `--protect-tool-results`, TTL, TypeScript SDK 등 확인 못 한 것 8줄.
-- `open_questions/2026-12-01-impeccable.md` — 실제 세션의 훅 준수, live 모드 Apply, 로그인 기능, 관리 화면 적용 등 확인 못 한 것 9줄.
-- `open_questions/2026-12-01-knowledge-work-plugins.md` — 커넥터 연동, 실제 플러그인 설치, `@$1` 치환, 스킬 없는 세션과 비교, 반복 측정, 스크린리더 확인, Cowork 앱, Always-on 추정 정확도, 외부 101개, FE 예제 실화면, `network.hosts` 등 확인 못 한 것 11줄.
-- `open_questions/2026-12-01-legacy-modernization-agents.md` — 실제 파싱·변환 미실행, 포털 바인딩, 공식 수치 재현, Agent Framework 참조, LLM repair pass, Java 컴파일 게이트, 3270·웹 UI 데모, FE 아이디어 미시험 8줄.
-- `open_questions/2026-12-01-mastra.md` — 키가 필요한 에이전트 호출, 텔레메트리 실제 전송, LAN의 다른 REST 경로, 2026-07-28 클라이언트 호환 등 확인 못 한 것 11줄.
-- `open_questions/2026-12-01-modern-web-guidance-src.md` — 실제 에이전트 효과, 오프라인 실행, 텔레메트리 옵션 배포 시점 등 확인 못 한 것 10줄.
-- `open_questions/2026-12-01-open-code-review.md` — 전체 모드 품질, README 벤치마크, CI 연동 등 확인 못 한 것 10줄.
-- `open_questions/2026-12-01-open-design.md` — 실제 시안 시간·토큰, 프롬프트 경로 선택, Design Jury 기본값, 배너 전 content 전송, localStorage 키, 데스크톱 데이터 폴더, "Read-only by default"의 뜻, 플러그인 고정 포트, 린트 단독 실행 9줄.
-- `open_questions/2026-12-01-openagents.md` — 실제 연결 흐름, 정책 없을 때 자동 승인, 협조적 승인 준수율, 라우터 LLM 모델, 세션 리플레이 마스킹, 호스팅 저장 국가, 백엔드 이미지, Firebase 없는 로그인, 업로드 유실, SKILL.md 토큰 커밋, 기기·워크스페이스 토큰 관계 11줄.
-- `open_questions/2026-12-01-page-agent.md` — 실제 모델 성공률, 엉뚱한 클릭 재현, 실제 레거시 업무 화면, 크롬 확장 등 확인 못 한 것 13줄.
-- `open_questions/2026-12-01-paperclip.md` — 실제 하트비트 실행·비용 집계, hello probe 모델 호출, 예산 상한, UI 온보딩, 기본 텔레메트리 내용, `http` 어댑터 본문, `test-drive`, authenticated 모드, Skill Studio·루틴, 예산 화면 문구, 짧은 바깥 연결 등 확인 못 한 것 11줄.
-- `open_questions/2026-12-01-pipelock.md` — macOS MCP 샌드박스, Linux `sandbox`·`contain`, 기록기 지연 원인, 한국어 도구 설명 탐지, taint 승인 경로, DNS 재바인딩, TLS 업스트림 신뢰, strict 허용 목록, MCP HTTP·A2A, DLP 패턴 수, `init`의 설정 읽기 범위 등 확인 못 한 것 12줄.
-- `open_questions/2026-12-01-plannotator.md` — 실제 Claude Code 연결, Plannotator mod, AI 기능, Inbox, 공유 import, 원격 모드 등 확인 못 한 것 11줄.
-- `open_questions/2026-12-01-ponytail.md` — 반복 비교, README 335줄 재현, 실제 플러그인 컨텍스트, `/ponytail-audit`, 리뷰 재현성, band 등 확인 못 한 것 10줄.
-- `open_questions/2026-12-01-promptfoo.md` — 모델 채점, 실제 모델 통과율, `redteam eval`, 원격 생성 품질, Codex 채점기, `.env` 로딩, 로그 끄기 변수, 로그인 시 텔레메트리, GitHub Action, 뷰어 바인드 등 확인 못 한 것 12줄.
-- `open_questions/2026-12-01-qmd.md` — 원격 임베딩, 큰 한국어 코퍼스, `--host 0.0.0.0` 동작 등 확인 못 한 것 11줄.
-- `open_questions/2026-12-01-rea.md` — 단일 번들 엔드포인트 누락 원인, 실제 레거시 번들, Wakaru·.NET·네이티브, 실제 에이전트 등록 등 확인 못 한 것 14줄.
-- `open_questions/2026-12-01-thinkrail.md` — 실행 안 해서 모르는 바깥 전송, 모델의 스킬 게이트 준수, OS 샌드박스 유무, 한국어 스펙 검색, 첫 실행 분석 동의 화면 등 9줄.
-- `open_questions/2026-12-01-truss.md` — 설치 스크립트, Lean 감사, 릴리스 게이트, Linux, 큰 예제, C0·C2 속도 차이, 기계어 검증 범위, 에이전트 루프 등 확인 못 한 것 11줄.
-- `open_questions/2026-12-01-understand-anything.md` — 실제 플러그인 병렬 실행 비용, 엣지 재현성, 큰 레거시 저장소, MCP 서버, 원격 설치 등 확인 못 한 것 11줄(Floorplan 비교는 `RESOLVED (2026-12-01, per 2026-12-01-floorplan)`).
-- `open_questions/2026-12-02-code-mode.md` — Claude Code Code Mode 실제 동작과 `-p` 지원, Claude 토크나이저 숫자, Cloudflare 실행, PTC 실측, Codex `code_mode` 출시, 실제 모델 비교, rea만 줄어든 이유 등 9줄.
-- `open_questions/2026-12-02-knowledge-wiki.md` — 원본 노트북 재현, 벤치마크 재현, 원본 대 로컬 비교, Fieldbook 빌드 비용, 인박스 유실, 공유 별칭 영향, `llms.txt`만 받은 LLM, 데이터 보관 등 9줄.
-- `open_questions/2026-12-02-nvdriver.md` — 모듈 빌드·로드, 실제 GPU 패리티, 성능 재현, Unicorn·GSP 오라클, 건너뛴 테스트, 비 Volta 실물, P2P, 오버클럭 장기 영향, 라이선스·클린룸, REA 동일성, 프로파일링 노출, 되돌리기 절차, README 갱신 등 14줄.
-- `open_questions/2026-12-02-orca-herdr.md` — 실제 Orca 탭에서의 상태 표시, Orca 훅의 잘못된 보고, Orca 훅 설치 위치, Herdr 서버 재시작 복원, 진짜 에이전트 감지 정확도, 원격, Orca 자원·텔레메트리, herdr 공식 GUI 앱, Reddit, `agent send-keys` 11줄.
-- `open_questions/2026-12-02-skills-over-mcp.md` — Claude Code 세션에서의 실제 표시·승인, 무시되는 필드 확인, v2.1.331 대 2.1.332, auto 분류기 기준, Enterprise 지원, claude.ai 표시, 다른 호스트, Mastra·Paperclip 실행, 표준 공개일 등 10줄.
 - `open_questions/2026-12-04-addyosmani-agent-skills.md` — 반복 측정, 실제 플러그인 런타임, 깨진 예제에서 시작한 과제 1, browser-testing-with-devtools, audit-a11y.sh, 단계별 승인 비용, 안 돌린 스킬, Tier 3 평가, Ponytail과 함께 켜기 등 9줄.
 - `open_questions/2026-12-04-agent-browser.md` — 반복 측정, 기준선 비교, Chrome 자체 접속, 실행 안 한 안내서, Chrome for Testing 설치, 레포 evals, 실제 플러그인 설치, 소스 금지 조건, 스트림 포트 다른 사용자 9줄.
 - `open_questions/2026-12-04-angular-skills.md` — 옛 문법이 섞인 기존 프로젝트, 반복 측정, 실제 런타임, `ng mcp` 등록, `--ai-config` 목록 출처, Snyk Warn, v19~v21 프로젝트 7줄.
@@ -456,6 +289,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-06-harness2.md` — 실모델벤치·Codex브리지·교차점·장기누적 4줄.
 - `open_questions/2026-12-06-vercel-ui.md` — 4줄.
 - `open_questions/2026-12-07-pen-dev.md` — 4줄.
+- `open_questions/2026-12-07-pixelcore.md` — 6줄.
 - `open_questions/2026-12-04-ai-memory.md` — 실제 에이전트의 handoff, `ai-memory run codex`, LLM 제공자, `index_file_paths`, 로컬 reranker, 큰 규모 회수, 노화·중복 묶기, 텔레메트리 패킷 확인, 도구 정의 토큰 9줄.
 - `open_questions/2026-12-04-beads.md` — 사용 지표 전송 패킷, TTY에서의 init 질문, 실제 에이전트 세션, 동시 클레임, husky 훅 동작, 한국어 `bd remember` 키, beads-mcp·`bd serve`, compact, doctor 버전 확인, 메모가 많을 때 prime 크기 10줄.
 - `open_questions/2026-12-04-claude-mem.md` — 진짜 관찰자 모델의 품질, 설치기 실행, 실제 Claude Code 세션, 관찰 수백 건일 때 주입·순위, `code--ko` 모드, 다른 분석 이벤트, 실제 형식 토큰 가리기, CMEM Pro·Cloud Sync, 자동 업데이트 동작 9줄.

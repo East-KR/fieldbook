@@ -64,7 +64,9 @@ out = ["# Fieldbook", "",
        "## Wiki", "",
        f"- [How to read this wiki]({rel(W/'SKILL.md')}): reading order, file layout, provenance and CONFLICT marks",
        f"- [Index]({rel(W/'_index.md')}): where to start, the goal guides, one line per node",
-       f"- [Index by article]({rel(W/'_index-by-source.md')}): what each article's relations, metrics and open-questions files hold",
+       *[f"- [Index by article{'' if p.stem == '_index-by-source' else ' (' + p.stem.rsplit('-', 1)[-1] + ')'}]({rel(p)}): what each article's relations, metrics and open-questions files hold"
+         + ("" if p.stem == "_index-by-source" else ", older articles split out at the 100 KB limit")
+         for p in sorted(W.glob("_index-by-source*.md"), key=lambda p: (p.stem != "_index-by-source", p.stem))],
        f"- [Cautions]({rel(W/'cautions.md')}): security, privacy, telemetry and disk issues found while running tools, worst first", ""]
 if guides:
     out += ["## Guides", "",

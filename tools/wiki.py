@@ -50,7 +50,9 @@ def file_weight(name):
         return 2.5
     if name.startswith("cautions-low"):
         return 1
-    return {"_index.md": 2, "_index-by-source.md": 1}.get(name)
+    if name.startswith("_index-by-source"):  # _index-by-source.md and its split files (_index-by-source-2.md, -3, ...)
+        return 1
+    return {"_index.md": 2}.get(name)
 
 
 def front(p):
@@ -266,7 +268,7 @@ def cmd_check(a):
         rel = p.relative_to(ROOT)
         s = p.read_text(encoding="utf-8")
         meta, body = front(p)
-        if rel.parts[0] in ("entities", "sources", "guides") or rel.name in ("SKILL.md", "_index.md", "_index-by-source.md", "cautions.md", "_schema.md"):
+        if rel.parts[0] in ("entities", "sources", "guides") or rel.name in ("SKILL.md", "_index.md", "cautions.md", "_schema.md") or rel.name.startswith("_index-by-source"):
             if not meta.get("name") or not meta.get("description"):
                 print(f"{rel}: missing name/description frontmatter"); problems += 1
             elif rel.parts[0] in ("entities", "sources", "guides") and meta["name"] != p.stem:
