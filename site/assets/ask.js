@@ -52,7 +52,7 @@
 .fb-chips{display:flex;flex-wrap:wrap;gap:6px}
 .fb-chips button,.u-sug{font:inherit;font-size:13.5px;font-weight:600;color:#4a4a4f;background:#fff;border:1px solid #dcdce2;border-radius:999px;padding:6px 12px;cursor:pointer;text-align:left}
 .fb-chips button:hover,.u-sug:hover{color:#d6002a;border-color:#d6002a}
-.fb-chat-cap{flex:none;padding:0 16px}
+.fb-chat-cap{flex:none;padding:0 16px;overflow:hidden}
 .fb-chat-cap:empty{display:none}
 .fb-chat form{flex:none;display:flex;gap:8px;align-items:flex-end;padding:10px 12px max(10px,env(safe-area-inset-bottom));border-top:1px solid #ebebef}
 .fb-chat textarea{flex:1 1 auto;font:inherit;font-size:16px;line-height:1.5;color:#1d1d1f;background:#f5f6f8;border:1.5px solid transparent;border-radius:12px;padding:10px 12px;min-width:0;min-height:46px;max-height:max(46px,35dvh);field-sizing:content;width:0;resize:none;scrollbar-width:none}
@@ -304,13 +304,37 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
     });
     return tsLoading;
   }
+  // 사람 확인 상자는 확인하는 동안과 다시 확인이 필요할 때(오류, 시간 초과, 직접 눌러야 하는 도전)만 보인다.
+  // 통과하면 "성공!"을 잠깐 보여 준 뒤 높이를 줄이며 접는다. 위젯은 지우지 않고 숨기기만 하므로
+  // 토큰 발급과 자동 갱신은 그대로 돌아간다. 1시간 통행증이 끝나면 needCaptcha가 다시 펼친다.
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let capAnim = null;
+  function showCap() {
+    if (capAnim) { capAnim.cancel(); capAnim = null; }
+    if (!cap.hidden) return;
+    cap.hidden = false;
+    const h = cap.offsetHeight;
+    if (h && !still.matches) capAnim = cap.animate([{ height: "0px", opacity: 0 }, { height: h + "px", opacity: 1 }], { duration: 200, easing: "ease-out" });
+  }
+  function hideCap() {
+    if (cap.hidden || capAnim?.closing) return;
+    if (capAnim) { capAnim.cancel(); capAnim = null; }
+    if (still.matches) { cap.hidden = true; return; }
+    const h = cap.offsetHeight;
+    const a = cap.animate([{ height: h + "px", opacity: 1 }, { height: "0px", opacity: 0 }], { duration: 220, delay: 600, easing: "ease-in", fill: "forwards" });
+    a.closing = true;
+    capAnim = a;
+    a.onfinish = () => { if (capAnim !== a) return; capAnim = null; cap.hidden = true; a.cancel(); };
+  }
   function needCaptcha() {
     return loadTurnstile().then((ts) => new Promise((res) => {
       pending = res;
+      showCap();
       if (widget !== null) { ts.reset(widget); return; }
       widget = ts.render(cap, { sitekey: SITEKEY, theme: "light", language: "ko",
-        callback: (t) => { token = t; if (pending) { const p = pending; pending = null; p(t); } },
-        "expired-callback": () => { token = ""; }, "error-callback": () => { token = ""; } });
+        callback: (t) => { token = t; hideCap(); if (pending) { const p = pending; pending = null; p(t); } },
+        "expired-callback": () => { token = ""; }, "error-callback": () => { token = ""; showCap(); },
+        "before-interactive-callback": showCap, "timeout-callback": showCap, "unsupported-callback": showCap });
     }));
   }
   const add = (node) => { log.append(node); log.scrollTop = log.scrollHeight; return node; };
