@@ -124,11 +124,11 @@ ai decide --boolean "refund=Refund requested?" < ticket.txt
 ai mcp --profile all               # MCP 2026-07-28 + 2025-11-25 stdio 서버
 ```
 
-## 한눈에 보기
+## 세 줄 요약
 
-- **정체**: Vercel AI SDK 7(`ai@7.0.139`)과 Vercel AI Gateway(`@ai-sdk/gateway@4.0.112`) 위에 얹은 멀티모달 생성·판단 CLI예요. 텍스트·이미지·영상·음성(TTS/STT) 생성, `ai decide` 타입드 확률 판단, `ai mcp` 내장 MCP 서버(2026-07-28 + 2025-11-25)를 단일 222.5 kB 번들과 378 KiB `openh264.wasm`으로 묶었어요.
-- **직접 확인한 강점**: 격리 런타임 설치는 18패키지·0.82초·취약점 0건(44 MB, 그중 19 MB는 지연 로드되는 `sharp`), 콜드 스타트는 중앙값 60.7~62.1 ms로 매우 가벼워요. API 키 없이도 공개 카탈로그 482개 모델(56개 크리에이터)과 프로바이더별 지연·TPS·가동률을 바로 조회할 수 있고, `ai image | ai video` 원시 바이너리 파이핑과 `ai mcp`의 `--base-url` 탈취 차단 경계가 깔끔하게 동작했어요.
-- **직접 확인한 제약**: Vercel AI Gateway 전용이라 OpenAI·Anthropic 직접 키(BYOK)나 Ollama 같은 로컬 모델은 못 써요. 특히 소스 분석과 로컬 Mock 서버 실증으로 **`ai text`와 `ai audio`는 싱글턴 `gateway()`를 써서 `AI_GATEWAY_BASE_URL`을 무시하고 스트리밍도 지원하지 않는 비대칭 구조**를 확인했어요. 저장소 루트에 `LICENSE` 파일이 빠져 있는 점(`package.json`은 `Apache-2.0`)도 확인했어요.
+- **무엇인가:** Vercel AI SDK 7(`ai@7.0.139`)과 Vercel AI Gateway(`@ai-sdk/gateway@4.0.112`) 위에 얹은 멀티모달 생성·판단 CLI예요. 텍스트·이미지·영상·음성 생성, `ai decide` 타입드 확률 판단, `ai mcp` 내장 MCP 서버(2026-07-28 + 2025-11-25)를 222.5 kB 번들 하나와 378 KiB `openh264.wasm`에 담았고요. 대화 이력이나 텍스트 스트리밍은 없는 대신 결과를 파일·JSON·종료 코드(0/1/2)로 돌려줘요.
+- **직접 돌려 보니:** 격리 설치는 18패키지·0.82초·취약점 0건이었고, 콜드 스타트 중앙값은 60.7~62.1 ms였어요. API 키 없이도 공개 카탈로그 482개 모델을 바로 조회했고, 로컬 Mock Gateway로 `ai image | ai video` 파이핑과 `ai mcp`의 `--base-url` 탈취 차단을 확인했어요. 다만 `ai text`와 `ai audio`는 싱글턴 `gateway()`를 써서 `AI_GATEWAY_BASE_URL`을 무시하고 스트리밍도 안 되는 비대칭이 있더라고요.
+- **누구에게 맞나:** 이미 Vercel AI Gateway를 쓰거나, Claude Code·Codex 같은 코딩 에이전트에 이미지·영상·음성·분류 도구를 한 번에 붙이고 싶을 때 잘 맞아요. OpenAI·Anthropic 직접 키(BYOK)나 Ollama 같은 로컬 모델, 대화 이력과 스트리밍이 필요하면 `llm`·`mods`·`aichat` 쪽이 맞고요. 저장소 루트에 `LICENSE` 파일이 빠져 있다는 점(`package.json`은 `Apache-2.0`)도 도입 전에 짚어 두세요.
 
 ## 1. 왜 또 하나의 AI CLI인가 — 정체와 첫인상
 

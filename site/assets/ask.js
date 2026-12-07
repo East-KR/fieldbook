@@ -545,7 +545,8 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
   ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) form.requestSubmit(); } });
 
   // ── 글에서 바로 묻기: 드래그한 문장, 소제목 옆 버튼 ──
-  if (art) {
+  // 글 페이지에서만 붙인다. 목록 페이지의 article은 글 카드라서(querySelector가 첫 카드를 잡는다) 붙이지 않는다.
+  if (art && !SITE) {
     const selBtn = el("button", "fb-sel", "이 부분 물어보기");
     selBtn.type = "button";
     selBtn.hidden = true;
