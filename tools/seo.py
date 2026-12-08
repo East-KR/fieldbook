@@ -171,7 +171,11 @@ def _jsonld(body, key, lang, langs, url, title, desc, img, dates):
             tr = [{"@id": ORIGIN + page_path(key, l) + "#article", "inLanguage": HTML_LANG[l]} for l in langs if l != "ko"]
             if tr:
                 d["workTranslation"] = tr
-        return json.dumps(d, ensure_ascii=False, separators=(",", ":"))
+        del d["@context"]
+        crumbs = {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": NAME, "item": ORIGIN + page_path("index", lang)},
+            {"@type": "ListItem", "position": 2, "name": title[:110], "item": url}]}
+        return json.dumps({"@context": "https://schema.org", "@graph": [d, crumbs]}, ensure_ascii=False, separators=(",", ":"))
     graph = [dict(site, description=desc if key == "index" else None, inLanguage=[HTML_LANG[l] for l in ALL],
                   publisher={"@id": AUTHOR["@id"]}, license=LICENSE),
              AUTHOR,
