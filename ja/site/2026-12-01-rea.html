@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-rea">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-01-rea">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-rea">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-rea">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-rea">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-rea">
+<meta name="description" content="reaは、エージェントがアプリの動作をリバースエンジニアリングするのを助けるCLI兼MCPサーバーです。ElectronやJSのバンドルから.NETアセンブリ、ネイティブバイナリまで扱えますが、この記事では自作のバンドルとASARだけを分析しました。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="reaで自作のReactバンドルを解剖する">
+<meta property="og:description" content="reaは、エージェントがアプリの動作をリバースエンジニアリングするのを助けるCLI兼MCPサーバーです。ElectronやJSのバンドルから.NETアセンブリ、ネイティブバイナリまで扱えますが、この記事では自作のバンドルとASARだけを分析しました。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-rea">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-01-rea/t1-21f43b93fc5322ef.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-rea#article","url":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-rea","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-rea","headline":"reaで自作のReactバンドルを解剖する","description":"reaは、エージェントがアプリの動作をリバースエンジニアリングするのを助けるCLI兼MCPサーバーです。ElectronやJSのバンドルから.NETアセンブリ、ネイティブバイナリまで扱えますが、この記事では自作のバンドルとASARだけを分析しました。","inLanguage":"ja","datePublished":"2026-12-01","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-01-rea/t1-21f43b93fc5322ef.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI×FE, MCP, リバースエンジニアリング, バンドル分析, レガシーモダナイゼーション","about":{"@type":"SoftwareSourceCode","name":"rea","codeRepository":"https://github.com/morluto/rea"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-01-rea#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/ja/site/"},{"@type":"ListItem","position":2,"name":"reaで自作のReactバンドルを解剖する","item":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-rea"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>reaで自作のReactバンドルを解剖する</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-01-rea.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-01-rea.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-01-rea.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-01-rea.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">MCP</span><span class="tag">リバースエンジニアリング</span><span class="tag">バンドル分析</span><span class="tag">レガシーモダナイゼーション</span></div>
+  <h1>reaで自作のReactバンドルを解剖する</h1>
+  <p class="sub">reaは、エージェントがアプリの動作をリバースエンジニアリングするのを助けるCLI兼MCPサーバーです。ElectronやJSのバンドルから.NETアセンブリ、ネイティブバイナリまで扱えますが、この記事では自作のバンドルとASARだけを分析しました。</p>
+  <div class="byline">
+    <a href="https://github.com/morluto/rea">github.com/morluto/rea</a>
+    <span>読了目安 21分</span>
+    <span class="fb-vc" data-fb-views="2026-12-01-rea"></span>
+    <span>npm rea-agents 7.0.0 · クローン 6d24049</span>
+    <a class="llm" href="/wiki/sources/2026-12-01-rea.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/rea.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>10分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>21分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">reaはソースなしでアプリの中身をエージェントが調べられるようにするリバースエンジニアリングCLI兼MCPサーバーです。自作のViteバンドルとElectron ASARで試すと、ルートとIPC境界は正確だった一方、単一バンドルのAPI URLは取りこぼしました。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">条件つきでおすすめ</span><p>ソースを失ったレガシーバンドルの把握や、リリース前に自前バンドルがソースマップ原文・キーを漏らしていないか確認する用途に合います。ただ重くて遅いうえ大きなバンドルは<code>unknown</code>のまま残るため、unknownも失敗として扱う必要があります。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">どう動くのか</p>
+<ol class="fs-flow"><li><b>ビルドフォルダ・ASARを投入</b><span>コードを実行せず静的パースのみ行います。</span></li><li><b>アプリケーショングラフ</b><span>モジュール・ルート・エンドポイント・IPCを位置と信頼度付きの事実へ束ねます。</span></li><li><b>Evidence保存</b><span>画面には要約のみ出し、全量はEvidenceファイルとして7日間保存します。</span></li><li><b>ビューで取り出す</b><span><code>inspect-analysis-view</code>でルートなど必要な部分だけ取り出します。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">なぜ調べたか</p>
+<p>古い画面を新スタックへ移行していると、元ソースのない画面に当たることがあります。サーバーにビルド成果物だけ残りリポジトリは消えているケースです。逆方向の心配もあります。自分が配る本番バンドルは外から何が見えてしまうのでしょうか。</p>
+<p>reaはソースなしでアプリを調べ機能の動きを説明するツールで、両方の悩みに触れます。ただこの種のツールは何に使うかが重要なので、このMacの既存アプリや他者のWebサイトには一切触れず、作業フォルダで自作したReactバンドルとElectron ASARだけを分析しました。</p>
+<div class="fs-compare"><div><b class="fs-name">ソースを失ったバンドル</b><ul><li>ルートがいくつあるか</li><li>どのAPIを呼んでいるか</li><li>ソースマップが残っていれば元構成まで</li></ul></div><div><b class="fs-name">自分が配るバンドル</b><ul><li>ソースマップに元コードが丸ごと入っていないか</li><li><code>VITE_</code>環境変数のキーがバンドルへ埋め込まれていないか</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">リバースエンジニアリング道具箱を丸ごと渡すサーバー</p>
+<p>reaは「Reverse Engineer Anything」の略でnpm名は<code>rea-agents</code>です。ネイティブバイナリからJavaScript・Electronアプリ、.NETアセンブリ、APK、ファームウェアまで1パッケージに収まり、シェルではCLI、エージェントではMCPツールとして呼びます。JS静的解析はHopperやGhidraもAPIキーも不要で動きます。</p>
+<p>結果はEvidenceというJSONレコードで出ます。事実ごとにソース位置と<code>exact</code>・<code>low</code>などの信頼度が付き、分からないものは分からないと別記する点が目を引きました。</p>
+<p>最初に引っ掛かったのはNodeバージョンです。パッチ番号まで厳密指定されており、このMacの22.23.3も24.18.0も拒否されました。グローバルNodeは触らず公式リリースv24.22.1を作業フォルダへ展開し、全コマンドを仮HOMEラッパーで包みました。</p>
+<div class="fs-nums"><div class="fs-num"><strong>217<em>個</em></strong><p><code>--help</code>に載るCLIコマンド</p></div><div class="fs-num"><strong>274<em>個</em></strong><p>MCPツール、一覧JSONだけで412KB</p></div><div class="fs-num"><strong>228<em>MB</em></strong><p><code>rea-agents</code>パッケージサイズ、導入は7秒（1回）</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">ソースマップなしバンドルからルート7個</p>
+<p>何が取れて何を落とすか知るには正解が分かる対象が要ります。そこでViteとReactで小さな注文管理バックオフィスを自作しました。ルート7個に<code>fetch</code>とWebSocket呼び出しを入れ、<code>admin/audit-log</code>はメニューにリンクせず、<code>.env.production</code>にはダミーのStripeキーも仕込みました。</p>
+<p>ソースマップなしビルドへ<code>analyze-javascript-application</code>をかけると320KBバンドル1本に37秒かかり、Evidenceは45MB出ました。画面には要約のみ表示され全量はキャッシュへ保存されます。そこから<code>javascript-routes</code>ビューを引くと下の図になります。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2104/580"><figcaption>ソースマップなしバンドルから復元したルート一覧。メニューにない<code>/admin/audit-log</code>まで出ています。</figcaption></figure></div>
+<p>親パス配下の<code>orders/:orderId</code>も<code>/orders/:orderId</code>へ結合され、圧縮ファイル内の行・列位置まで付くので根拠を即確認できました。ただ信頼度はすべて<code>low</code>表記です。</p>
+<p class="fs-h" role="heading" aria-level="2">API URLはvendorを分けて初めて見えました</p>
+<p>ルートと違ってAPI URLは1件も出ませんでした。エンドポイント事実10件のうち7件はルートで、残り3件はReact内部の<code>Map.delete(&quot;index&quot;)</code>などを候補に拾ったものでした。バンドルにそのまま載っている<code>fetch</code> URLとWebSocket URLは落ちています。</p>
+<p>要約には1ファイルあたりのセマンティックノード上限20,000個に達したと出ていました。上限を300,000へ上げて再実行しても44秒かかりEvidenceが194MBへ膨らんだだけで結果は同じでした。そこで<code>node_modules</code>をvendorチャンクへ分けアプリコードを6KBに分離すると、ようやく検出されました。</p>
+<div class="fs-compare"><div><b class="fs-name">単一バンドル 320KB</b><ul><li><code>fetch</code>・WebSocketエンドポイント 0件</li><li>request関係 0件</li><li>上限を15倍にしても変わらず</li></ul></div><div><b class="fs-name">vendor分離、アプリコード 6KB</b><ul><li><code>fetch</code> 4件とWebSocketがすべて<code>exact</code></li><li>request関係 9件</li><li>解析32秒、Evidence 49MB</li></ul></div></div>
+<p>1ファイルにライブラリとアプリコードが混ざるとライブラリ側がノード上限を先に使い切るようです（ソース上の厳密な原因は未確認）。単一バンドルでも既知URLを文字列シードで渡せば呼び出し位置までは辿れますが、事前にURLを知っている必要があります。</p>
+<p class="fs-h" role="heading" aria-level="2">自前バンドルの漏洩を点検する</p>
+<p>試した中で最も実用的だと感じたのが<code>audit-release-exposure</code>です。配布フォルダを読み、ソースマップへの原文混入や既知形式の資格情報文字列を<code>exposed</code>・<code>not_observed</code>・<code>unknown</code>で判定します。4ビルドにかけても1回約0.45秒でした。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2104/716"><figcaption>vendor分離ビルドの点検結果。ソースマップ原文とダミーStripeキーの両方がexposed・highです。</figcaption></figure></div>
+<p>結果が正直な点が好印象でした。大きいバンドルを読み切れないときは「問題なし」ではなく<code>unknown</code>とし、スキップ理由も残します。見つけたキーも値を伏せてルール名と位置だけ記録します。<code>--fail_on high</code>で終了コード3が返るためCIゲートにも使えそうです（実CI連携は未検証）。</p>
+<p>惜しいのは上限です。テキストは1ファイル262,144バイト、ソースマップは1,048,576バイトまでなので、vendor未分離の320KBバンドルと1.6MBメインマップは既定でスキップされました。資格情報ルールもStripeやAWSなど接頭辞が決まった形式のみ対象です。</p>
+<p>ソースマップ付きビルドを解析すると元ファイル39個が元パスとハッシュ付きで出ました（自作7個＋<code>node_modules</code> 32個）。</p>
+<p class="fs-h" role="heading" aria-level="2">Electron ASARはIPC境界まで1秒以内</p>
+<p>Electronバイナリは落とさず、<code>main.js</code>・<code>preload.js</code>・レンダラーだけの最小アプリを3,376バイトのASARに固めました。メインにハンドラ3個を置き送信元URL検査は<code>orders:list</code>だけに付け、受け手のない<code>debug:ping</code>も仕込みました。</p>
+<p>解析の数値が書いたコードとぴったり一致しました。送信元検査が1か所しかないことも位置付きで出るため、裏返せば<code>settings:export</code>が無検査で設定ファイルを返すことがすぐ分かります。ただしメイン発の<code>win.webContents.send(&#x27;orders:updated&#x27;)</code>は一覧に出ませんでした。</p>
+<div class="fs-nums"><div class="fs-num"><strong>0.58<em>秒</em></strong><p>ASAR解析にかかった時間（1回）</p></div><div class="fs-num"><strong>3 · 5<em>個</em></strong><p>検出したメインハンドラ · <code>window.acme</code>公開メンバー</p></div><div class="fs-num"><strong>1<em>件</em></strong><p>受け手のないチャネル<code>debug:ping</code></p></div><div class="fs-num"><strong>32 + 32<em>件</em></strong><p>2行だけ変えた版比較で出た追加＋削除（1回）</p></div></div>
+<p><code>compare-application-versions</code>で1チャネル削り1チャネル足した2版を比べました。変更チャネル・公開メンバー・版は正確に拾ったものの、位置がずれた式まで「削除して追加」と出てノイズが多く、チャネル・メンバー単位で絞る必要があります。</p>
+<p class="fs-h" role="heading" aria-level="2">エージェントへ繋ぐ前に確認すること</p>
+<p>小さなMCPクライアントから<code>rea-agents mcp</code>をstdio起動するとAPIキーなしで即立ち上がりました。課題は重さで、274ツールのJSON一覧だけで412KBあり毎セッション載せるには重いです。<code>REA_MCP_TOOL_FAMILIES</code>で系統を絞れ、今回の作業には<code>electron,application,artifact</code>あたりが適していました。</p>
+<p>README案内の<code>npx rea-agents setup</code>は仮HOMEで<code>--dry-run</code>計画だけ確認しました。Claude Code登録はユーザー全体の<code>~/.claude.json</code>へ入り、スキルも<code>~/.agents/skills</code>と<code>~/.claude/skills</code>の両方へ入るため全プロジェクトからreaが見える形です。実エージェントへは未登録です。</p>
+<ol class="fs-flow"><li><b>全体</b><span>ツール274個、一覧412KB</span></li><li><b><code>electron,application,artifact</code></b><span>ツール73個、150KB</span></li><li><b><code>application</code>のみ</b><span>ツール35個、約67KB</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">使ってみて</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">できたこと</b><ul><li>ソースマップなしでも隠れルート含め7個すべて検出しました</li><li>ソースマップがあれば元ファイル39個がパスとハッシュ付きで出ます</li><li>ASARはIPCペアと送信元検査位置まで1秒以内で当てました</li><li>点検はキー値を書かず<code>--fail_on high</code>でCIへ組めます</li></ul></div><div class="no"><b class="fs-name">できなかったこと · 惜しかったこと</b><ul><li>単一バンドルでは<code>fetch</code>・WebSocket URLを1件も抜けませんでした</li><li>320KBバンドル1本に32〜44秒、Evidenceは45MB〜194MB</li><li>点検は1ファイル256KiB・マップ1MiB超で<code>unknown</code>になります</li><li>版比較は2行変更でも追加・削除が32件ずつ出ました</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どんな人に合うか</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">こんなときに向いています</b><ul><li>リポジトリを失ったレガシーバンドルからルート・APIを抜くとき</li><li>リリース前にソースマップ原文や<code>VITE_</code>キー漏洩を防ぐとき</li><li>社内ElectronアプリのIPC境界を点検するとき</li></ul></div><div class="meh"><b class="fs-name">こんなときは微妙です</b><ul><li>他者アプリなど解析権限のない対象</li><li>vendor未分離の単一バンドルからAPI URL抽出を頼りたいとき</li><li>エージェントのコンテキストに余裕がないとき（ツール一覧412KB）</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>リリース前にバンドル露出を点検するとき</b><p><code>audit-release-exposure dist --fail_on high</code>でソースマップ原文混入や<code>VITE_</code>キー漏洩を止めます。<code>unknown</code>も失敗扱いが必要で、CI連携は未試行です。</p></li><li><span class="st partly">一部だけ試しました</span><b>ソースを失った古い画面を理解するとき</b><p>ビルドフォルダからルート7個とAPI URL 3個を位置付きで取得できました。自作バンドルのみで検証し、実レガシーバンドルは未試行です。</p></li><li><span class="st partly">一部だけ試しました</span><b>2バージョン間の変更を確かめるとき</b><p><code>compare-application-versions</code>でASAR 2版のIPCチャネルと公開API変化を捉えました。Webバンドル比較はアイデアで、ノイズ除去が必要です。</p></li><li><span class="st tried">試してみました</span><b>ElectronアプリのIPC境界を点検するとき</b><p>ASAR 1つで<code>contextIsolation</code>・<code>sandbox</code>設定、preload公開API、送信元検査のないハンドラを1秒で把握できます。</p></li><li><span class="st idea">アイデア</span><b>解析をエージェントへ任せるとき</b><p>MCP接続すれば解析から参照・追跡までエージェントが繋げられます。SDKスクリプトで呼び出しだけ再現し実登録はしていません。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span>Evidenceは<code>~/Library/Caches/rea/evidence</code>に7日間残ります。<code>--fetch-source-maps</code>は<code>sourcesContent</code>も含むため不要なら<code>--no-retain</code>を使ってください。</span></li><li><span class="lv mid">中</span><span><code>npx rea-agents setup</code>は<code>~/.claude.json</code>などユーザー全体設定と<code>~/.claude/skills</code>へ登録します。今回は仮HOMEで<code>--dry-run</code>のみ実行しました。</span></li><li><span class="lv mid">中</span><span>自分の所有物または解析権限がある対象のみに使ってください。<code>DISCLAIMER.md</code>にも明記されています。</span></li><li><span class="lv low">低</span><span>任意依存<code>frida</code>にインストールスクリプトがあります。今回は<code>--ignore-scripts</code>で抑止しました。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>Node 24.22.1以上で、まず自前ビルドフォルダの点検から試してみてください。</p>
+<div class="fs-start"><pre><code>npx -y rea-agents@7.0.0 audit-release-exposure ./dist --fail_on high --json
+npx -y rea-agents@7.0.0 analyze-javascript-application &quot;$PWD/dist&quot; \
+  --detail summary --evidence_output ./rea-evidence.json --json</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li>npm名<code>rea-agents</code>のreaはコマンド217個のCLIでありつつツール274個のMCPサーバーです。JS・Electron静的解析はHopperやGhidraもAPIキーも不要で動きます。</li>
+      <li>自作Viteバンドルから隠し管理ルート含む7ルートすべてと、ソースマップ付きなら元ファイル39個を復元しました。一方、単一バンドルでは<code>fetch</code> URLを1件も拾えずvendorチャンク分離後に初めて検出され、320KBバンドル1本でEvidenceが45MB出ました。</li>
+      <li>ソースを失ったレガシーバンドルを解読したい、あるいはリリース前にソースマップ原文やキー漏洩を点検したいFE開発者に向きます。他者のアプリには使わないでください。</li>
+    </ul>
+  </div>
+
+  <p>レガシー画面を新スタックへ移行していると、元ソースのない画面に当たることがあります。サーバーにビルド成果物だけ残ってリポジトリは消えたか、どのブランチか誰も分からない状態です。to-be設計の前にルート数と呼び出しAPIを掴む必要があります。</p>
+  <p>逆方向の懸念もあります。自分が配布する本番バンドルが外から何を晒しているかです。ソースマップへ元コードが丸ごと入ったり、<code>VITE_</code>環境変数のキーがバンドルへ焼き込まれる事故は珍しくありません。</p>
+  <p>reaは「ソースなしでアプリを覗き機能の仕組みを説明する」ツールで両方に当てはまります。ただこの種のツールは何に使うかが肝心なので、このMacの導入済みアプリや外部サイトには一切触れず、作業フォルダで自作したReactバンドルとElectron ASARのみ解析しました。</p>
+
+  <h2 data-ko="에이전트에게 역공학 도구 상자를 건네는 서버">エージェントへリバースエンジニアリング道具箱を渡すサーバー</h2>
+  <p>reaは「Reverse Engineer Anything」の略です。1パッケージにHopper・Ghidra・IDA連携のネイティブバイナリ解析からJavaScript・Electronアプリ、.NETアセンブリ、APK、ファームウェア、Webページ観察まで入り、シェルでは<code>rea</code> CLI、エージェントではMCPツールとして呼びます。</p>
+  <p>JS側の中核コマンドは<code>analyze-javascript-application</code>です。フォルダや<code>.asar</code>を渡すとコードを実行せず静的パースし、モジュール・ルート・エンドポイント・Electron IPCといった事実を「アプリケーショングラフ」に束ねます。出力はEvidenceというJSONレコードで、事実ごとにソース位置とexact・lowなどの信頼度が付き、不明点は不明と明記されます。結果が大きいと画面には要約のみ出し全量をファイル保存し、必要な部分はあとから<code>inspect-analysis-view</code>で取り出します。</p>
+  <p>配布物の点検には<code>audit-release-exposure</code>を使います。配布フォルダ・ASAR・実行ファイルを読み、ソースマップへの原文混入、既知形式の資格情報文字列、Electronヒューズ設定などを確認し、それぞれexposed / not_observed / unknownで返します。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-rea/21f43b93fc5322ef.webp" width="2104" height="580" alt="reaがソースマップなしViteバンドルから復元したルート7個をCSV出力したターミナル画面" decoding="async">
+    <figcaption>ソースマップなし圧縮バンドルからreaが復元したルート一覧。メニューにリンクのない/admin/audit-logまで出ています（inspect-analysis-viewの実出力）。</figcaption>
+  </figure>
+
+  <h2 data-ko="직접 써 봤어요">実際に使ってみました</h2>
+  <p>Apple M5 Pro Mac（macOS 26.6.2）でnpm配布のrea-agents 7.0.0を作業フォルダ内だけに入れて使いました。全コマンドはラッパー<code>sandbox.sh</code>で包み、<code>env -i</code>で環境変数を空にして仮HOME<code>work/rea/home</code>と作業内TMPDIRを渡しました（reaがHOME配下にキャッシュを書きエージェント設定も参照するため）。以下の出力はすべて<code>logs/</code>から要所を抜粋し、長いパスや省略行は<code>…</code>で示しています。</p>
+
+  <h3 data-ko="Node 버전부터 막혀요">まずNodeバージョンで弾かれます</h3>
+  <p>最初に詰まったのはNodeバージョンでした。<code>engines</code>が<code>^22.23.4 || ^24.22.1 || &gt;=26.12.1</code>とパッチ番号まで厳密指定され、起動直後にチェックして合わなければ即終了します。このMacの22.23.3も24.18.0も基準未満でした。</p>
+  <pre><code>node node_modules/rea-agents/scripts/rea.mjs --version   # Node 22.23.3</code></pre>
+  <pre class="out"><code>REA requires Node.js 22.x (&gt;=22.23.4), 24.x (&gt;=24.22.1), 26.12.1+; this process runs Node.js 22.23.3. Install a supported release, then retry.
+exit=1</code></pre>
+  <p>グローバルNodeは触りたくなかったので、nodejs.orgから公式リリースv24.22.1 darwin-arm64を取得し<code>SHASUMS256.txt</code>とハッシュ照合して作業フォルダの<code>node/</code>へ展開し、以降の実行はすべてこれで動かしました。</p>
+
+  <h3 data-ko="작업 폴더에만 설치하기">作業フォルダにだけインストールする</h3>
+  <p>導入前にスクリプトを確認しました。本体パッケージの<code>prepare</code>・<code>prepack</code>は開発用で、依存のうちインストールスクリプトがあるのは任意依存の<code>frida</code>（バイナリ取得の<code>node scripts/install.js</code>）だけでした。ランタイム計測は今回の範囲外のため<code>--ignore-scripts</code>で止めました。</p>
+  <pre><code>npm install --ignore-scripts --no-audit --no-fund rea-agents@7.0.0 @modelcontextprotocol/sdk
+npx rea-agents --version --json</code></pre>
+  <pre class="out"><code>npm warn deprecated prebuild-install@7.1.3: No longer maintained. …
+added 128 packages in 7s
+npm install --ignore-scripts …  3.14s user 6.52s system 144% cpu 6.687 total
+rea-demo-cli@ …/work/rea/cli
+├── @modelcontextprotocol/sdk@1.32.2
+└── rea-agents@7.0.0
+
+{"name":"rea-agents","version":"7.0.0","runtime":{"id":"node","version":"24.22.1"},"platform":"darwin","architecture":"arm64","supported_runtime":{"range":"^22.23.4 || ^24.22.1 || &gt;=26.12.1","satisfied":true}}</code></pre>
+  <p>インストールは7秒でしたが大容量です。<code>node_modules</code>は255MBでそのうちrea-agentsだけで228MB（npm基準の展開サイズ202MB、11,130ファイル）、<code>--help</code>に並ぶコマンドは217個でした。</p>
+
+  <h3 data-ko="분석할 앱을 직접 만들기">解析対象アプリを自作する</h3>
+  <p>何が拾えて何を落とすか確かめるには正解の分かる対象が要るため、Vite 8.4.0・React 19.3.1・react-router 8.5.3で小さな「注文管理」バックオフィスを自作しました。中身は次の通りです。</p>
+  <ul>
+    <li>ルート7個：<code>/</code>、<code>orders</code>、<code>orders/:orderId</code>、<code>customers</code>、<code>reports</code>（lazyチャンク）、<code>settings/billing</code>、メニューにリンクがない<code>admin/audit-log</code></li>
+    <li>API呼び出し：<code>VITE_API_BASE</code>を前に付けるラッパー<code>request()</code>、直接呼ぶ<code>fetch('/api/customers')</code>と<code>fetch('/api/reports/export.csv', {method: 'POST'})</code>、<code>new WebSocket('wss://live.acme-demo.internal/orders/stream')</code></li>
+    <li>意図的なミス：<code>.env.production</code>の<code>VITE_STRIPE_SECRET</code>に<code>sk_live_FAKE…</code>で始まるダミーキーを入れました。Viteは<code>VITE_</code>変数をバンドルへそのまま埋め込むため実際に起きやすい事故です</li>
+  </ul>
+  <p>同じコードを4通りビルドしました。ソースマップなしの<code>dist-nomap</code>、ありの<code>dist-map</code>、<code>--sourcemap hidden</code>でコメントなしの<code>dist-hidden</code>、<code>node_modules</code>をvendorチャンクへ分けてソースマップも付けた<code>dist-split</code>です。</p>
+  <pre class="out"><code>vite v8.4.0 building client environment for production...
+✓ 98 modules transformed.
+dist-nomap/index.html                    0.32 kB │ gzip:   0.25 kB
+dist-nomap/assets/Reports-DUAEp0tY.js    0.23 kB │ gzip:   0.21 kB
+dist-nomap/assets/index-tgv7JrOy.js    319.60 kB │ gzip: 101.14 kB
+…
+dist-map/assets/index-BdXoozeL.js    319.64 kB │ gzip: 101.18 kB │ map: 1,626.54 kB
+…
+dist-split/assets/index-D-f2bR25.js               6.24 kB │ gzip:  2.75 kB │ map:     9.32 kB
+dist-split/assets/vendor-C7KLGbkz.js            313.26 kB │ gzip: 98.72 kB │ map: 1,617.89 kB</code></pre>
+
+  <h3 data-ko="소스맵 없는 번들은 37초, Evidence 45MB">ソースマップなしバンドルは37秒、Evidence 45MB</h3>
+  <p>まずREADME最初のコマンド通りに<code>dist-nomap</code>フォルダを渡しました。</p>
+  <pre><code>npx rea-agents analyze-javascript-application …/demo-app/dist-nomap --json</code></pre>
+  <pre class="out"><code>"statistics": {
+    "relevant_files": 3,
+    "text_bytes_read": 320167,
+    "parsed_javascript_files": 2,
+    "visited_ast_nodes": 108099,
+    "findings": 314,
+    "modules": 0,
+    "parse_failures": 0
+},
+…
+"semantic_unknowns": 18462
+…
+"evidence_bundle": {
+    "path": "…/work/rea/home/Library/Caches/rea/evidence/d9347452….json",
+    "bytes": 45555029,
+…
+"note": "Complete analyze_javascript_application Evidence … is 45554681 bytes (about 15184894 tokens, estimated at 3 bytes per token), over the agent result budget of 32768 bytes …, so its summary was delivered. Nothing was truncated. It was saved to REA's private retained-Evidence cache … removes records unused for 7 days. …"
+
+real 36.890 total</code></pre>
+  <p>320KBバンドル1本の解析に37秒かかり、全Evidenceは45MB（推定約1,500万トークン）でした。画面には要約のみ出て全量は<code>$HOME/Library/Caches/rea/evidence/</code>に保存されます。今回は仮HOMEだったので作業フォルダ内に収まりましたが、通常実行ではユーザーキャッシュに7日間残ります。</p>
+  <p><code>modules: 0</code>も目を引きました。Vite 8はRolldownでモジュールを1スコープにまとめるためソースマップなしでは元のファイル境界が残らないのです。factsビューを数えると318件中<code>javascript-module</code>が303件で、その296件が<code>require:n.target.dispatchEvent(r)</code>のような低信頼度<code>unresolved-reference</code>でした。実質的なモジュール情報はチャンク2個とexport 5個程度です。</p>
+
+  <h3 data-ko="라우트는 숨은 것까지 7개 모두">ルートは隠し含め7個すべて</h3>
+  <p>ルート側は期待以上の出来でした。保存済みEvidenceに<code>javascript-routes</code>ビューを求めるとネストされたルート定義をフルパスへ展開して返します（冒頭の図）。</p>
+  <pre><code>{"source": {"kind": "evidence-file", "path": "…/evidence/d9347452….json"},
+ "view": {"kind": "javascript-routes", "collection": "routes", "limit": 50}}</code></pre>
+  <pre class="out"><code>{"path": "/orders/:orderId", "classification": "page", "classification_basis": "router-configuration", "confidence": "low", "mechanisms": ["nested-route-object"], …, "source_range": {"start": {"line": 9, "column": 150243}, …}}
+{"path": "/settings/billing", "classification": "system", "classification_basis": "path-name-heuristic", "confidence": "low", "mechanisms": ["nested-route-object", "route-string-constant"], …}</code></pre>
+  <p>親パス<code>/</code>配下の<code>orders/:orderId</code>は<code>/orders/:orderId</code>へ結合され、メニュー未掲載の<code>/admin/audit-log</code>も拾えました。リンクにも使われるパスは<code>route-string-constant</code>が足されて出現回数2になり、圧縮ファイル内の行・列位置も付くので根拠をすぐ確かめられます（ただし信頼度はすべてlow）。</p>
+
+  <h3 data-ko="그런데 API 주소가 하나도 없어요">ところがAPI URLが1件も出ません</h3>
+  <p>エンドポイント事実は10件で、7件が上記ルート、残り3件は次の通りでした。</p>
+  <pre class="out"><code>endpoint | {"endpoint_kind": "network", "mechanism": "call:e.delete", "value": "index", "interpretation": "candidate"} | low | assets/index-tgv7JrOy.js 9 144621
+endpoint | {"endpoint_kind": "network", "mechanism": "call:e.delete", "value": "index", "interpretation": "candidate"} | low | assets/index-tgv7JrOy.js 9 63028
+endpoint | {"endpoint_kind": "network", "mechanism": "call:e.delete", "value": "index", "interpretation": "candidate"} | low | assets/index-tgv7JrOy.js 9 94814</code></pre>
+  <p>3件ともReact内部の<code>Map.delete("index")</code>などを候補に拾ったもので、バンドル内にそのまま入っている<code>fetch(`/api/customers`)</code>やWebSocket URLは落ち、セマンティックグラフの<code>request</code>関係も0件でした。</p>
+  <p>手がかりは要約の制限注記にありました。1ファイルあたりのセマンティックノード上限<code>max_semantic_nodes_per_file</code>（20,000）に達したとあったため、300,000へ上げて再実行してみました。</p>
+  <pre><code>npx rea-agents analyze-javascript-application …/dist-nomap \
+  --max-semantic-nodes-per-file 300000 --max-semantic-nodes 300000 \
+  --max-semantic-unknowns-per-file 100000 \
+  --detail summary --evidence_output ../evidence/nomap-big.json --json --timings</code></pre>
+  <pre class="out"><code>{"rea_timings":{"version":1,"command_ms":43543}}
+{'family': 'call-flow', 'status': 'partial', 'retained_relations': 12281, …}
+{'family': 'data-flow', 'status': 'partial', 'retained_relations': 74380, …}
+{'family': 'request', 'status': 'partial', 'retained_relations': 0, 'omitted_relations': 0, 'unknown_count': 0}
+…
+partial 65826</code></pre>
+  <p>すると44秒かかりEvidenceも194MBへ膨らんだのに<code>request</code>は依然0件でした。文字列から辿る手はあり、<code>trace-application-feature</code>に文字列シードを渡すとグラフで見つからない場合にセマンティックグラフの呼び出し引数を代わりに探してくれます。</p>
+  <pre><code>{"application": {"kind": "retained-evidence", "evidence_id": "ev_998723e3…"},
+ "seed": {"kind": "string", "value": "/api/customers", "match": "contains"},
+ "direction": "both"}</code></pre>
+  <pre class="out"><code>"seed_matches": [],
+"semantic_discovery": { "total": 1, "matches": [ { "kind": "call-site", … } ] },
+"coverage": { "status": "no-match", "source_graph_status": "partial", "total_seed_matches": 0 },
+"limitations": [ "No application graph entity matched the literal seed; this is not evidence that the feature is absent.", … ]</code></pre>
+  <p>このcall-siteを<code>trace-javascript-semantics</code>で追うと<code>9:145762</code>の呼び出しで第1引数が<code>"/api/customers"</code>とまでは出ましたが、<code>fetch</code>リクエストとの関係は付かず事前にURLを知っている必要がありました。それでも毎回「見つからないことは不在の証明ではない」と明記する点は正直でした。</p>
+
+  <h3 data-ko="vendor 청크를 나누니 보였어요">vendorチャンクを分けると見えました</h3>
+  <p>気になったのはアプリコードの位置で、Reactの後ろ、320KBファイル末尾の145,000列付近にありました。そこで実務同様に<code>node_modules</code>をvendorチャンクへ分け、アプリコードだけ6KBファイルに切り出しました。</p>
+  <pre><code>build: { rollupOptions: { output: {
+  manualChunks: (id) =&gt; (id.includes('node_modules') ? 'vendor' : undefined) } } }</code></pre>
+  <pre class="out"><code>network  call:fetch                   /api/customers                                exact  assets/index-D-f2bR25.js:2:1175
+network  call:fetch                   /api/reports/export.csv                       exact  assets/index-D-f2bR25.js:2:1223
+network  call:fetch                   `${f}${e}`                                    exact  assets/index-D-f2bR25.js:2:909
+network  call:fetch                   e.href                                        exact  assets/index-D-f2bR25.js:2:792
+network  call:e.delete                index                              candidate  low    assets/vendor-C7KLGbkz.js:9:144611
+…
+network  call:WebSocket               wss://live.acme-demo.internal/orders/stream   exact  assets/index-D-f2bR25.js:2:1347
+route    property:path                admin/audit-log                               exact  assets/index-D-f2bR25.js:2:5567
+…
+15 {"status": "page", "examined": 15, "total": 15, "next_offset": null, "exhausted": true}</code></pre>
+  <p>コードは同じなのに今度は<code>fetch</code> 4件とWebSocketがすべてexactで出て、<code>request</code>関係も9件付きました（解析32秒、Evidence 49MB）。1ファイルにライブラリとアプリコードが混ざるとライブラリがノード枠を先に使い切るようです（ソース上の厳密な原因は未確認）。</p>
+  <p>ラッパー経由の<code>`${f}${e}`</code>はテンプレート形のまま残りましたが、<code>f</code>が<code>VITE_API_BASE</code>由来であることはデータフロー追跡で確認できました。</p>
+  <pre><code>{"query": {"seed": {"kind": "literal", "value": "https://api.acme-demo.internal/v2"},
+           "direction": "forward-influence",
+           "expected": {"role": "sink", "classes": ["request"]}}, …}</code></pre>
+  <pre class="out"><code>status partial summary {"total_seed_matches": 1, "traversed_nodes": 7, "traversed_relations": 6, "traversed_functions": 1, "traversed_modules": 1, "relevant_unknowns": 8888}
+expected_match_node_ids 0
+ rel defines literal string literal -&gt; binding f
+ rel captures binding f -&gt; function p
+ rel reads binding f -&gt; expression f
+ rel influences expression f -&gt; expression template
+ rel influences expression template -&gt; expression argument 0
+ rel awaits function p -&gt; task awaited expression</code></pre>
+  <p>文字列定数が<code>f</code>へ束縛されテンプレート経由で関数<code>p</code>内の第1引数へ入る経路は3秒で出ましたが、終端をrequestへは結ばれず<code>expected_match_node_ids 0</code>となり、<code>/orders?status=</code>まで結合した完全URLも組み立てられませんでした。</p>
+
+  <h3 data-ko="소스맵이 있으면 원본 파일 39개">ソースマップがあれば元ファイル39個</h3>
+  <p><code>dist-map</code>は33秒・Evidence 46MBで、<code>source-module</code>事実が39件新しく増えました。</p>
+  <pre class="out"><code>source-map {"path": "assets/index-BdXoozeL.js.map", "bytes": 1626545, …, "file_kind": "source-map"}
+source-map {"path": "assets/Reports-Bc_SBiCV.js.map", "bytes": 722, …, "file_kind": "source-map"}
+source-module count 39 content_available 39
+   ../../src/api/client.js content_available= True sha256= e37083f6689e2ffd
+   ../../src/main.jsx content_available= True sha256= f65ca8a51dfc021e
+   ../../src/pages/Billing.jsx content_available= True sha256= 419364f2fdb11c08
+   ../../src/pages/Customers.jsx content_available= True sha256= 4e93892c44b9ed74
+   ../../src/pages/OrderDetail.jsx content_available= True sha256= 1a0e2501c897c3bb
+   ../../src/pages/Orders.jsx content_available= True sha256= 655e6b820121c201
+   ../../src/pages/Reports.jsx content_available= True sha256= d61792de551c3aa0
+  node_modules sources: 32</code></pre>
+  <p>自作7ファイルと<code>node_modules</code> 32ファイルが元パス通りに出てすべて<code>content_available</code>、つまりソースマップに原文<code>sourcesContent</code>が入っている状態です。レガシーバンドルにソースマップが残っていれば元のフォルダ構造をほぼ取り戻せ、ファイルごとのハッシュで旧リポジトリとの照合もできます。</p>
+
+  <h3 data-ko="내 번들이 무엇을 드러내는지 점검하기">自前バンドルが何を晒しているか点検する</h3>
+  <p>今回最も実用的だと感じたコマンドです。4ビルドへ<code>audit-release-exposure</code>を回しても1回約0.45秒でした。</p>
+  <pre><code>npx rea-agents audit-release-exposure …/demo-app/dist-split --json
+npx rea-agents audit-release-exposure …/demo-app/dist-split --fail_on high --json; echo $?</code></pre>
+  <figure>
+    <img src="/site/img/2026-12-01-rea/2610966b0928104a.webp" width="2104" height="716" alt="vendor分離ビルドへのaudit-release-exposure結果。source_map_sourcesとcredential_markersがexposed high" loading="lazy" decoding="async">
+    <figcaption>vendor分離ビルドの点検結果。ソースマップ原文混入と資格情報文字列がともにexposed・high。先頭のメタデータ行は省略（実出力）。</figcaption>
+  </figure>
+  <p>ビルド別の結果は次の通りです。</p>
+  <div class="scroll"><table>
+    <tr><th>ビルド</th><th>javascript.source_map_sources</th><th>text.credential_markers</th><th>説明</th></tr>
+    <tr><td><code>dist-nomap</code></td><td>unknown</td><td>unknown</td><td>320KBバンドルがテキスト検査上限（1ファイル262,144バイト）を超えて未読</td></tr>
+    <tr><td><code>dist-map</code></td><td>exposed (high)</td><td>unknown</td><td>小さいReportsチャンクのマップのみ検出。1.6MBメインマップはマップ上限（1,048,576バイト）超過でスキップ</td></tr>
+    <tr><td><code>dist-hidden</code></td><td>exposed (high)</td><td>unknown</td><td><code>sourceMappingURL</code>コメントがなくてもフォルダ内の<code>.map</code>を検出</td></tr>
+    <tr><td><code>dist-split</code></td><td>exposed (high)</td><td>exposed (high)</td><td>アプリチャンクマップ2個と<code>stripe.live_secret</code> 1件（<code>assets/index-D-f2bR25.js:2</code>）</td></tr>
+  </table></div>
+  <pre class="out"><code>text.credential_markers          exposed       high   {"scanned_members": 6, "skipped_members": 2, "omitted_hits": 0, "stripe.live_secret": 1}
+    samples: ['dist-split/assets/index-D-f2bR25.js:2']
+    remediation: Remove the provider-prefixed credential from the shipped text and rotate it if it is real. This check reports the rule id and location only.
+…
+fail_on high exit=3</code></pre>
+  <p>正直な出力が良かったです。大きいバンドルを読み切れないと「問題なし」ではなく<code>unknown</code>とし、スキップ件数と理由を<code>coverage.omitted</code>に残します。検出キーも値を伏せ（保存JSONからダミーキーを検索して0件）、<code>--fail_on high</code>で終了コード3を返すためCIゲートにも使えます。</p>
+  <p>反面、上限がFEバンドルの実態と合わず惜しいです。vendor未分離の300KB級バンドルや1MB超のソースマップは既定で読まれません。ソースの<code>releaseExposureCredentialMarkers.ts</code>を見ると資格情報ルールもPEM秘密鍵・AWS・GitHub・GitLab・Slack・Stripe live・Google API・npmトークンなど固定接頭辞形式のみで、形式のない社内APIキーは拾えません。</p>
+
+  <h3 data-ko="로컬 페이지에 붙어 소스맵까지 받아 오기">ローカルページへ繋いでソースマップまで取得する</h3>
+  <p><code>analyze-web-bundle</code>はフォルダの代わりに開いているブラウザタブへ繋ぎ、実際に読み込まれたスクリプトを解析します。自作<code>dist-split</code>を<code>vite preview</code>で<code>127.0.0.1:5621</code>に立て、作業内一時プロファイルでheadless Chromeをデバッグポート<code>127.0.0.1:5622</code>に起動しました（外部サイトは開いていません）。</p>
+  <pre><code>npx rea-agents list-browser-targets http://127.0.0.1:5622 --json
+npx rea-agents analyze-web-bundle http://127.0.0.1:5622 DB530971… --fetch-source-maps \
+  --detail summary --view '{"kind":"web-bundle","collection":"endpoints","limit":40}' \
+  --evidence_output ../evidence/web-split.json --json --timings</code></pre>
+  <pre class="out"><code>{"rea_timings":{"version":1,"command_ms":7555}}
+{"source_index": 0, "value": "/api/customers", "mechanism": "call:fetch", "location": {"script_key": "scr_611de44a…", "line": 2, "column": 1175}}
+{"source_index": 1, "value": "/api/reports/export.csv", "mechanism": "call:fetch", …}
+{"source_index": 2, "value": "wss://live.acme-demo.internal/orders/stream", "mechanism": "call:WebSocket", …}
+
+"scripts_observed": 3, "scripts_analyzed": 3,
+"counts": { "endpoints": 3, "inferences": 3, "endpoint_candidates": 1, "chunks": 3, "routes": 7 }
+inference: bundle_runtime Vite medium
+inference: vendor_fingerprint React medium
+inference: endpoint_candidate index low</code></pre>
+  <p>7.6秒でエンドポイント3件とルート7件、「ViteビルドのReactアプリ」という推定まで出ました。<code>--fetch-source-maps</code>で2個中2個のマップを取得し復号マッピングをEvidenceへ格納、圧縮位置を元ソースへ戻すとこうなりました。</p>
+  <pre class="out"><code>decoded mappings retained for index map: 599
+API_BASE 상수 (f)                    generated 2:834 -&gt; src/api/client.js:1:6 name=API_BASE
+fetch(`${f}${e}`)                  generated 2:909 -&gt; src/api/client.js:4:20 name=None
+fetch('/api/customers')            generated 2:1175 -&gt; src/api/client.js:15:35 name=None
+fetch('/api/reports/export.csv')   generated 2:1223 -&gt; src/api/client.js:16:31 name=None
+new WebSocket(...)                 generated 2:1347 -&gt; src/api/client.js:22:13 name=None
+route 'admin/audit-log'            generated 2:5567 -&gt; src/main.jsx:36:8 name=None</code></pre>
+  <p>圧縮名<code>f</code>は元の<code>API_BASE</code>へ戻り、各呼び出しも<code>src/api/client.js</code>の正確な行を指しました（表はEvidence内のマッピングを短いスクリプトで照会）。Chrome起動の手間が増える点と、ソースマップ原文が<code>sourcesContent</code>ごとEvidenceへ保存される点には注意が必要です。</p>
+
+  <h3 data-ko="Electron ASAR은 IPC 경계까지 1초 만에">Electron ASARはIPC境界まで1秒以内</h3>
+  <p>Electronバイナリは落とさず、<code>main.js</code>・<code>preload.js</code>・レンダラーの最小アプリを<code>@electron/asar</code>で3,376バイトに固めました。メインに<code>ipcMain.handle</code> 2個と<code>ipcMain.on</code> 1個を置き、送信元URL検査は<code>orders:list</code>だけに付け、受け手のない<code>debug:ping</code>も残しました。</p>
+  <pre><code>npx asar pack src app.asar
+npx rea-agents analyze-javascript-application …/electron-app/app.asar --json --timings</code></pre>
+  <pre class="out"><code>{"rea_timings":{"version":1,"command_ms":580}}
+{
+ "browser_windows": 1,
+ "explicit_web_preferences": 4,
+ "preload_entrypoints": 1,
+ "context_bridge_apis": 1,
+ "exposed_api_members": 5,
+ "ipc": {
+  "operations": 8,
+  "literal_channels": 5,
+  "main_handlers": 3,
+  "renderer_transmissions": 4,
+  "renderer_listeners": 1,
+  "paired_renderer_transmissions": 3,
+  "unpaired_literal_renderer_transmissions": 1
+ },
+ "sender_validation_observations": 1,
+ …
+ "electron_semantics": "recovered"
+}</code></pre>
+  <p>数値は書いたコードと完全に一致しました。チャネル別にまとめるとこうなります。</p>
+  <pre class="out"><code>{"properties": {"operation": "handle", "channel": "orders:list"}, "observation_count": 1, "node_count": 1}
+{"properties": {"operation": "handle", "channel": "settings:export"}, …}
+{"properties": {"operation": "invoke", "channel": "orders:list"}, …}
+{"properties": {"operation": "invoke", "channel": "settings:export"}, …}
+{"properties": {"operation": "on", "channel": "app:quit"}, …}
+{"properties": {"operation": "on", "channel": "orders:updated"}, …}
+{"properties": {"operation": "send", "channel": "app:quit"}, …}
+{"properties": {"operation": "send", "channel": "debug:ping"}, …}
+
+browser-window {"web_preferences": [{"name": "contextIsolation", … "value": true}, {"name": "nodeIntegration", … "value": false}, {"name": "preload", … "value": "preload.js"}, {"name": "sandbox", … "value": true}], "preload_path": "preload.js"} | main.js 6
+context-bridge-api {"api_key": "acme", "members": ["exportSettings", "listOrders", "onOrdersUpdated", "ping", "quit"], "world": "main"} | preload.js 3
+ipc-handler {"enforcement": "unknown", "expected": {… "value": "file://"}, "fact_kind": "sender-validation-candidate", "mechanism": "call:startsWith", "subject": "sender-url"} | main.js 21</code></pre>
+  <p><code>webPreferences</code>値、<code>window.acme</code>の公開メンバー5個、送信元検査が<code>orders:list</code>の1か所だけという事実まで位置付きで出ました。裏返せば<code>settings:export</code>が無検査で設定ファイルを返すことがすぐ分かります。ただしメイン発の<code>win.webContents.send('orders:updated')</code>は一覧にありませんでした。</p>
+
+  <h3 data-ko="두 버전 비교하기">2バージョンを比較する</h3>
+  <p>モダナイズでは「何が変わったか」が重要なので<code>compare-application-versions</code>も試しました。上記アプリから<code>settings:export</code>を外し<code>orders:refund</code>を足した0.2.0を作り、2つのASARの全Evidenceを比べると0.5秒で終わりました。</p>
+  <pre class="out"><code>summary {"unchanged": 5, "added": 32, "removed": 32, "changed": 8, "unknown": 7}
+changed  package              ['properties'] L=acme-desk {"version": "0.1.0"} R=acme-desk {"version": "0.2.0"} match=semantic-key
+added    ipc-channel          ['availability'] L=None R=orders:refund {"side": "main", "operation": "handle", "channel": "orders:refund"}
+removed  ipc-channel          ['availability'] L=settings:export {"side": "main", "operation": "handle", "channel": "settings:export"} R=None
+changed  context-bridge-api   ['properties'] L=acme {"members": ["exportSettings", "listOrders", "onOrdersUpdated", "ping", "quit"]} R=acme {"members": ["listOrders", "onOrdersUpdated", "ping", "quit", "refund"]}
+unknown  ipc-channel          [] L=orders:list … R=orders:list … match=semantic-key
+removed  browser-window       ['availability'] L=BrowserWindow@6:14-15:4 {} R=None match=none
+added    browser-window       ['availability'] L=None R=BrowserWindow@6:14-15:4 {} match=none
+…</code></pre>
+  <p>変更チャネル・公開メンバー・バージョンは正確に掴みましたが、2行変えただけで追加32件・削除32件が出ました。位置がずれた式やハンドラが「削除して追加」になり、未変更の<code>BrowserWindow</code>まで対象になったほか、未変更チャネルも部分カバレッジ扱いで<code>unknown</code>になりました。チャネル・メンバー単位の絞り込みが必要です。</p>
+
+  <h3 data-ko="MCP 서버는 키 없이 뜨고 도구는 274개">MCPサーバーはキーなしで起動しツール274個</h3>
+  <p>MCP SDKの小さなクライアントから<code>rea-agents mcp</code>をstdio起動したところ、仮HOMEラッパー内でAPIキーなしのまま即起動しました。</p>
+  <pre><code>new StdioClientTransport({ command: '…/work/rea/sandbox.sh', args: ['npx', 'rea-agents', 'mcp'] })</code></pre>
+  <pre class="out"><code>server: rea 7.0.0  (connect 449 ms)
+capabilities: completions, prompts, resources, tools
+tools: 274  (tools/list JSON 412622 bytes)
+prompts: 6 → investigate_feature, compare_application_versions, verify_reconstruction, trace_crash, audit_residual_unknowns, prepare_bounded_process_capture
+
+→ audit_release_exposure {"path":"…/work/rea/demo-app/dist-split"}  (486 ms, 8619 chars, isError=false)
+  javascript.source_map_sources exposed high
+  text.credential_markers exposed high
+
+→ analyze_javascript_application {"input_path":"…/work/rea/electron-app/app.asar","detail":"summary"}  (325 ms, 12207 chars, isError=false)
+  electron: windows=1 preload=1 bridge_members=5 ipc_ops=8 unpaired=1</code></pre>
+  <p>ツール一覧JSONだけで412KBあり毎セッションのコンテキストには重めですが、<code>REA_MCP_TOOL_FAMILIES</code>で系統を絞れます。系統IDは<code>direct</code>・<code>native</code>・<code>artifact</code>・<code>electron</code>・<code>javascript-runtime</code>・<code>application</code>・<code>session</code>など19種で、誤指定すると一覧を示して起動を拒みます。</p>
+  <pre class="out"><code>REA_MCP_TOOL_FAMILIES=application → tools: 35 (66879 bytes)
+REA_MCP_TOOL_FAMILIES=application,session → tools: 59 (103522 bytes)
+REA_MCP_TOOL_FAMILIES=electron,javascript-runtime,application → tools: 43 (80351 bytes)
+REA_MCP_TOOL_FAMILIES=electron,application,artifact → tools: 73 (150119 bytes)</code></pre>
+  <p>系統は名前だけで選ぶと迷います。<code>analyze_javascript_application</code>が<code>electron</code>系統、<code>audit_release_exposure</code>が<code>artifact</code>系統に入るためです。今回の作業をエージェントへ任せるなら<code>electron,application,artifact</code>あたりが合い、ツール73個・150KBでした。</p>
+  <p><code>rea mcp --http --port 5620</code>でHTTPモードも少し試したところ、既定で<code>127.0.0.1</code>のみ待ち受け、異なる<code>Host</code>ヘッダーのリクエストは403で弾きました。</p>
+  <pre class="out"><code>node    50511 …   14u  IPv4 …      0t0  TCP 127.0.0.1:5620 (LISTEN)
+{"level":30,…,"transport":"streamable-http","url":"http://127.0.0.1:5620/mcp","msg":"MCP transport listening"}
+Host evil.example -&gt; HTTP 403</code></pre>
+
+  <h3 data-ko="setup은 가짜 HOME에서 계획만 보기">setupは仮HOMEで計画だけ確認</h3>
+  <p>README案内の<code>npx rea-agents setup</code>はエージェント設定へMCP登録を足しスキルも入れます。実環境を汚さないよう、ソースでクライアント検出がHOME配下の設定パス参照であることを確認したうえ、仮HOMEと作業用Node・システムのみのPATHで<code>--dry-run --json</code>計画だけ取りました。</p>
+  <pre><code>npx rea-agents setup --client claude_code --client cursor --client codex --dry-run --json</code></pre>
+  <pre class="out"><code>status: planned
+- configure_client   Claude Code                    create   …/work/rea/home/.claude.json
+- configure_client   Cursor                         create   …/work/rea/home/.cursor/mcp.json
+- configure_client   Codex                          create   …/work/rea/home/.codex/config.toml
+- install_skill      REA reverse-engineering skill  install  …/work/rea/home/.agents/skills/reverse-engineer-anything
+- install_skill      REA skill for Claude Code      install  …/work/rea/home/.claude/skills/reverse-engineer-anything
+client states: 43 claude_code, claude_desktop, codex, cursor, codebuddy, cline, gemini_cli, windsurf, …
+detected: []</code></pre>
+  <p>対応クライアント43種のうち仮HOMEでは未検出でした。計画上Claude Code登録はユーザー全体の<code>~/.claude.json</code>、スキルは<code>~/.agents/skills</code>と<code>~/.claude/skills</code>の両方へ入り、全プロジェクトからreaが見える形です。実行後、仮HOMEにはnpmログ以外何もできず、同梱スキル<code>reverse-engineer-anything</code>は9ファイル・272KBでした。</p>
+
+  <h2 data-ko="써 보니">使ってみて</h2>
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li>ソースマップなし圧縮バンドルからでもネストされたルートをフルパス復元し、隠し管理ルート含む7個すべてを検出しました。</li>
+    <li>Electron ASARを1秒未満で解析し、ウィンドウ設定・preload・公開API・IPCペアと孤立チャネル・送信元検査位置まですべてコードと一致しました。</li>
+    <li><code>audit-release-exposure</code>は0.5秒で終わり、未読ファイルは<code>unknown</code>、キー値は伏せ字で、<code>--fail_on high</code>によりCIへ組み込めます。</li>
+    <li>事実ごとにファイル・行・列と信頼度が付き、毎回「不在の証明ではない」といった制限も添えられるため、エージェントが誇張しにくい設計です。</li>
+    <li>JS静的解析に外部エンジンもAPIキーも不要でMCPサーバーもキーなしで起動し、HTTPモードも既定ループバック限定です。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">惜しかった点</h3>
+  <ul>
+    <li>vendor未分離の320KBバンドルではセマンティック上限を15倍にしても<code>fetch</code>・WebSocket URLを1件も抽出できず、vendor分離後に初めて出ました。</li>
+    <li>出力が巨大です。320KBバンドル1本でEvidence 45MB（上限引き上げ時194MB）、既定で<code>~/Library/Caches/rea/evidence</code>に7日間残り、作業フォルダも掃除前は882MBまで膨らみました。</li>
+    <li>遅めです。320KBバンドルの解析に32〜44秒かかりました（ASARのような小対象は1秒）。</li>
+    <li>点検上限（テキスト256KiB・マップ1MiB）がFEバンドルに合わず、標準的なメインバンドルやマップは<code>unknown</code>になります。</li>
+    <li>版比較は小さな変更でも追加・削除が数十件出て、チャネル・メンバー単位のフィルタが必須でした。</li>
+    <li>敷居が高めです。コマンド217個・MCPツール274個（一覧412KB）、ビュー要求JSONのスキーマ制約（<code>property_keys</code>不足やCSV非対応ネスト項目エラー）、Node 22.23.4/24.22.1以上の厳密要求があります。</li>
+    <li>Wakaruベースのソース復元<code>recover-javascript-sources</code>はLinux x64専用のためMacでは未試行。.NETはSDK未導入のため未検証、Hopper・Ghidraなどネイティブエンジンは対象外としました。</li>
+  </ul>
+  <div class="callout"><strong>注意：解析結果そのものがソースのコピーになります</strong>CLIは要約を超える結果を<code>$HOME/Library/Caches/rea/evidence</code>へ7日間保存し、<code>analyze-web-bundle --fetch-source-maps</code>のEvidenceには<code>sourcesContent</code>ごとソースマップ原文が入ります。社内バンドルを解析したら元ソース同様に厳重に扱い、不要なら<code>--no-retain</code>や<code>--evidence_output</code>で出力先を指定して削除してください。<code>setup</code>はユーザー全体設定へ登録するため、1プロジェクト限定なら<code>--dry-run</code>で確認後にドキュメントのプロジェクト範囲登録を使ってください。所有または解析権限のある対象のみに使用すべきツールです。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+  <h3 data-ko="배포 전 번들 노출 점검 (해 봤어요)">リリース前のバンドル露出点検（試行済み）</h3>
+  <p>ビルド直後に<code>audit-release-exposure dist --fail_on high</code>を走らせれば、ソースマップ原文混入や<code>VITE_</code>変数からのキー漏洩でリリースを止められます（ダミーStripeキーとマップで終了コード3を確認）。ただし大きいメインバンドル・マップは<code>unknown</code>になるため、<code>unknown</code>も失敗扱いにするかvendor分離ビルドで回すのが安全です（実CI連携は未試行）。</p>
+  <h3 data-ko="소스를 잃은 레거시 화면 이해하기 (직접 만든 번들로 해 봤어요)">ソースを失ったレガシー画面の把握（自作バンドルで試行）</h3>
+  <p>リポジトリのないモダナイズ対象画面で、サーバー上のビルドフォルダからルート一覧とAPI呼び出しを抜いてto-be設計チェックリストにできます（ソースマップが残っていれば元ファイル構造まで）。今回のデモではルート7個、分割ビルドでAPI URL 3個を位置付きで得ました。単一バンドルではURLが落ち得るため文字列シード追跡の併用が必要です（webpack 4やjQuery時代の実レガシーバンドルは未試行）。</p>
+  <h3 data-ko="as-is/to-be 변경 확인 (ASAR로 해 봤어요, 웹 번들은 아이디어)">as-is/to-beの変更確認（ASARで試行、Webバンドルはアイデア）</h3>
+  <p><code>compare-application-versions</code>で2版間のIPCチャネル・公開API・パッケージ版変化を掴めました。Webバンドル同士の比較でto-beの抜けルートやAPIを探す用途も考えられますが、追加・削除ノイズが多いためルート・エンドポイント単位の絞り込みが必要です。</p>
+  <h3 data-ko="사내 Electron 앱 IPC 경계 점검 (해 봤어요)">社内ElectronアプリのIPC境界点検（試行済み）</h3>
+  <p>Electron製の社内ツールがあれば、ASAR 1つで<code>contextIsolation</code>・<code>sandbox</code>設定、preload公開API、送信元検査のないハンドラを1秒で把握できます。デモでも無検査の<code>settings:export</code>と受け手のない<code>debug:ping</code>がそのまま見えました。</p>
+  <h3 data-ko="에이전트에게 맡기기 (아이디어)">解析をエージェントへ任せる（アイデア）</h3>
+  <p>MCPで繋げば解析からビュー照会・追跡までエージェントが繋げられます。今回はSDKスクリプトでツール呼び出しを再現したのみで実登録はしていません。繋ぐならまず<code>REA_MCP_TOOL_FAMILIES</code>で系統を絞ってコンテキスト負荷を抑えるのが得策です。</p>
+  <p>責任ある利用についても触れておきます。reaの<code>DISCLAIMER.md</code>は合法的な研究・相互運用・保全および「自分が所有するか解析権限のあるソフトウェア」の点検を用途とし、DRM・ライセンス回避、他者のコードや資産の複製、無権限システムの認証回避を明示的に対象外としています。ファイル所持やデバッグポートへのアクセスだけであらゆる作業が許されるわけではありません。READMEショーケースのように他者アプリの機能を覗いて「似たものを作る」使い方は法・ライセンス・規約問題に抵触し得るため、業務では自社管理のもの、それも解析許可が確認された対象に限定すべきです。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p>reaはリバースエンジニアリング道具箱を丸ごとエージェントへ渡すサーバーです。FE開発者がすぐ使えるのは<code>audit-release-exposure</code>による配布物点検と、ソースなしバンドルやASARからのルート・IPC境界抽出の2点でした。ルートとElectron境界は正確だった一方、単一バンドルのAPI URLは取りこぼし、結果の巨大さ・速度・学習コストも踏まえる必要があります。始めるならNode 24.22.1以上でまず自前ビルドフォルダの点検から試してみてください。</p>
+  <pre><code>npx -y rea-agents@7.0.0 audit-release-exposure ./dist --fail_on high --json
+npx -y rea-agents@7.0.0 analyze-javascript-application "$PWD/dist" \
+  --detail summary --evidence_output ./rea-evidence.json --json</code></pre>
+  <p>エージェントへ繋ぐ公式手順は<code>npx rea-agents setup</code>ですが、実行前に<code>--dry-run</code>で計画を確認し、Claude Codeを1プロジェクト限定で繋ぐならドキュメント案内のローカルスコープ登録を使ってください。今回はどちらも未実行で、下記パスは導入先に合わせて読み替える必要があります。</p>
+  <pre><code>npx rea-agents setup --client claude_code --dry-run
+claude mcp add --scope local rea -- "/absolute/path/to/node" "/absolute/path/to/rea/scripts/rea.mjs" mcp</code></pre>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS 26.6.2、Apple M5 Pro 48GB、作業フォルダNode 24.22.1（npm 11.19.1、nodejs.orgリリース）、rea-agents 7.0.0、@modelcontextprotocol/sdk 1.32.2、Vite 8.4.0、React 19.3.1、react-router 8.5.3、@electron/asar 4.3.4、Google Chrome 158.0.8127.37（headless、analyze-web-bundle用）、撮影用uv + playwright 1.63.0</td></tr>
+      <tr><th>インストールから初回実行まで</th><td>約5分（Node取得・検証込み。npm導入6.7秒、初回解析36.9秒）</td></tr>
+      <tr><th>ライセンス · スター</th><td>MIT · ★ 485,354 (2026-12-01, GitHub API)</td></tr>
+      <tr><th>クローン先</th><td><code>~/Desktop/Dev/OSS/repos/rea</code>（182MB、<code>--depth 1</code>、HEAD 6d24049、2026-12-01）。作業フォルダ<code>~/Desktop/Dev/OSS/work/rea</code>は掃除前882MB（node 199MB、cli/node_modules 255MB、evidence 305MB、仮HOMEキャッシュ44MB等）。Evidence（306MB）、仮HOMEのreaキャッシュ（44MB）、Chrome一時プロファイル（9.6MB）を削除して526MB残存。</td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td><code>~/.npm</code>キャッシュ。headless Chromeが残した<code>$TMPDIR/com.google.Chrome.2JNNst</code>（空ソケットフォルダ、0B）は掃除時に削除。仮HOMEのおかげで実HOMEにはreaキャッシュ（<code>~/Library/Caches/rea</code>）・更新キャッシュ・エージェント設定・スキルフォルダは一切未作成。</td></tr>
+    </table></div>
+    <pre><code># 클론 (확인용, 빌드는 안 함)
+git clone --depth 1 https://github.com/morluto/rea.git ~/Desktop/Dev/OSS/repos/rea
+
+# 작업 폴더 Node (공식 릴리스, SHASUMS256 확인)
+curl -fsSL https://nodejs.org/dist/v24.22.1/node-v24.22.1-darwin-arm64.tar.gz …
+
+# 설치 (설치 스크립트 끔)
+cd ~/Desktop/Dev/OSS/work/rea/cli
+npm install --ignore-scripts --no-audit --no-fund rea-agents@7.0.0 @modelcontextprotocol/sdk
+
+# 모든 rea 명령은 sandbox.sh 안에서: env -i, HOME=work/rea/home, TMPDIR=work/rea/tmp,
+# PATH=work/rea/node/bin:/usr/bin:/bin:/usr/sbin:/sbin, NO_UPDATE_NOTIFIER=1
+# (래퍼 안에서는 바깥 네트워크가 필요 없었어요. 사설 루트 인증서 변수 NODE_EXTRA_CA_CERTS는 나중에 래퍼가 넘기도록 더했어요)
+../sandbox.sh npx rea-agents --version --json
+
+# 분석 대상 빌드 (demo-app)
+npm run build:nomap; npm run build:map; npm run build:hidden
+SPLIT=1 npx vite build --outDir dist-split --sourcemap
+
+# 정적 분석과 뷰
+npx rea-agents analyze-javascript-application …/dist-nomap --json
+npx rea-agents analyze-javascript-application …/dist-nomap --max-semantic-nodes-per-file 300000 …
+npx rea-agents analyze-javascript-application …/dist-map --detail summary --evidence_output …
+npx rea-agents analyze-javascript-application …/dist-split --detail summary --evidence_output …
+npx rea-agents inspect-analysis-view &lt;req.json&gt; --json     # javascript-facts, javascript-routes, fact-groups
+npx rea-agents trace-application-feature &lt;req.json&gt; --evidence-bundle … --json
+npx rea-agents trace-javascript-semantics &lt;req.json&gt; --evidence-bundle … --json
+
+# 배포물 점검
+npx rea-agents audit-release-exposure …/dist-{nomap,map,hidden,split} --json
+npx rea-agents audit-release-exposure …/dist-split --fail_on high --json   # exit 3
+
+# 로컬 페이지 (vite preview 127.0.0.1:5621, headless Chrome CDP 127.0.0.1:5622)
+npx rea-agents list-browser-targets http://127.0.0.1:5622 --json
+npx rea-agents analyze-web-bundle http://127.0.0.1:5622 &lt;targetId&gt; --fetch-source-maps …
+
+# Electron
+npx asar pack src app.asar; npx asar pack src-v2 app-v2.asar
+npx rea-agents analyze-javascript-application …/app.asar --json
+npx rea-agents compare-application-versions compare-req.json --json --no-retain
+
+# MCP (stdio 클라이언트, 계열 축소, HTTP 127.0.0.1:5620)
+node mcp-list.mjs; node mcp-scoped.mjs electron,application,artifact
+npx rea-agents mcp --http --port 5620
+
+# setup 계획만 (가짜 HOME)
+npx rea-agents setup --client claude_code --client cursor --client codex --dry-run --json
+
+# 정리
+kill &lt;preview, Chrome, MCP HTTP PID&gt;; lsof -iTCP:5620-5629 -sTCP:LISTEN</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+
+</article></main>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

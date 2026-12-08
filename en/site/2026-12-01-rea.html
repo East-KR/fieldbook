@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-rea">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-01-rea">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-rea">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-rea">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-rea">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-rea">
+<meta name="description" content="rea is a CLI and MCP server that helps agents reverse-engineer how an app works. It handles everything from Electron and JS bundles to .NET assemblies and native binaries, but in this post I only analyzed a bundle and an ASAR that I built myself.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="rea: Taking Apart My Own React Bundle">
+<meta property="og:description" content="rea is a CLI and MCP server that helps agents reverse-engineer how an app works. It handles everything from Electron and JS bundles to .NET assemblies and native binaries, but in this post I only analyzed a bundle and an ASAR that I built myself.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-rea">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-01-rea/t1-21f43b93fc5322ef.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-rea#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-rea","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-rea","headline":"rea: Taking Apart My Own React Bundle","description":"rea is a CLI and MCP server that helps agents reverse-engineer how an app works. It handles everything from Electron and JS bundles to .NET assemblies and native binaries, but in this post I only analyzed a bundle and an ASAR that I built myself.","inLanguage":"en","datePublished":"2026-12-01","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-01-rea/t1-21f43b93fc5322ef.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI×FE, MCP, Reverse engineering, Bundle analysis, Legacy modernization","about":{"@type":"SoftwareSourceCode","name":"rea","codeRepository":"https://github.com/morluto/rea"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-01-rea#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"rea: Taking Apart My Own React Bundle","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-rea"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>rea: Taking Apart My Own React Bundle</title>
+<!--fb-font--><link rel="preload" as="font" type="font/woff2" crossorigin href="/site/assets/fonts/pretendard-1.3.9/Pretendard-SemiBold.subset.91.woff2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="/site/assets/pretendard.7cb7ca30ee.css"><!--/fb-font-->
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-01-rea.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-01-rea.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-01-rea.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-01-rea.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">MCP</span><span class="tag">Reverse engineering</span><span class="tag">Bundle analysis</span><span class="tag">Legacy modernization</span></div>
+  <h1>rea: Taking Apart My Own React Bundle</h1>
+  <p class="sub">rea is a CLI and MCP server that helps agents reverse-engineer how an app works. It handles everything from Electron and JS bundles to .NET assemblies and native binaries, but in this post I only analyzed a bundle and an ASAR that I built myself.</p>
+  <div class="byline">
+    <a href="https://github.com/morluto/rea">github.com/morluto/rea</a>
+    <span>21 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-01-rea"></span>
+    <span>npm rea-agents 7.0.0 · clone 6d24049</span>
+    <a class="llm" href="/wiki/sources/2026-12-01-rea.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/rea.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>10 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>21 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">rea is a reverse-engineering CLI and MCP server that lets agents inspect apps without source code. Testing it on my own Vite bundle and Electron ASAR, routes and IPC boundaries were spot-on, while API URLs in a single bundle were missed.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">Recommended with conditions</span><p>It fits understanding legacy bundles whose source is lost, or checking whether your own release bundle leaks source-map originals or keys before shipping. It's heavy and slow, though, and large bundles come back as <code>unknown</code>—so treat unknown as a failure too.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">How it works</p>
+<ol class="fs-flow"><li><b>Feed build folder or ASAR</b><span>Parses statically without executing any code.</span></li><li><b>Application graph</b><span>Links modules, routes, endpoints, and IPC into facts with locations and confidence.</span></li><li><b>Save Evidence</b><span>Prints only a summary on screen and retains full Evidence files for 7 days.</span></li><li><b>Inspect via views</b><span>Pull only what you need—like routes—with <code>inspect-analysis-view</code>.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Why I looked into it</p>
+<p>When migrating old screens to a new stack, you sometimes hit a screen with no original source—only build artifacts left on a server, with the repo long gone. There's the flip side too: what do my own production bundles expose from the outside?</p>
+<p>rea claims to inspect apps without source and explain how features work, touching both questions. Since what you point such a tool at matters, I touched zero installed apps on this Mac or external websites—analyzing only a React bundle and an Electron ASAR I built myself in the work folder.</p>
+<div class="fs-compare"><div><b class="fs-name">Bundles with lost source</b><ul><li>How many routes exist</li><li>Which APIs it calls</li><li>Original file structure if source maps remain</li></ul></div><div><b class="fs-name">Bundles I ship myself</b><ul><li>Whether source maps embed full original source</li><li>Whether keys placed in <code>VITE_</code> env vars leaked into the bundle</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">A server handing agents a whole reverse-engineering toolbox</p>
+<p>rea stands for "Reverse Engineer Anything," published on npm as <code>rea-agents</code>. One package covers native binaries, JavaScript/Electron apps, .NET assemblies, APKs, and firmware—callable via CLI in a shell or MCP tools from an agent. JS static analysis runs with neither Hopper/Ghidra nor an API key.</p>
+<p>Outputs are JSON records called Evidence: every fact carries a source location and confidence like <code>exact</code> or <code>low</code>, and what couldn't be determined is explicitly recorded as unknown.</p>
+<p>My first hurdle was the Node version: it pins even patch versions, rejecting both 22.23.3 and 24.18.0 already on this Mac. Leaving global Node untouched, I unpacked official release v24.22.1 into the work folder and wrapped every command in a script passing a fake HOME.</p>
+<div class="fs-nums"><div class="fs-num"><strong>217<em></em></strong><p>CLI commands listed in <code>--help</code></p></div><div class="fs-num"><strong>274<em> tools</em></strong><p>MCP tools; tool-list JSON alone is 412KB</p></div><div class="fs-num"><strong>228<em>MB</em></strong><p><code>rea-agents</code> package size; install took 7s (1 run)</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">7 routes from a bundle without source maps</p>
+<p>To know what it finds and misses, I needed a target with known ground truth. I built a small order-management backoffice in Vite and React with 7 routes, <code>fetch</code> and WebSocket calls, an unlinked <code>admin/audit-log</code> route, and a fake Stripe key intentionally placed in <code>.env.production</code>.</p>
+<p>Running <code>analyze-javascript-application</code> on the mapless build took 37 seconds for one 320KB bundle and produced 45MB of Evidence. Only a summary prints while the full record is cached; querying the <code>javascript-routes</code> view produced the figure below.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2104/580"><figcaption>Routes recovered from the mapless bundle—including <code>/admin/audit-log</code>, which isn't linked in any menu.</figcaption></figure></div>
+<p>Nested <code>orders/:orderId</code> under its parent was resolved to <code>/orders/:orderId</code>, with line/column locations inside the minified file for direct verification—though every route is tagged <code>low</code> confidence.</p>
+<p class="fs-h" role="heading" aria-level="2">API URLs appeared only after splitting vendor chunks</p>
+<p>Unlike routes, zero API URLs showed up. Of 10 endpoint facts, 7 were the routes and 3 were false positives from React internals like <code>Map.delete(&quot;index&quot;)</code>; the literal <code>fetch</code> and WebSocket URLs in the bundle were missing.</p>
+<p>The summary noted hitting the 20,000 semantic-node-per-file cap. Raising the cap to 300,000 took 44 seconds and bloated Evidence to 194MB with the same result. Only when I split <code>node_modules</code> into a vendor chunk—leaving a 6KB app file—did they appear.</p>
+<div class="fs-compare"><div><b class="fs-name">Single 320KB bundle</b><ul><li>0 <code>fetch</code>/WebSocket endpoints</li><li>0 request edges</li><li>Still missing even after raising the cap 15x</li></ul></div><div><b class="fs-name">Vendor split, 6KB app chunk</b><ul><li>All 4 <code>fetch</code> calls and WebSocket marked <code>exact</code></li><li>9 request edges</li><li>32s analysis, 49MB Evidence</li></ul></div></div>
+<p>When libraries and app code share one file, libraries appear to exhaust the node budget first—though I didn't confirm the exact cause in source. Passing a known URL as a string seed can locate call sites even in a single bundle, but that requires knowing the URL beforehand.</p>
+<p class="fs-h" role="heading" aria-level="2">Checking what my own bundle leaks</p>
+<p>The most practical command I tried was <code>audit-release-exposure</code>. It scans a release folder for embedded source-map originals and known credential patterns, reporting <code>exposed</code>, <code>not_observed</code>, or <code>unknown</code>. Across 4 builds it finished in ~0.45s each.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2104/716"><figcaption>Audit output on the vendor-split build: both source-map originals and the fake Stripe key are exposed (high).</figcaption></figure></div>
+<p>I liked its honesty: when a large bundle exceeds its read cap, it reports <code>unknown</code> with the skip reason instead of "clean." Matched keys omit secret values, logging only rule name and location. Passing <code>--fail_on high</code> returns exit code 3, making it CI-gate friendly (CI integration not tested).</p>
+<p>Its size caps are tight, though: 262,144 bytes per text file and 1,048,576 bytes per source map, so my unsplit 320KB bundle and 1.6MB main map were skipped by default. Credential rules also only match prefixed formats like Stripe or AWS.</p>
+<p>Analyzing the build with source maps recovered all 39 original files with paths and hashes: my 7 source files plus 32 from <code>node_modules</code>.</p>
+<p class="fs-h" role="heading" aria-level="2">Electron ASAR IPC boundaries in under 1 second</p>
+<p>Without downloading Electron binaries, I packed a minimal <code>main.js</code>, <code>preload.js</code>, and renderer into a 3,376-byte ASAR—3 main handlers, sender-URL check only on <code>orders:list</code>, plus an unconsumed <code>debug:ping</code>.</p>
+<p>Every count matched my code exactly. Seeing that sender checks exist only in one place immediately exposes that <code>settings:export</code> returns config files without checking—though main-to-renderer <code>win.webContents.send(&#x27;orders:updated&#x27;)</code> was missing from the list.</p>
+<div class="fs-nums"><div class="fs-num"><strong>0.58<em>s</em></strong><p>Time to analyze ASAR (1 run)</p></div><div class="fs-num"><strong>3 · 5<em></em></strong><p>Main handlers found · members exposed on <code>window.acme</code></p></div><div class="fs-num"><strong>1<em></em></strong><p>Unmatched channel <code>debug:ping</code></p></div><div class="fs-num"><strong>32 + 32<em></em></strong><p>Additions + removals from a 2-line version diff (1 run)</p></div></div>
+<p>I ran <code>compare-application-versions</code> on two builds differing by one removed and one added channel. It nailed the changed channels, exposed members, and version, yet shifted expressions also appeared as "removed then added"—noisy unless filtered by channel and member.</p>
+<p class="fs-h" role="heading" aria-level="2">What to check before wiring it to an agent</p>
+<p>Launching <code>rea-agents mcp</code> over stdio from a small MCP client worked immediately without API keys. The catch is weight: 274 tools produce a 412KB tool list—heavy for every session's context. <code>REA_MCP_TOOL_FAMILIES</code> trims it down; <code>electron,application,artifact</code> covered everything I did here.</p>
+<p>I ran README's <code>npx rea-agents setup</code> only with <code>--dry-run</code> in a fake HOME. Its plan registers Claude Code globally in <code>~/.claude.json</code> and installs skills into both <code>~/.agents/skills</code> and <code>~/.claude/skills</code>, exposing rea across all projects. I did not register it in my real agent.</p>
+<ol class="fs-flow"><li><b>All</b><span>274 tools, 412KB list</span></li><li><b><code>electron,application,artifact</code></b><span>73 tools, 150KB</span></li><li><b><code>application</code> only</b><span>35 tools, ~67KB</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">In use</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">What worked</b><ul><li>Found all 7 routes—even hidden ones—without source maps</li><li>With source maps, recovered all 39 original files with paths and hashes</li><li>Mapped ASAR IPC pairs and sender-check locations in under 1 second</li><li>Audit redacts key values and supports <code>--fail_on high</code> for CI</li></ul></div><div class="no"><b class="fs-name">What didn't work · What fell short</b><ul><li>Extracted 0 <code>fetch</code>/WebSocket URLs from a single unsplit bundle</li><li>32–44s for one 320KB bundle, with Evidence from 45MB to 194MB</li><li>Audit returns <code>unknown</code> above 256KiB per file or 1MiB per map</li><li>Version diff emitted 32 additions and 32 removals for a 2-line edit</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Who it's for</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">Good for</b><ul><li>Extracting routes and APIs from a legacy bundle whose repo is gone</li><li>Catching leaked source-map originals or <code>VITE_</code> keys before release</li><li>Auditing IPC boundaries of internal Electron apps</li></ul></div><div class="meh"><b class="fs-name">Not so good for</b><ul><li>Targets you lack permission to analyze, such as third-party apps</li><li>Relying on API URL extraction from an unsplit single bundle</li><li>Tight agent context budgets (412KB tool list)</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>Auditing release bundles before shipping</b><p><code>audit-release-exposure dist --fail_on high</code> halts deploys on embedded source-map originals or leaked <code>VITE_</code> keys. Treat <code>unknown</code> as failure too; CI wiring not tested.</p></li><li><span class="st partly">What I partly tried</span><b>Understanding old screens whose source is lost</b><p>Extracted 7 routes and 3 API URLs with locations from build artifacts. Tested only on my own bundle, not an actual legacy bundle.</p></li><li><span class="st partly">What I partly tried</span><b>Checking changes between two versions</b><p><code>compare-application-versions</code> caught IPC channel and exposed-API changes across two ASAR builds. Web-bundle diffing is an idea and needs filtering for noise.</p></li><li><span class="st tried">What I tried</span><b>Auditing Electron app IPC boundaries</b><p>From one ASAR, inspect <code>contextIsolation</code>, <code>sandbox</code>, preload-exposed APIs, and handlers missing sender checks in 1 second.</p></li><li><span class="st idea">Ideas</span><b>Handing analysis to an agent</b><p>Over MCP, an agent can chain analysis, views, and tracing. Verified tool calls via an SDK script without registering live.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv mid">Medium</span><span>Evidence stays in <code>~/Library/Caches/rea/evidence</code> for 7 days; <code>--fetch-source-maps</code> stores <code>sourcesContent</code>, so pass <code>--no-retain</code> if unneeded.</span></li><li><span class="lv mid">Medium</span><span><code>npx rea-agents setup</code> writes to global <code>~/.claude.json</code> and <code>~/.claude/skills</code>; here I ran only <code>--dry-run</code> in a fake HOME.</span></li><li><span class="lv mid">Medium</span><span>Use only on software you own or are authorized to analyze—as <code>DISCLAIMER.md</code> states.</span></li><li><span class="lv low">Low</span><span>Optional dependency <code>frida</code> has an install script; blocked here with <code>--ignore-scripts</code>.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>Start on Node 24.22.1+ by auditing your own build folder first.</p>
+<div class="fs-start"><pre><code>npx -y rea-agents@7.0.0 audit-release-exposure ./dist --fail_on high --json
+npx -y rea-agents@7.0.0 analyze-javascript-application &quot;$PWD/dist&quot; \
+  --detail summary --evidence_output ./rea-evidence.json --json</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>Published on npm as <code>rea-agents</code>, rea is both a 217-command CLI and a 274-tool MCP server. JS/Electron static analysis runs without Hopper, Ghidra, or an API key.</li>
+      <li>On my custom Vite bundle it found all 7 routes (including a hidden admin route) and all 39 original files when source maps were present. Yet it missed every <code>fetch</code> URL in a single bundle until I split vendor chunks—and one 320KB bundle produced 45MB of Evidence.</li>
+      <li>Fits FE developers decoding sourceless legacy bundles or auditing their own release bundles for leaked source maps and keys. Do not point it at other people's apps.</li>
+    </ul>
+  </div>
+
+  <p>Migrating legacy screens to a new stack sometimes turns up screens with no original source—only build output left on a server, with the repo gone or nobody sure which branch built it. Before designing the to-be screen, you need to know how many routes exist and which APIs it calls.</p>
+  <p>There's also the opposite concern: what does my own production bundle expose from the outside? Shipping source maps with embedded originals or leaking keys via <code>VITE_</code> env vars is a common mistake.</p>
+  <p>rea pitches itself as inspecting apps without source to explain how features work, touching both needs. Because target authorization matters with reverse-engineering tools, I never touched installed apps on this Mac or third-party sites—analyzing only a React bundle and Electron ASAR I built in my work folder.</p>
+
+  <h2 data-ko="에이전트에게 역공학 도구 상자를 건네는 서버">A server handing agents a reverse-engineering toolbox</h2>
+  <p>rea stands for "Reverse Engineer Anything." One package spans native binary analysis (integrating Hopper, Ghidra, IDA), JavaScript/Electron apps, .NET assemblies, APKs, firmware, and live web-page inspection—exposed as both the <code>rea</code> CLI and MCP tools.</p>
+  <p>The core JS command is <code>analyze-javascript-application</code>: given a folder or <code>.asar</code>, it parses statically without executing code and links modules, routes, endpoints, and Electron IPC into an "application graph." Output is a JSON Evidence record where every fact has a source location and confidence (exact, low, etc.), explicitly recording unknowns. When results are large, only a summary prints while the full file is saved for querying via <code>inspect-analysis-view</code>.</p>
+  <p>For release checks, <code>audit-release-exposure</code> scans a dist folder, ASAR, or executable for embedded source-map originals, known credential strings, and Electron fuses, reporting exposed / not_observed / unknown for each.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-rea/21f43b93fc5322ef.webp" width="2104" height="580" alt="Terminal output showing 7 routes recovered as CSV by rea from a mapless Vite bundle" decoding="async">
+    <figcaption>Routes recovered by rea from a minified mapless bundle, including unlinked /admin/audit-log (actual inspect-analysis-view output).</figcaption>
+  </figure>
+
+  <h2 data-ko="직접 써 봤어요">What I tried myself</h2>
+  <p>On an Apple M5 Pro Mac (macOS 26.6.2), I installed npm package rea-agents 7.0.0 strictly inside the work folder. Every command ran through wrapper <code>sandbox.sh</code>, clearing env vars with <code>env -i</code> and passing fake HOME <code>work/rea/home</code> plus a work-local TMPDIR, because rea caches and looks up agent configs under HOME. Outputs below are excerpted from <code>logs/</code>, with long paths and omitted lines marked <code>…</code>.</p>
+
+  <h3 data-ko="Node 버전부터 막혀요">Blocked by the Node version first</h3>
+  <p>The first snag was Node version: <code>engines</code> pins exact patch levels (<code>^22.23.4 || ^24.22.1 || &gt;=26.12.1</code>) and checks immediately on startup, exiting if unmatched. Both 22.23.3 and 24.18.0 already on this Mac were rejected.</p>
+  <pre><code>node node_modules/rea-agents/scripts/rea.mjs --version   # Node 22.23.3</code></pre>
+  <pre class="out"><code>REA requires Node.js 22.x (&gt;=22.23.4), 24.x (&gt;=24.22.1), 26.12.1+; this process runs Node.js 22.23.3. Install a supported release, then retry.
+exit=1</code></pre>
+  <p>Not wanting to touch global Node, I downloaded official release v24.22.1 darwin-arm64 from nodejs.org, verified its hash against <code>SHASUMS256.txt</code>, unpacked it into <code>node/</code> in the work folder, and ran everything with it.</p>
+
+  <h3 data-ko="작업 폴더에만 설치하기">Installing only in the working folder</h3>
+  <p>I checked install scripts first: the package's own <code>prepare</code> and <code>prepack</code> are dev-only, and among dependencies only optional <code>frida</code> has an install script (<code>node scripts/install.js</code> downloading binaries). Since runtime instrumentation was out of scope, I blocked it with <code>--ignore-scripts</code>.</p>
+  <pre><code>npm install --ignore-scripts --no-audit --no-fund rea-agents@7.0.0 @modelcontextprotocol/sdk
+npx rea-agents --version --json</code></pre>
+  <pre class="out"><code>npm warn deprecated prebuild-install@7.1.3: No longer maintained. …
+added 128 packages in 7s
+npm install --ignore-scripts …  3.14s user 6.52s system 144% cpu 6.687 total
+rea-demo-cli@ …/work/rea/cli
+├── @modelcontextprotocol/sdk@1.32.2
+└── rea-agents@7.0.0
+
+{"name":"rea-agents","version":"7.0.0","runtime":{"id":"node","version":"24.22.1"},"platform":"darwin","architecture":"arm64","supported_runtime":{"range":"^22.23.4 || ^24.22.1 || &gt;=26.12.1","satisfied":true}}</code></pre>
+  <p>Install finished in 7 seconds, but the footprint is hefty: 255MB in <code>node_modules</code> (228MB for rea-agents alone; 202MB unpacked on npm across 11,130 files), with 217 commands in <code>--help</code>.</p>
+
+  <h3 data-ko="분석할 앱을 직접 만들기">Building a test app myself</h3>
+  <p>To see what it catches and misses, I needed a target with known ground truth—so I built a small 'order management' backoffice with Vite 8.4.0, React 19.3.1, and react-router 8.5.3 containing:</p>
+  <ul>
+    <li>7 routes: <code>/</code>, <code>orders</code>, <code>orders/:orderId</code>, <code>customers</code>, <code>reports</code> (lazy chunk), <code>settings/billing</code>, and unlinked <code>admin/audit-log</code></li>
+    <li>API calls: a <code>request()</code> wrapper prepending <code>VITE_API_BASE</code>, direct <code>fetch('/api/customers')</code> and <code>fetch('/api/reports/export.csv', {method: 'POST'})</code>, plus <code>new WebSocket('wss://live.acme-demo.internal/orders/stream')</code></li>
+    <li>An intentional mistake: a fake key starting with <code>sk_live_FAKE…</code> in <code>VITE_STRIPE_SECRET</code> inside <code>.env.production</code>—Vite inlines <code>VITE_</code> vars straight into the bundle, a common real-world leak</li>
+  </ul>
+  <p>I built the same code 4 ways: mapless <code>dist-nomap</code>, mapped <code>dist-map</code>, <code>dist-hidden</code> with <code>--sourcemap hidden</code> (no comment), and <code>dist-split</code> splitting <code>node_modules</code> into a vendor chunk with source maps.</p>
+  <pre class="out"><code>vite v8.4.0 building client environment for production...
+✓ 98 modules transformed.
+dist-nomap/index.html                    0.32 kB │ gzip:   0.25 kB
+dist-nomap/assets/Reports-DUAEp0tY.js    0.23 kB │ gzip:   0.21 kB
+dist-nomap/assets/index-tgv7JrOy.js    319.60 kB │ gzip: 101.14 kB
+…
+dist-map/assets/index-BdXoozeL.js    319.64 kB │ gzip: 101.18 kB │ map: 1,626.54 kB
+…
+dist-split/assets/index-D-f2bR25.js               6.24 kB │ gzip:  2.75 kB │ map:     9.32 kB
+dist-split/assets/vendor-C7KLGbkz.js            313.26 kB │ gzip: 98.72 kB │ map: 1,617.89 kB</code></pre>
+
+  <h3 data-ko="소스맵 없는 번들은 37초, Evidence 45MB">Mapless bundle: 37s and 45MB Evidence</h3>
+  <p>First I passed <code>dist-nomap</code> to the README's first command verbatim.</p>
+  <pre><code>npx rea-agents analyze-javascript-application …/demo-app/dist-nomap --json</code></pre>
+  <pre class="out"><code>"statistics": {
+    "relevant_files": 3,
+    "text_bytes_read": 320167,
+    "parsed_javascript_files": 2,
+    "visited_ast_nodes": 108099,
+    "findings": 314,
+    "modules": 0,
+    "parse_failures": 0
+},
+…
+"semantic_unknowns": 18462
+…
+"evidence_bundle": {
+    "path": "…/work/rea/home/Library/Caches/rea/evidence/d9347452….json",
+    "bytes": 45555029,
+…
+"note": "Complete analyze_javascript_application Evidence … is 45554681 bytes (about 15184894 tokens, estimated at 3 bytes per token), over the agent result budget of 32768 bytes …, so its summary was delivered. Nothing was truncated. It was saved to REA's private retained-Evidence cache … removes records unused for 7 days. …"
+
+real 36.890 total</code></pre>
+  <p>Analyzing one 320KB bundle took 37 seconds and produced 45MB of Evidence (estimated at ~15,000,000 tokens). Only a summary prints while the full file is saved under <code>$HOME/Library/Caches/rea/evidence/</code>—inside my work folder via fake HOME here, or in your real user cache for 7 days by default.</p>
+  <p><code>modules: 0</code> stood out too: Vite 8 merges modules into one scope via Rolldown, leaving no original file boundaries without source maps. Counting the facts view showed 303 <code>javascript-module</code> entries out of 318—296 of which were low-confidence <code>unresolved-reference</code> items like <code>require:n.target.dispatchEvent(r)</code>, leaving only 2 chunk files and 5 exports as real module info.</p>
+
+  <h3 data-ko="라우트는 숨은 것까지 7개 모두">All 7 routes found, including hidden ones</h3>
+  <p>Route recovery beat expectations: requesting the <code>javascript-routes</code> view flattens nested route objects into full paths, shown in the top screenshot.</p>
+  <pre><code>{"source": {"kind": "evidence-file", "path": "…/evidence/d9347452….json"},
+ "view": {"kind": "javascript-routes", "collection": "routes", "limit": 50}}</code></pre>
+  <pre class="out"><code>{"path": "/orders/:orderId", "classification": "page", "classification_basis": "router-configuration", "confidence": "low", "mechanisms": ["nested-route-object"], …, "source_range": {"start": {"line": 9, "column": 150243}, …}}
+{"path": "/settings/billing", "classification": "system", "classification_basis": "path-name-heuristic", "confidence": "low", "mechanisms": ["nested-route-object", "route-string-constant"], …}</code></pre>
+  <p>Nested <code>orders/:orderId</code> under <code>/</code> resolved to <code>/orders/:orderId</code>, and unlinked <code>/admin/audit-log</code> was found too. Linked paths gain a <code>route-string-constant</code> match (count 2), and every entry carries minified line/column offsets—though all are marked low confidence.</p>
+
+  <h3 data-ko="그런데 API 주소가 하나도 없어요">Yet zero API URLs appeared</h3>
+  <p>Endpoint facts totaled 10: the 7 routes above, plus these 3.</p>
+  <pre class="out"><code>endpoint | {"endpoint_kind": "network", "mechanism": "call:e.delete", "value": "index", "interpretation": "candidate"} | low | assets/index-tgv7JrOy.js 9 144621
+endpoint | {"endpoint_kind": "network", "mechanism": "call:e.delete", "value": "index", "interpretation": "candidate"} | low | assets/index-tgv7JrOy.js 9 63028
+endpoint | {"endpoint_kind": "network", "mechanism": "call:e.delete", "value": "index", "interpretation": "candidate"} | low | assets/index-tgv7JrOy.js 9 94814</code></pre>
+  <p>All 3 were false-positive candidates from React internals like <code>Map.delete("index")</code>. Literal <code>fetch(`/api/customers`)</code> and WebSocket URLs sitting in the bundle were missed, with 0 <code>request</code> edges in the semantic graph.</p>
+  <p>The clue was in the summary's limitations note: semantic nodes hit the <code>max_semantic_nodes_per_file</code> cap of 20,000. So I raised the cap to 300,000 and re-ran.</p>
+  <pre><code>npx rea-agents analyze-javascript-application …/dist-nomap \
+  --max-semantic-nodes-per-file 300000 --max-semantic-nodes 300000 \
+  --max-semantic-unknowns-per-file 100000 \
+  --detail summary --evidence_output ../evidence/nomap-big.json --json --timings</code></pre>
+  <pre class="out"><code>{"rea_timings":{"version":1,"command_ms":43543}}
+{'family': 'call-flow', 'status': 'partial', 'retained_relations': 12281, …}
+{'family': 'data-flow', 'status': 'partial', 'retained_relations': 74380, …}
+{'family': 'request', 'status': 'partial', 'retained_relations': 0, 'omitted_relations': 0, 'unknown_count': 0}
+…
+partial 65826</code></pre>
+  <p>That took 44 seconds and inflated Evidence to 194MB, yet <code>request</code> stayed at 0. Passing a string seed to <code>trace-application-feature</code> falls back to searching call arguments in the semantic graph.</p>
+  <pre><code>{"application": {"kind": "retained-evidence", "evidence_id": "ev_998723e3…"},
+ "seed": {"kind": "string", "value": "/api/customers", "match": "contains"},
+ "direction": "both"}</code></pre>
+  <pre class="out"><code>"seed_matches": [],
+"semantic_discovery": { "total": 1, "matches": [ { "kind": "call-site", … } ] },
+"coverage": { "status": "no-match", "source_graph_status": "partial", "total_seed_matches": 0 },
+"limitations": [ "No application graph entity matched the literal seed; this is not evidence that the feature is absent.", … ]</code></pre>
+  <p>Tracing that call-site with <code>trace-javascript-semantics</code> found the call at <code>9:145762</code> with first argument <code>"/api/customers"</code>, without linking it as a <code>fetch</code> request—meaning you already have to know the URL. Still, it honestly notes "absence of evidence is not evidence of absence" every time.</p>
+
+  <h3 data-ko="vendor 청크를 나누니 보였어요">Splitting the vendor chunk made them appear</h3>
+  <p>I suspected app-code placement—tucked after React around column 145,000 at the tail of the 320KB file. Splitting <code>node_modules</code> into a vendor chunk as in production left a 6KB app file.</p>
+  <pre><code>build: { rollupOptions: { output: {
+  manualChunks: (id) =&gt; (id.includes('node_modules') ? 'vendor' : undefined) } } }</code></pre>
+  <pre class="out"><code>network  call:fetch                   /api/customers                                exact  assets/index-D-f2bR25.js:2:1175
+network  call:fetch                   /api/reports/export.csv                       exact  assets/index-D-f2bR25.js:2:1223
+network  call:fetch                   `${f}${e}`                                    exact  assets/index-D-f2bR25.js:2:909
+network  call:fetch                   e.href                                        exact  assets/index-D-f2bR25.js:2:792
+network  call:e.delete                index                              candidate  low    assets/vendor-C7KLGbkz.js:9:144611
+…
+network  call:WebSocket               wss://live.acme-demo.internal/orders/stream   exact  assets/index-D-f2bR25.js:2:1347
+route    property:path                admin/audit-log                               exact  assets/index-D-f2bR25.js:2:5567
+…
+15 {"status": "page", "examined": 15, "total": 15, "next_offset": null, "exhausted": true}</code></pre>
+  <p>With identical code, all 4 <code>fetch</code> calls and the WebSocket appeared as exact, with 9 <code>request</code> edges (32s, 49MB Evidence). Libraries sharing one file with app code appear to exhaust the node budget first, though I didn't confirm the exact cause in source.</p>
+  <p>The wrapped <code>`${f}${e}`</code> stayed as a template, while data-flow tracing confirmed <code>f</code> comes from <code>VITE_API_BASE</code>.</p>
+  <pre><code>{"query": {"seed": {"kind": "literal", "value": "https://api.acme-demo.internal/v2"},
+           "direction": "forward-influence",
+           "expected": {"role": "sink", "classes": ["request"]}}, …}</code></pre>
+  <pre class="out"><code>status partial summary {"total_seed_matches": 1, "traversed_nodes": 7, "traversed_relations": 6, "traversed_functions": 1, "traversed_modules": 1, "relevant_unknowns": 8888}
+expected_match_node_ids 0
+ rel defines literal string literal -&gt; binding f
+ rel captures binding f -&gt; function p
+ rel reads binding f -&gt; expression f
+ rel influences expression f -&gt; expression template
+ rel influences expression template -&gt; expression argument 0
+ rel awaits function p -&gt; task awaited expression</code></pre>
+  <p>Tracing the string constant through <code>f</code> and the template into the first arg of the call in function <code>p</code> took 3 seconds, though it didn't link the sink as a request (<code>expected_match_node_ids 0</code>) or assemble full URLs like <code>/orders?status=</code>.</p>
+
+  <h3 data-ko="소스맵이 있으면 원본 파일 39개">With source maps: all 39 original files</h3>
+  <p><code>dist-map</code> took 33 seconds (46MB Evidence) and added 39 <code>source-module</code> facts.</p>
+  <pre class="out"><code>source-map {"path": "assets/index-BdXoozeL.js.map", "bytes": 1626545, …, "file_kind": "source-map"}
+source-map {"path": "assets/Reports-Bc_SBiCV.js.map", "bytes": 722, …, "file_kind": "source-map"}
+source-module count 39 content_available 39
+   ../../src/api/client.js content_available= True sha256= e37083f6689e2ffd
+   ../../src/main.jsx content_available= True sha256= f65ca8a51dfc021e
+   ../../src/pages/Billing.jsx content_available= True sha256= 419364f2fdb11c08
+   ../../src/pages/Customers.jsx content_available= True sha256= 4e93892c44b9ed74
+   ../../src/pages/OrderDetail.jsx content_available= True sha256= 1a0e2501c897c3bb
+   ../../src/pages/Orders.jsx content_available= True sha256= 655e6b820121c201
+   ../../src/pages/Reports.jsx content_available= True sha256= d61792de551c3aa0
+  node_modules sources: 32</code></pre>
+  <p>All 7 of my source files and 32 <code>node_modules</code> files appeared at their original paths, every one marked <code>content_available</code> because the map embedded <code>sourcesContent</code>—effectively recovering the original folder tree with per-file hashes to match against old repos.</p>
+
+  <h3 data-ko="내 번들이 무엇을 드러내는지 점검하기">Auditing what my own bundle exposes</h3>
+  <p>This was the most immediately useful command: running <code>audit-release-exposure</code> across all 4 builds finished in ~0.45s each.</p>
+  <pre><code>npx rea-agents audit-release-exposure …/demo-app/dist-split --json
+npx rea-agents audit-release-exposure …/demo-app/dist-split --fail_on high --json; echo $?</code></pre>
+  <figure>
+    <img src="/site/img/2026-12-01-rea/2610966b0928104a.webp" width="2104" height="716" alt="audit-release-exposure output on the vendor-split build showing source_map_sources and credential_markers as exposed high" loading="lazy" decoding="async">
+    <figcaption>Audit output on the vendor-split build: both embedded source-map originals and credential strings report exposed, high. First metadata line omitted (actual output).</figcaption>
+  </figure>
+  <p>Results per build:</p>
+  <div class="scroll"><table>
+    <tr><th>Build</th><th>javascript.source_map_sources</th><th>text.credential_markers</th><th>Details</th></tr>
+    <tr><td><code>dist-nomap</code></td><td>unknown</td><td>unknown</td><td>320KB bundle exceeded the per-file text scan cap (262,144 bytes) and was skipped</td></tr>
+    <tr><td><code>dist-map</code></td><td>exposed (high)</td><td>unknown</td><td>Caught only the small Reports chunk map; 1.6MB main map exceeded the 1,048,576-byte map cap</td></tr>
+    <tr><td><code>dist-hidden</code></td><td>exposed (high)</td><td>unknown</td><td>Found <code>.map</code> files in the folder even without a <code>sourceMappingURL</code> comment</td></tr>
+    <tr><td><code>dist-split</code></td><td>exposed (high)</td><td>exposed (high)</td><td>2 app-chunk maps plus 1 <code>stripe.live_secret</code> (<code>assets/index-D-f2bR25.js:2</code>)</td></tr>
+  </table></div>
+  <pre class="out"><code>text.credential_markers          exposed       high   {"scanned_members": 6, "skipped_members": 2, "omitted_hits": 0, "stripe.live_secret": 1}
+    samples: ['dist-split/assets/index-D-f2bR25.js:2']
+    remediation: Remove the provider-prefixed credential from the shipped text and rotate it if it is real. This check reports the rule id and location only.
+…
+fail_on high exit=3</code></pre>
+  <p>Its honesty is a strength: unread large files report <code>unknown</code> with counts and reasons in <code>coverage.omitted</code> rather than "clean." Key matches omit secret values (0 hits searching the saved JSON for the fake key), and <code>--fail_on high</code> exits 3 for CI gating.</p>
+  <p>Size limits don't match typical FE bundles well, though—unsplit 300KB bundles and &gt;1MB maps are skipped by default. In source (<code>releaseExposureCredentialMarkers.ts</code>), credential rules match only fixed-prefix formats (PEM keys, AWS, GitHub, GitLab, Slack, Stripe live, Google API, npm tokens), missing unprefixed internal API keys.</p>
+
+  <h3 data-ko="로컬 페이지에 붙어 소스맵까지 받아 오기">Attaching to a local page and fetching source maps</h3>
+  <p><code>analyze-web-bundle</code> attaches to an open browser tab instead of a folder to inspect loaded scripts. I served <code>dist-split</code> via <code>vite preview</code> on <code>127.0.0.1:5621</code> and launched installed Chrome headless with a temp profile and debug port <code>127.0.0.1:5622</code>—no external sites opened.</p>
+  <pre><code>npx rea-agents list-browser-targets http://127.0.0.1:5622 --json
+npx rea-agents analyze-web-bundle http://127.0.0.1:5622 DB530971… --fetch-source-maps \
+  --detail summary --view '{"kind":"web-bundle","collection":"endpoints","limit":40}' \
+  --evidence_output ../evidence/web-split.json --json --timings</code></pre>
+  <pre class="out"><code>{"rea_timings":{"version":1,"command_ms":7555}}
+{"source_index": 0, "value": "/api/customers", "mechanism": "call:fetch", "location": {"script_key": "scr_611de44a…", "line": 2, "column": 1175}}
+{"source_index": 1, "value": "/api/reports/export.csv", "mechanism": "call:fetch", …}
+{"source_index": 2, "value": "wss://live.acme-demo.internal/orders/stream", "mechanism": "call:WebSocket", …}
+
+"scripts_observed": 3, "scripts_analyzed": 3,
+"counts": { "endpoints": 3, "inferences": 3, "endpoint_candidates": 1, "chunks": 3, "routes": 7 }
+inference: bundle_runtime Vite medium
+inference: vendor_fingerprint React medium
+inference: endpoint_candidate index low</code></pre>
+  <p>In 7.6 seconds it found 3 endpoints, 7 routes, and inferred "React app built with Vite." <code>--fetch-source-maps</code> fetched 2 of 2 maps and stored decoded mappings in Evidence, resolving minified positions back to original source:</p>
+  <pre class="out"><code>decoded mappings retained for index map: 599
+API_BASE 상수 (f)                    generated 2:834 -&gt; src/api/client.js:1:6 name=API_BASE
+fetch(`${f}${e}`)                  generated 2:909 -&gt; src/api/client.js:4:20 name=None
+fetch('/api/customers')            generated 2:1175 -&gt; src/api/client.js:15:35 name=None
+fetch('/api/reports/export.csv')   generated 2:1223 -&gt; src/api/client.js:16:31 name=None
+new WebSocket(...)                 generated 2:1347 -&gt; src/api/client.js:22:13 name=None
+route 'admin/audit-log'            generated 2:5567 -&gt; src/main.jsx:36:8 name=None</code></pre>
+  <p>Minified <code>f</code> resolved back to <code>API_BASE</code> with exact lines in <code>src/api/client.js</code> (queried from Evidence with a short script). It takes an extra step to launch Chrome, and note that raw source maps including <code>sourcesContent</code> are saved verbatim in Evidence.</p>
+
+  <h3 data-ko="Electron ASAR은 IPC 경계까지 1초 만에">Electron ASAR IPC boundaries in under 1 second</h3>
+  <p>Without downloading Electron, I packed minimal <code>main.js</code>, <code>preload.js</code>, and renderer into a 3,376-byte ASAR via <code>@electron/asar</code>: 2 <code>ipcMain.handle</code> and 1 <code>ipcMain.on</code> handlers, sender-URL validation only on <code>orders:list</code>, plus an unconsumed <code>debug:ping</code>.</p>
+  <pre><code>npx asar pack src app.asar
+npx rea-agents analyze-javascript-application …/electron-app/app.asar --json --timings</code></pre>
+  <pre class="out"><code>{"rea_timings":{"version":1,"command_ms":580}}
+{
+ "browser_windows": 1,
+ "explicit_web_preferences": 4,
+ "preload_entrypoints": 1,
+ "context_bridge_apis": 1,
+ "exposed_api_members": 5,
+ "ipc": {
+  "operations": 8,
+  "literal_channels": 5,
+  "main_handlers": 3,
+  "renderer_transmissions": 4,
+  "renderer_listeners": 1,
+  "paired_renderer_transmissions": 3,
+  "unpaired_literal_renderer_transmissions": 1
+ },
+ "sender_validation_observations": 1,
+ …
+ "electron_semantics": "recovered"
+}</code></pre>
+  <p>Every count matched my code exactly. Grouped by channel:</p>
+  <pre class="out"><code>{"properties": {"operation": "handle", "channel": "orders:list"}, "observation_count": 1, "node_count": 1}
+{"properties": {"operation": "handle", "channel": "settings:export"}, …}
+{"properties": {"operation": "invoke", "channel": "orders:list"}, …}
+{"properties": {"operation": "invoke", "channel": "settings:export"}, …}
+{"properties": {"operation": "on", "channel": "app:quit"}, …}
+{"properties": {"operation": "on", "channel": "orders:updated"}, …}
+{"properties": {"operation": "send", "channel": "app:quit"}, …}
+{"properties": {"operation": "send", "channel": "debug:ping"}, …}
+
+browser-window {"web_preferences": [{"name": "contextIsolation", … "value": true}, {"name": "nodeIntegration", … "value": false}, {"name": "preload", … "value": "preload.js"}, {"name": "sandbox", … "value": true}], "preload_path": "preload.js"} | main.js 6
+context-bridge-api {"api_key": "acme", "members": ["exportSettings", "listOrders", "onOrdersUpdated", "ping", "quit"], "world": "main"} | preload.js 3
+ipc-handler {"enforcement": "unknown", "expected": {… "value": "file://"}, "fact_kind": "sender-validation-candidate", "mechanism": "call:startsWith", "subject": "sender-url"} | main.js 21</code></pre>
+  <p><code>webPreferences</code>, all 5 members on <code>window.acme</code>, and the single sender check on <code>orders:list</code> all came back with locations—immediately exposing that <code>settings:export</code> returns config without validation. Main-to-renderer <code>win.webContents.send('orders:updated')</code> was absent, though.</p>
+
+  <h3 data-ko="두 버전 비교하기">Comparing two versions</h3>
+  <p>Since modernization cares about "what changed," I ran <code>compare-application-versions</code> against a 0.2.0 build that removed <code>settings:export</code> and added <code>orders:refund</code>—taking 0.5 seconds.</p>
+  <pre class="out"><code>summary {"unchanged": 5, "added": 32, "removed": 32, "changed": 8, "unknown": 7}
+changed  package              ['properties'] L=acme-desk {"version": "0.1.0"} R=acme-desk {"version": "0.2.0"} match=semantic-key
+added    ipc-channel          ['availability'] L=None R=orders:refund {"side": "main", "operation": "handle", "channel": "orders:refund"}
+removed  ipc-channel          ['availability'] L=settings:export {"side": "main", "operation": "handle", "channel": "settings:export"} R=None
+changed  context-bridge-api   ['properties'] L=acme {"members": ["exportSettings", "listOrders", "onOrdersUpdated", "ping", "quit"]} R=acme {"members": ["listOrders", "onOrdersUpdated", "ping", "quit", "refund"]}
+unknown  ipc-channel          [] L=orders:list … R=orders:list … match=semantic-key
+removed  browser-window       ['availability'] L=BrowserWindow@6:14-15:4 {} R=None match=none
+added    browser-window       ['availability'] L=None R=BrowserWindow@6:14-15:4 {} match=none
+…</code></pre>
+  <p>It caught the changed channels, exposed members, and version accurately, yet a 2-line edit produced 32 additions and 32 removals as shifted expressions (even untouched <code>BrowserWindow</code>) showed up as removed+added, while unchanged channels became <code>unknown</code> due to partial coverage. Filter by channel/member to make it readable.</p>
+
+  <h3 data-ko="MCP 서버는 키 없이 뜨고 도구는 274개">MCP server starts without keys, exposing 274 tools</h3>
+  <p>Launching <code>rea-agents mcp</code> over stdio from a small MCP SDK client inside my fake-HOME wrapper worked immediately with zero API keys.</p>
+  <pre><code>new StdioClientTransport({ command: '…/work/rea/sandbox.sh', args: ['npx', 'rea-agents', 'mcp'] })</code></pre>
+  <pre class="out"><code>server: rea 7.0.0  (connect 449 ms)
+capabilities: completions, prompts, resources, tools
+tools: 274  (tools/list JSON 412622 bytes)
+prompts: 6 → investigate_feature, compare_application_versions, verify_reconstruction, trace_crash, audit_residual_unknowns, prepare_bounded_process_capture
+
+→ audit_release_exposure {"path":"…/work/rea/demo-app/dist-split"}  (486 ms, 8619 chars, isError=false)
+  javascript.source_map_sources exposed high
+  text.credential_markers exposed high
+
+→ analyze_javascript_application {"input_path":"…/work/rea/electron-app/app.asar","detail":"summary"}  (325 ms, 12207 chars, isError=false)
+  electron: windows=1 preload=1 bridge_members=5 ipc_ops=8 unpaired=1</code></pre>
+  <p>The tool-list JSON alone is 412KB—heavy to load into every session's context. <code>REA_MCP_TOOL_FAMILIES</code> narrows it down across 19 family IDs (<code>direct</code>, <code>native</code>, <code>artifact</code>, <code>electron</code>, <code>javascript-runtime</code>, <code>application</code>, <code>session</code>, etc.), rejecting invalid names while listing valid ones.</p>
+  <pre class="out"><code>REA_MCP_TOOL_FAMILIES=application → tools: 35 (66879 bytes)
+REA_MCP_TOOL_FAMILIES=application,session → tools: 59 (103522 bytes)
+REA_MCP_TOOL_FAMILIES=electron,javascript-runtime,application → tools: 43 (80351 bytes)
+REA_MCP_TOOL_FAMILIES=electron,application,artifact → tools: 73 (150119 bytes)</code></pre>
+  <p>Family names aren't always intuitive: <code>analyze_javascript_application</code> lives in <code>electron</code>, and <code>audit_release_exposure</code> in <code>artifact</code>. <code>electron,application,artifact</code> covered everything in this post at 73 tools / 150KB.</p>
+  <p>I briefly tested HTTP mode via <code>rea mcp --http --port 5620</code>: it bound to <code>127.0.0.1</code> only and rejected mismatched <code>Host</code> headers with 403.</p>
+  <pre class="out"><code>node    50511 …   14u  IPv4 …      0t0  TCP 127.0.0.1:5620 (LISTEN)
+{"level":30,…,"transport":"streamable-http","url":"http://127.0.0.1:5620/mcp","msg":"MCP transport listening"}
+Host evil.example -&gt; HTTP 403</code></pre>
+
+  <h3 data-ko="setup은 가짜 HOME에서 계획만 보기">Previewing setup in a fake HOME</h3>
+  <p>README's <code>npx rea-agents setup</code> registers MCP servers and installs skills. To leave real configs untouched, I ran only <code>--dry-run --json</code> with fake HOME and a PATH containing only my work Node and system dirs (after checking source to confirm client detection reads config paths under HOME).</p>
+  <pre><code>npx rea-agents setup --client claude_code --client cursor --client codex --dry-run --json</code></pre>
+  <pre class="out"><code>status: planned
+- configure_client   Claude Code                    create   …/work/rea/home/.claude.json
+- configure_client   Cursor                         create   …/work/rea/home/.cursor/mcp.json
+- configure_client   Codex                          create   …/work/rea/home/.codex/config.toml
+- install_skill      REA reverse-engineering skill  install  …/work/rea/home/.agents/skills/reverse-engineer-anything
+- install_skill      REA skill for Claude Code      install  …/work/rea/home/.claude/skills/reverse-engineer-anything
+client states: 43 claude_code, claude_desktop, codex, cursor, codebuddy, cline, gemini_cli, windsurf, …
+detected: []</code></pre>
+  <p>None of its 43 supported clients were detected in fake HOME. The plan writes Claude Code globally to <code>~/.claude.json</code> and installs skills to both <code>~/.agents/skills</code> and <code>~/.claude/skills</code>—making rea visible in all projects. Nothing was written to fake HOME besides npm logs; the bundled <code>reverse-engineer-anything</code> skill is 9 files / 272KB.</p>
+
+  <h2 data-ko="써 보니">In use</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li>Recovered all 7 routes (including an unlinked admin route) as full paths even from a minified, mapless bundle.</li>
+    <li>Analyzed an Electron ASAR in under 1s—window flags, preload, exposed APIs, IPC pairs, unmatched channels, and sender-check locations all matched source.</li>
+    <li><code>audit-release-exposure</code> finishes in 0.5s, marks unreadable files <code>unknown</code>, redacts key values, and supports <code>--fail_on high</code> for CI.</li>
+    <li>Every fact carries file/line/column and confidence, paired with explicit limits ("not evidence of absence"), making it harder for agents to overclaim.</li>
+    <li>JS static analysis needs no external engine or API key, MCP starts keyless, and HTTP mode defaults to loopback only.</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+  <ul>
+    <li>Extracted 0 <code>fetch</code>/WebSocket endpoints from an unsplit 320KB bundle even with a 15x higher semantic cap, until splitting vendor chunks.</li>
+    <li>Huge outputs: 45MB Evidence (194MB with raised cap) for one 320KB bundle, retained 7 days in <code>~/Library/Caches/rea/evidence</code>; my work folder hit 882MB before cleanup.</li>
+    <li>Slow on web bundles (32–44s for 320KB), though fast (~1s) on small targets like ASAR.</li>
+    <li>Audit size caps (256KiB text, 1MiB source map) don't match typical FE bundles, leaving main bundles and maps <code>unknown</code>.</li>
+    <li>Version diffs emit dozens of additions/removals on tiny edits, requiring channel/member filtering.</li>
+    <li>Steep entry bar: 217 commands, 274 MCP tools (412KB list), strict view JSON schemas (hit missing <code>property_keys</code> and non-CSV nested field errors), and strict Node &gt;=22.23.4/24.22.1.</li>
+    <li>Wakaru-based <code>recover-javascript-sources</code> is Linux x64 only (skipped on macOS); .NET was skipped without SDK; native engines like Hopper/Ghidra were out of scope.</li>
+  </ul>
+  <div class="callout"><strong>Caution: Evidence files are effectively source copies</strong>The CLI caches oversized results in <code>$HOME/Library/Caches/rea/evidence</code> for 7 days, and <code>analyze-web-bundle --fetch-source-maps</code> stores raw maps including <code>sourcesContent</code>. Treat Evidence from internal bundles as carefully as source—pass <code>--no-retain</code> or <code>--evidence_output</code> and delete afterward. Because <code>setup</code> registers globally, inspect with <code>--dry-run</code> first and use project-scoped config when needed. Only analyze software you own or are authorized to inspect.</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <h3 data-ko="배포 전 번들 노출 점검 (해 봤어요)">Pre-release bundle exposure audit (tried)</h3>
+  <p>Running <code>audit-release-exposure dist --fail_on high</code> right after build stops deploys leaking source-map originals or <code>VITE_</code> keys (returned exit code 3 on my fake Stripe key and maps). Because large bundles/maps turn <code>unknown</code>, treat <code>unknown</code> as failure or run on vendor-split builds. CI wiring untested.</p>
+  <h3 data-ko="소스를 잃은 레거시 화면 이해하기 (직접 만든 번들로 해 봤어요)">Decoding sourceless legacy screens (tried on custom bundle)</h3>
+  <p>When modernizing a screen whose repo is gone, pull routes and APIs from remaining build artifacts as a to-be checklist—plus original file structure if maps remain. My demo recovered 7 routes and (when split) 3 API URLs with locations; for single bundles, pair with string-seed tracing. Untested on actual webpack 4 or jQuery legacy bundles.</p>
+  <h3 data-ko="as-is/to-be 변경 확인 (ASAR로 해 봤어요, 웹 번들은 아이디어)">Checking as-is/to-be changes (tried on ASAR; web bundles an idea)</h3>
+  <p><code>compare-application-versions</code> caught IPC channel, exposed-API, and version changes between builds. Comparing web bundles for missing to-be routes/APIs looks promising too, provided you filter by route/endpoint to cut noise.</p>
+  <h3 data-ko="사내 Electron 앱 IPC 경계 점검 (해 봤어요)">Auditing internal Electron app IPC boundaries (tried)</h3>
+  <p>For internal Electron tools, one ASAR reveals <code>contextIsolation</code>, <code>sandbox</code>, preload-exposed APIs, and handlers lacking sender checks in 1 second—immediately surfacing unvalidated <code>settings:export</code> and orphan <code>debug:ping</code> in my demo.</p>
+  <h3 data-ko="에이전트에게 맡기기 (아이디어)">Delegating analysis to an agent (idea)</h3>
+  <p>Over MCP, an agent can chain analysis, view queries, and tracing. Here I only replayed tool calls via an SDK script without registering live; if you attach it, narrow <code>REA_MCP_TOOL_FAMILIES</code> first to spare context.</p>
+  <p>A note on responsible use: rea's <code>DISCLAIMER.md</code> scopes it to legitimate research, interoperability, preservation, and inspecting software you own or have permission to analyze—explicitly excluding DRM/license bypass, copying others' code/assets, or unauthorized auth bypass, noting that possessing files or debug ports doesn't grant permission. Using it to clone third-party app features as in README showcase demos carries legal and ToS risks; at work, stick strictly to software your own organization owns and authorizes.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>rea hands an entire reverse-engineering toolbox to agents. Two pieces stood out for FE developers: release exposure audits via <code>audit-release-exposure</code>, and static route/IPC extraction from sourceless bundles or ASARs. Routes and Electron boundaries were accurate, though single-bundle API URLs were missed—and you'll feel the Evidence size, speed, and steep learning curve. Start on Node 24.22.1+ by auditing your own build folder.</p>
+  <pre><code>npx -y rea-agents@7.0.0 audit-release-exposure ./dist --fail_on high --json
+npx -y rea-agents@7.0.0 analyze-javascript-application "$PWD/dist" \
+  --detail summary --evidence_output ./rea-evidence.json --json</code></pre>
+  <p>To wire it into an agent, the official command is <code>npx rea-agents setup</code>—run with <code>--dry-run</code> first, or use the documented local-scope registration for a single Claude Code project. I ran neither here; adjust the paths below to match your install.</p>
+  <pre><code>npx rea-agents setup --client claude_code --dry-run
+claude mcp add --scope local rea -- "/absolute/path/to/node" "/absolute/path/to/rea/scripts/rea.mjs" mcp</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS 26.6.2, Apple M5 Pro 48GB, work-local Node 24.22.1 (npm 11.19.1, nodejs.org release), rea-agents 7.0.0, @modelcontextprotocol/sdk 1.32.2, Vite 8.4.0, React 19.3.1, react-router 8.5.3, @electron/asar 4.3.4, Google Chrome 158.0.8127.37 (headless, for analyze-web-bundle), uv + playwright 1.63.0 for captures</td></tr>
+      <tr><th>Install and first run</th><td>~5 minutes (including Node download/verify; npm install 6.7s, first analysis 36.9s)</td></tr>
+      <tr><th>License · Stars</th><td>MIT · ★ 485,354 (2026-12-01, GitHub API)</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/repos/rea</code> (182MB, <code>--depth 1</code>, HEAD 6d24049, 2026-12-01). <code>~/Desktop/Dev/OSS/work/rea</code> peaked at 882MB before cleanup (node 199MB, cli/node_modules 255MB, evidence 305MB, fake HOME cache 44MB); deleting Evidence (306MB), fake HOME cache (44MB), and Chrome temp profile (9.6MB) left 526MB.</td></tr>
+      <tr><th>What it left outside the folder</th><td><code>~/.npm</code> cache. Headless Chrome left an empty socket dir <code>$TMPDIR/com.google.Chrome.2JNNst</code> (0B), removed during cleanup. Thanks to fake HOME, no rea cache (<code>~/Library/Caches/rea</code>), update cache, agent config, or skills were written to real HOME.</td></tr>
+    </table></div>
+    <pre><code># 클론 (확인용, 빌드는 안 함)
+git clone --depth 1 https://github.com/morluto/rea.git ~/Desktop/Dev/OSS/repos/rea
+
+# 작업 폴더 Node (공식 릴리스, SHASUMS256 확인)
+curl -fsSL https://nodejs.org/dist/v24.22.1/node-v24.22.1-darwin-arm64.tar.gz …
+
+# 설치 (설치 스크립트 끔)
+cd ~/Desktop/Dev/OSS/work/rea/cli
+npm install --ignore-scripts --no-audit --no-fund rea-agents@7.0.0 @modelcontextprotocol/sdk
+
+# 모든 rea 명령은 sandbox.sh 안에서: env -i, HOME=work/rea/home, TMPDIR=work/rea/tmp,
+# PATH=work/rea/node/bin:/usr/bin:/bin:/usr/sbin:/sbin, NO_UPDATE_NOTIFIER=1
+# (래퍼 안에서는 바깥 네트워크가 필요 없었어요. 사설 루트 인증서 변수 NODE_EXTRA_CA_CERTS는 나중에 래퍼가 넘기도록 더했어요)
+../sandbox.sh npx rea-agents --version --json
+
+# 분석 대상 빌드 (demo-app)
+npm run build:nomap; npm run build:map; npm run build:hidden
+SPLIT=1 npx vite build --outDir dist-split --sourcemap
+
+# 정적 분석과 뷰
+npx rea-agents analyze-javascript-application …/dist-nomap --json
+npx rea-agents analyze-javascript-application …/dist-nomap --max-semantic-nodes-per-file 300000 …
+npx rea-agents analyze-javascript-application …/dist-map --detail summary --evidence_output …
+npx rea-agents analyze-javascript-application …/dist-split --detail summary --evidence_output …
+npx rea-agents inspect-analysis-view &lt;req.json&gt; --json     # javascript-facts, javascript-routes, fact-groups
+npx rea-agents trace-application-feature &lt;req.json&gt; --evidence-bundle … --json
+npx rea-agents trace-javascript-semantics &lt;req.json&gt; --evidence-bundle … --json
+
+# 배포물 점검
+npx rea-agents audit-release-exposure …/dist-{nomap,map,hidden,split} --json
+npx rea-agents audit-release-exposure …/dist-split --fail_on high --json   # exit 3
+
+# 로컬 페이지 (vite preview 127.0.0.1:5621, headless Chrome CDP 127.0.0.1:5622)
+npx rea-agents list-browser-targets http://127.0.0.1:5622 --json
+npx rea-agents analyze-web-bundle http://127.0.0.1:5622 &lt;targetId&gt; --fetch-source-maps …
+
+# Electron
+npx asar pack src app.asar; npx asar pack src-v2 app-v2.asar
+npx rea-agents analyze-javascript-application …/app.asar --json
+npx rea-agents compare-application-versions compare-req.json --json --no-retain
+
+# MCP (stdio 클라이언트, 계열 축소, HTTP 127.0.0.1:5620)
+node mcp-list.mjs; node mcp-scoped.mjs electron,application,artifact
+npx rea-agents mcp --http --port 5620
+
+# setup 계획만 (가짜 HOME)
+npx rea-agents setup --client claude_code --client cursor --client codex --dry-run --json
+
+# 정리
+kill &lt;preview, Chrome, MCP HTTP PID&gt;; lsof -iTCP:5620-5629 -sTCP:LISTEN</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+
+</article></main>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

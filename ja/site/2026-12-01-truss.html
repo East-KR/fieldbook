@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-truss">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-01-truss">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-truss">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-truss">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-truss">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-truss">
+<meta name="description" content="関数ごとにrequires・ensures・effects・terminatesの4種類の契約を書いておくと、ビルド時にコンパイラがその契約を証明してくれるプロトタイプ言語です。コードは人ではなくエージェントが書くという前提から出発しています。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Truss、バグをコンパイラが止める言語">
+<meta property="og:description" content="関数ごとにrequires・ensures・effects・terminatesの4種類の契約を書いておくと、ビルド時にコンパイラがその契約を証明してくれるプロトタイプ言語です。コードは人ではなくエージェントが書くという前提から出発しています。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-truss">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-01-truss/t1-daff906115a8ade0.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-truss#article","url":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-truss","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-truss","headline":"Truss、バグをコンパイラが止める言語","description":"関数ごとにrequires・ensures・effects・terminatesの4種類の契約を書いておくと、ビルド時にコンパイラがその契約を証明してくれるプロトタイプ言語です。コードは人ではなくエージェントが書くという前提から出発しています。","inLanguage":"ja","datePublished":"2026-12-01","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-01-truss/t1-daff906115a8ade0.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, プログラミング言語, 形式検証, Rust","about":{"@type":"SoftwareSourceCode","name":"truss","codeRepository":"https://github.com/finiteloop/truss"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-01-truss#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/ja/site/"},{"@type":"ListItem","position":2,"name":"Truss、バグをコンパイラが止める言語","item":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-truss"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Truss、バグをコンパイラが止める言語</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-01-truss.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-01-truss.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-01-truss.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-01-truss.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">プログラミング言語</span><span class="tag">形式検証</span><span class="tag">Rust</span></div>
+  <h1>Truss、バグをコンパイラが止める言語</h1>
+  <p class="sub">関数ごとにrequires・ensures・effects・terminatesの4種類の契約を書いておくと、ビルド時にコンパイラがその契約を証明してくれるプロトタイプ言語です。コードは人ではなくエージェントが書くという前提から出発しています。</p>
+  <div class="byline">
+    <a href="https://github.com/finiteloop/truss">github.com/finiteloop/truss</a>
+    <span>読了目安 22分</span>
+    <span class="fb-vc" data-fb-views="2026-12-01-truss"></span>
+    <span>Truss 1.0.0 · リポジトリ 39827b7</span>
+    <a class="llm" href="/wiki/sources/2026-12-01-truss.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/truss.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>8分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>22分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">Trussは関数ごとに契約を書くとコンパイラがビルド時にその契約を証明してくれる、エージェント向けのプロトタイプ言語です。わざと仕込んだバグ5つをすべてビルド前に止めましたが、エラーメッセージや機械語検証はまだプロトタイプらしい段階でした。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">体験目的ならおすすめ</span><p>エージェントが書いたコードをテストではなく契約証明で信じるやり方を軽く体験してみる価値があります。ただしFEコードへ直接使う言語ではなく、人が読む場所も実装から契約へ移るだけです。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">どう動くのか</p>
+<ol class="fs-flow"><li><b>契約を書く</b><span>関数ごとに<code>requires</code>・<code>ensures</code>・<code>effects</code>・<code>terminates</code>で約束を書きます。</span></li><li><b>ビルド時に証明</b><span><code>truss check</code>は特定の入力ではなく、契約を満たす全入力に対して証明します。</span></li><li><b>証拠は<code>package.proof</code>に</b><span>providerが証明をソース横に置いて配布し、使う側のlockがSHA-256で固定します。</span></li><li><b>機械語の照合</b><span><code>verify</code>がリンク済み機械語を関数単位で確認しますが、対応範囲は狭めです。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">なぜ見たのか</p>
+<p>最近はエージェントがコードを書き、人がレビューする場面が増えました。ところがレビューは人が読む速度を超えられません。エージェントが1日に何千行も書くと何を根拠に信じるべきか曖昧になり、テストを足してもテスト外の入力でどう動くかは分からないままです。</p>
+<p>Trussはこの課題を言語側から解こうとする試みです。Bret Taylorが2026年11月30日に公開し、READMEでも自ら「just a prototype」と断っています。私が確かめたかったのは2点、コンパイラが本当に誤ったコードをビルド前に止めるか、そしてMac 1台で軽く回るかです。</p>
+<div class="fs-compare"><div><b class="fs-name">従来の言語（READMEの表）</b><ul><li>人が編集しやすく素早く書けるように作られています</li><li>確認はレビューとテストに頼ります</li></ul></div><div><b class="fs-name">Truss</b><ul><li>人が検証しやすく正確であることを目指します</li><li>書くときにトークンを多く使い、長く続く正確さを得ます</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">約束を書けばコンパイラが証明します</p>
+<p>Trussパッケージの基本単位は契約です。関数に付く節は4つで、<code>requires</code>は呼ぶ側が守る条件、<code>ensures</code>は返すときに保証する事実、<code>effects</code>は読み書きする対象、<code>terminates</code>はトラップなく有限ステップで終わる約束です。これらは実行時assertではなくビルド時に証明する対象です。</p>
+<p>契約を実装する側はproviderと呼ばれます。providerは契約を守る証拠を<code>package.proof</code>に収めてソースと一緒に配ります。使う側はproviderコードを再証明せず契約の約束だけを信じて自分のコードを証明するため、証明コストはパッケージ作者が1回払うだけで済みます。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2472/712"><figcaption>契約・実装・呼び出し側の分かれ方と、今回の実行で各段階が出した結果。自作図です</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">cargoビルド1回から始めました</p>
+<p>ビルド済みリリースバイナリがないためソースからビルドしました。先にインストールスクリプトを読みましたが、外部スクリプト取得やフォルダ外への変更はありません。<code>bootstrap/Cargo.lock</code>にもtruss自身しか入っておらず、外部クレートは0個です。</p>
+<p>Rust 16万行が23.5秒で単一バイナリになりました。ドキュメントでC0と呼ばれるRustブートストラップコンパイラがこれで、これ1つで<code>lock</code>・<code>check</code>・<code>build</code>・<code>run</code>・<code>proof</code>をすべて使えます。</p>
+<p>ドキュメント第1章の入門例は<code>Hi</code>を出すだけなのに<code>effects { write_stdout }</code>を書く必要があります。外部への作用はすべて宣言が必須だからです。</p>
+<div class="fs-nums"><div class="fs-num"><strong>23.5<em>秒</em></strong><p>cargoビルド1回でC0を作成（1回）</p></div><div class="fs-num"><strong>12<em>MB</em></strong><p>C0バイナリ単体のサイズ</p></div><div class="fs-num"><strong>約0.02<em>秒</em></strong><p>入門例のlock・check・build各所要時間</p></div><div class="fs-num"><strong>33<em>KB</em></strong><p>入門例から出たarm64実行ファイル</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">バグ5種類をわざと仕込んで壊してみました</p>
+<p>題材はFE開発者に馴染みのある計算にしました。仮想スクロール一覧で<code>first</code>行目から<code>visible</code>件を描画しつつ総行数<code>total</code>を超えないようにする関数です。JSなら<code>Math.min(first + visible, total)</code>の1行です。ここに契約を付け、起こりがちなミス5つを1つずつ入れて<code>truss check</code>を回しました。</p>
+<ol class="fs-flow stack"><li><b>A. <code>first + visible &gt; total</code>で比較</b><span>JSでよくある形ですがUInt32加算が溢れ得ます。拒否。</span></li><li><b>B. <code>first</code>を足し忘れる</b><span>結果が<code>total</code>を超え得ます。拒否されましたがオーバーフロー側で先に検知。</span></li><li><b>C. 呼び出し側が<code>requires</code>に違反</b><span>呼び出し箇所と違反した<code>requires</code>行を示して拒否。</span></li><li><b>D. <code>requires</code>行を削除</b><span><code>total - first</code>が負になり得ます。拒否。</span></li><li><b>E. <code>visible</code>を足さない</b><span>算術は安全で結果だけ誤り。失敗した<code>ensures</code>節と返却箇所を示して拒否。</span></li></ol>
+<p>5つすべてが実行ファイル生成前に止まりました。特に印象的だったのはAで、私の<code>main</code>が渡す値では問題が出ずテストなら通るコードでした。コンパイラは特定の入力数件ではなく契約を満たす全入力を対象に確かめるため受け入れないのです。</p>
+<p>惜しかったのはメッセージです。算術系の失敗A・B・DはC0で位置も目標も空のまま出てしまい、どの演算が問題か自分で探す羽目になりました。</p>
+<p class="fs-h" role="heading" aria-level="2">コンパイラが自分自身を再ビルドします</p>
+<p>インストールスクリプトはC0で終わりません。Trussで書かれたコンパイラソースが10万8千行あり、C0でC1をビルドし、C1が同じソースからC2を作り、さらにC2が作ったC3がC2とバイト一致するか比べます。cargoビルドを2回走らせないよう、スクリプトの代わりにこの手順を手動で辿りました。</p>
+<p>C2とC3のSHA-256が一致し、コンパイラが自分自身をビルドしても同じバイトになる不動点へ到達しました。cargoビルドからここまで合計約1分10秒でした。</p>
+<p>速度差ははっきり出ました。同じコンパイラソースのビルドにRust製のC0は1.0秒だったのに対し、Truss製のC1とC2は15秒前後かかりました。理由は調べていません。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2472/544"><figcaption>cargoビルドからC3までの所要時間と結果。自作図です</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">証明ファイルから機械語まで辿ってみました</p>
+<p>ドキュメントのサンプル2つも動かしました。第2章のframe-checkは契約・実装・アプリが別パッケージです。実装の2バイトを入れ替えると最初はlockが止めました（lockが依存パッケージソースをSHA-256で固定するため）。lockし直すと今度は実装が契約を満たさないとして拒否されました。</p>
+<p>第13章のchecked-storeではprovider側として<code>package.proof</code>を自作したところ、リポジトリ公開版と1バイト違わず一致しました。</p>
+<p>最後に機械語を検証する<code>verify</code>を試しました。レポートは確認した範囲と前提に分けて正直に書いてくれますが、受け付ける関数の形は狭めでした。</p>
+<div class="fs-compare"><div><b class="fs-name">frame-checkの<code>payload_fits</code></b><ul><li><code>verify</code>通過</li><li>レポートにscope・premises・ハッシュが付く</li></ul></div><div><b class="fs-name">自作の<code>window_end</code></b><ul><li>サポート範囲外との応答</li><li>証明上不要なトラップ検査が機械語に残っていた</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">人が読むべき場所は契約です</p>
+<p>実際に触れてみて「エージェント向け」という理由が腑に落ちました。<code>Math.min</code> 1行で済む処理に溢れない比較順を選び契約まで書くのは人には面倒ですが、そこをエージェントが担い人は契約だけ読むなら話が変わります。</p>
+<p>代わりに契約は丁寧に読む必要があります。コンパイラは契約に書かれたことしか証明しないからです。第9章の例を借りれば、「残高は増えない」とだけ書くと残高を0にする実装も通ります。ドキュメントによればホストOS・SQLite・TLSエンジンの挙動も引き続き信頼前提です。</p>
+<div class="fs-nums"><div class="fs-num"><strong>5 / 5<em>個</em></strong><p>わざと仕込んだバグ、すべてビルド前に拒否（1回）</p></div><div class="fs-num"><strong>約1分10秒<em></em></strong><p>cargoビルドからC3不動点確認まで（1回）</p></div><div class="fs-num"><strong>1.0 対 15前後<em>秒</em></strong><p>同一コンパイラソースのビルド、C0対C1・C2（1回）</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">使ってみて</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">できたこと</b><ul><li>テストなら通るオーバーフロー可能性（A）まで止めました</li><li>作り直した<code>package.proof</code>が公開版とバイト一致しました</li><li>C2とC3がバイト単位で一致しました</li><li><code>verify</code>レポートが検証範囲と前提を分けて示します</li></ul></div><div class="no"><b class="fs-name">できなかったこと · 惜しかったこと</b><ul><li>算術失敗は位置なし（C0）または関数名行まで（C2）</li><li>結果誤りのバグBもオーバーフローとして先に検知されました</li><li>整数3つを受け取る自作関数でも機械語検証の対象外でした</li><li>証明上不要なトラップ検査が機械語に残っていました</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どんな人に合うか</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">こんなときに向いています</b><ul><li>エージェントのコードを契約で信じる手法を体験したいとき</li><li>行範囲やページネーションなど境界計算を詰めたいとき</li><li>TSレビューへ4項目の契約枠だけ借りるとき（アイデア）</li></ul></div><div class="meh"><b class="fs-name">こんなときは微妙です</b><ul><li>FEコードにそのまま使える言語が欲しいとき</li><li>問題演算までエラーで示してほしいとき</li><li>ARM64 macOS・ARM64/x86-64 Linux以外の環境</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>境界計算をまず契約として書いてみるとき</b><p>仮想スクロールの行範囲やページネーションなど境界で誤りやすい計算で、抜けた条件をコンパイラが教えてくれます。<code>window_end</code>で試しました。</p></li><li><span class="st idea">アイデア</span><b>エージェントループの判定器として使うとき</b><p><code>truss check --diagnostic-format=json</code>の出力を返して直させるループを組めます。エージェント接続は試していません。</p></li><li><span class="st idea">アイデア</span><b>古い計算ロジックと新実装を同じ契約で束ねるとき</b><p>金額の丸めや期間計算の約束を契約に書き、新実装が満たすか確認する構想です。計算ロジック限定で実験段階です。</p></li><li><span class="st idea">アイデア</span><b>TSコードレビューのチェックリストとして使うとき</b><p>requires・ensures・effects・terminatesの4項目を実装前にコメントで書かせると、短い約束からレビューできます。未検証です。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>公式手順は<code>sh tools/install-truss.sh &lt;新フォルダ&gt;</code>ですが今回は未実行です。以下は私が試したC0だけで軽く始める手順です。</p>
+<div class="fs-start"><pre><code>git clone --depth 1 https://github.com/finiteloop/truss &amp;&amp; cd truss
+cargo build --release --locked --offline --manifest-path bootstrap/Cargo.toml \
+  --target-dir bootstrap/target --bin truss
+export TRUSS_LIBRARY_ROOT=$PWD        # 설치본 없이 C0만 쓸 때 표준 라이브러리 위치
+mkdir hello &amp;&amp; printf &#x27;%s\n&#x27; &#x27;package &quot;hello&quot; {}&#x27; &gt; hello/package.truss
+# hello/main.truss를 쓰고
+bootstrap/target/release/truss lock --offline hello
+bootstrap/target/release/truss run hello</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li>TrussはBret Taylorが2026年11月30日に公開したプログラミング言語です。関数が何を返しどのメモリを読み書きするか契約に書いておくと、コンパイラがビルド段階で証明してくれます。証明を書く手間はエージェントがトークンで払えばよいという発想です。</li>
+      <li>23.5秒のcargoビルド1回でコンパイラを作り、入門例と自作例を動かしました。仮想リストの描画行範囲を求める関数に契約を付けてバグ5つを仕込んだところ、溢れ得る加算まで含めてすべてビルド前に拒否されました。セルフホスティングコンパイラもC1・C2・C3の順にビルドし、C2とC3のバイト一致まで確認しました。</li>
+      <li>FEコードにそのまま使う言語ではありませんが、「エージェントが書いたコードを何で信じるか」に悩んでいるなら、契約先行・機械検証の感触を軽く体験する価値があります。エラーメッセージはまだ簡素で、機械語検証の対応範囲も狭めでした。</li>
+    </ul>
+  </div>
+
+  <div class="callout"><strong>一部は公式ドキュメントとコードで整理しました</strong>実際に動かしたのはcargoビルド1回で作ったRustブートストラップコンパイラ（C0）、入門例、自作例とバグ5つ、第2章frame-checkと第13章checked-storeの証明フロー、セルフホスティングC1〜C3ビルド、関数1つの機械語検証です。公式インストールスクリプト<code>tools/install-truss.sh</code>は中でcargoビルドをもう1回走るため実行せず、同じ手順を手動で辿りました。Lean 4.24.0が必要なLean監査（<code>verification/</code>）やリリースゲート（<code>tools/check-release.sh</code>）、Linuxターゲット、HTTP・SQLite・TLSなどの大きな例は追加ツールチェーンや負荷の都合でドキュメントとコードのみ確認し、「ドキュメントによれば」と記しています。リポジトリに画像がないため図2点は実行結果から自作しました。</div>
+
+  <p>最近はエージェントがコードを書き人がレビューすることが増えました。FEコードも同様です。しかしレビューは人が読む速度を超えられず、エージェントが1日に何千行も書くと信頼の根拠が曖昧になります。テストを付けてもテスト外の入力でどうなるかは分からないままです。</p>
+  <p>Trussはこの問題を言語側から解こうとする試みです。方針はREADME冒頭の表に表れており、既存言語が人の編集しやすさ・書きやすさ重視なのに対し、Trussは人が検証しやすく正確であることを目指します。書くときにトークンを多く使う代わりに長期的な正確さと性能を得る狙いです。作者はBret TaylorでREADMEでも「just a prototype」と明記しています。リポジトリは11月30日に作られ、執筆時点でスター322個でした。</p>
+  <p>確かめたかったのは2点です。コンパイラが本当に誤ったコードをビルド前に止めるのか、そしてその一連をMac 1台で軽く動かせるのかです。</p>
+
+  <h2 data-ko="함수가 약속을 적으면 컴파일러가 증명하는 언어">関数が約束を書くとコンパイラが証明する言語</h2>
+  <p>Trussパッケージの基本単位は契約（contract）で、データ構造・関数シグネチャ・守るべき約束を記します。関数に付く節は4つあり、<code>requires</code>は呼び出し側が満たすべき条件、<code>ensures</code>は戻り時に保証する事実、<code>effects</code>は標準出力を含む読み書き対象、<code>terminates</code>は範囲外アクセスやオーバーフローなどのトラップなく有限ステップで終了する約束です。</p>
+  <p>契約を実装する側はproviderと呼ばれます。1つの契約に複数providerを付けられ、READMEは<code>Map</code>契約に<code>HashMap</code>と<code>SortedMap</code>が付く例を挙げています。providerは契約遵守の証拠を<code>package.proof</code>に収めてソース横に同梱します。使う側はproviderコードを再証明せず契約の約束だけ信じて自コードを証明し、どのproviderを使うか束縛（bind）するときにコンパイラが<code>package.proof</code>を再検証します。READMEによれば再検証は初回の証明探索より1桁速くなり得るため、証明コストはパッケージ作者が1度払うだけで済みます。</p>
+  <p>READMEに載っている契約例を見てみます。スライスの1要素を書き換えて元の値を返す関数です。</p>
+  <pre><code>contract ReplaceElement {
+    function replace(words: &amp;mutable Slice&lt;UInt64&gt;, index: UInt64, value: UInt64) -&gt; UInt64
+        requires index &lt; words.len
+        ensures result == old(words[index])
+            and snapshot(words) == update(old(snapshot(words)), index, value)
+        terminates
+        effects { read(words), write(words) }
+}</code></pre>
+  <p><code>requires</code>がバッファオーバーフローを防ぎ、<code>ensures</code>はその要素だけが変わって他は不変だと保証します（<code>old(...)</code>は関数入口の値）。これらは実行時assertではなくビルド時に証明され、証明用コードは実行ファイルから消えます。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-truss/daff906115a8ade0.webp" width="2472" height="712" alt="contract・provider・caller・lockとbuild・verifyの5段階カードと今回の実測結果" decoding="async">
+    <figcaption>Trussにおける契約・実装・呼び出し側の分かれ方と、今回の実行で各段階が出した結果。自作図です。</figcaption>
+  </figure>
+
+  <h2 data-ko="직접 써 봤어요">実際に使ってみました</h2>
+  <p>メモリ48GBのApple M5 Pro MacとRust 1.97.1で2026-11-30のコミット39827b7を取得して進めました。ビルド済みリリースバイナリがないためソースからビルドしました。全コマンドは<code>env -i</code>で環境変数を空にし仮HOMEを使うラッパーで実行し、<code>CARGO_HOME</code>・ビルドフォルダ・パッケージキャッシュ<code>TRUSS_PACKAGE_CACHE</code>はすべて作業フォルダ内に置き、標準ライブラリだけ<code>TRUSS_LIBRARY_ROOT</code>でクローンを指しました。実行結果は実出力から必要な箇所だけ抜き出し、ホームパスは~に短縮しています。</p>
+
+  <h3 data-ko="cargo 빌드 한 번으로 컴파일러 만들기">cargoビルド1回でコンパイラを作る</h3>
+  <p>ビルド前にインストールスクリプトを確認しました。<code>tools/install-truss.sh</code>は<code>--offline --locked</code>でビルドし、一時フォルダはインストール先の親フォルダ内に作ります。外部スクリプト取得やフォルダ外の変更はありませんでした。<code>bootstrap/Cargo.lock</code>にもtruss自身しか入っておらず取得するクレートは0個です。ソース上コンパイラが外部プログラムを呼ぶのはリモートパッケージ取得時の<code>git</code>と<code>run</code>が起動する生成バイナリの2か所ほどで、今回はリモート依存がないため<code>git</code>は使われませんでした。</p>
+  <pre><code>cargo build --release --locked --offline \
+  --manifest-path repos/truss/bootstrap/Cargo.toml \
+  --target-dir work/truss/target --bin truss</code></pre>
+  <pre class="out"><code>   Compiling truss v1.0.0 (~/Desktop/Dev/OSS/repos/truss/bootstrap)
+    Finished `release` profile [optimized] target(s) in 23.48s
+real 23.76
+user 120.03
+sys 1.63</code></pre>
+  <p>Rust 16万行が23.5秒で12MBの単一バイナリになりました。ドキュメントでC0と呼ばれるRustブートストラップコンパイラがこれで、導入すると<code>truss-bootstrap</code>という名前になります。C0だけで<code>lock</code>・<code>check</code>・<code>build</code>・<code>run</code>・<code>proof</code>をすべて使えます。以下<code>truss</code>と書くものはすべてこのバイナリです。</p>
+
+  <h3 data-ko="Hi 한 줄 출력하는 시작 예제">Hiを1行出すだけの入門例</h3>
+  <p>ドキュメント第1章の例をそのまま写しました。ファイルは空マニフェスト<code>package "hello" {}</code>と<code>main.truss</code> 1つだけです。</p>
+  <pre><code>function main() -&gt; UInt8 effects { write_stdout } {
+    write_byte('H')
+    write_byte('i')
+    write_byte('\n')
+    0
+}</code></pre>
+  <pre><code>truss lock --offline hello
+truss check hello
+truss build hello
+truss run hello</code></pre>
+  <pre class="out"><code>$ truss lock --offline hello
+[exit 0, .020 s]
+$ truss check hello
+[exit 0, .017 s]
+$ truss build hello
+[exit 0, .015 s]
+$ truss run hello
+Hi
+[exit 0, .228 s]
+$ cat hello/package.lock
+truss-bootstrap-lock-v2
+target aarch64-apple-darwin
+package hello dad28849d3a545deceae5c371e0ee365a67a857dcb690429699313740748589e
+$ file hello/build/aarch64-apple-darwin/hello
+hello/build/aarch64-apple-darwin/hello: Mach-O 64-bit executable arm64
+-rwxr-xr-x@ 1 …  33424 Dec  1 20:58 hello/build/aarch64-apple-darwin/hello</code></pre>
+  <p>3行出力するだけでも<code>effects { write_stdout }</code>を書く必要があります。外部への作用はすべて宣言必須だからです。依存のないパッケージでもlockファイルが作られ、ソースのSHA-256が記録されます。lock・check・buildはそれぞれ約0.02秒で、成果物は33KBのarm64実行ファイルでした。ソース内で<code>clang</code>や<code>codesign</code>を呼ぶのはテストコードのみで、実行ファイルはコンパイラ自身が直接書き出します。</p>
+
+  <h3 data-ko="가상 리스트에서 그릴 행 범위 구하기 (제 예제)">仮想リストの描画行範囲を求める（自作例）</h3>
+  <p>FE開発者に馴染みのある計算を題材にしました。仮想スクロール一覧は画面に見える行だけを描画するため、<code>first</code>行目から<code>visible</code>件を描きつつ総行数<code>total</code>を超えてはいけません。JSなら<code>Math.min(first + visible, total)</code>の1行ですが、Trussではこう書きました。</p>
+  <pre><code>// Virtual list: which rows to render.
+// Rows [first, result) are drawn. Never past the last row, never more than `visible` rows.
+function window_end(first: UInt32, visible: UInt32, total: UInt32) -&gt; UInt32
+    requires first &lt;= total
+    ensures first &lt;= result and result &lt;= total
+        and (result == total or to_natural(result) == to_natural(first) + to_natural(visible))
+    terminates
+{
+    if visible &gt; total - first { total } else { first + visible }
+}
+
+function main() -&gt; UInt8 {
+    let end_a = window_end(0, 20, 100)
+    let end_b = window_end(90, 20, 100)
+    proof { assert end_a &lt;= 100 and end_b &lt;= 100 }
+    if end_a == 20 and end_b == 100 { 0 } else { 1 }
+}</code></pre>
+  <p>契約を読み解くとこうなります。呼ぶ側は<code>first</code>が<code>total</code>以下であることを保証し、関数は<code>first</code>と<code>total</code>の間の値（<code>total</code>または正確に<code>first + visible</code>）を返します。<code>to_natural</code>は上限のない自然数へ移して計算する指定で証明内でのみ使い、UInt32加算のオーバーフローと混ざらないようにしています。</p>
+  <p>実装で<code>first + visible &gt; total</code>ではなく<code>visible &gt; total - first</code>としたのには理由があります。前者はコンパイラが通さないからです（すぐ下で検証）。<code>main</code>の<code>proof { assert ... }</code>はビルド時のみ検査され実行ファイルからは消去されます。</p>
+  <pre><code>truss lock --offline window
+truss check window
+truss run window; echo status $?</code></pre>
+  <pre class="out"><code>$ truss lock --offline window
+[exit 0, .016 s]
+$ truss check window
+[exit 0, .016 s]
+$ truss run window; echo status $?
+status 0</code></pre>
+  <p>最初は原本を<code>main.ok.truss</code>として同じフォルダに置いたところ<code>truss: duplicate or reserved function window_end</code>エラーに当たりました。フォルダ内の<code>.truss</code>ファイルはすべて1パッケージのソースとして読まれるため、バグ版は別フォルダに置いて1つずつ差し替えました。</p>
+
+  <h3 data-ko="버그 다섯 가지로 일부러 깨뜨려 보기">バグ5種類をわざと仕込んで壊してみる</h3>
+  <p>実際に起こりがちなミス5つを1つずつ入れて<code>truss check</code>を回しました。メッセージはRust製のC0と、後で作るセルフホスティング版C2のものを並べています。</p>
+  <div class="scroll"><table>
+    <tr><th>変更箇所</th><th>どんなバグか</th><th>C0メッセージ</th><th>C2メッセージ</th></tr>
+    <tr><td>A. <code>if first + visible &gt; total</code></td><td>JSでよくある形。UInt32加算が溢れ得る</td><td><code>window_end: cannot prove arithmetic fits</code></td><td><code>main.truss:3:10</code> <code>failed to establish a proof obligation</code></td></tr>
+    <tr><td>B. <code>if visible &gt; total</code></td><td><code>first</code>を落としたため結果が<code>total</code>を超え得る</td><td><code>cannot prove arithmetic fits</code></td><td>Aと同じ</td></tr>
+    <tr><td>C. <code>window_end(120, 20, 100)</code></td><td>呼び出し側が<code>requires</code>に違反</td><td><code>main: precondition of window_end is not established</code></td><td><code>14:17</code>呼び出し箇所と<code>4:5</code> <code>requires</code>行</td></tr>
+    <tr><td>D. <code>requires</code>行を削除</td><td><code>total - first</code>が負になり得る</td><td><code>cannot prove arithmetic lower bound</code></td><td><code>3:10</code> <code>failed to establish a proof obligation</code></td></tr>
+    <tr><td>E. <code>else { first }</code></td><td><code>visible</code>を足さない。算術は安全で結果だけ誤り</td><td><code>6:13</code>失敗した<code>ensures</code>節と<code>10:1</code>返却箇所</td><td>C0と同じ</td></tr>
+  </table></div>
+  <p>5つすべて実行ファイルが作られる前に止まりました。<code>truss run</code>も実行前に検査するため同じメッセージで止まりました。一番目を引いたのはAです。</p>
+  <pre class="out"><code># 9c9
+# &lt;     if visible &gt; total - first { total } else { first + visible }
+# ---
+# &gt;     if first + visible &gt; total { total } else { first + visible }
+$ truss check window
+truss: source verification failed: window_end: cannot prove arithmetic fits
+[exit 1, .015 s]</code></pre>
+  <p>この<code>main</code>が渡す値では問題が起きないためテストなら通ります。それでも<code>first + visible</code>が2の32乗を超える入力が存在し得るためコンパイラは拒否します。特定入力ではなく契約を満たす全入力を検査するからこそ、テストでは拾いにくいバグがここで止まります。</p>
+  <p>Eは算術が安全で結果だけ誤るケースで、この場合は失敗した節と違反した返却箇所の両方を示してくれます。</p>
+  <pre class="out"><code>$ truss check window
+truss: main.truss:6:13: source verification failed: window_end: postcondition is not established on every return
+  (result == total or to_natural(result) == to_natural(first) + to_natural(visible))
+truss: main.truss:10:1: returning here
+  }
+[exit 1, .023 s]
+$ truss check window --diagnostic-format=json
+{"code":"proof.postcondition","message":"source verification failed: window_end: postcondition is not established on every return","primary":{"file":"main.truss","start":296,"end":378,"line":6,"column":13},"related":[{"file":"main.truss","start":452,"end":453,"line":10,"column":1}],"goal":"(result == total or to_natural(result) == to_natural(first) + to_natural(visible))"}</code></pre>
+  <p><code>--diagnostic-format=json</code>を付けるとエラーコード<code>proof.postcondition</code>・位置・未証明の<code>goal</code>がJSON 1行で出ます。エージェントが読んで直すのに向く形式です。ただし算術系の失敗A・B・DはC0で<code>"primary":null</code>、<code>"goal":null</code>と位置・目標が空でした。C2は位置を出しますが関数名行（3:10）までなので、どの演算かは自分で探す必要があります。Bも結果が<code>total</code>を超えるバグなのにオーバーフロー側で先に捕まるためメッセージだけではAと区別できません。</p>
+
+  <h3 data-ko="자체 호스팅 컴파일러 C1, C2, C3까지">セルフホスティングコンパイラC1・C2・C3まで</h3>
+  <p>インストールスクリプトはC0で終わりません。Trussで書かれたコンパイラソース<code>compiler/</code>は347ファイル・10万8千行あり、C0がC1を、C1が同じソースからC2をビルドします。さらにC2でコンパイラパッケージを証明再確認（<code>--replay-only</code>）のみで再検査し、C2が作ったC3がC2とバイト一致するか比べます。導入後の<code>truss</code>コマンドはこのC2です。cargoビルドを2回走らせないよう、この手順を手動で実行しました。</p>
+  <pre><code>truss fetch --offline --locked --target aarch64-apple-darwin compiler
+truss build compiler -o truss-c1                  # C0 → C1
+./truss-c1 build compiler                         # C1 → C2
+compiler/build/aarch64-apple-darwin/truss-compiler check compiler --replay-only
+compiler/build/aarch64-apple-darwin/truss-compiler build compiler -o truss-c3
+cmp compiler/build/aarch64-apple-darwin/truss-compiler truss-c3</code></pre>
+  <pre class="out"><code>$ truss build compiler -o truss-c1
+[exit 0, 1.007 s]
+$ ./truss-c1 build compiler
+[exit 0, 14.853 s]
+$ compiler/build/aarch64-apple-darwin/truss-compiler check compiler --replay-only
+[exit 0, 14.391 s]
+$ compiler/build/aarch64-apple-darwin/truss-compiler build compiler -o truss-c3
+[exit 0, 15.580 s]
+C2 == C3 (byte for byte)
+2f1adbc7ff6de0bb7228323bbd87f37fd53299e4901e855671f8385a41c8f309  truss-c1
+6bb012d4e8635b9f2099fa1ac3aa92945457d35c8063d2b47aa0f393f484cd17  compiler/build/aarch64-apple-darwin/truss-compiler
+6bb012d4e8635b9f2099fa1ac3aa92945457d35c8063d2b47aa0f393f484cd17  truss-c3</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-truss/9be970c0ac26d8a6.webp" width="2472" height="544" alt="C0からC3までの5段階カードと各段階の時間・サイズ・C2とC3の一致結果" loading="lazy" decoding="async">
+    <figcaption>cargoビルドからC3までの時間と結果。公式インストールスクリプトの手順を手動で辿りました。自作図です。</figcaption>
+  </figure>
+  <p>C2とC3のSHA-256が一致し、自己再ビルドで同一バイトになる不動点へ達しました。cargoビルドからC3まで計約1分10秒です。目立ったのは速度差で、同じソースのビルドにRust製C0は1.0秒だったのにTruss製C1・C2は15秒前後かかりました。理由は未確認ですが、後述する機械語がまだ単純な点と関係しているというのが私の推測です。</p>
+  <p>C2で自作例を再検査するとバグCのメッセージがより詳しくなり、違反呼び出しと違反条件の両方が出ました。終了コードもC0が1、C2が4と異なりました。</p>
+  <pre class="out"><code>$ truss-c2 check window
+truss: main.truss:14:17: source verification failed: call precondition is not established
+  window_end(120, 20, 100)
+truss: main.truss:4:5: required by this declaration
+  requires first &lt;= total
+[exit 4, .015 s]</code></pre>
+
+  <h3 data-ko="frame-check로 본 계약, 구현, 호출하는 쪽">frame-checkで見る契約・実装・呼び出し側</h3>
+  <p>第2章の例を作業フォルダへコピーして動かしました。バイト配列の先頭2バイトに後続データ長が書かれており、実際にその長さ分入っているか確かめるプログラムです。契約<code>net/frame-length</code>、実装<code>net/big-endian-frame-length</code>、アプリの3つが別パッケージです。アプリ側コードは次の通りです。</p>
+  <pre><code>function payload_fits(bytes: &amp;Slice&lt;UInt8&gt;) -&gt; Bool
+    imports Frame = FrameLength
+    effects { read(bytes) }
+{
+    match Frame.read(bytes) {
+        Success(length) =&gt; {
+            proof { assert bytes.len &gt;= 2 }
+            UnsignedWord(length) &lt;= bytes.len - 2
+        },
+        Error(_) =&gt; false,
+    }
+}</code></pre>
+  <p><code>bytes.len - 2</code>が負にならないためには長さ2以上が必要ですが、この事実は実装ではなく契約から導かれます。契約が「2バイト未満ならエラー」と約束しているため、成功分岐では長さ2以上が保証されるのです。ドキュメントの失敗例2つと自作の実装バグを順に試しました。</p>
+  <pre class="out"><code>$ truss run frame-check; echo status $?
+status 0
+
+### frame [0, 4, 10, 20, 30] (header says 4 bytes, only 3 follow)
+$ truss run frame-check; echo status $?
+status 1
+
+### proof { assert bytes.len &gt;= 3 }
+$ truss check frame-check
+truss: source verification failed: payload_fits: proof assertion is not established on every reachable path
+
+### provider bug: high * 256 + low  -&gt;  low * 256 + high
+$ truss check frame-check
+truss: ~/Desktop/Dev/OSS/work/truss/examples/frame-check/package.lock: dependency or manifest pin mismatch; run truss lock to update pins
+
+$ truss lock --offline frame-check
+$ truss check frame-check
+truss: source verification failed: implementation BigEndian: provider success value does not satisfy the contract's exact result</code></pre>
+  <p>配列値を変えた場合は実行時判定なので終了コード1で終わります。証明側assertを<code>&gt;= 3</code>へ上げると契約保証は2以上までのためビルドで拒否されます。実装で2バイトを入れ替えると最初はlockが止めました（lockが契約・実装ソースをSHA-256で固定するため検査段階まで進みません）。lockし直すと今度は実装が契約を満たさないとして拒否され、元に戻してlockし直すとlockファイルも元のバイトへ戻りました。</p>
+
+  <h3 data-ko="checked-store로 package.proof 직접 만들어 보기">checked-storeでpackage.proofを自作してみる</h3>
+  <p>第13章の手順です。provider作者の立場になり、契約パッケージだけのフォルダへ実装ファイルをコピーして証明を生成・確認します。</p>
+  <pre><code>truss lock --target aarch64-apple-darwin store-author
+truss proof update store-author
+truss proof inspect store-author
+truss-bootstrap proof check store-author</code></pre>
+  <pre class="out"><code>$ truss proof update store-author
+[exit 0, .014 s]
+$ truss proof inspect store-author
+example/inline-store package proof, 673 bytes, SHA-256 22d7e5335088d1fda5eb6f90557a75aa0d1a39d126e616b7e641d347ca4a9ad5
+  InlineStore.replace (2 proof roots)
+$ truss-bootstrap proof check store-author
+[exit 0, .013 s]
+     673 store-author/package.proof
+same bytes as the published package.proof</code></pre>
+  <p>生成された<code>package.proof</code>はリポジトリ公開版と1バイト違わず一致しました。人にも読めるテキストなのでGit diffでも確認できます。冒頭は次の通りです。</p>
+  <pre class="out"><code>truss-proof-v1
+
+claim operation InlineStore.replace {
+  subject 7f230d5ccfe17cdd05ff8313f3ca0d1275aa9576e4940e878063e1ae2823d516
+  root 69113a0a9b3026c6cb1d43d6d8b2602f651f611d980b133ec6ce2f2897b23803
+  root eb15bd7198f90ade8d42318344164bb5982e72fed9e131528069ba8c56f900a1
+}
+
+witness logic-v2 69113a0a… for e7d05ac6… {
+  assume p0
+  left @0
+  right @0
+  chain-order @1 @2
+}
+…</code></pre>
+  <p>ドキュメント通りに書き込み先を<code>words[other]</code>から<code>words[place]</code>へ変えると証明が作れません。契約が「他のスロットは不変」と約束しているのに別スロットへ書くからです。</p>
+  <pre class="out"><code>$ truss proof update store-author
+truss: store-author/package.proof: InlineStore.replace: portable program write frame differs from its contract
+[exit 1, .012 s]</code></pre>
+
+  <h3 data-ko="기계어까지 확인하는 verify">機械語まで確かめるverify</h3>
+  <p>ソースで証明してもコンパイラが機械語を誤生成すれば意味がありません。Trussにはこれを別途確かめるコマンドもあります。手順通りC2でframe-checkをビルドし、C0の<code>verify</code>で<code>payload_fits</code>関数1つを検査しました。</p>
+  <pre><code>truss-bootstrap verify frame-check --image frame-check/build/aarch64-apple-darwin/frame-check --function payload_fits</code></pre>
+  <pre class="out"><code>verified linked ARM64 body of payload_fits at __text+0x0..0xe4
+target aarch64-apple-darwin
+scope selected function's returns, traps, memory bounds, effects, and final borrowed memory
+premises valid call with zero-extended scalar arguments, enough aligned writable stack for this function and its nested calls, and a readable initialized byte slice with a nonwrapping extent of the supplied length. Borrowed storage has representable addresses and is disjoint from those stack frames.
+establishing these premises is the caller's responsibility
+image-sha256 3f1da4bf552c8c2d9141ec15d678811ae76693b01ba04603c7eacf018d4ac373
+source-sha256 66f106f822fbf77fc1bfcee467a7383a9ceebe2a17e0ca3c73b8ca5a38b4b2bf
+lock-sha256 be2c12f51f7702b366083d5b3a2c1c5fa2960580b08cbdefbefade022b9b0ee9</code></pre>
+  <p>レポートは正直で、確認範囲（scope）と前提（premises）を分けて書き、実行ファイル・ソース・lockのハッシュも付きます。ところが同じコマンドを自作<code>window_end</code>にかけると対応範囲外との返答でした。</p>
+  <pre class="out"><code>$ truss-bootstrap verify window --image window/build/aarch64-apple-darwin/window --function window_end
+truss: linked memory body differs from window_end: typed function is outside the admitted native memory-validation subset
+[exit 1, .018 s]
+$ otool -tv window/build/aarch64-apple-darwin/window
+_truss$window_end:
+…
+0000000100001018	ldur	x0, [x29, #-0x10]
+000000010000101c	str	x0, [sp, #-0x10]!
+…
+0000000100001038	subs	x0, x9, x0
+000000010000103c	b.hs	0x100001044
+0000000100001040	b	0x100001158
+…
+0000000100001158	brk	#0</code></pre>
+  <p>気になって機械語も覗いてみました。値を使うたびにスタックへ出し入れする素朴なコードで、<code>total - first</code>直後には負なら<code>brk #0</code>へ飛ぶトラップ検査も残っていました（ソース証明で起きないと分かっているにもかかわらず）。READMEの「incredibly fast」はあくまで目標であり、この小さな例の機械語はまだ最適化されていませんでした。</p>
+
+  <h2 data-ko="왜 '에이전트용'이고 무엇을 검증하나 (문서로 살펴본 설계)">なぜ「エージェント向け」で何を検証するのか（ドキュメントから見た設計）</h2>
+  <p>この章は実機実行ではなく、README・<code>docs/</code>・ソースを読んで整理しました。</p>
+
+  <h3 data-ko="왜 에이전트용인가">なぜエージェント向けなのか</h3>
+  <p>READMEによれば出発点は「もうコードを手書きしない」という前提です。人が書くなら契約と証明は重荷ですが、エージェントが書くなら作成時にトークンを少し多く使う代わりに長期的な正確さを得られるという計算です。READMEはRustをその方向への小さな一歩と位置付け（コンパイル時メモリ安全により人にはやや難しくてもAIには好適）、Trussはメモリ管理にとどまらず振る舞い自体を形式検証しようとしています。</p>
+  <p>触ってみてこの前提が腑に落ちました。<code>Math.min</code> 1行の処理に溢れない比較順を選び<code>to_natural</code>付きの契約まで書くのは人には面倒ですが、それをエージェントが担い人は契約だけ読むなら話が変わります。リポジトリ自体もそう作られており、ルートに<code>AGENTS.md</code>、導入先の<code>share/truss/skills/...</code>にパッケージ作成スキル<code>skills/truss-package-author/SKILL.md</code>が同梱され、先述のJSON診断も同じ方向性です。</p>
+  <p>もう1つの設計の柱は証明コストを誰が払うかです。READMEによればパッケージ公開時にコードを書くのと同じくらいのトークンで証明を作っておけば、使う側は同じ探索を繰り返さずに済み、大規模コードベースでも形式検証がスケールするといいます。クローンした標準ライブラリにはTrussコード約11万9千行に<code>package.truss</code>が987個、<code>package.proof</code>が387個あり、ソート・SHA-256・HTTP応答境界・ZIP展開・JSON文字列エスケープなどが例に挙がっています。</p>
+
+  <h3 data-ko="무엇을 검증하고 무엇은 전제로 남나">何が検証され何が前提として残るか</h3>
+  <p>ドキュメントによれば検証はソース証明からコンパイラ自体まで多層に分かれます。各層で確認することと前提として残ることを表にまとめました。</p>
+  <div class="scroll"><table>
+    <tr><th>層</th><th>ドキュメント上の検証内容</th><th>今回実行したか</th></tr>
+    <tr><td>ソース証明</td><td>型付き本体と契約から証明義務（obligation）を再構築し、探索または保存済み証明を再確認します。算術証明は線形整数不等式（affine）証明書として保存・再検証し、トラップなしと終了は別途証明します。</td><td>はい（バグ5つ、frame-check）</td></tr>
+    <tr><td>パッケージ証明</td><td><code>truss-proof-v1</code>形式のテキスト<code>package.proof</code>にproviderの契約遵守証明を格納し、使う側のlockがソースと証明ファイルをSHA-256で固定します。</td><td>はい（checked-store、lock固定）</td></tr>
+    <tr><td>機械語の照合</td><td>対応範囲内で、リンク済み機械語が承認済みソースと同等に動くか関数単位で確認します。レポートにはscopeとpremisesを分けて書きます。</td><td>はい（<code>payload_fits</code>は通過、自作関数は範囲外）</td></tr>
+    <tr><td>コンパイラ自体</td><td>Rust実装C0とTruss実装C2の2コンパイラが同じ証明形式を読み、C2・C3不動点も確認します。1万2,923行のLeanモデル35ファイルが証明規則・再確認・一部コード生成・SHA-256等を監査します。</td><td>不動点ははい。Lean監査はいいえ</td></tr>
+    <tr><td>前提として残るもの</td><td>ホストOSと未検証のコード生成部分は実行時前提です。SQLite、TLSエンジンRustls、macOS Securityフレームワークの動作も前提とし、Trussはその境界の所有権と転送範囲を確認します。</td><td>ドキュメント確認のみ</td></tr>
+  </table></div>
+  <p>第9章には契約を書く際の注意点もあります。「残高は増えない」とだけ書くと残高を0にする実装も通ってしまうため、例では使った額だけ正確に減る和を約束しています。コンパイラは契約に書かれたことしか証明しないからです。</p>
+
+  <h2 data-ko="써 보니">使ってみて</h2>
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li>軽快でした。外部クレート0個でオフラインのまま23.5秒でビルドでき、小さなパッケージのcheckは約0.02秒、セルフホスティング不動点確認まで含めても約1分で終わりました。</li>
+    <li>仕込んだバグ5つがすべて実行ファイル生成前に止まり、テストでは通るオーバーフロー可能性（バグA）まで拾えたのが印象的でした。</li>
+    <li>再現性が徹底しています。再生成した<code>package.proof</code>は公開版とバイト一致し、C2とC3も一致、依存パッケージを1バイト変えるだけでlockが即停止しました。</li>
+    <li>機械語検証レポートが確認範囲と前提を分けて記すため、どこまで信じてよいか読み取りやすいです。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">惜しかった点</h3>
+  <ul>
+    <li>算術失敗のメッセージが簡素です。C0は位置なしで「cannot prove arithmetic fits」だけ、C2も関数名行までなので問題演算は自分で探す必要がありました。結果誤りのバグBもオーバーフローで先に捕まりAと区別できませんでした。</li>
+    <li>機械語検証が受け付ける関数の形が狭く、整数3つを受け取る自作関数でも範囲外でした。</li>
+    <li>生成される機械語が素朴で、証明上不要と分かっているトラップ検査も残っていました。同じ作業にTruss製コンパイラはRust製C0の10倍以上の時間を要しました。</li>
+    <li>学習コストもあります。<code>old</code>・<code>snapshot</code>・<code>to_natural</code>・<code>forall</code>・<code>instantiate</code>といった証明構文は馴染みが薄くドキュメントも緻密です。公開2日目のプロトタイプのためビルド済みバイナリがなく、対応対象もARM64 macOSとARM64・x86-64 Linuxに限られます。</li>
+  </ul>
+  <div class="callout"><strong>人が読むべき場所は実装ではなく契約です</strong>コンパイラは契約に書かれたことしか証明しません。<code>ensures</code>を省いたり「増えない」だけの弱い契約を書けば誤った実装も通ります。エージェントにTrussコードを書かせるなら契約が意図を正確に表しているかを確認すべきで、機械語検証のpremisesやホストOS、SQLite・TLSエンジンの動作も引き続き信頼前提です。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+  <h3 data-ko="경계 계산을 계약으로 먼저 적어 보기 (해 본 것)">境界計算をまず契約として書いてみる（試行済み）</h3>
+  <p>仮想スクロールの行範囲やページネーション、バイトパーサーなど境界で誤りやすい計算をTrussで短く書いてみると、抜けている条件をコンパイラが教えてくれます。今回の<code>window_end</code>でも比較順を1つ変えるだけでオーバーフローの有無が切り替わるのをすぐ確かめられました。本番FEコードに使わなくても、TS実装前に境界条件を整理する練習に向きます。</p>
+  <h3 data-ko="에이전트 루프의 판정기로 (아이디어)">エージェントループの判定器として（アイデア）</h3>
+  <p><code>truss check --diagnostic-format=json</code>はエラーコードと失敗目標をJSON 1行で返します。エージェントへ契約と付属のパッケージ作成スキルだけを渡して実装を任せ、この出力を返して直させるループを組めば、人は契約レビューだけで済みます。今回はエージェント連携までは試していません。</p>
+  <h3 data-ko="현대화에서 as-is와 to-be를 같은 계약으로 묶기 (아이디어)">モダナイズでas-isとto-beを同じ契約に束ねる（アイデア）</h3>
+  <p>frame-checkには同じ契約を満たすproviderが2つあります（上位バイト先頭と下位バイト先頭）。同様に金額の丸めや期間計算といったレガシー計算ロジックの約束を契約に書いておけば、新実装が契約を満たすかコンパイラに確認させられます。画面までは移せないため計算ロジック限定で、まだ実験段階です。</p>
+  <h3 data-ko="TS 코드 리뷰의 체크리스트로 (아이디어)">TSコードレビューのチェックリストとして（アイデア）</h3>
+  <p>requires・ensures・effects・terminatesの4項目はこの言語を使わなくても有効な枠組みです。エージェントへ関数を書かせるとき「実装前にこの4項目をコメントで書くこと」と指示しておけば、レビュー時は実装より短い約束から見られます。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p>Trussは「エージェントがコードを書くなら証明まで書かせよう」という発想を実際に動くツールチェーンで示しています。Mac 1台・1分余りでコンパイラをビルドし、自己再ビルドのバイト一致と意図的バグ5件の事前拒否まで確認できました。一方でエラーメッセージや機械語品質、機械語検証範囲はまだプロトタイプ段階です。エージェント製コードをどう信じるか考えているなら、入門例と契約例を1つ壊してみるだけでも感触がつかめます。</p>
+  <p>公式手順は<code>sh tools/install-truss.sh &lt;新フォルダ&gt;</code>の実行ですが今回は見送りました。私のようにC0だけで軽く試すなら次の手順で始められます。</p>
+  <pre><code>git clone --depth 1 https://github.com/finiteloop/truss &amp;&amp; cd truss
+cargo build --release --locked --offline --manifest-path bootstrap/Cargo.toml \
+  --target-dir bootstrap/target --bin truss
+export TRUSS_LIBRARY_ROOT=$PWD        # 설치본 없이 C0만 쓸 때 표준 라이브러리 위치
+mkdir hello &amp;&amp; printf '%s\n' 'package "hello" {}' &gt; hello/package.truss
+# hello/main.truss를 쓰고
+bootstrap/target/release/truss lock --offline hello
+bootstrap/target/release/truss run hello</code></pre>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS, Apple M5 Pro 48GB, Rust 1.97.1 (cargo 1.97.1)</td></tr>
+      <tr><th>分析したバージョン</th><td>Truss 1.0.0、コミット39827b7（2026-11-30）、リリースなし</td></tr>
+      <tr><th>インストールから初回実行まで</th><td>cargoビルド23.5秒、入門例lock〜run 0.3秒。C1〜C3不動点確認まで含め約1分10秒</td></tr>
+      <tr><th>ライセンス · スター</th><td>Apache-2.0 · ★ 322 (2026-12-01)</td></tr>
+      <tr><th>クローン先</th><td><code>~/Desktop/Dev/OSS/repos/truss</code>（55MB、実行後も<code>git status</code>変更なし）</td></tr>
+      <tr><th>作業フォルダ</th><td><code>~/Desktop/Dev/OSS/work/truss</code>（53MB：cargoビルドフォルダ25MB、C1〜C3 28MB、CARGO_HOME 56KB）</td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td>なし。仮HOMEも空のままで<code>~/.cache/truss</code>も未生成</td></tr>
+      <tr><th>画像の出典</th><td>外部画像なし。図2点は実行結果から自作（<code>work/truss/figs/*.html</code>）</td></tr>
+    </table></div>
+    <pre><code># scripts/env.sh: env -i, HOME=work/truss/home, CARGO_HOME=work/truss/cargo-home,
+#   TRUSS_PACKAGE_CACHE=work/truss/pkg-cache, TRUSS_LIBRARY_ROOT=repos/truss
+git clone --depth 1 https://github.com/finiteloop/truss repos/truss
+cargo build --release --locked --offline --manifest-path repos/truss/bootstrap/Cargo.toml \
+  --target-dir work/truss/target --bin truss                       # logs/01
+truss --version; truss lock --offline hello; truss check hello
+truss build hello; truss run hello                                 # logs/02
+truss lock --offline window; truss check window; truss run window  # logs/03
+truss check window   # 버그 A~D                                    # logs/04
+truss check window [--diagnostic-format=json]   # 버그 E          # logs/05
+truss lock/check/run frame-check, 실패 두 가지, 구현 버그         # logs/06, 07
+truss lock/proof update/proof inspect store-author,
+  truss-bootstrap proof check store-author, 구현 버그             # logs/08
+truss fetch --offline --locked compiler; truss build compiler -o truss-c1   # logs/09
+truss-c1 build compiler; truss-c2 check compiler --replay-only;
+  truss-c2 build compiler -o truss-c3; cmp                         # logs/10
+truss-c2 check window   # 버그 A~E                                 # logs/11
+truss-c2 build frame-check; truss-bootstrap verify ... --function payload_fits   # logs/12
+truss-c2 build window; truss-bootstrap verify ... --function window_end; otool   # logs/13, 14
+truss check compiler --proof-work-stats                            # logs/15</code></pre>
+    <p>C0でコンパイラパッケージを再checkしたところ（<code>--proof-work-stats</code>）0.54秒かかり、依存パッケージ15個の<code>package.proof</code>を再確認し、コンパイラ自身の証明は1,080件を再確認、26件を新規探索しました（<code>proof-work caller replayed=1080 searched=26</code>）。C1はこのオプションを受け付けず使い方を表示しました。</p>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article></main>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

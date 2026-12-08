@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-truss">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-01-truss">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-truss">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-truss">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-truss">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-truss">
+<meta name="description" content="给每个函数写上 requires、ensures、effects、terminates 四种契约，构建时编译器就会证明这些契约的原型语言。它从“代码由智能体而不是人来写”这个假设出发。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Truss：让编译器拦住 bug 的语言">
+<meta property="og:description" content="给每个函数写上 requires、ensures、effects、terminates 四种契约，构建时编译器就会证明这些契约的原型语言。它从“代码由智能体而不是人来写”这个假设出发。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-truss">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-01-truss/t1-daff906115a8ade0.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-truss#article","url":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-truss","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-truss","headline":"Truss：让编译器拦住 bug 的语言","description":"给每个函数写上 requires、ensures、effects、terminates 四种契约，构建时编译器就会证明这些契约的原型语言。它从“代码由智能体而不是人来写”这个假设出发。","inLanguage":"zh-Hans","datePublished":"2026-12-01","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-01-truss/t1-daff906115a8ade0.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, 编程语言, 形式化验证, Rust","about":{"@type":"SoftwareSourceCode","name":"truss","codeRepository":"https://github.com/finiteloop/truss"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-01-truss#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/zh/site/"},{"@type":"ListItem","position":2,"name":"Truss：让编译器拦住 bug 的语言","item":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-truss"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Truss：让编译器拦住 bug 的语言</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-01-truss.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-01-truss.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-01-truss.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-01-truss.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">编程语言</span><span class="tag">形式化验证</span><span class="tag">Rust</span></div>
+  <h1>Truss：让编译器拦住 bug 的语言</h1>
+  <p class="sub">给每个函数写上 requires、ensures、effects、terminates 四种契约，构建时编译器就会证明这些契约的原型语言。它从“代码由智能体而不是人来写”这个假设出发。</p>
+  <div class="byline">
+    <a href="https://github.com/finiteloop/truss">github.com/finiteloop/truss</a>
+    <span>阅读约 22 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-01-truss"></span>
+    <span>Truss 1.0.0 · 仓库 39827b7</span>
+    <a class="llm" href="/wiki/sources/2026-12-01-truss.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/truss.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>8 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>22 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">Truss 是一门面向智能体的原型编程语言：给每个函数写上契约，编译器就会在构建时证明它。我故意埋进去的五个 bug 全都在构建前被拦下，不过报错信息和机器码验证目前还挺有原型味。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">适合体验尝鲜</span><p>想轻装体验“不靠测试而靠契约证明来信任智能体代码”很值得一试。不过它不是能直接拿来写前端代码的语言，人工要读的内容也只是从实现挪到了契约上。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">它是怎么工作的</p>
+<ol class="fs-flow"><li><b>编写契约</b><span>用 <code>requires</code>、<code>ensures</code>、<code>effects</code>、<code>terminates</code> 为每个函数写明承诺。</span></li><li><b>构建时证明</b><span><code>truss check</code> 不是测几组样例输入，而是对满足契约的所有输入做证明。</span></li><li><b>证据存进 <code>package.proof</code></b><span>provider 把证明放在源码旁边一起发布，使用方用 lock 的 SHA-256 锁定。</span></li><li><b>核对机器码</b><span><code>verify</code> 按函数核对链接后的机器码，但支持范围还很窄。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">为什么看它</p>
+<p>如今越来越多时候是智能体写代码、人类做评审，可评审怎么也快不过人的阅读速度。智能体一天吐出几千行，凭什么信任它就变得含糊；就算补上测试，没测到的输入会怎样依然心里没底。</p>
+<p>Truss 试图从语言层解这道题。Bret Taylor 在 2026 年 11 月 30 日公开了它，并在 README 里直言“just a prototype”。我最想确认两件事：编译器是不是真能在构建前拦住错代码，以及整套流程能否在一台 Mac 上轻松跑起来。</p>
+<div class="fs-compare"><div><b class="fs-name">传统语言（README 对比表）</b><ul><li>为方便人类修改和快速编写而设计</li><li>验证依赖人工评审与测试</li></ul></div><div><b class="fs-name">Truss</b><ul><li>致力于让人类容易验证且代码本身正确</li><li>写代码时多花 token，换取持久的正确性</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">写下承诺，交给编译器证明</p>
+<p>Truss 包的基本单位是契约。挂在函数上的子句有四个：<code>requires</code> 是调用方必须满足的前提，<code>ensures</code> 是返回时保证成立的事实，<code>effects</code> 列出函数读写的对象，<code>terminates</code> 承诺在有限步骤内结束且不触发陷阱。这些不是运行时 assert，而是在构建时证明。</p>
+<p>实现契约的一方叫 provider，它把遵守契约的证据写进 <code>package.proof</code> 随源码一起分发。调用方不必重新证明 provider 代码，只信契约本身来证明自己的代码，所以证明开销由包作者付一次就够了。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2472/712"><figcaption>契约、实现与调用方的拆分方式，以及本次运行各阶段的结果（自绘图）</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">从一次 cargo 构建开始</p>
+<p>仓库没有预编译的发布二进制，我从源码构建。动手前先读了安装脚本，没有拉远程脚本或改动目录之外文件的步骤；<code>bootstrap/Cargo.lock</code> 里也只有 truss 自己，零外部 crate。</p>
+<p>16 万行 Rust 只用了 23.5 秒就编成单个二进制。这就是文档里称作 C0 的 Rust 自举编译器，单靠它就能跑 <code>lock</code>、<code>check</code>、<code>build</code>、<code>run</code> 和 <code>proof</code>。</p>
+<p>文档第 1 章的入门示例明明只打印一个 <code>Hi</code>，也必须写上 <code>effects { write_stdout }</code>——函数对外部做的任何事都得明说。</p>
+<div class="fs-nums"><div class="fs-num"><strong>23.5<em>秒</em></strong><p>一次 cargo 构建生成 C0（1 次）</p></div><div class="fs-num"><strong>12<em>MB</em></strong><p>单个 C0 二进制的大小</p></div><div class="fs-num"><strong>约 0.02<em>秒</em></strong><p>入门示例的 lock、check、build 各耗时</p></div><div class="fs-num"><strong>33<em>KB</em></strong><p>入门示例编出的 arm64 可执行文件</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">故意埋进五种 bug 试着破坏它</p>
+<p>我选了一个前端开发者很熟的计算：虚拟滚动列表里从第 <code>first</code> 行起画 <code>visible</code> 行，但不能超过总行数 <code>total</code>。JS 里一行 <code>Math.min(first + visible, total)</code> 就完事。给它加上契约后，我把五种真可能犯的错逐一放进去跑 <code>truss check</code>。</p>
+<ol class="fs-flow stack"><li><b>A. 用 <code>first + visible &gt; total</code> 比较</b><span>JS 里常见写法，但 UInt32 加法可能溢出。被拒。</span></li><li><b>B. 漏写 <code>first</code></b><span>结果可能超过 <code>total</code>。虽被拒，但先按溢出拦下。</span></li><li><b>C. 调用方违反 <code>requires</code></b><span>指明调用位置与被违反的 <code>requires</code> 行后被拒。</span></li><li><b>D. 删掉 <code>requires</code> 行</b><span><code>total - first</code> 可能变负。被拒。</span></li><li><b>E. 不加 <code>visible</code></b><span>算术安全、只是结果错了。指明失败的 <code>ensures</code> 子句与返回位置后被拒。</span></li></ol>
+<p>五个全在生成可执行文件前被拦住。最抢眼的是 A：按我 <code>main</code> 里传的值完全没问题，写单元测试肯定能过；但编译器检查的是所有满足契约的输入，所以直接不放行。</p>
+<p>遗憾的是报错信息。算术类失败 A、B、D 在 C0 里位置和目标都是空的，具体哪步运算出问题得自己找。</p>
+<p class="fs-h" role="heading" aria-level="2">编译器自己重新编译自己</p>
+<p>安装脚本不止步于 C0。用 Truss 写的编译器源码有 10.8 万行：C0 编出 C1，C1 用同一份源码编出 C2，再由 C2 编出 C3 并逐字节核对 C3 与 C2 是否一致。为了不再多跑一次 cargo 构建，我没有跑脚本而是手动走完了这几步。</p>
+<p>C2 和 C3 的 SHA-256 完全一致，达到了编译器自举产物逐字节相同的不动点。从 cargo 构建到这里全程约 1 分 10 秒。</p>
+<p>速度差距很明显：编译同一份编译器源码，Rust 编出的 C0 只用 1.0 秒，Truss 编出的 C1 和 C2 则要 15 秒上下。原因没深究。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2472/544"><figcaption>从 cargo 构建到 C3 的耗时与结果（自绘图）</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">顺着证明文件一路看到机器码</p>
+<p>我也跑了文档里的两个示例。第 2 章的 frame-check 把契约、实现和应用拆成三个包。我把实现里的两个字节调换顺序，最先是 lock 拦住了我，因为 lock 文件用 SHA-256 锁死了依赖源码；重新 lock 后，编译器便以实现不满足契约拒之门外。</p>
+<p>第 13 章的 checked-store 里我站到 provider 一侧亲手生成了 <code>package.proof</code>，产物和仓库公开文件逐字节一致。</p>
+<p>最后试了检查机器码的 <code>verify</code>。报告把查了什么和假定了什么分得清清楚楚，很坦诚；只是它能接受的函数形态还很窄。</p>
+<div class="fs-compare"><div><b class="fs-name">frame-check 中的 <code>payload_fits</code></b><ul><li>通过 <code>verify</code></li><li>报告附带 scope、premises 与哈希</li></ul></div><div><b class="fs-name">我写的 <code>window_end</code></b><ul><li>回复超出支持范围</li><li>机器码里还留着已被证明多余的陷阱检查</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">人要读的地方变成了契约</p>
+<p>亲手写完才真切感受到为什么它号称面向智能体。本来一行 <code>Math.min</code> 就能搞定，却得挑不会溢出的比较顺序再补契约，人写确实烦；但如果写由智能体包办、人只审契约，账就不一样了。</p>
+<p>代价是契约必须看仔细，因为编译器只证明契约里写出来的东西。借用第 9 章的例子：只承诺“余额不会增加”，把余额设为 0 的实现也能通过。按文档，宿主操作系统、SQLite 与 TLS 引擎的行为也仍是信任前提。</p>
+<div class="fs-nums"><div class="fs-num"><strong>5 / 5<em>个</em></strong><p>故意埋入的 bug，全部在构建前被拒（1 次）</p></div><div class="fs-num"><strong>约 1 分 10 秒<em></em></strong><p>从 cargo 构建到确认 C3 不动点（1 次）</p></div><div class="fs-num"><strong>1.0 对 15 上下<em>秒</em></strong><p>编译同一份编译器源码，C0 对 C1·C2（1 次）</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">用下来</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">能做到的</b><ul><li>连单元测试能过的溢出隐患（A）也拦了下来</li><li>重新生成的 <code>package.proof</code> 与公开版逐字节一致</li><li>C2 与 C3 逐字节相同</li><li><code>verify</code> 报告把验证范围与前提分开写明</li></ul></div><div class="no"><b class="fs-name">做不到的 · 不足之处</b><ul><li>算术失败在 C0 里无位置，在 C2 里也只到函数名那一行</li><li>结果错误的 bug B 也先按溢出被拦下</li><li>连我那接收三个整数的函数也超出机器码验证范围</li><li>已被证明不会触发的陷阱检查仍留在机器码里</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">适合谁</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">适合这些场景</b><ul><li>想体验靠契约信任智能体代码的做法时</li><li>想推敲行范围、分页这类边界计算时</li><li>想只借用四栏契约框架做 TS 评审时（想法）</li></ul></div><div class="meh"><b class="fs-name">不太适合这些场景</b><ul><li>需要马上能用于前端生产的语言时</li><li>需要报错精确指到具体运算时</li><li>ARM64 macOS 与 ARM64/x86-64 Linux 以外的环境</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st tried">实际试过</span><b>先把边界计算写成契约时</b><p>面对虚拟滚动行范围、分页等容易在边界出错的计算，编译器会挑出漏掉的条件。已用 <code>window_end</code> 试过。</p></li><li><span class="st idea">想法</span><b>当作智能体循环的判定器时</b><p>可以把 <code>truss check --diagnostic-format=json</code> 的输出喂回智能体让它反复修。没实际接智能体跑过。</p></li><li><span class="st idea">想法</span><b>用同一份契约绑住旧计算逻辑和新实现时</b><p>把金额取整或日期区间规则写成契约，再验证新实现是否满足。仅限纯计算逻辑，目前属实验设想。</p></li><li><span class="st idea">想法</span><b>当作 TS 代码评审清单时</b><p>让智能体在写实现前先用注释写好 requires、ensures、effects、terminates 四栏，评审就能先看简短承诺。尚未实测。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>官方做法是跑 <code>sh tools/install-truss.sh &lt;新目录&gt;</code>，这次没执行。下面是我那样只靠 C0 轻装上手的步骤。</p>
+<div class="fs-start"><pre><code>git clone --depth 1 https://github.com/finiteloop/truss &amp;&amp; cd truss
+cargo build --release --locked --offline --manifest-path bootstrap/Cargo.toml \
+  --target-dir bootstrap/target --bin truss
+export TRUSS_LIBRARY_ROOT=$PWD        # 설치본 없이 C0만 쓸 때 표준 라이브러리 위치
+mkdir hello &amp;&amp; printf &#x27;%s\n&#x27; &#x27;package &quot;hello&quot; {}&#x27; &gt; hello/package.truss
+# hello/main.truss를 쓰고
+bootstrap/target/release/truss lock --offline hello
+bootstrap/target/release/truss run hello</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li>Truss 是 Bret Taylor 于 2026 年 11 月 30 日公开的编程语言。只要用契约写明函数返回什么、读写哪些内存，编译器就会在构建阶段完成证明——它的出发点是写证明的苦差事可以由智能体花 token 来干。</li>
+      <li>一次 23.5 秒的 cargo 构建就编出了编译器，我跑通了入门示例和自写示例。给虚拟列表行范围函数加上契约后埋入五个 bug，连可能溢出的加法都在构建前被拒；自举编译器也按 C1、C2、C3 顺序编完，确认 C2 和 C3 逐字节一致。</li>
+      <li>它不是拿来直接写前端代码的语言，但如果你正发愁“凭什么信任智能体写的代码”，拿它轻体验一下“契约先行、机器证明”很合适。目前报错信息仍较简略，机器码验证范围也很窄。</li>
+    </ul>
+  </div>
+
+  <div class="callout"><strong>部分内容整理自官方文档与源码</strong>亲手跑过的包括：一次 cargo 构建编出的 Rust 自举编译器（C0）、入门示例、自写示例与五个 bug、第 2 章 frame-check 与第 13 章 checked-store 证明流程、自举编译器 C1~C3 构建以及一个函数的机器码验证。官方安装脚本 <code>tools/install-truss.sh</code> 会在内部再跑一次 cargo 构建，所以我没执行脚本而是手动走完同样步骤。需要 Lean 4.24.0 的 Lean 审计（<code>verification/</code>）、发布门禁（<code>tools/check-release.sh</code>）、Linux 目标以及 HTTP/SQLite/TLS 等大型示例因需额外工具链或偏重，仅通过文档和源码了解（文中标为“按文档”）。仓库与文档均无配图，两张图均由我根据运行结果自绘。</div>
+
+  <p>如今越来越多时候是智能体写代码、人类做评审，前端代码也不例外。可评审速度超不过人的阅读速度：智能体一天写几千行，信任依据就变得模糊，就算加上测试，没覆盖到的输入会怎样依然不知道。</p>
+  <p>Truss 试图从语言层解这道题，README 开头的表格写得很直白：传统语言为人好改好写而设计，Truss 则面向让人容易验证且正确——写代码时多花 token，换取持久的正确性与性能。作者 Bret Taylor 在 README 里自称“just a prototype”。仓库建于 11 月 30 日，写作时有 322 颗星。</p>
+  <p>我想验证两件事：编译器是不是真能在构建前拦住错代码，以及整套流程能否在一台 Mac 上轻松跑完。</p>
+
+  <h2 data-ko="함수가 약속을 적으면 컴파일러가 증명하는 언어">函数写下承诺，编译器负责证明的语言</h2>
+  <p>Truss 包的基本单位是契约（contract），里面写数据结构、函数签名和承诺。函数支持四个子句：<code>requires</code> 是调用方必须满足的条件，<code>ensures</code> 是返回时的保证，<code>effects</code> 列出读写对象（含标准输出），<code>terminates</code> 承诺不发生越界或溢出等陷阱并在有限步内结束。</p>
+  <p>实现契约的一方叫 provider，一份契约可以挂多个 provider——README 举了 <code>Map</code> 契约对应 <code>HashMap</code> 和 <code>SortedMap</code> 的例子。provider 把遵守契约的证据放进 <code>package.proof</code> 与源码一同发布。调用方无需重证 provider 代码，只凭契约证明自己的代码；绑定（bind）具体 provider 时编译器再重放检验其 <code>package.proof</code>。按 README 说法，重放可比首次搜索证明快一个数量级，因此证明成本只需由包作者承担一次。</p>
+  <p>来看 README 里的示例契约：修改切片中的某一格并返回原值。</p>
+  <pre><code>contract ReplaceElement {
+    function replace(words: &amp;mutable Slice&lt;UInt64&gt;, index: UInt64, value: UInt64) -&gt; UInt64
+        requires index &lt; words.len
+        ensures result == old(words[index])
+            and snapshot(words) == update(old(snapshot(words)), index, value)
+        terminates
+        effects { read(words), write(words) }
+}</code></pre>
+  <p><code>requires</code> 防止缓冲区越界，<code>ensures</code> 保证只改了那一格、其余保持原样（<code>old(...)</code> 指进入函数时的值）。这些承诺在构建时证明而非运行时 assert，纯证明代码会从可执行文件中抹去。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-truss/daff906115a8ade0.webp" width="2472" height="712" alt="contract、provider、caller、lock 与 build、verify 五张阶段卡片及本次实测结果" decoding="async">
+    <figcaption>Truss 中契约、实现与调用方的拆分方式及各阶段实测结果（自绘图）。</figcaption>
+  </figure>
+
+  <h2 data-ko="직접 써 봤어요">亲手试过</h2>
+  <p>我在 48GB 内存的 Apple M5 Pro Mac 与 Rust 1.97.1 上拉取了 2026-11-30 的提交 39827b7。因没有预编译发布二进制，改为从源码构建。所有命令都套了用 <code>env -i</code> 清空环境变量并使用假 HOME 的包装脚本，<code>CARGO_HOME</code>、构建目录和包缓存 <code>TRUSS_PACKAGE_CACHE</code> 全部放在工作目录内，只有标准库通过 <code>TRUSS_LIBRARY_ROOT</code> 指向克隆仓库。文中引用的输出仅摘取关键行，用户目录路径简写为 ~。</p>
+
+  <h3 data-ko="cargo 빌드 한 번으로 컴파일러 만들기">一次 cargo 构建编出编译器</h3>
+  <p>构建前我先读了安装脚本。<code>tools/install-truss.sh</code> 使用 <code>--offline --locked</code> 构建，临时目录建在安装路径的父目录下，没有拉取远程脚本或改动外部目录。<code>bootstrap/Cargo.lock</code> 里也只有 truss 自己，零外部 crate。看源码，编译器只会在两处调用外部程序：拉取远程包时的 <code>git</code>，以及 <code>run</code> 运行的产物二进制。这次没有远程依赖，<code>git</code> 压根用不上。</p>
+  <pre><code>cargo build --release --locked --offline \
+  --manifest-path repos/truss/bootstrap/Cargo.toml \
+  --target-dir work/truss/target --bin truss</code></pre>
+  <pre class="out"><code>   Compiling truss v1.0.0 (~/Desktop/Dev/OSS/repos/truss/bootstrap)
+    Finished `release` profile [optimized] target(s) in 23.48s
+real 23.76
+user 120.03
+sys 1.63</code></pre>
+  <p>16 万行 Rust 在 23.5 秒内编成一个 12MB 的二进制。这就是文档称作 C0 的 Rust 自举编译器，安装后改名为 <code>truss-bootstrap</code>。单靠 C0 就能用齐 <code>lock</code>、<code>check</code>、<code>build</code>、<code>run</code>、<code>proof</code>，下文写到的 <code>truss</code> 均指这个二进制。</p>
+
+  <h3 data-ko="Hi 한 줄 출력하는 시작 예제">只打印一行 Hi 的入门示例</h3>
+  <p>我原样照搬了文档第 1 章示例，只有一个空清单 <code>package "hello" {}</code> 和一个 <code>main.truss</code>。</p>
+  <pre><code>function main() -&gt; UInt8 effects { write_stdout } {
+    write_byte('H')
+    write_byte('i')
+    write_byte('\n')
+    0
+}</code></pre>
+  <pre><code>truss lock --offline hello
+truss check hello
+truss build hello
+truss run hello</code></pre>
+  <pre class="out"><code>$ truss lock --offline hello
+[exit 0, .020 s]
+$ truss check hello
+[exit 0, .017 s]
+$ truss build hello
+[exit 0, .015 s]
+$ truss run hello
+Hi
+[exit 0, .228 s]
+$ cat hello/package.lock
+truss-bootstrap-lock-v2
+target aarch64-apple-darwin
+package hello dad28849d3a545deceae5c371e0ee365a67a857dcb690429699313740748589e
+$ file hello/build/aarch64-apple-darwin/hello
+hello/build/aarch64-apple-darwin/hello: Mach-O 64-bit executable arm64
+-rwxr-xr-x@ 1 …  33424 Dec  1 20:58 hello/build/aarch64-apple-darwin/hello</code></pre>
+  <p>哪怕只打印三行也必须写 <code>effects { write_stdout }</code>，因为函数对外部的任何作用都得声明。即便没有依赖也会生成 lock 文件，记录源码的 SHA-256。lock、check、build 各在 0.02 秒上下，产物是 33KB 的 arm64 可执行文件。源码里只有测试代码会调 <code>clang</code> 或 <code>codesign</code>，可执行文件由编译器直接写出。</p>
+
+  <h3 data-ko="가상 리스트에서 그릴 행 범위 구하기 (제 예제)">求虚拟列表的渲染行范围（自写示例）</h3>
+  <p>我挑了前端开发者很熟的计算：虚拟滚动列表只画可见行，从第 <code>first</code> 行起画 <code>visible</code> 行且不能超过总行数 <code>total</code>。JS 里一行 <code>Math.min(first + visible, total)</code> 就行，在 Truss 里要这样写。</p>
+  <pre><code>// Virtual list: which rows to render.
+// Rows [first, result) are drawn. Never past the last row, never more than `visible` rows.
+function window_end(first: UInt32, visible: UInt32, total: UInt32) -&gt; UInt32
+    requires first &lt;= total
+    ensures first &lt;= result and result &lt;= total
+        and (result == total or to_natural(result) == to_natural(first) + to_natural(visible))
+    terminates
+{
+    if visible &gt; total - first { total } else { first + visible }
+}
+
+function main() -&gt; UInt8 {
+    let end_a = window_end(0, 20, 100)
+    let end_b = window_end(90, 20, 100)
+    proof { assert end_a &lt;= 100 and end_b &lt;= 100 }
+    if end_a == 20 and end_b == 100 { 0 } else { 1 }
+}</code></pre>
+  <p>把契约拆开读：调用方要保证 <code>first</code> 不大于 <code>total</code>，函数则保证返回介于 <code>first</code> 与 <code>total</code> 之间的值，且等于 <code>total</code> 或精确等于 <code>first + visible</code>。<code>to_natural</code> 表示在证明里转成无上限自然数计算，避免与 UInt32 加法本身的溢出混为一谈。</p>
+  <p>实现里故意写成 <code>visible &gt; total - first</code> 而不是 <code>first + visible &gt; total</code>，因为前一种写法编译器不认（下面马上有验证）。<code>main</code> 里的 <code>proof { assert ... }</code> 只在构建时检查，会从可执行文件里删掉。</p>
+  <pre><code>truss lock --offline window
+truss check window
+truss run window; echo status $?</code></pre>
+  <pre class="out"><code>$ truss lock --offline window
+[exit 0, .016 s]
+$ truss check window
+[exit 0, .016 s]
+$ truss run window; echo status $?
+status 0</code></pre>
+  <p>一开始我把原版复制成 <code>main.ok.truss</code> 留在同一目录，结果撞上 <code>truss: duplicate or reserved function window_end</code> 报错——同一目录下的所有 <code>.truss</code> 文件都会被当成同一个包的源码。于是我把 bug 版本放到别的目录，逐个拷进来测。</p>
+
+  <h3 data-ko="버그 다섯 가지로 일부러 깨뜨려 보기">故意埋进五种 bug 试着破坏它</h3>
+  <p>我把五种真可能犯的错逐个放进去跑 <code>truss check</code>，下表并排对比 Rust 编出的 C0 和后面编出的自举编译器 C2 的报错。</p>
+  <div class="scroll"><table>
+    <tr><th>改动处</th><th>是什么 bug</th><th>C0 报错</th><th>C2 报错</th></tr>
+    <tr><td>A. <code>if first + visible &gt; total</code></td><td>JS 常见写法，UInt32 加法可能溢出</td><td><code>window_end: cannot prove arithmetic fits</code></td><td><code>main.truss:3:10</code> <code>failed to establish a proof obligation</code></td></tr>
+    <tr><td>B. <code>if visible &gt; total</code></td><td>漏加 <code>first</code>，结果可能超过 <code>total</code></td><td><code>cannot prove arithmetic fits</code></td><td>与 A 相同</td></tr>
+    <tr><td>C. <code>window_end(120, 20, 100)</code></td><td>调用方违反 <code>requires</code></td><td><code>main: precondition of window_end is not established</code></td><td><code>14:17</code> 调用处与 <code>4:5</code> <code>requires</code> 行</td></tr>
+    <tr><td>D. 删掉 <code>requires</code> 行</td><td><code>total - first</code> 可能变负</td><td><code>cannot prove arithmetic lower bound</code></td><td><code>3:10</code> <code>failed to establish a proof obligation</code></td></tr>
+    <tr><td>E. <code>else { first }</code></td><td>不加 <code>visible</code>，算术安全但结果错误</td><td><code>6:13</code> 失败的 <code>ensures</code> 子句与 <code>10:1</code> 返回处</td><td>与 C0 相同</td></tr>
+  </table></div>
+  <p>五个全在生成可执行文件前被拦住。<code>truss run</code> 运行前也会先检查，所以同样报错停下。最抢眼的是 A。</p>
+  <pre class="out"><code># 9c9
+# &lt;     if visible &gt; total - first { total } else { first + visible }
+# ---
+# &gt;     if first + visible &gt; total { total } else { first + visible }
+$ truss check window
+truss: source verification failed: window_end: cannot prove arithmetic fits
+[exit 1, .015 s]</code></pre>
+  <p>按这个 <code>main</code> 传入的值毫无问题，跑测试能过；但仍存在让 <code>first + visible</code> 超过 2 的 32 次方的输入，所以编译器拒绝放行。它检查的是满足契约的全部输入而非几个样例，测试最难抓的这类 bug 就在这里被拦下。</p>
+  <p>E 属于算术安全、只是返回值错的情况，此时编译器会同时给出失败子句和违规的返回位置。</p>
+  <pre class="out"><code>$ truss check window
+truss: main.truss:6:13: source verification failed: window_end: postcondition is not established on every return
+  (result == total or to_natural(result) == to_natural(first) + to_natural(visible))
+truss: main.truss:10:1: returning here
+  }
+[exit 1, .023 s]
+$ truss check window --diagnostic-format=json
+{"code":"proof.postcondition","message":"source verification failed: window_end: postcondition is not established on every return","primary":{"file":"main.truss","start":296,"end":378,"line":6,"column":13},"related":[{"file":"main.truss","start":452,"end":453,"line":10,"column":1}],"goal":"(result == total or to_natural(result) == to_natural(first) + to_natural(visible))"}</code></pre>
+  <p>加上 <code>--diagnostic-format=json</code> 后，错误码 <code>proof.postcondition</code>、位置与未证目标 <code>goal</code> 会以单行 JSON 输出，很适合智能体读完自动修。但算术类失败 A、B、D 在 C0 里给出 <code>"primary":null</code> 和 <code>"goal":null</code>，位置和目标全空；C2 虽给位置，也只到函数名那行（3:10），具体哪个运算出错还得人自己找。B 本是结果超 <code>total</code> 的 bug，却先按溢出拦下，光看报错和 A 分不清。</p>
+
+  <h3 data-ko="자체 호스팅 컴파일러 C1, C2, C3까지">自举编译器一路编到 C1、C2、C3</h3>
+  <p>安装脚本不止于 C0。Truss 写的编译器源码 <code>compiler/</code> 共 347 个文件、10.8 万行：C0 编出 C1，C1 用同一份源码编出 C2，再由 C2 仅靠证明重放（<code>--replay-only</code>）重检编译器包，并编出 C3 与 C2 逐字节比对。安装后的 <code>truss</code> 命令就是这个 C2。为了不多跑一次 cargo 构建，我手动走完了这些步骤。</p>
+  <pre><code>truss fetch --offline --locked --target aarch64-apple-darwin compiler
+truss build compiler -o truss-c1                  # C0 → C1
+./truss-c1 build compiler                         # C1 → C2
+compiler/build/aarch64-apple-darwin/truss-compiler check compiler --replay-only
+compiler/build/aarch64-apple-darwin/truss-compiler build compiler -o truss-c3
+cmp compiler/build/aarch64-apple-darwin/truss-compiler truss-c3</code></pre>
+  <pre class="out"><code>$ truss build compiler -o truss-c1
+[exit 0, 1.007 s]
+$ ./truss-c1 build compiler
+[exit 0, 14.853 s]
+$ compiler/build/aarch64-apple-darwin/truss-compiler check compiler --replay-only
+[exit 0, 14.391 s]
+$ compiler/build/aarch64-apple-darwin/truss-compiler build compiler -o truss-c3
+[exit 0, 15.580 s]
+C2 == C3 (byte for byte)
+2f1adbc7ff6de0bb7228323bbd87f37fd53299e4901e855671f8385a41c8f309  truss-c1
+6bb012d4e8635b9f2099fa1ac3aa92945457d35c8063d2b47aa0f393f484cd17  compiler/build/aarch64-apple-darwin/truss-compiler
+6bb012d4e8635b9f2099fa1ac3aa92945457d35c8063d2b47aa0f393f484cd17  truss-c3</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-truss/9be970c0ac26d8a6.webp" width="2472" height="544" alt="从 C0 到 C3 五张阶段卡片，标出各阶段耗时、体积及 C2 与 C3 一致的结果" loading="lazy" decoding="async">
+    <figcaption>从 cargo 构建到 C3 的耗时与结果，按官方安装脚本步骤手动执行（自绘图）。</figcaption>
+  </figure>
+  <p>C2 和 C3 的 SHA-256 完全一致，达到了编译器自举产物逐字节相同的不动点，从 cargo 构建到 C3 总计约 1 分 10 秒。速度差挺明显：编同一份源码，Rust 编出的 C0 只用 1.0 秒，Truss 编出的 C1 和 C2 却要 15 秒上下。原因没深究，我猜测与下面看到的机器码尚较简单有关。</p>
+  <p>用 C2 重检自写示例时，bug C 的报错更详细，同时列出违规调用和违规条件；退出码也不同，C0 是 1，C2 是 4。</p>
+  <pre class="out"><code>$ truss-c2 check window
+truss: main.truss:14:17: source verification failed: call precondition is not established
+  window_end(120, 20, 100)
+truss: main.truss:4:5: required by this declaration
+  requires first &lt;= total
+[exit 4, .015 s]</code></pre>
+
+  <h3 data-ko="frame-check로 본 계약, 구현, 호출하는 쪽">通过 frame-check 看契约、实现与调用方</h3>
+  <p>我把第 2 章示例拷进工作目录运行：字节数组前两字节写着后续数据长度，程序检查后面是否真有那么多字节。契约 <code>net/frame-length</code>、实现 <code>net/big-endian-frame-length</code> 与应用分属三个包，应用侧代码如下。</p>
+  <pre><code>function payload_fits(bytes: &amp;Slice&lt;UInt8&gt;) -&gt; Bool
+    imports Frame = FrameLength
+    effects { read(bytes) }
+{
+    match Frame.read(bytes) {
+        Success(length) =&gt; {
+            proof { assert bytes.len &gt;= 2 }
+            UnsignedWord(length) &lt;= bytes.len - 2
+        },
+        Error(_) =&gt; false,
+    }
+}</code></pre>
+  <p>要让 <code>bytes.len - 2</code> 不为负，长度必须至少为 2——这个事实来自契约而非实现：契约承诺“不足 2 字节则报错”，所以在成功分支里长度必然 &gt;= 2。我依次跑了文档里的两种失败和自己加的一个实现 bug。</p>
+  <pre class="out"><code>$ truss run frame-check; echo status $?
+status 0
+
+### frame [0, 4, 10, 20, 30] (header says 4 bytes, only 3 follow)
+$ truss run frame-check; echo status $?
+status 1
+
+### proof { assert bytes.len &gt;= 3 }
+$ truss check frame-check
+truss: source verification failed: payload_fits: proof assertion is not established on every reachable path
+
+### provider bug: high * 256 + low  -&gt;  low * 256 + high
+$ truss check frame-check
+truss: ~/Desktop/Dev/OSS/work/truss/examples/frame-check/package.lock: dependency or manifest pin mismatch; run truss lock to update pins
+
+$ truss lock --offline frame-check
+$ truss check frame-check
+truss: source verification failed: implementation BigEndian: provider success value does not satisfy the contract's exact result</code></pre>
+  <p>改数组内容属于运行时判断，以退出码 1 结束；把证明里的 assert 提到 <code>&gt;= 3</code> 会在构建时被拒，因为契约只保证 &gt;= 2。在实现里调换两个字节时，最先是 lock 拦了下来（lock 用 SHA-256 锁定了契约和实现源码，改了依赖连检查阶段都进不去）；重新 lock 后，编译器便以实现不满足契约拒之门外；改回原样再 lock，lock 文件也恢复成最初的字节。</p>
+
+  <h3 data-ko="checked-store로 package.proof 직접 만들어 보기">在 checked-store 里亲手生成 package.proof</h3>
+  <p>这是第 13 章的流程：站在 provider 作者角度，把实现文件拷进只含契约包的目录，生成并核对证明。</p>
+  <pre><code>truss lock --target aarch64-apple-darwin store-author
+truss proof update store-author
+truss proof inspect store-author
+truss-bootstrap proof check store-author</code></pre>
+  <pre class="out"><code>$ truss proof update store-author
+[exit 0, .014 s]
+$ truss proof inspect store-author
+example/inline-store package proof, 673 bytes, SHA-256 22d7e5335088d1fda5eb6f90557a75aa0d1a39d126e616b7e641d347ca4a9ad5
+  InlineStore.replace (2 proof roots)
+$ truss-bootstrap proof check store-author
+[exit 0, .013 s]
+     673 store-author/package.proof
+same bytes as the published package.proof</code></pre>
+  <p>这样生成的 <code>package.proof</code> 与仓库公开文件逐字节一致。它是人可读的文本，可以直接看 Git diff，开头部分如下。</p>
+  <pre class="out"><code>truss-proof-v1
+
+claim operation InlineStore.replace {
+  subject 7f230d5ccfe17cdd05ff8313f3ca0d1275aa9576e4940e878063e1ae2823d516
+  root 69113a0a9b3026c6cb1d43d6d8b2602f651f611d980b133ec6ce2f2897b23803
+  root eb15bd7198f90ade8d42318344164bb5982e72fed9e131528069ba8c56f900a1
+}
+
+witness logic-v2 69113a0a… for e7d05ac6… {
+  assume p0
+  left @0
+  right @0
+  chain-order @1 @2
+}
+…</code></pre>
+  <p>按文档把写入位置从 <code>words[other]</code> 改成 <code>words[place]</code> 就无法生成证明，因为契约承诺“其他格保持不变”，而实现动了别的格。</p>
+  <pre class="out"><code>$ truss proof update store-author
+truss: store-author/package.proof: InlineStore.replace: portable program write frame differs from its contract
+[exit 1, .012 s]</code></pre>
+
+  <h3 data-ko="기계어까지 확인하는 verify">连机器码都查的 verify</h3>
+  <p>源码证明过了，如果编译器生成错机器码也白搭。Truss 另带了一条验证命令：按文档用 C2 编出 frame-check，再用 C0 的 <code>verify</code> 检查 <code>payload_fits</code> 这一个函数。</p>
+  <pre><code>truss-bootstrap verify frame-check --image frame-check/build/aarch64-apple-darwin/frame-check --function payload_fits</code></pre>
+  <pre class="out"><code>verified linked ARM64 body of payload_fits at __text+0x0..0xe4
+target aarch64-apple-darwin
+scope selected function's returns, traps, memory bounds, effects, and final borrowed memory
+premises valid call with zero-extended scalar arguments, enough aligned writable stack for this function and its nested calls, and a readable initialized byte slice with a nonwrapping extent of the supplied length. Borrowed storage has representable addresses and is disjoint from those stack frames.
+establishing these premises is the caller's responsibility
+image-sha256 3f1da4bf552c8c2d9141ec15d678811ae76693b01ba04603c7eacf018d4ac373
+source-sha256 66f106f822fbf77fc1bfcee467a7383a9ceebe2a17e0ca3c73b8ca5a38b4b2bf
+lock-sha256 be2c12f51f7702b366083d5b3a2c1c5fa2960580b08cbdefbefade022b9b0ee9</code></pre>
+  <p>报告很坦诚，把查过的范围（scope）和假定前提（premises）分开列，还附上可执行文件、源码和 lock 的哈希。但对我的 <code>window_end</code> 跑同样命令，却返回超出支持范围。</p>
+  <pre class="out"><code>$ truss-bootstrap verify window --image window/build/aarch64-apple-darwin/window --function window_end
+truss: linked memory body differs from window_end: typed function is outside the admitted native memory-validation subset
+[exit 1, .018 s]
+$ otool -tv window/build/aarch64-apple-darwin/window
+_truss$window_end:
+…
+0000000100001018	ldur	x0, [x29, #-0x10]
+000000010000101c	str	x0, [sp, #-0x10]!
+…
+0000000100001038	subs	x0, x9, x0
+000000010000103c	b.hs	0x100001044
+0000000100001040	b	0x100001158
+…
+0000000100001158	brk	#0</code></pre>
+  <p>我好奇反汇编看了看：代码很朴素，几乎每用一次值都在栈里压进弹出，<code>total - first</code> 减法后面甚至还留着结果为负就跳 <code>brk #0</code> 陷阱的检查——尽管源码证明早已排除了这种可能。README 说的“incredibly fast”眼下只是目标，这个小例子的机器码还没做优化。</p>
+
+  <h2 data-ko="왜 '에이전트용'이고 무엇을 검증하나 (문서로 살펴본 설계)">为什么“面向智能体”以及验证什么（据文档梳理的设计）</h2>
+  <p>本节并非实测结果，而是阅读 README、<code>docs/</code> 和源码后的整理。</p>
+
+  <h3 data-ko="왜 에이전트용인가">为什么面向智能体</h3>
+  <p>按 README 说法，出发点是“代码不再靠手写”。手写时契约和证明是负担，但交给智能体写只是编写阶段多花些 token，换来持久的正确性。README 把 Rust 看作朝这个方向迈出的一小步——编译期内存安全对人略难，对 AI 却很友好——而 Truss 则进一步把形式化验证从内存管理扩展到行为本身。</p>
+  <p>亲手用完确实体会到这个前提：一行 <code>Math.min</code> 的活，得选不溢出的比较顺序再补带 <code>to_natural</code> 的契约，人写很繁琐，但如果智能体写、人只审契约，体验就完全不同。仓库也照此打造：根目录有 <code>AGENTS.md</code>，安装目录 <code>share/truss/skills/...</code> 附带写包技能 <code>skills/truss-package-author/SKILL.md</code>，前面的 JSON 诊断也是同一思路。</p>
+  <p>另一大设计支柱是谁来承担证明开销。按 README，发布包时花与写代码相当的 token 生成证明，使用该包的程序不必重复搜索，形式化验证才得以扩展到大型代码库。克隆的标准库含约 11.9 万行 Truss 代码、987 个 <code>package.truss</code> 和 387 个 <code>package.proof</code>，覆盖排序、SHA-256、HTTP 响应边界、ZIP 解压和 JSON 字符串转义等例子。</p>
+
+  <h3 data-ko="무엇을 검증하고 무엇은 전제로 남나">验证了什么，又留下了哪些前提</h3>
+  <p>按文档，验证从源码证明到编译器自身分为多层。下表汇总各层检查的内容与保留的前提。</p>
+  <div class="scroll"><table>
+    <tr><th>层级</th><th>文档所称的验证内容</th><th>这次跑了吗</th></tr>
+    <tr><td>源码证明</td><td>从带类型的函数体与契约重建证明义务（obligation），再搜索证明或重放已有证明。算术证明存为线性整数不等式（affine）证书供重放，无陷阱与终止性单独证明。</td><td>是（五个 bug、frame-check）</td></tr>
+    <tr><td>包证明</td><td><code>truss-proof-v1</code> 文本格式的 <code>package.proof</code> 存放 provider 满足契约的证明，调用方 lock 用 SHA-256 锁定源码和证明文件。</td><td>是（checked-store、lock 锁定）</td></tr>
+    <tr><td>核对机器码</td><td>在支持范围内按函数核对链接后的机器码是否与已批准源码等价，报告分别列出 scope 与 premises。</td><td>是（<code>payload_fits</code> 通过，自写函数超范围）</td></tr>
+    <tr><td>编译器自身</td><td>Rust 实现 C0 与 Truss 实现 C2 两套编译器读取同一证明格式，并核对 C2/C3 不动点；35 个 Lean 文件（1 万 2,923 行）审计证明规则、重放、部分代码生成与 SHA-256 等。</td><td>不动点：是；Lean 审计：否</td></tr>
+    <tr><td>保留的前提</td><td>宿主操作系统与未验证的代码生成部分仍是运行时前提；SQLite、TLS 引擎 Rustls 与 macOS Security 框架的行为同样作为前提，Truss 只验证边界处的所有权与传输范围。</td><td>仅看文档</td></tr>
+  </table></div>
+  <p>第 9 章也提醒写契约的坑：只写“余额不增加”，把余额设为 0 的实现也能通过，因此示例写成“按支出金额精确减少之和”。因为编译器只证明契约里写出来的东西。</p>
+
+  <h2 data-ko="써 보니">用下来</h2>
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li>很轻巧：零外部 crate，离线 23.5 秒编完，小包 check 约 0.02 秒，连自举不动点一起跑完也只要 1 分钟多。</li>
+    <li>埋进去的五个 bug 全在生成可执行文件前被挡下，连单元测试会放过的溢出隐患（bug A）都拦住了，印象很深。</li>
+    <li>可复现性做得很扎实：重生成的 <code>package.proof</code> 与公开版逐字节一致，C2 和 C3 完全一致，依赖包改一个字节 lock 立刻停下。</li>
+    <li>机器码验证报告把查过的范围和前提分开列明，很容易看清到底能信什么。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">不足之处</h3>
+  <ul>
+    <li>算术类失败报错太简略：C0 没位置只报“cannot prove arithmetic fits”，C2 也只到函数名那行，哪个运算出错得自己找；结果错的 bug B 先按溢出被拦，和 A 分不清。</li>
+    <li>机器码验证能接的函数形态很窄，连我那接收三个整数的函数都超范围。</li>
+    <li>生成的机器码很朴素，连已被证明不会触发的陷阱检查都留着；同样工作量，Truss 编出的编译器比 Rust 编出的 C0 慢了十倍以上。</li>
+    <li>也有学习门槛：<code>old</code>、<code>snapshot</code>、<code>to_natural</code>、<code>forall</code>、<code>instantiate</code> 这类证明语法比较陌生，文档也密。作为公开第二天的原型，没有预编译二进制，且只支持 ARM64 macOS 和 ARM64/x86-64 Linux。</li>
+  </ul>
+  <div class="callout"><strong>人要读的是契约，而不是实现</strong>编译器只证明契约里写明的条款。漏写 <code>ensures</code> 或只写“不增加”这种弱契约，错实现一样能过。把 Truss 代码交给智能体写时，人必须确认契约准确表达了意图；机器码验证的 premises 以及宿主 OS、SQLite、TLS 引擎也依然是信任前提。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">能用在哪里</h2>
+  <h3 data-ko="경계 계산을 계약으로 먼저 적어 보기 (해 본 것)">先把边界计算写成契约（试过）</h3>
+  <p>虚拟滚动行范围、分页、字节解析器这类边界易错计算，用 Truss 简短写一遍就能让编译器挑出漏掉的条件。这次 <code>window_end</code> 只要调换一次比较顺序，溢出风险就立刻显现或消失。就算不进前端生产，也很适合在写 TS 前拿来理清边界条件。</p>
+  <h3 data-ko="에이전트 루프의 판정기로 (아이디어)">当作智能体循环的判定器（想法）</h3>
+  <p><code>truss check --diagnostic-format=json</code> 会用单行 JSON 吐出错误码和失败目标。可以只给智能体契约和仓库自带的写包技能，再把输出喂回去循环修复，人只审契约。这次没实际接智能体跑。</p>
+  <h3 data-ko="현대화에서 as-is와 to-be를 같은 계약으로 묶기 (아이디어)">现代化改造时用同一契约绑住 as-is 和 to-be（想法）</h3>
+  <p>frame-check 里同一份契约有两个 provider（高位字节优先与低位字节优先）。同理，把金额取整、日期计算等旧逻辑写成契约，就能让编译器核对新实现是否满足——不过页面没法迁过去，仅限纯计算逻辑，目前还停留在实验阶段。</p>
+  <h3 data-ko="TS 코드 리뷰의 체크리스트로 (아이디어)">当作 TS 代码评审清单（想法）</h3>
+  <p>就算不用 Truss，requires、ensures、effects、terminates 四栏也是好用的框架：让智能体写函数前先用注释写出这四栏，评审就能先看简短承诺。</p>
+
+  <h2 data-ko="마치며">写在最后</h2>
+  <p>Truss 把“既然智能体写代码，不如连证明一起写”做成了一套真能跑的工具链。一台 Mac 上 1 分钟出头就能编出编译器、跑通自举逐字节一致，并亲眼看到五个 bug 全在构建前被拦下。虽然报错、机器码质量和机器码验证范围仍偏原型，但如果你正琢磨怎么信任智能体写的代码，拿入门例和一个契约例亲手破坏一遍就能体会到它的味道。</p>
+  <p>官方安装方式是运行 <code>sh tools/install-truss.sh &lt;新目录&gt;</code>，这次没跑。想和我一样只靠 C0 轻装体验，按下面几步就行。</p>
+  <pre><code>git clone --depth 1 https://github.com/finiteloop/truss &amp;&amp; cd truss
+cargo build --release --locked --offline --manifest-path bootstrap/Cargo.toml \
+  --target-dir bootstrap/target --bin truss
+export TRUSS_LIBRARY_ROOT=$PWD        # 설치본 없이 C0만 쓸 때 표준 라이브러리 위치
+mkdir hello &amp;&amp; printf '%s\n' 'package "hello" {}' &gt; hello/package.truss
+# hello/main.truss를 쓰고
+bootstrap/target/release/truss lock --offline hello
+bootstrap/target/release/truss run hello</code></pre>
+
+  <details>
+    <summary>附录：运行环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS, Apple M5 Pro 48GB, Rust 1.97.1 (cargo 1.97.1)</td></tr>
+      <tr><th>分析的版本</th><td>Truss 1.0.0，提交 39827b7（2026-11-30），无正式版</td></tr>
+      <tr><th>从安装到首次运行</th><td>cargo 构建 23.5 秒，入门例 lock 到 run 共 0.3 秒；加上 C1~C3 不动点确认约 1 分 10 秒</td></tr>
+      <tr><th>许可证 · Star</th><td>Apache-2.0 · ★ 322 (2026-12-01)</td></tr>
+      <tr><th>克隆位置</th><td><code>~/Desktop/Dev/OSS/repos/truss</code>（55MB，运行后 <code>git status</code> 无改动）</td></tr>
+      <tr><th>工作目录</th><td><code>~/Desktop/Dev/OSS/work/truss</code>（53MB：cargo 构建目录 25MB、C1~C3 28MB、CARGO_HOME 56KB）</td></tr>
+      <tr><th>留在文件夹之外的东西</th><td>无；假 HOME 保持为空，也未生成 <code>~/.cache/truss</code></td></tr>
+      <tr><th>图片来源</th><td>无外部图片；两张图均据运行结果自绘（<code>work/truss/figs/*.html</code>）</td></tr>
+    </table></div>
+    <pre><code># scripts/env.sh: env -i, HOME=work/truss/home, CARGO_HOME=work/truss/cargo-home,
+#   TRUSS_PACKAGE_CACHE=work/truss/pkg-cache, TRUSS_LIBRARY_ROOT=repos/truss
+git clone --depth 1 https://github.com/finiteloop/truss repos/truss
+cargo build --release --locked --offline --manifest-path repos/truss/bootstrap/Cargo.toml \
+  --target-dir work/truss/target --bin truss                       # logs/01
+truss --version; truss lock --offline hello; truss check hello
+truss build hello; truss run hello                                 # logs/02
+truss lock --offline window; truss check window; truss run window  # logs/03
+truss check window   # 버그 A~D                                    # logs/04
+truss check window [--diagnostic-format=json]   # 버그 E          # logs/05
+truss lock/check/run frame-check, 실패 두 가지, 구현 버그         # logs/06, 07
+truss lock/proof update/proof inspect store-author,
+  truss-bootstrap proof check store-author, 구현 버그             # logs/08
+truss fetch --offline --locked compiler; truss build compiler -o truss-c1   # logs/09
+truss-c1 build compiler; truss-c2 check compiler --replay-only;
+  truss-c2 build compiler -o truss-c3; cmp                         # logs/10
+truss-c2 check window   # 버그 A~E                                 # logs/11
+truss-c2 build frame-check; truss-bootstrap verify ... --function payload_fits   # logs/12
+truss-c2 build window; truss-bootstrap verify ... --function window_end; otool   # logs/13, 14
+truss check compiler --proof-work-stats                            # logs/15</code></pre>
+    <p>用 C0 重检编译器包（<code>--proof-work-stats</code>）耗时 0.54 秒，重放了 15 个依赖包的 <code>package.proof</code>，编译器自身证明重放 1,080 条、新搜索 26 条（<code>proof-work caller replayed=1080 searched=26</code>）。C1 不接受该参数，直接输出了用法。</p>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article></main>
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

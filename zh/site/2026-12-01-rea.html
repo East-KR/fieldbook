@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-rea">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-01-rea">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-rea">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-rea">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-rea">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-rea">
+<meta name="description" content="rea 是帮智能体逆向应用行为的 CLI 兼 MCP 服务器。从 Electron、JS 包到 .NET 程序集、原生二进制都能处理，这篇文章只分析了我自己做的包和 ASAR。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="用 rea 拆解我自己的 React 包">
+<meta property="og:description" content="rea 是帮智能体逆向应用行为的 CLI 兼 MCP 服务器。从 Electron、JS 包到 .NET 程序集、原生二进制都能处理，这篇文章只分析了我自己做的包和 ASAR。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-rea">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-01-rea/t1-21f43b93fc5322ef.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-rea#article","url":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-rea","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-rea","headline":"用 rea 拆解我自己的 React 包","description":"rea 是帮智能体逆向应用行为的 CLI 兼 MCP 服务器。从 Electron、JS 包到 .NET 程序集、原生二进制都能处理，这篇文章只分析了我自己做的包和 ASAR。","inLanguage":"zh-Hans","datePublished":"2026-12-01","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-01-rea/t1-21f43b93fc5322ef.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI×FE, MCP, 逆向工程, 打包分析, 遗留系统现代化","about":{"@type":"SoftwareSourceCode","name":"rea","codeRepository":"https://github.com/morluto/rea"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-01-rea#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/zh/site/"},{"@type":"ListItem","position":2,"name":"用 rea 拆解我自己的 React 包","item":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-rea"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>用 rea 拆解我自己的 React 包</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-01-rea.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-01-rea.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-01-rea.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-01-rea.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">MCP</span><span class="tag">逆向工程</span><span class="tag">打包分析</span><span class="tag">遗留系统现代化</span></div>
+  <h1>用 rea 拆解我自己的 React 包</h1>
+  <p class="sub">rea 是帮智能体逆向应用行为的 CLI 兼 MCP 服务器。从 Electron、JS 包到 .NET 程序集、原生二进制都能处理，这篇文章只分析了我自己做的包和 ASAR。</p>
+  <div class="byline">
+    <a href="https://github.com/morluto/rea">github.com/morluto/rea</a>
+    <span>阅读约 21 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-01-rea"></span>
+    <span>npm rea-agents 7.0.0 · 克隆 6d24049</span>
+    <a class="llm" href="/wiki/sources/2026-12-01-rea.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/rea.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>10 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>21 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">rea 是一款让智能体在没有源码的情况下分析应用的逆向工程 CLI 兼 MCP 服务器。我用自建的 Vite 产物和 Electron ASAR 实测，路由和 IPC 边界都很准，但单文件产物里的 API 地址漏掉了。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">有条件推荐</span><p>适合摸清丢失源码的旧产物，或在发布前检查自家产物有没有泄露 sourcemap 原文和密钥。但它偏重偏慢，大产物还会留作 <code>unknown</code>，使用上得把 unknown 也当成失败处理。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">它是怎么工作的</p>
+<ol class="fs-flow"><li><b>传入构建目录或 ASAR</b><span>不执行代码，只做静态解析。</span></li><li><b>应用图谱</b><span>把模块、路由、端点、IPC 串成带位置与置信度的事实。</span></li><li><b>保存 Evidence</b><span>屏幕只输出摘要，完整结果作为 Evidence 文件保留 7 天。</span></li><li><b>按视图提取</b><span>用 <code>inspect-analysis-view</code> 只取路由等需要的部分。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">为什么想看看它</p>
+<p>把旧页面迁到新栈时，偶尔会撞上没有源码的页面——服务器上只剩构建产物，原本的仓库早就找不到了。反过来也有另一种担心：我自己发出去的生产产物，从外面看会暴露什么？</p>
+<p>rea 号称能在无源码下看清应用功能怎么运作，刚好戳中这两个痛点。不过这类工具用在什么对象上很关键，所以我完全没碰这台 Mac 上装的应用或别人的网站，只分析了自己在工作目录里写的 React 产物和 Electron ASAR。</p>
+<div class="fs-compare"><div><b class="fs-name">丢失源码的产物</b><ul><li>一共有几个路由</li><li>调用了哪些 API</li><li>如果留着 sourcemap，甚至能看到原始目录结构</li></ul></div><div><b class="fs-name">自己发布的产物</b><ul><li>sourcemap 里有没有把源码整份打进去</li><li>放进 <code>VITE_</code> 环境变量的密钥有没有被打进产物</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">把一整套逆向工具箱交到智能体手里的服务器</p>
+<p>rea 是“Reverse Engineer Anything”的缩写，npm 包名叫 <code>rea-agents</code>。一个包覆盖原生二进制、JavaScript/Electron 应用、.NET 程序集、APK 和固件，在 shell 里用 CLI、给智能体则用 MCP 工具调用。JS 静态分析既不需要 Hopper/Ghidra，也不需要 API 密钥。</p>
+<p>结果以名为 Evidence 的 JSON 记录输出：每条事实都附带源码位置以及 <code>exact</code>、<code>low</code> 等置信度，没看清的也会如实标明未知。</p>
+<p>第一道坎是 Node 版本：它把小补丁号都锁死了，这台 Mac 上的 22.23.3 和 24.18.0 全被拒。我没动全局 Node，而是把官方 v24.22.1 解压到工作目录，并把所有命令包进传入假 HOME 的脚本里跑。</p>
+<div class="fs-nums"><div class="fs-num"><strong>217<em>个</em></strong><p><code>--help</code> 列出的 CLI 命令</p></div><div class="fs-num"><strong>274<em>个</em></strong><p>MCP 工具，仅列表 JSON 就有 412KB</p></div><div class="fs-num"><strong>228<em>MB</em></strong><p><code>rea-agents</code> 包体积，安装耗时 7 秒（1 次）</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">无 sourcemap 产物里找出 7 个路由</p>
+<p>要想知道它能找到什么、会漏掉什么，得有已知答案的样本。我用 Vite 和 React 自己写了个小订单后台：7 个路由、带 <code>fetch</code> 和 WebSocket 调用，其中 <code>admin/audit-log</code> 没挂菜单链接，还在 <code>.env.production</code> 里故意塞了个假 Stripe 密钥。</p>
+<p>对无 sourcemap 构建跑 <code>analyze-javascript-application</code>，单个 320KB 产物耗时 37 秒，吐出 45MB Evidence。屏幕只出摘要，完整版存进缓存；从中提取 <code>javascript-routes</code> 视图就是下面这张图。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2104/580"><figcaption>从无 sourcemap 产物还原出的路由清单，连菜单里没有的 <code>/admin/audit-log</code> 也找出来了。</figcaption></figure></div>
+<p>父路径下的 <code>orders/:orderId</code> 被拼成了 <code>/orders/:orderId</code>，每条路径都附带压缩文件里的行列号，方便直接核对；不过置信度全都标为 <code>low</code>。</p>
+<p class="fs-h" role="heading" aria-level="2">拆出 vendor 分块后才看到 API 地址</p>
+<p>和路由不同，API 地址一个也没出来。10 条端点事实里 7 条是路由，剩下 3 条是 React 内部的 <code>Map.delete(&quot;index&quot;)</code> 这类误报；明明躺在产物里的 <code>fetch</code> 和 WebSocket 地址全漏了。</p>
+<p>摘要提示撞上了单文件 20,000 个语义节点的上限。我把上限提到 300,000 重跑，花了 44 秒、Evidence 涨到 194MB，结果还是没有。直到把 <code>node_modules</code> 拆成 vendor 分块、让应用代码单独留在 6KB 文件里，它们才冒出来。</p>
+<div class="fs-compare"><div><b class="fs-name">单文件产物 320KB</b><ul><li><code>fetch</code>/WebSocket 端点 0 条</li><li>request 关系 0 条</li><li>上限提高 15 倍也没用</li></ul></div><div><b class="fs-name">拆分 vendor，应用代码 6KB</b><ul><li>4 条 <code>fetch</code> 和 WebSocket 全部 <code>exact</code></li><li>request 关系 9 条</li><li>分析 32 秒，Evidence 49MB</li></ul></div></div>
+<p>第三方库和应用代码混在一个文件里时，似乎是库先把节点额度吃光了（未看源码确认精确原因）。单文件产物里如果把已知地址当字符串种子传入，确实能找到调用位置，但前提是你得先知道地址。</p>
+<p class="fs-h" role="heading" aria-level="2">检查自家产物泄露了什么</p>
+<p>这次用下来最实用的命令是 <code>audit-release-exposure</code>：扫描待发布目录，按 <code>exposed</code>、<code>not_observed</code>、<code>unknown</code> 报告 sourcemap 是否内嵌源码、是否含已知格式凭据字符串。跑四份构建每次只要约 0.45 秒。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2104/716"><figcaption>vendor 拆分构建的检查结果：sourcemap 原文和假 Stripe 密钥都报 exposed、high。</figcaption></figure></div>
+<p>我很喜欢它的坦诚：大产物读不完时不会报“没问题”，而是标 <code>unknown</code> 并写明跳过原因；查到的密钥也不写明文值，只留规则名和位置。加上 <code>--fail_on high</code> 会返回退出码 3，很适合做 CI 卡点（未实测 CI 接入）。</p>
+<p>遗憾的是额度偏紧：文本单文件上限 262,144 字节，sourcemap 上限 1,048,576 字节，没拆 vendor 的 320KB 产物和 1.6MB 主 map 默认直接跳过。凭据规则也只认 Stripe、AWS 这类有固定前缀的格式。</p>
+<p>分析带 sourcemap 的构建时，39 个原始文件连同原路径和哈希全都找了出来：我写的 7 个文件和 <code>node_modules</code> 里的 32 个。</p>
+<p class="fs-h" role="heading" aria-level="2">Electron ASAR 1 秒内看清 IPC 边界</p>
+<p>我没下 Electron 二进制，而是把只有 <code>main.js</code>、<code>preload.js</code> 和渲染进程的极简应用打成 3,376 字节的 ASAR：主进程放 3 个处理器，只在 <code>orders:list</code> 做了发件人 URL 校验，还故意留了个无人监听的 <code>debug:ping</code>。</p>
+<p>分析出的数字与我写的代码分毫不差。发件人校验只在一处出现也带位置列明，反推一眼就能看出 <code>settings:export</code> 没做校验就返回了配置文件。不过主进程发出的 <code>win.webContents.send(&#x27;orders:updated&#x27;)</code> 没出现在列表里。</p>
+<div class="fs-nums"><div class="fs-num"><strong>0.58<em>秒</em></strong><p>ASAR 分析耗时（1 次）</p></div><div class="fs-num"><strong>3 · 5<em>个</em></strong><p>查出的主进程处理器 · 暴露在 <code>window.acme</code> 的成员</p></div><div class="fs-num"><strong>1<em>个</em></strong><p>无接收方的通道 <code>debug:ping</code></p></div><div class="fs-num"><strong>32 + 32<em>处</em></strong><p>仅改两行的版本对比报出的新增 + 删除（1 次）</p></div></div>
+<p>我用 <code>compare-application-versions</code> 对比了删一个通道、加一个通道的两个版本。变动通道、暴露成员和版本号抓得很准，但行号顺移的表达式也被报成“先删后增”，噪声很大，得按通道和成员过滤才好用。</p>
+<p class="fs-h" role="heading" aria-level="2">接入智能体前要看清什么</p>
+<p>用小 MCP 客户端经 stdio 拉起 <code>rea-agents mcp</code>，无需 API 密钥立刻就通。问题是太重：274 个工具的列表 JSON 就有 412KB，每次会话塞进上下文负担不小。可以用 <code>REA_MCP_TOOL_FAMILIES</code> 按家族裁剪，本文做的事用 <code>electron,application,artifact</code> 就够了。</p>
+<p>README 里的 <code>npx rea-agents setup</code> 我只在假 HOME 里用 <code>--dry-run</code> 看了计划：它会把 Claude Code 注册写进用户全局 <code>~/.claude.json</code>，技能装到 <code>~/.agents/skills</code> 和 <code>~/.claude/skills</code> 两处，意味着所有项目都会看到 rea。我没有往真实智能体里注册。</p>
+<ol class="fs-flow"><li><b>全部</b><span>274 个工具，列表 412KB</span></li><li><b><code>electron,application,artifact</code></b><span>73 个工具，150KB</span></li><li><b>仅 <code>application</code></b><span>35 个工具，约 67KB</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">用下来</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">能做到的</b><ul><li>无 sourcemap 也找齐了含隐藏路由在内的全部 7 个路由</li><li>有 sourcemap 时能还原全部 39 个原文件的路径与哈希</li><li>ASAR 在 1 秒内找准了 IPC 配对与发件人校验位置</li><li>泄露检查不记密钥明文，且支持 <code>--fail_on high</code> 接 CI</li></ul></div><div class="no"><b class="fs-name">做不到的 · 不足之处</b><ul><li>单文件产物里一条 <code>fetch</code>/WebSocket 地址也没提出来</li><li>单个 320KB 产物耗时 32~44 秒，Evidence 达 45MB~194MB</li><li>泄露检查超过单文件 256KiB 或单 map 1MiB 就报 <code>unknown</code></li><li>版本对比仅改两行就报出 32 处新增和 32 处删除</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">适合谁</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">适合这些场景</b><ul><li>从丢失仓库的旧产物里提取路由和 API 时</li><li>发布前拦截 sourcemap 原文或 <code>VITE_</code> 密钥泄露时</li><li>排查内部 Electron 应用的 IPC 边界时</li></ul></div><div class="meh"><b class="fs-name">不太适合这些场景</b><ul><li>没有分析授权的目标（如他人应用）</li><li>指望直接从未拆 vendor 的单文件产物提取 API 地址时</li><li>智能体上下文吃紧时（工具列表 412KB）</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st tried">实际试过</span><b>发布前排查产物泄露时</b><p>用 <code>audit-release-exposure dist --fail_on high</code> 拦住内嵌源码的 sourcemap 和 <code>VITE_</code> 密钥泄露。需把 <code>unknown</code> 也当失败，CI 接入未实测。</p></li><li><span class="st partly">只试了一部分</span><b>摸清丢失源码的旧页面时</b><p>从构建目录提到了带位置的 7 个路由和 3 个 API 地址。仅用自建产物测过，未测真实历史产物。</p></li><li><span class="st partly">只试了一部分</span><b>核对两个版本之间的改动时</b><p>用 <code>compare-application-versions</code> 抓出了两版 ASAR 的 IPC 通道与暴露 API 变化。Web 产物对比目前是想法，且需过滤噪声。</p></li><li><span class="st tried">实际试过</span><b>检查 Electron 应用 IPC 边界时</b><p>一个 ASAR 就能在 1 秒内看清 <code>contextIsolation</code>、<code>sandbox</code> 配置、preload 暴露 API 和缺少发件人校验的处理器。</p></li><li><span class="st idea">想法</span><b>把分析交给智能体时</b><p>接上 MCP 后智能体能串起分析、查视图和追踪。仅用 SDK 脚本复现调用，未实际注册。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">安装前要知道的事</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span>Evidence 会在 <code>~/Library/Caches/rea/evidence</code> 保留 7 天，<code>--fetch-source-maps</code> 会把 <code>sourcesContent</code> 一并存进去，不需要请加 <code>--no-retain</code>。</span></li><li><span class="lv mid">中</span><span><code>npx rea-agents setup</code> 会写入用户全局 <code>~/.claude.json</code> 和 <code>~/.claude/skills</code>，这次只在假 HOME 跑了 <code>--dry-run</code>。</span></li><li><span class="lv mid">中</span><span>只能用于自己拥有或获授权分析的目标，<code>DISCLAIMER.md</code> 也有明确说明。</span></li><li><span class="lv low">低</span><span>可选依赖 <code>frida</code> 带安装脚本，这次用 <code>--ignore-scripts</code> 拦掉了。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>在 Node 24.22.1 以上，先拿自己的构建目录跑一次泄露检查试试。</p>
+<div class="fs-start"><pre><code>npx -y rea-agents@7.0.0 audit-release-exposure ./dist --fail_on high --json
+npx -y rea-agents@7.0.0 analyze-javascript-application &quot;$PWD/dist&quot; \
+  --detail summary --evidence_output ./rea-evidence.json --json</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li>npm 包名为 <code>rea-agents</code> 的 rea 既是 217 条命令的 CLI，也是 274 个工具的 MCP 服务器；JS/Electron 静态分析无需 Hopper/Ghidra 或 API 密钥即可运行。</li>
+      <li>在自建 Vite 产物里它找齐了含隐藏管理页在内的全部 7 个路由，带 sourcemap 时也还原出 39 个原文件；但在单文件产物里一个 <code>fetch</code> 地址都没提出，直到拆出 vendor 分块才出现。单个 320KB 产物就生成了 45MB Evidence。</li>
+      <li>适合需要摸清无源码旧产物，或在发布前排查自家产物是否泄露 sourcemap 原文与密钥的前端开发者。不要用于他人应用。</li>
+    </ul>
+  </div>
+
+  <p>把旧页面迁到新栈时，总会遇到没有原始源码的页面——服务器上只剩构建产物，原本的仓库没了，或者没人知道是从哪个分支打出来的。设计 to-be 页面前，得先搞清它有几个路由、调了哪些 API。</p>
+  <p>反方向也有顾虑：自己发出去的生产产物从外面看会露出什么？sourcemap 带进完整源码，或是 <code>VITE_</code> 环境变量里的密钥被打进产物，都是常见失误。</p>
+  <p>rea 主打“无源码看清应用并解释功能如何工作”，刚好命中两头。不过逆向工具用在谁身上很敏感，这次我完全没碰这台 Mac 上装的应用或外部网站，分析对象全是自己在工作目录里构建的 React 产物和 Electron ASAR。</p>
+
+  <h2 data-ko="에이전트에게 역공학 도구 상자를 건네는 서버">把逆向工具箱交到智能体手里的服务器</h2>
+  <p>rea 是“Reverse Engineer Anything”的缩写。一个包涵盖对接 Hopper/Ghidra/IDA 的原生二进制分析、JavaScript/Electron 应用、.NET 程序集、APK、固件与网页观察，在 shell 里用 <code>rea</code> CLI、给智能体用 MCP 工具调用。</p>
+  <p>JS 侧核心命令是 <code>analyze-javascript-application</code>：传入目录或 <code>.asar</code> 后不执行代码、只做静态解析，把模块、路由、端点和 Electron IPC 串成“应用图谱”。结果以名为 Evidence 的 JSON 记录输出，每条事实附带源码位置和 exact、low 等置信度，未知项也会明确记下。结果偏大时屏幕只出摘要、全量存盘，需要时再用 <code>inspect-analysis-view</code> 按视图取出。</p>
+  <p>排查发布物用 <code>audit-release-exposure</code>：读取发布目录、ASAR 或可执行文件，检查 sourcemap 是否内嵌源码、是否含已知格式凭据以及 Electron fuses 配置，并逐项报告 exposed / not_observed / unknown。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-rea/21f43b93fc5322ef.webp" width="2104" height="580" alt="终端以 CSV 输出 rea 从无 sourcemap Vite 产物还原出的 7 个路由" decoding="async">
+    <figcaption>rea 从无 sourcemap 压缩产物中还原出的路由列表，连菜单无链接的 /admin/audit-log 也出现了（inspect-analysis-view 实际输出）。</figcaption>
+  </figure>
+
+  <h2 data-ko="직접 써 봤어요">亲手试过</h2>
+  <p>我在 Apple M5 Pro Mac（macOS 26.6.2）上把 npm 包 rea-agents 7.0.0 仅装进工作目录。所有命令都经包装脚本 <code>sandbox.sh</code> 执行，用 <code>env -i</code> 清空环境变量并传入假 HOME <code>work/rea/home</code> 与工作目录内 TMPDIR（因 rea 会在 HOME 下写缓存并读取智能体配置）。下文输出均节选自 <code>logs/</code>，长路径与省略行用 <code>…</code> 标出。</p>
+
+  <h3 data-ko="Node 버전부터 막혀요">先被 Node 版本拦住</h3>
+  <p>第一道坎是 Node 版本：<code>engines</code> 把补丁号都钉死了（<code>^22.23.4 || ^24.22.1 || &gt;=26.12.1</code>），而且一启动就检查，不符直接退出。这台 Mac 上已有的 22.23.3 和 24.18.0 全都不达标。</p>
+  <pre><code>node node_modules/rea-agents/scripts/rea.mjs --version   # Node 22.23.3</code></pre>
+  <pre class="out"><code>REA requires Node.js 22.x (&gt;=22.23.4), 24.x (&gt;=24.22.1), 26.12.1+; this process runs Node.js 22.23.3. Install a supported release, then retry.
+exit=1</code></pre>
+  <p>不想动全局 Node，我从 nodejs.org 下载官方 v24.22.1 darwin-arm64 构建，核对 <code>SHASUMS256.txt</code> 哈希后解压到工作目录的 <code>node/</code>，后续全部用它运行。</p>
+
+  <h3 data-ko="작업 폴더에만 설치하기">只装在工作文件夹里</h3>
+  <p>安装前我先扫了脚本：包自身的 <code>prepare</code>、<code>prepack</code> 仅用于开发；依赖里只有可选依赖 <code>frida</code> 带安装脚本（<code>node scripts/install.js</code> 下载二进制）。运行时插桩不在本次范围，我用 <code>--ignore-scripts</code> 拦掉了。</p>
+  <pre><code>npm install --ignore-scripts --no-audit --no-fund rea-agents@7.0.0 @modelcontextprotocol/sdk
+npx rea-agents --version --json</code></pre>
+  <pre class="out"><code>npm warn deprecated prebuild-install@7.1.3: No longer maintained. …
+added 128 packages in 7s
+npm install --ignore-scripts …  3.14s user 6.52s system 144% cpu 6.687 total
+rea-demo-cli@ …/work/rea/cli
+├── @modelcontextprotocol/sdk@1.32.2
+└── rea-agents@7.0.0
+
+{"name":"rea-agents","version":"7.0.0","runtime":{"id":"node","version":"24.22.1"},"platform":"darwin","architecture":"arm64","supported_runtime":{"range":"^22.23.4 || ^24.22.1 || &gt;=26.12.1","satisfied":true}}</code></pre>
+  <p>安装 7 秒结束但体积很大：<code>node_modules</code> 占 255MB，光 rea-agents 一个包就占 228MB（npm 解压体积 202MB、11,130 个文件），<code>--help</code> 列出 217 条命令。</p>
+
+  <h3 data-ko="분석할 앱을 직접 만들기">自己做一个待分析应用</h3>
+  <p>要知道它找得到什么、漏掉什么，得有已知答案的靶子。我用 Vite 8.4.0、React 19.3.1 和 react-router 8.5.3 写了个小“订单管理”后台，包含：</p>
+  <ul>
+    <li>7 个路由：<code>/</code>、<code>orders</code>、<code>orders/:orderId</code>、<code>customers</code>、<code>reports</code>（懒加载分块）、<code>settings/billing</code>，以及菜单无链接的 <code>admin/audit-log</code></li>
+    <li>API 调用：拼接 <code>VITE_API_BASE</code> 的封装 <code>request()</code>、直接调用的 <code>fetch('/api/customers')</code> 与 <code>fetch('/api/reports/export.csv', {method: 'POST'})</code>，以及 <code>new WebSocket('wss://live.acme-demo.internal/orders/stream')</code></li>
+    <li>故意埋的失误：在 <code>.env.production</code> 的 <code>VITE_STRIPE_SECRET</code> 里放了 <code>sk_live_FAKE…</code> 开头的假密钥——Vite 会把 <code>VITE_</code> 变量原样打进产物，现实里很常见</li>
+  </ul>
+  <p>同一份代码打了四份包：无 sourcemap 的 <code>dist-nomap</code>、带 sourcemap 的 <code>dist-map</code>、用 <code>--sourcemap hidden</code> 藏掉注释的 <code>dist-hidden</code>，以及把 <code>node_modules</code> 拆成 vendor 分块并带 sourcemap 的 <code>dist-split</code>。</p>
+  <pre class="out"><code>vite v8.4.0 building client environment for production...
+✓ 98 modules transformed.
+dist-nomap/index.html                    0.32 kB │ gzip:   0.25 kB
+dist-nomap/assets/Reports-DUAEp0tY.js    0.23 kB │ gzip:   0.21 kB
+dist-nomap/assets/index-tgv7JrOy.js    319.60 kB │ gzip: 101.14 kB
+…
+dist-map/assets/index-BdXoozeL.js    319.64 kB │ gzip: 101.18 kB │ map: 1,626.54 kB
+…
+dist-split/assets/index-D-f2bR25.js               6.24 kB │ gzip:  2.75 kB │ map:     9.32 kB
+dist-split/assets/vendor-C7KLGbkz.js            313.26 kB │ gzip: 98.72 kB │ map: 1,617.89 kB</code></pre>
+
+  <h3 data-ko="소스맵 없는 번들은 37초, Evidence 45MB">无 sourcemap 产物耗时 37 秒，Evidence 45MB</h3>
+  <p>先按 README 第一条命令把 <code>dist-nomap</code> 目录传进去。</p>
+  <pre><code>npx rea-agents analyze-javascript-application …/demo-app/dist-nomap --json</code></pre>
+  <pre class="out"><code>"statistics": {
+    "relevant_files": 3,
+    "text_bytes_read": 320167,
+    "parsed_javascript_files": 2,
+    "visited_ast_nodes": 108099,
+    "findings": 314,
+    "modules": 0,
+    "parse_failures": 0
+},
+…
+"semantic_unknowns": 18462
+…
+"evidence_bundle": {
+    "path": "…/work/rea/home/Library/Caches/rea/evidence/d9347452….json",
+    "bytes": 45555029,
+…
+"note": "Complete analyze_javascript_application Evidence … is 45554681 bytes (about 15184894 tokens, estimated at 3 bytes per token), over the agent result budget of 32768 bytes …, so its summary was delivered. Nothing was truncated. It was saved to REA's private retained-Evidence cache … removes records unused for 7 days. …"
+
+real 36.890 total</code></pre>
+  <p>分析单个 320KB 产物耗时 37 秒，完整 Evidence 达 45MB（估算约 1,500 万 token）。屏幕只出摘要，全量写入 <code>$HOME/Library/Caches/rea/evidence/</code>——这次靠假 HOME 留在工作目录，平时默认会在真实用户缓存留存 7 天。</p>
+  <p><code>modules: 0</code> 也很显眼：Vite 8 用 Rolldown 把模块合进同一作用域，没 sourcemap 就留不下原文件边界。数了一下 facts 视图，318 条里 <code>javascript-module</code> 占 303 条，其中 296 条是 <code>require:n.target.dispatchEvent(r)</code> 这类低置信度 <code>unresolved-reference</code>，真正算模块信息的只有 2 个分块文件和 5 个 export。</p>
+
+  <h3 data-ko="라우트는 숨은 것까지 7개 모두">含隐藏路由在内的 7 个路由全部找到</h3>
+  <p>路由表现超出预期：对已存 Evidence 查询 <code>javascript-routes</code> 视图，会把嵌套路由对象展开成完整路径，就是开篇那张图。</p>
+  <pre><code>{"source": {"kind": "evidence-file", "path": "…/evidence/d9347452….json"},
+ "view": {"kind": "javascript-routes", "collection": "routes", "limit": 50}}</code></pre>
+  <pre class="out"><code>{"path": "/orders/:orderId", "classification": "page", "classification_basis": "router-configuration", "confidence": "low", "mechanisms": ["nested-route-object"], …, "source_range": {"start": {"line": 9, "column": 150243}, …}}
+{"path": "/settings/billing", "classification": "system", "classification_basis": "path-name-heuristic", "confidence": "low", "mechanisms": ["nested-route-object", "route-string-constant"], …}</code></pre>
+  <p>挂在 <code>/</code> 下的 <code>orders/:orderId</code> 拼成了 <code>/orders/:orderId</code>，菜单里没挂链接的 <code>/admin/audit-log</code> 也找到了。被链接引用的路径会多出 <code>route-string-constant</code>（计数为 2），每条都带压缩文件行列号便于核对，只是置信度全标 low。</p>
+
+  <h3 data-ko="그런데 API 주소가 하나도 없어요">可 API 地址一个都没出来</h3>
+  <p>端点事实共 10 条：7 条是上面的路由，剩下 3 条如下。</p>
+  <pre class="out"><code>endpoint | {"endpoint_kind": "network", "mechanism": "call:e.delete", "value": "index", "interpretation": "candidate"} | low | assets/index-tgv7JrOy.js 9 144621
+endpoint | {"endpoint_kind": "network", "mechanism": "call:e.delete", "value": "index", "interpretation": "candidate"} | low | assets/index-tgv7JrOy.js 9 63028
+endpoint | {"endpoint_kind": "network", "mechanism": "call:e.delete", "value": "index", "interpretation": "candidate"} | low | assets/index-tgv7JrOy.js 9 94814</code></pre>
+  <p>全是从 React 内部 <code>Map.delete("index")</code> 之类抓出的误报，产物里明晃晃的 <code>fetch(`/api/customers`)</code> 和 WebSocket 地址全漏了，语义图里的 <code>request</code> 关系也是 0 条。</p>
+  <p>线索在摘要的限制说明里：单文件语义节点撞上了 <code>max_semantic_nodes_per_file</code> 的 20,000 上限。于是我把上限提到 300,000 重跑。</p>
+  <pre><code>npx rea-agents analyze-javascript-application …/dist-nomap \
+  --max-semantic-nodes-per-file 300000 --max-semantic-nodes 300000 \
+  --max-semantic-unknowns-per-file 100000 \
+  --detail summary --evidence_output ../evidence/nomap-big.json --json --timings</code></pre>
+  <pre class="out"><code>{"rea_timings":{"version":1,"command_ms":43543}}
+{'family': 'call-flow', 'status': 'partial', 'retained_relations': 12281, …}
+{'family': 'data-flow', 'status': 'partial', 'retained_relations': 74380, …}
+{'family': 'request', 'status': 'partial', 'retained_relations': 0, 'omitted_relations': 0, 'unknown_count': 0}
+…
+partial 65826</code></pre>
+  <p>这次耗时 44 秒、Evidence 膨胀到 194MB，<code>request</code> 却依然是 0。虽说可以靠字符串找——给 <code>trace-application-feature</code> 传字符串种子，图里找不到时会改查语义图调用实参。</p>
+  <pre><code>{"application": {"kind": "retained-evidence", "evidence_id": "ev_998723e3…"},
+ "seed": {"kind": "string", "value": "/api/customers", "match": "contains"},
+ "direction": "both"}</code></pre>
+  <pre class="out"><code>"seed_matches": [],
+"semantic_discovery": { "total": 1, "matches": [ { "kind": "call-site", … } ] },
+"coverage": { "status": "no-match", "source_graph_status": "partial", "total_seed_matches": 0 },
+"limitations": [ "No application graph entity matched the literal seed; this is not evidence that the feature is absent.", … ]</code></pre>
+  <p>用 <code>trace-javascript-semantics</code> 顺着这个调用点查到 <code>9:145762</code> 处首个实参是 <code>"/api/customers"</code>，但没挂上 <code>fetch</code> 请求关系，等于必须先知道地址才能搜。不过它每次都老实写着“没找到不代表不存在”，这点挺诚实。</p>
+
+  <h3 data-ko="vendor 청크를 나누니 보였어요">拆出 vendor 分块后就看到了</h3>
+  <p>我在意应用代码的位置——排在 React 后面，320KB 文件末尾大约第 145,000 列。于是像生产环境常做的那样把 <code>node_modules</code> 拆成 vendor 分块，只留 6KB 应用文件。</p>
+  <pre><code>build: { rollupOptions: { output: {
+  manualChunks: (id) =&gt; (id.includes('node_modules') ? 'vendor' : undefined) } } }</code></pre>
+  <pre class="out"><code>network  call:fetch                   /api/customers                                exact  assets/index-D-f2bR25.js:2:1175
+network  call:fetch                   /api/reports/export.csv                       exact  assets/index-D-f2bR25.js:2:1223
+network  call:fetch                   `${f}${e}`                                    exact  assets/index-D-f2bR25.js:2:909
+network  call:fetch                   e.href                                        exact  assets/index-D-f2bR25.js:2:792
+network  call:e.delete                index                              candidate  low    assets/vendor-C7KLGbkz.js:9:144611
+…
+network  call:WebSocket               wss://live.acme-demo.internal/orders/stream   exact  assets/index-D-f2bR25.js:2:1347
+route    property:path                admin/audit-log                               exact  assets/index-D-f2bR25.js:2:5567
+…
+15 {"status": "page", "examined": 15, "total": 15, "next_offset": null, "exhausted": true}</code></pre>
+  <p>代码一字未改，这回 4 条 <code>fetch</code> 和 WebSocket 全部 exact 命中，<code>request</code> 关系也出了 9 条（耗时 32 秒，Evidence 49MB）。库和应用混在同文件时，像是库先把节点额度耗光了（未看源码确认精确原因）。</p>
+  <p>经封装的 <code>`${f}${e}`</code> 保留了模板形式，但数据流追踪证实 <code>f</code> 来自 <code>VITE_API_BASE</code>。</p>
+  <pre><code>{"query": {"seed": {"kind": "literal", "value": "https://api.acme-demo.internal/v2"},
+           "direction": "forward-influence",
+           "expected": {"role": "sink", "classes": ["request"]}}, …}</code></pre>
+  <pre class="out"><code>status partial summary {"total_seed_matches": 1, "traversed_nodes": 7, "traversed_relations": 6, "traversed_functions": 1, "traversed_modules": 1, "relevant_unknowns": 8888}
+expected_match_node_ids 0
+ rel defines literal string literal -&gt; binding f
+ rel captures binding f -&gt; function p
+ rel reads binding f -&gt; expression f
+ rel influences expression f -&gt; expression template
+ rel influences expression template -&gt; expression argument 0
+ rel awaits function p -&gt; task awaited expression</code></pre>
+  <p>字符串常量赋给 <code>f</code> 再经模板传入函数 <code>p</code> 内首个参数的路径 3 秒就追出来了，但末端没连成 request（<code>expected_match_node_ids 0</code>），也没拼出带 <code>/orders?status=</code> 的完整 URL。</p>
+
+  <h3 data-ko="소스맵이 있으면 원본 파일 39개">带 sourcemap 时还原出全部 39 个原文件</h3>
+  <p><code>dist-map</code> 耗时 33 秒（Evidence 46MB），新冒出 39 条 <code>source-module</code> 事实。</p>
+  <pre class="out"><code>source-map {"path": "assets/index-BdXoozeL.js.map", "bytes": 1626545, …, "file_kind": "source-map"}
+source-map {"path": "assets/Reports-Bc_SBiCV.js.map", "bytes": 722, …, "file_kind": "source-map"}
+source-module count 39 content_available 39
+   ../../src/api/client.js content_available= True sha256= e37083f6689e2ffd
+   ../../src/main.jsx content_available= True sha256= f65ca8a51dfc021e
+   ../../src/pages/Billing.jsx content_available= True sha256= 419364f2fdb11c08
+   ../../src/pages/Customers.jsx content_available= True sha256= 4e93892c44b9ed74
+   ../../src/pages/OrderDetail.jsx content_available= True sha256= 1a0e2501c897c3bb
+   ../../src/pages/Orders.jsx content_available= True sha256= 655e6b820121c201
+   ../../src/pages/Reports.jsx content_available= True sha256= d61792de551c3aa0
+  node_modules sources: 32</code></pre>
+  <p>我写的 7 个文件和 <code>node_modules</code> 里的 32 个文件按原路径列出，全标 <code>content_available</code>，说明 sourcemap 里嵌着 <code>sourcesContent</code> 原文。旧产物要是留着 sourcemap，几乎能还原整个目录结构，还能按文件哈希与老仓库比对。</p>
+
+  <h3 data-ko="내 번들이 무엇을 드러내는지 점검하기">排查自家产物暴露了什么</h3>
+  <p>这是最实用的命令：对四份构建跑 <code>audit-release-exposure</code>，每次只要约 0.45 秒。</p>
+  <pre><code>npx rea-agents audit-release-exposure …/demo-app/dist-split --json
+npx rea-agents audit-release-exposure …/demo-app/dist-split --fail_on high --json; echo $?</code></pre>
+  <figure>
+    <img src="/site/img/2026-12-01-rea/2610966b0928104a.webp" width="2104" height="716" alt="vendor 拆分构建的 audit-release-exposure 输出，source_map_sources 与 credential_markers 均报 exposed high" loading="lazy" decoding="async">
+    <figcaption>vendor 拆分构建的检查结果：sourcemap 原文与凭据字符串均报 exposed、high，省略首行元数据（实际输出）。</figcaption>
+  </figure>
+  <p>各构建结果如下。</p>
+  <div class="scroll"><table>
+    <tr><th>构建</th><th>javascript.source_map_sources</th><th>text.credential_markers</th><th>说明</th></tr>
+    <tr><td><code>dist-nomap</code></td><td>unknown</td><td>unknown</td><td>320KB 产物超过单文件文本检查上限（262,144 字节）被跳过</td></tr>
+    <tr><td><code>dist-map</code></td><td>exposed (high)</td><td>unknown</td><td>只抓到小 Reports 分块的 map；1.6MB 主 map 超 1,048,576 字节上限被跳过</td></tr>
+    <tr><td><code>dist-hidden</code></td><td>exposed (high)</td><td>unknown</td><td>即使没有 <code>sourceMappingURL</code> 注释也能发现目录里的 <code>.map</code></td></tr>
+    <tr><td><code>dist-split</code></td><td>exposed (high)</td><td>exposed (high)</td><td>2 个应用分块 map 加 1 条 <code>stripe.live_secret</code>（<code>assets/index-D-f2bR25.js:2</code>）</td></tr>
+  </table></div>
+  <pre class="out"><code>text.credential_markers          exposed       high   {"scanned_members": 6, "skipped_members": 2, "omitted_hits": 0, "stripe.live_secret": 1}
+    samples: ['dist-split/assets/index-D-f2bR25.js:2']
+    remediation: Remove the provider-prefixed credential from the shipped text and rotate it if it is real. This check reports the rule id and location only.
+…
+fail_on high exit=3</code></pre>
+  <p>我喜欢它的坦诚：读不完的大产物不会报“没问题”，而是标 <code>unknown</code> 并在 <code>coverage.omitted</code> 写明跳过数量和原因；查到的密钥不写明文（在保存的 JSON 里搜假密钥 0 命中），加 <code>--fail_on high</code> 退出码为 3，适合放 CI 卡点。</p>
+  <p>但上限与常见前端产物不太匹配：未拆 vendor 的 300KB 级产物和超 1MB 的 map 默认直接跳过。看源码 <code>releaseExposureCredentialMarkers.ts</code>，凭据规则也只认 PEM 私钥、AWS、GitHub、GitLab、Slack、Stripe live、Google API、npm token 等固定前缀，抓不到无固定格式的内部 API 密钥。</p>
+
+  <h3 data-ko="로컬 페이지에 붙어 소스맵까지 받아 오기">挂接本地页面连 sourcemap 一并拉取</h3>
+  <p><code>analyze-web-bundle</code> 不扫目录，而是连到已打开的浏览器标签页分析实际加载的脚本。我用 <code>vite preview</code> 把 <code>dist-split</code> 起在 <code>127.0.0.1:5621</code>，再用临时配置文件以 headless 启动本机 Chrome，调试端口开在 <code>127.0.0.1:5622</code>，没开任何外部站点。</p>
+  <pre><code>npx rea-agents list-browser-targets http://127.0.0.1:5622 --json
+npx rea-agents analyze-web-bundle http://127.0.0.1:5622 DB530971… --fetch-source-maps \
+  --detail summary --view '{"kind":"web-bundle","collection":"endpoints","limit":40}' \
+  --evidence_output ../evidence/web-split.json --json --timings</code></pre>
+  <pre class="out"><code>{"rea_timings":{"version":1,"command_ms":7555}}
+{"source_index": 0, "value": "/api/customers", "mechanism": "call:fetch", "location": {"script_key": "scr_611de44a…", "line": 2, "column": 1175}}
+{"source_index": 1, "value": "/api/reports/export.csv", "mechanism": "call:fetch", …}
+{"source_index": 2, "value": "wss://live.acme-demo.internal/orders/stream", "mechanism": "call:WebSocket", …}
+
+"scripts_observed": 3, "scripts_analyzed": 3,
+"counts": { "endpoints": 3, "inferences": 3, "endpoint_candidates": 1, "chunks": 3, "routes": 7 }
+inference: bundle_runtime Vite medium
+inference: vendor_fingerprint React medium
+inference: endpoint_candidate index low</code></pre>
+  <p>7.6 秒就给出 3 个端点、7 个路由，以及“Vite 构建的 React 应用”推断。加 <code>--fetch-source-maps</code> 拉回 2/2 份 map 并把解码映射存进 Evidence，把压缩位置反查回源码如下：</p>
+  <pre class="out"><code>decoded mappings retained for index map: 599
+API_BASE 상수 (f)                    generated 2:834 -&gt; src/api/client.js:1:6 name=API_BASE
+fetch(`${f}${e}`)                  generated 2:909 -&gt; src/api/client.js:4:20 name=None
+fetch('/api/customers')            generated 2:1175 -&gt; src/api/client.js:15:35 name=None
+fetch('/api/reports/export.csv')   generated 2:1223 -&gt; src/api/client.js:16:31 name=None
+new WebSocket(...)                 generated 2:1347 -&gt; src/api/client.js:22:13 name=None
+route 'admin/audit-log'            generated 2:5567 -&gt; src/main.jsx:36:8 name=None</code></pre>
+  <p>压缩名 <code>f</code> 还原回 <code>API_BASE</code>，各调用也准确指向 <code>src/api/client.js</code> 对应行（上表由短脚本查 Evidence 映射得出）。代价是要多起一步 Chrome，且注意 sourcemap 原文连同 <code>sourcesContent</code> 会原样存进 Evidence。</p>
+
+  <h3 data-ko="Electron ASAR은 IPC 경계까지 1초 만에">Electron ASAR 1 秒内看清 IPC 边界</h3>
+  <p>没下 Electron 二进制，只用 <code>@electron/asar</code> 把极简的 <code>main.js</code>、<code>preload.js</code> 和渲染进程打成 3,376 字节 ASAR：主进程 2 个 <code>ipcMain.handle</code>、1 个 <code>ipcMain.on</code>，只在 <code>orders:list</code> 做发件人 URL 校验，并留一个无人接收的 <code>debug:ping</code>。</p>
+  <pre><code>npx asar pack src app.asar
+npx rea-agents analyze-javascript-application …/electron-app/app.asar --json --timings</code></pre>
+  <pre class="out"><code>{"rea_timings":{"version":1,"command_ms":580}}
+{
+ "browser_windows": 1,
+ "explicit_web_preferences": 4,
+ "preload_entrypoints": 1,
+ "context_bridge_apis": 1,
+ "exposed_api_members": 5,
+ "ipc": {
+  "operations": 8,
+  "literal_channels": 5,
+  "main_handlers": 3,
+  "renderer_transmissions": 4,
+  "renderer_listeners": 1,
+  "paired_renderer_transmissions": 3,
+  "unpaired_literal_renderer_transmissions": 1
+ },
+ "sender_validation_observations": 1,
+ …
+ "electron_semantics": "recovered"
+}</code></pre>
+  <p>数字与我写的代码完全吻合，按通道汇总如下。</p>
+  <pre class="out"><code>{"properties": {"operation": "handle", "channel": "orders:list"}, "observation_count": 1, "node_count": 1}
+{"properties": {"operation": "handle", "channel": "settings:export"}, …}
+{"properties": {"operation": "invoke", "channel": "orders:list"}, …}
+{"properties": {"operation": "invoke", "channel": "settings:export"}, …}
+{"properties": {"operation": "on", "channel": "app:quit"}, …}
+{"properties": {"operation": "on", "channel": "orders:updated"}, …}
+{"properties": {"operation": "send", "channel": "app:quit"}, …}
+{"properties": {"operation": "send", "channel": "debug:ping"}, …}
+
+browser-window {"web_preferences": [{"name": "contextIsolation", … "value": true}, {"name": "nodeIntegration", … "value": false}, {"name": "preload", … "value": "preload.js"}, {"name": "sandbox", … "value": true}], "preload_path": "preload.js"} | main.js 6
+context-bridge-api {"api_key": "acme", "members": ["exportSettings", "listOrders", "onOrdersUpdated", "ping", "quit"], "world": "main"} | preload.js 3
+ipc-handler {"enforcement": "unknown", "expected": {… "value": "file://"}, "fact_kind": "sender-validation-candidate", "mechanism": "call:startsWith", "subject": "sender-url"} | main.js 21</code></pre>
+  <p><code>webPreferences</code> 配置、暴露在 <code>window.acme</code> 的 5 个成员、以及发件人校验只在 <code>orders:list</code> 出现都带位置列明，反推立刻看出 <code>settings:export</code> 未校验就返回配置文件。不过主进程发出的 <code>win.webContents.send('orders:updated')</code> 没在列表里。</p>
+
+  <h3 data-ko="두 버전 비교하기">对比两个版本</h3>
+  <p>现代化改造很关心“改了什么”，所以我又测了 <code>compare-application-versions</code>：删掉 <code>settings:export</code>、新增 <code>orders:refund</code> 打出 0.2.0，对比两份 ASAR 的完整 Evidence，只花了 0.5 秒。</p>
+  <pre class="out"><code>summary {"unchanged": 5, "added": 32, "removed": 32, "changed": 8, "unknown": 7}
+changed  package              ['properties'] L=acme-desk {"version": "0.1.0"} R=acme-desk {"version": "0.2.0"} match=semantic-key
+added    ipc-channel          ['availability'] L=None R=orders:refund {"side": "main", "operation": "handle", "channel": "orders:refund"}
+removed  ipc-channel          ['availability'] L=settings:export {"side": "main", "operation": "handle", "channel": "settings:export"} R=None
+changed  context-bridge-api   ['properties'] L=acme {"members": ["exportSettings", "listOrders", "onOrdersUpdated", "ping", "quit"]} R=acme {"members": ["listOrders", "onOrdersUpdated", "ping", "quit", "refund"]}
+unknown  ipc-channel          [] L=orders:list … R=orders:list … match=semantic-key
+removed  browser-window       ['availability'] L=BrowserWindow@6:14-15:4 {} R=None match=none
+added    browser-window       ['availability'] L=None R=BrowserWindow@6:14-15:4 {} match=none
+…</code></pre>
+  <p>变动通道、暴露成员和版本号都抓准了，但仅改两行就报出 32 处新增和 32 处删除——行号顺移的表达式和处理器（连没动的 <code>BrowserWindow</code>）都算成“删后增”，未变通道还因部分覆盖变成 <code>unknown</code>。必须按通道和成员过滤才好看。</p>
+
+  <h3 data-ko="MCP 서버는 키 없이 뜨고 도구는 274개">MCP 服务器免密钥启动，自带 274 个工具</h3>
+  <p>用 MCP SDK 写的小客户端经 stdio 在假 HOME 包装器里拉起 <code>rea-agents mcp</code>，无需 API 密钥立刻跑通。</p>
+  <pre><code>new StdioClientTransport({ command: '…/work/rea/sandbox.sh', args: ['npx', 'rea-agents', 'mcp'] })</code></pre>
+  <pre class="out"><code>server: rea 7.0.0  (connect 449 ms)
+capabilities: completions, prompts, resources, tools
+tools: 274  (tools/list JSON 412622 bytes)
+prompts: 6 → investigate_feature, compare_application_versions, verify_reconstruction, trace_crash, audit_residual_unknowns, prepare_bounded_process_capture
+
+→ audit_release_exposure {"path":"…/work/rea/demo-app/dist-split"}  (486 ms, 8619 chars, isError=false)
+  javascript.source_map_sources exposed high
+  text.credential_markers exposed high
+
+→ analyze_javascript_application {"input_path":"…/work/rea/electron-app/app.asar","detail":"summary"}  (325 ms, 12207 chars, isError=false)
+  electron: windows=1 preload=1 bridge_members=5 ipc_ops=8 unpaired=1</code></pre>
+  <p>光工具列表 JSON 就有 412KB，每次会话塞上下文偏重；可用 <code>REA_MCP_TOOL_FAMILIES</code> 从 19 个家族（<code>direct</code>、<code>native</code>、<code>artifact</code>、<code>electron</code>、<code>javascript-runtime</code>、<code>application</code>、<code>session</code> 等）里按需裁剪，写错名字会列清单拒启。</p>
+  <pre class="out"><code>REA_MCP_TOOL_FAMILIES=application → tools: 35 (66879 bytes)
+REA_MCP_TOOL_FAMILIES=application,session → tools: 59 (103522 bytes)
+REA_MCP_TOOL_FAMILIES=electron,javascript-runtime,application → tools: 43 (80351 bytes)
+REA_MCP_TOOL_FAMILIES=electron,application,artifact → tools: 73 (150119 bytes)</code></pre>
+  <p>家族名光看字面容易选错：<code>analyze_javascript_application</code> 归在 <code>electron</code> 家族，<code>audit_release_exposure</code> 归在 <code>artifact</code> 家族。把本文操作交给智能体用 <code>electron,application,artifact</code> 正合适，共 73 个工具、150KB。</p>
+  <p>我也顺手试了 <code>rea mcp --http --port 5620</code> HTTP 模式：默认只监听 <code>127.0.0.1</code>，换了 <code>Host</code> 头的请求会返回 403。</p>
+  <pre class="out"><code>node    50511 …   14u  IPv4 …      0t0  TCP 127.0.0.1:5620 (LISTEN)
+{"level":30,…,"transport":"streamable-http","url":"http://127.0.0.1:5620/mcp","msg":"MCP transport listening"}
+Host evil.example -&gt; HTTP 403</code></pre>
+
+  <h3 data-ko="setup은 가짜 HOME에서 계획만 보기">在假 HOME 里只预览 setup 计划</h3>
+  <p>README 的 <code>npx rea-agents setup</code> 会往智能体配置里加 MCP 并装技能。为不动真实配置，我先看源码确认客户端检测只查 HOME 下配置路径，再在假 HOME 和仅含工作 Node 与系统目录的 PATH 里跑 <code>--dry-run --json</code> 看计划。</p>
+  <pre><code>npx rea-agents setup --client claude_code --client cursor --client codex --dry-run --json</code></pre>
+  <pre class="out"><code>status: planned
+- configure_client   Claude Code                    create   …/work/rea/home/.claude.json
+- configure_client   Cursor                         create   …/work/rea/home/.cursor/mcp.json
+- configure_client   Codex                          create   …/work/rea/home/.codex/config.toml
+- install_skill      REA reverse-engineering skill  install  …/work/rea/home/.agents/skills/reverse-engineer-anything
+- install_skill      REA skill for Claude Code      install  …/work/rea/home/.claude/skills/reverse-engineer-anything
+client states: 43 claude_code, claude_desktop, codex, cursor, codebuddy, cline, gemini_cli, windsurf, …
+detected: []</code></pre>
+  <p>它支持 43 种客户端，假 HOME 里未检出任何一种。计划显示 Claude Code 会写进用户全局 <code>~/.claude.json</code>，技能装到 <code>~/.agents/skills</code> 和 <code>~/.claude/skills</code> 两处，所有项目都能看到 rea。跑完假 HOME 里除 npm 日志外空无一物；内置技能 <code>reverse-engineer-anything</code> 共 9 个文件、272KB。</p>
+
+  <h2 data-ko="써 보니">用下来</h2>
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li>哪怕在无 sourcemap 的压缩产物里，也把嵌套路由还原成完整路径，连隐藏管理页在内的 7 个路由全找到了。</li>
+    <li>Electron ASAR 不到 1 秒就查齐窗口配置、preload、暴露 API、IPC 配对与孤立通道、发件人校验位置，全部与代码一致。</li>
+    <li><code>audit-release-exposure</code> 0.5 秒跑完，读不完的标 <code>unknown</code>、不写密钥明文，配 <code>--fail_on high</code> 可直接进 CI。</li>
+    <li>每条事实带文件/行/列和置信度，并附“非不存在之证据”这类限制说明，智能体不容易夸大其词。</li>
+    <li>JS 静态分析不依赖外部引擎或 API 密钥，MCP 免密钥启动，HTTP 模式默认仅绑回环地址。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">不足之处</h3>
+  <ul>
+    <li>未拆 vendor 的 320KB 产物里，哪怕把语义上限提 15 倍也抽不出一条 <code>fetch</code>/WebSocket 地址，拆出 vendor 才出现。</li>
+    <li>产物太庞大：单个 320KB 产物出 45MB Evidence（提上限后 194MB），默认在 <code>~/Library/Caches/rea/evidence</code> 存 7 天，工作目录清理前涨到 882MB。</li>
+    <li>偏慢：分析 320KB 产物要 32~44 秒（ASAR 这类小目标约 1 秒）。</li>
+    <li>泄露检查上限（单文件 256KiB、单 map 1MiB）与常见前端产物不匹配，主产物和大 map 常成 <code>unknown</code>。</li>
+    <li>版本对比哪怕小改动也会吐出几十处增删，必须按通道和成员二次过滤。</li>
+    <li>上手门槛高：217 条命令、274 个 MCP 工具（列表 412KB），视图请求 JSON schema 严格（踩过缺 <code>property_keys</code> 和嵌套字段不支持 CSV 的错），还硬卡 Node &gt;=22.23.4/24.22.1。</li>
+    <li>基于 Wakaru 的源码还原 <code>recover-javascript-sources</code> 仅限 Linux x64，Mac 上没法试；.NET 因缺 SDK 未测；Hopper/Ghidra 等原生引擎未纳入范围。</li>
+  </ul>
+  <div class="callout"><strong>注意：分析结果等同于源码副本</strong>CLI 会把超出摘要的结果在 <code>$HOME/Library/Caches/rea/evidence</code> 留存 7 天，<code>analyze-web-bundle --fetch-source-maps</code> 还会把含 <code>sourcesContent</code> 的 sourcemap 原文存进 Evidence。分析内部产物时请像源码一样妥善保管，不需要就加 <code>--no-retain</code> 或用 <code>--evidence_output</code> 指定路径后手动删。<code>setup</code> 默认全局注册，只想用于单项目请先 <code>--dry-run</code> 再按文档做项目级配置。且只能用于自己拥有或获授权分析的目标。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">能用在哪里</h2>
+  <h3 data-ko="배포 전 번들 노출 점검 (해 봤어요)">发布前排查产物泄露（试过）</h3>
+  <p>构建完马上跑 <code>audit-release-exposure dist --fail_on high</code>，就能在 sourcemap 内嵌源码或 <code>VITE_</code> 漏密钥时拦停发布（本次命中假 Stripe 密钥和 map 返回退出码 3）。因为大产物和大 map 会报 <code>unknown</code>，最好把 <code>unknown</code> 也当失败或在拆 vendor 构建上跑。CI 接入未实测。</p>
+  <h3 data-ko="소스를 잃은 레거시 화면 이해하기 (직접 만든 번들로 해 봤어요)">摸清丢失源码的旧页面（用自建产物试过）</h3>
+  <p>要现代化改造却丢了仓库的页面，可以从服务器残留的构建目录里抽出路由清单和 API 调用当 to-be 设计清单，留有 sourcemap 还能看回原文件结构。本演示拿到 7 个路由，拆包后还拿到带位置的 3 个 API 地址；单文件产物可能漏地址，需配合字符串种子追踪。尚未在真实 webpack 4 或 jQuery 老产物上测过。</p>
+  <h3 data-ko="as-is/to-be 변경 확인 (ASAR로 해 봤어요, 웹 번들은 아이디어)">核对 as-is/to-be 改动（ASAR 试过，Web 产物是想法）</h3>
+  <p><code>compare-application-versions</code> 抓准了两版之间的 IPC 通道、暴露 API 和包版本变化。拿来对比 Web 产物、排查 to-be 漏掉的路由或 API 也行得通，只是增删噪声大，得按路由/端点过滤。</p>
+  <h3 data-ko="사내 Electron 앱 IPC 경계 점검 (해 봤어요)">排查内部 Electron 应用 IPC 边界（试过）</h3>
+  <p>如果有内部 Electron 工具，只靠一个 ASAR 就能在 1 秒内看清 <code>contextIsolation</code>、<code>sandbox</code> 配置、preload 暴露 API 和缺少发件人校验的处理器——演示里无校验的 <code>settings:export</code> 和孤立的 <code>debug:ping</code> 一目了然。</p>
+  <h3 data-ko="에이전트에게 맡기기 (아이디어)">交给智能体自动分析（想法）</h3>
+  <p>接上 MCP 后智能体能把分析、查视图、追踪串起来。这次只用 SDK 脚本复现了工具调用，没真注册；若要接入，建议先用 <code>REA_MCP_TOOL_FAMILIES</code> 缩减家族减轻上下文负担。</p>
+  <p>顺带说一句负责任使用：rea 的 <code>DISCLAIMER.md</code> 将用途限定为合法研究、互操作、归档以及“自己拥有或获授权分析的软件”检查，明确不支持绕过 DRM/许可、复制他人代码资产或未授权绕过认证，并指出手头有文件或能连调试端口不等于拥有许可。像 README 演示那样拆别人应用再“照着做一个”可能踩法律、许可与条款红线；工作里应严格只用于自己团队拥有且确认可分析的代码。</p>
+
+  <h2 data-ko="마치며">写在最后</h2>
+  <p>rea 把一整套逆向工具箱交到了智能体手里。对前端开发者最马上能用的是两项：<code>audit-release-exposure</code> 发布泄露检查，以及无源码产物或 ASAR 的路由与 IPC 边界静态分析。路由和 Electron 边界都很准，但单文件产物的 API 地址漏掉了，结果体积、耗时和门槛也要纳入考量。上手建议在 Node 24.22.1 以上，先拿自家构建目录跑一次泄露检查。</p>
+  <pre><code>npx -y rea-agents@7.0.0 audit-release-exposure ./dist --fail_on high --json
+npx -y rea-agents@7.0.0 analyze-javascript-application "$PWD/dist" \
+  --detail summary --evidence_output ./rea-evidence.json --json</code></pre>
+  <p>想接进智能体，官方命令是 <code>npx rea-agents setup</code>，跑之前先用 <code>--dry-run</code> 看计划；只给单个 Claude Code 项目用则按文档做本地范围注册。这两步这次都没跑，下面路径请按实际安装位置调整。</p>
+  <pre><code>npx rea-agents setup --client claude_code --dry-run
+claude mcp add --scope local rea -- "/absolute/path/to/node" "/absolute/path/to/rea/scripts/rea.mjs" mcp</code></pre>
+
+  <details>
+    <summary>附录：运行环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS 26.6.2，Apple M5 Pro 48GB，工作目录 Node 24.22.1（npm 11.19.1，nodejs.org 正式版），rea-agents 7.0.0，@modelcontextprotocol/sdk 1.32.2，Vite 8.4.0，React 19.3.1，react-router 8.5.3，@electron/asar 4.3.4，Google Chrome 158.0.8127.37（headless，用于 analyze-web-bundle），截图用 uv + playwright 1.63.0</td></tr>
+      <tr><th>从安装到首次运行</th><td>约 5 分钟（含下载校验 Node；npm 安装 6.7 秒，首次分析 36.9 秒）</td></tr>
+      <tr><th>许可证 · Star</th><td>MIT · ★ 485,354 (2026-12-01, GitHub API)</td></tr>
+      <tr><th>克隆位置</th><td><code>~/Desktop/Dev/OSS/repos/rea</code>（182MB，<code>--depth 1</code>，HEAD 6d24049，2026-12-01）。工作目录 <code>~/Desktop/Dev/OSS/work/rea</code> 清理前 882MB（node 199MB、cli/node_modules 255MB、evidence 305MB、假 HOME 缓存 44MB 等）；删去 Evidence（306MB）、假 HOME rea 缓存（44MB）和 Chrome 临时配置（9.6MB）后剩 526MB。</td></tr>
+      <tr><th>留在文件夹之外的东西</th><td><code>~/.npm</code> 缓存。headless Chrome 遗留的 <code>$TMPDIR/com.google.Chrome.2JNNst</code>（空 socket 目录，0B）已清理。得益于假 HOME，真实 HOME 中未生成任何 rea 缓存（<code>~/Library/Caches/rea</code>）、更新缓存、智能体配置或技能目录。</td></tr>
+    </table></div>
+    <pre><code># 클론 (확인용, 빌드는 안 함)
+git clone --depth 1 https://github.com/morluto/rea.git ~/Desktop/Dev/OSS/repos/rea
+
+# 작업 폴더 Node (공식 릴리스, SHASUMS256 확인)
+curl -fsSL https://nodejs.org/dist/v24.22.1/node-v24.22.1-darwin-arm64.tar.gz …
+
+# 설치 (설치 스크립트 끔)
+cd ~/Desktop/Dev/OSS/work/rea/cli
+npm install --ignore-scripts --no-audit --no-fund rea-agents@7.0.0 @modelcontextprotocol/sdk
+
+# 모든 rea 명령은 sandbox.sh 안에서: env -i, HOME=work/rea/home, TMPDIR=work/rea/tmp,
+# PATH=work/rea/node/bin:/usr/bin:/bin:/usr/sbin:/sbin, NO_UPDATE_NOTIFIER=1
+# (래퍼 안에서는 바깥 네트워크가 필요 없었어요. 사설 루트 인증서 변수 NODE_EXTRA_CA_CERTS는 나중에 래퍼가 넘기도록 더했어요)
+../sandbox.sh npx rea-agents --version --json
+
+# 분석 대상 빌드 (demo-app)
+npm run build:nomap; npm run build:map; npm run build:hidden
+SPLIT=1 npx vite build --outDir dist-split --sourcemap
+
+# 정적 분석과 뷰
+npx rea-agents analyze-javascript-application …/dist-nomap --json
+npx rea-agents analyze-javascript-application …/dist-nomap --max-semantic-nodes-per-file 300000 …
+npx rea-agents analyze-javascript-application …/dist-map --detail summary --evidence_output …
+npx rea-agents analyze-javascript-application …/dist-split --detail summary --evidence_output …
+npx rea-agents inspect-analysis-view &lt;req.json&gt; --json     # javascript-facts, javascript-routes, fact-groups
+npx rea-agents trace-application-feature &lt;req.json&gt; --evidence-bundle … --json
+npx rea-agents trace-javascript-semantics &lt;req.json&gt; --evidence-bundle … --json
+
+# 배포물 점검
+npx rea-agents audit-release-exposure …/dist-{nomap,map,hidden,split} --json
+npx rea-agents audit-release-exposure …/dist-split --fail_on high --json   # exit 3
+
+# 로컬 페이지 (vite preview 127.0.0.1:5621, headless Chrome CDP 127.0.0.1:5622)
+npx rea-agents list-browser-targets http://127.0.0.1:5622 --json
+npx rea-agents analyze-web-bundle http://127.0.0.1:5622 &lt;targetId&gt; --fetch-source-maps …
+
+# Electron
+npx asar pack src app.asar; npx asar pack src-v2 app-v2.asar
+npx rea-agents analyze-javascript-application …/app.asar --json
+npx rea-agents compare-application-versions compare-req.json --json --no-retain
+
+# MCP (stdio 클라이언트, 계열 축소, HTTP 127.0.0.1:5620)
+node mcp-list.mjs; node mcp-scoped.mjs electron,application,artifact
+npx rea-agents mcp --http --port 5620
+
+# setup 계획만 (가짜 HOME)
+npx rea-agents setup --client claude_code --client cursor --client codex --dry-run --json
+
+# 정리
+kill &lt;preview, Chrome, MCP HTTP PID&gt;; lsof -iTCP:5620-5629 -sTCP:LISTEN</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+
+</article></main>
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>
