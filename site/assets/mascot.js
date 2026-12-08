@@ -5,7 +5,7 @@
  * "?", 누르면 고개를 들고 "?" 말풍선을 띄운다. 마우스가 있는 넓은 화면에서는 마우스의 가로 위치 쪽으로 걸어가고
  * (띠 끝을 넘으면 끝에서 그쪽을 바라본다), 도착해 마우스가 3.5초 멈춰 있으면 다시 책을 읽는다. 검색·필터 동작은 건드리지 않고
  * #q와 #empty를 읽기만 한다. 움직임 줄이기면 책 읽는 한 장, 탭이 안 보이면 멈춘다. 좁은 화면에서는 CSS가 숨긴다.
- * 이름은 부기(Boogi). 짧은 시간에 여러 번 누르면 "흥!" 하고 삐져서 검색창 옆으로 돌아가 숨거나 담요를 뒤집어쓰거나
+ * 이름은 부기(Boogi). 짧은 시간에 여러 번 찌르면 "간지러워!" 하다가 "그만 찔러!" 하고 삐져서 검색창 옆으로 돌아가 숨거나 담요를 뒤집어쓰거나
  * 등을 돌리고 쪼그려 앉는다(아래 기분). 부기 위에서 마우스나 손가락으로 왔다 갔다 쓰다듬으면 풀려서 다시 따라다닌다.
  */
 (() => {
@@ -37,10 +37,15 @@
   const PHEW = [[F.phew[0], 6], [F.phew[1], 8], [F.phew[0], 4]];                  // 오래 걸은 뒤 땀을 닦는다
   const NUDGE = { 8: 3, 9: 3, 20: -3, 21: -3 };                                    // 휘청 칸 0·1은 그림이 3 px 뒤로 그려져 있다
   const FOLLOW_MS = 3500, HOLD = 2000, NEAR = 6, FAR = 48;                         // 3.5초 멈추면 읽기(도착해 2초는 바라본다), 6 px 안쪽이면 도착
-  // 기분: 2초 안에 4번 누르면 삐진다(세 번째에 째려본다). 삐진 자리에서 1.8초 안에 8 px 넘게 오간 방향 바꾸기가 3번이면 풀린다.
+  // 기분: 2초 안에 찌른 횟수로 말이 올라간다. 1번 "?", 2번 "간지러워!"(몸을 꼰다), 3번 "간지럽다니까!"(꼬다가 째려본다),
+  // 4번 "그만 찔러!" 하고 삐진다. 같은 단계의 말은 둘을 번갈아 쓴다. 삐진 자리에서 1.8초 안에 8 px 넘게 오간 방향 바꾸기가 3번이면 풀린다.
   // 3분 동안 아무도 건드리지 않으면 스스로 슬쩍 풀린다. 삐짐은 이 탭의 세션 동안 다른 페이지에서도 이어진다.
   const POKES = 4, POKE_MS = 2000, PET_TURNS = 3, PET_MS = 1800, PET_MIN = 8, SULK_SELF = 180000, EDGE = 26, SPOT = 4;
   const HUFF = [[F.huff[0], 4], [F.huff[1], 4], [F.huff[0], 4], [F.huff[1], 6]];
+  const SQUIRM = [[F.turnL, 2], [F.turnR, 2], [F.turnL, 2], [F.turnR, 2]];                // 간지러워 몸을 좌우로 꼰다
+  const TICKLE = [...SQUIRM, [F.blink, 2], [F.stand, 3]], TICKLE3 = [...SQUIRM, [F.grr, 10], [F.stand, 2]];
+  const LINES = { tickle: ["mascot.tickle", "mascot.tickle2"], tickle3: ["mascot.tickle3"], stop: ["mascot.stop", "mascot.stop2"],
+    sulk: ["mascot.sulk1", "mascot.sulk2"] };
   const HAPPY = [[F.happy[0], 6], [F.happy[1], 4], [F.happy[0], 4], [F.happy[1], 4], [F.happy[2], 8], [F.happy[0], 6]];
   const DOODLE = [0, 1, 0, 1, 0, 1].map((i) => [F.doodle[i], 5]);
   const REST = { hide: [[F.hide, 54]], blanket: [[F.blanket, 30], [F.blanketHeave, 4], [F.blanket, 14], [F.blanketHeave, 4]],
@@ -264,24 +269,27 @@
   }
   const hideX = () => { const s = q.closest(".search") || q; return Math.round(s.getBoundingClientRect().right - stage.getBoundingClientRect().left) - EDGE; };
   const spotX = () => (sulk && sulk.kind === "hide" ? hideX() : SPOT);
-  function poke(fromEx) {                                    // 누를 때마다: "?", 세 번째는 째려보기, 네 번째는 삐짐
+  const said = {};
+  const line = (k) => { const a = LINES[k], i = said[k] = ((said[k] ?? -1) + 1) % a.length; return a[i]; };   // 같은 단계 말을 돌려 쓴다
+  function poke(fromEx) {                                    // 찌를 때마다: "?", 간지러워, 간지럽다니까, 그만 찔러(삐짐)
     const t = now();
     pokes = pokes.filter((v) => t - v < POKE_MS); pokes.push(t);
     if (sulk) return sulkPoke();
     if (pokes.length >= POKES) { pokes = []; return startSulk(); }
-    const grr = pokes.length === POKES - 1;
-    if (fromEx) return exAsk && exAsk(grr);
-    if (still.matches) return stillShow(grr ? F.grr : F.ask[1], 1500, stillPose);
-    if (mode === "ask" && !grr) return;
+    const n = pokes.length, what = n === 1 ? "" : n === POKES - 1 ? "tickle3" : "tickle";
+    if (what) talk(line(what), 1100);
+    if (fromEx) return exAsk && exAsk(what);
+    if (still.matches) return stillShow(what === "tickle3" ? F.grr : what ? F.turnR : F.ask[1], 1500, stillPose);
+    if (mode === "ask" && !what) return;
     const back = () => { mode = ""; settle(want()); };
-    front(grr ? [[F.grr, 12], [F.stand, 2]] : ASK, { mode: "ask", loop: false, then: back });
+    front(what === "tickle3" ? TICKLE3 : what ? TICKLE : ASK, { mode: "ask", loop: false, then: back });
   }
   function startSulk() {
     sulk = { kind: nextKind(), since: Date.now(), last: Date.now(), soft: 0 };
     pet.turns = []; save(); tipNow(); stage.classList.add("fb-sulk");
     me.chase = false;
-    talk("mascot.huff", 1300);
-    if (out) return exAsk && exAsk("huff");                 // 모험 중이면 그 자리에서 흥 하고 걸어서 집으로(roam), 집에 오면 goSpot
+    talk(line("stop"), 1300);
+    if (out) return exAsk && exAsk("huff");                 // 모험 중이면 그 자리에서 "그만 찔러!" 하고 걸어서 집으로(roam), 집에 오면 goSpot
     if (still.matches) return stillShow(F.huff[0], 1300, stillPose);
     front(HUFF, { mode: "huff", loop: false, then: goSpot });
   }
@@ -306,9 +314,9 @@
     const long = Date.now() - sulk.since > 45000, k = sulk.kind;
     play(Math.random() < (long ? 0.5 : 0.25) ? PEEK[k] : REST[k], { loop: false, then: sulkIdle });
   }
-  function sulkPoke() {                                      // 삐진 채 또 누르면: "흥!"이나 "칫!" 하고 움츠린다. 쓰다듬던 것도 처음부터
+  function sulkPoke() {                                      // 삐진 채 또 찌르면: "안 놀아…"나 "…" 하고 움츠린다. 쓰다듬던 것도 처음부터
     sulk.last = Date.now(); sulk.soft = 0; pet.turns = []; save();
-    talk(Math.random() < 0.5 ? "mascot.huff" : "mascot.huff2", 1100);
+    talk(line("sulk"), 1100);
     if (still.matches || mode !== "sin") return;
     if (sulk.kind === "hide") duck = -8;
     play(POKED[sulk.kind], { loop: false, then: () => { duck = 0; place(); sulkIdle(); } });
@@ -891,7 +899,7 @@
       outT = setTimeout(goHome, OUTT);
     });
 
-    /* 모험 중에 누르면: "?", 세 번째는 째려보기, 삐지면 그 자리에서 "흥" 하고 걸어서 집으로(집에 오면 숨을 자리로) */
+    /* 모험 중에 찌르면: "?", 간지러워(몸 꼬기), 간지럽다니까(꼬다가 째려보기), 삐지면 그 자리에서 씩씩대고 걸어서 집으로 */
     exAsk = (what) => {
       if (what === "huff") {
         steps = []; sI = 0; cur = goal = pend = null; recent = [];
@@ -899,7 +907,7 @@
         return;
       }
       if (busy() && !seqE) return;
-      playE([...sec(what ? [[F.grr, 12]] : ASK), [F.stand, 0.1]], blinkLater); goE();
+      playE([...sec(what === "tickle3" ? TICKLE3 : what ? TICKLE : ASK), [F.stand, 0.1]], blinkLater); goE();
     };
     ex.addEventListener("mousedown", (e) => e.preventDefault());
     ex.addEventListener("click", () => poke(true));
