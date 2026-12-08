@@ -97,7 +97,7 @@ def article(p):
 
 
 out += ["## Articles", "",
-        "Each article is the Markdown copy of a blog post (read these). The human pages embed their images and can be 1-2 MB, so link them for people rather than reading them.", ""]
+        "Each article is the Markdown copy of a blog post (read these). The human pages are HTML with their images as separate files under site/img/; link them for people rather than reading them.", ""]
 out += [article(p) for p in srcs]
 out += ["", "## Optional", "", f"- [Schema]({rel(W/'_schema.md')}): layout and writing rules for agents that write to the wiki",
         f"- [Full text]({BASE}llms-full.txt): SKILL, index, cautions and every node in one file (articles are linked above)", ""]

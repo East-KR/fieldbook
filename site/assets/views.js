@@ -55,11 +55,12 @@
 
   // 요약 사진 채우기
   const figs = [...det.querySelectorAll("figure")].filter((f) => f.querySelector("img"));
-  sum.querySelectorAll("figure[data-fb-shot]").forEach((f) => {
+  // 그림은 site/img/의 파일이다. 첫 사진은 첫 화면 근처라 바로 받고, 나머지는 다가갈 때 받는다(width/height는 원본 그대로 복제).
+  sum.querySelectorAll("figure[data-fb-shot]").forEach((f, i) => {
     const src = figs[Number(f.dataset.fbShot) - 1];
     if (!src) { f.remove(); return; }
     const img = src.querySelector("img").cloneNode(true);
-    img.loading = "lazy";
+    if (i === 0) img.removeAttribute("loading"); else img.loading = "lazy";
     f.insertBefore(img, f.firstChild);
     f.classList.add("ready");
   });

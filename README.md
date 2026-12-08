@@ -50,13 +50,14 @@ functions/api/     주제 요청 받기(/api/request): Turnstile 확인 뒤 Clou
 migrations/        D1 표 구조(0001_views.sql)
 wrangler.toml      Cloudflare Pages 설정(KV·D1 바인딩). 비밀값은 대시보드에만
 site/connect.html  MCP 연결 안내 페이지, site/assets/request.js는 메뉴·주제 요청 팝업
-_headers           Cloudflare Pages 응답 헤더(.md는 text/markdown)
+_headers           Cloudflare Pages 응답 헤더(.md는 text/markdown, site/img/는 1년 immutable 캐시)
 plugins/fieldbook  Claude Code 플러그인: 스킬(skills/fieldbook) + MCP(.mcp.json)
 mcp/               Fieldbook 전용 MCP 서버 코어(의존성 없는 JS, Pages Function·Workers·Vercel·stdio 어댑터). 인덱스는 tools/build_mcp_index.py
 .claude-plugin/    플러그인 마켓 정보
 llms.txt           LLM 입구. 위키의 노드와 글 목록 (tools/build_llms.py가 생성)
 llms-full.txt      위키 전체를 한 파일로 (생성)
 site/              사람용 글. index.html이 목록(검색, 태그 필터)
+site/img/<글>/      글 그림과 목록 썸네일 파일. 이름은 내용 해시(<해시 16자>.webp|png|jpg|svg, 썸네일은 t1-<해시>.webp)
 wiki/              LLM용 위키
   SKILL.md         위키를 읽는 법. 에이전트는 여기서 시작
   _index.md        Where to start 지도와 노드 목록
@@ -87,11 +88,11 @@ python3 tools/wiki.py check                      # 형식 검사
 
 ## 글 하나를 더할 때
 
-1. 분석하고 `site/<YYYY-MM-DD>-<이름>.html`에 글을 써요 (`tools/template.html`, 캡처는 `tools/capture.py`, 이미지 넣기는 `tools/embed.py`).
+1. 분석하고 `site/<YYYY-MM-DD>-<이름>.html`에 글을 써요 (`tools/template.html`, 캡처는 `tools/capture.py`, 그림 넣기는 `tools/embed.py`: 그림을 HTML 안에 넣지 않고 `site/img/<글>/`에 WebP 등 파일로 빼서 경로로 걸어요).
    - 제목 아래 부제(`p.sub`)와 요약 맨 위 한 줄(`p.fs-one`, `summaries/<글>.json`의 `oneliner`)에는 그 도구(또는 글의 주제)가 무엇이고 무엇을 하는지만 1~2문장으로 적어요. 버전·커밋·스타 수·라이선스·실행 환경·테스트 개수·검증 항목 나열은 byline과 본문에 두고요. `tools/summary.py`의 `check`·`render`가 어긋난 곳을 `?`로 알려 줘요.
 2. `uv run --with markdownify python -I tools/html2md.py site/<글>.html` 로 `wiki/sources/`에 원문을 만들어요.
 3. 원문에서 위키 노드를 뽑고(`wiki/_schema.md` 규칙), 정리 담당이 공유 노드·`_index.md`·`cautions.md`를 갱신해요.
-4. `python3 -I tools/build_index.py` (사이트 목록), `python3 -I tools/build_llms.py` (llms.txt), `python3 tools/wiki.py check`.
+4. `python3 -I tools/build_index.py` (사이트 목록과 썸네일, 끝에 그림 검사 `tools/check_images.py`), `python3 -I tools/build_llms.py` (llms.txt), `python3 tools/wiki.py check`.
 
 ## 버전 관리
 

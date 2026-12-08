@@ -86,19 +86,27 @@ def r_shots(items, title=None):
 
 
 def figure_ratios(page: str) -> dict:
-    """전체 글의 그림(PNG data URI) 크기를 읽는다. PNG가 아니면 건너뛴다."""
+    """전체 글 N번째 그림(1부터)의 (가로, 세로). <img>의 width/height를 읽는다(tools/embed.py가 넣는다).
+    width/height가 없는 옛 글은 PNG data URI의 머리에서 읽고, 그것도 아니면 건너뛴다."""
     import base64
     import struct
     body = page.split('<div class="fb-detail">', 1)[-1]
     out = {}
-    for i, m in enumerate(re.finditer(r'<figure[^>]*>\s*<img[^>]*?src="data:image/png;base64,([A-Za-z0-9+/]{44})', body), 1):
-        try:
-            raw = base64.b64decode(m.group(1))
-            w, hgt = struct.unpack(">II", raw[16:24])
-            if w and hgt:
-                out[i] = (w, hgt)
-        except Exception:
-            pass
+    for i, m in enumerate(re.finditer(r"""<figure[^>]*>\s*(<img\b(?:[^>"']|"[^"]*"|'[^']*')*>)""", body), 1):
+        tag = m.group(1)
+        w, hgt = re.search(r'\swidth="(\d+)"', tag), re.search(r'\sheight="(\d+)"', tag)
+        if w and hgt and int(w.group(1)) and int(hgt.group(1)):
+            out[i] = (int(w.group(1)), int(hgt.group(1)))
+            continue
+        d = re.search(r'src="data:image/png;base64,([A-Za-z0-9+/]{44})', tag)
+        if d:
+            try:
+                raw = base64.b64decode(d.group(1))
+                w2, h2 = struct.unpack(">II", raw[16:24])
+                if w2 and h2:
+                    out[i] = (w2, h2)
+            except Exception:
+                pass
     return out
 
 

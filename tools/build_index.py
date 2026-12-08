@@ -2,11 +2,20 @@
 
 python3 -I tools/build_index.py [site_dir]
 Reads each <YYYY-MM-DD>-<name>.html post (template structure), takes title, subtitle, tags, reading time,
-repo, body text (for full-text search) and the first image as a thumbnail (resized with macOS sips),
-and writes a light, PC-width list page with search and tag filters. Run it after every new or changed post.
+repo, body text (for full-text search) and the first image as a thumbnail, and writes a light, PC-width list page
+with search and tag filters. Run it after every new or changed post.
 Each card's meta line ends with an empty view-count slot (.fb-vc[data-v]) that assets/counter.js fills after load.
+
+Thumbnails (2026-12-08) are files, not data: URIs: site/img/<post>/t1-<hash of the source image>.webp, only the part the
+16:9 card shows (object-fit:cover, top/center), 800px wide (about 2x the card), lossy WebP (tools/fbimg.py make_thumb).
+An existing thumbnail file is reused; a missing one needs Pillow (re-run through uv automatically). Old t*- files that
+no card uses any more are deleted. The first three cards load eagerly, the rest lazily, all with width/height.
+At the end it runs tools/check_images.py (fails on a data: image over 10KB in site/, a missing image file, and so on).
 """
-import base64, html, json, pathlib, re, subprocess, sys, tempfile
+import html, json, pathlib, re, subprocess, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import fbimg  # noqa: E402
 
 DIR = pathlib.Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent / "site"
 
@@ -16,18 +25,20 @@ def text(fragment):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", fragment))).strip()
 
 
-def thumb(src):
-    m = re.match(r"data:image/(\w+);base64,(.*)", src, re.S)
-    if not m:
+def thumb(post, src):
+    """첫 그림(img/<글>/<해시>.<확장자>)으로 만든 카드 썸네일의 site/ 기준 경로. SVG나 없는 그림이면 None."""
+    f = DIR / src
+    if not src.startswith("img/") or not f.is_file():
         return None
-    with tempfile.TemporaryDirectory() as d:
-        raw = pathlib.Path(d, "in." + m.group(1))
-        out = pathlib.Path(d, "out.jpg")
-        raw.write_bytes(base64.b64decode(m.group(2)))
-        r = subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "72", "--resampleWidth", "760", str(raw), "--out", str(out)], capture_output=True)
-        if r.returncode != 0 or not out.exists():
+    b = f.read_bytes()
+    if fbimg.kind_of(b) in ("svg", "bin"):
+        return None  # 예전에도 SVG 첫 그림은 썸네일 없이 글자 표지를 썼다
+    out = DIR / "img" / post / fbimg.thumb_name(b)
+    if not out.exists():
+        fbimg.ensure_deps(sys.argv[1:])
+        if not fbimg.make_thumb(f, out):
             return None
-        return "data:image/jpeg;base64," + base64.b64encode(out.read_bytes()).decode()
+    return out.relative_to(DIR).as_posix()
 
 
 posts = []
@@ -42,7 +53,7 @@ for f in sorted(DIR.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*.html")):
     repo = re.search(r"github\.com/([\w.-]+/[\w.-]+)", a)
     body = re.sub(r"<(pre|details|figure|nav)[^>]*>.*?</\1>", " ", a, flags=re.S)
     body = re.sub(r'<div class="(tags|byline)">.*?</div>', " ", body, flags=re.S)
-    img = re.search(r'<img[^>]+src="(data:image/[^"]+)"', a)
+    img = re.search(r'<img\b[^>]*?\ssrc="((?:img/|data:image/)[^"]+)"', a)
     posts.append({
         "file": f.name,
         "date": date,
@@ -54,7 +65,7 @@ for f in sorted(DIR.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*.html")):
         "repo": repo.group(1) if repo else "",
         "short": (repo.group(1).split("/")[1] if repo else f.stem[11:]),
         "body": text(body)[:20000],
-        "thumb": thumb(img.group(1)) if img else None,
+        "thumb": thumb(f.stem, img.group(1)) if img else None,
     })
 CATS = json.loads((pathlib.Path(__file__).resolve().parent / "categories.json").read_text(encoding="utf-8"))
 for p in posts:
@@ -286,10 +297,10 @@ function render(){
   const list=P.filter(p=>(!cat||p.cats.includes(cat))&&(!tag||p.tags.includes(tag))&&words.every(w=>p.hay.includes(w)));
   const on=!!(cat||tag||words.length);$("tools").hidden=!on;$("count").innerHTML=on?`<b>${list.length}</b>편 / ${P.length}편`:"";
   if(q.trim().toLowerCase()==="east") $("count").append(" · East");
-  $("grid").innerHTML=list.map(p=>{
+  $("grid").innerHTML=list.map((p,i)=>{
     const bodyOnly=words.length&&!words.every(w=>p.head.includes(w));
     const sn=bodyOnly?snippet(p.body,words):"";
-    const th=p.thumb?`<img src="${p.thumb}" alt="" loading="lazy">`:`<div class="cover"><b>${esc(p.short)}</b><small>${esc(p.repo)}</small></div>`;
+    const th=p.thumb?`<img src="${esc(p.thumb)}" alt="" width="800" height="450"${i<3?"":' loading="lazy"'} decoding="async">`:`<div class="cover"><b>${esc(p.short)}</b><small>${esc(p.repo)}</small></div>`;
     return `<article class="card"><div class="thumb">${th}</div>
 <div class="ctags">${p.tags.map(t=>`<button type="button" class="ctag" data-t="${esc(t)}">${hl(t,words)}</button>`).join("")}</div>
 <h2><a href="${esc(p.file)}">${hl(p.title,words)}</a></h2>
@@ -320,9 +331,18 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fade();sh
 out = DIR / "index.html"
 out.write_text(PAGE.replace("__DATA__", data).replace("__CATS__", cats_json), encoding="utf-8")
 print(f"wrote {out} ({len(posts)} posts, {out.stat().st_size/1024:.0f} KB)")
+# 어느 카드도 쓰지 않는 옛 썸네일(t*- 파일)을 지운다
+keep = {p["thumb"] for p in posts if p["thumb"]}
+for t in (DIR / "img").glob("*/t[0-9]*-*.webp"):
+    if t.relative_to(DIR).as_posix() not in keep:
+        t.unlink()
+        print(f"removed old thumbnail {t.relative_to(DIR)}")
 if uncat:
     print("WARNING posts with no category (add their tags to tools/categories.json):", ", ".join(uncat))
 if unmapped:
     print("note: tags not in any category (fine, they stay as card tags):", ", ".join(unmapped))
 for p in posts:
     print(f"  {p['file']}: {p['min']}분, tags={p['tags']}, thumb={'yes' if p['thumb'] else 'no'}, body={len(p['body'])}자")
+sys.stdout.flush()
+check = subprocess.run([sys.executable, "-I", str(pathlib.Path(__file__).resolve().parent / "check_images.py"), str(DIR)])
+sys.exit(check.returncode)
