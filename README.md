@@ -46,7 +46,9 @@ LICENSE            CC BY 4.0
 index.html         사이트 시작 페이지 (site/로 이동). 사이트는 Cloudflare Pages(https://fieldbook-wiki.pages.dev/)가 이 저장소를 그대로 배포해요
 functions/mcp.js   Cloudflare Pages Function: 같은 사이트의 /mcp에서 MCP 서버를 돌려요(mcp/core.js 사용)
 functions/api/     주제 요청 받기(/api/request): Turnstile 확인 뒤 Cloudflare KV에 저장
-wrangler.toml      Cloudflare Pages 설정(KV 바인딩). 비밀값은 대시보드에만
+                   글 조회수·방문자수(/api/views): Cloudflare D1 fieldbook-views, 쿠키·IP 저장 없음, site/assets/counter.js가 부름
+migrations/        D1 표 구조(0001_views.sql)
+wrangler.toml      Cloudflare Pages 설정(KV·D1 바인딩). 비밀값은 대시보드에만
 site/connect.html  MCP 연결 안내 페이지, site/assets/request.js는 메뉴·주제 요청 팝업
 _headers           Cloudflare Pages 응답 헤더(.md는 text/markdown)
 plugins/fieldbook  Claude Code 플러그인: 스킬(skills/fieldbook) + MCP(.mcp.json)

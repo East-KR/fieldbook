@@ -4,6 +4,7 @@ python3 -I tools/build_index.py [site_dir]
 Reads each <YYYY-MM-DD>-<name>.html post (template structure), takes title, subtitle, tags, reading time,
 repo, body text (for full-text search) and the first image as a thumbnail (resized with macOS sips),
 and writes a light, PC-width list page with search and tag filters. Run it after every new or changed post.
+Each card's meta line ends with an empty view-count slot (.fb-vc[data-v]) that assets/counter.js fills after load.
 """
 import base64, html, json, pathlib, re, subprocess, sys, tempfile
 
@@ -188,7 +189,8 @@ h1{font-size:30px;line-height:1.2;letter-spacing:-.025em;font-weight:800;margin:
 .snip{margin:0 0 10px;font-size:14px;line-height:1.65;color:var(--sub);background:var(--code);border-radius:8px;padding:9px 12px}
 .snip b{font-weight:600;color:var(--mute);margin-right:6px}
 mark{background:#ffdfe6;color:inherit;border-radius:3px;padding:0 2px}
-.by{margin:auto 0 0;font-size:13.5px;color:var(--mute)}
+.by{margin:auto 0 0;font-size:13.5px;color:var(--mute);display:flex;align-items:flex-start;gap:12px}
+.by>span:first-child{flex:1 1 auto}
 .empty{padding:90px 0 120px;text-align:center;color:var(--sub)}
 .empty button{font:inherit;font-weight:600;margin-top:14px;padding:9px 18px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}
 /* 검색줄 오른쪽의 작은 탐험가(assets/mascot.js, 그림은 pixelcore로 만든 assets/mascot.png): 자리는 처음부터 잡혀 있고,
@@ -240,6 +242,7 @@ mark{background:#ffdfe6;color:inherit;border-radius:3px;padding:0 2px}
 <script src="assets/ask.js" defer></script>
 <script src="assets/finder.js" defer></script>
 <script src="assets/mascot.js" defer></script>
+<script src="assets/counter.js" defer></script>
 <script id="posts" type="application/json">__DATA__</script>
 <script id="cats" type="application/json">__CATS__</script>
 <script>
@@ -291,8 +294,9 @@ function render(){
 <div class="ctags">${p.tags.map(t=>`<button type="button" class="ctag" data-t="${esc(t)}">${hl(t,words)}</button>`).join("")}</div>
 <h2><a href="${esc(p.file)}">${hl(p.title,words)}</a></h2>
 <p class="s">${hl(p.sub,words)}</p>${sn?`<p class="snip"><b>본문</b>${hl(sn,words)}</p>`:""}
-<p class="by">${p.repo?esc(p.repo)+" · ":""}읽는 데 ${p.min}분</p></article>`;
+<p class="by"><span>${p.repo?esc(p.repo)+" · ":""}읽는 데 ${p.min}분</span><span class="fb-vc" data-v="${esc(p.file.replace(/\.html$/,""))}"></span></p></article>`;
   }).join("");
+  if(window.fbCount)fbCount();
   $("empty").hidden=list.length>0;
   $("clear").hidden=!q;
   chips();sync();

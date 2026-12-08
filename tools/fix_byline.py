@@ -1,9 +1,14 @@
-"""Normalize the byline of Fieldbook posts: no publish date, and the order "link · 읽는 데 N분 · version · LLM links".
+"""Normalize the byline of Fieldbook posts: no publish date, and the order "link · 읽는 데 N분 · 조회 N · version · LLM links".
 
 python3 -I tools/fix_byline.py [site/<post>.html ...]   (default: every dated post in site/)
 
 Owner preference (2026-12-04): the creation date is not shown on the human site. The date stays in the file name
 and in the wiki metadata (as-of), where LLMs need it. Idempotent: running it twice changes nothing.
+
+View count (2026-12-08): right after "읽는 데 N분" it keeps an empty slot <span class="fb-vc" data-fb-views="<post>">
+and adds <script src="assets/counter.js" defer> before </body>. counter.js (server: functions/api/views.js, D1) counts
+the view and fills the slot after the page loads. The slot has a fixed width from the start (site.css), so the number
+arriving later does not push the byline. html2md ignores the empty slot, so wiki sources do not change.
 """
 import pathlib, re, sys
 
@@ -11,23 +16,34 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATE = re.compile(r"\s*<span>\d{4}년 \d{1,2}월 \d{1,2}일</span>")
 READ = re.compile(r"\s*<span>읽는 데 \d+분</span>")
 FIRST_LINK = re.compile(r'(\s*<a (?![^>]*class="llm")[^>]*>.*?</a>)', re.S)
+SLOT = re.compile(r'\s*<span class="fb-vc"[^>]*></span>')
+SCRIPT = '<script src="assets/counter.js" defer></script>'
 
 
-def fix(html):
+def fix(html, slug=None):
     m = re.search(r'(<div class="byline">)(.*?)(</div>)', html, re.S)
     if not m:
         return html
-    body = DATE.sub("", m.group(2))
+    body = SLOT.sub("", DATE.sub("", m.group(2)))
+    slot = f'<span class="fb-vc" data-fb-views="{slug}"></span>' if slug else ""
     r = READ.search(body)
     if r:
         read = r.group(0)
+        if slot:
+            read += read[:len(read) - len(read.lstrip())] + slot
         rest = body[:r.start()] + body[r.end():]
         link = FIRST_LINK.search(rest)
         if link:
             body = rest[:link.end()] + read + rest[link.end():]
         else:
             body = read + rest
-    return html[:m.start(2)] + body + html[m.end(2):]
+    elif slot:
+        body = body.rstrip() + "\n    " + slot + "\n  "
+    html = html[:m.start(2)] + body + html[m.end(2):]
+    if slug and SCRIPT not in html and "</body>" in html:
+        i = html.rindex("</body>")
+        html = html[:i] + SCRIPT + "\n" + html[i:]
+    return html
 
 
 def main():
@@ -35,7 +51,7 @@ def main():
     changed = 0
     for f in files:
         s = f.read_text(encoding="utf-8")
-        t = fix(s)
+        t = fix(s, f.stem)
         if t != s:
             f.write_text(t, encoding="utf-8")
             changed += 1
