@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-threert">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-06-threert">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-threert">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-threert">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-threert">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-threert">
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>ThreeRT: Three.js Without the Browser, and 60fps Path Tracing</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-06-threert.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-06-threert.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-06-threert.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-06-threert.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">FE</span><span class="tag">WebGPU</span><span class="tag">Three.js</span><span class="tag">Rust</span><span class="tag">Desktop</span></div>
+  <h1>ThreeRT: Three.js Without the Browser, and 60fps Path Tracing</h1>
+  <p class="sub">Meshy's open-source native 3D runtime that runs Three.js-style code directly on the GPU with no browser.</p>
+  <div class="byline">
+    <a href="https://github.com/meshy-dev/ThreeRT">github.com/meshy-dev/ThreeRT</a>
+    <span>22 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-06-threert"></span>
+    <span>v0.1.1 (commit bc7f815 · 2026-12-06)</span>
+    <a class="llm" href="/wiki/sources/2026-12-06-threert.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/threert.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>11 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>22 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">ThreeRT puts a real-time path tracer, a tiny native WebGPU runtime, and a browser WASM path tracer together on top of Rust and wgpu. You pick the renderer based on how much of your Three.js project you want to keep.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">Pick by purpose</span><p>It shines when you need 60 fps dynamic GI, glass refraction, many emissive lights, an AI agent 3D render loop, or a 2.99 MiB native Three.js replacement for Electron (445 MB) on macOS and Linux. If you need lightweight web 3D, low-end mobile support, native Windows, or the existing GLSL ecosystem, standard browser Three.js is still the right choice.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">Three paths ThreeRT uses to run Three.js</p>
+<ol class="fs-flow stack"><li><b>--renderer path (native path tracer)</b><span>Rust + wgpu 30 + QuickJS + Rapier (29.97 MiB). Traces in real time at 60 fps using Metal/Vulkan HW ray queries, ReSTIR DI/GI, and MetalFX.</span></li><li><b>--renderer webgpu (tiny native Three.js)</b><span>JavaScriptCore + native navigator.gpu (wgpu 25). Links 0 path-tracer crates and runs unmodified Three.js r187 + TSL in 2.99 MiB.</span></li><li><b>renderer/web (browser WASM + WebGPU)</b><span>Compiles the engine core to wasm32 (2.08 MiB brotli) + SW-BVH to run at 60 fps in the browser (commit bc7f815 needs a 1-line Tint patch).</span></li><li><b>PS3 experimental path (PocketJS)</b><span>Draws a Three.js scene graph at 1080p 16–30 fps using QuickJS + RSX C shaders (built from a separate repo).</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">A one-way native runtime with the browser stripped out</p>
+<p><code>meshy-dev/ThreeRT</code> (v0.1.1, MIT, ★ 812) was spun out of a serverless 3D runtime for AI agents. At build time it splits <code>path</code> and <code>webgpu</code>, enforcing one-way dependencies: <code>threert-path → threert-runtime ← threert-webgpu</code>.</p>
+<p>A CI gate (<code>check-webgpu-gate.ts</code>) blocks 17 crates—including <code>threert-render</code>, <code>rapier3d</code>, <code>rquickjs</code>, <code>oidn</code>, <code>dlss</code>, and <code>wesl</code>—from entering the <code>webgpu</code> graph. On my M4 Pro, it passed with 0 forbidden crates out of 89 and a stripped binary of <code>2.99 MiB</code> (under the 4.50 MiB budget).</p>
+<div class="fs-shots"><figure data-fb-shot="1" style="--ar:1980/675"><figcaption>Side-by-side capture of my custom studio-glass scene on Three.js WebGL2, WebGPU (SSGI+SSR+TRAA), and ThreeRT MetalFX (my own run).</figcaption></figure><figure data-fb-shot="2" style="--ar:1920/986"><figcaption>Overall architecture showing path, renderer/web, and webgpu branching over the shared runtime (my own diagram).</figcaption></figure></div>
+<p>The macOS and iOS consumer apps are closed-source freeware, but the engine, runtime, packages, and build tools are all MIT open source.</p>
+<p class="fs-h" role="heading" aria-level="2">Inside 60 fps path tracing — HWRT, WESL, ReSTIR DI/GI, and Radiance Cache</p>
+<p><code>renderer/</code> conditionally compiles Metal/Vulkan hardware ray queries (<code>trace_hw.wgsl</code> + an incremental-TLAS patched <code>wgpu-core</code>) and a 16-bin SAH SW-BVH (<code>bvh.rs</code>, max depth 48) via 13 <code>@if</code> flags in <code>wesl 0.6</code>. It supports multi-scattering GGX BSDF, clearcoat, multi-boundary glass chains, and WGSL <code>MaterialFunction</code> / <code>PostFunction</code> hooks.</p>
+<p>To hit 60 fps live, it traces just 1 spp and stays inside the 16.67 ms budget using a Light Tree (8 RIS candidates), 2-Pass ReSTIR DI/GI, a subgroup-accelerated Radiance Cache, and a dynamic resolution governor (0.50–1.00).</p>
+<div class="fs-shots"><figure data-fb-shot="3" style="--ar:1920/807"><figcaption>Frame pipeline from QuickJS update through ray tracing, ReSTIR/RC, reconstruction, UE5 post-processing, and dynamic resolution feedback (my own diagram).</figcaption></figure><figure data-fb-shot="4" style="--ar:1860/807"><figcaption>Actual M4 Pro local build log (path 50.37s, webgpu 41.50s), gate pass, and cargo test (308/322, 3 failures) (my own run).</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>111.1<em>M/s</em></strong><p>M4 Pro HWRT peak throughput (256 spp)</p></div><div class="fs-num"><strong>14.08<em>ms</em></strong><p>studio-glass live 60fps (MetalFX, ΔE 3.06)</p></div><div class="fs-num"><strong>2.99<em>MiB</em></strong><p>Native WebGPU binary (68.55 MiB RSS)</p></div><div class="fs-num"><strong>2.08<em>MiB</em></strong><p>Browser WASM transfer size (brotli)</p></div></div>
+<p>In <code>cargo test --release</code>, 308 of 322 tests passed, but 3 <code>inplace_tests</code> failed with 0.22–0.62 step discrepancies even when rerun serially.</p>
+<p class="fs-h" role="heading" aria-level="2">Offline SPP convergence and head-to-head scenes against standard Three.js r187</p>
+<p>Offline <code>cornell-box</code> (1280×720, denoiser OFF) scaled from 1→4→16→64→256 spp in 33.5→54.3→143.5→552.1→2,185 ms (107.95M/s), with ΔE76 converging 10.14→5.58→2.79→1.27. Live 60 fps (64 frames) hit ΔE 1.05 at 15.89 ms.</p>
+<p>Running the same 5 scenes against Three.js r187 WebGL2 and WebGPU (SSGI+SSR+TRAA) in Playwright Chromium, ThreeRT cut ΔE76 by 2.2–6.2× across every scene. In <code>sun-room</code>, sky light leaked through walls in default Three.js WebGPU for ΔE 53.75 (20.68 with a probe), while ThreeRT hit 3.98.</p>
+<div class="fs-shots"><figure data-fb-shot="5" style="--ar:1980/561"><figcaption>Offline convergence of Cornell Box from 1 to 256 spp. BLAS/TLAS took 5.6 ms, peaking at 107.95M samples/s (my own capture).</figcaption></figure><figure data-fb-shot="6" style="--ar:1980/1110"><figcaption>Comparison of sun-room indoor GI and neon-reflections emissive reflections. Sky bleed and area-light shadow differences stand out (my own capture).</figcaption></figure></div>
+<p>On the other hand, on small scenes Three.js WebGL2 runs in 2.95–9.41 ms—2–5× lighter than ThreeRT's 15.4–15.9 ms baseline cost.</p>
+<p class="fs-h" role="heading" aria-level="2">Measuring 5 reconstruction modes, orbit rotation, and a 96-light stress test</p>
+<p>On M4 Pro (macOS 27.2.1) at fixed 0.67 scale, all 5 modes—<code>off</code>, <code>fsr</code>, <code>metalfx</code>, <code>builtin</code>, and <code>metalfx-denoised</code>—ran without fallback. <code>metalfx</code> was 1.2–1.5 ms faster than default <code>builtin</code> (<code>studio-glass</code> 14.08 vs 15.61 ms) while posting the highest SSIM (0.7394), and <code>metalfx-denoised</code> had the best single-frame quality (f1 ΔE 3.71).</p>
+<p>During a 30-frame orbit rotation it held 15.80 ms (60 fps), though non-linear refraction inside the glass sphere briefly showed reprojection noise. Meanwhile, <code>lamp-rooms</code> with 96 lights ran in 16.65 ms via Light Tree + ReSTIR.</p>
+<div class="fs-shots"><figure data-fb-shot="7" style="--ar:1980/591"><figcaption>Comparison of all 5 reconstruction modes at fixed 0.67 scale. metalfx was the most efficient on Apple Silicon (my own capture).</figcaption></figure><figure data-fb-shot="8" style="--ar:1920/794"><figcaption>Glass-sphere noise mid-orbit (left, 15.80 ms) and 96-light lamp-rooms (right, 16.65 ms) (my own capture).</figcaption></figure></div>
+<p>Multi-light and indoor GI are dominant, but reprojection noise inside curved refractive glass during fast pans is a clear limit of real-time path tracing.</p>
+<p class="fs-h" role="heading" aria-level="2">Two WebGPU tracks — patching a Chromium Tint bug and a 2.99 MiB native app</p>
+<p>Running the <code>renderer/web</code> WASM build (52.93s, 2.08 MiB brotli) in Chromium WebGPU gave a black screen on unmodified commit <code>bc7f815</code> because a redundant early return at <code>post_optics.wgsl:47</code> failed Tint's <code>workgroupBarrier()</code> uniformity check. Deleting that 1 line yielded 0 warnings and 60 fps SW-BVH path tracing in Chromium (13.8 ms GPU, 0.60 scale).</p>
+<p>Native <code>--renderer webgpu</code> (<code>threert-webgpu-sample</code>, 2.99 MiB) rendered 4 frames of standard Three.js r187 + TSL at 1280×720 with a 130 ms cold start (88.9 ms render) and 68.55 MiB peak RSS.</p>
+<div class="fs-shots"><figure data-fb-shot="9" style="--ar:1920/795"><figcaption>WASM path tracer running at 60 fps in Chromium after the 1-line patch (left) and the 2.99 MiB native WebGPU sample (right) (my own capture).</figcaption></figure><figure data-fb-shot="10" style="--ar:1920/749"><figcaption>Summary charts for 5-scene ΔE76, reconstruction GPU breakdown, and Cornell Box convergence (my own chart).</figcaption></figure></div>
+<p>Choosing among standard Three.js, three-gpu-pathtracer, ThreeRT webgpu, and ThreeRT path comes down to target OS and whether you need physical GI.</p>
+<p class="fs-h" role="heading" aria-level="2">Summary of local Apple M4 Pro build and benchmarks</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">What I liked</b><ul><li>Physical GI, glass, and 96 lights: cut ΔE76 error 2.2–6.2× vs. Three.js WebGPU with zero shadow-map or probe tuning.</li><li>M4 Pro 60 fps + MetalFX: HWRT peaked at 111.1M/s; <code>metalfx</code> beat <code>builtin</code> by 1.53 ms with the top SSIM (0.7394).</li><li>2.99 MiB native WebGPU: passed the 0-forbidden-crates gate and runs Three.js + TSL with 130 ms cold start and 68.55 MiB RSS.</li><li>Agent-friendly CLI and WASM: full <code>render</code>, <code>stats</code>, <code>compare</code>, and <code>live</code> CLI; browser WASM (2.08 MiB brotli) hits 60 fps after a 1-line patch.</li></ul></div><div class="no"><b class="fs-name">What I didn't like</b><ul><li>Upstream browser WASM bug: unmodified commit <code>bc7f815</code> fails to compile in Chromium Tint due to <code>post_optics.wgsl:47</code>.</li><li>3 Rust release test failures: 3 <code>inplace_tests</code> fail with 0.22–0.62 step error even under serial execution.</li><li>14–16 ms floor and curved-glass noise: thin headroom on small scenes, and visible reprojection noise inside glass spheres during fast orbits.</li><li>Platform and ecosystem limits: <code>--renderer webgpu</code> has no Windows support, and existing GLSL <code>ShaderMaterial</code> / <code>onBeforeCompile</code> code can't port directly.</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>When an AI agent builds 3D scenes and self-verifies via physical snapshots and ΔE</b><p>I verified a headless 256 spp verification loop in 2–7 seconds using <code>@threert/scene</code> + the QuickJS CLI (<code>render</code>, <code>compare</code>, <code>live</code>) with no browser.</p></li><li><span class="st tried">What I tried</span><b>Building tiny native Three.js apps on macOS/Linux without Electron</b><p>I verified a 2.99 MiB binary, 68.55 MiB RSS, and 130 ms cold start with <code>--renderer webgpu</code> (no Windows support).</p></li><li><span class="st idea">Ideas</span><b>When you need indoor daylight, glass refraction, many emissives, or destructible physics</b><p><code>LiveCore</code> (C ABI + SwiftUI template) gives you 60 fps real-time GI and 96 lights without shadow-map tuning.</p></li><li><span class="st partly">What I partly tried</span><b>Standard web 3D, low-end mobile, or existing GLSL/R3F projects</b><p>Given the baseline cost and API differences, standard browser Three.js or <code>three-gpu-pathtracer</code> for static convergence makes much more sense.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv mid">Medium</span><span>The unmodified <code>renderer/web</code> (WASM+WebGPU) build at commit <code>bc7f815</code> hits a black screen because a redundant early return at <code>post_optics.wgsl:47</code> fails Chromium Dawn/Tint uniformity analysis. A 1-line removal patch is required.</span></li><li><span class="lv low">Low</span><span>The engine source is MIT, but the macOS and iOS consumer clients at <code>threert.dev/download</code> are closed-source freeware, and demo assets from <code>bun scripts/setup.ts</code> carry separate licenses such as CC BY 4.0 and ODbL.</span></li><li><span class="lv low">Low</span><span><code>rust-toolchain.toml</code> pins Rust <code>1.100.0</code>, so an isolated install is recommended, and <code>--renderer webgpu</code> supports macOS and Linux only (no Windows).</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>MIT license (engine and packages). With Node 24, Bun, and Rust 1.100.0 you can build and benchmark directly on Apple Silicon (Metal) or a Vulkan RT GPU.</p>
+<div class="fs-start"><pre><code>git clone https://github.com/meshy-dev/ThreeRT.git &amp;&amp; cd ThreeRT
+npm install &amp;&amp; node tools/build-scenes.ts
+node tools/build.ts --renderer path
+./renderer/target/release/threert-render render out/bundles/cornell-box.js -o cornell.png --spp 32
+node tools/build.ts --renderer webgpu &amp;&amp; node tools/check-webgpu-gate.ts --render</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li><code>meshy-dev/ThreeRT</code> (MIT) isn't just another browser path-tracer plugin—it strips the browser out from under Three.js and bundles a <strong>native real-time path tracer (<code>--renderer path</code>)</strong>, a <strong>tiny native WebGPU runtime (<code>--renderer webgpu</code>)</strong>, and a <strong>browser WASM path tracer (<code>renderer/web</code>)</strong> into one 3D runtime on Rust + <code>wgpu</code>.</li>
+      <li>Building and measuring 6 scenes on an Apple M4 Pro (24GB, macOS 27.2.1), the <code>path</code> renderer used Metal hardware ray queries (<code>hwrt: true</code>) to hit <strong>up to 111.1M samples/s</strong> offline and <strong>14.8–16.7 ms (60 fps)</strong> live while cutting ΔE76 error <strong>2–6×</strong> versus standard Three.js WebGPU (SSGI+SSR+TRAA), and the native <code>webgpu</code> binary rendered standard Three.js r187 + TSL in 130 ms at <strong>2.99 MiB and 68.55 MiB RSS</strong>.</li>
+      <li>On the downside, even tiny scenes carry a 14–16 ms floor, fast camera orbits reveal reprojection noise inside curved glass, and at commit <code>bc7f815</code> the browser WASM build still has a Chromium Dawn/Tint <code>workgroupBarrier</code> uniformity bug (<code>post_optics.wgsl:47</code>, verified fixed to 60 fps with a 1-line patch) alongside 3 failing Rust <code>inplace_tests</code>—so adoption needs a clear target and use case.</li>
+    </ul>
+  </div>
+
+  <p>Anyone trying to make Three.js look truly convincing on the web hits the same wall. To get physically refracted stripes behind a glass sphere, chrome reflecting off-screen walls, or sunlight bouncing off a floor to warm an entire room, you end up endlessly tweaking shadow-map resolutions and bias, <code>RoomEnvironment</code>, PMREM probes, and SSGI/SSR passes. And if you package it as a desktop app with Electron, you ship over 400 MB of Chromium just to run a few dozen KB of 3D scene code.</p>
+
+  <p>Open-sourced in November 2026 by MeshyAI (known for its 3D generative AI service), <a href="https://github.com/meshy-dev/ThreeRT"><code>meshy-dev/ThreeRT</code></a> tackles both problems head-on. The name stands for <strong>Three + RT (Ray Tracing, Real Time, Runtime)</strong>. Under the premise that pulling the browser out from beneath Three.js unlocks three things at once, a single repo houses a real-time hardware path tracer (<code>path</code>), a native WebGPU runtime that runs unmodified Three.js r187 in a 3 MiB binary (<code>webgpu</code>), and a <code>wasm32</code> build of the engine for browser WebGPU (<code>renderer/web</code>).</p>
+
+  <p>I didn't want to take claims like "45× smaller than Electron" or "60 fps real-time path tracing" at face value. So I read through the Rust, WGSL, and TypeScript code at commit <code>bc7f815</code> (latest <code>main</code> as of 2026-12-06, MIT license, ★ 812), installed the pinned Rust <code>1.100.0</code> toolchain in an isolated folder on an Apple M4 Pro (24GB, macOS 27.2.1), and built and measured all three targets myself. Alongside 5 official test scenes, I wrote a custom <code>studio-glass</code> scene packing glass, frosted glass, chrome, metal, clearcoat, neon emissives, and an area light into one room for an apples-to-apples showdown against standard Three.js r187 (Playwright Chromium WebGL2 &amp; WebGPU).</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/fd56d6075b6fa34a.webp" width="1980" height="675" alt="Side-by-side capture of the same studio-glass scene on Three.js WebGL2, Three.js WebGPU (SSGI+SSR+TRAA), and ThreeRT Live 60fps MetalFX" decoding="async">
+    <figcaption>Figure 1. My custom <code>studio-glass</code> scene (61,190 triangles, 194 emissive triangles) run from identical <code>@threert/scene</code> code across three renderers. Left (Three.js WebGL2, ΔE 18.13) loses chrome reflections to black and drops area-light shadows; center (Three.js WebGPU, ΔE 18.96) can't see off-screen walls so reflections look muddy; only right (ThreeRT Live MetalFX, 14.08 ms, ΔE 3.06) renders inverted sphere refraction, caustics, chrome reflections, and color bleeding at 60 fps (my own run and capture).</figcaption>
+  </figure>
+
+  <h2 data-ko="ThreeRT는 무엇인가 — &quot;Three.js의 어디까지를 남길 것인가&quot;">What ThreeRT actually is — "how much of Three.js do you keep?"</h2>
+
+  <p>Opening <code>meshy-dev/ThreeRT</code> reveals a broader design philosophy than you might expect. Most people hear "Three.js path tracer" and picture an npm library running on browser WebGL2 like <code>three-gpu-pathtracer</code>, but ThreeRT started as a <strong>native runtime executing Three.js-style code written by AI agents and developers directly on the GPU without a browser</strong>. Checking <code>docs/ARCHITECTURE.md</code>, the engine was spun out of a serverless 3D gameplay and render-node project (<code>taichi-dev/serverless-agent-test</code>) on November 10, 2026.</p>
+
+  <p>The current repo (v<code>0.1.1</code>, commit <code>bc7f815</code>, MIT) cleanly splits renderers by what you keep from Three.js and what you replace. Interestingly, while the distributed macOS/iOS consumer client apps are free closed-source binaries, the entire core engine, runtime, packages, and build tooling are MIT-licensed—so you can compile from source locally and embed them in a CLI or your own native app (<code>LiveCore</code> C ABI + SwiftUI template).</p>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>Type</th><th><code>--renderer path</code></th><th><code>--renderer webgpu</code></th><th><code>renderer/web</code> (WASM)</th><th>PS3 experimental path (PocketJS)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Three.js kept</strong></td><td>Scene API (<code>@threert/scene</code>, physical units)</td><td>Unmodified Three.js r187 + <code>WebGPURenderer</code> + TSL</td><td><code>@threert/scene</code> + <code>@threert/gameplay</code></td><td>Three.js r187 scene graph (Object3D, materials, lights)</td></tr>
+      <tr><td><strong>What gets replaced</strong></td><td>Browser + raster renderer → path tracer</td><td>Browser (Chromium/Electron) → native runtime</td><td>Raster renderer → browser WebGPU path tracer</td><td>Three.js renderer → RSX C shaders</td></tr>
+      <tr><td><strong>JS engine</strong></td><td><code>rquickjs 0.12</code> (embedded QuickJS)</td><td>JavaScriptCore (<code>pocket-guest-jsc</code>)</td><td>Browser's own JS engine (V8/JSC)</td><td>QuickJS (Cell PPU, no JIT)</td></tr>
+      <tr><td><strong>GPU backend</strong></td><td>Rust + <code>wgpu 30</code> (Metal/Vulkan HW RT, SW-BVH)</td><td>Native <code>navigator.gpu</code> over <code>wgpu 25</code></td><td>Browser WebGPU + Binned-SAH SW-BVH</td><td>PS3 RSX (C, 1920×1080)</td></tr>
+      <tr><td><strong>Build artifact (measured)</strong></td><td><code>threert-render</code> 29.97 MiB</td><td><code>threert-webgpu-sample</code> 2.99 MiB</td><td>WASM 19.1 MiB raw (brotli 2.08 MiB)</td><td>Separate repo (<code>pocket-nexus/pocketjs</code>)</td></tr>
+      <tr><td><strong>Supported platforms</strong></td><td>macOS·iOS·Linux·Android·Steam Deck</td><td>macOS (Metal) · Linux (Vulkan) · <strong>No Windows</strong></td><td>Modern browsers with WebGPU</td><td>PlayStation 3 with CFW (16–30 fps)</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>One standout design detail is <strong>one-way dependency isolation</strong>. <code>docs/RENDERING-METHODS.md</code> and the CI gate script (<code>tools/check-webgpu-gate.ts</code>) enforce <code>threert-path → threert-runtime ← threert-webgpu</code> in code. When building <code>--renderer webgpu</code>, if any of 17 forbidden crates—<code>threert-render</code>, <code>voxel-core</code>, <code>physics-core</code>, <code>rapier3d</code>, <code>rquickjs</code>, <code>oidn</code>, <code>dlss</code>, <code>wesl</code>, <code>gltf</code>, etc.—sneaks into the dependency tree, CI fails. That guarantees path-tracer features can never bloat a plain native Three.js binary.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/d2c849ce2227ce49.webp" width="1920" height="986" alt="Architecture diagram of ThreeRT's path, renderer/web, and webgpu renderers over the shared native runtime with one-way dependency isolation" loading="lazy" decoding="async">
+    <figcaption>Figure 2. Full architecture of <code>meshy-dev/ThreeRT</code> (commit <code>bc7f815</code>). <code>@threert/scene</code> and standard Three.js r187 branch into the path tracer (native/WASM) and native WebGPU raster paths, with a CI gate blocking crate bleed between them (my own diagram from code analysis).</figcaption>
+  </figure>
+
+  <h2 data-ko="내부 아키텍처 해부 — 셰이더·BVH·ReSTIR·재구성·런타임">Under the hood — shaders, BVH, ReSTIR, reconstruction, and runtime</h2>
+
+  <p>The <code>renderer/</code> directory holds 37+ Rust source files and ~20 modular WGSL shaders (6 in <code>shaders/kernel/</code>, 4 in <code>shaders/live/</code>, 10 at root). Commit history shows rapid iteration even in early December 2026: PRs #314–#323 landed 2-Pass spatiotemporal reservoir resampling (ReSTIR DI/GI), a multi-level adaptive Radiance Cache, subgroup reduction acceleration, and multi-boundary glass chains back-to-back.</p>
+
+  <h3 data-ko="가속 구조(HWRT·SW-BVH)와 WESL 조건부 컴파일">Acceleration structures (HWRT / SW-BVH) and WESL conditional compilation</h3>
+
+  <p>Ray-triangle intersection splits into two paths by hardware support. On ray-tracing GPUs like Apple Silicon (M3/M4/M5), NVIDIA RTX, and AMD RDNA2+, <code>renderer/shaders/trace_hw.wgsl</code> calls Metal/Vulkan <strong>hardware ray queries</strong> directly. Notably, <code>renderer/Cargo.toml</code> points to a local patched <code>renderer/third_party/wgpu-core</code> instead of stock crates.io <code>wgpu</code>, allowing incremental TLAS updates for moving instances instead of rebuilding the whole TLAS every frame.</p>
+
+  <p>On browser WebGPU (<code>renderer/web</code>) or GPUs without RT cores, <code>renderer/src/bvh.rs</code> builds a <strong>16-bin SAH (Surface Area Heuristic) BVH</strong> on CPU and <code>trace_units.wgsl</code> traverses it in a GPU compute shader. The defensive engineering in <code>bvh.rs</code> is solid: <code>MAX_LEAF = 4</code> (up to <code>SAH_LEAF = 16</code> when SAH splits aren't worthwhile), fixed GPU traversal stack <code>STACK = 48</code>, automatic fallback to median splits when skewed SAH hits the depth limit, exclusion of triangles with <code>NaN</code>/Inf vertices, and terminating <code>EMPTY</code> leaves so malformed geometry can't hang the GPU driver.</p>
+
+  <p>Shader compilation uses <strong><code>wesl 0.6</code></strong> (<code>renderer/src/gpu/compiler.rs</code>), a Rust conditional WGSL compiler. It bundles <code>pathtrace.wgsl</code> with the 6 <code>shaders/kernel/*.wgsl</code> modules and specializes kernels via <strong>13 <code>@if</code> flags</strong> (<code>hwrt</code>, <code>native_tier</code>, <code>subgroups</code>, <code>strict</code>, <code>cutout_lite</code>, <code>merged</code>, <code>whole_tables</code>, <code>guard</code>, etc.). On tight environments like browser WebGPU (8 storage buffers per stage by default), <code>merged</code> packs 7 type tables into one unified buffer, and the <code>guard</code> AST pass injects loop iteration caps (<code>LOOP_GUARD_LIMIT</code>) automatically.</p>
+
+  <h3 data-ko="실시간 60 fps 패스 트레이싱 파이프라인과 BSDF">The 60 fps real-time path-tracing pipeline and BSDF</h3>
+
+  <p>Shooting hundreds of rays per pixel like an offline path tracer will never hit 60 fps (16.67 ms). ThreeRT's <code>LiveCore</code> (<code>renderer/src/live/</code>) traces just <strong>1 spp at internal resolution</strong> per frame, layering modern game-engine techniques (UE5 Lumen / Path Tracer family) to converge within the 16.6 ms budget.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/3760c00956689355.webp" width="1920" height="807" alt="5-stage 60fps real-time path-tracing frame pipeline of ThreeRT path renderer and Apple M4 Pro GPU time breakdown bar" loading="lazy" decoding="async">
+    <figcaption>Figure 3. Frame pipeline of ThreeRT's <code>path</code> live viewport: CPU/QuickJS scene update → WESL-specialized 1 spp trace → Light Tree + 2-Pass ReSTIR DI/GI + Radiance Cache → reconstruction (denoiser + upscaler) → UE5-compatible post-processing, with a dynamic resolution governor reading GPU timestamps to hold 16.67 ms (code analysis + M4 Pro measurements).</figcaption>
+  </figure>
+
+  <ul>
+    <li><strong>Surface BSDF (<code>docs/ARCHITECTURE.md</code>, <code>shaders/kernel/bsdf_lighting.wgsl</code>)</strong>: glTF 2.0 metallic-roughness (Burley <code>alpha = roughness²</code>, Walter GGX, Hammon fast Smith visibility, Schlick Fresnel) plus a 32×32 pre-integrated energy LUT and Turquin/Kulla-Conty multi-scattering compensation (<code>energyCompensation</code>). It also adds <code>KHR_materials_clearcoat</code> dual lobes, exact Fresnel refractive glass, and <code>follow_mirrors</code> + multi-boundary glass chains (<code>glass_chain_possible</code>) to preserve primary G-Buffer depth and motion vectors through windows and mirrors.</li>
+    <li><strong>Many lights and indirect illumination (<code>ltree.rs</code>, <code>reservoirs_passes.wgsl</code>, <code>radiance_cache.wgsl</code>)</strong>: Past 256 static emissive triangles, it importance-samples through a spherical-bounds <strong>Light Tree</strong> (Conty Estevez &amp; Kulla 2018 variant, 1 <code>vec4</code> per node, 8 live RIS candidates), refitting only a dynamic right subtree for moving lights (headlights, swinging lanterns) or destructible shards. On top sit <strong>2-Pass spatiotemporal reservoir resampling (ReSTIR DI/GI)</strong> for direct and 1-bounce diffuse light plus an <strong>adaptive multi-level Radiance Cache</strong> accelerated with subgroup reductions (PR #322).</li>
+    <li><strong>Programmable WGSL hooks</strong>: <code>MaterialFunction</code> runs custom WGSL on material hits (built-in library in <code>packages/scene/src/materials.ts</code> includes wet asphalt puddles and night windows), and since PR #317 <code>PostFunction</code> hooks custom WGSL into post-processing passes too.</li>
+    <li><strong>Reconstruction (denoiser + upscaler) contracts (<code>live/reconstruction.rs</code>)</strong>: Cleanly separates the 2-stage contract (<code>UpscaleProvider</code>: <code>builtin</code>, <code>fsr</code>, <code>metalfx</code>, <code>dlss</code>, which denoises split Diffuse/Specular/Emission then upscales) from the joint denoiser contract (<code>JointProvider</code>: macOS 26+ <code>metalfx-denoised</code>, NVIDIA <code>dlss-rr</code>, which takes noisy raw signal plus albedo/normal/roughness/hit-distance guides in one shot).</li>
+    <li><strong>UE5-compatible physical sky and post-processing (<code>sky.rs</code>, <code>post.rs</code>, <code>post_optics.wgsl</code>)</strong>: Dynamically bakes Bruneton 2017 / Hillaire 2020 multi-scattering atmosphere on a worker thread, then applies histogram auto-exposure (EV100), local exposure, Sum-of-Gaussians bloom, <code>cos⁴</code> vignette, lens flare/dirt, and ACES filmic tone mapping.</li>
+  </ul>
+
+  <h3 data-ko="@threert/scene·@threert/gameplay·네이티브 webgpu 런타임"><code>@threert/scene</code>, <code>@threert/gameplay</code>, and the native <code>webgpu</code> runtime</h3>
+
+  <p>Developers interact with three TypeScript packages. <code>@threert/scene</code> mirrors Three.js class names (<code>Scene</code>, <code>Mesh</code>, <code>BoxGeometry</code>, <code>MeshPhysicalMaterial</code>, <code>RectAreaLight</code>, <code>SkyAtmosphere</code>) with strict physical light units (lux for sun, candela for point/spot, nits for area/emissive) and 0 DOM dependencies. <code>SceneBinding</code> detects object mutations and patches GPU tables in place without JSON serialization.</p>
+
+  <p><code>@threert/gameplay</code> provides Epic Verse-inspired transactional state (<code>tx.decide</code>, <code>tx.attempt</code>, optimistic concurrency control OCC, deterministic RNG/clock), while <code>physics-core</code> patches Rapier 3D's <code>glamx</code>/<code>parry3d</code> trig functions onto <code>libm</code> so native parallel threads and browser <code>wasm32</code> produce <strong>bit-for-bit identical physics</strong>. <code>@threert/voxel</code> adds destructible voxels that fracture into rigid bodies on blasts or cuts.</p>
+
+  <p>Meanwhile, the <code>--renderer webgpu</code> path (<code>runtime/</code> + <code>webgpu/</code>) solves a completely different problem. It implements <code>navigator.gpu</code> directly with <code>wgpu 25</code> on top of PocketJS's <code>pocket-guest-jsc</code> (Apple JavaScriptCore / Linux WebKitGTK JSC), adds <code>Canvas 2D</code> via CoreGraphics/CoreText on macOS, and <strong>runs standard Three.js r187 <code>WebGPURenderer</code> and TSL node materials natively without changing a line</strong>.</p>
+
+  <h2 data-ko="Apple M4 Pro에서 직접 설치·빌드·검증해 봤어요">Installing, building, and benchmarking on Apple M4 Pro</h2>
+
+  <p>All measurements ran on a single <strong>Apple M4 Pro (24GB unified memory, macOS 27.2.1, Node v24.16.0, Bun, Playwright Chromium 1243)</strong>. To leave the system toolchain untouched, I installed ThreeRT's <code>rust-toolchain.toml</code>-pinned <strong>Rust <code>1.100.0</code></strong>, the <code>wasm32-unknown-unknown</code> target, and <code>wasm-bindgen-cli 0.2.130</code> isolated inside the work folder (<code>work/threert/.rustup</code> and <code>.cargo</code>).</p>
+
+  <h3 data-ko="1단계: 설치·테스트·세 타깃 빌드 실측">Step 1: Install, tests, and three-target build measurements</h3>
+
+  <p>First I installed dependencies, ran TypeScript tests, bundled all 21 scenes, and built the three targets—native <code>path</code>, <code>webgpu</code>, and <code>wasm32</code>—in order.</p>
+
+  <pre><code>npm install
+npm test &amp;&amp; npm run typecheck &amp;&amp; node tools/build-scenes.ts
+node tools/build.ts --renderer path
+node tools/build.ts --renderer webgpu
+node tools/check-webgpu-gate.ts --render
+(cd renderer &amp;&amp; cargo test --release --locked)</code></pre>
+
+  <pre class="out"><code>added 57 packages in 4.26s
+npm test: tests 326 | pass 325 | fail 0 | skipped 1 (physics_scene.wasm 미빌드) | 5.39s
+npm run typecheck: 10개 tsconfig 프로젝트 오류 0건 | 6.39s
+node tools/build-scenes.ts: 21개 번들(280~295 KiB) 생성 | 0.21s
+
+[build --renderer path] threert-runtime.js: 258 KiB, 223 exports (16 ms)
+Finished `release` profile [optimized] in 50.19s → threert-render = 29.97 MiB (총 50.37s)
+threert-render info → {"adapter":"Apple M4 Pro","backend":"Metal","device_type":"IntegratedGpu","hwrt":true}
+
+[build --renderer webgpu] JS bundles: runtime.js (112.5 KiB), sample.js (801.2 KiB)
+Finished `release` profile [optimized] in 41.34s → threert-webgpu-sample = 2.99 MiB, webgpu-shot = 2.99 MiB (총 41.50s)
+[gate] JS layering OK (10 files in runtime/js; zero webgpu/renderer imports)
+[gate] cargo tree isolation OK (89 unique crates; 0 forbidden path-tracer crates)
+[gate] binary size OK: threert-webgpu-sample = 2.99 MiB (budget &lt;= 4.50 MiB)
+[gate] headless Metal render OK: out/webgpu/sample.png (640x480, lum=[0,251], coverage=99.9%)
+
+cargo test --release --locked: 308 passed; 3 failed; 11 ignored (실행 65.13s, 컴파일 포함 2분 8.43s)
+실패 3건(직렬 재실행 시에도 동일 재현):
+  - live::inplace_tests::emitters_instances::moves_in_place_leave_what_a_build_does (0.22 steps)
+  - live::inplace_tests::meshes_materials::an_instanced_object_given_another_material_has_it_in_its_copies_rows (0.62 steps)
+  - live::inplace_tests::poses_skinning::a_posed_skinned_model_is_added_in_place (0.35 steps)</code></pre>
+
+  <p>The build was surprisingly smooth. Because external C/C++ libraries (OIDN, DLSS) are opt-in features, default release builds finished cleanly with just Rust and Xcode CLI tools: <code>path</code> in 50.37 s and <code>webgpu</code> in 41.50 s. Watching <code>threert-webgpu-sample</code> land at <strong>2.99 MiB</strong> with fat LTO + strip (within the 4.50 MiB budget) and pass the <code>cargo tree</code> gate with 0 forbidden path-tracer crates out of 89 was impressive. On the other hand, while 308 of 322 Rust release tests passed, 3 <code>inplace_tests</code> failed with 0.22–0.62 step pixel differences between in-place edits and full rebuilds, reproducing identically under <code>--test-threads=1</code> (at commit <code>bc7f815</code>, right after the PR #323 refactor).</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/78682c4f001aa2ef.webp" width="1860" height="807" alt="Actual local CLI output summary on Apple M4 Pro for npm test, path/webgpu release builds, check-webgpu-gate, and cargo test" loading="lazy" decoding="async">
+    <figcaption>Figure 4. Actual build, gate, and test CLI log on Apple M4 Pro, capturing Metal hardware ray tracing (<code>hwrt: true</code>), the 2.99 MiB WebGPU isolation gate pass, and the 3 <code>cargo test --release</code> failures (my own run).</figcaption>
+  </figure>
+
+  <h3 data-ko="2단계: 오프라인 패스 트레이싱 SPP 수렴 실측 (1 → 256 spp)">Step 2: Offline path-tracing SPP convergence (1 → 256 spp)</h3>
+
+  <p>To measure raw path-tracer throughput and convergence, I rendered <code>cornell-box.js</code> (1280×720) with the denoiser off (<code>--no-denoise</code>) at 1, 4, 16, 64, and 256 spp, then scored each against the 256 spp reference using the built-in <code>threert-render compare</code> metrics (ΔE76, PSNR, SSIM).</p>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>Samples (spp)</th><th>GPU Trace time</th><th>Total runtime</th><th>Throughput (samples/s)</th><th>ΔE76 (vs 256 spp)</th><th>PSNR</th><th>SSIM</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>1 spp</strong> (cold cache)</td><td>33.5 ms</td><td>1,035.0 ms</td><td>27.50 M/s</td><td>10.14</td><td>17.24 dB</td><td>0.5437</td></tr>
+      <tr><td><strong>4 spp</strong></td><td>54.3 ms</td><td>270.2 ms</td><td>67.87 M/s</td><td>5.58</td><td>22.22 dB</td><td>0.6182</td></tr>
+      <tr><td><strong>16 spp</strong></td><td>143.5 ms</td><td>359.1 ms</td><td>102.73 M/s</td><td>2.79</td><td>28.29 dB</td><td>0.7427</td></tr>
+      <tr><td><strong>64 spp</strong></td><td>552.1 ms</td><td>767.3 ms</td><td>106.83 M/s</td><td>1.27</td><td>35.51 dB</td><td>0.8951</td></tr>
+      <tr><td><strong>256 spp</strong> (reference)</td><td>2,185.4 ms</td><td>2,401.3 ms</td><td><strong>107.95 M/s</strong></td><td>0.00</td><td>∞</td><td>1.0000</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>The first 1 spp run took 1,035 ms <code>total_ms</code> because Metal compiled its shader pipeline cache from scratch; from the second run on, GPU init takes ~100 ms, QuickJS scene setup 10.2 ms, BLAS/TLAS build (<code>accel_build_ms</code>) <strong>5.6 ms</strong>, and post-processing 25.5 ms. Every 4× jump in samples halved ΔE76 (<code>10.14 → 5.58 → 2.79 → 1.27</code>), matching Monte Carlo $1/\sqrt{N}$ theory visually and numerically. At 256 spp it cleared <strong>108,000,000 samples/s</strong>, and on the 217,730-triangle <code>material-grid</code> it climbed to <strong>111.08M samples/s</strong> (2.12 s at 256 spp, <code>accel_build_ms: 9.5 ms</code>, <code>sky_ms: 26.0 ms</code>).</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/ddfec013da687e58.webp" width="1980" height="561" alt="Convergence comparison of Cornell Box rendered at 1, 4, 16, 64, and 256 spp" loading="lazy" decoding="async">
+    <figcaption>Figure 5. Offline SPP convergence on <code>cornell-box</code> (1280×720, denoiser off). Error (ΔE76) roughly halves with every 4× samples, while live 60 fps (64 accumulated frames) hits ΔE 1.05 (better than offline 64 spp) at 15.89 ms/frame (my own run and capture).</figcaption>
+  </figure>
+
+  <p>I also profiled offline 256 spp and memory usage across all 6 test scenes. Wrapping my custom <code>studio-glass</code> scene (61,190 triangles, 194 emissive triangles) in <code>/usr/bin/time -l</code> at 64 spp took 2.04 s total with <strong>308.9 MiB peak RSS</strong> (323.9 MB), <strong>832.3 MiB</strong> peak memory footprint, 5.5 MB BLAS, and 2.2 MB triangle data.</p>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>Scene (1280×720 · 256 spp)</th><th>Triangles</th><th>Emissives / Lights</th><th>QuickJS setup</th><th>BLAS/TLAS build</th><th>GPU Trace</th><th>Throughput</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>cornell-box</code></td><td>86</td><td>2 emissive / 0 lights</td><td>9.9 ms</td><td>6.2 ms</td><td>2,200 ms</td><td>107.24 M/s</td></tr>
+      <tr><td><code>material-grid</code></td><td>217,730</td><td>0 emissive / 1 sun</td><td>15.7 ms</td><td>9.5 ms (1.1 MB)</td><td>2,124 ms</td><td><strong>111.08 M/s</strong></td></tr>
+      <tr><td><code>sun-room</code></td><td>6,400</td><td>96 emissive / 1 sun</td><td>13.9 ms</td><td>6.9 ms (0.6 MB)</td><td>7,014 ms</td><td>33.64 M/s</td></tr>
+      <tr><td><code>neon-reflections</code></td><td>61,498</td><td>288 emissive / 2 spots</td><td>44.1 ms</td><td>12.1 ms (5.5 MB)</td><td>4,759 ms</td><td>49.57 M/s</td></tr>
+      <tr><td><code>lamp-rooms</code></td><td>2,052</td><td>0 emissive / <strong>96 lights</strong></td><td>25.4 ms</td><td>8.9 ms (0.3 MB)</td><td>4,731 ms</td><td>49.87 M/s</td></tr>
+      <tr><td><code>studio-glass</code> (custom)</td><td>61,190</td><td>194 emissive / 1 area light</td><td>41.7 ms</td><td>15.7 ms (5.5 MB)</td><td>6,997 ms</td><td>33.72 M/s</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 data-ko="3단계: 같은 씬 정면 승부 — 표준 Three.js r187 vs ThreeRT Live 60fps">Step 3: Same-scene showdown — standard Three.js r187 vs. ThreeRT Live 60fps</h3>
+
+  <p>Now for the big question: how much do frame time and visual error diverge when running identical scene code in standard browser Three.js r187 (Metal-accelerated Playwright Chromium) versus ThreeRT's native live viewport (60 fps dynamic resolution)? Using the <code>ThreeEngine</code> adapter (<code>tools/three/engine.ts</code>) bundled in ThreeRT, I ran <strong>5 identical <code>@threert/scene</code> files</strong> across three paths.</p>
+
+  <ul>
+    <li><strong>Three.js WebGL2 (tuned)</strong>: <code>WebGLRenderer</code> + PCF soft shadow maps + PMREM sky + 4× MSAA + ACES + vignette + automatic point-light approximation for emissives.</li>
+    <li><strong>Three.js WebGPU (strongest)</strong>: <code>WebGPURenderer</code> + MRT + official <code>SSGINode</code> (High: 3 slices × 16 steps) + <code>SSRNode</code> + <code>TRAANode</code> (64-frame convergence) + Bloom + ACES. For indoor <code>sun-room</code>, I also measured a scene-probe (<code>probe=1</code>) variant for fairness.</li>
+    <li><strong>ThreeRT Live 60fps (<code>builtin</code>, <code>scale=auto</code>)</strong>: 1280×720, 60 fps dynamic resolution, snapshot at 64 accumulated frames plus <code>--frame-log</code> p50 GPU time.</li>
+  </ul>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>Scene (1280×720)</th><th>Three.js WebGL2<br/>(Frame · ΔE · SSIM)</th><th>Three.js WebGPU max<br/>(Frame · ΔE · SSIM)</th><th>ThreeRT Live 60fps<br/>(GPU p50 · Scale · ΔE · SSIM)</th><th>Features dropped in Three.js (<code>dropped</code>)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>cornell-box</code></td><td><strong>2.95 ms</strong> · ΔE 13.60 · 0.785</td><td>7.65 ms · ΔE 16.08 · 0.826</td><td>15.89 ms (0.95) · <strong>ΔE 1.05</strong> · <strong>0.939</strong></td><td>1 area-light shadow</td></tr>
+      <tr><td><code>material-grid</code></td><td><strong>6.11 ms</strong> · ΔE 5.44 · 0.900</td><td>9.10 ms · ΔE 4.84 · 0.900</td><td>15.37 ms (0.88) · <strong>ΔE 0.84</strong> · <strong>0.952</strong></td><td>None</td></tr>
+      <tr><td><code>sun-room</code> (default)</td><td><strong>4.92 ms</strong> · ΔE 56.24 · 0.335</td><td>10.85 ms · ΔE 53.75 · 0.344</td><td>15.86 ms (0.75) · <strong>ΔE 3.98</strong> · <strong>0.579</strong></td><td>1 emissive lampshade (sky light bleeds through walls)</td></tr>
+      <tr><td><code>sun-room</code> (+Probe)</td><td>—</td><td>10.98 ms · ΔE 20.68 · 0.527</td><td>15.86 ms (0.75) · <strong>ΔE 3.98</strong> · <strong>0.579</strong></td><td>1 emissive lampshade (1,572 ms compile)</td></tr>
+      <tr><td><code>neon-reflections</code></td><td><strong>5.70 ms</strong> · ΔE 3.84 · 0.769</td><td>12.22 ms · ΔE 3.67 · 0.773</td><td>15.70 ms (0.73) · <strong>ΔE 1.69</strong> · <strong>0.887</strong></td><td>3 emissive tubes · 1 point-light shadow cap exceeded</td></tr>
+      <tr><td><code>studio-glass</code></td><td><strong>9.41 ms</strong> · ΔE 18.13 · 0.617</td><td>13.10 ms · ΔE 18.96 · 0.627</td><td>15.67 ms (0.68) · <strong>ΔE 3.06</strong> · <strong>0.738</strong></td><td>2 emissives · 1 area-light shadow</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>The results split cleanly in two directions. <strong>On visual accuracy, ThreeRT won decisively</strong>: across all 5 scenes, ThreeRT Live 60 fps cut ΔE76 error <strong>2.2–6.2×</strong> compared to maxed-out Three.js WebGPU (SSGI+SSR+TRAA). <code>sun-room</code> laid bare the structural limits of rasterization: by default, the PMREM sky map bled straight through solid walls, turning the room blue (ΔE 53.75), and even after manually baking an indoor probe (<code>probe=1</code>) it missed the warm second-bounce floor glow, stalling at ΔE 20.68. In <code>studio-glass</code>, WebGPU SSR couldn't see the off-screen ceiling or back wall—turning the chrome knot muddy gray—and <code>MeshPhysicalMaterial</code> only copied a single background pass with no inverted refraction or floor caustics.</p>
+
+  <p>Conversely, <strong>Three.js clearly won on raw frame cost for small scenes.</strong> WebGL2 ran in 2.95–9.41 ms (106–339 fps headroom) and WebGPU (SSGI+SSR+TRAA) in 7.65–13.10 ms (76–131 fps), whereas ThreeRT intentionally fills the 60 fps budget to maximize quality, spending 15.89 ms even on the 86-triangle <code>cornell-box</code>. For simple 3D widgets on low-end GPUs or battery-sensitive devices, that 14–16 ms floor is a real trade-off.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/2444aff424fd0cfc.webp" width="1980" height="1110" alt="Side-by-side captures comparing sun-room indoor GI and neon-reflections emissive reflections between Three.js and ThreeRT" loading="lazy" decoding="async">
+    <figcaption>Figure 6. Top: <code>sun-room</code> (window sunlight → floor-bounce GI); bottom: <code>neon-reflections</code> (288 emissive triangles and wet-floor reflections). Even with a probe on Three.js WebGPU, the gap in indoor bounce light (ΔE 20.68 vs 3.98) and physical emissive lighting didn't close (my own run and capture).</figcaption>
+  </figure>
+
+  <h3 data-ko="4단계: 재구성 모드 5종 실측 — Apple Silicon의 숨은 최적값 metalfx">Step 4: Measuring 5 reconstruction modes — <code>metalfx</code>, Apple Silicon's hidden sweet spot</h3>
+
+  <p>One of ThreeRT's biggest perks is swapping vendor upscalers and joint denoisers with a single CLI flag (<code>--reconstruction</code>). Testing all 5 modes (<code>off</code>, <code>fsr</code>, <code>metalfx</code>, <code>builtin</code>, <code>metalfx-denoised</code>) on macOS 27.2.1 (meets macOS 26+) + Apple M4 Pro at fixed <code>0.67</code> scale (858×482 internal → 1280×720 output), <strong>all 5 activated natively with no fallback (<code>fallback: null</code>)</strong>.</p>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>Reconstruction mode (<code>scale=0.67</code>)</th><th><code>studio-glass</code><br/>GPU p50 (Trace + Post)</th><th><code>studio-glass</code><br/>f1 / f16 / f64 ΔE (SSIM)</th><th><code>sun-room</code><br/>GPU p50</th><th><code>sun-room</code><br/>f64 ΔE (SSIM)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>off</code> (no denoiser / accumulation)</td><td>11.59 ms (10.12 + 1.47)</td><td>8.79 / 7.35 / 7.36 (0.443)</td><td>9.02 ms</td><td>9.67 (0.331)</td></tr>
+      <tr><td><code>fsr</code> (custom denoiser + FSR 1)</td><td><strong>13.73 ms</strong> (10.49 + 3.24)</td><td>4.15 / 3.26 / 3.15 (0.733)</td><td><strong>11.02 ms</strong></td><td>4.21 (0.570)</td></tr>
+      <tr><td><strong><code>metalfx</code> (custom denoiser + MetalFX)</strong></td><td><strong>14.08 ms</strong> (10.38 + 3.70)</td><td>3.82 / 3.12 / <strong>3.06 (0.739)</strong></td><td><strong>11.59 ms</strong></td><td>4.10 (<strong>0.579</strong>)</td></tr>
+      <tr><td><code>builtin</code> (default, output-guided composite)</td><td>15.61 ms (11.31 + 4.30)</td><td>3.78 / 3.12 / <strong>3.05</strong> (0.738)</td><td>12.81 ms</td><td><strong>3.99</strong> (0.579)</td></tr>
+      <tr><td><code>metalfx-denoised</code> (macOS 26+ joint)</td><td>15.95 ms (11.14 + 4.82)</td><td><strong>3.71</strong> / 3.40 / 3.43 (0.730)</td><td>12.66 ms</td><td>4.40 (0.575)</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>Measuring directly revealed two practical takeaways you won't get from docs alone. First, on Apple Silicon, compared to default <code>builtin</code>, <strong><code>metalfx</code> was 1.2–1.5 ms per frame faster while delivering the highest SSIM</strong> (<code>studio-glass</code> 14.08 vs 15.61 ms, <code>sun-room</code> 11.59 vs 12.81 ms). Second, the macOS 26+ joint denoiser <code>metalfx-denoised</code> gave the cleanest <strong>single-frame quality right after a camera cut (f1 ΔE 3.71)</strong>, but after 64 static frames its final accuracy (ΔE 3.43) was slightly softer than <code>builtin</code> (3.05) and <code>metalfx</code> (3.06).</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/3a8d52dc1146cc53.webp" width="1980" height="591" alt="Side-by-side capture of 5 reconstruction modes (off, fsr, metalfx, builtin, metalfx-denoised) on studio-glass" loading="lazy" decoding="async">
+    <figcaption>Figure 7. Comparison of all 5 reconstruction modes at fixed <code>0.67</code> scale. Coarse 1 spp noise in <code>off</code> cleans up through denoisers and upscalers; on M4 Pro, <code>metalfx</code> struck the best balance of speed (14.08 ms) and SSIM (0.7394) (my own run and capture).</figcaption>
+  </figure>
+
+  <h3 data-ko="5단계: 카메라 회전 인터랙션 반응성과 96개 광원 스트레스 테스트">Step 5: Camera orbit responsiveness and a 96-light stress test</h3>
+
+  <p>A real-time renderer that only looks good on still frames is only half done. After 64 frames of convergence in a <code>studio-glass</code> live session, I orbited the camera continuously for 30 frames while logging frame times and mid-motion snapshots. Frame pacing never flinched—p50 went from <strong>15.67 ms</strong> static to <strong>15.80 ms</strong> while orbiting (holding 60 fps)—and walls, floors, chrome, metal, and clearcoat tracked cleanly.</p>
+
+  <p>Zooming into mid-orbit snapshots, however, surfaced a <strong>classic limit of real-time path tracing</strong>. Inside the transparent glass sphere (<code>IOR 1.52</code>), even a small camera rotation shifts refracted background coordinates non-linearly, causing motion-vector reprojection to miss and exposing temporary sparkle noise while rotating. Once the camera stops, it converges cleanly again within 16 frames (~0.27 s).</p>
+
+  <p>On the flip side, in <code>lamp-rooms</code>—a multi-light stress scene where rasterizers struggle most (12 rooms × 8 spot/point lights = <strong>96 local lights total</strong> shining across doorways)—ThreeRT's architecture shone. WebGL2's 16-texture-unit limit forces capping shadow-casting lights at 4–8 (<code>tools/three/engine.ts:61</code>), whereas ThreeRT handled occlusion and shadows for all 96 lights via Light Tree + ReSTIR DI/GI at <strong>16.65 ms live GPU p50 (0.75 scale)</strong>.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/0a98425923f4bef8.webp" width="1920" height="794" alt="Mid-orbit glass-sphere noise in studio-glass and 96-light lamp-rooms capture" loading="lazy" decoding="async">
+    <figcaption>Figure 8. Left: <code>studio-glass</code> mid-way through a 30-frame orbit (15.80 ms)—60 fps holds, though reprojection noise briefly shows inside the glass sphere. Right: <code>lamp-rooms</code> with 96 local lights interacting across walls and doorways (16.65 ms live) (my own run and capture).</figcaption>
+  </figure>
+
+  <h3 data-ko="6단계: WebGPU 두 갈래 실측 — 브라우저 WASM 버그 발견·패치와 2.99 MiB 네이티브 런타임">Step 6: Both WebGPU paths — finding and patching a browser WASM bug plus the 2.99 MiB native runtime</h3>
+
+  <p>The most exciting findings came from running both WebGPU paths (<code>renderer/web</code> and <code>--renderer webgpu</code>) hands-on.</p>
+
+  <p>First I compiled <code>renderer/web</code> to <code>wasm32-unknown-unknown</code> (52.93 s) and built the web bundle with <code>node tools/build-web.ts studio-glass.ts</code>. The output was <code>19,563 KiB</code> raw WASM (<strong>3,611 KiB gzip · 2,131 KiB brotli = 2.08 MiB</strong>), <code>115 KiB</code> JS glue + page (18 KiB brotli), and <code>288 KiB</code> game bundle (66 KiB brotli)—roughly 2.16 MiB over the wire for a 60 fps path tracer, Rapier physics, and voxel core combined.</p>
+
+  <p>Opening that build in Playwright Chromium WebGPU, however, gave a <strong>black screen flooded with Dawn/Tint WGSL compile errors</strong>.</p>
+
+  <pre class="out"><code>Error while parsing WGSL: :2760:9 error: 'workgroupBarrier' must only be called from uniform control flow
+        workgroupBarrier();
+        ^^^^^^^^^^^^^^^^
+:2725:21 note: control flow depends on possibly non-uniform value
+    let in_bounds = gid.x &lt; qw() &amp;&amp; gid.y &lt; qh();</code></pre>
+
+  <p>Tracing the failure to <code>lum_down</code> on lines 46–81 of <code>renderer/shaders/live/post_optics.wgsl</code> turned up a textbook <strong>Naga vs. Dawn/Tint static uniformity analysis mismatch</strong>.</p>
+
+  <pre><code>// renderer/shaders/live/post_optics.wgsl (commit bc7f815)
+let in_bounds = gid.x &lt; qw() &amp;&amp; gid.y &lt; qh();
+if (!in_bounds &amp;&amp; !auto_ae) { return; }   // ← 47번 줄: Tint는 이 분기 이후 전체를 non-uniform으로 판정
+if (in_bounds) { ... }
+if (auto_ae) {
+    workgroupBarrier();                   // ← 81번 줄: 네이티브 Naga는 통과, Chromium Tint는 거부!
+    ...
+}</code></pre>
+
+  <p>The author assumed that when <code>auto_ae</code> is true no thread returns at line 47, making <code>workgroupBarrier()</code> on line 81 safe—and native <code>wgpu</code>'s Naga compiler accepted it. Chromium's Tint analyzer doesn't track boolean correlation across two conditionals, so it flagged everything after line 47 as non-uniform and rejected the entire <code>live</code> shader module. Because lines 48 and 80 already guard with <code>if (in_bounds)</code> and <code>if (auto_ae)</code>, line 47 is completely redundant. Deleting that 1 line and rebuilding <strong>compiled with 0 warnings and ran software-BVH real-time path tracing smoothly inside Playwright Chromium at <code>60 fps · GPU 13.8 ms · scale 0.60</code></strong> (34.4 ms module load, 13.8 ms setup, 305.5 ms WebGPU init + BVH).</p>
+
+  <p>Next, I ran the second track—native <code>--renderer webgpu</code> (<code>threert-webgpu-sample</code>, 2.99 MiB)—on the standard Three.js r187 + TSL sample scene at 1280×720, measuring memory and cold start with <code>/usr/bin/time -l</code>.</p>
+
+  <pre class="out"><code>[threert-webgpu-sample] wrote native-sample-1280x720.png (1280x720)
+[threert-webgpu-sample] frames=4 elapsed=88.9ms
+0.13 real | maximum resident set size: 71,876,608 B (68.55 MiB) | peak memory footprint: 338,068,320 B (322.4 MiB)</code></pre>
+
+  <p>Using only JavaScriptCore + <code>wgpu</code> Metal with no browser process, it ran standard Three.js r187 <code>WebGPURenderer</code> and TSL node materials with a <strong>130 ms cold start, 88.9 ms for 4 frames, and 68.55 MiB peak RSS</strong>. Compared to Electron (445 MB install, ~1 GB foreground RSS), it's in a completely different weight class.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/6bb662c69d6353e5.webp" width="1920" height="795" alt="ThreeRT WASM path tracer running at 60fps in Chromium WebGPU and native 2.99 MiB Three.js WebGPU sample capture" loading="lazy" decoding="async">
+    <figcaption>Figure 9. Left: ThreeRT WASM SW-BVH path tracer running at <code>60 fps · GPU 13.8 ms · scale 0.60</code> in Playwright Chromium WebGPU after the 1-line <code>post_optics.wgsl:47</code> patch. Right: standard Three.js r187 + TSL rendered at 1280×720 by the 2.99 MiB native binary (<code>68.55 MiB RSS</code>) (my own run and capture).</figcaption>
+  </figure>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/70e645720987bbb3.webp" width="1920" height="749" alt="Charts of 5-scene visual error, GPU time breakdown by reconstruction mode, and Cornell Box SPP convergence measured on Apple M4 Pro" loading="lazy" decoding="async">
+    <figcaption>Figure 10. Summary charts measured on Apple M4 Pro (1280×720). Left: ΔE76 reduction of ThreeRT vs. Three.js WebGL2/WebGPU; top right: Trace vs. Denoise+Post split within the 16.67 ms budget; bottom right: Cornell Box $1/\sqrt{N}$ convergence curve (my own chart from measurement logs).</figcaption>
+  </figure>
+
+  <h2 data-ko="대안과 구조적 비교 — 표준 Three.js·three-gpu-pathtracer·ThreeRT">Structural comparison — standard Three.js, <code>three-gpu-pathtracer</code>, and ThreeRT</h2>
+
+  <p>When evaluating ThreeRT in practice, it helps to pin down how its architecture differs from the two existing options: standard Three.js (<code>WebGLRenderer</code> / <code>WebGPURenderer</code>) and browser progressive path tracers (<code>three-gpu-pathtracer</code>).</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/4cbc3efae2d591d8.webp" width="1920" height="866" alt="Architecture and trade-off comparison table of 4 options: standard Three.js, three-gpu-pathtracer, ThreeRT webgpu, and ThreeRT path" loading="lazy" decoding="async">
+    <figcaption>Figure 11. Architecture, performance, compatibility, and platform trade-offs across the 4 rendering approaches in the Three.js ecosystem (my own diagram from code analysis and measurements).</figcaption>
+  </figure>
+
+  <ul>
+    <li><strong>vs. standard Three.js (<code>WebGLRenderer</code> / <code>WebGPURenderer</code>)</strong>: Standard Three.js runs everywhere (every browser and mobile device), renders small scenes in 1–6 ms, and brings a massive ecosystem (R3F, Drei, GLSL <code>ShaderMaterial</code>, post-processing add-ons). ThreeRT <code>path</code> delivers physically accurate off-screen reflections, refraction, multi-bounce indoor GI, and hundreds of emissive triangles without tuning shadow maps or probes, but requires the separate <code>@threert/scene</code> API, an RT GPU, and a 14–16 ms floor.</li>
+    <li><strong>vs. <code>three-gpu-pathtracer</code></strong>: <code>three-gpu-pathtracer</code> takes existing Three.js scenes directly and progressively converges still frames over a few seconds using WebGL2 fragment shaders and <code>three-mesh-bvh</code>. ThreeRT <code>path</code> targets <strong>60 fps dynamic interaction</strong> from the start with ReSTIR DI/GI, Radiance Cache, spatiotemporal denoising, MetalFX/DLSS, incremental TLAS, and dynamic resolution. For a static e-commerce 3D product viewer, <code>three-gpu-pathtracer</code> has far less overhead; for moving lights, physics, games, or live agent viewports, ThreeRT is in another league.</li>
+    <li><strong>The unique spot of <code>--renderer webgpu</code></strong>: For many front-end developers, this track may actually be the more immediate tool than the path tracer. Keeping standard Three.js r187 + TSL code untouched while trimming Electron (445 MB) down to a 2.99 MiB native binary (~9.9 MB full app) is currently macOS/Linux-only, yet very compelling for desktop 3D tools, widgets, and headless snapshot renderers.</li>
+  </ul>
+
+  <h2 data-ko="써 보니">In use</h2>
+
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li><strong>Overwhelming baseline quality for physical lighting and materials</strong>: Without piling on shadow-map bias tweaks, probes, or fake point lights, glass refraction/caustics and chrome in <code>studio-glass</code>, indoor bounce light in <code>sun-room</code>, and 96 lights in <code>lamp-rooms</code> all hit physical accuracy (ΔE 0.84–3.98) out of the box.</li>
+    <li><strong>Proven 60 fps and <code>metalfx</code> synergy on Apple Silicon</strong>: On M4 Pro, hardware ray queries + <code>metalfx</code> delivered the top SSIM (0.7394) at 14.08 ms (60 fps), and offline 256 spp finished in 2–7 seconds (up to 111M samples/s).</li>
+    <li><strong>2.99 MiB native WebGPU runtime with CI isolation gate</strong>: One command (<code>node tools/check-webgpu-gate.ts --render</code>) reproducibly verifies crate isolation (0 path-tracer crates out of 89), binary size, and headless Metal rendering (68.55 MiB RSS, 130 ms cold start).</li>
+    <li><strong>AI coding agent-friendly design</strong>: Scenes are pure TypeScript in physical units, and the full CLI (<code>threert-render render</code>, <code>stats</code>, <code>compare</code>, <code>live</code> with stdin JSON-lines) makes it easy to wire up an edit → snapshot → ΔE self-verification loop.</li>
+  </ul>
+
+  <h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+  <ul>
+    <li><strong>Upstream WGSL regression in browser WASM</strong>: Unmodified commit <code>bc7f815</code> fails shader compilation in Chromium Dawn/Tint due to a redundant early return at <code>post_optics.wgsl:47</code>, giving a black screen—a classic cross-compiler snag when native Naga passes and browser WebGPU CI is missing.</li>
+    <li><strong>3 <code>cargo test --release</code> failures and rapid churn</strong>: This is a fast-moving research repo that hit PR #320+ in a month since its November 2026 split; 3 <code>inplace_tests</code> failed on M4 Pro by 0.22–0.62 steps and the Rust toolchain is strictly pinned to <code>1.100.0</code>.</li>
+    <li><strong>14–16 ms floor and curved-glass orbit noise</strong>: Even simple scenes spend most of the 60 fps budget, leaving little headroom on weak hardware, and fast camera pans briefly expose spatiotemporal reprojection noise inside curved refractive glass.</li>
+    <li><strong>Platform and ecosystem gaps</strong>: <code>--renderer webgpu</code> still lacks Windows support (no finalized JIT guest), and neither <code>path</code> nor <code>webgpu</code> can directly reuse existing Three.js GLSL <code>ShaderMaterial</code> or <code>onBeforeCompile</code> (<code>path</code> needs WGSL <code>MaterialFunction</code>; <code>webgpu</code> needs TSL).</li>
+  </ul>
+
+  <div class="callout">
+    <strong>Things to know before adopting</strong> While the engine and package sources are MIT, the consumer macOS/iOS client distributed at <code>threert.dev/download</code> is <strong>closed-source freeware</strong>. Running <code>bun scripts/setup.ts</code> pulls large demo assets (Bistro, Zero-Day, Tokyo, etc.) with mixed third-party licenses like CC BY 4.0 and ODbL and heavy disk usage. Local source builds also take several GB for the Rust <code>1.100.0</code> toolchain and Cargo artifacts, so isolating <code>RUSTUP_HOME</code>/<code>CARGO_HOME</code> keeps things clean.
+  </div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/9998362fafe2f0a8.webp" width="1920" height="792" alt="Decision tree for choosing among browser Three.js, ThreeRT webgpu, three-gpu-pathtracer, and ThreeRT path by goal and platform" loading="lazy" decoding="async">
+    <figcaption>Figure 12. Practical adoption guide. Four options separate cleanly depending on whether you need dynamic physical GI, want to drop Electron, or must support Windows (my own diagram).</figcaption>
+  </figure>
+
+  <h3 data-ko="1. AI 에이전트 기반 3D 씬 생성·자동 회귀 검증 파이프라인 (직접 해 봄)">1. AI agent 3D scene generation and automated regression verification (tried it)</h3>
+  <p>Just as I wrote <code>studio-glass.ts</code>, bundled it (6 ms), rendered 256 spp (7.0 s), and scored ΔE/SSIM via <code>compare</code> in one CLI pipeline, ThreeRT is a natural fit for coding agents writing 3D scenes and self-verifying physically accurate snapshots. Pairing an agent with a live path-tracing viewport like the official <code>native-app-template</code> (SwiftUI + ACP) fits naturally too.</p>
+
+  <h3 data-ko="2. macOS·Linux용 초소형 네이티브 Three.js 앱 및 헤드리스 렌더러 (직접 해 봄)">2. Tiny native Three.js apps and headless renderers on macOS/Linux (tried it)</h3>
+  <p>If you already have a Three.js r187 + TSL 3D tool, visualization, or desktop widget and want to ship without Electron, <code>--renderer webgpu</code> is compelling. At 2.99 MiB binary, 68.55 MiB RSS, and 130 ms cold start, it handles headless PNG snapshots (<code>webgpu-shot</code>) or even Wayland live wallpapers with ease—just too early if Windows is required.</p>
+
+  <h3 data-ko="3. 실시간 유리·금속·건축 인테리어·파괴 물리 프로토타입 (직접 해 봄 / 아이디어)">3. Real-time glass, metal, architectural interiors, and destructible physics prototypes (tried it / idea)</h3>
+  <p>For 3D showrooms, interior simulators, or destructible voxel games centered on window daylight, dozens of neon lights, glass refraction, and mirrors, ThreeRT can save all the time spent tuning shadow maps and probes in Three.js. Conversely, for general mobile web 3D storefronts or simple data dashboards, sticking with standard browser Three.js is clearly the smarter call.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+
+  <p>What changed most for me after reading and running <code>meshy-dev/ThreeRT</code> is how I categorize it. Rather than "another 3D engine to replace Three.js," ThreeRT feels like a <strong>lab stripping away both the heavy browser shell and rasterization's approximation limits at once</strong>. Research-project rough edges remain—no Windows <code>webgpu</code> yet, the browser WASM Tint uniformity bug, and 3 failing <code>inplace_tests</code>. Even so, seeing 2.99 MiB native Three.js and 60 fps MetalFX path tracing run on the same Apple Silicon machine in one afternoon made the future of AI-agent 3D workflows—write code, render physically, verify immediately—feel tangibly close.</p>
+
+  <p>To try it yourself on macOS (Apple Silicon) or Linux (Vulkan), start with these minimal commands.</p>
+
+  <pre><code>git clone https://github.com/meshy-dev/ThreeRT.git &amp;&amp; cd ThreeRT
+npm install &amp;&amp; node tools/build-scenes.ts
+# 1) 네이티브 패스 트레이서 빌드 &amp; 코넬 박스 32 spp 렌더링
+node tools/build.ts --renderer path
+./renderer/target/release/threert-render render out/bundles/cornell-box.js -o cornell.png --spp 32
+# 2) 초소형 네이티브 WebGPU 런타임 빌드 &amp; 격리 게이트·헤드리스 렌더 확인
+node tools/build.ts --renderer webgpu &amp;&amp; node tools/check-webgpu-gate.ts --render</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS 27.2.1 (Build 26B131) · Apple M4 Pro · 24 GB unified memory · Node v24.16.0 · npm 11.17.0 · Bun · Rust 1.100.0 (<code>aarch64-apple-darwin</code> + <code>wasm32-unknown-unknown</code>, isolated) · Playwright Chromium 1243 (Metal GPU accelerated)</td></tr>
+      <tr><th>What I analyzed</th><td><code>meshy-dev/ThreeRT</code> v0.1.1 · commit <code>bc7f815</code> (2026-12-06) · MIT license · ★ 812 / 64 forks / 31 open issues (GitHub API as of 2026-12-06)</td></tr>
+      <tr><th>Install · Build measurements</th><td><code>npm install</code> 4.26 s (57 packages) · <code>npm test</code> 5.39 s (325/326) · <code>typecheck</code> 6.39 s · 21-scene bundle 0.21 s · <code>--renderer path</code> 50.37 s (29.97 MiB) · <code>--renderer webgpu</code> 41.50 s (2.99 MiB) · <code>renderer/web</code> wasm32 52.93 s (19.1 MiB raw / 2.08 MiB brotli)</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/ThreeRT</code> (isolated worktree <code>repos/threert</code>)</td></tr>
+      <tr><th>What it left outside the folder</th><td>None (Rust <code>.rustup</code>, <code>.cargo</code>, and build caches all isolated inside the project work folder)</td></tr>
+      <tr><th>Image sources and licenses</th><td>Figures 1, 4, 5, 6, 7, 8, and 9 are my own build/run captures (based on ThreeRT MIT code and my custom <code>studio-glass.ts</code>); Figures 2, 3, 10, 11, and 12 are my own diagrams and charts (CC BY 4.0).</td></tr>
+    </table></div>
+    <pre><code>git clone https://github.com/meshy-dev/ThreeRT.git
+npm install &amp;&amp; npm test &amp;&amp; npm run typecheck &amp;&amp; node tools/build-scenes.ts
+node tools/build.ts --renderer path
+./renderer/target/release/threert-render info
+node tools/build.ts --renderer webgpu &amp;&amp; node tools/check-webgpu-gate.ts --render
+# 오프라인 수렴(1~256 spp) + 6개 씬 256 spp + 라이브 60fps &amp; 5종 재구성 비교 + Playwright Chromium WebGL2/WebGPU 비교
+./renderer/target/release/threert-render render out/bundles/cornell-box.js -o cornell-256spp.png --width 1280 --height 720 --spp 256 --no-denoise
+./renderer/target/release/threert-render live studio-glass.js --width 1280 --height 720 --fps 60 --scale 0.67 --reconstruction metalfx
+node tools/build-web.ts studio-glass.ts -o web-dist   # post_optics.wgsl:47 Tint uniformity 패치 검증 포함
+(cd renderer &amp;&amp; cargo test --release --locked)</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>

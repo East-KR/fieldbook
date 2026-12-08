@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-threert">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-06-threert">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-threert">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-threert">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-threert">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-threert">
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>ThreeRT：脱离浏览器的 Three.js 与 60fps 路径追踪</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-06-threert.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-06-threert.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-06-threert.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-06-threert.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">FE</span><span class="tag">WebGPU</span><span class="tag">Three.js</span><span class="tag">Rust</span><span class="tag">桌面端</span></div>
+  <h1>ThreeRT：脱离浏览器的 Three.js 与 60fps 路径追踪</h1>
+  <p class="sub">Meshy 的开源原生 3D 运行时，不用浏览器，直接在 GPU 上运行 Three.js 风格的代码。</p>
+  <div class="byline">
+    <a href="https://github.com/meshy-dev/ThreeRT">github.com/meshy-dev/ThreeRT</a>
+    <span>阅读约 22 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-06-threert"></span>
+    <span>v0.1.1 (commit bc7f815 · 2026-12-06)</span>
+    <a class="llm" href="/wiki/sources/2026-12-06-threert.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/threert.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>11 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>22 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">ThreeRT 在 Rust 和 wgpu 之上同时放进了实时路径追踪器、超轻量原生 WebGPU 运行时，以及浏览器 WASM 路径追踪器。你可以按 Three.js 项目想保留哪些部分来选渲染器。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">按用途选择</span><p>如果你需要实时 60 fps 动态 GI、玻璃折射、大量自发光体、AI 智能体 3D 渲染循环，或者想在 macOS/Linux 上用 2.99 MiB 原生 Three.js 替掉 Electron（445 MB），它非常强。相反，要是轻量 Web 3D、低端移动端、Windows 原生或现有 GLSL 生态不可或缺，标准浏览器 Three.js 依然更合适。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">ThreeRT 运行 Three.js 的三条路径</p>
+<ol class="fs-flow stack"><li><b>--renderer path（原生路径追踪器）</b><span>Rust + wgpu 30 + QuickJS + Rapier（29.97 MiB）。借助 Metal/Vulkan 硬件光线查询、ReSTIR DI/GI 和 MetalFX 实现 60 fps 实时追踪。</span></li><li><b>--renderer webgpu（超轻量原生 Three.js）</b><span>JavaScriptCore + 原生 navigator.gpu（wgpu 25）。链接 0 个路径追踪 crate，2.99 MiB 即可原样运行 Three.js r187+TSL。</span></li><li><b>renderer/web（浏览器 WASM + WebGPU）</b><span>把引擎核心编译成 wasm32（brotli 2.08 MiB）+ SW-BVH，在浏览器里跑出 60 fps（bc7f815 需打 1 行 Tint 补丁）。</span></li><li><b>PS3 实验路径（PocketJS）</b><span>用 QuickJS + RSX C 着色器以 1080p 16~30 fps 绘制 Three.js 场景图（独立仓库构建）。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">拿掉浏览器的单向原生运行时架构</p>
+<p><code>meshy-dev/ThreeRT</code>（v0.1.1，MIT，★ 812）脱胎于面向 AI 智能体的无服务器 3D 运行时。它在构建期把 <code>path</code> 和 <code>webgpu</code> 拆开，只允许 <code>threert-path → threert-runtime ← threert-webgpu</code> 的单向依赖。</p>
+<p>CI 门禁（<code>check-webgpu-gate.ts</code>）会把 <code>threert-render</code>、<code>rapier3d</code>、<code>rquickjs</code>、<code>oidn</code>、<code>dlss</code>、<code>wesl</code> 等 17 个 crate 挡在 <code>webgpu</code> 依赖图之外。我在 M4 Pro 上实测同样通过：89 个 crate 中禁用项为 0，strip 后二进制 <code>2.99 MiB</code>（低于 4.50 MiB 预算）。</p>
+<div class="fs-shots"><figure data-fb-shot="1" style="--ar:1980/675"><figcaption>自制 studio-glass 场景在 Three.js WebGL2、WebGPU（SSGI+SSR+TRAA）和 ThreeRT MetalFX 下的实测对比截图（实测运行）。</figcaption></figure><figure data-fb-shot="2" style="--ar:1920/986"><figcaption>共享运行时之上分出 path、renderer/web、webgpu 三条路径的整体架构图（自绘）。</figcaption></figure></div>
+<p>macOS 与 iOS 面向终端用户的应用是闭源免费软件，但引擎、运行时、包和构建工具全部以 MIT 开源。</p>
+<p class="fs-h" role="heading" aria-level="2">60 fps 路径追踪的里子 — HWRT、WESL、ReSTIR DI/GI、Radiance Cache</p>
+<p><code>renderer/</code> 通过 <code>wesl 0.6</code> 的 13 个 <code>@if</code> 标志条件编译 Metal/Vulkan 硬件光线查询（<code>trace_hw.wgsl</code> + 带增量 TLAS 补丁的 <code>wgpu-core</code>）和 16-bin SAH SW-BVH（<code>bvh.rs</code>，最大深度 48），支持 GGX 多重散射 BSDF、清漆层、多边界玻璃链及 WGSL <code>MaterialFunction</code> / <code>PostFunction</code>。</p>
+<p>为了守住实时 60 fps，每帧只追 1 spp，靠 Light Tree（8 个 RIS 候选）+ 2-Pass ReSTIR DI/GI + 子群加速 Radiance Cache + 动态分辨率调度器（0.50~1.00）压在 16.67 ms 预算内。</p>
+<div class="fs-shots"><figure data-fb-shot="3" style="--ar:1920/807"><figcaption>从 QuickJS 更新到光线追踪、ReSTIR/RC、重建、UE5 后处理与动态分辨率反馈的帧流水线（自绘）。</figcaption></figure><figure data-fb-shot="4" style="--ar:1860/807"><figcaption>M4 Pro 本地构建（path 50.37s、webgpu 41.50s）、门禁通过与 cargo test（308/322，3 项失败）的真实 CLI 日志（实测运行）。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>111.1<em>M/s</em></strong><p>M4 Pro HWRT 峰值吞吐（256 spp）</p></div><div class="fs-num"><strong>14.08<em>ms</em></strong><p>studio-glass 实时 60fps（MetalFX，ΔE 3.06）</p></div><div class="fs-num"><strong>2.99<em>MiB</em></strong><p>原生 WebGPU 二进制（RSS 68.55 MiB）</p></div><div class="fs-num"><strong>2.08<em>MiB</em></strong><p>浏览器 WASM 传输体积（brotli）</p></div></div>
+<p><code>cargo test --release</code> 共 322 项通过 308 项，但 3 个 <code>inplace_tests</code> 出现 0.22~0.62 步微小误差，串行重跑也稳定复现。</p>
+<p class="fs-h" role="heading" aria-level="2">离线 SPP 收敛与标准 Three.js r187 同场景正面较量</p>
+<p>离线 <code>cornell-box</code>（1280×720，关闭降噪）在 1→4→16→64→256 spp 下追踪耗时 33.5→54.3→143.5→552.1→2,185 ms（107.95M/s），ΔE76 从 10.14→5.58→2.79→1.27 收敛；实时 60 fps（64 帧）以 15.89 ms 拿到 ΔE 1.05。</p>
+<p>把同样的 5 个场景放进 Playwright Chromium 里的 Three.js r187 WebGL2 和 WebGPU（SSGI+SSR+TRAA）对比，ThreeRT 在全部场景里把 ΔE76 压低了 2.2~6.2 倍。尤其是 <code>sun-room</code>，默认 Three.js WebGPU 里天光直接穿墙导致 ΔE 飙到 53.75（加探针 20.68），ThreeRT 只有 3.98。</p>
+<div class="fs-shots"><figure data-fb-shot="5" style="--ar:1980/561"><figcaption>Cornell Box 1~256 spp 离线收敛实测。BLAS/TLAS 耗时 5.6 ms，峰值 107.95M samples/s（实测截图）。</figcaption></figure><figure data-fb-shot="6" style="--ar:1980/1110"><figcaption>sun-room 室内间接光与 neon-reflections 自发光反射对比，天光漏光和面光源阴影差异非常明显（实测截图）。</figcaption></figure></div>
+<p>反过来在小场景的帧耗时上，Three.js WebGL2 只需 2.95~9.41 ms，比 ThreeRT 15.4~15.9 ms 的基础开销轻 2~5 倍。</p>
+<p class="fs-h" role="heading" aria-level="2">5 种重建模式实测、环绕旋转与 96 光源压测</p>
+<p>在 M4 Pro（macOS 27.2.1）固定 0.67 缩放下，<code>off</code>、<code>fsr</code>、<code>metalfx</code>、<code>builtin</code>、<code>metalfx-denoised</code> 5 种模式全部无回退跑通。<code>metalfx</code> 比默认 <code>builtin</code> 快 1.2~1.5 ms（<code>studio-glass</code> 14.08 vs 15.61 ms）且 SSIM 最高（0.7394），<code>metalfx-denoised</code> 的单帧即时质量（f1 ΔE 3.71）最好。</p>
+<p>连续 30 帧环绕旋转也能稳在 15.80 ms（60 fps），不过透明玻璃球内部会因非线性折射短暂出现重投影噪点。相对地，塞进 96 个光源的 <code>lamp-rooms</code> 靠 Light Tree + ReSTIR 只用 16.65 ms 就吃下了。</p>
+<div class="fs-shots"><figure data-fb-shot="7" style="--ar:1980/591"><figcaption>固定 0.67 缩放下的 5 种重建模式对比，在 Apple Silicon 上 metalfx 效率最好（实测截图）。</figcaption></figure><figure data-fb-shot="8" style="--ar:1920/794"><figcaption>环绕旋转中的玻璃球内部噪点（左，15.80 ms）与 96 光源 lamp-rooms（右，16.65 ms）实测（实测截图）。</figcaption></figure></div>
+<p>多光源和室内 GI 优势压倒性，但快速旋转时曲面折射玻璃的重投影噪点仍是实时路径追踪的明显短板。</p>
+<p class="fs-h" role="heading" aria-level="2">WebGPU 两条分支 — 修复 Chromium Tint 缺陷与 2.99 MiB 原生应用</p>
+<p>把 <code>renderer/web</code> 的 WASM 构建（52.93s，brotli 2.08 MiB）放进 Chromium WebGPU 后，原版提交 <code>bc7f815</code> 因 <code>post_optics.wgsl:47</code> 多余的提前返回触发 Tint uniformity 检查 <code>workgroupBarrier()</code> 报错而黑屏。删掉这 1 行后 0 警告编译，Chromium 里的 SW-BVH 路径追踪顺滑跑出 60 fps（GPU 13.8 ms，scale 0.60）。</p>
+<p>原生 <code>--renderer webgpu</code>（<code>threert-webgpu-sample</code>，2.99 MiB）跑标准 Three.js r187+TSL 1280×720 4 帧，冷启动 130 ms（渲染 88.9 ms），峰值 RSS 68.55 MiB。</p>
+<div class="fs-shots"><figure data-fb-shot="9" style="--ar:1920/795"><figcaption>打 1 行补丁后在 Chromium 里跑出 60 fps 的 WASM 路径追踪器（左）与 2.99 MiB 原生 WebGPU 示例（右）（实测截图）。</figcaption></figure><figure data-fb-shot="10" style="--ar:1920/749"><figcaption>5 场景 ΔE76、重建 GPU 拆分、Cornell Box 收敛曲线综合图表（自绘）。</figcaption></figure></div>
+<p>在标准 Three.js、three-gpu-pathtracer、ThreeRT webgpu 和 ThreeRT path 之间怎么选，关键看目标系统和是否需要物理 GI。</p>
+<p class="fs-h" role="heading" aria-level="2">Apple M4 Pro 本地构建与实测小结</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">亮点</b><ul><li>物理 GI、玻璃与 96 光源：无需调阴影贴图或探针，ΔE76 误差比 Three.js WebGPU 降低 2.2~6.2 倍。</li><li>M4 Pro 60 fps + MetalFX：HWRT 峰值 111.1M/s，<code>metalfx</code> 比 <code>builtin</code> 快 1.53 ms 且 SSIM（0.7394）最高。</li><li>2.99 MiB 原生 WebGPU：通过 0 个禁用 crate 门禁，130 ms 冷启动、68.55 MiB RSS 运行 Three.js+TSL。</li><li>智能体友好的 CLI 与 WASM：<code>render</code>、<code>stats</code>、<code>compare</code>、<code>live</code> CLI 齐全，打 1 行补丁后浏览器 WASM（brotli 2.08 MiB）也能 60 fps。</li></ul></div><div class="no"><b class="fs-name">不足之处</b><ul><li>浏览器 WASM 上游 Bug：提交 <code>bc7f815</code> 原版因 <code>post_optics.wgsl:47</code> 在 Chromium Tint 下编译失败。</li><li>Rust Release 测试 3 项失败：3 个 <code>inplace_tests</code> 存在 0.22~0.62 步误差，串行运行同样复现。</li><li>14~16 ms 基础开销与曲面玻璃噪点：小场景余量偏紧，快速旋转时玻璃球内部会出现重投影噪点。</li><li>平台与生态限制：<code>--renderer webgpu</code> 尚不支持 Windows，现有 GLSL <code>ShaderMaterial</code> / <code>onBeforeCompile</code> 无法直接迁移。</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st tried">实际试过</span><b>AI 智能体编写 3D 场景并用物理快照和 ΔE 自动验收</b><p>我实测用 <code>@threert/scene</code> + QuickJS CLI（<code>render</code>、<code>compare</code>、<code>live</code>）可以脱离浏览器在 2~7 秒内完成 256 spp 验证循环。</p></li><li><span class="st tried">实际试过</span><b>在 macOS/Linux 上抛开 Electron 打包超轻量原生 Three.js 应用</b><p>实测 <code>--renderer webgpu</code> 能做到 2.99 MiB 二进制、68.55 MiB RSS、130 ms 冷启动（不支持 Windows）。</p></li><li><span class="st idea">想法</span><b>需要室内采光、玻璃折射、多自发光体或破坏物理视口</b><p>借助 <code>LiveCore</code>（C ABI + SwiftUI 模板），不用折腾阴影贴图就能跑出 60 fps 实时 GI 和 96 个光源。</p></li><li><span class="st partly">只试了一部分</span><b>常规 Web 3D、低端移动端或现有 GLSL/R3F 项目</b><p>考虑到基础开销和 API 差异，标准浏览器 Three.js 或用于静态收敛的 <code>three-gpu-pathtracer</code> 划算得多。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">安装前要知道的事</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span>提交 <code>bc7f815</code> 原版的 <code>renderer/web</code>（WASM+WebGPU）构建因为 <code>post_optics.wgsl:47</code> 多余的提前返回违反 Chromium Dawn/Tint 的 uniformity 检查而黑屏，需要打 1 行删除补丁。</span></li><li><span class="lv low">低</span><span>引擎源码采用 MIT 协议，但 <code>threert.dev/download</code> 分发的 macOS/iOS 面向终端用户的客户端是闭源免费软件，<code>bun scripts/setup.ts</code> 拉取的演示资产则遵循 CC BY 4.0、ODbL 等独立协议。</span></li><li><span class="lv low">低</span><span><code>rust-toolchain.toml</code> 锁死在 Rust <code>1.100.0</code>，建议隔离安装；同时 <code>--renderer webgpu</code> 只支持 macOS 和 Linux（不支持 Windows）。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>MIT 协议（引擎与包）。装好 Node 24、Bun 和 Rust 1.100.0，就能在 Apple Silicon（Metal）或 Vulkan 光追 GPU 上直接构建实测。</p>
+<div class="fs-start"><pre><code>git clone https://github.com/meshy-dev/ThreeRT.git &amp;&amp; cd ThreeRT
+npm install &amp;&amp; node tools/build-scenes.ts
+node tools/build.ts --renderer path
+./renderer/target/release/threert-render render out/bundles/cornell-box.js -o cornell.png --spp 32
+node tools/build.ts --renderer webgpu &amp;&amp; node tools/check-webgpu-gate.ts --render</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li><code>meshy-dev/ThreeRT</code>（MIT）不是普通的浏览器路径追踪插件，而是拿掉 Three.js 底下的浏览器，在 Rust + <code>wgpu</code> 之上把<strong>原生实时路径追踪器（<code>--renderer path</code>）</strong>、<strong>超轻量原生 WebGPU 运行时（<code>--renderer webgpu</code>）</strong>和<strong>浏览器 WASM 路径追踪器（<code>renderer/web</code>）</strong>整合在一起的 3D 运行时。</li>
+      <li>我在 Apple M4 Pro（24GB，macOS 27.2.1）上亲自编译并实测了 6 个场景：<code>path</code> 渲染器靠 Metal 硬件光线查询（<code>hwrt: true</code>）跑出离线<strong>最高 111.1M samples/s</strong>、实时 <strong>14.8~16.7 ms（60 fps）</strong>，相对标准 Three.js WebGPU（SSGI+SSR+TRAA）把画质误差（ΔE76）压低了 <strong>2~6 倍</strong>；<code>webgpu</code> 原生二进制仅 <strong>2.99 MiB、68.55 MiB RSS</strong>，130 ms 就画出了标准 Three.js r187+TSL。</li>
+      <li>反过来，小场景也要扛 14~16 ms 基础开销，镜头快速旋转时曲面玻璃内部会出现重投影噪点，而且在提交 <code>bc7f815</code> 上，浏览器 WASM 构建还存在 Chromium Dawn/Tint 的 <code>workgroupBarrier</code> uniformity 校验报错（<code>post_optics.wgsl:47</code>，已验证删 1 行即可 60 fps 跑通）以及 3 个 Rust <code>inplace_tests</code> 失败，所以引入时得先看清目标平台和场景。</li>
+    </ul>
+  </div>
+
+  <p>在网页里用 Three.js 做逼真的 3D 画面，大家迟早会撞上同一堵墙：想要玻璃球后面的条纹真实折射、镀铬金属反射出屏幕外的墙壁、阳光透过窗户在地板反弹照暖整个房间，就得无休止地调阴影贴图分辨率与偏移、<code>RoomEnvironment</code>、PMREM 探针和 SSGI/SSR 通道。要是想打包成桌面应用上 Electron，为了跑几十 KB 的 3D 场景代码还得附带 400 MB 以上的 Chromium。</p>
+
+  <p>以 3D 生成 AI 服务闻名的 MeshyAI 在 2026 年 11 月开源的 <a href="https://github.com/meshy-dev/ThreeRT"><code>meshy-dev/ThreeRT</code></a> 正面切入这两个痛点。名字本身就是 <strong>Three + RT（Ray Tracing、Real Time、Runtime）</strong>。它提出从 Three.js 底下剥离浏览器后能同时打开三条路，于是把实时硬件路径追踪器（<code>path</code>）、用 3 MiB 二进制零改动跑 Three.js r187 的原生 WebGPU 运行时（<code>webgpu</code>），以及把整套引擎编成 <code>wasm32</code> 跑进浏览器 WebGPU 的路径（<code>renderer/web</code>）都放在了同一个仓库里。</p>
+
+  <p>光看文档写着“比 Electron 小 45 倍”“60 fps 实时路径追踪”不过瘾。我把提交 <code>bc7f815</code>（截至 2026-12-06 最新 <code>main</code>，MIT 协议，★ 812）的 Rust、WGSL、TypeScript 代码通读了一遍，在 Apple M4 Pro（24GB，macOS 27.2.1）里隔离装好 Rust <code>1.100.0</code> 工具链，把三个目标全编了一遍。除了 5 个官方测试场景，我还自己写了集齐玻璃、磨砂玻璃、镀铬、金属、清漆、自发光霓虹和面光源的 <code>studio-glass</code> 场景，和标准 Three.js r187（Playwright Chromium WebGL2 &amp; WebGPU）零配置偏差地正面较量。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/fd56d6075b6fa34a.webp" width="1980" height="675" alt="同一 studio-glass 场景在 Three.js WebGL2、Three.js WebGPU（SSGI+SSR+TRAA）和 ThreeRT Live 60fps MetalFX 下的并排实测截图" decoding="async">
+    <figcaption>图 1. 自制 <code>studio-glass</code>（61,190 三角形、194 自发光三角形）用同一份 <code>@threert/scene</code> 代码在三个渲染器下的实测对比。左图（Three.js WebGL2，ΔE 18.13）镀铬死黑且缺面光源阴影；中图（Three.js WebGPU，ΔE 18.96）看不到屏外墙壁导致反射发灰；只有右图（ThreeRT Live MetalFX，14.08 ms，ΔE 3.06）以 60 fps 画出玻璃球倒像折射、焦散、镀铬反射和溢色（实测运行与截图）。</figcaption>
+  </figure>
+
+  <h2 data-ko="ThreeRT는 무엇인가 — &quot;Three.js의 어디까지를 남길 것인가&quot;">ThreeRT 是什么 — “Three.js 到底保留多少”</h2>
+
+  <p>翻开 <code>meshy-dev/ThreeRT</code>，会发现它的设计格局比预期更大。平常说到“Three.js 路径追踪器”，多数人想到的是 <code>three-gpu-pathtracer</code> 这种跑在浏览器 WebGL2 上的 npm 库；但 ThreeRT 的起点是<strong>让 AI 智能体和开发者写的 Three.js 风格代码脱离浏览器、直接在 GPU 金属层上运行的原生运行时</strong>。看 <code>docs/ARCHITECTURE.md</code> 可知，它原本是无服务器 3D 玩法与渲染节点项目（<code>taichi-dev/serverless-agent-test</code>）的一部分，在 2026 年 11 月 10 日独立拆出。</p>
+
+  <p>当前仓库（v<code>0.1.1</code>，提交 <code>bc7f815</code>，MIT 协议）按“保留 Three.js 哪一层、替换哪一层”清晰划分渲染器。有意思的是，官网分发的 macOS/iOS 终端客户端虽然免费但闭源，而核心引擎、运行时、包和构建工具全以 MIT 开源，可以在本地从源码编译并接到 CLI 或自己的原生应用（<code>LiveCore</code> C ABI + SwiftUI 模板）里。</p>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>类别</th><th><code>--renderer path</code></th><th><code>--renderer webgpu</code></th><th><code>renderer/web</code> (WASM)</th><th>PS3 实验路径（PocketJS）</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>保留的 Three.js</strong></td><td>场景 API（<code>@threert/scene</code>，物理单位）</td><td>原样 Three.js r187 + <code>WebGPURenderer</code> + TSL</td><td><code>@threert/scene</code> + <code>@threert/gameplay</code></td><td>Three.js r187 场景图（Object3D、材质、光源）</td></tr>
+      <tr><td><strong>替换的部分</strong></td><td>浏览器 + 光栅渲染器 → 路径追踪器</td><td>浏览器（Chromium/Electron）→ 原生运行时</td><td>光栅渲染器 → 浏览器 WebGPU 路径追踪器</td><td>Three.js 渲染器 → RSX 用 C 着色器</td></tr>
+      <tr><td><strong>JS 引擎</strong></td><td><code>rquickjs 0.12</code>（内置 QuickJS）</td><td>JavaScriptCore (<code>pocket-guest-jsc</code>)</td><td>浏览器自带 JS 引擎（V8/JSC）</td><td>QuickJS（Cell PPU，无 JIT）</td></tr>
+      <tr><td><strong>GPU 后端</strong></td><td>Rust + <code>wgpu 30</code> (Metal/Vulkan HW RT, SW-BVH)</td><td>原生 <code>navigator.gpu</code> over <code>wgpu 25</code></td><td>浏览器 WebGPU + Binned-SAH SW-BVH</td><td>PS3 RSX (C, 1920×1080)</td></tr>
+      <tr><td><strong>构建产物（实测）</strong></td><td><code>threert-render</code> 29.97 MiB</td><td><code>threert-webgpu-sample</code> 2.99 MiB</td><td>WASM 19.1 MiB raw (brotli 2.08 MiB)</td><td>独立仓库（<code>pocket-nexus/pocketjs</code>）</td></tr>
+      <tr><td><strong>支持平台</strong></td><td>macOS·iOS·Linux·Android·Steam Deck</td><td>macOS（Metal）· Linux（Vulkan）· <strong>不支持 Windows</strong></td><td>支持 WebGPU 的现代浏览器</td><td>刷了 CFW 的 PlayStation 3（16~30 fps）</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>设计里最让我佩服的是<strong>单向依赖隔离</strong>。<code>docs/RENDERING-METHODS.md</code> 和 CI 门禁脚本（<code>tools/check-webgpu-gate.ts</code>）在代码层面强制 <code>threert-path → threert-runtime ← threert-webgpu</code>。构建 <code>--renderer webgpu</code> 时，只要依赖树里混进 <code>threert-render</code>、<code>voxel-core</code>、<code>physics-core</code>、<code>rapier3d</code>、<code>rquickjs</code>、<code>oidn</code>、<code>dlss</code>、<code>wesl</code>、<code>gltf</code> 等 17 个禁用 crate 中的任何一个，CI 就会直接失败，从根源上杜绝路径追踪特性拖胖普通原生 Three.js 应用。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/d2c849ce2227ce49.webp" width="1920" height="986" alt="ThreeRT 共享原生运行时之上的 path、renderer/web、webgpu 三渲染器及单向依赖结构图" loading="lazy" decoding="async">
+    <figcaption>图 2. <code>meshy-dev/ThreeRT</code>（commit <code>bc7f815</code>）整体架构。<code>@threert/scene</code> 与标准 Three.js r187 分别走向路径追踪（原生/WASM）和原生 WebGPU 光栅路径，CI 门禁阻断两边 crate 互相污染（基于代码分析自绘）。</figcaption>
+  </figure>
+
+  <h2 data-ko="내부 아키텍처 해부 — 셰이더·BVH·ReSTIR·재구성·런타임">内部架构拆解 — 着色器、BVH、ReSTIR、重建与运行时</h2>
+
+  <p><code>renderer/</code> 目录下有 37 个以上 Rust 源文件和 20 多个模块化 WGSL 着色器（<code>shaders/kernel/</code> 6 个 + <code>shaders/live/</code> 4 个 + 根目录 10 个）。翻提交记录会发现，光 2026 年 12 月初 PR #314~#323 就接连合入了 2-Pass 时空水塘重采样（ReSTIR DI/GI）、多级自适应 Radiance Cache、子群归约加速和多边界玻璃链，迭代极快。</p>
+
+  <h3 data-ko="가속 구조(HWRT·SW-BVH)와 WESL 조건부 컴파일">加速结构（HWRT / SW-BVH）与 WESL 条件编译</h3>
+
+  <p>光线-三角形求交按硬件能力分两条路：在 Apple Silicon（M3/M4/M5）、NVIDIA RTX、AMD RDNA2+ 等光追 GPU 上，<code>renderer/shaders/trace_hw.wgsl</code> 直接调用 Metal/Vulkan 的<strong>硬件光线查询（Ray Queries）</strong>。值得留意的是，<code>renderer/Cargo.toml</code> 没有直接用 crates.io 的原版 <code>wgpu</code>，而是指向本地打过补丁的 <code>renderer/third_party/wgpu-core</code>，好在场景只有少量实例移动时增量更新 TLAS，不必每帧重造。</p>
+
+  <p>而在浏览器 WebGPU（<code>renderer/web</code>）或无光追核 GPU 上，<code>renderer/src/bvh.rs</code> 会在 CPU 端构建 <strong>16-bin SAH（Surface Area Heuristic）BVH</strong>，由 <code>trace_units.wgsl</code> 在 GPU 计算着色器中遍历。<code>bvh.rs</code> 的防御性设计很扎实：每个叶子最多 <code>MAX_LEAF = 4</code> 个三角形（SAH 划分不划算时最多 <code>SAH_LEAF = 16</code>），GPU 遍历栈深度锁死 <code>STACK = 48</code>，SAH 偏斜触顶时自动切回中位数划分；含 <code>NaN</code> 或无穷大顶点的三角形会被剔除，空节点（<code>EMPTY</code>）也填成可终止叶子，防止脏几何体把 GPU 驱动卡死。</p>
+
+  <p>着色器编译采用 Rust 写的条件 WGSL 编译器 <strong><code>wesl 0.6</code></strong>（<code>renderer/src/gpu/compiler.rs</code>）。它把 <code>pathtrace.wgsl</code> 和 6 个 <code>shaders/kernel/*.wgsl</code> 模块打包后，按 <code>hwrt</code>、<code>native_tier</code>、<code>subgroups</code>、<code>strict</code>、<code>cutout_lite</code>、<code>merged</code>、<code>whole_tables</code>、<code>guard</code> 等 <strong>13 个 <code>@if</code> 标志</strong>特化出契合 GPU 档位和场景特性的内核。面对浏览器 WebGPU 这种每阶段存储缓冲绑定上限吃紧（默认 8 个）的环境，<code>merged</code> 会把 7 张类型表合并进同一缓冲区，<code>guard</code> AST 通道还会自动注入循环上限（<code>LOOP_GUARD_LIMIT</code>）。</p>
+
+  <h3 data-ko="실시간 60 fps 패스 트레이싱 파이프라인과 BSDF">实时 60 fps 路径追踪流水线与 BSDF</h3>
+
+  <p>照离线路径追踪器那样每像素打几百条光线绝不可能跑出 60 fps（16.67 ms）。ThreeRT 的 <code>LiveCore</code>（<code>renderer/src/live/</code>）每帧<strong>只按内部分辨率追踪 1 spp</strong>，再密集叠上现代游戏引擎（UE5 Lumen/Path Tracer 路线）的技术，把收敛压进 16.6 ms 预算。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/3760c00956689355.webp" width="1920" height="807" alt="ThreeRT path 渲染器的 5 阶段实时 60fps 路径追踪帧流水线与 Apple M4 Pro 实测 GPU 耗时拆分条" loading="lazy" decoding="async">
+    <figcaption>图 3. ThreeRT <code>path</code> 实时视口的帧流水线：CPU/QuickJS 场景更新 → WESL 特化 1 spp 追踪 → Light Tree + 2-Pass ReSTIR DI/GI + Radiance Cache → 重建（降噪+超分）→ UE5 兼容后处理链，底部动态分辨率调度器读取 GPU 时间戳稳住 16.67 ms（源码分析 + M4 Pro 实测结合）。</figcaption>
+  </figure>
+
+  <ul>
+    <li><strong>表面 BSDF（<code>docs/ARCHITECTURE.md</code> · <code>shaders/kernel/bsdf_lighting.wgsl</code>）</strong>：在 glTF 2.0 金属度-粗糙度模型（Burley <code>alpha = roughness²</code>、Walter GGX 分布、Hammon 快速 Smith 可见性近似、Schlick 菲涅耳）上加了 32×32 预积分能量 LUT 和 Turquin/Kulla-Conty 多重散射补偿（<code>energyCompensation</code>），同时支持 <code>KHR_materials_clearcoat</code> 双瓣、精确菲涅耳折射玻璃以及 <code>follow_mirrors</code> + 多边界玻璃链（<code>glass_chain_possible</code>），隔着窗户和镜子也能保住主 G-Buffer 深度和运动向量。</li>
+    <li><strong>多光源与间接光（<code>ltree.rs</code> · <code>reservoirs_passes.wgsl</code> · <code>radiance_cache.wgsl</code>）</strong>：静态自发光三角形超过 256 个时，改走球包围盒 <strong>Light Tree</strong>（Conty Estevez &amp; Kulla 2018 变体，每节点 1 个 <code>vec4</code>，实时 8 个 RIS 候选）做重要性采样；移动发光体（车灯、晃动的灯笼）或破坏产生的新发光碎片只重拟合根节点右侧的动态子树。再加上针对直接光和 1 次漫反射间接光的<strong>2-Pass 时空水塘重采样（ReSTIR DI/GI）</strong>，以及用子群归约（PR #322）加速的<strong>自适应多级 Radiance Cache</strong>。</li>
+    <li><strong>可编程 WGSL 钩子</strong>：<code>MaterialFunction</code> 可在材质命中时执行自定义 WGSL（<code>packages/scene/src/materials.ts</code> 内置湿润柏油水洼、夜窗等库），PR #317 起还能用 <code>PostFunction</code> 往后处理通道插入自定义 WGSL。</li>
+    <li><strong>重建（降噪 + 超分）接口契约（<code>live/reconstruction.rs</code>）</strong>：清晰拆出 2 阶段契约（<code>UpscaleProvider</code>：<code>builtin</code>、<code>fsr</code>、<code>metalfx</code>、<code>dlss</code>，先分 Diffuse/Specular/Emission 降噪再超分）和一体化降噪契约（<code>JointProvider</code>：macOS 26+ <code>metalfx-denoised</code>、NVIDIA <code>dlss-rr</code>，把带噪原始信号连同反照率/法线/粗糙度/反射命中距离引导一次还原）。</li>
+    <li><strong>UE5 兼容物理大气与后处理（<code>sky.rs</code> · <code>post.rs</code> · <code>post_optics.wgsl</code>）</strong>：在工作线程动态烘焙 Bruneton 2017 / Hillaire 2020 多重散射物理大气，并依次做直方图自动曝光（EV100）、局部曝光、Sum-of-Gaussians 泛光、<code>cos⁴</code> 暗角、镜头光晕/污渍与 ACES 电影色调映射。</li>
+  </ul>
+
+  <h3 data-ko="@threert/scene·@threert/gameplay·네이티브 webgpu 런타임"><code>@threert/scene</code>、<code>@threert/gameplay</code> 与原生 <code>webgpu</code> 运行时</h3>
+
+  <p>开发者会接触三个 TypeScript 包。<code>@threert/scene</code> 沿用 <code>Scene</code>、<code>Mesh</code>、<code>BoxGeometry</code>、<code>MeshPhysicalMaterial</code>、<code>RectAreaLight</code>、<code>SkyAtmosphere</code> 等几乎与 Three.js 一致的类名，但灯光严格采用物理单位（太阳 lux、点/聚光 candela、面光/自发光 nits）且 DOM 依赖为 0；<code>SceneBinding</code> 监听对象变更并原地更新 GPU 表，无需 JSON 序列化。</p>
+
+  <p><code>@threert/gameplay</code> 提供受 Epic Games Verse 启发的事务状态管理（<code>tx.decide</code>、<code>tx.attempt</code>、乐观并发控制 OCC、确定性随机数与时钟）；<code>physics-core</code> 把 Rapier 3D 的 <code>glamx</code>/<code>parry3d</code> 三角函数补丁到 <code>libm</code>，确保原生并行线程与浏览器 <code>wasm32</code> 串行执行得出<strong>逐比特一致的物理结果</strong>；<code>@threert/voxel</code> 则是爆炸或切割后能碎成刚体掉落的可破坏体素引擎。</p>
+
+  <p>另一边，<code>--renderer webgpu</code> 路径（<code>runtime/</code> + <code>webgpu/</code>）解决的是完全不同的问题：它在 PocketJS 的 <code>pocket-guest-jsc</code>（Apple JavaScriptCore / Linux WebKitGTK JSC）上用 <code>wgpu 25</code> 直接实现 <code>navigator.gpu</code>，在 macOS 上用 CoreGraphics/CoreText 补齐 <code>Canvas 2D</code>，从而<strong>一行不改地原生运行标准 Three.js r187 的 <code>WebGPURenderer</code> 与 TSL 节点材质</strong>。</p>
+
+  <h2 data-ko="Apple M4 Pro에서 직접 설치·빌드·검증해 봤어요">在 Apple M4 Pro 上亲自安装、编译并实测</h2>
+
+  <p>所有测试均在单台 <strong>Apple M4 Pro（24GB 统一内存，macOS 27.2.1，Node v24.16.0，Bun，Playwright Chromium 1243）</strong> 上完成。为了不动系统全局环境，我把 ThreeRT <code>rust-toolchain.toml</code> 锁定的 <strong>Rust <code>1.100.0</code></strong>、<code>wasm32-unknown-unknown</code> 目标和 <code>wasm-bindgen-cli 0.2.130</code> 全部隔离装在工作目录内（<code>work/threert/.rustup</code>、<code>.cargo</code>）。</p>
+
+  <h3 data-ko="1단계: 설치·테스트·세 타깃 빌드 실측">第 1 步：安装、测试与三目标构建实测</h3>
+
+  <p>先装依赖、跑 TypeScript 测试、打包 21 个场景，再依次编译原生 <code>path</code>、<code>webgpu</code> 和 <code>wasm32</code> 三个目标。</p>
+
+  <pre><code>npm install
+npm test &amp;&amp; npm run typecheck &amp;&amp; node tools/build-scenes.ts
+node tools/build.ts --renderer path
+node tools/build.ts --renderer webgpu
+node tools/check-webgpu-gate.ts --render
+(cd renderer &amp;&amp; cargo test --release --locked)</code></pre>
+
+  <pre class="out"><code>added 57 packages in 4.26s
+npm test: tests 326 | pass 325 | fail 0 | skipped 1 (physics_scene.wasm 미빌드) | 5.39s
+npm run typecheck: 10개 tsconfig 프로젝트 오류 0건 | 6.39s
+node tools/build-scenes.ts: 21개 번들(280~295 KiB) 생성 | 0.21s
+
+[build --renderer path] threert-runtime.js: 258 KiB, 223 exports (16 ms)
+Finished `release` profile [optimized] in 50.19s → threert-render = 29.97 MiB (총 50.37s)
+threert-render info → {"adapter":"Apple M4 Pro","backend":"Metal","device_type":"IntegratedGpu","hwrt":true}
+
+[build --renderer webgpu] JS bundles: runtime.js (112.5 KiB), sample.js (801.2 KiB)
+Finished `release` profile [optimized] in 41.34s → threert-webgpu-sample = 2.99 MiB, webgpu-shot = 2.99 MiB (총 41.50s)
+[gate] JS layering OK (10 files in runtime/js; zero webgpu/renderer imports)
+[gate] cargo tree isolation OK (89 unique crates; 0 forbidden path-tracer crates)
+[gate] binary size OK: threert-webgpu-sample = 2.99 MiB (budget &lt;= 4.50 MiB)
+[gate] headless Metal render OK: out/webgpu/sample.png (640x480, lum=[0,251], coverage=99.9%)
+
+cargo test --release --locked: 308 passed; 3 failed; 11 ignored (실행 65.13s, 컴파일 포함 2분 8.43s)
+실패 3건(직렬 재실행 시에도 동일 재현):
+  - live::inplace_tests::emitters_instances::moves_in_place_leave_what_a_build_does (0.22 steps)
+  - live::inplace_tests::meshes_materials::an_instanced_object_given_another_material_has_it_in_its_copies_rows (0.62 steps)
+  - live::inplace_tests::poses_skinning::a_posed_skinned_model_is_added_in_place (0.35 steps)</code></pre>
+
+  <p>编译过程出乎意料地顺。外部 C/C++ 库（OIDN、DLSS）是可选 feature，默认 release 构建只靠 Rust 和 Xcode 命令行工具就干脆利落地跑完了：<code>path</code> 50.37 秒，<code>webgpu</code> 41.50 秒。看着 <code>threert-webgpu-sample</code> 经 fat LTO + strip 压到 <strong>2.99 MiB</strong>（低于 4.50 MiB 预算），并且 <code>cargo tree</code> 门禁实测 89 个 crate 中禁用路径追踪 crate 为 0，体验很舒服。不过 Rust release 测试 322 项里通过 308 项的同时，3 个 <code>inplace_tests</code> 因原地更新与全量重建之间存在 0.22~0.62 步微小像素差异而失败，加上 <code>--test-threads=1</code> 串行重跑也稳定复现（PR #323 重构后的提交 <code>bc7f815</code>）。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/78682c4f001aa2ef.webp" width="1860" height="807" alt="在 Apple M4 Pro 本地运行 npm test、path/webgpu release 构建、check-webgpu-gate 与 cargo test 的真实 CLI 摘要" loading="lazy" decoding="async">
+    <figcaption>图 4. 在 Apple M4 Pro 上实跑的构建、门禁与测试 CLI 日志，如实记录了 Metal 硬件光追（<code>hwrt: true</code>）、2.99 MiB WebGPU 隔离门禁通过以及 <code>cargo test --release</code> 的 3 项失败（实测运行）。</figcaption>
+  </figure>
+
+  <h3 data-ko="2단계: 오프라인 패스 트레이싱 SPP 수렴 실측 (1 → 256 spp)">第 2 步：离线路径追踪 SPP 收敛实测（1 → 256 spp）</h3>
+
+  <p>为了摸清路径追踪核心本身的纯吞吐和收敛速度，我关掉降噪（<code>--no-denoise</code>）把 <code>cornell-box.js</code>（1280×720）分别渲成 1、4、16、64、256 spp，再以 256 spp 为基准（Reference）跑内置 <code>threert-render compare</code>（ΔE76、PSNR、SSIM）。</p>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>采样数（spp）</th><th>GPU Trace 耗时</th><th>总运行耗时</th><th>吞吐量（samples/s）</th><th>ΔE76 (vs 256 spp)</th><th>PSNR</th><th>SSIM</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>1 spp</strong>（冷缓存）</td><td>33.5 ms</td><td>1,035.0 ms</td><td>27.50 M/s</td><td>10.14</td><td>17.24 dB</td><td>0.5437</td></tr>
+      <tr><td><strong>4 spp</strong></td><td>54.3 ms</td><td>270.2 ms</td><td>67.87 M/s</td><td>5.58</td><td>22.22 dB</td><td>0.6182</td></tr>
+      <tr><td><strong>16 spp</strong></td><td>143.5 ms</td><td>359.1 ms</td><td>102.73 M/s</td><td>2.79</td><td>28.29 dB</td><td>0.7427</td></tr>
+      <tr><td><strong>64 spp</strong></td><td>552.1 ms</td><td>767.3 ms</td><td>106.83 M/s</td><td>1.27</td><td>35.51 dB</td><td>0.8951</td></tr>
+      <tr><td><strong>256 spp</strong>（基准）</td><td>2,185.4 ms</td><td>2,401.3 ms</td><td><strong>107.95 M/s</strong></td><td>0.00</td><td>∞</td><td>1.0000</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>首次 1 spp 的 <code>total_ms</code> 达到 1,035 ms 是因为首次编译 Metal 着色器管线缓存；第二次起命中缓存，GPU 初始化约 100 ms、QuickJS 场景搭建 10.2 ms、BLAS/TLAS 构建（<code>accel_build_ms</code>）<strong>5.6 ms</strong>、后处理 25.5 ms。采样数每翻 4 倍，ΔE76 就按 <code>10.14 → 5.58 → 2.79 → 1.27</code> 精准减半，数值和肉眼都贴合蒙特卡洛理论（$1/\sqrt{N}$）。256 spp 突破每秒 <strong>1 亿 800 万采样</strong>，在 217,730 三角形的 <code>material-grid</code> 上更是冲到 <strong>111.08M samples/s</strong>（256 spp 2.12 秒，<code>accel_build_ms: 9.5 ms</code>，<code>sky_ms: 26.0 ms</code>）。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/ddfec013da687e58.webp" width="1980" height="561" alt="Cornell Box 在 1、4、16、64、256 spp 下的渲染收敛对比" loading="lazy" decoding="async">
+    <figcaption>图 5. 关闭降噪的离线 <code>cornell-box</code>（1280×720）各 SPP 收敛实测。采样每增 4 倍误差（ΔE76）约减半，同一场景开实时 60 fps（64 帧累积）以 15.89 ms/帧就能做到 ΔE 1.05（超过离线 64 spp）（实测运行与截图）。</figcaption>
+  </figure>
+
+  <p>我也一起测了全部 6 个测试场景的离线 256 spp 性能与内存。用 <code>/usr/bin/time -l</code> 跑自制场景 <code>studio-glass</code>（61,190 三角形，194 自发光三角形）64 spp，总耗时 2.04 秒，进程<strong>峰值 RSS 308.9 MiB</strong>（323.9 MB），峰值内存占用 <strong>832.3 MiB</strong>，BLAS 5.5 MB，三角形数据 2.2 MB。</p>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>场景（1280×720 · 256 spp）</th><th>三角形</th><th>自发光 / 光源</th><th>QuickJS 初始化</th><th>BLAS/TLAS 构建</th><th>GPU Trace</th><th>吞吐量</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>cornell-box</code></td><td>86</td><td>自发光 2 / 光源 0</td><td>9.9 ms</td><td>6.2 ms</td><td>2,200 ms</td><td>107.24 M/s</td></tr>
+      <tr><td><code>material-grid</code></td><td>217,730</td><td>自发光 0 / 太阳 1</td><td>15.7 ms</td><td>9.5 ms (1.1 MB)</td><td>2,124 ms</td><td><strong>111.08 M/s</strong></td></tr>
+      <tr><td><code>sun-room</code></td><td>6,400</td><td>自发光 96 / 太阳 1</td><td>13.9 ms</td><td>6.9 ms (0.6 MB)</td><td>7,014 ms</td><td>33.64 M/s</td></tr>
+      <tr><td><code>neon-reflections</code></td><td>61,498</td><td>自发光 288 / 聚光 2</td><td>44.1 ms</td><td>12.1 ms (5.5 MB)</td><td>4,759 ms</td><td>49.57 M/s</td></tr>
+      <tr><td><code>lamp-rooms</code></td><td>2,052</td><td>自发光 0 / <strong>光源 96</strong></td><td>25.4 ms</td><td>8.9 ms (0.3 MB)</td><td>4,731 ms</td><td>49.87 M/s</td></tr>
+      <tr><td><code>studio-glass</code>（自制）</td><td>61,190</td><td>自发光 194 / 面光 1</td><td>41.7 ms</td><td>15.7 ms (5.5 MB)</td><td>6,997 ms</td><td>33.72 M/s</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 data-ko="3단계: 같은 씬 정면 승부 — 표준 Three.js r187 vs ThreeRT Live 60fps">第 3 步：同场景正面交锋 — 标准 Three.js r187 vs ThreeRT Live 60fps</h3>
+
+  <p>接下来是最让人好奇的问题：同一份场景代码跑在浏览器标准 Three.js r187（Metal GPU 加速 Playwright Chromium）和 ThreeRT 原生实时视口（60 fps 动态分辨率）上，帧耗时和画质误差会拉开多大？我用 ThreeRT 自带的 <code>ThreeEngine</code> 适配器（<code>tools/three/engine.ts</code>）把<strong>完全相同的 5 个 <code>@threert/scene</code> 文件</strong>分别跑了三条路径。</p>
+
+  <ul>
+    <li><strong>Three.js WebGL2 (tuned)</strong>：<code>WebGLRenderer</code> + PCF 软阴影贴图 + PMREM 天空 + 4× MSAA + ACES + 暗角 + 自发光体自动点光源近似。</li>
+    <li><strong>Three.js WebGPU (strongest)</strong>：<code>WebGPURenderer</code> + MRT + 官方 <code>SSGINode</code>（High：3 slices × 16 steps）+ <code>SSRNode</code> + <code>TRAANode</code>（64 帧收敛）+ Bloom + ACES。室内 <code>sun-room</code> 为了公平还额外测了场景探针（<code>probe=1</code>）版本。</li>
+    <li><strong>ThreeRT Live 60fps（<code>builtin</code>，<code>scale=auto</code>）</strong>：1280×720，60 fps 动态分辨率，取第 64 帧累积快照和 <code>--frame-log</code> p50 GPU 耗时。</li>
+  </ul>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>场景（1280×720）</th><th>Three.js WebGL2<br/>（帧 · ΔE · SSIM）</th><th>Three.js WebGPU 最高画质<br/>（帧 · ΔE · SSIM）</th><th>ThreeRT Live 60fps<br/>（GPU p50 · 缩放 · ΔE · SSIM）</th><th>Three.js 中缺失的特性（<code>dropped</code>）</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>cornell-box</code></td><td><strong>2.95 ms</strong> · ΔE 13.60 · 0.785</td><td>7.65 ms · ΔE 16.08 · 0.826</td><td>15.89 ms (0.95) · <strong>ΔE 1.05</strong> · <strong>0.939</strong></td><td>面光源阴影 1 处</td></tr>
+      <tr><td><code>material-grid</code></td><td><strong>6.11 ms</strong> · ΔE 5.44 · 0.900</td><td>9.10 ms · ΔE 4.84 · 0.900</td><td>15.37 ms (0.88) · <strong>ΔE 0.84</strong> · <strong>0.952</strong></td><td>无</td></tr>
+      <tr><td><code>sun-room</code>（默认）</td><td><strong>4.92 ms</strong> · ΔE 56.24 · 0.335</td><td>10.85 ms · ΔE 53.75 · 0.344</td><td>15.86 ms (0.75) · <strong>ΔE 3.98</strong> · <strong>0.579</strong></td><td>自发光灯罩 1 处（天光穿墙）</td></tr>
+      <tr><td><code>sun-room</code> (+Probe)</td><td>—</td><td>10.98 ms · ΔE 20.68 · 0.527</td><td>15.86 ms (0.75) · <strong>ΔE 3.98</strong> · <strong>0.579</strong></td><td>自发光灯罩 1 处（编译 1,572 ms）</td></tr>
+      <tr><td><code>neon-reflections</code></td><td><strong>5.70 ms</strong> · ΔE 3.84 · 0.769</td><td>12.22 ms · ΔE 3.67 · 0.773</td><td>15.70 ms (0.73) · <strong>ΔE 1.69</strong> · <strong>0.887</strong></td><td>自发光灯管 3 处 · 点光阴影超限 1 处</td></tr>
+      <tr><td><code>studio-glass</code></td><td><strong>9.41 ms</strong> · ΔE 18.13 · 0.617</td><td>13.10 ms · ΔE 18.96 · 0.627</td><td>15.67 ms (0.68) · <strong>ΔE 3.06</strong> · <strong>0.738</strong></td><td>自发光 2 处 · 面光源阴影 1 处</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>结果在两个方向上拉得清清楚楚。<strong>画质还原上 ThreeRT 完胜</strong>：5 个场景里 ThreeRT Live 60 fps 全部把 ΔE76 误差压到 Three.js WebGPU 最高画质（SSGI+SSR+TRAA）的 <strong>1/2.2~1/6.2（降低 2.2~6.2 倍）</strong>。尤其是 <code>sun-room</code>，直接暴露了光栅化的结构短板：默认模式下 PMREM 天空贴图直接穿透实墙把室内染蓝，ΔE 冲到 53.75；即便手动烘焙室内探针（<code>probe=1</code>），也算不出地板反弹的暖色二次间接光，停在 ΔE 20.68。在 <code>studio-glass</code> 里，WebGPU 的 SSR 看不到屏外的天花板和后墙，镀铬纽结发灰发闷；<code>MeshPhysicalMaterial</code> 的玻璃球也只是拷贝单次背景通道，完全没有球面倒像折射和地面焦散。</p>
+
+  <p>反过来，<strong>小场景的纯帧耗时 Three.js 明显占优。</strong>WebGL2 只要 2.95~9.41 ms（106~339 fps 余量），WebGPU（SSGI+SSR+TRAA）也只需 7.65~13.10 ms（76~131 fps）；而 ThreeRT 的设计是把 60 fps 预算吃满来换最高画质，哪怕只有 86 个三角形的 <code>cornell-box</code> 也要 15.89 ms。对低端 GPU 或注重续航的轻量 3D 组件来说，14~16 ms 的基础开销是实打实的权衡。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/2444aff424fd0cfc.webp" width="1980" height="1110" alt="Three.js 与 ThreeRT 在 sun-room 室内间接光和 neon-reflections 自发光反射上的并排实测截图" loading="lazy" decoding="async">
+    <figcaption>图 6. 上为 <code>sun-room</code>（窗外直射光 → 地板反射 GI），下为 <code>neon-reflections</code>（288 个自发光三角形与湿润地面反射）。就算给 Three.js WebGPU 加上探针，室内二次反弹光（ΔE 20.68 vs 3.98）和自发光物理照明的差距依然拉不开（实测运行与截图）。</figcaption>
+  </figure>
+
+  <h3 data-ko="4단계: 재구성 모드 5종 실측 — Apple Silicon의 숨은 최적값 metalfx">第 4 步：5 种重建模式实测 — Apple Silicon 隐藏的最优解 <code>metalfx</code></h3>
+
+  <p>ThreeRT 一大杀手锏是只需一个 CLI 参数（<code>--reconstruction</code>）就能切换厂商超分与一体化降噪器。我在 macOS 27.2.1（满足 macOS 26+）+ Apple M4 Pro 上以固定缩放 <code>0.67</code>（内部 858×482 → 输出 1280×720）跑完 5 种模式（<code>off</code>、<code>fsr</code>、<code>metalfx</code>、<code>builtin</code>、<code>metalfx-denoised</code>），<strong>5 种全部零回退（<code>fallback: null</code>）原生激活</strong>。</p>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>重建模式（<code>scale=0.67</code>）</th><th><code>studio-glass</code><br/>GPU p50（Trace + 后处理）</th><th><code>studio-glass</code><br/>f1 / f16 / f64 ΔE (SSIM)</th><th><code>sun-room</code><br/>GPU p50</th><th><code>sun-room</code><br/>f64 ΔE (SSIM)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>off</code>（无降噪、无累积）</td><td>11.59 ms (10.12 + 1.47)</td><td>8.79 / 7.35 / 7.36 (0.443)</td><td>9.02 ms</td><td>9.67 (0.331)</td></tr>
+      <tr><td><code>fsr</code>（自研降噪 + FSR 1）</td><td><strong>13.73 ms</strong> (10.49 + 3.24)</td><td>4.15 / 3.26 / 3.15 (0.733)</td><td><strong>11.02 ms</strong></td><td>4.21 (0.570)</td></tr>
+      <tr><td><strong><code>metalfx</code>（自研降噪 + MetalFX）</strong></td><td><strong>14.08 ms</strong> (10.38 + 3.70)</td><td>3.82 / 3.12 / <strong>3.06 (0.739)</strong></td><td><strong>11.59 ms</strong></td><td>4.10 (<strong>0.579</strong>)</td></tr>
+      <tr><td><code>builtin</code>（默认，输出引导合成）</td><td>15.61 ms (11.31 + 4.30)</td><td>3.78 / 3.12 / <strong>3.05</strong> (0.738)</td><td>12.81 ms</td><td><strong>3.99</strong> (0.579)</td></tr>
+      <tr><td><code>metalfx-denoised</code>（macOS 26+ 一体化）</td><td>15.95 ms (11.14 + 4.82)</td><td><strong>3.71</strong> / 3.40 / 3.43 (0.730)</td><td>12.66 ms</td><td>4.40 (0.575)</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>亲测下来有两个光看文档摸不到的工程要点。第一，在 Apple Silicon 上，相比默认 <code>builtin</code>，<strong><code>metalfx</code> 每帧快 1.2~1.5 ms，SSIM 反而最高</strong>（<code>studio-glass</code> 14.08 vs 15.61 ms，<code>sun-room</code> 11.59 vs 12.81 ms）。第二，macOS 26+ 专属一体化降噪器 <code>metalfx-denoised</code> 在切镜后的<strong>1 帧单帧画质（f1 ΔE 3.71）</strong>最干净，但静止累积到 64 帧的最终精度（ΔE 3.43）略微比 <code>builtin</code>（3.05）和 <code>metalfx</code>（3.06）柔和一些。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/3a8d52dc1146cc53.webp" width="1980" height="591" alt="studio-glass 上 off、fsr、metalfx、builtin、metalfx-denoised 5 种重建模式并排实测截图" loading="lazy" decoding="async">
+    <figcaption>图 7. 固定缩放 <code>0.67</code> 下 5 种重建模式实测对比。<code>off</code> 的粗糙 1 spp 噪点经降噪与超分后迅速收敛，在 M4 Pro 上 <code>metalfx</code> 的速度（14.08 ms）与 SSIM（0.7394）平衡最好（实测运行与截图）。</figcaption>
+  </figure>
+
+  <h3 data-ko="5단계: 카메라 회전 인터랙션 반응성과 96개 광원 스트레스 테스트">第 5 步：镜头环绕交互响应与 96 光源压测</h3>
+
+  <p>实时渲染器光靠静帧好看只算及格一半。我在 <code>studio-glass</code> 实时会话里先收敛 64 帧，再连续 30 帧环绕旋转镜头并记录帧日志和过程快照。帧耗时从静止 p50 <strong>15.67 ms</strong> 到旋转 p50 <strong>15.80 ms</strong>，60 fps 节奏稳如泰山，墙面、地板、镀铬、金属和清漆层全都顺滑跟手。</p>
+
+  <p>不过放大旋转中的中间帧，也拍到了<strong>实时路径追踪固有的短板</strong>：透明玻璃球（<code>IOR 1.52</code>）内部只要镜头微转，背后折射坐标就会大幅非线性位移，导致基于运动向量的时空重投影脱靶，旋转期间球内会短暂闪现细碎噪点。镜头一停，16 帧（约 0.27 秒）内就能重新收敛干净。</p>
+
+  <p>反过来，在光栅化最头疼的多光源压测场景 <code>lamp-rooms</code>（12 个房间 × 每间 8 盏聚光/点光 = <strong>共 96 盏局部光源</strong>，透过门洞彼此照亮）里，ThreeRT 的架构优势彻底爆发。WebGL2 受限于 16 个纹理单元，带阴影光源最多只能裁成 4~8 盏（<code>tools/three/engine.ts:61</code>），而 ThreeRT 靠 Light Tree + ReSTIR DI/GI 把全部 96 盏灯的遮挡和阴影压在 <strong>实时 GPU p50 16.65 ms（缩放 0.75）</strong>。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/0a98425923f4bef8.webp" width="1920" height="794" alt="studio-glass 环绕旋转中间帧的玻璃球内部噪点与 96 光源 lamp-rooms 实测截图" loading="lazy" decoding="async">
+    <figcaption>图 8. 左图是 30 帧连续环绕旋转中的 <code>studio-glass</code>（15.80 ms），60 fps 没掉但玻璃球内部短暂出现重投影噪点；右图是 96 盏局部光源穿墙越门交织的 <code>lamp-rooms</code>（实时 16.65 ms）（实测运行与截图）。</figcaption>
+  </figure>
+
+  <h3 data-ko="6단계: WebGPU 두 갈래 실측 — 브라우저 WASM 버그 발견·패치와 2.99 MiB 네이티브 런타임">第 6 步：WebGPU 双分支实测 — 发现并修复浏览器 WASM Bug 与 2.99 MiB 原生运行时</h3>
+
+  <p>这次实测最带劲的收获，来自亲手跑通使用 WebGPU 的两条分支（<code>renderer/web</code> 和 <code>--renderer webgpu</code>）。</p>
+
+  <p>先将 <code>renderer/web</code> 编译到 <code>wasm32-unknown-unknown</code>（52.93 秒），再用 <code>node tools/build-web.ts studio-glass.ts</code> 打出 Web 包。产物大小：WASM 模块 <code>19,563 KiB</code>（<strong>gzip 3,611 KiB · brotli 2,131 KiB = 2.08 MiB</strong>），JS 胶水与页面 <code>115 KiB</code>（brotli 18 KiB），游戏包 <code>288 KiB</code>（brotli 66 KiB）——装进 60 fps 路径追踪器、Rapier 物理和体素核心，网络传输也才 2.16 MiB 左右。</p>
+
+  <p>但把这个包放进 Playwright Chromium WebGPU 一打开，<strong>画面直接黑屏，控制台刷满 Dawn/Tint WGSL 编译报错</strong>。</p>
+
+  <pre class="out"><code>Error while parsing WGSL: :2760:9 error: 'workgroupBarrier' must only be called from uniform control flow
+        workgroupBarrier();
+        ^^^^^^^^^^^^^^^^
+:2725:21 note: control flow depends on possibly non-uniform value
+    let in_bounds = gid.x &lt; qw() &amp;&amp; gid.y &lt; qh();</code></pre>
+
+  <p>顺藤摸瓜打开 <code>renderer/shaders/live/post_optics.wgsl</code> 第 46~81 行的 <code>lum_down</code> 函数，发现是一起教科书式的 <strong>Naga 与 Dawn/Tint 静态 uniformity 分析差异</strong>。</p>
+
+  <pre><code>// renderer/shaders/live/post_optics.wgsl (commit bc7f815)
+let in_bounds = gid.x &lt; qw() &amp;&amp; gid.y &lt; qh();
+if (!in_bounds &amp;&amp; !auto_ae) { return; }   // ← 47번 줄: Tint는 이 분기 이후 전체를 non-uniform으로 판정
+if (in_bounds) { ... }
+if (auto_ae) {
+    workgroupBarrier();                   // ← 81번 줄: 네이티브 Naga는 통과, Chromium Tint는 거부!
+    ...
+}</code></pre>
+
+  <p>作者本意是 <code>auto_ae</code> 为真时不会有线程在第 47 行返回，因此第 81 行 <code>workgroupBarrier()</code> 安全，原生 <code>wgpu</code> 的 Naga 编译器也放行了。但 Chromium 的 Tint 静态分析器不跨两个条件分支追踪布尔相关性，把第 47 行之后全标成 non-uniform，直接否决了整个 <code>live</code> 着色器模块。其实第 48 行和第 80 行已经有 <code>if (in_bounds)</code> 和 <code>if (auto_ae)</code>，第 47 行完全多余。删掉这 1 行重编后，<strong>着色器 0 警告通过，软件 BVH 实时路径追踪在 Playwright Chromium 里以 <code>60 fps · GPU 13.8 ms · scale 0.60</code> 顺滑跑通</strong>（模块加载 34.4 ms，初始化 13.8 ms，WebGPU 初始化+BVH 305.5 ms）。</p>
+
+  <p>接着跑第二条分支：用原生 <code>--renderer webgpu</code>（<code>threert-webgpu-sample</code>，2.99 MiB）在 1280×720 下运行标准 Three.js r187 + TSL 示例场景，并用 <code>/usr/bin/time -l</code> 测内存和冷启动。</p>
+
+  <pre class="out"><code>[threert-webgpu-sample] wrote native-sample-1280x720.png (1280x720)
+[threert-webgpu-sample] frames=4 elapsed=88.9ms
+0.13 real | maximum resident set size: 71,876,608 B (68.55 MiB) | peak memory footprint: 338,068,320 B (322.4 MiB)</code></pre>
+
+  <p>没有浏览器进程，仅靠 JavaScriptCore + <code>wgpu</code> Metal 就跑起了标准 Three.js r187 <code>WebGPURenderer</code> 和 TSL 节点材质，<strong>冷启动 130 ms、4 帧渲染 88.9 ms、峰值 RSS 68.55 MiB</strong>。跟 Electron（安装 445 MB、前台 RSS 约 1 GB）完全不是一个量级。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/6bb662c69d6353e5.webp" width="1920" height="795" alt="在 Chromium WebGPU 中以 60fps 运行的 ThreeRT WASM 路径追踪器与原生 2.99 MiB Three.js WebGPU 示例实测截图" loading="lazy" decoding="async">
+    <figcaption>图 9. 左图是删掉 <code>post_optics.wgsl:47</code> 1 行补丁后，在 Playwright Chromium WebGPU 里以 <code>60 fps · GPU 13.8 ms · scale 0.60</code> 运行的 ThreeRT WASM SW-BVH 路径追踪器；右图是 2.99 MiB 原生二进制（<code>68.55 MiB RSS</code>）绘制的标准 Three.js r187 + TSL 1280×720 画面（实测运行与截图）。</figcaption>
+  </figure>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/70e645720987bbb3.webp" width="1920" height="749" alt="在 Apple M4 Pro 上实测的 5 场景画质误差对比、重建模式 GPU 耗时拆分与 Cornell Box SPP 收敛曲线图" loading="lazy" decoding="async">
+    <figcaption>图 10. Apple M4 Pro（1280×720）实测汇总图。左为 ThreeRT 相对 Three.js WebGL2/WebGPU 的 ΔE76 降幅，右上为 16.67 ms 预算内的 Trace 与 Denoise+Post 拆分，右下为 Cornell Box 的 $1/\sqrt{N}$ 收敛曲线（基于实测日志自绘）。</figcaption>
+  </figure>
+
+  <h2 data-ko="대안과 구조적 비교 — 표준 Three.js·three-gpu-pathtracer·ThreeRT">替代方案结构对比 — 标准 Three.js、<code>three-gpu-pathtracer</code> 与 ThreeRT</h2>
+
+  <p>工程上评估 ThreeRT 时，需要把结构和现有两大路线——标准 Three.js（<code>WebGLRenderer</code> / <code>WebGPURenderer</code>）与浏览器渐进式路径追踪器（<code>three-gpu-pathtracer</code>）——摆在一起看清差异。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/4cbc3efae2d591d8.webp" width="1920" height="866" alt="标准 Three.js、three-gpu-pathtracer、ThreeRT webgpu、ThreeRT path 4 种方案的结构与权衡对比表" loading="lazy" decoding="async">
+    <figcaption>图 11. Three.js 生态内 4 种渲染路线的架构、性能、兼容性与平台权衡对比表（基于代码分析与实测自绘）。</figcaption>
+  </figure>
+
+  <ul>
+    <li><strong>vs 标准 Three.js（<code>WebGLRenderer</code> / <code>WebGPURenderer</code>）</strong>：标准 Three.js 覆盖所有浏览器和移动端，小场景 1~6 ms 出图，且有庞大的生态（R3F、Drei、GLSL <code>ShaderMaterial</code>、后处理插件）。ThreeRT <code>path</code> 无需调阴影贴图或探针就能物理精确地画出屏外反射、折射、多反弹室内 GI 和数百个自发光三角形，但要用独立的 <code>@threert/scene</code> API，还得配光追 GPU 并扛 14~16 ms 基础开销。</li>
+    <li><strong>vs <code>three-gpu-pathtracer</code></strong>：<code>three-gpu-pathtracer</code> 直接接管现有 Three.js 场景，用 WebGL2 片元着色器和 <code>three-mesh-bvh</code> 在几秒内把静帧渐进收敛出来。ThreeRT <code>path</code> 从一开始就瞄准 <strong>60 fps 动态交互</strong>，整套打包了 ReSTIR DI/GI、Radiance Cache、时空降噪、MetalFX/DLSS、增量 TLAS 与动态分辨率。静态电商 3D 商品展示用 <code>three-gpu-pathtracer</code> 轻便得多；动态光照、物理、游戏或智能体实时视口则是 ThreeRT 的主场。</li>
+    <li><strong><code>--renderer webgpu</code> 的独特定位</strong>：其实对不少前端开发者来说，这条分支比路径追踪器更接近立刻能用的武器。保留标准 Three.js r187 + TSL 代码不动，把 Electron（445 MB）瘦身成 2.99 MiB 原生二进制（完整应用约 9.9 MB），虽然目前只支持 macOS/Linux，但拿来做桌面 3D 工具、小组件或无头快照渲染器非常诱人。</li>
+  </ul>
+
+  <h2 data-ko="써 보니">用下来</h2>
+
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li><strong>物理光照与材质的默认画质碾压</strong>：不用堆阴影偏移、探针和假点光，<code>studio-glass</code> 的玻璃折射焦散与镀铬反射、<code>sun-room</code> 的室内二次反弹光、<code>lamp-rooms</code> 的 96 盏光源一把做到物理准确（ΔE 0.84~3.98）。</li>
+    <li><strong>在 Apple Silicon 上实证的 60 fps 与 <code>metalfx</code> 协同</strong>：M4 Pro 上硬件光线查询 + <code>metalfx</code> 以 14.08 ms（60 fps）拿到最高 SSIM（0.7394），离线 256 spp 也只要 2~7 秒（峰值 111M samples/s）。</li>
+    <li><strong>2.99 MiB 原生 WebGPU 运行时与 CI 隔离门禁</strong>：一条 <code>node tools/check-webgpu-gate.ts --render</code> 就能可复现地验证 crate 隔离（89 个里 0 个路径追踪 crate）、二进制体积和无头 Metal 渲染（68.55 MiB RSS，130 ms 冷启动）。</li>
+    <li><strong>面向 AI 编程智能体的结构</strong>：场景用纯 TypeScript 加物理单位描述，配套 <code>threert-render render</code>、<code>stats</code>、<code>compare</code>、<code>live</code>（stdin JSON-lines）CLI，很适合搭“改代码 → 出快照 → 看 ΔE 验收”的闭环。</li>
+  </ul>
+
+  <h3 data-ko="아쉬웠던 점">不足之处</h3>
+  <ul>
+    <li><strong>浏览器 WASM 路径的上游 WGSL 回归 Bug</strong>：提交 <code>bc7f815</code> 原版因为 <code>post_optics.wgsl:47</code> 一行多余的提前返回在 Chromium Dawn/Tint 下编译失败黑屏，属于原生 Naga 放行但缺浏览器 WebGPU CI 时典型的跨编译器坑。</li>
+    <li><strong><code>cargo test --release</code> 3 项失败与高频迭代</strong>：2026 年 11 月拆出后一个月就冲到 PR #320+ 的活跃研究仓库，3 个 <code>inplace_tests</code> 在 M4 Pro 上以 0.22~0.62 步误差失败，Rust 工具链也锁死在 <code>1.100.0</code>。</li>
+    <li><strong>14~16 ms 基础开销与曲面玻璃旋转噪点</strong>：简单场景也会吃掉大部分 60 fps 预算，低端机余量小；镜头快速转动时曲面折射玻璃内部会短暂显现时空重投影噪点。</li>
+    <li><strong>平台与生态空缺</strong>：<code>--renderer webgpu</code> 暂不支持 Windows（JIT 宿主未定），<code>path</code> 和 <code>webgpu</code> 都无法直接沿用现有 Three.js 的 GLSL <code>ShaderMaterial</code> / <code>onBeforeCompile</code>（<code>path</code> 要写 WGSL <code>MaterialFunction</code>，<code>webgpu</code> 要写 TSL）。</li>
+  </ul>
+
+  <div class="callout">
+    <strong>引入前务必了解的注意事项</strong> 引擎和包源码都是 MIT 协议，但官网（<code>threert.dev/download</code>）分发的 macOS/iOS 终端客户端属于<strong>闭源免费软件</strong>。另外用 <code>bun scripts/setup.ts</code> 下载大型演示资产（Bistro、Zero-Day、Tokyo 等）会混入 CC BY 4.0、ODbL 等第三方协议，磁盘占用也会大涨。本地源码编译需要 Rust <code>1.100.0</code> 工具链和数 GB Cargo 构建产物，建议用隔离路径（<code>RUSTUP_HOME</code>/<code>CARGO_HOME</code>）。
+  </div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">能用在哪里</h2>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-threert/9998362fafe2f0a8.webp" width="1920" height="792" alt="按项目目标和平台在浏览器 Three.js、ThreeRT webgpu、three-gpu-pathtracer、ThreeRT path 间选型的决策树" loading="lazy" decoding="async">
+    <figcaption>图 12. 工程选型指南。是否需要动态物理 GI、是否为了摆脱 Electron、目标平台是否必含 Windows，这三个问题就能把四个选项分得清清楚楚（自绘）。</figcaption>
+  </figure>
+
+  <h3 data-ko="1. AI 에이전트 기반 3D 씬 생성·자동 회귀 검증 파이프라인 (직접 해 봄)">1. AI 智能体 3D 场景生成与自动回归验收流水线（已实测）</h3>
+  <p>就像我在本文里一条 CLI 跑完 <code>studio-glass.ts</code> 编写 → 打包（6 ms）→ 256 spp 渲染（7.0 秒）→ <code>compare</code> 计算 ΔE/SSIM，ThreeRT 最适合让编程智能体写 3D 场景并用物理准确快照自检。像官方 <code>native-app-template</code>（SwiftUI + ACP）那样把智能体和实时路径追踪视口摆在一起也很顺手。</p>
+
+  <h3 data-ko="2. macOS·Linux용 초소형 네이티브 Three.js 앱 및 헤드리스 렌더러 (직접 해 봄)">2. 面向 macOS/Linux 的超轻量原生 Three.js 应用与无头渲染器（已实测）</h3>
+  <p>手里已有 Three.js r187 + TSL 写的 3D 工具、可视化或桌面小组件，想甩掉 Electron 发布的话，<code>--renderer webgpu</code> 非常亮眼：2.99 MiB 二进制、68.55 MiB RSS、130 ms 冷启动，跑无头 PNG 快照（<code>webgpu-shot</code>）或 Wayland 动态壁纸都轻快得很，只是若必须支持 Windows 还为时尚早。</p>
+
+  <h3 data-ko="3. 실시간 유리·금속·건축 인테리어·파괴 물리 프로토타입 (직접 해 봄 / 아이디어)">3. 实时玻璃、金属、建筑室内与破坏物理原型（已实测 / 思路）</h3>
+  <p>如果核心卖点是室内窗光、大量霓虹灯光、玻璃折射和镜面反射的 3D 展厅、室内模拟器或可破坏体素游戏，ThreeRT 能把在 Three.js 里调阴影贴图和探针的时间整段省掉。反过来，普通移动端 Web 3D 商城或轻量数据可视化大屏，毫无疑问还是直接用标准浏览器 Three.js 更划算。</p>
+
+  <h2 data-ko="마치며">写在最后</h2>
+
+  <p>拆完并亲手跑通 <code>meshy-dev/ThreeRT</code> 后，我最大的改观在于它的定位：与其说它是“取代 Three.js 的又一个 3D 引擎”，不如说它是<strong>把笨重的浏览器外壳和光栅化近似天花板一起剥掉的实验室</strong>。Windows <code>webgpu</code> 缺席、浏览器 WASM 的 Tint uniformity Bug、<code>inplace_tests</code> 3 项失败，这些前沿研究项目的毛边依然存在；但在同一台 Apple Silicon 上一天之内同时跑通 2.99 MiB 原生 Three.js 和 60 fps 实时 MetalFX 路径追踪后，AI 智能体写完代码立刻用物理渲染验图的 3D 开发流已经清晰得触手可及。</p>
+
+  <p>想在 macOS（Apple Silicon）或 Linux（Vulkan）上立刻体验，可以用下面几条最小命令起步。</p>
+
+  <pre><code>git clone https://github.com/meshy-dev/ThreeRT.git &amp;&amp; cd ThreeRT
+npm install &amp;&amp; node tools/build-scenes.ts
+# 1) 네이티브 패스 트레이서 빌드 &amp; 코넬 박스 32 spp 렌더링
+node tools/build.ts --renderer path
+./renderer/target/release/threert-render render out/bundles/cornell-box.js -o cornell.png --spp 32
+# 2) 초소형 네이티브 WebGPU 런타임 빌드 &amp; 격리 게이트·헤드리스 렌더 확인
+node tools/build.ts --renderer webgpu &amp;&amp; node tools/check-webgpu-gate.ts --render</code></pre>
+
+  <details>
+    <summary>附录：运行环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS 27.2.1 (Build 26B131) · Apple M4 Pro · 24 GB 统一内存 · Node v24.16.0 · npm 11.17.0 · Bun · Rust 1.100.0（<code>aarch64-apple-darwin</code> + <code>wasm32-unknown-unknown</code>，隔离安装）· Playwright Chromium 1243（Metal GPU 加速）</td></tr>
+      <tr><th>分析对象</th><td><code>meshy-dev/ThreeRT</code> v0.1.1 · commit <code>bc7f815</code>（2026-12-06）· MIT 协议 · ★ 812 / Fork 64 / Open Issues 31（2026-12-06 GitHub API）</td></tr>
+      <tr><th>安装 · 构建实测</th><td><code>npm install</code> 4.26 秒（57 个包）· <code>npm test</code> 5.39 秒（325/326）· <code>typecheck</code> 6.39 秒 · 21 场景打包 0.21 秒 · <code>--renderer path</code> 50.37 秒（29.97 MiB）· <code>--renderer webgpu</code> 41.50 秒（2.99 MiB）· <code>renderer/web</code> wasm32 52.93 秒（19.1 MiB raw / 2.08 MiB brotli）</td></tr>
+      <tr><th>克隆位置</th><td><code>~/Desktop/Dev/OSS/ThreeRT</code>（隔离工作树 <code>repos/threert</code>）</td></tr>
+      <tr><th>留在文件夹之外的东西</th><td>无（Rust <code>.rustup</code>、<code>.cargo</code> 与构建缓存全部隔离在项目工作目录内）</td></tr>
+      <tr><th>图片来源·许可证</th><td>图 1、4、5、6、7、8、9 为本人编译运行并截取的画面（基于 ThreeRT MIT 代码与自写 <code>studio-glass.ts</code>），图 2、3、10、11、12 为自绘示意图与图表（CC BY 4.0）。</td></tr>
+    </table></div>
+    <pre><code>git clone https://github.com/meshy-dev/ThreeRT.git
+npm install &amp;&amp; npm test &amp;&amp; npm run typecheck &amp;&amp; node tools/build-scenes.ts
+node tools/build.ts --renderer path
+./renderer/target/release/threert-render info
+node tools/build.ts --renderer webgpu &amp;&amp; node tools/check-webgpu-gate.ts --render
+# 오프라인 수렴(1~256 spp) + 6개 씬 256 spp + 라이브 60fps &amp; 5종 재구성 비교 + Playwright Chromium WebGL2/WebGPU 비교
+./renderer/target/release/threert-render render out/bundles/cornell-box.js -o cornell-256spp.png --width 1280 --height 720 --spp 256 --no-denoise
+./renderer/target/release/threert-render live studio-glass.js --width 1280 --height 720 --fps 60 --scale 0.67 --reconstruction metalfx
+node tools/build-web.ts studio-glass.ts -o web-dist   # post_optics.wgsl:47 Tint uniformity 패치 검증 포함
+(cd renderer &amp;&amp; cargo test --release --locked)</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article>
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>
