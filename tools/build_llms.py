@@ -95,7 +95,10 @@ def article(p):
         tags = ", ".join(json.loads(tags)) if tags.startswith("[") else tags
     except ValueError:
         pass
-    return f"- [{title}]({rel(p)}): {m.get('date','')} · tags: {tags} · {summary} Human page: {BASE}site/{p.stem}"
+    # 긴 글을 둘로 나눈 원문(<글>-2.md 등)은 사람용 페이지가 원래 글 하나다. 없는 페이지로 잇지 않는다(2026-12-08 claude-seo가 찾음).
+    page = p.stem if (ROOT / "site" / f"{p.stem}.html").exists() else re.sub(r"-\d+$", "", p.stem)
+    human = f" Human page: {BASE}site/{page}" if (ROOT / "site" / f"{page}.html").exists() else ""
+    return f"- [{title}]({rel(p)}): {m.get('date','')} · tags: {tags} · {summary}{human}"
 
 
 out += ["## Articles", "",
