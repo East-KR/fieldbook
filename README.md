@@ -55,6 +55,9 @@ plugins/fieldbook  Claude Code 플러그인: 스킬(skills/fieldbook) + MCP(.mcp
 mcp/               Fieldbook 전용 MCP 서버 코어(의존성 없는 JS, Pages Function·Workers·Vercel·stdio 어댑터). 인덱스는 tools/build_mcp_index.py
 .claude-plugin/    플러그인 마켓 정보
 llms.txt           LLM 입구. 위키의 노드와 글 목록 (tools/build_llms.py가 생성)
+sitemap.xml        모든 언어 페이지와 hreflang·lastmod (tools/build_index.py → i18n.py build → tools/seo.py가 생성)
+robots.txt         검색엔진·AI 검색 허용(Content-Signal search=yes, ai-input=yes), /api/ 제외, Sitemap 줄
+<키>.txt           IndexNow 키 파일(tools/indexnow.py가 쓴다, 보내기는 오너가 정할 때만)
 llms-full.txt      위키 전체를 한 파일로 (생성)
 site/              사람용 글. index.html이 목록(검색, 태그 필터)
 site/img/<글>/      글 그림과 목록 썸네일 파일. 이름은 내용 해시(<해시 16자>.webp|png|jpg|svg, 썸네일은 t1-<해시>.webp)
@@ -92,7 +95,7 @@ python3 tools/wiki.py check                      # 형식 검사
    - 제목 아래 부제(`p.sub`)와 요약 맨 위 한 줄(`p.fs-one`, `summaries/<글>.json`의 `oneliner`)에는 그 도구(또는 글의 주제)가 무엇이고 무엇을 하는지만 1~2문장으로 적어요. 버전·커밋·스타 수·라이선스·실행 환경·테스트 개수·검증 항목 나열은 byline과 본문에 두고요. `tools/summary.py`의 `check`·`render`가 어긋난 곳을 `?`로 알려 줘요.
 2. `uv run --with markdownify python -I tools/html2md.py site/<글>.html` 로 `wiki/sources/`에 원문을 만들어요.
 3. 원문에서 위키 노드를 뽑고(`wiki/_schema.md` 규칙), 정리 담당이 공유 노드·`_index.md`·`cautions.md`를 갱신해요.
-4. `python3 -I tools/build_index.py` (사이트 목록과 썸네일, 끝에 그림 검사 `tools/check_images.py`), `python3 -I tools/build_llms.py` (llms.txt), `python3 tools/wiki.py check`.
+4. `python3 -I tools/build_index.py` (사이트 목록과 썸네일, 번역 페이지, 페이지마다 메타 설명·OG·JSON-LD와 `sitemap.xml`(`tools/seo.py`), 끝에 그림 검사 `tools/check_images.py`), `python3 -I tools/build_llms.py` (llms.txt), `python3 tools/wiki.py check`.
 
 ## 버전 관리
 

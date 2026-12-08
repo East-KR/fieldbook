@@ -152,6 +152,27 @@ def write_search(posts, lang, site=DIR):
     return out.relative_to(site).as_posix()
 
 
+def static_cards(cards, U):
+    """검색·필터 없이 처음 그리는 카드들(아래 PAGE의 render()와 같은 마크업). 스크립트를 돌리지 않는 크롤러·AI 도구도
+    글 링크를 따라가게, 뼈대 카드 대신 HTML에 미리 넣는다. 스크립트가 돌면 render()가 같은 내용으로 다시 그린다(2026-12-08)."""
+    e = lambda x: html.escape(str(x), quote=True)  # noqa: E731
+    tl = lambda t: (U.get("tags") or {}).get(t, t)  # noqa: E731
+    out = []
+    for i, p in enumerate(cards):
+        th = (f'<img src="{e(p["thumb"])}" alt="" width="800" height="450"{"" if i < 3 else " loading=\"lazy\""} decoding="async">'
+              if p.get("thumb") else f'<div class="cover"><b>{e(p.get("short", ""))}</b><small>{e(p.get("repo", ""))}</small></div>')
+        tags = "".join(f'<button type="button" class="ctag" data-t="{e(t)}">{e(tl(t))}</button>' for t in p.get("tags", []))
+        kob = f'<span class="kob" title="{e(U["koOnlyTitle"])}">{e(U["koOnly"])}</span>' if p.get("ko") else ""
+        repo = p.get("repo", "")
+        rm = ("· " if repo else "") + e(U["readMin"].replace("{n}", str(p.get("min", 0))))
+        slug = re.sub(r"\.html$", "", p["file"].split("/")[-1])
+        out.append(f'<article class="card"><div class="thumb">{th}</div>\n<div class="ctags">{tags}</div>\n'
+                   f'<h2><a href="{e(p["file"])}">{e(p["title"])}</a></h2>\n<p class="s">{e(p.get("sub", ""))}</p>\n'
+                   f'<p class="by"><span>{kob}{e(repo) + " " if repo else ""}<span class="rm">{rm}</span></span>'
+                   f'<span class="fb-vc" data-v="{e(slug)}"></span></p></article>')
+    return "".join(out)
+
+
 def render_list(posts, cats, ui, lang="ko", head="", langsw="", search=""):
     """목록 페이지 HTML. ui는 그 언어의 화면 글자 사전, posts의 file이 /site/로 시작하면 한국어 원문으로 가는 카드."""
     assets = "assets/" if lang == "ko" else "/site/assets/"
@@ -182,6 +203,8 @@ def render_list(posts, cats, ui, lang="ko", head="", langsw="", search=""):
     for k, v in (("__LANG__", {"zh": "zh-Hans"}.get(lang, lang)), ("__HEAD__", head), ("__FONTS__", fonts),
                  ("__FONT__", font), ("__ASSETS__", assets), ("__L__", lang), ("__LANGSW__", langsw)):
         page = page.replace(k, v)
+    page = re.sub(r'(<div class="grid" id="grid">)(?:<div class="fb-skcard".*?</div>)+(</div>)',
+                  lambda m: m.group(1) + static_cards(cards, U) + m.group(2), page, count=1, flags=re.S)
     return page.replace("__DATA__", dump(cards)).replace("__CATS__", dump(cats)).replace("__UI__", dump(U))
 
 

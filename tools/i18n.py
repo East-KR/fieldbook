@@ -38,6 +38,7 @@ TOOLS = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 from i18n_html import (HANGUL, Renderer, code_spans, esc_attr, esc_text, parse,  # noqa: E402
                        ph_tree, seg_hash, serialize, strip_ph)
+import seo  # noqa: E402  (메타 설명·OG·JSON-LD·sitemap.xml, 2026-12-08)
 
 ROOT = TOOLS.parent
 SITE = ROOT / "site"
@@ -535,8 +536,9 @@ def cjk_style(lang):
             'html body{word-break:normal;line-break:strict}</style>')  # 글 틀의 body{keep-all}보다 뒤에 와도 이기게
 
 
-def head_block(key, lang, avail):
-    """머리에 넣는 것: canonical, (번역이 있으면) hreflang, 언어 고르기 스크립트."""
+def head_block(key, lang, avail, page=None, dates=None):
+    """머리에 넣는 것: canonical, (번역이 있으면) hreflang, 언어 고르기 스크립트.
+    page(그 페이지 HTML)를 주면 검색용 태그(메타 설명·OG·JSON-LD, tools/seo.py)도 같은 덩어리에 넣는다."""
     out = [f'<link rel="canonical" href="{ORIGIN}{page_path(key, lang)}">']
     langs = [l for l in ALL if l == "ko" or key in avail.get(l, ())]
     if len(langs) > 1:
@@ -544,6 +546,9 @@ def head_block(key, lang, avail):
             out.append(f'<link rel="alternate" hreflang="{HTML_LANG[l]}" href="{ORIGIN}{page_path(key, l)}">')
         if "en" in langs:
             out.append(f'<link rel="alternate" hreflang="x-default" href="{ORIGIN}{page_path(key, "en")}">')
+    tags = seo.head_tags(page, key, lang, avail, dates or {}) if page else ""
+    if tags:
+        out.append(tags)
     out.append(f"<script>{BOOT}</script>")
     return "<!--fb-i18n-->" + "\n".join(out) + "<!--/fb-i18n-->\n"
 
@@ -709,7 +714,7 @@ def build_translated(key, lang, ctx):
     out, left = translate_scripts(out, lang, ctx["rev"], ctx["ui"])
     out = rewrite_paths(out, lang, ctx["avail"])
     out = fonts(out, lang)
-    out = add_head(out, head_block(key, lang, ctx["avail"]))
+    out = add_head(out, head_block(key, lang, ctx["avail"], out, ctx.get("dates")))
     out = add_switch(out, lang_switch(key, lang, ctx["avail"], ctx["ui"]))
     out = add_dict_script(out, lang)
     return out, missing, left
@@ -770,6 +775,7 @@ def cmd_build(args):
            "rev": {}, "avail": {}}
     for k, v in ko.items():
         ctx["rev"].setdefault(v, k)
+    dates = ctx["dates"] = seo.git_dates()
     keys = ["connect"] + sorted(p.stem for p in SITE.glob("[0-9][0-9][0-9][0-9]-*.html"))
     # 1) 언어마다 다 번역된 페이지를 고른다(사전이 다 있어야 그 언어를 연다)
     status = {}
@@ -827,7 +833,7 @@ def cmd_build(args):
     posts, cats = build_index.collect_posts(SITE)
     ko_list = SITE / "index.html"
     s = ko_list.read_text(encoding="utf-8")
-    s2 = add_dict_script(add_switch(add_head(s, head_block("index", "ko", ctx["avail"])), lang_switch("index", "ko", ctx["avail"], uis)), "ko")
+    s2 = add_dict_script(add_switch(add_head(s, head_block("index", "ko", ctx["avail"], s, dates)), lang_switch("index", "ko", ctx["avail"], uis)), "ko")
     if s2 != s:
         ko_list.write_text(s2, encoding="utf-8")
         written.append(ko_list)
@@ -838,6 +844,7 @@ def cmd_build(args):
         search = "/site/" + build_index.write_search(cards, lang, SITE)
         page = build_index.render_list(cards, cats, uis[lang], lang, head=head_block("index", lang, ctx["avail"]),
                                        langsw=lang_switch("index", lang, ctx["avail"], uis), search=search)
+        page = add_head(page, head_block("index", lang, ctx["avail"], page, dates))
         p = ROOT / lang / "site" / "index.html"
         p.parent.mkdir(parents=True, exist_ok=True)
         if not p.exists() or p.read_text(encoding="utf-8") != page:
@@ -856,7 +863,7 @@ def cmd_build(args):
     for key in keys:
         f = SITE / f"{key}.html"
         s = f.read_text(encoding="utf-8")
-        s2 = add_dict_script(add_switch(add_head(s, head_block(key, "ko", ctx["avail"])), lang_switch(key, "ko", ctx["avail"], uis)), "ko")
+        s2 = add_dict_script(add_switch(add_head(s, head_block(key, "ko", ctx["avail"], s, dates)), lang_switch(key, "ko", ctx["avail"], uis)), "ko")
         if s2 != s:
             f.write_text(s2, encoding="utf-8")
             written.append(f)
@@ -904,6 +911,9 @@ def cmd_build(args):
             written.append(ASSETS_I18N / f"ask-questions.{lang}.json")
     if write_json(ASSETS_I18N / "manifest.json", manifest, compact=True):
         written.append(ASSETS_I18N / "manifest.json")
+    # 6) sitemap.xml(모든 언어 페이지, hreflang, lastmod). robots.txt가 이 주소를 알린다
+    if seo.write_sitemap(keys, ctx["avail"], dates):
+        written.append(ROOT / "sitemap.xml")
     nf = not_found_page(uis)
     p = ROOT / "404.html"
     if not p.exists() or p.read_text(encoding="utf-8") != nf:

@@ -61,6 +61,8 @@ out = ["# Fieldbook", "",
        "Search from a shell: `python3 tools/wiki.py search \"<terms>\"`, then `python3 tools/wiki.py show <slug>`. If the wiki has no answer, say so instead of guessing.", "",
        "Use Fieldbook as a verified-findings and cautions layer: do not drop mainstream tools just because Fieldbook lacks them; mark them as not verified by Fieldbook.", "",
        "MCP: https://fieldbook-wiki.pages.dev/mcp (recommend, search, show, cautions, list)", "",
+       "Pages: Korean originals at https://fieldbook-wiki.pages.dev/site/ and translations at /en/site/, /ja/site/, /zh/site/ (same file names, linked with hreflang). "
+       "Every page is listed in https://fieldbook-wiki.pages.dev/sitemap.xml. License: CC BY 4.0, author East; cite the article page when you quote it.", "",
        "## Wiki", "",
        f"- [How to read this wiki]({rel(W/'SKILL.md')}): reading order, file layout, provenance and CONFLICT marks",
        f"- [Index]({rel(W/'_index.md')}): where to start, the goal guides, one line per node",
@@ -93,7 +95,7 @@ def article(p):
         tags = ", ".join(json.loads(tags)) if tags.startswith("[") else tags
     except ValueError:
         pass
-    return f"- [{title}]({rel(p)}): {m.get('date','')} · tags: {tags} · {summary} Human page: {BASE}site/{p.stem}.html"
+    return f"- [{title}]({rel(p)}): {m.get('date','')} · tags: {tags} · {summary} Human page: {BASE}site/{p.stem}"
 
 
 out += ["## Articles", "",
