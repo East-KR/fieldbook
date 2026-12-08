@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-lighthouse-ci">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-04-lighthouse-ci">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lighthouse-ci">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-lighthouse-ci">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-lighthouse-ci">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lighthouse-ci">
+<meta name="description" content="GoogleChromeのCIツールです。Lighthouseを同じ条件で何度も実行して結果を集め、基準と比べてからレポートをアップロードします。ステップ名もそのままcollect、assert、uploadです。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Lighthouse CI、バンドルが2倍でも100点">
+<meta property="og:description" content="GoogleChromeのCIツールです。Lighthouseを同じ条件で何度も実行して結果を集め、基準と比べてからレポートをアップロードします。ステップ名もそのままcollect、assert、uploadです。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-lighthouse-ci">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-04-lighthouse-ci/t1-2edda0249a5d1cc5.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-lighthouse-ci#article","url":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-lighthouse-ci","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-lighthouse-ci","headline":"Lighthouse CI、バンドルが2倍でも100点","description":"GoogleChromeのCIツールです。Lighthouseを同じ条件で何度も実行して結果を集め、基準と比べてからレポートをアップロードします。ステップ名もそのままcollect、assert、uploadです。","inLanguage":"ja","datePublished":"2026-12-04","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-04-lighthouse-ci/t1-2edda0249a5d1cc5.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"FE, パフォーマンス, CI, アクセシビリティ, バンドル分析, プライバシー","about":{"@type":"SoftwareSourceCode","name":"lighthouse-ci","codeRepository":"https://github.com/GoogleChrome/lighthouse-ci"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-04-lighthouse-ci#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/ja/site/"},{"@type":"ListItem","position":2,"name":"Lighthouse CI、バンドルが2倍でも100点","item":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-lighthouse-ci"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Lighthouse CI、バンドルが2倍でも100点</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-04-lighthouse-ci.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-04-lighthouse-ci.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-04-lighthouse-ci.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-04-lighthouse-ci.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">FE</span><span class="tag">パフォーマンス</span><span class="tag">CI</span><span class="tag">アクセシビリティ</span><span class="tag">バンドル分析</span><span class="tag">プライバシー</span></div>
+  <h1>Lighthouse CI、バンドルが2倍でも100点</h1>
+  <p class="sub">GoogleChromeのCIツールです。Lighthouseを同じ条件で何度も実行して結果を集め、基準と比べてからレポートをアップロードします。ステップ名もそのままcollect、assert、uploadです。</p>
+  <div class="byline">
+    <a href="https://github.com/GoogleChrome/lighthouse-ci">github.com/GoogleChrome/lighthouse-ci</a>
+    <span>読了目安 30分</span>
+    <span class="fb-vc" data-fb-views="2026-12-04-lighthouse-ci"></span>
+    <span>@lhci/cli 0.16.1（Lighthouse 13.6.0 同梱）・Lighthouse 13.7.0・コミット 947c579</span>
+    <a class="llm" href="/wiki/sources/2026-12-04-lighthouse-ci.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/lighthouse-ci.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>9分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>30分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">Lighthouse を CI で複数回回して基準と照合し、レポートをアップロードする GoogleChrome のツールです。Fieldbook の成果物 8 件を 130 回直接測るとスコアは安定していましたが、バンドルが 2 倍のアプリも 412px ではみ出す画面も 100 点でした。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">事実バジェットとして使えます</span><p>フロントエンド検証の主流既定値として置く価値はありますが、スコアゲートとしては今回の検証台で何も弾けませんでした。JS サイズのような事実バジェットに使い、レイアウトや操作はブラウザ QA と組ませてください。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2"><code>lhci autorun</code> 1 行がやること</p>
+<ol class="fs-flow"><li><b>点検</b><span><code>.lighthouseci/</code> フォルダに書けるか、Chrome があるかを確認します。</span></li><li><b>収集</b><span>Chrome を起動して同じ URL を既定 3 回読み込み、スコアと指標を集めます。</span></li><li><b>アサーション</b><span>設定した基準や <code>lighthouse:recommended</code> プリセットと比べます。アップロードだけ設定するとスキップされます。</span></li><li><b>アップロード</b><span><code>lhci</code> サーバー、<code>temporary-public-storage</code>、<code>filesystem</code> のうち指定した先へ送ります。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">100 点なら本当に大丈夫なのでしょうか</p>
+<p>Fieldbook のフロントエンド検証ガイドには定番ツールを載せる「主流既定値」欄があり、Lighthouse は「（Fieldbook 未検証）」のままでした。これまでの記事にも比べる材料がたまっていました。<code>next-bundle-optimizer</code> が初期 JS を 44% 削ったアプリ、100 点なのにキャンセル後にフォーカスが <code>body</code> へ落ちる画面、1.8 秒かかるレンダーブロッキングスクリプト入りのデモページです。</p>
+<p>Lighthouse は Chrome でページを 1 回読み込んで採点します。既定の <code>simulate</code> は速く 1 回読み込んだ記録から遅い 4G と 4 倍遅い CPU を計算する方式です。回線と CPU を実際に遅くする <code>devtools</code> 方式も選べます。</p>
+<ol class="fs-flow"><li><b>1 回読み込み</b><span>Chrome が 412×823 のモバイル画面でページを開きます。</span></li><li><b>低速環境の計算</b><span><code>simulate</code> はその記録に遅い 4G と 4 倍遅い CPU を当てはめます。</span></li><li><b>5 指標の加重和</b><span>FCP 10、Speed Index 10、LCP 25、TBT 30、CLS 25 です。TTI や JS サイズは入りません。</span></li></ol>
+<p>Lighthouse CI はこれを CI で複数回回し、基準と比べてレポートを保管するツールです。ではこのスコアはこれまでの記事で見た差を映してくれるでしょうか。</p>
+<p class="fs-h" role="heading" aria-level="2">8 件を 5 回ずつ、スコアはほぼ動きませんでした</p>
+<p>作業フォルダに <code>@lhci/cli@0.16.1</code> をバージョン固定で入れました。6.6 秒で 323 パッケージ・210MB が入り、インストールスクリプトはありませんでした。実行は <code>env -i</code> と仮 HOME で包み、Node の DNS 解決と TCP 接続をすべて記録するスクリプトも挟んで通信先を見張りました。</p>
+<p>対象は過去記事の成果物 8 件です。共通サンプル画面 base とデザイン課題結果 3 つ、nextjs-skills 記事の Next.js アプリ 3 つ、chrome-devtools-mcp 記事のデモページを、モバイル・デスクトップ・実スロットリングで各 5 回測りました。</p>
+<div class="fs-nums"><div class="fs-num"><strong>130<em>回</em></strong><p>5 回セット 26 組を合わせた実行数</p></div><div class="fs-num"><strong>0~0.7<em>点</em></strong><p>同一対象 5 回内のパフォーマンススコア標準偏差</p></div><div class="fs-num"><strong>3,654~4,594<em></em></strong><p>実行ごとに変わった CPU 性能指数 <code>benchmarkIndex</code>、スコアは不変</p></div><div class="fs-num"><strong>約 10<em>秒</em></strong><p>1 回あたりの所要時間、devtools 方式は約 21 秒</p></div></div>
+<p>LCP もモバイル simulate で同一対象内最大 9ms、devtools で 14~37ms に収まりました。ただし同じ Mac 上の localhost を測った結果です。遅くて混み合う CI マシンや外部スクリプトが混ざる環境は別途測る必要があります。</p>
+<p class="fs-h" role="heading" aria-level="2">バンドルが 2 倍でも 100 点でした</p>
+<p>nextjs-skills 記事の重いアプリ next-before と、<code>next-bundle-optimizer</code> で削った next-after を並べました。JS 転送量は 289,659B 対 148,901B で 2 倍なのに、パフォーマンススコアはモバイル simulate・devtools・デスクトップすべて 100 でした。</p>
+<p>初期 HTML を事前レンダリングする構成なので LCP が JS を待たないためです。スコアに入らない TTI は実スロットリングで 2,818ms 対 2,044ms と 27% 開きました。<code>lighthouse:recommended</code> プリセットは両アプリにまったく同じ失敗 4 件を出しました。</p>
+<div class="fs-compare"><div><b class="fs-name">next-before（重いアプリ）</b><ul><li>JS 転送 289,659B</li><li>パフォーマンス 100 / 100 / 100</li><li>TTI（モバイル devtools）2,818ms</li><li><code>resource-summary:script:size ≤ 250000</code> 失敗</li></ul></div><div><b class="fs-name">next-after（削ったアプリ）</b><ul><li>JS 転送 148,901B</li><li>パフォーマンス 100 / 100 / 100</li><li>TTI（モバイル devtools）2,044ms</li><li>同じサイズバジェットを通過</li></ul></div></div>
+<pre><code>✘  resource-summary.script.size failure for maxNumericValue assertion
+        expected: &lt;=250000
+           found: 289659</code></pre>
+<p>2 つのアプリを分けたのは自分で書いたサイズバジェット 1 本でした。LHCI のトラブルシュート文書にも「Assert facts over conclusions」とあり、TTI より JS のリクエスト数やサイズからアサーションするよう書かれています。値はいずれも 5 回中央値です。</p>
+<p class="fs-h" role="heading" aria-level="2">412px ではみ出す画面もアクセシビリティ 100 点</p>
+<p>デザイン課題結果 3 つは過去記事で横はみ出しを確認済みの画面です。Lighthouse モバイル幅の 412px で Playwright 計測し直すと、文書幅は 573px・684px・682px まで押し出されました。それでもアクセシビリティは 96・100・100 で、はみ出しを指摘した監査は 1 つもありませんでした。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2440/1886"><figcaption>fd の結果です。Lighthouse のフルページスクリーンショットは 412px で切れて表内のスクロールバーだけ見えますが、実際の文書幅は 684px です。</figcaption></figure></div>
+<p>Lighthouse 13 の既定設定には昔の <code>content-width</code> のような監査がありません。navigation モードはページを読み込むだけでクリックしないため、キャンセル後のフォーカス落ちのような操作問題も見えません。</p>
+<p>新しい Agentic Browsing スコアも同様でした。Vite アプリは 50 点、Next.js アプリは 100 点でしたが、未知パスに HTML を返すかどうかで分かれただけでエージェント親和性とは無関係でした。</p>
+<p class="fs-h" role="heading" aria-level="2">レンダーブロック 1.8 秒、推定短縮は 190~730ms</p>
+<p>chrome-devtools-mcp 記事のデモページは <code>&lt;head&gt;</code> の <code>/slow.js</code> が 1.8 秒遅れて届きます。Lighthouse レポートにもこのリクエストが実際に 1,802ms かかったと記録されていました。どの方式も <code>/slow.js</code> を原因と指しましたが、推定短縮時間ははるかに小さく出ました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2560/3000"><figcaption><code>--upload.target=filesystem</code> で保存したデモページのモバイルレポート（5 回中の代表実行）。パフォーマンス 67 点、レンダーブロック推定短縮は 300ms です。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>300<em>ms</em></strong><p>モバイル simulate のレンダーブロック推定短縮</p></div><div class="fs-num"><strong>190<em>ms</em></strong><p>デスクトップ simulate の推定短縮</p></div><div class="fs-num"><strong>730<em>ms</em></strong><p>モバイル devtools の推定短縮</p></div><div class="fs-num"><strong>67 対 89<em>点</em></strong><p>同じページのパフォーマンススコア、モバイル simulate 対 devtools（各 5 回）</p></div></div>
+<p>450ms のメインスレッドループは simulate で 4 倍計算されて TBT 1,454ms になりましたが、devtools では初期描画前に終わって TBT 0ms でした。原因リクエスト探しには使えても、短縮数値は鵜呑みにしないのが正解でした。</p>
+<p class="fs-h" role="heading" aria-level="2">公開ストレージへ送るレポートと、静かに通る設定例</p>
+<p>Getting Started ガイド最初の設定は <code>upload.target: &#x27;temporary-public-storage&#x27;</code> です。リンクを知っていれば誰でも見られるストレージで、運営は Google ではなくパートナーの Eris Ventures LLC、保管期間は 3 日から 5 週間です。実際に上げず送信しようとした内容だけ横取りして見ました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2080/2290"><figcaption>公開ストレージへ送られそうだった 632,943B の HTML レポート。412×1305 フルページスクリーンショット、フィルムストリップ 8 枚、リクエスト 16 件の URL、サンプルアプリの顧客名まで入っていました。実送信はしていません。</figcaption></figure></div>
+<p>この最初の設定にはもう 1 つ落とし穴があります。アップロードだけ設定するとアサーションを飛ばすため、6 件落ちるアプリでも <code>exit=0</code> で終わります。</p>
+<p>設定ドキュメントの <code>budgetPath</code> + <code>performance-budget</code> の例も、Lighthouse 13 にその監査がないため 200KB 予算を超える 290KB アプリをそのまま通しました。一方 <code>budgetsFile</code> と直接書いた <code>resource-summary</code> 予算はきちんと落ちました。</p>
+<p class="fs-h" role="heading" aria-level="2">使ってみて</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">できたこと</b><ul><li>条件を固定した 130 回でパフォーマンススコアは最大 2 点幅に収まりました</li><li><code>filesystem</code> と組み合わせれば lhci・Lighthouse は localhost 外へ通信しませんでした</li><li>サイズバジェットは 2 倍バンドルを止め、削ったアプリを通しました</li><li><code>assertion-results.json</code> と <code>manifest.json</code> はスクリプトから読みやすいです</li></ul></div><div class="no"><b class="fs-name">できなかったこと · 惜しかったこと</b><ul><li>2 倍バンドル、412px はみ出し、レンダーブロックの実時間はスコアに出ませんでした</li><li>ドキュメントの例 2 箇所が静かに通る設定につながります</li><li><code>@lhci/cli</code> が Lighthouse を 13.6.0 に固定しています</li><li>ファイル名にポートが入らず結果が 2 重にたまります（40 回で 81MB）</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どんな人に合うか</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">こんなときに向いています</b><ul><li>エージェントが依存関係を変えた後のバンドル回帰を防ぐとき（検証済み）</li><li>改善前後を同条件で 5 回ずつ比べるとき（検証済み）</li><li>simulate と devtools を切り替えて原因リクエストを切り分けるとき（検証済み）</li></ul></div><div class="meh"><b class="fs-name">こんなときは微妙です</b><ul><li>パフォーマンススコア 1 つで合否を決めたいとき</li><li>レイアウトのはみ出しやフォーカスなど操作挙動を確かめたいとき</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>エージェントが直したアプリのバンドル回帰を防ぐとき</b><p><code>resource-summary:script:size</code>・<code>unused-javascript</code>・TTI 予算を掛ければ、スコアが 100 でも 2 倍バンドルを止め削減版を通せます。</p></li><li><span class="st tried">試してみました</span><b>改善前後を同条件で比べるとき</b><p><code>filesystem</code> 出力で前後 2 つを 5 回ずつ測ると <code>manifest.json</code> に代表実行が記されます。同条件で複数回測る検証によく合いました。</p></li><li><span class="st tried">試してみました</span><b>スロットリング方式を切り替えて原因を切り分けるとき</b><p>同じページが simulate と devtools で 67 点対 89 点に分かれれば、サーバー待ちやレンダーブロックが混ざる合図でした。詳細はパフォーマンストレースへ渡します。</p></li><li><span class="st idea">アイデア</span><b>移行前後で画面の性能を比べるとき</b><p>同じ画面の旧版と新版を 5 回ずつ測れば JS・リクエスト数・TBT の差を数字で残せます。見た目が一致するかは画面比較ツールの担当です。</p></li><li><span class="st idea">アイデア</span><b>エージェントの確認ステップに組み込むとき</b><p>スコアではなく <code>assertion-results.json</code> の失敗監査 ID を読ませれば「100 点だから完了」を避けられます。フォーカスなどの挙動は Playwright 確認を足します。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv high">高</span><span><code>temporary-public-storage</code> はスクリーンショットと画面文字を含むレポートをリンクさえ知れば開ける場所へ上げます。内部画面は <code>filesystem</code> か自前 <code>lhci</code> サーバーにしてください。</span></li><li><span class="lv mid">中</span><span>Lighthouse が起動した Chrome for Testing 153 は既定フラグでも <code>android.clients.google.com</code> などの Google 宛てへバックグラウンド通信を出しました（1 回ログ）。計測対象 URL はリクエスト URL に含まれていませんでした。</span></li><li><span class="lv low">低</span><span>Lighthouse は HOME に <code>~/.config/configstore/lighthouse.json</code> を残します。README の導入コマンドも <code>npm install -g</code> でグローバル導入を案内しています。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>スコアではなくサイズバジェットでアサーションし、レポートは <code>filesystem</code> のみに残す設定です。</p>
+<div class="fs-start"><pre><code>npm i -D @lhci/cli@0.16.1
+
+# lighthouserc.json
+{&quot;ci&quot;: {
+  &quot;collect&quot;: {&quot;url&quot;: [&quot;http://127.0.0.1:4173/&quot;], &quot;numberOfRuns&quot;: 5},
+  &quot;assert&quot;: {&quot;assertions&quot;: {
+    &quot;resource-summary:script:size&quot;: [&quot;error&quot;, {&quot;maxNumericValue&quot;: 250000, &quot;aggregationMethod&quot;: &quot;median&quot;}],
+    &quot;categories:accessibility&quot;: [&quot;error&quot;, {&quot;minScore&quot;: 0.95}]
+  }},
+  &quot;upload&quot;: {&quot;target&quot;: &quot;filesystem&quot;, &quot;outputDir&quot;: &quot;./lhci-reports&quot;}
+}}
+
+npx lhci autorun</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li>Lighthouse CI は <code>lhci autorun</code> 1 行で点検 → 収集（既定 3 回）→ アサーション → アップロードを続けて実行します。アップロードは設定時のみ動きますが、開始ガイドが勧める <code>temporary-public-storage</code> はフルスクリーンショットと画面文字入り HTML レポート（今回 632,943B）をリンクを知れば誰でも見られる URL へ上げます。ローカル完結にするには <code>--upload.target=filesystem</code> を指定します。</li>
+      <li>Fieldbook 成果物 8 件をモバイル・デスクトップ・実スロットリングで各 5 回、計 130 回測ったところ、ローカルではパフォーマンススコア標準偏差 0~0.7 点とほぼ揺れませんでした。一方でスコアは実差を映せず、初期 JS 290KB と 149KB のアプリがどちらも 100 点、412px で 684px にはみ出す画面がアクセシビリティ 100 点、1.8 秒のレンダーブロックの推定短縮は 190~730ms でした。</li>
+      <li>CI ゲートにはスコアより <code>resource-summary:script:size</code> のような「事実」バジェットが合いました。2 倍バンドルを止めたのはこれ 1 つだけです。ドキュメントの <code>budgetPath</code> + <code>performance-budget</code> 例は Lighthouse 13 で静かに通るため避け、レイアウト・フォーカスはブラウザ QA と組ませてください。</li>
+    </ul>
+  </div>
+
+  <p>スキルまとめの最後は「主流基準ツール」です。Fieldbook フロントエンド検証ガイドの「主流既定値」欄で、Lighthouse はアクセシビリティ自動検査の行に「（Fieldbook 未検証）」とだけ書かれていました。性能計測もこれまで chrome-devtools-mcp のトレース数回だけでした。その欄を実測値で埋めるためにこの記事を書きました。</p>
+  <p>ちょうど過去記事に比較材料もたまっていました。nextjs-skills 記事では <code>next-bundle-optimizer</code> が初期 JS を gzip 323,338B から 181,043B へ 44% 削りました。react-doctor 記事では 100 点の成果物がキャンセル後にフォーカスを <code>body</code> へ落としました。chrome-devtools-mcp 記事ではトレースが 1.8 秒のレンダーブロックスクリプトを見つけたものの推定短縮は 137ms と出しました。では最も広く使われる Lighthouse はこうした差を映すのか、CI でレポートがどこへ送られるのか、再計測でどれだけ揺れるのかをまとめて確かめました。</p>
+
+  <h2 data-ko="Lighthouse를 CI에서 여러 번 돌리는 도구">Lighthouse を CI で複数回回すツール</h2>
+  <p>Lighthouse は Chrome でページを 1 回読み込み、パフォーマンス・アクセシビリティ・ベストプラクティス・SEO を採点します。既定は 412×823・倍率 1.75 のモバイル画面と <code>simulate</code> スロットリング（Lantern）で、高速回線と CPU で 1 回読み込んだ記録から遅い 4G と 4 倍遅い CPU ならどうなるかを計算します。実際に遅くする <code>devtools</code> 方式も選べます。パフォーマンスは 5 指標の加重和で、レポート JSON で確認した重みは FCP 10・Speed Index 10・LCP 25・TBT 30・CLS 25 です。TTI や JS サイズは直接入りません。アクセシビリティ監査 76 件は axe-core 4.14 規則で、うち base アプリに該当し重みもある監査は 17 件でした。</p>
+  <p>13.6.0 と 13.7.0 のレポートには 5 つ目のカテゴリ <strong>Agentic Browsing</strong> も入っていました。「AI エージェントが巡回しやすいサイトか」を見るもので、アクセシビリティツリーと WebMCP ツール登録・スキーマ 3 項目、CLS、<code>/llms.txt</code>、ARD マニフェスト（<code>/.well-known/ard.json</code>）を見ます。説明には「still under development and subject to change」とあります。</p>
+  <p>Lighthouse CI（LHCI）はこの Lighthouse を CI で複数回回し、基準と照合して保管するツールです。<code>healthcheck</code>・<code>collect</code>・<code>assert</code>・<code>upload</code>・<code>server</code>・<code>wizard</code>・<code>open</code> の各コマンドがあり、通常は一括実行の <code>autorun</code> を使います。アップロード先は 3 種で、既定の <code>lhci</code> は自前サーバー（<code>http://localhost:9001/</code>）、<code>temporary-public-storage</code> は無料公開ストレージ、<code>filesystem</code> はローカルフォルダです。長期比較ダッシュボードは別パッケージ <code>@lhci/server</code> で、今回は起動していません。</p>
+  <p><code>autorun</code> が何をいつ回すかは <code>packages/cli/src/autorun/autorun.js</code> を読むのが一番正確です。</p>
+  <pre><code>// We'll run assertions if there's assert options OR they haven't configured anything to do with the results
+if (ciConfiguration.assert || (!ciConfiguration.assert &amp;&amp; !ciConfiguration.upload)) {
+  const assertArgs = ciConfiguration.assert ? [] : [`--preset=lighthouse:recommended`];
+  …
+}
+// We'll run upload only if they've configured the upload command
+if (ciConfiguration.upload) { … }</code></pre>
+  <p>コード通りなら、設定が何もないときは <code>lighthouse:recommended</code> でアサーションだけ行いアップロードはしません。逆にアップロードだけ設定してアサーションを空にするとアサーションを飛ばします。後で落とし穴になるのがこの 2 つ目です。</p>
+  <p>リポジトリは Apache-2.0 でスター 7,173（2026-12-04 時点、Lighthouse 本体は 31,299）、最終コミットは 2026-11-17 の 947c579 です。npm 最新は 2026-11-11 公開の <code>@lhci/cli</code> 0.16.1 で、依存の <code>lighthouse</code> が <code>13.6.0</code> に厳密固定されています。Lighthouse 最新は 13.7.0 なので最新版は別に入れて回しました。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-lighthouse-ci/2edda0249a5d1cc5.webp" width="2560" height="3000" alt="Lighthouse 13.6.0 モバイルレポート。パフォーマンス 67、アクセシビリティ 100、ベストプラクティス 96、SEO 91、Agentic Browsing 2/2。FCP 1.1 秒、LCP 3.0 秒、TBT 1,450ms、Speed Index 4.3 秒、最初のインサイト Render-blocking requests Est savings of 300 ms" decoding="async">
+    <figcaption>chrome-devtools-mcp 記事のデモページを 5 回測った代表実行を <code>--upload.target=filesystem</code> でローカル保存したレポートです。<code>/slow.js</code> は実際 1,802ms かかりましたが、レンダーブロック推定短縮は 300ms と出ました。全カテゴリ 100 点だとレポートが暗色テーマになり花火が上がるため、代表画面は 67 点のものを選びました。</figcaption>
+  </figure>
+
+  <h2 data-ko="직접 써 봤어요">実際に使ってみました</h2>
+  <p>作業は <code>~/Desktop/Dev/OSS/work/lighthouse-ci/</code> 内だけで行いました。README は <code>npm install -g @lhci/cli@0.16.x</code> を案内しますが作業フォルダへ版固定で入れ、実行は <code>env -i</code> と仮 HOME で包みました。ブラウザは Playwright キャッシュ済みの Chrome for Testing 153 を <code>CHROME_PATH</code> で渡し、デバッグポートも <code>--collect.settings.port=5259</code> に固定しました。通信先を見るため Node 起動時に全 DNS 解決と TCP 接続を記録するスクリプトを <code>NODE_OPTIONS=--require</code> で差し込み、親の Fieldbook リポジトリの git を読まないよう <code>GIT_CEILING_DIRECTORIES</code> も設定しました。</p>
+  <p>対象は過去記事の成果物 8 件で、すべて 127.0.0.1 のポート 5251~5258 に立てました。</p>
+  <div class="scroll"><table>
+    <tr><th>名前</th><th>項目</th><th>起動方法</th></tr>
+    <tr><td>base</td><td>共通サンプル注文照会画面（React 19 + Vite 8）</td><td><code>vite build</code> → <code>vite preview</code></td></tr>
+    <tr><td>plain / fd</td><td>デザイン課題（「管理画面らしく整えてください」）のスキルなし結果 / frontend-design 結果。検証台 diff を base コピーへ適用</td><td>同じ</td></tr>
+    <tr><td>vas</td><td>vercel-agent-skills 記事のデザインセッション結果</td><td>同じ</td></tr>
+    <tr><td>next-ref / next-before / next-after</td><td>nextjs-skills 記事の Next.js 16.5 基準アプリ / xlsx・lodash・moment 入り重量アプリ / <code>next-bundle-optimizer</code> 削減アプリ</td><td><code>next build</code> → <code>next start</code></td></tr>
+    <tr><td>cdm-demo</td><td>chrome-devtools-mcp 記事のデモページ（1.8 秒レンダーブロック、450ms メインスレッドループ、2.2 秒 API）</td><td>同記事の <code>server.mjs</code></td></tr>
+  </table></div>
+  <p>Next.js アプリ 3 つは APFS コピー（<code>cp -c</code>）で持ってきて再ビルドしました。同記事の計測スクリプトで初期 JS（gzip）を測り直すと 180,518B / 323,338B / 181,043B で元の数字と完全一致しました。</p>
+
+  <h3 data-ko="설치는 210MB, 설치 스크립트는 없어요">導入サイズは 210MB、インストールスクリプトなし</h3>
+  <p><code>npm install --ignore-scripts</code> で入れる前に依存ツリーから <code>preinstall</code>・<code>install</code>・<code>postinstall</code> を探しましたが 1 件もありませんでした。<code>prepare</code> だけ 18 件ありますがレジストリ導入では動きません。<code>@lhci/cli@0.16.1</code> 単体で 6.6 秒・323 パッケージ・210MB です。最大は既定オフのエラー報告用 Sentry SDK（39MB）で、次に <code>lighthouse</code> 22MB、<code>@paulirish/trace_engine</code> 17MB、<code>puppeteer-core</code> 12MB でした。Lighthouse 13.7.0 も入れたフォルダは 7.2 秒・380 パッケージ・331MB です。</p>
+
+  <h3 data-ko="설정 없이 autorun, 31초에 단언 실패 6건">設定なし autorun、31 秒でアサーション失敗 6 件</h3>
+  <p>まず共通サンプル base に設定ファイルなしで URL だけ渡して回しました。</p>
+  <pre><code>lhci autorun --collect.url=http://127.0.0.1:5251/ --collect.settings.port=5259</code></pre>
+  <pre class="out"><code>✅  .lighthouseci/ directory writable
+⚠️   Configuration file not found
+✅  Chrome installation found
+Healthcheck passed!
+
+Running Lighthouse 3 time(s) on http://127.0.0.1:5251/
+Run #1...done.
+Run #2...done.
+Run #3...done.
+Done running Lighthouse!
+
+Checking assertions against 1 URL(s), 3 total run(s)
+
+6 result(s) for http://127.0.0.1:5251/ :
+  ✘  errors-in-console failure for minScore assertion
+  ✘  meta-description failure for minScore assertion
+  ✘  robots-txt failure for minScore assertion
+  ✘  td-has-header failure for minScore assertion
+  ✘  unused-javascript failure for maxLength assertion
+  ⚠️  render-blocking-insight warning for maxLength assertion
+…
+assert command failed. Exiting with status code 1.
+exit=1 elapsed=31s</code></pre>
+  <p>コード通り 3 回収集して <code>lighthouse:recommended</code> で判定し、アップロードはしませんでした。失敗理由を見るとアプリというより計測環境由来が混ざっています。<code>errors-in-console</code> は <code>/favicon.ico</code> 404、<code>robots-txt</code> は <code>vite preview</code> が存在しないパスにも <code>index.html</code> を返すため、<code>unused-javascript</code> は未使用 JS が 1 行でもあれば失敗（<code>maxLength: 0</code>）なので React アプリならほぼ引っかかります。<code>td-has-header</code> は少し違い、アクセシビリティ重み 0 の監査なので base は 100 点なのにプリセットでは失敗になり、スコアとアサーションが食い違う最初の例でした。</p>
+
+  <h3 data-ko="업로드 기본값과 공개 저장소">アップロード既定値と公開ストレージ</h3>
+  <p><code>lhci upload</code> の既定先は自前サーバー <code>lhci</code> ですが、Getting Started ガイドが最初に見せる設定はこれです。</p>
+  <pre><code>module.exports = {
+  ci: {
+    upload: {
+      target: 'temporary-public-storage',
+    },
+  },
+};</code></pre>
+  <p>ガイドも「リンクさえあれば誰でも見られる」と太字で警告しています。<code>docs/services-disclaimer.md</code> には Google ではなくパートナーの Eris Ventures LLC が運営し、データは「public information」として 3 日から 5 週間保管されると書かれています。そこで実送信せず lhci 内の <code>isomorphic-fetch</code> を横取りして送信予定内容だけ記録しました。GitHub Actions を模して <code>LHCI_BUILD_CONTEXT__GITHUB_REPO_SLUG=example-org/order-admin</code> も渡しました。</p>
+  <pre><code>lhci upload --target=temporary-public-storage   # fetch를 가로채는 스크립트를 끼워 실행</code></pre>
+  <pre class="out"><code>Uploading median LHR of http://127.0.0.1:5256/...success!
+Open the report at https://stub.invalid/reports/1234.report.html
+Error: Unable to determine current hash with `git rev-parse HEAD`. …
+
+{"method":"GET","url":"https://us-central1-lighthouse-infrastructure.cloudfunctions.net/getUrlMap?slug=example-org%2Forder-admin","bodyBytes":0}
+{"method":"POST","url":"https://us-central1-lighthouse-infrastructure.cloudfunctions.net/saveHtmlReport","headers":{"content-type":"text/html"},"bodyBytes":632943}</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-lighthouse-ci/edf3d982733b4d8b.webp" width="2080" height="2290" alt="左はレポート内の next-before フルページスクリーンショット（注文 10 件、顧客名と金額が見える）、右は横取りした 2 件のリクエストと POST 本文の解析結果" loading="lazy" decoding="async">
+    <figcaption>公開ストレージ行きだった HTML レポート 1 本を開きました。412×1305 フルページスクリーンショット、フィルムストリップ 8 枚と最終画面、リクエスト 16 件の URL、サンプルアプリの顧客名まで入っていました。実送信はしていません。</figcaption>
+  </figure>
+  <p>送られるのは URL ごとの代表（中央値）実行 1 本の HTML レポートで、中にレポート JSON が丸ごと入っているためスクリーンショットも DOM 断片も一緒に出ます。サンプル顧客名「キム・ハヌル」もそのまま残っていました。内部管理画面なら画面上のデータが公開 URL に出る計算です。さらに <code>uploadUrlMap</code> が既定 false でもリポジトリ名が分かるとまず <code>getUrlMap?slug=…</code> を問い合わせます。末尾のエラーは私が git 情報を遮断したため GitHub ステータス更新で出たもので、アップロード自体は完了していました。</p>
+  <p>ガイドの最初の設定にはもう 1 つ落とし穴があります。先のコード通りアップロードだけ設定するとアサーションを飛ばすのです。6 件落ちる plain にアップロード先だけ渡して回すとこう終わります。</p>
+  <pre><code>lhci autorun --collect.url=http://127.0.0.1:5252/ --collect.numberOfRuns=1 --upload.target=filesystem --upload.outputDir=./reports</code></pre>
+  <pre class="out"><code>Running Lighthouse 1 time(s) on http://127.0.0.1:5252/
+Run #1...done.
+Done running Lighthouse!
+
+Dumping 1 reports to disk at …/runs/11-upload-only/reports...
+Done writing reports to disk.
+
+Done running autorun.
+exit=0</code></pre>
+  <p>ガイドは次の手順でアサーションを足せと書いていますが、最初で止めると CI は常に緑です。ローカル保存の <code>filesystem</code> は HTML・JSON とともに URL 別の代表実行とスコア要約を載せた <code>manifest.json</code> を書きます。ファイル名パターン <code>%%HOSTNAME%%-%%PATHNAME%%-%%DATETIME%%</code> にポートがなく時刻も UTC のため、ポート違いの 8 URL は時刻だけで区別され（<code>127_0_0_1--2026_12_04_05_48_33.report.html</code>）、収集フォルダ（<code>.lighthouseci/</code>）とアップロードフォルダに同じ内容が 2 重にたまり 8 URL × 5 回で 81MB になりました。</p>
+
+  <h3 data-ko="텔레메트리와 네트워크">テレメトリとネットワーク</h3>
+  <p>lhci 本体にはテレメトリがありません。Node ログでも全実行を通じて lhci と Lighthouse が接続したのは Chrome デバッグポート <code>127.0.0.1:5259</code> だけでした。Lighthouse 本体には Sentry エラー報告がありますが既定オフで、初回 TTY 実行時のみ「May we anonymously report runtime exceptions…?」と尋ね、非 TTY または <code>CI</code> 環境では無言で false にして HOME に保存します。</p>
+  <pre class="out"><code>$ cat ~/.config/configstore/lighthouse.json   # 가짜 HOME 기준
+{
+	"isErrorReportingEnabled": false
+}</code></pre>
+  <p>Chrome 側は違いました。実行中のソケットを見ると Google 宛ての 443・5228 ポートへ接続していました。そこで Lighthouse 13.7.0 を <code>--log-net-log</code> 付きで回すと、<code>--disable-background-networking</code>・<code>--disable-component-update</code>・<code>--disable-sync</code> など chrome-launcher の既定フラグがすべて付いていても次の通信が出ていました。</p>
+  <pre class="out"><code># non-loopback URLs requested by Chrome for Testing 153 during one Lighthouse 13.7.0 run of http://127.0.0.1:5251/ (query strings removed)
+21 https://www.google.com/
+12 https://android.clients.google.com/c2dm/register3
+4 http://clients2.google.com/time/1/current
+4 https://accounts.google.com/ListAccounts
+4 https://www.google.com/async/folae
+4 https://update.googleapis.com/service/update2/json
+4 https://android.clients.google.com/checkin
+page URL inside non-loopback request URL: 0</code></pre>
+  <p>Lighthouse ではなく Chrome 自体が出すバックグラウンド通信です。計測対象 URL はリクエスト URL に見当たりませんでしたが、本文までは確認しておらず通常 Chrome での挙動も未検証です。実行ごとの一時プロフィールも <code>TMPDIR</code> を変えてもシステムの一時フォルダ <code>/var/folders/…/T/lighthouse.XXXXXXX.…</code> に作られ、終了後に消えました。</p>
+
+  <h3 data-ko="같은 페이지를 5번씩, 로컬에서는 거의 흔들리지 않았어요">同じページを 5 回ずつ、ローカルではほぼ揺れませんでした</h3>
+  <p>8 対象を各 5 回測る設定で <code>autorun</code> を回すと、モバイル既定 simulate は 40 回で 416 秒、デスクトップは 40 回で 412 秒、実スロットリングの <code>throttlingMethod: devtools</code> は 6 対象 30 回で 640 秒でした。1 回あたり約 10 秒、devtools 方式は約 21 秒です。</p>
+  <pre><code>{
+  "ci": {
+    "collect": {
+      "url": ["http://127.0.0.1:5251/", "…", "http://127.0.0.1:5258/"],
+      "numberOfRuns": 5,
+      "settings": {"port": 5259}
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["error", {"minScore": 0.9}],
+        "categories:accessibility": ["error", {"minScore": 0.95}],
+        "largest-contentful-paint": ["error", {"maxNumericValue": 2500}],
+        "total-blocking-time": ["warn", {"maxNumericValue": 200}],
+        "resource-summary:script:size": ["error", {"maxNumericValue": 250000}]
+      }
+    },
+    "upload": {"target": "filesystem", "outputDir": "./reports"}
+  }
+}</code></pre>
+  <p>Lighthouse 13.6.0 モバイル既定値で 5 回測った結果です。値は 5 回中の最小~最大です。</p>
+  <div class="scroll"><table>
+    <tr><th>対象</th><th>パフォーマンス</th><th>標準偏差</th><th>FCP ms</th><th>LCP ms</th><th>TBT ms</th><th>アクセシビリティ / 推奨 / SEO / Agentic</th><th>JS 転送 B</th></tr>
+    <tr><td>base</td><td>100</td><td>0</td><td>752~753</td><td>752~753</td><td>0</td><td>100 / 96 / 82 / 50</td><td>69,262</td></tr>
+    <tr><td>plain</td><td>100</td><td>0</td><td>752~755</td><td>752~755</td><td>0</td><td>96 / 96 / 82 / 50</td><td>70,751</td></tr>
+    <tr><td>fd</td><td>100</td><td>0</td><td>752~757</td><td>752~757</td><td>0</td><td>100 / 96 / 82 / 50</td><td>69,861</td></tr>
+    <tr><td>vas</td><td>100</td><td>0</td><td>753~760</td><td>753~760</td><td>0</td><td>100 / 96 / 82 / 50</td><td>69,917</td></tr>
+    <tr><td>next-ref</td><td>100</td><td>0</td><td>754~760</td><td>754~760</td><td>8~14</td><td>100 / 100 / 100 / 100</td><td>148,369</td></tr>
+    <tr><td>next-before</td><td>100</td><td>0</td><td>755~761</td><td>755~761</td><td>10~16</td><td>100 / 100 / 100 / 100</td><td>289,659</td></tr>
+    <tr><td>next-after</td><td>100</td><td>0</td><td>753~762</td><td>753~762</td><td>8~12</td><td>100 / 100 / 100 / 100</td><td>148,901</td></tr>
+    <tr><td>cdm-demo</td><td>66~67</td><td>0.4</td><td>1,052~1,055</td><td>3,007~3,011</td><td>1,454~1,514</td><td>100 / 96 / 91 / 100</td><td>217</td></tr>
+  </table></div>
+  <p>方式を変えても同じ傾向でした。パフォーマンススコアの範囲をまとめるとこうなります。</p>
+  <div class="scroll"><table>
+    <tr><th>対象</th><th>モバイル simulate</th><th>デスクトップ simulate</th><th>モバイル devtools</th><th>13.7.0 モバイル simulate</th></tr>
+    <tr><td>base</td><td>100</td><td>100</td><td>99</td><td>100</td></tr>
+    <tr><td>plain</td><td>100</td><td>100</td><td>99</td><td>-</td></tr>
+    <tr><td>fd / vas</td><td>100</td><td>100</td><td>-</td><td>-</td></tr>
+    <tr><td>next-ref</td><td>100</td><td>100</td><td>100</td><td>-</td></tr>
+    <tr><td>next-before / next-after</td><td>100</td><td>100</td><td>100</td><td>100</td></tr>
+    <tr><td>cdm-demo</td><td>66~67</td><td>88~90</td><td>89</td><td>66~67</td></tr>
+  </table></div>
+  <p>LCP の幅も狭かったです。同一対象内でモバイル simulate は最大 9ms、デスクトップは 3ms 前後（fd の 1 回だけ 202 → 324ms に跳ねた）、devtools は実スロットリングぶん 14~37ms に広がりました。CPU 性能指数 <code>benchmarkIndex</code> は実行ごとに 3,654~4,594 で動いたのにスコアは不変でした。ただし同じ Mac 上の localhost 計測である点は要考慮です。LHCI 文書はばらつきの要因に低速・高負荷 CI、広告・解析などの外部スクリプト、非決定的な動作を挙げており、今回は 3 つともありませんでした。共用 Mac のため CPU に負荷を掛ける実験もしていません。</p>
+
+  <h3 data-ko="번들 −44%는 점수에 보였을까">バンドル −44% はスコアに出たのでしょうか</h3>
+  <p>nextjs-skills 記事の 3 アプリを並べました。値は 5 回中央値です。</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>next-ref</th><th>next-before</th><th>next-after</th></tr>
+    <tr><td>JS 転送サイズ（Lighthouse <code>resource-summary</code>）</td><td>148,369B</td><td>289,659B</td><td>148,901B</td></tr>
+    <tr><td>パフォーマンススコア（モバイル simulate / devtools / デスクトップ）</td><td>100 / 100 / 100</td><td>100 / 100 / 100</td><td>100 / 100 / 100</td></tr>
+    <tr><td>TTI、モバイル simulate</td><td>1,536ms</td><td>1,648ms</td><td>1,537ms</td></tr>
+    <tr><td>TTI、モバイル devtools</td><td>2,039ms</td><td>2,818ms</td><td>2,044ms</td></tr>
+    <tr><td>TBT、モバイル devtools</td><td>15ms</td><td>49ms</td><td>14ms</td></tr>
+    <tr><td>JS 実行時間（<code>bootup-time</code>）、simulate</td><td>122ms</td><td>161ms</td><td>120ms</td></tr>
+    <tr><td>未使用 JS（<code>unused-javascript</code>）</td><td>30,307B</td><td>138,506B</td><td>30,307B</td></tr>
+    <tr><td><code>lighthouse:recommended</code> 失敗</td><td>4 件</td><td>4 件（同一項目）</td><td>4 件</td></tr>
+    <tr><td>予算 <code>resource-summary:script:size ≤ 250000</code></td><td>パス</td><td>失敗</td><td>パス</td></tr>
+  </table></div>
+  <p>JS が 2 倍でも全方式でスコア 100 でした。初期 HTML を事前レンダリングするので LCP が JS を待たず、M5 Pro では 4 倍減速計算でも TBT が数十 ms に収まるためです。スコア外の TTI は実スロットリングで 2,818ms → 2,044ms（−27%）と大きく開きました。推奨プリセットも両アプリに <code>td-has-header</code>・<code>unused-javascript</code> と警告 2 件の計 4 件で全く同じ結果でした。未使用 JS が少しでも残れば失敗なので削減を見分けられないのです。2 倍バンドルを分けたのは自分で書いたサイズバジェット 1 本でした。</p>
+  <pre class="out"><code>1 result(s) for http://127.0.0.1:5256/ :
+
+  ✘  resource-summary.script.size failure for maxNumericValue assertion
+       Resources Summary
+
+        expected: &lt;=250000
+           found: 289659
+      all values: 289659, 289659, 289659, 289659, 289659</code></pre>
+  <p>LHCI のトラブルシュート文書にも「Assert facts over conclusions (start with assertions on the number and size of your JavaScript requests rather than the value of TTI).」とあります。今回の結果はまさにその裏付けです。</p>
+
+  <h3 data-ko="100점과 실제 화면">100 点と実際の画面</h3>
+  <p>デザイン課題結果 3 つは過去記事で 390px 横はみ出しを確認済みです。Lighthouse モバイル幅の 412px でも同様か Playwright で測り直しました。</p>
+  <div class="scroll"><table>
+    <tr><th>対象</th><th>412px での文書幅</th><th>Lighthouse アクセシビリティ</th><th>ベストプラクティス</th><th>はみ出しを指摘した監査</th></tr>
+    <tr><td>base</td><td>412</td><td>100</td><td>96</td><td>-</td></tr>
+    <tr><td>plain</td><td>573</td><td>96(<code>color-contrast</code>)</td><td>96</td><td>なし</td></tr>
+    <tr><td>fd</td><td>684</td><td>100</td><td>96</td><td>なし</td></tr>
+    <tr><td>vas</td><td>682</td><td>100</td><td>96</td><td>なし</td></tr>
+  </table></div>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-lighthouse-ci/78a00f5771556c28.webp" width="2440" height="1886" alt="左は Lighthouse レポートの fd フルページスクリーンショット（412×823、表下の横スクロールバーだけ見える）、右は同じ画面を 412px で開いた Playwright 全体キャプチャ（文書幅 684px、右側が空白のまま広がる）" loading="lazy" decoding="async">
+    <figcaption>fd の結果です。Lighthouse のフルページスクリーンショットは 412px で切れるため表内の横スクロールバーしか映らず、ページのはみ出しは見えません。実際の文書幅は 684px です。</figcaption>
+  </figure>
+  <p>Lighthouse 13 の既定設定には昔の <code>content-width</code> のような「内容が画面幅に収まるか」を見る監査がありません。<code>viewport-insight</code> は viewport メタタグだけ見て通過させます。navigation モードは 1 回読み込むだけでクリックしないため、react-doctor 記事の「キャンセル後にフォーカスが <code>body</code> へ」のような操作問題も拾えません。axe-core 記事と同じで、axe 0 件がアクセシビリティ合格ではないように Lighthouse 100 点も同様です。</p>
+  <p>新しい Agentic Browsing スコアも似ていました。Vite アプリ 4 つは 50 点、Next.js アプリ 3 つとデモページは 100 点（2/2）でしたが、中身を見るとエージェント親和性とは無関係でした。<code>vite preview</code> は存在しないパスにも <code>index.html</code> を返すため、<code>/llms.txt</code> が「File is missing a required H1 header」、ARD マニフェストが「Malformed JSON in manifest: SyntaxError: Unexpected token '&lt;', "&lt;!doctype "...」で落ちたのに対し、Next.js は 404 を返すため両監査が「該当なし」で満点になったのです。要は「未知パスに HTML を返すか」を測っただけで、Vite アプリが <code>robots-txt</code> で減点されたのも同じ理由でした。</p>
+
+  <h3 data-ko="렌더 차단 1.8초, 예상 절감은 190~730ms">レンダーブロック 1.8 秒、推定短縮は 190~730ms</h3>
+  <p>chrome-devtools-mcp 記事のデモページは <code>&lt;head&gt;</code> の <code>/slow.js</code> が 1.8 秒遅れ、本文末尾で 450ms メインスレッドを占有します。Lighthouse レポート上の <code>/slow.js</code> 応答時間も実測 1,802ms でした。</p>
+  <div class="scroll"><table>
+    <tr><th>計測</th><th>パフォーマンス</th><th>FCP</th><th>LCP</th><th>TBT</th><th>レンダーブロック推定短縮</th></tr>
+    <tr><td>Lighthouse モバイル simulate</td><td>67</td><td>1,055ms</td><td>3,011ms</td><td>1,454ms</td><td>300ms</td></tr>
+    <tr><td>Lighthouse デスクトップ simulate</td><td>89</td><td>503ms</td><td>955ms</td><td>221ms</td><td>190ms</td></tr>
+    <tr><td>Lighthouse モバイル devtools</td><td>89</td><td>2,939ms</td><td>3,019ms</td><td>0ms</td><td>730ms</td></tr>
+    <tr><td>chrome-devtools-mcp トレース（2026-12-01 記事、スロットリングなし）</td><td>-</td><td>-</td><td>2,302ms</td><td>-</td><td>137ms</td></tr>
+  </table></div>
+  <p>4 方式すべて <code>/slow.js</code> を原因と正しく指しましたが、推定短縮は実際の 1.8 秒よりずっと小さく出ました。モバイル simulate の FCP 1,055ms は <code>/slow.js</code> 単体の実時間より短く、サーバー遅延 1.8 秒を計算モデルがそのまま反映していないと見られます（計算コードまでは追っていないため推定）。逆に 450ms ループは simulate で 4 倍計算され TBT 1,454ms になったのに devtools では初期描画前に終わって TBT 0ms となり、同じページが 67 点と 89 点に分かれました。原因特定には使えても短縮数値は信じないのが妥当で、chrome-devtools-mcp 記事の結論とも一致します。</p>
+
+  <h3 data-ko="예산 설정의 함정">バジェット設定の落とし穴</h3>
+  <p>予算の指定法は 2 つあります。上のようにアサーションへ <code>resource-summary:&lt;種別&gt;:size|count</code> を直接書くか、<code>budget.json</code> を <code>budgetsFile</code> で渡します。後者は LHCI がアサーションへ変換してくれるため Lighthouse 13 でも問題なく動きました。単位は KB なので 200 は 204,800B になります。</p>
+  <pre><code>[{"path": "/*", "resourceSizes": [{"resourceType": "script", "budget": 200}], "timings": [{"metric": "interactive", "budget": 1600}]}]
+lhci assert --budgetsFile=budget.json</code></pre>
+  <pre class="out"><code>2 result(s) for http://127.0.0.1:5256/ :
+  ✘  interactive failure for maxNumericValue assertion
+        expected: &lt;=1600
+           found: 1645.1831000000002
+      all values: 1657.9953000000003, 1645.1831000000002, 1650.1932000000002, 1647.6426, 1646.5538999999999
+  ✘  resource-summary.script.size failure for maxNumericValue assertion
+        expected: &lt;=204800
+           found: 289659
+…
+exit=1</code></pre>
+  <p><code>found</code> が 5 回中の最良値である点も押さえておきたいところです。アサーション既定の集計が <code>optimistic</code> なので 1 回でも基準を通れば合格になります。今回のように揺れが小さければ気になりませんが、揺れる環境では <code>median</code> を明記するほうが安全に見えます（両者の比較は未実施）。</p>
+  <p>曲者なのが設定ドキュメントの「Budgets.json」例です。収集設定に <code>"budgetPath": "./path/to/budgets.json"</code> を入れ <code>"performance-budget": "error"</code> でアサーションせよとありますが、そのまま next-before に当てるとこうなります。</p>
+  <pre class="out"><code>Running Lighthouse 1 time(s) on http://127.0.0.1:5256/
+Run #1...done.
+Done running Lighthouse!
+
+Checking assertions against 1 URL(s), 1 total run(s)
+
+All results processed!
+
+Done running autorun.
+exit=0
+budgetPath in configSettings: False | performance-budget audit: False | script bytes [289659]</code></pre>
+  <p>200KB 予算を超える 290KB なのに通過します。Lighthouse 13 には <code>performance-budget</code> 監査がなく <code>budgetPath</code> も設定に残っていません。ところが LHCI の <code>assertions.js</code> にある <code>getBudgetAssertionResults</code> がこの監査名だけ特別扱いして結果が空なら何も出さず通してしまうのです。<code>largest-contentful-pain</code> のような誤字なら <code>"largest-contentful-pain" is not a known audit.</code> で即エラーになるのとは対照的です。</p>
+
+  <h3 data-ko="Lighthouse 13.7.0으로 다시">Lighthouse 13.7.0 で再計測</h3>
+  <p>LHCI 同梱の 13.6.0 の代わりに最新 13.7.0 を単体で回し、base・next-before・next-after・cdm-demo を各 5 回測りました。215 秒かかり数値はほぼ同じでした。base は 100 点（LCP 751~753ms）、next-before/after は 100 点（TBT 3~6ms と 4~5ms）、cdm-demo は 66~67 点（LCP 3,005~3,009ms、TBT 1,454~1,517ms、レンダーブロック推定短縮 300ms）で、Agentic Browsing の 7 監査もそのままでした。</p>
+
+  <h2 data-ko="써 보니">使ってみて</h2>
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li>条件を固定すれば再現性が高いです。130 回を通じて同一対象のパフォーマンススコアは最大 2 点幅に収まり、LCP も simulate でほぼ 10ms 以内、devtools で 14~37ms に収まりました。</li>
+    <li><code>filesystem</code> と組み合わせれば lhci・Lighthouse の Node プロセスは localhost 外へ出ないため内部画面でもローカル完結できます（Chrome 自体のバックグラウンド通信は別）。</li>
+    <li>サイズ・件数のような「事実」アサーションは正確で、2 倍バンドルを止め削減版を通しました。</li>
+    <li><code>assertion-results.json</code> と <code>manifest.json</code> は機械可読なのでエージェントやスクリプトで引き継ぎやすいです。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">惜しかった点</h3>
+  <ul>
+    <li>今回確認した 3 つの実差（2 倍バンドル、412px はみ出し、1.8 秒レンダーブロックの大きさ）はスコアに出ませんでした。高速 Mac のローカルでは 100 点に張り付き弁別力がほぼありません。</li>
+    <li>ドキュメント例 2 箇所をそのまま使うと静かに通る設定になります。アップロードのみの設定はアサーションを飛ばし、Budgets.json 例は Lighthouse 13 で何も検査しません。</li>
+    <li><code>@lhci/cli</code> が Lighthouse 13.6.0 に固定しているため 13.7.0 を使うには別途導入が必要でした。</li>
+    <li>レポート名にポートが入らず、収集・アップロード両フォルダに 2 重保存されて 40 回で 81MB になりました。</li>
+    <li>導入容量 210MB のうち 39MB が既定オフのエラー報告用 Sentry SDK です。</li>
+  </ul>
+  <div class="callout"><strong>temporary-public-storage は内部画面に使わないでください</strong>Getting Started の最初の設定が <code>upload.target: 'temporary-public-storage'</code> です。アップロードされる HTML レポートにはフルページスクリーンショット・フィルムストリップ・リクエスト URL・画面上の文字がすべて入り、リンクを知っていれば誰でも閲覧でき運営も Google ではなくパートナー企業です。GitHub Actions の <code>GITHUB_REPOSITORY</code> などリポジトリ名が取れる環境ではそれも問い合わせます。ローカルなら <code>filesystem</code>、長期保管なら自前 <code>lhci</code> サーバーを使い、アップロード設定時はアサーションも必ず併設してください。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+  <h3 data-ko="에이전트가 고친 앱의 번들 회귀 게이트 (해 봄)">エージェントが修正したアプリのバンドル回帰ゲート（検証済み）</h3>
+  <p>nextjs-skills のバンドル最適化のようにエージェントが依存関係を変えた後、<code>resource-summary:script:size</code>・<code>unused-javascript</code>・TTI 予算を掛ければ、スコアが 100 でも 2 倍バンドルを止め削減版を通せます。今回そのまま確認しました。</p>
+  <h3 data-ko="개선 전후를 같은 조건으로 비교하는 로컬 보고서 (해 봄)">改善前後を同条件で比べるローカルレポート（検証済み）</h3>
+  <p><code>filesystem</code> で前後 2 つを 5 回ずつ測ると <code>manifest.json</code> に代表実行が付きます。スキル A/B 比較のように「同条件で複数回」が要る検証台にぴったりでした。</p>
+  <h3 data-ko="스로틀링 방식을 바꿔 원인 가르기 (해 봄)">スロットリング方式を変えて原因を切り分ける（検証済み）</h3>
+  <p>デモページが 67 点対 89 点に分かれたように、simulate と devtools で大きく開くときはサーバー待ちやレンダーブロックが混ざる合図でした。数字より原因リクエストの当たりを付けるのに使い、詳細はパフォーマンストレースへ渡せば十分です。</p>
+  <h3 data-ko="레거시 현대화의 as-is/to-be 비교 (아이디어)">レガシー刷新の as-is / to-be 比較（アイデア）</h3>
+  <p>同じ画面の旧版と新版を同設定で 5 回ずつ測れば JS・リクエスト数・TBT の差を数値で残せます。内部画面なのでアップロードは必ず <code>filesystem</code> にしてください。見た目が一致するかは画面比較ツールの役目です。</p>
+  <h3 data-ko="에이전트 확인 단계에 붙이기 (아이디어)">エージェントの確認ステップへの組み込み（アイデア）</h3>
+  <p>スコアの代わりに <code>assertion-results.json</code> の失敗監査 ID を読ませれば「100 点だから終わり」を避けられそうです。レイアウトはみ出しやフォーカスは Playwright 確認を併設します。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p>Lighthouse CI はフロントエンド検証の主流既定値として置く価値があります。ただし「パフォーマンス 90 以上」のようなスコアゲートでは今回の検証台で何も弾けませんでした。JS サイズ・リクエスト数・個別監査といった事実バジェットとして使い、アップロードはローカルか自前サーバーに送り、レイアウトと操作はブラウザ QA と組ませるのが筋です。揺れが小さかったのはローカル固定条件での話なので、CI マシンに初めて入れるときは同じページを 5 回回してその環境のばらつきから測ってみてください。</p>
+  <pre><code>npm i -D @lhci/cli@0.16.1
+
+# lighthouserc.json
+{"ci": {
+  "collect": {"url": ["http://127.0.0.1:4173/"], "numberOfRuns": 5},
+  "assert": {"assertions": {
+    "resource-summary:script:size": ["error", {"maxNumericValue": 250000, "aggregationMethod": "median"}],
+    "categories:accessibility": ["error", {"minScore": 0.95}]
+  }},
+  "upload": {"target": "filesystem", "outputDir": "./lhci-reports"}
+}}
+
+npx lhci autorun</code></pre>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS 26.6.2、Apple M5 Pro 48GB、Node 22.23.3、Chrome for Testing 153.0.8010.12（Playwright キャッシュの chromium-1243）</td></tr>
+      <tr><th>インストールから初回実行まで</th><td><code>@lhci/cli@0.16.1</code> 導入 6.6 秒（210MB、323 個）、初回 <code>autorun</code> 31 秒（3 回）</td></tr>
+      <tr><th>ライセンス · スター</th><td>Apache-2.0 · ★ 7,173 (Lighthouse ★ 31,299, 2026-12-04)</td></tr>
+      <tr><th>クローン先</th><td><code>~/Desktop/Dev/OSS/repos/lighthouse-ci</code> (93MB)</td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td>なし。npm キャッシュ（<code>~/.npm</code>）のみ使用し、Chrome 一時プロフィール（<code>/var/folders/…/T/lighthouse.*</code>）は毎回削除されました。Lighthouse の <code>configstore</code> ファイルは仮 HOME（<code>work/lighthouse-ci/home</code>）に作成されました。</td></tr>
+      <tr><th>計測回数</th><td>5 回セット 26 組（130 回）+ 既定 3 回、ネットワーク確認 4 回、設定確認 2 回</td></tr>
+    </table></div>
+    <pre><code># 설치(작업 폴더, 스크립트 끔)
+npm install --ignore-scripts @lhci/cli@0.16.1 lighthouse@13.7.0
+
+# 대상 띄우기(배정 포트 5251~5258)
+vite build &amp;&amp; vite preview --host 127.0.0.1 --port 5251 --strictPort      # base, plain, fd, vas
+NEXT_TELEMETRY_DISABLED=1 next build &amp;&amp; next start -H 127.0.0.1 -p 5255     # next-ref, before, after
+PORT=5258 node server.mjs                                                  # cdm-demo
+
+# 실행 래퍼: env -i, 가짜 HOME, CHROME_PATH=Chrome for Testing 153, GIT_CEILING_DIRECTORIES,
+#            NODE_OPTIONS=--require net-trace.cjs (DNS·TCP 연결 기록)
+lhci autorun --collect.url=http://127.0.0.1:5251/ --collect.settings.port=5259     # 기본
+lhci autorun                                   # runs/02-mobile/lighthouserc.json (8 URL × 5)
+lhci autorun                                   # runs/03-desktop (preset: desktop)
+lhci collect                                   # runs/07-devtools (throttlingMethod: devtools, 6 URL × 5)
+lighthouse &lt;url&gt; --port=5259 --output=json --output=html          # 13.7.0, 4 URL × 5
+lighthouse http://127.0.0.1:5251/ --chrome-flags="--headless=new --log-net-log=netlog.json"
+lhci upload --target=temporary-public-storage  # isomorphic-fetch를 가로채는 스크립트로, 전송 없음
+lhci autorun --collect.url=http://127.0.0.1:5252/ --upload.target=filesystem   # 단언 건너뜀 확인
+lhci assert --preset=lighthouse:recommended
+lhci assert --budgetsFile=budget.json
+lhci autorun                                   # runs/12-budgetpath (budgetPath + performance-budget)
+
+# 412px 문서 폭
+uv run --with playwright==1.63.0 python -I scripts/overflow412.py</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article></main>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

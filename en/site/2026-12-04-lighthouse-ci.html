@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lighthouse-ci">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-04-lighthouse-ci">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lighthouse-ci">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-lighthouse-ci">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-lighthouse-ci">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lighthouse-ci">
+<meta name="description" content="A CI tool from GoogleChrome. It runs Lighthouse several times under the same conditions, gathers the results, compares them to your thresholds, then uploads a report. The steps are literally named collect, assert and upload.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Lighthouse CI: 100 Points Even with a Doubled Bundle">
+<meta property="og:description" content="A CI tool from GoogleChrome. It runs Lighthouse several times under the same conditions, gathers the results, compares them to your thresholds, then uploads a report. The steps are literally named collect, assert and upload.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lighthouse-ci">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-04-lighthouse-ci/t1-2edda0249a5d1cc5.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lighthouse-ci#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lighthouse-ci","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lighthouse-ci","headline":"Lighthouse CI: 100 Points Even with a Doubled Bundle","description":"A CI tool from GoogleChrome. It runs Lighthouse several times under the same conditions, gathers the results, compares them to your thresholds, then uploads a report. The steps are literally named collect, assert and upload.","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-04-lighthouse-ci/t1-2edda0249a5d1cc5.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"FE, Performance, CI, Accessibility, Bundle analysis, Privacy","about":{"@type":"SoftwareSourceCode","name":"lighthouse-ci","codeRepository":"https://github.com/GoogleChrome/lighthouse-ci"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-04-lighthouse-ci#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"Lighthouse CI: 100 Points Even with a Doubled Bundle","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lighthouse-ci"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Lighthouse CI: 100 Points Even with a Doubled Bundle</title>
+<!--fb-font--><link rel="preload" as="font" type="font/woff2" crossorigin href="/site/assets/fonts/pretendard-1.3.9/Pretendard-SemiBold.subset.91.woff2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="/site/assets/pretendard.7cb7ca30ee.css"><!--/fb-font-->
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-04-lighthouse-ci.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-04-lighthouse-ci.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-04-lighthouse-ci.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-04-lighthouse-ci.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">FE</span><span class="tag">Performance</span><span class="tag">CI</span><span class="tag">Accessibility</span><span class="tag">Bundle analysis</span><span class="tag">Privacy</span></div>
+  <h1>Lighthouse CI: 100 Points Even with a Doubled Bundle</h1>
+  <p class="sub">A CI tool from GoogleChrome. It runs Lighthouse several times under the same conditions, gathers the results, compares them to your thresholds, then uploads a report. The steps are literally named collect, assert and upload.</p>
+  <div class="byline">
+    <a href="https://github.com/GoogleChrome/lighthouse-ci">github.com/GoogleChrome/lighthouse-ci</a>
+    <span>30 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-04-lighthouse-ci"></span>
+    <span>@lhci/cli 0.16.1 (bundles Lighthouse 13.6.0) · Lighthouse 13.7.0 · commit 947c579</span>
+    <a class="llm" href="/wiki/sources/2026-12-04-lighthouse-ci.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/lighthouse-ci.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>9 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>30 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">A GoogleChrome tool that runs Lighthouse multiple times in CI, checks results against thresholds, and uploads reports. Across 130 runs on 8 Fieldbook outputs, scores were steady—yet both an app with double the bundle and a screen overflowing at 412px still scored 100.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">Useful for fact budgets</span><p>Worth keeping as a mainstream default for front-end verification, but as a score gate it caught nothing on our test bench. Use it for factual budgets like JS size, and pair it with browser QA for layout and interactions.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">What one line of <code>lhci autorun</code> does</p>
+<ol class="fs-flow"><li><b>Healthcheck</b><span>Checks that <code>.lighthouseci/</code> is writable and Chrome is available.</span></li><li><b>Collect</b><span>Launches Chrome, loads each URL 3 times by default, and gathers scores and metrics.</span></li><li><b>Assert</b><span>Compares against your thresholds or the <code>lighthouse:recommended</code> preset. Skipped if only upload is configured.</span></li><li><b>Upload</b><span>Sends reports to whichever target you set: <code>lhci</code> server, <code>temporary-public-storage</code>, or <code>filesystem</code>.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Does a score of 100 really mean everything is fine?</p>
+<p>Fieldbook's front-end verification guide has a "mainstream default" column, where Lighthouse was still listed as "(unverified by Fieldbook)." Earlier reviews also left plenty to compare against: an app where <code>next-bundle-optimizer</code> cut initial JS by 44%, a 100-scoring screen whose focus dropped to <code>body</code> after cancel, and a demo page with a 1.8s render-blocking script.</p>
+<p>Lighthouse loads a page once in Chrome and scores it. Its default <code>simulate</code> mode loads fast once and estimates slow 4G and 4x slower CPU from that trace; you can also choose <code>devtools</code> to actually throttle network and CPU.</p>
+<ol class="fs-flow"><li><b>Single load</b><span>Chrome opens the page in a 412×823 mobile viewport.</span></li><li><b>Simulated slowdown</b><span><code>simulate</code> applies slow 4G and 4x CPU slowdown mathematically to that trace.</span></li><li><b>Weighted sum of 5 metrics</b><span>FCP 10, Speed Index 10, LCP 25, TBT 30, CLS 25. TTI and JS size are not included.</span></li></ol>
+<p>Lighthouse CI runs this multiple times in CI, compares against assertions, and stores reports. So do these scores actually show the differences we saw in earlier posts?</p>
+<p class="fs-h" role="heading" aria-level="2">8 targets × 5 runs each: scores barely budged</p>
+<p>I installed a pinned <code>@lhci/cli@0.16.1</code> into the work folder—323 packages, 210MB in 6.6s, with no install scripts. Runs were wrapped in <code>env -i</code> and a fake HOME, with a small hook logging every Node DNS lookup and TCP connection to see where it talked.</p>
+<p>I measured 8 outputs from earlier posts: the common sample screen (base) and 3 design-task outputs, 3 Next.js apps from the nextjs-skills review, and the demo page from chrome-devtools-mcp—5 runs each across mobile, desktop, and real throttling.</p>
+<div class="fs-nums"><div class="fs-num"><strong>130<em> runs</em></strong><p>Total runs across 26 batches of 5</p></div><div class="fs-num"><strong>0~0.7<em> pts</em></strong><p>Performance score std dev within 5 runs on the same target</p></div><div class="fs-num"><strong>3,654~4,594<em></em></strong><p>CPU index <code>benchmarkIndex</code> varied per run, yet scores stayed flat</p></div><div class="fs-num"><strong>~10<em>s</em></strong><p>Time for 1 run; devtools throttling took ~21s</p></div></div>
+<p>LCP also stayed within 9ms per target on mobile simulate and 14~37ms on devtools. Keep in mind these were localhost pages on the same Mac—busy CI machines or pages with third-party scripts need their own baseline.</p>
+<p class="fs-h" role="heading" aria-level="2">Even double the bundle scored 100</p>
+<p>I lined up next-before (the bloated app from nextjs-skills) and next-after (trimmed by <code>next-bundle-optimizer</code>). JS transfer size was 289,659B vs. 148,901B—nearly double—yet performance scored 100 across mobile simulate, devtools, and desktop.</p>
+<p>Because the initial HTML is prerendered, LCP does not wait on JS. TTI—which is not in the score—split by 27% under real throttling (2,818ms vs. 2,044ms). The <code>lighthouse:recommended</code> preset gave both apps the exact same 4 failures.</p>
+<div class="fs-compare"><div><b class="fs-name">next-before (heavy app)</b><ul><li>JS transfer 289,659B</li><li>Performance 100 / 100 / 100</li><li>TTI (mobile devtools) 2,818ms</li><li>Failed <code>resource-summary:script:size ≤ 250000</code></li></ul></div><div><b class="fs-name">next-after (trimmed app)</b><ul><li>JS transfer 148,901B</li><li>Performance 100 / 100 / 100</li><li>TTI (mobile devtools) 2,044ms</li><li>Passed the same size budget</li></ul></div></div>
+<pre><code>✘  resource-summary.script.size failure for maxNumericValue assertion
+        expected: &lt;=250000
+           found: 289659</code></pre>
+<p>The only thing that separated the two apps was a single hand-written size budget. Even LHCI's troubleshooting doc says "Assert facts over conclusions," advising you to assert JS request count and size before TTI. All figures are 5-run medians.</p>
+<p class="fs-h" role="heading" aria-level="2">A screen overflowing at 412px still scored 100 in accessibility</p>
+<p>All 3 design-task outputs had confirmed horizontal overflow in earlier posts. Re-measuring at Lighthouse's 412px mobile width with Playwright, document widths spilled out to 573px, 684px, and 682px. Yet accessibility scored 96, 100, and 100, and not a single audit flagged overflow.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2440/1886"><figcaption>The fd output. Lighthouse's full-page screenshot clips at 412px so only a table scrollbar shows, while the actual document width is 684px.</figcaption></figure></div>
+<p>Lighthouse 13's default config has no audit like the old <code>content-width</code>. And because navigation mode only loads the page without clicking, it cannot catch interaction bugs like focus dropping after cancel.</p>
+<p>The new Agentic Browsing score behaved similarly: Vite apps got 50 and Next.js apps got 100, determined purely by whether unknown paths returned HTML—nothing to do with agent friendliness.</p>
+<p class="fs-h" role="heading" aria-level="2">1.8s render blocker, estimated savings 190~730ms</p>
+<p>In the chrome-devtools-mcp demo page, <code>/slow.js</code> in <code>&lt;head&gt;</code> stalls for 1.8s, and the Lighthouse report itself recorded 1,802ms for that request. Every measurement mode correctly blamed <code>/slow.js</code>, yet estimated savings came out far smaller.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2560/3000"><figcaption>Mobile report for the demo page saved with <code>--upload.target=filesystem</code> (representative run of 5). Performance is 67 and estimated render-blocking savings are 300ms.</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>300<em>ms</em></strong><p>Estimated render-blocking savings on mobile simulate</p></div><div class="fs-num"><strong>190<em>ms</em></strong><p>Estimated savings on desktop simulate</p></div><div class="fs-num"><strong>730<em>ms</em></strong><p>Estimated savings on mobile devtools</p></div><div class="fs-num"><strong>67 vs. 89<em> pts</em></strong><p>Same page's performance score, mobile simulate vs. devtools (5 runs each)</p></div></div>
+<p>A 450ms main-thread loop was multiplied 4x in simulate for a TBT of 1,454ms, whereas in devtools it finished before first paint for a TBT of 0ms. Useful for spotting the culprit request, not for trusting the savings estimate.</p>
+<p class="fs-h" role="heading" aria-level="2">Reports sent to public storage, and examples that silently pass</p>
+<p>The Getting Started guide's very first config uses <code>upload.target: &#x27;temporary-public-storage&#x27;</code>—accessible to anyone with the link, operated not by Google but by partner Eris Ventures LLC, with data kept for 3 days to 5 weeks. I intercepted what it tried to send instead of actually uploading.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2080/2290"><figcaption>The 632,943B HTML report destined for public storage: a 412×1305 full-page screenshot, 8 filmstrip frames, 16 request URLs, and even customer names from the sample app. Nothing was actually uploaded.</figcaption></figure></div>
+<p>That starter config hides a second trap: setting only upload skips assertions altogether, so even an app failing 6 assertions exits with <code>exit=0</code>.</p>
+<p>The docs' <code>budgetPath</code> + <code>performance-budget</code> example also let a 290KB app sail past a 200KB budget because Lighthouse 13 removed that audit. Budgets given via <code>budgetsFile</code> or direct <code>resource-summary</code> assertions caught it properly.</p>
+<p class="fs-h" role="heading" aria-level="2">In use</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">What worked</b><ul><li>Under fixed conditions, performance scores stayed within 2 points across 130 runs</li><li>With <code>filesystem</code>, lhci and Lighthouse never connected outside localhost</li><li>A size budget blocked the double-size bundle and passed the trimmed app</li><li><code>assertion-results.json</code> and <code>manifest.json</code> are easy for scripts to parse</li></ul></div><div class="no"><b class="fs-name">What didn't work · What fell short</b><ul><li>Scores failed to surface double bundles, 412px overflow, or real render-blocking time</li><li>Two doc examples lead straight to silently passing configs</li><li><code>@lhci/cli</code> pins Lighthouse to 13.6.0</li><li>Filenames omit ports and results are duplicated (81MB for 40 runs)</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Who it's for</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">Good for</b><ul><li>Blocking bundle regressions after an agent edits dependencies (tried)</li><li>Comparing before/after across 5 runs under identical conditions (tried)</li><li>Switching between simulate and devtools to isolate culprit requests (tried)</li></ul></div><div class="meh"><b class="fs-name">Not so good for</b><ul><li>Using a single performance score as your pass/fail gate</li><li>Checking layout overflow or interactive behavior like focus</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>Blocking bundle regressions in agent-edited apps</b><p>Setting <code>resource-summary:script:size</code>, <code>unused-javascript</code>, and TTI budgets blocks a double-size bundle and passes the trimmed build even when both score 100.</p></li><li><span class="st tried">What I tried</span><b>Comparing before and after under identical conditions</b><p>Measuring both builds 5 times with the <code>filesystem</code> target marks the representative run in <code>manifest.json</code>—a great fit for repeatable multi-run experiments.</p></li><li><span class="st tried">What I tried</span><b>Switching throttling modes to isolate causes</b><p>When the same page splits 67 vs. 89 between simulate and devtools, that signals server delay or render blocking; hand off to a performance trace for the full picture.</p></li><li><span class="st idea">Ideas</span><b>Comparing performance before and after a screen migration</b><p>Measuring the old and new versions of the same screen 5 times each records JS, request count, and TBT deltas in numbers. Visual parity still belongs to a visual diff tool.</p></li><li><span class="st idea">Ideas</span><b>Plugging into an agent's verification step</b><p>Having the agent read failed audit IDs from <code>assertion-results.json</code> instead of the score avoids "100 means done." Pair it with Playwright checks for focus and interactions.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv high">High</span><span><code>temporary-public-storage</code> uploads reports containing screenshots and on-screen text to a link-accessible host. Use <code>filesystem</code> or a self-hosted <code>lhci</code> server for internal screens.</span></li><li><span class="lv mid">Medium</span><span>Chrome for Testing 153 launched by Lighthouse sent background requests to Google hosts like <code>android.clients.google.com</code> even with default flags (1-run log). Audited page URLs did not appear in request URLs.</span></li><li><span class="lv low">Low</span><span>Lighthouse writes <code>~/.config/configstore/lighthouse.json</code> in HOME, and the README suggests global install via <code>npm install -g</code>.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>A config that asserts size budgets instead of scores and keeps reports strictly in <code>filesystem</code>.</p>
+<div class="fs-start"><pre><code>npm i -D @lhci/cli@0.16.1
+
+# lighthouserc.json
+{&quot;ci&quot;: {
+  &quot;collect&quot;: {&quot;url&quot;: [&quot;http://127.0.0.1:4173/&quot;], &quot;numberOfRuns&quot;: 5},
+  &quot;assert&quot;: {&quot;assertions&quot;: {
+    &quot;resource-summary:script:size&quot;: [&quot;error&quot;, {&quot;maxNumericValue&quot;: 250000, &quot;aggregationMethod&quot;: &quot;median&quot;}],
+    &quot;categories:accessibility&quot;: [&quot;error&quot;, {&quot;minScore&quot;: 0.95}]
+  }},
+  &quot;upload&quot;: {&quot;target&quot;: &quot;filesystem&quot;, &quot;outputDir&quot;: &quot;./lhci-reports&quot;}
+}}
+
+npx lhci autorun</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>Lighthouse CI runs healthcheck → collect (3 runs default) → assert → upload from one <code>lhci autorun</code> command. Upload only runs when configured, yet the starter guide recommends <code>temporary-public-storage</code>, which posts full-page screenshots and on-screen text in an HTML report (632,943B here) to a public link. Pass <code>--upload.target=filesystem</code> to keep everything local.</li>
+      <li>Across 130 runs (8 Fieldbook outputs × 5 runs across mobile, desktop, and real throttling), local performance scores barely moved (std dev 0~0.7). Yet scores missed real regressions: a 290KB initial-JS app and a 149KB trimmed app both scored 100, a screen spilling to 684px at 412px scored 100 in accessibility, and a 1.8s render blocker showed only 190~730ms in estimated savings.</li>
+      <li>For a CI gate, factual budgets like <code>resource-summary:script:size</code> worked far better than scores—it was the only check that caught the double-size bundle. Avoid the docs' <code>budgetPath</code> + <code>performance-budget</code> example (silently passes in Lighthouse 13), and pair with browser QA for layout and focus.</li>
+    </ul>
+  </div>
+
+  <p>The last slot in this skill series is "mainstream baseline tools." Fieldbook's front-end verification guide has a "mainstream default" column where Lighthouse sat marked "(unverified by Fieldbook)" on the accessibility row, and performance testing so far consisted of a few chrome-devtools-mcp traces. I wrote this to fill that column with hands-on numbers.</p>
+  <p>Earlier posts also gave me concrete baselines to test against. In nextjs-skills, <code>next-bundle-optimizer</code> cut initial JS by 44% (323,338B to 181,043B gzip). In react-doctor, a 100-scoring output dropped focus to <code>body</code> after cancel. In chrome-devtools-mcp, a trace caught a 1.8s render-blocking script but estimated only 137ms savings. Would Lighthouse—the most popular score—show these differences, where do CI reports actually go, and how noisy are repeat runs?</p>
+
+  <h2 data-ko="Lighthouse를 CI에서 여러 번 돌리는 도구">Running Lighthouse repeatedly in CI</h2>
+  <p>Lighthouse launches Chrome, loads a page once, and scores Performance, Accessibility, Best Practices, and SEO. Defaults are a 412×823 mobile viewport (1.75x DPR) with <code>simulate</code> throttling (Lantern), which loads once fast and models slow 4G and 4x slower CPU; you can also choose <code>devtools</code> to throttle for real. Performance is a weighted sum of 5 metrics—confirmed in the report JSON as FCP 10, Speed Index 10, LCP 25, TBT 30, CLS 25—excluding TTI and JS size. Its 76 accessibility audits come from axe-core 4.14, of which 17 applied with nonzero weight on our base app.</p>
+  <p>Reports from 13.6.0 and 13.7.0 also included a fifth category, <strong>Agentic Browsing</strong>, evaluating how navigable a site is for AI agents across the accessibility tree, 3 WebMCP tool/schema checks, CLS, <code>/llms.txt</code>, and an ARD manifest (<code>/.well-known/ard.json</code>). Its description notes it is "still under development and subject to change."</p>
+  <p>Lighthouse CI (LHCI) wraps Lighthouse to run repeatedly in CI, check assertions, and store reports. Its subcommands—<code>healthcheck</code>, <code>collect</code>, <code>assert</code>, <code>upload</code>, <code>server</code>, <code>wizard</code>, <code>open</code>—are usually chained via <code>autorun</code>. There are 3 upload targets: the default <code>lhci</code> (a self-hosted LHCI server at <code>http://localhost:9001/</code>), <code>temporary-public-storage</code> (free public host), and <code>filesystem</code> (local folder). The long-term comparison dashboard is a separate package, <code>@lhci/server</code>, which I did not run.</p>
+  <p>Reading <code>packages/cli/src/autorun/autorun.js</code> is the clearest way to see what <code>autorun</code> runs and when.</p>
+  <pre><code>// We'll run assertions if there's assert options OR they haven't configured anything to do with the results
+if (ciConfiguration.assert || (!ciConfiguration.assert &amp;&amp; !ciConfiguration.upload)) {
+  const assertArgs = ciConfiguration.assert ? [] : [`--preset=lighthouse:recommended`];
+  …
+}
+// We'll run upload only if they've configured the upload command
+if (ciConfiguration.upload) { … }</code></pre>
+  <p>Per the code, with no config at all it only asserts using the <code>lighthouse:recommended</code> preset and skips upload. Conversely, if you configure upload without assertions, it skips assertions—which turns into a trap later.</p>
+  <p>The repo is Apache-2.0 with 7,173 stars as of 2026-12-04 (core Lighthouse has 31,299), last committed on 2026-11-17 (947c579). The latest npm release is <code>@lhci/cli</code> 0.16.1 (2026-11-11), which exact-pins <code>lighthouse</code> to <code>13.6.0</code>. Since the latest Lighthouse is 13.7.0, I installed and tested that separately.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-lighthouse-ci/2edda0249a5d1cc5.webp" width="2560" height="3000" alt="Lighthouse 13.6.0 mobile report: Performance 67, Accessibility 100, Best Practices 96, SEO 91, Agentic Browsing 2/2. FCP 1.1s, LCP 3.0s, TBT 1,450ms, Speed Index 4.3s, first insight Render-blocking requests Est savings of 300 ms" decoding="async">
+    <figcaption>Representative run out of 5 for the chrome-devtools-mcp demo page saved locally with <code>--upload.target=filesystem</code>. <code>/slow.js</code> actually took 1,802ms, yet estimated render-blocking savings read 300ms. When every category hits 100 the report switches to dark mode with fireworks, so I picked the 67-point page as the representative screenshot.</figcaption>
+  </figure>
+
+  <h2 data-ko="직접 써 봤어요">What I tried myself</h2>
+  <p>All work stayed inside <code>~/Desktop/Dev/OSS/work/lighthouse-ci/</code>. Instead of the README's global <code>npm install -g @lhci/cli@0.16.x</code>, I installed pinned versions locally, wrapped runs in <code>env -i</code> and a fake HOME, pointed <code>CHROME_PATH</code> at Chrome for Testing 153 already in Playwright's cache, and fixed the debugging port via <code>--collect.settings.port=5259</code>. To see where lhci and Lighthouse connected, I injected a small script via <code>NODE_OPTIONS=--require</code> logging every DNS lookup and TCP connection, and set <code>GIT_CEILING_DIRECTORIES</code> so it would not read the outer Fieldbook git repo.</p>
+  <p>I tested 8 outputs from earlier posts, all served on 127.0.0.1 across ports 5251~5258.</p>
+  <div class="scroll"><table>
+    <tr><th>Name</th><th>What</th><th>How served</th></tr>
+    <tr><td>base</td><td>Common sample order lookup screen (React 19 + Vite 8)</td><td><code>vite build</code> → <code>vite preview</code></td></tr>
+    <tr><td>plain / fd</td><td>No-skill / frontend-design outputs for the design task ("polish for admin use"); applied test-bench diffs to base copies</td><td>Same</td></tr>
+    <tr><td>vas</td><td>Design session output from the vercel-agent-skills post</td><td>Same</td></tr>
+    <tr><td>next-ref / next-before / next-after</td><td>Next.js 16.5 baseline / bloated app with xlsx, lodash, moment / trimmed app from <code>next-bundle-optimizer</code> (nextjs-skills post)</td><td><code>next build</code> → <code>next start</code></td></tr>
+    <tr><td>cdm-demo</td><td>Demo page from chrome-devtools-mcp (1.8s render-blocking script, 450ms main-thread loop, 2.2s API)</td><td><code>server.mjs</code> from that post</td></tr>
+  </table></div>
+  <p>I cloned the 3 Next.js apps with APFS copy (<code>cp -c</code>) and rebuilt them. Re-measuring initial JS (gzip) with that post's script matched its numbers exactly: 180,518B / 323,338B / 181,043B.</p>
+
+  <h3 data-ko="설치는 210MB, 설치 스크립트는 없어요">210MB install, zero install scripts</h3>
+  <p>Before running <code>npm install --ignore-scripts</code>, I scanned the dependency tree for <code>preinstall</code>, <code>install</code>, and <code>postinstall</code>—none existed (only 18 <code>prepare</code> scripts, which do not run on registry installs). <code>@lhci/cli@0.16.1</code> alone installed 323 packages (210MB) in 6.6s. The biggest piece is the 39MB Sentry SDK for Lighthouse's off-by-default error reporting, followed by <code>lighthouse</code> (22MB), <code>@paulirish/trace_engine</code> (17MB), and <code>puppeteer-core</code> (12MB). Adding Lighthouse 13.7.0 brought the folder to 380 packages (331MB) in 7.2s.</p>
+
+  <h3 data-ko="설정 없이 autorun, 31초에 단언 실패 6건">Zero-config autorun: 6 assertion failures in 31s</h3>
+  <p>First I ran it on the common sample base with only a URL and no config file.</p>
+  <pre><code>lhci autorun --collect.url=http://127.0.0.1:5251/ --collect.settings.port=5259</code></pre>
+  <pre class="out"><code>✅  .lighthouseci/ directory writable
+⚠️   Configuration file not found
+✅  Chrome installation found
+Healthcheck passed!
+
+Running Lighthouse 3 time(s) on http://127.0.0.1:5251/
+Run #1...done.
+Run #2...done.
+Run #3...done.
+Done running Lighthouse!
+
+Checking assertions against 1 URL(s), 3 total run(s)
+
+6 result(s) for http://127.0.0.1:5251/ :
+  ✘  errors-in-console failure for minScore assertion
+  ✘  meta-description failure for minScore assertion
+  ✘  robots-txt failure for minScore assertion
+  ✘  td-has-header failure for minScore assertion
+  ✘  unused-javascript failure for maxLength assertion
+  ⚠️  render-blocking-insight warning for maxLength assertion
+…
+assert command failed. Exiting with status code 1.
+exit=1 elapsed=31s</code></pre>
+  <p>As coded, it collected 3 runs, asserted with <code>lighthouse:recommended</code>, and skipped upload. Looking at the failures, several came from the test setup rather than the app: <code>errors-in-console</code> was a <code>/favicon.ico</code> 404, <code>robots-txt</code> happened because <code>vite preview</code> serves <code>index.html</code> for missing paths, and <code>unused-javascript</code> fails on any unused JS (<code>maxLength: 0</code>), tripping almost any React app. <code>td-has-header</code> was different—it has weight 0 in accessibility so base still scored 100, yet the preset failed it, marking the first split between score and assertions.</p>
+
+  <h3 data-ko="업로드 기본값과 공개 저장소">Upload defaults and public storage</h3>
+  <p><code>lhci upload</code> defaults to a self-hosted <code>lhci</code> server, yet the Getting Started guide's very first example shows this:</p>
+  <pre><code>module.exports = {
+  ci: {
+    upload: {
+      target: 'temporary-public-storage',
+    },
+  },
+};</code></pre>
+  <p>The guide warns in bold that "anyone with the link can view it," and <code>docs/services-disclaimer.md</code> states the host is operated by partner Eris Ventures LLC (not Google), treating uploads as "public information" kept for 3 days to 5 weeks. So instead of uploading, I intercepted lhci's <code>isomorphic-fetch</code> to log what it tried to send, passing <code>LHCI_BUILD_CONTEXT__GITHUB_REPO_SLUG=example-org/order-admin</code> to simulate GitHub Actions.</p>
+  <pre><code>lhci upload --target=temporary-public-storage   # fetch를 가로채는 스크립트를 끼워 실행</code></pre>
+  <pre class="out"><code>Uploading median LHR of http://127.0.0.1:5256/...success!
+Open the report at https://stub.invalid/reports/1234.report.html
+Error: Unable to determine current hash with `git rev-parse HEAD`. …
+
+{"method":"GET","url":"https://us-central1-lighthouse-infrastructure.cloudfunctions.net/getUrlMap?slug=example-org%2Forder-admin","bodyBytes":0}
+{"method":"POST","url":"https://us-central1-lighthouse-infrastructure.cloudfunctions.net/saveHtmlReport","headers":{"content-type":"text/html"},"bodyBytes":632943}</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-lighthouse-ci/edf3d982733b4d8b.webp" width="2080" height="2290" alt="Left: full-page screenshot of next-before inside the report showing 10 orders with customer names and amounts; right: two intercepted requests and POST body breakdown" loading="lazy" decoding="async">
+    <figcaption>Opening one HTML report headed for public storage: it contained a 412×1305 full-page screenshot, 8 filmstrip frames plus final screenshot, 16 request URLs, and on-screen text including sample customer names. Nothing was actually sent.</figcaption>
+  </figure>
+  <p>What gets uploaded is 1 representative (median) HTML report per URL, embedding the entire report JSON—meaning screenshots and DOM snippets go along, including the sample customer name "Kim Haneul." For an internal admin screen, that puts visible data on a public URL. Moreover, even with <code>uploadUrlMap</code> defaulting to false, whenever a repo slug is known it first queries <code>getUrlMap?slug=…</code>. The trailing error came from GitHub status checks failing because I blocked git metadata—the upload had already finished.</p>
+  <p>The starter config has a second trap: as seen in the code, configuring only upload skips assertions. Running it on plain (which fails 6 assertions) finishes like this:</p>
+  <pre><code>lhci autorun --collect.url=http://127.0.0.1:5252/ --collect.numberOfRuns=1 --upload.target=filesystem --upload.outputDir=./reports</code></pre>
+  <pre class="out"><code>Running Lighthouse 1 time(s) on http://127.0.0.1:5252/
+Run #1...done.
+Done running Lighthouse!
+
+Dumping 1 reports to disk at …/runs/11-upload-only/reports...
+Done writing reports to disk.
+
+Done running autorun.
+exit=0</code></pre>
+  <p>The guide tells you to add assertions in the next step, but stopping at step 1 gives you a perpetually green CI. The local <code>filesystem</code> target writes HTML/JSON reports plus <code>manifest.json</code> marking each URL's representative run and score summary. Because the filename pattern <code>%%HOSTNAME%%-%%PATHNAME%%-%%DATETIME%%</code> omits the port and uses UTC, 8 URLs differing only by port were distinguished only by timestamp (<code>127_0_0_1--2026_12_04_05_48_33.report.html</code>), and duplicating results between <code>.lighthouseci/</code> and the upload folder used 81MB for 8 URLs × 5 runs.</p>
+
+  <h3 data-ko="텔레메트리와 네트워크">Telemetry and network</h3>
+  <p>lhci itself has no telemetry. Node logs confirmed that across every run, lhci and Lighthouse only connected to Chrome's debugging port <code>127.0.0.1:5259</code>. Core Lighthouse includes Sentry error reporting, off by default: on a first interactive TTY run it prompts "May we anonymously report runtime exceptions…?," while non-TTY or <code>CI</code> sets it to false silently and saves that choice in HOME.</p>
+  <pre class="out"><code>$ cat ~/.config/configstore/lighthouse.json   # 가짜 HOME 기준
+{
+	"isErrorReportingEnabled": false
+}</code></pre>
+  <p>Chrome was a different story. Watching sockets while Lighthouse ran showed connections to Google hosts on ports 443 and 5228. Running Lighthouse 13.7.0 once more with <code>--log-net-log</code> showed these requests still went out despite chrome-launcher passing <code>--disable-background-networking</code>, <code>--disable-component-update</code>, and <code>--disable-sync</code>:</p>
+  <pre class="out"><code># non-loopback URLs requested by Chrome for Testing 153 during one Lighthouse 13.7.0 run of http://127.0.0.1:5251/ (query strings removed)
+21 https://www.google.com/
+12 https://android.clients.google.com/c2dm/register3
+4 http://clients2.google.com/time/1/current
+4 https://accounts.google.com/ListAccounts
+4 https://www.google.com/async/folae
+4 https://update.googleapis.com/service/update2/json
+4 https://android.clients.google.com/checkin
+page URL inside non-loopback request URL: 0</code></pre>
+  <p>These are Chrome's own background requests, not Lighthouse's. Audited page URLs never appeared in request URLs, though I did not inspect bodies or test regular Chrome. Also, even with <code>TMPDIR</code> overridden, per-run temp profiles were created under macOS's <code>/var/folders/…/T/lighthouse.XXXXXXX.…</code> and deleted after each run.</p>
+
+  <h3 data-ko="같은 페이지를 5번씩, 로컬에서는 거의 흔들리지 않았어요">5 runs per page: rock-steady locally</h3>
+  <p>Using a config file for 5 runs across 8 targets, <code>autorun</code> took 416s for 40 mobile simulate runs, 412s for 40 desktop runs, and 640s for 30 real-throttled <code>throttlingMethod: devtools</code> runs across 6 targets—about 10s per 1 simulate run and 21s per devtools run.</p>
+  <pre><code>{
+  "ci": {
+    "collect": {
+      "url": ["http://127.0.0.1:5251/", "…", "http://127.0.0.1:5258/"],
+      "numberOfRuns": 5,
+      "settings": {"port": 5259}
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["error", {"minScore": 0.9}],
+        "categories:accessibility": ["error", {"minScore": 0.95}],
+        "largest-contentful-paint": ["error", {"maxNumericValue": 2500}],
+        "total-blocking-time": ["warn", {"maxNumericValue": 200}],
+        "resource-summary:script:size": ["error", {"maxNumericValue": 250000}]
+      }
+    },
+    "upload": {"target": "filesystem", "outputDir": "./reports"}
+  }
+}</code></pre>
+  <p>5-run results on Lighthouse 13.6.0 mobile defaults. Ranges show min~max across 5 runs.</p>
+  <div class="scroll"><table>
+    <tr><th>Target</th><th>Performance</th><th>Std dev</th><th>FCP ms</th><th>LCP ms</th><th>TBT ms</th><th>A11y / BP / SEO / Agentic</th><th>JS transfer B</th></tr>
+    <tr><td>base</td><td>100</td><td>0</td><td>752~753</td><td>752~753</td><td>0</td><td>100 / 96 / 82 / 50</td><td>69,262</td></tr>
+    <tr><td>plain</td><td>100</td><td>0</td><td>752~755</td><td>752~755</td><td>0</td><td>96 / 96 / 82 / 50</td><td>70,751</td></tr>
+    <tr><td>fd</td><td>100</td><td>0</td><td>752~757</td><td>752~757</td><td>0</td><td>100 / 96 / 82 / 50</td><td>69,861</td></tr>
+    <tr><td>vas</td><td>100</td><td>0</td><td>753~760</td><td>753~760</td><td>0</td><td>100 / 96 / 82 / 50</td><td>69,917</td></tr>
+    <tr><td>next-ref</td><td>100</td><td>0</td><td>754~760</td><td>754~760</td><td>8~14</td><td>100 / 100 / 100 / 100</td><td>148,369</td></tr>
+    <tr><td>next-before</td><td>100</td><td>0</td><td>755~761</td><td>755~761</td><td>10~16</td><td>100 / 100 / 100 / 100</td><td>289,659</td></tr>
+    <tr><td>next-after</td><td>100</td><td>0</td><td>753~762</td><td>753~762</td><td>8~12</td><td>100 / 100 / 100 / 100</td><td>148,901</td></tr>
+    <tr><td>cdm-demo</td><td>66~67</td><td>0.4</td><td>1,052~1,055</td><td>3,007~3,011</td><td>1,454~1,514</td><td>100 / 96 / 91 / 100</td><td>217</td></tr>
+  </table></div>
+  <p>Switching modes told the same story. Here are the performance score ranges:</p>
+  <div class="scroll"><table>
+    <tr><th>Target</th><th>Mobile simulate</th><th>Desktop simulate</th><th>Mobile devtools</th><th>13.7.0 mobile simulate</th></tr>
+    <tr><td>base</td><td>100</td><td>100</td><td>99</td><td>100</td></tr>
+    <tr><td>plain</td><td>100</td><td>100</td><td>99</td><td>-</td></tr>
+    <tr><td>fd / vas</td><td>100</td><td>100</td><td>-</td><td>-</td></tr>
+    <tr><td>next-ref</td><td>100</td><td>100</td><td>100</td><td>-</td></tr>
+    <tr><td>next-before / next-after</td><td>100</td><td>100</td><td>100</td><td>100</td></tr>
+    <tr><td>cdm-demo</td><td>66~67</td><td>88~90</td><td>89</td><td>66~67</td></tr>
+  </table></div>
+  <p>LCP spreads were tight too: ≤9ms on mobile simulate, ~3ms on desktop (1 outlier on fd jumping 202 → 324ms), and 14~37ms on devtools. Even though <code>benchmarkIndex</code> drifted across 3,654~4,594 between runs, scores stayed put. Remember this is localhost on one Mac: LHCI's troubleshooting guide blames variance on slow/busy CI runners, third-party scripts, and nondeterminism—none of which were present here, nor did I stress-test the CPU on a shared machine.</p>
+
+  <h3 data-ko="번들 −44%는 점수에 보였을까">Did −44% bundle size show up in the score?</h3>
+  <p>Comparing the 3 Next.js apps from nextjs-skills (5-run medians):</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>next-ref</th><th>next-before</th><th>next-after</th></tr>
+    <tr><td>JS transfer size (Lighthouse <code>resource-summary</code>)</td><td>148,369B</td><td>289,659B</td><td>148,901B</td></tr>
+    <tr><td>Performance score (mobile simulate / devtools / desktop)</td><td>100 / 100 / 100</td><td>100 / 100 / 100</td><td>100 / 100 / 100</td></tr>
+    <tr><td>TTI, mobile simulate</td><td>1,536ms</td><td>1,648ms</td><td>1,537ms</td></tr>
+    <tr><td>TTI, mobile devtools</td><td>2,039ms</td><td>2,818ms</td><td>2,044ms</td></tr>
+    <tr><td>TBT, mobile devtools</td><td>15ms</td><td>49ms</td><td>14ms</td></tr>
+    <tr><td>JS execution time (<code>bootup-time</code>), simulate</td><td>122ms</td><td>161ms</td><td>120ms</td></tr>
+    <tr><td>Unused JS (<code>unused-javascript</code>)</td><td>30,307B</td><td>138,506B</td><td>30,307B</td></tr>
+    <tr><td><code>lighthouse:recommended</code> failures</td><td>4</td><td>4 (same audits)</td><td>4</td></tr>
+    <tr><td>Budget <code>resource-summary:script:size ≤ 250000</code></td><td>Passed</td><td>Failed</td><td>Passed</td></tr>
+  </table></div>
+  <p>Even with double the JS, performance stayed 100 in every mode: prerendered HTML keeps LCP off JS, and on an M5 Pro even 4x CPU slowdown leaves TBT in the tens of ms. TTI (excluded from the score) dropped 27% under real throttling (2,818ms → 2,044ms). The recommended preset failed both apps on the exact same 4 items (<code>td-has-header</code>, <code>unused-javascript</code>, plus 2 warnings) because any leftover JS fails it. Only a hand-written size budget separated the bloated app from the trimmed one.</p>
+  <pre class="out"><code>1 result(s) for http://127.0.0.1:5256/ :
+
+  ✘  resource-summary.script.size failure for maxNumericValue assertion
+       Resources Summary
+
+        expected: &lt;=250000
+           found: 289659
+      all values: 289659, 289659, 289659, 289659, 289659</code></pre>
+  <p>LHCI's troubleshooting doc puts it plainly: "Assert facts over conclusions (start with assertions on the number and size of your JavaScript requests rather than the value of TTI)." These numbers back that up.</p>
+
+  <h3 data-ko="100점과 실제 화면">A score of 100 vs. the actual screen</h3>
+  <p>All 3 design-task outputs had confirmed horizontal overflow at 390px in earlier posts. I re-measured them with Playwright at Lighthouse's 412px mobile width.</p>
+  <div class="scroll"><table>
+    <tr><th>Target</th><th>Doc width at 412px</th><th>Lighthouse Accessibility</th><th>Best Practices</th><th>Overflow audit</th></tr>
+    <tr><td>base</td><td>412</td><td>100</td><td>96</td><td>-</td></tr>
+    <tr><td>plain</td><td>573</td><td>96(<code>color-contrast</code>)</td><td>96</td><td>None</td></tr>
+    <tr><td>fd</td><td>684</td><td>100</td><td>96</td><td>None</td></tr>
+    <tr><td>vas</td><td>682</td><td>100</td><td>96</td><td>None</td></tr>
+  </table></div>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-lighthouse-ci/78a00f5771556c28.webp" width="2440" height="1886" alt="Left: Lighthouse full-page screenshot of fd (412×823, only a horizontal scrollbar under the table shows); right: Playwright full capture at 412px (document width 684px with blank space on the right)" loading="lazy" decoding="async">
+    <figcaption>The fd result. Lighthouse's screenshot clips at 412px so only a scrollbar inside the table appears, hiding the page overflow. The real document width at 412px is 684px.</figcaption>
+  </figure>
+  <p>Lighthouse 13's default config drops old checks like <code>content-width</code>; <code>viewport-insight</code> only checks the viewport meta tag and passes. Because navigation mode only loads once without clicking, it also misses interaction bugs like focus dropping to <code>body</code> after cancel (from react-doctor). Just as our axe-core post showed 0 axe issues does not mean accessible, neither does Lighthouse 100.</p>
+  <p>The new Agentic Browsing score was just as misleading: all 4 Vite apps scored 50 while all 3 Next.js apps and the demo page scored 100 (2/2), for reasons unrelated to agents. Because <code>vite preview</code> returns <code>index.html</code> on unknown routes, <code>/llms.txt</code> failed with "File is missing a required H1 header" and ARD manifest failed with "Malformed JSON in manifest: SyntaxError: Unexpected token '&lt;', "&lt;!doctype "..."—whereas Next.js returned 404, marking both N/A for a perfect score. It essentially measured whether unknown paths return HTML, the same reason Vite apps lost points on <code>robots-txt</code>.</p>
+
+  <h3 data-ko="렌더 차단 1.8초, 예상 절감은 190~730ms">1.8s render blocker, estimated savings 190~730ms</h3>
+  <p>In the chrome-devtools-mcp demo page, <code>/slow.js</code> in <code>&lt;head&gt;</code> stalls for 1.8s and a script at the end of the body blocks the main thread for 450ms. Lighthouse's own report logged <code>/slow.js</code> at 1,802ms.</p>
+  <div class="scroll"><table>
+    <tr><th>Measurement</th><th>Performance</th><th>FCP</th><th>LCP</th><th>TBT</th><th>Est. render-blocking savings</th></tr>
+    <tr><td>Lighthouse mobile simulate</td><td>67</td><td>1,055ms</td><td>3,011ms</td><td>1,454ms</td><td>300ms</td></tr>
+    <tr><td>Lighthouse desktop simulate</td><td>89</td><td>503ms</td><td>955ms</td><td>221ms</td><td>190ms</td></tr>
+    <tr><td>Lighthouse mobile devtools</td><td>89</td><td>2,939ms</td><td>3,019ms</td><td>0ms</td><td>730ms</td></tr>
+    <tr><td>chrome-devtools-mcp trace (2026-12-01 post, unthrottled)</td><td>-</td><td>-</td><td>2,302ms</td><td>-</td><td>137ms</td></tr>
+  </table></div>
+  <p>All 4 modes fingered <code>/slow.js</code> accurately, yet estimated savings fell far short of the real 1.8s. On mobile simulate, even FCP (1,055ms) was shorter than <code>/slow.js</code> alone—likely because Lantern's model does not carry over a 1.8s artificial server pause (estimate, as I did not trace the math code). Conversely, the 450ms loop was scaled 4x in simulate (TBT 1,454ms) yet finished before first paint in devtools (TBT 0ms), splitting the same page into 67 vs. 89. Great for pointing at the culprit request; do not trust the savings number—matching our chrome-devtools-mcp takeaway.</p>
+
+  <h3 data-ko="예산 설정의 함정">Budget configuration traps</h3>
+  <p>There are 2 ways to set budgets: write <code>resource-summary:&lt;type&gt;:size|count</code> directly in assertions, or pass a <code>budget.json</code> via <code>budgetsFile</code>. The latter still worked in Lighthouse 13 because LHCI translates it into assertions (in KB, so 200 equals 204,800B).</p>
+  <pre><code>[{"path": "/*", "resourceSizes": [{"resourceType": "script", "budget": 200}], "timings": [{"metric": "interactive", "budget": 1600}]}]
+lhci assert --budgetsFile=budget.json</code></pre>
+  <pre class="out"><code>2 result(s) for http://127.0.0.1:5256/ :
+  ✘  interactive failure for maxNumericValue assertion
+        expected: &lt;=1600
+           found: 1645.1831000000002
+      all values: 1657.9953000000003, 1645.1831000000002, 1650.1932000000002, 1647.6426, 1646.5538999999999
+  ✘  resource-summary.script.size failure for maxNumericValue assertion
+        expected: &lt;=204800
+           found: 289659
+…
+exit=1</code></pre>
+  <p>Notice also that <code>found</code> reports the best of 5 runs: the default aggregation is <code>optimistic</code>, passing if even 1 run clears the bar. Fine when variance is tiny, but on noisy runners setting <code>median</code> looks safer (I did not compare the two here).</p>
+  <p>The trap is the docs' "Budgets.json" example, which puts <code>"budgetPath": "./path/to/budgets.json"</code> in collect settings and asserts <code>"performance-budget": "error"</code>. Running that verbatim on next-before ends like this:</p>
+  <pre class="out"><code>Running Lighthouse 1 time(s) on http://127.0.0.1:5256/
+Run #1...done.
+Done running Lighthouse!
+
+Checking assertions against 1 URL(s), 1 total run(s)
+
+All results processed!
+
+Done running autorun.
+exit=0
+budgetPath in configSettings: False | performance-budget audit: False | script bytes [289659]</code></pre>
+  <p>A 290KB app passes a 200KB budget. Lighthouse 13 no longer has the <code>performance-budget</code> audit or <code>budgetPath</code>, yet LHCI's <code>getBudgetAssertionResults</code> in <code>assertions.js</code> special-cases that name and silently emits 0 failures when missing—unlike a typo like <code>largest-contentful-pain</code>, which fails immediately with <code>"largest-contentful-pain" is not a known audit.</code></p>
+
+  <h3 data-ko="Lighthouse 13.7.0으로 다시">Re-running with Lighthouse 13.7.0</h3>
+  <p>Running standalone Lighthouse 13.7.0 instead of LHCI's bundled 13.6.0 for 5 runs each on base, next-before, next-after, and cdm-demo took 215s and gave nearly identical numbers: base 100 (LCP 751~753ms), next-before/after 100 (TBT 3~6ms and 4~5ms), cdm-demo 66~67 (LCP 3,005~3,009ms, TBT 1,454~1,517ms, render-blocking savings 300ms), with the same 7 Agentic Browsing audits.</p>
+
+  <h2 data-ko="써 보니">In use</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li>Strong repeatability under fixed conditions: performance scores moved at most 2 points across 130 runs, with LCP within 10ms on simulate and 14~37ms on devtools.</li>
+    <li>With <code>filesystem</code>, lhci/Lighthouse Node processes stayed strictly on localhost, keeping internal screens local (Chrome's own background requests are separate).</li>
+    <li>Factual assertions (size and counts) were spot-on, catching the double-size bundle and passing the trimmed build.</li>
+    <li><code>assertion-results.json</code> and <code>manifest.json</code> are machine-friendly for scripts and agents.</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+  <ul>
+    <li>Scores missed all 3 real differences—double bundle, 412px overflow, and 1.8s render-blocking time—clustering at 100 on a fast local Mac with little discriminative power.</li>
+    <li>Two doc examples create silently passing configs: upload-only skips assertions, and Budgets.json checks nothing in Lighthouse 13.</li>
+    <li><code>@lhci/cli</code> pins Lighthouse 13.6.0, requiring a separate install for 13.7.0.</li>
+    <li>Report filenames omit ports, and duplicating outputs in collect and upload folders ate 81MB for 40 runs.</li>
+    <li>39MB of the 210MB install is the off-by-default Sentry SDK.</li>
+  </ul>
+  <div class="callout"><strong>Do not use temporary-public-storage on internal screens</strong>Getting Started's first config is <code>upload.target: 'temporary-public-storage'</code>. Uploaded HTML reports embed full-page screenshots, filmstrips, request URLs, and on-screen text, viewable by anyone with the link and hosted by a third-party partner, not Google. In environments with a repo slug like GitHub Actions' <code>GITHUB_REPOSITORY</code>, it queries that too. Use <code>filesystem</code> locally or a self-hosted <code>lhci</code> server, and always configure assertions alongside upload.</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <h3 data-ko="에이전트가 고친 앱의 번들 회귀 게이트 (해 봄)">Bundle regression gate for agent-edited apps (tried)</h3>
+  <p>After an agent changes dependencies (like nextjs-skills's bundle optimization), enforcing <code>resource-summary:script:size</code>, <code>unused-javascript</code>, and TTI budgets blocks double-size bundles and passes trimmed builds even when both score 100—verified directly here.</p>
+  <h3 data-ko="개선 전후를 같은 조건으로 비교하는 로컬 보고서 (해 봄)">Local before/after comparison reports under fixed conditions (tried)</h3>
+  <p>Running 5× each with <code>filesystem</code> flags the representative run in <code>manifest.json</code>, fitting multi-run A/B skill benchmarks nicely.</p>
+  <h3 data-ko="스로틀링 방식을 바꿔 원인 가르기 (해 봄)">Switching throttling modes to isolate causes (tried)</h3>
+  <p>Just as the demo page split 67 vs. 89, a wide gap between simulate and devtools signals server waits or render blocking—use it to spot the culprit request, then move to a performance trace.</p>
+  <h3 data-ko="레거시 현대화의 as-is/to-be 비교 (아이디어)">As-is / to-be comparison for legacy modernization (idea)</h3>
+  <p>Running old and new versions of a screen 5 times each records JS, request count, and TBT deltas in numbers. Keep upload on <code>filesystem</code> for internal screens, and leave visual parity to a visual diff tool.</p>
+  <h3 data-ko="에이전트 확인 단계에 붙이기 (아이디어)">Plugging into an agent's verification loop (idea)</h3>
+  <p>Have the agent read failed audit IDs from <code>assertion-results.json</code> instead of the headline score to avoid "100 means done," paired with Playwright checks for overflow and focus.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>Lighthouse CI deserves its spot as a mainstream front-end default—just not as a "performance ≥ 90" score gate, which caught nothing on our bench. Use it for factual budgets (JS size, request counts, specific audits), keep uploads local or self-hosted, and pair it with browser QA for layout and interactions. Since our low variance came from fixed localhost runs, run your own 5-run baseline on your CI runner first.</p>
+  <pre><code>npm i -D @lhci/cli@0.16.1
+
+# lighthouserc.json
+{"ci": {
+  "collect": {"url": ["http://127.0.0.1:4173/"], "numberOfRuns": 5},
+  "assert": {"assertions": {
+    "resource-summary:script:size": ["error", {"maxNumericValue": 250000, "aggregationMethod": "median"}],
+    "categories:accessibility": ["error", {"minScore": 0.95}]
+  }},
+  "upload": {"target": "filesystem", "outputDir": "./lhci-reports"}
+}}
+
+npx lhci autorun</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS 26.6.2, Apple M5 Pro 48GB, Node 22.23.3, Chrome for Testing 153.0.8010.12 (chromium-1243 in Playwright cache)</td></tr>
+      <tr><th>Install and first run</th><td><code>@lhci/cli@0.16.1</code> install 6.6s (210MB, 323 pkgs), first <code>autorun</code> 31s (3 runs)</td></tr>
+      <tr><th>License · Stars</th><td>Apache-2.0 · ★ 7,173 (Lighthouse ★ 31,299, 2026-12-04)</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/repos/lighthouse-ci</code> (93MB)</td></tr>
+      <tr><th>What it left outside the folder</th><td>None. Used only npm cache (<code>~/.npm</code>); Chrome temp profiles (<code>/var/folders/…/T/lighthouse.*</code>) were cleaned up per run, and Lighthouse's <code>configstore</code> file went to fake HOME (<code>work/lighthouse-ci/home</code>).</td></tr>
+      <tr><th>Measurement count</th><td>26 batches of 5 (130 runs) + 3 default runs, 4 network checks, 2 config checks</td></tr>
+    </table></div>
+    <pre><code># 설치(작업 폴더, 스크립트 끔)
+npm install --ignore-scripts @lhci/cli@0.16.1 lighthouse@13.7.0
+
+# 대상 띄우기(배정 포트 5251~5258)
+vite build &amp;&amp; vite preview --host 127.0.0.1 --port 5251 --strictPort      # base, plain, fd, vas
+NEXT_TELEMETRY_DISABLED=1 next build &amp;&amp; next start -H 127.0.0.1 -p 5255     # next-ref, before, after
+PORT=5258 node server.mjs                                                  # cdm-demo
+
+# 실행 래퍼: env -i, 가짜 HOME, CHROME_PATH=Chrome for Testing 153, GIT_CEILING_DIRECTORIES,
+#            NODE_OPTIONS=--require net-trace.cjs (DNS·TCP 연결 기록)
+lhci autorun --collect.url=http://127.0.0.1:5251/ --collect.settings.port=5259     # 기본
+lhci autorun                                   # runs/02-mobile/lighthouserc.json (8 URL × 5)
+lhci autorun                                   # runs/03-desktop (preset: desktop)
+lhci collect                                   # runs/07-devtools (throttlingMethod: devtools, 6 URL × 5)
+lighthouse &lt;url&gt; --port=5259 --output=json --output=html          # 13.7.0, 4 URL × 5
+lighthouse http://127.0.0.1:5251/ --chrome-flags="--headless=new --log-net-log=netlog.json"
+lhci upload --target=temporary-public-storage  # isomorphic-fetch를 가로채는 스크립트로, 전송 없음
+lhci autorun --collect.url=http://127.0.0.1:5252/ --upload.target=filesystem   # 단언 건너뜀 확인
+lhci assert --preset=lighthouse:recommended
+lhci assert --budgetsFile=budget.json
+lhci autorun                                   # runs/12-budgetpath (budgetPath + performance-budget)
+
+# 412px 문서 폭
+uv run --with playwright==1.63.0 python -I scripts/overflow412.py</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article></main>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

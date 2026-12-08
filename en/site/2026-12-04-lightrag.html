@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lightrag">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-04-lightrag">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lightrag">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-lightrag">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-lightrag">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lightrag">
+<meta name="description" content="A RAG server that indexes documents as chunk vectors plus an entity-relation graph, and builds answers with five search modes. It includes a WebUI for looking inside the graph.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="LightRAG: Graph RAG Run on a Small Model">
+<meta property="og:description" content="A RAG server that indexes documents as chunk vectors plus an entity-relation graph, and builds answers with five search modes. It includes a WebUI for looking inside the graph.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lightrag">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-04-lightrag/t1-b6d973ba89b5ab8e.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lightrag#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lightrag","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lightrag","headline":"LightRAG: Graph RAG Run on a Small Model","description":"A RAG server that indexes documents as chunk vectors plus an entity-relation graph, and builds answers with five search modes. It includes a WebUI for looking inside the graph.","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-04-lightrag/t1-b6d973ba89b5ab8e.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, RAG, Knowledge graph, Local LLM","about":{"@type":"SoftwareSourceCode","name":"LightRAG","codeRepository":"https://github.com/HKUDS/LightRAG"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-04-lightrag#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"LightRAG: Graph RAG Run on a Small Model","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lightrag"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>LightRAG: Graph RAG Run on a Small Model</title>
+<!--fb-font--><link rel="preload" as="font" type="font/woff2" crossorigin href="/site/assets/fonts/pretendard-1.3.9/Pretendard-SemiBold.subset.91.woff2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="/site/assets/pretendard.7cb7ca30ee.css"><!--/fb-font-->
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-04-lightrag.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-04-lightrag.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-04-lightrag.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-04-lightrag.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">RAG</span><span class="tag">Knowledge graph</span><span class="tag">Local LLM</span></div>
+  <h1>LightRAG: Graph RAG Run on a Small Model</h1>
+  <p class="sub">A RAG server that indexes documents as chunk vectors plus an entity-relation graph, and builds answers with five search modes. It includes a WebUI for looking inside the graph.</p>
+  <div class="byline">
+    <a href="https://github.com/HKUDS/LightRAG">github.com/HKUDS/LightRAG</a>
+    <span>18 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-04-lightrag"></span>
+    <span>lightrag-hku 1.5.8 (PyPI) · clone 7ddd6e8 (1.5.9)</span>
+    <a class="llm" href="/wiki/sources/2026-12-04-lightrag.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/lightrag.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>7 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>18 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">LightRAG is a RAG server that indexes documents as both chunk vectors and an entity-relation graph, answering in 5 modes. When I fed 3 Korean posts using local <code>qwen3:8b</code>, setup and the UI were smooth, but the graph modes made more mistakes than plain vector search.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">Recommended with conditions</span><p>Worth trying if you have a 30B-class local model or a hosted LLM and lots of cross-document questions. If you are running Korean documents on a single 8B model, do not rely on graph modes. The server defaults to <code>0.0.0.0</code> with no auth, so fix line 1 first. This was a small 1-run experiment with 3 questions.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">How it works</p>
+<ol class="fs-flow"><li><b>Upload documents</b><span>Upload via WebUI or REST API and they get split into chunks.</span></li><li><b>Extraction</b><span>The LLM extracts entities and relations per chunk, then does a second pass—2 calls per chunk.</span></li><li><b>4 stores</b><span>Chunk/entity/relation vectors, graph, KV, and doc status are saved as local files by default.</span></li><li><b>Keyword extraction</b><span>The LLM pulls keywords from the question. <code>naive</code> mode skips this step.</span></li><li><b>Mode-based search &amp; answer</b><span>Fetches whichever of chunks, entities, or relations the mode selects, then the LLM writes the answer.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">What does a graph actually do in RAG?</p>
+<p>On Fieldbook I have already tried two graph-building tools—Cognee and Graphiti—but both were for agent memory. I had not yet tested whether a graph helps in RAG over a pile of documents.</p>
+<p>Microsoft GraphRAG, the original graph RAG project, now carries a maintenance-mode banner at the top of its README—no new features or PRs, only bug and security fixes. LightRAG pitches itself in its README as a replacement. I did not run GraphRAG this time and only read its docs.</p>
+<div class="fs-compare"><div><b class="fs-name">GraphRAG (from docs)</b><ul><li>Clusters the graph into communities and has an LLM write reports</li><li>Global questions map-reduce across those reports</li><li>CLI and Python API, outputs Parquet</li><li>Maintenance mode, v3.3.0</li></ul></div><div><b class="fs-name">LightRAG (hands-on)</b><ul><li>No community clustering step</li><li>Searches entity and relation descriptions directly by vector</li><li>WebUI and REST API built into the server</li><li>Active commits through 2026-12-04, v1.5.9</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">One-line install, but fix the defaults first</p>
+<p>The PyPI package ships with a prebuilt WebUI, so installing 132 packages gets you going. However, the <code>api</code> extra omits the <code>ollama</code> client; when missing, LightRAG tries to pip-install it at runtime, which crashed the server inside a uv virtualenv without pip. Installing it beforehand solved it.</p>
+<p>My pre-check warning turned out true: both <code>env.example</code> and the code default to <code>HOST=0.0.0.0</code> with auth commented out. To its credit, both the README and startup logs warn about this openly. I bound it to <code>127.0.0.1</code> and turned off remote markdown image downloads before running.</p>
+<div class="fs-nums"><div class="fs-num"><strong>132<em> pkgs</em></strong><p>Installed packages, 344MB virtualenv</p></div><div class="fs-num"><strong>0.0.0.0<em></em></strong><p>Default server binding, auth disabled</p></div></div>
+<pre><code>HOST=127.0.0.1
+LLM_BINDING=ollama
+LLM_MODEL=qwen3:8b
+OLLAMA_LLM_THINK=false
+EMBEDDING_MODEL=bge-m3
+SUMMARY_LANGUAGE=Korean
+NATIVE_MD_IMAGE_DOWNLOAD_ENABLED=false</code></pre>
+<p class="fs-h" role="heading" aria-level="2">First index timed out; second took 19m 28s</p>
+<p>Sending 4 concurrent LLM requests per the template caused 3 documents to fail after 8 minutes. Local Ollama handles requests one at a time, and queue wait time counts toward the timeout. GPU contention from other jobs that day also slowed generation.</p>
+<p>I switched to <code>MAX_ASYNC_LLM=1</code> and <code>LLM_TIMEOUT=600</code> and re-uploaded 3 Korean posts—16,585 characters trimmed from the summaries of Fieldbook's Graphiti, Cognee, and Engram reviews. This time it finished with 0 errors, and I counted calls from a dedicated Ollama log.</p>
+<p>Wall time reflects shared GPU load that day. The transferable metric is call count: 2 LLM calls per chunk.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2880/1800"><figcaption>Documents tab after indexing. Shows status and chunk count per document.</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>3 / 6<em> docs / chunks</em></strong><p>16,585 chars of Korean markdown</p></div><div class="fs-num"><strong>12<em> calls</em></strong><p>Indexing LLM calls, 1,156.8s total (1 run)</p></div><div class="fs-num"><strong>19m 28s<em></em></strong><p>Total indexing time (1 run)</p></div><div class="fs-num"><strong>196 / 173<em> nodes / edges</em></strong><p>Resulting graph</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">Great graph UI, rough graph contents</p>
+<p>In the Knowledge Graph tab, you can search nodes and click one to see its description, source file, and neighbors on the side, or rename and merge two nodes right there. For visually inspecting extraction output, it was the handiest UI of any tool I tested.</p>
+<p>The graph content itself was rough. Commands and config keys like <code>mem_save</code>, <code>FTS5</code>, and <code>LLM_ARGS</code> were all captured, yet <code>Cognee</code> and <code>cognee</code>, <code>FalkorDB</code> and <code>Falkordb</code>, and Korean <code>Minji</code> and <code>Minji</code> ended up as separate nodes because merging requires exact string matches.</p>
+<p>Generic nouns like <code>install</code>, <code>size</code>, and <code>format</code> hung off Graphiti in droves, and hallucinated nodes like <code>CLAUDIA</code> appeared out of nowhere. Some edges misread sample memory text as the tool's own architecture. The README lists 30B-class models as the floor for local extraction.</p>
+<div class="fs-shots"><figure data-fb-shot="1" style="--ar:2880/1800"><figcaption>Full graph. The 3 tool names sit at the center with disconnected clusters scattered around the edges. Local <code>qwen3:8b</code>, 1 run.</figcaption></figure><figure data-fb-shot="3" style="--ar:2880/1800"><figcaption>Selecting the <code>qwen3:8b</code> node. It bridges 2 documents, and <code>Cognee</code> and <code>cognee</code> appear as separate nodes.</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>37<em> clusters</em></strong><p>Disconnected graph components; 14 of them are single nodes</p></div><div class="fs-num"><strong>26<em> nodes</em></strong><p>Nodes typed as UNKNOWN (out of 196)</p></div><div class="fs-num"><strong>7<em>missed</em></strong><p>Nodes spanning 2 or more documents</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">Asking the same questions across 5 modes</p>
+<p>I asked 3 questions once in each of the 5 modes—15 queries total—and checked every answer against the source text. All 5 modes got single-fact questions like Engram's storage right.</p>
+<p>On cross-document questions, the result was the opposite of expectations: <code>naive</code> (no graph) was both the most accurate and the fastest. Asked which tools broke under thinking mode and how they were fixed, graph modes attributed Cognee's setting to Graphiti or pointed to Engram, which does not even use an LLM.</p>
+<p>The graph explains why: the <code>qwen3:8b</code> node connects directly to Graphiti, Cognee, and <code>LLM_ARGS</code> all at once, turning the bridge between documents into a channel that mixes facts up. Asked which tools work without an LLM, it even listed entities like <code>search</code>, <code>filter</code>, and <code>127.0.0.1</code> as if they were tools.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:2880/1800"><figcaption>Asking about Engram in the WebUI's default Mix mode. It got the storage path right, but "21~56ms" and <code>SearchFilters</code> come from the Graphiti post.</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>37.1<em>s</em></strong><p>naive average, 1 LLM call (3 questions, 1 run each)</p></div><div class="fs-num"><strong>50.7<em>s</em></strong><p>global average, 2 LLM calls</p></div><div class="fs-num"><strong>63.0<em>s</em></strong><p>mix average, 2 LLM calls</p></div><div class="fs-num"><strong>75.3<em>s</em></strong><p>hybrid average, 2 LLM calls</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">In use</p>
+<p>This confirmed the same lesson from my Cognee review inside RAG: a graph is only as good as its extraction model. An 8B model's graph was noisy with duplicates and generic nouns, and answers routed through it erred more often than plain vector search.</p>
+<p>Still, I got something useful out of it: because you can flip only <code>mode</code> and re-ask the same question, a 20-minute experiment is enough to test whether a graph actually helps on your docs. Run that comparison before paying for a bigger model.</p>
+<div class="fs-compare"><div><b class="fs-name">What I liked</b><ul><li>Server, API, and UI all come in 1 package</li><li>You can edit and merge nodes right in the graph UI</li><li>You can switch modes per request to compare directly</li><li>Found no telemetry code</li></ul></div><div><b class="fs-name">What I didn't like</b><ul><li>With an 8B model, graph modes performed worse than naive</li><li>Indexing is slow at 2 LLM calls per chunk</li><li>Default concurrency of 4 triggers timeouts on local Ollama</li><li>Minor spelling differences split the same entity into separate nodes</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Who it's for</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">Good for</b><ul><li>Teams with access to a hosted LLM or a 30B-class local model</li><li>Workloads with many questions that synthesize across multiple documents</li><li>When you want to visually inspect what an LLM extracts from your docs</li></ul></div><div class="meh"><b class="fs-name">Not so good for</b><ul><li>Running Korean documents on a single 8B-class model</li><li>When you need coding-agent session memory</li><li>When passage search is all you need (qmd is much lighter)</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>Visually auditing extraction quality</b><p>Drop in a few documents and open the graph UI to see immediately what the LLM treats as entities. It took 20 minutes to realize this model would not cut it.</p></li><li><span class="st tried">What I tried</span><b>Comparing vector search vs. graph search on the same index</b><p>Changing just <code>mode</code> to re-run the same questions makes side-by-side comparison easy—which is how I saw the graph hurt here.</p></li><li><span class="st idea">Ideas</span><b>Extracting dependencies from screen specs</b><p>Feeding screen specs and API docs to map shared modules called by each screen is a plausible idea, though you will need name-normalization preprocessing first since spelling variants split nodes.</p></li><li><span class="st idea">Ideas</span><b>Building a team document Q&amp;A server</b><p>Enable auth, switch storage to PostgreSQL, and attach a hosted LLM. I did not test this path because I had no API key.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv high">High</span><span>Defaults to <code>HOST=0.0.0.0</code> with no auth, exposing doc deletion and LLM query APIs—set <code>HOST=127.0.0.1</code> or <code>LIGHTRAG_API_KEY</code> first.</span></li><li><span class="lv mid">Medium</span><span>Tries to pip-install missing LLM client packages at runtime via <code>pipmaster</code>. Pre-install what you need.</span></li><li><span class="lv mid">Medium</span><span><code>NATIVE_MD_IMAGE_DOWNLOAD_ENABLED</code> is on in the template, so the server fetches remote images referenced in markdown. Turn it off for untrusted docs.</span></li><li><span class="lv low">Low</span><span>Default storage loads flat files entirely into memory, and the README warns it is not for production.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>Do not forget to change HOST on line 1.</p>
+<div class="fs-start"><pre><code>uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python &quot;lightrag-hku[api]&quot; &quot;ollama&gt;=0.5.4,&lt;1.0.0&quot;
+curl -O https://raw.githubusercontent.com/HKUDS/LightRAG/main/env.example
+cp env.example .env   # HOST=127.0.0.1 로 바꾸고 LLM_*, EMBEDDING_* 설정
+.venv/bin/lightrag-server   # http://127.0.0.1:9621/webui</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>LightRAG is a RAG server that has an LLM extract entities and relations per chunk into a graph while also indexing chunks, entities, and relations as vectors. At query time you choose among 5 modes: <code>naive</code>, <code>local</code>, <code>global</code>, <code>hybrid</code>, and <code>mix</code>. Because the server defaults to <code>HOST=0.0.0.0</code> with no auth, I bound it to <code>127.0.0.1</code>.</li>
+      <li>Indexing 3 Korean posts (6 chunks) with local <code>qwen3:8b</code> and <code>bge-m3</code> took 12 LLM calls and 19m 28s, producing 196 nodes and 173 edges. Asking 3 questions across all 5 modes, graph-free <code>naive</code> was the most accurate while graph modes mixed up facts across documents (all 1 run).</li>
+      <li>The README sets 30B-class models as the floor for local extraction. If you have that or a hosted LLM and lots of cross-document questions, it is worth a look; on a single 8B model with Korean docs, do not count on graph modes.</li>
+    </ul>
+  </div>
+
+  <p>I have already tried two graph-building tools on Fieldbook—<a href="/site/2026-12-04-cognee.html">Cognee</a> and <a href="/site/2026-12-04-graphiti.html">Graphiti</a>—but both were for agent memory. I had not yet seen what a graph actually does in document RAG.</p>
+  <p>When people say graph RAG, Microsoft's GraphRAG comes to mind first, but its README now opens with a maintenance-mode notice. LightRAG steps in to claim that spot, describing itself as an "efficient alternative to Microsoft GraphRAG." That raised two questions for me: can a local 8B model with no API key build a usable graph from Korean docs, and do graph search modes really beat plain vector search?</p>
+
+  <h2 data-ko="조각 벡터와 그래프를 같이 쌓아요">Indexing chunk vectors and a graph together</h2>
+  <p>When you upload a document to LightRAG, it splits into chunks first. Then the LLM is called once per chunk to extract entities and relations as JSON, followed by a second pass to catch anything missed—called gleaning, which defaults to 1 pass. Entities with identical names merge into one node, and once more than 8 descriptions accumulate, the LLM summarizes them again.</p>
+  <p>Storage splits into 4 parts: KV for chunks and cache, vectors for chunks/entities/relations, the graph, and document status. Everything defaults to local files so no DB server is needed, though the README explicitly says these in-memory file stores are "for small-scale testing and evaluation, not production," recommending PostgreSQL for production.</p>
+  <p>At query time you pick a mode. <code>naive</code> is plain RAG searching chunk vectors without the graph. <code>local</code> starts from entities close to the query, <code>global</code> starts from relations, <code>hybrid</code> combines both, and the default <code>mix</code> adds chunk retrieval on top.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-lightrag/b6d973ba89b5ab8e.webp" width="2880" height="1800" alt="LightRAG WebUI Knowledge Graph tab showing 3 large circles for Graphiti, Cognee, and Engram surrounded by dozens of smaller nodes, with disconnected mini-clusters scattered around the outside" decoding="async">
+    <figcaption>The resulting graph viewed in the WebUI Knowledge Graph tab. Indexed in 1 run with local <code>qwen3:8b</code>; the bottom left shows 196 nodes and 173 edges.</figcaption>
+  </figure>
+
+  <h3 data-ko="GraphRAG와 무엇이 다른가요">How is it different from GraphRAG?</h3>
+  <p>I did not run GraphRAG directly and only read its README and docs. Checking its status first, the top of the README states:</p>
+  <blockquote>This project is largely in maintenance mode, and won't be accepting new PRs or implementing new features. We'll perform bug fixes and dependency updates as appropriate, particularly to address CVEs as they arise.</blockquote>
+  <p>That means no new features or PRs—only bug and security patches. The repo still had a push on 2026-12-01 and its latest release is v3.3.0 from October, so it is not abandoned, just strictly in maintenance mode.</p>
+  <p>Architecturally, the two diverge at community clustering. Per GraphRAG's docs, its standard pipeline extracts entities and relations, groups the graph into hierarchical communities, and uses an LLM to write a summary report for each community. Global Search then map-reduces across those reports—which the docs themselves call "resource-intensive," and the README warns indexing can be expensive so start small.</p>
+  <p>LightRAG drops the community step altogether—in its README's words, "without relying on inefficient community reports or multi-hop reasoning." Instead, it embeds entity and relation descriptions as vectors and looks them up directly using keywords extracted from the query, so adding new documents does not require re-summarizing the whole corpus.</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>LightRAG (hands-on)</th><th>GraphRAG (from docs)</th></tr>
+    <tr><th>What the LLM does during indexing</th><td>Per-chunk entity/relation extraction + gleaning, plus summarization when needed</td><td>Entity/relation extraction &amp; summarization, optional claim extraction, community report generation</td></tr>
+    <tr><th>Whole-corpus questions</th><td><code>global</code> and <code>mix</code> modes search relation vectors</td><td>Global Search map-reduces community reports</td></tr>
+    <tr><th>Search modes</th><td>naive, local, global, hybrid, mix</td><td>Basic, Local, Global, DRIFT</td></tr>
+    <tr><th>UI</th><td>Built-in WebUI (docs, graph, query)</td><td>CLI and Python API, outputs Parquet tables</td></tr>
+    <tr><th>Project status</th><td>Active commits through 2026-12-04, v1.5.9</td><td>Maintenance mode, v3.3.0</td></tr>
+  </table></div>
+  <p>The README also includes an evaluation table showing LightRAG beating GraphRAG. Those are LLM-judged results from the paper and were not reproduced here, so do not mix them with my results below.</p>
+
+  <h3 data-ko="RAG-Anything은 어디로 갔나요">What happened to RAG-Anything?</h3>
+  <p>My research notes said "RAG-Anything was merged into LightRAG in 2026-05," which turned out half right. LightRAG's README has a 2026.05 news item "Merge RagAnything into LightRAG," and multimodal handling for images, tables, and formulas landed in the document pipeline in v1.5. Yet the RAG-Anything repo is not archived and even had a push on 2026-12-03—the features moved in, but the repo did not vanish. Multimodal parsing requires a separate MinerU or Docling service, so I skipped it.</p>
+
+  <h2 data-ko="직접 써 봤어요">What I tried myself</h2>
+  <p>I ran this on macOS (Apple M5 Pro, 48GB) in a Python 3.12 virtualenv inside the work folder, using Ollama's <code>qwen3:8b</code> with thinking mode off and <code>bge-m3</code> (recommended by the README for local embeddings), wrapped with <code>env -i</code> and a fake HOME.</p>
+  <p>The corpus is Korean markdown trimmed from the summaries of 3 Fieldbook memory-tool reviews: Graphiti (4,878 chars), Cognee (5,841 chars), and Engram (5,866 chars). Because all 3 share the topic of "memory tools" and lots of overlapping terms, they make a good testbed for cross-document questions.</p>
+
+  <h3 data-ko="설치는 쉬운데 Ollama 패키지가 빠져 있어요">Easy install, except the Ollama package is missing</h3>
+  <p>Because the PyPI package includes the built WebUI, there is no separate front-end build. Installing 132 packages took a 344MB virtualenv.</p>
+  <pre><code>uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python "lightrag-hku[api]"
+cp env.example .env   # HOST, PORT, LLM_*, EMBEDDING_* 를 고침
+lightrag-server</code></pre>
+  <p>Switching to <code>LLM_BINDING=ollama</code> and starting the server, though, crashed immediately.</p>
+  <pre class="out"><code>🔄 Updating package: ollama
+ERROR:pipmaster.core:❌ Command failed (exit 1): …/.venv/bin/python -m pip install --upgrade ollama
+…/.venv/bin/python: No module named pip
+ERROR:pipmaster.core:❌ Failed to handle package: ollama
+…
+ModuleNotFoundError: No module named 'ollama'</code></pre>
+  <p>The <code>api</code> extra does not include the <code>ollama</code> client; when missing, LightRAG calls <code>pipmaster</code> at runtime to pip-install it. Because a uv virtualenv has no pip, that crashed. Pre-installing with <code>uv pip install "ollama&gt;=0.5.4,&lt;1.0.0"</code> fixed it. In an environment with pip, it would have installed packages silently without asking—worth knowing, since other LLM bindings contain the same code.</p>
+  <p>Here is what I changed in <code>.env</code>.</p>
+  <pre><code>HOST=127.0.0.1
+PORT=37925
+LLM_BINDING=ollama
+LLM_MODEL=qwen3:8b
+OLLAMA_LLM_THINK=false
+EMBEDDING_BINDING=ollama
+EMBEDDING_MODEL=bge-m3
+EMBEDDING_DIM=1024
+SUMMARY_LANGUAGE=Korean
+NATIVE_MD_IMAGE_DOWNLOAD_ENABLED=false</code></pre>
+  <p>The last line controls downloading remote image URLs found in markdown. It is on in the template; even though my test docs had no images, I turned it off. On first launch, it also downloads a 3.4MB tiktoken encoding file for counting tokens.</p>
+
+  <h3 data-ko="바인딩 주소와 인증부터 확인했어요">Checking bind address and auth first</h3>
+  <p>The pre-check warning held up: <code>env.example</code> starts with <code>HOST=0.0.0.0</code>, the code defaults to <code>get_env_value("HOST", "0.0.0.0")</code>, and both <code>LIGHTRAG_API_KEY</code> and <code>AUTH_ACCOUNTS</code> are commented out. The README also warns right at the top of the install section:</p>
+  <blockquote><code>lightrag-server</code> binds to all interfaces (<code>HOST=0.0.0.0</code>) and ships with authentication off, so on a cloud host every endpoint is public — and spends your LLM quota.</blockquote>
+  <p>Changing it to <code>127.0.0.1</code>, the server logged its own status clearly.</p>
+  <pre class="out"><code>⚠️  Security Warning:
+    No authentication is configured (no API Key, no login accounts).
+    The server is bound to a loopback address ('127.0.0.1'), so it is only
+    reachable from this machine. Set LIGHTRAG_API_KEY, or AUTH_ACCOUNTS together
+    with TOKEN_SECRET, before binding to a non-loopback address (e.g. HOST=0.0.0.0).</code></pre>
+  <p>The unsafe default remains, though it is good that the README, template, and startup log all flag it openly. <code>lsof</code> confirmed it only listened on <code>127.0.0.1:37925</code>. Without auth, both document deletion and an Ollama-compatible LLM API are wide open, so set a key before sharing with a team.</p>
+
+  <h3 data-ko="첫 색인은 시간 초과로 전부 실패했어요">The first indexing run timed out completely</h3>
+  <p>At first I kept the template's <code>MAX_ASYNC_LLM=4</code> and uploaded 4 documents. 8 minutes later, 3 failed.</p>
+  <pre class="out"><code>ERROR - Failed to extract entities and relationships: C[1/2]: doc-e454…-chunk-000: extract LLM func: Worker execution timeout after 480s
+ERROR - Failed to extract document 1/4: graphiti.md</code></pre>
+  <p>LightRAG fires 4 extraction requests at once, but local Ollama processes them one by one. Queue time counts against the timeout, pushing later requests past 480 seconds. Only 1 call finished—3,395 input tokens, 2,702 output tokens, 181 seconds—also slowed to 12~15 tokens/s because Ollama was shared with other jobs that day.</p>
+  <p>So I spun up a dedicated Ollama instance, set <code>MAX_ASYNC_LLM=1</code> and <code>LLM_TIMEOUT=600</code>, and trimmed the corpus to 3 docs. On a single local model, start by lowering concurrency to what the model actually serves.</p>
+
+  <h3 data-ko="세 편 색인에 LLM 12번, 19분 28초">Indexing 3 docs: 12 LLM calls, 19m 28s</h3>
+  <p>The second run finished without errors. I counted calls from the dedicated Ollama request log.</p>
+  <pre class="out"><code>Chunk 1 of 2 extracted 46 Ent + 41 Rel doc-e454…-chunk-000
+Chunk 2 of 2 extracted 28 Ent + 22 Rel doc-e454…-chunk-001
+Phase 1: Processing 69 entities from doc-e454… (async: 2)
+Phase 2: Processing 62 relations from doc-e454… (async: 2)
+…
+Writing graph with 196 nodes, 173 edges
+Completed processing file 3/3: engram.md</code></pre>
+  <div class="scroll"><table>
+    <tr><th>Item</th><th>Value</th></tr>
+    <tr><th>Docs · chunks</th><td>3 docs (16,585 chars) · 6 chunks</td></tr>
+    <tr><th>LLM calls</th><td>12 calls (1 extract + 1 gleaning per chunk), 1,156.8s total</td></tr>
+    <tr><th>Embedding calls</th><td>17 calls, 97.1s total</td></tr>
+    <tr><th>Time taken</th><td>19m 28s (21:54:37 → 22:14:05)</td></tr>
+    <tr><th>Graph</th><td>196 nodes, 173 edges</td></tr>
+    <tr><th>Store size</th><td>3.8MB (mostly entity/relation vector files)</td></tr>
+  </table></div>
+  <p>Of the 12 calls, 7 long ones took 90s to 296s and 5 short ones took 4~12s. Almost all the time goes into LLM generation, writing dozens of entities and relations with Korean descriptions as JSON per chunk. Speed reflects shared GPU load that day and would be faster on an idle Mac; the transferable number is 2 calls per chunk.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-lightrag/2d25b53abd9edb3c.webp" width="2880" height="1800" alt="LightRAG WebUI Documents tab showing all 3 documents as Completed, each with length and chunk count 2" loading="lazy" decoding="async">
+    <figcaption>Documents tab after indexing. Displays status, length, chunk count, and start/end timestamps per document, plus upload, delete, and retry controls.</figcaption>
+  </figure>
+
+  <h3 data-ko="그래프를 열어 보니">Opening up the graph</h3>
+  <p>The WebUI's Knowledge Graph tab is well built. You can search nodes, click one to see its description, source file, and neighbors in the side panel, and edit names/descriptions or merge two nodes on the spot. For visually checking what was extracted, it was the best UI of the bunch.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-lightrag/2c702b7a896a116b.webp" width="2880" height="1800" alt="Knowledge Graph tab with the qwen3:8b node selected. Right panel shows type artifact, sources graphiti.md and cognee.md, and neighbors Graphiti, Cognee, nomic-embed-text, GLiNER, LLM_ARGS, and cognee. Cognee and cognee stand as two separate nodes" loading="lazy" decoding="async">
+    <figcaption>Selecting the <code>qwen3:8b</code> node. Because it spans 2 documents, it became a bridge between Graphiti and Cognee. You can also see green <code>Cognee</code> and <code>cognee</code> standing separately.</figcaption>
+  </figure>
+  <p>The contents were honestly rough. On the bright side, tool names, commands, and config keys were all captured: <code>mem_save</code>, <code>FTS5</code>, <code>LLM_ARGS</code>, <code>GRAPHITI_TELEMETRY_ENABLED</code>, FalkorDB, and LanceDB all became nodes, relations like "Cognee stores its graph in Ladybug" matched the source, and descriptions were written in Korean as configured.</p>
+  <p>The rest was the problem. Counting directly from the graph file showed:</p>
+  <ul>
+    <li><strong>The same entity split into multiple nodes.</strong> <code>Cognee</code> and <code>cognee</code>, <code>Engram</code> and <code>engram</code>, <code>FalkorDB</code> and <code>Falkordb</code>, <code>qwen3:8b</code> and <code>Qwen3:8b</code>, and <code>Ollama</code> and <code>OLLAMA</code> all stood separately because merging requires exact string equality. Korean and English spellings split too: Korean <code>Minji</code> vs. <code>Minji</code>, and Korean <code>payment adapter</code> vs. <code>payment adapter</code>.</li>
+    <li><strong>Non-entities became entities.</strong> Generic nouns like <code>install</code>, <code>size</code>, <code>format</code>, <code>version</code>, and <code>mode</code> hung off Graphiti in droves—accounting for a big chunk of Graphiti's 41 edges. Example search words like <code>renewed</code>, <code>cart</code>, and <code>accessibility</code> became nodes too.</li>
+    <li><strong>Types were inconsistent.</strong> Graphiti and Engram were typed <code>content</code>, Cognee was <code>organization</code>, and the model name <code>haiku</code> was also organization. Out of 196 nodes, 26 had type <code>UNKNOWN</code>, created late because they only appeared inside relations.</li>
+    <li><strong>Hallucinated nodes appeared.</strong> <code>CLAUDIA</code> ("a virtual CLI environment running in a fake HOME") and <code>translation</code> do not exist anywhere in the 3 documents.</li>
+    <li><strong>Wrong relations crept in.</strong> "Engram uses TanStack Query to store state" misread a sample memory entry as the tool's own architecture, and "cognee warns that qwen3:8b lacks graph extraction" contradicts the source text.</li>
+    <li><strong>The graph was fragmented.</strong> There were 37 connected components, 14 of them isolated single nodes, and only 7 nodes spanned 2 or more documents.</li>
+  </ul>
+  <p>Given that the README calls Qwen3-30B-A3B a "reasonable floor" for local extraction, this roughness on an 8B model is not solely the tool's fault. The docs also warn that turning off thinking mode noticeably degrades extraction on some models. Still, requiring exact string matches to merge nodes is a design choice independent of model size, so mixed Korean-English docs will need extra care even with bigger models.</p>
+
+  <h3 data-ko="다섯 모드에 같은 질문 셋">The same 3 questions across 5 modes</h3>
+  <p>I asked 3 questions once in each of the 5 modes—15 queries total—and checked every answer line by line against the source.</p>
+  <pre><code>curl -s -X POST http://127.0.0.1:37925/query \
+  -H 'Content-Type: application/json' \
+  -d '{"query": "Engram은 기억을 어디에 저장하고 어떤 방식으로 검색하나요?", "mode": "naive"}'</code></pre>
+  <div class="scroll"><table>
+    <tr><th>Mode</th><th>Q1. Where does Engram store data and how does it search?</th><th>Q2. Which tools broke under thinking mode and how were they fixed?</th><th>Q3. Which tools work without an LLM and which require one?</th><th>Avg time</th></tr>
+    <tr><th>naive</th><td>Correct</td><td>Got Graphiti's fix (<code>reasoning_effort="none"</code>) right; misstated Cognee's cause</td><td>Correctly split Engram vs. Cognee/Graphiti; missed Cognee's keyless path</td><td>37.1s</td></tr>
+    <tr><th>local</th><td>Correct</td><td>Named both tools, but attributed Cognee's setting to Graphiti; invented an MCP server issue</td><td>Listed entities like <code>search</code>, <code>filter</code>, <code>127.0.0.1</code>, and Jest instead of tools</td><td>72.0s</td></tr>
+    <tr><th>global</th><td>Mostly right</td><td>Named Graphiti and <strong>Engram</strong> (Engram does not use an LLM); listed telemetry config as the fix</td><td>First half right, but added "Engram uses an LLM for inference"</td><td>50.7s</td></tr>
+    <tr><th>hybrid</th><td>Correct</td><td>Attached Cognee's setting to Graphiti; invented an MCP server issue</td><td>Listed entities like local</td><td>75.3s</td></tr>
+    <tr><th>mix</th><td>Correct</td><td>Attached Cognee's setting to Graphiti; invented search/MCP issues</td><td>Listed entities and called <code>qwen3:8b</code> an "embedding model"</td><td>63.0s</td></tr>
+  </table></div>
+  <p>All 5 modes nailed Q1, a single-fact question. The split showed up on cross-document Q2 and Q3—and went the opposite of expectations: graph-free <code>naive</code> was both the most accurate and the fastest.</p>
+  <p>Looking at the graph shows why. The right answer to Q2 is "Graphiti wrapped SDK calls to pass <code>reasoning_effort="none"</code>, and Cognee set <code>LLM_ARGS={"think":false}</code>." In the graph, however, <code>qwen3:8b</code> links to Graphiti, Cognee, and <code>LLM_ARGS</code> all at once. Graph modes pull those neighbors in one bundle, and the small model writes "Graphiti solved it with <code>LLM_ARGS</code>." The bridge between documents became a conduit for mixing facts.</p>
+  <p>Q3 revealed a different issue. Graph modes feed a list of entities and relations as context; when that list is stuffed with generic nouns like <code>search</code>, <code>filter</code>, and <code>tool</code>, the model recites them as if they were tools. Rough extraction leads straight to rough retrieval.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-lightrag/eb0357202791a7be.webp" width="2880" height="1800" alt="LightRAG WebUI Retrieval tab answering a question about Engram storage in Mix mode, with the reply stating 'This search runs without an LLM in about 21~56ms, includes invalidated facts, and uses SearchFilters.' Settings like Query Mode, KG Top K, and Chunk Top K appear on the right" loading="lazy" decoding="async">
+    <figcaption>Re-asking Q1 in the WebUI Retrieval tab using the default Mix mode (local <code>qwen3:8b</code>, 1 run). Storage path was right, but "21~56ms," "invalidated facts," and <code>SearchFilters</code> came from the Graphiti post—a question that passed via API got mixed up here.</figcaption>
+  </figure>
+  <p><code>naive</code> makes 1 LLM call per query while the other 4 modes make 2. The extra keyword-extraction call up front took about 1 second; most of the latency gap came from answer length, since graph modes wrote much longer replies.</p>
+  <p>One disclosure: my first 15-query run still had 2 leftover MemPalace chunks from the failed first index inside the vector file because I cleared the folder before the server fully stopped and it flushed in-memory vectors on shutdown. I removed those orphan chunks and re-ran all 15 queries from scratch; the table above is the clean second run. The first run is kept in <code>logs/05a-queries-with-orphan-chunks.jsonl</code> and showed the same trend of <code>naive</code> being most accurate.</p>
+
+  <h2 data-ko="써 보니">In use</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li>One server bundles REST API, document management, graph viewer, and query UI—1 PyPI package, no DB required.</li>
+    <li>The graph UI is genuinely useful for auditing extraction: search nodes, inspect neighbors, rename, and merge on the spot.</li>
+    <li>You can switch modes per request, making it easy to benchmark vector search vs. graph search on the same index.</li>
+    <li>Thorough config docs covering how to disable thinking mode, 3 causes of timeouts, and per-role models, without hiding risky defaults.</li>
+    <li>Found no telemetry code. Langfuse tracing only activates if you supply a key.</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+  <ul>
+    <li>On a local 8B model, graph modes gave worse answers than <code>naive</code> (3 questions, 1 run)—you pick a graph tool only to get better results with the graph off.</li>
+    <li>Indexing is slow: 2 LLM calls per chunk with long JSON outputs took 19m 28s for 16,585 chars.</li>
+    <li>The template's concurrency of 4 triggered timeouts on local Ollama. Failed docs show Failed in the UI, but you have to check logs to see why.</li>
+    <li>Even minor case or Korean/English spelling differences split entities into separate nodes, and merging has to be done by hand in the UI.</li>
+    <li>The <code>api</code> extra alone cannot talk to Ollama and tries to pip-install missing packages at runtime.</li>
+  </ul>
+  <div class="callout"><strong>Before you install</strong>The server defaults to <code>HOST=0.0.0.0</code> with no auth, letting anyone on the network read/delete docs or query your LLM. Set <code>HOST=127.0.0.1</code> or <code>LIGHTRAG_API_KEY</code> in <code>.env</code> before first launch. <code>NATIVE_MD_IMAGE_DOWNLOAD_ENABLED</code> is also on in the template; turn it off if you ingest untrusted documents.</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <h3 data-ko="추출 결과를 눈으로 검수하기">Visually auditing extraction output</h3>
+  <p>Tried this. The graph UI immediately shows what an LLM thinks is an entity—dropping in a few docs let me tell in 20 minutes that "this model won't cut it" before committing to a model or config.</p>
+  <h3 data-ko="같은 색인으로 벡터 검색과 그래프 검색 견주기">Comparing vector search and graph search on the same index</h3>
+  <p>Tried this. The only way to know if a graph helps your docs is to test it. LightRAG lets you flip <code>mode</code> and re-ask the same questions side by side, which is how I saw the graph hurt here.</p>
+  <h3 data-ko="레거시 화면 명세에서 의존 관계 뽑기">Extracting dependencies from legacy screen specs</h3>
+  <p>An idea: feeding screen specs and API docs to visualize which shared modules a screen calls makes sense on paper. Based on this run, though, spelling variants split screen IDs and module names, so you need name-normalization preprocessing and a strong enough extraction model first.</p>
+  <h3 data-ko="팀 문서 질의 서버">Team document Q&amp;A server</h3>
+  <p>An idea: turn on auth, switch to PostgreSQL, and attach a hosted LLM for a team Q&amp;A server—the setup the README recommends. I had no API key to try this path.</p>
+  <h3 data-ko="코딩 에이전트의 기억으로는 맞지 않아요">Not a fit for coding-agent memory</h3>
+  <p>LightRAG is a document indexer, not session memory: no hooks, no MCP server, and long LLM calls on every insert. For session memory, <a href="/site/2026-12-04-engram.html">Engram</a> or <a href="2026-12-04-mempalace.html">MemPalace</a> fits better; for simple passage search, <a href="/site/2026-12-01-qmd.html">qmd</a> is far lighter.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>LightRAG was the lowest-friction way to get hands-on with graph RAG: install 1 package, get a server and UI, upload docs, and watch a graph appear. With GraphRAG now in maintenance mode, it is also the actively moving project in this space.</p>
+  <p>Still, the takeaway from this run is "a graph is only as good as its extraction model"—the same lesson from Cognee, repeated in RAG. An 8B model's graph was noisy with duplicates and generic nouns, and graph-backed answers erred more often than plain vector search. 3 questions run once is too small to generalize broadly, yet the direction matches the README's own warning.</p>
+  <p>So it is a conditional recommendation: worth trying if you can run a 30B-class local model or a hosted LLM and have lots of cross-document questions. Even then, compare <code>naive</code> and <code>mix</code> on a handful of your own docs first—and do not forget to fix line 1.</p>
+  <pre><code>uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python "lightrag-hku[api]" "ollama&gt;=0.5.4,&lt;1.0.0"
+curl -O https://raw.githubusercontent.com/HKUDS/LightRAG/main/env.example
+cp env.example .env   # HOST=127.0.0.1 로 바꾸고 LLM_*, EMBEDDING_* 설정
+.venv/bin/lightrag-server   # http://127.0.0.1:9621/webui</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS, Apple M5 Pro 48GB, Python 3.12.13 (uv), Ollama 0.32.5, <code>qwen3:8b</code> 5.2GB (think off, num_ctx 32768), <code>bge-m3</code> 1.2GB</td></tr>
+      <tr><th>Version analyzed</th><td>lightrag-hku 1.5.8 / API 0355 (PyPI, released 2026-11-23). Clone 7ddd6e8 (2026-12-04, 1.5.9) used to read README, env.example, and code</td></tr>
+      <tr><th>Install and first run</th><td>132 packages installed in 2.9s (cached), 344MB virtualenv</td></tr>
+      <tr><th>License · Stars</th><td>MIT · ★ 41,025 (2026-12-04). microsoft/graphrag is MIT · ★ 36,834; HKUDS/RAG-Anything is ★ 25,404</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/repos/lightrag</code> (46MB)</td></tr>
+      <tr><th>Working folder</th><td><code>~/Desktop/Dev/OSS/work/lightrag</code> 355MB (344MB venv, 3.8MB index, 3.4MB tiktoken cache in fake HOME)</td></tr>
+      <tr><th>What it left outside the folder</th><td>None (excluding uv cache). Used already-downloaded Ollama models</td></tr>
+      <tr><th>What I didn't run</th><td>GraphRAG (docs only), hosted LLMs (key required), reranker, MinerU/Docling multimodal parsing, PostgreSQL/Neo4j stores, auth setup, Docker deploy, doc deletion</td></tr>
+      <tr><th>GraphRAG files read</th><td>README plus <code>docs/index/overview.md</code>, <code>docs/index/methods.md</code>, <code>docs/query/overview.md</code> (commit ad2c4f3, 2026-11-30)</td></tr>
+    </table></div>
+    <pre><code># 설치
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python "lightrag-hku[api]"
+uv pip install --python .venv/bin/python "ollama&gt;=0.5.4,&lt;1.0.0"
+
+# 전용 Ollama (공용 인스턴스가 다른 작업으로 밀려서)
+OLLAMA_HOST=127.0.0.1:37926 ollama serve
+
+# 서버 (run/.env: HOST=127.0.0.1, PORT=37925, MAX_ASYNC_LLM=1, LLM_TIMEOUT=600 …)
+env -i HOME=$PWD/home PATH=$PWD/.venv/bin:/usr/bin:/bin TIKTOKEN_CACHE_DIR=$PWD/home/tiktoken lightrag-server
+
+# 색인
+curl -s -X POST 127.0.0.1:37925/documents/upload -F "file=@corpus/graphiti.md;type=text/markdown"
+curl -s 127.0.0.1:37925/documents/pipeline_status
+
+# 질의 (질문 3 × 모드 5)
+python3 -I tools/run_queries.py logs/05-queries.jsonl
+
+# 기록: logs/02-server-first-fail.txt(ollama 패키지 누락), logs/03a-index-shared-ollama-timeout.log,
+#       logs/03-index-lightrag.log, logs/03-index-ollama-calls.txt, logs/04-graph-stats.txt, logs/05-queries.jsonl</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article></main>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

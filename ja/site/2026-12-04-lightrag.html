@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-lightrag">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-04-lightrag">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lightrag">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-lightrag">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-lightrag">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-lightrag">
+<meta name="description" content="文書を断片ベクトルとエンティティ・関係グラフの両方でインデックスし、5種類の検索モードで回答を作るRAGサーバーです。グラフを覗けるWebUIも一緒に入っています。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="LightRAG、小さなモデルで動かしたグラフRAG">
+<meta property="og:description" content="文書を断片ベクトルとエンティティ・関係グラフの両方でインデックスし、5種類の検索モードで回答を作るRAGサーバーです。グラフを覗けるWebUIも一緒に入っています。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-lightrag">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-04-lightrag/t1-b6d973ba89b5ab8e.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-lightrag#article","url":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-lightrag","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-lightrag","headline":"LightRAG、小さなモデルで動かしたグラフRAG","description":"文書を断片ベクトルとエンティティ・関係グラフの両方でインデックスし、5種類の検索モードで回答を作るRAGサーバーです。グラフを覗けるWebUIも一緒に入っています。","inLanguage":"ja","datePublished":"2026-12-04","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-04-lightrag/t1-b6d973ba89b5ab8e.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, RAG, ナレッジグラフ, ローカルLLM","about":{"@type":"SoftwareSourceCode","name":"LightRAG","codeRepository":"https://github.com/HKUDS/LightRAG"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-04-lightrag#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/ja/site/"},{"@type":"ListItem","position":2,"name":"LightRAG、小さなモデルで動かしたグラフRAG","item":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-lightrag"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>LightRAG、小さなモデルで動かしたグラフRAG</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-04-lightrag.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-04-lightrag.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-04-lightrag.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-04-lightrag.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">RAG</span><span class="tag">ナレッジグラフ</span><span class="tag">ローカルLLM</span></div>
+  <h1>LightRAG、小さなモデルで動かしたグラフRAG</h1>
+  <p class="sub">文書を断片ベクトルとエンティティ・関係グラフの両方でインデックスし、5種類の検索モードで回答を作るRAGサーバーです。グラフを覗けるWebUIも一緒に入っています。</p>
+  <div class="byline">
+    <a href="https://github.com/HKUDS/LightRAG">github.com/HKUDS/LightRAG</a>
+    <span>読了目安 18分</span>
+    <span class="fb-vc" data-fb-views="2026-12-04-lightrag"></span>
+    <span>lightrag-hku 1.5.8（PyPI）・クローン 7ddd6e8（1.5.9）</span>
+    <a class="llm" href="/wiki/sources/2026-12-04-lightrag.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/lightrag.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>7分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>18分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">LightRAG は文書をチャンクベクトルとエンティティ・関係グラフの両方で索引化し、5 つのモードで答える RAG サーバーです。ローカルの <code>qwen3:8b</code> で韓国語記事 3 本を入れてみると画面や導入は快適でしたが、グラフを使うモードが普通のベクトル検索より頻繁に間違えました。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">条件つきでおすすめ</span><p>30B 級のローカルモデルやホスト型 LLM が使えて文書をまたぐ質問が多いなら試す価値があります。8B モデル 1 つで韓国語文書を回すならグラフモードには期待しないでください。サーバー既定値が <code>0.0.0.0</code>・認証なしなので 1 行目から直す必要があります。質問 3 件を 1 回ずつ聞いた小さな実験です。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">どう動くのか</p>
+<ol class="fs-flow"><li><b>文書のアップロード</b><span>WebUI や REST API で上げるとチャンクに分割されます。</span></li><li><b>抽出</b><span>LLM がチャンクごとにエンティティと関係を抽出し、もう 1 回見直します。1 チャンクあたり呼び出し 2 回です。</span></li><li><b>4 つのストア</b><span>チャンク・エンティティ・関係ベクトル、グラフ、KV、文書状態を既定ではファイルに保存します。</span></li><li><b>キーワード抽出</b><span>質問から LLM がキーワードを抜きます。<code>naive</code> モードはこの段階を飛ばします。</span></li><li><b>モード別検索と回答</b><span>チャンク・エンティティ・関係のうちモードが指定した対象を検索し、LLM が答えを書きます。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">RAG でグラフは何の役に立つのでしょうか</p>
+<p>Fieldbook でグラフを作るツールとして Cognee と Graphiti を試しましたが、どちらもエージェントの記憶向けでした。文書群に質問を投げる RAG でグラフが役立つかはまだ見ていませんでした。</p>
+<p>グラフ RAG の元祖にあたる Microsoft GraphRAG は、README の一番上にメンテナンスモードと書かれています。新機能や PR は受け付けずバグとセキュリティ修正だけという意味です。LightRAG は README で自らをその代替と紹介しています。GraphRAG は今回動かさずドキュメントだけ読みました。</p>
+<div class="fs-compare"><div><b class="fs-name">GraphRAG（ドキュメント基準）</b><ul><li>グラフをコミュニティにまとめ LLM がレポートを書く</li><li>全体を問う質問はレポートを MapReduce する</li><li>CLI と Python API、出力は Parquet</li><li>メンテナンスモード、v3.3.0</li></ul></div><div><b class="fs-name">LightRAG（実機検証）</b><ul><li>コミュニティ段階がない</li><li>エンティティ・関係の説明をベクトルで直接検索する</li><li>WebUI と REST API をサーバーに内蔵</li><li>2026-12-04 にもコミットあり、v1.5.9</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">インストールは 1 行、既定値は直してから始めます</p>
+<p>PyPI パッケージにビルド済み WebUI が入っているため、132 パッケージを入れれば完了です。ただ <code>api</code> extra には <code>ollama</code> クライアントが入っていません。ないと実行中に pip で自動インストールしようとしますが、uv 仮想環境には pip がなくサーバーが落ちました。先に入れておけば通りました。</p>
+<p>調査メモの警告は事実でした。<code>env.example</code> もコード既定値も <code>HOST=0.0.0.0</code> で認証設定はコメントアウトされています。README と起動ログで隠さず警告してくれる点は好印象でした。私は <code>127.0.0.1</code> に縛り、Markdown 内の外部画像を落とす設定も切って動かしました。</p>
+<div class="fs-nums"><div class="fs-num"><strong>132<em>個</em></strong><p>導入パッケージ数、仮想環境 344MB</p></div><div class="fs-num"><strong>0.0.0.0<em></em></strong><p>サーバー既定バインド、認証オフ</p></div></div>
+<pre><code>HOST=127.0.0.1
+LLM_BINDING=ollama
+LLM_MODEL=qwen3:8b
+OLLAMA_LLM_THINK=false
+EMBEDDING_MODEL=bge-m3
+SUMMARY_LANGUAGE=Korean
+NATIVE_MD_IMAGE_DOWNLOAD_ENABLED=false</code></pre>
+<p class="fs-h" role="heading" aria-level="2">初回索引はタイムアウト、2 回目は 19 分 28 秒</p>
+<p>テンプレート通りに LLM リクエストを 4 件同時送信すると、8 分後に文書 3 本が失敗しました。ローカル Ollama は 1 件ずつ処理するため、待ち時間もタイムアウトに含まれます。この日は他作業と Ollama を共有していて生成速度も落ちていました。</p>
+<p><code>MAX_ASYNC_LLM=1</code> と <code>LLM_TIMEOUT=600</code> に変え、韓国語記事 3 本を入れ直しました。Fieldbook の Graphiti・Cognee・Engram 記事から要約部だけ切り出した 16,585 文字です。今度は失敗なしで終わり、呼び出し回数は専用 Ollama のリクエストログから数えました。</p>
+<p>時間は GPU を共有した事情が混ざっています。参考になる数字は呼び出し回数で、1 チャンクあたり LLM 2 回です。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2880/1800"><figcaption>索引が終わった Documents タブです。文書ごとに状態とチャンク数が出ます。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>3 / 6<em>本 / チャンク</em></strong><p>韓国語 Markdown 16,585 文字</p></div><div class="fs-num"><strong>12<em>回</em></strong><p>索引 LLM 呼び出し、合計 1,156.8 秒（1 回）</p></div><div class="fs-num"><strong>19分 28秒<em></em></strong><p>索引にかかった時間（1 回）</p></div><div class="fs-num"><strong>196 / 173<em>ノード / エッジ</em></strong><p>生成されたグラフ</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">グラフ画面は良く、グラフの中身は粗めです</p>
+<p>Knowledge Graph タブではノードを検索し、クリックすると説明・出典ファイル・隣接ノードが横に出ます。名前の修正や 2 ノードの統合もその場でできます。抽出結果を検収する画面としては今回試したツールの中で一番使いやすかったです。</p>
+<p>中身は正直粗かったです。<code>mem_save</code>、<code>FTS5</code>、<code>LLM_ARGS</code> といったコマンドや設定キーは漏れなく拾われました。ところが <code>Cognee</code> と <code>cognee</code>、<code>FalkorDB</code> と <code>Falkordb</code>、韓国語表記の <code>Minji</code> と <code>Minji</code> が別ノードになりました。名前が文字通り一致しないと統合されないためです。</p>
+<p><code>インストール</code>、<code>サイズ</code>、<code>形式</code> のような一般名詞が Graphiti にずらっとぶら下がり、原文にない <code>CLAUDIA</code> のようなノードも生まれました。例として入れた記憶の内容をツール自身の構造と誤読した関係もありました。README はローカル抽出モデルの下限として 30B 級を挙げています。</p>
+<div class="fs-shots"><figure data-fb-shot="1" style="--ar:2880/1800"><figcaption>全体グラフです。3 つのツール名が中心にあり、外側には分断された小さな塊が散らばっています。ローカル <code>qwen3:8b</code>、1 回。</figcaption></figure><figure data-fb-shot="3" style="--ar:2880/1800"><figcaption><code>qwen3:8b</code> ノードを選んだ画面です。2 文書をつなぐ橋になっており、<code>Cognee</code> と <code>cognee</code> が別々に並んでいます。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>37<em>個</em></strong><p>互いに切れたグラフの塊、うち 14 個は孤立ノード 1 つ</p></div><div class="fs-num"><strong>26<em>個</em></strong><p>タイプが UNKNOWN のノード（196 個中）</p></div><div class="fs-num"><strong>7<em>件</em></strong><p>2 文書以上にまたがるノード</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">5 つのモードに同じ質問を投げました</p>
+<p>質問 3 つを 5 モードで 1 回ずつ、計 15 回尋ねて回答を原文と突き合わせました。Engram の保存方式のような単一事実の質問は 5 モードすべて正解でした。</p>
+<p>文書をまたぐ質問では予想と逆の結果でした。グラフを使わない <code>naive</code> が最も正確で速かったのです。「思考モードで問題が出たツールと解決法」を聞くと、グラフモードは Cognee の設定を Graphiti の解決法として書いたり、LLM を使わない Engram を挙げたりしました。</p>
+<p>グラフ上で <code>qwen3:8b</code> ノードが Graphiti・Cognee・<code>LLM_ARGS</code> と一気につながっているためと見られます。文書間をつなぐ橋が事実を混ぜる通路になったわけです。「LLM なしで使えるツール」を聞くと <code>検索</code>、<code>フィルター</code>、<code>127.0.0.1</code> といったエンティティをツールのように並べることもありました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:2880/1800"><figcaption>WebUI の既定 Mix モードで Engram を尋ねました。保存先は合っていますが「21~56ms」と <code>SearchFilters</code> は Graphiti 記事の内容です。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>37.1<em>秒</em></strong><p>naive 平均、LLM 1 回（質問 3 件、各 1 回）</p></div><div class="fs-num"><strong>50.7<em>秒</em></strong><p>global 平均、LLM 2 回</p></div><div class="fs-num"><strong>63.0<em>秒</em></strong><p>mix 平均、LLM 2 回</p></div><div class="fs-num"><strong>75.3<em>秒</em></strong><p>hybrid 平均、LLM 2 回</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">使ってみて</p>
+<p>Cognee の記事で見た「グラフは抽出モデルの力以上にはならない」を RAG でも再確認しました。8B モデルが抜いたグラフは重複と一般名詞でノイジーで、そのグラフを経た答えはベクトル検索より頻繁に間違えました。</p>
+<p>それでも収穫はありました。<code>mode</code> だけ変えて同じ質問を投げ直せるので、自分の文書にグラフが効くかを 20 分の実験で見極められます。大きなモデルをつなぐ前にまずこの比較を試してみてください。</p>
+<div class="fs-compare"><div><b class="fs-name">よかった点</b><ul><li>1 パッケージにサーバー・API・画面が全部入っています</li><li>グラフ画面でノードを修正・統合できます</li><li>リクエストごとにモードを変えて比べられます</li><li>テレメトリのコードは見つかりませんでした</li></ul></div><div><b class="fs-name">惜しかった点</b><ul><li>8B モデルではグラフモードが naive に劣りました</li><li>1 チャンクにつき LLM 2 回なので索引が遅めです</li><li>既定の同時リクエスト 4 件がローカルでタイムアウトを招きます</li><li>表記が少し違うだけで別ノードに分かれます</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どんな人に合うか</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">こんなときに向いています</b><ul><li>ホスト型 LLM や 30B 級のローカルモデルを使えるチーム</li><li>複数文書をまたいで答える質問が多いケース</li><li>LLM が文書から何を抽出しているか目で検収したいとき</li></ul></div><div class="meh"><b class="fs-name">こんなときは微妙です</b><ul><li>8B 級モデル 1 つで韓国語文書を回したい場合</li><li>コーディングエージェントのセッション記憶が必要な場合</li><li>フレーズ検索だけで十分な場合（qmd のほうが軽いです）</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>抽出結果を目で検収するとき</b><p>文書を数本入れてグラフ画面を見れば、LLM が何をエンティティと見なすかすぐ分かります。このモデルでは厳しいと 20 分で判断できました。</p></li><li><span class="st tried">試してみました</span><b>同じ索引でベクトル検索とグラフ検索を比べるとき</b><p><code>mode</code> だけ変えて同じ質問を投げ直せるので答えを並べて見やすく、今回はグラフがマイナスに働くことがそれで分かりました。</p></li><li><span class="st idea">アイデア</span><b>画面仕様から依存関係を抜き出すとき</b><p>仕様書と API 文書を入れて画面が呼ぶ共通モジュールをグラフで見る使い方はあり得ます。表記ゆれで分断されるため、先に名称統一の前処理が必要です。</p></li><li><span class="st idea">アイデア</span><b>チーム用の文書 Q&amp;A サーバーを作るとき</b><p>認証を有効にして PostgreSQL ストアに切り替え、ホスト型 LLM をつなぐ構成です。キーがないためこの道は試せていません。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv high">高</span><span>サーバー既定値が <code>HOST=0.0.0.0</code>・認証なしです。文書削除や LLM 呼び出し API まで開くので、まず <code>HOST=127.0.0.1</code> か <code>LIGHTRAG_API_KEY</code> を設定してください。</span></li><li><span class="lv mid">中</span><span>足りない LLM クライアントパッケージを実行中に <code>pipmaster</code> で pip インストールしようとします。必要なパッケージは先に入れておきましょう。</span></li><li><span class="lv mid">中</span><span><code>NATIVE_MD_IMAGE_DOWNLOAD_ENABLED</code> がテンプレートで有効になっており、Markdown 内の外部画像をサーバーがダウンロードします。外部文書を入れるなら切ってください。</span></li><li><span class="lv low">低</span><span>既定ストアは丸ごとメモリに載るファイル方式で、README にも本番向けではないと明記されています。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>1 行目で HOST を直すのを忘れないでください。</p>
+<div class="fs-start"><pre><code>uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python &quot;lightrag-hku[api]&quot; &quot;ollama&gt;=0.5.4,&lt;1.0.0&quot;
+curl -O https://raw.githubusercontent.com/HKUDS/LightRAG/main/env.example
+cp env.example .env   # HOST=127.0.0.1 로 바꾸고 LLM_*, EMBEDDING_* 설정
+.venv/bin/lightrag-server   # http://127.0.0.1:9621/webui</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li>LightRAG は文書を入れると LLM がチャンクごとにエンティティと関係を抽出してグラフに積み、チャンク・エンティティ・関係をそれぞれベクトルでも格納する RAG サーバーです。質問時は <code>naive</code>・<code>local</code>・<code>global</code>・<code>hybrid</code>・<code>mix</code> の 5 モードから選びます。サーバー既定値は <code>HOST=0.0.0.0</code>・認証なしのため、私は <code>127.0.0.1</code> に縛って動かしました。</li>
+      <li>ローカルの <code>qwen3:8b</code> と <code>bge-m3</code> で韓国語記事 3 本・6 チャンクを索引化するのに LLM 呼び出し 12 回・19 分 28 秒かかり、196 ノード・173 エッジのグラフができました。同じ質問 3 件を 5 モードで聞くとグラフを使わない <code>naive</code> が最も正確で、グラフモードは別文書の事実を混ぜて答える場面がありました（すべて 1 回実行）。</li>
+      <li>README がローカル抽出モデルの下限とするのは 30B 級です。そのクラスのモデルやホスト型 LLM が使えて文書横断の質問が多いなら検討の余地がありますが、8B モデル 1 つで韓国語文書を回すならグラフモードには頼らないほうが無難です。</li>
+    </ul>
+  </div>
+
+  <p>Fieldbook ではグラフを作るツールをすでに 2 つ試しました。<a href="/site/2026-12-04-cognee.html">Cognee</a> と <a href="/site/2026-12-04-graphiti.html">Graphiti</a> ですが、どちらもエージェントの記憶を貯める用途でした。文書群に質問を投げる RAG でグラフがどう働くかはまだ見ていませんでした。</p>
+  <p>グラフ RAG といえば Microsoft の GraphRAG が真っ先に浮かびますが、現在その README の先頭にはメンテナンスモードの警告が出ています。その後釜を名乗り出たのが LightRAG で、README でも「Microsoft GraphRAG の効率的な代替」と自己紹介しています。そこで気になりました。キーなしでローカル 8B モデルだけで韓国語文書を入れたとき使い物になるグラフができるのか、そしてグラフ検索モードは普通のベクトル検索より本当に良い答えを返すのか。</p>
+
+  <h2 data-ko="조각 벡터와 그래프를 같이 쌓아요">チャンクベクトルとグラフを一緒に積みます</h2>
+  <p>LightRAG に文書を入れるとまずチャンクに分割されます。次に LLM がチャンクごとに 1 回呼ばれてエンティティと関係を JSON で抽出し、取りこぼしがないかもう 1 回見直します。この 2 回目を gleaning と呼び既定は 1 回です。抽出したエンティティは名前が同じなら 1 ノードに統合され、説明が 8 個を超えると LLM が再要約します。</p>
+  <p>保存先は 4 つに分かれます。チャンクとキャッシュを入れる KV、チャンク・エンティティ・関係のベクトル、グラフ、文書状態です。既定はすべてファイルなので DB サーバーは不要ですが、README はメモリに丸ごと載る方式のため「小規模な試験・評価用で本番向けではない」と明言し、本番には PostgreSQL を勧めています。</p>
+  <p>質問時はモードを選びます。<code>naive</code> はグラフを使わずチャンクベクトルだけを引く普通の RAG です。<code>local</code> は質問に近いエンティティから、<code>global</code> は関係から出発します。<code>hybrid</code> はその両方を合わせ、既定の <code>mix</code> はさらにチャンク検索も足します。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-lightrag/b6d973ba89b5ab8e.webp" width="2880" height="1800" alt="LightRAG WebUI の Knowledge Graph タブ。Graphiti・Cognee・Engram の 3 ノードが大きな円で見え、周囲に小さなノード数十個が付き、外側にはどこにもつながらない小さな塊が散らばっている" decoding="async">
+    <figcaption>今回作ったグラフを WebUI の Knowledge Graph タブで見た画面です。ローカル <code>qwen3:8b</code> で 1 回索引した結果で、左下に 196 ノード・173 エッジと表示されています。</figcaption>
+  </figure>
+
+  <h3 data-ko="GraphRAG와 무엇이 다른가요">GraphRAG と何が違うのでしょうか</h3>
+  <p>GraphRAG は直接動かさず README とドキュメントだけ読みました。まず状態を確認すると、README の冒頭にこうあります。</p>
+  <blockquote>This project is largely in maintenance mode, and won't be accepting new PRs or implementing new features. We'll perform bug fixes and dependency updates as appropriate, particularly to address CVEs as they arise.</blockquote>
+  <p>新機能と PR は受け付けずバグとセキュリティパッチだけという意味です。リポジトリには 2026-12-01 にも push があり最新リリースは 10 月の v3.3.0 なので、放置ではなく文字通りのメンテナンス状態です。</p>
+  <p>両ツールの構造差はコミュニティ段階に出ます。GraphRAG の文書によれば、標準パイプラインはエンティティと関係を抽出したあとグラフを階層コミュニティにまとめ、コミュニティごとに LLM で要約レポートを作ります。Global Search はこのレポート群を MapReduce で走査するため、文書自身も「資源を多く使う手法」と述べ、README にも索引が高額になり得るので小さく始めるよう警告があります。</p>
+  <p>LightRAG はこのコミュニティ段階を丸ごと省きました。README の表現では「非効率なコミュニティレポートや多段推論に頼らない」とあります。代わりにエンティティと関係の説明をベクトルに入れておき、質問から抜いたキーワードで直接引きます。そのため文書を追加しても全体を再要約する必要がありません。</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>LightRAG（実機検証）</th><th>GraphRAG（ドキュメント基準）</th></tr>
+    <tr><th>索引時に LLM がすること</th><td>チャンクごとのエンティティ・関係抽出と gleaning、必要時に説明要約</td><td>エンティティ・関係抽出と要約、任意の claim 抽出、コミュニティレポート作成</td></tr>
+    <tr><th>全体を問う質問</th><td><code>global</code>・<code>mix</code> モードが関係ベクトルを検索</td><td>Global Search がコミュニティレポートを MapReduce</td></tr>
+    <tr><th>検索モード</th><td>naive, local, global, hybrid, mix</td><td>Basic, Local, Global, DRIFT</td></tr>
+    <tr><th>画面</th><td>WebUI 内蔵（文書・グラフ・質問）</td><td>CLI と Python API、出力は Parquet テーブル</td></tr>
+    <tr><th>プロジェクト状態</th><td>2026-12-04 にもコミットあり、v1.5.9</td><td>メンテナンスモード、v3.3.0</td></tr>
+  </table></div>
+  <p>README には LightRAG が GraphRAG に勝つという評価表も載っています。論文の LLM 判定結果で今回は再現していないため、下の私の結果と混ぜて読まないでください。</p>
+
+  <h3 data-ko="RAG-Anything은 어디로 갔나요">RAG-Anything はどこへ行ったのでしょうか</h3>
+  <p>調査メモには「RAG-Anything が 2026-05 に LightRAG へ統合された」と書いていましたが半分正解でした。LightRAG README の 2026.05 ニュースに「Merge RagAnything into LightRAG」があり、画像・表・数式を扱うマルチモーダル処理が v1.5 から文書パイプラインに入りました。ただ RAG-Anything のリポジトリはアーカイブされておらず 2026-12-03 にも push がありました。機能が取り込まれただけでリポジトリが消えたわけではありません。マルチモーダル解析は MinerU や Docling サービスを別途立ち上げる必要があるため今回は見送りました。</p>
+
+  <h2 data-ko="직접 써 봤어요">実際に使ってみました</h2>
+  <p>macOS、Apple M5 Pro 48GB で作業フォルダ内に Python 3.12 仮想環境を作って回しました。LLM は Ollama の <code>qwen3:8b</code>（思考モードオフ）、埋め込みは README がローカル向けに勧める <code>bge-m3</code> を使いました。サーバーは <code>env -i</code> と仮 HOME で包んで起動しています。</p>
+  <p>素材は Fieldbook のメモリツール記事 3 本から要約部分だけ切り出した韓国語 Markdown です。Graphiti 4,878 文字、Cognee 5,841 文字、Engram 5,866 文字です。3 つとも「記憶ツール」という同じテーマで重なる語が多いため、文書横断の質問を作るのに向いていました。</p>
+
+  <h3 data-ko="설치는 쉬운데 Ollama 패키지가 빠져 있어요">導入は簡単ですが Ollama パッケージが抜けています</h3>
+  <p>PyPI パッケージにビルド済み WebUI が含まれるのでフロントエンドのビルドは不要です。132 パッケージが入り仮想環境は 344MB でした。</p>
+  <pre><code>uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python "lightrag-hku[api]"
+cp env.example .env   # HOST, PORT, LLM_*, EMBEDDING_* 를 고침
+lightrag-server</code></pre>
+  <p>ところが <code>LLM_BINDING=ollama</code> に変えて起動するとサーバーが即座に落ちました。</p>
+  <pre class="out"><code>🔄 Updating package: ollama
+ERROR:pipmaster.core:❌ Command failed (exit 1): …/.venv/bin/python -m pip install --upgrade ollama
+…/.venv/bin/python: No module named pip
+ERROR:pipmaster.core:❌ Failed to handle package: ollama
+…
+ModuleNotFoundError: No module named 'ollama'</code></pre>
+  <p><code>api</code> extra には <code>ollama</code> クライアントが入っておらず、ないと LightRAG が実行中に <code>pipmaster</code> で直接 pip インストールを試みます。uv 仮想環境には pip がないため失敗したのです。<code>uv pip install "ollama&gt;=0.5.4,&lt;1.0.0"</code> で先に入れておくと通りました。pip がある環境なら断りなくパッケージを入れてしまうので、この挙動は知っておいたほうがいいです。他の LLM バインディングファイルにも同じコードがあります。</p>
+  <p><code>.env</code> で直したのはこのくらいです。</p>
+  <pre><code>HOST=127.0.0.1
+PORT=37925
+LLM_BINDING=ollama
+LLM_MODEL=qwen3:8b
+OLLAMA_LLM_THINK=false
+EMBEDDING_BINDING=ollama
+EMBEDDING_MODEL=bge-m3
+EMBEDDING_DIM=1024
+SUMMARY_LANGUAGE=Korean
+NATIVE_MD_IMAGE_DOWNLOAD_ENABLED=false</code></pre>
+  <p>最後の行は Markdown 内の画像 URL をサーバーが取得する機能です。テンプレートでは有効ですが、今回の素材に画像はないもののオフにして始めました。初回起動時にはトークンを数える tiktoken のエンコーディングファイル 3.4MB を 1 度ダウンロードします。</p>
+
+  <h3 data-ko="바인딩 주소와 인증부터 확인했어요">バインド先と認証から確認しました</h3>
+  <p>調査メモの警告は本当でした。<code>env.example</code> が <code>HOST=0.0.0.0</code> で始まり、コード既定値も <code>get_env_value("HOST", "0.0.0.0")</code> です。認証設定の <code>LIGHTRAG_API_KEY</code> と <code>AUTH_ACCOUNTS</code> はどちらもコメントアウトされています。README もインストール節の冒頭でこう警告しています。</p>
+  <blockquote><code>lightrag-server</code> binds to all interfaces (<code>HOST=0.0.0.0</code>) and ships with authentication off, so on a cloud host every endpoint is public — and spends your LLM quota.</blockquote>
+  <p><code>127.0.0.1</code> に変えて起動すると、サーバー自身が状態を明示してくれました。</p>
+  <pre class="out"><code>⚠️  Security Warning:
+    No authentication is configured (no API Key, no login accounts).
+    The server is bound to a loopback address ('127.0.0.1'), so it is only
+    reachable from this machine. Set LIGHTRAG_API_KEY, or AUTH_ACCOUNTS together
+    with TOKEN_SECRET, before binding to a non-loopback address (e.g. HOST=0.0.0.0).</code></pre>
+  <p>既定値が危ない点はそのままですが、隠さず README・テンプレート・起動ログの 3 箇所で伝えてくれるのは好印象でした。<code>lsof</code> で見てもポートは <code>127.0.0.1:37925</code> にしか開いていませんでした。認証なしのサーバーには文書削除 API や LLM を呼ぶ Ollama 互換 API まで開いているので、チームで共有するなら先にキーを掛けてください。</p>
+
+  <h3 data-ko="첫 색인은 시간 초과로 전부 실패했어요">最初の索引はタイムアウトで全滅しました</h3>
+  <p>最初はテンプレート値のまま <code>MAX_ASYNC_LLM=4</code> で文書 4 本を上げました。8 分後に 3 本が失敗しました。</p>
+  <pre class="out"><code>ERROR - Failed to extract entities and relationships: C[1/2]: doc-e454…-chunk-000: extract LLM func: Worker execution timeout after 480s
+ERROR - Failed to extract document 1/4: graphiti.md</code></pre>
+  <p>LightRAG は抽出リクエストを 4 件まとめて送りますが、ローカル Ollama は 1 件ずつ処理します。待機列の待ち時間もタイムアウトに数えられるため後ろのリクエストが 480 秒を超えたのです。その間に終わった呼び出しは 1 件だけで、入力 3,395 トークン・出力 2,702 トークンに 181 秒かかりました。この日は他作業と Ollama を共有していて生成速度が秒間 12~15 トークンまで落ちていた影響もあります。</p>
+  <p>そこで Ollama をもう 1 つ別に立ち上げ、<code>MAX_ASYNC_LLM=1</code> と <code>LLM_TIMEOUT=600</code> に変えて文書を 3 本に絞りました。ローカルモデル 1 つで回すときは、同時リクエスト数をモデルが実際にさばける数まで落とすのが先決です。</p>
+
+  <h3 data-ko="세 편 색인에 LLM 12번, 19분 28초">3 本の索引に LLM 12 回、19 分 28 秒</h3>
+  <p>2 回目の試行は失敗なしで終わりました。呼び出し回数は専用 Ollama のリクエストログから数えています。</p>
+  <pre class="out"><code>Chunk 1 of 2 extracted 46 Ent + 41 Rel doc-e454…-chunk-000
+Chunk 2 of 2 extracted 28 Ent + 22 Rel doc-e454…-chunk-001
+Phase 1: Processing 69 entities from doc-e454… (async: 2)
+Phase 2: Processing 62 relations from doc-e454… (async: 2)
+…
+Writing graph with 196 nodes, 173 edges
+Completed processing file 3/3: engram.md</code></pre>
+  <div class="scroll"><table>
+    <tr><th>項目</th><th>値</th></tr>
+    <tr><th>文書・チャンク</th><td>3 本（16,585 文字）・6 個</td></tr>
+    <tr><th>LLM呼び出し</th><td>12 回（各チャンク抽出 1 + gleaning 1）、合計 1,156.8 秒</td></tr>
+    <tr><th>埋め込み呼び出し</th><td>17 回、合計 97.1 秒</td></tr>
+    <tr><th>かかった時間</th><td>19 分 28 秒（21:54:37 → 22:14:05）</td></tr>
+    <tr><th>グラフ</th><td>196 ノード、173 エッジ</td></tr>
+    <tr><th>ストアサイズ</th><td>3.8MB（大半がエンティティ・関係ベクトルファイル）</td></tr>
+  </table></div>
+  <p>12 回のうち長い呼び出し 7 回は 90 秒から 296 秒、短い 5 回は 4~12 秒でした。時間のほぼすべてが LLM 出力です。1 チャンクからエンティティと関係を数十個、韓国語説明付きで JSON 出力するためです。この速度は GPU 共有の事情が混ざっているので、空いた Mac ならもっと速いはずです。持ち帰れる数字は呼び出し回数で、1 チャンク 2 回です。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-lightrag/2d25b53abd9edb3c.webp" width="2880" height="1800" alt="LightRAG WebUI の Documents タブ。文書 3 つすべて Completed 状態で、それぞれ長さとチャンク数 2 が表示されている" loading="lazy" decoding="async">
+    <figcaption>索引終了後の Documents タブです。文書ごとに状態・長さ・チャンク数・開始/終了時刻が出ます。アップロード・削除・失敗文書の再試行もこの画面で行います。</figcaption>
+  </figure>
+
+  <h3 data-ko="그래프를 열어 보니">グラフを開いてみると</h3>
+  <p>WebUI の Knowledge Graph タブはかなりよくできています。ノードを検索し、クリックすると説明・出典ファイル・隣接ノードが横に出て、名前や説明の修正や 2 ノードの統合もその場でできます。グラフがどう抽出されたか目で確認する用途としては、今回試したツールの中で一番快適でした。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-lightrag/2c702b7a896a116b.webp" width="2880" height="1800" alt="Knowledge Graph タブで qwen3:8b ノードを選んだ画面。右パネルにタイプ artifact、出典 graphiti.md と cognee.md、隣接ノード Graphiti・Cognee・nomic-embed-text・GLiNER・LLM_ARGS・cognee が表示され、グラフ上には Cognee と cognee の 2 ノードが別々に立っている" loading="lazy" decoding="async">
+    <figcaption><code>qwen3:8b</code> ノードを選んだ様子です。2 文書にまたがるノードなので Graphiti と Cognee をつなぐ橋になりました。緑色の <code>Cognee</code> と <code>cognee</code> が別々に立っているのも見えます。</figcaption>
+  </figure>
+  <p>中身は正直粗かったです。良い面から言うと、ツール名・コマンド・設定キーは漏れなく拾われました。<code>mem_save</code>、<code>FTS5</code>、<code>LLM_ARGS</code>、<code>GRAPHITI_TELEMETRY_ENABLED</code>、FalkorDB、LanceDB がすべてノードになり、「Cognee は Ladybug にグラフを保存する」といった関係も原文通りでした。説明も設定通り韓国語で書かれていました。</p>
+  <p>問題は残りです。グラフファイルを直接読んで数えてみるとこうでした。</p>
+  <ul>
+    <li><strong>同じ対象が複数ノードに分かれました。</strong> <code>Cognee</code> と <code>cognee</code>、<code>Engram</code> と <code>engram</code>、<code>FalkorDB</code> と <code>Falkordb</code>、<code>qwen3:8b</code> と <code>Qwen3:8b</code>、<code>Ollama</code> と <code>OLLAMA</code> が別々です。名前が文字通り一致しないと統合されないためです。ハングルと英語表記も <code>ミンジ</code> と <code>Minji</code>、<code>決済アダプター</code> と <code>payment adapter</code> に分かれました。</li>
+    <li><strong>エンティティではない語がエンティティになりました。</strong> <code>インストール</code>、<code>サイズ</code>、<code>形式</code>、<code>バージョン</code>、<code>モード</code> のような一般名詞が Graphiti にずらっと付きました。Graphiti ノードの 41 エッジのかなりの部分がこれです。検索語の例だった <code>更新した</code>、<code>カートが</code>、<code>アクセシビリティは</code> もノードになりました。</li>
+    <li><strong>タイプが不揃いです。</strong> Graphiti と Engram は <code>content</code>、Cognee は <code>organization</code> でした。モデル名 <code>haiku</code> も organization です。196 個のうち 26 個はタイプが <code>UNKNOWN</code> で、関係にだけ登場して後から作られたノードです。</li>
+    <li><strong>原文にないノードもあります。</strong> <code>CLAUDIA</code>（「仮 HOME で動く仮想 CLI 環境」）と <code>translation</code> は 3 文書のどこにも出てこない語です。</li>
+    <li><strong>誤った関係が混ざりました。</strong> 「Engram は TanStack Query を使って状態を保存する」は例として保存した記憶の内容をツールの構造と誤読したものです。「cognee は qwen3:8b にグラフ抽出機能がないと警告する」も原文と違います。</li>
+    <li><strong>グラフが細切れです。</strong> 連結成分が 37 個あり、うち 14 個は隣接ノードのない孤立ノード 1 つです。2 文書以上にまたがるノードは 7 個だけでした。</li>
+  </ul>
+  <p>README がローカル抽出モデルとして Qwen3-30B-A3B を「現実的な下限」と書いていることを思えば、8B でこの出来なのはツールだけのせいではありません。また文書には思考モードを切ると一部モデルで抽出品質が目に見えて落ちるとも書いてあります。ただ名前が完全一致しないと統合されない点はモデル規模に関係ない設計なので、ハングルと英語が混ざる韓国語文書では大きなモデルでも手間がかかりそうです。</p>
+
+  <h3 data-ko="다섯 모드에 같은 질문 셋">5 つのモードに同じ質問 3 つ</h3>
+  <p>質問 3 つを 5 モードで 1 回ずつ、計 15 回尋ねました。回答は原文と 1 行ずつ突き合わせました。</p>
+  <pre><code>curl -s -X POST http://127.0.0.1:37925/query \
+  -H 'Content-Type: application/json' \
+  -d '{"query": "Engram은 기억을 어디에 저장하고 어떤 방식으로 검색하나요?", "mode": "naive"}'</code></pre>
+  <div class="scroll"><table>
+    <tr><th>モード</th><th>Q1. Engram はどこに保存しどう検索するか</th><th>Q2. 思考モードで問題が出たツールと解決法</th><th>Q3. LLM なしで使えるツールと必須のツール</th><th>平均時間</th></tr>
+    <tr><th>naive</th><td>正しい</td><td>Graphiti の解決法（<code>reasoning_effort="none"</code>）は正解。Cognee の原因説明は誤り</td><td>Engram / Cognee・Graphiti に正しく分類。Cognee のキーなし経路は漏れ</td><td>37.1秒</td></tr>
+    <tr><th>local</th><td>正しい</td><td>2 ツールは当てたが Cognee の設定を Graphiti の解決法と記述。MCP サーバー問題を捏造</td><td>ツールの代わりに <code>検索</code>、<code>フィルター</code>、<code>127.0.0.1</code>、Jest といったエンティティを列挙</td><td>72.0秒</td></tr>
+    <tr><th>global</th><td>おおむね正解</td><td>Graphiti と <strong>Engram</strong> を指摘（Engram は LLM 不使用）。テレメトリ設定を解決法と記述</td><td>前半は正解だが「Engram は推論に LLM を使う」と付記</td><td>50.7秒</td></tr>
+    <tr><th>hybrid</th><td>正しい</td><td>Graphiti に Cognee の設定を付け、MCP サーバー問題を捏造</td><td>local と同じくエンティティ列挙</td><td>75.3秒</td></tr>
+    <tr><th>mix</th><td>正しい</td><td>Graphiti に Cognee の設定を付け、検索・MCP 問題を捏造</td><td>エンティティ列挙に加え <code>qwen3:8b</code> を「埋め込みモデル」と記述</td><td>63.0秒</td></tr>
+  </table></div>
+  <p>単一事実を問う Q1 は 5 モードすべて正解でした。差が出たのは文書をまたぐ Q2 と Q3 で、予想とは逆でした。グラフを使わない <code>naive</code> が最も正確で最も速かったのです。</p>
+  <p>理由はグラフを見ると察しがつきます。Q2 の正解は「Graphiti は SDK 呼び出しを包んで <code>reasoning_effort="none"</code> を入れ、Cognee は <code>LLM_ARGS={"think":false}</code> を渡した」です。ところがグラフでは <code>qwen3:8b</code> ノードが Graphiti・Cognee・<code>LLM_ARGS</code> とまとめてつながっています。グラフモードはこれら隣接ノードを一塊で取得し、小さなモデルはそれを見て「Graphiti は <code>LLM_ARGS</code> で解決した」と書いてしまいます。文書間をつなぐ橋が事実を混ぜる通路になったのです。</p>
+  <p>Q3 では別の問題が見えました。グラフモードが渡す文脈はエンティティと関係の一覧です。その一覧に <code>検索</code>、<code>フィルター</code>、<code>ツール</code> のような一般名詞ノードが溢れているため、「ツールを分けて」と聞かれてもそれらをツールのように並べてしまいます。抽出が粗いと検索も同じだけ粗くなります。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-lightrag/eb0357202791a7be.webp" width="2880" height="1800" alt="LightRAG WebUI の Retrieval タブ。Engram の保存方式を問う質問に Mix モードで答えた画面で、回答中に「この検索は LLM を使わず約 21~56ms 以内に実行されます。無効化された事実も含まれ SearchFilters を使用して」とある。右側には Query Mode・KG Top K・Chunk Top K などの設定がある" loading="lazy" decoding="async">
+    <figcaption>WebUI の Retrieval タブで既定の Mix モードのまま Q1 を聞き直した画面です（ローカル <code>qwen3:8b</code>、1 回）。保存先は合っていますが「21~56ms」「無効化された事実」<code>SearchFilters</code> は Graphiti 記事の内容です。API で聞いたときは正解だった質問がここでは混ざりました。</figcaption>
+  </figure>
+  <p>LLM 呼び出しは <code>naive</code> が質問あたり 1 回、残る 4 モードは 2 回です。質問からキーワードを抜く短い呼び出しが頭につきますが 1 秒前後でした。時間差の大半は回答の長さから来ており、グラフモードの答えのほうがずっと長文でした。</p>
+  <p>1 つ明かしておきます。最初の 15 クエリには失敗した初回索引の MemPalace チャンク 2 つがベクトルファイルに残っていました。サーバーが完全に止まる前にフォルダを空にしたせいで、終了時にメモリ上のベクトルを書き戻したのです。残ったチャンクを消して 15 件を最初から聞き直し、上の表はその 2 回目の結果です。1 回目は <code>logs/05a-queries-with-orphan-chunks.jsonl</code> に残してあり、<code>naive</code> が最も正確な傾向は同じでした。</p>
+
+  <h2 data-ko="써 보니">使ってみて</h2>
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li>1 サーバーに REST API・文書管理・グラフ表示・質問画面が全部入っています。PyPI パッケージ 1 つで済み DB も要りません。</li>
+    <li>グラフ画面が抽出結果の検収ツールとして実用的です。ノード検索・隣接確認・リネーム・統合がその場でできます。</li>
+    <li>リクエストごとにモードを切り替えられるので、同じ索引でベクトル検索とグラフ検索をすぐ比べられます。</li>
+    <li>設定ドキュメントが丁寧です。思考モードの止め方、タイムアウトの 3 原因、役割別のモデル指定が書かれ、危ない既定値も隠しません。</li>
+    <li>テレメトリコードは見つかりませんでした。トレーシングの Langfuse 連携はキーを入れたときだけ有効になります。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">惜しかった点</h3>
+  <ul>
+    <li>ローカル 8B モデルではグラフモードが <code>naive</code> に劣る答えを返しました（質問 3 件、1 回）。グラフ目当てで選んだのにグラフを切るほうが良くなります。</li>
+    <li>索引が遅いです。1 チャンクにつき LLM 2 回で出力も長く、16,585 文字に 19 分 28 秒かかりました。</li>
+    <li>テンプレートの同時リクエスト 4 件がローカル Ollama でタイムアウトを起こしました。失敗文書は画面に Failed と出ますが、理由はログを見ないと分かりませんでした。</li>
+    <li>エンティティ名の大文字・小文字やハングル・英語表記が違うだけで別ノードになります。統合は画面で 1 つずつ手作業です。</li>
+    <li><code>api</code> extra だけでは Ollama が使えず、足りないパッケージを実行中に pip で入れようとします。</li>
+  </ul>
+  <div class="callout"><strong>導入前に知っておくこと</strong>サーバー既定値が <code>HOST=0.0.0.0</code>・認証なしです。そのまま起動すると同じネットワークの誰でも文書の閲覧・削除やあなたの LLM への質問ができてしまいます。初回起動前に <code>.env</code> で <code>HOST=127.0.0.1</code> に変えるか <code>LIGHTRAG_API_KEY</code> を入れてください。Markdown 内の外部画像を落とす <code>NATIVE_MD_IMAGE_DOWNLOAD_ENABLED</code> もテンプレートで有効なので、外部文書を入れるなら切っておきましょう。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+  <h3 data-ko="추출 결과를 눈으로 검수하기">抽出結果を目で検収する</h3>
+  <p>試しました。LLM が文書から何をエンティティと見なすかグラフ画面ですぐ分かります。どのモデルと設定でグラフを組むか決める前に、文書を数本入れてこの画面を見るだけで「このモデルでは厳しい」と 20 分で判断できました。</p>
+  <h3 data-ko="같은 색인으로 벡터 검색과 그래프 검색 견주기">同じ索引でベクトル検索とグラフ検索を比べる</h3>
+  <p>試しました。手元の文書にグラフが本当に効くかはやってみないと分かりません。LightRAG は <code>mode</code> だけ変えて同じ質問を投げ直せるので、質問リストを作って答えを並べやすく、今回はグラフが損をしているとすぐ分かりました。</p>
+  <h3 data-ko="레거시 화면 명세에서 의존 관계 뽑기">レガシー画面仕様から依存関係を抜く</h3>
+  <p>アイデアです。画面仕様書と API 文書を入れて「この画面が呼ぶ共通モジュール」をグラフで見る構図はもっともらしいです。ただ今回の結果通りなら画面 ID やモジュール名の表記が少し違うだけで分断されるため、名称統一の前処理と十分大きな抽出モデルが前提になります。</p>
+  <h3 data-ko="팀 문서 질의 서버">チーム文書 Q&amp;A サーバー</h3>
+  <p>アイデアです。認証を入れ、PostgreSQL ストアに変え、ホスト型 LLM をつなげばチーム用の文書 Q&amp;A サーバーになります。README が勧める構成はこちらですが、キーがなく試せていません。</p>
+  <h3 data-ko="코딩 에이전트의 기억으로는 맞지 않아요">コーディングエージェントの記憶には向きません</h3>
+  <p>LightRAG は文書索引であってセッション記憶ではありません。フックも MCP サーバーもなく、投入のたびに LLM を長く呼びます。セッション記憶なら <a href="/site/2026-12-04-engram.html">Engram</a> や <a href="2026-12-04-mempalace.html">MemPalace</a> が、文書からフレーズを探すだけなら <a href="/site/2026-12-01-qmd.html">qmd</a> のほうがずっと軽いです。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p>LightRAG は最小限の準備でグラフ RAG を触れるツールでした。パッケージ 1 つでサーバーと画面が立ち上がり、文書を上げればグラフが描かれます。GraphRAG がメンテナンスモードに入ったいま、この系統で動き続けているプロジェクトでもあります。</p>
+  <p>ただ今回の結論は「グラフは抽出モデルの力以上にはならない」です。Cognee の記事で見たのと同じ話を RAG で再確認しました。8B モデルが抜いたグラフは重複と一般名詞でノイジーで、そこを通した答えは普通のベクトル検索より頻繁に間違えました。質問 3 件を 1 回ずつ聞いた小さな実験なので一般化は慎重にすべきですが、方向性は README の注意書きと一致しています。</p>
+  <p>そのため条件付きで勧めます。30B 級のローカルモデルやホスト型 LLM が使えて、複数文書をつないで答える質問が多いなら試す価値があります。その場合も手元の文書数本で <code>naive</code> と <code>mix</code> を先に比べてみてください。そして 1 行目の修正は忘れずに。</p>
+  <pre><code>uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python "lightrag-hku[api]" "ollama&gt;=0.5.4,&lt;1.0.0"
+curl -O https://raw.githubusercontent.com/HKUDS/LightRAG/main/env.example
+cp env.example .env   # HOST=127.0.0.1 로 바꾸고 LLM_*, EMBEDDING_* 설정
+.venv/bin/lightrag-server   # http://127.0.0.1:9621/webui</code></pre>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS、Apple M5 Pro 48GB、Python 3.12.13（uv）、Ollama 0.32.5、<code>qwen3:8b</code> 5.2GB（think オフ、num_ctx 32768）、<code>bge-m3</code> 1.2GB</td></tr>
+      <tr><th>分析したバージョン</th><td>lightrag-hku 1.5.8 / API 0355（PyPI、2026-11-23 公開）。クローンは 7ddd6e8（2026-12-04、1.5.9）で README・env.example・コード確認に使用</td></tr>
+      <tr><th>インストールから初回実行まで</th><td>132 パッケージ導入 2.9 秒（キャッシュあり）、仮想環境 344MB</td></tr>
+      <tr><th>ライセンス · スター</th><td>MIT・★ 41,025（2026-12-04）。microsoft/graphrag は MIT・★ 36,834、HKUDS/RAG-Anything は ★ 25,404</td></tr>
+      <tr><th>クローン先</th><td><code>~/Desktop/Dev/OSS/repos/lightrag</code> (46MB)</td></tr>
+      <tr><th>作業フォルダ</th><td><code>~/Desktop/Dev/OSS/work/lightrag</code> 355MB（仮想環境 344MB、索引 3.8MB、仮 HOME の tiktoken キャッシュ 3.4MB）</td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td>なし（uv キャッシュ除く）。Ollama モデルは取得済みのものを使用</td></tr>
+      <tr><th>実行しなかったこと</th><td>GraphRAG（文書のみ）、ホスト型 LLM（キー必要）、リランカー、MinerU・Docling マルチモーダル解析、PostgreSQL・Neo4j ストア、認証設定、Docker デプロイ、文書削除</td></tr>
+      <tr><th>GraphRAG の確認ファイル</th><td>README と <code>docs/index/overview.md</code>、<code>docs/index/methods.md</code>、<code>docs/query/overview.md</code>（コミット ad2c4f3、2026-11-30）</td></tr>
+    </table></div>
+    <pre><code># 설치
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python "lightrag-hku[api]"
+uv pip install --python .venv/bin/python "ollama&gt;=0.5.4,&lt;1.0.0"
+
+# 전용 Ollama (공용 인스턴스가 다른 작업으로 밀려서)
+OLLAMA_HOST=127.0.0.1:37926 ollama serve
+
+# 서버 (run/.env: HOST=127.0.0.1, PORT=37925, MAX_ASYNC_LLM=1, LLM_TIMEOUT=600 …)
+env -i HOME=$PWD/home PATH=$PWD/.venv/bin:/usr/bin:/bin TIKTOKEN_CACHE_DIR=$PWD/home/tiktoken lightrag-server
+
+# 색인
+curl -s -X POST 127.0.0.1:37925/documents/upload -F "file=@corpus/graphiti.md;type=text/markdown"
+curl -s 127.0.0.1:37925/documents/pipeline_status
+
+# 질의 (질문 3 × 모드 5)
+python3 -I tools/run_queries.py logs/05-queries.jsonl
+
+# 기록: logs/02-server-first-fail.txt(ollama 패키지 누락), logs/03a-index-shared-ollama-timeout.log,
+#       logs/03-index-lightrag.log, logs/03-index-ollama-calls.txt, logs/04-graph-stats.txt, logs/05-queries.jsonl</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article></main>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>
