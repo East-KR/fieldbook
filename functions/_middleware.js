@@ -63,7 +63,14 @@ export function target(request) {
   return `/${lang}/site/${key === "index" ? "" : key}?${q}`;
 }
 
-export async function onRequest({ request, next }) {
+// Cloudflare Pages는 *.html 요청을 확장자 없는 주소로 308 이동시키므로,
+// Google Search Console 소유권 확인 파일은 200 그대로 돌려준다.
+const VERIFY_HTML = "/google249be9370e9f0598.html";
+
+export async function onRequest({ request, next, env }) {
+  if ((request.method === "GET" || request.method === "HEAD") && new URL(request.url).pathname === VERIFY_HTML) {
+    return env.ASSETS.fetch(new Request(new URL(VERIFY_HTML.slice(0, -5), request.url), request));
+  }
   const to = target(request);
   if (!to) return next();
   return new Response(null, {
