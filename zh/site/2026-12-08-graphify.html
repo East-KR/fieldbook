@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-graphify">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-08-graphify">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-graphify">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-08-graphify">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-graphify">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-graphify">
+<meta name="description" content="graphify 用 tree-sitter 解析代码，把函数、import 和调用连成一张图；文档和 PDF 则交给 LLM 读，再接到同一张图上。智能体不再到处翻文件，而是直接向这张图提问。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="graphify：不用 grep，改向代码图提问">
+<meta property="og:description" content="graphify 用 tree-sitter 解析代码，把函数、import 和调用连成一张图；文档和 PDF 则交给 LLM 读，再接到同一张图上。智能体不再到处翻文件，而是直接向这张图提问。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-graphify">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-graphify#article","url":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-graphify","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-graphify","headline":"graphify：不用 grep，改向代码图提问","description":"graphify 用 tree-sitter 解析代码，把函数、import 和调用连成一张图；文档和 PDF 则交给 LLM 读，再接到同一张图上。智能体不再到处翻文件，而是直接向这张图提问。","inLanguage":"zh-Hans","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/assets/og.png","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, 知识图谱, 代码理解, 智能体技能, token","about":{"@type":"SoftwareSourceCode","name":"graphify","codeRepository":"https://github.com/Graphify-Labs/graphify"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-08-graphify#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/zh/site/"},{"@type":"ListItem","position":2,"name":"graphify：不用 grep，改向代码图提问","item":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-graphify"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>graphify：不用 grep，改向代码图提问</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-08-graphify.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-08-graphify.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-08-graphify.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-08-graphify.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">知识图谱</span><span class="tag">代码理解</span><span class="tag">智能体技能</span><span class="tag">token</span></div>
+  <h1>graphify：不用 grep，改向代码图提问</h1>
+  <p class="sub">graphify 用 tree-sitter 解析代码，把函数、import 和调用连成一张图；文档和 PDF 则交给 LLM 读，再接到同一张图上。智能体不再到处翻文件，而是直接向这张图提问。</p>
+  <div class="byline">
+    <a href="https://github.com/Graphify-Labs/graphify">github.com/Graphify-Labs/graphify</a>
+    <span>阅读约 26 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-08-graphify"></span>
+    <span>0.9.128 (b2d70c5)</span>
+    <a class="llm" href="/wiki/sources/2026-12-08-graphify.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/graphify.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>7 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>26 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">graphify 用 tree-sitter 解析代码，把函数、import 和调用连成一张图；文档和 PDF 则交给 LLM 读，再挂到同一张图上。智能体不再到处翻文件，而是直接向这张图提问。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">适合在大型仓库里问结构类问题</span><p>代码图不需要 LLM，几秒钟就能生成，<code>callers</code>、<code>affected</code> 还能精确到 <code>文件:行</code>。不过在 Fieldbook 这种规模的仓库里，它和 grep 的准确率一样，token 反而用得更多（每个问题 1 次）。HTTP、字符串里的 SQL、进程调用这类连接，图里是没有的。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">graphify 是这样运转的</p>
+<ol class="fs-flow"><li><b>解析代码</b><span>用 tree-sitter 提取函数、import 和调用，不用 LLM，在本地完成</span></li><li><b>读文档</b><span>文档、PDF 和图片交给选定的 LLM 去读，返回节点和边</span></li><li><b>聚类并命名</b><span>用 Leiden 划分社区，再用枢纽节点名或 LLM 起的名字来命名</span></li><li><b>智能体提问</b><span>通过 <code>query</code>、<code>callers</code>、<code>path</code>、MCP 工具，以及 Grep、Read 之前的钩子，让智能体先看图</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">我想亲手验证这三个承诺</p>
+<p>上次在那篇无向量检索的文章里，我只照着 README 介绍了 graphify。这段时间它的 star 已经超过 15.8万，简介里有三个承诺：在本地以确定性方式解析 AST、每条边都有说明、没有向量库。</p>
+<p>我选了 Fieldbook 仓库本身来测。里面有 Python 构建工具、浏览器脚本、Cloudflare Pages 函数和 D1 表定义，而且答案我自己清楚，打分也方便。LLM 只用了这台 Mac 上的 Claude 订阅（Haiku、Sonnet）。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:960/440"><figcaption>不同类型的输入，进图的路径不一样：代码由解析器处理，文档和 PDF 由 LLM 来读。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">只处理代码：10.5 秒，LLM token 为 0</p>
+<p>我用 <code>GRAPHIFY_BACKEND=none</code> 关掉 LLM，再用 <code>--code-only</code> 跑了整个仓库。562 个代码文件只花了 10.55 秒，就生成了 1,329 个节点、2,415 条边的图，报告和页面只用了 0.26 秒。</p>
+<p>不过连接数最多的第 1~3 名节点，竟然是翻译清单 JSON 里的 <code>en</code>、<code>ja</code>、<code>zh</code> 这几个键。一个数据 JSON 就占了图的 28%，构建生成的哈希副本还多造了一套 103 个节点。必须用 <code>.graphifyignore</code> 把生成物和数据滤掉，图才读得顺。</p>
+<div class="fs-shots"><figure data-fb-shot="2" style="--ar:2104/894"><figcaption>只处理代码的首次提取：562 个文件，用了 10.55 秒。</figcaption></figure><figure data-fb-shot="3" style="--ar:2880/1800"><figcaption>三大块都是翻译清单 JSON 里的键。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">是确定性的，但不保证没有遗漏</p>
+<p>96% 的边是源码里明文写着的 <code>EXTRACTED</code>，其余 89 条是按规则推断的间接调用。每条边都带有 <code>文件:行</code> 的依据，图里说的话可以直接回到原文核对。</p>
+<p>但在 Fieldbook 里有三处重要的连接，图里没有。因为解析器不会去连字符串里的地址或 SQL。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="5" style="--ar:2880/1800"><figcaption>浏览量 API 文件的 15 个邻居全在同一个文件里，和浏览器端的 <code>counter.js</code> 没有连起来。</figcaption></figure></div>
+<ul class="fs-points"><li>浏览器端 <code>counter.js</code> 的 <code>fetch(&quot;/api/views&quot;)</code> 和服务端函数之间没有路径</li><li>D1 表 <code>post_views</code> 作为节点进来了，却没有连到 JS 字符串里的 SQL</li><li><code>build_index.py</code> 通过 <code>subprocess</code> 调用的 <code>i18n.py build</code> 也是断开的</li></ul>
+<p>在 Web 应用里，HTTP、字符串 SQL、进程调用都是很常见的边界。如果因为图里没有路径，就断定两者没有连接，很容易判断错。这和我之前试过的 Understand-Anything 在 JSP 示例里一条文件间连接都没找到，是同一类局限。</p>
+<p class="fs-h" role="heading" aria-level="2">放进文档和 PDF，就由 LLM 来读</p>
+<p>我在滤掉生成文章和翻译的副本里放了 4 个文档和 1 个 PDF，用 <code>--backend claude-cli</code> 选了 Haiku。文件会被 <code>&lt;untrusted_source&gt;</code> 包起来再发送，原文里没有的 6 个语义节点被单独标成了 <code>unverified</code>。</p>
+<p>一共生成了 11 条文档到代码的边，“글 조회수·방문자수”（文章浏览量·访客数）这个文档节点指向了 <code>counter.js</code>。这条边同样标成 <code>EXTRACTED</code>，光看标签，没法和解析器提取的边区分开。没有 API 密钥、但 PATH 里有 <code>claude</code> 时，社区名也会用 <code>claude -p</code> 来起。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:2880/1800"><figcaption>放入文档和 PDF，并用 Haiku 给社区命名后的图：830 个节点，38 个社区。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>203 秒<em></em></strong><p>5 个文档的语义提取（Haiku）</p></div><div class="fs-num"><strong>164,495 / 60,454<em>个 token</em></strong><p>提取的输入 / 输出</p></div><div class="fs-num"><strong>11 条<em></em></strong><p>文档到代码的边</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">提问方式其实是词语匹配加 BFS</p>
+<p><code>graphify query</code> 会把问题里的词和节点名做匹配来选起点，然后做深度 2 的广度优先搜索，不用 embedding。所以 "how are page views counted" 是从和浏览量无关的 <code>views.js</code> 出发的，而带了助词的 "조회수는 어떻게 세지나"（浏览量是怎么统计的）一个节点都没找到。</p>
+<p>实用得多的是 <code>callers</code>、<code>callees</code>、<code>affected</code> 这类简短查询。<code>callers</code> 还会用 <code>rg</code> 把结果再核对一遍，把图漏掉的一行调用标成 "graph-miss"。</p>
+<p>结果的大小也常常超出预算。第一次查询要求 2,000 token，返回了 2,135 token；在智能体实验里给了 <code>--budget 3000</code> 的查询，返回了 7,906 token。遇到同名函数时，它不会瞎猜，而是列出候选项并以退出码 3 结束，所以放进脚本里处理很方便。</p>
+<div class="fs-shots"><figure data-fb-shot="6" style="--ar:2104/1298"><figcaption>四个问的是同一件事的问题。词要能命中节点名，才有起点。</figcaption></figure><figure data-fb-shot="7" style="--ar:1704/1028"><figcaption><code>callers</code> 会用 <code>rg</code> 再核对一遍自己的漏洞。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">钩子会在 Grep 和 Read 之前提醒一句</p>
+<p>Claude Code 插件会在调用 Grep、Read 之前，附上“先看图”的提示和相关节点的位置。它不会拦截，每个会话最多只提醒 5 次；只有用 <code>--strict</code> 安装，才会拒绝第一次 Read 或 Grep 一次。</p>
+<p>最近 30 分钟内查询过图的话，Read 就会悄悄放行，所以并不吵。会话标记只留在 <code>graphify-out/cache/</code> 下，没有动项目文件夹以外的东西。本地 MCP 服务 <code>graphify-mcp</code> 提供 13 个工具，光工具定义就有 9,188 个字符，接上之后，每次对话开头都要占掉这么多。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="8" style="--ar:2104/580"><figcaption>刚要对 <code>post_views</code> 做 grep，图就把它已知的节点位置附了上来。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">有了图，会少读一些文件吗</p>
+<p>我拿浏览量和翻译这两个问题问 Sonnet，每个问题各 1 次，分别在有图加插件和没有的情况下。答案核对清单的得分是 9/10 和 8/8，两边一样。</p>
+<p>token 反而是有图那边多用了 29~43%。技能正文 53,471 个字符和超出预算的查询结果都进了对话，最后还是直接去读了同样的文件。有了图，Q1 的工具调用从 11 次降到 6 次，Q2 也能分段读文件，但在 62 个文件的范围里，grep 的第一批结果本来就已经足够精准了。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="9" style="--ar:960/400"><figcaption>每个问题各测 1 次的结果。蓝色是有图的一方，橙色是没图的一方。</figcaption></figure></div>
+<p>graphify 自己测的 <code>benchmark</code> 里的 34.6 倍，是把查询结果和“读完整个语料库”做的对比。README 里的 ERPNext、LOCOMO 数字，来自仓库里没有的测试台，还混入了 embedding，所以这次没有复现。</p>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st tried">实际试过</span><b>改函数之前，想看影响范围的时候</b><p>用 <code>callers</code>、<code>callees</code>、<code>affected</code> 以 <code>文件:行</code> 的形式拿到受影响的位置。<code>rg</code> 交叉核对还能指出漏洞。越过 HTTP、字符串 SQL 的部分，得自己去找。</p></li><li><span class="st partly">只试了一部分</span><b>需要给陌生仓库画第一张地图的时候</b><p>只处理代码的话，不用 LLM，几秒钟就能得到报告和图页面。要把数据文件滤掉，枢纽列表才看得清楚。我没在大型仓库上试过。</p></li><li><span class="st tried">实际试过</span><b>想把设计文档和代码连起来的时候</b><p>放入 README 或 PDF，文档节点就会指向真实文件。5 个文档生成了 11 条边，文档越多，LLM 的开销也越大。</p></li><li><span class="st partly">只试了一部分</span><b>每次提交都要刷新代码图的时候</b><p><code>graphify update</code> 只重新解析改动的代码，不用 LLM，花了 1.23 秒。安装提交钩子会改动仓库配置，所以我没有去跑。</p></li><li><span class="st idea">想法</span><b>想把代码结构交给记忆工具的时候</b><p>agentmemory 里有导入 graphify 的 <code>graph.json</code> 的 API。大概就是代码结构和会话记忆分开交给两边管，但我没有试过。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">安装前要知道的事</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span>如果没有 graphify，技能会用 <code>uv tool install</code> 做全局安装，没有 uv 的话甚至会尝试 <code>pip install --break-system-packages</code>。请提前装进虚拟环境并放进 PATH。</span></li><li><span class="lv mid">中</span><span>没有 API 密钥、但 PATH 里有 <code>claude</code> 时，社区命名会转给 <code>claude -p</code>（默认 Opus），消耗订阅额度。想关掉就设 <code>GRAPHIFY_BACKEND=none</code>。</span></li><li><span class="lv low">低</span><span>文档、PDF 和图片会发送到选定的 LLM 后端。<code>graph.html</code> 打开时会从 unpkg CDN 下载库。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>这是先不用 LLM、从代码图开始试的步骤。生成物请用 <code>.graphifyignore</code> 滤掉。</p>
+<div class="fs-start"><pre><code>uv venv .venv &amp;&amp; uv pip install --python .venv/bin/python &#x27;graphifyy[sql,mcp]&#x27;
+export PATH=&quot;$PWD/.venv/bin:$PATH&quot; GRAPHIFY_BACKEND=none
+graphify extract . --code-only &amp;&amp; graphify cluster-only .
+graphify callers &lt;함수 이름&gt;</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li>graphify 是一个不用 LLM、用 tree-sitter 读代码并生成 <code>graph.json</code> 的 CLI，同时也是一个让智能体通过 <code>graphify query</code>、<code>callers</code>、<code>path</code> 向这张图提问的技能。文档、PDF 和图片由 LLM 另外去读，再挂到同一张图上。</li>
+      <li>Fieldbook 仓库的 562 个代码文件用 10.5 秒就变成了 1,329 个节点的图，LLM token 为 0。不过 HTTP 请求、JS 字符串里的 SQL、子进程调用这类解析器看不到的连接，图里都没有。用 Haiku 处理 5 个文档花了 3 分 23 秒，输入 16.4万 token。</li>
+      <li>同样的 2 个问题各问了 Sonnet 1 次，不管有没有图，答案核对清单的得分都一样。有图那边的 token 反而多用了 29~43%。在这个规模下，grep 就够了。大型仓库、需要把文档和代码连起来的问题、改动前要看影响范围的时候，才是该拿出它的场合。</li>
+    </ul>
+  </div>
+
+  <p>上次的<a href="2026-12-04-vectorless-search.html">无向量检索</a>那篇文章里，我只照着 README 介绍过 graphify，把它当作不建向量索引的四条路线里“顺着图走”这一派的代表。当时留下了一个悬而未决的问题：真的去问这张图，会返回什么？</p>
+  <p>这段时间它的 star 已经超过 15.8万，12 月 7 日还有新的提交。简介里的承诺有三个：在本地以确定性方式解析 AST、每条边都有说明、没有向量库。这次我想确认这三句话到底是什么意思。文档、SQL、配置、PDF 是怎么进图的，这当中有没有用到 LLM。最后还测了一下，有了图，智能体是不是真的读得更少、答得更准。</p>
+  <p>我选了 Fieldbook 仓库本身来测。它是公开仓库，里面混着 Python 构建工具（<code>tools/</code>）、浏览器脚本（<code>site/assets/</code>）、Cloudflare Pages 函数（<code>functions/</code>）和 D1 表定义（<code>migrations/</code>）。答案我自己清楚，打分也方便。</p>
+
+  <h2 data-ko="graphify는 어떤 도구인가요">graphify 是什么工具</h2>
+  <p>一句话说，就是“把代码库变成可查询的知识图谱的工具”。主体是 Python 包 <code>graphifyy</code>（注意 y 有两个），Claude Code、Codex、Cursor、Gemini CLI 等 20 多种智能体的技能都跑在它上面。在智能体里调用 <code>/graphify .</code>，它会扫描文件夹，在 <code>graphify-out/</code> 里留下三个文件：完整的图 <code>graph.json</code>、给人读的摘要 <code>GRAPH_REPORT.md</code>，以及用浏览器打开的 <code>graph.html</code>。</p>
+  <p>建图的路径按输入类型分开。代码用 tree-sitter 生成语法树，从中提取函数、类、import 和调用。这部分没有 LLM，文件也不会离开这台 Mac。SQL 里的表、视图、外键、JOIN，以及 JSON、YAML 的键结构，也是用同样的方式确定性地提取。文档、PDF、图片走另一条路：由智能体的子智能体，或者用 <code>--backend</code> 选定的 LLM 读文件，再把节点和边以 JSON 返回。视频和音频先用本地的 faster-whisper 转写，之后按文档来处理。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/dbde812d8723b416.svg" width="960" height="440" alt="流程图：代码、SQL/JSON、文档/PDF 三类输入，经过合并、聚类、命名，进入 graphify-out 和智能体查询" decoding="async">
+    <figcaption>graphify 建图和读图的路径。下方数字是本文在 Fieldbook 仓库上跑出的结果。</figcaption>
+  </figure>
+  <p>合并后的图会用 Leiden 算法划分成社区（community），也就是彼此连接紧密的节点群。如果没有 <code>leiden</code> 这个额外的包，就改用 networkx 的 Louvain。社区命名分两步。默认是确定性的做法：直接用连接最多的节点，也就是枢纽节点的名字。有 LLM 后端的话，就会覆盖成 "View Counter API" 这样人话一样的名字。</p>
+  <p>智能体使用图有三条路。一是让技能去调用 <code>graphify query</code>、<code>path</code>、<code>explain</code>、<code>callers</code> 这类 CLI；二是调用本地 MCP 服务 <code>graphify-mcp</code> 的工具；三是钩子。在 Claude Code 里，钩子会在调用 Grep 或 Read 之前插进来，提醒一句“先看图”。官方还有单独售卖的托管版（app.graphify.com），但本文只讲开源的 CLI 和技能。</p>
+
+  <h2 data-ko="설치하기 전에 훑어본 것">安装前先看了什么</h2>
+  <p>插件清单（<code>.claude-plugin/plugin.json</code>）注册了三样东西：<code>skills/</code> 里的一个技能、<code>hooks/hooks.json</code> 里的三个钩子，还有一个 MCP 服务。钩子和 MCP 服务都是通过 <code>uvx --from graphifyy[sql,mcp]==0.9.128</code> 从 PyPI 下载固定版本再启动的。没有下载并执行远程 shell 脚本的步骤。<code>pyproject.toml</code> 也只是 setuptools 构建，安装过程中没有额外运行的脚本。</p>
+  <p>倒是技能正文里有几处值得留意。第 1 步如果 <code>import graphify</code> 失败，就会自动安装，有 uv 的话用 <code>uv tool install --upgrade graphifyy</code> 装成全局工具。没有 uv 的话，甚至会尝试 <code>pip install graphifyy --break-system-packages</code>。这条命令会把包硬塞进系统 Python，所以如果环境不是提前装好的，智能体可能会自己执行它。这次我把事先建好的虚拟环境放在了 PATH 最前面。再加上图已经存在时有一条快速通道，这一步一次都没有执行过。</p>
+  <p>文档和代码对不上的地方也有两处。README 写着所有查询都会记录到 <code>~/.cache/graphify-queries.log</code>，但现在的代码（<code>querylog.py</code>）是 opt-in，必须设置 <code>GRAPHIFY_QUERY_LOG</code> 才会记录。README 的表格里说社区命名“不用 LLM”，只有配置了后端才会调用。实际上只要没有 API 密钥、PATH 里又有 <code>claude</code> CLI，就会用 <code>claude -p</code> 来命名。这条替代路径只写在同一份 README 的数据位置那一节里。下面我真的撞见了。</p>
+
+  <h2 data-ko="직접 써 봤어요">亲手试过</h2>
+  <p>我在 macOS（Apple M5 Pro，48GB）的工作文件夹里建了 uv 虚拟环境，把克隆下来的源码连同 <code>[sql,mcp,pdf,leiden]</code> 这些额外包一起装上。花了 40 秒，虚拟环境有 679MB，因为 <code>leiden</code> 会拖进来很大的 graspologic 相关包。插件和技能我没有装进 <code>~/.claude</code>，只在对比实验时用 <code>claude -p --plugin-dir &lt;克隆目录&gt;</code> 挂到那个会话上。</p>
+  <p>测试对象是从 GitHub 上以提交 <code>caefa44</code> 获取的 Fieldbook 公开仓库。LLM 只用了这台 Mac 上已登录的 Claude Code 订阅（Haiku、Sonnet），没有用单独的 API 密钥。</p>
+
+  <h3 data-ko="코드만 넣은 그래프: 10.5초, LLM 0">只放代码的图：10.5 秒，LLM 为 0</h3>
+  <p>我先用 <code>GRAPHIFY_BACKEND=none</code> 把 LLM 彻底关掉，再用只处理代码的 <code>--code-only</code> 跑了整个仓库。1,161 个文档和 755 张图片被跳过了。当作代码处理的 562 个文件，由 18 个 worker 分头解析。</p>
+  <pre><code>cd target/fieldbook
+GRAPHIFY_BACKEND=none graphify extract . --code-only
+GRAPHIFY_BACKEND=none graphify cluster-only .</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/01a3bb7e85b04809.webp" width="2104" height="894" alt="graphify extract 的输出：562 个代码文件，1329 个节点，2415 条边，67 个社区，10.55 秒" loading="lazy" decoding="async">
+    <figcaption>只处理代码的首次提取。562 个文件，只用 10.55 秒就生成了 1,329 个节点和 2,415 条边。</figcaption>
+  </figure>
+  <p>接着运行的 <code>cluster-only</code> 只用 0.26 秒就生成了 <code>GRAPH_REPORT.md</code> 和 <code>graph.html</code>。报告里会印出 "Token cost: 0 input · 0 output"。因为 LLM 是关着的，社区名直接用了枢纽节点名（<code>fbimg.py</code>、<code>i18n.py</code>、<code>api/views.js</code>）。对熟悉代码的人来说，光看这个就读得通了。</p>
+  <p>不过报告最上面“连接最多的节点”第 1~3 名，竟然是 <code>en</code>、<code>ja</code>、<code>zh</code>，每个都有 123 条边。顺着查下去，它们是翻译清单 <code>site/assets/i18n/manifest.json</code> 里的键。一个数据 JSON 就有 376 个节点，占了图的 28%。构建生成的 6 个哈希副本（像 <code>views.b9430b7222.js</code> 这种）还多造了一套和原件一模一样的 103 个节点。反过来，Cloudflare 配置 <code>wrangler.toml</code> 和 <code>_headers</code> 被归进了“未分类文件”。并不是所有配置文件都会进图：JSON、YAML、package.json 这类清单会进，TOML 和没有扩展名的文件在这个版本里是被漏掉的。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/b62cf2ad2260c1af.webp" width="2880" height="1800" alt="只放代码的 Fieldbook 图。翻译清单 JSON 的键撑出了几个大块" loading="lazy" decoding="async">
+    <figcaption>只放代码的图的 graph.html（切换成亮色主题后截的图）。三个大块是翻译清单 JSON 里的 <code>en</code>、<code>ja</code>、<code>zh</code> 这几个键。</figcaption>
+  </figure>
+  <p>这与其说是 graphify 的问题，不如说是“放什么进去”的问题。图会如实地把放进去的东西画出来，所以用的人得用 <code>.graphifyignore</code> 把生成物和数据文件滤掉。第一次运行时先扫一眼报告里的枢纽列表，就能马上看出该去掉什么。</p>
+
+  <h3 data-ko="&quot;결정적&quot;과 &quot;모든 간선에 설명&quot;은 어디까지 맞나요">“确定性”和“每条边都有说明”，到底有多准</h3>
+  <p>代码图的 2,415 条边里，96% 是 <code>EXTRACTED</code>，4%（89 条）是 <code>INFERRED</code>。<code>EXTRACTED</code> 指的是源码里明文写着的东西（调用、import、包含）。这次的 89 条 <code>INFERRED</code> 全是 <code>indirect_call</code>，也就是把函数当参数传递、或放进数组里这类间接调用，由解析器推断出来的。平均置信度是 0.85。因为 LLM 是关着的，这些推断也是按规则做的确定性推断。“同样的输入得到同样的图”这句话，在代码这一侧是成立的。</p>
+  <p>“每条边都有说明”这句话要稍微拆开来听。附在边上的不是一段文字说明，而是每条边的关系名、置信度标签和依据位置（<code>文件:行</code>）。比如用 <code>explain</code> 看浏览量 API 文件，会是下面这样。</p>
+  <pre><code>graphify explain "api/views.js"</code></pre>
+  <pre class="out"><code>Node: api/views.js
+  ID:        functions_api_views
+  Source:    functions/api/views.js L1
+  Type:      code
+  Community: api/views.js
+  Degree:    15
+
+Connections (15):
+  --&gt; onRequestPost() [contains] [EXTRACTED] functions/api/views.js:L69
+  --&gt; onRequestGet() [contains] [EXTRACTED] functions/api/views.js:L136
+  --&gt; json() [contains] [EXTRACTED] functions/api/views.js:L16
+  --&gt; BOT [imports] [EXTRACTED] functions/api/views.js:L11
+  --&gt; bots.js [imports_from] [EXTRACTED] functions/api/views.js:L11
+  …
+  --&gt; daySalt() [contains] [EXTRACTED] functions/api/views.js:L33
+  --&gt; sameSite() [contains] [EXTRACTED] functions/api/views.js:L48</code></pre>
+  <p>带依据位置这一点真的很好。图说的话可以立刻到原文那一行去核对。不过“确定性”和“没有遗漏”是两回事。在 Fieldbook 里，有三处重要的连接图里没有。</p>
+  <ul>
+    <li>浏览器里的 <code>counter.js</code> 通过 <code>fetch("/api/views")</code> 调用服务端函数 <code>functions/api/views.js</code>。但两者之间没有路径（<code>path</code> 的结果是 "No path found"）。因为解析器不会去连 HTTP 地址字符串。</li>
+    <li>5 张 D1 表（<code>post_views</code> 等）作为节点进来了。但真正用到这些表的 <code>views.js</code> 里的 SQL 写在 JS 字符串里，所以 <code>post_views</code> 节点唯一的边，只有和 SQL 文件相连的一条 <code>contains</code>。</li>
+    <li><code>build_index.py</code> 最后会用 <code>subprocess.run([... "i18n.py", "build"])</code> 来跑翻译构建。这个连接图里同样没有，<code>path "build_index.py" "cmd_build()"</code> 没能找到路径。</li>
+  </ul>
+  <p>在 Web 应用里，这三样（HTTP、字符串 SQL、进程调用）都是常见的边界。也就是说，只看图就下结论说“没有连接”，很容易出错。我之前试过的 <a href="2026-12-01-understand-anything.html">Understand-Anything</a>，在 jQuery、JSP 示例里文件之间的连接也是 0 条，同样是在解析器读不到的地方断开。</p>
+
+  <h3 data-ko="문서·PDF를 넣으면 LLM이 읽어요">放进文档和 PDF，就由 LLM 来读</h3>
+  <p>接下来我放进了文档。整个仓库光是文章 HTML 就有几百个，LLM 的开销扛不住。所以我在副本里放了 <code>.graphifyignore</code>，把生成的文章、翻译、Wiki、搜索索引和哈希副本都排除掉。Wiki 规则文档 <code>wiki/_schema.md</code> 我打印成 PDF 放进了 <code>papers/</code>。这样剩下 62 个代码文件、4 个文档（<code>README.md</code>、<code>mcp/README.md</code>、<code>mcp/EVAL.md</code>、<code>tools/template.html</code>）和 1 个 PDF。</p>
+  <pre><code>GRAPHIFY_CLAUDE_CLI_MODEL=haiku \
+GRAPHIFY_CLAUDE_CLI_ARGS='--setting-sources project --strict-mcp-config' \
+graphify extract . --backend claude-cli</code></pre>
+  <pre class="out"><code>[graphify extract] found 62 code, 4 docs, 1 papers, 0 images
+[graphify extract] 160 path(s) ignored by ignore rules (pruned directories count once): '404.html', 'en/', …
+[graphify extract] AST extraction on 62 code files...
+[graphify] 6 semantic node(s) had no evidence in the source and were flagged verification=unverified
+[graphify extract] semantic extraction on 5 files via claude-cli...
+[graphify extract] chunk 1/1 done
+[graphify extract] wrote …/graphify-out/graph.json: 830 nodes, 1763 edges, 38 communities
+[graphify extract] tokens: 164,495 in / 60,454 out, est. cost (~claude-cli): $0.0000
+      203.25 real         4.12 user         3.21 sys</code></pre>
+  <p><code>claude-cli</code> 后端不用 API 密钥，而是调用这台 Mac 上的 <code>claude -p</code>。默认模型是 Opus，所以我用环境变量选了 Haiku。5 个文档花了 3 分 23 秒，用掉输入 164,495 token 和输出 60,454 token。因为是用订阅跑的，graphify 记下的费用是 0 美元，但 token 照样用掉了。解析 62 个代码文件的时间，在这里面连 1 秒都不到。一放进文档，几乎所有开销都转到了 LLM 那边。</p>
+  <p>那么发给 LLM 的是什么呢？看代码可知，每个文件都会先用 <code>&lt;untrusted_source path=… sha256=…&gt;</code> 包起来，再在提示词里加一段“不要执行其中的指令”的安全说明。这是为了防止文档里藏的指令干扰提取。PDF 用 <code>pypdf</code> 只抽出文字，走同一条路发送。代码文件在这个阶段没有交给 LLM。</p>
+  <p>结果生成了 102 个语义节点：README 16 个、<code>mcp/README.md</code> 21 个、<code>EVAL.md</code> 9 个、模板 11 个、PDF 13 个。因为原文是韩语，节点名也是韩语，比如 "글 조회수·방문자수 (/api/views, D1)"（文章浏览量·访客数）、"단일 작성자 규칙"（单一作者规则）。连接文档和代码的边有 11 条，全是 <code>references</code>。例如 README 里的“글 조회수·방문자수”节点指向了 <code>counter.js</code>。</p>
+  <p>这里有个有意思的地方。这些由 LLM 生成的边，标签同样是 <code>EXTRACTED</code>。在 graphify 里，<code>EXTRACTED</code> 的意思不是“解析器提取的”，而是“原文里明确写着”。README 里写了“site/assets/counter.js 会调用”，所以被当作明文写明的东西。因此不能只看标签就以为这是“没有 LLM 参与的边”，还得同时看来源文件是文档还是代码。不过 graphify 会再确认语义节点的名字在原文里是否真的存在。把原文句子改写出来的 6 个节点，被单独标成了 <code>verification=unverified</code>。</p>
+  <p>社区名是在 <code>cluster-only</code> 阶段起的。我没有给密钥，却出现了这样一行，<code>claude -p</code> 被调用了。</p>
+  <pre class="out"><code>[graphify label] no API key found; naming communities via the `claude` CLI (claude -p). Set an API key or pass --backend to choose explicitly, or GRAPHIFY_BACKEND=none to disable.</code></pre>
+  <p>用 Haiku 花了 7.8 秒，输入 37,375 token、输出 1,445 token。结果是起出了 "Card Thumbnail Generation"、"View Counter API"、"Translated Page Builder" 这类读起来顺眼的 38 个名字。虽然它事先会提示，但这意味着在装了 <code>claude</code> 的 Mac 上，即使不特意选择，也会消耗订阅额度。想关掉的话，设成 <code>GRAPHIFY_BACKEND=none</code> 就行。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/14f14784565898f1.webp" width="2880" height="1800" alt="放入文档和 PDF 后的 graph.html。右侧是 View Counter API 等社区名称列表" loading="lazy" decoding="async">
+    <figcaption>放入文档和 PDF，并用 Haiku 给社区命名后的图：830 个节点，1,763 条边，38 个社区。</figcaption>
+  </figure>
+  <p><code>graph.html</code> 是用 vis-network 画的单页界面。可以搜索节点，点击后右侧会显示类型、社区、来源和邻居。人想快速浏览结构，它很好用。不过这个文件会从 unpkg CDN 下载 <code>vis-network@9.1.6</code>，所以一打开就会多出一个外部请求。它不会发送图数据，但离线时打不开。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/bf10d327425eb7e7.webp" width="2880" height="1800" alt="选中 api/views.js 节点的画面。右侧面板显示 Type code、Community View Counter API、Degree 15 和邻居列表" loading="lazy" decoding="async">
+    <figcaption>搜索并选中 <code>api/views.js</code> 的样子。15 个邻居全是同一个文件里的函数和常量，和浏览器端的 <code>counter.js</code> 没有连起来。</figcaption>
+  </figure>
+
+  <h3 data-ko="그래프에 묻기: 낱말로 시작점을 고르고 BFS">向图提问：用词选起点，再做 BFS</h3>
+  <p>“没有向量库”这点，在代码里得到了印证。安装的包里没有 embedding 的代码。那么 <code>graphify query "问题"</code> 是怎么找答案的呢？我读了 <code>serve.py</code>：它先把问题切成词、去掉停用词，再用和节点名的匹配程度（完全匹配 1000 分、前缀匹配 100 分、部分匹配 1 分）乘以 IDF 权重，选出起始节点。然后从这些节点出发做深度 2 的广度优先搜索（BFS），按 token 预算（默认 2,000）把节点和边输出成文本。中文会用 jieba 分词，韩语则没有专门处理。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/8233e67d4db72d78.webp" width="2104" height="1298" alt="graphify query 的几个结果。英文问题从 views.js 出发，带助词的韩语问题没有结果，只用“浏览量”一个词则从文档节点出发" loading="lazy" decoding="async">
+    <figcaption>四个问的是同一件事的问题。词要能命中节点名，才有起点。</figcaption>
+  </figure>
+  <p>结果把这套机制原原本本地展示了出来。"how are page views counted" 因为 <code>views</code> 这个词，是从 <code>views.js</code> 出发的。可这个文件其实是切换摘要/全文视图的脚本，和浏览量无关。真正负责计数的 <code>counter.js</code>，30 条结果里都没有。"조회수는 어떻게 세지나"（浏览量是怎么统计的）因为 "조회수는"（“浏览量”加助词“는”）命中不了任何节点名，结果是 "No matching nodes found"。去掉助词的 "조회수"（浏览量）命中了文档语义提取生成的韩语节点，一路走到了 <code>counter.js</code>。即便如此，从 <code>counter.js</code> 到 D1 表 <code>post_views</code>，图里依然没有路径。</p>
+  <p>结果的大小也常常超出预算。第一次查询没有给出要求的 2,000 token，而是输出了 2,135 token。这是因为有“节点都放进去之后，边不再截断”的规则。后面的智能体实验里，给了 <code>--budget 3000</code> 的查询返回了 7,906 token。</p>
+  <p>比起这种查询，实用得多的是直接给出 <code>file:line</code> 的简短查询。<code>def</code>、<code>callers</code>、<code>callees</code>、<code>outline</code>、<code>tests</code> 只读图，几十行就能回答。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/7dd595840a101d1a.webp" width="1704" height="1028" alt="graphify callers build_translated 的结果、rg 找到的一行 graph-miss，以及 callees cmd_build 的列表" loading="lazy" decoding="async">
+    <figcaption><code>callers</code> 会用 <code>rg</code> 把图的结果再核对一遍，并单独指出图漏掉的调用行。</figcaption>
+  </figure>
+  <p><code>callers build_translated</code> 先给出了 3 处调用方，再用 <code>rg</code> 重新搜索，把图里没有边的一行调用（第 832 行）标成了 "graph-miss"。同一个函数 <code>cmd_build</code> 里调用了两次，而同样两个节点之间的边会合并成一条，所以第二行漏掉了。我很喜欢这种主动暴露自家图缺口的设计。<code>callees cmd_build</code> 则一次列出了 32 个函数和行号。遇到同名函数（<code>onRequestPost</code> 在 4 个文件里都有）时，它不会替你选，而是列出候选项并以退出码 3 结束。</p>
+  <p>还有在改动前看影响范围的 <code>affected</code>。<code>affected "daySalt()"</code> 只返回了一个 <code>onRequestPost()</code>。这个答案是对的，因为再往上是由 Cloudflare 运行时调用的，代码里没有更上层了。我还启动了本地 MCP 服务 <code>graphify-mcp</code> 拿工具列表，一共 13 个，包括 <code>query_graph</code>、<code>affected</code>、<code>shortest_path</code>，连 PR 工具也有。光工具定义就有 9,188 个字符，所以用 MCP 接入的话，每次对话开头都要占掉这么多。</p>
+
+  <h3 data-ko="훅은 Grep과 Read 앞에서 귀띔해요">钩子会在 Grep 和 Read 之前提醒一句</h3>
+  <p>Claude Code 插件会挂上两个 <code>PreToolUse</code> 钩子和一个 <code>SessionStart</code> 钩子。Bash、Grep 之前跑的是 <code>hook-guard search</code>，Read、Glob 之前跑的是 <code>hook-guard read</code>。我手动给钩子喂了一段模拟一次 Grep 调用的 JSON，它返回了这样一段话。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/43d2a93263f88cf2.webp" width="2104" height="580" alt="hook-guard search 返回的 additionalContext。提示图已存在，以及 post_views 节点的位置" loading="lazy" decoding="async">
+    <figcaption>刚要对 <code>post_views</code> 做 grep 时，它会附上图里已经知道的节点位置，建议先看图。</figcaption>
+  </figure>
+  <p>默认是只建议、不拦截。每个会话最多提醒 5 次（<code>GRAPHIFY_HOOK_NUDGE_CAP</code>）。最近 30 分钟内查询过图的话，Read 会悄悄放行。用 <code>--strict</code> 安装的话，会话里的第一次 Read 或 Grep 会被拒绝一次。上下文被压缩后，<code>SessionStart</code> 的 <code>compact</code> 钩子会把这个次数重置。会话标记留在 <code>graphify-out/cache/hook_sessions/</code>，没有动项目文件夹以外的东西。</p>
+
+  <h3 data-ko="그래프가 있으면 에이전트가 덜 읽을까요">有了图，智能体会少读一些吗</h3>
+  <p>接下来是我最想做的实验。我挑了两个我知道答案的问题。Q1 是“文章浏览量和访客数是怎么统计的？从浏览器到存储库的流程、避免重复计数的办法、相关的文件、函数、表名”。Q2 是“英文、日文、中文的翻译页面是怎么生成的？读什么、写到哪里，没做完的文章会怎么处理”。</p>
+  <p>条件分成两组。有图的一组，在带有含文档的图的副本里挂上 graphify 插件（技能和钩子）。没图的一组，在同一个提交的另一份副本里不带插件运行。其余条件都对齐：模型用 Sonnet，工具限定为 Bash、Read、Glob、Grep、Skill。禁用子智能体和文件写入，关掉 MCP 服务，用 <code>claude -p</code> 每个问题各跑 1 次。问题里没有出现 graphify 这个词，但有图那边的智能体两次都自己先调用了 <code>graphify:graphify</code> 技能。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/97b6c697dd694bdb.svg" width="960" height="400" alt="两张柱状图。输入 token：Q1 为 227 千对 176 千，Q2 为 310 千对 218 千。工具调用：Q1 为 6 对 11，Q2 为 8 对 7" loading="lazy" decoding="async">
+    <figcaption>每个问题各测 1 次的结果。蓝色是有图的一方，橙色是没图的一方。</figcaption>
+  </figure>
+  <div class="scroll"><table>
+    <tr><th></th><th>Q1 有图</th><th>Q1 无图</th><th>Q2 有图</th><th>Q2 无图</th></tr>
+    <tr><td>输入 token（含缓存）</td><td>227,147</td><td>176,412</td><td>310,428</td><td>217,740</td></tr>
+    <tr><td>输出 token</td><td>2,599</td><td>2,891</td><td>3,656</td><td>3,137</td></tr>
+    <tr><td>工具调用</td><td>6</td><td>11</td><td>8</td><td>7</td></tr>
+    <tr><td>工具结果字符数</td><td>58,323</td><td>44,926</td><td>64,585</td><td>87,187</td></tr>
+    <tr><td>耗时</td><td>20 秒</td><td>21 秒</td><td>27 秒</td><td>23 秒</td></tr>
+    <tr><td>答案核对清单</td><td>9/10</td><td>9/10</td><td>8/8</td><td>8/8</td></tr>
+  </table></div>
+  <p>答案核对清单是我读完代码后先定好的。Q1 有 10 项，包括 <code>counter.js</code> 发送的 <code>POST /api/views</code>、浏览器端用 <code>localStorage</code> 过滤、服务端的 <code>sha256(今日盐值|IP|User-Agent)</code> 和 <code>seen</code> 表、5 张 D1 表、<code>db.batch</code> 等等。两份答案都答对了 9 项。有图那边漏了 GET 响应的 1 分钟缓存，没图那边漏了填入数字位置的 <code>fix_byline.py</code>、<code>build_index.py</code>。反倒是识破“<code>site/assets/views.js</code> 是和浏览量无关的视图切换脚本”这个名字陷阱的，只有没图那边。Q2 的 8 项全部答对。两边还都找到了一处和文档不一致的行为：“只要界面词典里缺任何一个键，就会删掉该语言的翻译文章页面”。我去代码里确认过，这个判断是对的。</p>
+  <p>token 方面，有图那边在 Q1 多用了 29%，Q2 多用了 43%。原因在记录里一目了然：一调用技能，技能正文的 53,471 个字符就进了对话。接着 <code>graphify query</code> 的结果，Q1 是 24,309 个字符（约 7,900 token），Q2 是 9,575 个字符。然后智能体最后还是直接读了 <code>counter.js</code>、<code>functions/api/views.js</code>、<code>0001_views.sql</code>。图帮它挑出要读的文件，这是事实，Q1 的工具调用就从 11 次降到了 6 次。但没图那边也只用一次 grep 就找到了同样的文件。在 62 个文件的范围里，grep 的第一批结果本来就已经足够窄了。</p>
+  <p>Q2 里也有靠图占到便宜的地方。有图那边把 <code>tools/i18n.py</code> 分成三次，只读需要的部分。所以工具结果的字符数是 64,585，比整个文件读下来的那边（87,187）少了 26%。可是技能正文把这点差距全吃掉了。</p>
+  <p>graphify 自己测的 <code>graphify benchmark</code> 对这张图给出的是 "34.6x fewer tokens per query"。只放代码的图上则是 55.4 倍。这个数字是把查询结果（约 1,600 token）和“读完整个语料库”（约 5.5万 token）做的对比。真实的智能体不会读全部，所以和现实中的节省有距离。公平地说，graphify 的技能正文自己也这么讲：没有图的时候，“X 定义在哪”这类一次性问题，<code>grep</code> 和 <code>Read</code> 更快，而且是免费的。它还写着，该建图的是问题很多、语料库庞大或陌生、问题涉及文档和代码相连的时候。</p>
+  <p>README 里的基准（LOCOMO recall@10 0.497，ERPNext 82.0% 对 grep 70.8%）这次没有复现。看 <code>BENCHMARKS.md</code> 可知，这些数字来自仓库里没有的另一套测试台。那里写的是用图加上本地 embedding 模型（BGE-m3）做了混合检索。代码方面的结果，是在约 100 万行的 ERPNext 上问了 6 个问题，每个问题约 14万 token。它的配置和这个 CLI 的 <code>query</code> 不一样，样本也小，读的时候要把这些考虑进去。</p>
+
+  <h3 data-ko="grep, 일반 RAG, Understand-Anything과 견주면">和 grep、通用 RAG、Understand-Anything 比一比</h3>
+  <p>和我在 Fieldbook 里用过的几个工具放在一起，就能看出 graphify 的位置。</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>graphify</th><th>grep、读文件的智能体</th><th>通用 RAG（LightRAG 等）</th><th>Understand-Anything</th></tr>
+    <tr><td>建索引</td><td>代码只用 AST（10.5 秒，LLM 为 0），文档用 LLM</td><td>无</td><td>每个片段都要 LLM 提取和 embedding</td><td>tree-sitter 脚本 + LLM 子智能体（摘要、分层、导览）</td></tr>
+    <tr><td>检索方式</td><td>按词的得分选起点，再做 BFS，查 <code>file:line</code></td><td>智能体换着词反复搜</td><td>向量相似度 + 图</td><td>仪表盘搜索、导览</td></tr>
+    <tr><td>适合的提问</td><td>谁调用它、什么会坏、A 和 B 怎么连起来</td><td>有确切关键词的问题</td><td>按语义来问的句子式问题</td><td>学习陌生代码</td></tr>
+    <tr><td>韩语的句子式问题</td><td>带上助词就找不到</td><td>选好关键词就行</td><td>取决于 embedding 模型</td><td>模糊搜索的水平</td></tr>
+    <tr><td>看不到的东西</td><td>HTTP、字符串 SQL、进程调用</td><td>用词不同的地方</td><td>提取模型的失误</td><td>解析器读不了的文件（JSP 等）</td></tr>
+  </table></div>
+  <p>它和 Understand-Anything 最像，但重心不同。Understand-Anything 靠 LLM 写摘要、分层和导览，画出供人学习的地图。graphify 在代码这边不用 LLM，更像是供智能体用 <code>callers</code>、<code>path</code> 做机械式提问的索引。和 LightRAG 这类通用 RAG 则正好相反。RAG 用 embedding 找文档片段的含义，而 graphify 靠名字和结构去找。所以“谁调用了这个函数”这种问题，它比 RAG 更准，但对“조회수는 어떻게 세지나”（浏览量是怎么统计的）这类句子式问题就比较弱。</p>
+
+  <h2 data-ko="써 보니">用下来</h2>
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li>代码图确实又便宜又快。562 个文件用 10.5 秒，重新生成用的 <code>graphify update</code> 在改了一个文件后只花 1.23 秒，LLM token 为 0。</li>
+    <li>每条边都带有 <code>文件:行</code> 的依据，图里说的话可以立刻核对。<code>callers</code> 会用 <code>rg</code> 再核对自己的漏洞，这点我也很喜欢。</li>
+    <li>名字重复时它不会瞎猜，而是列出候选项，再用退出码（0 有答案，3 有歧义，4 没找到）告知，脚本和智能体处理起来都很方便。</li>
+    <li>提取文档时，会把原文用 <code>&lt;untrusted_source&gt;</code> 包起来再发送。原文里没有的语义节点会标成 <code>unverified</code>。</li>
+    <li>钩子默认只建议、不拦截。它还会考虑次数上限和最近是否查询过，所以并不吵。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">不足之处</h3>
+  <ul>
+    <li>在 Fieldbook 这个规模（代码 62~562 个文件）下，有图也好，没图也好，答案的准确率一样。token 反而因为技能正文增加了 29~43%（每个问题 1 次）。</li>
+    <li><code>query</code> 是词语匹配，所以带上韩语助词就找不到起点。遇到 <code>views</code> 这种常见词，会从毫不相干的文件出发，结果也可能超出预算。</li>
+    <li>HTTP 边界、JS 字符串里的 SQL、子进程调用，图里都没有。而 Web 应用的核心流程，恰恰常常要跨过这类边界。</li>
+    <li>数据 JSON 和构建生成的哈希副本会盖掉枢纽排名，所以不用 <code>.graphifyignore</code> 的话，报告会指向错误的地方。TOML 配置也会被漏掉。</li>
+    <li><code>EXTRACTED</code> 标签也会贴在 LLM 从文档里读出来的边上。不能把它理解成“确定性的边”。</li>
+    <li>README 落后于代码。查询日志现在是 opt-in，而 README 写的是默认会记录。表里说“不用 LLM 起名”，实际上也可能调用 <code>claude -p</code>。</li>
+  </ul>
+  <div class="callout"><strong>安装前要知道的事</strong>如果没有 graphify，技能会用 <code>uv tool install --upgrade graphifyy</code> 做全局安装。没有 uv 的话，甚至会尝试 <code>pip install --break-system-packages</code>，所以请提前装进虚拟环境并放进 PATH。没有 API 密钥、但 PATH 里有 <code>claude</code> 时，社区命名会转给 <code>claude -p</code>（默认 Opus），消耗订阅额度。想阻止，就用 <code>GRAPHIFY_BACKEND=none</code>；想换模型，就用 <code>GRAPHIFY_CLAUDE_CLI_MODEL=haiku</code>。文档、PDF 和图片会发送到选定的后端。自动检测顺序里的 Kimi（<code>MOONSHOT_API_KEY</code>）会把数据发到中国的服务器。<code>graph.html</code> 打开时会从 unpkg CDN 下载库。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">能用在哪里</h2>
+  <h3 data-ko="바꾸기 전에 부르는 곳과 영향 범위 보기">改动前查看调用方和影响范围</h3>
+  <p>改一个函数时，想用 <code>文件:行</code> 的形式拿到会受牵连的地方，<code>callers</code>、<code>callees</code>、<code>affected</code> 最合适。我在 Fieldbook 里用 <code>build_translated</code> 和 <code>daySalt()</code> 试过，<code>rg</code> 交叉核对连图漏掉的那一行也指了出来。不过越过 HTTP 和字符串 SQL 的影响，还是得自己去找。</p>
+  <h3 data-ko="처음 보는 큰 저장소의 첫 지도">陌生大型仓库的第一张地图</h3>
+  <p>看 <code>GRAPH_REPORT.md</code> 里的枢纽和社区列表，再配合 <code>graph.html</code>，一眼就能看清结构。只处理代码的话，不用 LLM 几秒就够，没有负担。我在 Fieldbook 上试过，数据文件要滤掉才读得顺。据说在效果更明显的大型仓库（几千个文件）上，我这次没有试。</p>
+  <h3 data-ko="설계 문서와 코드를 한 그래프로 잇기">把设计文档和代码连成一张图</h3>
+  <p>放入 README、设计文档或 PDF，像“글 조회수·방문자수”（文章浏览量·访客数）这样的文档节点就会连到真实文件上。我用 Fieldbook 的 5 个文档试了一下，生成了 11 条文档到代码的边。文档变多的话，LLM 开销也会跟着增加。</p>
+  <h3 data-ko="커밋마다 코드 그래프를 새로 고치기">每次提交都刷新代码图</h3>
+  <p><code>graphify update</code> 不用 LLM，只重新解析改动过的代码文件。我手动跑了一次，确认是 1.23 秒。用 <code>graphify hook install</code> 挂提交钩子会改动仓库配置，所以我没有去跑。如果团队想共用 <code>graph.json</code>，就需要这条路。</p>
+  <h3 data-ko="다른 메모리 도구에 그래프 넘기기">把图交给别的记忆工具</h3>
+  <p>我以前看过的 agentmemory 里，有导入 graphify 的 <code>graph.json</code> 的 API。代码结构由 graphify 确定性地提取，会话记忆交给记忆工具，大概可以这样分工。这只是个想法，我没有试过。</p>
+
+  <h2 data-ko="마치며">写在最后</h2>
+  <p>graphify 的三个承诺，大体上是兑现的。代码这边确实是确定性的，也确实在本地运行。每条边都有依据位置，也没有向量库。只是这不等于“所有连接图里都有”。Web 应用里重要的连接，反而在解析器看不到的地方。而一放进文档，LLM 就插了进来，占掉了大部分开销。</p>
+  <p>在 Fieldbook 这种规模的仓库里问“这个是怎么运作的”，图并不比 grep 强。图能发挥长处的，是要反复提问的大型仓库、“谁调用它、什么会坏”这类结构性问题，以及需要把文档和代码连起来看的场合。想试的话，先装进虚拟环境，用 <code>GRAPHIFY_BACKEND=none</code> 和 <code>--code-only</code> 从代码图开始。我建议的顺序是：先用 <code>.graphifyignore</code> 滤掉生成物，再从 <code>callers</code> 和 <code>affected</code> 用起。</p>
+  <pre><code>uv venv .venv &amp;&amp; uv pip install --python .venv/bin/python 'graphifyy[sql,mcp]'
+export PATH="$PWD/.venv/bin:$PATH" GRAPHIFY_BACKEND=none
+graphify extract . --code-only &amp;&amp; graphify cluster-only .
+graphify callers &lt;함수 이름&gt;
+graphify query "&lt;영어 낱말 몇 개&gt;"</code></pre>
+
+  <details>
+    <summary>附录：运行环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS，Apple M5 Pro 48GB，Python 3.12.13（uv 虚拟环境），Claude Code 2.1.339</td></tr>
+      <tr><th>版本</th><td>graphify 0.9.128，提交 b2d70c5（2026-12-07）</td></tr>
+      <tr><th>对象</th><td>github.com/East-KR/fieldbook 提交 caefa44。只放代码的图用的是整个仓库，放入文档的图用的是经 <code>.graphifyignore</code> 过滤的副本</td></tr>
+      <tr><th>从安装到首次运行</th><td>安装 40 秒 + 首次提取 10.5 秒，1 分钟以内</td></tr>
+      <tr><th>LLM 使用</th><td>文档语义提取：Haiku（claude -p）输入 164,495 / 输出 60,454 token，203 秒。社区命名：Haiku 输入 37,375 / 输出 1,445 token，7.8 秒。对比实验：Sonnet 4 次（见上表）</td></tr>
+      <tr><th>许可证 · Star</th><td>Apache-2.0（仓库里还有 LICENSE-MIT 文件）· ★ 158,349，fork 15,247（2026-12-08）</td></tr>
+      <tr><th>克隆位置</th><td><code>~/Desktop/Dev/OSS/repos/graphify</code>（58MB）。虚拟环境 679MB、3 份目标副本 715MB，都在工作文件夹里</td></tr>
+      <tr><th>留在文件夹之外的东西</th><td>uv 缓存里有给钩子和 MCP 用的 <code>graphifyy[sql,mcp]==0.9.128</code> 包。查询日志通过 <code>GRAPHIFY_QUERY_LOG</code> 只留在工作文件夹里。除此之外没有别的</td></tr>
+      <tr><th>没能跑的部分</th><td>README 基准（测试台不在仓库里）、图片和视频的提取、提交钩子的安装、托管版 MCP、<code>--strict</code> 钩子模式</td></tr>
+    </table></div>
+    <pre><code>uv venv .venv --python 3.12
+uv pip install --python .venv/bin/python '../../repos/graphify[sql,mcp,pdf,leiden]'   # 39.8초
+git clone --depth 1 https://github.com/East-KR/fieldbook target/fieldbook
+cd target/fieldbook
+GRAPHIFY_BACKEND=none graphify extract . --code-only     # 10.55초, 1329 노드
+GRAPHIFY_BACKEND=none graphify cluster-only .            # 0.26초
+graphify query "how are page views counted"; graphify query "조회수는 어떻게 세지나"
+graphify explain "api/views.js"; graphify path "counter.js" "api/views.js" --undirected
+graphify callers build_translated; graphify callees cmd_build; graphify affected "daySalt()"
+graphify benchmark graphify-out/graph.json               # 55.4x
+cd ../fieldbook-mixed                                    # .graphifyignore + papers/wiki-schema.pdf
+GRAPHIFY_CLAUDE_CLI_MODEL=haiku graphify extract . --backend claude-cli   # 203초
+GRAPHIFY_CLAUDE_CLI_MODEL=haiku graphify cluster-only .                    # 7.8초, claude -p로 이름
+graphify-mcp graphify-out/graph.json                     # tools/list: 13개
+echo '{…Grep…}' | uvx --from 'graphifyy[sql,mcp]==0.9.128' graphify hook-guard search
+claude -p "&lt;Q1|Q2&gt;" --model sonnet --setting-sources project --strict-mcp-config \
+  --allowedTools "Bash Read Glob Grep Skill" [--plugin-dir repos/graphify]    # 4회</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article></main>
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+</body>
+</html>

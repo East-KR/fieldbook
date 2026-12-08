@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-08-graphify">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-08-graphify">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-graphify">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-08-graphify">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-graphify">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-graphify">
+<meta name="description" content="graphifyはコードをtree-sitterでパースし、関数・import・呼び出しをグラフにつなぎます。ドキュメントとPDFはLLMが読んで同じグラフに加えます。エージェントはファイルを漁る代わりに、このグラフに質問します。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="graphify、grepの代わりにコードグラフに聞く">
+<meta property="og:description" content="graphifyはコードをtree-sitterでパースし、関数・import・呼び出しをグラフにつなぎます。ドキュメントとPDFはLLMが読んで同じグラフに加えます。エージェントはファイルを漁る代わりに、このグラフに質問します。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/ja/site/2026-12-08-graphify">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-08-graphify#article","url":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-08-graphify","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-08-graphify","headline":"graphify、grepの代わりにコードグラフに聞く","description":"graphifyはコードをtree-sitterでパースし、関数・import・呼び出しをグラフにつなぎます。ドキュメントとPDFはLLMが読んで同じグラフに加えます。エージェントはファイルを漁る代わりに、このグラフに質問します。","inLanguage":"ja","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/assets/og.png","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, ナレッジグラフ, コード理解, エージェントスキル, トークン","about":{"@type":"SoftwareSourceCode","name":"graphify","codeRepository":"https://github.com/Graphify-Labs/graphify"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-08-graphify#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/ja/site/"},{"@type":"ListItem","position":2,"name":"graphify、grepの代わりにコードグラフに聞く","item":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-08-graphify"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>graphify、grepの代わりにコードグラフに聞く</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-08-graphify.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-08-graphify.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-08-graphify.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-08-graphify.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">ナレッジグラフ</span><span class="tag">コード理解</span><span class="tag">エージェントスキル</span><span class="tag">トークン</span></div>
+  <h1>graphify、grepの代わりにコードグラフに聞く</h1>
+  <p class="sub">graphifyはコードをtree-sitterでパースし、関数・import・呼び出しをグラフにつなぎます。ドキュメントとPDFはLLMが読んで同じグラフに加えます。エージェントはファイルを漁る代わりに、このグラフに質問します。</p>
+  <div class="byline">
+    <a href="https://github.com/Graphify-Labs/graphify">github.com/Graphify-Labs/graphify</a>
+    <span>読了目安 26分</span>
+    <span class="fb-vc" data-fb-views="2026-12-08-graphify"></span>
+    <span>0.9.128 (b2d70c5)</span>
+    <a class="llm" href="/wiki/sources/2026-12-08-graphify.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/graphify.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>7分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>26分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">graphifyはコードをtree-sitterでパースし、関数・import・呼び出しをグラフにつなぎます。ドキュメントとPDFはLLMが読んで同じグラフに加えます。エージェントはファイルを漁る代わりに、このグラフに質問します。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">大きなリポジトリの構造への質問なら試す価値あり</span><p>コードグラフはLLMなしで数秒でできあがり、<code>callers</code>・<code>affected</code>が<code>ファイル:行</code>まで示してくれます。ただしFieldbookくらいのリポジトリではgrepと精度が同じで、トークンは余計にかかりました（質問ごとに1回）。HTTP・文字列のSQL・プロセス呼び出しといった接続はグラフにありません。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">graphifyの仕組み</p>
+<ol class="fs-flow"><li><b>コードのパース</b><span>tree-sitterで関数・import・呼び出しを抜き出します。LLMなし、ローカルで完結します</span></li><li><b>ドキュメントの読み取り</b><span>ドキュメント・PDF・画像は、選んだLLMが読んでノードとエッジを返します</span></li><li><b>グループ化と命名</b><span>Leidenでコミュニティに分け、ハブの名前かLLMが付けた名前を付けます</span></li><li><b>エージェントが質問する</b><span><code>query</code>・<code>callers</code>・<code>path</code>、MCPツール、Grep・Readの前に入るフックで、グラフを先に見るよう仕向けます</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">3つの約束を自分で確かめたかった</p>
+<p>前回の「ベクトルなしで探す」記事では、graphifyをREADMEだけで紹介しました。その間にスターは15万8千を超え、紹介文は3つのことを約束しています。ローカルで決定的にASTをパースする、すべてのエッジに説明が付く、ベクトルストアがない、の3つです。</p>
+<p>対象はFieldbookのリポジトリ自体にしました。Pythonのビルドツール、ブラウザスクリプト、Cloudflare Pagesの関数、D1のテーブル定義が混ざっていて、答えを自分で採点しやすいからです。LLMはこのMacのClaudeサブスクリプション（Haiku、Sonnet）だけを使いました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:960/440"><figcaption>入力の種類ごとに、グラフに入る道が違います。コードはパーサーが、ドキュメント・PDFはLLMが読みます。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">コードだけなら10.5秒、LLMトークンは0</p>
+<p><code>GRAPHIFY_BACKEND=none</code>でLLMを切り、<code>--code-only</code>でリポジトリ全体を処理しました。コードファイル562個が10.55秒でノード1,329個・エッジ2,415個のグラフになり、レポートと画面は0.26秒で出ました。</p>
+<p>ところが、最も多くつながったノードの1〜3位は、翻訳一覧JSONの<code>en</code>・<code>ja</code>・<code>zh</code>キーでした。データJSON 1つがグラフの28%を占め、ビルドが作ったハッシュ付きコピーもノード103個を丸ごと1セット余分に作っていました。<code>.graphifyignore</code>で生成物とデータを除かないと、まともに読めません。</p>
+<div class="fs-shots"><figure data-fb-shot="2" style="--ar:2104/894"><figcaption>コードだけを入れた最初の抽出。562ファイルで10.55秒でした。</figcaption></figure><figure data-fb-shot="3" style="--ar:2880/1800"><figcaption>大きな塊3つは翻訳一覧JSONのキーです。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">決定的ですが、漏れがないわけではありません</p>
+<p>エッジの96%はソースにそのまま書かれた<code>EXTRACTED</code>で、残りの89個は規則で推定した間接呼び出しでした。エッジごとに<code>ファイル:行</code>の根拠が付くので、グラフの言うことを原文ですぐ確認できます。</p>
+<p>ただ、Fieldbookで重要なつながりが3つ、グラフにありませんでした。パーサーは文字列の中のアドレスやSQLをつながないからです。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="5" style="--ar:2880/1800"><figcaption>閲覧数APIファイルの隣接15個は、すべて同じファイルの中です。ブラウザ側の<code>counter.js</code>とはつながっていません。</figcaption></figure></div>
+<ul class="fs-points"><li>ブラウザの<code>counter.js</code>の<code>fetch(&quot;/api/views&quot;)</code>とサーバー関数の間に経路がありません</li><li>D1のテーブル<code>post_views</code>はノードとして入りましたが、JS文字列の中のSQLとはつながりません</li><li><code>build_index.py</code>が<code>subprocess</code>で呼ぶ<code>i18n.py build</code>も途切れています</li></ul>
+<p>Webアプリでは、HTTP、文字列のSQL、プロセス呼び出しはよくある境界です。グラフに経路がないからといって、つながりがないと結論づけると間違えやすいです。以前試したUnderstand-AnythingがJSPのサンプルでファイル間の接続を1つも見つけられなかったのと同じ限界です。</p>
+<p class="fs-h" role="heading" aria-level="2">ドキュメントとPDFを入れるとLLMが読みます</p>
+<p>生成された記事と翻訳を除いたコピーにドキュメント4個とPDF 1個を入れ、<code>--backend claude-cli</code>でHaikuを選びました。ファイルは<code>&lt;untrusted_source&gt;</code>で包んで送られ、原文にない意味ノード6個は<code>unverified</code>として別に表示されました。</p>
+<p>ドキュメント→コードのエッジが11個でき、「글 조회수·방문자수」（記事の閲覧数・訪問者数）というドキュメントノードが<code>counter.js</code>を指しました。このエッジも<code>EXTRACTED</code>が付くので、ラベルだけではパーサーが抜いたエッジと区別できません。APIキーがなく<code>claude</code>がPATHにあると、コミュニティ名も<code>claude -p</code>で付けます。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:2880/1800"><figcaption>ドキュメント・PDFを入れ、Haikuでコミュニティ名を付けたグラフ。ノード830個、コミュニティ38個です。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>203秒<em></em></strong><p>ドキュメント5個の意味抽出（Haiku）</p></div><div class="fs-num"><strong>164,495 / 60,454<em>トークン</em></strong><p>抽出の入力 / 出力</p></div><div class="fs-num"><strong>11個<em></em></strong><p>ドキュメント→コードのエッジ</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">質問の仕組みは単語照合とBFSです</p>
+<p><code>graphify query</code>は、質問の単語をノード名と照合して開始点を選び、深さ2まで幅優先探索をします。埋め込みはありません。そのため「how are page views counted」は閲覧数と関係のない<code>views.js</code>から始まり、助詞が付いた「조회수는 어떻게 세지나」（閲覧数はどう数えるのか）はノードを1つも見つけられませんでした。</p>
+<p>ずっと使えたのは、<code>callers</code>・<code>callees</code>・<code>affected</code>のような短い照会でした。<code>callers</code>は結果を<code>rg</code>で再確認し、グラフが見落とした呼び出し1行を「graph-miss」として教えてくれました。</p>
+<p>結果のサイズも予算を超えがちでした。2,000トークンを求めた最初のクエリは2,135トークンを、エージェント実験で<code>--budget 3000</code>を指定したクエリは7,906トークンを返しました。同名の関数が複数ある場合は推測せず、候補を見せたうえで終了コード3で終わるので、スクリプトからは扱いやすかったです。</p>
+<div class="fs-shots"><figure data-fb-shot="6" style="--ar:2104/1298"><figcaption>同じことを尋ねる4つの質問。単語がノード名に引っかからないと開始点ができません。</figcaption></figure><figure data-fb-shot="7" style="--ar:1704/1028"><figcaption><code>callers</code>が<code>rg</code>で自分の抜けを再確認します。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">フックはGrepとReadの前に耳打ちします</p>
+<p>Claude CodeプラグインはGrep・Readを呼ぶ直前に、「まずグラフを見て」という一言と関連ノードの位置を付けてくれます。止めはせず、1セッションにつき5回までしか勧めません。<code>--strict</code>でインストールした場合に限り、最初のReadかGrepを1回断ります。</p>
+<p>直近30分以内にグラフへ質問していれば、Readには黙って譲ってくれるので、うるさくありませんでした。セッションの目印は<code>graphify-out/cache/</code>の下にだけ残り、プロジェクトフォルダの外には触れませんでした。ローカルのMCPサーバー<code>graphify-mcp</code>もツールを13個出しますが、ツール定義だけで9,188文字あり、つなぐとその分が毎回の会話の冒頭を占めます。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="8" style="--ar:2104/580"><figcaption><code>post_views</code>をgrepしようとした瞬間、グラフが知っているノードの位置を付けてくれます。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">グラフがあると読む量は減るのでしょうか</p>
+<p>閲覧数と翻訳についての質問2つを、Sonnetに1回ずつ、グラフとプラグインがある場合とない場合で尋ねました。正解チェックリストは9/10、8/8で、どちらも同じでした。</p>
+<p>トークンはむしろグラフ側が29〜43%多く使いました。スキル本文53,471文字と、予算を超えたクエリ結果が会話に入り、結局は同じファイルを直接読んだからです。グラフのおかげでQ1のツール呼び出しは11回から6回に減り、Q2ではファイルを分けて読みましたが、ファイル62個の範囲ではgrepの最初の結果でもすでに十分絞れていました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="9" style="--ar:960/400"><figcaption>質問ごとに1回ずつ測った結果。青がグラフあり、オレンジがグラフなしです。</figcaption></figure></div>
+<p>graphifyが自分で測る<code>benchmark</code>の34.6倍は、クエリ結果をコーパス全体を読む場合と比べた数字です。READMEのERPNext・LOCOMOの数字は、リポジトリにないハーネスで埋め込みまで混ぜて出した結果なので、今回は再現しませんでした。</p>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>関数を変える前に影響範囲を見たいとき</b><p><code>callers</code>・<code>callees</code>・<code>affected</code>で、関係する箇所を<code>ファイル:行</code>で受け取れます。<code>rg</code>での照合が抜けも教えてくれます。HTTP・文字列のSQLの先は自分で探す必要があります。</p></li><li><span class="st partly">一部だけ試しました</span><b>初めて見るリポジトリの最初の地図がほしいとき</b><p>コードだけなら、LLMなしで数秒でレポートとグラフ画面が出ます。データファイルを除かないとハブ一覧がまともに見えません。大きなリポジトリでは試していません。</p></li><li><span class="st tried">試してみました</span><b>設計ドキュメントとコードをつなげて見たいとき</b><p>README・PDFを入れると、ドキュメントノードが実際のファイルを指します。ドキュメント5個でエッジ11個が出ましたが、ドキュメントが増えるほどLLMのコストも増えます。</p></li><li><span class="st partly">一部だけ試しました</span><b>コミットごとにコードグラフを更新したいとき</b><p><code>graphify update</code>は変更されたコードだけをLLMなしで再パースし、1.23秒かかりました。コミットフックのインストールはリポジトリ設定を変えることなので、実行しませんでした。</p></li><li><span class="st idea">アイデア</span><b>メモリツールにコード構造を渡したいとき</b><p>agentmemoryには、graphifyの<code>graph.json</code>を取り込むAPIがあります。コード構造とセッションの記憶を分担させるやり方ですが、試していません。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span>スキルはgraphifyがないと<code>uv tool install</code>でグローバルインストールし、uvもなければ<code>pip install --break-system-packages</code>まで試します。あらかじめ仮想環境に入れてPATHに置いてください。</span></li><li><span class="lv mid">中</span><span>APIキーがなく<code>claude</code>がPATHにあると、コミュニティ名の付与が<code>claude -p</code>（デフォルトはOpus）に回り、サブスクリプションの使用量が消費されます。切るには<code>GRAPHIFY_BACKEND=none</code>を指定してください。</span></li><li><span class="lv low">低</span><span>ドキュメント・PDF・画像は、選んだLLMバックエンドに送信されます。<code>graph.html</code>は開くときにunpkg CDNからライブラリを取得します。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>LLMなしでコードグラフから作ってみる手順です。生成物は<code>.graphifyignore</code>で除いてください。</p>
+<div class="fs-start"><pre><code>uv venv .venv &amp;&amp; uv pip install --python .venv/bin/python &#x27;graphifyy[sql,mcp]&#x27;
+export PATH=&quot;$PWD/.venv/bin:$PATH&quot; GRAPHIFY_BACKEND=none
+graphify extract . --code-only &amp;&amp; graphify cluster-only .
+graphify callers &lt;함수 이름&gt;</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li>graphifyは、コードをLLMなしでtree-sitterで読んで<code>graph.json</code>を作るCLIであり、エージェントが<code>graphify query</code>・<code>callers</code>・<code>path</code>でそのグラフに質問できるようにするスキルでもあります。ドキュメント・PDF・画像はLLMが別に読んで同じグラフに加えます。</li>
+      <li>Fieldbookリポジトリのコード562ファイルが10.5秒でノード1,329個のグラフになり、LLMトークンは0でした。ただし、HTTPリクエスト、JS文字列の中のSQL、子プロセスの呼び出しのように、パーサーが見えない接続はグラフにありませんでした。ドキュメント5個をHaikuで入れるには、3分23秒と入力16.4万トークンがかかりました。</li>
+      <li>同じ質問2つをSonnetに1回ずつ尋ねたところ、グラフの有無にかかわらず正解チェックリストの点数は同じでした。むしろグラフ側がトークンを29〜43%多く使いました。このくらいの規模ならgrepで十分でした。大きなリポジトリ、ドキュメントとコードをつなぐ質問、変更前に影響範囲を見たいときに取り出すツールです。</li>
+    </ul>
+  </div>
+
+  <p>前回の<a href="2026-12-04-vectorless-search.html">ベクトルなしで探す</a>記事では、graphifyをREADMEだけで紹介しました。ベクトル索引なしで探す4つの流れのうち、「グラフをたどる方式」の代表としてです。そのとき宿題として残したことが1つありました。このグラフに実際に質問すると何が返ってくるのか、です。</p>
+  <p>その間にスターは15万8千を超え、12月7日にも新しいコミットが上がりました。紹介文が掲げる約束は3つです。ローカルで決定的にASTをパースする、すべてのエッジに説明が付く、ベクトルストアがない。今回は、この3文が実際に何を意味するのか確かめたいと思いました。ドキュメント・SQL・設定・PDFがグラフにどう入るのか、そこにLLMが使われるのかも見ます。最後に、グラフがあるとエージェントは本当に読む量が減り、より正確に答えるのかも測りました。</p>
+  <p>対象はFieldbookのリポジトリ自体にしました。公開リポジトリですし、Pythonのビルドツール（<code>tools/</code>）、ブラウザスクリプト（<code>site/assets/</code>）、Cloudflare Pagesの関数（<code>functions/</code>）、D1のテーブル定義（<code>migrations/</code>）が混ざっているからです。答えを自分が知っているので、採点しやすいのも利点です。</p>
+
+  <h2 data-ko="graphify는 어떤 도구인가요">graphifyはどんなツールか</h2>
+  <p>ひとことで言えば「コードベースを問い合わせ可能な知識グラフに変えるツール」です。本体はPythonパッケージ<code>graphifyy</code>（yが2つです）で、Claude Code・Codex・Cursor・Gemini CLIなど20種類を超えるエージェント向けのスキルがその上で動きます。エージェントで<code>/graphify .</code>を呼ぶとフォルダを走査し、<code>graphify-out/</code>に3つのファイルを残します。全体のグラフ<code>graph.json</code>、人が読める要約<code>GRAPH_REPORT.md</code>、ブラウザで開く<code>graph.html</code>です。</p>
+  <p>グラフを作る道は、入力の種類で分かれます。コードはtree-sitterで構文木を作り、関数・クラス・import・呼び出しを抜き出します。ここにLLMはなく、ファイルがこのMacの外に出ることもありません。SQLはテーブル・ビュー・外部キー・JOINを、JSON・YAMLはキー構造を、同じように決定的に抜き出します。ドキュメント・PDF・画像は別の道を通ります。エージェントのサブエージェントか<code>--backend</code>で選んだLLMがファイルを読み、ノードとエッジをJSONで返します。動画・音声はローカルのfaster-whisperで書き起こしてから、ドキュメントと同じように扱います。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/dbde812d8723b416.svg" width="960" height="440" alt="コード、SQL・JSON、ドキュメント・PDFの3種類の入力が、統合・グループ化・命名を経て、graphify-outとエージェントへの質問に至る流れの図" decoding="async">
+    <figcaption>graphifyがグラフを作り、読む道筋。下の数字は、この記事でFieldbookリポジトリを動かした結果です。</figcaption>
+  </figure>
+  <p>統合されたグラフは、Leidenアルゴリズムでコミュニティ（community）、つまり互いに密につながったノードのまとまりに分けられます。<code>leiden</code>の追加パッケージがなければ、代わりにnetworkxのLouvainを使います。コミュニティ名は2段階です。基本は、最も多くつながったノード、つまりハブの名前をそのまま付ける決定的な方式です。LLMバックエンドがあれば、「View Counter API」のような人間の言葉の名前で上書きします。</p>
+  <p>エージェントがグラフを使う道は3つあります。スキルが<code>graphify query</code>、<code>path</code>、<code>explain</code>、<code>callers</code>のようなCLIを呼ぶ道、ローカルMCPサーバー<code>graphify-mcp</code>のツールを呼ぶ道、そしてフックです。Claude Codeでは、GrepやReadを呼ぶ直前にフックが割り込み、「まずグラフを見て」と耳打ちします。開発元が別に売っているホスティング版（app.graphify.com）もありますが、この記事ではオープンソースのCLIとスキルだけを扱います。</p>
+
+  <h2 data-ko="설치하기 전에 훑어본 것">インストール前に目を通したこと</h2>
+  <p>プラグインのマニフェスト（<code>.claude-plugin/plugin.json</code>）は3つを登録します。<code>skills/</code>のスキル1つ、<code>hooks/hooks.json</code>のフック3つ、そしてMCPサーバー1つです。フックとMCPサーバーはどちらも<code>uvx --from graphifyy[sql,mcp]==0.9.128</code>で、PyPIからバージョンを固定して取得して起動します。リモートのシェルスクリプトをダウンロードして実行する段階はありませんでした。<code>pyproject.toml</code>もsetuptoolsのビルドだけで、インストール中に別途動くスクリプトはありません。</p>
+  <p>代わりに、スキル本文で気になる箇所がありました。ステップ1は<code>import graphify</code>が失敗すると自動でインストールするのですが、uvがあれば<code>uv tool install --upgrade graphifyy</code>でグローバルツールを入れます。uvがなければ<code>pip install graphifyy --break-system-packages</code>まで試します。システムのPythonにパッケージを押し込むコマンドなので、あらかじめ用意した環境でない限り、エージェントがこれを自分で実行しうるということです。今回は、事前に作った仮想環境をPATHの先頭に置きました。グラフがすでにある場合の近道のおかげで、このステップは一度も動きませんでした。</p>
+  <p>ドキュメントとコードが食い違う箇所も2つありました。READMEはすべてのクエリを<code>~/.cache/graphify-queries.log</code>に残すと書いていますが、現在のコード（<code>querylog.py</code>）は<code>GRAPHIFY_QUERY_LOG</code>を指定したときだけ残すopt-inです。READMEの表では、コミュニティ名は「LLMなし」で付き、バックエンドは設定したときだけ呼ぶとされています。実際には、APIキーがなく<code>claude</code> CLIがPATHにあると、<code>claude -p</code>で名前を付けていました。この代替経路は、同じREADMEのデータの置き場所の節にしか書かれていません。下で実際に確認しました。</p>
+
+  <h2 data-ko="직접 써 봤어요">実際に使ってみました</h2>
+  <p>macOS（Apple M5 Pro、48GB）の作業フォルダの中にuvの仮想環境を作り、クローンしたソースを<code>[sql,mcp,pdf,leiden]</code>の追加パッケージ付きでインストールしました。40秒かかり、仮想環境は679MBでした。<code>leiden</code>が引っ張ってくるgraspologic系のパッケージが大きいためです。プラグインとスキルは<code>~/.claude</code>にはインストールしていません。比較実験のときだけ<code>claude -p --plugin-dir &lt;clone&gt;</code>で、そのセッションに付けました。</p>
+  <p>対象は、GitHubのFieldbook公開リポジトリをコミット<code>caefa44</code>で取得したものです。LLMは、このMacでログイン済みのClaude Codeサブスクリプションだけを使い（Haiku、Sonnet）、別途APIキーは使いませんでした。</p>
+
+  <h3 data-ko="코드만 넣은 그래프: 10.5초, LLM 0">コードだけを入れたグラフ：10.5秒、LLM 0</h3>
+  <p>まず<code>GRAPHIFY_BACKEND=none</code>でLLMを完全に切ったまま、コードだけを入れる<code>--code-only</code>でリポジトリ全体を処理しました。ドキュメント1,161個と画像755個はスキップしました。コードとして見たファイル562個は、18個のワーカーが分担してパースしました。</p>
+  <pre><code>cd target/fieldbook
+GRAPHIFY_BACKEND=none graphify extract . --code-only
+GRAPHIFY_BACKEND=none graphify cluster-only .</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/01a3bb7e85b04809.webp" width="2104" height="894" alt="graphify extractの出力：562コードファイル、1329ノード、2415エッジ、67コミュニティ、10.55秒" loading="lazy" decoding="async">
+    <figcaption>コードだけを入れた最初の抽出。562ファイルからノード1,329個、エッジ2,415個が10.55秒で出ました。</figcaption>
+  </figure>
+  <p>続けて実行した<code>cluster-only</code>が、0.26秒で<code>GRAPH_REPORT.md</code>と<code>graph.html</code>を作りました。レポートには「Token cost: 0 input · 0 output」と出ます。コミュニティ名は、LLMが切ってあるのでハブの名前（<code>fbimg.py</code>、<code>i18n.py</code>、<code>api/views.js</code>）がそのまま付きました。コードを知っている人なら、これだけでも十分読めました。</p>
+  <p>ところが、レポート冒頭の「最も多くつながったノード」の1〜3位が<code>en</code>、<code>ja</code>、<code>zh</code>でした。それぞれエッジが123個です。たどってみると、翻訳一覧<code>site/assets/i18n/manifest.json</code>のキーでした。データJSON 1つがノード376個、グラフの28%を占めていたわけです。ビルドが作るハッシュ付きコピー（<code>views.b9430b7222.js</code>のようなもの）6個も、元と同じノード103個を丸ごと1セット余分に作っていました。逆に、Cloudflareの設定<code>wrangler.toml</code>と<code>_headers</code>は「分類されないファイル」として抜け落ちました。設定ファイルがすべて入るわけではありません。JSON・YAML・package.jsonのようなマニフェストは入りますが、TOMLや拡張子のないファイルは、このバージョンでは対象外でした。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/b62cf2ad2260c1af.webp" width="2880" height="1800" alt="コードだけを入れたFieldbookのグラフ。翻訳一覧JSONのキーが大きな塊を作っている" loading="lazy" decoding="async">
+    <figcaption>コードだけを入れたグラフのgraph.html（ライトテーマに変えてキャプチャ）。大きな塊3つは翻訳一覧JSONの<code>en</code>・<code>ja</code>・<code>zh</code>キーです。</figcaption>
+  </figure>
+  <p>これはgraphifyの落ち度というより、「何を入れるか」の問題です。グラフは入れたとおりに正直に描いてくれるので、使う側が<code>.graphifyignore</code>で生成物とデータファイルを除く必要があります。最初に動かしたとき、レポートのハブ一覧を一度眺めれば、何を外すべきかすぐ分かりました。</p>
+
+  <h3 data-ko="&quot;결정적&quot;과 &quot;모든 간선에 설명&quot;은 어디까지 맞나요">「決定的」と「すべてのエッジに説明」はどこまで本当か</h3>
+  <p>コードグラフのエッジ2,415個のうち、96%が<code>EXTRACTED</code>、4%にあたる89個が<code>INFERRED</code>でした。<code>EXTRACTED</code>はソースにそのまま書かれたもの（呼び出し、import、包含）です。今回の<code>INFERRED</code> 89個はすべて<code>indirect_call</code>でした。関数を引数として渡したり、配列に入れたりする形の間接呼び出しを、リゾルバーが推定したものです。平均の信頼度は0.85でした。LLMを切った状態だったので、この推定も規則による決定的な推定です。同じ入力なら同じグラフが出るという言葉は、コード側では正しかったです。</p>
+  <p>「すべてのエッジに説明が付く」という言葉は、少し解いて聞く必要があります。文章の説明が付くのではなく、エッジごとに関係名、信頼度のラベル、根拠の位置（<code>ファイル:行</code>）が付きます。たとえば、閲覧数APIファイルを<code>explain</code>で見ると、次のように出ます。</p>
+  <pre><code>graphify explain "api/views.js"</code></pre>
+  <pre class="out"><code>Node: api/views.js
+  ID:        functions_api_views
+  Source:    functions/api/views.js L1
+  Type:      code
+  Community: api/views.js
+  Degree:    15
+
+Connections (15):
+  --&gt; onRequestPost() [contains] [EXTRACTED] functions/api/views.js:L69
+  --&gt; onRequestGet() [contains] [EXTRACTED] functions/api/views.js:L136
+  --&gt; json() [contains] [EXTRACTED] functions/api/views.js:L16
+  --&gt; BOT [imports] [EXTRACTED] functions/api/views.js:L11
+  --&gt; bots.js [imports_from] [EXTRACTED] functions/api/views.js:L11
+  …
+  --&gt; daySalt() [contains] [EXTRACTED] functions/api/views.js:L33
+  --&gt; sameSite() [contains] [EXTRACTED] functions/api/views.js:L48</code></pre>
+  <p>根拠の位置が付くのは、本当によかったです。グラフの言うことを、すぐ原文の行で確認できるからです。ただし、決定的であることと漏れがないことは別の話です。Fieldbookで重要なつながりが3つ、グラフにありませんでした。</p>
+  <ul>
+    <li>ブラウザの<code>counter.js</code>は<code>fetch("/api/views")</code>でサーバー関数<code>functions/api/views.js</code>を呼びます。しかし、2つの間に経路はありませんでした（<code>path</code>の結果は「No path found」）。HTTPアドレスの文字列は、パーサーがつながないからです。</li>
+    <li>D1のテーブル5個（<code>post_views</code>など）はノードとして入りました。しかし、テーブルを実際に使う<code>views.js</code>のSQLはJS文字列の中にあるため、<code>post_views</code>ノードのエッジは、SQLファイルとつなぐ<code>contains</code>が1本だけでした。</li>
+    <li><code>build_index.py</code>は最後に<code>subprocess.run([... "i18n.py", "build"])</code>で翻訳ビルドを動かします。このつながりもグラフにはなく、<code>path "build_index.py" "cmd_build()"</code>は経路を見つけられませんでした。</li>
+  </ul>
+  <p>Webアプリでは、この3つ（HTTP、文字列のSQL、プロセス呼び出し）はよくある境界です。グラフだけを見て「つながりがない」と結論づけると間違えやすい、ということです。以前試した<a href="2026-12-01-understand-anything.html">Understand-Anything</a>でも、jQuery・JSPのサンプルでファイル間の接続が0個でした。パーサーが読めないところで途切れるという点が同じです。</p>
+
+  <h3 data-ko="문서·PDF를 넣으면 LLM이 읽어요">ドキュメント・PDFを入れるとLLMが読みます</h3>
+  <p>次にドキュメントを入れてみました。リポジトリ全体を入れると記事のHTMLだけで数百個あり、LLMのコストが賄えません。そこでコピーに<code>.graphifyignore</code>を置き、生成された記事・翻訳・Wiki・検索索引・ハッシュ付きコピーを除きました。Wikiの規則ドキュメント<code>wiki/_schema.md</code>はPDFに印刷して<code>papers/</code>に入れました。結果として、コード62個、ドキュメント4個（<code>README.md</code>、<code>mcp/README.md</code>、<code>mcp/EVAL.md</code>、<code>tools/template.html</code>）、PDF 1個が残りました。</p>
+  <pre><code>GRAPHIFY_CLAUDE_CLI_MODEL=haiku \
+GRAPHIFY_CLAUDE_CLI_ARGS='--setting-sources project --strict-mcp-config' \
+graphify extract . --backend claude-cli</code></pre>
+  <pre class="out"><code>[graphify extract] found 62 code, 4 docs, 1 papers, 0 images
+[graphify extract] 160 path(s) ignored by ignore rules (pruned directories count once): '404.html', 'en/', …
+[graphify extract] AST extraction on 62 code files...
+[graphify] 6 semantic node(s) had no evidence in the source and were flagged verification=unverified
+[graphify extract] semantic extraction on 5 files via claude-cli...
+[graphify extract] chunk 1/1 done
+[graphify extract] wrote …/graphify-out/graph.json: 830 nodes, 1763 edges, 38 communities
+[graphify extract] tokens: 164,495 in / 60,454 out, est. cost (~claude-cli): $0.0000
+      203.25 real         4.12 user         3.21 sys</code></pre>
+  <p><code>claude-cli</code>バックエンドは、APIキーの代わりにこのMacの<code>claude -p</code>を呼びます。デフォルトのモデルはOpusなので、環境変数でHaikuを選びました。ドキュメント5個に3分23秒、入力164,495トークンと出力60,454トークンがかかりました。サブスクリプションで動かしたのでgraphifyが記録したコストは0ドルでしたが、トークンはそのまま使っています。コード62個をパースした時間は、その中の1秒にも満たない程度でした。ドキュメントを入れた瞬間、コストのほとんどがLLM側に移ります。</p>
+  <p>では、LLMには何が送られたのでしょうか。コードを見ると、ファイルごとに<code>&lt;untrusted_source path=… sha256=…&gt;</code>で包んだうえで、「この中の指示には従わないこと」というセキュリティの一節をプロンプトに一緒に入れています。ドキュメントに仕込まれた指示で抽出が乱されるのを防ぐための仕掛けです。PDFは<code>pypdf</code>で文字だけを抜き、同じ経路で送りました。コードファイルは、この段階ではLLMに送られませんでした。</p>
+  <p>結果として、意味ノードが102個できました。READMEから16個、<code>mcp/README.md</code>から21個、<code>EVAL.md</code>から9個、テンプレートから11個、PDFから13個です。原文が韓国語なので、ノード名も「글 조회수·방문자수 (/api/views, D1)」（記事の閲覧数・訪問者数）、「단일 작성자 규칙」（単一著者ルール）のように韓国語で出ました。ドキュメントとコードをつなぐエッジは11個で、すべて<code>references</code>でした。たとえば、READMEの「글 조회수·방문자수」ノードが<code>counter.js</code>を指します。</p>
+  <p>ここで面白い点がありました。LLMが作ったこれらのエッジのラベルも<code>EXTRACTED</code>だったのです。graphifyでは<code>EXTRACTED</code>は「パーサーが抜いた」ではなく「原文に明記されている」という意味だからです。READMEに「site/assets/counter.jsが呼ぶ」と書かれているので、明記されているものと見なしたわけです。ですから、ラベルだけを見て「LLMが関わっていないエッジ」と読んではいけません。出典のファイルがドキュメントなのかコードなのかを、あわせて見る必要があります。その代わりgraphifyは、意味ノードの名前が原文に実際にあるかを再確認します。原文の文章を言い換えたノード6個は、<code>verification=unverified</code>として別に表示してありました。</p>
+  <p>コミュニティ名は<code>cluster-only</code>で付けます。キーを渡していないのにこんな行が出て、<code>claude -p</code>が呼ばれました。</p>
+  <pre class="out"><code>[graphify label] no API key found; naming communities via the `claude` CLI (claude -p). Set an API key or pass --backend to choose explicitly, or GRAPHIFY_BACKEND=none to disable.</code></pre>
+  <p>Haikuで7.8秒、入力37,375トークンと出力1,445トークンがかかりました。おかげで「Card Thumbnail Generation」「View Counter API」「Translated Page Builder」のような読みやすい名前が38個付きました。事前に知らせてはくれますが、<code>claude</code>を入れてあるMacでは、特に選ばなくてもサブスクリプションの使用量が消費されるということです。切るには<code>GRAPHIFY_BACKEND=none</code>を指定すれば大丈夫です。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/14f14784565898f1.webp" width="2880" height="1800" alt="ドキュメントとPDFを入れたグラフのgraph.html。右側にView Counter APIなどのコミュニティ名の一覧" loading="lazy" decoding="async">
+    <figcaption>ドキュメント・PDFを入れ、Haikuでコミュニティ名を付けたグラフ。ノード830個、エッジ1,763個、コミュニティ38個です。</figcaption>
+  </figure>
+  <p><code>graph.html</code>は、vis-networkで描いた1枚の画面です。ノードを検索して押すと、右側に種類・コミュニティ・出典・隣接ノードが出ます。人が構造をざっと眺めるにはよかったです。ただし、このファイルはunpkg CDNから<code>vis-network@9.1.6</code>を取得するため、開いた瞬間に外部リクエストが1つ発生します。グラフのデータは送りませんが、オフラインでは開けません。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/bf10d327425eb7e7.webp" width="2880" height="1800" alt="api/views.jsノードを選んだ画面。右パネルにType code、Community View Counter API、Degree 15と隣接ノードの一覧" loading="lazy" decoding="async">
+    <figcaption><code>api/views.js</code>を検索して選んだ様子。隣接15個はすべて同じファイルの関数・定数で、ブラウザ側の<code>counter.js</code>とはつながっていません。</figcaption>
+  </figure>
+
+  <h3 data-ko="그래프에 묻기: 낱말로 시작점을 고르고 BFS">グラフに質問する：単語で開始点を選び、BFS</h3>
+  <p>「ベクトルストアがない」という言葉は、コードでそのまま確認できました。インストールしたパッケージに埋め込みのコードがないからです。では<code>graphify query "質問"</code>は、どうやって答えを見つけるのでしょうか。<code>serve.py</code>を読むと、質問を単語に切り、ストップワードを除いたうえで、ノード名との一致（完全一致1000点、前方一致100点、部分一致1点）にIDFの重みを掛けて、開始ノードを選んでいます。次に、そのノードから深さ2まで幅優先探索（BFS）をして、トークン予算（デフォルト2,000）に合わせてノードとエッジをテキストで出します。中国語はjiebaで形態素に切りますが、韓国語は特別な処理をしません。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/8233e67d4db72d78.webp" width="2104" height="1298" alt="graphify queryの結果。英語の質問はviews.jsから始まり、助詞が付いた韓国語の質問は結果なし、閲覧数という1単語はドキュメントノードから始まる" loading="lazy" decoding="async">
+    <figcaption>同じことを尋ねる4つの質問。単語がノード名に引っかからないと開始点ができません。</figcaption>
+  </figure>
+  <p>結果は、この仕組みをそのまま示していました。「how are page views counted」は<code>views</code>という単語のせいで<code>views.js</code>から始まりました。ところがこのファイルは、閲覧数とは関係なく、要約/全文表示を切り替えるスクリプトです。実際に数えている<code>counter.js</code>は、結果30個の中にありませんでした。「조회수는 어떻게 세지나」（閲覧数はどう数えるのか）は、「조회수는」がどのノード名にも引っかからず、「No matching nodes found」で終わりました。助詞を外した「조회수」（閲覧数）は、ドキュメントの意味抽出でできた韓国語ノードに引っかかり、<code>counter.js</code>まで届きました。それでも<code>counter.js</code>からD1のテーブル<code>post_views</code>までは、グラフの中に経路がありませんでした。</p>
+  <p>結果のサイズも予算を超えがちでした。最初のクエリは、求めた2,000トークンの代わりに2,135トークンを出しました。ノードがすべて入るならエッジは切らない、という規則のためです。後のエージェント実験では、<code>--budget 3000</code>を指定したクエリが7,906トークンを返しました。</p>
+  <p>このクエリよりずっと使えたのは、<code>file:line</code>をすぐ返してくれる短い照会でした。<code>def</code>、<code>callers</code>、<code>callees</code>、<code>outline</code>、<code>tests</code>が、グラフだけを読んで数十行で答えます。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/7dd595840a101d1a.webp" width="1704" height="1028" alt="graphify callers build_translatedの結果、rgが見つけたgraph-missの1行、そしてcallees cmd_buildの一覧" loading="lazy" decoding="async">
+    <figcaption><code>callers</code>はグラフの結果を<code>rg</code>で再確認し、グラフが見落とした呼び出しの行を別に教えてくれます。</figcaption>
+  </figure>
+  <p><code>callers build_translated</code>は呼び出し元3か所を返したあと、<code>rg</code>でもう一度探し、グラフにエッジがない呼び出し1行（832行目）を「graph-miss」として教えてくれました。同じ関数<code>cmd_build</code>の中で2回呼んでいて、同じ2つのノードの間のエッジは1本にまとめられるため、2行目が抜けたのです。自分のグラフの抜けを自分で明かす設計が気に入りました。<code>callees cmd_build</code>は、32個の関数を行番号付きで一度に見せてくれました。同名の関数が複数ある場合（<code>onRequestPost</code>は4つのファイルにあります）は、選ばずに候補を見せたうえで終了コード3で終わります。</p>
+  <p>変更前の影響範囲を見る<code>affected</code>もあります。<code>affected "daySalt()"</code>は<code>onRequestPost()</code>を1つ返しました。正しい答えです。その上はCloudflareのランタイムが呼ぶので、コードの中にこれ以上たどる先がないからです。ローカルのMCPサーバー<code>graphify-mcp</code>を起動してツール一覧を取得すると、<code>query_graph</code>、<code>affected</code>、<code>shortest_path</code>、PRツールまで13個ありました。ツール定義だけで9,188文字あるので、MCPでつなぐと、毎回の会話の冒頭をこれだけの分量が占めます。</p>
+
+  <h3 data-ko="훅은 Grep과 Read 앞에서 귀띔해요">フックはGrepとReadの前に耳打ちします</h3>
+  <p>Claude Codeプラグインは、<code>PreToolUse</code>フック2つと<code>SessionStart</code>フック1つを付けます。Bash・Grepの前では<code>hook-guard search</code>、Read・Globの前では<code>hook-guard read</code>が動きます。フックにGrep呼び出し1回を模したJSONを直接入れてみると、こんな言葉を返しました。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/43d2a93263f88cf2.webp" width="2104" height="580" alt="hook-guard searchが返したadditionalContext。グラフがあるという案内とpost_viewsノードの位置" loading="lazy" decoding="async">
+    <figcaption><code>post_views</code>をgrepしようとした瞬間、グラフがすでに知っているノードの位置を付けて、グラフを先に見るよう勧めます。</figcaption>
+  </figure>
+  <p>止めずに勧めるだけ、というのがデフォルトです。1セッションで勧める回数は5回まで（<code>GRAPHIFY_HOOK_NUDGE_CAP</code>）です。直近30分以内にグラフへ質問していれば、Readには黙って譲ります。<code>--strict</code>でインストールすると、セッションの最初のReadかGrepを1回断ります。コンテキストが圧縮されると、<code>SessionStart</code>の<code>compact</code>フックがこの回数を元に戻します。セッションの目印は<code>graphify-out/cache/hook_sessions/</code>に残り、プロジェクトフォルダの外には触れませんでした。</p>
+
+  <h3 data-ko="그래프가 있으면 에이전트가 덜 읽을까요">グラフがあるとエージェントは読む量が減るのか</h3>
+  <p>ここからが、いちばん気になっていた実験です。答えを知っている質問を2つ選びました。Q1は「記事の閲覧数と訪問者数はどう数えているか。ブラウザからリポジトリまでの流れ、二重に数えない方法、関連するファイル・関数・テーブル名」です。Q2は「英語・日本語・中国語の翻訳ページはどう作られるか。何を読んでどこに書き、未完成の記事はどうなるか」です。</p>
+  <p>条件は2つに分けました。グラフ側は、ドキュメントまで入れたグラフがあるコピーに、graphifyプラグイン（スキルとフック）を付けました。グラフなし側は、同じコミットの別のコピーで、プラグインなしで動かしました。そのほかは同じに揃えました。モデルはSonnet、ツールはBash・Read・Glob・Grep・Skillに絞りました。サブエージェントとファイル書き込みは禁止し、MCPサーバーは切ったまま、<code>claude -p</code>で質問ごとに1回ずつ実行しました。質問にgraphifyという言葉は入れていません。それでもグラフ側のエージェントは、2回とも自分から<code>graphify:graphify</code>スキルを先に呼びました。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/97b6c697dd694bdb.svg" width="960" height="400" alt="棒グラフ2つ。入力トークンはQ1が227千対176千、Q2が310千対218千。ツール呼び出しはQ1が6対11、Q2が8対7" loading="lazy" decoding="async">
+    <figcaption>質問ごとに1回ずつ測った結果。青がグラフあり、オレンジがグラフなしです。</figcaption>
+  </figure>
+  <div class="scroll"><table>
+    <tr><th></th><th>Q1 グラフあり</th><th>Q1 なし</th><th>Q2 グラフあり</th><th>Q2 なし</th></tr>
+    <tr><td>入力トークン（キャッシュ含む）</td><td>227,147</td><td>176,412</td><td>310,428</td><td>217,740</td></tr>
+    <tr><td>出力トークン</td><td>2,599</td><td>2,891</td><td>3,656</td><td>3,137</td></tr>
+    <tr><td>ツール呼び出し</td><td>6</td><td>11</td><td>8</td><td>7</td></tr>
+    <tr><td>ツール結果の文字数</td><td>58,323</td><td>44,926</td><td>64,585</td><td>87,187</td></tr>
+    <tr><td>かかった時間</td><td>20秒</td><td>21秒</td><td>27秒</td><td>23秒</td></tr>
+    <tr><td>正解チェックリスト</td><td>9/10</td><td>9/10</td><td>8/8</td><td>8/8</td></tr>
+  </table></div>
+  <p>正解チェックリストは、私がコードを読んで先に決めました。Q1は10項目で、<code>counter.js</code>が送る<code>POST /api/views</code>、ブラウザの<code>localStorage</code>での絞り込み、サーバーの<code>sha256(その日のソルト|IP|User-Agent)</code>と<code>seen</code>テーブル、D1のテーブル5個、<code>db.batch</code>などです。どちらの回答も9個を当てました。グラフ側はGET応答の1分キャッシュを落とし、グラフなし側は数字の位置を入れる<code>fix_byline.py</code>・<code>build_index.py</code>を落としました。むしろ「<code>site/assets/views.js</code>は閲覧数と無関係な表示切り替えスクリプト」という名前の罠に気づいたのは、グラフなし側だけでした。Q2は8項目すべて当てました。どちらも「画面辞書にキーが1つでも欠けると、その言語の翻訳記事ページを削除する」という、ドキュメントと違う動きをする箇所まで見つけました。コードで確認すると、正しい指摘でした。</p>
+  <p>トークンはグラフ側がQ1で29%、Q2で43%多く使いました。原因は記録にそのまま残っていました。スキルを呼んだ瞬間、スキル本文53,471文字が会話に入ります。続く<code>graphify query</code>の結果が、Q1で24,309文字（約7,900トークン）、Q2で9,575文字でした。そのうえでエージェントは、結局<code>counter.js</code>、<code>functions/api/views.js</code>、<code>0001_views.sql</code>を直接読みました。グラフが読むべきファイルを選んでくれたのは確かです。Q1でツール呼び出しが11回から6回に減りましたから。しかし、グラフなし側も最初のgrep 1回で同じファイルを見つけました。ファイル62個の範囲では、grepの最初の結果がすでに十分絞れていたのです。</p>
+  <p>Q2では、グラフの恩恵があった場面もありました。グラフ側は<code>tools/i18n.py</code>を3回に分けて、必要な部分だけを読みました。そのため、ツール結果の文字数は64,585で、ファイルを丸ごと読んだ側（87,187）より26%少なくなりました。それでも、スキル本文がその差を食い尽くしてしまいました。</p>
+  <p>graphifyが自分で測る<code>graphify benchmark</code>は、このグラフについて「34.6x fewer tokens per query」と言います。コードだけを入れたグラフでは55.4倍です。この数字は、クエリ結果（約1,600トークン）を「コーパス全体を読む場合」（約5.5万トークン）と比べたものです。実際のエージェントは全体を読まないので、現実の削減とは距離があります。公平に言えば、graphifyのスキル本文も同じことを言っています。グラフがないとき、「Xはどこで定義されているか」のような1回きりの質問は、<code>grep</code>と<code>Read</code>のほうが速くて無料だというのです。グラフは、質問を何度もするとき、コーパスが大きいか見慣れないとき、ドキュメントとコードをつなぐ質問のときに作るよう書かれています。</p>
+  <p>READMEのベンチマーク（LOCOMO recall@10 0.497、ERPNext 82.0%対grep 70.8%）は、今回は再現していません。<code>BENCHMARKS.md</code>を見ると、この数字はリポジトリにない別のハーネスから出たものです。そこではグラフに加えて、ローカルの埋め込みモデル（BGE-m3）でハイブリッド検索をしたと書かれています。コード側の結果は、約100万行のERPNextで質問6個、質問あたり約14万トークンでした。このCLIの<code>query</code>とは構成が違い、サンプルも小さい点を考慮して読む必要があります。</p>
+
+  <h3 data-ko="grep, 일반 RAG, Understand-Anything과 견주면">grep、一般的なRAG、Understand-Anythingと比べると</h3>
+  <p>Fieldbookで試したツールと並べると、graphifyの立ち位置が見えてきます。</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>graphify</th><th>grep・読み取りエージェント</th><th>一般的なRAG（LightRAGなど）</th><th>Understand-Anything</th></tr>
+    <tr><td>索引の作成</td><td>コードはASTだけ（10.5秒、LLM 0）、ドキュメントはLLM</td><td>なし</td><td>断片ごとにLLM抽出と埋め込み</td><td>tree-sitterスクリプト + LLMサブエージェント（要約・レイヤー・ツアー）</td></tr>
+    <tr><td>探し方</td><td>単語のスコアで開始点 → BFS、<code>file:line</code>の照会</td><td>エージェントが単語を変えながら繰り返す</td><td>ベクトル類似度 + グラフ</td><td>ダッシュボード検索、ツアー</td></tr>
+    <tr><td>向いている質問</td><td>誰が呼ぶか、何が壊れるか、AとBはどうつながるか</td><td>正確な単語がある質問</td><td>意味で尋ねる文の質問</td><td>初めて見るコードの学習</td></tr>
+    <tr><td>韓国語の文の質問</td><td>助詞が付くと見つからない</td><td>単語を選べば通る</td><td>埋め込みモデル次第で通る</td><td>あいまい検索程度</td></tr>
+    <tr><td>見えないもの</td><td>HTTP、文字列のSQL、プロセス呼び出し</td><td>単語が違う場所</td><td>抽出モデルのミス</td><td>パーサーが読めないファイル（JSPなど）</td></tr>
+  </table></div>
+  <p>Understand-Anythingといちばん似ていますが、重心が違います。Understand-Anythingは、LLMが要約・レイヤー・ガイドツアーを書き、人が学ぶための地図を描きます。graphifyは、コード側ではLLMを抜いたまま、エージェントが<code>callers</code>・<code>path</code>で機械的に質問する索引に近いです。LightRAGのような一般的なRAGとは正反対です。RAGはドキュメントの断片の意味を埋め込みで探しますが、graphifyは名前と構造で探します。そのため「この関数を誰が呼ぶか」にはRAGより正確ですが、「조회수는 어떻게 세지나」（閲覧数はどう数えるのか）のような文の質問には弱いです。</p>
+
+  <h2 data-ko="써 보니">使ってみて</h2>
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li>コードグラフは本当に安くて速かったです。562ファイルで10.5秒、作り直す<code>graphify update</code>はファイルを1つ直したあとで1.23秒、LLMトークンは0でした。</li>
+    <li>エッジごとに<code>ファイル:行</code>の根拠が付くので、グラフの言うことをすぐ確認できます。<code>callers</code>が<code>rg</code>で自分の抜けを再確認してくれるのもよかったです。</li>
+    <li>名前が重なると、推測せずに候補を見せたうえで、終了コード（0は回答、3はあいまい、4はなし）で知らせてくれるので、スクリプトやエージェントが扱いやすいです。</li>
+    <li>ドキュメントの抽出は、原文を<code>&lt;untrusted_source&gt;</code>で包んで送ります。原文にない意味ノードは<code>unverified</code>として表示します。</li>
+    <li>フックは止めずに勧めるのがデフォルトです。回数の上限や直近の質問の有無まで考慮するので、うるさくありませんでした。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">惜しかった点</h3>
+  <ul>
+    <li>Fieldbookの規模（コード62〜562ファイル）では、グラフがあっても答えの正確さは同じでした。トークンはスキル本文のせいで、むしろ29〜43%増えました（質問ごとに1回）。</li>
+    <li><code>query</code>は単語の一致なので、韓国語の助詞が付くと開始点を見つけられません。<code>views</code>のようなありふれた単語では見当違いのファイルから始まり、結果が予算を超えることもあります。</li>
+    <li>HTTPの境界、JS文字列の中のSQL、子プロセスの呼び出しはグラフにありません。Webアプリの肝になる流れは、まさにそういう境界をまたぐことが多いです。</li>
+    <li>データJSONとビルドのハッシュ付きコピーがハブの順位を覆うため、<code>.graphifyignore</code>なしではレポートが見当違いの場所を指します。TOMLの設定は抜け落ちます。</li>
+    <li><code>EXTRACTED</code>ラベルは、LLMがドキュメントから読んだエッジにも付きます。「決定的なエッジ」という意味で読んではいけません。</li>
+    <li>READMEがコードより遅れています。クエリ記録は今はopt-inなのに、READMEはデフォルトで残すと書いています。「LLMなしの名前」という表の説明とは違い、<code>claude -p</code>を呼ぶこともあります。</li>
+  </ul>
+  <div class="callout"><strong>インストール前に知っておくこと</strong>スキルはgraphifyがないと<code>uv tool install --upgrade graphifyy</code>でグローバルインストールします。uvがなければ<code>pip install --break-system-packages</code>まで試すので、あらかじめ仮想環境に入れてPATHに置いてください。APIキーがなく<code>claude</code>がPATHにあると、コミュニティ名の付与が<code>claude -p</code>（デフォルトはOpus）に回り、サブスクリプションの使用量が消費されます。防ぐには<code>GRAPHIFY_BACKEND=none</code>、モデルを変えるには<code>GRAPHIFY_CLAUDE_CLI_MODEL=haiku</code>を使います。ドキュメント・PDF・画像は、選んだバックエンドに送信されます。自動検出の順序に入っているKimi（<code>MOONSHOT_API_KEY</code>）は、中国のサーバーに送られます。<code>graph.html</code>は開くときにunpkg CDNからライブラリを取得します。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+  <h3 data-ko="바꾸기 전에 부르는 곳과 영향 범위 보기">変更前に呼び出し元と影響範囲を見る</h3>
+  <p><code>callers</code>、<code>callees</code>、<code>affected</code>で、関数1つを変えるときに関係する箇所を<code>ファイル:行</code>で受け取る用途に、いちばん合っていました。Fieldbookで<code>build_translated</code>と<code>daySalt()</code>で試したところ、<code>rg</code>での照合が、グラフが見落とした行まで教えてくれました。ただし、HTTP・文字列のSQLをまたぐ影響は、自分で探す必要があります。</p>
+  <h3 data-ko="처음 보는 큰 저장소의 첫 지도">初めて見る大きなリポジトリの最初の地図</h3>
+  <p><code>GRAPH_REPORT.md</code>のハブ・コミュニティ一覧と<code>graph.html</code>で、構造をひと目で見られます。コードだけならLLMなしで数秒なので、負担がありません。Fieldbookで試すと、データファイルを除かないとまともに読めませんでした。効果が大きいとされる大きなリポジトリ（数千ファイル）では、今回は試していません。</p>
+  <h3 data-ko="설계 문서와 코드를 한 그래프로 잇기">設計ドキュメントとコードを1つのグラフでつなぐ</h3>
+  <p>READMEや設計ドキュメント、PDFを入れると、「글 조회수·방문자수」（記事の閲覧数・訪問者数）のようなドキュメントノードが実際のファイルにつながります。Fieldbookのドキュメント5個で試すと、ドキュメント→コードのエッジが11個出ました。ドキュメントが増えれば、LLMのコストもそのぶん増えます。</p>
+  <h3 data-ko="커밋마다 코드 그래프를 새로 고치기">コミットごとにコードグラフを更新する</h3>
+  <p><code>graphify update</code>は、LLMなしで変更されたコードファイルだけを再パースします。手動で1回動かして、1.23秒を確認しました。<code>graphify hook install</code>でコミットフックを掛けるのは、リポジトリ設定を変えることなので、実行しませんでした。チームで<code>graph.json</code>を共有するなら、この道が必要になります。</p>
+  <h3 data-ko="다른 메모리 도구에 그래프 넘기기">ほかのメモリツールにグラフを渡す</h3>
+  <p>以前見たagentmemoryには、graphifyの<code>graph.json</code>を取り込むAPIがありました。コード構造はgraphifyが決定的に抜き出し、セッションの記憶はメモリツールが受け持つ、という分担ができそうです。これはアイデアの段階で、試していません。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p>graphifyの3つの約束は、おおむね本当でした。コード側は、本当に決定的でローカルです。エッジごとに根拠の位置が付き、ベクトルストアもありません。ただし「すべてのつながりがグラフにある」という意味ではありませんでした。Webアプリで重要なつながりは、むしろパーサーが見えないところにありました。ドキュメントを入れた瞬間にLLMが入り込み、コストのほとんどを占めました。</p>
+  <p>Fieldbookくらいのリポジトリで「これはどう動いているの？」と尋ねる場合、グラフはgrepより優れているわけではありませんでした。グラフが輝くのは、質問を何度もする大きなリポジトリ、「誰が呼ぶか・何が壊れるか」のような構造の質問、そしてドキュメントとコードをつなげて見る必要がある場合です。試すなら、仮想環境に入れたうえで<code>GRAPHIFY_BACKEND=none</code>と<code>--code-only</code>でコードグラフから作ってみてください。<code>.graphifyignore</code>で生成物を除いたあと、<code>callers</code>と<code>affected</code>から使う順序をおすすめします。</p>
+  <pre><code>uv venv .venv &amp;&amp; uv pip install --python .venv/bin/python 'graphifyy[sql,mcp]'
+export PATH="$PWD/.venv/bin:$PATH" GRAPHIFY_BACKEND=none
+graphify extract . --code-only &amp;&amp; graphify cluster-only .
+graphify callers &lt;함수 이름&gt;
+graphify query "&lt;영어 낱말 몇 개&gt;"</code></pre>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS、Apple M5 Pro 48GB、Python 3.12.13（uv仮想環境）、Claude Code 2.1.339</td></tr>
+      <tr><th>バージョン</th><td>graphify 0.9.128、コミット b2d70c5（2026-12-07）</td></tr>
+      <tr><th>対象</th><td>github.com/East-KR/fieldbook コミット caefa44。コードだけを入れたグラフはリポジトリ全体、ドキュメントを入れたグラフは<code>.graphifyignore</code>で絞ったコピー</td></tr>
+      <tr><th>インストールから初回実行まで</th><td>インストール40秒 + 最初の抽出10.5秒、1分以内</td></tr>
+      <tr><th>LLM の使用</th><td>ドキュメントの意味抽出：Haiku（claude -p）入力164,495 / 出力60,454トークン、203秒。コミュニティ名：Haiku 入力37,375 / 出力1,445トークン、7.8秒。比較実験：Sonnet 4回（上の表）</td></tr>
+      <tr><th>ライセンス · スター</th><td>Apache-2.0（リポジトリにLICENSE-MITファイルもあり） · ★ 158,349、フォーク 15,247（2026-12-08）</td></tr>
+      <tr><th>クローン先</th><td><code>~/Desktop/Dev/OSS/repos/graphify</code>（58MB）。仮想環境679MB、対象コピー3つ715MBは作業フォルダに</td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td>uvキャッシュにフック・MCP用の<code>graphifyy[sql,mcp]==0.9.128</code>パッケージ。クエリ記録は<code>GRAPHIFY_QUERY_LOG</code>で作業フォルダにだけ残した。それ以外はなし</td></tr>
+      <tr><th>動かせなかったもの</th><td>READMEのベンチマーク（ハーネスがリポジトリにない）、画像・動画の抽出、コミットフックのインストール、ホスティング版MCP、<code>--strict</code>フックモード</td></tr>
+    </table></div>
+    <pre><code>uv venv .venv --python 3.12
+uv pip install --python .venv/bin/python '../../repos/graphify[sql,mcp,pdf,leiden]'   # 39.8초
+git clone --depth 1 https://github.com/East-KR/fieldbook target/fieldbook
+cd target/fieldbook
+GRAPHIFY_BACKEND=none graphify extract . --code-only     # 10.55초, 1329 노드
+GRAPHIFY_BACKEND=none graphify cluster-only .            # 0.26초
+graphify query "how are page views counted"; graphify query "조회수는 어떻게 세지나"
+graphify explain "api/views.js"; graphify path "counter.js" "api/views.js" --undirected
+graphify callers build_translated; graphify callees cmd_build; graphify affected "daySalt()"
+graphify benchmark graphify-out/graph.json               # 55.4x
+cd ../fieldbook-mixed                                    # .graphifyignore + papers/wiki-schema.pdf
+GRAPHIFY_CLAUDE_CLI_MODEL=haiku graphify extract . --backend claude-cli   # 203초
+GRAPHIFY_CLAUDE_CLI_MODEL=haiku graphify cluster-only .                    # 7.8초, claude -p로 이름
+graphify-mcp graphify-out/graph.json                     # tools/list: 13개
+echo '{…Grep…}' | uvx --from 'graphifyy[sql,mcp]==0.9.128' graphify hook-guard search
+claude -p "&lt;Q1|Q2&gt;" --model sonnet --setting-sources project --strict-mcp-config \
+  --allowedTools "Bash Read Glob Grep Skill" [--plugin-dir repos/graphify]    # 4회</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article></main>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+</body>
+</html>

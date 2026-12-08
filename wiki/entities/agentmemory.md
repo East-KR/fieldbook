@@ -109,7 +109,7 @@ metadata:
 - 키 없는 모드 결과: 파일 노드 8개, 엣지 0개. LLM 없는 추출은 관찰 하나 안의 파일·개념끼리만 잇는데 개념이 비고 훅 관찰 하나에 파일이 하나라 이을 게 없다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
 - 개념을 손으로 채운 관찰 3개를 `POST /agentmemory/graph/extract`에 넣으면 `nodesAdded:10`, `edgesAdded:17`, 통계 노드 15(concept 6, file 9), 엣지 17(`related_to`, weight 0.4). 이 개념은 LLM이 뽑은 값이 아니다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
 - `POST /agentmemory/graph/query {"startNodeId":"<AG Grid>","maxDepth":1}` → 노드 5개(AG Grid, date-format, row virtualization, `src/legacy/orderList.jsp`, `src/pages/OrderList.tsx`), 엣지 8개. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
-- graphify의 `graph.json`을 들여오는 `POST /agentmemory/graph/import-graphify`도 있다(해 보지 않음). [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
+- [[graphify]]의 `graph.json`을 들여오는 `POST /agentmemory/graph/import-graphify`도 있다(해 보지 않음). [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
 
 ## Replay
 

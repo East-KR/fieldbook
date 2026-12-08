@@ -9,8 +9,8 @@ metadata:
   license: none
   tags: [AI×FE, 코드 이해, 레거시 현대화]
   status: partly-tried
-  last_verified: 2026-12-04
-  sources: [2026-12-01-understand-anything, 2026-12-01-diagram-design, 2026-12-01-floorplan, 2026-12-01-legacy-modernization-agents, 2026-12-04-vectorless-search]
+  last_verified: 2026-12-08
+  sources: [2026-12-01-understand-anything, 2026-12-01-diagram-design, 2026-12-01-floorplan, 2026-12-01-legacy-modernization-agents, 2026-12-04-vectorless-search, 2026-12-08-graphify]
 ---
 
 ## Current picture
@@ -37,6 +37,7 @@ metadata:
 - `--language ko`로 요약·레이어·투어·대시보드 UI가 한국어로 나온다. [source: 2026-12-01-understand-anything | as-of: 2026-12-01]
 - 결정적 코드 그래프의 예: [[legacy-modernization-agents]] estate 그래프(`Estate/EstateSourceScanner.cs` 정규식, 간선당 근거 최대 20줄)와 REKT 그래프(cobol-rekt AST·CFG·데이터 구조 → Neo4j `ASTNode` `CONTAINS`, `FOLLOWED_BY`, `JUMPS_TO`, `FLOWS_INTO`). 클러스터는 방문 순서를 고정한 Louvain이라 같은 소스면 같은 결과. 이름이 `DependencyMapperAgent`인 에이전트도 간선을 만들지 않는다. 코드로만 확인했다. [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
 - 코드 그래프는 벡터 없이 찾는 네 갈래 중 하나로, 관계 질문(호출·의존·경로)에 맞는다는 정리가 [[vectorless-search]]에 있다. (문서 기준) Graphify README는 임베딩·벡터 저장소 없이 tree-sitter로 코드를 파싱하고 간선에 `EXTRACTED`/`INFERRED`를 붙인다고 적는다(실행 안 함, 커밋 32836e2). [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
+- [[graphify]]를 Fieldbook 저장소에 돌려 봤다(2026-12-08): 코드 562파일이 LLM 없이 10.55초 만에 노드 1,329개 그래프가 됐고 간선 96%가 소스에 적힌 `EXTRACTED`였다. 다만 HTTP 요청(`fetch("/api/views")`), JS 문자열 속 SQL, `subprocess` 호출은 간선이 없어 경로가 끊겼다. 결정적 추출도 파서가 읽는 경계까지만 본다는 점은 Understand-Anything의 JSP 샘플(파일 사이 연결 0)과 같다. [source: 2026-12-08-graphify | as-of: 2026-12-08]
 
 ## Legacy code
 
@@ -75,3 +76,4 @@ metadata:
 - [[archify]] — Floorplan README 비교표에 함께 나오는 다이어그램 도구.
 - [[legacy-modernization-agents]] — 파서·스캐너가 간선을 만드는 COBOL estate 그래프(문서·코드로만).
 - [[vectorless-search]] — 그래프를 벡터 없이 찾는 네 갈래 중 하나로 놓은 개념 노드.
+- [[graphify]] — 코드는 tree-sitter로 LLM 없이, 문서·PDF는 LLM으로 그래프를 만들고 에이전트가 `callers`·`affected`로 묻는 CLI·스킬(Fieldbook 저장소로 1회씩).

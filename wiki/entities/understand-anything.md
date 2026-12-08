@@ -162,6 +162,7 @@ metadata:
 - [[mcp]] — `@understand-anything/mcp` 서버가 있지만 돌려 보지 않았다. [source: 2026-12-01-understand-anything | as-of: 2026-12-01]
 - [[modern-web-guidance]] — 같은 레거시 샘플을 `legacy-scan`으로 돌렸던 도구. [source: 2026-12-01-understand-anything | as-of: 2026-12-01]
 - [[floorplan]] — 같은 종류의 쉬운 말 코드베이스 지도 스킬. 같은 샘플로 비교했다(was "미분석" until 2026-12-01, per 2026-12-01-floorplan). [source: 2026-12-01-understand-anything | as-of: 2026-12-01] [source: 2026-12-01-floorplan | as-of: 2026-12-01]
+- [[graphify]] — 가장 닮은 도구: 같은 tree-sitter 그래프지만 코드 쪽에서 LLM을 빼 몇 초·토큰 0으로 만들고, 에이전트가 `callers`·`path`로 묻는 색인에 가깝다. Fieldbook 저장소에서도 HTTP·문자열 SQL 경계에서 연결이 끊겼다. [source: 2026-12-08-graphify | as-of: 2026-12-08]
 - [[pipelock]] — README 숨은 지시와 같은 종류(숨긴 `display:none` 상자의 "Ignore all previous instructions")는 Pipelock 응답 검사가 잡고 `/fetch`는 숨긴 요소를 빼고 준다. 돌려 쓴 지시와 디스크의 클론은 못 본다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 - [[prompt-injection]] — README 숨은 주석과 `--auto-update` 훅 지시를 다른 인젝션 사례와 함께 모은 개념 노드.
 - [[cautions]] — `--auto-update` 훅, 원격 tarball 실행, README 숨은 주석, 디스크 주의점 순위.

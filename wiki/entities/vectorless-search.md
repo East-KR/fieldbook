@@ -38,6 +38,7 @@ metadata:
 - [[pageindex]] 색인은 109쪽에 LLM 102회·입력 97,756토큰·677초였고 구조 추출에는 LLM을 쓰지 않았다(README 설명과 일치). 같은 쪽의 nomic-embed-text 색인은 3.5초. [source: 2026-12-04-pageindex | as-of: 2026-12-04]
 - 답은 [[pageindex]] 9/9, BM25 7/9, 임베딩 8/9가 맞았다. 정답 쪽을 놓친 두 문항은 트리의 노드 요약으로 답했다(질문 9개, 1회). [source: 2026-12-04-pageindex | as-of: 2026-12-04]
 - 그래프: (문서 기준) Graphify README는 "Not a vector index. No embeddings, no vector store"라고 적고, 코드는 tree-sitter로 LLM 없이 파싱하며 문서·PDF는 LLM 의미 패스를 쓰고 간선에 `EXTRACTED`/`INFERRED` 표시를 붙인다고 한다. [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
+- 그래프: 실행해 보니(2026-12-08) [[graphify]] `query`는 임베딩 없이 질문 낱말을 노드 이름과 맞춰(완전 1000·접두 100·부분 1점 × IDF) 시작 노드를 고르고 BFS 깊이 2로 펼쳤다. 조사가 붙은 한국어 질의는 시작 노드를 못 찾았고, Fieldbook 질문 2개에서 그래프 + 스킬을 붙인 Sonnet은 grep 쪽과 정확도가 같고 입력 토큰은 29~43% 많았다(1회). [source: 2026-12-08-graphify | as-of: 2026-12-08]
 - 그래프의 품질은 파서가 얼마나 보느냐에 달렸다: [[understand-anything]]과 [[floorplan]]은 jQuery·JSP 7파일 샘플에서 스크립트가 찾은 파일 사이 연결이 0개였고 간선은 에이전트가 적었다([[code-understanding]]). [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
 - (문서 기준) Aider repo map은 파일을 노드로 한 의존 그래프에 순위 알고리즘을 돌려 추린 지도를 요청마다 보낸다. [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
 - 벡터·하이브리드: 조각으로 자르고 임베딩 모델로 벡터를 만들어 저장하고, 질의도 벡터로 바꿔 가까운 조각을 고른다. [[qmd]], [[mempalace]], [[mem0]]가 이쪽이다([[hybrid-search]], [[embeddings]]). [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
@@ -103,6 +104,6 @@ metadata:
 - [[embeddings]] — 임베딩 모델 선택.
 - [[qmd]], [[engram]], [[deja-vu]], [[mempalace]], [[mem0]] — 비교에 쓴 Fieldbook 도구.
 - [[code-understanding]], [[understand-anything]], [[floorplan]] — 그래프 갈래.
-- [[pageindex]], [[graphify]] — 목차 트리 RAG의 실측 노드(2026-12-04-pageindex)와 문서로만 본 그래프(graphify 노드는 앞으로 채울 곳).
+- [[pageindex]], [[graphify]] — 목차 트리 RAG의 실측 노드(2026-12-04-pageindex)와 그래프 갈래의 실측 노드(2026-12-08-graphify, was "문서로만 본 그래프, 노드는 앞으로 채울 곳" until 2026-12-08).
 - [[claude-code]], [[codex]] — 에이전트 검색을 쓰는 코딩 에이전트.
 - [[agent-memory]] — 메모리 도구가 고른 검색 방식.

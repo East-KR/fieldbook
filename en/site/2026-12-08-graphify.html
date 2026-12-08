@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-graphify">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-08-graphify">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-graphify">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-08-graphify">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-graphify">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-graphify">
+<meta name="description" content="graphify parses code with tree-sitter and weaves functions, imports and calls into a graph. Docs and PDFs get read by an LLM and attached to the same graph. An agent asks this graph instead of digging through files.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="graphify: asking a code graph instead of grep">
+<meta property="og:description" content="graphify parses code with tree-sitter and weaves functions, imports and calls into a graph. Docs and PDFs get read by an LLM and attached to the same graph. An agent asks this graph instead of digging through files.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-graphify">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-08-graphify#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-08-graphify","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-08-graphify","headline":"graphify: asking a code graph instead of grep","description":"graphify parses code with tree-sitter and weaves functions, imports and calls into a graph. Docs and PDFs get read by an LLM and attached to the same graph. An agent asks this graph instead of digging through files.","inLanguage":"en","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/assets/og.png","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, Knowledge graph, Code understanding, Agent skills, Tokens","about":{"@type":"SoftwareSourceCode","name":"graphify","codeRepository":"https://github.com/Graphify-Labs/graphify"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-08-graphify#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"graphify: asking a code graph instead of grep","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-08-graphify"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>graphify: asking a code graph instead of grep</title>
+<!--fb-font--><link rel="preload" as="font" type="font/woff2" crossorigin href="/site/assets/fonts/pretendard-1.3.9/Pretendard-SemiBold.subset.91.woff2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="/site/assets/pretendard.7cb7ca30ee.css"><!--/fb-font-->
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-08-graphify.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-08-graphify.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-08-graphify.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-08-graphify.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">Knowledge graph</span><span class="tag">Code understanding</span><span class="tag">Agent skills</span><span class="tag">Tokens</span></div>
+  <h1>graphify: asking a code graph instead of grep</h1>
+  <p class="sub">graphify parses code with tree-sitter and weaves functions, imports and calls into a graph. Docs and PDFs get read by an LLM and attached to the same graph. An agent asks this graph instead of digging through files.</p>
+  <div class="byline">
+    <a href="https://github.com/Graphify-Labs/graphify">github.com/Graphify-Labs/graphify</a>
+    <span>26 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-08-graphify"></span>
+    <span>0.9.128 (b2d70c5)</span>
+    <a class="llm" href="/wiki/sources/2026-12-08-graphify.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/graphify.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>7 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>26 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">graphify parses code with tree-sitter and weaves functions, imports and calls into a graph. Docs and PDFs get read by an LLM and attached to the same graph. An agent asks this graph instead of digging through files.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">Worth trying for structure questions in big repos</span><p>The code graph comes out in a few seconds with no LLM, and <code>callers</code> and <code>affected</code> point to the exact <code>file:line</code>. But on a repo the size of Fieldbook, it was as accurate as grep and used more tokens (1 run per question). Links like HTTP, SQL in strings and process calls aren't in the graph.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">How graphify works</p>
+<ol class="fs-flow"><li><b>Parsing code</b><span>It pulls out functions, imports and calls with tree-sitter. Locally, with no LLM</span></li><li><b>Reading docs</b><span>Docs, PDFs and images are read by the LLM you pick, which returns nodes and edges</span></li><li><b>Grouping and naming</b><span>Leiden splits the graph into communities, named after a hub or by an LLM</span></li><li><b>The agent asks</b><span><code>query</code>, <code>callers</code>, <code>path</code>, MCP tools, and a hook before Grep and Read make the agent look at the graph first</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">I wanted to check the three promises myself</p>
+<p>In my last post, on searching without vectors, I only introduced graphify through its README. Since then it has passed 158,000 stars, and its pitch makes three promises. It parses the AST locally and deterministically, every edge comes with an explanation, and there's no vector store.</p>
+<p>I picked the Fieldbook repo itself as the target. It mixes Python build tools, browser scripts, Cloudflare Pages functions and D1 table definitions, and it's easy for me to grade the answers. For the LLM I only used the Claude subscription on this Mac (Haiku and Sonnet).</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:960/440"><figcaption>Each kind of input takes a different path into the graph. A parser reads code, and an LLM reads docs and PDFs.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Code only: 10.5 seconds, 0 LLM tokens</p>
+<p>I turned the LLM off with <code>GRAPHIFY_BACKEND=none</code> and ran the whole repo with <code>--code-only</code>. The 562 code files became a graph with 1,329 nodes and 2,415 edges in 10.55 seconds, and the report and the viewer took another 0.26 seconds.</p>
+<p>But the nodes ranked 1 to 3 by connections were the <code>en</code>, <code>ja</code> and <code>zh</code> keys of the translation manifest JSON. One data JSON file took up 28% of the graph, and the hashed copies the build makes added another set of 103 nodes. You need <code>.graphifyignore</code> to filter out generated files and data before the graph reads well.</p>
+<div class="fs-shots"><figure data-fb-shot="2" style="--ar:2104/894"><figcaption>The first extraction with code only. 562 files in 10.55 seconds.</figcaption></figure><figure data-fb-shot="3" style="--ar:2880/1800"><figcaption>The three big blobs are keys of the translation manifest JSON.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Deterministic, but not complete</p>
+<p>96% of the edges were <code>EXTRACTED</code>, written right there in the source, and the other 89 were indirect calls inferred by rules. Every edge carries a <code>file:line</code> source, so you can check what the graph says against the original text right away.</p>
+<p>Still, three connections that matter in Fieldbook were missing from the graph. The parser doesn't link addresses or SQL inside strings.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="5" style="--ar:2880/1800"><figcaption>All 15 neighbors of the page views API file are in the same file. It isn't connected to the browser-side <code>counter.js</code>.</figcaption></figure></div>
+<ul class="fs-points"><li>There's no path between <code>counter.js</code>'s <code>fetch(&quot;/api/views&quot;)</code> in the browser and the server function</li><li>The D1 table <code>post_views</code> made it in as a node, but it isn't linked to the SQL inside JS strings</li><li><code>build_index.py</code> calls <code>i18n.py build</code> through <code>subprocess</code>, and that link is cut too</li></ul>
+<p>In a web app, HTTP, SQL in strings and process calls are common boundaries. It's easy to get it wrong if you conclude there's no connection just because the graph shows no path. It's the same limit as Understand-Anything, which I ran earlier and which found no links between files in a JSP sample.</p>
+<p class="fs-h" role="heading" aria-level="2">Add docs and PDFs and an LLM reads them</p>
+<p>I put 4 docs and 1 PDF into a copy with the generated posts and translations filtered out, and picked Haiku with <code>--backend claude-cli</code>. Files were sent wrapped in <code>&lt;untrusted_source&gt;</code>, and 6 semantic nodes that weren't in the source text were flagged separately as <code>unverified</code>.</p>
+<p>It produced 11 doc-to-code edges, such as the "글 조회수·방문자수" (post views and visitors) doc node pointing at <code>counter.js</code>. Those edges are also tagged <code>EXTRACTED</code>, so the tag alone doesn't tell them apart from parser edges. If there's no API key and <code>claude</code> is on your PATH, community names are also generated with <code>claude -p</code>.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:2880/1800"><figcaption>The graph with docs and PDFs added, with community names from Haiku. 830 nodes and 38 communities.</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>203 s<em></em></strong><p>Semantic extraction of 5 docs (Haiku)</p></div><div class="fs-num"><strong>164,495 / 60,454<em>tokens</em></strong><p>Extraction input / output</p></div><div class="fs-num"><strong>11<em></em></strong><p>Doc-to-code edges</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">Asking is word matching plus BFS</p>
+<p><code>graphify query</code> picks starting points by matching the words in your question against node names, then runs a breadth-first search to depth 2. There are no embeddings. So "how are page views counted" started from <code>views.js</code>, which has nothing to do with page views, and "조회수는 어떻게 세지나" (how are page views counted, with a Korean particle attached) found no node at all.</p>
+<p>The short lookups like <code>callers</code>, <code>callees</code> and <code>affected</code> were much more useful. <code>callers</code> double-checks its result with <code>rg</code> and reported one call line the graph had missed as a "graph-miss".</p>
+<p>Result sizes also went over budget at times. The first query, asked for 2,000 tokens, returned 2,135, and a query with <code>--budget 3000</code> in the agent experiment returned 7,906 tokens. When several functions share a name, it doesn't guess. It shows the candidates and exits with code 3, which made it easy to handle in scripts.</p>
+<div class="fs-shots"><figure data-fb-shot="6" style="--ar:2104/1298"><figcaption>Four questions asking the same thing. A starting point only exists when a word hits a node name.</figcaption></figure><figure data-fb-shot="7" style="--ar:1704/1028"><figcaption><code>callers</code> re-checks its own gaps with <code>rg</code>.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">The hook whispers before Grep and Read</p>
+<p>Right before Grep or Read is called, the Claude Code plugin adds a "look at the graph first" note and the locations of related nodes. It doesn't block anything and only nudges up to 5 times per session. You have to install with <code>--strict</code> for it to reject the first Read or Grep once.</p>
+<p>If I had queried the graph within the last 30 minutes, it quietly stepped aside for Read, so it wasn't noisy. Session markers were left only under <code>graphify-out/cache/</code>, and it didn't touch anything outside the project folder. The local MCP server <code>graphify-mcp</code> also offers 13 tools, but the tool definitions alone are 9,188 characters, so attaching it takes up that much at the start of every conversation.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="8" style="--ar:2104/580"><figcaption>Right as I try to grep <code>post_views</code>, it attaches the node locations the graph knows.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Does an agent read less with a graph</p>
+<p>I asked Sonnet two questions, about page views and about translation, 1 run each, with and without the graph and plugin. The answer checklist scored 9/10 and 8/8, the same on both sides.</p>
+<p>Tokens were actually 29 to 43% higher on the graph side. The 53,471-character skill body and the over-budget query results came into the conversation, and in the end it read the same files directly anyway. The graph did cut Q1 tool calls from 11 to 6 and split the file reads in Q2, but in a 62-file scope even the first grep result was already narrow enough.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="9" style="--ar:960/400"><figcaption>Results measured 1 run per question. Blue is with the graph, orange is without.</figcaption></figure></div>
+<p>The 34.6x from graphify's own <code>benchmark</code> compares query results against reading the whole corpus. The ERPNext and LOCOMO numbers in the README come from a harness that isn't in the repo and mixes in embeddings, so I didn't reproduce them this time.</p>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>Checking the blast radius before changing a function</b><p><code>callers</code>, <code>callees</code> and <code>affected</code> give you the affected places as <code>file:line</code>. The <code>rg</code> cross-check even tells you the gaps. What lies beyond HTTP or SQL in strings, you have to find yourself.</p></li><li><span class="st partly">What I partly tried</span><b>When you need a first map of a repo you've never seen</b><p>With code only, you get a report and a graph view in a few seconds with no LLM. You need to filter out data files for the hub list to read properly. I haven't tried it on a big repo.</p></li><li><span class="st tried">What I tried</span><b>When you want to link design docs to code</b><p>If you feed it a README or a PDF, the doc nodes point at the real files. 5 docs gave 11 edges, and the more docs you add, the more the LLM cost grows.</p></li><li><span class="st partly">What I partly tried</span><b>Refreshing the code graph on every commit</b><p><code>graphify update</code> re-parses only the changed code with no LLM and took 1.23 seconds. Installing the commit hook changes the repo's settings, so I didn't run it.</p></li><li><span class="st idea">Ideas</span><b>Handing code structure to a memory tool</b><p>agentmemory has an API for importing graphify's <code>graph.json</code>. The idea is to split the work between code structure and session memory, but I haven't tried it.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv mid">Medium</span><span>If graphify is missing, the skill does a global install with <code>uv tool install</code>, and without uv it even tries <code>pip install --break-system-packages</code>. Install it in a virtual environment beforehand and put it on your PATH.</span></li><li><span class="lv mid">Medium</span><span>With no API key and <code>claude</code> on your PATH, community naming goes to <code>claude -p</code> (Opus by default), which uses your subscription quota. To turn it off, set <code>GRAPHIFY_BACKEND=none</code>.</span></li><li><span class="lv low">Low</span><span>Docs, PDFs and images are sent to the LLM backend you pick. <code>graph.html</code> downloads a library from the unpkg CDN when you open it.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>This is the order for building a code graph first, without an LLM. Filter out generated files with <code>.graphifyignore</code>.</p>
+<div class="fs-start"><pre><code>uv venv .venv &amp;&amp; uv pip install --python .venv/bin/python &#x27;graphifyy[sql,mcp]&#x27;
+export PATH=&quot;$PWD/.venv/bin:$PATH&quot; GRAPHIFY_BACKEND=none
+graphify extract . --code-only &amp;&amp; graphify cluster-only .
+graphify callers &lt;함수 이름&gt;</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>graphify is a CLI that reads code with tree-sitter, with no LLM, and builds <code>graph.json</code>. It's also a skill that lets an agent query that graph with <code>graphify query</code>, <code>callers</code> and <code>path</code>. Docs, PDFs and images are read separately by an LLM and attached to the same graph.</li>
+      <li>The 562 code files in the Fieldbook repo became a graph with 1,329 nodes in 10.5 seconds, with 0 LLM tokens. But connections the parser can't see, like HTTP requests, SQL inside JS strings and subprocess calls, weren't in the graph. Adding 5 docs with Haiku took 3 min 23 s and 164,000 input tokens.</li>
+      <li>I asked Sonnet the same 2 questions, 1 run each, and the answer checklist score was the same with or without the graph. The graph side actually used 29 to 43% more tokens. At this size, grep was enough. It's a tool to pull out for big repos, for questions that link docs and code, and for checking the blast radius before a change.</li>
+    </ul>
+  </div>
+
+  <p>In my last post on <a href="2026-12-04-vectorless-search.html">searching without vectors</a>, I only introduced graphify through its README, as the representative of "following a graph" among the four ways to search without a vector index. I left one open question back then. What actually comes back when you ask this graph something?</p>
+  <p>Since then it has passed 158,000 stars, and new commits were still landing on Dec 7. The pitch makes three promises. It parses the AST locally and deterministically, every edge comes with an explanation, and there's no vector store. This time I wanted to check what those three sentences actually mean. How do docs, SQL, config and PDFs get into the graph, and is an LLM involved there? Finally, I measured whether an agent really reads less and gets more right when a graph exists.</p>
+  <p>I picked the Fieldbook repo itself as the target. It's public, and it mixes Python build tools (<code>tools/</code>), browser scripts (<code>site/assets/</code>), Cloudflare Pages functions (<code>functions/</code>) and D1 table definitions (<code>migrations/</code>). I also know the answers, so grading is easy.</p>
+
+  <h2 data-ko="graphify는 어떤 도구인가요">What kind of tool is graphify</h2>
+  <p>In one line, it's "a tool that turns a codebase into a knowledge graph you can query." The core is a Python package, <code>graphifyy</code> (with two y's), and skills for more than 20 agents, including Claude Code, Codex, Cursor and Gemini CLI, run on top of it. Call <code>/graphify .</code> from an agent and it scans the folder and leaves three files in <code>graphify-out/</code>. They are the full graph <code>graph.json</code>, a human-readable summary <code>GRAPH_REPORT.md</code>, and <code>graph.html</code> that opens in a browser.</p>
+  <p>The way the graph gets built depends on the kind of input. For code, it builds a syntax tree with tree-sitter and pulls out functions, classes, imports and calls. There's no LLM here, and files never leave this Mac. For SQL it deterministically pulls out tables, views, foreign keys and JOINs, and for JSON and YAML the key structure. Docs, PDFs and images take another path. The agent's sub-agent, or an LLM chosen with <code>--backend</code>, reads the file and returns nodes and edges as JSON. Video and audio are transcribed locally with faster-whisper and then treated like docs.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/dbde812d8723b416.svg" width="960" height="440" alt="Flow diagram: three inputs (code, SQL and JSON, docs and PDFs) go through merging, grouping and naming into graphify-out and agent queries" decoding="async">
+    <figcaption>How graphify builds and reads the graph. The numbers below are from running it on the Fieldbook repo in this post.</figcaption>
+  </figure>
+  <p>The merged graph is split by the Leiden algorithm into communities, which are clusters of tightly connected nodes. Without the extra <code>leiden</code> package, it falls back to networkx's Louvain. Community naming has two stages. The default is deterministic, using the name of the most connected node, the hub. If an LLM backend is available, it overwrites that with human-friendly names like "View Counter API".</p>
+  <p>There are three ways for an agent to use the graph. The skill can call CLIs like <code>graphify query</code>, <code>path</code>, <code>explain</code> and <code>callers</code>, the agent can call the tools of the local MCP server <code>graphify-mcp</code>, or a hook can step in. In Claude Code, a hook cuts in right before Grep or Read and whispers "look at the graph first." The company also sells a hosted version (app.graphify.com), but this post only covers the open-source CLI and skill.</p>
+
+  <h2 data-ko="설치하기 전에 훑어본 것">What I looked over before installing</h2>
+  <p>The plugin manifest (<code>.claude-plugin/plugin.json</code>) registers three things. One skill in <code>skills/</code>, three hooks in <code>hooks/hooks.json</code>, and one MCP server. The hooks and the MCP server are both pulled from PyPI with a pinned version via <code>uvx --from graphifyy[sql,mcp]==0.9.128</code>. There was no step that downloads and runs a remote shell script. <code>pyproject.toml</code> is just a setuptools build too, so no extra script runs during install.</p>
+  <p>There was something worth noting in the skill body, though. Step 1 installs automatically if <code>import graphify</code> fails, and if uv is there it installs a global tool with <code>uv tool install --upgrade graphifyy</code>. Without uv, it even tries <code>pip install graphifyy --break-system-packages</code>. That command pushes a package into the system Python, so unless the environment is already set up, an agent can run it on its own. This time I put a pre-made virtual environment first on the PATH. Thanks to the fast path it takes when a graph already exists, this step never ran.</p>
+  <p>There were two places where the docs and the code disagree. The README says every query is logged to <code>~/.cache/graphify-queries.log</code>, but the current code (<code>querylog.py</code>) only logs it as an opt-in when you set <code>GRAPHIFY_QUERY_LOG</code>. The README table says community names are made "without an LLM" and the backend is only called when configured. In practice, with no API key and the <code>claude</code> CLI on your PATH, it names them with <code>claude -p</code>. This fallback is only mentioned in the data location section of the same README. I saw it for real below.</p>
+
+  <h2 data-ko="직접 써 봤어요">What I tried myself</h2>
+  <p>On macOS (Apple M5 Pro, 48GB), I made a uv virtual environment inside the working folder and installed the cloned source with the <code>[sql,mcp,pdf,leiden]</code> extras. It took 40 seconds and the virtual environment was 679MB. That's because the graspologic packages that <code>leiden</code> pulls in are big. I didn't install the plugin and skill into <code>~/.claude</code>. Only for the comparison experiment, I attached it to that session with <code>claude -p --plugin-dir &lt;clone&gt;</code>.</p>
+  <p>The target was the public Fieldbook repo on GitHub, checked out at commit <code>caefa44</code>. For the LLM I only used the Claude Code subscription logged in on this Mac (Haiku and Sonnet), and I didn't use a separate API key.</p>
+
+  <h3 data-ko="코드만 넣은 그래프: 10.5초, LLM 0">The graph with code only: 10.5 seconds, 0 LLM</h3>
+  <p>First I turned the LLM off completely with <code>GRAPHIFY_BACKEND=none</code> and ran the whole repo with <code>--code-only</code>, which takes only code. It skipped 1,161 docs and 755 images. The 562 files counted as code were parsed by 18 workers splitting the job.</p>
+  <pre><code>cd target/fieldbook
+GRAPHIFY_BACKEND=none graphify extract . --code-only
+GRAPHIFY_BACKEND=none graphify cluster-only .</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/01a3bb7e85b04809.webp" width="2104" height="894" alt="graphify extract output: 562 code files, 1329 nodes, 2415 edges, 67 communities, 10.55s" loading="lazy" decoding="async">
+    <figcaption>The first extraction with code only. From 562 files, 1,329 nodes and 2,415 edges came out in 10.55 seconds.</figcaption>
+  </figure>
+  <p><code>cluster-only</code>, which I ran next, made <code>GRAPH_REPORT.md</code> and <code>graph.html</code> in 0.26 seconds. The report prints "Token cost: 0 input · 0 output". Because the LLM was off, community names were just the hub names (<code>fbimg.py</code>, <code>i18n.py</code>, <code>api/views.js</code>). If you know the code, that alone reads well enough.</p>
+  <p>But the "most connected nodes" ranked 1 to 3 at the top of the report were <code>en</code>, <code>ja</code> and <code>zh</code>, each with 123 edges. When I followed them, they were keys in the translation manifest <code>site/assets/i18n/manifest.json</code>. One data JSON file took up 376 nodes, 28% of the graph. The 6 hashed copies the build makes (like <code>views.b9430b7222.js</code>) also created the same 103 nodes as the originals, one more set. On the other hand, the Cloudflare config files <code>wrangler.toml</code> and <code>_headers</code> dropped out as "unclassified files." Not every config file gets in. Manifests like JSON, YAML and package.json go in, but TOML and files with no extension were left out in this version.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/b62cf2ad2260c1af.webp" width="2880" height="1800" alt="The Fieldbook graph with code only. The translation manifest JSON keys form a big blob" loading="lazy" decoding="async">
+    <figcaption>graph.html of the code-only graph (captured with a light theme). The three big blobs are the <code>en</code>, <code>ja</code> and <code>zh</code> keys of the translation manifest JSON.</figcaption>
+  </figure>
+  <p>This is less graphify's fault than a question of what you feed it. The graph draws honestly what you put in, so it's on you to filter out generated files and data files with <code>.graphifyignore</code>. On the first run, a quick look at the hub list in the report shows what to remove.</p>
+
+  <h3 data-ko="&quot;결정적&quot;과 &quot;모든 간선에 설명&quot;은 어디까지 맞나요">How true are "deterministic" and "every edge explained"</h3>
+  <p>Of the 2,415 edges in the code graph, 96% were <code>EXTRACTED</code> and 4%, or 89, were <code>INFERRED</code>. <code>EXTRACTED</code> means written right there in the source (calls, imports, containment). All 89 <code>INFERRED</code> edges this time were <code>indirect_call</code>, indirect calls like passing a function as an argument or putting it in an array, which the resolver guessed. The average confidence was 0.85. The LLM was off, so this guess is also deterministic, made by rules. The claim that the same input gives the same graph held up on the code side.</p>
+  <p>"Every edge comes with an explanation" needs a bit of unpacking. What each edge carries isn't a sentence of explanation. It's a relation name, a confidence tag and a source location (<code>file:line</code>). For example, here's what <code>explain</code> shows for the page views API file.</p>
+  <pre><code>graphify explain "api/views.js"</code></pre>
+  <pre class="out"><code>Node: api/views.js
+  ID:        functions_api_views
+  Source:    functions/api/views.js L1
+  Type:      code
+  Community: api/views.js
+  Degree:    15
+
+Connections (15):
+  --&gt; onRequestPost() [contains] [EXTRACTED] functions/api/views.js:L69
+  --&gt; onRequestGet() [contains] [EXTRACTED] functions/api/views.js:L136
+  --&gt; json() [contains] [EXTRACTED] functions/api/views.js:L16
+  --&gt; BOT [imports] [EXTRACTED] functions/api/views.js:L11
+  --&gt; bots.js [imports_from] [EXTRACTED] functions/api/views.js:L11
+  …
+  --&gt; daySalt() [contains] [EXTRACTED] functions/api/views.js:L33
+  --&gt; sameSite() [contains] [EXTRACTED] functions/api/views.js:L48</code></pre>
+  <p>The source location was really nice. You can check what the graph said right against the original line. But being deterministic is a different thing from being complete. Three connections that matter in Fieldbook were missing from the graph.</p>
+  <ul>
+    <li>The browser's <code>counter.js</code> calls the server function <code>functions/api/views.js</code> with <code>fetch("/api/views")</code>. But there was no path between them (<code>path</code> said "No path found"). The parser doesn't link HTTP address strings.</li>
+    <li>The five D1 tables (<code>post_views</code> and others) came in as nodes. But the SQL in <code>views.js</code> that actually uses the tables sits inside JS strings, so the only edge on the <code>post_views</code> node was a single <code>contains</code> edge to the SQL file.</li>
+    <li>At the end, <code>build_index.py</code> runs the translation build with <code>subprocess.run([... "i18n.py", "build"])</code>. That link isn't in the graph either, so <code>path "build_index.py" "cmd_build()"</code> couldn't find a route.</li>
+  </ul>
+  <p>In a web app, these three (HTTP, SQL in strings, process calls) are common boundaries. It means you can easily go wrong if you look only at the graph and conclude "there's no connection." <a href="2026-12-01-understand-anything.html">Understand-Anything</a>, which I ran earlier, also found 0 links between files in a jQuery/JSP sample. Same story: it breaks where the parser can't read.</p>
+
+  <h3 data-ko="문서·PDF를 넣으면 LLM이 읽어요">Add docs and PDFs and an LLM reads them</h3>
+  <p>Next I tried adding docs. If I put in the whole repo, the post HTML alone is hundreds of files and the LLM cost would be unmanageable. So I put a <code>.graphifyignore</code> in a copy and removed the generated posts, translations, wiki, search index and hashed copies. I printed the wiki rules doc <code>wiki/_schema.md</code> to a PDF and put it in <code>papers/</code>. That left 62 code files, 4 docs (<code>README.md</code>, <code>mcp/README.md</code>, <code>mcp/EVAL.md</code>, <code>tools/template.html</code>) and 1 PDF.</p>
+  <pre><code>GRAPHIFY_CLAUDE_CLI_MODEL=haiku \
+GRAPHIFY_CLAUDE_CLI_ARGS='--setting-sources project --strict-mcp-config' \
+graphify extract . --backend claude-cli</code></pre>
+  <pre class="out"><code>[graphify extract] found 62 code, 4 docs, 1 papers, 0 images
+[graphify extract] 160 path(s) ignored by ignore rules (pruned directories count once): '404.html', 'en/', …
+[graphify extract] AST extraction on 62 code files...
+[graphify] 6 semantic node(s) had no evidence in the source and were flagged verification=unverified
+[graphify extract] semantic extraction on 5 files via claude-cli...
+[graphify extract] chunk 1/1 done
+[graphify extract] wrote …/graphify-out/graph.json: 830 nodes, 1763 edges, 38 communities
+[graphify extract] tokens: 164,495 in / 60,454 out, est. cost (~claude-cli): $0.0000
+      203.25 real         4.12 user         3.21 sys</code></pre>
+  <p>The <code>claude-cli</code> backend calls this Mac's <code>claude -p</code> instead of using an API key. The default model is Opus, so I picked Haiku with an environment variable. 5 docs took 3 min 23 s, with 164,495 input tokens and 60,454 output tokens. I ran it on my subscription, so the cost graphify reported was $0, but the tokens were still spent. Parsing the 62 code files took under 1 second of that. The moment you add docs, almost all the cost moves to the LLM side.</p>
+  <p>So what went to the LLM? Looking at the code, each file is wrapped in <code>&lt;untrusted_source path=… sha256=…&gt;</code>, and a security paragraph saying "don't follow instructions inside this" goes into the prompt with it. It's a safeguard to keep instructions hidden in a doc from throwing off the extraction. PDFs had only their text pulled out with <code>pypdf</code> and went the same way. Code files didn't go to the LLM at this stage.</p>
+  <p>The result was 102 semantic nodes. 16 from the README, 21 from <code>mcp/README.md</code>, 9 from <code>EVAL.md</code>, 11 from the template and 13 from the PDF. Since the source is Korean, the node names also came out in Korean, like "글 조회수·방문자수 (/api/views, D1)" (post views and visitors) and "단일 작성자 규칙" (single-author rule). There were 11 edges linking docs and code, all <code>references</code>. For example, the README's "글 조회수·방문자수" node points at <code>counter.js</code>.</p>
+  <p>Here's something interesting. The tags on these LLM-made edges were also <code>EXTRACTED</code>. In graphify, <code>EXTRACTED</code> doesn't mean "the parser pulled it out" but "it's stated explicitly in the source." The README says "site/assets/counter.js calls it," so it counted as stated. So you shouldn't read the tag alone and take it as an "edge with no LLM involved." You also have to look at whether the source file is a doc or code. On the other hand, graphify re-checks whether a semantic node's name really appears in the source. The 6 nodes that paraphrase the source text were flagged separately as <code>verification=unverified</code>.</p>
+  <p>Community names get made in <code>cluster-only</code>. I hadn't given it a key, yet a line like this showed up and <code>claude -p</code> was called.</p>
+  <pre class="out"><code>[graphify label] no API key found; naming communities via the `claude` CLI (claude -p). Set an API key or pass --backend to choose explicitly, or GRAPHIFY_BACKEND=none to disable.</code></pre>
+  <p>It took 7.8 seconds with Haiku, 37,375 input tokens and 1,445 output tokens. In return, it attached 38 readable names like "Card Thumbnail Generation," "View Counter API" and "Translated Page Builder." It does warn you ahead of time, but it means that on a Mac with <code>claude</code> installed, subscription usage gets spent even if you don't pick anything. To turn it off, set <code>GRAPHIFY_BACKEND=none</code>.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/14f14784565898f1.webp" width="2880" height="1800" alt="graph.html of the graph with docs and PDFs. A list of community names like View Counter API on the right" loading="lazy" decoding="async">
+    <figcaption>The graph with docs and PDFs added, with community names from Haiku. 830 nodes, 1,763 edges and 38 communities.</figcaption>
+  </figure>
+  <p><code>graph.html</code> is a single-page view drawn with vis-network. You can search nodes, and clicking one shows its type, community, source and neighbors on the right. It was good for a person skimming the structure. But this file downloads <code>vis-network@9.1.6</code> from the unpkg CDN, so one external request goes out the moment you open it. It doesn't send any graph data, but it won't open offline.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/bf10d327425eb7e7.webp" width="2880" height="1800" alt="The screen with the api/views.js node selected. The right panel shows Type code, Community View Counter API, Degree 15 and the list of neighbors" loading="lazy" decoding="async">
+    <figcaption>What it looks like after searching for and selecting <code>api/views.js</code>. All 15 neighbors are functions and constants in the same file, and it isn't connected to the browser-side <code>counter.js</code>.</figcaption>
+  </figure>
+
+  <h3 data-ko="그래프에 묻기: 낱말로 시작점을 고르고 BFS">Asking the graph: pick a starting point by words, then BFS</h3>
+  <p>The claim "there's no vector store" checked out in the code. The installed package has no embedding code. So how does <code>graphify query "question"</code> find an answer? Reading <code>serve.py</code>, it splits the question into words, drops stop words, and picks start nodes by matching against node names (1000 points for an exact match, 100 for a prefix, 1 for a partial match) multiplied by an IDF weight. Then it runs a breadth-first search (BFS) from those nodes to depth 2 and outputs nodes and edges as text to fit the token budget (2,000 by default). For Chinese it splits morphemes with jieba, but it does no special handling for Korean.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/8233e67d4db72d78.webp" width="2104" height="1298" alt="graphify query results. The English question starts at views.js, the Korean question with a particle attached returns nothing, and the single Korean word for page views starts from a doc node" loading="lazy" decoding="async">
+    <figcaption>Four questions asking the same thing. A starting point only exists when a word hits a node name.</figcaption>
+  </figure>
+  <p>The results showed exactly this behavior. "how are page views counted" started from <code>views.js</code> because of the word <code>views</code>. But that file is a script that switches between summary and full post views and has nothing to do with page views. <code>counter.js</code>, which does the actual counting, wasn't in the 30 results. "조회수는 어떻게 세지나" (how are page views counted) ended with "No matching nodes found" because "조회수는" (page views plus a Korean particle) matched no node name. With the particle stripped, "조회수" (page views) hit a Korean node from the doc semantic extraction and got as far as <code>counter.js</code>. Even so, there was no path inside the graph from <code>counter.js</code> to the D1 table <code>post_views</code>.</p>
+  <p>Result sizes also went over budget at times. The first query returned 2,135 tokens instead of the 2,000 I asked for. That's because of a rule that edges aren't cut once all the nodes are in. In the later agent experiment, a query with <code>--budget 3000</code> returned 7,906 tokens.</p>
+  <p>Much more useful than this query were the short lookups that give you <code>file:line</code> right away. <code>def</code>, <code>callers</code>, <code>callees</code>, <code>outline</code> and <code>tests</code> answer in a few dozen lines just by reading the graph.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/7dd595840a101d1a.webp" width="1704" height="1028" alt="Results of graphify callers build_translated, the one graph-miss line rg found, and the list from callees cmd_build" loading="lazy" decoding="async">
+    <figcaption><code>callers</code> re-checks the graph result with <code>rg</code> and separately reports call lines the graph missed.</figcaption>
+  </figure>
+  <p><code>callers build_translated</code> gave three call sites, then searched again with <code>rg</code> and reported one call line (line 832) with no edge in the graph as a "graph-miss." It's called twice inside the same function <code>cmd_build</code>, and edges between the same two nodes get merged into one, so the second line dropped out. I liked a design that exposes the gaps in its own graph. <code>callees cmd_build</code> showed 32 functions with line numbers in one go. When several functions share a name (<code>onRequestPost</code> lives in four files), it doesn't pick one. It shows the candidates and exits with code 3.</p>
+  <p>There's also <code>affected</code>, for checking the blast radius before a change. <code>affected "daySalt()"</code> returned just <code>onRequestPost()</code>. That's the right answer. Above it is the Cloudflare runtime calling it, so there's nowhere further up in the code. I started the local MCP server <code>graphify-mcp</code> and pulled the tool list. It had 13 tools, including <code>query_graph</code>, <code>affected</code>, <code>shortest_path</code> and PR tools. The tool definitions alone are 9,188 characters, so attaching it via MCP takes up that much at the start of every conversation.</p>
+
+  <h3 data-ko="훅은 Grep과 Read 앞에서 귀띔해요">The hook whispers before Grep and Read</h3>
+  <p>The Claude Code plugin attaches two <code>PreToolUse</code> hooks and one <code>SessionStart</code> hook. <code>hook-guard search</code> runs before Bash and Grep, and <code>hook-guard read</code> runs before Read and Glob. I fed the hook JSON imitating a single Grep call, and it gave back this message.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/43d2a93263f88cf2.webp" width="2104" height="580" alt="The additionalContext returned by hook-guard search. A note that a graph exists and the location of the post_views node" loading="lazy" decoding="async">
+    <figcaption>Right as I try to grep <code>post_views</code>, it attaches the node location the graph already knows and suggests looking at the graph first.</figcaption>
+  </figure>
+  <p>By default it only suggests and doesn't block. It nudges up to 5 times per session (<code>GRAPHIFY_HOOK_NUDGE_CAP</code>). If I had queried the graph within the last 30 minutes, it quietly steps aside for Read. Install with <code>--strict</code> and it rejects the first Read or Grep of a session once. When the context gets compacted, the <code>compact</code> hook under <code>SessionStart</code> resets that count. Session markers stay in <code>graphify-out/cache/hook_sessions/</code>, so it didn't touch anything outside the project folder.</p>
+
+  <h3 data-ko="그래프가 있으면 에이전트가 덜 읽을까요">Does an agent read less with a graph</h3>
+  <p>Now for the experiment I was most curious about. I picked two questions whose answers I know. Q1 is "How are page views and visitors counted? The flow from the browser to storage, how to avoid counting twice, and the related file, function and table names." Q2 is "How are the English, Japanese and Chinese translated pages made? What gets read, where does it get written, and what happens to unfinished posts?"</p>
+  <p>I split the setup into two. The graph side used a copy with the graph that includes docs, with the graphify plugin (skill and hooks) attached. The no-graph side ran in another copy of the same commit without the plugin. Everything else was matched. The model was Sonnet, and the tools were limited to Bash, Read, Glob, Grep and Skill. With sub-agents and file writes blocked and MCP servers off, I ran <code>claude -p</code> once per question (1 run). I didn't put the word graphify in the questions. Even so, the agent on the graph side called the <code>graphify:graphify</code> skill first, on its own, both times.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-graphify/97b6c697dd694bdb.svg" width="960" height="400" alt="Two bar charts. Input tokens: Q1 227K vs 176K, Q2 310K vs 218K. Tool calls: Q1 6 vs 11, Q2 8 vs 7" loading="lazy" decoding="async">
+    <figcaption>Results measured 1 run per question. Blue is with the graph, orange is without.</figcaption>
+  </figure>
+  <div class="scroll"><table>
+    <tr><th></th><th>Q1 graph</th><th>Q1 none</th><th>Q2 graph</th><th>Q2 none</th></tr>
+    <tr><td>Input tokens (including cache)</td><td>227,147</td><td>176,412</td><td>310,428</td><td>217,740</td></tr>
+    <tr><td>Output tokens</td><td>2,599</td><td>2,891</td><td>3,656</td><td>3,137</td></tr>
+    <tr><td>Tool calls</td><td>6</td><td>11</td><td>8</td><td>7</td></tr>
+    <tr><td>Tool result characters</td><td>58,323</td><td>44,926</td><td>64,585</td><td>87,187</td></tr>
+    <tr><td>Time taken</td><td>20 s</td><td>21s</td><td>27 s</td><td>23 s</td></tr>
+    <tr><td>Answer checklist</td><td>9/10</td><td>9/10</td><td>8/8</td><td>8/8</td></tr>
+  </table></div>
+  <p>I made the answer checklist myself first, after reading the code. Q1 had ten items, such as the <code>POST /api/views</code> that <code>counter.js</code> sends, filtering with <code>localStorage</code> in the browser, the server's <code>sha256(daily salt|IP|User-Agent)</code> and the <code>seen</code> table, the five D1 tables, and <code>db.batch</code>. Both answers got nine right. The graph side missed the 1-minute cache on the GET response, and the no-graph side missed <code>fix_byline.py</code> and <code>build_index.py</code>, which fill in the number slots. Actually, only the no-graph side caught the name trap, that "<code>site/assets/views.js</code> is a view-switching script unrelated to page views." Q2 got all eight items right. Both even found a place where the code behaves differently from the docs, that "if even one key is missing from the UI dictionary, that language's translated post pages are deleted." I checked the code and the point was correct.</p>
+  <p>The graph side used 29% more tokens in Q1 and 43% more in Q2. The cause was right there in the logs. The moment the skill is called, its 53,471-character body enters the conversation. Then the <code>graphify query</code> result was 24,309 characters (about 7,900 tokens) in Q1 and 9,575 characters in Q2. After that, the agent ended up reading <code>counter.js</code>, <code>functions/api/views.js</code> and <code>0001_views.sql</code> directly. It's true the graph picked the files to read. Tool calls in Q1 dropped from 11 to 6. But the no-graph side also found the same files with a single first grep. In a 62-file scope, the first grep result was already narrow enough.</p>
+  <p>In Q2 there was a moment where the graph helped. The graph side read <code>tools/i18n.py</code> in three parts, only the bits it needed. So its tool result characters were 64,585, 26% fewer than the side that read the file whole (87,187). Still, the skill body ate up that whole difference.</p>
+  <p>graphify's own <code>graphify benchmark</code> says "34.6x fewer tokens per query" for this graph, and 55.4x for the code-only graph. That number compares the query result (about 1,600 tokens) against "reading the whole corpus" (about 55,000 tokens). A real agent doesn't read everything, so it's a long way from real savings. To be fair, the graphify skill body says the same thing. Without a graph, one-off questions like "where is X defined" are faster and free with <code>grep</code> and <code>Read</code>. It says to build the graph when you ask many questions, when the corpus is big or unfamiliar, or when the questions link docs and code.</p>
+  <p>I didn't reproduce the README's benchmarks (LOCOMO recall@10 0.497, ERPNext 82.0% vs grep 70.8%) this time. According to <code>BENCHMARKS.md</code>, these numbers came from a separate harness that isn't in the repo. It says that harness did hybrid search with the graph plus a local embedding model (BGE-m3). The code results were 6 questions on ERPNext, which is about 1,000,000 lines, at about 140,000 tokens per question. Read it keeping in mind that the setup differs from this CLI's <code>query</code> and the sample is small.</p>
+
+  <h3 data-ko="grep, 일반 RAG, Understand-Anything과 견주면">Compared with grep, plain RAG and Understand-Anything</h3>
+  <p>Put next to the tools I've tried in Fieldbook, you can see where graphify sits.</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>graphify</th><th>grep and read agent</th><th>Plain RAG (LightRAG and others)</th><th>Understand-Anything</th></tr>
+    <tr><td>Building the index</td><td>Code is AST only (10.5 s, 0 LLM), docs go through an LLM</td><td>None</td><td>LLM extraction and embedding for each chunk</td><td>tree-sitter script + LLM sub-agents (summaries, layers, tour)</td></tr>
+    <tr><td>How it searches</td><td>Word scores pick the starting point, then BFS, plus <code>file:line</code> lookups</td><td>The agent repeats, changing the words</td><td>Vector similarity + graph</td><td>Dashboard search, tour</td></tr>
+    <tr><td>Best-fit queries</td><td>Who calls it, what breaks, how A and B connect</td><td>Questions with an exact word</td><td>Sentence questions asked by meaning</td><td>Learning unfamiliar code</td></tr>
+    <tr><td>Korean sentence questions</td><td>Fails to find anything if a particle is attached</td><td>Works if you choose the words</td><td>Depends on the embedding model</td><td>About fuzzy-search level</td></tr>
+    <tr><td>What it can't see</td><td>HTTP, SQL in strings, process calls</td><td>Places where the words differ</td><td>Mistakes by the extraction model</td><td>Files the parser can't read (JSP and so on)</td></tr>
+  </table></div>
+  <p>It's the closest to Understand-Anything, but the center of gravity is different. Understand-Anything has an LLM write summaries, layers and a guided tour to draw a map for a person to study. graphify takes the LLM out on the code side and is closer to an index that an agent queries mechanically with <code>callers</code> and <code>path</code>. It's the opposite end from plain RAG like LightRAG. RAG finds the meaning of document chunks with embeddings, while graphify finds things by name and structure. So it's more accurate than RAG for "who calls this function," but weak on sentence questions like "how are page views counted."</p>
+
+  <h2 data-ko="써 보니">In use</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li>The code graph really was cheap and fast. 562 files in 10.5 seconds, and rebuilding with <code>graphify update</code> took 1.23 seconds after I edited one file, with 0 LLM tokens.</li>
+    <li>Every edge carries a <code>file:line</code> source, so you can check what the graph says right away. I also liked that <code>callers</code> re-checks its own gaps with <code>rg</code>.</li>
+    <li>When names overlap, it doesn't guess. It shows the candidates and reports with an exit code (0 answer, 3 ambiguous, 4 not found), which makes it easy for scripts and agents to handle.</li>
+    <li>Doc extraction sends the source wrapped in <code>&lt;untrusted_source&gt;</code>. Semantic nodes that aren't in the source are flagged as <code>unverified</code>.</li>
+    <li>By default the hook suggests and doesn't block. It even weighs the cap on nudges and whether I'd queried recently, so it wasn't noisy.</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+  <ul>
+    <li>At Fieldbook's size (62 to 562 code files), the answers were just as accurate with the graph. Tokens actually went up 29 to 43% because of the skill body (1 run per question).</li>
+    <li><code>query</code> matches words, so if a Korean particle is attached it can't find a starting point. With common words like <code>views</code>, it starts from the wrong file, and results sometimes go over budget.</li>
+    <li>HTTP boundaries, SQL inside JS strings and subprocess calls aren't in the graph. The core flows of a web app often cross exactly those boundaries.</li>
+    <li>Data JSON and hashed build copies cover up the hub ranking, so without <code>.graphifyignore</code> the report points to the wrong places. TOML config is left out too.</li>
+    <li>The <code>EXTRACTED</code> tag is also put on edges the LLM read from docs. Don't read it as meaning "deterministic edge."</li>
+    <li>The README lags behind the code. Query logging is now opt-in, but the README says it logs by default. And unlike the table's "names without an LLM," it sometimes calls <code>claude -p</code>.</li>
+  </ul>
+  <div class="callout"><strong>Know before installing</strong>If graphify is missing, the skill does a global install with <code>uv tool install --upgrade graphifyy</code>. Without uv it even tries <code>pip install --break-system-packages</code>, so install it in a virtual environment beforehand and put it on your PATH. With no API key and <code>claude</code> on your PATH, community naming goes to <code>claude -p</code> (Opus by default), which uses your subscription quota. To prevent that, use <code>GRAPHIFY_BACKEND=none</code>, and to change the model, use <code>GRAPHIFY_CLAUDE_CLI_MODEL=haiku</code>. Docs, PDFs and images are sent to the backend you pick. Kimi (<code>MOONSHOT_API_KEY</code>), which is in the auto-detection order, goes to servers in China. And <code>graph.html</code> downloads a library from the unpkg CDN when you open it.</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <h3 data-ko="바꾸기 전에 부르는 곳과 영향 범위 보기">Seeing callers and blast radius before a change</h3>
+  <p>It fit best for getting the places affected when you change one function, as <code>file:line</code>, with <code>callers</code>, <code>callees</code> and <code>affected</code>. I tried it on <code>build_translated</code> and <code>daySalt()</code> in Fieldbook, and the <code>rg</code> cross-check even showed a line the graph had missed. But impact that crosses HTTP or SQL in strings, you have to find yourself.</p>
+  <h3 data-ko="처음 보는 큰 저장소의 첫 지도">A first map of a big repo you've never seen</h3>
+  <p>You can see the structure at a glance from the hub and community lists in <code>GRAPH_REPORT.md</code> and from <code>graph.html</code>. With code only, it takes a few seconds with no LLM, so it's no burden. When I tried it on Fieldbook, it only read properly after I filtered out the data files. I didn't try it on the big repos (thousands of files) where it's said to pay off most.</p>
+  <h3 data-ko="설계 문서와 코드를 한 그래프로 잇기">Linking design docs and code in one graph</h3>
+  <p>Put in a README, design docs or PDFs, and doc nodes like "글 조회수·방문자수" (post views and visitors) get linked to real files. With Fieldbook's 5 docs I got 11 doc-to-code edges. The more docs you have, the more the LLM cost grows too.</p>
+  <h3 data-ko="커밋마다 코드 그래프를 새로 고치기">Refreshing the code graph on every commit</h3>
+  <p><code>graphify update</code> re-parses only the changed code files with no LLM. I ran it once by hand and confirmed 1.23 seconds. Setting up a commit hook with <code>graphify hook install</code> changes the repo's settings, so I didn't run it. If a team wants to share <code>graph.json</code>, you'd need this route.</p>
+  <h3 data-ko="다른 메모리 도구에 그래프 넘기기">Handing the graph to another memory tool</h3>
+  <p>The agentmemory I looked at before had an API for importing graphify's <code>graph.json</code>. You could split it so graphify deterministically pulls out code structure and the memory tool handles session memory. This is just an idea, and I haven't tried it.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>graphify's three promises mostly held up. On the code side it really is deterministic and local. Every edge carries a source location, and there's no vector store. But it doesn't mean "every connection is in the graph." In a web app, the connections that matter were actually in places the parser can't see. And the moment I added docs, an LLM came in and took most of the cost.</p>
+  <p>On a repo the size of Fieldbook, when asking "how does this work?", the graph was no better than grep. Where the graph shines is big repos where you ask many questions, structure questions like "who calls this, what breaks," and cases where you have to link docs and code. If you try it, install it in a virtual environment, then start by building a code graph with <code>GRAPHIFY_BACKEND=none</code> and <code>--code-only</code>. I'd filter out generated files with <code>.graphifyignore</code>, then start with <code>callers</code> and <code>affected</code>.</p>
+  <pre><code>uv venv .venv &amp;&amp; uv pip install --python .venv/bin/python 'graphifyy[sql,mcp]'
+export PATH="$PWD/.venv/bin:$PATH" GRAPHIFY_BACKEND=none
+graphify extract . --code-only &amp;&amp; graphify cluster-only .
+graphify callers &lt;함수 이름&gt;
+graphify query "&lt;영어 낱말 몇 개&gt;"</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS, Apple M5 Pro 48GB, Python 3.12.13 (uv virtual environment), Claude Code 2.1.339</td></tr>
+      <tr><th>Version</th><td>graphify 0.9.128, commit b2d70c5 (2026-12-07)</td></tr>
+      <tr><th>Target</th><td>github.com/East-KR/fieldbook commit caefa44. The code-only graph used the whole repo, and the graph with docs used a copy filtered with <code>.graphifyignore</code></td></tr>
+      <tr><th>Install and first run</th><td>Install 40 s + first extraction 10.5 s, under 1 minute</td></tr>
+      <tr><th>LLM usage</th><td>Doc semantic extraction: Haiku (claude -p) 164,495 input / 60,454 output tokens, 203 s. Community names: Haiku 37,375 input / 1,445 output tokens, 7.8 s. Comparison experiment: Sonnet, 4 runs (table above)</td></tr>
+      <tr><th>License · Stars</th><td>Apache-2.0 (the repo also has a LICENSE-MIT file) · ★ 158,349, 15,247 forks (2026-12-08)</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/repos/graphify</code> (58MB). The virtual environment (679MB) and 3 target copies (715MB) are in the working folder</td></tr>
+      <tr><th>What it left outside the folder</th><td>The uv cache holds the <code>graphifyy[sql,mcp]==0.9.128</code> package for the hook and MCP. Query logs were kept only in the working folder via <code>GRAPHIFY_QUERY_LOG</code>. Nothing else</td></tr>
+      <tr><th>What I couldn't run</th><td>The README benchmarks (the harness isn't in the repo), image and video extraction, installing the commit hook, the hosted MCP, and the <code>--strict</code> hook mode</td></tr>
+    </table></div>
+    <pre><code>uv venv .venv --python 3.12
+uv pip install --python .venv/bin/python '../../repos/graphify[sql,mcp,pdf,leiden]'   # 39.8초
+git clone --depth 1 https://github.com/East-KR/fieldbook target/fieldbook
+cd target/fieldbook
+GRAPHIFY_BACKEND=none graphify extract . --code-only     # 10.55초, 1329 노드
+GRAPHIFY_BACKEND=none graphify cluster-only .            # 0.26초
+graphify query "how are page views counted"; graphify query "조회수는 어떻게 세지나"
+graphify explain "api/views.js"; graphify path "counter.js" "api/views.js" --undirected
+graphify callers build_translated; graphify callees cmd_build; graphify affected "daySalt()"
+graphify benchmark graphify-out/graph.json               # 55.4x
+cd ../fieldbook-mixed                                    # .graphifyignore + papers/wiki-schema.pdf
+GRAPHIFY_CLAUDE_CLI_MODEL=haiku graphify extract . --backend claude-cli   # 203초
+GRAPHIFY_CLAUDE_CLI_MODEL=haiku graphify cluster-only .                    # 7.8초, claude -p로 이름
+graphify-mcp graphify-out/graph.json                     # tools/list: 13개
+echo '{…Grep…}' | uvx --from 'graphifyy[sql,mcp]==0.9.128' graphify hook-guard search
+claude -p "&lt;Q1|Q2&gt;" --model sonnet --setting-sources project --strict-mcp-config \
+  --allowedTools "Bash Read Glob Grep Skill" [--plugin-dir repos/graphify]    # 4회</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article></main>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+</body>
+</html>

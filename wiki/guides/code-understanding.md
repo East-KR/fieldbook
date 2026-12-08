@@ -3,8 +3,8 @@ name: code-understanding
 description: 낯선 코드베이스를 이해·문서화하거나 구조도·다이어그램을 만들 때 IDE·검색·텍스트 다이어그램을 기본으로 두고 어떤 지도·그림 도구를 얹을지 고를 때 읽는다. 같은 7파일 레거시 샘플에서 Understand-Anything과 Floorplan을 견준 결과와 같은 시퀀스를 Mermaid와 diagram-design으로 그린 비교가 근거다.
 metadata:
   type: guide
-  last_verified: 2026-12-04
-  sources: [2026-12-01-understand-anything, 2026-12-01-floorplan, 2026-12-01-archify, 2026-12-01-diagram-design, 2026-12-01-rea, 2026-12-01-thinkrail, 2026-12-01-legacy-modernization-agents, 2026-12-04-claude-plugins-official, 2026-12-04-superpowers, 2026-12-04-mattpocock-skills, 2026-12-04-addyosmani-agent-skills, 2026-12-04-gstack, 2026-12-01-chrome-devtools-mcp, 2026-12-01-qmd, 2026-12-01-agentmemory, 2026-12-01-craft-anything, 2026-12-01-modern-web-guidance-src, 2026-12-01-open-design, 2026-12-04-taste-skill, 2026-12-02-orca-herdr, 2026-12-01-ecc, 2026-12-04-storybook]
+  last_verified: 2026-12-08
+  sources: [2026-12-01-understand-anything, 2026-12-01-floorplan, 2026-12-01-archify, 2026-12-01-diagram-design, 2026-12-01-rea, 2026-12-01-thinkrail, 2026-12-01-legacy-modernization-agents, 2026-12-04-claude-plugins-official, 2026-12-04-superpowers, 2026-12-04-mattpocock-skills, 2026-12-04-addyosmani-agent-skills, 2026-12-04-gstack, 2026-12-01-chrome-devtools-mcp, 2026-12-01-qmd, 2026-12-01-agentmemory, 2026-12-01-craft-anything, 2026-12-01-modern-web-guidance-src, 2026-12-01-open-design, 2026-12-04-taste-skill, 2026-12-02-orca-herdr, 2026-12-01-ecc, 2026-12-04-storybook, 2026-12-08-graphify]
 ---
 
 ## Current picture
@@ -40,6 +40,7 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - 설계 문서·발표·온보딩용으로 브랜드를 입힌 정적 그림 → [[diagram-design]]: 세 장 모두 첫 초안부터 두 검사기 0건, 토큰 표 하나로 브랜드가 바뀌었다. 검사 0건인 그림의 글자 잘림은 PNG로 렌더링해 볼 때만 나왔다(Playwright 필요). install_risk medium, 근거 one-run(1회). [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
 - 자주 고치는 문서 그림 → [[mermaid]]: 같은 시퀀스(생명선 4, 메시지 12, loop 1)가 19줄 617바이트로 diagram-design HTML의 약 4%였고 기본 테마로 다 담았다. 강조·범례는 직접 지정해야 한다. Mermaid 자체를 평가한 글은 없어 근거가 얕다(1회 렌더링, install_risk low). [source: 2026-12-01-diagram-design | as-of: 2026-12-01] [source: 2026-12-01-archify | as-of: 2026-12-01]
 - 소스를 잃은 as-is 웹 번들에서 라우트·API를 뽑을 때만 → [[rea]]: 라우트 7개를 복원했지만 vendor를 나누지 않은 단일 번들에서는 API 주소가 0건이었다. 320KB 번들에 32~44초·Evidence 45MB, MCP 도구 정의 82,922토큰, install_risk medium, 근거 one-run(1회). 소스가 있으면 위 도구 쪽이다. [source: 2026-12-01-rea | as-of: 2026-12-01]
+- 함수를 바꾸기 전에 부르는 곳·영향 범위를 `파일:줄`로 받거나, 큰 저장소의 코드 구조를 LLM 없이 몇 초 만에 훑을 때 → [[graphify]]: Fieldbook 562파일 10.55초·토큰 0, `callers`가 `rg` 교차 확인으로 그래프가 놓친 호출 줄까지 알렸다. 문서·PDF를 넣으면 LLM이 읽는다(문서 5개 Haiku 203초·입력 164,495토큰). 파일 수십 개 규모의 문장 질문에서는 grep과 정확도가 같고 입력 토큰은 29~43% 많았다. HTTP·문자열 SQL·프로세스 호출은 그래프에 없다. install_risk medium, 근거 one-run(1회). [source: 2026-12-08-graphify | as-of: 2026-12-08]
 - 문서로만 본 것: [[thinkrail]] `importing-a-codebase`는 `AGENTS.md`·README·매니페스트·코드 순으로 첫 스펙 그래프를 만든다(실행 안 함, install_risk high, 한국어 스펙 검색 어간 처리 없음). COBOL이면 [[legacy-modernization-agents]]가 파서로 `file:line` 근거가 달린 의존성 간선을 만드는 반대 예다(코드로만 확인). [source: 2026-12-01-thinkrail | as-of: 2026-12-01] [source: 2026-12-01-legacy-modernization-agents | as-of: 2026-12-01]
 
 ### 이 목표와 무관한 것 (답에 늘어놓지 말 것)
@@ -61,6 +62,7 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - Floorplan 지도 서버는 시작할 때 `claude`·`codex` `--version`을 돌리고 Ask는 그 CLI가 사용자 계정으로 코드를 읽는다, [[cautions-low]] 247번(`FLOORPLAN_NO_PROMPTS=1`, `open.mjs --no-open`). [source: 2026-12-01-floorplan | as-of: 2026-12-01]
 - archify는 설치하면 explainer 기본값 `proactive`로 복잡한 답에 묻지 않고 HTML 페이지를 만든다, [[cautions-medium]] 53번. archify·diagram-design의 README 설치 경로인 skills CLI는 기본으로 사용 기록을 보낸다, 102번(`DISABLE_TELEMETRY=1`, 프로젝트 범위 설치). [source: 2026-12-01-archify | as-of: 2026-12-01] [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
 - rea `npx rea-agents setup`은 사용자 전체 설정(`~/.claude.json` 등)에 등록하고([[cautions-medium]] 110번), 분석 결과를 7일간 홈 캐시에 남기며 `--fetch-source-maps`면 원본 소스까지 든다(84번). `claude mcp add --scope local`, `--no-retain`을 쓴다. [source: 2026-12-01-rea | as-of: 2026-12-01]
+- graphify: 스킬은 graphify가 없으면 `uv tool install`로 전역 설치를 하고 uv가 없으면 `pip install --break-system-packages`를 시도한다([[cautions-medium-2]] 249번). API 키 없이 `claude`가 PATH에 있으면 공동체 이름 짓기가 묻지 않고 `claude -p`(기본 Opus)로 넘어간다(250번). 가상 환경에 깔고 `GRAPHIFY_BACKEND=none`으로 코드 그래프부터 만든다. 그래프에 경로가 없다고 연결이 없는 것은 아니다(HTTP·문자열 SQL·`subprocess`). [source: 2026-12-08-graphify | as-of: 2026-12-08]
 - 검사 통과를 보기 좋음으로 믿지 않는다. archify는 네 관문을 통과한 시퀀스의 구간 이름 걸침을, diagram-design은 검사 0건 그림의 글자 잘림을 눈으로 찾았다. [source: 2026-12-01-archify | as-of: 2026-12-01] [source: 2026-12-01-diagram-design | as-of: 2026-12-01]
 - 에이전트에 언어 서버를 붙이는 claude-plugins-official `typescript-lsp`는 README의 전역 설치가 TypeScript 7을 깔아 서버가 뜨지 않았고 플러그인은 조용히 진단을 주지 않았다, [[cautions-low-2]] 360번(`typescript@6`). [source: 2026-12-04-claude-plugins-official | as-of: 2026-12-04]
 
