@@ -49,6 +49,7 @@
   fab.setAttribute("aria-controls", "fb-find");
   fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg><span></span>';
   fab.querySelector("span").textContent = T("finder.fab");
+  fab.setAttribute("aria-label", T("finder.fab")); // 좁은 화면에서는 글자를 숨기므로 이름을 따로 단다(Lighthouse 에이전트용 접근성 트리, 2026-12-08)
   const panel = el("section", "fb-find");
   panel.id = "fb-find";
   panel.hidden = true;
