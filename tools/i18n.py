@@ -21,6 +21,7 @@
   한국어 글이 조금 바뀌면 바뀐 조각만 해시가 달라져 다시 번역할 거리로 나온다.
 - 번역 페이지는 이 도구가 한국어 HTML + 번역으로 만든다: /<lang>/site/<같은 파일 이름>. 그림·스크립트·스타일은
   /site/의 것을 같이 쓴다(복사하지 않음). 모든 조각이 번역된 글만 만든다(반쯤 한국어인 페이지는 만들지 않는다).
+  한국어 글이 바뀌어 조각이 빠지면 예전에 만든 번역 페이지를 그대로 둔다(status에 "낡은 페이지"로 나온다).
 - 번역하지 않는 것: wiki/, llms.txt, /mcp, 그림 속 글자, <pre> 코드 블록과 인라인 코드(안의 한국어 자리 이름만 번역), 명령, 링크 주소.
 - 번역은 사람이나 번역 에이전트가 jobs 파일을 읽고 결과 JSON을 merge로 넣는다. 이 도구는 번역 문장을 만들지 않는다.
   merge와 check가 자리표시·숫자·주소·인라인 코드·남은 한국어·언어·길이·용어집(i18n/glossary.json)을 검사한다.
@@ -749,22 +750,32 @@ def cmd_build(args):
             ctx["avail"][lang] = set()
             continue
         ctx["avail"][lang] = {"index"}
+    # 한국어 글이 바뀌어 조각이 빠졌는데 예전에 만든 번역 페이지가 있으면, 그 페이지를 그대로 둔다(낡은 번역).
+    # 공유된 번역 링크가 404로 가지 않게. 바뀐 조각을 다시 번역하면 다음 build가 새로 만든다.
+    ctx["stale"] = {l: {} for l in LANGS}
     for lang in LANGS:
         if not ctx["avail"][lang]:
             continue
         for key in keys:
             if (I18N / lang / f"{key}.json").exists():
                 _, missing, _ = build_translated(key, lang, {**ctx, "avail": {}})
-                if missing:
-                    status.setdefault(lang, []).append(f"{key}: 빠진 조각 {len(missing)}")
-                else:
+                if not missing:
                     ctx["avail"][lang].add(key)
+                elif (ROOT / lang / "site" / f"{key}.html").exists():
+                    ctx["avail"][lang].add(key)
+                    ctx["stale"][lang][key] = len(missing)
+                    status.setdefault(lang, []).append(f"{key}: 낡은 번역 페이지를 그대로 둠(바뀐 조각 {len(missing)}개를 다시 번역하면 새로 만듦)")
+                else:
+                    status.setdefault(lang, []).append(f"{key}: 빠진 조각 {len(missing)}(페이지를 만들지 않음)")
     # 2) 번역 페이지 쓰기(목록 제외), 옛 번역 페이지 지우기
     written, problems = [], []
     for lang in LANGS:
         d = ROOT / lang / "site"
         want = set()
         for key in sorted(ctx["avail"][lang] - {"index"}):
+            if key in ctx["stale"][lang]:
+                want.add(f"{key}.html")
+                continue
             out, missing, left = build_translated(key, lang, ctx)
             if left:
                 problems.append(f"{lang}/{key}: 스크립트에 사전에 없는 한국어 {left[:4]}")
@@ -871,7 +882,7 @@ def cmd_build(args):
     for lang in LANGS:
         print(f"{lang}: 번역된 페이지 {len(ctx['avail'][lang])}개 ({', '.join(sorted(ctx['avail'][lang]))})")
         for x in status.get(lang, []):
-            print(f"  · 덜 됨 {x}")
+            print(f"  · {x}")
     for k, v in ctx.get("hangul", {}).items():
         print(f"  · {k}: 보이는 글자에 한국어 {len(v)}곳(인용·고유명사인지 확인): {', '.join(dict.fromkeys(x.strip() for x in v))[:160]}")
     for x in problems:
@@ -962,12 +973,19 @@ def cmd_status(args):
     keys = ["connect"] + sorted(p.stem for p in SITE.glob("[0-9][0-9][0-9][0-9]-*.html"))
     for lang in LANGS:
         done, part = [], []
+        stale = []
         for key in keys:
             if (I18N / lang / f"{key}.json").exists():
                 _, missing, _ = build_translated(key, lang, ctx)
-                (part if missing else done).append(f"{key}" + (f"({len(missing)} 빠짐)" if missing else ""))
+                if not missing:
+                    done.append(key)
+                elif (ROOT / lang / "site" / f"{key}.html").exists():
+                    stale.append(f"{key}({len(missing)} 바뀜)")
+                else:
+                    part.append(f"{key}({len(missing)} 빠짐)")
         tl = read_json(I18N / "ui" / f"{lang}.json", {})
-        print(f"{lang}: 사전 {len([k for k in ko_ui() if k in tl])}/{len(ko_ui())}, 다 된 페이지 {len(done)}, 덜 된 페이지 {part}")
+        print(f"{lang}: 사전 {len([k for k in ko_ui() if k in tl])}/{len(ko_ui())}, 다 된 페이지 {len(done)}, "
+              f"낡은 페이지(예전 번역을 그대로 보여 줌) {stale}, 덜 된 페이지 {part}")
 
 
 def opt(args, name, default):
