@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-vectorless-search">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-04-vectorless-search">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-vectorless-search">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-vectorless-search">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-vectorless-search">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-vectorless-search">
+<meta name="description" content="コーディングエージェントとRAGが、ベクトルインデックスなしで何かを探す4つの方法を整理し、同じ文書526件でベクトル検索と並べて測った概念記事です。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="ベクトルなしで探す、grepはどこまでいけるか">
+<meta property="og:description" content="コーディングエージェントとRAGが、ベクトルインデックスなしで何かを探す4つの方法を整理し、同じ文書526件でベクトル検索と並べて測った概念記事です。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-vectorless-search">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-04-vectorless-search/t1-06f865ecf850df0f.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-vectorless-search#article","url":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-vectorless-search","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-vectorless-search","headline":"ベクトルなしで探す、grepはどこまでいけるか","description":"コーディングエージェントとRAGが、ベクトルインデックスなしで何かを探す4つの方法を整理し、同じ文書526件でベクトル検索と並べて測った概念記事です。","inLanguage":"ja","datePublished":"2026-12-04","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-04-vectorless-search/t1-06f865ecf850df0f.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, ローカル検索, RAG, エージェントメモリ, コード理解, Claude Code","about":{"@type":"SoftwareSourceCode","name":"codex","codeRepository":"https://github.com/openai/codex"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-04-vectorless-search#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/ja/site/"},{"@type":"ListItem","position":2,"name":"ベクトルなしで探す、grepはどこまでいけるか","item":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-vectorless-search"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>ベクトルなしで探す、grepはどこまでいけるか</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-04-vectorless-search.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-04-vectorless-search.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-04-vectorless-search.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-04-vectorless-search.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">ローカル検索</span><span class="tag">RAG</span><span class="tag">エージェントメモリ</span><span class="tag">コード理解</span><span class="tag">Claude Code</span></div>
+  <h1>ベクトルなしで探す、grepはどこまでいけるか</h1>
+  <p class="sub">コーディングエージェントとRAGが、ベクトルインデックスなしで何かを探す4つの方法を整理し、同じ文書526件でベクトル検索と並べて測った概念記事です。</p>
+  <div class="byline">
+    <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">anthropic.com/engineering</a>
+    <span>読了目安 14分</span>
+    <span class="fb-vc" data-fb-views="2026-12-04-vectorless-search"></span>
+    <span>ripgrep 16.0.0 · SQLite 3.53.1 FTS5 · bge-m3(Ollama 0.32.5) · Claude Code 2.1.335</span>
+    <a class="llm" href="/wiki/sources/2026-12-04-vectorless-search.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/vectorless-search.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>7分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>14分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">コーディングエージェントや RAG がベクトル索引なしで探す 4 つの方法を整理し、同じ 526 文書へ 12 問を 1 回ずつ投げてベクトル検索と並べて測ってみました。正確な名前はキーワード、言い換え質問はベクトルが勝ち、取りこぼした質問はエージェントがトークンを使って見つけ出しました。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">状況に合わせて選ぶ</span><p>文書が少なく頻繁に変わるなら <code>grep</code> で探すエージェント検索で十分です。文書が多く言い換え質問が多いなら、FTS の上に多言語埋め込みを足す価値があります。計測は 1 回、12 問です。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">意味を解く仕事をどこに置くか</p>
+<ol class="fs-flow stack"><li><b>エージェント検索</b><span>索引なしで <code>grep</code>・<code>glob</code>・<code>read</code> を繰り返します。意味は問い合わせ時に LLM が解きます。</span></li><li><b>BM25 · FTS</b><span>単語や文字片の索引です。モデルはなく意味は解きません。</span></li><li><b>目次ツリー</b><span>文書構造をツリーにして LLM がたどります。PageIndex の方式です。</span></li><li><b>グラフ</b><span>コードをパースしてノードとエッジにし、関係をたどります。</span></li><li><b>ベクトル・ハイブリッド</b><span>意味を索引作成時に埋め込みモデルで数値へ変えておきます。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">なぜエージェントはベクトル索引を作らないのか</p>
+<p>メモリツールの記事を何本か書くうちに同じ疑問がずっと引っかかっていました。埋め込みモデルのダウンロードから求めるツールがある一方、SQLite ファイル 1 つで済ませるツールもあります。ところが毎日使っている Claude Code や Codex は、リポジトリを探すとき索引なしで <code>grep</code> を回します。</p>
+<p>検索は「いつ仕事をするか」の問題です。ベクトル検索は文書を分割して埋め込み、保存する仕事を前倒しする側で、残りの 4 系統はその仕事を減らすか別の場所へ移します。</p>
+<p>この記事ではその 4 系統がそれぞれ何を事前に行い何を問い合わせ時に行うかを整理したあと、ベクトルがなお勝つ場所はどこか小さな計測で確かめます。順位表というより、どの型で何が崩れるかを見るためです。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2800/1424"><figcaption>5 つの方式がいつ仕事をするか図にしました。赤い箱は LLM を呼ぶ段階です。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">作り手はどう語っているか</p>
+<p>Anthropic は 2025 年 9 月の記事で、Claude Code は glob と grep でファイルをその都度取得し古い索引の問題を避けていると書いています。実行中の探索は事前計算を取り出すより遅いという代償も併記しています。Boris Cherny はポッドキャストで、ごく初期版はコードベースを索引化する RAG だったと語りました。コードが変わると索引がずれ、索引の置き場所がセキュリティ問題になるためエージェント検索へ落ち着いたという説明です。</p>
+<p>Codex の標準指示文にも、テキストやファイルを探すときはまず <code>rg</code> を使えという行があります。逆に Cursor はセマンティック検索を加えると精度が平均 12.5% 上がったと公表していますが、結論は grep と併用したときが最良というものでした。自社評価セットでの数値である点は差し引いて見る必要があります。</p>
+<div class="fs-compare"><div><b class="fs-name">索引を作らない側</b><ul><li>Claude Code：glob と grep でその都度探索</li><li>Codex：指示文がまず <code>rg</code> を使うよう指定</li><li>理由は古い索引と索引保管の問題</li><li>代償は遅延とトークン</li></ul></div><div><b class="fs-name">索引を足す側</b><ul><li>Cursor：セマンティック検索で平均 12.5% 向上</li><li>大きなコードベースほど効果が大きかったとのこと</li><li>それでも grep との併用が最良</li><li>自社評価セット基準</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">モデルなしで動く単語索引</p>
+<p>2 つ目の系統は昔ながらの全文検索です。文章を単語に分けてどの文書にあるか記録し、BM25 の式で順位付けします。SQLite に FTS5 という名前で入っているのでファイル 1 つで済み、モデルも要りません。Fieldbook で試した engram、deja-vu、qmd の <code>search</code> モードがこの系統です。qmd の記事ではキーワード検索が 0.2 秒、ハイブリッドが 3 秒前後でした。</p>
+<p>韓国語では単語をどう区切るかが問題になります。空白区切りだと「로그인」（ログイン）で「로그인이」（ログインが）を引けません。そこで 3 文字ずつ重ねて切る trigram が代替に使われます。今回は両方を測ったところ、質問文をそのまま入れたせいか trigram が 6 件で unicode61 の 7 件より 1 つ少ない結果でした。よくある語尾の断片までヒットして順位が濁ったと見られますが、ここは推測です。</p>
+<div class="fs-compare"><div><b class="fs-name">FTS5 unicode61</b><ul><li>空白区切りの単語単位で索引化</li><li>索引 0.2 秒、23.5MB</li><li>上位 3 件的中 7 件（1回）</li><li>助詞が違うと引けない</li></ul></div><div><b class="fs-name">FTS5 trigram</b><ul><li>3 文字片で索引化</li><li>索引 1.1 秒、48.5MB</li><li>上位 3 件的中 6 件（1回）</li><li>2 文字の単語は片が作れない</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">526 文書に 12 問</p>
+<p>言葉だけの比較を数字で裏づけたくて、Fieldbook Wiki を丸ごとコピーしてコーパスにしました。Markdown 526 件、6,402,534 文字です。質問は計測前に 12 問で固定し、助詞付き韓国語・言い換え韓国語・識別子・英語での質問を 3 問ずつ用意しました。</p>
+<p>正解は文字列で定義しました。答えの文に含まれる文字列を持つファイルはすべて正解とし、上位 3 ファイルに 1 つでも入れば的中です。質問文は手を加えず空白区切りのみで投入しました。</p>
+<p>5 方式は <code>rg</code>、FTS5 trigram、FTS5 unicode61、Ollama で回した <code>bge-m3</code> ベクトル、そして trigram とベクトルの順位を合わせた RRF です。索引を使う方式はすべて約 1,000 文字ずつの 6,019 チャンクを共通で用いました。</p>
+<div class="fs-nums"><div class="fs-num"><strong>7 / 6 / 7<em>件</em></strong><p><code>rg</code>、FTS5 trigram、unicode61 の上位 3 件的中（12 問、1回）</p></div><div class="fs-num"><strong>9<em>件</em></strong><p><code>bge-m3</code> ベクトルの上位 3 件的中（1回）</p></div><div class="fs-num"><strong>10<em>個</em></strong><p>trigram とベクトルを RRF で統合したとき（1回）</p></div><div class="fs-num"><strong>1.1 → 411.6<em>秒</em></strong><p>索引時間、FTS5 trigram 対 <code>bge-m3</code>（1回）</p></div></div>
+<p>FTS5 のクエリは 7〜8ms、ベクトルは 136.7ms でした。索引サイズは trigram が 48.5MB で原文 9.7MB の 5 倍でした。</p>
+<p class="fs-h" role="heading" aria-level="2">合計より質問タイプが物語る</p>
+<p>識別子 3 問はキーワード方式がすべて 1 位でした。ベクトルは <code>result_content_blocked_categories</code> に韓国語を一言添えた質問で 9 位に落ちました。正確な名前が分かっているならキーワードが有利です。</p>
+<p>言い換え質問と英語質問では逆転します。本文に「843초」（843 秒）とある事実を「10 分超」と聞くと、ベクトルは 1 位、trigram は 5 位、<code>rg</code> は 10 位圏外でした。この 2 タイプ 6 問でベクトルは 4 問的中、キーワードは 0〜2 問でした。それでも 5 方式すべてが 3 位以内に入れられなかった質問が 2 問残りました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2104/1208"><figcaption>計測スクリプトの実出力です。下段は各質問で最初の正解ファイルが何位だったかを示します。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">逃した 5 問をエージェントへ</p>
+<p><code>rg</code> が 3 位以内に入れなかった 5 問を Claude Code に 1 回ずつ任せました。渡したツールは Grep・Glob・Read だけです。結果は 5 問すべて正解ファイルが 1 位で、索引方式が全滅した 2 問も見つけました。</p>
+<p>秘訣は検索語の言い換えです。「古い画面コード」はレガシーや jQuery へ、「10 分超」は数値パターンへ展開して探していました。意味を解く仕事を埋め込みモデルの代わりに LLM が問い合わせ時に行っているわけです。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2104/804"><figcaption>エージェント検索 5 問の結果です。コストは CLI が表示した値です。</figcaption></figure></div>
+<p>ただしコストは別次元です。1 問あたり 4〜7 ターン、11.5〜24.3 秒かかり、5 問合計で入力 294,500 トークン、0.920 ドルでした。FTS5 が 8ms で終えるのとは桁が違います。</p>
+<p>この Wiki には <code>_index.md</code> という一覧ファイルがあり、エージェントに有利でした。また逃した 5 問しか回していないため 12 問全体のスコアではありません。</p>
+<p class="fs-h" role="heading" aria-level="2">では何を選ぶべきか</p>
+<p>質問の形と文書量が方式を決めます。文書が少なく頻繁に変わるならエージェント検索、文書が多く名前で引くなら FTS、文書が多く言い換えが多いならベクトルとキーワードを合わせたハイブリッドです。長い 1 冊の文書には目次ツリー、関係を問う質問にはグラフが合います。</p>
+<p>PageIndex と Graphify は今回動かさず README だけ読みました。PageIndex は別途動かした記事があります。グラフは過去記事で学んだことがあり、jQuery と JSP のサンプルではパーサーが見つけたファイル間リンクが 0 件でした。ああいうコードではエッジを人が確認する必要があります。</p>
+<p>ベクトルを使うならまずモデルを確認してください。以前の mem0 記事では英語中心の <code>nomic-embed-text</code> が韓国語クエリ 7 問中 1 位 0 件だったのに対し、<code>bge-m3</code> に変えると 6 件になりました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:2480/1400"><figcaption>横軸は質問が正確な名前か言い換えか、縦軸は文書の量です。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">計測で見えたこと</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">ベクトルなしでできたこと</b><ul><li>識別子 3 問は <code>rg</code> がすべて 1 位</li><li>助詞付き韓国語も語が重なれば FTS5 が 3 問とも的中</li><li>FTS5 索引は 1.1 秒以内で完了</li><li>言い換え質問もエージェントが 5 問すべて 1 位</li></ul></div><div class="no"><b class="fs-name">ベクトルが勝ったこと</b><ul><li>言い換え・英語質問 6 問中ベクトル 4 件、キーワード 0〜2 件</li><li>エージェントは 1 問あたり入力 4万〜10万トークン</li><li>ベクトル単体は識別子で滑り、RRF が 10 件で最多</li><li>英語中心の埋め込みモデルは韓国語で歯が立たなかった</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どんな人に合うか</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">こんなときに向いています</b><ul><li>単一リポジトリ・作業中コード：エージェント検索</li><li>チーム文書数百件：まずは FTS5 から</li><li>韓国語議事録・セッション記憶：多言語埋め込み</li></ul></div><div class="meh"><b class="fs-name">こんなときは微妙です</b><ul><li>質問が非常に多いサービスにエージェント検索だけを使う</li><li>識別子検索にベクトルだけを使う</li><li>レガシーコードのグラフエッジを未確認のまま信じる</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>リポジトリ内のコードを探すとき</b><p>エージェントがすでにやっているやり方で十分です。3 ツールだけで逃した質問を全部見つけました。索引ツールより分かりやすい名前と一覧ファイルが先です。</p></li><li><span class="st tried">試してみました</span><b>チーム文書や Wiki 数百件を検索するとき</b><p>FTS5 から始めてください。索引は 1 秒で終わります。表現が違うせいで出てこない不満が溜まってきたら、多言語埋め込みを足して RRF で統合します。</p></li><li><span class="st tried">試してみました</span><b>韓国語の議事録やセッション記憶を検索するとき</b><p>言い換え質問が多いためベクトルが効きます。<code>bge-m3</code> は言い換え韓国語 3 問中 2 問を当てました。標本は小さめです。</p></li><li><span class="st idea">アイデア</span><b>長い PDF 1 冊を検索するとき</b><p>目次がはっきりした規定集や報告書なら、チャンク検索より目次ツリーが合う場合があります。ドキュメント基準で書いており未実行です。</p></li><li><span class="st partly">一部だけ試しました</span><b>古い画面の関係性を把握するとき</b><p><code>&lt;script src&gt;</code> とグローバルオブジェクトでつながるコードはパーサーが接続を見つけられませんでした。そうしたコードではグラフツールよりエージェント検索の方が良い場合があります。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>FTS5 はこの 2 行から始められます。</p>
+<div class="fs-start"><pre><code>sqlite3 notes.db &quot;CREATE VIRTUAL TABLE c USING fts5(path UNINDEXED, body, tokenize=&#x27;trigram&#x27;)&quot;
+sqlite3 notes.db &quot;SELECT path FROM c WHERE c MATCH &#x27;\&quot;로그인\&quot;&#x27; ORDER BY bm25(c) LIMIT 3&quot;</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li>ベクトル索引なしで探す道は 4 系統あります。エージェントが <code>grep</code>・<code>glob</code>・<code>read</code> を繰り返す検索、BM25/FTS 索引、目次ツリーを LLM がたどる方式、グラフをたどる方式です。仕事を索引作成時にするか問い合わせ時にするかが違います。</li>
+      <li>Fieldbook Wiki のコピー 526 文書に 12 問を 1 回投げてみました。上位 3 件的中は <code>rg</code> 7 件、FTS5 trigram 6 件、unicode61 7 件、<code>bge-m3</code> ベクトル 9 件、両者を合わせた RRF が 10 件でした。正確な識別子はキーワード、言い換えと英語の質問はベクトルが勝ちました。</li>
+      <li><code>rg</code> が逃した 5 問は Grep・Glob・Read だけを渡したエージェントが 5 問とも 1 位で見つけましたが、5 問で 78.1 秒・入力 294,500 トークンかかりました。文書が少なく変わりやすいならエージェント検索で十分、文書が多く言い換えが多いならベクトルを足す価値があります。</li>
+    </ul>
+  </div>
+
+  <p>今日 Fieldbook にエージェントメモリツールの記事を何本も書くうち、同じ疑問がずっと残りました。埋め込みモデルを最初に落とさせるツールもあれば、モデルなしで SQLite ファイル 1 つで済ますツールもある。それなのに毎日使う Claude Code や Codex はリポジトリ検索にベクトル索引を作らず、そのまま <code>grep</code> を回しているのです。</p>
+  <p>そこで一度整理してみました。ベクトルなしで探す方法には何があり、ベクトルはどこでなお勝つのか。理屈だけでは空回りするので Fieldbook Wiki を丸ごとコピーして 5 方式を同じ質問で測りました。計測は 1 回、質問も 12 問だけなので、順位表よりどの型で何が崩れるかを見るためのものです。</p>
+
+  <h2 data-ko="벡터 없이 찾는 네 갈래">ベクトルなしで探す 4 系統</h2>
+  <p>検索は結局「仕事をいつやるか」の問題です。あらかじめ索引を作っておけば聞くときに速く、索引がなければ聞くたびに仕事をする必要があります。ベクトル検索は事前作業が最も多い側で、文章を分割し埋め込みモデルでチャンクごとに数値ベクトルを作って保存します。以下の 4 つはその作業を減らすか別の形へ置き換えます。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-vectorless-search/06f865ecf850df0f.webp" width="2800" height="1424" alt="5 つの検索方式が索引作成時に行う処理とクエリ時に行う処理を並べた図" decoding="async">
+    <figcaption>5 つの方式がいつ仕事をするか図にしました。赤い箱は LLM を呼ぶ段階です。</figcaption>
+  </figure>
+
+  <h3 data-ko="에이전트 검색: 색인 없이 grep, glob, read">エージェント検索：索引なしで grep、glob、read</h3>
+  <p>コーディングエージェントは人が初めてのリポジトリを読むときと似た動きをします。ファイル名を眺め、それらしい語で <code>grep</code> を回し、ヒットしたファイルを開き、足りなければ検索語を変えて探し直します。索引がないので直前に直したファイルもそのまま見えます。</p>
+  <p>Anthropic は 2025 年 9 月の記事 <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering for AI agents</a> でこの方式を「just in time」コンテキストと呼んでいます。Claude Code は最初に CLAUDE.md を読み、残りは glob と grep でその都度取得することで古い索引や複雑な構文木の問題を避けると書いています。同じ記事で代償にも触れており、実行時探索は事前計算の取得より遅いとしています。</p>
+  <p>最初からそうだったわけではありません。Claude Code 作者の Boris Cherny は 2025 年 5 月の <a href="https://www.latent.space/p/claude-code">Latent Space ポッドキャスト</a>で、ごく初期版はコードベースを索引化する RAG だったと語りました。やがてエージェント検索へ落ち着いたのは、コード変更で索引がずれるうえ索引をどこかに置くこと自体がセキュリティ課題になるからだという説明です。遅延とトークンを払ってセキュリティ不安のない検索を得た形ですが、より良く見つかるという実感は正式なベンチマークではなく社内利用の感触だったと本人も述べています。</p>
+  <p>Codex も同じ立場です。<a href="https://github.com/openai/codex/blob/main/codex-rs/protocol/src/prompts/base_instructions/default.md">openai/codex のデフォルト指示文</a>にはテキストやファイルを探すとき <code>rg</code> と <code>rg --files</code> を優先せよという行があります（コミット c09b450 で確認）。</p>
+  <p>反対側の事例もあります。Cursor は 2025 年 11 月の記事 <a href="https://cursor.com/blog/semsearch">Improving agent with semantic search</a> で、セマンティック検索を足すと質問応答の精度が平均 12.5% 上がったと公表しました。1,000 ファイル超のコードベースで効果がより大きかったとのことです。それでも同記事の結論は grep とセマンティック検索の併用が最良というもので、自社評価セットで測った数字である点も念頭に置く必要があります。</p>
+
+  <h3 data-ko="BM25와 FTS: 낱말 색인">BM25 と FTS：単語索引</h3>
+  <p>2 つ目は伝統的な全文検索です。文章を単語に分けて「この語はどの文書にあるか」という転置索引を作り、BM25 の式で順位付けします。珍しい語が複数回出る短い文書ほど高得点になります。SQLite には FTS5 として内蔵されておりファイル 1 つで足ります。</p>
+  <p>Fieldbook で試した中では、<a href="/site/2026-12-04-engram.html">engram</a> が FTS5 trigram、<a href="/site/2026-12-04-deja-vu.html">deja-vu</a> が独自転置索引＋BM25、<a href="/site/2026-12-01-qmd.html">qmd</a> の <code>search</code> と <code>lex:</code> モードが BM25 を使っています。3 つともモデルは不要です。qmd の記事ではキーワード検索 0.2 秒、ベクトル 2.5 秒、ハイブリッド 3 秒前後でした。</p>
+  <p>韓国語では単語の切り分けがネックになります。空白区切りだと「로그인」（ログイン）で「로그인이」（ログインが）を引けません。そこで 3 文字ずつ重ねて切る trigram 索引が代替として使われるため、今回は両方測ってみました。</p>
+
+  <h3 data-ko="목차 트리: PageIndex">目次ツリー：PageIndex</h3>
+  <p>3 つ目は長い文書向けの手法です。<a href="https://github.com/VectifyAI/PageIndex">PageIndex</a> は文書をチャンク分割せず目次状のツリーを作り、質問が来たら LLM がツリーを読んでどの節へ降りるか推論します。人が分厚い報告書の目次を見て該当章を開くのと同じ発想です。</p>
+  <p>README によると、ツリー構造自体は PDF レイアウトから LLM なしで抽出し、索引モデルが書くのはノード要約だけです。検索時には性能の高いモデルを推奨しています。README は FinanceBench 98.7% と「類似度は関連度ではない」を掲げていますが、プロジェクト側の報告値であり私は動かしていません。問い合わせごとに LLM が推論するため、1 クエリあたりのコストは他方式より高いはずです（推測）。</p>
+
+  <h3 data-ko="그래프: Graphify, Understand-Anything">グラフ：Graphify、Understand-Anything</h3>
+  <p>4 つ目は「何が何を呼ぶか」といった関係質問向けの方式です。コードをパースして関数・ファイル・概念をノード、呼び出し・import・継承をエッジとして保存し、エッジをたどります。<a href="https://github.com/Graphify-Labs/graphify">Graphify</a> の README は「ベクトル索引ではない、埋め込みもベクトルストアもなし」と明記しています。コードは tree-sitter で LLM なしにパースし、文書や PDF は LLM が意味を抽出してエッジごとに <code>EXTRACTED</code> や <code>INFERRED</code> の印が付くのもドキュメント記載です。</p>
+  <p>Fieldbook では同系統の <a href="/site/2026-12-01-understand-anything.html">Understand-Anything</a> と <a href="2026-12-01-floorplan.html">Floorplan</a> を動かしました。そこで学んだのは、グラフ品質がパーサーの見える範囲に左右される点です。jQuery と JSP の 7 ファイル標本ではスクリプトが見つけたファイル間リンクが 2 ツールとも 0 件で、エッジはすべてエージェントが原文を読んで書きました。Graphify は今回動かしていません。</p>
+  <p>Aider の <a href="https://aider.chat/docs/repomap.html">repo map</a> もこの系統です。ドキュメントによれば、ファイルをノードとした依存グラフに順位アルゴリズムを掛けて重要定義だけを抜き出した地図をリクエストごとに添えます。</p>
+
+  <h2 data-ko="같은 문서로 재 봤어요">同じ文書で測ってみました</h2>
+  <p>言葉の比較を数字でも裏づけたくて、Fieldbook Wiki をコーパスにしました。<code>wiki/</code> フォルダを作業フォルダへコピーし、Markdown 526 件・6,402,534 文字・9.7MB です。韓国語の文に英語の識別子やコマンドが混じる内容で、環境は Apple M5 Pro 48GB Mac です。</p>
+
+  <h3 data-ko="질문 12개와 채점 방법">12 問と採点方法</h3>
+  <p>質問は計測前に 12 問を書いて固定しました。助詞付き韓国語 3 問、本文にない語へ言い換えた韓国語 3 問、識別子 3 問、韓国語文書へ英語で尋ねる 3 問です。たとえば次のようなものです。</p>
+  <pre class="out"><code>Q1  ko-조사        질의 확장이 한국어 질문을 엉뚱한 말로 바꾼 도구는 무엇인가요?
+Q4  ko-바꿔 말하기  처음 쓸 때 모델을 내려받느라 십 분 넘게 기다려야 했던 검색기는?
+Q5  ko-바꿔 말하기  옛날 화면 코드에서 파일끼리 이어진 선을 기계가 하나도 못 찾은 사례가 있나요?
+Q7  식별자         ERR_PNPM_OUTDATED_LOCKFILE
+Q9  식별자+한국어   result_content_blocked_categories 기본값이 뭐였죠?
+Q10 en→ko 문서     which memory tool stores every user prompt verbatim through a hook</code></pre>
+  <p>正解は人が選んだファイルではなく文字列で決めました。Q4 なら答えの文に「843초」（843 秒）が入っているので、その文字列を含むファイルはすべて正解です。上位 3 ファイル内に 1 つでも正解があれば的中と数えました。</p>
+  <p>5 方式は次の通り動かしました。質問文は手を加えず空白区切りだけです。</p>
+  <ul>
+    <li><code>rg</code>：索引なし。単語ごとに <code>rg -F -i -c</code> を回し、一致した単語の種類数、次いで総一致回数でファイルを並べました。</li>
+    <li>FTS5 trigram と unicode61：約 1,000 文字ずつの 6,019 チャンクを索引化し、単語を OR でつないで <code>bm25()</code> 順に抽出しました。</li>
+    <li><code>bge-m3</code>：同じチャンクを Ollama で埋め込み、1,024 次元ベクトルを <code>.npy</code> に保存してコサイン類似度で検索しました。</li>
+    <li>RRF：trigram 順位とベクトル順位を k=60 で統合しました。</li>
+  </ul>
+
+  <h3 data-ko="결과: 벡터 9개, 키워드 6~7개, 합치면 10개">結果：ベクトル 9 件、キーワード 6〜7 件、統合で 10 件</h3>
+  <pre><code>uv run --with numpy python -I bench/bench.py</code></pre>
+  <pre class="out"><code>files 526 chunks 6019 chars 6402534
+
+방식                     top-3 top-1       색인 크기     색인 시간     질의 평균
+rg                       7/12   6/12       0.0MB      0.0s   140.6ms
+fts5-trigram             6/12   4/12      48.5MB      1.1s     8.2ms
+fts5-unicode61           7/12   4/12      23.5MB      0.2s     7.1ms
+bge-m3                   9/12   8/12      24.7MB    411.6s   136.7ms
+rrf(trigram+bge-m3)     10/12   7/12      73.2MB    412.6s   141.6ms</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-vectorless-search/9843ee3ee61ec917.webp" width="2104" height="1208" alt="5 方式の的中数・索引サイズ・索引時間と質問別の初回正解順位が出力されたターミナル画面" loading="lazy" decoding="async">
+    <figcaption>計測スクリプトの実出力です。下表は質問ごとの最初の正解ファイル順位で、ダッシュは 10 位圏外を意味します。</figcaption>
+  </figure>
+  <p>合計だけ見るとベクトルの勝ちに見えますが、タイプ別に分けると構図がはっきりします。</p>
+  <div class="scroll"><table>
+    <tr><th>質問タイプ（各 3 問）</th><th>rg</th><th>FTS5 trigram</th><th>FTS5 unicode61</th><th>bge-m3</th><th>RRF</th></tr>
+    <tr><th>助詞付き韓国語</th><td>2</td><td>3</td><td>3</td><td>3</td><td>3</td></tr>
+    <tr><th>言い換え韓国語</th><td>1</td><td>0</td><td>1</td><td>2</td><td>2</td></tr>
+    <tr><th>識別子</th><td>3</td><td>3</td><td>3</td><td>2</td><td>3</td></tr>
+    <tr><th>英語で質問</th><td>1</td><td>0</td><td>0</td><td>2</td><td>2</td></tr>
+  </table></div>
+  <p>識別子ではキーワード方式がすべて 1 位でした。ベクトルは識別子だけの Q7・Q8 は 1 位でしたが、<code>result_content_blocked_categories</code> に韓国語を一言付けた Q9 で 9 位へ落ちました。qmd の記事と同じ傾向で、正確な名前を知っているならキーワードが勝ります。</p>
+  <p>言い換え質問と英語質問では逆転します。語が本文と重ならないためキーワードでは引っかかりません。本文に「843초(약 14분)」（843 秒・約 14 分）と書かれた事実を「10 分超」と聞いた Q4 はベクトル 1 位、trigram 5 位、<code>rg</code> は 10 位圏外でした。英語の Q11・Q12 もベクトルだけが 1 位でした。</p>
+  <p>trigram が unicode61 より良いと予想していましたが、今回は 6 件対 7 件で 1 つ下回りました。質問文を丸ごと入れたため「있나요」（ありますか）や「무엇인가요」（何ですか）といった頻出語尾まで索引に掛かって順位が濁ったと見られます（推測であり、名詞だけにすれば違ったはずです）。索引サイズも trigram は 48.5MB と原文 9.7MB の 5 倍に膨らみました。</p>
+  <p>コスト差も大きいです。FTS5 索引は 0.2 秒と 1.1 秒で終わったのに対し、ベクトル索引は 411.6 秒（毎秒約 15 チャンク）かかりました。もっともこの Ollama は別作業と共用していたため単独ならもう少し速い可能性があります。<code>rg</code> の 140.6ms は単語ごとに別プロセスを起動した値です。</p>
+  <p>そして 5 方式のどれも 3 位以内に入れられなかった質問が 2 問ありました。「古い画面コードでファイル同士をつなぐ線」を聞いた Q5 と、英語でフックを聞いた Q10 です。ベクトルでも 6 位と 5 位止まりでした。</p>
+
+  <h3 data-ko="놓친 5문항을 에이전트에게">逃した 5 問をエージェントへ</h3>
+  <p>ここでエージェント検索の出番です。<code>rg</code> が 3 位以内に入れなかった 5 問を Claude Code に 1 回ずつ任せ、ツールは Grep・Glob・Read だけを渡して答えがありそうな上位 3 ファイルを挙げさせました。</p>
+  <pre><code>claude -p "…질문…" --tools "Grep,Glob,Read" --allowedTools "Grep,Glob,Read" \
+  --strict-mcp-config --no-session-persistence --output-format stream-json --verbose &lt; /dev/null</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-vectorless-search/8785c6e16aa99014.webp" width="2104" height="804" alt="エージェントが 5 問すべてで正解ファイルを 1 位に選んだ結果とターン数・時間・トークン数のターミナル出力" loading="lazy" decoding="async">
+    <figcaption>エージェント検索 5 問の結果です。コストは CLI が表示した値です。</figcaption>
+  </figure>
+  <p>5 問すべてで正解ファイルが 1 位になりました。索引方式が全滅した Q5 と Q10 も見つけています。秘訣は検索語で、エージェントは質問をそのまま入れず次のように展開していました。</p>
+  <pre class="out"><code>Q4  (다운로드|내려받|download).{0,40}(분|min)
+    (1[0-9]|십|열)\s?분
+Q5  (레거시|legacy|jQuery|AngularJS|프론트엔드|frontend).*(엣지|edge|의존|import|0개|0건 …
+Q10 (?i)verbatim|UserPromptSubmit|every (user )?prompt
+Q11 (?i)telemetry.{0,40}(default|기본)|기본.{0,10}켜.{0,40}텔레메트리|텔레메트리.{0,20}기본</code></pre>
+  <p>「古い画面コード」はレガシーと jQuery へ、「10 分超」は数値パターンへ、英語質問は韓国語を混ぜたパターンへ変換し、ヒットしたファイルを開いて確認していました。意味を解く仕事を埋め込みモデルの代わりに LLM が問い合わせ時にやっている形です。</p>
+  <p>代わりにコストは別格です。1 問あたり 4〜7 ターン、11.5〜24.3 秒かかり、ツールは計 23 回呼ばれました。5 問合計で 78.1 秒、入力 294,500 トークン（キャッシュ込み）、出力 7,625 トークンで、CLI 表示の費用は計 0.920 ドルです。FTS5 が 8ms で終える仕事とは桁が違います。この Wiki に <code>_index.md</code> という一覧ファイルがあった点もエージェントに有利に働きました。</p>
+
+  <div class="callout"><strong>この計測を読む際の注意</strong>1 回だけの計測で質問も 12 問のみです。質問作成者は文書内容を知っており、正解は文字列一致で決めました。FTS には質問文をそのまま OR 投入しているため、人がキーワードを選ぶ実運用より不利です。エージェントは逃した 5 問だけなので 12 問全体の成績ではありません。</div>
+
+  <h2 data-ko="써 보니">使ってみて</h2>
+  <h3 data-ko="벡터 없이도 되는 것">ベクトルなしでもできたこと</h3>
+  <ul>
+    <li>正確な名前がある質問は索引すら不要でした。識別子 3 問は <code>rg</code> がすべて 1 位でした。</li>
+    <li>助詞付き韓国語質問も語が重なれば FTS5 の 2 トークナイザとも 3 問全問的中しました。</li>
+    <li>FTS5 索引は 6,019 チャンクを 1.1 秒以内で作れます。更新のたびに丸ごと作り直しても負担にならない速さです。</li>
+    <li>言い換え質問もエージェントが検索語を直しながら探せば解け、5 問すべて 1 位でした。</li>
+  </ul>
+  <h3 data-ko="벡터가 여전히 이기는 곳">ベクトルがなお勝つ場所</h3>
+  <ul>
+    <li>言い換え質問と異言語質問を 1 回・0.1 秒台で見つけられたのはベクトルだけでした。6 問中 4 問的中（キーワードは 0〜2 問）。</li>
+    <li>エージェント検索も同じ仕事はできますが 1 問ごとに数万トークン消費します。クエリが多いサービスなら一度索引を作る方が安上がりです。</li>
+    <li>逆にベクトルだけだと識別子で滑ります。キーワードと合わせた RRF が 10 件で最多でした。</li>
+    <li>埋め込みモデル選びを誤ると台無しです。<a href="/site/2026-12-04-mem0.html">mem0</a> 記事では英語中心の <code>nomic-embed-text</code> が韓国語クエリ 7 件中 1 位 0 件、<code>bge-m3</code> にして 6 件になりました。<a href="/site/2026-12-04-mempalace.html">MemPalace</a> でも多言語モデルへ変えて初めて言い換え 6 件すべてが 3 位以内に入りました。</li>
+  </ul>
+
+  <h2 data-ko="무엇을 고를까">何を選ぶか</h2>
+  <p>まとめると質問の形と文書量が方式を決めます。まず図で見て、表で整理します。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-vectorless-search/5c4a4fab7ff7aaa4.webp" width="2480" height="1400" alt="クエリ種別とコーパス規模に応じてエージェント検索・BM25・ベクトル/ハイブリッド・目次ツリー・グラフを選ぶ図" loading="lazy" decoding="async">
+    <figcaption>横軸は質問が正確な名前か言い換えか、縦軸は文書がどれほど多く変わりにくいかです。</figcaption>
+  </figure>
+  <div class="scroll"><table>
+    <tr><th>方式</th><th>コーパス規模</th><th>向いている質問</th><th>韓国語</th><th>最新性</th><th>コスト</th></tr>
+    <tr><th>エージェント検索<br>grep·glob·read</th><td>単一リポジトリ、文書数百件。526 件でうまく動きました。さらに大規模な環境は未計測。</td><td>名前・エラー文言。言い換え質問も検索語を直しながら解決。</td><td>LLM が助詞を外し単語を言い換えてくれる。</td><td>索引がないため常に最新ファイルを読む。</td><td>索引 0。1 問 11.5〜24.3 秒、入力 4万〜10万トークン（1回）。</td></tr>
+    <tr><th>BM25 · FTS</th><td>数千〜数万文書もファイル 1 つ。6,019 チャンク索引 0.2〜1.1 秒。</td><td>本文にある単語、識別子、エラー文言。</td><td>トークナイザを確認。空白区切りは助詞に、trigram は 2 文字語に弱い。</td><td>再索引も秒単位。</td><td>モデルなし。クエリ 7〜8ms。索引は原文の 2.4〜5 倍。</td></tr>
+    <tr><th>目次ツリー<br>PageIndex</th><td>長く構造化された文書数冊（ドキュメント基準）。</td><td>「どの章にあるか」を推論する必要がある質問。</td><td>使う LLM 次第（推測）。</td><td>文書が変わればツリーを作り直す。</td><td>索引・クエリとも LLM 呼び出し。未計測。</td></tr>
+    <tr><th>グラフ</th><td>コードベース 1 つ。パーサー対応言語のとき。</td><td>呼び出し・依存・経路などの関係質問。</td><td>コード識別子中心なので影響は小さい（推測）。</td><td>ファイル変更時にその部分を再抽出。</td><td>コードはパースのみ、文書は LLM。レガシーコードではエッジを人が確認する必要あり。</td></tr>
+    <tr><th>ベクトル・ハイブリッド</th><td>文書が多く質問も多いとき。</td><td>言い換え質問、異言語質問。キーワード併用で識別子にも対応。</td><td>多言語モデルが必須（<code>bge-m3</code>、<code>embeddinggemma</code>）。</td><td>変更チャンクの再埋め込みが必要。索引が古くなり得る。</td><td>モデル 1.2GB、索引 411.6 秒（1回）、クエリ 137ms。</td></tr>
+  </table></div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+  <h3 data-ko="레포 안에서 코드 찾기">リポジトリ内のコード検索</h3>
+  <p>エージェントがすでに行っているやり方で十分です。今回の計測でも 3 ツールだけで逃した質問を全部見つけました。索引ツールを足す前に、探しやすい命名と一覧ファイルを置くのが先です。この Wiki の <code>_index.md</code> がまさにその役目を果たしました。</p>
+  <h3 data-ko="팀 문서나 위키 수백 개">チーム文書や Wiki 数百件</h3>
+  <p>まず FTS5 から始めるのがおすすめです。索引が 1 秒で済むので保存ごとに作り直せます。使いながら「確かにあるのに言い回しが違って出ない」ケースが増えてきたら、多言語埋め込みを足して RRF で合わせれば十分です。今回の計測がその順番の根拠になっています。</p>
+  <h3 data-ko="한국어 회의록과 세션 기억">韓国語の議事録とセッション記憶</h3>
+  <p>人は過去の出来事を正確な単語で覚えていません。こうした文書は言い換え質問が大半なのでベクトルが効きます。実測の範囲では <code>bge-m3</code> が言い換え韓国語 3 問中 2 問を当てました。</p>
+  <h3 data-ko="긴 PDF 한 권">長い PDF 1 冊</h3>
+  <p>アイデア段階です。数百ページの規定集や報告書のように目次が明確な文書は、チャンク検索より目次ツリーが合うかもしれません。PageIndex は Fieldbook で別記事にする予定なので、ここではドキュメント基準にとどめました。</p>
+  <h3 data-ko="레거시 화면의 관계 파악">レガシー画面の関係把握</h3>
+  <p>「この画面がどのスクリプトを呼ぶか」はグラフ向きの質問です。ただ Understand-Anything と Floorplan で見た通り、<code>&lt;script src&gt;</code> とグローバルオブジェクトでつながるコードはパーサーが接続を見落としました。そういうコードならグラフツールよりエージェント検索で直接追う方が良さそうです。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p>ベクトルなしで探すというのは、ベクトルが不要という意味ではありませんでした。意味を解く仕事をどこに置くかの選択です。ベクトルは索引作成時に埋め込みモデルへ任せ、エージェント検索は問い合わせ時に LLM へ任せます。前者は索引が古くなり、後者は質問ごとにトークンを消費します。</p>
+  <p>ですから文書が少なく頻繁に変わり質問も少ない場ではエージェント検索で十分です。文書が多く似た質問が繰り返し来るならまず FTS を敷き、語のズレが目立ってきたらベクトルを足してください。自分で試すなら FTS5 はこの 2 行で始められます。</p>
+  <pre><code>sqlite3 notes.db "CREATE VIRTUAL TABLE c USING fts5(path UNINDEXED, body, tokenize='trigram')"
+sqlite3 notes.db "SELECT path FROM c WHERE c MATCH '\"로그인\"' ORDER BY bm25(c) LIMIT 3"</code></pre>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS 26.6.2, Apple M5 Pro 48GB, Python 3.13.14(uv), SQLite 3.53.1, ripgrep 16.0.0, Ollama 0.32.5, Claude Code 2.1.335</td></tr>
+      <tr><th>埋め込みモデル</th><td><code>bge-m3</code> 566.70M F16、ダウンロードサイズ 1.2GB、1,024 次元。別作業と共用の Ollama で実行</td></tr>
+      <tr><th>コーパス</th><td>Fieldbook <code>wiki/</code> コピー（<code>_inbox</code> 除く）、Markdown 526 件、6,402,534 文字、9,692,238 バイト、6,019 チャンク</td></tr>
+      <tr><th>計測</th><td>12 問、各方式 1 回。エージェントは 5 問、各 1 回（モデル表記：<code>claude-opus-5-5</code>、<code>claude-haiku-5-5</code>）</td></tr>
+      <tr><th>実行しなかったこと</th><td>PageIndex、Graphify、Aider、Cursor は公式ドキュメントと README のみ閲覧。PageIndex は<a href="/site/2026-12-04-pageindex.html">別途動かした記事</a>あり</td></tr>
+      <tr><th>作業場所</th><td><code>~/Desktop/Dev/OSS/work/vectorless-search</code> (<code>bench/bench.py</code>, <code>bench/gold.json</code>, <code>logs/</code>)</td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td>なし</td></tr>
+    </table></div>
+    <p>参照した公開資料です。日付とコミットは 2026-12-04 時点の確認です。</p>
+    <ul>
+      <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic, Effective context engineering for AI agents</a> (2025-09-29)</li>
+      <li><a href="https://www.latent.space/p/claude-code">Latent Space, Claude Code: Anthropic's Agent in Your Terminal</a> (2025-05-07)</li>
+      <li><a href="https://github.com/openai/codex/blob/main/codex-rs/protocol/src/prompts/base_instructions/default.md">openai/codex デフォルト指示文</a>（c09b450）</li>
+      <li><a href="https://cursor.com/blog/semsearch">Cursor, Improving agent with semantic search</a> (2025-11-06)</li>
+      <li><a href="https://github.com/VectifyAI/PageIndex">VectifyAI/PageIndex README</a>（e08feb5、MIT、スター 40,883）</li>
+      <li><a href="https://github.com/Graphify-Labs/graphify">Graphify-Labs/graphify README</a>（32836e2、Apache-2.0、スター 156,904）</li>
+      <li><a href="https://aider.chat/docs/repomap.html">Aider, Repository map</a></li>
+    </ul>
+    <p>エージェントの 5 問は一度やり直しました。初回は実行スクリプトが標準入力経由でプロンプト末尾へ混入したため破棄し（<code>logs/agent-discarded/</code>）、本文の数値は標準入力を閉じて回した 2 回目の結果です。</p>
+    <p>確認できなかった点もあります。Boris Cherny が 2026 年 2 月に「エージェント検索の方がおおむね優れる」と投稿したという話は二次情報でしか見つけられず原文に辿り着けなかったため、本文には入れていません。</p>
+    <pre><code>rsync -a --exclude '_inbox' wiki/ work/vectorless-search/corpus/
+uv run --with numpy python -I bench/bench.py        # logs/01-bench.txt
+python3 -I bench/run_agent.py                       # Q2, Q4, Q5, Q10, Q11 (logs/agent/*.jsonl, logs/02-agent.txt)
+uv run --with playwright==1.63.0 python -I tools/capture.py html diagrams/when-work-happens.html shots/when-work-happens.png --selector svg</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>

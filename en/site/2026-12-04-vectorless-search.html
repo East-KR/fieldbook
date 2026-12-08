@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-vectorless-search">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-04-vectorless-search">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-vectorless-search">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-vectorless-search">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-vectorless-search">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-vectorless-search">
+<meta name="description" content="A concept post that lays out four ways coding agents and RAG find things without a vector index, and measures them side by side with vector search on the same 526 documents.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Searching Without Vectors: How Far Does grep Go?">
+<meta property="og:description" content="A concept post that lays out four ways coding agents and RAG find things without a vector index, and measures them side by side with vector search on the same 526 documents.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-vectorless-search">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-04-vectorless-search/t1-06f865ecf850df0f.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-vectorless-search#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-vectorless-search","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-vectorless-search","headline":"Searching Without Vectors: How Far Does grep Go?","description":"A concept post that lays out four ways coding agents and RAG find things without a vector index, and measures them side by side with vector search on the same 526 documents.","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-04-vectorless-search/t1-06f865ecf850df0f.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, Local search, RAG, Agent memory, Code understanding, Claude Code","about":{"@type":"SoftwareSourceCode","name":"codex","codeRepository":"https://github.com/openai/codex"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-04-vectorless-search#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"Searching Without Vectors: How Far Does grep Go?","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-vectorless-search"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Searching Without Vectors: How Far Does grep Go?</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-04-vectorless-search.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-04-vectorless-search.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-04-vectorless-search.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-04-vectorless-search.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">Local search</span><span class="tag">RAG</span><span class="tag">Agent memory</span><span class="tag">Code understanding</span><span class="tag">Claude Code</span></div>
+  <h1>Searching Without Vectors: How Far Does grep Go?</h1>
+  <p class="sub">A concept post that lays out four ways coding agents and RAG find things without a vector index, and measures them side by side with vector search on the same 526 documents.</p>
+  <div class="byline">
+    <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">anthropic.com/engineering</a>
+    <span>14 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-04-vectorless-search"></span>
+    <span>ripgrep 16.0.0 · SQLite 3.53.1 FTS5 · bge-m3(Ollama 0.32.5) · Claude Code 2.1.335</span>
+    <a class="llm" href="/wiki/sources/2026-12-04-vectorless-search.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/vectorless-search.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>7 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>14 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">I mapped out 4 ways coding agents and RAG systems search without a vector index, then ran 12 questions (1 run) over the same 526 documents to compare them side by side against vector search. Keywords won on exact names, vectors won on paraphrased questions, and an agent found the misses by spending tokens.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">Pick based on your case</span><p>When you have few documents that change often, agent search with <code>grep</code> is enough. When you have many documents and lots of paraphrased questions, adding multilingual embeddings on top of FTS pays off. This is 1 run across 12 questions.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">Where do you put the meaning-matching work?</p>
+<ol class="fs-flow stack"><li><b>Agent search</b><span>Repeats <code>grep</code>, <code>glob</code>, and <code>read</code> with no index. The LLM resolves meaning at query time.</span></li><li><b>BM25 · FTS</b><span>Indexes words or character chunks. No model, no semantic matching.</span></li><li><b>TOC tree</b><span>Stores document structure as a tree and lets an LLM walk down it. The PageIndex approach.</span></li><li><b>Graph</b><span>Parses code into nodes and edges, then follows relationships.</span></li><li><b>Vector · Hybrid</b><span>An embedding model turns meaning into numbers at indexing time.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Why don't coding agents build a vector index?</p>
+<p>Writing several posts on agent memory tools left me with the same nagging question. Some tools tell you to download an embedding model first, while others get by with a single SQLite file. Yet Claude Code and Codex—the tools I use every day—just run <code>grep</code> over a repo with no index at all.</p>
+<p>Search comes down to when you do the work. Vector search front-loads chunking, embedding, and storing; the other 4 approaches either shrink that work or move it elsewhere.</p>
+<p>In this post, I break down what each of those 4 approaches does upfront vs. at query time, then run a small test to see where vectors still win. Think of it less as a leaderboard and more as a map of which query types break which method.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2800/1424"><figcaption>When each of the 5 approaches does its work. Red boxes mark steps that call an LLM.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">What do the builders themselves say?</p>
+<p>In a September 2025 post, Anthropic wrote that Claude Code fetches files on demand with glob and grep to avoid stale indexes, while noting the tradeoff that runtime exploration is slower than pulling precomputed results. On a podcast, Boris Cherny shared that a very early version actually used codebase-indexed RAG—they settled on agent search because code edits make indexes go stale and storing the index raises security issues.</p>
+<p>Codex's default instructions also tell it to reach for <code>rg</code> first when finding text or files. On the flip side, Cursor reported that adding semantic search boosted accuracy by 12.5% on average, though its conclusion was that semantic search worked best alongside grep. Keep in mind those numbers come from Cursor's own eval set.</p>
+<div class="fs-compare"><div><b class="fs-name">No index</b><ul><li>Claude Code: on-the-fly with glob and grep</li><li>Codex: instructions tell it to use <code>rg</code> first</li><li>Reasons: stale indexes and where to store them</li><li>Tradeoff: latency and tokens</li></ul></div><div><b class="fs-name">Adding an index</b><ul><li>Cursor: +12.5% average gain with semantic search</li><li>Reported larger gains on big codebases</li><li>Still performed best paired with grep</li><li>Measured on Cursor's own eval set</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Word indexes with no model</p>
+<p>The second branch is classic full-text search: split text into words, record which documents hold them, and rank with BM25. SQLite ships it built in as FTS5, so it takes 1 file and no model. Among tools I've tried on Fieldbook, engram, deja-vu, and qmd's <code>search</code> mode all take this route—in my qmd post, keyword search took 0.2 s vs. around 3 s for hybrid.</p>
+<p>In Korean, tokenization is the catch. Splitting on spaces means searching "로그인" (login) misses "로그인이" (login + particle). Overlapping 3-character trigrams are a common workaround, so I tested both here—and feeding full question sentences actually gave trigram 6 hits, 1 fewer than unicode61's 7. Common sentence-ending fragments likely muddied the ranking, though that's my guess.</p>
+<div class="fs-compare"><div><b class="fs-name">FTS5 unicode61</b><ul><li>Indexes whitespace-separated words</li><li>Index in 0.2 s, 23.5MB</li><li>7 hits in top 3 (1 run)</li><li>Misses when Korean particles differ</li></ul></div><div><b class="fs-name">FTS5 trigram</b><ul><li>Indexes 3-character chunks</li><li>Index in 1.1 s, 48.5MB</li><li>6 hits in top 3 (1 run)</li><li>2-character words produce no trigrams</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">12 questions on 526 documents</p>
+<p>To back up the comparison with numbers, I copied the entire Fieldbook wiki as my corpus: 526 Markdown files totaling 6,402,534 characters. I locked in 12 questions beforehand—3 Korean with particles, 3 paraphrased Korean, 3 identifiers, and 3 asked in English.</p>
+<p>Ground truth was defined by string match: any file containing the answer string counted as correct, and landing at least 1 in the top 3 files counted as a hit. Question sentences went in untouched, split only by whitespace.</p>
+<p>The 5 methods were <code>rg</code>, FTS5 trigram, FTS5 unicode61, <code>bge-m3</code> vectors via Ollama, and RRF combining trigram and vector ranks. All indexed methods shared the same 6,019 chunks of roughly 1,000 chars each.</p>
+<div class="fs-nums"><div class="fs-num"><strong>7 / 6 / 7<em> hits</em></strong><p>Top-3 hits for <code>rg</code>, FTS5 trigram, and unicode61 (12 questions, 1 run)</p></div><div class="fs-num"><strong>9<em> hits</em></strong><p>Top-3 hits for <code>bge-m3</code> vectors (1 run)</p></div><div class="fs-num"><strong>10<em> guides</em></strong><p>Combining trigram and vectors with RRF (1 run)</p></div><div class="fs-num"><strong>1.1 → 411.6<em>s</em></strong><p>Indexing time: FTS5 trigram vs. <code>bge-m3</code> (1 run)</p></div></div>
+<p>FTS5 queries took 7–8ms vs. 136.7ms for vectors. The trigram index was 48.5MB—5× the 9.7MB source text.</p>
+<p class="fs-h" role="heading" aria-level="2">Query types tell more than the total</p>
+<p>On the 3 identifier questions, every keyword method ranked #1. Vectors dropped to #9 on a query pairing <code>result_content_blocked_categories</code> with a single Korean word. When you know the exact name, keywords win.</p>
+<p>Paraphrased and English questions flipped the script. Asking "over ten minutes" for a fact written as "843초" (843 seconds) put vectors at #1, trigram at #5, and <code>rg</code> outside the top 10. Across those 6 questions, vectors hit 4 while keywords got 0–2. Even so, 2 questions stayed outside the top 3 for all 5 methods.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2104/1208"><figcaption>Actual output from the benchmark script. The bottom table shows the rank of the first correct file per question.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Handing the 5 misses to an agent</p>
+<p>I handed the 5 questions where <code>rg</code> missed the top 3 to Claude Code, 1 run each, giving it only Grep, Glob, and Read. It put the right file at #1 on all 5—including the 2 questions every indexed method missed.</p>
+<p>The trick was rewriting search terms: turning "old UI code" into legacy and jQuery, and "over ten minutes" into number patterns. The LLM did the semantic matching at query time instead of an embedding model.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2104/804"><figcaption>Results for the 5 agent-search questions. Costs are as reported by the CLI.</figcaption></figure></div>
+<p>The bill is in a different league, though. Each question took 4–7 turns and 11.5–24.3 s, and all 5 combined used 294,500 input tokens for $0.920—orders of magnitude away from FTS5 finishing in 8ms.</p>
+<p>This wiki has an <code>_index.md</code> directory file, which helped the agent. And since I only ran the 5 misses, this isn't a full 12-question score.</p>
+<p class="fs-h" role="heading" aria-level="2">So which one should you pick?</p>
+<p>Query shape and corpus size decide the method: agent search for small, fast-changing sets; FTS for large sets searched by exact name; hybrid (vector + keyword) for large sets with paraphrased queries. A single long document fits a TOC tree, and relationship questions fit a graph.</p>
+<p>I didn't run PageIndex or Graphify here—I only read their READMEs (I have a separate hands-on post on PageIndex). On graphs, an earlier post taught me a lesson: on a jQuery/JSP sample, the parser found 0 cross-file links, so humans had to verify edges on that kind of code.</p>
+<p>If you use vectors, check the model first. In my earlier mem0 post, English-centric <code>nomic-embed-text</code> scored 0 #1 hits out of 7 Korean queries, whereas switching to <code>bge-m3</code> got 6.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:2480/1400"><figcaption>Horizontal axis: exact name vs. paraphrased query. Vertical axis: corpus size.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">What the measurement showed</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">What worked without vectors</b><ul><li><code>rg</code> ranked #1 on all 3 identifier questions</li><li>Both FTS5 tokenizers hit all 3 particle-heavy Korean questions when words overlapped</li><li>FTS5 indexed everything in 1.1 s</li><li>The agent hit #1 on all 5 paraphrased/missed questions</li></ul></div><div class="no"><b class="fs-name">Where vectors won</b><ul><li>4/6 hits for vectors vs. 0–2 for keywords on paraphrased and English queries</li><li>Agent search spent 40,000–100,000 input tokens per question</li><li>Vectors alone slipped on identifiers; RRF topped out at 10 hits</li><li>English-centric embedding models were useless on Korean</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Who it's for</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">Good for</b><ul><li>Single repo, active code: agent search</li><li>Hundreds of team docs: start with FTS5</li><li>Korean meeting notes &amp; session memory: multilingual embeddings</li></ul></div><div class="meh"><b class="fs-name">Not so good for</b><ul><li>Using agent search alone on a high-QPS service</li><li>Using vectors alone for identifier lookups</li><li>Trusting legacy-code graph edges without review</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>Searching code inside a repo</b><p>What coding agents already do is enough. With just 3 tools, it found every missed question—clear naming and an index file matter more than adding an indexing tool.</p></li><li><span class="st tried">What I tried</span><b>Searching hundreds of team docs or wiki pages</b><p>Start with FTS5—indexing takes 1 s. Once misses from different wording pile up, add multilingual embeddings and blend them with RRF.</p></li><li><span class="st tried">What I tried</span><b>Searching Korean meeting notes and session memory</b><p>Most queries are paraphrased, so vectors earn their keep. <code>bge-m3</code> hit 2 of 3 paraphrased Korean questions, though the sample is small.</p></li><li><span class="st idea">Ideas</span><b>Searching a single long PDF</b><p>For structured manuals or reports with a clear table of contents, a TOC tree can fit better than chunk search. Based on docs only—I haven't run it.</p></li><li><span class="st partly">What I partly tried</span><b>Mapping relationships in legacy screens</b><p>Parsers missed links in code wired through <code>&lt;script src&gt;</code> and globals. For that kind of code, agent search can beat graph tools.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>FTS5 starts with just these 2 lines.</p>
+<div class="fs-start"><pre><code>sqlite3 notes.db &quot;CREATE VIRTUAL TABLE c USING fts5(path UNINDEXED, body, tokenize=&#x27;trigram&#x27;)&quot;
+sqlite3 notes.db &quot;SELECT path FROM c WHERE c MATCH &#x27;\&quot;로그인\&quot;&#x27; ORDER BY bm25(c) LIMIT 3&quot;</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>There are 4 ways to search without a vector index: an agent looping <code>grep</code>/<code>glob</code>/<code>read</code>, BM25/FTS indexing, an LLM walking a TOC tree, and following a code graph. They differ in whether the work happens at index time or query time.</li>
+      <li>I ran 12 questions (1 run) over a 526-doc copy of the Fieldbook wiki. Top-3 hits: <code>rg</code> 7, FTS5 trigram 6, unicode61 7, <code>bge-m3</code> vectors 9, and RRF combining them 10. Keywords won on exact identifiers; vectors won on paraphrased and English queries.</li>
+      <li>An agent given only Grep, Glob, and Read put all 5 of <code>rg</code>'s misses at #1, at a cost of 78.1 s and 294,500 input tokens across the 5 questions. Agent search suffices for small, fast-changing sets; vectors pay off when docs are many and wording varies.</li>
+    </ul>
+  </div>
+
+  <p>Writing several posts on agent memory tools today kept bringing back the same question: some tools ask you to pull an embedding model upfront, while others run on a single SQLite file with no model. Meanwhile, Claude Code and Codex—the tools I use daily—don't build a vector index at all. They just run <code>grep</code>.</p>
+  <p>So I decided to sort it out: what are the vectorless ways to search, and where do vectors still win? Since talk is cheap, I copied the whole Fieldbook wiki and timed 5 methods on the same questions. It's only 1 run and 12 questions, meant to show where each method breaks rather than crown a winner.</p>
+
+  <h2 data-ko="벡터 없이 찾는 네 갈래">4 ways to search without vectors</h2>
+  <p>Search is ultimately about when you do the work. Pre-indexing makes queries fast; skipping the index shifts the work to query time. Vector search front-loads the most—chunking text, embedding every chunk into numbers, and storing them. The 4 methods below shrink or move that work.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-vectorless-search/06f865ecf850df0f.webp" width="2800" height="1424" alt="Diagram comparing index-time vs. query-time work across 5 search methods" decoding="async">
+    <figcaption>When each of the 5 approaches does its work. Red boxes mark steps that call an LLM.</figcaption>
+  </figure>
+
+  <h3 data-ko="에이전트 검색: 색인 없이 grep, glob, read">Agent search: grep, glob, read with no index</h3>
+  <p>A coding agent moves much like a human reading an unfamiliar repo: scan filenames, run <code>grep</code> on likely words, open hits, and refine the query if something is missing. With no index, even a file edited seconds ago shows up.</p>
+  <p>In its September 2025 post <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering for AI agents</a>, Anthropic calls this "just in time" context. Claude Code loads CLAUDE.md upfront and pulls everything else with glob and grep, avoiding stale indexes and complex syntax trees—while acknowledging the tradeoff that runtime exploration is slower than fetching precomputed data.</p>
+  <p>It didn't start that way. On the May 2025 <a href="https://www.latent.space/p/claude-code">Latent Space podcast</a>, Claude Code creator Boris Cherny said a very early build used RAG over an indexed codebase. They moved to agent search because code edits make indexes drift and storing an index creates security headaches—trading latency and tokens for worry-free search. He noted, though, that feeling it searched better was internal intuition rather than a formal benchmark.</p>
+  <p>Codex sits in the same camp. <a href="https://github.com/openai/codex/blob/main/codex-rs/protocol/src/prompts/base_instructions/default.md">openai/codex's default instructions</a> explicitly tell it to prefer <code>rg</code> and <code>rg --files</code> when searching text or files (verified at commit c09b450).</p>
+  <p>There's a counterpoint too. In its November 2025 post <a href="https://cursor.com/blog/semsearch">Improving agent with semantic search</a>, Cursor reported that adding semantic search raised answer accuracy by 12.5% on average, with bigger gains on repos over 1,000 files. Still, the post concluded that combining grep with semantic search worked best—and remember those numbers come from Cursor's own eval suite.</p>
+
+  <h3 data-ko="BM25와 FTS: 낱말 색인">BM25 and FTS: word indexing</h3>
+  <p>The second branch is classic full-text search: split text into words, build an inverted index of which documents contain them, and rank with BM25 (short docs repeating rare words score highest). SQLite bundles this as FTS5 in a single file.</p>
+  <p>On Fieldbook, <a href="/site/2026-12-04-engram.html">engram</a> uses FTS5 trigram, <a href="/site/2026-12-04-deja-vu.html">deja-vu</a> uses its own inverted index + BM25, and <a href="/site/2026-12-01-qmd.html">qmd</a>'s <code>search</code> and <code>lex:</code> modes use BM25—none of the 3 need a model. In my qmd post, keyword search took 0.2 s, vector 2.5 s, and hybrid around 3 s.</p>
+  <p>In Korean, word splitting is the tricky part: whitespace tokenization means "로그인" (login) won't match "로그인이" (login + particle). Overlapping 3-char trigrams are the usual alternative, so I tested both.</p>
+
+  <h3 data-ko="목차 트리: PageIndex">TOC tree: PageIndex</h3>
+  <p>The third branch targets long documents. Instead of chunking, <a href="https://github.com/VectifyAI/PageIndex">PageIndex</a> builds a table-of-contents tree and lets an LLM reason down to the right section—just like a human flipping through a thick report's TOC.</p>
+  <p>Per its README, the tree structure comes from PDF layout without an LLM, and an indexing model only writes node summaries, while a stronger model is recommended at query time. The README highlights 98.7% on FinanceBench and "similarity is not relevance," though those are project-reported numbers I didn't run here. Since every query invokes an LLM, per-query cost is likely higher than other methods (my estimate).</p>
+
+  <h3 data-ko="그래프: Graphify, Understand-Anything">Graph: Graphify, Understand-Anything</h3>
+  <p>The fourth branch targets relationship questions like "what calls what." It parses code into nodes (functions, files, concepts) and edges (calls, imports, inheritance) and traverses them. The <a href="https://github.com/Graphify-Labs/graphify">Graphify</a> README explicitly states "not a vector index, no embeddings, no vector store"—tree-sitter parses code without an LLM, while an LLM extracts semantics from docs and PDFs, tagging edges as <code>EXTRACTED</code> or <code>INFERRED</code> (per docs).</p>
+  <p>On Fieldbook, I ran <a href="/site/2026-12-01-understand-anything.html">Understand-Anything</a> and <a href="2026-12-01-floorplan.html">Floorplan</a> from the same family. The takeaway was that graph quality hinges on what the parser can see: on a 7-file jQuery/JSP sample, both tools' scripts found 0 cross-file edges, and the agent had to write every edge after reading the raw files. I didn't run Graphify here.</p>
+  <p>Aider's <a href="https://aider.chat/docs/repomap.html">repo map</a> belongs here too: per its docs, it runs a ranking algorithm over a file-dependency graph and sends a compact map of key definitions with each request.</p>
+
+  <h2 data-ko="같은 문서로 재 봤어요">Measuring them on the same documents</h2>
+  <p>I wanted at least a few real numbers behind the comparison. My corpus was a copy of Fieldbook's <code>wiki/</code> folder: 526 Markdown files, 6,402,534 characters, 9.7MB—Korean prose mixed with English identifiers and commands—tested on an Apple M5 Pro 48GB Mac.</p>
+
+  <h3 data-ko="질문 12개와 채점 방법">12 questions and how I scored them</h3>
+  <p>I wrote and froze 12 questions before running anything: 3 Korean with particles, 3 paraphrased Korean using words absent from the text, 3 identifiers, and 3 English queries against Korean docs. For example:</p>
+  <pre class="out"><code>Q1  ko-조사        질의 확장이 한국어 질문을 엉뚱한 말로 바꾼 도구는 무엇인가요?
+Q4  ko-바꿔 말하기  처음 쓸 때 모델을 내려받느라 십 분 넘게 기다려야 했던 검색기는?
+Q5  ko-바꿔 말하기  옛날 화면 코드에서 파일끼리 이어진 선을 기계가 하나도 못 찾은 사례가 있나요?
+Q7  식별자         ERR_PNPM_OUTDATED_LOCKFILE
+Q9  식별자+한국어   result_content_blocked_categories 기본값이 뭐였죠?
+Q10 en→ko 문서     which memory tool stores every user prompt verbatim through a hook</code></pre>
+  <p>Ground truth was string-based rather than hand-picked files: for Q4, the answer sentence contains "843초" (843 s), so any file containing that string counted as correct. Getting at least 1 correct file in the top 3 counted as a hit.</p>
+  <p>Here is how I ran all 5 methods. Questions went in raw, split only on spaces.</p>
+  <ul>
+    <li><code>rg</code>: no index. Ran <code>rg -F -i -c</code> per word and ranked files by distinct matched words, then total match count.</li>
+    <li>FTS5 trigram &amp; unicode61: indexed 6,019 chunks (~1,000 chars each), joined query words with OR, and ranked by <code>bm25()</code>.</li>
+    <li><code>bge-m3</code>: embedded the same chunks via Ollama into 1,024-dim vectors in a <code>.npy</code> file and searched by cosine similarity.</li>
+    <li>RRF: merged trigram and vector ranks with k=60.</li>
+  </ul>
+
+  <h3 data-ko="결과: 벡터 9개, 키워드 6~7개, 합치면 10개">Results: vectors 9, keywords 6–7, hybrid 10</h3>
+  <pre><code>uv run --with numpy python -I bench/bench.py</code></pre>
+  <pre class="out"><code>files 526 chunks 6019 chars 6402534
+
+방식                     top-3 top-1       색인 크기     색인 시간     질의 평균
+rg                       7/12   6/12       0.0MB      0.0s   140.6ms
+fts5-trigram             6/12   4/12      48.5MB      1.1s     8.2ms
+fts5-unicode61           7/12   4/12      23.5MB      0.2s     7.1ms
+bge-m3                   9/12   8/12      24.7MB    411.6s   136.7ms
+rrf(trigram+bge-m3)     10/12   7/12      73.2MB    412.6s   141.6ms</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-vectorless-search/9843ee3ee61ec917.webp" width="2104" height="1208" alt="Terminal output showing hit counts, index sizes, indexing times, and first-hit ranks per question across 5 methods" loading="lazy" decoding="async">
+    <figcaption>Actual output from the benchmark script. The bottom table shows the rank of the first correct file per question; a dash means outside the top 10.</figcaption>
+  </figure>
+  <p>Looking only at totals, vectors seem to win—but splitting by query type shows the real picture.</p>
+  <div class="scroll"><table>
+    <tr><th>Query type (3 each)</th><th>rg</th><th>FTS5 trigram</th><th>FTS5 unicode61</th><th>bge-m3</th><th>RRF</th></tr>
+    <tr><th>Korean with particles</th><td>2</td><td>3</td><td>3</td><td>3</td><td>3</td></tr>
+    <tr><th>Paraphrased Korean</th><td>1</td><td>0</td><td>1</td><td>2</td><td>2</td></tr>
+    <tr><th>Identifiers</th><td>3</td><td>3</td><td>3</td><td>2</td><td>3</td></tr>
+    <tr><th>Asked in English</th><td>1</td><td>0</td><td>0</td><td>2</td><td>2</td></tr>
+  </table></div>
+  <p>On identifiers, every keyword method hit #1. Vectors hit #1 on Q7 and Q8 (identifier only), but slid to #9 on Q9, which paired <code>result_content_blocked_categories</code> with a single Korean word—just like in my qmd post. If you know the exact name, keywords win.</p>
+  <p>Paraphrased and English queries flipped it completely, since keywords have nothing to match. On Q4—asking "over ten minutes" for a text saying "843초(약 14분)" (843 s, ~14 min)—vectors hit #1, trigram #5, and <code>rg</code> missed the top 10. On English Q11 and Q12, only vectors hit #1.</p>
+  <p>I expected trigram to beat unicode61, but it actually trailed 6 to 7. Passing full question sentences likely let common endings like "있나요" (is there) and "무엇인가요" (what is) match everywhere and dilute rankings—just my guess, and bare nouns might behave differently. The trigram index also ballooned to 48.5MB, 5× the 9.7MB source.</p>
+  <p>Cost differed hugely: FTS5 indexed in 0.2 s and 1.1 s, while vectors took 411.6 s (~15 chunks/sec, though Ollama was shared with other tasks so solo runs could be faster). <code>rg</code>'s 140.6ms reflects spawning a separate process per word.</p>
+  <p>2 questions escaped the top 3 for all 5 methods: Q5 (asking about links between files in "old UI code") and Q10 (asking about hooks in English). Vectors only reached #6 and #5.</p>
+
+  <h3 data-ko="놓친 5문항을 에이전트에게">Handing the 5 misses to an agent</h3>
+  <p>Enter agent search. I gave the 5 questions where <code>rg</code> missed the top 3 to Claude Code (1 run each), restricting it to Grep, Glob, and Read and asking for its top 3 candidate files.</p>
+  <pre><code>claude -p "…질문…" --tools "Grep,Glob,Read" --allowedTools "Grep,Glob,Read" \
+  --strict-mcp-config --no-session-persistence --output-format stream-json --verbose &lt; /dev/null</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-vectorless-search/8785c6e16aa99014.webp" width="2104" height="804" alt="Terminal output showing the agent ranking the correct file #1 on all 5 questions with turns, time, and token counts" loading="lazy" decoding="async">
+    <figcaption>Results for the 5 agent-search questions. Costs are as reported by the CLI.</figcaption>
+  </figure>
+  <p>It put the right file at #1 on all 5—including Q5 and Q10, which every indexed method missed. The secret was query rewriting: instead of searching the raw question, the agent expanded it like this:</p>
+  <pre class="out"><code>Q4  (다운로드|내려받|download).{0,40}(분|min)
+    (1[0-9]|십|열)\s?분
+Q5  (레거시|legacy|jQuery|AngularJS|프론트엔드|frontend).*(엣지|edge|의존|import|0개|0건 …
+Q10 (?i)verbatim|UserPromptSubmit|every (user )?prompt
+Q11 (?i)telemetry.{0,40}(default|기본)|기본.{0,10}켜.{0,40}텔레메트리|텔레메트리.{0,20}기본</code></pre>
+  <p>"Old UI code" became legacy and jQuery; "over ten minutes" became numeric patterns; English questions turned into mixed Korean/English patterns—then it opened the matched files to confirm. The LLM handled meaning at query time instead of an embedding model.</p>
+  <p>The cost is in another ballpark: 4–7 turns and 11.5–24.3 s per question, 23 tool calls total. Across all 5 questions, it spent 78.1 s, 294,500 input tokens (including cache), and 7,625 output tokens—$0.920 as reported by the CLI, orders of magnitude above FTS5's 8ms. Also note that having <code>_index.md</code> in this wiki gave the agent a real advantage.</p>
+
+  <div class="callout"><strong>How to read this test</strong>It is 1 run on just 12 questions. The author already knew the corpus, and ground truth used string matching. FTS received raw sentences joined by OR, which is harsher than a human picking keywords. And the agent only ran the 5 misses, so it isn't a full 12-question score.</div>
+
+  <h2 data-ko="써 보니">In use</h2>
+  <h3 data-ko="벡터 없이도 되는 것">What worked without vectors</h3>
+  <ul>
+    <li>Exact-name queries didn't even need an index: <code>rg</code> ranked #1 on all 3 identifier questions.</li>
+    <li>On Korean queries with particles, both FTS5 tokenizers hit all 3 when words overlapped.</li>
+    <li>FTS5 indexed 6,019 chunks in 1.1 s—fast enough to rebuild from scratch on every edit.</li>
+    <li>Even paraphrased questions were solved by an agent refining its queries, hitting #1 on all 5.</li>
+  </ul>
+  <h3 data-ko="벡터가 여전히 이기는 곳">Where vectors still win</h3>
+  <ul>
+    <li>Only vectors handled paraphrased and cross-lingual queries in 1 shot in ~0.1 s: 4/6 hits vs. 0–2 for keywords.</li>
+    <li>Agent search solves the same queries, but burns tens of thousands of tokens each time. For high-volume services, indexing once is cheaper.</li>
+    <li>Conversely, vectors alone slip on identifiers; combining them with keywords via RRF scored highest at 10 hits.</li>
+    <li>Picking the wrong embedding model ruins everything. In my <a href="/site/2026-12-04-mem0.html">mem0</a> post, English-centric <code>nomic-embed-text</code> got 0 #1 hits on 7 Korean queries, while <code>bge-m3</code> got 6. In <a href="/site/2026-12-04-mempalace.html">MemPalace</a>, switching to a multilingual model was also required to put all 6 paraphrased queries in the top 3.</li>
+  </ul>
+
+  <h2 data-ko="무엇을 고를까">What to pick</h2>
+  <p>In short, query shape and corpus size pick the method. Let's look at a chart first, then break it down in a table.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-vectorless-search/5c4a4fab7ff7aaa4.webp" width="2480" height="1400" alt="Chart for choosing between agent search, BM25, vector/hybrid, TOC tree, and graph by query type and corpus size" loading="lazy" decoding="async">
+    <figcaption>Horizontal: exact name vs. paraphrased query. Vertical: how large and stable the corpus is.</figcaption>
+  </figure>
+  <div class="scroll"><table>
+    <tr><th>Method</th><th>Corpus size</th><th>Best-fit queries</th><th>Korean</th><th>Freshness</th><th>Cost</th></tr>
+    <tr><th>Agent search<br>grep·glob·read</th><td>1 repo, hundreds of docs. Worked well on 526 docs; haven't tested much larger sets.</td><td>Names and error messages; solves paraphrased queries too by refining search terms.</td><td>The LLM strips particles and swaps synonyms on its own.</td><td>No index, so it always reads current files.</td><td>0 indexing. 11.5–24.3 s and 40,000–100,000 input tokens per query (1 run).</td></tr>
+    <tr><th>BM25 · FTS</th><td>Thousands to tens of thousands of docs in 1 file. 6,019 chunks indexed in 0.2–1.1 s.</td><td>Exact words from the text, identifiers, error strings.</td><td>Check the tokenizer: whitespace struggles with particles, trigram misses 2-char words.</td><td>Full re-index takes seconds.</td><td>No model. 7–8ms queries. Index is 2.4–5× source size.</td></tr>
+    <tr><th>TOC tree<br>PageIndex</th><td>A few long, structured documents (per docs).</td><td>Questions requiring reasoning about "which chapter has this."</td><td>Depends on the LLM used (estimate).</td><td>Rebuild the tree when the document changes.</td><td>LLM calls for both indexing and querying. Not measured.</td></tr>
+    <tr><th>Graph</th><td>1 codebase, when the parser supports the language.</td><td>Relationship queries like calls, dependencies, and paths.</td><td>Low impact since it's mostly code identifiers (estimate).</td><td>Re-extract changed files when they update.</td><td>Parser only for code, LLM for docs. Legacy code required human edge review.</td></tr>
+    <tr><th>Vector · Hybrid</th><td>Many documents and high query volume.</td><td>Paraphrased and cross-lingual queries; identifiers too when paired with keywords.</td><td>Multilingual model is mandatory (<code>bge-m3</code>, <code>embeddinggemma</code>).</td><td>Changed chunks must be re-embedded; index can go stale.</td><td>1.2GB model, 411.6 s indexing (1 run), 137ms queries.</td></tr>
+  </table></div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <h3 data-ko="레포 안에서 코드 찾기">Searching code inside a repo</h3>
+  <p>What agents already do is plenty. Even in this test, 3 tools found every missed question. Before bolting on an indexer, clear names and a directory file come first—this wiki's <code>_index.md</code> did that exact job.</p>
+  <h3 data-ko="팀 문서나 위키 수백 개">Hundreds of team docs or wiki pages</h3>
+  <p>Start with FTS5. Indexing takes 1 s, so you can rebuild on every save. Once "I know it's in there, just phrased differently" misses start piling up, add multilingual embeddings and merge with RRF. This benchmark backs up that exact order.</p>
+  <h3 data-ko="한국어 회의록과 세션 기억">Korean meeting notes and session memory</h3>
+  <p>People rarely remember past discussions word for word. Most queries are paraphrased, so vectors pay off—in my test, <code>bge-m3</code> hit 2 of 3 paraphrased Korean questions.</p>
+  <h3 data-ko="긴 PDF 한 권">A single long PDF</h3>
+  <p>Just an idea: for a multi-hundred-page manual or report with a clear table of contents, a TOC tree may beat chunk search. I'm covering PageIndex in its own post, so this is based on docs only.</p>
+  <h3 data-ko="레거시 화면의 관계 파악">Mapping relationships in legacy screens</h3>
+  <p>"Which scripts does this screen call?" is a classic graph question. Still, as Understand-Anything and Floorplan showed, parsers missed connections wired via <code>&lt;script src&gt;</code> and global objects—so agent search may beat graph tools there.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>Searching without vectors doesn't mean vectors are obsolete. It's a choice about where to put semantic matching: vectors hand it to an embedding model at index time, while agent search hands it to an LLM at query time. One risks stale indexes; the other spends tokens on every query.</p>
+  <p>So for small, fast-changing sets with infrequent queries, agent search is plenty. For large sets with steady traffic, start with FTS and layer in vectors once wording mismatches show up. If you want to test it yourself, FTS5 starts with just these 2 lines.</p>
+  <pre><code>sqlite3 notes.db "CREATE VIRTUAL TABLE c USING fts5(path UNINDEXED, body, tokenize='trigram')"
+sqlite3 notes.db "SELECT path FROM c WHERE c MATCH '\"로그인\"' ORDER BY bm25(c) LIMIT 3"</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS 26.6.2, Apple M5 Pro 48GB, Python 3.13.14(uv), SQLite 3.53.1, ripgrep 16.0.0, Ollama 0.32.5, Claude Code 2.1.335</td></tr>
+      <tr><th>Embedding model</th><td><code>bge-m3</code> 566.70M F16, 1.2GB download, 1,024 dims. Run on Ollama shared with other workloads</td></tr>
+      <tr><th>Corpus</th><td>Copy of Fieldbook <code>wiki/</code> (excluding <code>_inbox</code>), 526 Markdown files, 6,402,534 chars, 9,692,238 bytes, 6,019 chunks</td></tr>
+      <tr><th>Measurement</th><td>12 questions, 1 run per method. Agent ran 5 questions, 1 run each (model labels: <code>claude-opus-5-5</code>, <code>claude-haiku-5-5</code>)</td></tr>
+      <tr><th>What I didn't run</th><td>Read official docs and READMEs only for PageIndex, Graphify, Aider, and Cursor. PageIndex has a <a href="/site/2026-12-04-pageindex.html">separate hands-on post</a></td></tr>
+      <tr><th>Workspace path</th><td><code>~/Desktop/Dev/OSS/work/vectorless-search</code> (<code>bench/bench.py</code>, <code>bench/gold.json</code>, <code>logs/</code>)</td></tr>
+      <tr><th>What it left outside the folder</th><td>None</td></tr>
+    </table></div>
+    <p>Public sources read. Dates and commits verified on 2026-12-04.</p>
+    <ul>
+      <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic, Effective context engineering for AI agents</a> (2025-09-29)</li>
+      <li><a href="https://www.latent.space/p/claude-code">Latent Space, Claude Code: Anthropic's Agent in Your Terminal</a> (2025-05-07)</li>
+      <li><a href="https://github.com/openai/codex/blob/main/codex-rs/protocol/src/prompts/base_instructions/default.md">openai/codex default instructions</a> (c09b450)</li>
+      <li><a href="https://cursor.com/blog/semsearch">Cursor, Improving agent with semantic search</a> (2025-11-06)</li>
+      <li><a href="https://github.com/VectifyAI/PageIndex">VectifyAI/PageIndex README</a> (e08feb5, MIT, 40,883 stars)</li>
+      <li><a href="https://github.com/Graphify-Labs/graphify">Graphify-Labs/graphify README</a> (32836e2, Apache-2.0, 156,904 stars)</li>
+      <li><a href="https://aider.chat/docs/repomap.html">Aider, Repository map</a></li>
+    </ul>
+    <p>I re-ran the 5 agent questions once. The first run was discarded (<code>logs/agent-discarded/</code>) because the runner script leaked into the prompt tail via stdin; the numbers here are from the second run with stdin closed.</p>
+    <p>One thing I couldn't verify: I only saw secondhand mentions that Boris Cherny posted in February 2026 saying agent search is generally better, without finding the primary post, so I left it out of the main text.</p>
+    <pre><code>rsync -a --exclude '_inbox' wiki/ work/vectorless-search/corpus/
+uv run --with numpy python -I bench/bench.py        # logs/01-bench.txt
+python3 -I bench/run_agent.py                       # Q2, Q4, Q5, Q10, Q11 (logs/agent/*.jsonl, logs/02-agent.txt)
+uv run --with playwright==1.63.0 python -I tools/capture.py html diagrams/when-work-happens.html shots/when-work-happens.png --selector svg</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>

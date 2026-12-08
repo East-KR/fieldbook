@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-vectorless-search">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-04-vectorless-search">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-vectorless-search">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-vectorless-search">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-vectorless-search">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-vectorless-search">
+<meta name="description" content="整理编码智能体和 RAG 不靠向量索引找东西的四种方法，并在同样的 526 篇文档上和向量检索并排实测的概念文章。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="不用向量检索：grep 能走多远">
+<meta property="og:description" content="整理编码智能体和 RAG 不靠向量索引找东西的四种方法，并在同样的 526 篇文档上和向量检索并排实测的概念文章。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-vectorless-search">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-04-vectorless-search/t1-06f865ecf850df0f.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-vectorless-search#article","url":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-vectorless-search","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-vectorless-search","headline":"不用向量检索：grep 能走多远","description":"整理编码智能体和 RAG 不靠向量索引找东西的四种方法，并在同样的 526 篇文档上和向量检索并排实测的概念文章。","inLanguage":"zh-Hans","datePublished":"2026-12-04","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-04-vectorless-search/t1-06f865ecf850df0f.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, 本地搜索, RAG, 智能体记忆, 代码理解, Claude Code","about":{"@type":"SoftwareSourceCode","name":"codex","codeRepository":"https://github.com/openai/codex"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-04-vectorless-search#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/zh/site/"},{"@type":"ListItem","position":2,"name":"不用向量检索：grep 能走多远","item":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-vectorless-search"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>不用向量检索：grep 能走多远</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-04-vectorless-search.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-04-vectorless-search.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-04-vectorless-search.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-04-vectorless-search.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">本地搜索</span><span class="tag">RAG</span><span class="tag">智能体记忆</span><span class="tag">代码理解</span><span class="tag">Claude Code</span></div>
+  <h1>不用向量检索：grep 能走多远</h1>
+  <p class="sub">整理编码智能体和 RAG 不靠向量索引找东西的四种方法，并在同样的 526 篇文档上和向量检索并排实测的概念文章。</p>
+  <div class="byline">
+    <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">anthropic.com/engineering</a>
+    <span>阅读约 14 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-04-vectorless-search"></span>
+    <span>ripgrep 16.0.0 · SQLite 3.53.1 FTS5 · bge-m3(Ollama 0.32.5) · Claude Code 2.1.335</span>
+    <a class="llm" href="/wiki/sources/2026-12-04-vectorless-search.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/vectorless-search.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>7 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>14 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">我梳理了编程智能体和 RAG 不用向量索引就能检索的 4 种做法，并对同一批 526 篇文档跑了 1 次 12 题实测，拿来跟向量检索并排对比。精确名称是关键词胜出，换说法提问是向量胜出，漏掉的问题则由智能体花 token 找了出来。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">按场景选择</span><p>文档少且常变时，靠 <code>grep</code> 的智能体检索就够了；文档多且常换说法提问时，值得在 FTS 上叠加多语言向量。本次测量 1 次，共 12 题。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">把理解语义的活放在哪一步</p>
+<ol class="fs-flow stack"><li><b>智能体检索</b><span>不建索引，反复用 <code>grep</code>、<code>glob</code>、<code>read</code> 找。语义留到提问时由 LLM 拆解。</span></li><li><b>BM25 · FTS</b><span>按词或字符片段建索引，没有模型，不做语义匹配。</span></li><li><b>目录树</b><span>把文档结构做成树，让 LLM 顺着往下找。PageIndex 就是这种做法。</span></li><li><b>图谱</b><span>解析代码成节点和边，顺着关系查。</span></li><li><b>向量 · 混合</b><span>建索引时先由嵌入模型把语义转成数字向量。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">为什么智能体不建向量索引</p>
+<p>写了几篇记忆工具文章后，同一个疑问一直绕在心头：有的工具一上来就让你下嵌入模型，有的工具只用一个 SQLite 文件就完事；可我每天用的 Claude Code 和 Codex 翻仓库时压根不建索引，直接跑 <code>grep</code>。</p>
+<p>检索本质上是“把活放在什么时候干”的问题。向量检索把切块、嵌入、存储全提前到建索引阶段；其余 4 条路线要么削减这部分工作，要么挪到别的环节。</p>
+<p>这篇文章先理清这 4 条路线各自提前做什么、提问时做什么，再用一次小实测看向量在哪些地方依然胜出。与其当成排行榜，不如看每种题型下哪种方案会失手。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2800/1424"><figcaption>画出了 5 种方式各自在何时干活，红框代表调用 LLM 的环节。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">作者们自己怎么说</p>
+<p>Anthropic 在 2025 年 9 月的文章里写道，Claude Code 用 glob 和 grep 按需拉取文件，避开了索引过期的问题，同时也坦承运行时探索比直接查预计算结果慢。Boris Cherny 在播客里透露，极早期版本其实做过给代码库建索引的 RAG，后来稳定在智能体检索上，是因为代码一改索引就错位，而且索引存哪儿也是安全隐患。</p>
+<p>Codex 的默认指令里也有一行要求找文本或文件时优先用 <code>rg</code>。反过来，Cursor 公布过加上语义检索后准确率平均提升 12.5%，不过结论仍是和 grep 搭配效果最好。当然也要考虑到这是用自家评测集测出来的数字。</p>
+<div class="fs-compare"><div><b class="fs-name">不建索引派</b><ul><li>Claude Code：用 glob 和 grep 按需查找</li><li>Codex：指令要求优先用 <code>rg</code></li><li>理由是索引过期与索引存放问题</li><li>代价是延迟与 token</li></ul></div><div><b class="fs-name">加索引派</b><ul><li>Cursor：加语义检索平均提升 12.5%</li><li>据称在大型代码库上效果更明显</li><li>但仍以配合 grep 为最佳</li><li>基于自家评测集</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">无模型的词索引</p>
+<p>第 2 条路是经典的全文检索：把文章拆成词，记下每个词出现在哪些文档里，再用 BM25 公式排序。SQLite 内置了 FTS5，单文件就能跑，不需要模型。Fieldbook 测过的 engram、deja-vu 和 qmd 的 <code>search</code> 模式都走这条路——在 qmd 那篇里，关键词检索约 0.2 秒，混合检索约 3 秒。</p>
+<p>韩语里的难点在于怎么分词。按空格切的话，搜“로그인”（登录）就匹配不到“로그인이”（登录+助词）。所以常用每 3 字重叠切分的 trigram 做替代。这次我把两者一起测了，结果整句丢进去时 trigram 命中 6 个，反而比 unicode61 的 7 个少 1 个——多半是常见词尾碎片也命中搅乱了排序，不过这只是推测。</p>
+<div class="fs-compare"><div><b class="fs-name">FTS5 unicode61</b><ul><li>按空格分词建索引</li><li>建索引 0.2 秒，23.5MB</li><li>前 3 命中 7 题（1次）</li><li>助词不同就搜不到</li></ul></div><div><b class="fs-name">FTS5 trigram</b><ul><li>按 3 字符片段建索引</li><li>建索引 1.1 秒，48.5MB</li><li>前 3 命中 6 题（1次）</li><li>2 字词不会生成片段</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">526 篇文档，12 道题</p>
+<p>想拿数字撑住口头对比，我就把整个 Fieldbook Wiki 复制一份当语料：526 个 Markdown 文件，共 6,402,534 字。测试前锁定了 12 道题：带助词韩语、换说法韩语、标识符、英语提问各 3 题。</p>
+<p>标准答案按字符串界定：凡是包含答案句中关键字符串的文件都算正确答案，排在前 3 的文件里只要有 1 个就算命中。问句不做加工，只按空格切开直接检索。</p>
+<p>5 种方式分别是 <code>rg</code>、FTS5 trigram、FTS5 unicode61、通过 Ollama 跑的 <code>bge-m3</code> 向量，以及把 trigram 和向量排名融合的 RRF。建索引的方式共用同一批约 1,000 字一段的 6,019 个分块。</p>
+<div class="fs-nums"><div class="fs-num"><strong>7 / 6 / 7<em> 题</em></strong><p><code>rg</code>、FTS5 trigram、unicode61 的前 3 命中（12 题，1次）</p></div><div class="fs-num"><strong>9<em> 题</em></strong><p><code>bge-m3</code> 向量的前 3 命中（1次）</p></div><div class="fs-num"><strong>10<em>个</em></strong><p>trigram 与向量用 RRF 融合（1次）</p></div><div class="fs-num"><strong>1.1 → 411.6<em> 秒</em></strong><p>建索引耗时：FTS5 trigram 对比 <code>bge-m3</code>（1次）</p></div></div>
+<p>FTS5 查询 7~8ms，向量查询 136.7ms。trigram 索引占 48.5MB，是 9.7MB 原文的 5 倍。</p>
+<p class="fs-h" role="heading" aria-level="2">分题型比看总分更有信息量</p>
+<p>3 道标识符题里关键词方式全是第 1 名；向量在 <code>result_content_blocked_categories</code> 后面加了一个韩语词的题目上跌到第 9 名。知道精确名字时还是关键词靠谱。</p>
+<p>换说法和英语提问则彻底反转。原文写着“843초”（843 秒），换问“超过十分钟”时，向量第 1 名，trigram 第 5 名，<code>rg</code> 掉出前 10。这两类共 6 题里向量中了 4 题，关键词只有 0~2 题。不过仍有 2 题被全部 5 种方式挡在前 3 之外。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2104/1208"><figcaption>评测脚本的实际输出，下方显示每道题首个正确文件的排名。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">把漏掉的 5 题交给智能体</p>
+<p>我把 <code>rg</code> 没进前 3 的 5 道题各跑 1 次交给 Claude Code，只给 Grep、Glob、Read 三个工具。结果 5 题全把正确文件排在第 1，连索引方案全军覆没的 2 题也找了出来。</p>
+<p>诀窍在于改写检索词：把“旧页面代码”拆成 legacy 和 jQuery，把“超过十分钟”拆成数字模式。相当于把语义匹配从嵌入模型换成了提问时的 LLM。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2104/804"><figcaption>智能体检索 5 题的结果，费用为 CLI 上报值。</figcaption></figure></div>
+<p>代价则是另一个量级：每题跑 4~7 轮、耗时 11.5~24.3 秒，5 题合计消耗 294,500 输入 token、花费 0.920 美元，跟 FTS5 的 8ms 完全不在一个数量级。</p>
+<p>这个 Wiki 里有 <code>_index.md</code> 目录文件，对智能体很有利；而且只跑了漏掉的 5 题，不算 12 题全量得分。</p>
+<p class="fs-h" role="heading" aria-level="2">那到底该怎么选</p>
+<p>问题形态和文档体量决定选型：文档少且常变用智能体检索，文档多且按精确名称查用 FTS，文档多且常换说法提问就用向量+关键词混合。单本长文档适合目录树，查关系适合图谱。</p>
+<p>PageIndex 和 Graphify 这次没实跑，只读了 README（PageIndex 另外写过实测文）。图谱方面之前踩过坑：在 jQuery+JSP 样本里，解析器找到的跨文件连边是 0 条，这类代码里的边还得人把关。</p>
+<p>如果上向量，先盯紧模型。之前 mem0 那篇里，偏英语的 <code>nomic-embed-text</code> 在 7 道韩语查询里第 1 名命中 0 个，换成 <code>bge-m3</code> 后立刻涨到 6 个。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:2480/1400"><figcaption>横轴是精确名称 vs 换说法提问，纵轴是文档体量。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">实测看到的结论</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">不用向量也能做到的</b><ul><li>3 道标识符题 <code>rg</code> 全部第 1</li><li>带助词韩语只要词有重合，FTS5 全部命中 3 题</li><li>FTS5 建索引 1.1 秒搞定</li><li>换说法提问智能体也 5 题全拿第 1</li></ul></div><div class="no"><b class="fs-name">向量胜出的地方</b><ul><li>换说法与英语提问 6 题中，向量中 4 题，关键词仅 0~2 题</li><li>智能体每题要烧 4万~10万输入 token</li><li>单用向量会在标识符上失手，RRF 命中 10 题最高</li><li>偏英语的嵌入模型在韩语上基本没用</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">适合谁</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">适合这些场景</b><ul><li>单个仓库、开发中的代码：智能体检索</li><li>几百篇团队文档：先上 FTS5</li><li>韩语会议纪要与会话记忆：多语言嵌入</li></ul></div><div class="meh"><b class="fs-name">不太适合这些场景</b><ul><li>高并发查询服务只用智能体检索</li><li>查标识符只用向量</li><li>不经复核就轻信老代码的图谱连边</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st tried">实际试过</span><b>在仓库里找代码</b><p>沿用智能体本来就在用的做法就行。光靠 3 个工具就把漏题全找回来了，比起上索引工具，好搜的命名和目录文件更优先。</p></li><li><span class="st tried">实际试过</span><b>检索几百篇团队文档或 Wiki</b><p>先从 FTS5 起步，建索引只要 1 秒。等“换个说法就搜不到”的抱怨攒多了，再补多语言向量用 RRF 融合。</p></li><li><span class="st tried">实际试过</span><b>检索韩语会议纪要和会话记忆</b><p>换说法提问占大头，向量很值。<code>bge-m3</code> 命中了 3 道换说法韩语题里的 2 道，不过样本不大。</p></li><li><span class="st idea">想法</span><b>检索单本长 PDF</b><p>目录清晰的规章或报告，目录树可能比切块检索更对路。这里仅依据文档写的，没实跑。</p></li><li><span class="st partly">只试了一部分</span><b>理清老页面的依赖关系</b><p>靠 <code>&lt;script src&gt;</code> 和全局对象串起来的代码，解析器看不到连边。这种代码直接用智能体检索反而可能更好。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>FTS5 两行就能起步。</p>
+<div class="fs-start"><pre><code>sqlite3 notes.db &quot;CREATE VIRTUAL TABLE c USING fts5(path UNINDEXED, body, tokenize=&#x27;trigram&#x27;)&quot;
+sqlite3 notes.db &quot;SELECT path FROM c WHERE c MATCH &#x27;\&quot;로그인\&quot;&#x27; ORDER BY bm25(c) LIMIT 3&quot;</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li>不用向量索引的检索有 4 条路：智能体循环调用 <code>grep</code>、<code>glob</code>、<code>read</code>，BM25/FTS 词索引，LLM 顺着目录树往下查，以及沿着代码图谱查。区别在于把活放在建索引时还是提问时。</li>
+      <li>拿 Fieldbook Wiki 副本 526 篇文档跑了 1 次 12 题测试：前 3 命中数为 <code>rg</code> 7、FTS5 trigram 6、unicode61 7、<code>bge-m3</code> 向量 9、两者融合的 RRF 10。精确标识符关键词赢，换说法与英语提问向量赢。</li>
+      <li><code>rg</code> 漏掉的 5 题，只配 Grep、Glob、Read 的智能体 5 题全拿第 1，代价是 78.1 秒和 294,500 输入 token。文档少且常变用智能体检索就够，文档多且常换说法提问就值得补向量。</li>
+    </ul>
+  </div>
+
+  <p>今天在 Fieldbook 连写了几篇智能体记忆工具文章，同一个问题反复冒出来：有的工具非要你先下嵌入模型，有的工具只用一个 SQLite 文件就能跑；可天天在用的 Claude Code 和 Codex 搜仓库根本不建向量索引，直接跑 <code>grep</code>。</p>
+  <p>干脆系统梳理一下：不用向量有哪些招，向量又在哪些地方仍然能打？光说不练太虚，我把整个 Fieldbook Wiki 复制一份，拿同一组问题测了 5 种方案。只测 1 次、仅 12 题，重点不在排座次，而是看每种题型下谁会掉链子。</p>
+
+  <h2 data-ko="벡터 없이 찾는 네 갈래">不用向量的 4 条路线</h2>
+  <p>检索归根结底是“什么时候干活”的选择。提前建索引，提问时就快；不建索引，每次提问都得现干。向量检索把最多活提前了——切块、嵌入模型转向量、落盘保存；下面 4 种路线则把这部分工作削减或挪走。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-vectorless-search/06f865ecf850df0f.webp" width="2800" height="1424" alt="对比 5 种检索方式在建索引阶段与查询阶段各自承担工作的示意图" decoding="async">
+    <figcaption>画出了 5 种方式各自在何时干活，红框代表调用 LLM 的环节。</figcaption>
+  </figure>
+
+  <h3 data-ko="에이전트 검색: 색인 없이 grep, glob, read">智能体检索：无索引 grep、glob、read</h3>
+  <p>编程智能体的做法跟人看陌生仓库很像：扫文件名、挑词跑 <code>grep</code>、打开命中的文件、不够再换词重搜。因为没索引，刚改完的文件立刻可见。</p>
+  <p>Anthropic 在 2025 年 9 月的《<a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering for AI agents</a>》里称之为“just in time”上下文：Claude Code 先载入 CLAUDE.md，其余按需用 glob 和 grep 拉取，从而避开索引过期和复杂语法树问题；文章也点出了代价——运行时探索比直接取预计算结果慢。</p>
+  <p>它并非一开始就如此。Claude Code 作者 Boris Cherny 在 2025 年 5 月的 <a href="https://www.latent.space/p/claude-code">Latent Space 播客</a>中提到，极早期版本曾用过给代码库建索引的 RAG；后来转向智能体检索，是因为代码变动会让索引失步，且索引存放位置会带来安全问题——等于拿延迟和 token 换无安全顾虑的检索。不过他也坦言，觉得效果更好只是内部使用体感，而非正式基准测试。</p>
+  <p>Codex 也是同一阵营。<a href="https://github.com/openai/codex/blob/main/codex-rs/protocol/src/prompts/base_instructions/default.md">openai/codex 的默认指令</a>明确写着找文本或文件优先用 <code>rg</code> 和 <code>rg --files</code>（在 commit c09b450 核实）。</p>
+  <p>反面案例也有。Cursor 在 2025 年 11 月的《<a href="https://cursor.com/blog/semsearch">Improving agent with semantic search</a>》中称，加上语义检索后问答准确率平均提高 12.5%，在超过 1,000 个文件的代码库上收益更大。但文章的最终结论仍是 grep 与语义检索联用效果最好，且要留意这是自家评测集上的数据。</p>
+
+  <h3 data-ko="BM25와 FTS: 낱말 색인">BM25 与 FTS：词索引</h3>
+  <p>第 2 种是传统全文检索：把文本拆成词，建立“哪个词在哪些文档里”的倒排索引，用 BM25 公式打分——生僻词出现多次的短文档得分更高。SQLite 内置 FTS5，一个文件即可搞定。</p>
+  <p>Fieldbook 测过的工具里，<a href="/site/2026-12-04-engram.html">engram</a> 用 FTS5 trigram，<a href="/site/2026-12-04-deja-vu.html">deja-vu</a> 用自研倒排索引 + BM25，<a href="/site/2026-12-01-qmd.html">qmd</a> 的 <code>search</code> 和 <code>lex:</code> 模式也用 BM25，3 个都不需要模型。qmd 实测里关键词检索 0.2 秒、向量 2.5 秒、混合约 3 秒。</p>
+  <p>韩语检索卡在分词上：按空格切时，搜“로그인”（登录）配不上“로그인이”（登录+助词）。因此常用 3 字重叠切分的 trigram 索引替代，这次我把两种都测了一遍。</p>
+
+  <h3 data-ko="목차 트리: PageIndex">目录树：PageIndex</h3>
+  <p>第 3 种面向长文档。<a href="https://github.com/VectifyAI/PageIndex">PageIndex</a> 不切块，而是把文档建成目录树，提问时由 LLM 读树推理该进哪一节——跟人翻厚报告先看目录再翻章一模一样。</p>
+  <p>按 README 说法，树结构直接从 PDF 版面抽取不用 LLM，索引模型只写节点摘要，查询时建议用强模型。README 标榜 FinanceBench 98.7% 和“相似度不等于相关性”，但这属于项目自报数据，我没实跑。每次查询都要调 LLM 推理，单次成本大概率高于其他方式（推测）。</p>
+
+  <h3 data-ko="그래프: Graphify, Understand-Anything">图谱：Graphify、Understand-Anything</h3>
+  <p>第 4 种专门回答“谁调用了谁”这类关系问题：把代码解析成函数/文件/概念节点和调用/import/继承边，沿边遍历。<a href="https://github.com/Graphify-Labs/graphify">Graphify</a> README 明确写着“不是向量索引，没有嵌入也没有向量库”——代码用 tree-sitter 无 LLM 解析，文档和 PDF 由 LLM 抽语义，每条边还会标注 <code>EXTRACTED</code> 或 <code>INFERRED</code>（据文档）。</p>
+  <p>Fieldbook 跑过同系的 <a href="/site/2026-12-01-understand-anything.html">Understand-Anything</a> 和 <a href="2026-12-01-floorplan.html">Floorplan</a>，教训很明确：图谱质量取决于解析器能看懂多少。在 7 个文件的 jQuery/JSP 样本里，两款工具的脚本抽出的跨文件连边全是 0，所有边都得靠智能体读源码手写。Graphify 本次未运行。</p>
+  <p>Aider 的 <a href="https://aider.chat/docs/repomap.html">repo map</a> 也属此类：按文档，它以文件为节点建依赖图跑排序算法，每次请求附带精简的关键定义地图。</p>
+
+  <h2 data-ko="같은 문서로 재 봤어요">拿同一批文档实测了一把</h2>
+  <p>我想至少拿点实测数字来佐证对比。语料就是 Fieldbook Wiki：把 <code>wiki/</code> 复制到工作目录，526 个 Markdown 文件，6,402,534 字，9.7MB，韩语正文混杂英语标识符和命令。机器是 Apple M5 Pro 48GB Mac。</p>
+
+  <h3 data-ko="질문 12개와 채점 방법">12 道题与评分规则</h3>
+  <p>开测前先写死 12 道题：带助词韩语 3 题、用文中没出现过的词换说法提问 3 题、标识符 3 题、用英语问韩语文档 3 题。举几个例子：</p>
+  <pre class="out"><code>Q1  ko-조사        질의 확장이 한국어 질문을 엉뚱한 말로 바꾼 도구는 무엇인가요?
+Q4  ko-바꿔 말하기  처음 쓸 때 모델을 내려받느라 십 분 넘게 기다려야 했던 검색기는?
+Q5  ko-바꿔 말하기  옛날 화면 코드에서 파일끼리 이어진 선을 기계가 하나도 못 찾은 사례가 있나요?
+Q7  식별자         ERR_PNPM_OUTDATED_LOCKFILE
+Q9  식별자+한국어   result_content_blocked_categories 기본값이 뭐였죠?
+Q10 en→ko 문서     which memory tool stores every user prompt verbatim through a hook</code></pre>
+  <p>答案不是人工钦点某个文件，而是按字符串判定：比如 Q4 答案句里含“843초”（843 秒），凡含该字符串的文件都算对；前 3 名里出现至少 1 个正确文件即算命中。</p>
+  <p>5 种方式跑法如下，问句原封不动只按空格切分：</p>
+  <ul>
+    <li><code>rg</code>：无索引。逐词执行 <code>rg -F -i -c</code>，先按命中词种数、再按命中总次数排序。</li>
+    <li>FTS5 trigram 与 unicode61：索引 6,019 个约 1,000 字的分块，各词用 OR 连接按 <code>bm25()</code> 排序。</li>
+    <li><code>bge-m3</code>：用 Ollama 给同一批分块算 1,024 维向量存进 <code>.npy</code>，按余弦相似度检索。</li>
+    <li>RRF：以 k=60 融合 trigram 与向量排名。</li>
+  </ul>
+
+  <h3 data-ko="결과: 벡터 9개, 키워드 6~7개, 합치면 10개">结果：向量 9 题、关键词 6~7 题、融合 10 题</h3>
+  <pre><code>uv run --with numpy python -I bench/bench.py</code></pre>
+  <pre class="out"><code>files 526 chunks 6019 chars 6402534
+
+방식                     top-3 top-1       색인 크기     색인 시간     질의 평균
+rg                       7/12   6/12       0.0MB      0.0s   140.6ms
+fts5-trigram             6/12   4/12      48.5MB      1.1s     8.2ms
+fts5-unicode61           7/12   4/12      23.5MB      0.2s     7.1ms
+bge-m3                   9/12   8/12      24.7MB    411.6s   136.7ms
+rrf(trigram+bge-m3)     10/12   7/12      73.2MB    412.6s   141.6ms</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-vectorless-search/9843ee3ee61ec917.webp" width="2104" height="1208" alt="显示 5 种方式的命中数、索引体积、建索引耗时及各题首个正确文件排名的终端输出" loading="lazy" decoding="async">
+    <figcaption>评测脚本实测输出。下表为每题首个正确文件的名次，短横线表示未进前 10。</figcaption>
+  </figure>
+  <p>只看总数好像是向量赢了，拆开题型才能看清真相。</p>
+  <div class="scroll"><table>
+    <tr><th>题型（各 3 题）</th><th>rg</th><th>FTS5 trigram</th><th>FTS5 unicode61</th><th>bge-m3</th><th>RRF</th></tr>
+    <tr><th>带助词韩语</th><td>2</td><td>3</td><td>3</td><td>3</td><td>3</td></tr>
+    <tr><th>换说法韩语</th><td>1</td><td>0</td><td>1</td><td>2</td><td>2</td></tr>
+    <tr><th>标识符</th><td>3</td><td>3</td><td>3</td><td>2</td><td>3</td></tr>
+    <tr><th>英语提问</th><td>1</td><td>0</td><td>0</td><td>2</td><td>2</td></tr>
+  </table></div>
+  <p>标识符题关键词全部第 1。向量在纯标识符的 Q7、Q8 拿了第 1，但在 <code>result_content_blocked_categories</code> 后缀一个韩语词的 Q9 跌到了第 9——和 qmd 那篇如出一辙，知道精确名称就该用关键词。</p>
+  <p>换说法和英语题则完全反过来，原文里没重合词，关键词抓不到东西。Q4 原文写“843초(약 14분)”（843 秒，约 14 分钟），换问“超过十分钟”时向量第 1、trigram 第 5、<code>rg</code> 掉出前 10；英语题 Q11、Q12 也只有向量拿第 1。</p>
+  <p>原本以为 trigram 会强于 unicode61，结果 6 比 7 反倒少了 1 题。整句丢进去时，“있나요”（有吗）、“무엇인가요”（是什么）这类高频句尾碎片到处命中冲淡了排序——这是我的推测，只输名词结果大概会不同。而且 trigram 索引膨胀到 48.5MB，是 9.7MB 原文的 5 倍。</p>
+  <p>成本差距更大：FTS5 建索引只花 0.2 秒和 1.1 秒，向量索引花了 411.6 秒（约每秒 15 块，不过当时 Ollama 还共用着别的任务，独占会快些）。<code>rg</code> 的 140.6ms 则是每个词单起进程测出来的。</p>
+  <p>另外还有 2 题全部 5 种方式都没进前 3：问“旧页面代码里文件间连线”的 Q5，和用英语问钩子的 Q10。向量也只排到第 6 和第 5。</p>
+
+  <h3 data-ko="놓친 5문항을 에이전트에게">把漏掉的 5 题交给智能体</h3>
+  <p>轮到智能体检索出场。我把 <code>rg</code> 没进前 3 的 5 道题各跑 1 次交给 Claude Code，只给 Grep、Glob、Read，让它列出最可能有答案的 3 个文件。</p>
+  <pre><code>claude -p "…질문…" --tools "Grep,Glob,Read" --allowedTools "Grep,Glob,Read" \
+  --strict-mcp-config --no-session-persistence --output-format stream-json --verbose &lt; /dev/null</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-vectorless-search/8785c6e16aa99014.webp" width="2104" height="804" alt="智能体在 5 道题中全部将正确文件排在第 1，并附带轮数、耗时与 token 数的终端输出" loading="lazy" decoding="async">
+    <figcaption>智能体检索 5 题的结果，费用为 CLI 上报值。</figcaption>
+  </figure>
+  <p>5 题全部把正确文件排在第 1，连索引方案全漏的 Q5、Q10 也找到了。秘诀就在检索词——智能体没有照搬原句，而是改写成了这样：</p>
+  <pre class="out"><code>Q4  (다운로드|내려받|download).{0,40}(분|min)
+    (1[0-9]|십|열)\s?분
+Q5  (레거시|legacy|jQuery|AngularJS|프론트엔드|frontend).*(엣지|edge|의존|import|0개|0건 …
+Q10 (?i)verbatim|UserPromptSubmit|every (user )?prompt
+Q11 (?i)telemetry.{0,40}(default|기본)|기본.{0,10}켜.{0,40}텔레메트리|텔레메트리.{0,20}기본</code></pre>
+  <p>“旧页面代码”拆成了 legacy 和 jQuery，“超过十分钟”拆成了数字模式，英语问题改成了夹杂韩语词的模式，再点开命中文件核实。语义理解由提问时的 LLM 顶替了嵌入模型。</p>
+  <p>代价也完全不是一回事：每题 4~7 轮、11.5~24.3 秒，共调工具 23 次；5 题合计 78.1 秒、输入 294,500 token（含缓存）、输出 7,625 token，CLI 显示总费用 0.920 美元，跟 FTS5 的 8ms 差了好几个数量级。另外也得说明，这个 Wiki 里有 <code>_index.md</code> 目录文件，对智能体很占便宜。</p>
+
+  <div class="callout"><strong>如何看待这次实测</strong>只跑了 1 次、仅 12 题。出题人熟悉语料，且答案用字符串匹配判定。FTS 直接把整句 OR 进去，比人工挑词检索吃亏；智能体只跑了漏掉的 5 题，不能当成 12 题全量分数。</div>
+
+  <h2 data-ko="써 보니">用下来</h2>
+  <h3 data-ko="벡터 없이도 되는 것">不用向量也能做到的</h3>
+  <ul>
+    <li>带精确名称的查询连索引都不用：<code>rg</code> 在 3 道标识符题上全部第 1。</li>
+    <li>带助词韩语提问只要有词重合，FTS5 两种分词器全部命中 3 题。</li>
+    <li>FTS5 1.1 秒就能索引 6,019 个分块，每次改文档全量重建也毫无压力。</li>
+    <li>换说法提问靠智能体反复改词也能解，5 题全部第 1。</li>
+  </ul>
+  <h3 data-ko="벡터가 여전히 이기는 곳">向量依然胜出的地方</h3>
+  <ul>
+    <li>能一次性在 0.1 秒级搞定换说法和跨语言提问的只有向量：6 题中 4 题，关键词仅 0~2 题。</li>
+    <li>智能体检索也能办到，但每题要花几万 token；查询量大的服务还是一次性建索引更便宜。</li>
+    <li>反过来单用向量会在标识符上失手，跟关键词融合的 RRF 命中 10 题最高。</li>
+    <li>嵌入模型选错就白搭。在 <a href="/site/2026-12-04-mem0.html">mem0</a> 那篇里，偏英语的 <code>nomic-embed-text</code> 在 7 道韩语查询中第 1 名为 0，换成 <code>bge-m3</code> 就到了 6；<a href="/site/2026-12-04-mempalace.html">MemPalace</a> 也是换多语言模型后 6 道换说法查询才全进前 3。</li>
+  </ul>
+
+  <h2 data-ko="무엇을 고를까">怎么选</h2>
+  <p>一句话：问题形态和文档量决定方案。先看图，再用表展开。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-vectorless-search/5c4a4fab7ff7aaa4.webp" width="2480" height="1400" alt="按查询类型与语料规模选择智能体检索、BM25、向量/混合、目录树与图谱的示意图" loading="lazy" decoding="async">
+    <figcaption>横轴是精确名称 vs 换说法提问，纵轴是文档有多少、变动有多慢。</figcaption>
+  </figure>
+  <div class="scroll"><table>
+    <tr><th>方式</th><th>语料规模</th><th>适合的提问</th><th>韩语</th><th>新鲜度</th><th>成本</th></tr>
+    <tr><th>智能体检索<br>grep·glob·read</th><td>单个仓库、几百篇文档。526 篇表现很好，更大规模未测。</td><td>名称、报错信息；换说法提问也能靠改词解。</td><td>LLM 会自己去助词、换近义词。</td><td>无索引，永远读最新文件。</td><td>索引 0。每题 11.5~24.3 秒，输入 4万~10万 token（1次）。</td></tr>
+    <tr><th>BM25 · FTS</th><td>数千至数万篇也能单文件搞定。6,019 分块索引 0.2~1.1 秒。</td><td>原文里的词、标识符、报错信息。</td><td>看清分词器：空格分词怕助词，trigram 搜不到 2 字词。</td><td>全量重建只要秒级。</td><td>无模型，查询 7~8ms，索引约原文 2.4~5 倍。</td></tr>
+    <tr><th>目录树<br>PageIndex</th><td>几本结构清晰的长文档（据文档）。</td><td>需要推理“在哪一章”的问题。</td><td>取决于所用 LLM（推测）。</td><td>文档改动后重建目录树。</td><td>建索引和查询都要调 LLM，未实测。</td></tr>
+    <tr><th>图谱</th><td>单个代码库，且解析器支持该语言。</td><td>调用、依赖、路径等关系问题。</td><td>以代码标识符为主，影响较小（推测）。</td><td>文件变动时重抽对应部分。</td><td>代码纯解析、文档靠 LLM。老代码连边得人工复核。</td></tr>
+    <tr><th>向量 · 混合</th><td>文档多且查询量也大时。</td><td>换说法、跨语言提问；搭配关键词也能搞定标识符。</td><td>必须选多语言模型（<code>bge-m3</code>、<code>embeddinggemma</code>）。</td><td>改动分块需重新嵌入，索引可能过期。</td><td>模型 1.2GB，建索引 411.6 秒（1次），查询 137ms。</td></tr>
+  </table></div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">能用在哪里</h2>
+  <h3 data-ko="레포 안에서 코드 찾기">在仓库里找代码</h3>
+  <p>沿用智能体本来就在用的做法就够了。这次实测光靠 3 个工具就把漏题全找了出来。先别急着挂索引工具，清晰的命名和目录文件更关键——这个 Wiki 的 <code>_index.md</code> 就起了这个作用。</p>
+  <h3 data-ko="팀 문서나 위키 수백 개">几百篇团队文档或 Wiki</h3>
+  <p>建议从 FTS5 起步。建索引只要 1 秒，每次保存全量重建都行。等用着发现“明明有，就是说法不同搜不到”的情况变多了，再补多语言嵌入用 RRF 融合，本次实测正好印证了这个顺序。</p>
+  <h3 data-ko="한국어 회의록과 세션 기억">韩语会议纪要与会话记忆</h3>
+  <p>人很少能一字不差地记住说过的话，这类文档几乎全是换说法提问，向量很值。在实测范围内，<code>bge-m3</code> 命中了 3 道换说法韩语题里的 2 道。</p>
+  <h3 data-ko="긴 PDF 한 권">单本长 PDF</h3>
+  <p>纯属思路：几百页、目录分明的规章或报告，目录树可能比切块检索更合适。PageIndex 会在 Fieldbook 另写一篇实测，这里只按文档记录。</p>
+  <h3 data-ko="레거시 화면의 관계 파악">理清老页面的依赖关系</h3>
+  <p>“这个页面调了哪些脚本”本来很适合图谱，但正如 Understand-Anything 和 Floorplan 里看到的，靠 <code>&lt;script src&gt;</code> 和全局对象连起来的代码解析器根本看不见。这种代码直接让智能体检索顺藤摸瓜可能更靠谱。</p>
+
+  <h2 data-ko="마치며">写在最后</h2>
+  <p>不用向量检索，并不等于向量没用，而是看你想把理解语义的活放在哪儿：向量放在建索引时交给嵌入模型，智能体检索放在提问时交给 LLM。前者怕索引过期，后者每问一次都要花 token。</p>
+  <p>所以文档少、改动勤、提问少，智能体检索就够；文档多、同类提问不断，先铺 FTS，遇到措辞对不上的痛点再补向量。想自己试试的话，FTS5 只需这两行就能起步。</p>
+  <pre><code>sqlite3 notes.db "CREATE VIRTUAL TABLE c USING fts5(path UNINDEXED, body, tokenize='trigram')"
+sqlite3 notes.db "SELECT path FROM c WHERE c MATCH '\"로그인\"' ORDER BY bm25(c) LIMIT 3"</code></pre>
+
+  <details>
+    <summary>附录：运行环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS 26.6.2, Apple M5 Pro 48GB, Python 3.13.14(uv), SQLite 3.53.1, ripgrep 16.0.0, Ollama 0.32.5, Claude Code 2.1.335</td></tr>
+      <tr><th>嵌入模型</th><td><code>bge-m3</code> 566.70M F16，下载体积 1.2GB，1,024 维。在与其他任务共用的 Ollama 上运行</td></tr>
+      <tr><th>语料</th><td>Fieldbook <code>wiki/</code> 副本（不含 <code>_inbox</code>），526 个 Markdown 文件，6,402,534 字，9,692,238 字节，6,019 分块</td></tr>
+      <tr><th>测量</th><td>12 题，每种方式 1 次。智能体跑 5 题，每题 1 次（模型标注：<code>claude-opus-5-5</code>、<code>claude-haiku-5-5</code>）</td></tr>
+      <tr><th>没有运行的部分</th><td>PageIndex、Graphify、Aider、Cursor 仅阅读官方文档与 README。PageIndex 另有<a href="/site/2026-12-04-pageindex.html">单独实测文章</a></td></tr>
+      <tr><th>工作目录</th><td><code>~/Desktop/Dev/OSS/work/vectorless-search</code> (<code>bench/bench.py</code>, <code>bench/gold.json</code>, <code>logs/</code>)</td></tr>
+      <tr><th>留在文件夹之外的东西</th><td>无</td></tr>
+    </table></div>
+    <p>参考的公开资料，日期与提交均于 2026-12-04 核实。</p>
+    <ul>
+      <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic, Effective context engineering for AI agents</a> (2025-09-29)</li>
+      <li><a href="https://www.latent.space/p/claude-code">Latent Space, Claude Code: Anthropic's Agent in Your Terminal</a> (2025-05-07)</li>
+      <li><a href="https://github.com/openai/codex/blob/main/codex-rs/protocol/src/prompts/base_instructions/default.md">openai/codex 默认指令</a>（c09b450）</li>
+      <li><a href="https://cursor.com/blog/semsearch">Cursor, Improving agent with semantic search</a> (2025-11-06)</li>
+      <li><a href="https://github.com/VectifyAI/PageIndex">VectifyAI/PageIndex README</a> (e08feb5, MIT, 星标 40,883)</li>
+      <li><a href="https://github.com/Graphify-Labs/graphify">Graphify-Labs/graphify README</a> (32836e2, Apache-2.0, 星标 156,904)</li>
+      <li><a href="https://aider.chat/docs/repomap.html">Aider, Repository map</a></li>
+    </ul>
+    <p>智能体的 5 题重跑过 1 次。首次运行因为脚本内容经标准输入混进了提示词末尾而作废（<code>logs/agent-discarded/</code>），正文数据取自关闭标准输入后的第 2 次运行。</p>
+    <p>有一处没能核实：听说 Boris Cherny 在 2026 年 2 月发过一篇说智能体检索总体更好的帖子，但我只看到二手资料没找到原文，所以没写进正文。</p>
+    <pre><code>rsync -a --exclude '_inbox' wiki/ work/vectorless-search/corpus/
+uv run --with numpy python -I bench/bench.py        # logs/01-bench.txt
+python3 -I bench/run_agent.py                       # Q2, Q4, Q5, Q10, Q11 (logs/agent/*.jsonl, logs/02-agent.txt)
+uv run --with playwright==1.63.0 python -I tools/capture.py html diagrams/when-work-happens.html shots/when-work-happens.png --selector svg</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article>
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>
