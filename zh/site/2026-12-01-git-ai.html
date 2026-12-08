@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-git-ai">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-01-git-ai">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-git-ai">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-git-ai">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-git-ai">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-git-ai">
+<meta name="description" content="feder-cr/git-ai 把 Anthropic 只发过文章的内部版本控制系统 Scion 的设计，搬到了 GitLab 的 Git 服务器 Gitaly 的 fork 上。开源服务器 gitai 搭配一个无需 .git 、只拉取所需文件的工作区 CLI graft 。它与 Anthropic 无关，是独立实现。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="gitai：给智能体用的 Git 服务器">
+<meta property="og:description" content="feder-cr/git-ai 把 Anthropic 只发过文章的内部版本控制系统 Scion 的设计，搬到了 GitLab 的 Git 服务器 Gitaly 的 fork 上。开源服务器 gitai 搭配一个无需 .git 、只拉取所需文件的工作区 CLI graft 。它与 Anthropic 无关，是独立实现。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-git-ai">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-01-git-ai/t1-cfbc6f8890f77355.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-git-ai#article","url":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-git-ai","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-git-ai","headline":"gitai：给智能体用的 Git 服务器","description":"feder-cr/git-ai 把 Anthropic 只发过文章的内部版本控制系统 Scion 的设计，搬到了 GitLab 的 Git 服务器 Gitaly 的 fork 上。开源服务器 gitai 搭配一个无需 .git 、只拉取所需文件的工作区 CLI graft 。它与 Anthropic 无关，是独立实现。","inLanguage":"zh-Hans","datePublished":"2026-12-01","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-01-git-ai/t1-cfbc6f8890f77355.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, 版本管理, Git, 自托管, 文档整理","about":{"@type":"SoftwareSourceCode","name":"git-ai","codeRepository":"https://github.com/feder-cr/git-ai"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-01-git-ai#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/zh/site/"},{"@type":"ListItem","position":2,"name":"gitai：给智能体用的 Git 服务器","item":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-git-ai"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>gitai：给智能体用的 Git 服务器</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-01-git-ai.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-01-git-ai.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-01-git-ai.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-01-git-ai.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">版本管理</span><span class="tag">Git</span><span class="tag">自托管</span><span class="tag">文档整理</span></div>
+  <h1>gitai：给智能体用的 Git 服务器</h1>
+  <p class="sub">feder-cr/git-ai 把 Anthropic 只发过文章的内部版本控制系统 Scion 的设计，搬到了 GitLab 的 Git 服务器 Gitaly 的 fork 上。开源服务器 gitai 搭配一个无需 <code>.git</code>、只拉取所需文件的工作区 CLI <code>graft</code>。它与 Anthropic 无关，是独立实现。</p>
+  <div class="byline">
+    <a href="https://github.com/feder-cr/git-ai">github.com/feder-cr/git-ai</a>
+    <span>阅读约 29 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-01-git-ai"></span>
+    <span>v0.4.2 · 提交 a17ad0f (2026-11-05)</span>
+    <a class="llm" href="/wiki/sources/2026-12-01-git-ai.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/git-ai.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>10 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>29 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">feder-cr/git-ai 是把 Anthropic 仅发文章未开源的 Scion 设计搬到 Gitaly 分支上的服务端 gitai，配一个不要 <code>.git</code>、只拉所需文件的 CLI <code>graft</code>。我没实际运行，通过文档和代码通读下来，它把克隆、合入和历史查询全都收到了服务端。</p>
+<div class="fs-verdict v-watch"><span class="fs-badge">值得关注</span><p>如果团队有几十个代理往同一分支高频提交，这套设计值得参考。但构建与运维门槛高且尚未到 1.0，只有几个代理时用 worktree 加浅/稀疏克隆就够了。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">用 graft 提交一次的流程（据文档）</p>
+<ol class="fs-flow"><li><b>只拉所需文件</b><span><code>graft clone</code> 只拉 <code>--sparse</code> 指定路径的 blob，用 <code>.graft/state.json</code> 替代 <code>.git</code>。</span></li><li><b>在服务端生成提交</b><span><code>graft commit</code> 把改动发给服务端，由服务端通过 <code>UserCommitFiles</code> 提交到临时分支。</span></li><li><b>服务端负责合入</b><span><code>UserLand</code> 在分支末端之上 rebase，再用 compare-and-swap 更新引用。</span></li><li><b>合批一次落盘</b><span>首个请求到达后默认攒 10ms 内的请求依次 rebase，一次 ref 更新落盘。</span></li><li><b>历史直接问服务端</b><span>blame、history、search 由服务端 API 回答，所有 ref 变更写入变更日志。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">为什么要读它</p>
+<p>Fieldbook 经常拉仓库来读，大仓库我从不整仓拉——写 archify 时用 <code>--depth 1 --filter=blob:none --sparse</code> 只拉了 41MB。每次这么做，我都在想代理到底需不需要整个仓库。</p>
+<p>Anthropic 在 2026 年 10 月发的《Redesigning source control at Anthropic》正面聊了这个问题，还介绍了他们自研但未开源的版本控制系统 Scion。feder-cr/git-ai 就是想把这套设计做成开源可运行实现，建于 2026-10-15，与 Anthropic 无关。</p>
+<div class="fs-nums"><div class="fs-num"><strong>约 2,500 → 30,000+<em> 次</em></strong><p>Anthropic 文中披露的日均合并数，2026 年 5 月 → 9 月</p></div><div class="fs-num"><strong>近 100<em>GB</em></strong><p>同文提到的 main 分支历史体积</p></div><div class="fs-num"><strong>2,500 万<em>次</em></strong><p>同文提到的日均 CI 检出量</p></div></div>
+<p>FE 开发者眼下不会自己架这台服务器，但「怎么把仓库切给代理」跟我们的日常很贴近，所以我把架构拆了一遍。构建需要 Go 1.26、C 工具链、Meson 和 Ninja，这次没实跑，只读了文档和源码。</p>
+<p class="fs-h" role="heading" aria-level="2">三个名字容易搞混</p>
+<p>仓库叫 git-ai，README 把产品叫 gitai，代码里全用 Graft，唯独服务端二进制沿用了 Gitaly 的 <code>gitaly</code>。Gitaly 是 GitLab 用 gRPC 操作 Git 仓库的服务端。</p>
+<p>gitai 分叉了 Gitaly，打开 <code>[graft] standalone = true</code> 就能脱离 GitLab 独立运行，并加上按需取对象 API、服务端 blame/history 和全量 ref 变更日志。底层仍是普通 Git 仓库，文档也直言 "Not a Scion implementation"。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2368/1662"><figcaption>通读四篇文档画出的架构图，请求自上而下流动，未经实际运行验证。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">README 主打的基准数字</p>
+<p>README 的 "Why" 从传统 Git 托管面向人类流程讲起：编程代理要跑几千个只改几个文件的短任务，几秒内往同一分支合入，全量克隆、合并队列和客户端翻历史就全成了瓶颈。</p>
+<p>横幅数字来自 README 基准测试：50 个代理各往同一分支提 5 个改动，其中 20% 故意制造冲突。于 2026-10-20 在单台 16 核机器上基于 0.3.0 测了两次，0.4.0 之后未重测，不是我实测的数。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:1280/470"><figcaption>README 横幅 GIF 截帧。图里 "git" 一行并非普通 Git 托管，而是同一台 gitai 关掉批处理的结果。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>100~106 → 200<em> 个</em></strong><p>成功合入数，classic（同服务端关批处理）→ gitai</p></div><div class="fs-num"><strong>26.5~28.7 → 1.0<em> 次</em></strong><p>单次合入平均尝试，classic → gitai</p></div><div class="fs-num"><strong>4.4~5.2 → 1.9~2.7<em> 秒</em></strong><p>p99 延迟，classic → gitai</p></div><div class="fs-num"><strong>250<em> 个</em></strong><p>开启确定性解决器 <code>resolve.toml</code> 后全部合入</p></div></div>
+<p>所以「翻倍」并不是跟普通 Git 比的。gitai 没合进去的那 50 个是预设冲突，因为没开解决器，原样退给了代理。</p>
+<p class="fs-h" role="heading" aria-level="2">由服务端替代合并队列完成合入</p>
+<p>把代理提交 C 合进分支的 RPC 叫 <code>UserLand</code>，按 ARCHITECTURE.md 流程如下：</p>
+<ol class="fs-flow"><li><b>读取分支末端</b><span>若末端 T 是 C 的祖先，直接 fast-forward 结束。</span></li><li><b>rebase</b><span>否则服务端把 C rebase 到 T 之上。</span></li><li><b>钩子与策略</b><span>自上而下匹配 <code>[[graft.policy]]</code>，命中首条规则即定胜负。</span></li><li><b>compare-and-swap</b><span>把分支从 T compare-and-swap 到新提交；若被别的合入抢先则重来，默认最多 20 次。</span></li><li><b>变更日志</b><span>成功后记录 <code>land</code> 与 actor。</span></li></ol>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:1280/470"><figcaption>README 横幅中的冲突示意图，仅作流程说明，冲突解决默认关闭。</figcaption></figure></div>
+<p>文档坦承光靠这套还不够：20 个代理抢同一分支时，单次改动平均要试约 10 次、p99 高达 26 秒。于是加入了批处理——首请求进来默认攒 10ms，默认最多 50 个依次 rebase，用一次 ref 更新落盘。</p>
+<p>冲突解决放在服务端之外。RESOLVE.md 写死 "The Graft server never talks to a language model"，模型给的解只是建议，必须跑过运维指定的 <code>verify.command</code> 才能合入。</p>
+<p class="fs-h" role="heading" aria-level="2">没有 <code>.git</code> 的工作区</p>
+<p>客户端从 <code>graft clone ADDR REPO DIR --branch main --sparse a/,b/</code> 起步。看源码，它先把分支解析成单个提交，只拉稀疏路径需要的 blob，经 <code>GetObjects</code> 每次最多 500 个，逐个按内容重算对象 ID 校验无误才写入 <code>.graft/objects/</code>。</p>
+<p>因此工作区里完全没有提交历史。<code>graft status</code> 和 <code>diff</code> 靠 <code>.graft/state.json</code> 与本地缓存计算，而 blame、history、log、search 全调服务端 API。跟熟悉的 worktree 和浅/稀疏克隆一对比，差异就很明显。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="5" style="--ar:2368/1194"><figcaption>前两列基于 Git 常规行为与 archify 一文实测数据，graft 列据文档和源码绘制。</figcaption></figure></div>
+<div class="fs-compare"><div><b class="fs-name">git worktree · 浅/稀疏克隆</b><ul><li>本地保留 <code>.git</code></li><li>push 抢输时客户端 fetch、rebase、重试</li><li>支持离线（稀疏限于已拉文件）</li><li>任意 Git 托管都行</li></ul></div><div><b class="fs-name">graft 工作区</b><ul><li>仅有 <code>.graft/state.json</code> 与已拉 blob，无 <code>.git</code></li><li>服务端 rebase、compare-and-swap、重试</li><li>必须持续连着服务端</li><li>需要部署 gitai 服务端</li></ul></div></div>
+<p>选型关键与其说是「仓库多大」，不如说是「有多少写入方同时往同一分支推」。worktree 很适合单机防止代理互踩文件，但合入仍要往远端 push，竞争只是挪到了远端分支。</p>
+<p class="fs-h" role="heading" aria-level="2">提交也在服务端创建</p>
+<p><code>graft commit -m</code> 把本地改动发到服务端，由服务端写进临时分支 <code>refs/heads/graft/&lt;user&gt;/&lt;random&gt;</code>；加 <code>--land main</code> 才会紧接着调 <code>UserLand</code>。若被策略拦住，会返回命中的规则编号，提交原样留在临时分支。</p>
+<p>代理身份来自令牌而非请求体。按代理颁发的 <code>[[graft.agent]]</code> 令牌无论请求自报什么名字，都以令牌身份做策略判断并记进变更日志。每次被接受的 ref 变更带从 1 递增无断号的序号，还能通过 <code>Watch</code> 实时订阅。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:1280/470"><figcaption>README 横幅里的变更记录示意，概念图样式与实际 <code>graft log</code> 输出不同。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">最像 Scion 的部分验证最少</p>
+<p>这里很容易误解：<code>[graft.storage] mode</code> 默认是 <code>off</code>，既不开数据库也不开对象桶，数据源仍是磁盘上的裸 Git 仓库。类 Scion 的 storage core 需要手动开启，分三种模式：</p>
+<ol class="fs-flow stack"><li><b><code>off</code>（默认）</b><span>不开 DB 与桶，快速入门示例即为此模式。</span></li><li><b><code>shadow</code></b><span>将 ref 变更与包同步写入 DB，用于挂在现网旁做校验。</span></li><li><b><code>authoritative</code></b><span>必须 DB compare-and-swap 成功才提交 ref 变更，需 standalone。</span></li></ol>
+<p>看 README 的 Status，多节点只在单机共享单库单桶测过，跨机节点以及 S3、GCS、Azure 均未测试。</p>
+<p>Git 兼容也止步于仓库层：<code>graft</code> 不讲 <code>git push</code>/<code>git pull</code> 的 Git 协议，文档里也没写 standalone 如何接普通 <code>git</code> 客户端。不过文档态度很加分，LIMITATIONS.md 开篇就把局限和未测范围全摆出来了。</p>
+<p class="fs-h" role="heading" aria-level="2">读下来</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">优点</b><ul><li>文档开篇就写明局限与未测范围</li><li>服务端不调语言模型，冲突解决默认关闭</li><li>底层仍是普通 Git 仓库，弃用也能原样带走</li></ul></div><div class="no"><b class="fs-name">不足</b><ul><li>7 个发行版都没附二进制，连 Git 都要自己编译</li><li>3 周迭代到 0.4.2 的早期项目，1.0 前接口可能变动</li><li>光 <code>doc/graft</code> 的 Markdown 就有 16,841 行，阅读量大</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">适合谁</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">适合这些场景</b><ul><li>几十个代理持续往同一分支合入时</li><li>具备用 Go/Meson 自建并运维服务端能力的团队</li></ul></div><div class="meh"><b class="fs-name">不太适合这些场景</b><ul><li>单机跑几个代理（worktree 足够）</li><li>只读拉取分析（浅/稀疏克隆足够）</li><li>需要普通 <code>git</code> 客户端直连（无前端说明）</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st idea">想法</span><b>把页面迁移拆给多个代理并行做</b><p>可以把「服务端合入、自动解决须过验证才合」的思路借进流水线设计；代理不多时 worktree 加 PR 足够。</p></li><li><span class="st idea">想法</span><b>评审或调研代理免克隆查询</b><p>blame、路径历史和代码搜索都做成 API，不用拉仓库就能提问，尚未实测。</p></li><li><span class="st idea">想法</span><b>设计代理身份与分支权限</b><p>每代理独立令牌并限定只写 <code>graft/&lt;agent&gt;/**</code> 分支的策略范例很值得参考，核心是身份来自凭证。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">安装前要知道的事</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span>开 LLM 解决器会把冲突文件三版本和提交信息原样发给模型商，哪怕含密钥，须用 <code>paths_deny</code> 拦截。</span></li><li><span class="lv mid">中</span><span>给 <code>graft-cache</code> 配 <code>--token</code> 会让能连上缓存的所有客户端拿到该令牌权限，共享令牌等同管理员。</span></li><li><span class="lv low">低</span><span>storage core 的垃圾回收默认关闭，对象桶会一直涨。</span></li><li><span class="lv low">低</span><span>构建内嵌 GPL-2.0 的 Git，相关协议标注的 Issue/PR 仍未关闭，分发前请过法务。</span></li><li><span class="lv low">低</span><span>搜 "git-ai" 排第一的是 3,025 星的 git-ai-project/git-ai，并非同一项目。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>README 快速入门（本次未执行）。</p>
+<div class="fs-start"><pre><code># README Quick start (실행하지 않았어요. Go 1.26, C 툴체인, Meson, Ninja 필요)
+git clone https://github.com/feder-cr/git-ai.git
+cd git-ai
+make build                         # server, CLI and tools into _build/bin
+examples/graft/quickstart.sh       # a server, a cache daemon, two agents and a land, in a temporary directory
+./_build/bin/graft                 # the CLI and its commands</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li>面向几十个代理向大仓库同一分支高频提交短改动的服务端中心 VCS。基于 Gitaly 分叉，新增按需对象 API、服务端 blame/history 和全量 ref 变更日志，用服务端 rebase 加 compare-and-swap（<code>UserLand</code>）替代合并队列。底层仍是普通 Git 仓库，文档也明确写了 "Not a Scion implementation"。</li>
+      <li>本次未实际运行，而是通读文档和源码。客户端 <code>graft clone</code>、<code>graft sparse</code> 不留 <code>.git</code>，只存 <code>.graft/state.json</code> 和所选路径文件，历史问服务端。与 git worktree 或 Fieldbook 常用的浅/稀疏克隆相比，差别在于历史放哪、谁负责合入。README 基准里的「翻倍」也不是比普通 Git，而是比同服务端关掉批处理。</li>
+      <li>单机跑几个代理用 worktree 就够了；若几十个代理抢同一分支且团队能用 Go/Meson 自建运维服务端，值得一看。GitHub 标为 <code>NOASSERTION</code> 但 LICENSE 正文是 MIT，围绕构建内嵌 GPL-2.0 Git 的 Issue 与 PR 仍未结案。</li>
+    </ul>
+  </div>
+
+  <div class="callout"><strong>本文未做本地实跑，依据官方文档、源码与配图整理</strong>因为 gitai 分叉自 Gitaly，<code>make build</code> 会拉取 Git 源码并用 Meson 编译塞进服务端二进制，需要 Go 1.26、C 工具链、Meson 和 Ninja，而这台 Mac 没装 Go/Meson/Ninja 且 Fieldbook 不做全局安装。此外类 Scion 的 storage core 需接 SQLite/PostgreSQL 与对象桶并经 shadow 切到 authoritative，文档也写明跨机节点与 S3/GCS/Azure 未测，单机试跑难以复现设计全貌。因此我克隆仓库通读文档和源码，用 GitHub API 核对元数据，从 README 横幅 GIF 抽帧并手绘两张架构图。客观地说，仓内有不需 DB、在临时目录起 1 服务 1 缓存 2 代理的 <code>examples/graft/quickstart.sh</code>，备齐构建工具后应能轻量试跑。</div>
+
+  <p>Fieldbook 经常克隆仓库阅读，大仓从不整拉：写 <a href="/site/2026-12-01-archify.html">archify</a> 时用 <code>--depth 1 --filter=blob:none --sparse</code> 把 GitHub 上 1,974,326KB 的仓库缩成 41MB，<a href="/site/2026-12-01-bifrost.html">Bifrost</a> 和 <a href="/site/2026-12-01-astryx.html">Astryx</a> 也用稀疏检出只取所需目录。每次都让我思考代理是否真的需要整仓。</p>
+  <p>Anthropic 2026 年 10 月的工程文章 <a href="https://www.anthropic.com/engineering/redesigning-source-control">"Redesigning source control at Anthropic"</a> 直面了这个问题：文中称日均合并数从 2026 年 5 月约 2,500 次飙到 9 月 30,000+ 次，main 历史近 100GB、压缩工作副本超 25GB，日均 CI 检出达 2,500 万次，于是自研未开源的 Scion，并注明 "Scion is by no means a suitable replacement for git for general use"。</p>
+  <p>feder-cr/git-ai 试图把这套设计搬到开源世界。建于 2026-10-15，Go 语言，截至 2026-12-01 有 931 星、94 复刻。虽不是 FE 开发者眼下会部署的服务，但代理如何分片读仓与 Fieldbook 和我们的代理工作息息相关，于是拆解了它的结构。</p>
+
+  <h2 data-ko="이름부터 정리할게요">先把名字理清</h2>
+  <p>搜索时很容易迷糊：仓库叫 git-ai，README 叫产品 gitai，代码里全叫 Graft——配置段 <code>[graft]</code>、CLI <code>graft</code>、包 <code>internal/graft</code>、文档 <code>doc/graft</code>——只有服务端二进制沿用 Gitaly 的 <code>gitaly</code>。</p>
+  <p>更糟的是 git-ai 早被另一个更大的项目占了名：在 GitHub 搜排第一的是 3,025 星的 Apache-2.0 项目 git-ai-project/git-ai（"A Git extension for tracking the AI-generated code in your repos"），那是追踪 AI 写代码的 Git 扩展，与本文服务端无关，还有 JGalego/git-ai 及若干复刻。搜资料务必核对是哪家。内部名 graft 也和 Git 旧功能 grafts 重名，本仓 DERIVED.md 与 CONFIGURATION.md 里也用 "shallow commits, grafts or replace refs" 指代 Git 原意。</p>
+  <p>GitHub 简介写着 "in the spirit of Anthropic's Scion and OpenAI's Pando. Not affiliated with either"，但 README 只谈 Scion 没提 Pando；全仓只在设计笔记 <code>doc/graft/design/dbfirst-writes.md</code> 提过一次 Pando，还是作为未采纳方案。</p>
+
+  <h2 data-ko="에이전트 여럿이 큰 레포 하나에 몰릴 때">当几十个代理涌向同一个大仓库</h2>
+  <p>README 的 "Why" 开门见山：传统 Git 托管围绕人类克隆、干几小时、推一次的节奏设计；编程代理则跑几千个只改数文件的短任务，几秒内都要合进同一分支，全量克隆、合并队列和客户端翻历史全成瓶颈。</p>
+  <p>站在 FE 开发者视角，卡在三处：一是克隆，改一行按钮文案也要每个代理拖整仓；二是合入，并发 push 只有一人胜出，其余人重拉 rebase 再试，排进合并队列又卡在队列；三是历史查询，每个客户端在本地副本上自己算「这行谁最后改的」。</p>
+  <p>README 总结的 Scion 解法是把活搬到服务端：客户端常连按需取文件，历史查询和合入归服务端，仓库状态存数据库和对象存储。gitai 宣称把这套结构落在了普通 Git 仓库上。</p>
+  <figure>
+    <img src="/site/img/2026-12-01-git-ai/cfbc6f8890f77355.webp" width="1280" height="470" alt="gitai README 横幅截帧：&quot;50 AI agents. One branch.&quot; 旁网格对比 git（250 中 100 合入、100 放弃）与 gitai（250 中 200 合入）" decoding="async">
+    <figcaption>README 横幅 GIF 截帧。"git" 一行并非普通 Git 托管，而是同一台 gitai 关批处理（基准里称 "classic"）。来源：<a href="https://github.com/feder-cr/git-ai/blob/a17ad0f7f489ddcfd08c0ecde7e4bd975cb2c2b6/doc/images/banner-light.gif">feder-cr/git-ai README, doc/images/banner-light.gif</a></figcaption>
+  </figure>
+  <p>横幅数字来自 README 基准：50 代理向同一分支各提 5 个改动，20% 预设冲突，2026-10-20 在单台 16 核机用 0.3.0 提交 <code>bf95897</code> 测两次，0.4.0 后未重测，非我实测。</p>
+  <div class="scroll"><table>
+    <tr><th>50 代理、250 改动、无冲突解决器</th><th>classic（关批处理）</th><th>gitai（开批处理）</th></tr>
+    <tr><td>合入改动</td><td>100~106</td><td>200</td></tr>
+    <tr><td>单次合入尝试</td><td>26.5~28.7</td><td>1.0</td></tr>
+    <tr><td>每分钟合入</td><td>264~385</td><td>1,487~1,944</td></tr>
+    <tr><td>p99 延迟</td><td>4.4~5.2 秒</td><td>1.9~2.7 秒</td></tr>
+  </table></div>
+  <p>gitai 没合入的 50 个是预设冲突，关着解决器便退回代理。打开确定性解决器 <code>resolve.toml</code> 后 250 个全合，每分钟 1,245~1,806 个、p99 2.0~3.4 秒。BENCH.md 注明冲突率只是加压旋钮，不是真实预测。</p>
+
+  <h2 data-ko="서버, 저장소, Git 호환 층으로 본 구조">从服务端、存储与 Git 兼容层看架构</h2>
+  <p>通读文档画在一张图里，请求自上而下流转。</p>
+  <figure>
+    <img src="/site/img/2026-12-01-git-ai/574e5fbe067cad37.webp" width="2368" height="1662" alt="四层架构图：客户端（graft CLI 工作区、Go SDK、graft-verify/superfan、虚线普通 git）、缓存层（graft-cache daemon/cache）、gitai 服务端（Gitaly 分叉，含 ObjectService/DerivedData/Changeset/UserLand/Search/Review）、存储层（mode off 磁盘 Git，shadow/authoritative 数据库与桶）" loading="lazy" decoding="async">
+    <figcaption>据 README、ARCHITECTURE.md、STORAGE.md、AGENT-SECURITY.md 绘制，未经实跑验证。HTML 绘制后用 headless Chromium 截图。</figcaption>
+  </figure>
+
+  <h3 data-ko="서버는 Gitaly에 RPC를 더한 포크">服务端：在 Gitaly 上加 RPC 的分叉</h3>
+  <p>Gitaly 是 GitLab 用 gRPC 操作 Git 仓库的 MIT 协议服务端。gitai 分叉后用 <code>[graft] standalone = true</code> 去掉 GitLab 依赖，用自上而下按 actor 和 ref 通配符匹配的 <code>[[graft.policy]]</code> 替代原权限校验。</p>
+  <p>鉴权分两档：共享令牌 <code>auth.token</code> 是管理员级，可冒充任意用户；每代理独立令牌 <code>[[graft.agent]]</code> 无论请求填什么名字，都以令牌代理名判策略并写变更日志。代理只能调白名单 RPC，删库或改自定义钩子等管理 RPC 根本不可开放。</p>
+  <p>新增服务包括：<code>ObjectService</code> 的可断点续传 <code>GetObjects</code> 与递归树 <code>GetTree</code>；<code>DerivedDataService</code> 的 <code>Blame</code>/<code>PathHistory</code> 按提交 ID 缓存永不过期；<code>ChangesetService</code> 给每次被接受的 ref 变更记从 1 递增无断号的序号、操作类型与 actor，支持 <code>Watch</code> 实时订阅；<code>SearchService</code> 无索引跑服务端 <code>git grep</code>；以及 <code>ReviewService</code>。</p>
+  <p>服务端前可挂 <code>graft-cache</code>，把单节点内存缓存（<code>--tier daemon</code>）和区域磁盘缓存（<code>--tier cache</code>）串成链。不可变对象按 ID 缓存，落盘时按内容重算 ID 校验，对应 Anthropic 文中的 <code>scion-daemon</code> 与 <code>scion-cache</code>。</p>
+
+  <h3 data-ko="착륙은 머지 큐 대신 compare-and-swap으로">用 compare-and-swap 替代合并队列合入</h3>
+  <p>合入提交 C 的 RPC 是 <code>UserLand</code>。按 ARCHITECTURE.md，服务端先读末端 T：若 T 是 C 祖先则 fast-forward，已合入则返回 <code>already_landed</code>，否则把 C rebase 到 T 上，过钩子与策略后用 compare-and-swap 更新 T；若抢输则重头再来（默认 <code>max_attempts</code> 20 次），成功记 <code>land</code> 与 actor。</p>
+  <p>文档直言这还不够：20 代理抢一分支的第 2 阶段基准里，平均试 ~10 次、p99 26 秒，还有超 20 次失败的。第 3 阶段加上批处理：单进程按分支排队，首请求起默认 10ms <code>window</code> 内最多攒 <code>max_size</code>（默认 50、上限 100）个顺序 rebase，一次 ref 更新落盘，把竞争挪进内存队列（仅 standalone 模式）。</p>
+  <figure>
+    <img src="/site/img/2026-12-01-git-ai/79cf784ab2b7bc91.webp" width="1280" height="470" alt="gitai README 横幅冲突帧：agent 7 的 fetch(id) 与 agent 12 的 get(id, cache) 冲突，AI 合并为 fetch(id, cache)，经 conflict → AI resolves → tests pass → merged" loading="lazy" decoding="async">
+    <figcaption>README 横幅冲突示意，仅作流程展示，冲突解决默认关闭。来源：<a href="https://github.com/feder-cr/git-ai/blob/a17ad0f7f489ddcfd08c0ecde7e4bd975cb2c2b6/doc/images/banner-light.gif">feder-cr/git-ai README, doc/images/banner-light.gif</a></figcaption>
+  </figure>
+  <p>冲突解决留在服务端之外：RESOLVE.md 写明 "The Graft server never talks to a language model"，由运维在 <code>[graft.land.resolver]</code> 配外部程序或 HTTP 地址。附带的 <code>graft-resolve</code> 含确定性策略 <code>trivial</code>、<code>union</code>、<code>rerere</code>、<code>command</code> 及可选 <code>llm</code>；模型输出只是建议，须在待合入树上跑过 <code>verify.command</code> 才自动合入，否则把冲突包和建议退回代理。合入后由 <code>graft-verify</code> 测分支末端，挂了就 bisect 找元凶并带小时限额提 <code>Graft-Auto-Revert</code> 回滚提交。对应 Anthropic "superfans" 的 <code>graft-superfan</code> 不看服务遥测，而是盯 <code>graft watch --json</code> 变更日志按规则筛出摘要发给组件负责人或 Slack。</p>
+
+  <h3 data-ko="기본 저장소는 디스크의 Git, Scion식은 DB와 버킷">默认存在磁盘 Git，Scion 风格用 DB 加对象桶</h3>
+  <p>这里最易误解：<code>[graft.storage] mode</code> 默认 <code>off</code>，不开库也不开桶，数据源是磁盘裸 Git 仓库，变更日志带文件锁和 fsync 写 <code>graft/changesets.jsonl</code>，派生数据存 <code>graft/derived/</code>。快速入门配置即用此模式。</p>
+  <p>像 Scion 的是 storage core：ref 和变更日志放数据库（单节点 SQLite、多节点 PostgreSQL），每次改动先打包新对象上传 gocloud 桶（<code>file://</code>、<code>s3://</code>、<code>gs://</code>、<code>azblob://</code>）再提交 DB。分三种模式：</p>
+  <div class="scroll"><table>
+    <tr><th>模式</th><th>数据源</th><th>行为（据 STORAGE.md）</th></tr>
+    <tr><td><code>off</code>（默认）</td><td>本地 Git</td><td>不开 DB 与对象桶。</td></tr>
+    <tr><td><code>shadow</code></td><td>本地 Git</td><td>把导入仓库的 ref 变更连同包双写进 DB，不拒写只计错，用于挂在现网旁校验。</td></tr>
+    <tr><td><code>authoritative</code></td><td>DB</td><td>必须 DB compare-and-swap 成功才提交 ref 变更，每次请求把节点本地仓追平到 DB 末端，本地盘退化为可重建缓存。需 standalone 且仅限 reftable 仓库。</td></tr>
+  </table></div>
+  <p>据 Anthropic 文章，Scion 用 Spanner 存元数据/ref、用 blob 存储存文件内容；对照看 gitai 用 SQLite/PostgreSQL 和 gocloud 桶顶替了这两个位置（个人解读）。迁移路径是先开 shadow 跑 <code>graft storage import</code>，确认 <code>graft storage verify --connectivity</code> 与错误计数归零再切 authoritative。GC 默认关闭，开之前桶只会涨。README Status 写明多节点只在单机共享单库单桶测过，跨机节点与 S3/GCS/Azure 未测。</p>
+
+  <h3 data-ko="Git 호환은 저장소까지, 클라이언트는 Git이 아니에요">Git 兼容只到仓库层，客户端不是 Git</h3>
+  <p>文档承诺的兼容在仓库层："Every repository stays a normal Git repository. Anything that speaks upstream Gitaly RPCs keeps working." 仅 authoritative 下绕过钩子改 ref 的 RPC（如 <code>CreateFork</code>、<code>FetchRemote</code>）会报 <code>FailedPrecondition</code>，但随时能拎出普通 Git 仓库让人放心不少。</p>
+  <p>客户端另当别论。LIMITATIONS.md 写明 <code>graft</code> 不讲 <code>git push</code>/<code>git pull</code> 的 Git 协议（需走服务端常规 Git 协议），工作区里跑 <code>git log</code> 等依赖完整对象图的命令也需普通 Git 克隆。Gitaly 是 gRPC 服务，Git 协议走 <code>SSHService</code>/<code>SmartHTTPService</code>，通常由 GitLab Shell 和 Workhorse 在前端转接；但 gitai 文档只说 standalone 不需 <code>[gitlab-shell]</code>，没写接 <code>git clone ssh://…</code> 的前端。代码里只见到测试 <code>internal/graft/e2e/policy_push_test.go</code> 从磁盘直克隆并改 <code>GIT_SSH_COMMAND</code> 为 <code>gitaly-ssh receive-pack</code> 走 gRPC push。因此接普通 <code>git</code> 用户恐怕得自建前端（个人推测）。</p>
+  <p>代理侧也刻意做了限制：<code>SSHService</code> 不在代理白名单内，默认不能走 Git 协议 fetch/push。运维虽可用 <code>agent_rpcs</code> 放开，但 push 会绕过 <code>UserLand</code> 重试与冲突解决；不过无论走哪条路，reference-transaction 钩子都会复核策略并记变更日志。</p>
+
+  <h2 data-ko="graft 클라이언트를 문서와 코드로 살펴봤어요">对照文档和源码看 graft 客户端</h2>
+  <p>顺着 QUICKSTART.md 对照 <code>cmd/graft</code> 和 <code>internal/graft/workspace</code> 源码（命令照搬文档未执行）：CLI 用环境变量 <code>GRAFT_ADDRESS</code>、<code>GRAFT_TOKEN</code>、<code>GRAFT_STORAGE</code>、<code>GRAFT_USER</code>、<code>GRAFT_AUTHOR</code> 传配置。</p>
+  <pre><code># doc/graft/QUICKSTART.md 6~9단계 (실행하지 않았어요)
+export GRAFT_ADDRESS=unix:/var/lib/graft/run/cache.sock
+export GRAFT_STORAGE=default
+export GRAFT_TOKEN="$(cat /etc/graft/tokens/planner)"
+export GRAFT_USER=planner
+export GRAFT_AUTHOR="planner &lt;planner@example.com&gt;"
+
+graft clone "$GRAFT_ADDRESS" demo.git ./demo --branch main
+cd ./demo
+printf 'hello graft\n' &gt; README.md
+graft commit -m "Add README" --land main
+
+graft log                  # changeset log: sequence, reference, OIDs, operation, actor, time
+graft blame README.md      # who last changed each line
+graft history README.md    # commits that changed the file
+graft sparse docs/ src/api/
+graft update               # moves the base to the branch tip; refuses if local changes touch updated files</code></pre>
+
+  <h3 data-ko="clone과 sparse로 받는 .git 없는 작업 공간">用 clone 和 sparse 建无 .git 工作区</h3>
+  <p><code>graft clone ADDR REPO DIR --branch main --sparse a/,b/</code> 只允许空目录。看代码：先将分支定到单个 base 提交，按稀疏路径向服务端查递归树列出所需 blob，未缓存对象通过 <code>GetObjects</code> 每批最多 500 个拉取并重算 ID 校验写入 <code>.graft/objects/</code>，再写文件并把 base、分支、稀疏路径与各文件 OID/模式/大小/mtime 记入 <code>.graft/state.json</code>（中途中断则清理重来）。</p>
+  <p>因此本地毫无提交历史。<code>graft status</code> 和 <code>diff</code> 仅靠 state.json 与本地缓存算，而 <code>blame</code>、<code>history</code>、<code>log</code>、<code>search</code> 全调服务端 API。<code>graft sparse docs/ src/api/</code> 增删路径（碰本地改动则不写并报冲突路径），<code>graft update</code> 将 base 推到分支末端（本地改过变动文件则拒绝）。</p>
+  <p>看文档和代码还注意到几处限制：据 LIMITATIONS.md，<code>.git</code>、<code>.graft</code> 等保留路径及 OS 不安全文件名会跳过并警告；符号链接目前写成含目标路径的普通文件，<code>internal/graft/workspace/workspace.go</code> 里留着 <code>TODO(graft-complete)</code>（推测依赖软链的 monorepo 行为会有差异）。服务端仅跑 Linux/macOS（CI 只测 Linux），<code>graft</code> CLI 与 Go SDK 也支持 Windows；无其他语言绑定，官方库只有 <code>sdk/</code> 下的 Go SDK。</p>
+
+  <h3 data-ko="commit과 land, 커밋은 서버에서 생겨요">commit 与 land：提交在服务端生成</h3>
+  <p><code>graft commit -m</code> 把本地改动发给服务端，由 <code>UserCommitFiles</code> 写进临时分支 <code>refs/heads/graft/&lt;user&gt;/&lt;random&gt;</code>；带 <code>--land main</code> 会顺带调 <code>UserLand</code>，不带则挂起等之后 <code>graft land</code>。<code>&lt;user&gt;</code> 取自 <code>GRAFT_USER</code>，策略可把各代理锁在 <code>refs/heads/graft/&lt;agent&gt;/**</code>，被拦会报 <code>policy denies "builder" to update "refs/heads/main" (rule 2)</code> 且提交留在临时分支。弃置待合入用 <code>graft land --abort</code>，恢复服务端版本用 <code>graft revert</code>，开着冲突解决的服务端可加 <code>--resolve</code>。</p>
+  <figure>
+    <img src="/site/img/2026-12-01-git-ai/75eec5b6d291b467.webp" width="1280" height="470" alt="gitai README 横幅 &quot;Every change has a name.&quot; 帧：history 窗显示 planner landed on main、builder landed on feature/demo、reviewer landed on review/42、builder blocked on main: not allowed 四行" loading="lazy" decoding="async">
+    <figcaption>README 横幅变更记录示意，样式与实际 <code>graft log</code> 输出不同（文档称实际输出序号、ref、OID、操作类型、actor、时间）。来源：<a href="https://github.com/feder-cr/git-ai/blob/a17ad0f7f489ddcfd08c0ecde7e4bd975cb2c2b6/doc/images/banner-light.gif">feder-cr/git-ai README, doc/images/banner-light.gif</a></figcaption>
+  </figure>
+
+  <h3 data-ko="명령 한눈에 보기">命令速览</h3>
+  <p><code>cmd/graft/main.go</code> 命令表共 19 条，按职责分组如下：</p>
+  <div class="scroll"><table>
+    <tr><th>分组</th><th>命令</th><th>服务端调用</th></tr>
+    <tr><td>工作区</td><td><code>clone</code> <code>sparse</code> <code>update</code> <code>status</code> <code>diff</code> <code>revert</code></td><td><code>status</code>、<code>diff</code> 走本地，其余读树/对象</td></tr>
+    <tr><td>合入</td><td><code>commit</code> <code>land</code></td><td><code>UserCommitFiles</code>, <code>UserLand</code></td></tr>
+    <tr><td>历史与读取</td><td><code>log</code> <code>watch</code> <code>show</code> <code>blame</code> <code>history</code> <code>cat</code> <code>search</code></td><td>变更日志、派生数据、<code>git grep</code></td></tr>
+    <tr><td>协作</td><td><code>review</code> (create, show, list, comment, approve, request-changes, update, close)</td><td><code>ReviewService</code></td></tr>
+    <tr><td>运维</td><td><code>repo create</code> <code>storage</code> <code>policy check</code></td><td>含需要共享令牌的命令</td></tr>
+  </table></div>
+
+  <h2 data-ko="worktree, sparse checkout과 비교하면">与 worktree、sparse checkout 对比</h2>
+  <p>给多个代理分仓的常见办法有两种：单机每代理一个 <code>git worktree</code>，或像 Fieldbook 那样用浅/无 blob/稀疏克隆只拉局部。把它们和 graft 工作区并排对比：</p>
+  <figure>
+    <img src="/site/img/2026-12-01-git-ai/f88529f9dfdcd843.webp" width="2368" height="1194" alt="三列对比图：git worktree（共享 .git 加每代理目录）、浅/无 blob/稀疏克隆（1 提交 .git 加选定目录，archify 41MB）、graft 工作区（.graft/state.json、.graft/objects 与选定路径，无 .git）" loading="lazy" decoding="async">
+    <figcaption>前两列基于 Git 常规行为与 Fieldbook 的 archify 实测，graft 列据文档与 <code>internal/graft/workspace</code> 源码手绘，未实跑 graft。</figcaption>
+  </figure>
+  <div class="scroll"><table>
+    <tr><th></th><th>git worktree</th><th>浅 · 无 blob · 稀疏克隆</th><th>graft 工作区</th></tr>
+    <tr><td>本地留存</td><td>共享 <code>.git</code>（全对象与历史）+ 每分支全部文件</td><td>截断 <code>.git</code>（1 次提交、树、已拉 blob）+ 选定目录</td><td><code>.graft/state.json</code>、已拉 blob 缓存、选定路径；无 <code>.git</code></td></tr>
+    <tr><td>blame·log</td><td>全在本地</td><td>历史截断，或按需补拉缺失 blob</td><td>服务端 API（按提交缓存）</td></tr>
+    <tr><td>提交生成地</td><td>本地</td><td>本地</td><td>服务端（临时分支）</td></tr>
+    <tr><td>同分支竞争</td><td>push 失败时客户端 fetch/rebase/重试，或走 PR/合并队列</td><td>相同</td><td>服务端 rebase、compare-and-swap、重试，合批一次更新</td></tr>
+    <tr><td>离线</td><td>支持</td><td>仅限已拉文件</td><td>不支持（常连服务端设计）</td></tr>
+    <tr><td>所需服务端</td><td>任意 Git 托管</td><td>支持 partial clone 的 Git 托管</td><td>gitai 服务端</td></tr>
+  </table></div>
+  <p>worktree 很擅长单机防代理互踩文件，但每个目录仍检出整分支且合入仍竞争远端 push。浅/稀疏克隆省流量，对 Fieldbook 这类只读场景够用，但留着 <code>.git</code> 且截断历史，blame 表现弱。</p>
+  <p>graft 更进一步，彻底去掉本地历史，把提交、rebase 和历史查询搬上服务端。代价是离了服务端除 <code>status</code>/<code>diff</code> 外啥都干不了，得养专用服务端，工作区里也不能跑熟悉的 <code>git</code> 命令。所以选型看「并发写同一分支的主体数量」胜过看仓库大小，Anthropic 文章也是先提 Git 浅/稀疏/promisor 工具，再讲规模逼出服务端改造。</p>
+
+  <h2 data-ko="GitHub는 라이선스를 NOASSERTION이라고 해요">GitHub 将协议标为 NOASSERTION</h2>
+  <p>这里把表述写准，以下均为 2026-12-01 核实的事实：</p>
+  <ul>
+    <li>GitHub API <code>repos/feder-cr/git-ai/license</code> 将 <code>LICENSE</code> 报为 <code>"key": "other"</code>、<code>"spdx_id": "NOASSERTION"</code>，名称也是 <code>"name": "Other"</code> 而非 MIT。</li>
+    <li><code>LICENSE</code> 正文是完整 MIT，上面挂两行版权（2026 Federico Elia 与 gitai 贡献者；2016 起 GitLab Inc.）及一段 GitLab 式前言「若有 ee/ 目录则遵 ee/LICENSE，其余为 MIT」，但提交 <code>a17ad0f</code> 实际没有 <code>ee/</code>。</li>
+    <li>README 称 "MIT licensed"，PLAN.md 称删掉 GitLab EE 的 <code>ee/</code> 后 "the fork is entirely MIT"。</li>
+    <li>子目录还有其他协议：<code>proxy/LICENSE.txt</code> 为 Apache License 2.0，<code>internal/grpc/middleware/panichandler/LICENSE</code> 为另一版权方 MIT，另有 1.9MB 的 <code>NOTICE</code> 汇总第三方声明。</li>
+    <li><code>make build</code> 会从 <code>https://gitlab.com/gitlab-org/git.git</code> 拉固定提交（默认 v2.56.0）的 Git 源码编译塞进 <code>gitaly</code>。因 Git 是 GPL-2.0，2026-10-21 有人提 Issue #5 称 Git 衍生代码不可改 MIT；贡献者 PR #8 与作者 PR #11（2026-11-22）均提议在 LICENSE/NOTICE/README 写明内嵌独立进程 GPL-2.0 Git，三者目前都还开着。</li>
+  </ul>
+  <p>GitHub 判 NOASSERTION 估计是因为 MIT 正文前的那段前言破坏了标准模板匹配。仓库自有代码意图 MIT，部分子目录不同，构建产物含 GPL-2.0 Git 且声明未定稿——企业内用或分发前请过法务，本文不构成法律意见。</p>
+
+  <h2 data-ko="문서에 있는 것과 추정한 것">文档写明的与本文推测的</h2>
+  <p>毕竟没实跑，把依据轻重拆开写明。</p>
+  <h3 data-ko="문서·코드에 있는 것">文档与源码写明的</h3>
+  <ul>
+    <li>Scion 概念与 gitai 组件对照、合入/读取/监听流程（README、ARCHITECTURE.md）</li>
+    <li>storage core 三种模式、配置与未测范围（STORAGE.md、README Status）</li>
+    <li>代理白名单 RPC、令牌身份、全量 ref 变更受策略约束（AGENT-SECURITY.md、LIMITATIONS.md）</li>
+    <li><code>graft</code> 不讲 Git 协议、19 条命令与参数（LIMITATIONS.md、<code>cmd/graft/main.go</code>）</li>
+    <li>工作区结构（<code>.graft/state.json</code>、<code>.graft/objects/</code>）、500 对象分批与 ID 校验、软链 TODO（<code>internal/graft/workspace</code>）</li>
+    <li>基准数字与测试条件（README、BENCH.md），系项目自测</li>
+  </ul>
+  <h3 data-ko="이 글에서 추정한 것">本文推测的</h3>
+  <ul>
+    <li>standalone 接普通 <code>git clone</code>/<code>push</code> 需自备 SSH/HTTP 前端</li>
+    <li>GitHub 判 NOASSERTION 的原因</li>
+    <li>依赖软链的 monorepo 在工作区里行为可能有异</li>
+    <li>gitai 的 SQLite/PostgreSQL + 桶对应 Scion 的 Spanner + blob 存储</li>
+    <li>对比表里 worktree/浅克隆的 Git 列（按 Git 常规行为）</li>
+    <li>装齐构建工具后快速入门应能轻量跑起来</li>
+  </ul>
+
+  <h2 data-ko="읽어 보니">读下来</h2>
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li>文档先把局限亮出来：LIMITATIONS.md 开篇即 "written for people deciding whether to run Graft, so the limitations come first" 并列出未测项；基准也写清日期、提交和未重测版本。</li>
+    <li>把 AI 挡在服务端外的边界很干净：服务端不调 LLM，冲突解决默认关，模型建议须过验证命令才合，且用测试数据固化了不向解决器发送锁文件、生成文件、压缩文件和二进制的规则。</li>
+    <li>代理身份取自令牌而非请求体，代理乱填名字也骗不过策略和变更日志。</li>
+    <li>底层是普通 Git 仓库，试用不合适也能原样迁走。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">不足之处</h3>
+  <ul>
+    <li>起步成本高：要用 Go 1.26、C 工具链、Meson、Ninja 连 Git 一起编，v0.1.0~v0.4.2 7 个版本全无二进制包。</li>
+    <li>文档没写普通 <code>git</code> 客户端怎么接 standalone，"Git-compatible" 更多只是仓库格式兼容。</li>
+    <li>最像 Scion 的 storage core 反而验证最少，跨机节点和云对象桶都还没测。</li>
+    <li>项目非常年轻，2026-10-15 建仓 3 周到 0.4.2，README 预警 1.0 前接口会变；根目录 <code>VERSION</code> 仍是 Gitaly 的 <code>19.5.0-rc3</code>，容易混淆。</li>
+    <li>文档体量惊人：<code>doc/graft</code> 光 Markdown 就 16,841 行，多为 <code>PLAN.md</code>~<code>PLAN12.md</code> 分阶段方案，每批写明「只改负责文件、可与其他代理并行」，看样子就是多代理协作写出来的（个人猜测）。</li>
+  </ul>
+  <div class="callout"><strong>运维前必看（据文档）</strong>开启 LLM 解决器会把冲突文件三版本与提交信息发给所选模型商，RESOLVE.md 直言 "Secrets are not a reason"，敏感路径须用 <code>paths_deny</code> 挡住。给缓存层加 <code>--token</code> 会让无鉴权连上缓存的客户端全拿该权限，共享令牌可冒充任意用户（管理员级）。standalone 下 <code>[[graft.policy]]</code> 是唯一 ref 变更门禁，配置与令牌文件要按密钥保管。storage core 的 GC 默认关闭，桶会持续膨胀。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">能用在哪里</h2>
+  <p>因为没实跑，下面都是构想。</p>
+  <h3 data-ko="레거시 화면 이관을 에이전트 여럿에게 나눌 때 (아이디어)">把老页面迁移分给多代理并行（构想）</h3>
+  <p>如果多代理按页面短改并持续合进同一分支，可以把 gitai「服务端合入、自动解决须过验证才合」的规则搬进自家流水线；眼下代理不多，worktree 加 PR 足够。拿组织架构管代理的 <a href="2026-12-01-paperclip.html">Paperclip</a> 管「谁干什么」，gitai 管「成果怎么合进一条分支」。</p>
+  <h3 data-ko="리뷰·조사 에이전트가 클론 없이 묻기 (아이디어)">评审/调研代理免克隆查询（构想）</h3>
+  <p>把 blame、路径历史和代码搜索做成 API，评审机器人或调研代理不用拉仓就能提问，大仓 CI 能省不少克隆时间。</p>
+  <h3 data-ko="에이전트 신원과 브랜치 권한 설계 참고 (아이디어)">代理身份与分支权限设计参考（构想）</h3>
+  <p>每代理独立令牌只许写 <code>graft/&lt;agent&gt;/**</code>、main 仅放行特定代理的范例很扎实，「身份来自凭证而非请求内容」这条原则换啥工具都通用。</p>
+  <h3 data-ko="Fieldbook 자체는 지금 방식 그대로 (판단)">Fieldbook 自身维持现状（结论）</h3>
+  <p>Fieldbook 只拉不推，<code>--depth 1 --filter=blob:none --sparse</code> 继续最顺手，gitai 的优势要在高并发写入时才显现。</p>
+
+  <h2 data-ko="마치며">写在最后</h2>
+  <p>gitai 与其说是照搬 Scion，不如说是把 Scion 文章里的思路逐块落到成熟 Gitaly 上的实验。以查代拉、以 compare-and-swap 代队列、每条变更留名的方向清晰且文档诚实，但构建运维重、类 Scion 存储也只过单机验证。几十个代理撞一条分支的团队可以先读架构文档和 LIMITATIONS.md，其余规模用 worktree 加浅/稀疏克隆足矣。</p>
+  <p>想自己试的话从 README 快速入门起步即可（我未执行）。</p>
+  <pre><code># README Quick start (실행하지 않았어요. Go 1.26, C 툴체인, Meson, Ninja 필요)
+git clone https://github.com/feder-cr/git-ai.git
+cd git-ai
+make build                         # server, CLI and tools into _build/bin
+examples/graft/quickstart.sh       # a server, a cache daemon, two agents and a land, in a temporary directory
+./_build/bin/graft                 # the CLI and its commands</code></pre>
+
+  <details>
+    <summary>附录：核查环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS 26.6.2、Apple M5 Pro 48GB、git 2.54.0、uv 0.11.32、Playwright 1.63.0（截图用 headless Chromium）、Pillow（uv 临时跑 GIF 抽帧）</td></tr>
+      <tr><th>从安装到首次运行</th><td>未安装。仅克隆 2.54 秒（<code>--depth 1</code>）。本机无 Go、Meson、Ninja（<code>which</code> 确认）</td></tr>
+      <tr><th>运行要求（据文档）</th><td>Linux 或 macOS、Go 1.26、C 工具链、Meson、Ninja。用 storage core 需 SQLite（单节点）或 PostgreSQL（多节点）+ 对象桶（file/S3/GCS/Azure）；用 LLM 解决器需所选模型商密钥</td></tr>
+      <tr><th>许可证 · Star</th><td>GitHub 显示 <code>NOASSERTION</code>（LICENSE 正文 MIT 含前言），<code>proxy/</code> 为 Apache-2.0，构建含 GPL-2.0 Git · ★ 931，复刻 94（2026-12-01）。建仓 2026-10-15，7 个发行版（无二进制）</td></tr>
+      <tr><th>克隆位置</th><td><code>~/Desktop/Dev/OSS/repos/git-ai</code>（50MB，depth 1，a17ad0f，跟踪文件 3,180 个，2,688 个 Go 文件中路径含 graft 的 636 个）</td></tr>
+      <tr><th>工作目录</th><td><code>~/Desktop/Dev/OSS/work/git-ai</code> (logs, shots, render, scripts, frames, image-sources.txt)</td></tr>
+      <tr><th>留在文件夹之外的东西</th><td>仅 uv 缓存（<code>~/.cache/uv</code>）里的 Pillow 与 Playwright，未残留服务或浏览器进程。</td></tr>
+      <tr><th>图片来源</th><td><code>01-official-banner-race.png</code>、<code>02-official-banner-conflict.png</code>、<code>03-official-banner-history.png</code>：取自 <a href="https://github.com/feder-cr/git-ai/blob/a17ad0f7f489ddcfd08c0ecde7e4bd975cb2c2b6/doc/images/banner-light.gif">官方 README 横幅 <code>doc/images/banner-light.gif</code></a>（浅色版，228 帧）第 96、174、222 帧（仓内图片遵仓库协议）。<code>10-architecture.png</code>、<code>11-workspace-compare.png</code>：读文档手写 HTML 经 headless 截图，未使用 Anthropic 文章或其他站点图片。清单见 <code>work/git-ai/image-sources.txt</code></td></tr>
+      <tr><th>参考外部文档</th><td><a href="https://www.anthropic.com/engineering/redesigning-source-control">Anthropic Engineering, "Redesigning source control at Anthropic"</a>（2026-10-13，2026-10-15 更新）。引文见 <code>work/git-ai/logs/05-anthropic-article.txt</code></td></tr>
+    </table></div>
+    <pre><code>W=~/Desktop/Dev/OSS/work/git-ai; R=~/Desktop/Dev/OSS/repos/git-ai
+git clone --depth 1 https://github.com/feder-cr/git-ai $R            # logs/00-clone.txt
+gh api repos/feder-cr/git-ai; gh api repos/feder-cr/git-ai/license   # logs/01-gh-api.txt
+gh api repos/feder-cr/git-ai/releases; gh api 'repos/feder-cr/git-ai/issues?state=all'
+ls, find, wc, grep으로 구조·라이선스 파일·명령표 확인                 # logs/02-structure.txt
+which go meson ninja                                                  # logs/03-toolchain.txt
+gh search repos "git-ai in:name"; gh api repos/git-ai-project/git-ai …   # logs/04-name-collision.txt
+WebFetch https://www.anthropic.com/engineering/redesigning-source-control   # logs/05-anthropic-article.txt
+uv run --quiet --with pillow python -I $W/scripts/gif_frames.py $W/frames/banner-light.gif $W/frames/wide 1
+uv run --quiet --with playwright==1.63.0 python -I tools/capture.py html $W/render/architecture.html $W/shots/10-architecture.png --width 1184 --selector .wrap
+uv run --quiet --with playwright==1.63.0 python -I tools/capture.py html $W/render/compare.html $W/shots/11-workspace-compare.png --width 1184 --selector .wrap
+# make build, quickstart.sh, gitaly serve, graft 명령은 하나도 실행하지 않았어요.</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article></main>
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-fast-anything">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-01-fast-anything">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-fast-anything">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-fast-anything">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-fast-anything">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-fast-anything">
+<meta name="description" content="アプリをプロファイリングして遅い関数を選んでくれるCLIです。コーディングエージェントがその関数だけをRustに移すと、実際の呼び出しを再実行して結果が同じか確かめたうえで差し替えます。Claude CodeプラグインとMCPサーバーとしても出ています。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="fast-anything、遅い関数だけRustに">
+<meta property="og:description" content="アプリをプロファイリングして遅い関数を選んでくれるCLIです。コーディングエージェントがその関数だけをRustに移すと、実際の呼び出しを再実行して結果が同じか確かめたうえで差し替えます。Claude CodeプラグインとMCPサーバーとしても出ています。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-fast-anything">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-01-fast-anything/t1-bbfae9a0f59407cd.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-fast-anything#article","url":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-fast-anything","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-fast-anything","headline":"fast-anything、遅い関数だけRustに","description":"アプリをプロファイリングして遅い関数を選んでくれるCLIです。コーディングエージェントがその関数だけをRustに移すと、実際の呼び出しを再実行して結果が同じか確かめたうえで差し替えます。Claude CodeプラグインとMCPサーバーとしても出ています。","inLanguage":"ja","datePublished":"2026-12-01","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-01-fast-anything/t1-bbfae9a0f59407cd.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI×FE, パフォーマンス, Rust, MCP","about":{"@type":"SoftwareSourceCode","name":"fast-anything","codeRepository":"https://github.com/EL4CTEO/fast-anything"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-01-fast-anything#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/ja/site/"},{"@type":"ListItem","position":2,"name":"fast-anything、遅い関数だけRustに","item":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-fast-anything"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>fast-anything、遅い関数だけRustに</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-01-fast-anything.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-01-fast-anything.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-01-fast-anything.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-01-fast-anything.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">パフォーマンス</span><span class="tag">Rust</span><span class="tag">MCP</span></div>
+  <h1>fast-anything、遅い関数だけRustに</h1>
+  <p class="sub">アプリをプロファイリングして遅い関数を選んでくれるCLIです。コーディングエージェントがその関数だけをRustに移すと、実際の呼び出しを再実行して結果が同じか確かめたうえで差し替えます。Claude CodeプラグインとMCPサーバーとしても出ています。</p>
+  <div class="byline">
+    <a href="https://github.com/EL4CTEO/fast-anything">github.com/EL4CTEO/fast-anything</a>
+    <span>読了目安 20分</span>
+    <span class="fb-vc" data-fb-views="2026-12-01-fast-anything"></span>
+    <span>npm 0.9.0 · リポジトリ 0.9.2 (53161c9)</span>
+    <a class="llm" href="/wiki/sources/2026-12-01-fast-anything.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/fast-anything.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>8分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>20分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">fast-anythingは遅い関数1つだけ選んでRustへ差し替え、実呼び出しで結果一致を確認してくれるCLIです。diff関数を移すとアプリ全体が8.1倍速くなりましたが、同じ工夫をJSだけでやっても6倍出ました。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">条件つきでおすすめ</span><p>Nodeで動く重い純粋計算なら、verifyが結果一致の根拠を残してくれるので実用的です。ただし倍率は常に元JS比なのでまずJSを見直し、ブラウザコードには使わないでください。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">5ステップ、今回の例で出た値</p>
+<ol class="fs-flow"><li><b>scan</b><span>プロファイラ1回で時間の92.2%を占める<code>diff.diffLines</code>を特定。</span></li><li><b>port</b><span>実呼び出し160件を録画し、Rustクレートと<code>TASK.md</code>を生成。</span></li><li><b>Rust実装</b><span>本来はコーディングエージェントの担当ですが、今回は自分で3回書き直しました。</span></li><li><b>verify</b><span>460ケースで原本と照合し、1回目の空入力バグを検出。</span></li><li><b>enable · bench</b><span>アプリ全体が1.78秒から222msへ短縮し、<code>disable</code>で元ファイルへ完全復帰。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">なぜ詳しく見たのか</p>
+<p>FE開発者でもNodeで動くコードは意外と多く扱います。ビルドスクリプト、モック生成、Excel・CSV変換、SSRサーバーなどです。遅い原因は大抵関数1〜2個で「そこだけRustで書き直そう」と言うのは簡単ですが、napiバインディング・ビルド・結果一致の検証まで自力で整えるのは手間です。</p>
+<p>fast-anythingはこの作業をツールとエージェントで分担させます。2026年11月21日公開から10日でGitHubスター5千超え。確かめたかったのは2点—検証が本当に誤った移植を止められるか、Nodeアプリがどれだけ速くなるか—ですが、進めるうち「速くなったのはRustのおかげかアルゴリズムのおかげか」も気になりました。</p>
+<div class="fs-compare"><div><b class="fs-name">ツールが担うこと</b><ul><li>遅い関数の発見</li><li>実呼び出しの録画</li><li>Rustビルドと結果照合</li><li>差し替えと元戻し</li></ul></div><div><b class="fs-name">コーディングエージェントが担うこと</b><ul><li><code>TASK.md</code>を読んで<code>src/lib.rs</code>を実装</li><li>今回はエージェントの代わりに自分で実装</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">遅い関数1つだけ差し替えます</p>
+<p>Nodeアプリなら<code>scan</code>がV8プロファイラで各関数の時間比率と移植可否を判定し、<code>port</code>がもう1回実行して引数・戻り値込みで最大500件録画します。移植先はnapi-rsでビルドするNodeネイティブアドオンで、<code>enable</code>はモジュール末尾にブロックを1つ足すだけなので元のJSコードが残ります。</p>
+<p>要は<code>verify</code>です。録画5件に1件をエージェントに見せない検証専用（held out）として隠し、見せた値だけ合わせる手抜きを防ぎます。空入力や非ASCIIなどのエッジケースも原本関数で正解を作って照合し、全一致かつ1回あたり高速化されて初めて有効化できます。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2472/668"><figcaption>5ステップと今回の例で各段に出た実測値。3段目は本来コーディングエージェント担当ですが今回は自作しました。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">サンプルを作ってscanから回しました</p>
+<p>画面刷新で使いそうな検証スクリプトを例にしました。160画面のas-is/to-beテキストスナップショットを合成し変更行数を数えるNode・TypeScriptアプリです。<code>diffLines</code>は動的計画法で最長共通部分列を求めるため画面が大きいと急激に遅くなり、素の実行で1.77秒かかりました。</p>
+<p><code>scan</code>をかけると実行時間の92.2%が<code>diff.diffLines</code>1つに集中し「port it」が付きました。データ生成関数2つはエントリスクリプト内にあるため移植不可と出ましたが、直し方まで案内されました。</p>
+<p>続けて<code>port</code>で160回すべて録画されRustクレートと<code>TASK.md</code>が生成されました。19MBの録画ファイルには実引数が丸ごと入るため、個人情報を含むなら合成データで録画するのが安全です。</p>
+<div class="fs-nums"><div class="fs-num"><strong>92.2<em>%</em></strong><p><code>diffLines</code>単独の実行時間比率（scan 1回）</p></div><div class="fs-num"><strong>160<em>回</em></strong><p>portが録画した実呼び出し</p></div><div class="fs-num"><strong>32<em>件</em></strong><p>うち<code>TASK.md</code>に出ないheld out分</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">Rustを3回書き直しました</p>
+<p>1回目はJSをほぼ直訳しつつ行分割だけRust定番の<code>.lines()</code>にしたところ、460件中27件が不一致でした。JSの<code>&quot;&quot;.split(&quot;\n&quot;)</code>は空行1つを返しますが、Rustの<code>&quot;&quot;.lines()</code>は0件を返すためです。</p>
+<p>アプリが実際に渡した160件に空文字列はなかったので、録画だけ照合していたら素通りしたバグです。verifyが録画値を縮めたり空にした入力まで原本で正解出ししてくれたおかげで拾えました。3回ともビルド〜照合が6.4〜7.4秒で終わり、反復も軽快でした。</p>
+<ol class="fs-flow"><li><b>1回目：<code>.lines()</code></b><span>27/460不一致。片方が空文字のケースで行数が1足りず。</span></li><li><b>2回目：<code>split(&#x27;\n&#x27;)</code></b><span>460/460一致。1呼び出し10.5msが1.5msへ、7.1倍。</span></li><li><b>3回目：行番号で整数比較</b><span>行ごとに整数IDを振って比較すると呼び出しあたり14倍まで伸長。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">有効化して計測するとアプリ全体8.1倍</p>
+<p><code>enable</code>は<code>diff.ts</code>末尾にブロックを1つ足し、元の関数宣言は残したままアドオン関数を<code>diffLines</code>へ再代入します。出力は同じまま時間が大幅に縮みました。</p>
+<p><code>bench</code>はさらに丁寧に、原本とRustを交互に回し原本同士の差（A/Aノイズ）も併記します。1点惜しいのは<code>report.md</code>の表が460件すべてを「recorded real calls」と書く点で、実録画は160件、残り300件はverify生成です。</p>
+<div class="fs-nums"><div class="fs-num"><strong>1.78秒 → 222ms<em></em></strong><p>アプリ全体8.1倍、Rust移植（bench 1回）</p></div><div class="fs-num"><strong>±1.1<em>%</em></strong><p>原本同士で測ったA/Aノイズ</p></div><div class="fs-num"><strong>460/460<em></em></strong><p>録画128・秘匿32・エッジ100・変形200すべて一致</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">同じ工夫をJSにも当ててみました</p>
+<p>3回目の伸びはRustのおかげか行番号IDのおかげか？別フォルダへコピーし<code>diff.ts</code>だけJSで<code>Map</code>による行番号化＋<code>Int32Array</code>に書き換えてみました。</p>
+<p>5ラウンド計測すると元1.80秒がJS修正だけで0.30秒（6倍）になり、Rust移植はそこから0.23秒（1.3倍）でした。この例では効果の大半がアルゴリズム由来ですが、文字列比較のままの2回目でも呼び出し7.1倍だったのでRustの効きもあります。</p>
+<p>ただverifyとbenchの倍率は常に元のJS比なので、先にJSで直せる余地は人が判断する必要があります。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2128/698"><figcaption>5ラウンドwall timeの中央値。元JS 1.80秒、修正JS 0.30秒、Rust移植0.23秒、出力は3者とも同一。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">元戻しは綺麗、ブラウザは不可</p>
+<p><code>disable</code>するとブロックが外れ<code>diff.ts</code>のSHA-256が最初と完全一致しました（enable/disable 2往復後も同様）。Rust移植は<code>.fast/</code>に残るため再enableも一瞬です。</p>
+<p>ブラウザも試しました。enable済み<code>diff.ts</code>から型だけ削りheadless ChromiumへESモジュール読み込みさせると、差し替えブロックが<code>process</code>を参照するため即失敗。そもそもNodeネイティブアドオンなので、Node・ブラウザ共用モジュールにはenableしないでください。</p>
+<div class="fs-compare"><div><b class="fs-name">Node環境</b><ul><li><code>disable</code>後バイト単位で完全復帰</li><li><code>FAST_ANYTHING_DISABLE=1</code>で1回だけ原本実行可</li><li>移植物はマシンごとに再ビルド必須</li></ul></div><div><b class="fs-name">ブラウザ環境</b><ul><li><code>process is not defined</code>で停止</li><li>ネイティブアドオンのためそもそも読めない</li><li>バンドラ経由は未確認</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">使ってみて</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">できたこと</b><ul><li>アプリが渡したことのない空入力で誤移植を検出</li><li><code>disable</code>で<code>diff.ts</code>がバイト単位で元通りに復帰</li></ul></div><div class="no"><b class="fs-name">できなかったこと · 惜しかったこと</b><ul><li>高速化の大半はRustでなくアルゴリズム由来だった</li><li>report.mdが生成ケースまで「recorded real calls」と表記</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どんな人に合うか</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">こんなときに向いています</b><ul><li>Node検証・ビルド・データ変換スクリプトの重い純粋計算</li><li>Rustなしでscanだけ使って遅い関数を探すとき</li></ul></div><div class="meh"><b class="fs-name">こんなときは微妙です</b><ul><li>ブラウザコード（<code>process is not defined</code>で停止）</li><li>I/O・DOM操作やエントリスクリプト内の関数</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>画面スナップショット比較などNode検証スクリプトの高速化</b><p>8.1倍高速化し460ケースの一致根拠も残りました。ただしJSの行番号化だけでも6倍でした。</p></li><li><span class="st partly">一部だけ試しました</span><b>ビルド・データ変換スクリプトのボトルネック特定</b><p><code>scan</code>はRust不要で重い関数を示してくれます。I/Oやグローバル状態が混ざる関数は移植不可です。</p></li><li><span class="st idea">アイデア</span><b>SSRサーバーの重い純粋関数を速くする</b><p><code>scan --duration 30</code>で一定時間プロファイル可能。バンドル後のサーバーコードで<code>.node</code>が動くかは未確認。</p></li><li><span class="st idea">アイデア</span><b>コーディングエージェントの最適化に検証を添える</b><p>プラグインやMCPで繋ぐと<code>scan</code>〜<code>verify</code>を自動実行でき一致根拠が残ります（未検証）。</p></li><li><span class="st tried">試してみました</span><b>ブラウザコードを速くしたいとき</b><p>Nodeネイティブアドオンのためブラウザ不可。有効化モジュールは<code>process is not defined</code>で止まりました。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span><code>go --agent</code>はエージェントCLIを<code>acceptEdits</code>・<code>--full-auto</code>で起動し実引数の一部を含むTASK.mdをモデル提供元へ送ります（ソース確認）。</span></li><li><span class="lv mid">中</span><span><code>recordings.jsonl</code>に実引数が丸ごと残ります。機密データなら合成データで録画を。</span></li><li><span class="lv mid">中</span><span>MCPツール<code>fast_scan</code>は受け取ったコマンドをそのまま実行します。</span></li><li><span class="lv low">低</span><span>初回ビルドでcrates.ioから取得。今回の<code>.fast/</code>は192MB、マシンごとに再ビルドが必要です。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<div class="fs-start"><pre><code>npm install @el4cteo/fast-anything          # 프로젝트 안에 (README는 npm i -g)
+npx fast-anything scan -- node app.ts        # 어느 함수가 느리고, 옮길 수 있는지
+npx fast-anything port &lt;id&gt;                  # 실제 호출 녹화 + Rust 크레이트 + TASK.md
+# TASK.md를 보고 src/lib.rs 작성 (직접 또는 코딩 에이전트)
+npx fast-anything verify &lt;id&gt; &amp;&amp; npx fast-anything enable &lt;id&gt;
+npx fast-anything bench                      # 되돌리기: npx fast-anything disable &lt;id&gt;</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li>アプリをプロファイルして最も重い純粋関数を見つけ、実呼び出しを録画してRustクレートとTASK.mdまで用意するCLIです。Rustはコーディングエージェントが書き、全ケース一致したときだけ差し替えます。</li>
+      <li>画面スナップショット比較のNode・TypeScript例でdiff関数1つを自作移植。空入力バグをverifyが止め、修正版は全体1.78秒→222ms（8.1倍）に短縮。ただ同じ工夫をJSへ当てても0.30秒になりRust固有の上乗せは1.3倍程度でした。</li>
+      <li>ビルドスクリプト・データ変換・SSRなどNodeの重い純粋計算向けで、ブラウザコードは不可。Rust移植しなくてもscanだけでボトルネック探しに使えます。</li>
+    </ul>
+  </div>
+
+<p>FE開発者でもビルドスクリプト・モック生成・Excel/CSV変換・SSRサーバー・画面刷新のas-is/to-be比較などNodeコードは多く扱います。遅い原因は大抵1〜2関数ですが、「Rustで書き直す」となるとnapiバインディング・ビルド・結果一致検証まで自前で整える必要があります。</p>
+<p>fast-anythingはこれをツールとエージェントで分担します。「Don't rewrite it in Rust. Rewrite the 5% that's slow.」を掲げ2026年11月21日に公開され10日でGitHubスター5千超え。発見・録画・ビルド・照合・差し替えをツールが、Rust記述をエージェントが担います。</p>
+<p>確かめたかったのは2点—検証が本当に誤移植を止められるか、Nodeアプリがどれだけ速くなるか—ですが、進めるうち3つ目の疑問「Rustのおかげかアルゴリズムのおかげか」も浮かびました。</p>
+<h2 data-ko="느린 함수만 골라 Rust로 바꿔 끼우는 도구">遅い関数だけRustへ差し替えるツール</h2>
+<p>流れは5段階です。<code>scan</code>がプロファイラの下でアプリを1回動かして関数ごとの時間比率と移植可否を判定し、<code>port</code>がもう1回実行して選んだ関数の実呼び出しを引数・戻り値込みで最大500件録画しつつ、関数1つ分のRustクレートと作業指示書<code>TASK.md</code>を生成します。コーディングエージェントがTASK.mdを読んで<code>src/lib.rs</code>を書き、<code>verify</code>がリリースビルドして録画呼び出しをRust側へ流し原本と照合します。すべて一致したら<code>enable</code>で差し替え、<code>bench</code>でアプリ全体の所要時間を計測します。</p>
+<p>NodeではscanがV8の<code>--cpu-prof</code>を使用。録画時はモジュール末尾に一時ブロックを足して終了後に戻します。移植先はnapi-rs製のNodeネイティブアドオン（<code>.node</code>）で、enableは末尾に再代入ブロックを足すため元JSが残り、<code>FAST_ANYTHING_DISABLE=1</code>で原本実行、<code>disable</code>で解除できます。</p>
+<p>verifyが核心です。録画5件中1件をエージェント非公開（held out）で検証専用に残し、空入力・巨大入力・非ASCIIなどのエッジケースや縮小変形も原本関数で正解を出して照合。全一致かつ高速化されて初めて有効化できます。</p>
+<figure class="wide">
+  <img src="/site/img/2026-12-01-fast-anything/bbfae9a0f59407cd.webp" width="2472" height="668" alt="scan・port・src/lib.rs・verify・enable/benchの5段階カード。各下部に実測値：diffLines 92.2%、160件録画、3回試行、1回目27/460不一致から3回目460/460・14倍、1.78s→222ms・8.1倍" decoding="async">
+  <figcaption>fast-anythingの5段階と今回の例の実測値。3段目は本来コーディングエージェント担当ですが今回は自作しました。</figcaption>
+</figure>
+<p>入手方法は複数。npmパッケージ<code>@el4cteo/fast-anything</code>はランチャーでoptionalDependenciesから各OS向けRustバイナリを取得し、<code>cargo install fast-anything</code>も可。同リポジトリは<code>/fast</code>コマンド・スキル・MCP設定を含むClaude Code / Codexプラグインでもあり、<code>fast-anything mcp</code>でstdio MCPサーバーを起動できます。対応言語はPython・JavaScript/TypeScript・Ruby・Java・Kotlin・Go・PHP・C/C++・C#・R。</p>
+<p>バージョンは少しずれており、コミット53161c9のCargo.tomlとCHANGELOGは0.9.2ですが執筆時のnpm最新は0.9.0（こちらを実行）。ライセンスはMITです。</p>
+<h2 data-ko="직접 써 봤어요">実際に使ってみました</h2>
+<p>48GB Apple M5 Pro Mac、Node 22.23.3、Rust 1.97.1で検証。ローカル導入→doctor→サンプル作成→scan→port→Rust実装3回→verify→enable/bench→元戻し→MCP・ブラウザ確認の順で、全コマンドを<code>env -i</code>＋ダミーHOMEで実行しました（出力は要部抜粋、省略は…、ホームは~表記）。</p>
+
+<h3 data-ko="전역 대신 작업 폴더에 설치">グローバルではなく作業フォルダへ導入</h3>
+<p>READMEは<code>npm i -g</code>ですが作業フォルダへ入れました。インストールスクリプトはなくランチャーと2.8MBのdarwin-arm64バイナリの2パッケージのみで1.4秒完了。</p>
+<pre><code>cd ~/Desktop/Dev/OSS/work/fast-anything/tool
+npm install --no-audit --no-fund @el4cteo/fast-anything@0.9.0</code></pre>
+<pre class="out"><code>added 2 packages in 1s</code></pre>
+<p>続く全コマンドを下記ラッパーで包み<code>CARGO_HOME</code>も作業フォルダへ。PATHから<code>~/.local/bin</code>を外した理由は次節で。</p>
+<pre><code># scripts/env.sh (W = ~/Desktop/Dev/OSS/work/fast-anything)
+exec env -i HOME=$W/home TMPDIR=$W/home/tmp NO_COLOR=1 \
+  CARGO_HOME=$W/cargo-home RUSTUP_HOME=~/.rustup \
+  PATH=$W/tool/node_modules/.bin:&lt;node 22 bin&gt;:~/.cargo/bin:/usr/bin:/bin:/usr/sbin:/sbin \
+  "$@"</code></pre>
+<h3 data-ko="doctor로 준비 상태 보기">doctorで環境確認</h3>
+<p><code>doctor</code>は各言語ランタイムとcargoの有無を確認。scanはアプリ実行環境だけ、port以降はRustが必要です。</p>
+<pre><code>fast-anything doctor</code></pre>
+<pre class="out"><code>⚡ fast-anything v0.9.0
+  ✓ cargo    cargo 1.97.1 (c980f4866 2026-06-30)
+  ✗ python   Python 3.9.6 too old, 3.10 or newer is needed
+  ✓ node     v22.23.3
+  ✗ ruby     ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin25] too old, 3.3 or newer is needed
+  ✓ java     openjdk 25.0.4 2026-07-21 LTS
+  · go       not found (for Go apps (1.22+)): https://go.dev/dl
+…
+  · claude   not found (--agent claude): https://claude.com/claude-code
+  · codex    not found (--agent codex): npm i -g @openai/codex
+  · adb      not found (for scan --android: ranks an Android app's methods with simpleperf on the device): https://developer.android.com/tools/adb
+✓ ready to scan
+✓ ready to port</code></pre>
+<p>ソース上doctorはPATH上の各ツールへ<code>--version</code>（<code>claude --version</code>・<code>codex --version</code>含む）を叩きます。無害ですが他エージェントCLIが起動しないよう<code>~/.local/bin</code>をPATHから外したためnot found表記に。Python・Ruby古い警告はNodeには無関係です。</p>
+<h3 data-ko="화면 160개의 as-is/to-be 스냅숏을 비교하는 예제 앱">160画面のas-is/to-beスナップショット比較サンプル</h3>
+<p>重い純粋関数1つを持つ小さなNode・TypeScriptアプリを作成。検索フォーム＋600〜1,200行グリッドのレガシー管理画面160枚を合成し、to-be側で日付を<code>2026-11-03</code>→<code>2026.11.03</code>へ変え行増減とボタン名1か所変更を入れ、画面ごとの変更行数を数えます。</p>
+<p>行数を数える<code>diffLines</code>は、2つのテキストの行単位の最長共通部分列（LCS）を動的計画法で計算します。行数がn・mならn×m回の比較が必要なので、画面が大きくなるほど一気に遅くなります。<code>app.ts</code>がデータを生成して結果を出力し、この関数自体は<code>diff.ts</code>に置いています。</p>
+<pre><code>// Text diff helpers for screen snapshots.
+
+/** Lines that differ between two snapshots (removed + added), from the longest common subsequence of lines. */
+export function diffLines(before: string, after: string): number {
+  const a = before.split("\n");
+  const b = after.split("\n");
+  const n = a.length;
+  const m = b.length;
+  let prev = new Array(m + 1).fill(0);
+  let cur = new Array(m + 1).fill(0);
+  for (let i = 1; i &lt;= n; i++) {
+    for (let j = 1; j &lt;= m; j++) {
+      cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]);
+    }
+    [prev, cur] = [cur, prev];
+  }
+  return n + m - 2 * prev[m];
+}</code></pre>
+<pre><code>time node app.ts</code></pre>
+<pre class="out"><code>160 screens compared, 34827 changed lines
+  SCR-0082: 317 lines
+  SCR-0035: 316 lines
+  SCR-0123: 309 lines
+
+real	0m1.774s</code></pre>
+<p>Node 22.23はTypeScript型を削ってそのまま動くためビルド不要で<code>node app.ts</code>が1.77秒。</p>
+<h3 data-ko="scan으로 보니 시간의 92%가 diffLines 하나">scanで見ると92%がdiffLines単独</h3>
+<p><code>scan</code>の後ろに普段の実行コマンドを並べ、<code>--calibrate</code>でプロファイラなし3回実行とのオーバーヘッド差も見られます。</p>
+<pre><code>fast-anything scan --calibrate -- node app.ts</code></pre>
+<pre class="out"><code>⚡ fast-anything v0.9.0
+▸ profiling node app.ts
+▸ timing it 3 times without the profiler
+✓ node app.ts ran in 1.78s under the profiler
+  without it the app takes 1.76s (median of 3): the profiler made it 1.0× slower, and shares are of the profiled run
+
+   #  function                        total              self      calls  verdict
+   1  diff.diffLines                  ████████▎  92.2%  92.2%          -  ✓ port it
+   2  app.ts:makeScreen               ▏           1.7%   1.7%          -  ✗ lives in the entry script, which runs on import: put its main code under if (import.meta.main) (or require.main === module)
+   3  app.ts:migrate                  ▏           1.0%   1.0%          -  ✗ lives in the entry script, which runs on import: put its main code under if (import.meta.main) (or require.main === module)
+
+  ! this profiler samples the stack instead of counting calls, so there are no call counts
+
+  what the app printed is in ~/Desktop/Dev/OSS/work/fast-anything/app/.fast/app.log
+  → fast-anything port diff.diffLines</code></pre>
+<p>92.2%が<code>diff.diffLines</code>に集中し「✓ port it」。<code>makeScreen</code>・<code>migrate</code>が✗なのはエントリスクリプト内だから（録画用importでアプリ全体が走ってしまうため）で、<code>if (import.meta.main)</code>へ移す修正案も表示。callsが空なのはV8がサンプリング方式だからで、オーバーヘッドは1.0倍でした。</p>
+<h3 data-ko="port로 실제 호출 160개를 녹화하고 크레이트까지">portで実呼び出し160件を録画しクレート生成</h3>
+<pre><code>fast-anything port diff.diffLines</code></pre>
+<pre class="out"><code>⚡ fast-anything v0.9.0
+▸ running the app again to record real calls to diff.diffLines
+✓ recorded 160 real calls to diff.diffLines (of 160 made)
+✓ Rust crate ready: ~/Desktop/Dev/OSS/work/fast-anything/app/.fast/ports/diff.diffLines
+  Have your coding agent follow TASK.md and write src/lib.rs, then:
+  → fast-anything verify diff.diffLines</code></pre>
+<p>再実行で<code>diffLines</code>160回を録画し、<code>.fast/ports/diff.diffLines/</code>にnapi-rsクレート（<code>Cargo.toml</code>・<code>build.rs</code>・<code>src/lib.rs</code>）・<code>TASK.md</code>・<code>recordings.jsonl</code>が生成。<code>src/lib.rs</code>はシグネチャ＋<code>todo!()</code>でTypeScriptの<code>string</code>→<code>String</code>、<code>number</code>→<code>f64</code>へ変換済みでした。</p>
+<pre><code>#[napi(js_name = "diffLines", catch_unwind)]
+#[allow(unused_variables)]
+pub fn diff_lines(before: String, after: String) -&gt; Result&lt;f64&gt; {
+    todo!("port diff.diffLines")
+}</code></pre>
+<p>TASK.mdはエージェント向け仕様書で、元関数と実呼び出し例8件に加えJSとRustの挙動差も明記。抜粋は以下の通り。</p>
+<pre class="out"><code>## Real calls
+
+fast-anything recorded 128 real calls (out of 160 while the app ran). A few:
+
+diffLines("&lt;h1&gt;거래처 관리 (SCR-0000)&lt;/h1&gt;\n&lt;form id=\"search\"&gt;\n  &lt;label&gt;거래처명&lt;/label&gt;&lt;input name=\"거래처명\" class=…  -&gt;  245
+…
+32 more recorded calls are held out: verify checks them too and reports a mismatch there without the values.
+
+## Rules
+
+- Same result for every input, edge cases included: empty input, zero, negatives, NaN and infinity, non-ASCII text, very long input. verify tests these too.
+- JavaScript strings are UTF-16: `.length`, indexing and `charCodeAt` count UTF-16 code units. Use `s.encode_utf16()` for anything index- or length-based (bytes are fine after checking `is_ascii()`).
+- JavaScript numbers are f64. Integer math is exact only up to 2^53; use `f64` unless the values are clearly small integers.
+…
+- Each call crosses from JavaScript into Rust: keep conversions cheap, don't clone big inputs.
+…</code></pre>
+<p>160件中5分の1の32件はTASK.md非掲載のheld out。19MBの<code>recordings.jsonl</code>に実引数が丸ごと入り、自動生成<code>.fast/.gitignore</code>が<code>*.jsonl</code>を除外するもののTASK.md例にも先頭110文字が載るため、個人情報があるなら合成データで録画してください（同梱スキルも推奨）。</p>
+<h3 data-ko="1차 시도는 .lines()로 나눴다가 verify에 걸렸어요">1回目：.lines()で分けてverifyに引っかかる</h3>
+<p>本来エージェント担当ですがTASK.md通り自作。1回目はJS直訳で行分割だけRust定番の<code>.lines()</code>にしました。</p>
+<pre><code>pub fn diff_lines(before: String, after: String) -&gt; Result&lt;f64&gt; {
+    let a: Vec&lt;&amp;str&gt; = before.lines().collect();
+    let b: Vec&lt;&amp;str&gt; = after.lines().collect();
+    let (n, m) = (a.len(), b.len());
+    let mut prev = vec![0u32; m + 1];
+    let mut cur = vec![0u32; m + 1];
+    for i in 1..=n {
+        for j in 1..=m {
+            cur[j] = if a[i - 1] == b[j - 1] { prev[j - 1] + 1 } else { prev[j].max(cur[j - 1]) };
+        }
+        std::mem::swap(&amp;mut prev, &amp;mut cur);
+    }
+    Ok((n + m) as f64 - 2.0 * prev[m] as f64)
+}</code></pre>
+<pre><code>fast-anything verify diff.diffLines</code></pre>
+<pre class="out"><code>⚡ fast-anything v0.9.0
+▸ building fa_diff_difflines (release)
+▸ replaying 160 recorded calls against the Rust port
+✗ 27/460 calls don't match
+    (edge) diffLines("", "&lt;h1&gt;거래처 관리 (SCR-0000)&lt;/h1&gt;\n&lt;form id=\"search\"&gt;\n  &lt;tr&gt;&lt;td&gt;NEW&lt;/td&gt;")
+      expected 4
+      got      3
+    (edge) diffLines("&lt;h1&gt;거래처 관리 (SCR-0000)&lt;/h1&gt;\n&lt;form id=\"search\"&gt;\n  &lt;label&gt;거래처명&lt;/lab", "")
+      expected 4
+      got      3
+…
+✗ diff.diffLines doesn't match the original yet</code></pre>
+<p>460件のうち27件が不一致で、失敗したのはすべて片方が空文字列の境界ケースでした。JSの<code>"".split("\n")</code>は空行1つ（<code>[""]</code>）を返しますが、Rustの<code>"".lines()</code>は何も返さないため行数が1つ足りなくなります。アプリが実際に渡した160件には空文字列がなかったので、録画分だけ照合していたら見逃したバグです。verifyが録画値を縮めたり空にした入力を原本関数で正解出ししてくれたおかげで拾えました。</p>
+<h3 data-ko="2차 시도는 split('\n')으로 고쳐서 460/460, 호출당 7.1배">2回目：split('\n')で460/460一致、1回あたり7.1倍</h3>
+<p>行分割の2行をJSと同じ<code>split('\n')</code>へ修正。</p>
+<pre><code>    let a: Vec&lt;&amp;str&gt; = before.split('\n').collect();
+    let b: Vec&lt;&amp;str&gt; = after.split('\n').collect();</code></pre>
+<pre class="out"><code>▸ building fa_diff_difflines (release)
+▸ replaying 160 recorded calls against the Rust port
+✓ 460/460 calls give the same result (128 recorded + 32 held out + 100 edge cases + 200 derived)
+✓ diff.diffLines per call: 10.5ms in JavaScript, 1.5ms in Rust: 7.1× faster
+  → fast-anything enable diff.diffLines</code></pre>
+<p>録画128・秘匿32・エッジ100・縮小変形200の計460件が全一致。同入力で呼び出し10.5ms→1.5msの7.1倍と、素直な文字列比較移植でも十分速くなりました。</p>
+<h3 data-ko="3차 시도는 줄마다 번호를 매겨 정수로 비교해서 14배">3回目：行番号の整数比較で14倍</h3>
+<p>TASK.mdの高速化要求に応え、内側ループの文字列比較を避けるためユニーク行へ<code>u32</code>番号を振って整数比較へ変更（DPはそのまま、結果は不変）。</p>
+<pre><code>//! Rust port of diff.diffLines (diff.ts:4), generated by fast-anything.
+//! Attempt 3: the same LCS DP, but each distinct line gets a u32 id first,
+//! so the inner loop compares integers instead of strings. Equal lines get equal ids,
+//! so the result is the same as comparing the strings.
+
+use napi::bindgen_prelude::*;
+use napi_derive::napi;
+use std::collections::HashMap;
+
+#[napi(js_name = "diffLines", catch_unwind)]
+pub fn diff_lines(before: String, after: String) -&gt; Result&lt;f64&gt; {
+    let mut ids: HashMap&lt;&amp;str, u32&gt; = HashMap::new();
+    let mut intern = |line| {
+        let next = ids.len() as u32;
+        *ids.entry(line).or_insert(next)
+    };
+    // split('\n') like JavaScript: "" is one empty line, a trailing "\n" adds an empty line
+    let a: Vec&lt;u32&gt; = before.split('\n').map(&amp;mut intern).collect();
+    let b: Vec&lt;u32&gt; = after.split('\n').map(&amp;mut intern).collect();
+    let m = b.len();
+    let mut prev = vec![0u32; m + 1];
+    let mut cur = vec![0u32; m + 1];
+    for &amp;x in &amp;a {
+        let (mut diag, mut left) = (0u32, 0u32);
+        for (j, &amp;y) in b.iter().enumerate() {
+            let up = prev[j + 1];
+            let v = if x == y { diag + 1 } else { up.max(left) };
+            cur[j + 1] = v;
+            diag = up;
+            left = v;
+        }
+        std::mem::swap(&amp;mut prev, &amp;mut cur);
+    }
+    Ok((a.len() + m) as f64 - 2.0 * prev[m] as f64)
+}</code></pre>
+<pre class="out"><code>✓ 460/460 calls give the same result (128 recorded + 32 held out + 100 edge cases + 200 derived)
+✓ diff.diffLines per call: 10.6ms in JavaScript, 745.3µs in Rust: 14× faster
+  → fast-anything enable diff.diffLines</code></pre>
+<p>呼び出し14倍に到達。3回ともビルド〜照合は6.4〜7.4秒で快適でした（初回<code>cargo check</code>のみcrates.ioからnapi系36クレート・26MB取得で6.3秒）。</p>
+<h3 data-ko="enable하고 bench로 재니 앱 전체 8.1배">enableとbenchでアプリ全体8.1倍</h3>
+<pre><code>fast-anything enable diff.diffLines
+cat diff.ts</code></pre>
+<pre class="out"><code>✓ diff.diffLines now runs in Rust
+  → fast-anything bench
+
+// Text diff helpers for screen snapshots.
+…
+export function diffLines(before: string, after: string): number {
+  …
+}
+
+// &gt;&gt;&gt; fast-anything: diff.diffLines &gt;&gt;&gt;
+// Uses the verified Rust port. FAST_ANYTHING_DISABLE=1 runs the JavaScript above instead.
+// Undo with:  fast-anything disable diff.diffLines
+if (!process.env.FAST_ANYTHING_DISABLE) {
+  try {
+    diffLines = process.getBuiltinModule("node:module").createRequire(import.meta.url)("./.fast/lib/fa_diff_difflines.node").diffLines;
+  } catch {}
+}
+// &lt;&lt;&lt; fast-anything: diff.diffLines &lt;&lt;&lt;</code></pre>
+<p>enableは<code>diff.ts</code>末尾にブロックを追加し、元宣言を残したまま<code>createRequire</code>で<code>.fast/lib</code>のアドオンを読んで<code>diffLines</code>へ再代入します。ESM関数宣言は再代入可能なので<code>app.ts</code>も差し替わり、読み込み失敗時は<code>catch {}</code>で黙って元JSへフォールバックします。</p>
+<pre><code>time node app.ts
+time env FAST_ANYTHING_DISABLE=1 node app.ts</code></pre>
+<pre class="out"><code>## Rust port (enabled)
+160 screens compared, 34827 changed lines
+  SCR-0082: 317 lines
+  SCR-0035: 316 lines
+  SCR-0123: 309 lines
+
+real	0m0.232s
+…
+## FAST_ANYTHING_DISABLE=1 (original JS)
+160 screens compared, 34827 changed lines
+  SCR-0082: 317 lines
+  SCR-0035: 316 lines
+  SCR-0123: 309 lines
+
+real	0m1.787s</code></pre>
+<p>出力不変で1.787秒→0.232秒。benchはさらに厳密に各ラウンド原本2回・Rust1回を順不同で回し原本同士のA/Aノイズも算出します。</p>
+<pre><code>fast-anything bench</code></pre>
+<pre class="out"><code>⚡ fast-anything v0.9.0
+▸ timing node app.ts (5 rounds of JavaScript twice and Rust once, rotated)
+
+  JavaScript   ████████████████████████ 1.78s
+  Rust         ███                      222ms
+
+✓ node app.ts is 8.1× faster end to end (median of 5 rounds, 7.7–8.1×; CPU time 7.8×; A/A ±1.1%)
+  → fast-anything report</code></pre>
+<p>アプリ全体が1.78秒から222msへ8.1倍速くなり、A/Aノイズは±1.1%でした。<code>fast-anything report</code>を回すとPR用の<code>report.md</code>と共有カード<code>report.svg</code>（背景が暗色固定のため未掲載）が出ます。ただreport.mdの表は460件すべてを「recorded real calls」と書いてしまい、実際に録画したのは160件、残り300件はverify生成です。</p>
+<h3 data-ko="공정하게 보려고 JS에도 같은 요령을">公平比較のためJSにも同じ工夫を適用</h3>
+<p>3回目の伸びはRustか行番号化か確かめるため、別フォルダへ複製して<code>diff.ts</code>だけJSでMap＋<code>Int32Array</code>化しました。</p>
+<pre><code>// Same LCS DP as app/diff.ts, with the line-interning trick from the Rust port, in plain JS.
+export function diffLines(before: string, after: string): number {
+  const ids = new Map&lt;string, number&gt;();
+  const intern = (line: string) =&gt; {
+    let id = ids.get(line);
+    if (id === undefined) { id = ids.size; ids.set(line, id); }
+    return id;
+  };
+  const a = Int32Array.from(before.split("\n"), intern);
+  const b = Int32Array.from(after.split("\n"), intern);
+  const m = b.length;
+  let prev = new Int32Array(m + 1);
+  let cur = new Int32Array(m + 1);
+  for (let i = 0; i &lt; a.length; i++) {
+    const x = a[i];
+    let diag = 0, left = 0;
+    for (let j = 0; j &lt; m; j++) {
+      const up = prev[j + 1];
+      const v = x === b[j] ? diag + 1 : (up &gt; left ? up : left);
+      cur[j + 1] = v; diag = up; left = v;
+    }
+    [prev, cur] = [cur, prev];
+  }
+  return a.length + m - 2 * prev[m];
+}</code></pre>
+<p>元JS・修正JS・Rust移植を各ラウンド1回ずつ計5ラウンド計測。</p>
+<pre><code>scripts/timing.sh   # 라운드마다 원래 JS(FAST_ANYTHING_DISABLE=1), js-intern/, Rust 포트를 한 번씩</code></pre>
+<pre class="out"><code>round 1  original-js 1.80s  js-intern 0.31s  rust-port 0.24s
+round 2  original-js 1.79s  js-intern 0.30s  rust-port 0.22s
+round 3  original-js 1.82s  js-intern 0.30s  rust-port 0.22s
+round 4  original-js 1.77s  js-intern 0.30s  rust-port 0.23s
+round 5  original-js 1.83s  js-intern 0.30s  rust-port 0.23s</code></pre>
+<figure class="wide">
+  <img src="/site/img/2026-12-01-fast-anything/c23908bff3998195.webp" width="2128" height="698" alt="node app.ts全体実行時間の棒グラフ。元JS 1.80s、JS修正版0.30s、Rust移植0.23s" loading="lazy" decoding="async">
+  <figcaption>5ラウンドwall time中央値。3者とも出力は「160 screens compared, 34827 changed lines」で一致。</figcaption>
+</figure>
+<p>元1.80秒がJS修正だけで0.30秒（6倍）、Rust移植で0.23秒（さらに1.3倍）。この例では大半がアルゴリズム由来でした。もっとも素直移植の2回目でも7.1倍なのでRustの寄与はありますが、verify・benchは常に元JS比のため、JS改善余地は人が先に判断すべきです。</p>
+<h3 data-ko="disable로 원래대로 되돌리기">disableで元通りに復帰</h3>
+<pre><code>fast-anything disable diff.diffLines
+shasum -a 256 diff.ts</code></pre>
+<pre class="out"><code>✓ diff.diffLines is back to the original code
+
+e4b3054c1dbd5094be6d4a44069f293e270f5a88096fe7ef6b07727cf85517ff  diff.ts
+--- before port:
+e4b3054c1dbd5094be6d4a44069f293e270f5a88096fe7ef6b07727cf85517ff  diff.ts</code></pre>
+<p>ブロックが外れると<code>diff.ts</code>のSHA-256が最初と完全一致しました。録画時に一時追記したブロックを外した後も、enableとdisableを2往復した後もファイルはバイト単位で元通りです。Rust移植は<code>.fast/</code>に残って<code>status</code>では「verified, off」と表示され、再び<code>enable</code>すればすぐ有効になります。</p>
+<h3 data-ko="MCP 서버로 불러 보기">MCPサーバーを叩いてみる</h3>
+<p><code>fast-anything mcp</code>はstdio MCPサーバー。短いPythonスクリプトで起動しinitialize・tools/list・読み取り専用の<code>fast_status</code>を呼びました。</p>
+<pre><code>python3 -I scripts/mcp_stdio.py   # 안에서 fast-anything mcp를 띄워 JSON-RPC를 주고받고 종료</code></pre>
+<pre class="out"><code>server: fast-anything 0.9.0 | protocol 2025-06-18
+instructions: fast-anything speeds up Python, Node.js, Ruby, Java, Go, PHP, C, C++ and C# apps by porting their hottest pure functions to Rust (PyO3 / napi-rs / a C ABI bridg…
+tools (8):
+- fast_scan(android, calibrate, command, device, duration, path)
+- fast_port(id, path, samples)
+- fast_verify(id, path)
+- fast_enable(force, id, path)
+- fast_disable(id, path)
+- fast_bench(path, runs)
+- fast_report(path)
+- fast_status(path)
+fast_status -&gt; {
+  "bench": {
+    "aa": {
+      "median": -0.46105206011126665,
+…
+exit 0</code></pre>
+<p>ツールは8個ありCLIコマンドと1対1で対応します。<code>fast_port</code>がTASK.mdの内容を返すとエージェントがRustを書き<code>fast_verify</code>を呼ぶ流れです。<code>fast_scan</code>は実行コマンドを配列（<code>command</code>）で受けそのまま実行するため、エージェントのコマンド実行経路が1つ増える点に注意してください。Claude Codeプラグイン導入とMCP登録はグローバル設定を変えるため実行していません（READMEのコマンドは下記）。</p>
+<pre><code># 이번에는 실행하지 않았어요
+/plugin marketplace add EL4CTEO/fast-anything        # Claude Code 안에서
+/plugin install fast-anything@fast-anything
+codex plugin marketplace add EL4CTEO/fast-anything   # Codex
+claude mcp add fast-anything -- fast-anything mcp     # MCP만</code></pre>
+<h3 data-ko="브라우저에서 불러 보면">ブラウザで読み込んでみると</h3>
+<p>ブラウザコードへの適性を確かめるため、enable済み<code>diff.ts</code>の型を削りheadless ChromiumへESモジュール読み込みさせました。</p>
+<pre><code>uv run --with playwright==1.63.0 python -I scripts/browser_check.py browser-check/diff-enabled.js</code></pre>
+<pre class="out"><code>page text: loading
+page errors: ['process is not defined']</code></pre>
+<p>全く動きませんでした。差し替えブロックの<code>if (!process.env.FAST_ANYTHING_DISABLE)</code>が<code>try</code>の外にあるため<code>process</code>がないブラウザでは読み込み即エラー。そもそも<code>target-cpu=native</code>のNodeネイティブアドオンなのでブラウザ不可、Node・ブラウザ共用ユーティリティにはenable厳禁です（Vite/webpack経由は未確認）。</p>
+<h2 data-ko="써 보니">使ってみて</h2>
+<h3 data-ko="좋았던 점">よかった点</h3>
+<ul>
+<li>verifyが実際に誤った移植を止めました。アプリが一度も渡したことのない空入力まで原本関数へ問い合わせて正解を作っていたためです。録画の5分の1も非公開で残すので、見せた値だけ合わせる移植も弾けます。</li>
+<li>元コードを壊さず末尾ブロック着脱だけでハッシュ完全一致、<code>FAST_ANYTHING_DISABLE=1</code>で1回だけ原本実行も可能。</li>
+<li>計測が誠実で、scanはプロファイラ負荷、benchはA/Aノイズを併記します。</li>
+<li>移植不可の関数にも理由と修正案を併記してくれます。</li>
+<li>TASK.mdがUTF-16長・f64・-0・空合計などJSとRustの差を先回り記載しており、人が手書きしても迷いません。</li>
+</ul>
+<h3 data-ko="아쉬웠던 점">惜しかった点</h3>
+<ul>
+<li>今回の効果大半はアルゴリズム由来。倍率は常に元JS比なのでJS改善余地までは教えてくれません。</li>
+<li>npmパッケージがリポジトリより少し遅れています（0.9.2 vs 0.9.0）。</li>
+<li>report.mdが生成ケースまで「recorded real calls」と表記し、SVG共有カードは暗色固定です。</li>
+<li>初回ビルドでcrates.ioから取得するため社内環境やオフラインでは事前準備が必要。<code>.fast/</code>も192MB（リリース106MB＋手元cargo checkと録画81MB）まで膨らみました。</li>
+<li>ホストCPU向けにビルドされるため<code>.fast/lib</code>はマシンごとに再ビルドが必要で、開発機・CI・サーバーすべてにRust環境が要ります（デプロイ手順は未確認）。</li>
+</ul>
+<div class="callout"><strong>注意：エージェント任せにしたとき外へ出るもの</strong><code>go --agent claude</code>は<code>Bash(cargo build:*)</code>等を許可した<code>claude -p --permission-mode acceptEdits</code>、<code>--agent codex</code>は<code>codex exec --full-auto</code>を起動します（ソース確認・未実行）。その際実引数の一部を含むTASK.mdがモデル提供元へ渡り、<code>cargo build</code>は<code>build.rs</code>と依存クレートのビルドコードを実行、<code>recordings.jsonl</code>には実引数が丸ごと残るため機密データなら合成データで録画してください。<code>doctor</code>もPATH上の<code>claude</code>・<code>codex</code>へ<code>--version</code>を実行します。</div>
+<h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+<h3 data-ko="as-is/to-be 비교 같은 Node 검증 스크립트">as-is/to-be比較などのNode検証スクリプト</h3>
+<p>実測済み（本記事の例）。8.1倍高速化し460ケースの一致根拠も残りましたがJS行番号化だけで6倍だったため、まずJSを直し足りない分だけRust移植する順をおすすめします。</p>
+<h3 data-ko="빌드·데이터 변환 스크립트에서 고칠 함수 찾기">ビルド・データ変換スクリプトの改善箇所探し</h3>
+<p>scanだけ試しました。scanはRustなしでも動くため、遅いNodeスクリプトでどの関数が時間を食っているかすぐ分かります。ここからはアイデアですが、モック生成・CSV/Excel変換・i18n処理・コード生成などに使えそうです。ドキュメントによるとトップレベル純粋関数かつ数値・文字列・配列・オブジェクトなど素のデータだけ扱う関数が移植対象なので、I/Oやグローバル状態が混ざる✗表示は純粋計算を切り出すリファクタリング指針にもなります。</p>
+<h3 data-ko="SSR 서버의 무거운 순수 함수">SSRサーバーの重い純粋関数</h3>
+<p>アイデア。README通り常駐サーバーは<code>scan --duration 30</code>で一定時間プロファイルでき、Markdown描画・巨大JSON加工・検索スコア計算が候補です。差し替えブロックが<code>process.getBuiltinModule</code>を使うため新しいNodeが必要で、Next.js/Vite SSRバンドルで<code>.node</code>が残るかは未確認、サーバーイメージにもRustビルド工程が要ります。</p>
+<h3 data-ko="코딩 에이전트의 성능 개선에 검증 붙이기">コーディングエージェントの性能改善に検証を添える</h3>
+<p>アイデア。Claude CodeプラグインやMCP経由でscan〜verifyを自動実行させれば、人手レビューが大変な最適化コードでも「460ケースで原本一致」という根拠が残ります。プロンプトに「まずJSで直せるか確認」と入れると良さそうです。</p>
+<h3 data-ko="브라우저 코드에는 맞지 않아요">ブラウザコードには不向き</h3>
+<p>実測確認済み。Nodeネイティブアドオンのためブラウザ不可で<code>process is not defined</code>で停止しました。CHANGELOG上1回あたり計測できないほど軽い関数もverifyが弾き、DOM/I/Oも対象外なので、ブラウザ側は引き続きJSアルゴリズムやWeb Workerで解く必要があります。</p>
+<h2 data-ko="마치며">おわりに</h2>
+<p>fast-anythingは「Rustで書き直す」を関数1個単位へ小さくするツールで、特にverifyの出来が光りました。実呼び出しにない空入力バグを止め、全体8.1倍を達成しました。ただし同じ例でJS修正だけでも6倍だった点は忘れずに—scanはJSのまま直すときにもそのまま役立ちます。</p>
+<p>Nodeで重い計算があるならまずscanから。Rust不要でアプリ1回分の時間で終わります。</p>
+<pre><code>npm install @el4cteo/fast-anything          # 프로젝트 안에 (README는 npm i -g)
+npx fast-anything scan -- node app.ts        # 어느 함수가 느리고, 옮길 수 있는지
+npx fast-anything port &lt;id&gt;                  # 실제 호출 녹화 + Rust 크레이트 + TASK.md
+# TASK.md를 보고 src/lib.rs 작성 (직접 또는 코딩 에이전트)
+npx fast-anything verify &lt;id&gt; &amp;&amp; npx fast-anything enable &lt;id&gt;
+npx fast-anything bench                      # 되돌리기: npx fast-anything disable &lt;id&gt;</code></pre>
+<details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS 26.6.2、Apple M5 Pro 48GB（論理CPU 18）、Node 22.23.3、Rust・cargo 1.97.1（rustup）、撮影用uv + Playwright 1.63.0</td></tr>
+      <tr><th>バージョン</th><td>npm <code>@el4cteo/fast-anything</code> 0.9.0（バイナリ<code>@el4cteo/fast-anything-darwin-arm64</code> 2.8MB）、リポジトリ0.9.2（53161c9、2026-11-30コミット）</td></tr>
+      <tr><th>インストールから初回実行まで</th><td>npm install 1.4秒、導入から初回scan結果まで2分以内、初回cargo check 6.3秒（36クレート取得）、verify 1回6.4〜7.4秒</td></tr>
+      <tr><th>ライセンス · スター</th><td>MIT · ★ 5,207 (2026-12-01)</td></tr>
+      <tr><th>クローン先</th><td><code>~/Desktop/Dev/OSS/repos/fast-anything</code> (3.4MB)</td></tr>
+      <tr><th>作業フォルダ</th><td><code>~/Desktop/Dev/OSS/work/fast-anything</code>（221MB）。<code>app/.fast</code> 192MB（リリース<code>target</code> 106MB、<code>ports</code> 81MB、<code>holdout</code> 4.7MB、アドオン<code>lib</code> 612KB）、<code>cargo-home</code> 26MB、<code>tool</code> 2.7MB</td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td><code>~/.npm</code>キャッシュ（npm install・npm view）、<code>~/.cache/uv</code>とPlaywrightキャッシュ（撮影）。ダミーHOMEは空、<code>~/.cargo/registry</code>サイズも不変。fast-anything自体はホームへ何も書きませんでした。</td></tr>
+      <tr><th>起動したままのプロセス</th><td>なし。stdio MCPサーバーは入力クローズでexit 0終了。ネットワークポート未使用。</td></tr>
+    </table></div>
+    <pre><code># 1. 클론과 설치 (W = ~/Desktop/Dev/OSS/work/fast-anything)
+git clone --depth 1 https://github.com/EL4CTEO/fast-anything.git ~/Desktop/Dev/OSS/repos/fast-anything   # 53161c9, 0.9.2
+npm view @el4cteo/fast-anything versions          # 최신 0.9.0 (0.9.2 없음)
+cd $W/tool &amp;&amp; npm install --no-audit --no-fund @el4cteo/fast-anything@0.9.0   # 1.4초, 설치 스크립트 없음
+
+# 2. 예제 앱 (app/package.json, app/app.ts, app/diff.ts) - 이후 명령은 모두 scripts/env.sh로 감싸 app/에서 실행
+time node app.ts                                  # 1.77초
+fast-anything doctor
+fast-anything scan --explain -- node app.ts
+fast-anything scan -- node app.ts                 # diff.diffLines 92.2%
+fast-anything scan --calibrate -- node app.ts     # 오버헤드 1.0배
+fast-anything port diff.diffLines                 # 160/160 녹화, recordings.jsonl 19MB
+
+# 3. 포트 작성 (attempts/1-lines.rs, 2-split.rs, 3-intern.rs)
+cargo check                                       # 크레이트 36개 다운로드, 6.3초 (CARGO_HOME=$W/cargo-home)
+fast-anything verify diff.diffLines               # 1차 27/460 불일치
+fast-anything verify diff.diffLines               # 2차 460/460, 7.1배
+fast-anything verify diff.diffLines               # 3차 460/460, 14배
+
+# 4. 켜고 재기
+fast-anything enable diff.diffLines
+time node app.ts; time env FAST_ANYTHING_DISABLE=1 node app.ts
+fast-anything bench                               # 1.78s → 222ms, 8.1배, A/A ±1.1%
+fast-anything report; fast-anything status
+
+# 5. 비교와 확인
+(cd $W/js-intern &amp;&amp; time node app.ts)             # JS로 줄 번호, 0.29초
+python3 -I scripts/mcp_stdio.py                   # stdio MCP: initialize → tools/list → fast_status
+fast-anything disable diff.diffLines; shasum -a 256 diff.ts   # 처음과 같음
+fast-anything enable diff.diffLines; scripts/timing.sh $W; fast-anything disable diff.diffLines   # 3가지 5라운드
+uv run --with playwright==1.63.0 python -I scripts/browser_check.py browser-check/diff-enabled.js   # process is not defined
+# 로그 원본: work/fast-anything/logs/*.txt</code></pre>
+
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article></main>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

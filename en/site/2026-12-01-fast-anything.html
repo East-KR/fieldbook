@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-fast-anything">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-01-fast-anything">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-fast-anything">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-fast-anything">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-fast-anything">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-fast-anything">
+<meta name="description" content="A CLI that profiles your app and picks out the slow functions. A coding agent rewrites only those in Rust, replays real calls to check the results match, and then swaps them in. It also comes as a Claude Code plugin and an MCP server.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="fast-anything: Rust for Just the Slow Function">
+<meta property="og:description" content="A CLI that profiles your app and picks out the slow functions. A coding agent rewrites only those in Rust, replays real calls to check the results match, and then swaps them in. It also comes as a Claude Code plugin and an MCP server.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-fast-anything">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-01-fast-anything/t1-bbfae9a0f59407cd.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-fast-anything#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-fast-anything","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-fast-anything","headline":"fast-anything: Rust for Just the Slow Function","description":"A CLI that profiles your app and picks out the slow functions. A coding agent rewrites only those in Rust, replays real calls to check the results match, and then swaps them in. It also comes as a Claude Code plugin and an MCP server.","inLanguage":"en","datePublished":"2026-12-01","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-01-fast-anything/t1-bbfae9a0f59407cd.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI×FE, Performance, Rust, MCP","about":{"@type":"SoftwareSourceCode","name":"fast-anything","codeRepository":"https://github.com/EL4CTEO/fast-anything"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-01-fast-anything#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"fast-anything: Rust for Just the Slow Function","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-fast-anything"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>fast-anything: Rust for Just the Slow Function</title>
+<!--fb-font--><link rel="preload" as="font" type="font/woff2" crossorigin href="/site/assets/fonts/pretendard-1.3.9/Pretendard-SemiBold.subset.91.woff2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="/site/assets/pretendard.7cb7ca30ee.css"><!--/fb-font-->
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-01-fast-anything.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-01-fast-anything.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-01-fast-anything.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-01-fast-anything.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">Performance</span><span class="tag">Rust</span><span class="tag">MCP</span></div>
+  <h1>fast-anything: Rust for Just the Slow Function</h1>
+  <p class="sub">A CLI that profiles your app and picks out the slow functions. A coding agent rewrites only those in Rust, replays real calls to check the results match, and then swaps them in. It also comes as a Claude Code plugin and an MCP server.</p>
+  <div class="byline">
+    <a href="https://github.com/EL4CTEO/fast-anything">github.com/EL4CTEO/fast-anything</a>
+    <span>20 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-01-fast-anything"></span>
+    <span>npm 0.9.0 · repo 0.9.2 (53161c9)</span>
+    <a class="llm" href="/wiki/sources/2026-12-01-fast-anything.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/fast-anything.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>8 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>20 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">fast-anything is a CLI that picks 1 slow function, swaps in a Rust replacement, and verifies equivalence against real calls. Porting a diff function sped up the whole app 8.1x—though applying the same trick in plain JS already got 6x.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">Recommended with conditions</span><p>For heavy pure computation in Node, verify gives solid proof of identical output. Just remember the speedup is always relative to the original JS—try optimizing JS first, and don't use it on browser code.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">Five stages, with results from this example</p>
+<ol class="fs-flow"><li><b>scan</b><span>One profiler run spotted <code>diff.diffLines</code> taking 92.2% of runtime.</span></li><li><b>port</b><span>Recorded 160 real calls and generated a Rust crate plus <code>TASK.md</code>.</span></li><li><b>Write Rust</b><span>Normally a coding agent's job, but I wrote and revised it 3 times myself.</span></li><li><b>verify</b><span>Checked 460 cases against the original and caught an empty-input bug in attempt 1.</span></li><li><b>enable · bench</b><span>Whole-app time dropped from 1.78s to 222ms, and <code>disable</code> restored the file verbatim.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Why I dug into it</p>
+<p>FE developers run plenty of Node code too—build scripts, mock generators, Excel/CSV converters, SSR servers. When they get slow, 1 or 2 functions are usually to blame. "Let's rewrite just that part in Rust" is easy to say, yet wiring up napi bindings, builds, and equivalence checks takes work.</p>
+<p>fast-anything splits the job between the tool and a coding agent. Released 2026-11-21, it crossed 5,000 GitHub stars in 10 days. I wanted to check 2 things: whether verify actually catches broken ports, and how much faster a Node app gets—which soon raised a 3rd question: how much came from Rust vs. the algorithm?</p>
+<div class="fs-compare"><div><b class="fs-name">What the tool handles</b><ul><li>Finding slow functions</li><li>Recording real calls</li><li>Building Rust and comparing outputs</li><li>Swapping in and reverting</li></ul></div><div><b class="fs-name">What the coding agent handles</b><ul><li>Reading <code>TASK.md</code> and filling <code>src/lib.rs</code></li><li>Here I wrote it myself instead of an agent</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Swaps out just one slow function</p>
+<p>For Node apps, <code>scan</code> uses the V8 profiler to rank each function's time share and portability. <code>port</code> runs the app once more to record up to 500 real calls with args and return values. Ports build as napi-rs Node native addons, and <code>enable</code> appends a small block at the end of the module so original JS stays untouched.</p>
+<p>The centerpiece is <code>verify</code>. It holds out 1 in 5 recorded calls unseen by the agent for testing only, preventing hardcoded ports, and queries the original function on edge cases like empty strings and non-ASCII text to cross-check. A port can only be enabled if every case matches and per-call time improves.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2472/668"><figcaption>The 5 stages and actual numbers from this run. Stage 3 is normally for a coding agent; here I wrote it myself.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Built a sample app and started with scan</p>
+<p>I wrote a verification script like one used in UI modernization: a Node/TypeScript app synthesizing 160 as-is/to-be screen text snapshots and counting changed lines per screen. <code>diffLines</code> computes longest common subsequence via dynamic programming, slowing down fast as screens grow—taking 1.77s on its own.</p>
+<p>Running <code>scan</code> showed 92.2% of runtime inside <code>diff.diffLines</code> alone, tagged "port it". Two data-generation functions were marked unportable because they live in the entry script, with fix instructions included.</p>
+<p>Running <code>port</code> recorded all 160 calls and generated the Rust crate and <code>TASK.md</code>. Note that the 19MB recording file stores raw arguments verbatim—use synthetic data if real runs touch personal info.</p>
+<div class="fs-nums"><div class="fs-num"><strong>92.2<em>%</em></strong><p>Runtime share in <code>diffLines</code> alone (1 scan)</p></div><div class="fs-num"><strong>160<em></em></strong><p>Real calls recorded by port</p></div><div class="fs-num"><strong>32<em></em></strong><p>Held-out calls omitted from <code>TASK.md</code></p></div></div>
+<p class="fs-h" role="heading" aria-level="2">Three iterations of the Rust port</p>
+<p>In attempt 1 I translated the JS almost literally, only using Rust's idiomatic <code>.lines()</code> to split lines. 27 of 460 cases failed: JS <code>&quot;&quot;.split(&quot;\n&quot;)</code> returns 1 empty line, whereas Rust <code>&quot;&quot;.lines()</code> returns nothing.</p>
+<p>None of the app's 160 real calls passed an empty string—so checking recorded calls alone would have missed this bug. It was caught because verify shrinks and empties recorded inputs and queries the original for ground truth. All 3 build-and-verify loops finished in 6.4–7.4s, making iteration snappy.</p>
+<ol class="fs-flow"><li><b>Attempt 1: <code>.lines()</code></b><span>27/460 mismatches—off by 1 line whenever one side was empty.</span></li><li><b>Attempt 2: <code>split(&#x27;\n&#x27;)</code></b><span>460/460 matched. Per-call time dropped from 10.5ms to 1.5ms (7.1x).</span></li><li><b>Attempt 3: integer line IDs</b><span>Mapping unique lines to integers pushed per-call speedup to 14x.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Enabled and benchmarked: 8.1x faster whole app</p>
+<p><code>enable</code> appends a block to <code>diff.ts</code> that keeps the original function intact and reassigns <code>diffLines</code> to the native addon. Output stayed identical while runtime plunged.</p>
+<p><code>bench</code> measures more carefully, interleaving original and Rust runs while reporting original-vs-original A/A noise. One nit: <code>report.md</code>'s table labels all 460 cases as "recorded real calls", even though 160 were recorded and 300 were generated by verify.</p>
+<div class="fs-nums"><div class="fs-num"><strong>1.78s → 222ms<em></em></strong><p>8.1x whole-app speedup, Rust port (1 bench run)</p></div><div class="fs-num"><strong>±1.1<em>%</em></strong><p>Original-vs-original A/A noise</p></div><div class="fs-num"><strong>460/460<em></em></strong><p>128 recorded, 32 held-out, 100 edge, 200 shrunk—all matched</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">Trying the exact same trick in JS</p>
+<p>Did attempt 3's gain come from Rust or from integer line IDs? I copied the app to another folder and applied the same trick in JS—mapping lines with <code>Map</code> and storing them in <code>Int32Array</code> inside <code>diff.ts</code>.</p>
+<p>Across 5 rounds, JS alone dropped the 1.80s app to 0.30s (6x faster), and the Rust port shaved another 1.3x down to 0.23s. Most of the win here was algorithmic—though Rust still helped, as attempt 2's straight string-comparison port already hit 7.1x per call.</p>
+<p>Just remember that verify and bench always compare against the original JS, so checking whether JS itself can be improved first is up to you.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2128/698"><figcaption>Median wall time over 5 rounds: original JS 1.80s, optimized JS 0.30s, Rust port 0.23s—identical output in all 3.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Clean rollback, broken in browsers</p>
+<p>Running <code>disable</code> stripped the block and restored <code>diff.ts</code>'s exact original SHA-256—even after toggling enable/disable twice. The Rust port stays in <code>.fast/</code> ready to re-enable immediately.</p>
+<p>I also tested browser compatibility: stripping types from enabled <code>diff.ts</code> and loading it as an ES module in headless Chromium failed to execute at all because the shim references <code>process</code>, which doesn't exist in browsers—and the port is a Node native addon anyway. Never enable it on shared Node/browser utility modules.</p>
+<div class="fs-compare"><div><b class="fs-name">In Node</b><ul><li><code>disable</code> restored the file byte-for-byte</li><li><code>FAST_ANYTHING_DISABLE=1</code> runs the original for 1 invocation</li><li>Ports must be rebuilt per machine</li></ul></div><div><b class="fs-name">In browsers</b><ul><li>Crashed with <code>process is not defined</code></li><li>Native addons can't load in browsers anyway</li><li>Not tested through a bundler</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">In use</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">What worked</b><ul><li>Caught a buggy port using empty inputs the app never sent</li><li><code>disable</code> restored <code>diff.ts</code> byte-for-byte</li></ul></div><div class="no"><b class="fs-name">What didn't work · What fell short</b><ul><li>Most of the gain came from the algorithm rather than Rust</li><li>report.md labels generated cases as "recorded real calls"</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Who it's for</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">Good for</b><ul><li>Heavy pure computation in Node verification, build, or data-conversion scripts</li><li>Using scan alone (no Rust needed) to pinpoint slow functions</li></ul></div><div class="meh"><b class="fs-name">Not so good for</b><ul><li>Browser code (fails with <code>process is not defined</code>)</li><li>Functions touching I/O, DOM, or living in entry scripts</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>Speeding up Node verification scripts like screen snapshot diffs</b><p>Snapshot diffing ran 8.1x faster with 460-case equivalence proof—though integer line IDs in JS already gave 6x.</p></li><li><span class="st partly">What I partly tried</span><b>Finding hotspots in build or data-conversion scripts</b><p><code>scan</code> runs without Rust and flags where time goes. Functions mixing I/O or global state can't be ported.</p></li><li><span class="st idea">Ideas</span><b>Optimizing heavy pure functions in an SSR server</b><p><code>scan --duration 30</code> profiles a fixed window. Unverified whether <code>.node</code> addon loading survives bundled server code.</p></li><li><span class="st idea">Ideas</span><b>Adding equivalence checks to coding-agent optimizations</b><p>Wired as a plugin or MCP server, an agent can run <code>scan</code> through <code>verify</code> with proof of equivalence (not tested hands-on).</p></li><li><span class="st tried">What I tried</span><b>Speeding up browser code</b><p>Ports are Node native addons and can't run in browsers—enabled modules crash with <code>process is not defined</code>.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv mid">Medium</span><span><code>go --agent</code> launches agent CLIs with <code>acceptEdits</code>/<code>--full-auto</code> and sends TASK.md (with sample real args) to the model provider (verified in source).</span></li><li><span class="lv mid">Medium</span><span><code>recordings.jsonl</code> stores full real arguments verbatim—record with synthetic data if inputs are sensitive.</span></li><li><span class="lv mid">Medium</span><span>MCP tool <code>fast_scan</code> executes whatever command array it receives.</span></li><li><span class="lv low">Low</span><span>First build downloads crates from crates.io; <code>.fast/</code> reached 192MB here, and ports must be rebuilt per machine.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<div class="fs-start"><pre><code>npm install @el4cteo/fast-anything          # 프로젝트 안에 (README는 npm i -g)
+npx fast-anything scan -- node app.ts        # 어느 함수가 느리고, 옮길 수 있는지
+npx fast-anything port &lt;id&gt;                  # 실제 호출 녹화 + Rust 크레이트 + TASK.md
+# TASK.md를 보고 src/lib.rs 작성 (직접 또는 코딩 에이전트)
+npx fast-anything verify &lt;id&gt; &amp;&amp; npx fast-anything enable &lt;id&gt;
+npx fast-anything bench                      # 되돌리기: npx fast-anything disable &lt;id&gt;</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>fast-anything is a CLI that profiles your app to find the slowest pure function, records real calls, and scaffolds a Rust crate plus TASK.md. A coding agent writes the Rust code, and the tool only swaps it in once all recorded and edge cases match.</li>
+      <li>In a Node/TypeScript screen-snapshot diff app, I ported 1 diff function myself. Verify caught an empty-input bug on attempt 1, and the fixed port cut total runtime from 1.78s to 222ms (8.1x)—though the same trick in JS hit 0.30s, leaving ~1.3x for Rust itself.</li>
+      <li>Suited for heavy pure computation in Node (build scripts, data transforms, SSR), not browser code. Even without porting to Rust, scan alone is handy for spotting hotspots.</li>
+    </ul>
+  </div>
+
+<p>FE developers deal with plenty of Node code: build scripts, mock generators, Excel/CSV converters, SSR servers, and as-is/to-be screen-comparison scripts during UI modernization. Usually 1 or 2 functions cause the slowdown, and "let's rewrite that part in Rust" sounds simple until you juggle napi bindings, builds, and equivalence verification.</p>
+<p>fast-anything splits the work between tool and agent. Launched 2026-11-21 with the tagline "Don't rewrite it in Rust. Rewrite the 5% that's slow.", it passed 5,000 GitHub stars in 10 days—handling profiling, call recording, Rust builds, verification, and swapping while leaving Rust implementation to a coding agent.</p>
+<p>I wanted to verify 2 things hands-on: whether verification really catches buggy ports and how much faster a Node app gets. Along the way a 3rd question surfaced: how much of the speedup comes from Rust vs. the algorithm?</p>
+<h2 data-ko="느린 함수만 골라 Rust로 바꿔 끼우는 도구">A tool that swaps just the slow function into Rust</h2>
+<p>There are 5 stages: <code>scan</code> profiles the app once to score each function's time share and portability; <code>port</code> runs it again recording up to 500 real calls (args + returns) and generating a single-function Rust crate and <code>TASK.md</code>; the coding agent fills <code>src/lib.rs</code>; <code>verify</code> compiles a release build and compares outputs against the original; and once everything matches, <code>enable</code> swaps it in and <code>bench</code> measures whole-app time.</p>
+<p>For Node apps, scan uses V8's <code>--cpu-prof</code>. Recording temporarily appends a hook block to the target module and restores it afterward. Ports compile via napi-rs into a Node native addon (<code>.node</code>), and enable appends a reassignment block while leaving original JS intact—so <code>FAST_ANYTHING_DISABLE=1</code> falls back to the original and <code>disable</code> removes the block.</p>
+<p>verify is the heart of the tool: 1 in 5 recorded calls is held out from the agent so ports can't overfit shown examples, and edge cases (empty inputs, huge inputs, non-ASCII text) plus shrunk mutations are evaluated against the original for ground truth. Enabling requires 100% agreement plus a per-call speedup.</p>
+<figure class="wide">
+  <img src="/site/img/2026-12-01-fast-anything/bbfae9a0f59407cd.webp" width="2472" height="668" alt="Five stage cards—scan, port, src/lib.rs, verify, enable/bench—with actual run values underneath: diffLines 92.2%, 160 calls recorded, 3 attempts, attempt 1 27/460 mismatch to attempt 3 460/460 14x, 1.78s to 222ms 8.1x" decoding="async">
+  <figcaption>fast-anything's 5 stages and actual numbers from this example. Stage 3 is normally handled by a coding agent; I wrote it myself.</figcaption>
+</figure>
+<p>Multiple install paths exist: npm package <code>@el4cteo/fast-anything</code> is a launcher fetching prebuilt Rust binaries via optionalDependencies, or you can run <code>cargo install fast-anything</code>. The repo also ships as both a Claude Code plugin and Codex plugin (with <code>/fast</code> slash command, skill, and MCP config), and <code>fast-anything mcp</code> starts a stdio MCP server. Supported languages: Python, JavaScript/TypeScript, Ruby, Java, Kotlin, Go, PHP, C/C++, C#, and R.</p>
+<p>Versions drift slightly: Cargo.toml and CHANGELOG at commit 53161c9 are 0.9.2, while npm's latest at writing was 0.9.0 (which I ran). License is MIT.</p>
+<h2 data-ko="직접 써 봤어요">What I tried myself</h2>
+<p>Tested on a 48GB Apple M5 Pro Mac with Node 22.23.3 and Rust 1.97.1: installed locally, checked doctor, built the sample app, ran scan, port, 3 Rust attempts, verify, enable/bench, disable, then tested the MCP server and browser loading. Everything ran under <code>env -i</code> with a fake HOME; outputs below show relevant excerpts with … for omissions and ~ for the home path.</p>
+
+<h3 data-ko="전역 대신 작업 폴더에 설치">Installing in the work folder instead of globally</h3>
+<p>The README suggests <code>npm i -g</code>, but I installed locally in the work folder. There were no install scripts—just the launcher and 2.8MB darwin-arm64 binary package, finishing in 1.4s.</p>
+<pre><code>cd ~/Desktop/Dev/OSS/work/fast-anything/tool
+npm install --no-audit --no-fund @el4cteo/fast-anything@0.9.0</code></pre>
+<pre class="out"><code>added 2 packages in 1s</code></pre>
+<p>I wrapped every command below so <code>CARGO_HOME</code> also stayed inside the work folder; why I dropped <code>~/.local/bin</code> from PATH comes up next.</p>
+<pre><code># scripts/env.sh (W = ~/Desktop/Dev/OSS/work/fast-anything)
+exec env -i HOME=$W/home TMPDIR=$W/home/tmp NO_COLOR=1 \
+  CARGO_HOME=$W/cargo-home RUSTUP_HOME=~/.rustup \
+  PATH=$W/tool/node_modules/.bin:&lt;node 22 bin&gt;:~/.cargo/bin:/usr/bin:/bin:/usr/sbin:/sbin \
+  "$@"</code></pre>
+<h3 data-ko="doctor로 준비 상태 보기">Checking readiness with doctor</h3>
+<p><code>doctor</code> checks language runtimes and cargo. scan only needs your app's runtime, while port onward requires Rust.</p>
+<pre><code>fast-anything doctor</code></pre>
+<pre class="out"><code>⚡ fast-anything v0.9.0
+  ✓ cargo    cargo 1.97.1 (c980f4866 2026-06-30)
+  ✗ python   Python 3.9.6 too old, 3.10 or newer is needed
+  ✓ node     v22.23.3
+  ✗ ruby     ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin25] too old, 3.3 or newer is needed
+  ✓ java     openjdk 25.0.4 2026-07-21 LTS
+  · go       not found (for Go apps (1.22+)): https://go.dev/dl
+…
+  · claude   not found (--agent claude): https://claude.com/claude-code
+  · codex    not found (--agent codex): npm i -g @openai/codex
+  · adb      not found (for scan --android: ranks an Android app's methods with simpleperf on the device): https://developer.android.com/tools/adb
+✓ ready to scan
+✓ ready to port</code></pre>
+<p>In source, doctor runs <code>--version</code> on tools found on PATH, including <code>claude --version</code> and <code>codex --version</code>—harmless, though I excluded <code>~/.local/bin</code> from PATH so neither CLI spawned (hence "not found"). Warnings about older Python/Ruby don't affect Node apps.</p>
+<h3 data-ko="화면 160개의 as-is/to-be 스냅숏을 비교하는 예제 앱">Sample app comparing 160 as-is/to-be screen snapshots</h3>
+<p>I wrote a small Node/TypeScript app with 1 heavy pure function—modeling a modernization verification script that synthesizes 160 legacy admin screens (search form + 600–1,200-row grid) as text snapshots, mutates dates from <code>2026-11-03</code> to <code>2026.11.03</code>, adds/drops rows, renames 1 button, and counts changed lines per screen.</p>
+<p><code>diffLines</code> computes line-level longest common subsequence (LCS) via DP—n×m comparisons for n and m lines, slowing quickly on large screens. <code>app.ts</code> generates data and prints totals; the function lives in <code>diff.ts</code>.</p>
+<pre><code>// Text diff helpers for screen snapshots.
+
+/** Lines that differ between two snapshots (removed + added), from the longest common subsequence of lines. */
+export function diffLines(before: string, after: string): number {
+  const a = before.split("\n");
+  const b = after.split("\n");
+  const n = a.length;
+  const m = b.length;
+  let prev = new Array(m + 1).fill(0);
+  let cur = new Array(m + 1).fill(0);
+  for (let i = 1; i &lt;= n; i++) {
+    for (let j = 1; j &lt;= m; j++) {
+      cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]);
+    }
+    [prev, cur] = [cur, prev];
+  }
+  return n + m - 2 * prev[m];
+}</code></pre>
+<pre><code>time node app.ts</code></pre>
+<pre class="out"><code>160 screens compared, 34827 changed lines
+  SCR-0082: 317 lines
+  SCR-0035: 316 lines
+  SCR-0123: 309 lines
+
+real	0m1.774s</code></pre>
+<p>Node 22.23 strips TypeScript types natively, so <code>node app.ts</code> runs with no build step, taking 1.77s.</p>
+<h3 data-ko="scan으로 보니 시간의 92%가 diffLines 하나">scan puts 92% of runtime in diffLines alone</h3>
+<p>Pass your normal launch command after <code>scan</code>; adding <code>--calibrate</code> runs 3 unprofiled baseline runs to report profiler overhead.</p>
+<pre><code>fast-anything scan --calibrate -- node app.ts</code></pre>
+<pre class="out"><code>⚡ fast-anything v0.9.0
+▸ profiling node app.ts
+▸ timing it 3 times without the profiler
+✓ node app.ts ran in 1.78s under the profiler
+  without it the app takes 1.76s (median of 3): the profiler made it 1.0× slower, and shares are of the profiled run
+
+   #  function                        total              self      calls  verdict
+   1  diff.diffLines                  ████████▎  92.2%  92.2%          -  ✓ port it
+   2  app.ts:makeScreen               ▏           1.7%   1.7%          -  ✗ lives in the entry script, which runs on import: put its main code under if (import.meta.main) (or require.main === module)
+   3  app.ts:migrate                  ▏           1.0%   1.0%          -  ✗ lives in the entry script, which runs on import: put its main code under if (import.meta.main) (or require.main === module)
+
+  ! this profiler samples the stack instead of counting calls, so there are no call counts
+
+  what the app printed is in ~/Desktop/Dev/OSS/work/fast-anything/app/.fast/app.log
+  → fast-anything port diff.diffLines</code></pre>
+<p>92.2% of runtime sat inside <code>diff.diffLines</code>, marked "✓ port it". <code>makeScreen</code> and <code>migrate</code> got ✗ not for time share but because they live in the entry script (importing it to record would execute the whole app), with a tip to guard main under <code>if (import.meta.main)</code>. The calls column is blank because V8 samples stacks rather than counting calls; profiler overhead was 1.0x.</p>
+<h3 data-ko="port로 실제 호출 160개를 녹화하고 크레이트까지">Recording 160 real calls and scaffolding the crate with port</h3>
+<pre><code>fast-anything port diff.diffLines</code></pre>
+<pre class="out"><code>⚡ fast-anything v0.9.0
+▸ running the app again to record real calls to diff.diffLines
+✓ recorded 160 real calls to diff.diffLines (of 160 made)
+✓ Rust crate ready: ~/Desktop/Dev/OSS/work/fast-anything/app/.fast/ports/diff.diffLines
+  Have your coding agent follow TASK.md and write src/lib.rs, then:
+  → fast-anything verify diff.diffLines</code></pre>
+<p>Running the app once more recorded all 160 <code>diffLines</code> calls and created <code>.fast/ports/diff.diffLines/</code> containing a napi-rs crate (<code>Cargo.toml</code>, <code>build.rs</code>, <code>src/lib.rs</code>), <code>TASK.md</code>, and <code>recordings.jsonl</code>. <code>src/lib.rs</code> holds the signature with a <code>todo!()</code> body, translating TypeScript <code>string</code> → <code>String</code> and <code>number</code> → <code>f64</code>.</p>
+<pre><code>#[napi(js_name = "diffLines", catch_unwind)]
+#[allow(unused_variables)]
+pub fn diff_lines(before: String, after: String) -&gt; Result&lt;f64&gt; {
+    todo!("port diff.diffLines")
+}</code></pre>
+<p>TASK.md is the agent's spec: the original function, 8 sample real calls, plus explicit JS-vs-Rust semantic gotchas. Here's an excerpt:</p>
+<pre class="out"><code>## Real calls
+
+fast-anything recorded 128 real calls (out of 160 while the app ran). A few:
+
+diffLines("&lt;h1&gt;거래처 관리 (SCR-0000)&lt;/h1&gt;\n&lt;form id=\"search\"&gt;\n  &lt;label&gt;거래처명&lt;/label&gt;&lt;input name=\"거래처명\" class=…  -&gt;  245
+…
+32 more recorded calls are held out: verify checks them too and reports a mismatch there without the values.
+
+## Rules
+
+- Same result for every input, edge cases included: empty input, zero, negatives, NaN and infinity, non-ASCII text, very long input. verify tests these too.
+- JavaScript strings are UTF-16: `.length`, indexing and `charCodeAt` count UTF-16 code units. Use `s.encode_utf16()` for anything index- or length-based (bytes are fine after checking `is_ascii()`).
+- JavaScript numbers are f64. Integer math is exact only up to 2^53; use `f64` unless the values are clearly small integers.
+…
+- Each call crosses from JavaScript into Rust: keep conversions cheap, don't clone big inputs.
+…</code></pre>
+<p>32 of the 160 recorded calls (1 in 5) are held out and omitted from TASK.md. The 19MB <code>recordings.jsonl</code> holds raw arguments in full; auto-generated <code>.fast/.gitignore</code> ignores <code>*.jsonl</code>, yet TASK.md examples still include the first 110 characters of real values—so record with synthetic data if your app touches personal info (as the repo's skill recommends).</p>
+<h3 data-ko="1차 시도는 .lines()로 나눴다가 verify에 걸렸어요">Attempt 1: .lines() caught by verify</h3>
+<p>Normally the coding agent's turn, I followed TASK.md myself—porting the JS line-for-line except using Rust's idiomatic <code>.lines()</code>.</p>
+<pre><code>pub fn diff_lines(before: String, after: String) -&gt; Result&lt;f64&gt; {
+    let a: Vec&lt;&amp;str&gt; = before.lines().collect();
+    let b: Vec&lt;&amp;str&gt; = after.lines().collect();
+    let (n, m) = (a.len(), b.len());
+    let mut prev = vec![0u32; m + 1];
+    let mut cur = vec![0u32; m + 1];
+    for i in 1..=n {
+        for j in 1..=m {
+            cur[j] = if a[i - 1] == b[j - 1] { prev[j - 1] + 1 } else { prev[j].max(cur[j - 1]) };
+        }
+        std::mem::swap(&amp;mut prev, &amp;mut cur);
+    }
+    Ok((n + m) as f64 - 2.0 * prev[m] as f64)
+}</code></pre>
+<pre><code>fast-anything verify diff.diffLines</code></pre>
+<pre class="out"><code>⚡ fast-anything v0.9.0
+▸ building fa_diff_difflines (release)
+▸ replaying 160 recorded calls against the Rust port
+✗ 27/460 calls don't match
+    (edge) diffLines("", "&lt;h1&gt;거래처 관리 (SCR-0000)&lt;/h1&gt;\n&lt;form id=\"search\"&gt;\n  &lt;tr&gt;&lt;td&gt;NEW&lt;/td&gt;")
+      expected 4
+      got      3
+    (edge) diffLines("&lt;h1&gt;거래처 관리 (SCR-0000)&lt;/h1&gt;\n&lt;form id=\"search\"&gt;\n  &lt;label&gt;거래처명&lt;/lab", "")
+      expected 4
+      got      3
+…
+✗ diff.diffLines doesn't match the original yet</code></pre>
+<p>27 of 460 cases disagreed, all empty-string edge cases: JS <code>"".split("\n")</code> returns 1 empty line (<code>[""]</code>), while Rust <code>"".lines()</code> yields nothing, off by 1. Since none of the 160 real calls passed an empty string, recording-only tests would have missed it—verify's generated shrunk/empty ground-truth cases caught it.</p>
+<h3 data-ko="2차 시도는 split('\n')으로 고쳐서 460/460, 호출당 7.1배">Attempt 2: split('\n') hits 460/460 and 7.1x per call</h3>
+<p>I swapped those 2 lines to <code>split('\n')</code> to match JS.</p>
+<pre><code>    let a: Vec&lt;&amp;str&gt; = before.split('\n').collect();
+    let b: Vec&lt;&amp;str&gt; = after.split('\n').collect();</code></pre>
+<pre class="out"><code>▸ building fa_diff_difflines (release)
+▸ replaying 160 recorded calls against the Rust port
+✓ 460/460 calls give the same result (128 recorded + 32 held out + 100 edge cases + 200 derived)
+✓ diff.diffLines per call: 10.5ms in JavaScript, 1.5ms in Rust: 7.1× faster
+  → fast-anything enable diff.diffLines</code></pre>
+<p>All 460 cases passed (128 recorded, 32 held-out, 100 edge, 200 shrunk mutations). Benchmarking both on the same inputs showed per-call time falling from 10.5ms to 1.5ms—7.1x faster even with direct string comparisons.</p>
+<h3 data-ko="3차 시도는 줄마다 번호를 매겨 정수로 비교해서 14배">Attempt 3: integer line IDs reach 14x</h3>
+<p>TASK.md also asks for speed. Since the inner loop's bottleneck was comparing strings repeatedly, I interned distinct lines into <code>u32</code> IDs and compared integers instead—keeping identical results and the same DP.</p>
+<pre><code>//! Rust port of diff.diffLines (diff.ts:4), generated by fast-anything.
+//! Attempt 3: the same LCS DP, but each distinct line gets a u32 id first,
+//! so the inner loop compares integers instead of strings. Equal lines get equal ids,
+//! so the result is the same as comparing the strings.
+
+use napi::bindgen_prelude::*;
+use napi_derive::napi;
+use std::collections::HashMap;
+
+#[napi(js_name = "diffLines", catch_unwind)]
+pub fn diff_lines(before: String, after: String) -&gt; Result&lt;f64&gt; {
+    let mut ids: HashMap&lt;&amp;str, u32&gt; = HashMap::new();
+    let mut intern = |line| {
+        let next = ids.len() as u32;
+        *ids.entry(line).or_insert(next)
+    };
+    // split('\n') like JavaScript: "" is one empty line, a trailing "\n" adds an empty line
+    let a: Vec&lt;u32&gt; = before.split('\n').map(&amp;mut intern).collect();
+    let b: Vec&lt;u32&gt; = after.split('\n').map(&amp;mut intern).collect();
+    let m = b.len();
+    let mut prev = vec![0u32; m + 1];
+    let mut cur = vec![0u32; m + 1];
+    for &amp;x in &amp;a {
+        let (mut diag, mut left) = (0u32, 0u32);
+        for (j, &amp;y) in b.iter().enumerate() {
+            let up = prev[j + 1];
+            let v = if x == y { diag + 1 } else { up.max(left) };
+            cur[j + 1] = v;
+            diag = up;
+            left = v;
+        }
+        std::mem::swap(&amp;mut prev, &amp;mut cur);
+    }
+    Ok((a.len() + m) as f64 - 2.0 * prev[m] as f64)
+}</code></pre>
+<pre class="out"><code>✓ 460/460 calls give the same result (128 recorded + 32 held out + 100 edge cases + 200 derived)
+✓ diff.diffLines per call: 10.6ms in JavaScript, 745.3µs in Rust: 14× faster
+  → fast-anything enable diff.diffLines</code></pre>
+<p>Per-call speedup climbed to 14x. All 3 build-and-verify cycles took 6.4–7.4s, keeping iteration light (the very first <code>cargo check</code> took 6.3s downloading 36 napi crates, 26MB from crates.io).</p>
+<h3 data-ko="enable하고 bench로 재니 앱 전체 8.1배">enable + bench: 8.1x faster whole app</h3>
+<pre><code>fast-anything enable diff.diffLines
+cat diff.ts</code></pre>
+<pre class="out"><code>✓ diff.diffLines now runs in Rust
+  → fast-anything bench
+
+// Text diff helpers for screen snapshots.
+…
+export function diffLines(before: string, after: string): number {
+  …
+}
+
+// &gt;&gt;&gt; fast-anything: diff.diffLines &gt;&gt;&gt;
+// Uses the verified Rust port. FAST_ANYTHING_DISABLE=1 runs the JavaScript above instead.
+// Undo with:  fast-anything disable diff.diffLines
+if (!process.env.FAST_ANYTHING_DISABLE) {
+  try {
+    diffLines = process.getBuiltinModule("node:module").createRequire(import.meta.url)("./.fast/lib/fa_diff_difflines.node").diffLines;
+  } catch {}
+}
+// &lt;&lt;&lt; fast-anything: diff.diffLines &lt;&lt;&lt;</code></pre>
+<p>enable appends a block to <code>diff.ts</code> that keeps the original declaration and uses <code>createRequire</code> to load the addon from <code>.fast/lib</code> and reassign <code>diffLines</code>. Because ESM function declarations are mutable bindings, <code>app.ts</code> sees the swapped function, and <code>catch {}</code> silently falls back to JS if loading fails.</p>
+<pre><code>time node app.ts
+time env FAST_ANYTHING_DISABLE=1 node app.ts</code></pre>
+<pre class="out"><code>## Rust port (enabled)
+160 screens compared, 34827 changed lines
+  SCR-0082: 317 lines
+  SCR-0035: 316 lines
+  SCR-0123: 309 lines
+
+real	0m0.232s
+…
+## FAST_ANYTHING_DISABLE=1 (original JS)
+160 screens compared, 34827 changed lines
+  SCR-0082: 317 lines
+  SCR-0035: 316 lines
+  SCR-0123: 309 lines
+
+real	0m1.787s</code></pre>
+<p>Output matched while wall time dropped from 1.787s to 0.232s. bench measures more rigorously, alternating 2 original runs and 1 Rust run per round and reporting original-vs-original (A/A) noise.</p>
+<pre><code>fast-anything bench</code></pre>
+<pre class="out"><code>⚡ fast-anything v0.9.0
+▸ timing node app.ts (5 rounds of JavaScript twice and Rust once, rotated)
+
+  JavaScript   ████████████████████████ 1.78s
+  Rust         ███                      222ms
+
+✓ node app.ts is 8.1× faster end to end (median of 5 rounds, 7.7–8.1×; CPU time 7.8×; A/A ±1.1%)
+  → fast-anything report</code></pre>
+<p>Whole-app time fell from 1.78s to 222ms (8.1x) with ±1.1% A/A noise. <code>fast-anything report</code> generates a PR-ready <code>report.md</code> and share card <code>report.svg</code> (omitted here due to its fixed dark background). One quirk: report.md's table calls all 460 cases "recorded real calls", though 160 were recorded and 300 were generated by verify.</p>
+<h3 data-ko="공정하게 보려고 JS에도 같은 요령을">Applying the same trick in JS for a fair check</h3>
+<p>Was attempt 3's gain Rust or line-ID interning? I copied the app and applied the same Map + <code>Int32Array</code> trick to <code>diff.ts</code> in JS.</p>
+<pre><code>// Same LCS DP as app/diff.ts, with the line-interning trick from the Rust port, in plain JS.
+export function diffLines(before: string, after: string): number {
+  const ids = new Map&lt;string, number&gt;();
+  const intern = (line: string) =&gt; {
+    let id = ids.get(line);
+    if (id === undefined) { id = ids.size; ids.set(line, id); }
+    return id;
+  };
+  const a = Int32Array.from(before.split("\n"), intern);
+  const b = Int32Array.from(after.split("\n"), intern);
+  const m = b.length;
+  let prev = new Int32Array(m + 1);
+  let cur = new Int32Array(m + 1);
+  for (let i = 0; i &lt; a.length; i++) {
+    const x = a[i];
+    let diag = 0, left = 0;
+    for (let j = 0; j &lt; m; j++) {
+      const up = prev[j + 1];
+      const v = x === b[j] ? diag + 1 : (up &gt; left ? up : left);
+      cur[j + 1] = v; diag = up; left = v;
+    }
+    [prev, cur] = [cur, prev];
+  }
+  return a.length + m - 2 * prev[m];
+}</code></pre>
+<p>I ran 5 rounds rotating original JS, optimized JS, and the Rust port once per round.</p>
+<pre><code>scripts/timing.sh   # 라운드마다 원래 JS(FAST_ANYTHING_DISABLE=1), js-intern/, Rust 포트를 한 번씩</code></pre>
+<pre class="out"><code>round 1  original-js 1.80s  js-intern 0.31s  rust-port 0.24s
+round 2  original-js 1.79s  js-intern 0.30s  rust-port 0.22s
+round 3  original-js 1.82s  js-intern 0.30s  rust-port 0.22s
+round 4  original-js 1.77s  js-intern 0.30s  rust-port 0.23s
+round 5  original-js 1.83s  js-intern 0.30s  rust-port 0.23s</code></pre>
+<figure class="wide">
+  <img src="/site/img/2026-12-01-fast-anything/c23908bff3998195.webp" width="2128" height="698" alt="Bar chart of total node app.ts runtime: original JS 1.80s, optimized JS 0.30s, Rust port 0.23s" loading="lazy" decoding="async">
+  <figcaption>Median wall time over 5 rounds; all 3 produced identical output: "160 screens compared, 34827 changed lines".</figcaption>
+</figure>
+<p>Plain JS optimization alone cut 1.80s to 0.30s (6x), with Rust adding 1.3x down to 0.23s—meaning most of the gain here was algorithmic. Rust still pulled its weight (attempt 2's naive port hit 7.1x per call), yet verify and bench only compare against the unoptimized JS, so you must judge yourself whether JS optimization comes first.</p>
+<h3 data-ko="disable로 원래대로 되돌리기">Rolling back cleanly with disable</h3>
+<pre><code>fast-anything disable diff.diffLines
+shasum -a 256 diff.ts</code></pre>
+<pre class="out"><code>✓ diff.diffLines is back to the original code
+
+e4b3054c1dbd5094be6d4a44069f293e270f5a88096fe7ef6b07727cf85517ff  diff.ts
+--- before port:
+e4b3054c1dbd5094be6d4a44069f293e270f5a88096fe7ef6b07727cf85517ff  diff.ts</code></pre>
+<p>Stripping the block restored <code>diff.ts</code>'s exact original SHA-256—both after recording and after toggling enable/disable twice. The Rust port stays in <code>.fast/</code> shown as "verified, off" in <code>status</code> and re-enables instantly with <code>enable</code>.</p>
+<h3 data-ko="MCP 서버로 불러 보기">Calling the MCP server</h3>
+<p><code>fast-anything mcp</code> is a stdio MCP server. I launched it from a small Python script and called initialize, tools/list, and read-only <code>fast_status</code>.</p>
+<pre><code>python3 -I scripts/mcp_stdio.py   # 안에서 fast-anything mcp를 띄워 JSON-RPC를 주고받고 종료</code></pre>
+<pre class="out"><code>server: fast-anything 0.9.0 | protocol 2025-06-18
+instructions: fast-anything speeds up Python, Node.js, Ruby, Java, Go, PHP, C, C++ and C# apps by porting their hottest pure functions to Rust (PyO3 / napi-rs / a C ABI bridg…
+tools (8):
+- fast_scan(android, calibrate, command, device, duration, path)
+- fast_port(id, path, samples)
+- fast_verify(id, path)
+- fast_enable(force, id, path)
+- fast_disable(id, path)
+- fast_bench(path, runs)
+- fast_report(path)
+- fast_status(path)
+fast_status -&gt; {
+  "bench": {
+    "aa": {
+      "median": -0.46105206011126665,
+…
+exit 0</code></pre>
+<p>It exposes 8 tools mirroring the CLI: <code>fast_port</code> returns TASK.md, the agent writes Rust, and calls <code>fast_verify</code>. Note that <code>fast_scan</code> executes whatever <code>command</code> array it receives—adding another command-execution surface. I skipped Claude Code plugin install and MCP registration since they modify global config; README commands are below.</p>
+<pre><code># 이번에는 실행하지 않았어요
+/plugin marketplace add EL4CTEO/fast-anything        # Claude Code 안에서
+/plugin install fast-anything@fast-anything
+codex plugin marketplace add EL4CTEO/fast-anything   # Codex
+claude mcp add fast-anything -- fast-anything mcp     # MCP만</code></pre>
+<h3 data-ko="브라우저에서 불러 보면">Loading in a browser</h3>
+<p>To check browser compatibility for FE code, I stripped types from enabled <code>diff.ts</code> and loaded it as an ES module in headless Chromium.</p>
+<pre><code>uv run --with playwright==1.63.0 python -I scripts/browser_check.py browser-check/diff-enabled.js</code></pre>
+<pre class="out"><code>page text: loading
+page errors: ['process is not defined']</code></pre>
+<p>The module refused to run: <code>if (!process.env.FAST_ANYTHING_DISABLE)</code> sits outside <code>try</code>, throwing immediately where <code>process</code> is undefined, and the port itself is a Node native addon compiled with <code>target-cpu=native</code>. Never enable it on shared Node/browser utilities (behavior under bundlers like Vite or webpack wasn't tested).</p>
+<h2 data-ko="써 보니">In use</h2>
+<h3 data-ko="좋았던 점">What I liked</h3>
+<ul>
+<li>verify caught a real bug using empty inputs the app never passed, and holding out 1/5 of recordings guards against hardcoded ports.</li>
+<li>Original code stays intact: toggling a bottom block restored the exact file hash, and <code>FAST_ANYTHING_DISABLE=1</code> bypasses the port for 1 run.</li>
+<li>Trustworthy benchmarks: scan reports profiler overhead and bench reports A/A noise.</li>
+<li>Unportable functions come with reasons and concrete refactoring hints.</li>
+<li>TASK.md calls out JS-vs-Rust differences (UTF-16 length, f64, -0, empty sums) up front—clear enough for a human to follow without an agent.</li>
+</ul>
+<h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+<ul>
+<li>Here most gains came from the algorithm rather than Rust; speedups always compare against original JS without telling you if JS itself is easy to optimize.</li>
+<li>npm lags the repo slightly (repo 0.9.2 vs. npm 0.9.0).</li>
+<li>report.md labels generated cases as "recorded real calls", and the SVG share card has a fixed dark background.</li>
+<li>First build fetches crates from crates.io (prepare ahead for private or offline networks), and <code>.fast/</code> grew to 192MB (106MB release target + 81MB from my cargo check and recordings).</li>
+<li>Ports compile for the host CPU, so <code>.fast/lib</code> must be rebuilt per machine—requiring a Rust toolchain on dev laptops, CI, and servers (deployment flow untested).</li>
+</ul>
+<div class="callout"><strong>Caution: what leaves your machine when delegating to an agent</strong><code>go --agent claude</code> runs <code>claude -p --permission-mode acceptEdits</code> allowing commands like <code>Bash(cargo build:*)</code>, and <code>--agent codex</code> runs <code>codex exec --full-auto</code> (verified in source, not executed). TASK.md—including slices of real args—goes to the model provider, <code>cargo build</code> executes <code>build.rs</code> and dependency build scripts, and <code>recordings.jsonl</code> stores full real args (record with synthetic data for sensitive apps). Finally, <code>doctor</code> runs <code>claude</code> and <code>codex</code> with <code>--version</code> if on PATH.</div>
+<h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+<h3 data-ko="as-is/to-be 비교 같은 Node 검증 스크립트">Node verification scripts like as-is/to-be comparison</h3>
+<p>Tried it—that's this post's example. Snapshot comparison sped up 8.1x with 460-case equivalence proof, though JS line IDs alone reached 6x. Optimize JS first, then reach for Rust if still needed.</p>
+<h3 data-ko="빌드·데이터 변환 스크립트에서 고칠 함수 찾기">Finding hotspots in build and data-conversion scripts</h3>
+<p>Tried scan only. Because scan needs no Rust, it quickly exposes hotspots in slow Node scripts—ideas include mock generators, CSV/Excel converters, i18n processors, and codegen. Per docs, only top-level pure functions passing plain data (numbers, strings, arrays, objects) are portable; ✗ markers double as a refactoring map to separate pure logic from I/O.</p>
+<h3 data-ko="SSR 서버의 무거운 순수 함수">Heavy pure functions in an SSR server</h3>
+<p>Idea. Per README, long-running servers can use <code>scan --duration 30</code> to profile a window—candidates include per-request markdown rendering, large JSON transforms, and search scoring. The shim uses <code>process.getBuiltinModule</code> (modern Node required); it's unverified whether <code>.node</code> loading survives Next.js/Vite SSR bundling, and server images would need a Rust build step.</p>
+<h3 data-ko="코딩 에이전트의 성능 개선에 검증 붙이기">Attaching equivalence checks to agent-driven optimizations</h3>
+<p>Idea. Wired via Claude Code plugin or MCP, an agent can run scan through verify automatically—valuable when reviewing agent-written optimizations line by line is hard, leaving proof of agreement across 460 real and edge cases. Prompt it to try JS fixes before porting.</p>
+<h3 data-ko="브라우저 코드에는 맞지 않아요">Not for browser code</h3>
+<p>Verified directly. Ports are Node native addons and crash in browsers with <code>process is not defined</code>. Per CHANGELOG, verify also refuses to enable functions too tiny to time per call, and DOM/I/O code is out of scope—browser performance still calls for JS algorithms or Web Workers.</p>
+<h2 data-ko="마치며">Wrapping up</h2>
+<p>fast-anything shrinks "rewrite it in Rust" down to a single function. verify stood out most—catching my empty-input bug with cases the app never sent and proving an 8.1x whole-app win. Just keep in mind that optimizing JS got 6x on the same example, and scan is equally useful when you stay in JS.</p>
+<p>If you have heavy Node computation, start with scan—no Rust needed, and it finishes in 1 run of your app.</p>
+<pre><code>npm install @el4cteo/fast-anything          # 프로젝트 안에 (README는 npm i -g)
+npx fast-anything scan -- node app.ts        # 어느 함수가 느리고, 옮길 수 있는지
+npx fast-anything port &lt;id&gt;                  # 실제 호출 녹화 + Rust 크레이트 + TASK.md
+# TASK.md를 보고 src/lib.rs 작성 (직접 또는 코딩 에이전트)
+npx fast-anything verify &lt;id&gt; &amp;&amp; npx fast-anything enable &lt;id&gt;
+npx fast-anything bench                      # 되돌리기: npx fast-anything disable &lt;id&gt;</code></pre>
+<details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS 26.6.2, Apple M5 Pro 48GB (18 logical CPUs), Node 22.23.3, Rust/cargo 1.97.1 (rustup), uv + Playwright 1.63.0 for captures</td></tr>
+      <tr><th>Version</th><td>npm <code>@el4cteo/fast-anything</code> 0.9.0 (binary <code>@el4cteo/fast-anything-darwin-arm64</code> 2.8MB), repo 0.9.2 (commit 53161c9, 2026-11-30)</td></tr>
+      <tr><th>Install and first run</th><td>npm install 1.4s, install to first scan under 2m, first cargo check 6.3s (36 crates downloaded), verify 6.4–7.4s each</td></tr>
+      <tr><th>License · Stars</th><td>MIT · ★ 5,207 (2026-12-01)</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/repos/fast-anything</code> (3.4MB)</td></tr>
+      <tr><th>Working folder</th><td><code>~/Desktop/Dev/OSS/work/fast-anything</code> (221MB): <code>app/.fast</code> 192MB (release <code>target</code> 106MB, <code>ports</code> 81MB, <code>holdout</code> 4.7MB, addon <code>lib</code> 612KB), <code>cargo-home</code> 26MB, <code>tool</code> 2.7MB</td></tr>
+      <tr><th>What it left outside the folder</th><td><code>~/.npm</code> cache (npm install, npm view), <code>~/.cache/uv</code> and Playwright browser cache (captures). Fake HOME stayed empty, <code>~/.cargo/registry</code> unchanged; fast-anything wrote no home config or cache.</td></tr>
+      <tr><th>Processes left running</th><td>None. The stdio MCP server exited 0 when stdin closed; no network ports used.</td></tr>
+    </table></div>
+    <pre><code># 1. 클론과 설치 (W = ~/Desktop/Dev/OSS/work/fast-anything)
+git clone --depth 1 https://github.com/EL4CTEO/fast-anything.git ~/Desktop/Dev/OSS/repos/fast-anything   # 53161c9, 0.9.2
+npm view @el4cteo/fast-anything versions          # 최신 0.9.0 (0.9.2 없음)
+cd $W/tool &amp;&amp; npm install --no-audit --no-fund @el4cteo/fast-anything@0.9.0   # 1.4초, 설치 스크립트 없음
+
+# 2. 예제 앱 (app/package.json, app/app.ts, app/diff.ts) - 이후 명령은 모두 scripts/env.sh로 감싸 app/에서 실행
+time node app.ts                                  # 1.77초
+fast-anything doctor
+fast-anything scan --explain -- node app.ts
+fast-anything scan -- node app.ts                 # diff.diffLines 92.2%
+fast-anything scan --calibrate -- node app.ts     # 오버헤드 1.0배
+fast-anything port diff.diffLines                 # 160/160 녹화, recordings.jsonl 19MB
+
+# 3. 포트 작성 (attempts/1-lines.rs, 2-split.rs, 3-intern.rs)
+cargo check                                       # 크레이트 36개 다운로드, 6.3초 (CARGO_HOME=$W/cargo-home)
+fast-anything verify diff.diffLines               # 1차 27/460 불일치
+fast-anything verify diff.diffLines               # 2차 460/460, 7.1배
+fast-anything verify diff.diffLines               # 3차 460/460, 14배
+
+# 4. 켜고 재기
+fast-anything enable diff.diffLines
+time node app.ts; time env FAST_ANYTHING_DISABLE=1 node app.ts
+fast-anything bench                               # 1.78s → 222ms, 8.1배, A/A ±1.1%
+fast-anything report; fast-anything status
+
+# 5. 비교와 확인
+(cd $W/js-intern &amp;&amp; time node app.ts)             # JS로 줄 번호, 0.29초
+python3 -I scripts/mcp_stdio.py                   # stdio MCP: initialize → tools/list → fast_status
+fast-anything disable diff.diffLines; shasum -a 256 diff.ts   # 처음과 같음
+fast-anything enable diff.diffLines; scripts/timing.sh $W; fast-anything disable diff.diffLines   # 3가지 5라운드
+uv run --with playwright==1.63.0 python -I scripts/browser_check.py browser-check/diff-enabled.js   # process is not defined
+# 로그 원본: work/fast-anything/logs/*.txt</code></pre>
+
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article></main>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>
