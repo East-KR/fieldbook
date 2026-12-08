@@ -117,6 +117,7 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[modern-web-guidance]] — Chrome 팀의 에이전트용 웹 가이드 213개와 `legacy-scan` CLI로, 2015년식 샘플과 React 샘플에 돌려 봤다.
 - [[msw]] — Mock Service Worker v3.0.8(브라우저는 서비스 워커, Node·Vitest는 인터셉터로 같은 핸들러)로, 에이전트에게 오류·로딩·빈 목록 처리를 맡기며 MSW를 권한 세션과 안내 없는 세션을 비교하니 화면 결과는 같았고(운영 빌드 확인 7/7) 목업 층(재사용, 네트워크 기록에 보임)이 달랐다. v2 옵션 `onUnhandledRequest`가 v3에서 조용히 무시되는 것을 조심한다.
 - [[nemotron-personas]] — NVIDIA가 나라별 공식 통계로 속성을 뽑고 LLM이 서술을 붙인 합성 페르소나 데이터셋(CC BY 4.0, 13종)으로, 한국판 첫 샤드 111,112행을 열어 나이·직업 분포(평균 50.6세, 무직 36.8%), 100% "<이름> 씨는"으로 시작하는 서술, 문장 속 실제 이름 문제와 나라별 필드 차이를 봤다.
+- [[mirofish]] — 문서 한 편에서 엔티티를 뽑아 LLM 에이전트로 만들고 CAMEL-AI OASIS의 Twitter형·Reddit형 가상 SNS에서 반응하게 한 뒤 보고서를 쓰는 군집 시뮬레이션 앱(AGPL-3.0): Zep Cloud 없이 시뮬레이션·인터뷰까지(그래프·보고서는 막힘), Gemma 4 26B와 Claude Haiku 단계별 시간·토큰(88회 $0.272), 페르소나·시뮬레이션 환각, "예측"을 얼마나 믿을지 기록.
 - [[nextjs-skills]] — Next.js 레포 안 공식 스킬 7개로, `next-dev-loop`는 실행 중인 dev 서버의 `/_next/mcp`와 headless 브라우저로 버그를 재현·확인하게 했고(고친 버그는 스킬 없음과 같음), `next-bundle-optimizer`는 첫 화면 JS를 gzip 323KB에서 181KB로 줄였다. `npm i -g agent-browser@latest`와 인증 없는 `/_next/mcp`를 조심한다(partly-tried).
 - [[nvdriver]] — NVIDIA 독점 리눅스 커널 드라이버 자리에 들어가는 `#![no_std]` Rust 커널 모듈(`nvidia_rs.ko`)로, 구조·제한 해제·자체 측정 벤치마크(8× V100)·설치 스크립트·위험을 문서·코드로 정리하고 Rust 코어 호스트 테스트만 돌려 984개 통과를 봤다. README의 V100 메모리 1107 MHz 기본값은 코드에서 순정으로 바뀌어 있었다(partly-tried).
 - [[open-code-review]] — 파일 선별은 CLI가, 지적은 LLM이 하는 알리바바의 코드 리뷰 CLI `ocr`로, 키 없이 위임 모드를 써 봤다.

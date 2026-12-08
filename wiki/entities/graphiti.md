@@ -127,3 +127,4 @@ metadata:
 ## Related
 
 - [[agent-memory]]: 방식 비교. [[mempalace]]: 원문 저장 + 직접 넣는 시간 축 지식 그래프. [[agentmemory]]: 훅 기록, 키 없으면 그래프 간선 0개. [[mcp]]: 참고 서버. [[hybrid-search]], [[korean-search]], [[embeddings]]. [source: 2026-12-04-graphiti | as-of: 2026-12-04]
+- [[mirofish]]: Zep Cloud(이 엔진)를 그래프·기억·보고서 검색 백엔드로 필수로 쓰는 군집 시뮬레이션 앱. 키 없이는 그래프 단계에서 멈춘다. [source: 2026-12-08-mirofish | as-of: 2026-12-08]

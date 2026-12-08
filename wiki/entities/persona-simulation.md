@@ -89,3 +89,4 @@ metadata:
 ## Related
 
 - 데이터·인프라 노드: [[nemotron-personas]], [[matraix]]. 역할 파일 하나의 효과를 같은 과제로 잰 글: [[agency-agents]]. [source: 2026-12-08-personas | as-of: 2026-12-08]
+- 문서에서 엔티티를 뽑아 LLM 페르소나를 만들고 가상 SNS에서 하루를 돌린 시뮬레이션 앱: [[mirofish]](페르소나에 문서에 없는 사실이 붙고, 반응 분위기가 모델 성향을 따랐다, 1회). [source: 2026-12-08-mirofish | as-of: 2026-12-08]

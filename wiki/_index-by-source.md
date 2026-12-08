@@ -88,6 +88,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-08-oss-tier-list-2]] — Fieldbook 전수 116편·11대 티어 카테고리(101종) S·A·B·C 순위 및 미소개 강자 42종 종합 비교 2/2(카테고리 7~11·6대 보안 함정·TOP 12 로드맵).
 - [[2026-12-08-mcpfs]] — openai/mcpfs 0.1.0 MCP를 파일 시스템으로·Docker 리눅스 실측·도구 422개 토큰·에이전트 실험·코드 모드 비교(27분).
 - [[2026-12-08-personas]] — 페르소나 데이터·모델 지도, Nemotron 한국 첫 샤드·MatrAIx 로컬 실행, 모델이 떠올리는 사용자·다양성·과장·역할 프롬프트 실험(모두 1회), 논문 정리(28분).
+- [[2026-12-08-mirofish]] — MiroFish 0.1.0 군집 시뮬레이션·Zep 없이 시뮬레이션·인터뷰까지·Gemma 대 Haiku 단계별 토큰·예측을 얼마나 믿을지·AGPL(26분).
 
 ### relations
 
@@ -167,6 +168,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-04-vectorless-search.md` — hybrid-search 대안·보완, korean-search 보완, 구현 사례(claude-code, codex, engram, deja-vu, qmd, pageindex, graphify, understand-anything), embeddings 의존 12줄.
 - `relations/2026-12-08-mcpfs.md` — 제작·구현·전송(FUSE, virtio-fs)·코드 모드·MCP CLI 대안 11줄.
 - `relations/2026-12-08-personas.md` — 구현·의존·대안(Nemotron·MatrAIx·역할 프롬프트·UserLM) 8줄.
+- `relations/2026-12-08-mirofish.md` — 제작·의존(Zep Cloud, OASIS, LLM, Hugging Face 모델)·graphiti·페르소나 시뮬레이션·Claude Code·라이선스 12줄.
 
 ### metrics
 
@@ -246,6 +248,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-04-vectorless-search.md` — 코퍼스 크기, 방식별 상위 3개·1개 적중(rg, FTS5 trigram·unicode61, bge-m3, RRF), 질문 유형별 적중, 색인 시간·크기, 질의 평균 시간, 에이전트 검색의 정답·턴·시간·토큰·비용 22줄.
 - `metrics/2026-12-08-mcpfs.md` — 빌드·테스트·마운트·호출 시간·토큰·옵션 변환·에이전트 실험 15줄.
 - `metrics/2026-12-08-personas.md` — 데이터 분포·서술 패턴·필드 수·MatrAIx 설치·실행 토큰·사용자 쏠림·임베딩 거리·KMMLU 22줄.
+- `metrics/2026-12-08-mirofish.md` — 설치·모델 내려받기·단계별 시간과 토큰(Gemma·Haiku)·시뮬레이션 행동 수·호출 크기 증가·인터뷰·환각 21줄.
 
 ### open_questions
 
@@ -325,3 +328,4 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-04-vectorless-search.md` — 에이전트 검색을 12문항 전체·큰 코퍼스에서, trigram이 낮았던 원인, PageIndex 실행(뒤에 [[pageindex]] 노드가 답함), Graphify 질의, 다른 임베딩 모델과 재정렬, 전용 Ollama의 색인 시간, 2차 자료로만 본 글 원문, 반복 편차 8줄.
 - `open_questions/2026-12-08-mcpfs.md` — QEMU virtio-fs·macFUSE·기준선 에이전트·5초 초과 원인 7줄.
 - `open_questions/2026-12-08-personas.md` — MatrAIx 웹·앱·전체 데이터, 반복 실행, 다른 프런티어 모델, UserLM 직접 실행 7줄.
+- `open_questions/2026-12-08-mirofish.md` — Zep·보고서 비용, 다른 모델, 반복 실행 분산, 72라운드·큰 규모, $5/sim 근거, Gemma 시뮬레이션, Docker·대안 백엔드, AGPL 해석 8줄.
