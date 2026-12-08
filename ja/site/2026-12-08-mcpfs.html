@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-08-mcpfs">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-08-mcpfs">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-mcpfs">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-08-mcpfs">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-mcpfs">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-mcpfs">
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>mcpfs、MCP サーバーを ls・cat で使う</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-08-mcpfs.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-08-mcpfs.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-08-mcpfs.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-08-mcpfs.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">MCP</span><span class="tag">Code Mode</span><span class="tag">トークン</span><span class="tag">Rust</span></div>
+  <h1>mcpfs、MCP サーバーを ls・cat で使う</h1>
+  <p class="sub">OpenAI が公開した mcpfs は、MCP サーバーを Linux の読み取り専用ファイルシステムとしてマウントします。ツールはシェルで実行するスクリプトになり、リソースとスキルは cat で開くファイルになります。</p>
+  <div class="byline">
+    <a href="https://github.com/openai/mcpfs">github.com/openai/mcpfs</a>
+    <span>読了目安 27分</span>
+    <span class="fb-vc" data-fb-views="2026-12-08-mcpfs"></span>
+    <span>48b359f (v0.1.0)</span>
+    <a class="llm" href="/wiki/sources/2026-12-08-mcpfs.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/mcpfs.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>7分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>27分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">mcpfs は MCP サーバーを Linux の読み取り専用フォルダとしてマウントします。ツールは <code>--help</code> 付きの実行ファイルになり、エージェントは <code>ls</code>・<code>grep</code>・パイプだけで MCP を使えます。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">Linux なら試す価値あり</span><p>初見のエージェントでも使い方を説明せずに使えて、大きな結果をパイプで絞る効果が大きかったです。ただし Linux 専用の開発者向けデモで、リクエストごとに 5秒の制限もあります。毎日使うというより、シェルエージェントや VM サンドボックスで試す段階です。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">エージェントはこうして MCP を使います</p>
+<ol class="fs-flow"><li><b>マウント</b><span>サーバーの一覧を 1回受け取り、<code>tools/</code>・<code>resources/</code>・<code>skills/</code> のツリーを作ります</span></li><li><b>探す</b><span><code>ls tools</code> で名前を見て、<code>./search</code> で説明まで検索します</span></li><li><b>開く</b><span>必要なツールだけ <code>--help</code> でオプションとスキーマを読みます</span></li><li><b>実行して絞る</b><span>結果は標準出力に出るので、<code>grep</code>・<code>jq</code> で絞って読みます</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">なぜ見たのか</p>
+<p>Code Mode の記事の結論は「減ったのは中間結果」でした。モデルがツールを 1つずつ呼ぶと結果が毎回会話に積み上がりますが、コードを書かせれば中間結果は実行環境にとどまります。ところでエージェントには、すでにシェルという実行環境があります。</p>
+<p>Vercel は、SQL エージェントの専用ツール 17個ほどを bash 1つに置き換えて、トークンを 37% 減らしたと書いていました。12月 1日に OpenAI が出した mcpfs は、そこからもう一歩進みます。MCP サーバーをそのままファイルシステムとしてマウントしてしまうのです。公開から 1週間で、スターが 3,040個付きました。</p>
+<p>MCP をシェルから使うためのツールは以前からありました。mcporter、mcp-cli、mcptools は、1つのコマンドがすべてのサーバーをラップする方式です。mcpfs はツール 1つ 1つがファイルなので、<code>ls</code>、<code>grep -r</code>、<code>file</code> のような普通の Unix ツールがそのまま使えます。その代わり Linux でしか動かず、名前の一覧はマウント時点で固定されます。</p>
+<div class="fs-compare"><div><b class="fs-name">Code Mode</b><ul><li>ツールを TypeScript API に変えます</li><li>モデルはコード実行ツール 1つでスクリプトを書きます</li><li>中間結果はサンドボックスの中にとどまります</li></ul></div><div><b class="fs-name">mcpfs</b><ul><li>ツールを実行ファイルに変えます</li><li>モデルはシェルコマンドとパイプラインを使います</li><li>中間結果はパイプとファイルにとどまります</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">MCP サーバーがフォルダになります</p>
+<p>Rust のクレート 5つでできた小さなプロジェクトです。<code>mcpfs-vfs</code> が MCP セッションを開いて一覧をファイルツリーに変え、Linux FUSE や VM 用の virtio-fs アダプターがそのツリーを見せてくれます。リソースは <code>cat</code> で開いたときに読み込まれ、スキルは実行権限のないデータファイルとして置かれます。</p>
+<p>ツールを実行すると、スクリプトがオプションを JSON にして ioctl でデーモンに渡します。だからスクリプトにはサーバーのアドレスもトークンもありません。セッションと認証情報は、マウントしたデーモンが持っています。</p>
+<p><code>--server 名前 URI</code> を繰り返せば複数のサーバーを 1つのフォルダにつなげられますし、virtio-fs なら同じツリーを VM ゲストに渡せます。プロンプト、サンプリング、対話型 OAuth は対応するファイルがないため使えません。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2400/1274"><figcaption>mcpfs の構造。README とコードを見ながら描きました。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">ツールは --help 付きのスクリプトです</p>
+<p>この Mac は macOS なので、ビルドが <code>fuser</code> のステップで止まりました。そこで Docker の Linux VM コンテナに <code>/dev/fuse</code> を渡して動かしました。テスト 58個と、実際の FUSE マウントのテストがすべて通りました。</p>
+<p>OpenAI の公開ドキュメント MCP をマウントすると、0.84秒でツール 5つがファイルになりました。<code>--help</code> は JSON Schema を <code>--query (required) string</code> のようなオプション一覧にして見せてくれて、MCP リクエストなしに 5~9ms で出ます。</p>
+<p>Fieldbook MCP も同じ方法でつないで、シェルから Wiki を検索してみました。韓国語のヘルプも文字化けせずに出て、検索結果のマークダウンがそのまま標準出力に出ました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2104/1476"><figcaption>ツール 1つの <code>--help</code>。元のスキーマは xattr <code>user.mcp.input_schema</code> にもあります。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">大きな結果はパイプで絞れば済みます</p>
+<p>Responses のストリーミングイベントのリファレンスを取得すると、2,311,678バイト、524,879トークンでした。普通の MCP 呼び出しなら、この結果がそのままツール結果になります。</p>
+<p>シェルなら <code>grep</code> でイベント名だけ抜き出せば終わりです。61個の名前が 371トークンでした。検索結果も <code>jq</code> で URL だけ残すと、1,453トークンが 101トークンになりました。</p>
+<p>Code Mode のようにサンドボックスや API ジェネレーターを別に用意しなくていい点がよかったです。結果をファイルに受けておけば、同じ結果を何度も違う形で絞り込むこともできます。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:2104/1162"><figcaption>2.3MB のドキュメントからイベント名だけ抜き出した実際の出力。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">サーバー 7つ、ツール 422個を 1つのフォルダに</p>
+<p>Code Mode の記事で保存した 5つのサーバーのツール一覧を再生するダミーサーバーに、OpenAI Docs と Fieldbook MCP を足して、7つをマウントしました。0.72秒かかり、名前が重なった <code>search</code> 2つは <code>astryx:search</code>、<code>fieldbook:search</code> に分かれました。</p>
+<p>ツール定義をすべて載せると 133,240トークンですが、<code>ls tools</code> は 1,865トークン、<code>--help</code> 1つは 394トークンでした。逆に 422個の <code>--help</code> をすべて読むと、JSON の 1.46倍になります。一覧を小さくしてくれるのではなく、必要なものだけを開いて見られるようにしてくれるのです。</p>
+<div class="fs-shots"><figure data-fb-shot="5" style="--ar:2104/1252"><figcaption>7つのサーバーを 1つのフォルダにマウントした様子。</figcaption></figure><figure data-fb-shot="7" style="--ar:2400/1116"><figcaption>エージェントが読む量(赤い棒)と、全部読んだ場合の量。対数目盛で、1回ずつ測った値です。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">初見のエージェントに任せてみると</p>
+<p>Claude Sonnet のサブエージェントにマウントパスだけを伝えて、ストリーミングの関数引数イベントの名前とフィールドを尋ねました。7コマンド、28秒で、5つのフィールドまで正解しました。エージェントツールが報告したトークンは 49,687でした(1回)。</p>
+<p>エージェントは <code>--help</code> ではなく <code>head</code> でスクリプトのコメントを読み、セクションだけを取得しようとしたリクエストは 5秒の制限に引っかかりました。すると今度はドキュメント全体を取得して、<code>grep</code> で 1,046バイトだけ読みました。ただ、20KB の検索結果は絞っていませんでした。</p>
+<ol class="fs-flow"><li><b>ls</b><span>サーバーフォルダを見ます</span></li><li><b>head スクリプト</b><span>ヘルプのコメントを読みます</span></li><li><b>検索ツール</b><span>結果 20,035B をそのまま読みます</span></li><li><b>--anchor</b><span>5秒の制限に引っかかります</span></li><li><b>全体 + grep</b><span>2.3MB から 1,046B だけ読みます</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">使ってみて引っかかったこと</p>
+<p>エラーの JSON は標準出力に出て、パイプの後ろでは終了コードが隠れます。エージェント実験のタイムアウトも、記録上の終了コードは 0でした。一覧はマウント時に固定されるので、新しいツールは再マウントしないと見えません。</p>
+<p>オプションのタイプミスはスキーマ次第です。未知のフィールドを禁止するスキーマなら mcpfs が <code>unknown option</code> ですぐ止めますが、そうでなければサーバーまで届いて拒否されます。ツール 422個のうち 412個が、このようにローカルで止めるスキーマでした。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="9" style="--ar:2104/1208"><figcaption>誤って呼んだときの出力。型エラーは mcpfs が、必須値の欠落はサーバーが止めます。</figcaption></figure></div>
+<ul class="fs-points"><li>Linux 専用です。QEMU のサンプルは x86-64 の Linux ホストが必要です</li><li>リクエストごとに 5秒の制限があり、時間切れになったツールがすでにリモートの状態を変えている可能性があります</li><li>出力スキーマを提供するサーバーが少なく、結果の形は呼んでみないと分かりません</li></ul>
+<p class="fs-h" role="heading" aria-level="2">数字で見ると</p>
+<div class="fs-nums"><div class="fs-num"><strong>133,240 → 1,865<em>トークン</em></strong><p>ツール 422個の定義すべての代わりに <code>ls tools</code> の名前一覧</p></div><div class="fs-num"><strong>524,879 → 371<em>トークン</em></strong><p>2.3MB のリファレンスを <code>grep</code> で絞った結果</p></div><div class="fs-num"><strong>7回 · 28秒<em></em></strong><p>初見のエージェントが答えるまでに使ったコマンド(1回)</p></div><div class="fs-num"><strong>59<em>個</em></strong><p>Linux コンテナで通ったテスト(実際の FUSE マウントを含む)</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">どんな人に合うか</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">こんなときに向いています</b><ul><li>シェルツールしか持たないエージェントハーネスに MCP をつなぎたいとき</li><li>API リファレンスのように結果が大きい MCP ツールをよく使うとき</li><li>VM サンドボックス内のエージェントに、認証情報なしで MCP を渡したいとき</li></ul></div><div class="meh"><b class="fs-name">こんなときは微妙です</b><ul><li>macOS や Windows ですぐ使いたいとき</li><li>5秒以上かかるツールや、対話型 OAuth が必要なサーバー</li><li>プロンプト・サンプリング・elicitation を使うサーバー</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>シェルしかないエージェントにドキュメント MCP をつなぐとき</b><p>MCP クライアントがなくても、マウントパスを伝えるだけで使えます。Sonnet は 7コマンドで正解を出しましたが、5秒の制限には 1回引っかかりました。</p></li><li><span class="st tried">試してみました</span><b>大きなツール結果を grep・jq で絞って受け取るとき</b><p>2.3MB のドキュメントから 371トークンだけ読みました。エージェントが常に絞るわけではないので、プロンプトに一行の案内が必要そうです。</p></li><li><span class="st tried">試してみました</span><b>複数の MCP サーバーのツールを点検するとき</b><p>1つのフォルダにマウントすると、名前の衝突の確認、機能別の検索、スキーマのシェルでの確認がすぐできます。一覧を再生するだけのダミーサーバーでも使えます。</p></li><li><span class="st idea">アイデア</span><b>VM サンドボックス内のエージェントに MCP を渡すとき</b><p>virtio-fs でフォルダだけを渡し、認証情報はホストに置きます。QEMU のサンプルは動かせなかったので、アイデア段階です。</p></li><li><span class="st idea">アイデア</span><b>画面比較ツールをシェルスクリプトでまとめるとき</b><p>ブラウザ MCP をマウントして、旧画面と新画面のリクエスト一覧を diff で突き合わせるような使い方です。オプション変換までしか確認していません。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv high">高</span><span>マウントされたツールを実行できるプロセスは、デーモンの MCP 認証情報で動作できます。VM ゲストも同じです。</span></li><li><span class="lv mid">中</span><span>引数のないツールは、ただ実行するだけで <code>{}</code> で呼び出されます。書き込み系ツールを持つサーバーは、マウントを分けたほうがよさそうです。</span></li><li><span class="lv mid">中</span><span>リクエストが 5秒を超えるとキャンセルを開始しますが、README は、その間にリモートの状態が変わっている可能性があると警告しています。</span></li><li><span class="lv low">低</span><span><code>http://</code> のアドレスで bearer トークンを使うと、平文で送信されます。README は、開発者向けデモなので信頼できるサーバーにだけ使うよう書いています。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>Linux、または <code>--device /dev/fuse --cap-add SYS_ADMIN</code> を付けたコンテナで動かします。</p>
+<div class="fs-start"><pre><code>cargo build --workspace --locked --release
+target/release/mcpfs-fusefs mount https://developers.openai.com/mcp /tmp/openai-docs &amp;
+/tmp/openai-docs/tools/search_openai_docs --query &#x27;Responses API streaming&#x27; --limit=1</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li>mcpfs は MCP サーバー 1つまたは複数を、読み取り専用フォルダとしてマウントします。<code>tools/</code> の下のツールは <code>--help</code> 付きの Bash スクリプトになり、実行すると ioctl でデーモンに渡って <code>tools/call</code> になります。Linux FUSE と VM 用の virtio-fs だけに対応した開発者向けデモです。</li>
+      <li>macOS ではビルドが <code>fuser</code> のステップで止まったので、Docker の Linux VM コンテナ内で FUSE を使って動かしました。テスト 58個と実際のマウントテストが通り、ツール 422個を 1つのフォルダにマウントしてみました。2.3MB のリファレンスは <code>grep</code> で絞って、371トークンだけ読みました。</li>
+      <li>シェルしか持たないエージェントや、VM サンドボックス内のエージェントに MCP を渡したい人に向いています。ただしリクエストごとに 5秒の時間制限があります。新しいツールは再マウントしないと見えず、Linux でしか動かないので、まだ実験用です。</li>
+    </ul>
+  </div>
+
+  <div class="callout"><strong>何を動かして、何を動かせなかったか</strong>mcpfs は Linux 専用です。この Mac(Apple Silicon)には、カーネル拡張も FUSE ドライバもインストールしませんでした。代わりに、Docker が使う Linux VM(aarch64、カーネル 6.18)内のコンテナに <code>/dev/fuse</code> を渡して、FUSE マウントを実際に動かしました。ビルド、テスト、FUSE サンプル 2つ、実際の MCP サーバーのマウント、エージェント実験まで、すべてそのコンテナの中で行っています。QEMU で VM ゲストに virtio-fs をつなぐサンプルは x86-64 Linux ホスト専用なので、動かせませんでした。その部分は、VM なしで vhost-user キューを模した統合テストだけを動かし、残りは README とコードで整理しました。</div>
+
+  <p><a href="2026-12-02-code-mode.html">Code Mode の記事</a>を書いていて一番印象に残ったのは、「減ったのは中間結果」という結論でした。モデルがツールを 1つずつ呼ぶと、結果が毎回会話に入ってきて積み上がります。一方、モデルにコードを書かせると中間結果は実行環境にとどまり、最後の値だけが戻ってきます。ところでコーディングエージェントには、とても古くからある実行環境がすでにあります。シェルです。<code>ls</code> で見回し、<code>grep</code> で絞り、パイプでつなぐ。エージェントが一日中やっていることですよね。</p>
+  <p>Vercel は 2025年12月の記事で、SQL エージェントの専用ツール 17個ほどをサンドボックスの bash 1つに置き換えたところ、5問のベンチマークでトークンが 37% 減り、成功が 4/5 から 5/5 になったと書いていました。LlamaIndex も 2026年1月に「Files Are All You Need」という記事を出しています。こうした流れの中で、12月 1日に OpenAI が出したのが mcpfs です。MCP サーバーをそのままファイルシステムとしてマウントして、エージェントがシェルコマンドだけで MCP を使えるようにしよう、という発想です。公開から 1週間で、スターが 3,040個付きました(2026-12-08 時点、フォーク 165)。</p>
+  <p>この記事では、mcpfs が MCP のどの部分をどんなファイルに変えるのかをまず見て、この方式が Code Mode や MCP CLI ツールとどう違うのかを整理します。そのあと Linux コンテナで実際の MCP サーバーをマウントしてシェルから使い、初見のエージェントにマウントパス 1つだけを渡して質問を任せてみました。</p>
+
+  <h2 data-ko="MCP 서버가 폴더가 돼요">MCP サーバーがフォルダになります</h2>
+  <p>mcpfs は Rust で書かれた小さなワークスペースです。クレート 5つに分かれていて、核になるのは <code>mcpfs-vfs</code> です。このクレートが MCP セッションを開き、サーバーが知らせてくるツール・リソース・スキルの一覧を受け取って、それをファイルツリーに変えます。そのツリーを Linux に実際に見せるアダプターは 2つあります。<code>mcpfs-fusefs</code> はローカルに FUSE でマウントする側、<code>mcpfs-virtiofs</code> は vhost-user virtio-fs で VM ゲストに渡す側です。MCP クライアント側には、Rust の MCP SDK である <code>rmcp</code> 3.6.0 をバージョン固定で使っていました。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/256719f3e468edab.webp" width="2400" height="1274" alt="左に MCP サーバー(stdio、Streamable HTTP、tools/list、resources/list、skills/list)、中央に mcpfs デーモンの 5つのクレート、右にマウントしたフォルダツリー(search、tools、resources、skills)、下にツールの実行経路を描いた図" decoding="async">
+    <figcaption>mcpfs の構造。README とコード(48b359f)を見ながら描きました。マウント時に一覧を 1回受け取ってツリーを作り、その後はシェルコマンドがそのまま MCP リクエストになります。</figcaption>
+  </figure>
+  <p>マウントしたフォルダの最上位には、多くても 4種類のものがあります。一覧を検索する実行ファイル <code>search</code>、それから中身があるときだけ作られる <code>tools/</code>、<code>resources/</code>、<code>skills/</code> です。サーバーの URI はパスになります。<code>foo://a/b/c</code> というリソースは <code>resources/foo/a/b/c</code> に置かれる、といった具合です。使えないバイトや <code>..</code> のような名前はパーセントエンコーディングに変え、長すぎる名前は SHA-256 の名前に変えます。元の URI は拡張属性(xattr)の <code>user.mcp.uri</code> に残してあります。</p>
+
+  <h3 data-ko="도구는 --help가 붙은 스크립트예요">ツールは --help 付きのスクリプトです</h3>
+  <p>いちばん面白いのはツールです。<code>tools/</code> の下のファイル 1つ 1つが実行できる Bash スクリプトで、先頭のコメントにツール名、説明、入力・出力スキーマが man ページの形で入っています。なので <code>cat</code> や <code>head</code> で読めばツール定義が見え、<code>--help</code> を付けて実行すれば同じ内容が出力されます。JSON Schema のフィールドは <code>--query VALUE</code> のような名前付きオプションに変わります。オプションが面倒なら、JSON オブジェクトを引数に渡すか、標準入力から流し込むこともできます。</p>
+  <p>スクリプトを読むだけでは、ツールは実行されません。README がこの点をはっきり書いていますし、後で出てくるエージェント実験でマウント全体に <code>grep -r</code> を走らせたときも、67ms で静かに終わりました。リクエストは実行したときだけ出ます。結果は標準出力に出て、ツールエラーやプロトコルエラー、不正な入力のときは 0以外の終了コードが返ります。シェルが本来失敗を知らせる方法そのままです。</p>
+
+  <h3 data-ko="리소스와 스킬은 그냥 파일이에요">リソースとスキルはただのファイルです</h3>
+  <p>リソースは <code>cat</code> で開くと、そのとき <code>resources/read</code> が出ます。開いたファイル 1つは読んでいる間は同じコピーが保証され、サーバーごとに最大 256個・16MiB を 30秒間メモリにキャッシュします。リソースが <code>ttlMs</code> をもっと短く指定してきたら、それに従います。ツールを 1回呼ぶと、そのサーバーのキャッシュは空になります。ツールがリソースを変えたかもしれないので、そうしているのだと思います。スキルは MCP Skills 拡張に従います。<a href="/site/2026-12-02-skills-over-mcp.html">Skills over MCP の記事</a>で見た、あの拡張です。マニフェストが知らせた SHA-256 とサイズを開くときに検査し、スキルのファイルはすべて実行権限のないデータとしてだけ置かれます。</p>
+  <p>ファイルに移せないものもあります。プロンプト、サンプリング、対話型 elicitation、ブラウザで行う OAuth は、対応するファイルがないと README に書かれています。名前の一覧はマウント時に 1回だけ受け取るので、サーバーにツールが増えたら再マウントしないと見えません。</p>
+
+  <h3 data-ko="실행은 ioctl 세 개로 넘어가요">実行は ioctl 3つで渡されます</h3>
+  <p>では、スクリプトを実行すると何が起こるのでしょうか。スクリプト内の Bash が <code>--help</code> とオプションを処理したあと、同じマシンの mcpfs バイナリを <code>invoke</code> で呼びます。このバイナリはオプションを JSON オブジェクト 1つにまとめます。それからマウントされたスクリプトファイルを読み取り専用で開き、ioctl 3つでデーモンとやり取りします。<code>APPEND</code> で引数を 4KiB のフレームに分けて送り、<code>RUN</code> で実行したあと、<code>NEXT</code> で結果をフレーム単位で受け取ります。デーモンは、開かれたファイルの inode を見てどのツールなのかを判断します。</p>
+  <p>この設計のおかげで、スクリプトにはサーバーのアドレスもトークンも入っていません。スクリプトは「このファイルを開いて実行してほしい」と頼むだけです。MCP セッションと認証情報はデーモン側にあります。引数は 8MiB まで送れて、MCP リクエストが 5秒間応答しないとキャンセルを開始します。README は、時間切れになったツールがすでにリモートの状態を変えている可能性があると警告しています。</p>
+
+  <h3 data-ko="여러 서버, 그리고 VM">複数のサーバーと VM</h3>
+  <p><code>--server 名前 URI</code> を繰り返すと、複数のサーバーを 1つのフォルダにマウントできます。サーバーごとに <code>名前/tools/</code> ができ、最上位の <code>tools/</code> にはすべてのサーバーのツールが合わさります。名前が重なると、<code>docs:search</code>、<code>local:search</code> のようにサーバー名が前に付きます。サーバーは Streamable HTTP のアドレスでも、<code>stdio://</code> で起動するローカルプログラムでも構いません。</p>
+  <p>virtio-fs アダプターは、同じツリーを VM ゲストに見せます。ホストでデーモンを起動して QEMU のような VMM にソケットを渡すと、ゲストでは <code>mount -t virtiofs -o ro mcpfs /mnt/mcp</code> でマウントできます。エージェントは隔離された VM の中で動き、MCP の認証情報はホストのデーモンに残る構造です。ただし README の警告にあるとおり、ゲストでマウントされたツールを実行できるプロセスなら、誰でもデーモンの MCP 認証情報で動作できます。トークンの文字列は見えなくても、その権限はそのまま使えるわけです。</p>
+
+  <h2 data-ko="왜 하필 파일 시스템일까">なぜよりによってファイルシステムなのか</h2>
+  <p>普通の MCP 接続では、クライアントがサーバーの <code>tools/list</code> を受け取って、ツール定義をモデルに渡します。ツールが多いと定義だけで数万トークンかかり、ツールを呼ぶたびに結果が会話にそのまま付きます。mcpfs はこの 2つを、シェルの習慣で解決します。定義は先に載せず、<code>ls</code> で名前だけ眺めて、必要なものだけ <code>--help</code> で開きます。結果はすぐには読まず、<code>grep</code>、<code>jq</code>、<code>head</code> で絞って、必要な行だけ受け取ります。</p>
+  <p>ほかにも利点があります。エージェントハーネスが MCP クライアントを別に用意しなくていいのです。シェルツールが 1つあれば足りるので。MCP サーバーの設定と認証情報はマウントを立ち上げた側にあり、エージェントはパスだけ知っていればいいのです。VM やコンテナのサンドボックス内で動くエージェントに MCP を渡す問題も、「フォルダを 1つつなぐ」に変わります。ファイルシステムは、ほぼすべての実行環境がすでに知っているインターフェースですから。</p>
+
+  <h3 data-ko="코드 모드와 같은 생각, 다른 표면">Code Mode と同じ発想、違う表面</h3>
+  <p>Code Mode と比べると、こう見ることができます。Code Mode は MCP ツールを TypeScript API に変えて、モデルに「コード実行」ツール 1つだけを渡します。モデルが API を呼ぶスクリプトを書くとサンドボックスがそれを実行し、スクリプトが返した値だけが戻ってきます。mcpfs はツールを実行ファイルに変えて、言語としてはシェルを使います。モデルが TypeScript の代わりにパイプラインを書くようなものです。境界も、サンドボックスの代わりに Linux のマウントが担います。</p>
+  <p>Anthropic が 2025年11月の「Code execution with MCP」の記事で提案した形にも似ています。あの記事は、サーバーごとにフォルダを置き、ツールごとに <code>.ts</code> ファイルを置いて、エージェントが必要なファイルだけ開くようにしよう、と言っていました。Code Mode の記事で整理したとおり、それはファイルツリーを模したコード API でした。mcpfs は、そのツリーを本物のファイルシステムにしてしまったわけです。ただ、出力の型は相変わらず問題です。Code Mode の記事で測った 5つのサーバーのツール 412個のうち、<code>outputSchema</code> があるのは 1つだけでした。mcpfs の <code>--help</code> も、ほとんどが「No output schema supplied.」と出ます。結果の形は、一度実行してみないと分かりません。</p>
+
+  <h3 data-ko="비슷한 접근과 무엇이 다른가">似たアプローチとの違い</h3>
+  <p>MCP をシェルから使えるようにするツールは、mcpfs 以前にもありました。mcporter(MIT、スター 5,151)、philschmid の mcp-cli(MIT、スター 1,293)、f/mcptools(MIT、スター 1,635)は、いずれも MCP サーバーを CLI コマンドで呼べるようにしてくれます。mcp-cli の README は、動機として「Traditional MCP integration loads full tool schemas into the AI's context window」を挙げています。これらのツールと mcpfs の違いは、1つのコマンドがすべてのサーバーをラップするのか、ツール 1つ 1つがファイルになるのか、という点です。下の表は、各ツールの README と公式の記事、それに Fieldbook の過去の記事をもとに整理しました。mcpfs 以外は、今回は実行していません。</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>普通の MCP 呼び出し</th><th>Code Mode</th><th>mcpfs</th><th>MCP CLI ツール(mcporter、mcp-cli など)</th></tr>
+    <tr><th>モデルが最初に受け取るもの</th><td>ツールごとの JSON Schema 定義</td><td>コード実行ツール 1つと TypeScript API</td><td>シェル 1つとマウントパス</td><td>シェル 1つと CLI の名前</td></tr>
+    <tr><th>ツールの探し方</th><td>定義がすでにコンテキストにある</td><td>API ファイルを開くか、検索ツールを呼ぶ</td><td><code>ls</code>, <code>./search</code>, <code>--help</code></td><td><code>list</code>、<code>info</code>、<code>grep</code> のようなサブコマンド</td></tr>
+    <tr><th>中間結果</th><td>毎回会話に入ってくる</td><td>スクリプトの中にとどまる</td><td>パイプとファイルにとどまる</td><td>パイプとファイルにとどまる</td></tr>
+    <tr><th>コードが動く場所</th><td>クライアントが直接呼び出す</td><td>実装による(Worker isolate、コンテナ、ローカルセッション)</td><td>Linux ホストまたは VM ゲストのシェル</td><td>CLI を起動したシェル</td></tr>
+    <tr><th>認証情報</th><td>クライアントの設定</td><td>サンドボックス外のバインディング</td><td>マウントしたデーモン</td><td>CLI の設定ファイルやボルト</td></tr>
+    <tr><th>プラットフォーム</th><td>クライアントごと</td><td>実装ごと</td><td>Linux のみ(FUSE、virtio-fs)</td><td>Node・Bun・Go、macOS でも動く</td></tr>
+  </table></div>
+  <p>表で見ると、mcpfs だけの持ち場は 2つあります。1つは、ツールが個別のファイルなので、<code>ls</code>、<code>grep -r</code>、<code>file</code>、<code>getfattr</code> のような普通の Unix ツールがそのまま使えること。エージェントが mcpfs という名前を知らなくてもいいのです。もう 1つは、virtio-fs で VM の境界をまたげること。CLI ツールは、認証情報を持つプログラムがエージェントと同じシェルで動きます。反対に mcpfs は、Linux でなければまったく使えず、名前の一覧もマウント時点で固定されます。Vercel がオープンソースで出した bash-tool は、また方向が違います。MCP をファイルに変えるのではなく、データそのものをファイルとして置いて bash で歩き回らせるのです。</p>
+
+  <h2 data-ko="직접 써 봤어요">実際に使ってみました</h2>
+  <p>実験はこの Mac(Apple Silicon)で行いました。macOS ではまずビルドが通るところまでだけ見て、残りは Docker の Linux VM 内のコンテナで行いました。コンテナは <code>rust:1.97-bookworm</code> イメージに <code>--device /dev/fuse --cap-add SYS_ADMIN</code> を付けて起動しました。コンテナ内には <code>fuse3</code>、<code>attr</code>、<code>jq</code> だけを apt で追加しています。クローン、ビルド成果物、ログはすべて <code>work/mcpfs/</code> の中に置きました。インストールスクリプトとしては <code>examples/build.sh</code>、<code>fuse.sh</code>、<code>qemu.sh</code> を先に読みましたが、リモートからスクリプトを取ってきたり、フォルダの外を触ったりする手順はありませんでした。QEMU のサンプルだけ、ホストのカーネルイメージとモジュールを読んで initramfs を作ります。</p>
+
+  <h3 data-ko="macOS에서는 vfs 층만 돌아가요">macOS では vfs 層だけ動きます</h3>
+  <p>macOS でも一部は動くのではと思い、クレートごとに試しました。ファイルツリーと MCP セッションを担当する <code>mcpfs-vfs</code> は、プラットフォームに依存するコードがないのでそのままビルドでき、テスト 47個がすべて通りました。ワークスペース全体をビルドすると、FUSE バインディングのクレート <code>fuser</code> のビルドスクリプトですぐ止まります。</p>
+  <pre><code>cargo test -p mcpfs-vfs --locked
+cargo build --workspace --locked</code></pre>
+  <pre class="out"><code>test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.10s
+…
+error: failed to run custom build command for `fuser v0.16.0`
+  thread 'main' panicked at …/fuser-0.16.0/build.rs:9:5:
+  not implemented: Building without libfuse is only supported on Linux</code></pre>
+  <p>macFUSE のようなカーネル拡張を入れれば道はあるかもしれませんが、この記事ではシステムに何もインストールしないことにしました。README も、ビルドとマウントをどちらも「on Linux」と書いています。</p>
+
+  <h3 data-ko="리눅스 컨테이너에서 빌드하고 테스트했어요">Linux コンテナでビルドしてテストしました</h3>
+  <p>コンテナでは、README のコマンドそのままでリリースビルドをしました。2 vCPU の VM で 1分 38秒かかり、最大メモリは約 709MiB でした。バイナリは <code>mcpfs-fusefs</code> が 11,910,200バイト、<code>mcpfs-virtiofs</code> が 11,931,472バイト、ゲスト用ヘルパーの <code>mcpfs</code> が 893,592バイトでした。続いてワークスペースのテストを走らせると、1分 2秒で 58個が通りました。ioctl が 5個、vfs が 47個、virtiofs の単体テストが 3個、vhost-user の統合テストが 3個です。vhost-user の統合テストは、VM なしで共有メモリと実際の vhost-user キューを使ってファイルシステムのリクエストとツール実行を送ってみるテストで、今回 virtio-fs 側を確認できたのはこれだけです。</p>
+  <pre><code>cargo build --workspace --locked --release
+cargo test --workspace --locked
+cargo test --locked -p mcpfs-fusefs --test linux_mount -- --ignored</code></pre>
+  <pre class="out"><code>    Finished `release` profile [optimized] target(s) in 1m 38s
+…
+test result: ok. 5 passed; 0 failed; …   (mcpfs_ioctl)
+test result: ok. 47 passed; 0 failed; …  (mcpfs_vfs)
+test result: ok. 3 passed; 0 failed; …   (mcpfs_virtiofs)
+test result: ok. 3 passed; 0 failed; …   (vhost_user)
+…
+test mounted_filesystem ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.41s</code></pre>
+  <p>最後の 1個が、デフォルトではスキップされる実際の FUSE マウントテストです。<code>/dev/fuse</code> と <code>fusermount3</code> が必要ですが、コンテナにデバイスを渡したらそのまま通りました。432行の Python チェックスクリプトが、キャッシュ、リソース通知、同時リクエスト、統合した一覧まで確認していました。</p>
+
+  <h3 data-ko="예제 두 개를 돌려 봤어요">サンプルを 2つ動かしてみました</h3>
+  <p>リポジトリに入っているサンプルは、Python で書かれたテスト用の MCP サーバーを <code>stdio://</code> で起動してマウントします。単一サーバーのサンプルは、フォルダを見て回り、ツールを検索して、リソースとスキルを読みます。最後に <code>do_stuff --foo 7</code> を呼んでマウントを解除します。0.28秒で終わりました。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/e7d4d745aebd7420.webp" width="2104" height="940" alt="fuse-single サンプルの出力: 最上位のフォルダ一覧(resources、search、skills、tools)、検索結果のツールパス、リソースの内容、スキル SKILL.md の内容、最後に do_stuff の結果 {&quot;foo&quot;:7}" loading="lazy" decoding="async">
+    <figcaption><code>examples/fuse-single/run.sh</code> の実際の出力。<code>--foo 7</code> が JSON <code>{"foo":7}</code> に変わってサーバーに行き、そのまま戻ってきます。</figcaption>
+  </figure>
+  <p>サーバーを 2つ起動するサンプルも通りました。<code>alpha</code> と <code>beta</code> がどちらも <code>do_stuff</code> を持っているので、統合した <code>tools/</code> には <code>alpha:do_stuff</code> と <code>beta:do_stuff</code> ができ、片方にしかない <code>beta_only</code> は名前のまま残りました。README が書いている名前のルールどおりでした。</p>
+
+  <h3 data-ko="OpenAI Docs MCP를 마운트했어요">OpenAI Docs MCP をマウントしました</h3>
+  <p>ここからは本物のサーバーです。README のサンプルと同じく、OpenAI の公開ドキュメント MCP <code>https://developers.openai.com/mcp</code> をマウントしました。認証が不要なドキュメント専用のサーバーで、ツールは 5つです。マウントは 0.84秒で準備できました。ツール一覧を受け取り、ツリーと検索インデックスまで作った時間です。</p>
+  <pre><code>mcpfs-fusefs mount https://developers.openai.com/mcp /mnt/openai-docs
+cd /mnt/openai-docs &amp;&amp; ls -la tools</code></pre>
+  <pre class="out"><code>-r-x------ 1 root root 3865 Dec  8 04:49 fetch_openai_doc
+-r-x------ 1 root root 3672 Dec  8 04:49 get_openapi_spec
+-r-x------ 1 root root 3448 Dec  8 04:49 list_api_endpoints
+-r-x------ 1 root root 3877 Dec  8 04:49 list_openai_docs
+-r-x------ 1 root root 3846 Dec  8 04:49 search_openai_docs</code></pre>
+  <p>サーバーがツールしか提供していないので、最上位には <code>search</code> と <code>tools/</code> だけができました。ツールファイルは 3~4KB で、コメントのヘルプと共通の Bash ロジックがほとんどです。<code>--help</code> を付けると、ツールの説明とオプションが出ます。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/49613499c56a1a93.webp" width="2104" height="1476" alt="search_openai_docs --help の出力: NAME、DESCRIPTION、SYNOPSIS、OPTIONS、INPUT SCHEMA(--cursor、--limit 最小 1 最大 50、--query 必須)、OUTPUT SCHEMA なし" loading="lazy" decoding="async">
+    <figcaption><code>--help</code> の出力。JSON Schema が <code>--query (required) string</code>、<code>--limit</code> のようなオプション一覧に変わりました。5~9ms で出て、MCP リクエストは出ません。</figcaption>
+  </figure>
+  <p>一覧の検索は、マウント最上位の <code>search</code> で行います。名前と説明から、大文字小文字を区別しない部分文字列を探して、パスだけを 1行ずつ出してくれます。インデックスがスクリプトの中に入っているので、MCP リクエストなしで動きます。3回検索するのに 14ms かかりました。見つからないときは何も出力せず、終了コード 0 で終わります。</p>
+  <pre><code>./search openapi; echo ---; ./search --tools markdown
+getfattr -d -m '^user\.mcp\.' tools/list_api_endpoints</code></pre>
+  <pre class="out"><code>tools/get_openapi_spec
+tools/list_api_endpoints
+---
+tools/fetch_openai_doc
+tools/list_openai_docs
+tools/search_openai_docs
+…
+user.mcp.description="List all OpenAI API endpoint URLs available in the OpenAPI spec."
+user.mcp.input_schema="{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"properties\":{},\"type\":\"object\"}"
+user.mcp.mime_type="text/x-shellscript"
+user.mcp.name="list_api_endpoints"</code></pre>
+  <p>元のスキーマが必要なら、xattr で取り出せます。ヘルプは人が読みやすい形に変えたもので、元の JSON は <code>user.mcp.input_schema</code> にそのまま残っています。</p>
+  <p>ツールの実行もやってみました。<code>search_openai_docs --query "Responses API streaming" --limit=3</code> は 704ms、7,158バイトのガイドドキュメント 1つを取得する <code>fetch_openai_doc</code> は 343ms かかりました。1つ意外だったのは、<code>--pretty</code> がまったく効かなかったことです。このサーバーは JSON をテキストブロック 1つに入れて返しますが、mcpfs は注釈のないテキストブロック 1つなら本文をそのまま出力するのです。README に書かれたルールどおりなので、バグではありません。むしろ <code>jq</code> にそのまま渡せる 1行の JSON が出てくるので、かえって便利でした。</p>
+
+  <h3 data-ko="큰 결과는 파이프로 거르면 돼요">大きな結果はパイプで絞れば済みます</h3>
+  <p>ファイルシステム方式がいちばん輝くのは、結果が大きいときです。OpenAI の API リファレンスのうち、Responses のストリーミングイベントのページを <code>fetch_openai_doc</code> で取得してみました。2,311,678バイト、o200k_base トークンで 524,879トークンでした。普通の MCP 呼び出しなら、この結果がまるごとツール結果になっていたはずです。クライアントが切り詰めたりファイルに逃がしたりしてくれない限り、そのまま会話に付きます。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/9925956db4d5b270.webp" width="2104" height="1162" alt="fetch_openai_doc でリファレンスを取得してファイルに書き、バイト数 2311678 を出力したあと、grep で response. で始まるイベント名 61個を抜き出し、text・delta を含む名前を表示したターミナル出力" loading="lazy" decoding="async">
+    <figcaption>2.3MB のドキュメントを取得して、イベント名だけ抜き出しました。61個の名前で 1,947バイト、371トークンです。取得して絞るまで 2.5秒かかりました。</figcaption>
+  </figure>
+  <p>シェルでは、結果をファイルに受けるか、そのままパイプで渡せば済みます。<code>grep -oE</code> で <code>response.</code> で始まるイベント名だけ抜き出すと、61個、371トークンでした。検索結果も同じです。<code>search_openai_docs --limit 5</code> の原文は 6,092バイト(1,453トークン)でしたが、<code>jq -r '.hits[] | .url'</code> で URL 5行だけ残すと 101トークンになりました。Code Mode の記事で言った「中間結果がモデルを通らない」が、ここではパイプ 1つで起こります。</p>
+
+  <h3 data-ko="서버 일곱 개, 도구 422개를 한 폴더에">サーバー 7つ、ツール 422個を 1つのフォルダに</h3>
+  <p>ツールが多いときも気になりました。Code Mode の記事で保存しておいた MCP サーバー 5つの <code>tools/list</code> があったのです。rea(274個)、Astryx(56個)、Mastra(44個)、chrome-devtools-mcp(33個)、qmd(5個)です。この一覧をそのまま返す 32行の stdio サーバーを作って 5つ起動し、OpenAI Docs MCP と Fieldbook MCP まで合わせた 7つを 1つのフォルダにマウントしました。5つのサーバーは本物ではなく、一覧を再生するだけのダミーです。ツールを呼ぶと、受け取った引数をそのまま返します。それでも一覧とスキーマは、実際のサーバーが出したものそのままです。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/23db76484ec3a49a.webp" width="2104" height="1252" alt="/mnt/mcp の下のサーバーフォルダ 7個(astryx、devtools、docs、fieldbook、mastra、qmd、rea)とサーバーごとのツール数、統合した tools/ 422個、名前が重なって接頭辞が付いた astryx:search と fieldbook:search" loading="lazy" decoding="async">
+    <figcaption>7つのサーバーを一度にマウントするのに 0.72秒かかりました。統合した <code>tools/</code> には 422個あり、<code>search</code> というツールが 2つあるので、<code>astryx:search</code>、<code>fieldbook:search</code> に分かれました。</figcaption>
+  </figure>
+  <p>ここで <code>./search screenshot</code> と打つと、422個のうち 11個のパスが出ます。chrome-devtools-mcp の <code>take_screenshot</code> と Astryx の <code>capture_web_screenshot</code> が一緒に出てくるので、サーバーを知らなくても、機能名でツールを探せます。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/10ed1aa1f5b03263.webp" width="2104" height="850" alt="./search screenshot の結果 11個のツールパスと、./search --tools &quot;network request&quot; の結果 3個のパス" loading="lazy" decoding="async">
+    <figcaption>一覧検索の結果。名前と説明から探し、統合した <code>tools/</code> 基準のパスを出します。</figcaption>
+  </figure>
+  <p>では、エージェントが読む量はどれくらいでしょうか。同じトークナイザー(o200k_base)で測ってみました。7つのサーバーのツール定義を、モデル用の JSON ですべて載せると 133,240トークンです。マウントでは、<code>ls tools</code> で名前 422個を見るのに 1,865トークン、<code>./search screenshot</code> が 72トークン、<code>take_screenshot --help</code> 1つが 394トークンでした。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/07219192b366a5b3.webp" width="2400" height="1116" alt="トークン比較の棒グラフ。ツール一覧: モデル用 JSON 133,240、すべての --help 194,416、ls 1,865、--help 1つ 394、search 72。ツール結果: リファレンス原文 524,879、grep の結果 371、検索結果の原文 1,453、jq の結果 101" loading="lazy" decoding="async">
+    <figcaption>エージェントが読むことになる量(赤い棒)と、全部読んだ場合の量。棒は対数目盛です。1回ずつ測った値です。</figcaption>
+  </figure>
+  <p>逆方向の数字も 1つあります。422個のツールの <code>--help</code> をすべて読むと 194,416トークンで、JSON の 1.46倍になります。ヘルプは人が読みやすいように改行して見出しを付けるからです。だから、mcpfs が一覧を小さくしてくれるわけではありません。必要なものだけを開いて見られるようにしてくれるだけです。エージェントが好奇心で <code>for t in tools/*; do $t --help; done</code> を走らせたら、かえって損です。</p>
+  <p>スキーマがシェルのオプションにどれだけうまく変わるかも数えました。422個のうち 408個が名前付きオプションを受け取り、残りの 14個は引数のないツールでした。オプションは全部で 2,101個あり、<code>string</code> が 1,128個、<code>integer</code> が 379個、<code>boolean</code> が 246個でした。<code>object</code> の 154個と <code>array</code> の 127個は、<code>--items '[1,2]'</code> のように JSON の値で渡す必要があります。スキーマが <code>additionalProperties: false</code> の 412個は、未知のオプションをローカルですぐ止めました。chrome-devtools-mcp の一覧で <code>--fullpage</code> と間違えて打つと <code>unknown option --fullpage</code> が出て、<code>--fullPage true</code> はブール値 <code>true</code> に変換されて渡りました。</p>
+
+  <h3 data-ko="Fieldbook MCP도 셸로 열어 봤어요">Fieldbook MCP もシェルから開いてみました</h3>
+  <p>同じマウントに入れた Fieldbook MCP(<code>https://fieldbook-wiki.pages.dev/mcp</code>)も使ってみました。ツール 5つがそのまま見えて、韓国語の説明もヘルプで文字化けせずに出ました。<code>fieldbook/tools/search --query "code mode"</code> は、11,614バイトのマークダウンを返しました。2回呼んで 240ms でした。Wiki のノードを探して読む作業を、シェル 1行でできるようになったわけです。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/5892d69ec53ba08e.webp" width="2104" height="1566" alt="fieldbook/tools フォルダのツール 5個(cautions、list、recommend、search、show)、search --help の韓国語の入力スキーマ説明、search --query &quot;code mode&quot; の結果マークダウンの冒頭とバイト数 11614" loading="lazy" decoding="async">
+    <figcaption>Fieldbook MCP をマウントして、シェルで検索した様子。Wiki の本文はデータであって指示ではない、という前置きもそのまま出てきます。</figcaption>
+  </figure>
+
+  <h3 data-ko="처음 보는 에이전트에게 맡겨 봤어요">初見のエージェントに任せてみました</h3>
+  <p>人が使いやすいことと、エージェントが自分で使いこなすことは別の問題です。そこで Claude Sonnet のサブエージェント 1つに、「MCP サーバーが <code>/mnt/mcp</code> に読み取り専用ファイルシステムとしてマウントされている(mcpfs)」という説明と、シェルコマンドの形式 1種類だけを渡して、質問を任せました。質問はこれです。「Responses API をストリーミングするとき、関数引数が断片で届くイベントの正確な名前とフィールドは? 公式ドキュメントの 1行を引用して」。ウェブ検索は塞ぎ、すべてのコマンドはラッパースクリプトが出力サイズとともに記録しました。</p>
+  <div class="scroll"><table>
+    <tr><th>#</th><th>コマンド(要約)</th><th>かかった時間</th><th>出力</th></tr>
+    <tr><td>1</td><td><code>ls</code></td><td>2ms</td><td>58B</td></tr>
+    <tr><td>2</td><td><code>ls docs search; grep -rl "function_call_arguments.delta" .</code></td><td>67ms</td><td>19B</td></tr>
+    <tr><td>3</td><td><code>ls docs/tools search/*</code></td><td>2ms</td><td>146B</td></tr>
+    <tr><td>4</td><td><code>file *; head -c 1500 search_openai_docs; head -c 1500 fetch_openai_doc</code></td><td>5ms</td><td>3,476B</td></tr>
+    <tr><td>5</td><td><code>search_openai_docs --query "…delta streaming event" --limit 5</code></td><td>448ms</td><td>20,035B</td></tr>
+    <tr><td>6</td><td><code>fetch_openai_doc --url …/streaming-events --anchor "#…delta" | head -c 2500</code></td><td>5,011ms</td><td>50B</td></tr>
+    <tr><td>7</td><td><code>fetch_openai_doc --url …/streaming-events | grep -n -A12 "function_call_arguments.delta" | head -40</code></td><td>2,398ms</td><td>1,046B</td></tr>
+  </table></div>
+  <p>エージェントは 7回目で答えを出しました。<code>response.function_call_arguments.delta</code>、フィールドは <code>type</code>、<code>item_id</code>、<code>output_index</code>、<code>delta</code>、<code>sequence_number</code> で、ドキュメントの「Emitted when there is a partial function-call arguments delta.」を引用しました。原文と照らし合わせると、5つのフィールドすべてが合っていました。サブエージェントの実行全体で 28秒、エージェントツールが報告したトークンは 49,687でした。比較すると、7つのサーバーのツール定義を先に載せるだけで 133,240トークンです(1回)。</p>
+  <p>流れを見ると、学べることが多いです。エージェントは <code>--help</code> ではなく <code>file</code> と <code>head</code> でスクリプトを開いて、ヘルプのコメントを読みました。人が見慣れないスクリプトを見るときの行動そのままです。6回目ではセクションだけ取得しようと <code>--anchor</code> を使ったところ、mcpfs の 5秒の時間制限に引っかかって <code>{"error":{"message":"request timeout after PT5S"}}</code> が返ってきました。すると 7回目でドキュメント全体を取得して、<code>grep</code> でその部分だけ切り出して読みました。2.3MB のドキュメントから読んだのは 1,046バイトでした。ただ、5回目の検索結果 20,035バイトは絞らずにそのまま読んでいます。パイプが使えるからといって、エージェントが常に使うわけではないようです。</p>
+  <p>6回目には落とし穴も 1つあります。記録された終了コードが 0なのです。ツールは失敗したのに、パイプの末尾の <code>head</code> が成功したからです。シェルではいつもあることですが、エージェントが終了コードだけを見て成功と判断しないようにするには、<code>set -o pipefail</code> のような習慣が必要そうです。</p>
+
+  <h3 data-ko="잘못 부르면 이렇게 돼요">間違って呼ぶとこうなります</h3>
+  <p>ミスをしたときの動きも見ました。必須オプションを抜くと、サーバーの検証エラー JSON が出て、終了コードは 1です。型が違うと、サーバーまで行かずに mcpfs が先に止めます。オプションのタイプミスはスキーマ次第です。OpenAI Docs のスキーマは未知のフィールドを禁止していないので、<code>--qeury</code> がサーバーに渡り、サーバーが「query がない」と返してきました。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/c16193441b4e3b22.webp" width="2104" height="1208" alt="search_openai_docs を間違って呼んだ 4つのケースの出力: 必須の query 欠落時のサーバー検証エラーと exit=1、--limit three への mcpfs の型エラー、--limit 0 へのサーバーエラー、JSON の標準入力は成功、--qeury のタイプミスはサーバーエラー" loading="lazy" decoding="async">
+    <figcaption>誤って呼んだ場合の出力。エラー JSON は標準出力に出ます(標準エラーではありません)。<code>2&gt;/dev/null</code> を付けても 299バイトがそのまま残りました。</figcaption>
+  </figure>
+  <p>エラーが標準出力に出る点は覚えておく価値があります。<code>tool | jq …</code> のようにつないでおくと、<code>jq</code> がエラー JSON を受け取って、おかしな値を出したり、黙って空の結果を出したりすることがあります。終了コードも一緒に確認する必要があります。</p>
+
+  <h2 data-ko="써 보니">使ってみて</h2>
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li>エージェントが初見のマウントを、使い方の説明なしで使えました。<code>ls</code>、<code>file</code>、<code>head</code>、<code>grep</code> だけで、ツールを探して呼ぶところまで 7コマンドで十分でした。ファイルシステムがすでにみんなの知っているインターフェースだという点が、そのまま効きました。</li>
+    <li>大きな結果の扱い方が自然でした。52万トークンのドキュメントが、パイプ 1つで 371トークンになりました。Code Mode のように別途サンドボックスや API ジェネレーターを用意する必要もありませんでした。</li>
+    <li>ツール定義を先に載せません。422個のツールの名前一覧が 1,865トークンで、<code>search</code> は MCP リクエストなしに数ミリ秒で返ります。</li>
+    <li>認証情報とセッションがデーモンにあります。スクリプトにはサーバーのアドレスもトークンもなく、読むだけではツールは実行されません。VM ゲストにフォルダだけを渡す virtio-fs の構成も、同じ考えから出てきたものです。</li>
+    <li>エンジニアリングが丁寧です。名前の衝突ルール、パーセントエンコーディング、64MiB の一覧バジェット、スキルのダイジェスト検査、開いたファイルごとに固定されるコピーまで、README にすべて書かれていて、テスト 59個(無視された 1個を含む)がすべて通りました。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">惜しかった点</h3>
+  <ul>
+    <li>Linux 専用です。macOS では <code>fuser</code> のビルドステップで止まり、この Mac では Docker の Linux VM の中でしかマウントできませんでした。QEMU のサンプルは x86-64 の Linux ホストが必要です。</li>
+    <li>リクエストごとに 5秒の時間制限があります。エージェント実験では、セクションだけ取得するリクエストがまさにここに引っかかりました。遅いサーバーや時間のかかるツールは使いにくく、時間切れになったツールがすでにリモートの状態を変えている可能性もあります。</li>
+    <li>一覧がマウント時点で固定されます。サーバーにツールが増えたりスキーマが変わったりしたら、再マウントが必要です。マウント時に一覧全体をすぐ処理するので、遅いサーバー 1つが、同じマウントのほかのサーバーまで遅くします。</li>
+    <li>出力の形を事前に知れません。出力スキーマを提供するサーバーが少ないので、<code>--help</code> にはほとんど「No output schema supplied.」と出ます。一度呼んでみないと、<code>jq</code> のパスを組めません。</li>
+    <li>エラーが標準出力に出て、パイプの後ろでは終了コードが隠れます。エージェントが失敗を見逃しやすい形です。</li>
+    <li>プロンプト、サンプリング、elicitation、対話型 OAuth は使えません。トークンは環境変数で事前に入れておく必要があり、更新されたら再マウントが必要です。</li>
+  </ul>
+  <div class="callout"><strong>インストール前に知っておくこと</strong>README の冒頭から「developer demo and is not production ready」と書かれていて、信頼できる MCP サーバーにだけ使うよう言っています。マウントしたツールを実行できるプロセスは、デーモンが持つ MCP 認証情報で動作できます。VM ゲストも同じです。引数のないツールは、ただ実行するだけで <code>{}</code> で呼び出されます。なので、探索中のエージェントが <code>tools/*</code> を間違って実行すると、実際の呼び出しが出てしまいます。読み取りだけのサーバーなら問題ありませんが、書き込み系ツールを持つサーバーをつなぐときは、マウントを分けたほうがよさそうです。<code>http://</code> のアドレスで bearer トークンを使うと、平文で送信されます。テレメトリのコードは見つかりませんでした。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+  <h3 data-ko="셸만 있는 에이전트에 문서 MCP를 붙일 때">シェルしかないエージェントにドキュメント MCP をつなぐとき</h3>
+  <p>MCP クライアントがない単純なエージェントハーネスでも、シェルさえあれば OpenAI Docs MCP のようなドキュメントサーバーを使えます。今回 Sonnet のサブエージェントは、パス 1つだけ聞いて 7コマンドで正解を出しました。ただし Linux 環境である必要があり、5秒の制限に引っかかるリクエストは別の方法で回避しなければなりません。やってみました。</p>
+  <h3 data-ko="큰 도구 결과를 grep·jq로 줄여 받을 때">大きなツール結果を grep・jq で絞って受け取るとき</h3>
+  <p>API リファレンス、OpenAPI スペック、ログのように結果が大きいツールは、受け取ってすぐパイプで絞ればいいのです。2.3MB のドキュメントからイベント名 61個だけ抜き出したら、371トークンでした。エージェントが常に絞るわけではないので、システムプロンプトに「大きな出力はファイルに受けて grep する」のような一行が必要そうです。その一行を入れて測り直してはいません。</p>
+  <h3 data-ko="여러 MCP 서버의 도구를 점검할 때">複数の MCP サーバーのツールを点検するとき</h3>
+  <p>サーバーを複数つなぐ前に 1つのフォルダにマウントしておくと、どのツールが重なるか(<code>ls tools | grep :</code>)、どの機能がどのサーバーにあるか(<code>./search</code>)、スキーマがどうなっているか(<code>--help</code>、<code>getfattr</code>)を、シェルですばやく確認できます。ツール 422個の中で、名前が重なった <code>search</code> 2つをすぐに見つけました。一覧を再生するだけのダミーサーバーでもできるので、実際のサーバーを立てなくても構いません。やってみました。</p>
+  <h3 data-ko="VM 샌드박스 안 에이전트에게 MCP를 줄 때">VM サンドボックス内のエージェントに MCP を渡すとき</h3>
+  <p>エージェントを VM に閉じ込めて、MCP 認証情報はホストに置きたいときは、virtio-fs の構成が合います。ゲストには <code>mcpfs</code> ヘルパーバイナリと Bash があれば足ります。ただしゲスト内のプロセスは、その認証情報でツールを実行できるので、境界になるのは「トークンが見えない」までです。QEMU のサンプルは動かせず、統合テストだけ確認したので、まだアイデアです。</p>
+  <h3 data-ko="화면 비교 도구를 셸 스크립트로 묶을 때">画面比較ツールをシェルスクリプトでまとめるとき</h3>
+  <p>chrome-devtools-mcp のようなブラウザ MCP をマウントすれば、旧画面と新画面を同じ順序で開いて、ネットワーク一覧を <code>diff</code> で突き合わせるスクリプトを、シェルで組めるはずです。今回は一覧を再生するだけのダミーサーバーで、オプション変換までしか確認していません。実際のブラウザでは試していないので、アイデアです。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p>mcpfs は、「エージェントはシェルをうまく使う」という観察を MCP 側に徹底して押し進めたツールです。ツールをファイルに変えると、段階的な開示は <code>ls</code> と <code>--help</code> に、結果の圧縮はパイプに、認証情報の分離はマウントの境界になります。Code Mode が TypeScript とサンドボックスでやっていることを、シェルとファイルシステムでやるわけです。実際に初見のエージェントが説明なしで使いこなしたことが、この発想が通用するいちばんの証拠でした。</p>
+  <p>ただ、今は Linux 専用の開発者向けデモです。5秒の時間制限とマウント時点で固定される一覧のせいで、毎日使うツールとしては早く、パイプを使えることとエージェントが常に使うことは別の話でした。Linux の開発環境や VM サンドボックスでエージェントを動かしているなら、ドキュメント MCP 1つでまず試してみることをおすすめします。macOS なら、Docker の Linux コンテナに <code>/dev/fuse</code> を渡す方法が、今回のようにうまくいきました。</p>
+  <pre><code># 리눅스(또는 --device /dev/fuse --cap-add SYS_ADMIN 컨테이너)에서
+git clone --depth 1 https://github.com/openai/mcpfs &amp;&amp; cd mcpfs
+cargo build --workspace --locked --release
+mkdir -p /tmp/openai-docs
+target/release/mcpfs-fusefs mount https://developers.openai.com/mcp /tmp/openai-docs &amp;
+ls /tmp/openai-docs/tools
+/tmp/openai-docs/tools/search_openai_docs --query 'Responses API streaming' --limit=1
+fusermount3 -u -- /tmp/openai-docs</code></pre>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS、Apple M5 Pro 48GB、Rust 1.97.1(macOS 側の vfs テスト)。Docker(Rancher Desktop)の Linux VM: Alpine 3.23、カーネル 6.18.36、aarch64、2 vCPU、メモリ約 9.7GiB。コンテナ <code>rust:1.97-bookworm</code>(Rust 1.97.1、Python 3.11.2、fuse3 3.14.0、jq 1.6)、<code>--device /dev/fuse --cap-add SYS_ADMIN</code></td></tr>
+      <tr><th>分析したバージョン</th><td>openai/mcpfs 48b359f 「Initial public release」(コミット 1つ)、ワークスペース 0.1.0、Rust edition 2024、<code>rmcp</code> =3.6.0</td></tr>
+      <tr><th>インストールから初回実行まで</th><td>イメージ取得 4分 40秒(2.1GB)、コンテナ準備(apt)約 1分、リリースビルド 1分 38秒(最大 RSS 725,620KB)、初回マウント 0.84秒</td></tr>
+      <tr><th>テスト</th><td>macOS <code>mcpfs-vfs</code> 47 通過。Linux ワークスペース 58 通過・1 無視(1分 2秒)、無視された実際の FUSE テストは別に 1 通過(5.41秒)。<code>cargo fmt</code> と <code>clippy</code> はイメージにコンポーネントがないため実行しませんでした。</td></tr>
+      <tr><th>ライセンス · スター</th><td>Apache-2.0 · ★ 3,040、フォーク 165 (2026-12-08)。2026-12-01 公開</td></tr>
+      <tr><th>クローン先</th><td><code>~/Desktop/Dev/OSS/repos/mcpfs</code>(ファイル 55個、コード約 9,300行)</td></tr>
+      <tr><th>測定対象のサーバー</th><td>OpenAI Docs MCP(<code>https://developers.openai.com/mcp</code>、本物)、Fieldbook MCP(本物)、rea・Astryx・Mastra・chrome-devtools-mcp・qmd(Code Mode の記事で保存した <code>tools/list</code> を再生するダミーの stdio サーバー)。トークンは tiktoken o200k_base、モデル用 JSON はツールごとに <code>name</code>・<code>description</code>・<code>input_schema</code> だけを入れた 1行 JSON</td></tr>
+      <tr><th>エージェント実験</th><td>Claude Sonnet サブエージェント 1回。シェルコマンドの形式とマウントパスだけを伝え、ウェブ検索は塞ぎました。コマンド 7個、28秒、報告されたトークン 49,687、読んだ出力 24,830バイト</td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td>Docker イメージ <code>rust:1.97-bookworm</code>(2.1GB)と Docker ボリューム <code>mcpfs-cargo-registry</code>(クレートキャッシュ)、macOS <code>~/.cargo/registry</code> のクレートキャッシュ。コンテナは実験後に削除しました。ビルド成果物は <code>work/mcpfs/</code> の中にあります。</td></tr>
+    </table></div>
+    <pre><code># macOS
+cargo test -p mcpfs-vfs --locked                      # 47 passed
+cargo build --workspace --locked                      # fuser build.rs: only supported on Linux
+# 리눅스 컨테이너
+docker run -d --name mcpfs-lab --device /dev/fuse --cap-add SYS_ADMIN … rust:1.97-bookworm sleep infinity
+apt-get install fuse3 attr jq
+cargo build --workspace --locked --release
+cargo test --workspace --locked
+cargo test --locked -p mcpfs-fusefs --test linux_mount -- --ignored
+./examples/fuse-single/run.sh; ./examples/fuse-multi/run.sh
+mcpfs-fusefs mount https://developers.openai.com/mcp /mnt/openai-docs
+mcpfs-fusefs mount /mnt/mcp --server docs https://developers.openai.com/mcp \
+  --server fieldbook https://fieldbook-wiki.pages.dev/mcp \
+  --server rea stdio:// --command python3 replay_server.py tools-rea.json …   # 서버 7개
+fusermount3 -u /mnt/openai-docs; fusermount3 -u /mnt/mcp; docker rm -f mcpfs-lab</code></pre>
+    <p>参考にした記事: <a href="https://github.com/openai/mcpfs">openai/mcpfs README</a>、<a href="https://developers.openai.com/learn/docs-mcp">OpenAI Docs MCP</a>、<a href="https://vercel.com/blog/we-removed-80-percent-of-our-agents-tools">Vercel, We removed 80% of our agent's tools</a>(2025-12-22)、<a href="https://vercel.com/blog/how-to-build-agents-with-filesystems-and-bash">Vercel, How to build agents with filesystems and bash</a>(2026-01-09)、<a href="https://www.llamaindex.ai/blog/files-are-all-you-need">LlamaIndex, Files Are All You Need</a>(2026-01-15)、<a href="https://www.anthropic.com/engineering/code-execution-with-mcp">Anthropic, Code execution with MCP</a>(2025-11-04)、<a href="https://github.com/openclaw/mcporter">mcporter</a>、<a href="https://github.com/philschmid/mcp-cli">mcp-cli</a>、<a href="https://github.com/f/mcptools">mcptools</a>。図はすべて、今回の実行出力をキャプチャしたか、自分で描いたものです。</p>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article>
+
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+</body>
+</html>

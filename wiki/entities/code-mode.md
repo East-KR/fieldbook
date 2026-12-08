@@ -10,7 +10,7 @@ metadata:
   tags: [AI, MCP, 코드 모드, 토큰, Claude Code]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-02-code-mode, 2026-12-04-playwright-cli, 2026-12-04-dev-browser]
+  sources: [2026-12-02-code-mode, 2026-12-04-playwright-cli, 2026-12-04-dev-browser, 2026-12-08-mcpfs]
 ---
 
 ## Current picture
@@ -22,6 +22,7 @@ metadata:
 - 직접 해 본 것 2: chrome-devtools-mcp 모양을 흉내 낸 가짜 DevTools MCP 서버(요청 120개 중 실패 7개, 콘솔 61개)로 "실패한 요청 정리"를 두 방식으로 했다. MCP 호출은 둘 다 18번. 마지막 답을 쓸 때 컨텍스트는 직접 호출 12,800토큰(도구 결과 11,948), 코드 모드 1,845토큰(코드 616 + 결과 443). 모델은 부르지 않았고 호출과 스크립트는 글쓴이가 모델 역할로 만들었다. [source: 2026-12-02-code-mode | as-of: 2026-12-02]
 - 도구 정의 고정 비용은 코드 모드가 더 컸다: 도구 4개 서버에서 직접 458토큰, 코드 도구 1개(설명에 TS 포함) 732토큰. 단건 조회에서는 모델 호출 수가 같았다(2번). [source: 2026-12-02-code-mode | as-of: 2026-12-02]
 - Node `vm`은 샌드박스가 아니다: 전역은 `console`·`codemode`뿐이었지만 함수 바인딩의 `constructor.constructor`로 호스트 `process`에 닿았다. Node 문서도 "not a security mechanism"이라고 한다. [source: 2026-12-02-code-mode | as-of: 2026-12-02]
+- 셸을 언어로 쓰는 이웃: [[mcpfs]]는 도구를 TypeScript API 대신 `--help`가 붙은 실행 파일로 마운트하고, 모델은 코드 대신 `ls`·`grep`·`jq` 파이프를 쓴다. 중간 결과를 모델 밖에 두는 점은 같다(524,879토큰 참조 문서 → `grep` 371토큰, 1회). Anthropic "Code execution with MCP"의 서버별 폴더·도구별 파일 구상을 실제 파일 시스템으로 만든 모양이다. 격리는 샌드박스가 아니라 마운트를 어디에 두느냐(FUSE·VM 게스트 virtio-fs)에 달렸다. [source: 2026-12-08-mcpfs | as-of: 2026-12-08]
 - 가장 중요한 주의점: 코드가 도는 곳이 구현마다 다르다. Cloudflare는 네트워크 없는 Worker isolate, PTC는 Anthropic 컨테이너, Codex는 V8 isolate, Claude Code는 내 터미널 세션에서 내장 도구와 MCP에 그대로 닿고 auto 모드 분류기는 코드 한 덩어리를 실행 전에 한 번만 본다. [source: 2026-12-02-code-mode | as-of: 2026-12-02]
 - 주의점 순위(정리 담당이 2026-12-02에 매김): 코드 모드는 위험을 도구 호출 하나하나에서 스크립트 한 덩어리로 옮긴다. 직접 만든 Node `vm` 실행기는 격리가 아니고([[cautions-medium]] 54번, 관찰), Claude Code Code Mode는 분류기가 코드를 한 번만 보고 샌드박스는 셸에만 적용되며(55번, 문서), 실패한 스크립트 앞의 호출은 남고(244번, 관찰), PTC 컨테이너는 30일 보관·ZDR 아님이다(252번, 문서). [source: 2026-12-02-code-mode | as-of: 2026-12-02]
 
@@ -102,6 +103,7 @@ metadata:
 - [[codex]] — `code_mode`를 개발 중인 호스트 에이전트.
 - [[chrome-devtools-mcp]] — 데모 서버가 출력 모양을 흉내 낸 서버.
 - [[rea]], [[mastra]], [[astryx]], [[qmd]] — 도구 정의 크기를 잰 서버.
+- [[mcpfs]] — 도구를 코드 API 대신 실행 파일로 마운트해 셸 파이프라인으로 부르는 방식(리눅스 전용 데모), 도구 422개 마운트의 토큰 실측과 Sonnet 에이전트 실험.
 - [[context-compression]] — 도구 결과를 줄이는 다른 방식(압축).
 - [[prompt-injection]] — 도구 결과 속 지시가 모델에 닿는 통로.
 - [[agent-skills]] — Anthropic 글의 "잘 된 코드를 스킬로 저장" 아이디어.

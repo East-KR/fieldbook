@@ -86,6 +86,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-07-transitions-dev]] — Transitions.dev 5대 서피스·0-의존 CLI/스캐너/MCP/Refine/UI-Generation 실측·보안 감사·6종 비교(19분).
 - [[2026-12-08-oss-tier-list]] — Fieldbook 전수 116편·11대 티어 카테고리(101종) S·A·B·C 순위 및 미소개 강자 42종 종합 비교 1/2(분류 맵·기준표·카테고리 1~6, 28분).
 - [[2026-12-08-oss-tier-list-2]] — Fieldbook 전수 116편·11대 티어 카테고리(101종) S·A·B·C 순위 및 미소개 강자 42종 종합 비교 2/2(카테고리 7~11·6대 보안 함정·TOP 12 로드맵).
+- [[2026-12-08-mcpfs]] — openai/mcpfs 0.1.0 MCP를 파일 시스템으로·Docker 리눅스 실측·도구 422개 토큰·에이전트 실험·코드 모드 비교(27분).
 
 ### relations
 
@@ -163,6 +164,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-04-pageindex.md` — 제작 조직, vectorless-search 구현, LiteLLM 의존, Ollama 연동, qmd·hybrid-search 대안, MCP 노출(Cloud 전용) 7줄.
 - `relations/2026-12-04-pdf-parsers.md` — 세 파서의 대안 관계, opendataloader-pdf 하이브리드의 docling 의존, qmd·hybrid-search 보완, MCP·스킬 연동(미실행), prompt-injection·korean-search 관계 12줄.
 - `relations/2026-12-04-vectorless-search.md` — hybrid-search 대안·보완, korean-search 보완, 구현 사례(claude-code, codex, engram, deja-vu, qmd, pageindex, graphify, understand-anything), embeddings 의존 12줄.
+- `relations/2026-12-08-mcpfs.md` — 제작·구현·전송(FUSE, virtio-fs)·코드 모드·MCP CLI 대안 11줄.
 
 ### metrics
 
@@ -240,6 +242,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-04-pageindex.md` — 설치, 색인 LLM 호출·토큰·시간·쪽당 비용, 트리 노드 수, 질의 LLM 호출·토큰·시간, 정답 쪽 포함, 답 맞음, 기준선 입력 토큰과 9.3배, 임베딩 색인 시간, cite 태그, 저장소 크기, 별 17줄.
 - `metrics/2026-12-04-pdf-parsers.md` — 채점표 총점과 항목별 점수(제목·읽기 순서·표·코드·숨은 글·스캔본), 한 장·여섯 장 변환 시간, 설치 크기, 모델 내려받기, docling 첫 변환·`--enrich-code`, 스캔본 글자 일치율, 한국어 줄바꿈 공백, base64 이미지, README 자체 벤치마크(문서 기준) 27줄.
 - `metrics/2026-12-04-vectorless-search.md` — 코퍼스 크기, 방식별 상위 3개·1개 적중(rg, FTS5 trigram·unicode61, bge-m3, RRF), 질문 유형별 적중, 색인 시간·크기, 질의 평균 시간, 에이전트 검색의 정답·턴·시간·토큰·비용 22줄.
+- `metrics/2026-12-08-mcpfs.md` — 빌드·테스트·마운트·호출 시간·토큰·옵션 변환·에이전트 실험 15줄.
 
 ### open_questions
 
@@ -317,3 +320,4 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-04-pageindex.md` — 수백 쪽 문서에서의 비교, 큰 채팅 모델의 효과, 요약과 PyPDF2 추출본의 차이, LiteLLM 모델 표 요청, Cloud 모드, `claude-code/` 모델 경로와 `as_claude_mcp()`, 여러 문서 고르기, 한국어 PDF 8줄.
 - `open_questions/2026-12-04-pdf-parsers.md` — 실제 한국어 문서(HWP 내보내기)에서의 순위, 한국어 스캔본에 맞는 OCR 엔진, 하이브리드가 음수 부호를 지운 원인, 줄바꿈 공백 옵션, 구조 태그 PDF, 세 도구의 MCP 서버·스킬, OCR 플러그인·Azure, Docling VLM 파이프라인, 큰 문서의 쪽당 속도 9줄.
 - `open_questions/2026-12-04-vectorless-search.md` — 에이전트 검색을 12문항 전체·큰 코퍼스에서, trigram이 낮았던 원인, PageIndex 실행(뒤에 [[pageindex]] 노드가 답함), Graphify 질의, 다른 임베딩 모델과 재정렬, 전용 Ollama의 색인 시간, 2차 자료로만 본 글 원문, 반복 편차 8줄.
+- `open_questions/2026-12-08-mcpfs.md` — QEMU virtio-fs·macFUSE·기준선 에이전트·5초 초과 원인 7줄.

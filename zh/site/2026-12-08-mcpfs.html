@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-mcpfs">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-08-mcpfs">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-mcpfs">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-08-mcpfs">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-mcpfs">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-mcpfs">
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>mcpfs：用 ls 和 cat 使用 MCP 服务器</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-08-mcpfs.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-08-mcpfs.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-08-mcpfs.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-08-mcpfs.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">MCP</span><span class="tag">Code Mode</span><span class="tag">token</span><span class="tag">Rust</span></div>
+  <h1>mcpfs：用 ls 和 cat 使用 MCP 服务器</h1>
+  <p class="sub">OpenAI 开源的 mcpfs 把 MCP 服务器挂载成 Linux 上的只读文件系统。工具变成在 shell 里执行的脚本，资源和技能则变成用 cat 打开的文件。</p>
+  <div class="byline">
+    <a href="https://github.com/openai/mcpfs">github.com/openai/mcpfs</a>
+    <span>阅读约 27 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-08-mcpfs"></span>
+    <span>48b359f (v0.1.0)</span>
+    <a class="llm" href="/wiki/sources/2026-12-08-mcpfs.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/mcpfs.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>7 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>27 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">mcpfs 把 MCP 服务器挂载成 Linux 上的只读文件夹。工具变成带 <code>--help</code> 的可执行文件，智能体只用 <code>ls</code>、<code>grep</code> 和管道就能用 MCP。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">用 Linux 的话值得一试</span><p>一个没见过它的智能体，没人教也会用，把大结果用管道过滤掉的效果尤其明显。不过它是只支持 Linux 的开发者演示，每个请求有 5 秒限制，所以现阶段更适合在 shell 智能体或虚拟机沙箱里试一试，还谈不上日常使用。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">智能体是这样用 MCP 的</p>
+<ol class="fs-flow"><li><b>挂载</b><span>拉一次服务器清单，建出 <code>tools/</code>、<code>resources/</code>、<code>skills/</code> 目录树</span></li><li><b>查找</b><span>用 <code>ls tools</code> 看名字，用 <code>./search</code> 连描述一起搜</span></li><li><b>展开</b><span>只对需要的工具用 <code>--help</code> 读选项和 schema</span></li><li><b>执行并过滤</b><span>结果走标准输出，用 <code>grep</code>、<code>jq</code> 缩减后再读</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">为什么看它</p>
+<p>Code Mode 那篇文章的结论是“减少的是中间结果”。模型逐个调用工具时，每次的结果都会堆进对话；让它写代码的话，中间结果就留在执行环境里。可智能体本来就有一个执行环境，那就是 shell。</p>
+<p>Vercel 写过，他们把 SQL 智能体的十七个左右专用工具换成一个 bash，token 少了 37%。12 月 1 日 OpenAI 发布的 mcpfs 又往前走了一步：直接把 MCP 服务器挂载成文件系统。公开一周就拿到了 3,040 个 star。</p>
+<p>能让你在 shell 里用 MCP 的工具以前就有。mcporter、mcp-cli、mcptools 的做法是一条命令包住所有服务器。mcpfs 则是每个工具就是一个文件，所以 <code>ls</code>、<code>grep -r</code>、<code>file</code> 这些普通的 Unix 工具直接就能用。代价是只能在 Linux 上跑，而且名称列表在挂载时就固定了。</p>
+<div class="fs-compare"><div><b class="fs-name">Code Mode</b><ul><li>把工具变成 TypeScript API</li><li>模型用一个代码执行工具来写脚本</li><li>中间结果留在沙箱里</li></ul></div><div><b class="fs-name">mcpfs</b><ul><li>把工具变成可执行文件</li><li>模型使用 shell 命令和管道</li><li>中间结果留在管道和文件里</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">MCP 服务器变成文件夹</p>
+<p>这是一个由五个 Rust crate 组成的小项目。<code>mcpfs-vfs</code> 负责打开 MCP 会话并把清单变成文件树，再由 Linux FUSE 或面向虚拟机的 virtio-fs 适配器把这棵树呈现出来。资源在用 <code>cat</code> 打开时才去读取，技能则作为没有执行权限的数据文件放着。</p>
+<p>执行工具时，脚本会把选项转成 JSON，通过 ioctl 交给守护进程。所以脚本里既没有服务器地址，也没有 token。会话和凭据都由挂载的守护进程保管。</p>
+<p>重复写 <code>--server 名称 URI</code>，就能把多个服务器挂到同一个文件夹里；通过 virtio-fs，还能把同一棵树提供给虚拟机客户机。提示词、采样和交互式 OAuth 没有对应的文件，所以用不了。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2400/1274"><figcaption>mcpfs 的结构。我对照 README 和代码画的。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">工具是带 --help 的脚本</p>
+<p>我这台是 macOS，构建卡在了 <code>fuser</code> 这一步。所以我把 <code>/dev/fuse</code> 传给 Docker 里的 Linux 虚拟机容器来跑。58 个测试和真实的 FUSE 挂载测试全部通过。</p>
+<p>挂载 OpenAI 的公开文档 MCP 后，只用 0.84 秒就生成了五个工具文件。<code>--help</code> 会把 JSON Schema 展示成 <code>--query (required) string</code> 这样的选项列表，不发 MCP 请求，5~9ms 就能出来。</p>
+<p>我也用同样的方式接上了 Fieldbook MCP，在 shell 里搜了一下 wiki。韩语帮助没有乱码，搜索结果的 Markdown 原样从标准输出打了出来。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2104/1476"><figcaption>某个工具的 <code>--help</code>。原始 schema 也放在 xattr <code>user.mcp.input_schema</code> 里。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">大结果用管道过滤就行</p>
+<p>我取了 Responses 流式事件的参考文档，大小是 2,311,678 字节、524,879 token。如果是普通的 MCP 调用，这个结果会原封不动成为工具结果。</p>
+<p>在 shell 里用 <code>grep</code> 只抽出事件名就完事了：61 个名字只有 371 token。搜索结果也一样，用 <code>jq</code> 只留下 URL，1,453 token 变成了 101 token。</p>
+<p>不用像 Code Mode 那样另外准备沙箱或 API 生成器，这点我很喜欢。把结果存成文件，还能对同一份结果换着花样多过滤几遍。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:2104/1162"><figcaption>从 2.3MB 的文档里只抽出事件名的真实输出。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">七个服务器、422 个工具，放进一个文件夹</p>
+<p>我拿 Code Mode 那篇里保存下来的五个服务器的工具清单做了个回放用的假服务器，再加上 OpenAI Docs 和 Fieldbook MCP，一共挂载了七个。花了 0.72 秒，重名的两个 <code>search</code> 被分成了 <code>astryx:search</code> 和 <code>fieldbook:search</code>。</p>
+<p>把工具定义全部加载进来是 133,240 token，而 <code>ls tools</code> 是 1,865 token，单个 <code>--help</code> 是 394 token。反过来，把 422 个 <code>--help</code> 全读一遍，是 JSON 的 1.46 倍。它并不是把清单变短，而是让你只展开需要的那部分。</p>
+<div class="fs-shots"><figure data-fb-shot="5" style="--ar:2104/1252"><figcaption>七个服务器挂载在同一个文件夹里的样子。</figcaption></figure><figure data-fb-shot="7" style="--ar:2400/1116"><figcaption>智能体实际读取的量（红色柱）与全部读完时的量对比。对数刻度，每项都是测 1 次的值。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">交给一个没见过它的智能体</p>
+<p>我只告诉 Claude Sonnet 子智能体挂载路径，问它流式函数参数事件的名称和字段。它用了七条命令、28 秒，答对了五个字段。智能体工具报告的 token 是 49,687（1 次）。</p>
+<p>智能体没用 <code>--help</code>，而是用 <code>head</code> 读脚本里的注释；想只取某个章节的请求撞上了 5 秒限制。于是它改成取回整篇文档，再用 <code>grep</code> 只读了 1,046 字节。不过 20KB 的搜索结果它没有过滤。</p>
+<ol class="fs-flow"><li><b>ls</b><span>查看服务器文件夹</span></li><li><b>head 脚本</b><span>读取帮助注释</span></li><li><b>搜索工具</b><span>原样读取 20,035B 的结果</span></li><li><b>--anchor</b><span>撞上 5 秒限制</span></li><li><b>整篇 + grep</b><span>从 2.3MB 里只读了 1,046B</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">用下来遇到的问题</p>
+<p>错误 JSON 走标准输出，接在管道后面时退出码会被掩盖。智能体实验里的超时，在记录上退出码也是 0。清单在挂载时固定，新工具要重新挂载才能看到。</p>
+<p>拼错的选项要看 schema。如果 schema 禁止未知字段，mcpfs 会直接用 <code>unknown option</code> 拦下；否则请求会一路发到服务器再被拒绝。422 个工具里有 412 个是这种在本地就拦下的 schema。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="9" style="--ar:2104/1208"><figcaption>调用错误时的输出。类型错误由 mcpfs 拦下，缺少必填值则由服务器拦下。</figcaption></figure></div>
+<ul class="fs-points"><li>只支持 Linux。QEMU 示例需要 x86-64 的 Linux 主机</li><li>每个请求有 5 秒限制，超时的工具可能已经改变了远端状态</li><li>很少有服务器提供输出 schema，结果的形状得调用一下才知道</li></ul>
+<p class="fs-h" role="heading" aria-level="2">看数字</p>
+<div class="fs-nums"><div class="fs-num"><strong>133,240 → 1,865<em>个 token</em></strong><p>用 <code>ls tools</code> 的名称列表，代替 422 个工具的全部定义</p></div><div class="fs-num"><strong>524,879 → 371<em>个 token</em></strong><p>用 <code>grep</code> 过滤 2.3MB 参考文档后的结果</p></div><div class="fs-num"><strong>7 条命令 · 28 秒<em></em></strong><p>没见过它的智能体给出答案前用掉的命令（1 次）</p></div><div class="fs-num"><strong>59<em>个</em></strong><p>在 Linux 容器里通过的测试（含真实 FUSE 挂载）</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">适合谁</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">适合这些场景</b><ul><li>想给只有 shell 工具的智能体框架接上 MCP 时</li><li>经常用到 API 参考这类结果很大的 MCP 工具时</li><li>想让虚拟机沙箱里的智能体用上 MCP，又不给它凭据时</li></ul></div><div class="meh"><b class="fs-name">不太适合这些场景</b><ul><li>想直接在 macOS 或 Windows 上用时</li><li>耗时超过 5 秒的工具，或需要交互式 OAuth 的服务器</li><li>用到提示词、采样、elicitation 的服务器</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st tried">实际试过</span><b>给只有 shell 的智能体接文档 MCP 时</b><p>不需要 MCP 客户端，告诉它挂载路径就行。Sonnet 用七条命令就给出了正确答案，只是撞了一次 5 秒限制。</p></li><li><span class="st tried">实际试过</span><b>用 grep、jq 缩减大的工具结果时</b><p>从 2.3MB 的文档里只读了 371 token。智能体并不总会过滤，所以提示词里似乎需要加一句说明。</p></li><li><span class="st tried">实际试过</span><b>检查多个 MCP 服务器的工具时</b><p>挂在同一个文件夹里，就能看重名冲突、按功能搜索，还能直接在 shell 里看 schema。只回放清单的假服务器也行。</p></li><li><span class="st idea">想法</span><b>给虚拟机沙箱里的智能体提供 MCP 时</b><p>用 virtio-fs 只暴露文件夹，凭据留在主机上。QEMU 示例我没跑成，所以还只是个想法。</p></li><li><span class="st idea">想法</span><b>用 shell 脚本串起屏幕对比工具时</b><p>比如挂载浏览器 MCP，用 diff 对比旧页面和新页面的请求列表。我只验证到了选项转换这一步。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">安装前要知道的事</p>
+<ul class="fs-cautions"><li><span class="lv high">高</span><span>能执行已挂载工具的进程，就能以守护进程的 MCP 凭据行事。VM 客户机也一样。</span></li><li><span class="lv mid">中</span><span>没有参数的工具，直接执行就会以 <code>{}</code> 调用。带写入工具的服务器，我觉得最好分开挂载。</span></li><li><span class="lv mid">中</span><span>请求超过 5 秒就会开始取消，但 README 警告说，这期间远端状态可能已经变了。</span></li><li><span class="lv low">低</span><span>在 <code>http://</code> 地址上用 bearer token 会以明文发出。README 说这是开发者演示，只对信任的服务器使用。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>在 Linux 或带 <code>--device /dev/fuse --cap-add SYS_ADMIN</code> 的容器里运行。</p>
+<div class="fs-start"><pre><code>cargo build --workspace --locked --release
+target/release/mcpfs-fusefs mount https://developers.openai.com/mcp /tmp/openai-docs &amp;
+/tmp/openai-docs/tools/search_openai_docs --query &#x27;Responses API streaming&#x27; --limit=1</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li>mcpfs 把一个或多个 MCP 服务器挂载成只读文件夹。<code>tools/</code> 下的工具是带 <code>--help</code> 的 Bash 脚本，执行时通过 ioctl 交给守护进程，变成 <code>tools/call</code>。它是只支持 Linux FUSE 和面向 VM 的 virtio-fs 的开发者演示。</li>
+      <li>在 macOS 上构建会卡在 <code>fuser</code> 这一步，所以我在 Docker 的 Linux 虚拟机容器里用 FUSE 跑了。58 个测试和真实挂载测试都通过了，还把 422 个工具挂载到了一个文件夹里。2.3MB 的参考文档用 <code>grep</code> 过滤后只读了 371 token。</li>
+      <li>适合想给只有 shell 的智能体，或虚拟机沙箱里的智能体提供 MCP 的人。不过每个请求有 5 秒时间限制。新工具要重新挂载才能看到，而且只能在 Linux 上跑，所以目前还是实验性质。</li>
+    </ul>
+  </div>
+
+  <div class="callout"><strong>我跑了什么，没跑什么</strong>mcpfs 只支持 Linux。我这台 Mac（Apple Silicon）上没有安装内核扩展或 FUSE 驱动。我是把 <code>/dev/fuse</code> 传给 Docker 所用的 Linux 虚拟机（aarch64，内核 6.18）里的容器，亲手跑了 FUSE 挂载。构建、测试、两个 FUSE 示例、挂载真实 MCP 服务器、智能体实验，全都是在这个容器里做的。用 QEMU 给虚拟机客户机挂 virtio-fs 的示例只支持 x86-64 Linux 主机，所以没能跑。那部分我只跑了不需要虚拟机、用来模拟 vhost-user 队列的集成测试，其余是对照 README 和代码整理的。</div>
+
+  <p>写 <a href="2026-12-02-code-mode.html">Code Mode 那篇文章</a>时，我印象最深的是“减少的是中间结果”这个结论。模型逐个调用工具时，每次的结果都会进入对话并不断堆积。而让模型写代码的话，中间结果留在执行环境里，只有最后的值会回来。可对编码智能体来说，早就有一个非常古老的执行环境了，就是 shell。用 <code>ls</code> 看一圈、用 <code>grep</code> 过滤、用管道串起来，这本来就是智能体一整天在做的事。</p>
+  <p>Vercel 在 2025 年 12 月的文章里写道，他们把 SQL 智能体的十七个左右专用工具换成一个沙箱 bash，在五道题的基准测试里 token 少了 37%，成功率从 4/5 变成了 5/5。LlamaIndex 也在 2026 年 1 月发了一篇《Files Are All You Need》。在这样的潮流里，12 月 1 日 OpenAI 推出了 mcpfs。想法是直接把 MCP 服务器挂载成文件系统，让智能体只靠 shell 命令就能用 MCP。公开一周就拿到了 3,040 个 star（截至 2026-12-08，fork 165）。</p>
+  <p>这篇文章先看 mcpfs 把 MCP 的哪些东西变成了哪些文件，再梳理这种方式和 Code Mode、MCP CLI 工具有什么不同。接着我在 Linux 容器里挂载真实的 MCP 服务器，用 shell 实际用了一遍，还只给一个没见过它的智能体一个挂载路径，让它去回答问题。</p>
+
+  <h2 data-ko="MCP 서버가 폴더가 돼요">MCP 服务器变成文件夹</h2>
+  <p>mcpfs 是用 Rust 写的小型工作区，分成五个 crate，核心是 <code>mcpfs-vfs</code>。这个 crate 负责打开 MCP 会话，接收服务器给出的工具、资源、技能清单，再把它们变成文件树。把这棵树真正呈现在 Linux 上的适配器有两个。<code>mcpfs-fusefs</code> 用 FUSE 在本地挂载，<code>mcpfs-virtiofs</code> 则通过 vhost-user virtio-fs 提供给虚拟机客户机。MCP 客户端部分，它用的是 Rust MCP SDK <code>rmcp</code> 3.6.0，并且锁定了版本。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/256719f3e468edab.webp" width="2400" height="1274" alt="示意图：左边是 MCP 服务器（stdio、Streamable HTTP、tools/list、resources/list、skills/list），中间是 mcpfs 守护进程的五个 crate，右边是挂载后的文件夹树（search、tools、resources、skills），下方画出了工具的执行路径" decoding="async">
+    <figcaption>mcpfs 的结构。我对照 README 和代码（48b359f）画的。挂载时拉一次清单建出文件树，之后 shell 命令就直接是 MCP 请求。</figcaption>
+  </figure>
+  <p>挂载后的文件夹最上层最多有四样东西：用来搜索清单的可执行文件 <code>search</code>，以及有内容时才会出现的 <code>tools/</code>、<code>resources/</code>、<code>skills/</code>。服务器的 URI 会变成路径。比如资源 <code>foo://a/b/c</code> 会放在 <code>resources/foo/a/b/c</code>。不能用的字节或 <code>..</code> 这类名字会换成百分号编码，太长的名字会换成 SHA-256 名称。原始 URI 则保留在扩展属性（xattr）<code>user.mcp.uri</code> 里。</p>
+
+  <h3 data-ko="도구는 --help가 붙은 스크립트예요">工具是带 --help 的脚本</h3>
+  <p>最有意思的是工具。<code>tools/</code> 下的每个文件都是可执行的 Bash 脚本，最上面的注释里以 man 手册的样子写着工具名、说明、输入输出 schema。所以用 <code>cat</code> 或 <code>head</code> 去读就能看到工具定义，加上 <code>--help</code> 执行则会打印同样的内容。JSON Schema 的字段会变成 <code>--query VALUE</code> 这样的具名选项。嫌选项麻烦的话，也可以把 JSON 对象当作参数传入，或从标准输入喂进去。</p>
+  <p>光是读脚本，并不会执行工具。README 明确写了这一点，后面的智能体实验里，我对整个挂载目录跑 <code>grep -r</code>，也只用了 67ms 就悄无声息地结束了。只有执行时才会发出请求。结果走标准输出，遇到工具错误、协议错误或输入有误，会返回非 0 的退出码。这正是 shell 一贯的报错方式。</p>
+
+  <h3 data-ko="리소스와 스킬은 그냥 파일이에요">资源和技能就是普通文件</h3>
+  <p>资源用 <code>cat</code> 打开时才会发出 <code>resources/read</code>。一个打开的文件在读取期间保证看到同一份副本，每个服务器最多 256 个、16MiB，在内存里缓存 30 秒。资源给出更短的 <code>ttlMs</code> 时就按它来。调用一次工具，就会清空该服务器的缓存。大概是因为工具有可能改了资源，才这样设计。技能遵循 MCP Skills 扩展，就是我在 <a href="/site/2026-12-02-skills-over-mcp.html">Skills over MCP 那篇文章</a>里看过的那个扩展。打开时会检查清单给出的 SHA-256 和大小，所有技能文件都只作为没有执行权限的数据放着。</p>
+  <p>也有不转成文件的东西。README 里写了，提示词、采样、交互式 elicitation、用浏览器做的 OAuth 都没有对应的文件。名称清单只在挂载时拉一次，所以服务器新增了工具，要重新挂载才能看到。</p>
+
+  <h3 data-ko="실행은 ioctl 세 개로 넘어가요">执行通过三个 ioctl 传递</h3>
+  <p>那么执行脚本时会发生什么？脚本里的 Bash 先处理 <code>--help</code> 和选项，然后用 <code>invoke</code> 调用同一台机器上的 mcpfs 二进制。这个二进制把选项做成一个 JSON 对象，再以只读方式打开挂载的脚本文件，通过三个 ioctl 与守护进程交互：用 <code>APPEND</code> 把参数切成 4KiB 的帧发过去，用 <code>RUN</code> 执行，再用 <code>NEXT</code> 按帧取回结果。守护进程通过打开文件的 inode 就知道是哪个工具。</p>
+  <p>多亏这个设计，脚本里既没有服务器地址，也没有 token。脚本只是请求“打开这个文件并执行”。MCP 会话和凭据都在守护进程那边。参数最多能发 8MiB，MCP 请求 5 秒没有响应就会开始取消。README 警告说，超时的工具可能已经改变了远端状态。</p>
+
+  <h3 data-ko="여러 서버, 그리고 VM">多个服务器，以及虚拟机</h3>
+  <p>重复写 <code>--server 名称 URI</code>，就能把多个服务器挂到同一个文件夹里。每个服务器都会有 <code>名称/tools/</code>，最上层的 <code>tools/</code> 则汇总了所有服务器的工具。重名时会在前面加上服务器名，比如 <code>docs:search</code>、<code>local:search</code>。服务器可以是 Streamable HTTP 地址，也可以是用 <code>stdio://</code> 启动的本地程序。</p>
+  <p>virtio-fs 适配器把同一棵树展示给虚拟机客户机。在主机上启动守护进程，把 socket 交给 QEMU 这类 VMM，客户机里就用 <code>mount -t virtiofs -o ro mcpfs /mnt/mcp</code> 挂上。智能体在隔离的虚拟机里运行，MCP 凭据留在主机的守护进程里，是这样的结构。不过正如 README 的警告，客户机里只要是能执行已挂载工具的进程，谁都能以守护进程的 MCP 凭据行事。虽然看不到 token 字符串，却照样能用它的权限。</p>
+
+  <h2 data-ko="왜 하필 파일 시스템일까">为什么偏偏是文件系统</h2>
+  <p>普通的 MCP 连接里，客户机端会拿到服务器的 <code>tools/list</code>，再把工具定义交给模型。工具一多，光定义就要几万 token，每次调用工具，结果还会原样贴进对话。mcpfs 用 shell 的习惯解决这两件事。定义不预先加载，先用 <code>ls</code> 只看名字，需要哪个再用 <code>--help</code> 展开。结果不直接读，而是用 <code>grep</code>、<code>jq</code>、<code>head</code> 过滤，只拿需要的那几行。</p>
+  <p>还有别的好处。智能体框架不需要另外配备 MCP 客户端，有一个 shell 工具就够了。MCP 服务器的配置和凭据在启动挂载的那一方，智能体只要知道路径。给在虚拟机或容器沙箱里运行的智能体提供 MCP 的问题，也变成了“挂一个文件夹”。因为文件系统几乎是所有执行环境都已经懂的接口。</p>
+
+  <h3 data-ko="코드 모드와 같은 생각, 다른 표면">和 Code Mode 想法相同，界面不同</h3>
+  <p>和 Code Mode 比较的话，可以这样看。Code Mode 把 MCP 工具变成 TypeScript API，只给模型一个“代码执行”工具。模型写出调用 API 的脚本，沙箱去运行，只有脚本返回的值会回来。mcpfs 把工具变成可执行文件，语言用的是 shell，相当于模型用管道代替 TypeScript。边界也由 Linux 挂载来承担，而不是沙箱。</p>
+  <p>它也和 Anthropic 在 2025 年 11 月《Code execution with MCP》那篇文章里提出的形态很像。那篇文章是给每个服务器一个文件夹，给每个工具一个 <code>.ts</code> 文件，让智能体只打开需要的文件。就像我在 Code Mode 那篇里整理的，那是在模仿文件树的代码 API。mcpfs 可以说是把这棵树直接做成了真正的文件系统。不过输出类型仍然是个问题。我在 Code Mode 那篇里量过的五个服务器共 412 个工具中，有 <code>outputSchema</code> 的只有一个。mcpfs 的 <code>--help</code> 大多也只会显示“No output schema supplied.”。结果长什么样，只能执行一次才知道。</p>
+
+  <h3 data-ko="비슷한 접근과 무엇이 다른가">和类似做法有什么不同</h3>
+  <p>在 mcpfs 之前，也有能让你在 shell 里用 MCP 的工具。mcporter（MIT，5,151 star）、philschmid 的 mcp-cli（MIT，1,293 star）、f/mcptools（MIT，1,635 star）都能让你用 CLI 命令调用 MCP 服务器。mcp-cli 的 README 给出的动机是“Traditional MCP integration loads full tool schemas into the AI's context window”。这些工具和 mcpfs 的区别在于：是一条命令包住所有服务器，还是每个工具各成一个文件。下面的表格是根据各工具的 README、官方文章和 Fieldbook 之前的文章整理的。除了 mcpfs，这次我都没有运行过。</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>普通的 MCP 调用</th><th>Code Mode</th><th>mcpfs</th><th>MCP CLI 工具（mcporter、mcp-cli 等）</th></tr>
+    <tr><th>模型最初拿到的东西</th><td>每个工具的 JSON Schema 定义</td><td>一个代码执行工具和 TypeScript API</td><td>一个 shell 和挂载路径</td><td>一个 shell 和 CLI 名称</td></tr>
+    <tr><th>查找工具的方式</th><td>定义已经在上下文里</td><td>打开 API 文件，或调用搜索工具</td><td><code>ls</code>, <code>./search</code>, <code>--help</code></td><td><code>list</code>、<code>info</code>、<code>grep</code> 这类子命令</td></tr>
+    <tr><th>中间结果</th><td>每次都进入对话</td><td>留在脚本里</td><td>留在管道和文件里</td><td>留在管道和文件里</td></tr>
+    <tr><th>代码在哪里运行</th><td>客户端直接调用</td><td>各实现不同（Worker isolate、容器、本地会话）</td><td>Linux 主机或 VM 客户机里的 shell</td><td>启动 CLI 的那个 shell</td></tr>
+    <tr><th>凭据</th><td>客户端配置</td><td>沙箱外的绑定</td><td>挂载的守护进程</td><td>CLI 配置文件或密钥库</td></tr>
+    <tr><th>平台</th><td>取决于客户端</td><td>取决于实现</td><td>仅限 Linux（FUSE、virtio-fs）</td><td>Node、Bun、Go，macOS 上也能用</td></tr>
+  </table></div>
+  <p>看表的话，mcpfs 独有的地方有两个。一是工具是单独的文件，所以 <code>ls</code>、<code>grep -r</code>、<code>file</code>、<code>getfattr</code> 这些普通的 Unix 工具直接就能用，智能体甚至不用知道 mcpfs 这个名字。二是能通过 virtio-fs 跨过 VM 边界。CLI 工具则是持有凭据的程序和智能体在同一个 shell 里运行。相反，mcpfs 不是 Linux 就完全用不了，而且名称清单在挂载时就固定了。Vercel 开源的 bash-tool 方向又不一样，它不是把 MCP 变成文件，而是把数据本身放成文件，让智能体用 bash 去翻。</p>
+
+  <h2 data-ko="직접 써 봤어요">亲手试过</h2>
+  <p>实验是在这台 Mac（Apple Silicon）上做的。macOS 上我只看了能不能构建，其余都在 Docker 的 Linux 虚拟机里的容器中完成。容器用 <code>rust:1.97-bookworm</code> 镜像，并加上 <code>--device /dev/fuse --cap-add SYS_ADMIN</code> 启动。容器里只额外用 apt 装了 <code>fuse3</code>、<code>attr</code>、<code>jq</code>。克隆的仓库、构建产物和日志都放在 <code>work/mcpfs/</code> 里。安装脚本方面，我先读了 <code>examples/build.sh</code>、<code>fuse.sh</code>、<code>qemu.sh</code>，没有下载远程脚本或改动目录之外内容的步骤。只有 QEMU 示例会读取主机的内核镜像和模块来制作 initramfs。</p>
+
+  <h3 data-ko="macOS에서는 vfs 층만 돌아가요">macOS 上只有 vfs 层能跑</h3>
+  <p>我想 macOS 上会不会也能跑一部分，就按 crate 分别试了。负责文件树和 MCP 会话的 <code>mcpfs-vfs</code> 没有绑定平台的代码，可以直接构建，47 个测试全部通过。而构建整个工作区时，会在 FUSE 绑定 crate <code>fuser</code> 的构建脚本处直接卡住。</p>
+  <pre><code>cargo test -p mcpfs-vfs --locked
+cargo build --workspace --locked</code></pre>
+  <pre class="out"><code>test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.10s
+…
+error: failed to run custom build command for `fuser v0.16.0`
+  thread 'main' panicked at …/fuser-0.16.0/build.rs:9:5:
+  not implemented: Building without libfuse is only supported on Linux</code></pre>
+  <p>装上 macFUSE 之类的内核扩展也许有路可走，但这篇文章里我决定不往系统里安装任何东西。README 也把构建和挂载都写成“on Linux”。</p>
+
+  <h3 data-ko="리눅스 컨테이너에서 빌드하고 테스트했어요">在 Linux 容器里构建并测试</h3>
+  <p>在容器里我完全照 README 的命令做了 release 构建。在 2 vCPU 的虚拟机上花了 1 分 38 秒，峰值内存约 709MiB。产出的二进制是 <code>mcpfs-fusefs</code> 11,910,200 字节、<code>mcpfs-virtiofs</code> 11,931,472 字节，还有客户机用的辅助程序 <code>mcpfs</code> 893,592 字节。接着跑工作区测试，1 分 2 秒就通过了 58 个：ioctl 5 个、vfs 47 个、virtiofs 单元测试 3 个、vhost-user 集成测试 3 个。vhost-user 集成测试不需要 VM，而是用共享内存和真实的 vhost-user 队列去发送文件系统请求和工具执行，所以这次 virtio-fs 这边我能确认的就只有这些。</p>
+  <pre><code>cargo build --workspace --locked --release
+cargo test --workspace --locked
+cargo test --locked -p mcpfs-fusefs --test linux_mount -- --ignored</code></pre>
+  <pre class="out"><code>    Finished `release` profile [optimized] target(s) in 1m 38s
+…
+test result: ok. 5 passed; 0 failed; …   (mcpfs_ioctl)
+test result: ok. 47 passed; 0 failed; …  (mcpfs_vfs)
+test result: ok. 3 passed; 0 failed; …   (mcpfs_virtiofs)
+test result: ok. 3 passed; 0 failed; …   (vhost_user)
+…
+test mounted_filesystem ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.41s</code></pre>
+  <p>最后一项是默认会跳过的真实 FUSE 挂载测试。需要有 <code>/dev/fuse</code> 和 <code>fusermount3</code>，我把设备传给容器后，它直接就通过了。那个 432 行的 Python 检查脚本，连缓存、资源通知、并发请求、合并后的清单都检查了。</p>
+
+  <h3 data-ko="예제 두 개를 돌려 봤어요">跑了两个示例</h3>
+  <p>仓库里的示例，是用 <code>stdio://</code> 启动一个用 Python 写的测试用 MCP 服务器并挂载。单服务器示例会浏览文件夹、搜索工具，然后读取资源和技能。最后调用 <code>do_stuff --foo 7</code> 并卸载挂载。0.28 秒就结束了。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/e7d4d745aebd7420.webp" width="2104" height="940" alt="fuse-single 示例输出：最上层文件夹列表（resources、search、skills、tools）、搜索结果的工具路径、资源内容、技能 SKILL.md 的内容，最后是 do_stuff 的结果 {&quot;foo&quot;:7}" loading="lazy" decoding="async">
+    <figcaption><code>examples/fuse-single/run.sh</code> 的真实输出。<code>--foo 7</code> 被转成 JSON <code>{"foo":7}</code> 发给服务器，再原样返回。</figcaption>
+  </figure>
+  <p>启动两个服务器的示例也通过了。<code>alpha</code> 和 <code>beta</code> 都有 <code>do_stuff</code>，所以合并后的 <code>tools/</code> 里出现了 <code>alpha:do_stuff</code> 和 <code>beta:do_stuff</code>，只有一边有的 <code>beta_only</code> 则保持原名。和 README 说的命名规则一致。</p>
+
+  <h3 data-ko="OpenAI Docs MCP를 마운트했어요">挂载 OpenAI Docs MCP</h3>
+  <p>接下来是真正的服务器。我照 README 的示例，挂载了 OpenAI 的公开文档 MCP <code>https://developers.openai.com/mcp</code>。这是个不需要认证的纯文档服务器，有五个工具。挂载 0.84 秒就准备好了，这包括拉取工具清单、建出文件树和搜索索引的时间。</p>
+  <pre><code>mcpfs-fusefs mount https://developers.openai.com/mcp /mnt/openai-docs
+cd /mnt/openai-docs &amp;&amp; ls -la tools</code></pre>
+  <pre class="out"><code>-r-x------ 1 root root 3865 Dec  8 04:49 fetch_openai_doc
+-r-x------ 1 root root 3672 Dec  8 04:49 get_openapi_spec
+-r-x------ 1 root root 3448 Dec  8 04:49 list_api_endpoints
+-r-x------ 1 root root 3877 Dec  8 04:49 list_openai_docs
+-r-x------ 1 root root 3846 Dec  8 04:49 search_openai_docs</code></pre>
+  <p>服务器只提供工具，所以最上层只有 <code>search</code> 和 <code>tools/</code>。工具文件有 3~4KB，大部分是注释写的帮助和通用的 Bash 逻辑。加上 <code>--help</code> 就会显示工具说明和选项。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/49613499c56a1a93.webp" width="2104" height="1476" alt="search_openai_docs --help 的输出：NAME、DESCRIPTION、SYNOPSIS、OPTIONS、INPUT SCHEMA（--cursor、--limit 最小 1 最大 50、--query 必填）、无 OUTPUT SCHEMA" loading="lazy" decoding="async">
+    <figcaption><code>--help</code> 的输出。JSON Schema 变成了 <code>--query (required) string</code>、<code>--limit</code> 这样的选项列表。5~9ms 就能出来，不会发出 MCP 请求。</figcaption>
+  </figure>
+  <p>清单搜索用挂载最上层的 <code>search</code>。它在名称和描述里做不区分大小写的子串匹配，每行只打印一个路径。索引就在脚本里，所以不需要 MCP 请求。搜索三次花了 14ms。什么都没找到时不输出任何内容，以退出码 0 结束。</p>
+  <pre><code>./search openapi; echo ---; ./search --tools markdown
+getfattr -d -m '^user\.mcp\.' tools/list_api_endpoints</code></pre>
+  <pre class="out"><code>tools/get_openapi_spec
+tools/list_api_endpoints
+---
+tools/fetch_openai_doc
+tools/list_openai_docs
+tools/search_openai_docs
+…
+user.mcp.description="List all OpenAI API endpoint URLs available in the OpenAPI spec."
+user.mcp.input_schema="{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"properties\":{},\"type\":\"object\"}"
+user.mcp.mime_type="text/x-shellscript"
+user.mcp.name="list_api_endpoints"</code></pre>
+  <p>需要原始 schema 的话，用 xattr 取出来就行。帮助是改成了方便人读的样子，原始 JSON 原封不动地放在 <code>user.mcp.input_schema</code> 里。</p>
+  <p>我也试了执行工具。<code>search_openai_docs --query "Responses API streaming" --limit=3</code> 用了 704ms，取一篇 7,158 字节指南文档的 <code>fetch_openai_doc</code> 用了 343ms。有一点出乎意料，<code>--pretty</code> 完全没有效果。这个服务器把 JSON 装在一个文本块里返回，而 mcpfs 对于没有注解的单个文本块，会直接输出正文。这是 README 里写的规则，所以不是 bug。反而因为输出是能直接交给 <code>jq</code> 的一行 JSON，用起来更方便。</p>
+
+  <h3 data-ko="큰 결과는 파이프로 거르면 돼요">大结果用管道过滤就行</h3>
+  <p>文件系统这种方式最出彩的时刻，是结果很大的时候。我用 <code>fetch_openai_doc</code> 取了 OpenAI API 参考文档里的 Responses 流式事件页面，是 2,311,678 字节，按 o200k_base 算有 524,879 token。如果是普通的 MCP 调用，这个结果会整个成为工具结果。除非客户端帮你截断或另存成文件，否则它会原样贴进对话。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/9925956db4d5b270.webp" width="2104" height="1162" alt="终端输出：用 fetch_openai_doc 取参考文档写入文件并打印字节数 2311678，再用 grep 抽出以 response. 开头的 61 个事件名，并显示包含 text、delta 的名称" loading="lazy" decoding="async">
+    <figcaption>取下 2.3MB 的文档，只抽出事件名。61 个名字共 1,947 字节、371 token。从取回到过滤总共花了 2.5 秒。</figcaption>
+  </figure>
+  <p>在 shell 里，把结果存成文件，或者直接接管道就行。用 <code>grep -oE</code> 只抽出以 <code>response.</code> 开头的事件名，得到 61 个，371 token。搜索结果也一样。<code>search_openai_docs --limit 5</code> 的原文是 6,092 字节（1,453 token），用 <code>jq -r '.hits[] | .url'</code> 只留下五行 URL，就变成了 101 token。Code Mode 那篇说的“中间结果不经过模型”，在这里一个管道就做到了。</p>
+
+  <h3 data-ko="서버 일곱 개, 도구 422개를 한 폴더에">七个服务器、422 个工具，放进一个文件夹</h3>
+  <p>工具很多的时候会怎样，我也很好奇。Code Mode 那篇里我存了五个 MCP 服务器的 <code>tools/list</code>：rea（274 个）、Astryx（56 个）、Mastra（44 个）、chrome-devtools-mcp（33 个）、qmd（5 个）。我写了个 32 行的 stdio 服务器，把这些清单原样返回，启动五个，再加上 OpenAI Docs MCP 和 Fieldbook MCP，一共七个挂载到同一个文件夹。这五个服务器不是真的，只是回放清单的假服务器。调用工具时，它会把收到的参数原样返回。不过清单和 schema 完全是真实服务器给出的内容。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/23db76484ec3a49a.webp" width="2104" height="1252" alt="/mnt/mcp 下的 7 个服务器文件夹（astryx、devtools、docs、fieldbook、mastra、qmd、rea）、各服务器的工具数、合并后 tools/ 的 422 个，以及因重名而加了前缀的 astryx:search 和 fieldbook:search" loading="lazy" decoding="async">
+    <figcaption>一次挂载七个服务器花了 0.72 秒。合并后的 <code>tools/</code> 里有 422 个，有两个叫 <code>search</code> 的工具，所以分成了 <code>astryx:search</code> 和 <code>fieldbook:search</code>。</figcaption>
+  </figure>
+  <p>在这里输入 <code>./search screenshot</code>，会从 422 个里找出 11 个路径。chrome-devtools-mcp 的 <code>take_screenshot</code> 和 Astryx 的 <code>capture_web_screenshot</code> 会一起出来，所以不用知道是哪个服务器，也能按功能名找到工具。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/10ed1aa1f5b03263.webp" width="2104" height="850" alt="./search screenshot 的结果（11 个工具路径）和 ./search --tools &quot;network request&quot; 的结果（3 个路径）" loading="lazy" decoding="async">
+    <figcaption>清单搜索的结果。在名称和描述里查找，打印的是以合并后 <code>tools/</code> 为准的路径。</figcaption>
+  </figure>
+  <p>那么智能体要读多少呢？我用同一个分词器（o200k_base）量了一下。把七个服务器的工具定义都以模型用的 JSON 加载进来，是 133,240 token。在挂载里，用 <code>ls tools</code> 看 422 个名字是 1,865 token，<code>./search screenshot</code> 是 72 token，单个 <code>take_screenshot --help</code> 是 394 token。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/07219192b366a5b3.webp" width="2400" height="1116" alt="token 对比柱状图。工具清单：模型用 JSON 133,240、所有 --help 194,416、ls 1,865、单个 --help 394、search 72。工具结果：参考文档原文 524,879、grep 结果 371、搜索结果原文 1,453、jq 结果 101" loading="lazy" decoding="async">
+    <figcaption>智能体实际会读到的量（红色柱）和全部读完时的量。柱子是对数刻度。每项都是测 1 次的值。</figcaption>
+  </figure>
+  <p>还有一个反方向的数字。把 422 个工具的 <code>--help</code> 全读一遍是 194,416 token，是 JSON 的 1.46 倍。因为帮助为了方便人读会换行、加标题。所以 mcpfs 并不会缩短清单，只是让你只展开需要的部分。智能体要是出于好奇跑 <code>for t in tools/*; do $t --help; done</code>，反而吃亏。</p>
+  <p>我还数了 schema 能多好地变成 shell 选项。422 个里有 408 个接受具名选项，其余 14 个是没有参数的工具。选项一共 2,101 个，其中 <code>string</code> 1,128 个、<code>integer</code> 379 个、<code>boolean</code> 246 个。<code>object</code> 154 个和 <code>array</code> 127 个得像 <code>--items '[1,2]'</code> 这样写 JSON 值。schema 是 <code>additionalProperties: false</code> 的 412 个，遇到未知选项在本地就直接拦下。在 chrome-devtools-mcp 的清单里把选项错敲成 <code>--fullpage</code>，会得到 <code>unknown option --fullpage</code>，而 <code>--fullPage true</code> 则被转成布尔值 <code>true</code> 传了过去。</p>
+
+  <h3 data-ko="Fieldbook MCP도 셸로 열어 봤어요">也在 shell 里打开了 Fieldbook MCP</h3>
+  <p>同一次挂载里的 Fieldbook MCP（<code>https://fieldbook-wiki.pages.dev/mcp</code>）我也用了一下。五个工具原样显示出来，韩语说明在帮助里也没有乱码。<code>fieldbook/tools/search --query "code mode"</code> 返回了 11,614 字节的 Markdown。调用两次用了 240ms。查找并阅读 wiki 节点这件事，一行 shell 就能搞定了。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/5892d69ec53ba08e.webp" width="2104" height="1566" alt="fieldbook/tools 文件夹里的 5 个工具（cautions、list、recommend、search、show）、search --help 里韩语的输入 schema 说明、search --query &quot;code mode&quot; 结果 Markdown 的开头部分和字节数 11614" loading="lazy" decoding="async">
+    <figcaption>挂载 Fieldbook MCP 并在 shell 里搜索的样子。wiki 正文只是数据而不是指令，这条开头声明也原样跟着输出了。</figcaption>
+  </figure>
+
+  <h3 data-ko="처음 보는 에이전트에게 맡겨 봤어요">交给没见过它的智能体</h3>
+  <p>对人好用，和智能体能自己用起来，是两回事。所以我只给一个 Claude Sonnet 子智能体两样东西：一句“MCP 服务器以只读文件系统的形式挂载在 <code>/mnt/mcp</code>（mcpfs）”，以及一种 shell 命令的格式，然后把问题交给它。问题是这个：“流式调用 Responses API 时，函数参数分片到达的那个事件，确切名称和字段是什么？请引用官方文档的一行。”我禁了网络搜索，所有命令都由一个包装脚本连同输出大小一起记录下来。</p>
+  <div class="scroll"><table>
+    <tr><th>#</th><th>命令（概要）</th><th>耗时</th><th>输出</th></tr>
+    <tr><td>1</td><td><code>ls</code></td><td>2ms</td><td>58B</td></tr>
+    <tr><td>2</td><td><code>ls docs search; grep -rl "function_call_arguments.delta" .</code></td><td>67ms</td><td>19B</td></tr>
+    <tr><td>3</td><td><code>ls docs/tools search/*</code></td><td>2ms</td><td>146B</td></tr>
+    <tr><td>4</td><td><code>file *; head -c 1500 search_openai_docs; head -c 1500 fetch_openai_doc</code></td><td>5ms</td><td>3,476B</td></tr>
+    <tr><td>5</td><td><code>search_openai_docs --query "…delta streaming event" --limit 5</code></td><td>448ms</td><td>20,035B</td></tr>
+    <tr><td>6</td><td><code>fetch_openai_doc --url …/streaming-events --anchor "#…delta" | head -c 2500</code></td><td>5,011ms</td><td>50B</td></tr>
+    <tr><td>7</td><td><code>fetch_openai_doc --url …/streaming-events | grep -n -A12 "function_call_arguments.delta" | head -40</code></td><td>2,398ms</td><td>1,046B</td></tr>
+  </table></div>
+  <p>智能体用了七步就答出来了。事件是 <code>response.function_call_arguments.delta</code>，字段是 <code>type</code>、<code>item_id</code>、<code>output_index</code>、<code>delta</code>、<code>sequence_number</code>，还引用了文档里的“Emitted when there is a partial function-call arguments delta.”。和原文对照，五个字段全对。整个子智能体运行用了 28 秒，智能体工具报告的 token 是 49,687。作为对比，光是预先加载七个服务器的工具定义就是 133,240 token（1 次）。</p>
+  <p>看过程能学到不少。智能体没用 <code>--help</code>，而是用 <code>file</code> 和 <code>head</code> 打开脚本，读里面的帮助注释。跟人看陌生脚本时的做法一模一样。第 6 步它为了只取某个章节用了 <code>--anchor</code>，结果撞上 mcpfs 的 5 秒时间限制，返回了 <code>{"error":{"message":"request timeout after PT5S"}}</code>。于是第 7 步它取回整篇文档，用 <code>grep</code> 只截取那一部分来读。从 2.3MB 的文档里读到的是 1,046 字节。不过第 5 步的 20,035 字节搜索结果它没过滤，原样读了。能用管道不等于智能体总会用。</p>
+  <p>第 6 步还有个坑。记录下来的退出码是 0。工具失败了，但管道末端的 <code>head</code> 成功了。这在 shell 里是常事，但想让智能体不要只看退出码就判断成功，似乎需要 <code>set -o pipefail</code> 这样的习惯。</p>
+
+  <h3 data-ko="잘못 부르면 이렇게 돼요">调用错了会怎样</h3>
+  <p>出错时的行为我也看了。漏掉必填选项，会得到服务器的校验错误 JSON，退出码是 1。类型不对的话，不会去到服务器，而是 mcpfs 先拦下。拼错的选项取决于 schema。OpenAI Docs 的 schema 不禁止未知字段，所以 <code>--qeury</code> 被传给了服务器，服务器回了一句“缺少 query”。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/c16193441b4e3b22.webp" width="2104" height="1208" alt="四种错误调用 search_openai_docs 时的输出：缺必填 query 时的服务器校验错误和 exit=1、--limit three 触发 mcpfs 的类型错误、--limit 0 触发服务器错误、JSON 标准输入成功、--qeury 拼写错误触发服务器错误" loading="lazy" decoding="async">
+    <figcaption>各种错误调用。错误 JSON 走标准输出（不是标准错误）。加了 <code>2&gt;/dev/null</code> 也还是留下了 299 字节。</figcaption>
+  </figure>
+  <p>错误走标准输出这一点值得记住。接成 <code>tool | jq …</code> 的话，<code>jq</code> 会拿到错误 JSON，可能吐出莫名其妙的值，或者悄悄输出空结果。要同时检查退出码。</p>
+
+  <h2 data-ko="써 보니">用下来</h2>
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li>智能体没人教就用上了一个没见过的挂载。只靠 <code>ls</code>、<code>file</code>、<code>head</code>、<code>grep</code>，七条命令就足够找到并调用工具。文件系统是人人都懂的接口，这一点完全体现出来了。</li>
+    <li>处理大结果的方式很自然。52 万 token 的文档，一个管道就变成了 371 token。也不用像 Code Mode 那样另外准备沙箱或 API 生成器。</li>
+    <li>不预先加载工具定义。422 个工具的名称列表只有 1,865 token，而 <code>search</code> 不发 MCP 请求，几毫秒就跑完。</li>
+    <li>凭据和会话在守护进程里。脚本里既没有服务器地址也没有 token，光读也不会执行工具。只把文件夹提供给 VM 客户机的 virtio-fs 方案，也是出于同样的想法。</li>
+    <li>工程做得很细。命名冲突规则、百分号编码、64MiB 的清单预算、技能摘要校验、每个打开的文件固定一份副本，README 里都写了，59 个测试（含 1 个被忽略的）全部通过。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">不足之处</h3>
+  <ul>
+    <li>只支持 Linux。macOS 上构建会卡在 <code>fuser</code> 这一步，我这台 Mac 上也只能在 Docker 的 Linux 虚拟机里挂载。QEMU 示例需要 x86-64 的 Linux 主机。</li>
+    <li>每个请求有 5 秒时间限制。智能体实验里，只取章节的那个请求就撞上了这里。慢的服务器或耗时长的工具很难用，超时的工具也可能已经改变了远端状态。</li>
+    <li>清单在挂载时固定。服务器新增工具或 schema 变了，就得重新挂载。挂载时会立刻处理整份清单，所以一个慢服务器会拖慢同一次挂载里的其他服务器。</li>
+    <li>事先无法知道输出的形状。很少有服务器提供输出 schema，所以 <code>--help</code> 里大多是“No output schema supplied.”。要调用一次，才能写出 <code>jq</code> 的路径。</li>
+    <li>错误走标准输出，接在管道后面时退出码会被掩盖。这种结构很容易让智能体漏掉失败。</li>
+    <li>提示词、采样、elicitation、交互式 OAuth 都用不了。token 得提前通过环境变量放进去，刷新之后要重新挂载。</li>
+  </ul>
+  <div class="callout"><strong>安装前要知道的事</strong>README 开头就写着“developer demo and is not production ready”，并要求只用于信任的 MCP 服务器。能执行已挂载工具的进程，可以用守护进程持有的 MCP 凭据行事，VM 客户机也一样。没有参数的工具只要执行就会以 <code>{}</code> 调用。所以正在探索的智能体要是误执行了 <code>tools/*</code>，真实调用就会发出去。只读的服务器还好，但接带写入工具的服务器时，我觉得最好把挂载分开。在 <code>http://</code> 地址上用 bearer token 会以明文发出。遥测代码我没找到。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">能用在哪里</h2>
+  <h3 data-ko="셸만 있는 에이전트에 문서 MCP를 붙일 때">给只有 shell 的智能体接文档 MCP 时</h3>
+  <p>即使是没有 MCP 客户端的简单智能体框架，只要有 shell，也能用 OpenAI Docs MCP 这样的文档服务器。这次 Sonnet 子智能体只听了一个路径，就用七条命令给出了正确答案。不过得是 Linux 环境，撞上 5 秒限制的请求要另想办法绕过去。我试过了。</p>
+  <h3 data-ko="큰 도구 결과를 grep·jq로 줄여 받을 때">用 grep、jq 缩减大的工具结果时</h3>
+  <p>API 参考、OpenAPI 规范、日志这类结果很大的工具，拿到后立刻用管道过滤就行。从 2.3MB 的文档里只抽出 61 个事件名，是 371 token。智能体并不总会过滤，所以系统提示词里似乎需要加一句“大的输出存成文件再 grep”。加上这一句后我没有再测一遍。</p>
+  <h3 data-ko="여러 MCP 서버의 도구를 점검할 때">检查多个 MCP 服务器的工具时</h3>
+  <p>接多个服务器之前，先把它们挂在同一个文件夹里，就能在 shell 里快速看到哪些工具重名（<code>ls tools | grep :</code>）、哪个功能在哪个服务器上（<code>./search</code>）、schema 是什么样（<code>--help</code>、<code>getfattr</code>）。422 个工具里，我立刻就找到了重名的两个 <code>search</code>。用只回放清单的假服务器也行，不必启动真实服务器。我试过了。</p>
+  <h3 data-ko="VM 샌드박스 안 에이전트에게 MCP를 줄 때">给虚拟机沙箱里的智能体提供 MCP 时</h3>
+  <p>想把智能体关在 VM 里，又把 MCP 凭据留在主机上时，virtio-fs 方案很合适。客户机里只要有 <code>mcpfs</code> 辅助二进制和 Bash 就行。不过客户机里的进程能用那份凭据执行工具，所以边界只到“看不到 token”为止。QEMU 示例我没跑成，只确认了集成测试，所以还只是个想法。</p>
+  <h3 data-ko="화면 비교 도구를 셸 스크립트로 묶을 때">用 shell 脚本串起屏幕对比工具时</h3>
+  <p>挂载 chrome-devtools-mcp 这样的浏览器 MCP 后，应该可以用 shell 写个脚本，按同样的顺序打开旧页面和新页面，再用 <code>diff</code> 对比网络请求列表。这次我只用回放清单的假服务器验证到了选项转换这一步。没有用真实浏览器试过，所以只是个想法。</p>
+
+  <h2 data-ko="마치며">写在最后</h2>
+  <p>mcpfs 把“智能体很会用 shell”这个观察，一路推到了 MCP 这边。把工具变成文件后，渐进式披露就是 <code>ls</code> 和 <code>--help</code>，缩减结果就是管道，凭据隔离就是挂载边界。Code Mode 用 TypeScript 和沙箱做的事，它用 shell 和文件系统来做。一个没见过它的智能体没人教就用出来了，这是这个想法行得通的最好证据。</p>
+  <p>不过眼下它还是只支持 Linux 的开发者演示。5 秒时间限制和挂载时固定的清单，让它还不适合当日常工具，而且能用管道和智能体总会用，是两回事。如果你已经在 Linux 开发环境或 VM 沙箱里跑智能体，我建议先用一个文档 MCP 试一试。如果是 macOS，像这次这样把 <code>/dev/fuse</code> 交给 Docker 的 Linux 容器，是行得通的。</p>
+  <pre><code># 리눅스(또는 --device /dev/fuse --cap-add SYS_ADMIN 컨테이너)에서
+git clone --depth 1 https://github.com/openai/mcpfs &amp;&amp; cd mcpfs
+cargo build --workspace --locked --release
+mkdir -p /tmp/openai-docs
+target/release/mcpfs-fusefs mount https://developers.openai.com/mcp /tmp/openai-docs &amp;
+ls /tmp/openai-docs/tools
+/tmp/openai-docs/tools/search_openai_docs --query 'Responses API streaming' --limit=1
+fusermount3 -u -- /tmp/openai-docs</code></pre>
+
+  <details>
+    <summary>附录：运行环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS，Apple M5 Pro 48GB，Rust 1.97.1（macOS 上的 vfs 测试）。Docker（Rancher Desktop）Linux 虚拟机：Alpine 3.23，内核 6.18.36，aarch64，2 vCPU，内存约 9.7GiB。容器 <code>rust:1.97-bookworm</code>（Rust 1.97.1，Python 3.11.2，fuse3 3.14.0，jq 1.6），<code>--device /dev/fuse --cap-add SYS_ADMIN</code></td></tr>
+      <tr><th>分析的版本</th><td>openai/mcpfs 48b359f “Initial public release”（只有一个提交），工作区 0.1.0，Rust edition 2024，<code>rmcp</code> =3.6.0</td></tr>
+      <tr><th>从安装到首次运行</th><td>拉取镜像 4 分 40 秒（2.1GB），准备容器（apt）约 1 分钟，release 构建 1 分 38 秒（峰值 RSS 725,620KB），首次挂载 0.84 秒</td></tr>
+      <tr><th>测试</th><td>macOS 上 <code>mcpfs-vfs</code> 47 个通过。Linux 工作区 58 个通过、1 个被忽略（1 分 2 秒），被忽略的真实 FUSE 测试单独跑通过 1 个（5.41 秒）。镜像里没有对应组件，所以没有运行 <code>cargo fmt</code> 和 <code>clippy</code>。</td></tr>
+      <tr><th>许可证 · Star</th><td>Apache-2.0 · ★ 3,040，fork 165（2026-12-08）。2026-12-01 公开</td></tr>
+      <tr><th>克隆位置</th><td><code>~/Desktop/Dev/OSS/repos/mcpfs</code>（55 个文件，代码约 9,300 行）</td></tr>
+      <tr><th>测量的服务器</th><td>OpenAI Docs MCP（<code>https://developers.openai.com/mcp</code>，真实）、Fieldbook MCP（真实）、rea·Astryx·Mastra·chrome-devtools-mcp·qmd（回放 Code Mode 那篇里保存的 <code>tools/list</code> 的假 stdio 服务器）。token 用 tiktoken o200k_base 计算，模型用 JSON 是每个工具只含 <code>name</code>、<code>description</code>、<code>input_schema</code> 的单行 JSON</td></tr>
+      <tr><th>智能体实验</th><td>Claude Sonnet 子智能体 1 次。只告知 shell 命令格式和挂载路径，禁用网络搜索。命令 7 条，28 秒，报告的 token 49,687，读取的输出 24,830 字节</td></tr>
+      <tr><th>留在文件夹之外的东西</th><td>Docker 镜像 <code>rust:1.97-bookworm</code>（2.1GB）和 Docker 卷 <code>mcpfs-cargo-registry</code>（crate 缓存），以及 macOS 上 <code>~/.cargo/registry</code> 的 crate 缓存。容器在实验后已删除。构建产物在 <code>work/mcpfs/</code> 里。</td></tr>
+    </table></div>
+    <pre><code># macOS
+cargo test -p mcpfs-vfs --locked                      # 47 passed
+cargo build --workspace --locked                      # fuser build.rs: only supported on Linux
+# 리눅스 컨테이너
+docker run -d --name mcpfs-lab --device /dev/fuse --cap-add SYS_ADMIN … rust:1.97-bookworm sleep infinity
+apt-get install fuse3 attr jq
+cargo build --workspace --locked --release
+cargo test --workspace --locked
+cargo test --locked -p mcpfs-fusefs --test linux_mount -- --ignored
+./examples/fuse-single/run.sh; ./examples/fuse-multi/run.sh
+mcpfs-fusefs mount https://developers.openai.com/mcp /mnt/openai-docs
+mcpfs-fusefs mount /mnt/mcp --server docs https://developers.openai.com/mcp \
+  --server fieldbook https://fieldbook-wiki.pages.dev/mcp \
+  --server rea stdio:// --command python3 replay_server.py tools-rea.json …   # 서버 7개
+fusermount3 -u /mnt/openai-docs; fusermount3 -u /mnt/mcp; docker rm -f mcpfs-lab</code></pre>
+    <p>参考文章：<a href="https://github.com/openai/mcpfs">openai/mcpfs README</a>、<a href="https://developers.openai.com/learn/docs-mcp">OpenAI Docs MCP</a>、<a href="https://vercel.com/blog/we-removed-80-percent-of-our-agents-tools">Vercel, We removed 80% of our agent's tools</a>（2025-12-22）、<a href="https://vercel.com/blog/how-to-build-agents-with-filesystems-and-bash">Vercel, How to build agents with filesystems and bash</a>（2026-01-09）、<a href="https://www.llamaindex.ai/blog/files-are-all-you-need">LlamaIndex, Files Are All You Need</a>（2026-01-15）、<a href="https://www.anthropic.com/engineering/code-execution-with-mcp">Anthropic, Code execution with MCP</a>（2025-11-04）、<a href="https://github.com/openclaw/mcporter">mcporter</a>、<a href="https://github.com/philschmid/mcp-cli">mcp-cli</a>、<a href="https://github.com/f/mcptools">mcptools</a>。图都是截取这次运行的输出或亲手画的。</p>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article>
+
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+</body>
+</html>

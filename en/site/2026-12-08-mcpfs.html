@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-mcpfs">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-08-mcpfs">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-mcpfs">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-08-mcpfs">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-mcpfs">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-mcpfs">
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>mcpfs: Use MCP Servers with ls and cat</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-08-mcpfs.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-08-mcpfs.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-08-mcpfs.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-08-mcpfs.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">MCP</span><span class="tag">Code Mode</span><span class="tag">Tokens</span><span class="tag">Rust</span></div>
+  <h1>mcpfs: Use MCP Servers with ls and cat</h1>
+  <p class="sub">OpenAI's mcpfs mounts MCP servers as a read-only Linux file system. Tools become scripts you run in the shell, and resources and skills become files you open with cat.</p>
+  <div class="byline">
+    <a href="https://github.com/openai/mcpfs">github.com/openai/mcpfs</a>
+    <span>27 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-08-mcpfs"></span>
+    <span>48b359f (v0.1.0)</span>
+    <a class="llm" href="/wiki/sources/2026-12-08-mcpfs.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/mcpfs.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>7 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>27 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">mcpfs mounts MCP servers as a read-only Linux folder. Tools become executables with <code>--help</code>, and an agent uses MCP with nothing but <code>ls</code>, <code>grep</code> and pipes.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">Worth a try if you're on Linux</span><p>An agent that had never seen it used it without any usage instructions, and filtering big results through pipes made a real difference. But it's a Linux-only developer demo with a 5-second limit per request, so it's something to try in a shell agent or a VM sandbox, not something to use every day yet.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">How an agent uses MCP here</p>
+<ol class="fs-flow"><li><b>Mount</b><span>Fetch the server's lists once and build the <code>tools/</code>, <code>resources/</code> and <code>skills/</code> trees</span></li><li><b>Find</b><span>See names with <code>ls tools</code>, and search down to descriptions with <code>./search</code></span></li><li><b>Expand</b><span>Read options and schema with <code>--help</code>, only for the tools you need</span></li><li><b>Run and filter</b><span>Results come out on stdout, so you cut them down with <code>grep</code> and <code>jq</code></span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Why I looked at it</p>
+<p>The takeaway from my Code Mode post was that what shrinks is the intermediate results. When the model calls tools one at a time, every result piles up in the conversation. When it writes code instead, the intermediate results stay in the execution environment. But an agent already has an execution environment: the shell.</p>
+<p>Vercel wrote that replacing about 17 dedicated tools in a SQL agent with a single bash cut tokens by 37%. mcpfs, which OpenAI released on December 1, goes one step further and mounts MCP servers as a file system. It got 3,040 stars in its first week.</p>
+<p>Tools for using MCP from a shell existed before. mcporter, mcp-cli and mcptools wrap every server behind a single command. In mcpfs each tool is a file, so ordinary Unix tools like <code>ls</code>, <code>grep -r</code> and <code>file</code> just work. The trade-off is that it only runs on Linux, and the list of names is fixed at mount time.</p>
+<div class="fs-compare"><div><b class="fs-name">Code Mode</b><ul><li>Turns tools into a TypeScript API</li><li>The model writes scripts through a single code-execution tool</li><li>Intermediate results stay inside the sandbox</li></ul></div><div><b class="fs-name">mcpfs</b><ul><li>Turns tools into executables</li><li>The model writes shell commands and pipelines</li><li>Intermediate results stay in pipes and files</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">An MCP server becomes a folder</p>
+<p>It's a small project made of five Rust crates. <code>mcpfs-vfs</code> opens the MCP session and turns the lists into a file tree, and a Linux FUSE adapter or a virtio-fs adapter for VMs exposes that tree. A resource is read when you open it with <code>cat</code>, and skills sit there as data files without execute permission.</p>
+<p>When you run a tool, the script turns the options into JSON and hands them to the daemon over ioctl. So the script contains neither a server address nor a token. The session and credentials belong to the daemon that did the mount.</p>
+<p>Repeat <code>--server name URI</code> and you can attach several servers to one folder, and virtio-fs can hand the same tree to a VM guest. Prompts, sampling and interactive OAuth have no matching file, so they can't be used.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2400/1274"><figcaption>How mcpfs is structured. I drew it from the README and the code.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">A tool is a script with --help</p>
+<p>This Mac runs macOS, and the build stopped at the <code>fuser</code> step. So I ran it in a Linux VM container under Docker with <code>/dev/fuse</code> passed in. All 58 tests and the real FUSE mount test passed.</p>
+<p>Mounting OpenAI's public docs MCP produced five tool files in 0.84 seconds. <code>--help</code> shows the JSON Schema as an option list like <code>--query (required) string</code>, and it comes back in 5 to 9ms with no MCP request.</p>
+<p>I attached Fieldbook MCP the same way and searched the wiki from the shell. The Korean help text came through intact, and the search result markdown went straight to stdout.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2104/1476"><figcaption><code>--help</code> for one tool. The original schema is also in the xattr <code>user.mcp.input_schema</code>.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Filter big results through a pipe</p>
+<p>Fetching the Responses streaming events reference gave 2,311,678 bytes, or 524,879 tokens. With a normal MCP call, that whole thing would become the tool result.</p>
+<p>In the shell, you just pull out the event names with <code>grep</code>. The 61 names came to 371 tokens. For a search result, keeping only the URLs with <code>jq</code> turned 1,453 tokens into 101.</p>
+<p>What I liked is that, unlike Code Mode, you don't need a separate sandbox or API generator. And if you save the result to a file, you can filter the same result in several different ways.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:2104/1162"><figcaption>Real output from pulling just the event names out of the 2.3MB document.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Seven servers, 422 tools, one folder</p>
+<p>I took a fake server that replays the tool lists of the five servers saved for the Code Mode post, added OpenAI Docs and Fieldbook MCP, and mounted all seven. It took 0.72 seconds, and the two colliding <code>search</code> tools were split into <code>astryx:search</code> and <code>fieldbook:search</code>.</p>
+<p>Loading every tool definition costs 133,240 tokens, while <code>ls tools</code> cost 1,865 tokens and a single <code>--help</code> cost 394. On the other hand, reading all 422 <code>--help</code> outputs comes to 1.46 times the JSON. It doesn't shrink the list. It lets you expand only what you need.</p>
+<div class="fs-shots"><figure data-fb-shot="5" style="--ar:2104/1252"><figcaption>Seven servers mounted in one folder.</figcaption></figure><figure data-fb-shot="7" style="--ar:2400/1116"><figcaption>What the agent reads (red bars) versus reading everything. Log scale, one measurement (1 run) each.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Handing it to an agent that had never seen it</p>
+<p>I gave a Claude Sonnet subagent only the mount path and asked for the name and fields of the streaming function-argument event. It got there in seven commands and 28 seconds, with all five fields right. The agent tool reported 49,687 tokens (1 run).</p>
+<p>Instead of <code>--help</code>, the agent read the script comments with <code>head</code>, and a request for just one section hit the 5-second limit. So it fetched the whole document and read only 1,046 bytes of it with <code>grep</code>. It did not filter the 20KB search result, though.</p>
+<ol class="fs-flow"><li><b>ls</b><span>Look at the server folder</span></li><li><b>head script</b><span>Read the help comments</span></li><li><b>Search tool</b><span>Reads the 20,035B result as is</span></li><li><b>--anchor</b><span>Hits the 5-second limit</span></li><li><b>Whole document + grep</b><span>Reads only 1,046B of 2.3MB</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">What snagged when I used it</p>
+<p>Error JSON comes out on stdout, and behind a pipe the exit code gets hidden. The timeout in the agent run was also recorded with exit code 0. The list is fixed at mount time, so a new tool only shows up after you mount again.</p>
+<p>What happens with a mistyped option depends on the schema. If the schema forbids unknown fields, mcpfs rejects the option right away with <code>unknown option</code>. Otherwise it goes to the server and gets rejected there. For 412 of the 422 tools, the schema forbids unknown fields, so a typo like this gets caught locally.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="9" style="--ar:2104/1208"><figcaption>Output from wrong calls. mcpfs catches type errors, and the server catches missing required values.</figcaption></figure></div>
+<ul class="fs-points"><li>Linux only. The QEMU example needs an x86-64 Linux host</li><li>There's a 5-second limit per request, and a tool that timed out may already have changed remote state</li><li>Few servers provide output schemas, so you only learn the shape of a result by calling it</li></ul>
+<p class="fs-h" role="heading" aria-level="2">By the numbers</p>
+<div class="fs-nums"><div class="fs-num"><strong>133,240 → 1,865<em> tokens</em></strong><p>The <code>ls tools</code> name list instead of the full definitions of 422 tools</p></div><div class="fs-num"><strong>524,879 → 371<em> tokens</em></strong><p>The 2.3MB reference document after filtering with <code>grep</code></p></div><div class="fs-num"><strong>7 commands · 28 s<em></em></strong><p>Commands an agent that had never seen it used before answering (1 run)</p></div><div class="fs-num"><strong>59<em> tests</em></strong><p>Tests that passed in the Linux container (including the real FUSE mount)</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">Who it's for</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">Good for</b><ul><li>When you want to attach MCP to an agent harness that only has a shell tool</li><li>When you often use MCP tools with big results, like API references</li><li>When you want to give an agent inside a VM sandbox MCP without handing it credentials</li></ul></div><div class="meh"><b class="fs-name">Not so good for</b><ul><li>When you want to use it right away on macOS or Windows</li><li>Tools that take more than 5 seconds, or servers that need interactive OAuth</li><li>Servers that use prompts, sampling or elicitation</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>When you attach a docs MCP to an agent that only has a shell</b><p>No MCP client needed. Just tell it the mount path. Sonnet got the right answer in seven commands, though it hit the 5-second limit once.</p></li><li><span class="st tried">What I tried</span><b>When you trim big tool results with grep or jq</b><p>I read only 371 tokens out of a 2.3MB document. The agent doesn't always filter, so it seems to need a one-line hint in the prompt.</p></li><li><span class="st tried">What I tried</span><b>When you check the tools of several MCP servers</b><p>Mount them in one folder and you can see name collisions, search by function, and look at schemas straight from the shell. A fake server that only replays lists works too.</p></li><li><span class="st idea">Ideas</span><b>When you give MCP to an agent inside a VM sandbox</b><p>Only the folder goes in through virtio-fs, and the credentials stay on the host. I couldn't run the QEMU example, so this is still at the idea stage.</p></li><li><span class="st idea">Ideas</span><b>When you tie screen-comparison tools together with a shell script</b><p>For example, mount a browser MCP and diff the request lists of the old screen and the new one. I only checked the option conversion.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv high">High</span><span>Any process that can run a mounted tool can act with the daemon's MCP credentials. The same goes for VM guests.</span></li><li><span class="lv mid">Medium</span><span>A tool with no arguments is called with <code>{}</code> just by running it. For servers with write tools, it looks better to split the mounts.</span></li><li><span class="lv mid">Medium</span><span>When a request goes past 5 seconds, it starts cancelling, and the README warns that remote state may have changed in the meantime.</span></li><li><span class="lv low">Low</span><span>A bearer token over an <code>http://</code> address goes out in plain text. The README calls it a developer demo and says to use it only with servers you trust.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>Run it on Linux, or in a container with <code>--device /dev/fuse --cap-add SYS_ADMIN</code>.</p>
+<div class="fs-start"><pre><code>cargo build --workspace --locked --release
+target/release/mcpfs-fusefs mount https://developers.openai.com/mcp /tmp/openai-docs &amp;
+/tmp/openai-docs/tools/search_openai_docs --query &#x27;Responses API streaming&#x27; --limit=1</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>mcpfs mounts one or more MCP servers as a read-only folder. A tool under <code>tools/</code> becomes a Bash script with <code>--help</code>, and running it goes to the daemon over ioctl and becomes <code>tools/call</code>. It's a developer demo that supports only Linux FUSE and virtio-fs for VMs.</li>
+      <li>On macOS the build stopped at the <code>fuser</code> step, so I ran FUSE inside a Linux VM container under Docker. All 58 tests and the real mount test passed, and I mounted 422 tools in one folder. For the 2.3MB reference document, I filtered it with <code>grep</code> and read only 371 tokens.</li>
+      <li>It suits people who want to give MCP to a shell-only agent or an agent inside a VM sandbox. But there's a 5-second limit per request. New tools only show up after you remount, and it runs only on Linux, so for now it's experimental.</li>
+    </ul>
+  </div>
+
+  <div class="callout"><strong>What I ran and what I couldn't</strong>mcpfs is Linux only. I didn't install any kernel extension or FUSE driver on this Mac (Apple Silicon). Instead I passed <code>/dev/fuse</code> into a container inside the Linux VM that Docker uses (aarch64, kernel 6.18) and ran the FUSE mount for real. The build, the tests, both FUSE examples, mounting real MCP servers and the agent experiment all happened inside that container. The example that attaches virtio-fs to a VM guest with QEMU only works on an x86-64 Linux host, so I couldn't run it. For that part I only ran the integration test that imitates vhost-user queues without a VM, and I covered the rest from the README and the code.</div>
+
+  <p>What stuck with me most while writing the <a href="2026-12-02-code-mode.html">Code Mode post</a> was the conclusion that what shrinks is the intermediate results. When the model calls tools one at a time, every result comes into the conversation and piles up. When you make the model write code, the intermediate results stay in the execution environment and only the final value comes back. But a coding agent already has a very old execution environment: the shell. Looking around with <code>ls</code>, filtering with <code>grep</code> and chaining with pipes is what an agent does all day.</p>
+  <p>In a December 2025 post, Vercel wrote that replacing about 17 dedicated tools in a SQL agent with one sandboxed bash cut tokens by 37% on a five-question benchmark, and success went from 4/5 to 5/5. LlamaIndex also published "Files Are All You Need" in January 2026. Against that backdrop, OpenAI released mcpfs on December 1. The idea is to mount MCP servers as a file system, so an agent can use MCP with shell commands alone. It got 3,040 stars in its first week (as of 2026-12-08, 165 forks).</p>
+  <p>In this post, I first look at what mcpfs turns from MCP into which files, then sort out how this approach differs from Code Mode and the MCP CLI tools. After that I mounted real MCP servers in a Linux container and used them from the shell, and gave an agent that had never seen it just one mount path and a question.</p>
+
+  <h2 data-ko="MCP 서버가 폴더가 돼요">An MCP server becomes a folder</h2>
+  <p>mcpfs is a small workspace written in Rust. It's split into five crates, and the core is <code>mcpfs-vfs</code>. This crate opens the MCP session, receives the lists of tools, resources and skills the server reports, and turns them into a file tree. Two adapters actually present that tree on Linux. <code>mcpfs-fusefs</code> mounts it locally with FUSE, and <code>mcpfs-virtiofs</code> hands it to a VM guest over vhost-user virtio-fs. On the MCP client side, it uses the Rust MCP SDK <code>rmcp</code> 3.6.0, pinned to that version.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/256719f3e468edab.webp" width="2400" height="1274" alt="A diagram with the MCP servers on the left (stdio, Streamable HTTP, tools/list, resources/list, skills/list), the five crates of the mcpfs daemon in the middle, the mounted folder tree (search, tools, resources, skills) on the right, and the tool execution path along the bottom" decoding="async">
+    <figcaption>How mcpfs is structured. I drew it from the README and the code (48b359f). It fetches the lists once at mount time to build the tree, and after that a shell command is an MCP request.</figcaption>
+  </figure>
+  <p>At the top of a mounted folder there are at most four things. There's the executable <code>search</code> that searches the lists, plus <code>tools/</code>, <code>resources/</code> and <code>skills/</code>, which only appear when they have content. Server URIs become paths. A resource <code>foo://a/b/c</code> lands at <code>resources/foo/a/b/c</code>. Unusable bytes and names like <code>..</code> are percent-encoded, and names that are too long are replaced with SHA-256 names. The original URI is kept in the extended attribute (xattr) <code>user.mcp.uri</code>.</p>
+
+  <h3 data-ko="도구는 --help가 붙은 스크립트예요">A tool is a script with --help</h3>
+  <p>The tools are the most fun part. Each file under <code>tools/</code> is an executable Bash script, and the comment at the top holds the tool name, description and input and output schemas in a man-page layout. So reading it with <code>cat</code> or <code>head</code> shows the tool definition, and running it with <code>--help</code> prints the same content. JSON Schema fields turn into named options like <code>--query VALUE</code>. If options are a hassle, you can pass a JSON object as an argument or pipe it in through stdin.</p>
+  <p>Just reading a script doesn't run the tool. The README says so clearly, and in the agent experiment later, running <code>grep -r</code> over the whole mount finished quietly in 67ms. A request goes out only when you run it. The result comes out on stdout, and a tool error, a protocol error or bad input returns a non-zero exit code instead of 0. That's exactly how a shell normally reports failure.</p>
+
+  <h3 data-ko="리소스와 스킬은 그냥 파일이에요">Resources and skills are just files</h3>
+  <p>When you open a resource with <code>cat</code>, that's when <code>resources/read</code> goes out. An open file is guaranteed the same copy while you read it, and each server caches up to 256 entries and 16MiB in memory for 30 seconds. If a resource gives a shorter <code>ttlMs</code>, that's followed. Calling a tool once clears that server's cache. A tool may have changed a resource, so it looks designed that way. Skills follow the MCP Skills extension, the one I covered in the <a href="/site/2026-12-02-skills-over-mcp.html">Skills over MCP post</a>. The SHA-256 and size the manifest reports are checked on open, and every skill file is placed only as data without execute permission.</p>
+  <p>Some things aren't turned into files. The README says prompts, sampling, interactive elicitation and OAuth through a browser have no matching file. The list of names is fetched only once at mount time, so if the server gets a new tool, you have to mount again to see it.</p>
+
+  <h3 data-ko="실행은 ioctl 세 개로 넘어가요">Execution is handed off through three ioctls</h3>
+  <p>So what happens when you run a script? The Bash inside the script handles <code>--help</code> and the options, then calls the mcpfs binary on the same machine with <code>invoke</code>. That binary builds the options into one JSON object. Then it opens the mounted script file read-only and talks to the daemon with three ioctls. It sends the arguments in 4KiB frames with <code>APPEND</code>, runs with <code>RUN</code>, then pulls the result back frame by frame with <code>NEXT</code>. The daemon knows which tool it is from the inode of the open file.</p>
+  <p>Because of this design, the script holds neither a server address nor a token. All the script does is ask to open this file and run it. The MCP session and credentials live on the daemon side. Arguments can be up to 8MiB, and if an MCP request gets no response for 5 seconds, it starts cancelling. The README warns that a tool that timed out may already have changed remote state.</p>
+
+  <h3 data-ko="여러 서버, 그리고 VM">Multiple servers, and VMs</h3>
+  <p>Repeat <code>--server name URI</code> and you can mount several servers in one folder. Each server gets its own <code>name/tools/</code>, and the top-level <code>tools/</code> merges the tools of all servers. When names collide, the server name is prefixed, like <code>docs:search</code> and <code>local:search</code>. A server can be a Streamable HTTP address or a local program launched with <code>stdio://</code>.</p>
+  <p>The virtio-fs adapter shows the same tree to a VM guest. Start the daemon on the host, pass the socket to a VMM like QEMU, and the guest attaches it with <code>mount -t virtiofs -o ro mcpfs /mnt/mcp</code>. The agent runs inside an isolated VM while the MCP credentials stay with the host daemon. But as the README warns, any process in the guest that can run a mounted tool can act with the daemon's MCP credentials. It can't see the token string, but it can still use the authority.</p>
+
+  <h2 data-ko="왜 하필 파일 시스템일까">Why a file system, of all things</h2>
+  <p>In an ordinary MCP connection, the client gets the server's <code>tools/list</code> and passes the tool definitions to the model. With many tools, the definitions alone cost tens of thousands of tokens, and every time you call a tool, the result gets attached to the conversation as is. mcpfs solves both with shell habits. It doesn't load definitions up front. You look at just the names with <code>ls</code> and expand only what you need with <code>--help</code>. You don't read results directly either. You filter them with <code>grep</code>, <code>jq</code> and <code>head</code> and take only the lines you need.</p>
+  <p>There are other advantages. The agent harness doesn't need its own MCP client. A single shell tool is enough. The MCP server settings and credentials live with whoever started the mount, and the agent only needs to know the path. Giving MCP to an agent running in a VM or container sandbox also turns into "attach one folder". A file system is an interface almost every execution environment already knows.</p>
+
+  <h3 data-ko="코드 모드와 같은 생각, 다른 표면">The same idea as Code Mode, a different surface</h3>
+  <p>Here's how it compares with Code Mode. Code Mode turns MCP tools into a TypeScript API and gives the model a single "run code" tool. The model writes a script that calls the API, a sandbox runs it, and only the value the script returns comes back. mcpfs turns tools into executables and uses the shell as the language. The model writes a pipeline instead of TypeScript. And the boundary is a Linux mount instead of a sandbox.</p>
+  <p>It also resembles the shape Anthropic proposed in its November 2025 post "Code execution with MCP". That post suggested a folder per server and a <code>.ts</code> file per tool, and letting the agent open only the files it needs. As I noted in the Code Mode post, that was a code API imitating a file tree. mcpfs turns that tree into a real file system. Output types are still a problem, though. Of the 412 tools on the five servers I measured in the Code Mode post, only one had an <code>outputSchema</code>. The <code>--help</code> in mcpfs also mostly says "No output schema supplied." You only learn the shape of a result by running it once.</p>
+
+  <h3 data-ko="비슷한 접근과 무엇이 다른가">How it differs from similar approaches</h3>
+  <p>Tools for using MCP from a shell existed before mcpfs. mcporter (MIT, 5,151 stars), philschmid's mcp-cli (MIT, 1,293 stars) and f/mcptools (MIT, 1,635 stars) all let you call MCP servers as CLI commands. The mcp-cli README gives "Traditional MCP integration loads full tool schemas into the AI's context window" as its motivation. The difference between these tools and mcpfs is whether one command wraps every server or each tool becomes a file. The table below is based on each tool's README and official posts, plus earlier Fieldbook posts. I didn't run anything but mcpfs this time.</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>A normal MCP call</th><th>Code Mode</th><th>mcpfs</th><th>MCP CLI tools (mcporter, mcp-cli, etc.)</th></tr>
+    <tr><th>What the model gets first</th><td>A JSON Schema definition for each tool</td><td>One code-execution tool and a TypeScript API</td><td>One shell and a mount path</td><td>One shell and the CLI name</td></tr>
+    <tr><th>How it finds tools</th><td>Definitions are already in context</td><td>Opens API files or calls a search tool</td><td><code>ls</code>, <code>./search</code>, <code>--help</code></td><td>Subcommands like <code>list</code>, <code>info</code> and <code>grep</code></td></tr>
+    <tr><th>Intermediate results</th><td>Come into the conversation every time</td><td>Stay inside the script</td><td>Stay in pipes and files</td><td>Stay in pipes and files</td></tr>
+    <tr><th>Where the code runs</th><td>The client calls directly</td><td>Depends on the implementation (Worker isolate, container, local session)</td><td>A shell on a Linux host or VM guest</td><td>The shell that launched the CLI</td></tr>
+    <tr><th>Credentials</th><td>Client settings</td><td>Bindings outside the sandbox</td><td>The daemon that mounted</td><td>CLI config file or vault</td></tr>
+    <tr><th>Platform</th><td>Depends on the client</td><td>Depends on the implementation</td><td>Linux only (FUSE, virtio-fs)</td><td>Node, Bun, Go; works on macOS too</td></tr>
+  </table></div>
+  <p>Looking at the table, mcpfs has two things that are its own. One is that each tool is an individual file, so ordinary Unix tools like <code>ls</code>, <code>grep -r</code>, <code>file</code> and <code>getfattr</code> just work. The agent doesn't even need to know the name mcpfs. The other is that it crosses the VM boundary with virtio-fs. With the CLI tools, the program that holds the credentials runs in the same shell as the agent. mcpfs, on the other hand, can't be used at all unless you're on Linux, and its list of names is fixed at mount time. Vercel's open-source bash-tool goes in yet another direction. Rather than turning MCP into files, it keeps the data itself as files and lets you move around it with bash.</p>
+
+  <h2 data-ko="직접 써 봤어요">What I tried myself</h2>
+  <p>I ran the experiments on this Mac (Apple Silicon). On macOS I only checked that it builds, and did the rest in a container inside Docker's Linux VM. I started the container from the <code>rust:1.97-bookworm</code> image with <code>--device /dev/fuse --cap-add SYS_ADMIN</code>. Inside it, I added only <code>fuse3</code>, <code>attr</code> and <code>jq</code> with apt. The clone, build artifacts and logs all went in <code>work/mcpfs/</code>. I read the install scripts <code>examples/build.sh</code>, <code>fuse.sh</code> and <code>qemu.sh</code> first, and none of them downloads a remote script or touches anything outside the folder. Only the QEMU example reads the host kernel image and modules to build an initramfs.</p>
+
+  <h3 data-ko="macOS에서는 vfs 층만 돌아가요">On macOS, only the vfs layer runs</h3>
+  <p>I wondered whether some of it might work on macOS too, so I tried crate by crate. <code>mcpfs-vfs</code>, which handles the file tree and the MCP session, has no platform-bound code, so it built as is and all 47 tests passed. Building the whole workspace stops right away at the build script of <code>fuser</code>, the FUSE binding crate.</p>
+  <pre><code>cargo test -p mcpfs-vfs --locked
+cargo build --workspace --locked</code></pre>
+  <pre class="out"><code>test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.10s
+…
+error: failed to run custom build command for `fuser v0.16.0`
+  thread 'main' panicked at …/fuser-0.16.0/build.rs:9:5:
+  not implemented: Building without libfuse is only supported on Linux</code></pre>
+  <p>Installing a kernel extension like macFUSE might open a path, but for this post I decided not to install anything on the system. The README also describes both building and mounting as "on Linux".</p>
+
+  <h3 data-ko="리눅스 컨테이너에서 빌드하고 테스트했어요">Built and tested in a Linux container</h3>
+  <p>In the container I did a release build with the README's commands as they are. It took 1 minute 38 seconds on a VM with 2 vCPUs, and peak memory was about 709MiB. The binaries came out at 11,910,200 bytes for <code>mcpfs-fusefs</code>, 11,931,472 bytes for <code>mcpfs-virtiofs</code>, and 893,592 bytes for the guest helper <code>mcpfs</code>. Then I ran the workspace tests, and 58 passed in 1 minute 2 seconds: 5 ioctl, 47 vfs, 3 virtiofs unit tests and 3 vhost-user integration tests. The vhost-user integration test sends file system requests and tool runs through shared memory and real vhost-user queues without a VM, so that's all I verified on the virtio-fs side this time.</p>
+  <pre><code>cargo build --workspace --locked --release
+cargo test --workspace --locked
+cargo test --locked -p mcpfs-fusefs --test linux_mount -- --ignored</code></pre>
+  <pre class="out"><code>    Finished `release` profile [optimized] target(s) in 1m 38s
+…
+test result: ok. 5 passed; 0 failed; …   (mcpfs_ioctl)
+test result: ok. 47 passed; 0 failed; …  (mcpfs_vfs)
+test result: ok. 3 passed; 0 failed; …   (mcpfs_virtiofs)
+test result: ok. 3 passed; 0 failed; …   (vhost_user)
+…
+test mounted_filesystem ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.41s</code></pre>
+  <p>The last one is the real FUSE mount test that's skipped by default. It needs <code>/dev/fuse</code> and <code>fusermount3</code>, and once I passed the device into the container, it passed as is. A 432-line Python check script verifies the cache, resource notifications, concurrent requests and merged lists.</p>
+
+  <h3 data-ko="예제 두 개를 돌려 봤어요">I ran two examples</h3>
+  <p>The examples in the repository launch a Python test MCP server with <code>stdio://</code> and mount it. The single-server example looks around the folder, searches for tools, then reads a resource and a skill. Finally it calls <code>do_stuff --foo 7</code> and unmounts. It finished in 0.28 seconds.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/e7d4d745aebd7420.webp" width="2104" height="940" alt="Output of the fuse-single example: the top-level folder list (resources, search, skills, tools), the tool paths from a search, the resource content, the skill's SKILL.md content, and at the end the do_stuff result {&quot;foo&quot;:7}" loading="lazy" decoding="async">
+    <figcaption>Real output of <code>examples/fuse-single/run.sh</code>. <code>--foo 7</code> turns into the JSON <code>{"foo":7}</code>, goes to the server and comes back unchanged.</figcaption>
+  </figure>
+  <p>The example with two servers passed too. <code>alpha</code> and <code>beta</code> both have <code>do_stuff</code>, so the merged <code>tools/</code> has <code>alpha:do_stuff</code> and <code>beta:do_stuff</code>, while <code>beta_only</code>, which exists on one side only, kept its name. It followed the naming rule the README describes.</p>
+
+  <h3 data-ko="OpenAI Docs MCP를 마운트했어요">I mounted the OpenAI Docs MCP</h3>
+  <p>Now for a real server. Like the README example, I mounted OpenAI's public docs MCP <code>https://developers.openai.com/mcp</code>. It's a docs-only server that needs no authentication, and it has five tools. The mount was ready in 0.84 seconds. That includes fetching the tool list and building the tree and the search index.</p>
+  <pre><code>mcpfs-fusefs mount https://developers.openai.com/mcp /mnt/openai-docs
+cd /mnt/openai-docs &amp;&amp; ls -la tools</code></pre>
+  <pre class="out"><code>-r-x------ 1 root root 3865 Dec  8 04:49 fetch_openai_doc
+-r-x------ 1 root root 3672 Dec  8 04:49 get_openapi_spec
+-r-x------ 1 root root 3448 Dec  8 04:49 list_api_endpoints
+-r-x------ 1 root root 3877 Dec  8 04:49 list_openai_docs
+-r-x------ 1 root root 3846 Dec  8 04:49 search_openai_docs</code></pre>
+  <p>Since the server only provides tools, only <code>search</code> and <code>tools/</code> appeared at the top. A tool file is 3 to 4KB, most of it comment help and shared Bash logic. Add <code>--help</code> and you get the tool description and options.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/49613499c56a1a93.webp" width="2104" height="1476" alt="Output of search_openai_docs --help: NAME, DESCRIPTION, SYNOPSIS, OPTIONS, INPUT SCHEMA (--cursor, --limit min 1 max 50, --query required), no OUTPUT SCHEMA" loading="lazy" decoding="async">
+    <figcaption>Output of <code>--help</code>. The JSON Schema became an option list like <code>--query (required) string</code> and <code>--limit</code>. It shows up in 5 to 9ms and sends no MCP request.</figcaption>
+  </figure>
+  <p>You search the list with <code>search</code> at the top of the mount. It looks for case-insensitive substrings in names and descriptions and prints just the paths, one per line. The index is inside the script, so it runs without any MCP request. Three searches took 14ms. If it finds nothing, it prints nothing and exits with code 0.</p>
+  <pre><code>./search openapi; echo ---; ./search --tools markdown
+getfattr -d -m '^user\.mcp\.' tools/list_api_endpoints</code></pre>
+  <pre class="out"><code>tools/get_openapi_spec
+tools/list_api_endpoints
+---
+tools/fetch_openai_doc
+tools/list_openai_docs
+tools/search_openai_docs
+…
+user.mcp.description="List all OpenAI API endpoint URLs available in the OpenAPI spec."
+user.mcp.input_schema="{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"properties\":{},\"type\":\"object\"}"
+user.mcp.mime_type="text/x-shellscript"
+user.mcp.name="list_api_endpoints"</code></pre>
+  <p>If you need the original schema, pull it out with xattr. The help is reformatted to be easy for people to read, and the original JSON is intact in <code>user.mcp.input_schema</code>.</p>
+  <p>I ran the tools too. <code>search_openai_docs --query "Responses API streaming" --limit=3</code> took 704ms, and <code>fetch_openai_doc</code>, which fetches a single 7,158-byte guide document, took 343ms. One surprise was that <code>--pretty</code> had no effect. This server returns JSON in a single text block, and mcpfs prints the body as is when there's one text block with no annotations. That follows the rule in the README, so it's not a bug. And I actually found it handy, because it gives one-line JSON you can pipe straight into <code>jq</code>.</p>
+
+  <h3 data-ko="큰 결과는 파이프로 거르면 돼요">Filter big results through a pipe</h3>
+  <p>The file system approach shines most when the result is big. From the OpenAI API reference, I fetched the Responses streaming events page with <code>fetch_openai_doc</code>. It came to 2,311,678 bytes, or 524,879 tokens in o200k_base. With an ordinary MCP call, that whole result would have become the tool result. Unless the client truncates it or moves it into a file, it gets attached to the conversation as is.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/9925956db4d5b270.webp" width="2104" height="1162" alt="Terminal output that fetches the reference doc with fetch_openai_doc, writes it to a file and prints the byte count 2311678, then uses grep to pull out 61 event names starting with response. and shows the names containing text or delta" loading="lazy" decoding="async">
+    <figcaption>I fetched the 2.3MB document and pulled out only the event names. The 61 names are 1,947 bytes, or 371 tokens. Fetching and filtering took 2.5 seconds.</figcaption>
+  </figure>
+  <p>In the shell, you can save the result to a file or pipe it straight on. Pulling only the event names starting with <code>response.</code> with <code>grep -oE</code> gave 61 names, 371 tokens. Search results work the same way. The raw output of <code>search_openai_docs --limit 5</code> was 6,092 bytes (1,453 tokens), and keeping only five lines of URLs with <code>jq -r '.hits[] | .url'</code> made it 101 tokens. The "intermediate results don't pass through the model" idea from the Code Mode post happens here with a single pipe.</p>
+
+  <h3 data-ko="서버 일곱 개, 도구 422개를 한 폴더에">Seven servers, 422 tools, one folder</h3>
+  <p>I was curious about the many-tools case too. I had saved the <code>tools/list</code> of five MCP servers for the Code Mode post: rea (274 tools), Astryx (56), Mastra (44), chrome-devtools-mcp (33) and qmd (5). I wrote a 32-line stdio server that returns such a list as is, launched it five times, and mounted seven servers in one folder, adding the OpenAI Docs MCP and Fieldbook MCP. The five servers aren't real servers but fakes that only replay lists. If you call a tool, they return the arguments they got. Still, the lists and schemas are exactly what the real servers put out.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/23db76484ec3a49a.webp" width="2104" height="1252" alt="The 7 server folders under /mnt/mcp (astryx, devtools, docs, fieldbook, mastra, qmd, rea) with the tool count per server, the merged tools/ with 422 tools, and the prefixed astryx:search and fieldbook:search for the name collision" loading="lazy" decoding="async">
+    <figcaption>Mounting seven servers at once took 0.72 seconds. The merged <code>tools/</code> has 422 tools, and since there were two tools named <code>search</code>, they were split into <code>astryx:search</code> and <code>fieldbook:search</code>.</figcaption>
+  </figure>
+  <p>Type <code>./search screenshot</code> here and 11 of the 422 paths come up. <code>take_screenshot</code> from chrome-devtools-mcp and <code>capture_web_screenshot</code> from Astryx show up together, so you can find tools by function name without knowing the server.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/10ed1aa1f5b03263.webp" width="2104" height="850" alt="Result of ./search screenshot with 11 tool paths, and the result of ./search --tools &quot;network request&quot; with 3 paths" loading="lazy" decoding="async">
+    <figcaption>List search results. It searches names and descriptions and prints paths relative to the merged <code>tools/</code>.</figcaption>
+  </figure>
+  <p>So how much does the agent actually read? I measured with the same tokenizer (o200k_base). Loading the tool definitions of all seven servers as model-ready JSON comes to 133,240 tokens. On the mount, seeing the 422 names with <code>ls tools</code> cost 1,865 tokens, <code>./search screenshot</code> cost 72, and a single <code>take_screenshot --help</code> cost 394.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/07219192b366a5b3.webp" width="2400" height="1116" alt="Bar chart comparing tokens. Tool list: model JSON 133,240, all --help 194,416, ls 1,865, one --help 394, search 72. Tool results: original reference doc 524,879, grep result 371, original search result 1,453, jq result 101" loading="lazy" decoding="async">
+    <figcaption>What the agent ends up reading (red bars) versus reading everything. The bars are on a log scale. Each value is one measurement (1 run).</figcaption>
+  </figure>
+  <p>There's one number going the other way, too. Reading the <code>--help</code> of all 422 tools comes to 194,416 tokens, 1.46 times the JSON. That's because help output breaks lines and adds headings so people can read it. So mcpfs doesn't shrink the list. It only lets you expand what you need. If an agent gets curious and runs <code>for t in tools/*; do $t --help; done</code>, it actually loses out.</p>
+  <p>I also counted how well schemas turn into shell options. Of the 422 tools, 408 took named options, and the other 14 were tools with no arguments. There were 2,101 options in total: 1,128 <code>string</code>, 379 <code>integer</code> and 246 <code>boolean</code>. The 154 <code>object</code> and 127 <code>array</code> options need a JSON value, like <code>--items '[1,2]'</code>. For the 412 schemas with <code>additionalProperties: false</code>, unknown options were rejected locally right away. If I mistyped <code>--fullpage</code> on the chrome-devtools-mcp list, I got <code>unknown option --fullpage</code>, and <code>--fullPage true</code> was converted to the boolean <code>true</code> and passed through.</p>
+
+  <h3 data-ko="Fieldbook MCP도 셸로 열어 봤어요">I opened Fieldbook MCP from the shell too</h3>
+  <p>I tried Fieldbook MCP (<code>https://fieldbook-wiki.pages.dev/mcp</code>), which was in the same mount. The five tools show up as they are, and the Korean descriptions came through the help without breaking. <code>fieldbook/tools/search --query "code mode"</code> returned 11,614 bytes of markdown. Two calls took 240ms. Finding and reading wiki nodes now takes one line of shell.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/5892d69ec53ba08e.webp" width="2104" height="1566" alt="The 5 tools in the fieldbook/tools folder (cautions, list, recommend, search, show), the Korean input schema descriptions in search --help, and the beginning of the markdown from search --query &quot;code mode&quot; with the byte count 11614" loading="lazy" decoding="async">
+    <figcaption>Fieldbook MCP mounted and searched from the shell. The preamble saying the wiki body is data, not instructions, comes through as well.</figcaption>
+  </figure>
+
+  <h3 data-ko="처음 보는 에이전트에게 맡겨 봤어요">I handed it to an agent that had never seen it</h3>
+  <p>Something being easy for a person to use is a different matter from an agent using it on its own. So I gave one Claude Sonnet subagent only the line "MCP servers are mounted as a read-only file system at <code>/mnt/mcp</code> (mcpfs)" and one shell command format, and left the question to it. The question was: "When streaming the Responses API, what are the exact name and fields of the event where function arguments arrive in pieces? Quote one line from the official docs." I blocked web search, and a wrapper script logged every command along with its output size.</p>
+  <div class="scroll"><table>
+    <tr><th>#</th><th>Command (summary)</th><th>Time taken</th><th>Output</th></tr>
+    <tr><td>1</td><td><code>ls</code></td><td>2ms</td><td>58B</td></tr>
+    <tr><td>2</td><td><code>ls docs search; grep -rl "function_call_arguments.delta" .</code></td><td>67ms</td><td>19B</td></tr>
+    <tr><td>3</td><td><code>ls docs/tools search/*</code></td><td>2ms</td><td>146B</td></tr>
+    <tr><td>4</td><td><code>file *; head -c 1500 search_openai_docs; head -c 1500 fetch_openai_doc</code></td><td>5ms</td><td>3,476B</td></tr>
+    <tr><td>5</td><td><code>search_openai_docs --query "…delta streaming event" --limit 5</code></td><td>448ms</td><td>20,035B</td></tr>
+    <tr><td>6</td><td><code>fetch_openai_doc --url …/streaming-events --anchor "#…delta" | head -c 2500</code></td><td>5,011ms</td><td>50B</td></tr>
+    <tr><td>7</td><td><code>fetch_openai_doc --url …/streaming-events | grep -n -A12 "function_call_arguments.delta" | head -40</code></td><td>2,398ms</td><td>1,046B</td></tr>
+  </table></div>
+  <p>The agent answered in seven steps. It gave <code>response.function_call_arguments.delta</code>, with the fields <code>type</code>, <code>item_id</code>, <code>output_index</code>, <code>delta</code> and <code>sequence_number</code>, and quoted "Emitted when there is a partial function-call arguments delta." from the docs. Checked against the original, all five fields were right. The whole subagent run took 28 seconds, and the agent tool reported 49,687 tokens. For comparison, just preloading the tool definitions of the seven servers is 133,240 tokens (1 run).</p>
+  <p>There's a lot to learn from the flow. Instead of <code>--help</code>, the agent opened the script with <code>file</code> and <code>head</code> and read the help comments. That's just what a person does with an unfamiliar script. At step 6 it used <code>--anchor</code> to fetch only a section, and hit mcpfs's 5-second limit, so <code>{"error":{"message":"request timeout after PT5S"}}</code> came back. So at step 7 it fetched the whole document and cut out just that part with <code>grep</code>. It read 1,046 bytes out of the 2.3MB document. But the 20,035-byte search result at step 5 it read as is, without filtering. Being able to use pipes doesn't mean an agent always does.</p>
+  <p>Step 6 has a trap, too. The recorded exit code is 0. The tool failed, but the <code>head</code> at the end of the pipe succeeded. That's a normal thing in a shell, but to keep an agent from judging success from the exit code alone, a habit like <code>set -o pipefail</code> seems necessary.</p>
+
+  <h3 data-ko="잘못 부르면 이렇게 돼요">What happens when you call it wrong</h3>
+  <p>I looked at how it behaves on mistakes, too. If you leave out a required option, you get the server's validation error JSON and exit code 1. If the type is wrong, mcpfs stops it first without going to the server. A mistyped option depends on the schema. The OpenAI Docs schema doesn't forbid unknown fields, so <code>--qeury</code> went to the server, and the server sent back "query is missing".</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-mcpfs/c16193441b4e3b22.webp" width="2104" height="1208" alt="Output of four ways of calling search_openai_docs wrong: missing required query gives a server validation error and exit=1, --limit three gives an mcpfs type error, --limit 0 gives a server error, JSON on stdin succeeds, and the --qeury typo gives a server error" loading="lazy" decoding="async">
+    <figcaption>The wrong calls. Error JSON comes out on stdout (not stderr). Even with <code>2&gt;/dev/null</code>, 299 bytes were still there.</figcaption>
+  </figure>
+  <p>It's worth remembering that errors come out on stdout. If you chain <code>tool | jq …</code>, <code>jq</code> can receive the error JSON and print something off or quietly return an empty result. You need to check the exit code too.</p>
+
+  <h2 data-ko="써 보니">In use</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li>The agent used a mount it had never seen without any usage instructions. With just <code>ls</code>, <code>file</code>, <code>head</code> and <code>grep</code>, seven commands were enough to find the tool and call it. The fact that a file system is an interface everyone already knows worked as is.</li>
+    <li>Handling big results felt natural. A 520,000-token document became 371 tokens with one pipe. And unlike Code Mode, there was no need to set up a separate sandbox or API generator.</li>
+    <li>It doesn't preload tool definitions. The name list for 422 tools was 1,865 tokens, and <code>search</code> runs in a few milliseconds with no MCP request.</li>
+    <li>Credentials and sessions live in the daemon. The script holds neither a server address nor a token, and merely reading it doesn't run a tool. The virtio-fs setup that hands only a folder to a VM guest comes from the same idea.</li>
+    <li>The engineering is careful. The name collision rule, percent-encoding, the 64MiB list budget, skill digest checks and the copy fixed per open file are all in the README, and all 59 tests (including 1 ignored) passed.</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+  <ul>
+    <li>It's Linux only. On macOS the build stops at the <code>fuser</code> step, and on this Mac I could only mount inside a Docker Linux VM. The QEMU example needs an x86-64 Linux host.</li>
+    <li>There's a 5-second limit per request. In the agent experiment, the request to fetch just a section ran right into it. Slow servers and long-running tools are hard to use, and a tool that timed out may already have changed remote state.</li>
+    <li>The list is fixed at mount time. If the server gets a new tool or a schema changes, you have to mount again. And since it processes the whole list at mount time, one slow server slows down the other servers in the same mount.</li>
+    <li>You can't know the output shape in advance. Few servers provide output schemas, so <code>--help</code> mostly says "No output schema supplied." You have to call it once before you can write a <code>jq</code> path.</li>
+    <li>Errors come out on stdout, and behind a pipe the exit code gets hidden. It's an easy shape for an agent to miss a failure in.</li>
+    <li>Prompts, sampling, elicitation and interactive OAuth can't be used. Tokens have to be put in through environment variables beforehand, and if they get refreshed, you have to mount again.</li>
+  </ul>
+  <div class="callout"><strong>What to know before installing</strong>The README says right from the start that it's a "developer demo and is not production ready", and tells you to use it only with MCP servers you trust. Any process that can run a mounted tool can act with the MCP credentials the daemon holds. The same goes for VM guests. A tool with no arguments is called with <code>{}</code> just by running it. So if an exploring agent runs <code>tools/*</code> by mistake, real calls go out. That's fine for read-only servers, but when you attach a server with write tools, it looks better to split the mounts. A bearer token over an <code>http://</code> address goes out in plain text. I didn't find any telemetry code.</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <h3 data-ko="셸만 있는 에이전트에 문서 MCP를 붙일 때">When you attach a docs MCP to an agent that only has a shell</h3>
+  <p>Even a simple agent harness with no MCP client can use a docs server like the OpenAI Docs MCP as long as it has a shell. This time a Sonnet subagent heard only one path and got the right answer in seven commands. But it needs a Linux environment, and requests that hit the 5-second limit have to go around some other way. I tried it.</p>
+  <h3 data-ko="큰 도구 결과를 grep·jq로 줄여 받을 때">When you trim big tool results with grep or jq</h3>
+  <p>For tools with big results, like API references, OpenAPI specs and logs, you can filter right after receiving with a pipe. Pulling just 61 event names out of the 2.3MB document came to 371 tokens. The agent doesn't always filter, so the system prompt seems to need a line like "save big output to a file and grep it". I didn't add that line and measure again.</p>
+  <h3 data-ko="여러 MCP 서버의 도구를 점검할 때">When you check the tools of several MCP servers</h3>
+  <p>Before attaching several servers, if you mount them in one folder, you can quickly see from the shell which tools collide (<code>ls tools | grep :</code>), which server has which function (<code>./search</code>), and what the schemas look like (<code>--help</code>, <code>getfattr</code>). Out of 422 tools, I found the two colliding <code>search</code> tools right away. A fake server that only replays lists works too, so you don't have to start real servers. I tried it.</p>
+  <h3 data-ko="VM 샌드박스 안 에이전트에게 MCP를 줄 때">When you give MCP to an agent inside a VM sandbox</h3>
+  <p>When you want to keep an agent locked in a VM and the MCP credentials on the host, the virtio-fs setup fits. The guest only needs the <code>mcpfs</code> helper binary and Bash. But a process in the guest can run tools with those credentials, so the boundary only goes as far as "it can't see the token". I couldn't run the QEMU example and only checked the integration test, so it's still an idea.</p>
+  <h3 data-ko="화면 비교 도구를 셸 스크립트로 묶을 때">When you tie screen-comparison tools together with a shell script</h3>
+  <p>If you mount a browser MCP like chrome-devtools-mcp, you should be able to write a shell script that opens the old screen and the new screen in the same order and compares the network lists with <code>diff</code>. This time I only checked the option conversion with a fake server that replays lists. I haven't tried it with a real browser, so it's an idea.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>mcpfs takes the observation that "agents are good with a shell" all the way to MCP. Once tools are files, progressive disclosure becomes <code>ls</code> and <code>--help</code>, trimming results becomes a pipe, and separating credentials becomes the mount boundary. It does with a shell and a file system what Code Mode does with TypeScript and a sandbox. The best evidence that the idea works was that an agent that had never seen it used it with no explanation.</p>
+  <p>For now, though, it's a Linux-only developer demo. With the 5-second limit and a list fixed at mount time, it's too early to use every day, and being able to use pipes turned out to be a different thing from an agent always using them. If you run agents in a Linux dev environment or a VM sandbox, I'd suggest trying it first with a single docs MCP. On macOS, passing <code>/dev/fuse</code> to a Docker Linux container worked this time.</p>
+  <pre><code># 리눅스(또는 --device /dev/fuse --cap-add SYS_ADMIN 컨테이너)에서
+git clone --depth 1 https://github.com/openai/mcpfs &amp;&amp; cd mcpfs
+cargo build --workspace --locked --release
+mkdir -p /tmp/openai-docs
+target/release/mcpfs-fusefs mount https://developers.openai.com/mcp /tmp/openai-docs &amp;
+ls /tmp/openai-docs/tools
+/tmp/openai-docs/tools/search_openai_docs --query 'Responses API streaming' --limit=1
+fusermount3 -u -- /tmp/openai-docs</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS, Apple M5 Pro 48GB, Rust 1.97.1 (vfs tests on the macOS side). Docker (Rancher Desktop) Linux VM: Alpine 3.23, kernel 6.18.36, aarch64, 2 vCPUs, about 9.7GiB of memory. Container <code>rust:1.97-bookworm</code> (Rust 1.97.1, Python 3.11.2, fuse3 3.14.0, jq 1.6), <code>--device /dev/fuse --cap-add SYS_ADMIN</code></td></tr>
+      <tr><th>Version analyzed</th><td>openai/mcpfs 48b359f "Initial public release" (one commit), workspace 0.1.0, Rust edition 2024, <code>rmcp</code> =3.6.0</td></tr>
+      <tr><th>Install and first run</th><td>Image pull 4 min 40 s (2.1GB), container setup (apt) about 1 min, release build 1 min 38 s (peak RSS 725,620KB), first mount 0.84 s</td></tr>
+      <tr><th>Testing</th><td>macOS <code>mcpfs-vfs</code> 47 passed. Linux workspace 58 passed, 1 ignored (1 min 2 s), and the ignored real FUSE test separately 1 passed (5.41 s). I didn't run <code>cargo fmt</code> and <code>clippy</code> because the image doesn't have those components.</td></tr>
+      <tr><th>License · Stars</th><td>Apache-2.0 · ★ 3,040, 165 forks (2026-12-08). Released 2026-12-01</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/repos/mcpfs</code> (55 files, about 9,300 lines of code)</td></tr>
+      <tr><th>Servers measured</th><td>OpenAI Docs MCP (<code>https://developers.openai.com/mcp</code>, real), Fieldbook MCP (real), rea, Astryx, Mastra, chrome-devtools-mcp and qmd (fake stdio servers replaying the <code>tools/list</code> saved for the Code Mode post). Tokens are tiktoken o200k_base, and the model JSON is one-line JSON with only <code>name</code>, <code>description</code> and <code>input_schema</code> for each tool</td></tr>
+      <tr><th>Agent experiment</th><td>Claude Sonnet subagent, 1 run. Told only the shell command format and the mount path, with web search blocked. 7 commands, 28 seconds, 49,687 reported tokens, 24,830 bytes of output read</td></tr>
+      <tr><th>What it left outside the folder</th><td>Docker image <code>rust:1.97-bookworm</code> (2.1GB), the Docker volume <code>mcpfs-cargo-registry</code> (crate cache), and the crate cache in macOS <code>~/.cargo/registry</code>. I deleted the container after the experiment. The build artifacts are in <code>work/mcpfs/</code>.</td></tr>
+    </table></div>
+    <pre><code># macOS
+cargo test -p mcpfs-vfs --locked                      # 47 passed
+cargo build --workspace --locked                      # fuser build.rs: only supported on Linux
+# 리눅스 컨테이너
+docker run -d --name mcpfs-lab --device /dev/fuse --cap-add SYS_ADMIN … rust:1.97-bookworm sleep infinity
+apt-get install fuse3 attr jq
+cargo build --workspace --locked --release
+cargo test --workspace --locked
+cargo test --locked -p mcpfs-fusefs --test linux_mount -- --ignored
+./examples/fuse-single/run.sh; ./examples/fuse-multi/run.sh
+mcpfs-fusefs mount https://developers.openai.com/mcp /mnt/openai-docs
+mcpfs-fusefs mount /mnt/mcp --server docs https://developers.openai.com/mcp \
+  --server fieldbook https://fieldbook-wiki.pages.dev/mcp \
+  --server rea stdio:// --command python3 replay_server.py tools-rea.json …   # 서버 7개
+fusermount3 -u /mnt/openai-docs; fusermount3 -u /mnt/mcp; docker rm -f mcpfs-lab</code></pre>
+    <p>References: <a href="https://github.com/openai/mcpfs">openai/mcpfs README</a>, <a href="https://developers.openai.com/learn/docs-mcp">OpenAI Docs MCP</a>, <a href="https://vercel.com/blog/we-removed-80-percent-of-our-agents-tools">Vercel, We removed 80% of our agent's tools</a> (2025-12-22), <a href="https://vercel.com/blog/how-to-build-agents-with-filesystems-and-bash">Vercel, How to build agents with filesystems and bash</a> (2026-01-09), <a href="https://www.llamaindex.ai/blog/files-are-all-you-need">LlamaIndex, Files Are All You Need</a> (2026-01-15), <a href="https://www.anthropic.com/engineering/code-execution-with-mcp">Anthropic, Code execution with MCP</a> (2025-11-04), <a href="https://github.com/openclaw/mcporter">mcporter</a>, <a href="https://github.com/philschmid/mcp-cli">mcp-cli</a>, <a href="https://github.com/f/mcptools">mcptools</a>. All the figures are captures of this run's output or drawn by me.</p>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article>
+
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+</body>
+</html>
