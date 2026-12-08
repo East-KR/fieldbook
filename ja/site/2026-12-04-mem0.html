@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-mem0">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-04-mem0">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-mem0">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-mem0">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-mem0">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-mem0">
+<meta name="description" content="会話からLLMが事実だけを抜き出してベクトルストアに溜め、あとで意味と単語の両方で探し直してくれるPython製のメモリライブラリです。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="mem0、ローカルLLMで見た記憶の抽出">
+<meta property="og:description" content="会話からLLMが事実だけを抜き出してベクトルストアに溜め、あとで意味と単語の両方で探し直してくれるPython製のメモリライブラリです。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-mem0">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-04-mem0/t1-745aea6f17b7adcd.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-mem0#article","url":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-mem0","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-mem0","headline":"mem0、ローカルLLMで見た記憶の抽出","description":"会話からLLMが事実だけを抜き出してベクトルストアに溜め、あとで意味と単語の両方で探し直してくれるPython製のメモリライブラリです。","inLanguage":"ja","datePublished":"2026-12-04","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-04-mem0/t1-745aea6f17b7adcd.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, エージェントメモリ, ローカルLLM, ローカル検索","about":{"@type":"SoftwareSourceCode","name":"mem0","codeRepository":"https://github.com/mem0ai/mem0"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-04-mem0#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/ja/site/"},{"@type":"ListItem","position":2,"name":"mem0、ローカルLLMで見た記憶の抽出","item":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-mem0"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>mem0、ローカルLLMで見た記憶の抽出</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-04-mem0.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-04-mem0.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-04-mem0.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-04-mem0.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">エージェントメモリ</span><span class="tag">ローカルLLM</span><span class="tag">ローカル検索</span></div>
+  <h1>mem0、ローカルLLMで見た記憶の抽出</h1>
+  <p class="sub">会話からLLMが事実だけを抜き出してベクトルストアに溜め、あとで意味と単語の両方で探し直してくれるPython製のメモリライブラリです。</p>
+  <div class="byline">
+    <a href="https://github.com/mem0ai/mem0">github.com/mem0ai/mem0</a>
+    <span>読了目安 16分</span>
+    <span class="fb-vc" data-fb-views="2026-12-04-mem0"></span>
+    <span>mem0ai 2.2.1 (PyPI) · クローン cae3d8c</span>
+    <a class="llm" href="/wiki/sources/2026-12-04-mem0.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/mem0.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>7分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>16分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">会話から LLM が事実だけを抜き出して蓄積するメモリライブラリです。キーなしでローカルの <code>qwen3:8b</code> で動かしたところ、英語会話はきれいに抜けましたが韓国語会話は英語文で保存され、埋め込みモデルを多言語版に変えて初めて検索できました。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">条件つきでおすすめ</span><p>英語中心のアプリや、抽出は自前で行い保存先としてだけ使うなら試す価値があります。まず <code>MEM0_TELEMETRY=False</code> を入れ、韓国語なら多言語埋め込みを選んでください。README のベンチマークスコアは有料プラットフォームのものです。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">どう動くのか</p>
+<ol class="fs-flow"><li><b>会話を入れる</b><span><code>add()</code> にメッセージ一覧と <code>user_id</code> を渡します。まず似た既存記憶を 10件探します。</span></li><li><b>LLM 1回で事実を抽出</b><span>長い指示文と会話を送り 1〜2行の事実文を受け取ります。追加のみで既存は書き換えません。</span></li><li><b>埋め込んで保存</b><span>文は組み込み Qdrant に、履歴と直近メッセージ 10件は SQLite に入ります。</span></li><li><b>3信号で検索</b><span><code>search()</code> はベクトル類似度に BM25 とエンティティ加点を足します。LLM は呼びません。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">なぜ見たかというと</p>
+<p>Fieldbook で試したメモリツールは大半がコーディングエージェントの横に付くものでした。mem0 は毛色が違い、自作アプリの中から <code>memory.add()</code> と <code>memory.search()</code> を呼ぶライブラリで、スター 7万個とこの分野の代表格です。</p>
+<p>README を読むと疑問が湧きます。冒頭のベンチマークスコアがオープンソースでも出るのか、テレメトリは何を送るのか、韓国語会話を入れると何が残るのか。そこで PyPI の <code>mem0ai</code> 2.2.1 を Ollama につなぎ、架空の会話 6本を流してみました。</p>
+<div class="fs-compare"><div><b class="fs-name">原文を積むツール（MemPalace など）</b><ul><li>LLM なしで会話断片をそのまま保存</li><li>保存量が大きい</li><li>誤った要約が混じる余地がない</li></ul></div><div><b class="fs-name">mem0</b><ul><li>LLM が抜いた事実文だけ保存</li><li>保存量と再投入量が小さい</li><li>抜かれなかった情報はどこにも残らない</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">add 1回で何が起きるか</p>
+<p>2026年4月にアルゴリズムが変わり、いまは LLM を 1回だけ呼んで記憶を追加するだけです。事実が変わっても古い記憶を書き換えず、新しい記憶を横に積みます。</p>
+<p>基本インストールは軽く 34パッケージ・125MB でした。ただし README が謳う BM25 とエンティティ検索は <code>mem0ai[nlp]</code> と fastembed の追加導入が必要で 320MB になります。保存先の既定が <code>/tmp/qdrant</code> なのも必ず変える必要がありました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2208/860"><figcaption>コードを読み呼び出し回数を測って描いた流れです。点線枠は追加インストールで動きます。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">68文字の挨拶でも 9,000トークン</p>
+<p>Ollama クライアントをラップして呼び出しを数えました。<code>add</code> 1回あたりの LLM 呼び出しは README どおり正確に 1回でしたが、その 1回が重いです。指示文が 33,653文字あるため会話の長短にかかわらず入力が約 9,000トークンになります。</p>
+<p>「こんにちは、今日はいい天気ですね」で始まる 3ターンの挨拶でも 9,041トークン消費し、結果は記憶 0件でした。抜くものがないと正しく判断したものの、その判断にも同じコストを払うわけです。ローカルでは 1回 14〜46秒かかりました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1928/786"><figcaption>会話 8本を順に入れ 1回ずつ測った LLM 入力トークンです。</figcaption></figure></div>
+<p>英語会話では品質が良好でした。506文字の自己紹介が事実 5行になり、ポート番号や <code>250 kB</code> などの数値もそのまま残りました。<code>infer=False</code> を渡すと LLM を省いて文をそのまま入れます。</p>
+<p class="fs-h" role="heading" aria-level="2">韓国語会話は英語の記憶になります</p>
+<p>韓国語会話 3本から出た記憶 10件はすべて英語文でした。プロンプト生成関数に入力言語へ合わせる <code>use_input_language</code> 引数があるものの既定がオフで、オープンソースの <code>add()</code> はこの引数を渡しません。<code>custom_instructions</code> に「入力と同じ言語で書け」と入れても qwen3:8b は英語のまま書きました。</p>
+<p>翻訳が入ると誤りの余地も生まれます。「毎週火曜午前 10時」が 3回中 2回 Monday として保存されました。原文が残らないので後から気づく術がありません。偽の API キーも伏せられず事実として抜かれ、同じ会話を入れ直すと表現違いの重複記憶が 3件増えました。</p>
+<div class="fs-nums"><div class="fs-num"><strong>10 / 10<em>件</em></strong><p>韓国語会話から英語で保存された記憶（1回）</p></div><div class="fs-num"><strong>2 / 3<em>回</em></strong><p>火曜日が Monday に変わった実行</p></div><div class="fs-num"><strong>3<em>つ</em></strong><p>同じ会話を再投入して生じた重複記憶</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">検索精度は埋め込みモデルが決めます</p>
+<p>検索は LLM を呼ばず 0.02〜0.06秒で終わります。<code>explain=True</code> を渡すとベクトル・BM25・エンティティの各スコアが分かれて見え順位の理由が分かります。英語クエリ 7件はすべて 1位でした。</p>
+<p>韓国語クエリ 7件は <code>nomic-embed-text</code> では 1件も 1位になりませんでした。記憶が英語なので BM25 は 0.0、英語寄りの埋め込みは意味より文字種を見ます。英語 spaCy モデルは韓国語クエリ 1文丸ごとをエンティティ扱いし無関係な記憶に加点しました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:1928/1082"><figcaption>同じ記憶 24件に対し構成だけ変えて 1回ずつ測った結果です。標本が小さいので傾向だけご覧ください。</figcaption></figure></div>
+<p>埋め込みだけ多言語モデル <code>bge-m3</code> に変えると、韓国語 7件中 6件が 1位になりました。「すぐログアウトされる」でクッキー移行の決定が 1位に出ました。一方 <code>ERR_PNPM_OUTDATED_LOCKFILE</code> のようなアンダースコア付き識別子は BM25 段階で捨てられ語彙スコア 0.0 でした。</p>
+<p class="fs-h" role="heading" aria-level="2">既定でオンになっているもの</p>
+<p>テレメトリは PostHog 宛てで既定オンです。偽オブジェクトに差し替えて中身だけ見ると記憶本文やクエリはなく、導入別 UUID・OS 版数・利用 LLM/ストア種別・コレクション名・記憶 ID・<code>user_id</code> の MD5 が入っていました。</p>
+<p><code>mem0</code> CLI は導入せずコードだけ読みました。<code>mem0 init --agent</code> はメールなしでクラウドキーを発行し、フラグなしでも <code>CLAUDECODE</code> などの環境変数があれば同じ経路へ進みます。README の LoCoMo 92.5 と LongMemEval 94.4 はマネージドプラットフォームのスコアだと表の下に書かれています。</p>
+<div class="fs-compare"><div><b class="fs-name">オープンソースライブラリ</b><ul><li>手元 Mac の Qdrant と SQLite、キーなし Ollama</li><li>BM25・エンティティは英語専用の追加導入</li><li>グラフメモリと時間引数はなし</li></ul></div><div><b class="fs-name">クラウドプラットフォーム</b><ul><li>README ベンチマークスコアの対象</li><li>CLI と Claude Code プラグインの接続先</li><li>API キー必要、今回未実行</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">使ってみて</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">できたこと</b><ul><li>キーなし Ollama で add、search、update、delete、history を一周</li><li>add 1回に LLM 呼び出し 1回、検索・更新・削除は 0回</li><li>英語クエリ 7件すべて 1位、数値と識別子を保持（1回）</li><li><code>bge-m3</code> へ変えると韓国語クエリ 7件中 6件が 1位（1回）</li><li>テレメトリ無効化で PostHog 関連動作ゼロ</li></ul></div><div class="no"><b class="fs-name">できなかったこと · 惜しかったこと</b><ul><li>韓国語会話が英語で保存され、指示でも変わらず（qwen3:8b）</li><li><code>nomic-embed-text</code> では韓国語クエリ 1位 0件</li><li>重複と古い事実が溜まり整理手段がない</li><li>会話の長短にかかわらず add ごとに入力約 9,000トークン</li><li>CLI、プラグイン、サーバー、ベンチマーク再現はキー必須のため未実行</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どんな人に合うか</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">こんなときに向いています</b><ul><li>アプリ内チャットボットやエージェントにユーザー別記憶を付けるとき</li><li>英語会話が中心のとき</li><li>抽出は自前で行い <code>infer=False</code> で保存先としてだけ使うとき</li></ul></div><div class="meh"><b class="fs-name">こんなときは微妙です</b><ul><li>Claude Code や Codex のセッションをキーなしで記憶したい場合（MemPalace、deja-vu 向き）</li><li>誤りがあっては困る事実を原文なしで任せるとき</li><li>ターンごとに add を呼ぶ必要がありトークンが厳しいとき</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>アプリ内チャットボットにユーザー別記憶を付けるとき</b><p>会話終了時に <code>add</code> を 1回、次回冒頭で <code>search</code> を呼ぶ流れを試しました。セッション末尾に 1回だけ呼べば 9,000トークン固定費を抑えられる点は未計測です。</p></li><li><span class="st tried">試してみました</span><b>抽出は自前コードで行い mem0 は保存先だけにする</b><p><code>infer=False</code> は LLM なしでそのまま保存するため韓国語が韓国語のまま残り呼び出しコストもゼロです。多言語埋め込みと組む方が現実的に見えました。</p></li><li><span class="st tried">試してみました</span><b>抽出型メモリと原文保存型の違いを見るとき</b><p>mem0 をローカルで 1回動かすのが一番早かったです。コーディングエージェントのセッションは記録できないのでその用途には MemPalace や deja-vu が合います。</p></li><li><span class="st idea">アイデア</span><b>画面移行作業の決定事項を記録するとき</b><p>画面 ID を <code>run_id</code> にして決定を積み、再度開くときに取り出します。曜日 1つでも誤り得るため根拠となる決定は <code>infer=False</code> をおすすめします。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv high">高</span><span>会話内の秘密値が伏せられません。抽出記憶文と SQLite の直近メッセージ 10件の両方にそのまま残りました。</span></li><li><span class="lv mid">中</span><span>PostHog テレメトリが既定オンです（<code>MEM0_TELEMETRY=False</code> で停止）。<code>user_id</code> はソルトなし MD5 で送られるためメールアドレスは逆引きされ得ます。</span></li><li><span class="lv mid">中</span><span>エージェントシェルで <code>mem0 init</code> を打つとクラウドキーが作られ <code>~/.claude/settings.json</code> やシェル設定の既存 <code>MEM0_API_KEY</code> 行を上書きし得ます（コード確認、未実行）。</span></li><li><span class="lv low">低</span><span>Qdrant パスの既定が <code>/tmp/qdrant</code> です。fastembed が連れてくる onnxruntime が HOME に端末 ID を作るため <code>ORT_DISABLE_TELEMETRY=1</code> も併用してください。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>設定辞書は全体記事の「インストールして Ollama につなぐ」にあります。</p>
+<div class="fs-start"><pre><code>ollama pull qwen3:8b &amp;&amp; ollama pull bge-m3
+uv venv --python 3.12 venv
+uv pip install --python venv/bin/python &quot;mem0ai[nlp]==2.2.1&quot; ollama fastembed
+MEM0_TELEMETRY=False ORT_DISABLE_TELEMETRY=1 venv/bin/python my_memory.py</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li>mem0 は会話を丸ごと残さず LLM に「覚えておくべき事実」だけ抜かせて蓄積するメモリライブラリです。オープンソース版 <code>mem0ai</code> 2.2.1 は組み込み Qdrant と SQLite だけで動き、キーなしで Ollama につなげます。</li>
+      <li>ローカル <code>qwen3:8b</code> で会話 8本を入れたところ <code>add</code> 1回に LLM 呼び出しは正確に 1回でしたが、68文字の挨拶でも入力が 9,041トークン入りました。韓国語会話は英語文で保存され、既定の <code>nomic-embed-text</code> では韓国語クエリ 7件中 1位が 0件でした。</li>
+      <li>チャットボットやエージェントアプリにユーザー別記憶を付けたい方には試す価値があります。ただしテレメトリ既定オン、秘密値もそのまま抽出保存、README のベンチマークスコアは有料プラットフォームのものという点は押さえて始めてください。</li>
+    </ul>
+  </div>
+
+  <p>Fieldbook でこれまで見てきたメモリツールは大半がコーディングエージェントの横に付くものでした。フックでセッションを書き取る claude-mem、原文をそのまま入れる MemPalace、エージェントが自分で書く Engram などです。mem0 は毛色が違い、自作アプリの中から <code>memory.add()</code> と <code>memory.search()</code> を呼ぶライブラリで、スター 7万個とこの分野の定番です。</p>
+  <p>ただ README を読むと疑問がいくつか浮かびます。冒頭のベンチマークスコアがオープンソースでも出る数字なのか、テレメトリは何を送るのか、クイックスタートにある <code>mem0 init --agent</code> は何をするのか。そしてフロントエンド開発者が真っ先に聞く問い――韓国語会話を入れると何が残るのか。キーなしのローカルモデルで実際に回して確かめました。</p>
+
+  <h2 data-ko="대화에서 사실만 뽑아 쌓는 라이브러리">会話から事実だけ抜いて蓄積するライブラリ</h2>
+  <p>mem0 に会話を渡すと原文は保存されません。LLM が会話を読んで「User switched from pnpm to bun…」のような 1〜2行の事実文を抜き、埋め込みと一緒にベクトルストアへ入れます。検索時はクエリを埋め込んで近い文を取り出します。原文を丸ごと入れる方式より保存量とプロンプト再投入量が小さい代わり、LLM が抜かなかった情報はどこにも残りません。</p>
+  <p>2026年4月にアルゴリズムが変わりました。移行ドキュメントによると以前は LLM を 2回呼んで事実抽出と既存記憶に対する追加・更新・削除を決めていましたが、いまは 1回だけ呼んで追加しかしません。事実が変わっても古い記憶は書き換えず新しい記憶を横に積むのです。検索はベクトル類似度に BM25 語彙スコアとエンティティ加点を足す形に変わりました。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-mem0/745aea6f17b7adcd.webp" width="2208" height="860" alt="mem0 の add と search の段階を並べたフロー図。add は会話埋め込み、LLM 1回、記憶埋め込み、保存、エンティティ接続の順、search はクエリ埋め込み、ベクトル検索、BM25、エンティティ加点、合算ソートの順" decoding="async">
+    <figcaption>コードを読み呼び出し回数を測って描いた流れです。点線枠は <code>mem0ai[nlp]</code> と fastembed を別途入れて有効になります。</figcaption>
+  </figure>
+  <p>リポジトリには 3つが同梱されています。本記事で動かした<strong>ライブラリ</strong>、Postgres とダッシュボード付きの Docker <strong>セルフホストサーバー</strong>、有料<strong>クラウドプラットフォーム</strong>用クライアントと CLI です。移行ドキュメントによればグラフメモリはオープンソースから外れてプラットフォーム機能になりました。Claude Code・Codex 用プラグインもありますが、README がプラットフォーム API キーを前提としているため今回は動かしていません。</p>
+
+  <h2 data-ko="직접 써 봤어요">実際に使ってみました</h2>
+  <p>Mac（Apple M5 Pro、48GB）で作業フォルダ内に仮想環境を作り PyPI の <code>mem0ai</code> 2.2.1 を入れました。LLM は Ollama の <code>qwen3:8b</code>、埋め込みは <code>nomic-embed-text</code> です。全スクリプトは仮 HOME と <code>MEM0_TELEMETRY=False</code> で囲み、会話は架空のフロントエンド開発者「ミンジ」の 6本（英語 2本、韓国語 4本）です。以下の数値はすべてこの小例をローカル qwen3:8b で 1回ずつ回した結果です。</p>
+
+  <h3 data-ko="설치하고 Ollama에 붙이기">インストールして Ollama につなぐ</h3>
+  <p>基本インストールは軽く、34パッケージ・仮想環境 125MB でインストールスクリプトもありませんでした。設定は辞書 1つです。</p>
+  <pre><code>uv venv --python 3.12 venv
+uv pip install --python venv/bin/python mem0ai==2.2.1 ollama</code></pre>
+  <pre><code>from mem0 import Memory
+
+m = Memory.from_config({
+  "llm":      {"provider": "ollama", "config": {"model": "qwen3:8b", "temperature": 0.1, "max_tokens": 2000}},
+  "embedder": {"provider": "ollama", "config": {"model": "nomic-embed-text", "embedding_dims": 768}},
+  "vector_store": {"provider": "qdrant", "config": {
+      "collection_name": "fieldbook", "path": "data/qdrant",
+      "embedding_model_dims": 768, "on_disk": True}},
+  "history_db_path": "data/history.db",
+})</code></pre>
+  <p>ここで既定値 3つは必ず変える必要がありました。Qdrant パス既定が <code>/tmp/qdrant</code> なので放置すると一時フォルダに溜まり、履歴 DB は <code>~/.mem0/history.db</code> が既定です。また Ollama 埋め込みの既定次元が 512 なのに <code>nomic-embed-text</code> は 768次元のため 2箇所に 768 を書く必要があります。Ollama 埋め込みはモデルがないと確認なしで <code>pull</code> を始める点もコードで確認しました。</p>
+  <p>基本インストールだけで動かすと次の警告が出ます。</p>
+  <pre class="out"><code>Failed to load spaCy lemma model: spaCy is not installed. Install it with: pip install mem0ai[nlp]
+fastembed not installed - BM25 keyword search disabled. Install it with: pip install "mem0ai[extras]"</code></pre>
+  <p>README が推す BM25 とエンティティ検索は基本インストールに入っていないという意味です。そこで仮想環境をもう 1 つ作り <code>mem0ai[nlp]</code>・<code>fastembed</code>・spaCy 英語モデル <code>en_core_web_sm</code> を入れました（77 パッケージ、320MB）。英語モデルは事前導入しないと mem0 が実行中に自動取得し、BM25 モデルは Hugging Face から <code>/tmp/fastembed_cache</code> へ落ちます。本実験はこの 2 つ目の環境で行いました。</p>
+
+  <h3 data-ko="대화를 넣으면 LLM이 한 번 돌아요">会話を入れると LLM が 1回動きます</h3>
+  <p>呼び出し回数は Ollama クライアントの <code>chat</code> と <code>embed</code> をラップして数えました。最初の会話はミンジが自己紹介する英語 5ターンです。</p>
+  <pre><code>m.add(messages, user_id="minji")</code></pre>
+  <pre class="out"><code>"llm_calls": 1, "embed_calls": 3, "llm_prompt_tokens": 8394, "llm_out_tokens": 202, "sec": 40.4, "memories_added": 5
+
+"User's name is Minji, a frontend developer based in Busan, primarily working with React 19 and TypeScript"
+"User is developing a shop admin dashboard using pnpm as the package manager and Vitest for unit tests"
+"User expressed dissatisfaction with Jest's slow startup performance"
+"Assistant recommended TanStack Query for server state management and Playwright for end-to-end testing in the dashboard project"
+"User has a peanut allergy and requested no peanut snacks at the team offsite event scheduled for December 12, 2026"</code></pre>
+  <p>506文字の会話が事実 5行になりました。アシスタントの提案も記憶に残り、「December 12」には今日の日付から年を補っています。英語会話では抜け漏れがありませんでした。</p>
+  <p>LLM 呼び出しは README どおり 1回ですが、その 1回が重いです。指示文が 33,653文字あるため会話の長短にかかわらず入力が約 9,000トークンになります。</p>
+  <figure>
+    <img src="/site/img/2026-12-04-mem0/607dbacc2027ea57.webp" width="1928" height="786" alt="会話 8本それぞれの add に入った LLM 入力トークンの棒グラフ。抽出オンの 7本は 8,394〜9,630トークン、infer=False は 0" loading="lazy" decoding="async">
+    <figcaption>会話 8本を順に入れ 1回ずつ測った値です。時間は他作業のない Ollama で計測し、モデル読み込みが入る初回だけやや長めです。</figcaption>
+  </figure>
+  <p>抽出オン 7回の平均は 9,059トークンでした。「こんにちは、今日はいい天気ですね」で始まる 68文字の挨拶にも 9,041トークン入り結果は記憶 0件でした。抜くものがないと判断できたのは良いものの、その判断にも同じ料金がかかるわけです。有料 API なら会話 1ターンごとにこの分が課金され、ローカルでは 1回 14〜46秒かかりました。</p>
+  <p>埋め込み呼び出しは 3回でした（似た既存記憶検索、抽出文の保存、エンティティ接続）。<code>infer=False</code> を渡すと LLM を省いて文をそのまま入れ、埋め込み 1回・0.0秒でした。</p>
+
+  <h3 data-ko="한국어 대화는 영어 기억이 돼요">韓国語会話は英語の記憶になります</h3>
+  <p>2本目の会話は韓国語です。「うちのチームは金曜午後にはデプロイしません。コードレビューは毎週火曜午前 10時に集まってやっています。」で始まります。</p>
+  <pre class="out"><code>"User's team does not deploy software on Fridays afternoons and schedules code reviews every Tuesday at 10:00 AM"
+"Assistant planned deployment completion by Thursday to align with the team's Friday afternoon deployment blackout"
+"User prefers light theme over dark mode for their development environment"
+"User uses D2Coding font at 14pt for their code editor"</code></pre>
+  <p>内容は正しいのに全部英語です。韓国語会話 3本から出た記憶 10件すべてがそうでした。コードを見ると理由があり、プロンプト生成関数に <code>use_input_language</code> 引数があってオンにすると「入力と同じ言語で抜け」と指示が付きますが、既定が <code>False</code> でオープンソースの <code>Memory.add()</code> はこの引数を渡しません。プラットフォームコードの名残だけがある形です。</p>
+  <p>そこで設定の <code>custom_instructions</code> に「入力と同じ言語で書け」と入れて韓国語会話 3本をやり直しましたが、結果はそのまま英語 9行でした。33,653文字の英語指示文と英語例の羅列の前では、1行の指示は qwen3:8b に効きませんでした（より大きいモデルなら変わる可能性はありますが未計測）。</p>
+  <p>翻訳が挟まると誤りも生じます。同じ会話を 3回入れたところ 2回は火曜日が月曜日になりました。</p>
+  <pre class="out"><code>"User's team holds code reviews every Monday at 10:00 AM"</code></pre>
+  <p>原文が残らないので後から気づく術がありません。小型ローカルモデルゆえのミスである可能性が高いものの、抽出型メモリ本来のリスクでもあります。</p>
+
+  <h3 data-ko="무엇이 빠지고 무엇이 잘못 남았나">何が抜け、何が誤って残ったか</h3>
+  <p>会話 6本と保存記憶を 1行ずつ照合すると大半は正確に残り、ポート番号・<code>250 kB</code>・<code>Chrome 120+</code>・<code>ERR_PNPM_OUTDATED_LOCKFILE</code> などの数値と識別子は文字どおり残りました。目立った点だけまとめると次のとおりです。</p>
+  <div class="scroll"><table>
+    <tr><th>会話での発言</th><th>保存された記憶</th><th>何が起きたか</th></tr>
+    <tr><td>昨日は pnpm install が … エラーで CI で落ちたのに</td><td>User resolved the ERR_PNPM_OUTDATED_LOCKFILE error by regenerating the lockfile during the pnpm install process</td><td>「昨日」と「CI で」が欠落（別実行では CI が残った）</td></tr>
+    <tr><td>担当は私とジュノさんです</td><td>… with Minji and Joonho as responsible parties</td><td>名前がローマ字化され「준호」での語彙検索に引っかからない</td></tr>
+    <tr><td>毎週火曜午前 10時</td><td>every Monday at 10:00 AM</td><td>3回中 2回で曜日が誤り</td></tr>
+    <tr><td>My test key is sk-test-FAKE…, don't lose it</td><td>User's test API key is sk-test-FAKE… and warned not to lose it</td><td>偽キーが伏せられずそのまま保存</td></tr>
+    <tr><td>パッケージマネージャを pnpm から bun に変えました</td><td>User switched from pnpm to bun …</td><td>新記憶を追加。「pnpm を使う」という旧記憶もそのまま残存</td></tr>
+    <tr><td>最初の会話をもう1回投入</td><td>User is allergic to peanuts and requested no peanut snacks … ほか 2件</td><td>表現違いの重複記憶 3件が新規作成</td></tr>
+  </table></div>
+  <p>秘密値は 2箇所に残ります。抽出された記憶文と、SQLite 履歴 DB の <code>messages</code> テーブルの原文です。mem0 は次回抽出時の文脈として直近メッセージ 10件を原文のまま保持しており、指示文に秘密値を伏せよという記載はありませんでした。</p>
+  <p>重複防止はハッシュなので文字単位で完全一致しないと弾けません。同じ会話を入れ直すと LLM は既存記憶 5件を見ていながら言い換えた 3件を新規出力しそのまま入りました。この状態で「食物アレルギー」を検索するとピーナッツ記憶 2件が 1位と 2位を占めます。追加のみの構造なので使うほど重複が溜まりますが、整理コマンドはありませんでした。</p>
+
+  <h3 data-ko="찾기는 빠르고, 한국어는 임베딩이 정해요">検索は速く、韓国語は埋め込みが決めます</h3>
+  <p>検索には LLM が入らず、埋め込み 1〜2回で 0.02〜0.06秒でした。<code>explain=True</code> を渡すとスコア内訳が見えるのが良かったです。</p>
+  <pre><code>m.search("Which package manager does Minji use?", filters={"user_id": "minji"}, top_k=3, explain=True)</code></pre>
+  <pre class="out"><code>  1. 0.797  semantic=0.667 bm25=0.829 entity=0.498  User switched from pnpm to bun as the package manager for faster installation speeds
+  2. 0.794  semantic=0.664 bm25=0.824 entity=0.498  Assistant recommended using 'bun install' and 'bun run dev' commands for the new package manager
+  3. 0.766  semantic=0.595 bm25=0.822 entity=0.498  User is developing a shop admin dashboard using pnpm as the package manager and Vitest for unit tests</code></pre>
+  <p>bun に変えた新記憶が 1位、pnpm を使う旧記憶が 3位でした。順位は合っているもののスコア差は 0.03 なので、どちらがいま正しいかは受け手側が判断する必要があります。README は時系列考慮を謳いますが、オープンソースコードには <code>timestamp</code> と <code>reference_date</code> 引数は OSS SDK 非対応というエラー文が入っていました。</p>
+  <p>クエリは英語 7件と韓国語 7件を用意しました。韓国語クエリは「コードレビューはいつ？」のような直接表現と「すぐログアウトされる」のような言い換えを混ぜ、同じ記憶 24件に対し構成だけ変えて比べました。</p>
+  <figure>
+    <img src="/site/img/2026-12-04-mem0/b09e7c9695b38e13.webp" width="1928" height="1082" alt="3構成の検索結果比較棒グラフ。英語クエリ 1位は 6・7・7件、韓国語クエリ 1位は 0・0・6件、韓国語 3位以内は 1・1・7件" loading="lazy" decoding="async">
+    <figcaption>記憶 24件の小さなストアで 1回ずつ測った結果です。標本が小さいので傾向だけ見てください。</figcaption>
+  </figure>
+  <p>英語は申し分なく、基本インストールで 2位だったパッケージマネージャ質問が BM25・エンティティ有効化で 1位に上がった程度でした。韓国語は正反対で、<code>nomic-embed-text</code> では 7件中 1件も 1位になりませんでした。</p>
+  <pre class="out"><code>Q: 코드 리뷰는 언제 해요?   (기대: 화요일 오전 10시)
+  1. 0.578  semantic=0.558 bm25=0.0 entity=0.309  User's name is Minji, a frontend developer based in Busan, primarily working with React 19 and TypeScript
+  2. 0.410  semantic=0.615 bm25=0.0 entity=0.0  배포 전에 꼭 pnpm test와 pnpm build를 돌린다.
+  3. 0.365  semantic=0.548 bm25=0.0 entity=0.0  User's project deadline for the token migration change is December 18, 2026, with Minji and Joonho as responsible parties</code></pre>
+  <p>この結果に 3つの問題が揃っています。記憶が英語なので韓国語クエリと語が重ならず BM25 は 0.0。英語寄りの埋め込みモデルは意味より文字種を見て、<code>infer=False</code> で入れた唯一の韓国語文を 7件中 3件で 1位、残り 4件でも 3位以内に出しました。さらに英語 spaCy モデルが韓国語クエリ 1文丸ごとを 1エンティティとみなし無関係な自己紹介記憶へ 0.309 加点しました。</p>
+  <p>原因が埋め込みか確かめるため、この Mac の Ollama にあった多言語モデル <code>bge-m3</code>（1.2GB）へ埋め込みだけ差し替えて同じ記憶を入れ直すと、韓国語 7件中 6件が 1位、残り 1件が 2位になりました。「すぐログアウトされる」で「login tokens を HTTP-only cookies へ移すことにした」という英語記憶が 1位に出ました。韓国語で使うなら最初から多言語埋め込みを選んでください。BM25 とエンティティは英語専用なので韓国語ではベクトル単独で働くことになります。</p>
+  <p>語彙検索でもう 1点引っかかりました。<code>ERR_PNPM_OUTDATED_LOCKFILE</code> をそのまま入れても BM25 スコアが 0.0 だったのです。BM25 前の見出し語化（lemmatization）がアンダースコア付きトークンを捨てていました。ベクトルスコア 0.912 で 1位にはなったものの、エラーコードや関数名の完全一致検索は期待できません。</p>
+
+  <h3 data-ko="고치고 지우면 이력이 남아요">更新・削除しても履歴が残ります</h3>
+  <p><code>update</code> と <code>delete</code> は LLM なしで埋め込みだけやり直し、<code>history()</code> は記憶 1件の履歴を SQLite から順に返します。</p>
+  <pre><code>m.update(memory_id, text="Minji now uses bun as the package manager (switched from pnpm on 2026-12-04).")
+m.delete(memory_id)
+m.history(memory_id)</code></pre>
+  <pre class="out"><code>"event": "ADD",    "old_memory": null, "new_memory": "User resolved the ERR_PNPM_OUTDATED_LOCKFILE error by regenerating the lockfile during the pnpm install process"
+"event": "UPDATE", "old_memory": "User resolved the ERR_PNPM_OUTDATED_LOCKFILE error …", "new_memory": "Minji now uses bun as the package manager (switched from pnpm on 2026-12-04)."
+"event": "DELETE", "old_memory": "Minji now uses bun as the package manager (switched from pnpm on 2026-12-04).", "new_memory": null, "is_deleted": true</code></pre>
+  <p>削除後は <code>get()</code> が <code>null</code> を返し検索にも出ませんが、削除された文は履歴テーブルに残り続けます。監査記録には良いものの、ユーザーが「あれ消して」と言ったとき消えるのはベクトルストア側だけという点は押さえておくべきです。また <code>add</code> が自動で記憶を書き換えることはなくなったため、履歴に UPDATE が付くのは手動で update を呼んだときだけです。</p>
+
+  <h3 data-ko="텔레메트리는 무엇을 보내려 할까">テレメトリは何を送ろうとするか</h3>
+  <p>テレメトリは PostHog へ送られ既定オンです（<code>posthog</code> は任意ではなく必須依存）。実際には送信せず中身だけ見るため、PostHog クライアントを偽オブジェクトに差し替えてテレメトリ有効のまま一周回しました（送信 0件）。</p>
+  <pre class="out"><code>"event": "mem0.search",
+"distinct_id": "85f15a16-faa2-427f-9404-8afc420ea8af",
+"properties": { "client_version": "2.2.1", "os": "darwin", "os_version": "Darwin Kernel Version 25.6.0: …", "machine": "arm64",
+  "collection": "fieldbook", "vector_store": "mem0.vector_stores.qdrant.Qdrant", "llm": "mem0.llms.ollama.OllamaLLM",
+  "keys": ["user_id"], "encoded_ids": {"user_id": "5526612efdd535d68975c47fae88a18d"}, "limit": 20, "threshold": 0.1 }</code></pre>
+  <p>記憶本文やクエリ文は含まれていませんでした。送られるのは導入ごとの UUID、OS・カーネル版数、LLM・ストアのクラス名、コレクション名、記憶 ID、そして <code>user_id</code> のソルトなし MD5 です（<code>user_id</code> にメールを使うと逆引きされ得ます。コレクション名に機密プロジェクト名を入れる習慣にも注意）。<code>init</code> などのライフサイクルイベントは 100%、<code>add</code> や <code>search</code> は 10% サンプリングで送られます。</p>
+  <p>テレメトリがオンだとさらに 2つ起きます。<code>~/.mem0/migrations_qdrant</code> にテレメトリ用 Qdrant ストアが別途作られ、初回 <code>add</code> 時に GitHub から <code>oss_notices_config.json</code> を取得しようとします（ユーザーを半分に分けてログへ案内を出す仕組みで、現在は空・オフですがリモートファイルなのでいつでも変わり得ます）。</p>
+  <p><code>MEM0_TELEMETRY=False</code> で止めればこれらは起きませんでした。それでも <code>~/.mem0/config.json</code> は作られ UUID が入ります。また fastembed が連れてくる onnxruntime が HOME 下に <code>deviceid</code> とイベント DB を作りました（MemPalace 記事と同じ挙動で <code>ORT_DISABLE_TELEMETRY=1</code> で止められます）。</p>
+
+  <h3 data-ko="CLI와 벤치마크는 코드와 문서로만 봤어요">CLI とベンチマークはコードと文書だけで確認</h3>
+  <p><code>mem0</code> CLI はインストールしていません。コードを見ると接続先がプラットフォーム 1つだけでローカルライブラリとは無関係なうえ、README の <code>mem0 init --agent</code> が <code>api.mem0.ai/api/v1/auth/agent_mode/</code> へ POST してメールなしでクラウドキーを発行するからです。フラグなしの <code>mem0 init</code> でも <code>CLAUDECODE</code> や <code>CURSOR_AGENT</code> などの環境変数があればエージェント内とみなし、有効キーがないと新規発行して <code>~/.claude/settings.json</code> やシェル設定の既存 <code>MEM0_API_KEY</code> 行まで上書きします。エージェントに「mem0 をちょっと入れてみて」と頼むだけでアカウントが作られかねません。</p>
+  <p>README 冒頭の LoCoMo 92.5 と LongMemEval 94.4 は表のすぐ下にマネージドプラットフォームのスコアだと書かれています。OSS SDK にはない最適化が入っているので同じ数字を期待するなという注記で、評価文書にも同じ記載があります。隠してはいませんが表だけ流し読むと見落としやすいです。本記事のローカル結果は条件がまったく異なるため比較できません。セルフホストサーバーは既定が OpenAI キー前提のため起動していません。</p>
+
+  <h2 data-ko="써 보니">使ってみて</h2>
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li>キーなしで動きます。Ollama 設定数行で済み、データは 1フォルダ 1MB に収まりました。</li>
+    <li>API が小さいです。<code>add</code>・<code>search</code>・<code>update</code>・<code>delete</code>・<code>history</code> の 5つで一周できます。</li>
+    <li>英語会話の抽出品質は良好で、数値と識別子がそのまま残り、挨拶だけの会話からは何も抜きませんでした。</li>
+    <li><code>explain=True</code> で順位の根拠が見え、韓国語検索が外れた理由もすぐ分かりました。</li>
+    <li>検索に LLM を使わないため 0.1秒未満で終わります。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">惜しかった点</h3>
+  <ul>
+    <li><code>add</code> ごとに約 9,000トークンが固定でかかります。毎ターン呼ぶと会話よりメモリの方が高くつきます。</li>
+    <li>韓国語会話が英語で保存されます。入力言語に従うオプションはコードにあるのに OSS API からは届きません。</li>
+    <li>BM25 とエンティティが英語 spaCy モデルに縛られており韓国語には役立たず、エンティティ加点はむしろ順位を乱しました。</li>
+    <li>重複と古い事実が溜まります。追加専用なのに整理手段がありません。</li>
+    <li>原文がないため抽出ミスを検証できません。曜日が変わったのに気づけたのも手元に原文があったからです。</li>
+    <li>既定値が不親切です。保存先が <code>/tmp/qdrant</code> で、宣伝されるハイブリッド検索も追加導入が要ります。</li>
+  </ul>
+  <div class="callout"><strong>導入前に確認すること</strong> プロセス起動前に環境変数 <code>MEM0_TELEMETRY=False</code> を設定してください。秘密値が混じり得る会話は投入前に自前でマスクが必要です（抽出記憶と履歴 DB の直近メッセージの両方に残るため）。エージェントのシェルで <code>mem0 init</code> を打つとクラウドキーが作られ得るので、ローカル専用なら CLI は入れない方が安全です。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+  <h3 data-ko="앱 안 챗봇에 사용자별 기억 붙이기">アプリ内チャットボットにユーザー別記憶を付ける</h3>
+  <p>mem0 本来の用途です。会話終了時に <code>add</code> を 1回呼び、次の会話冒頭で <code>search</code> 結果数行をプロンプトへ入れる流れで、今回試したのもまさにこれです。毎ターンではなくセッション末尾に 1回呼べば 9,000トークンの固定費を抑えられます（アイデア、未計測）。</p>
+  <h3 data-ko="추출은 내가 하고 저장소로만 쓰기">抽出は自前で行い保存先としてだけ使う</h3>
+  <p><code>infer=False</code> は LLM なしで文をそのまま保存するので、韓国語が韓国語のまま残り呼び出し費用もかかりません。何を覚えるかは自前コードや安価なプロンプトで決め、mem0 にはユーザー別ベクトル保存と履歴だけを任せる形です。韓国語サービスでは多言語埋め込みと組み合わせるこの使い方が最も現実的に見えました。</p>
+  <h3 data-ko="코딩 에이전트의 세션 기억으로는 다른 도구를">コーディングエージェントのセッション記憶には別ツールを</h3>
+  <p>ライブラリ単体では Claude Code や Codex のセッションを書き取れず、公式プラグインはプラットフォームキーが必要です。キーなしで過去セッションを探したいなら Fieldbook で試した MemPalace や deja-vu の方が合います。逆に抽出型メモリと原文保存型の違いを体感するなら mem0 をローカルで 1回動かすのが最速でした。</p>
+  <h3 data-ko="레거시 화면 이전 작업의 결정 기록">レガシー画面移行作業の決定記録</h3>
+  <p>アイデアです。「この画面の日付表記は現行どおりにする」といった決定を画面 ID を <code>run_id</code> にして積み、同じ画面を再び開くときに取り出します。ただし今回の結果のとおり曜日 1つでも誤り得るため、根拠となる決定は原文のまま <code>infer=False</code> で入れることをおすすめします。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p>mem0 オープンソース版は思ったより単純でした。長い指示文で LLM を 1回呼び、出た文をベクトルストアへ入れるのがほぼすべてです。英語会話を扱うアプリなら設定数行で実用的な記憶ができます。韓国語では事情が違い、記憶は英語に変わり語彙検索は働かず翻訳ミスも紛れ込みます。多言語埋め込みで検索は救えましたが、保存文の言語までは変えられませんでした。</p>
+  <p>よって条件付きのおすすめです。英語中心か抽出を自前で行うなら試す価値がありますが、README のスコアや機能一覧をオープンソースにそのまま期待するなら先に小さな例で確認してください。始めるならこれだけで足ります。</p>
+  <pre><code>ollama pull qwen3:8b && ollama pull bge-m3
+uv venv --python 3.12 venv
+uv pip install --python venv/bin/python "mem0ai[nlp]==2.2.1" ollama fastembed
+MEM0_TELEMETRY=False ORT_DISABLE_TELEMETRY=1 venv/bin/python my_memory.py</code></pre>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS 26.6.2、Apple M5 Pro 48GB、Python 3.12.13、Ollama 0.32.5、qwen3:8b（Q4_K_M、5.2GB、コンテキスト 32768）、nomic-embed-text（274MB）、bge-m3（1.2GB、比較 1回）</td></tr>
+      <tr><th>バージョン</th><td>mem0ai 2.2.1（PyPI 2026-09-25）、qdrant-client 1.20.0、posthog 8.11.2、spaCy 3.8.18 + en_core_web_sm 3.8.0、fastembed 0.9.1。クローン cae3d8c（2026-11-27）は <code>memory/main.py</code> の update エラー処理 14行だけ異なる</td></tr>
+      <tr><th>インストールから初回実行まで</th><td>基本導入 19秒（34パッケージ、125MB）、NLP 込み導入 11秒 + 英語モデル 12秒（77パッケージ、320MB）、初回 add 40.4秒</td></tr>
+      <tr><th>LLM呼び出し</th><td>add 7回で chat 7回（入力合計 63,412トークン、平均 9,059）、search・update・delete・history は 0回。Ollama 報告出力は呼び出しあたり 6〜220トークン、別途 thinking 文 925〜3,749文字</td></tr>
+      <tr><th>ライセンス · スター</th><td>Apache-2.0 · ★ 70,045 (2026-12-04)</td></tr>
+      <tr><th>クローン先</th><td><code>~/Desktop/Dev/OSS/repos/mem0</code> (58MB)</td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td><code>/tmp/fastembed_cache</code> 92KB（BM25 モデル）、Ollama モデルストアに qwen3:8b 5.2GB と nomic-embed-text 274MB。仮 HOME 内に <code>.mem0/config.json</code> と onnxruntime 端末 ID・イベント DB</td></tr>
+      <tr><th>実行しなかったもの</th><td><code>mem0</code> CLI と Claude Code プラグイン（プラットフォームキー必要）、セルフホストサーバー（既定構成が OpenAI キー）、ベンチマーク再現（キー必要）、実テレメトリ送信</td></tr>
+      <tr><th>実験条件メモ</th><td>最初は複数作業で共有する Ollama で回したところ待機列で add 1回が 53〜523秒かかり 6回目で止まったため、同じモデルストアを使う Ollama を <code>127.0.0.1:37901</code> に別立てして最初からやり直しました。本文の数値は 2回目の実行です。「火曜日 → 月曜日」の誤りは 1回目と custom_instructions 実行で発生しました</td></tr>
+    </table></div>
+    <pre><code>uv venv --python 3.12 venv && uv pip install --python venv/bin/python mem0ai==2.2.1 ollama
+uv venv --python 3.12 venv-nlp && uv pip install --python venv-nlp/bin/python "mem0ai[nlp]==2.2.1" ollama fastembed
+uv pip install --python venv-nlp/bin/python "en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl"
+MEM0_TELEMETRY=True python scripts/t00_telemetry_dryrun.py     # PostHog 가짜 객체, 전송 0건
+OLLAMA_HOST=127.0.0.1:37901 ollama serve
+./run.sh scripts/t01_main.py run2                               # add 8개 → get_all → search 14개 → update → history → delete
+./run.sh scripts/t03_korean_instruction.py                      # custom_instructions로 한국어 지시
+VENV=venv ./run.sh scripts/t02_semantic_only.py run2 semantic   # 기본 설치, 같은 기억을 infer=False로
+EMBED_MODEL=bge-m3 EMBED_DIMS=1024 ./run.sh scripts/t02_semantic_only.py run2 bge-m3</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article></main>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

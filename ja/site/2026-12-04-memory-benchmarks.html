@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-memory-benchmarks">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-04-memory-benchmarks">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-memory-benchmarks">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-memory-benchmarks">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-memory-benchmarks">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-memory-benchmarks">
+<meta name="description" content="エージェントメモリのプロジェクトが掲げるLoCoMo・LongMemEvalのスコアを、何をどんな条件で測ったかで分けて読む方法です。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="メモリベンチマークの1位がなぜ複数いるのか">
+<meta property="og:description" content="エージェントメモリのプロジェクトが掲げるLoCoMo・LongMemEvalのスコアを、何をどんな条件で測ったかで分けて読む方法です。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-memory-benchmarks">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-04-memory-benchmarks/t1-aa679efcd2a6631f.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-memory-benchmarks#article","url":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-memory-benchmarks","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-memory-benchmarks","headline":"メモリベンチマークの1位がなぜ複数いるのか","description":"エージェントメモリのプロジェクトが掲げるLoCoMo・LongMemEvalのスコアを、何をどんな条件で測ったかで分けて読む方法です。","inLanguage":"ja","datePublished":"2026-12-04","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-04-memory-benchmarks/t1-aa679efcd2a6631f.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, エージェントメモリ, LLM評価, ドキュメント整理","about":{"@type":"SoftwareSourceCode","name":"LongMemEval","codeRepository":"https://github.com/xiaowu0162/LongMemEval"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-04-memory-benchmarks#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/ja/site/"},{"@type":"ListItem","position":2,"name":"メモリベンチマークの1位がなぜ複数いるのか","item":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-memory-benchmarks"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>メモリベンチマークの1位がなぜ複数いるのか</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-04-memory-benchmarks.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-04-memory-benchmarks.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-04-memory-benchmarks.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-04-memory-benchmarks.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">エージェントメモリ</span><span class="tag">LLM評価</span><span class="tag">ドキュメント整理</span></div>
+  <h1>メモリベンチマークの1位がなぜ複数いるのか</h1>
+  <p class="sub">エージェントメモリのプロジェクトが掲げるLoCoMo・LongMemEvalのスコアを、何をどんな条件で測ったかで分けて読む方法です。</p>
+  <div class="byline">
+    <a href="https://github.com/xiaowu0162/LongMemEval">github.com/xiaowu0162/LongMemEval</a>
+    <span>読了目安 17分</span>
+    <span class="fb-vc" data-fb-views="2026-12-04-memory-benchmarks"></span>
+    <span>2026-12-04 時点の README・ドキュメント</span>
+    <a class="llm" href="/wiki/sources/2026-12-04-memory-benchmarks.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/memory-benchmarks.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>8分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>17分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">エージェントメモリ系のプロジェクトが掲げる LoCoMo・LongMemEval のスコアは条件がまちまちで、1本の順位表に並べられません。新規実行はせず README とベンチマーク文書から整理しました。Fieldbook が自分で再現した数字は MemPalace の R@5 0.966 と 0.984 の 2 つだけです。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">条件とセットで読めば参考になります</span><p>README のベンチマーク数値は順位表としてではなく、そのプロジェクトが評価条件をどれだけ丁寧に公開しているかを見る材料として使ってください。種類・設問数・モデル・judge がそろった行同士しか比べられませんが、一致するペアは 1 組もありませんでした。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">1 つのスコアが出るまでの流れ</p>
+<ol class="fs-flow"><li><b>設問セット</b><span>LoCoMo は 1,986・1,762・1,540 のいずれか、LongMemEval は 500・470・450 のいずれかです。</span></li><li><b>保存と検索</b><span>原文をそのまま入れるか LLM で抽出します。取り出す件数は 5 件から 200 件まで幅があります。</span></li><li><b>ここで止めれば再現率</b><span>正解セッションが上位 k 件に入るかだけを数えます。LLM は不要です。</span></li><li><b>回答生成と採点</b><span>回答モデルが答えを書き、judge モデルが正誤を判定します。</span></li><li><b>最後まで行けば QA 正解率</b><span>回答モデルの実力と judge の甘さもスコアに含まれます。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">なぜ 1 位が何個もあるのでしょうか</p>
+<p>今日 Fieldbook にエージェントメモリツールの記事が何本か上がりました。README を続けて読んでみると妙に感じたんです。Supermemory は主要メモリベンチマークすべてで 1 位と書き、Hindsight はこれまで試した中で最も正確だと述べています。Mem0 は LongMemEval 94.4、MemPalace は 96.6%、deja-vu は 97.2% をトップに掲げています。</p>
+<p>みんな嘘をついているのでしょうか。読み込んでみるとそうではありませんでした。それぞれの条件のもとでは正しい数字です。ただ条件がバラバラなので、1 列に並べられないのです。</p>
+<div class="fs-nums"><div class="fs-num"><strong>96.6<em>%</em></strong><p>MemPalace、LongMemEval R@5。検索再現率です</p></div><div class="fs-num"><strong>94.4<em>点</em></strong><p>Mem0、LongMemEval。マネージドプラットフォームの QA 正解率です</p></div><div class="fs-num"><strong>94.6<em>%</em></strong><p>Hindsight、LongMemEval-S。自社ハーネスの QA 正解率です</p></div><div class="fs-num"><strong>#1<em></em></strong><p>Supermemory。README の表にはスコアではなく順位だけがあります</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">2 つのベンチマークは公開問題集です</p>
+<p>どちらも長い会話ログを渡して内容を問う問題集です。設問と正解が入ったファイルを誰でもダウンロードでき、README に非公開の評価セットは載っていません。問題と答えを見たうえでシステムを調整できるということです。</p>
+<p>LoCoMo の本来の採点器は単語の一致を数える F1 ですが、現在公開されるスコアの大半は LLM judge による正解率です。LongMemEval は公式スクリプトが <code>gpt-4o</code> を judge として呼びますが、データに正解セッション ID が含まれるため検索再現率だけを測ることもできます。</p>
+<div class="fs-compare"><div><b class="fs-name">LoCoMo</b><ul><li>Snap Research, ACL 2024</li><li>会話 10 件に設問 1,986 問</li><li>答えのない adversarial 446 問を除くと 1,540 問</li><li>本来の採点は F1、最近は LLM judge</li></ul></div><div><b class="fs-name">LongMemEval</b><ul><li>ICLR 2025、設問 500 問</li><li>S 版は設問ごとにセッション約 40~50 件</li><li>公式採点は <code>gpt-4o</code> judge の QA 正解率</li><li>正解セッション ID で Recall@k も測れる</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで止めるかが一番の分かれ目です</p>
+<p>スコアは 5 段階を経て出ます。設問を決め、保存し、検索し、回答を書き、採点します。検索までで止めて正解セッションが上位 k 件に入るかを数えれば検索再現率、最後まで進んで judge が採点すれば QA 正解率です。</p>
+<p>この 2 つは置き換えて読めません。MemPalace の <code>docs/HISTORY.md</code> にも、再現率が 100% でも QA 正解率は 40% になり得ると書かれています。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2320/940"><figcaption>自分で描いた図です。青い区間で止めれば再現率、オレンジの区間まで進めば QA 正解率になります。</figcaption></figure></div>
+<p>同じ QA 正解率でも条件は違います。Mem0 は記憶を 200 件取り出し、Cognee は 20 件です。judge も <code>gpt-4o</code>、Gemini、<code>gpt-5.1</code>、Doubao とバラバラです。Hindsight 側のハーネス AMB の README には、プロンプトやモデルを少し変えただけで正解率が 2 桁動くこともあると書かれています。</p>
+<p class="fs-h" role="heading" aria-level="2">LongMemEval の数字を 2 段に分けてみると</p>
+<p>各プロジェクトが掲げる LongMemEval の数字を種類別に分けて図にしました。上の段の MemPalace・deja-vu・ai-memory・Supermemory は検索再現率、下の段の Mem0・Hindsight・EverOS は QA 正解率です。</p>
+<p>下の段の中でも事情は異なります。Mem0 の 94.4 はマネージドプラットフォームのスコアで、オープンソース SDK にはない最適化が入っていると表の下に注記があります。オープンソース版で GPT-5 抽出を使った値は 91.0% です。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2320/1280"><figcaption>自分で描いた図です。緑の枠だけ Fieldbook が再実行した値で、残りは各プロジェクトが公開している数字です。</figcaption></figure></div>
+<p>他社のスコアを引用すると差はさらに広がります。Hindsight のブログは Mem0 の LongMemEval をある記事で 49.0%、別の記事で 67.6% と書いていますが、Mem0 の README は 94.4 を掲げています。Supermemory も自社 README では 1 位ですが、Hindsight の記事では 81.6% です。</p>
+<p class="fs-h" role="heading" aria-level="2">Fieldbook が直接確認したのは 2 つだけです</p>
+<p>MemPalace の記事で 277MB のデータを落とし、リポジトリのスクリプトをそのまま回しました。raw モードは 500 問で Recall@5 0.966 が 3 分 5 秒で出て、<code>hybrid_v4</code> はチューニングに使っていないという 450 問で 0.984 でした。README と同じ値で、どちらも 1 回です。</p>
+<p>ただコードを読んでみると、raw モードは MemPalace のモジュールを呼んでいませんでした。セッションごとのユーザー発話を連結して ChromaDB にそのまま入れ、既定の埋め込みで検索しています。96.6% は製品というより ChromaDB ベースラインのスコアに近いです。</p>
+<div class="fs-nums"><div class="fs-num"><strong>0.966<em>R@5</em></strong><p>raw モード 500 問、1 回。README の 96.6% と一致します</p></div><div class="fs-num"><strong>0.984<em>R@5</em></strong><p><code>hybrid_v4</code> 450 問、1 回。README の 98.4% と一致します</p></div><div class="fs-num"><strong>18.9<em>%</em></strong><p>平均 47.7 セッションから 5 件を無作為に選んでも当たる割合</p></div><div class="fs-num"><strong>0.850<em></em></strong><p>上位 5 件に正解セッションがすべて入った割合で数え直した値</p></div></div>
+<p>それ以外の数字は 1 つも自分で測っていません。Mem0・Hindsight・Cognee・OpenViking の記事で行ったローカル qwen3:8b の実験は条件がまったく違うため、プロジェクトのベンチマークとは比べられません。</p>
+<p class="fs-h" role="heading" aria-level="2">LoCoMo は正解データ自体が揺らいでいます</p>
+<p>独立した監査リポジトリ locomo-audit によると、1,540 問のうち 99 問は正解側の誤りだそうです。そのまま採点すると理論上の最高点は 93.57% になる計算です。これは監査側の主張で、Fieldbook が検証したものではありません。</p>
+<p>そのため設問セットを直して使うプロジェクトが出てきました。Cognee は 1 回の実行を 2 通りの分母で公開していますが、6 点近く差が出ます。judge のルールもまちまちで、Cognee の報告書にある比較表では日付が 14 日以内なら正解とする所もあれば、同じ話題に触れていれば正解とする所もあります。</p>
+<ol class="fs-flow stack"><li><b>1,986 問</b><span>公開版全体です。Cognee はここで 85.2~85.6%、MemPalace はこの分母で再現率を測っています。</span></li><li><b>1,762 問</b><span>Cognee が監査で指摘された 143 問と open-domain 96 問を除いたセットです。約 91% になります。</span></li><li><b>1,540 問</b><span>adversarial 446 問を除いたセットです。Mem0 の 92.5 と EverOS の 94.61% はこの分母です。</span></li><li><b>再採点</b><span>EverOS は監査が指摘した 99 問を修正済みの正解で採点し直しています。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">README の数字を見たら確認したいこと</p>
+<p>スコアを掲げているプロジェクト自身も、このベンチマークの限界を語っています。Hindsight のブログは、どちらもコンテキスト 32K 時代に設計されたため、今や会話全体をコンテキストに流し込むだけで戦える点数が出ると書いています。Mem0 のドキュメントも、大きなコンテキストと最新モデルで点数を上げられてもメモリが良くなったわけではないと述べています。</p>
+<p>ですから数字を見かけたら順位ではなく条件を確かめてください。全文の末尾に 8 項目のチェックリストがあり、以下はその中で先に見たい項目です。</p>
+<ul class="fs-points"><li>検索再現率ですか、QA 正解率ですか。R@k や hit@k は再現率です。</li><li>分母は何問ですか。k はいくつで、会話のセッション数より大きくありませんか。</li><li>回答モデルと judge は何で、judge はどこまで許容しますか。</li><li>オープンソースで出るスコアですか、マネージドプラットフォームのスコアですか。</li><li>チューニングした設問と採点した設問は同じですか。誰が何回回しましたか。</li></ul>
+<p class="fs-h" role="heading" aria-level="2">使ってみて</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">よい点</b><ul><li>条件を隠すプロジェクトは少なめでした。Mem0 はプラットフォーム値と明記し、MemPalace は取り下げ履歴を残しています</li><li>検索再現率の側はキーなしで再実行できます</li><li>評価ハーネスのリポジトリが公開されています</li></ul></div><div class="no"><b class="fs-name">惜しい点</b><ul><li>見出しには数字だけあり、条件は本文に置かれています</li><li>ハーネスを作った会社がそのハーネスで 1 位になります</li><li>QA 正解率は大半が 1~2 回の結果なので、1 点差で順位は決められません</li><li>どの数字も韓国語やコーディングセッションは測っていません</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どんな人に合うか</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">こんなときに向いています</b><ul><li>メモリツールの README にあるスコアをどう読めばいいか知りたい方</li><li>チームにツールを紹介するとき数字を引用する必要がある方</li></ul></div><div class="meh"><b class="fs-name">こんなときは微妙です</b><ul><li>どのツールが一番いいか 1 本の順位表を求める方</li><li>BEAM のような大規模ベンチマーク結果を探している方</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st idea">アイデア</span><b>メモリツールを選ぶとき</b><p>README のスコアで候補を絞るより、評価条件をどれだけ丁寧に公開しているかを見るほうが役立ちそうです。何を保存するか、韓国語が通るかのほうが実践的でした。</p></li><li><span class="st idea">アイデア</span><b>チームにツールを紹介するとき</b><p>「LongMemEval 1 位」だけ写さず、「検索再現率 R@5 96.6%、LLM なし、500 問」のように種類と条件を 1 行添えてください。</p></li><li><span class="st partly">一部だけ試しました</span><b>自分でベンチマークを測ってみたいとき</b><p>MemPalace のスクリプト 1 つはキーなしで 3 分で終わりました。自分のセッションログから設問を 20 問ほど作って入れてみるのはアイデアです。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>キーなしで試せる再現手順です。MemPalace のリポジトリ内で実行します。</p>
+<div class="fs-start"><pre><code>curl -fsSL -o longmemeval_s_cleaned.json https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/resolve/main/longmemeval_s_cleaned.json
+python benchmarks/longmemeval_bench.py longmemeval_s_cleaned.json</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li>LoCoMo と LongMemEval は長い会話を覚えているかを問う公開問題集です。ただ同じ名前のもとに 2 種類の数字が並びます。正解セッションを見つけたかだけ数える検索再現率と、回答まで書かせて LLM が採点する QA 正解率です。</li>
+      <li>「1 位」が複数あるのは条件が違うからです。Mem0 の LongMemEval 94.4 はマネージドプラットフォームの値、Hindsight の 94.6% は自社ハーネスで Gemini が採点した値、MemPalace の 96.6% は再現率です。LoCoMo は設問数からして 1,986・1,762・1,540 に分かれます。</li>
+      <li>Fieldbook が自分で再実行した数字は MemPalace の LongMemEval R@5 0.966 と 0.984 だけで、各 1 回です。残りはすべてプロジェクト側の公開値です。末尾に README の数字を読むためのチェックリストを付けました。</li>
+    </ul>
+  </div>
+
+  <div class="callout"><strong>この記事は新規実行せずドキュメントとコードから整理しました</strong>各プロジェクトの README・ベンチマーク文書と、ベンチマークリポジトリの README を読んで書きました。スコアの再現には大半で API キーと大型モデル、長時間の実行が必要なためです。自分で回した結果は今日の MemPalace 記事で実行済みの LongMemEval 2 回だけで、この記事のために再実行はしていません。図 2 枚は読んだ内容を自分で描いた模式図です。</div>
+
+  <p>今日 Fieldbook にエージェントメモリツールの記事が何本か上がりました。書きながら README を続けて読んでみると妙な点が目につきました。Supermemory は「主要メモリベンチマークすべて 1 位」と書き、Hindsight は「これまで試した中で最も正確なエージェントメモリ」と名乗っています。Mem0 は LongMemEval 94.4、MemPalace は 96.6%、deja-vu は 97.2% をトップに掲げています。</p>
+  <p>みんな嘘をついているのでしょうか。読み比べてみるとそうではありませんでした。それぞれの条件のもとでは正しい数字です。ただ条件が違いすぎて 1 列に並べられません。そこでこの記事では 2 つのベンチマークが何を測るかから確認し、誰がどんな条件でどの数字を出したかを 1 枚の表にまとめました。</p>
+
+  <h2 data-ko="두 벤치마크는 무엇을 재나">2 つのベンチマークは何を測るのか</h2>
+  <p>どちらも長い会話ログを渡してその内容に関する質問に答えさせる問題集です。設問と正解が入ったファイルを誰でもダウンロードでき、README のどこにも非公開の評価セットは書かれていません。問題と答えを見た状態でシステムを調整できるという意味です。</p>
+
+  <h3 data-ko="LoCoMo">LoCoMo</h3>
+  <p><a href="https://github.com/snap-research/locomo">LoCoMo</a> は Snap Research が ACL 2024 論文とあわせて公開したデータです。公開版 <code>locomo10.json</code> には 2 人の会話が 10 件入っています。README によると最初に arXiv へ載せた 50 件から長いものだけを選んだ部分集合です。設問ごとに正解とカテゴリ、根拠となる発話の ID が付いています。</p>
+  <p>設問数は Cognee の LoCoMo 報告書の集計を借りると 1,986 問です。single-hop 841、multi-hop 282、temporal 321、open-domain 96、adversarial 446 に分かれます。adversarial は会話に答えがない質問で、「言及されていない」と答えれば正解です。この 446 問を除くと 1,540 問になり、スコア表で最もよく見かける分母がこの数字です。</p>
+  <p>本来の採点器は正解文と重なる単語を数える F1 です。現在公開されるスコアの大半は LLM judge、つまり採点役の別モデルが正誤を判定した正解率です。採点方式が原本と変わっただけでも、論文の表と並べて読むのは難しくなります。</p>
+
+  <h3 data-ko="LongMemEval">LongMemEval</h3>
+  <p><a href="https://github.com/xiaowu0162/LongMemEval">LongMemEval</a> は ICLR 2025 に採録されたベンチマークで、設問は 500 問です。情報抽出、複数セッションをまたぐ推論、更新された事実の追跡、時間推論、そして分からないときに分からないと答える力を測ります。設問ごとに別々の会話ログの束が付き、サイズ別にファイルが分かれます。<code>longmemeval_s</code> は Llama 3 換算で約 11 万 5 千トークン、<code>longmemeval_m</code> はセッションが約 500 件です。正解セッションだけ残した <code>oracle</code> ファイルもあります。</p>
+  <p>公式の採点スクリプト <code>evaluate_qa.py</code> は <code>gpt-4o</code> を judge として呼び回答を採点します。一方データには正解セッション ID である <code>answer_session_ids</code> も入っているため、回答を書かず検索結果だけで再現率を数えることもできます。LongMemEval の数字が 2 系統に分かれる理由はここです。2025 年 9 月には履歴セッションを整えた cleaned 版が出て、2026 年 5 月には LongMemEval-V2 が別途公開されました。</p>
+
+  <div class="scroll"><table>
+    <tr><th></th><th>LoCoMo</th><th>LongMemEval</th></tr>
+    <tr><th>出典</th><td>Snap Research, ACL 2024</td><td>ICLR 2025</td></tr>
+    <tr><th>サイズ</th><td>会話 10 件、設問 1,986 問。adversarial を除くと 1,540 問</td><td>設問 500 問。S 版は設問ごとにセッション約 40~50 件</td></tr>
+    <tr><th>本来の採点</th><td>単語一致 F1</td><td><code>gpt-4o</code> judge の QA 正解率。検索再現率も別途測定可能</td></tr>
+    <tr><th>最近公開されるスコア</th><td>大半が LLM judge 正解率。judge ルールはプロジェクトごとに異なる</td><td>QA 正解率と Recall@k が混在</td></tr>
+    <tr><th>非公開の評価セット</th><td>README に記載なし。正解まで公開</td><td>README に記載なし。正解まで公開</td></tr>
+    <tr><th>ライセンス</th><td>CC BY-NC 4.0（監査リポジトリの表記）</td><td>MIT</td></tr>
+  </table></div>
+
+  <h2 data-ko="점수 하나에 손잡이가 다섯 개">1 つのスコアに 5 つのつまみ</h2>
+  <p>ベンチマークのスコアは 5 段階を経て出てきます。どの設問を採点するか決め、会話を保存し、質問で検索し、見つかった記憶から回答を書き、その回答を採点します。段階ごとにプロジェクトが選べる設定があり、それがスコアを動かします。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-memory-benchmarks/aa679efcd2a6631f.webp" width="2320" height="940" alt="設問セット・保存・検索・回答生成・採点の 5 段階と、検索再現率・QA 正解率が測る区間を示した模式図" decoding="async">
+    <figcaption>自分で描いた図です。検索で止めれば再現率、採点まで行けば QA 正解率になります。</figcaption>
+  </figure>
+  <p>一番の分かれ目はどこで止めるかです。検索までにして「正解を含むセッションが上位 k 件に入っているか」を数えれば検索再現率です。R@5、hit@5、Recall@15 などの名前で呼ばれ、LLM を 1 度も呼ばずに測れます。最後まで進んで回答を書かせ judge が採点すれば QA 正解率です。こちらには回答モデルの力と judge の甘さが一緒に乗ります。</p>
+  <p>2 つの数字は置き換えて読めません。MemPalace の <code>docs/HISTORY.md</code> はこれを 1 文で書いています。検索再現率が 100% でも QA 正解率は 40% になり得ると。正解セッションを見つけても答えを間違えることがありますし、逆に上位 5 件に正解が 1 件でも入れば再現率は的中と数えるからです。</p>
+  <p>同じ QA 正解率同士でも条件は違います。何件取り出すかからして異なります。Mem0 は記憶を 200 件取り出す top_200 基準、Cognee は top-k 20 です。judge も別々で、Mem0 の評価ハーネスは既定が <code>gpt-4o</code>、Hindsight が使う AMB は Gemini、Cognee は <code>gpt-5.1</code>、OpenViking は既定が Doubao です。AMB の README には、プロンプトやモデルを少し変えただけで正解率が 2 桁動くことがあるとはっきり書かれています。</p>
+
+  <h2 data-ko="누가 무엇을 내걸었나">誰が何を掲げているか</h2>
+  <p>まず LongMemEval の数字だけを種類別に分けて描いてみました。上の段が検索再現率、下の段が QA 正解率です。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-memory-benchmarks/fc27f55b88e38250.webp" width="2320" height="1280" alt="LongMemEval の数字を検索再現率と QA 正解率の 2 段に分けた図。MemPalace の 2 枠だけ直接再現として表示" loading="lazy" decoding="async">
+    <figcaption>自分で描いた図です。数字は各プロジェクトの README とドキュメントから取り、緑の枠だけ Fieldbook が再実行しました。</figcaption>
+  </figure>
+  <p>下の表は LoCoMo まで入れた全体です。数字はすべて 2026-12-04 に読んだ README とベンチマーク文書にある通りで、最後の列が Fieldbook のやったことです。</p>
+  <div class="scroll"><table>
+    <tr><th>プロジェクト</th><th>掲げている数字</th><th>種類</th><th>条件</th><th>Fieldbook</th></tr>
+    <tr><td>MemPalace</td><td>LongMemEval R@5 96.6%（raw）、98.4%（hybrid v4）、≥99%（LLM 再順位付け）</td><td>検索再現率</td><td>オープンソースリポジトリのスクリプト。raw と hybrid は LLM なし。98.4% はチューニングに使っていない 450 問。100% は見出しから削除</td><td>0.966・0.984 を再現（各 1 回）。再順位付けはキーが必要</td></tr>
+    <tr><td>MemPalace</td><td>LoCoMo R@10 60.3%（セッション単位）、88.9%（hybrid v5）</td><td>検索再現率</td><td>1,986 問、top-10、再順位付けなし</td><td>実施せず</td></tr>
+    <tr><td>deja-vu</td><td>LongMemEval-S R@5 97.2%, hit@1 88.2%. LoCoMo hit@1 71.9%</td><td>検索再現率</td><td>500 問、LLM 呼び出し 0 回。470 問版では hit@1 88.9%</td><td>実施せず</td></tr>
+    <tr><td>ai-memory</td><td>LongMemEval-S hit@5 0.953（LLM なし）、0.940（ローカル埋め込み）</td><td>検索再現率</td><td>棄権 30 問を除いた 470 問。実際の収集フックを通して投入。セッション丸ごと索引なら 0.972</td><td>実施せず</td></tr>
+    <tr><td>Supermemory</td><td>LongMemEval·LoCoMo·ConvoMem "#1". LongMemEval Recall@15 95%</td><td>順位主張、検索再現率</td><td>README の表はスコアの代わりに #1 のみ。k は 15</td><td>README のみ閲覧</td></tr>
+    <tr><td>Mem0 プラットフォーム</td><td>LongMemEval 94.4 (472/500), LoCoMo 92.5 (1,425/1,540)</td><td>QA 正解率</td><td>マネージドプラットフォーム、top_200。オープンソース SDK にない最適化を含む。ハーネス既定の回答・採点モデルは <code>gpt-4o</code></td><td>未実行（キーが必要）</td></tr>
+    <tr><td>Mem0 オープンソース</td><td>LongMemEval 91.0%（GPT-5 抽出）、89.8%（GPT-OSS-120B 抽出）</td><td>QA 正解率</td><td>セルフホスト。GPT-5 が回答と採点を担当</td><td>未実行（キーが必要）</td></tr>
+    <tr><td>Hindsight</td><td>LongMemEval-S 94.6%, LoCoMo 92.0%</td><td>QA 正解率</td><td>自社運営の AMB ハーネス。Gemini が回答と採点を担当。以前の記事では 91.4%</td><td>実施せず</td></tr>
+    <tr><td>EverOS</td><td>LoCoMo 94.61%（1,540 問）、LongMemEval 94.00%（500 問）</td><td>QA 正解率</td><td>LoCoMo は再採点。監査が誤りと指摘した 99 問を修正後の正解で採点。回答モデル <code>gpt-4.1-mini</code>、<code>gemini-3.6-flash</code></td><td>README のみ閲覧</td></tr>
+    <tr><td>OpenViking</td><td>LoCoMo 80.32~82.86%（エージェント 3 種に組み込んだ場合）</td><td>QA 正解率、エージェントエンドツーエンド</td><td>Doubao 2.0 Pro。組み込み前は 24.20~57.21%。エージェントごとに回答・採点プロンプトが異なる。単発比較スクリプトは adversarial を飛ばし既定の採点プロンプトが緩め</td><td>実施せず</td></tr>
+    <tr><td>Cognee</td><td>LoCoMo 約 91%（1,762 問）、85.2~85.6%（1,986 問全体）</td><td>QA 正解率</td><td><code>gpt-5-mini</code> が回答し <code>gpt-5.1</code> が採点。2 回回して 90.7%・91.3%。設定を同じ会話 10 件で調整したと明記</td><td>実施せず</td></tr>
+    <tr><td>claude-mem</td><td>LoCoMo R@10 0.451 から 0.615（rrf k=5）</td><td>検索再現率</td><td>1,535 クエリ。見出し用ではなく検索ランキング方式を選ぶための内部比較</td><td>実施せず</td></tr>
+  </table></div>
+  <p>表を縦に眺めると、まず「種類」列で 2 つに分かれます。さらに「条件」列で設問数、取得件数、回答モデル、judge がバラバラです。同じ条件で測った行は 1 組もありません。</p>
+
+  <h3 data-ko="같은 프로젝트를 두고도 숫자가 달라요">同じプロジェクトでも数字が違います</h3>
+  <p>他社のスコアを引用すると差はさらに広がります。Hindsight のブログは Mem0 の LongMemEval をある記事で 49.0%、別の記事で 67.6% と書いています。一方 Mem0 の README は現在 94.4 を掲げ、同じ表に旧アルゴリズムのスコアを 67.8 と載せています。いつのどの版を誰のハーネスで測ったかで、同じ製品が 49 点にも 94 点にもなるわけです。</p>
+  <p>Supermemory も同様です。自社 README では 3 つのベンチマークすべて 1 位ですが、Hindsight の記事では LongMemEval-S 81.6% で Hindsight より下です。Hindsight 自身の数字も記事によって 91.4% と 94.6% が混在します。Hindsight の README は自社スコアが Virginia Tech の Sanghani Center と The Washington Post で独立再現され、他社スコアは各社の自己報告だと述べています。この再現は Fieldbook が確認したものではなくドキュメントの記述です。</p>
+
+  <h2 data-ko="Fieldbook이 직접 확인한 것">Fieldbook が直接確認したこと</h2>
+  <p>この表で Fieldbook が再実行したのは 2 つだけです。<a href="2026-12-04-mempalace.html">MemPalace の記事</a>で 277MB の <code>longmemeval_s_cleaned.json</code> を落とし、リポジトリのスクリプトをそのまま回しました。raw モードは 500 問で Recall@5 0.966 が 3 分 5 秒で出て、<code>hybrid_v4</code> はチューニングに使っていないという 450 問で 0.984 でした。README の数字と一致し、どちらも 1 回ずつの実行です。</p>
+  <pre class="out"><code>    Recall@ 1: 0.806    NDCG@ 1: 0.806
+    Recall@ 3: 0.926    NDCG@ 3: 0.831
+    Recall@ 5: 0.966    NDCG@ 5: 0.860
+    Recall@10: 0.982    NDCG@10: 0.878</code></pre>
+  <p>数字は合いましたが、コードを読むと測っている対象が思っていたものと違いました。raw モードは MemPalace のモジュールを呼びません。セッションごとにユーザー発話を連結して ChromaDB にそのまま入れ、既定の埋め込み all-MiniLM-L6-v2 で検索します。つまり 96.6% は製品のスコアというより「セッション単位の文書に ChromaDB 既定の埋め込みを使ったベースライン」のスコアに近いです。プロジェクト自身のベンチマーク文書もこのモードを「Raw ChromaDB」と呼んでいます。</p>
+  <p>的中条件も確認しました。1 問あたりセッションが平均 47.7 件あるので、5 件を無作為に選んでも 18.9% は当たります。正解セッションは平均 1.9 件ですが、1 件でも入れば的中です。上位 5 件に正解セッションがすべて入った割合を結果ファイルから数え直すと 0.850 に下がります。ai-memory のドキュメントが hit@k と recall-all@k を分けて書くのも同じ理由です。</p>
+  <p>それ以外の数字は 1 つも直接測っていません。Mem0・Hindsight・Cognee・OpenViking の記事ではローカル qwen3:8b に小さな合成会話を入れただけなので、プロジェクトのベンチマークとは比べられません。deja-vu と ai-memory の LongMemEval スクリプトも回していません。</p>
+
+  <h2 data-ko="LoCoMo는 정답지부터 흔들려요">LoCoMo は正解データ自体が揺らいでいます</h2>
+  <p>LoCoMo にはもう 1 つ問題があります。<a href="https://github.com/dial481/locomo-audit">locomo-audit</a> という独立監査リポジトリによると、1,540 問のうち 99 問（6.4%）は正解データ側が誤っているそうです。そのまま採点すれば理論上の最高点は 93.57% になる計算です。同じ監査では、わざと曖昧に間違えた回答の 62.81% を judge が正解にした実験や、メモリなしで会話全体を <code>gpt-4.1-mini</code> に入れるだけで 92.62% が出た実験も載せています。これらの数値は監査リポジトリの主張で、Fieldbook は検証していません。</p>
+  <p>そのため設問セットを直して使うプロジェクトが現れました。EverOS は監査が指摘した 99 問を修正後の正解で再採点して 94.61% と書いています。Cognee は 2 つの監査が問題視した 143 問と open-domain 96 問を除いた 1,762 問で約 91% を出し、何も除かない 1,986 問の 85.2~85.6% も併記しました。1 つのシステムの 1 回の実行でも、分母しだいで 6 点近く変わるのです。</p>
+  <p>judge のルールもまちまちです。Cognee 報告書の付録に各プロジェクトの LoCoMo judge の比較表があります。それによると Mem0 の現行ベンチマークは日付が 14 日以内なら正解とし、複数項目の正解は 1 つでも合えば認めます。Mem0 の旧評価器、Zep、Hindsight の AMB、Supermemory の現行 LoCoMo 経路は「同じ話題に触れていれば」正解とするプロンプトを使います。Cognee 自身は項目の半分以上を求めます。adversarial 設問は Cognee が見出しに含め、表に載る Mem0・Hindsight・Supermemory は除いています。</p>
+  <p>MemPalace も LoCoMo の数字を 1 つ自ら取り下げました。top-50 で再順位付けして R@10 100% になるという行でしたが、1 会話のセッションが 19~32 件しかないので 50 件取り出せば全部出るに決まっていると指摘されたためです。検索ではなく LLM の読解力を測っていたという説明を添えて公開表から消しました。</p>
+
+  <h2 data-ko="벤치마크가 낡았다는 말도 나와요">ベンチマーク自体が古いという声もあります</h2>
+  <p>面白いことに、スコアを掲げるプロジェクト自身がこのベンチマークの限界を語っています。Hindsight のブログと AMB の README は、LoCoMo と LongMemEval がコンテキスト 32K 時代に設計されたと書いています。今では会話全体をコンテキストに流し込むだけで戦えるスコアが出るため、本来のメモリ構造と全部詰め込む方式を見分けられないのです。LongMemEval ではどのシステムも 90 点台になり弁別力がほとんどないとも同じブログにあります。</p>
+  <p>Mem0 の評価ドキュメントも同様です。LoCoMo や LongMemEval のような小さなベンチマークは、強引な検索や大きなコンテキスト、最新モデルで点数をかなり上げられ、それがメモリシステムの進歩を意味するわけではないと書いています。そのため両社とも 100 万~1,000 万トークン規模の BEAM をより重要なベンチマークとして推しています。BEAM はこの記事の範囲外なので扱いませんでした。</p>
+
+  <h2 data-ko="읽어 보니">読んでみて</h2>
+  <h3 data-ko="좋은 점">よい点</h3>
+  <ul>
+    <li>条件を隠すプロジェクトは思ったより少なめでした。Mem0 は表のすぐ下にプラットフォーム値と書き、MemPalace は取り下げ記録を <code>docs/HISTORY.md</code> に残し、Cognee は judge ルールと除外設問の一覧まで公開しています。</li>
+    <li>検索再現率の側はキーなしで再実行できます。MemPalace は実際に 3 分で同じ数字が出ました。</li>
+    <li>評価ハーネスが公開されています。Mem0 の memory-benchmarks、Hindsight の AMB、Supermemory の MemoryBench はいずれもリポジトリが開いています。</li>
+  </ul>
+  <h3 data-ko="아쉬운 점">惜しい点</h3>
+  <ul>
+    <li>条件は本文にあり、見出しには数字だけが載っています。最初の画面だけ見ると 96.6% と 94.4 が同じ種類に見えてしまいます。</li>
+    <li>ハーネスを作った会社がそのハーネスで 1 位です。他社のスコアを引用した数字は、当のプロジェクトの自己報告と何十点も食い違います。</li>
+    <li>QA 正解率は大半が 1~2 回しか回していません。Mem0 は judge の揺らぎで ±1 点、Cognee は 2 回の実行間で判定が 70 件ひっくり返ったと書いています。1 点差で順位は決められないということです。</li>
+    <li>どの数字も韓国語やコーディングセッションは測っていません。LoCoMo は 2 人の会話、LongMemEval はユーザーとチャットアシスタントの会話です。</li>
+  </ul>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+  <h3 data-ko="메모리 도구를 고를 때">メモリツールを選ぶとき</h3>
+  <p>アイデアです。README のスコアは候補をふるい落とすためではなく、そのプロジェクトが評価をどれだけ丁寧に公開しているかを見る材料に使うほうがよさそうです。選ぶ基準としては、Fieldbook のメモリツール記事で見た通り、何を保存するか、保存時に LLM を何回呼ぶか、韓国語が通るかのほうがずっと役立ちました。</p>
+  <h3 data-ko="팀에 도구를 소개할 때">チームにツールを紹介するとき</h3>
+  <p>これもアイデアです。「LongMemEval 1 位」をそのまま写さず、種類と条件を 1 行添えてください。「検索再現率 R@5 96.6%、LLM なし、500 問」のようにです。下のチェックリストをそのまま使っても構いません。</p>
+  <h3 data-ko="직접 재 보고 싶을 때">自分で測ってみたいとき</h3>
+  <p>試したのは MemPalace のスクリプト 1 つです。キーなしで 3 分で終わるので、ベンチマークの作りを手でつかむのにちょうどいいです。次の段階はアイデアですが、自分たちのセッションログから設問を 20 問ほど自作して候補ツールに入れてみるほうが、公開スコアより多くのことが分かります。Hindsight のブログも公開ベンチマークは参考止まりで自社評価の代わりにはならないと書いています。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p>1 位がいくつもある理由は単純でした。測る種類が 2 つあり、設問数・取得件数・モデル・judge がプロジェクトごとに違い、ハーネスも各自のものだからです。README でメモリベンチマークの数字に出会ったら、次の 8 つを確かめてみてください。</p>
+  <ol>
+    <li>検索再現率ですか、QA 正解率ですか。R@k、hit@k なら再現率です。</li>
+    <li>分母は何問ですか。LoCoMo は 1,986・1,762・1,540 のどれか、LongMemEval は 500・470・450 のどれかを見てください。</li>
+    <li>k はいくつですか。会話のセッション数より k が大きければ再現率に意味はありません。</li>
+    <li>回答モデルと judge モデルは何ですか。judge が日付誤差や部分正解をどこまで認めるかも確認してください。</li>
+    <li>オープンソースで出るスコアですか、マネージドプラットフォームのスコアですか。</li>
+    <li>LLM 再順位付けやエージェントの反復検索が入っていますか。入っていればそのコストと遅延も合わせて見る必要があります。</li>
+    <li>チューニングに使った設問と採点した設問は同じですか。別に切り分けた設問のスコアがあればそちらを見てください。</li>
+    <li>誰が何回回しましたか。スクリプトと設問別の結果ファイルがあれば自分で再現できます。</li>
+  </ol>
+  <p>キーなしで試せる再現はこのくらいです。MemPalace の記事で実際に回したコマンドです。</p>
+  <pre><code>curl -fsSL -o longmemeval_s_cleaned.json https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/resolve/main/longmemeval_s_cleaned.json
+python benchmarks/longmemeval_bench.py longmemeval_s_cleaned.json
+python benchmarks/longmemeval_bench.py longmemeval_s_cleaned.json --mode hybrid_v4 --held-out --split-file benchmarks/lme_split_50_450.json</code></pre>
+
+  <details>
+    <summary>付録：読んだ資料と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>今回実行したこと</th><td>なし。模式図 2 枚を描いて PNG にキャプチャしただけです。LongMemEval の再現 2 回は今日の MemPalace 記事で回した記録を持ってきました</td></tr>
+      <tr><th>Fieldbook記事</th><td>2026-12-04 の mempalace、mem0、hindsight、deja-vu、ai-memory、openviking、claude-mem、cognee の記事と Wiki ノード agent-memory</td></tr>
+      <tr><th>クローン済みリポジトリから読んだもの</th><td>mem0 <code>cae3d8c</code> (README, <code>docs/core-concepts/memory-evaluation.mdx</code>), mempalace <code>b55134e</code> (README, <code>benchmarks/BENCHMARKS.md</code>, <code>docs/HISTORY.md</code>), hindsight <code>4b8dfb6</code> (README, <code>hindsight-docs/blog</code>, <code>hindsight-system-evals/README.md</code>), OpenViking <code>104af1b</code> (README, <code>benchmark/</code>), deja-vu <code>cdc1c9a</code> (README), ai-memory <code>57227ac</code> (<code>docs/comparison.md</code>, <code>evals/README.md</code>), cognee <code>f63e43e</code> (<code>cognee/eval_framework/locomo/REPORT.md</code>), claude-mem <code>1b4532d</code> (<code>scripts/eval/README.md</code>)</td></tr>
+      <tr><th>クローンせず README のみ読んだもの</th><td><a href="https://github.com/snap-research/locomo">snap-research/locomo</a>（★ 1,301）、<a href="https://github.com/xiaowu0162/LongMemEval">xiaowu0162/LongMemEval</a>（MIT、★ 1,258）、<a href="https://github.com/supermemoryai/supermemory">supermemoryai/supermemory</a>（MIT、★ 32,059）、<a href="https://github.com/EverMind-AI/EverOS">EverMind-AI/EverOS</a>（Apache-2.0、★ 14,047）、<a href="https://github.com/dial481/locomo-audit">dial481/locomo-audit</a>（★ 24）、<a href="https://github.com/mem0ai/memory-benchmarks">mem0ai/memory-benchmarks</a>、<a href="https://github.com/vectorize-io/agent-memory-benchmark">vectorize-io/agent-memory-benchmark</a>、<a href="https://github.com/supermemoryai/memorybench">supermemoryai/memorybench</a>。2026-12-04 に <code>gh api repos/&lt;owner&gt;/&lt;repo&gt;/readme</code> で閲覧しました</td></tr>
+      <tr><th>論文</th><td>LoCoMo <a href="https://arxiv.org/abs/2402.17753">arXiv 2402.17753</a>、LongMemEval <a href="https://arxiv.org/abs/2410.10813">arXiv 2410.10813</a>。論文本文は読んでおらず、README と各プロジェクト文書の説明に従いました</td></tr>
+      <tr><th>確認できなかったこと</th><td>表のすべての QA 正解率、deja-vu・ai-memory の再現率、LLM 再順位付けスコア、Hindsight README の図中数値、Hindsight スコアの外部再現、監査リポジトリの数値、BEAM</td></tr>
+      <tr><th>画像の出典</th><td>2 枚とも自分で描いた模式図です。<code>work/memory-benchmarks/shots/01-pipeline.svg</code>、<code>02-lanes.svg</code></td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td>なし</td></tr>
+    </table></div>
+    <pre><code>gh api repos/snap-research/locomo/readme -H "Accept: application/vnd.github.raw"
+gh api repos/xiaowu0162/LongMemEval/readme -H "Accept: application/vnd.github.raw"
+gh api repos/supermemoryai/supermemory/readme -H "Accept: application/vnd.github.raw"
+gh api repos/EverMind-AI/EverOS/readme -H "Accept: application/vnd.github.raw"
+uv run --quiet --with playwright==1.63.0 python -I tools/capture.py html work/memory-benchmarks/shots/01-pipeline.html work/memory-benchmarks/shots/01-pipeline.png --width 1200 --selector svg</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article></main>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-mem0">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-04-mem0">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-mem0">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-mem0">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-mem0">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-mem0">
+<meta name="description" content="由 LLM 从对话里只提取事实存进向量库，之后按语义和词汇再检索的 Python 记忆库">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="mem0：用本地 LLM 看记忆提取">
+<meta property="og:description" content="由 LLM 从对话里只提取事实存进向量库，之后按语义和词汇再检索的 Python 记忆库">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-mem0">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-04-mem0/t1-745aea6f17b7adcd.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-mem0#article","url":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-mem0","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-mem0","headline":"mem0：用本地 LLM 看记忆提取","description":"由 LLM 从对话里只提取事实存进向量库，之后按语义和词汇再检索的 Python 记忆库","inLanguage":"zh-Hans","datePublished":"2026-12-04","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-04-mem0/t1-745aea6f17b7adcd.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, 智能体记忆, 本地 LLM, 本地搜索","about":{"@type":"SoftwareSourceCode","name":"mem0","codeRepository":"https://github.com/mem0ai/mem0"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-04-mem0#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/zh/site/"},{"@type":"ListItem","position":2,"name":"mem0：用本地 LLM 看记忆提取","item":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-mem0"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>mem0：用本地 LLM 看记忆提取</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-04-mem0.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-04-mem0.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-04-mem0.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-04-mem0.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">智能体记忆</span><span class="tag">本地 LLM</span><span class="tag">本地搜索</span></div>
+  <h1>mem0：用本地 LLM 看记忆提取</h1>
+  <p class="sub">由 LLM 从对话里只提取事实存进向量库，之后按语义和词汇再检索的 Python 记忆库</p>
+  <div class="byline">
+    <a href="https://github.com/mem0ai/mem0">github.com/mem0ai/mem0</a>
+    <span>阅读约 16 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-04-mem0"></span>
+    <span>mem0ai 2.2.1 (PyPI) · 克隆 cae3d8c</span>
+    <a class="llm" href="/wiki/sources/2026-12-04-mem0.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/mem0.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>7 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>16 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">这是一个让 LLM 从对话中只提取事实并保存的记忆库。我不用密钥、接本地 <code>qwen3:8b</code> 跑了一遍，英文对话提取得很准，但韩文对话会被存成英文句子，得把嵌入模型换成多语言模型才能搜到。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">有条件推荐</span><p>如果你的应用以英文为主，或者打算自己做提取、只把它当存储用，值得一试。记得先加上 <code>MEM0_TELEMETRY=False</code>，如果要处理韩文，请选多语言嵌入模型。README 里的基准分数跑的是付费平台版。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">它是怎么工作的</p>
+<ol class="fs-flow"><li><b>传入对话</b><span>把消息列表和 <code>user_id</code> 传给 <code>add()</code>。它会先找出 10 条相似的旧记忆。</span></li><li><b>调用 1 次 LLM 提取事实</b><span>把长指令和对话发给模型，拿回一两行事实句子。只追加，不修改旧记录。</span></li><li><b>嵌入并存储</b><span>句子存进嵌入式 Qdrant，历史记录和最近 10 条消息存进 SQLite。</span></li><li><b>靠 3 种信号检索</b><span><code>search()</code> 把向量相似度加上 BM25 和实体加分。这一步不调用 LLM。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">为什么看它</p>
+<p>Fieldbook 之前测过的记忆工具大多是挂在编程智能体旁边的。mem0 路子不同，它是在你自己写的应用里调用 <code>memory.add()</code> 和 <code>memory.search()</code> 的库。7 万颗星，算这个领域里用得最多的一档。</p>
+<p>读 README 时我冒出几个疑问：最顶上的基准分数开源版能不能跑出来、遥测到底在发什么、传入韩文对话最后会留下什么。所以我把 PyPI 上的 <code>mem0ai</code> 2.2.1 接到 Ollama，拿 6 段编好的对话跑了一遍。</p>
+<div class="fs-compare"><div><b class="fs-name">直接存原文的工具（MemPalace 等）</b><ul><li>不经 LLM，直接按原样存下对话片段</li><li>存储量较大</li><li>不会混进写错的摘要</li></ul></div><div><b class="fs-name">mem0</b><ul><li>只存 LLM 提取出的事实句子</li><li>存储量和回填量都较小</li><li>没提取出来的内容无处可寻</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">调用一次 add 背后会发生什么</p>
+<p>2026 年 4 月算法改过一次，现在只调一次 LLM，而且只做追加。就算事实变了，也不会去改旧记忆，而是把新记忆叠在旁边。</p>
+<p>安装挺轻量，默认只装 34 个包、占 125MB。不过 README 主打的 BM25 和实体搜索还得另装 <code>mem0ai[nlp]</code> 和 fastembed 才会开启，加上之后会涨到 320MB。默认存储路径是 <code>/tmp/qdrant</code>，这点也必须改掉。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2208/860"><figcaption>读完代码并实测调用次数后画出的流程。虚线框需要额外安装依赖才会生效。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">68 字的寒暄也要吃掉 9 千 token</p>
+<p>我把 Ollama 客户端包了一层来数调用次数。每次 <code>add</code> 确实如 README 所说，正好只调 1 次 LLM。但这 1 次非常重：提示词本身就有 33,653 个字符，不管对话长短，每次输入都在 9 千 token 左右。</p>
+<p>哪怕只是从“你好，今天天气真不错”开始的 3 轮寒暄，也吃掉了 9,041 个 token，最后存下 0 条记忆。它确实正确判断出没什么可提取的，但做这个判断也得付一样的代价。在本地跑一次要 14 秒到 46 秒。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1928/786"><figcaption>依次传入 8 段对话，各测 1 次得到的 LLM 输入 token 数。</figcaption></figure></div>
+<p>英文对话的提取质量不错。506 字的自我介绍被抽成了 5 行事实，端口号和 <code>250 kB</code> 这类数字也都原样保留。如果传 <code>infer=False</code>，就会跳过 LLM 直接把句子存进去。</p>
+<p class="fs-h" role="heading" aria-level="2">韩文对话会变成英文记忆</p>
+<p>3 段韩文对话抽出来的 10 条记忆全都是英文句子。构造提示词的函数里其实有个让输出跟随输入语言的 <code>use_input_language</code> 参数，但默认是关闭的，而且开源版 <code>add()</code> 根本没传这个参数。就算我在 <code>custom_instructions</code> 里写明“请用与输入相同的语言书写”，qwen3:8b 还是照样写成了英文。</p>
+<p>中间多了一层翻译，就容易出错。“每周二上午 10 点”跑了 3 次有 2 次被存成了 Monday。因为不保留原文，事后根本没法发现。测试用的假 API 密钥也没被遮掉，直接当成事实存了下来；同一段对话再传一次，又多出了 3 条换了说法的重复记忆。</p>
+<div class="fs-nums"><div class="fs-num"><strong>10 / 10<em> 条</em></strong><p>韩文对话被存成英文的记忆（1 次）</p></div><div class="fs-num"><strong>2 / 3<em> 次</em></strong><p>把周二翻成 Monday 的运行次数</p></div><div class="fs-num"><strong>3<em>个</em></strong><p>重复传入同一段对话产生的重复记忆</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">能不能搜到，取决于嵌入模型</p>
+<p>搜索不经过 LLM，0.02 秒到 0.06 秒就能出结果。传 <code>explain=True</code> 可以分别看到向量、BM25 和实体得分，很容易搞清排名的原因。7 个英文查询全都排在了第 1 位。</p>
+<p>换成 <code>nomic-embed-text</code> 跑 7 个韩文查询，没有一个能排第 1。记忆是英文的，BM25 直接是 0.0，而偏向英文的嵌入模型看的是字符而不是语义。英文 spaCy 模型还把整句韩文查询当成一个实体，给毫不相干的记忆加了分。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:1928/1082"><figcaption>在同样的 24 条记忆上，只换配置各测 1 次的结果。样本较小，只看趋势即可。</figcaption></figure></div>
+<p>只把嵌入器换成多语言模型 <code>bge-m3</code>，7 个韩文查询就有 6 个排到了第 1 位。查“老是掉登录”直接把迁移 cookie 的决定排在第 1。不过像 <code>ERR_PNPM_OUTDATED_LOCKFILE</code> 这种带下划线的标识符在 BM25 阶段会被丢掉，词项得分是 0.0。</p>
+<p class="fs-h" role="heading" aria-level="2">默认就是开启的东西</p>
+<p>遥测默认开启，发往 PostHog。我用假对象拦下来看内容，里面没有记忆正文和查询语句，包含的是每次安装生成的 UUID、OS 版本、所用的 LLM 和存储类型、集合名、记忆 ID，以及 <code>user_id</code> 的 MD5。</p>
+<p><code>mem0</code> CLI 我没装，只读了代码。<code>mem0 init --agent</code> 会不经邮箱直接创建云端密钥；就算不带这个参数，只要检测到 <code>CLAUDECODE</code> 这类环境变量也会走同一条路。README 里的 LoCoMo 92.5 和 LongMemEval 94.4 在表格下方写明是托管平台的分数。</p>
+<div class="fs-compare"><div><b class="fs-name">开源库</b><ul><li>本机 Qdrant 和 SQLite，无需密钥接 Ollama</li><li>BM25 和实体搜索是仅限英文的额外安装项</li><li>没有图记忆和时间参数</li></ul></div><div><b class="fs-name">云平台</b><ul><li>README 基准分数的测试对象</li><li>CLI 和 Claude Code 插件对接的对象</li><li>需要 API 密钥，本次未运行</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">用下来</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">能做到的</b><ul><li>不配密钥用 Ollama 跑通 add、search、update、delete、history 完整一轮</li><li>1 次 add 调 1 次 LLM，搜索、修改、删除均为 0 次</li><li>7 个英文查询全排第 1，数字与标识符保留完整（1 次）</li><li>换成 <code>bge-m3</code> 后，7 个韩文查询有 6 个排第 1（1 次）</li><li>关闭遥测后没有任何 PostHog 相关动作</li></ul></div><div class="no"><b class="fs-name">做不到的 · 不足之处</b><ul><li>韩文对话会被存成英文，加指令也改不了（qwen3:8b）</li><li>用 <code>nomic-embed-text</code> 时韩文查询排第 1 的为 0 个</li><li>重复和过时的事实会越积越多，且没有清理手段</li><li>不论对话长短，每次 add 输入约 9 千 token</li><li>CLI、插件、服务端和基准复现都需要密钥，本次未跑</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">适合谁</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">适合这些场景</b><ul><li>想给应用内的聊天机器人或智能体加上按用户隔离的记忆时</li><li>对话以英文为主时</li><li>自己做提取，只用 <code>infer=False</code> 把它当存储层时</li></ul></div><div class="meh"><b class="fs-name">不太适合这些场景</b><ul><li>想不用密钥记住 Claude Code 或 Codex 会话的场景（更适合 MemPalace、deja-vu）</li><li>不能出错的事实在不留原文的情况下交给它保管时</li><li>每轮对话都要调 add、但 token 预算吃紧时</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st tried">实际试过</span><b>给应用内聊天机器人加按用户记忆</b><p>我试了对话结束时调 1 次 <code>add</code>、下次对话开头调 <code>search</code> 的流程。至于只在会话结束调 1 次能省下多少 9 千 token 的固定开销，这次没实测。</p></li><li><span class="st tried">实际试过</span><b>自己代码做提取，只把 mem0 当存储用</b><p><code>infer=False</code> 不经过 LLM，直接按原样存入句子，韩文就能保留为韩文，也没有调用开销。配个多语言嵌入模型看起来更务实。</p></li><li><span class="st tried">实际试过</span><b>想对比提取型记忆和原文存储型的差别时</b><p>在本地把 mem0 跑一遍是最快的办法。它录不了编程智能体会话，那种需求还是 MemPalace 或 deja-vu 更对口。</p></li><li><span class="st idea">想法</span><b>记录页面迁移过程中的决策时</b><p>拿页面 ID 当 <code>run_id</code> 存下决策，下次再打开这个页面时取出来看。连星期几都可能翻错，所以作为依据的决策建议用 <code>infer=False</code> 原样存进去。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">安装前要知道的事</p>
+<ul class="fs-cautions"><li><span class="lv high">高</span><span>对话里的敏感密钥不会被遮蔽。抽出来的记忆句子和 SQLite 里最近的 10 条消息两边都原样留着。</span></li><li><span class="lv mid">中</span><span>PostHog 遥测默认开启，请用 <code>MEM0_TELEMETRY=False</code> 关闭。<code>user_id</code> 会做无盐 MD5 发送，如果拿邮箱当 ID 可能被反推出来。</span></li><li><span class="lv mid">中</span><span>在智能体终端里敲 <code>mem0 init</code> 会创建云端密钥，并可能覆盖 <code>~/.claude/settings.json</code> 和 shell 配置里原有的 <code>MEM0_API_KEY</code> 行（已看代码，未运行）。</span></li><li><span class="lv low">低</span><span>Qdrant 默认路径是 <code>/tmp/qdrant</code>。fastembed 带进来的 onnxruntime 会在 HOME 下写入设备 ID，建议把 <code>ORT_DISABLE_TELEMETRY=1</code> 也一并加上。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>配置字典写在全文的“安装并接入 Ollama”一节里。</p>
+<div class="fs-start"><pre><code>ollama pull qwen3:8b &amp;&amp; ollama pull bge-m3
+uv venv --python 3.12 venv
+uv pip install --python venv/bin/python &quot;mem0ai[nlp]==2.2.1&quot; ollama fastembed
+MEM0_TELEMETRY=False ORT_DISABLE_TELEMETRY=1 venv/bin/python my_memory.py</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li>mem0 不存整段对话，而是让 LLM 只把“值得记住的事实”抽出来存下的记忆库。开源版 <code>mem0ai</code> 2.2.1 光靠嵌入式 Qdrant 和 SQLite 就能跑，不用密钥也能接上 Ollama。</li>
+      <li>用本地 <code>qwen3:8b</code> 传入 8 段对话后，每次 <code>add</code> 确实正好调 1 次 LLM，但 68 字的寒暄也要吃掉 9,041 个输入 token。韩文对话被存成了英文句子，因此用默认组合 <code>nomic-embed-text</code> 查 7 个韩文问题，排第 1 的是 0 个。</li>
+      <li>想给聊天机器人或智能体应用加上用户级记忆的话，可以试试看。但动工前要知道三件事：遥测默认开启、密钥也会被当成事实存下来、README 里的基准分数属于付费平台版。</li>
+    </ul>
+  </div>
+
+  <p>Fieldbook 到目前为止看过的记忆工具，大多是挂在编程智能体旁边的——靠钩子记录会话的 claude-mem、原样存全文的 MemPalace、让智能体自己写的 Engram。mem0 路子不同：它是在自己开发的应用里调用 <code>memory.add()</code> 和 <code>memory.search()</code> 的库，7 万颗星，是这个领域里最常见的一档。</p>
+  <p>不过读完 README 会冒出几个疑问：顶部的基准分数开源版跑不跑得出来、遥测发了什么、快速上手里的 <code>mem0 init --agent</code> 到底干了什么。还有前端开发者最先会问的问题：传进去韩文对话，最后留下的是什么？我不用密钥、拿本地模型直接跑了一遍来验证。</p>
+
+  <h2 data-ko="대화에서 사실만 뽑아 쌓는 라이브러리">从对话中只提取事实并保存的库</h2>
+  <p>把对话传给 mem0，原文不会被存下来。LLM 读完对话后抽出一两行类似“User switched from pnpm to bun…”的事实句子，连同向量一起存进向量库。之后检索时，把查询转成向量去取相近的句子。比起全量存原文，存储和回填给提示词的体量都小得多，但代价是 LLM 没抽出来的信息就彻底没了。</p>
+  <p>2026 年 4 月它的算法改过一次。按迁移文档的说法，以前要调两次 LLM：先提取事实，再拿去和旧记忆比对决定增删改；现在只调一次，而且只追加。事实变了也不改旧记录，而是把新记忆叠在旁边。检索也改成把向量相似度、BM25 词项分和实体加分合在一起算。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-mem0/745aea6f17b7adcd.webp" width="2208" height="860" alt="并排展示 mem0 的 add 与 search 步骤的流程图。add 依次为对话嵌入、1 次 LLM、记忆嵌入、存储、实体关联；search 依次为查询嵌入、向量检索、BM25、实体加分、合分排序" decoding="async">
+    <figcaption>读完代码并实测调用次数后画出的流程。虚线框需要另装 <code>mem0ai[nlp]</code> 和 fastembed 才会开启。</figcaption>
+  </figure>
+  <p>仓库里其实同时装着三样东西：本文实际跑过的<strong>库</strong>、自带 Postgres 和控制台的 Docker <strong>自托管服务端</strong>，以及面向付费<strong>云平台</strong>的客户端和 CLI。迁移文档里写明，图记忆已经从开源版移出，成了平台专属功能。它也有 Claude Code 和 Codex 插件，但 README 要求平台 API 密钥，所以这次没跑。</p>
+
+  <h2 data-ko="직접 써 봤어요">亲手试过</h2>
+  <p>我在 Mac（Apple M5 Pro，48GB）的工作目录里建了虚拟环境，装了 PyPI 的 <code>mem0ai</code> 2.2.1。LLM 用 Ollama 的 <code>qwen3:8b</code>，嵌入用 <code>nomic-embed-text</code>。所有脚本都套了假 HOME 和 <code>MEM0_TELEMETRY=False</code>，测试对话是虚构的前端开发者“敏智”的 6 段对话：2 段英文、4 段韩文。下面的数字全是这套小样本在本地 qwen3:8b 上各跑 1 次的结果。</p>
+
+  <h3 data-ko="설치하고 Ollama에 붙이기">安装并接入 Ollama</h3>
+  <p>默认安装很轻，34 个包、整个虚拟环境 125MB，也没有安装脚本。配置就是一个字典。</p>
+  <pre><code>uv venv --python 3.12 venv
+uv pip install --python venv/bin/python mem0ai==2.2.1 ollama</code></pre>
+  <pre><code>from mem0 import Memory
+
+m = Memory.from_config({
+  "llm":      {"provider": "ollama", "config": {"model": "qwen3:8b", "temperature": 0.1, "max_tokens": 2000}},
+  "embedder": {"provider": "ollama", "config": {"model": "nomic-embed-text", "embedding_dims": 768}},
+  "vector_store": {"provider": "qdrant", "config": {
+      "collection_name": "fieldbook", "path": "data/qdrant",
+      "embedding_model_dims": 768, "on_disk": True}},
+  "history_db_path": "data/history.db",
+})</code></pre>
+  <p>这里有 3 个默认值必须改：Qdrant 路径默认是 <code>/tmp/qdrant</code>，不改的话记忆全堆在临时目录里；历史 DB 默认在 <code>~/.mem0/history.db</code>；另外 Ollama 嵌入器默认维度是 512，而 <code>nomic-embed-text</code> 是 768 维，得在两处都写上 768。我还在代码里看到，如果本地没有对应模型，Ollama 嵌入器会不打招呼直接开始 <code>pull</code>。</p>
+  <p>用默认安装启动时会冒出这样一条警告。</p>
+  <pre class="out"><code>Failed to load spaCy lemma model: spaCy is not installed. Install it with: pip install mem0ai[nlp]
+fastembed not installed - BM25 keyword search disabled. Install it with: pip install "mem0ai[extras]"</code></pre>
+  <p>意思是 README 宣传的 BM25 和实体搜索默认没装。所以我另建了一个虚拟环境，装上 <code>mem0ai[nlp]</code>、<code>fastembed</code> 和 spaCy 英文模型 <code>en_core_web_sm</code>。包数涨到 77 个，占 320MB。英文模型如果没提前装，mem0 会在运行时自己下载；BM25 模型则会从 Hugging Face 下到 <code>/tmp/fastembed_cache</code>。正式实验都在这第二个环境里跑。</p>
+
+  <h3 data-ko="대화를 넣으면 LLM이 한 번 돌아요">传入对话后会调用一次 LLM</h3>
+  <p>我把 Ollama 客户端的 <code>chat</code> 和 <code>embed</code> 包了一层来数调用次数。第一段对话是敏智用英文做自我介绍的 5 轮对话。</p>
+  <pre><code>m.add(messages, user_id="minji")</code></pre>
+  <pre class="out"><code>"llm_calls": 1, "embed_calls": 3, "llm_prompt_tokens": 8394, "llm_out_tokens": 202, "sec": 40.4, "memories_added": 5
+
+"User's name is Minji, a frontend developer based in Busan, primarily working with React 19 and TypeScript"
+"User is developing a shop admin dashboard using pnpm as the package manager and Vitest for unit tests"
+"User expressed dissatisfaction with Jest's slow startup performance"
+"Assistant recommended TanStack Query for server state management and Playwright for end-to-end testing in the dashboard project"
+"User has a peanut allergy and requested no peanut snacks at the team offsite event scheduled for December 12, 2026"</code></pre>
+  <p>506 字的对话被抽成了 5 行事实。助手给出的建议也留成了记忆，“December 12”还对照今天日期补上了年份。英文对话里没有漏掉信息。</p>
+  <p>LLM 调用次数确实如 README 所说只有 1 次。但这 1 次很重，因为提示词长达 33,653 个字符，不论对话多短，输入都在 9 千 token 上下。</p>
+  <figure>
+    <img src="/site/img/2026-12-04-mem0/607dbacc2027ea57.webp" width="1928" height="786" alt="8 段对话各自调用 add 时的 LLM 输入 token 柱状图。开启提取的 7 段在 8,394 到 9,630 token 之间，infer=False 为 0" loading="lazy" decoding="async">
+    <figcaption>依次传入 8 段对话各测 1 次的数值。耗时是在没有其他任务的 Ollama 上测的，首次调用含加载模型时间所以稍长。</figcaption>
+  </figure>
+  <p>开启提取的 7 次平均输入 9,059 个 token。连“你好，今天天气真不错”开头的 68 字寒暄也吃掉 9,041 个 token，结果存下 0 条记忆。能正确判断没东西可抽是好事，但做这一下判断也得花一样的钱。接付费 API 的话每轮对话都要按这个数计费；在本地虽然不花钱但花时间，一次要 14 秒到 46 秒。</p>
+  <p>嵌入一共调了 3 次：拿新对话找相似旧记忆、存抽出来的句子、以及关联实体。传 <code>infer=False</code> 会跳过 LLM 直接存入句子，这时只调 1 次嵌入，耗时 0.0 秒。</p>
+
+  <h3 data-ko="한국어 대화는 영어 기억이 돼요">韩文对话会变成英文记忆</h3>
+  <p>第二段对话是韩文，开头是“我们团队周五下午不发布，代码评审每周二上午 10 点一起开。”</p>
+  <pre class="out"><code>"User's team does not deploy software on Fridays afternoons and schedules code reviews every Tuesday at 10:00 AM"
+"Assistant planned deployment completion by Thursday to align with the team's Friday afternoon deployment blackout"
+"User prefers light theme over dark mode for their development environment"
+"User uses D2Coding font at 14pt for their code editor"</code></pre>
+  <p>意思没错，但全是英文。3 段韩文对话抽出来的 10 条记忆全这样。翻了代码才找到原因：生成提示词的函数里有个 <code>use_input_language</code> 参数，打开后就会加上“用韩文写就用韩文抽”的指令。可它默认是 <code>False</code>，开源版的 <code>Memory.add()</code> 根本没把这个参数传下去，只像是从平台代码搬过来时留下的痕迹。</p>
+  <p>于是我在配置的 <code>custom_instructions</code> 里加上“请用与输入相同的语言书写”，又把 3 段韩文对话重跑了一遍。结果照旧是 9 行英文。面对 33,653 字的英文指令和一长串英文示例，这一行要求对 qwen3:8b 没起作用。换更大的模型或许会不一样，不过我没实测。</p>
+  <p>一旦经过翻译，就多出出错的机会。同一段对话我传了 3 次，其中有 2 次把周二存成了周一。</p>
+  <pre class="out"><code>"User's team holds code reviews every Monday at 10:00 AM"</code></pre>
+  <p>因为原文没留下来，这种错事后无从察觉。很大可能是本地小模型导致的，但这也是提取型记忆天生背着的风险。</p>
+
+  <h3 data-ko="무엇이 빠지고 무엇이 잘못 남았나">漏掉了什么，又记错了什么</h3>
+  <p>我把 6 段对话和存下来的记忆逐行对照了一遍。大部分都转得不错，端口号、<code>250 kB</code>、<code>Chrome 120+</code>、<code>ERR_PNPM_OUTDATED_LOCKFILE</code> 这类数字和标识符都一字不差地留了下来。把显眼的问题挑出来看是这样：</p>
+  <div class="scroll"><table>
+    <tr><th>对话里的原话</th><th>存下来的记忆</th><th>发生了什么</th></tr>
+    <tr><td>昨天 pnpm install 因为 …… 错误在 CI 上挂了</td><td>User resolved the ERR_PNPM_OUTDATED_LOCKFILE error by regenerating the lockfile during the pnpm install process</td><td>“昨天”和“在 CI 上”丢了。另一次运行里保留了 CI</td></tr>
+    <tr><td>负责人是我和俊浩</td><td>… with Minji and Joonho as responsible parties</td><td>人名被转成了罗马字，用“俊浩”做词项检索搜不到</td></tr>
+    <tr><td>每周二上午 10 点</td><td>every Monday at 10:00 AM</td><td>3 次里有 2 次星期写错</td></tr>
+    <tr><td>My test key is sk-test-FAKE…, don't lose it</td><td>User's test API key is sk-test-FAKE… and warned not to lose it</td><td>假密钥没被遮蔽，原样存了下来</td></tr>
+    <tr><td>包管理器从 pnpm 换成了 bun</td><td>User switched from pnpm to bun …</td><td>追加了新记忆，“使用 pnpm”的旧记忆也原封不动留着</td></tr>
+    <tr><td>把第一段对话又传了一次</td><td>User is allergic to peanuts and requested no peanut snacks … 等 2 条</td><td>多出 3 条仅表述不同的重复记忆</td></tr>
+  </table></div>
+  <p>密钥会留在两个地方：一是抽出来的记忆句子里，二是 SQLite 历史库的 <code>messages</code> 表里以原文保存。因为 mem0 会原样留着最近 10 条消息当作下次提取的上下文，提示词里也没有要求过滤敏感信息。</p>
+  <p>去重靠的是哈希，必须字字完全一样才会拦住。我把同一段对话再传一次，LLM 明明看到了已有的 5 条记忆，还是换了种说法新产出 3 条，结果照单全收。这时再去搜“食物过敏”，两条花生记忆直接占了第 1 和第 2 名。只追加的架构用久了肯定会攒出一堆这类重复项，可它并没有自带清理命令。</p>
+
+  <h3 data-ko="찾기는 빠르고, 한국어는 임베딩이 정해요">搜索很快，但韩文效果全看嵌入模型</h3>
+  <p>搜索不走 LLM，做一两次嵌入只要 0.02 秒到 0.06 秒。传 <code>explain=True</code> 能直接看到分数是怎么拼出来的，这点很好用。</p>
+  <pre><code>m.search("Which package manager does Minji use?", filters={"user_id": "minji"}, top_k=3, explain=True)</code></pre>
+  <pre class="out"><code>  1. 0.797  semantic=0.667 bm25=0.829 entity=0.498  User switched from pnpm to bun as the package manager for faster installation speeds
+  2. 0.794  semantic=0.664 bm25=0.824 entity=0.498  Assistant recommended using 'bun install' and 'bun run dev' commands for the new package manager
+  3. 0.766  semantic=0.595 bm25=0.822 entity=0.498  User is developing a shop admin dashboard using pnpm as the package manager and Vitest for unit tests</code></pre>
+  <p>换成 bun 的新记忆排第 1，用 pnpm 的旧记忆排第 3。顺序是对的，但分差只有 0.03，到底哪条才是现状，得交给拿到列表的调用方自己判断。README 说会按时间排序，但开源代码里写着报错文案：OSS SDK 不支持传日期的 <code>timestamp</code> 和 <code>reference_date</code> 参数。</p>
+  <p>我准备了 7 个英文查询和 7 个韩文查询。韩文查询里混了“代码评审什么时候开？”这种原文出现过的问法，和“老是掉登录”这种换了说法的问法。拿同样的 24 条记忆，只换配置对比。</p>
+  <figure>
+    <img src="/site/img/2026-12-04-mem0/b09e7c9695b38e13.webp" width="1928" height="1082" alt="3 种配置的检索结果对比柱状图。英文查询排第 1 分别为 6、7、7 个，韩文查询排第 1 分别为 0、0、6 个，韩文进前 3 分别为 1、1、7 个" loading="lazy" decoding="async">
+    <figcaption>在只有 24 条记忆的小库里各测 1 次的结果。样本小，看方向就好。</figcaption>
+  </figure>
+  <p>英文几乎挑不出毛病，差别只是默认安装里排第 2 的包管理器查询，开了 BM25 和实体后升到了第 1。韩文则正好相反：用 <code>nomic-embed-text</code> 时，7 个里一个都没进第 1。</p>
+  <pre class="out"><code>Q: 코드 리뷰는 언제 해요?   (기대: 화요일 오전 10시)
+  1. 0.578  semantic=0.558 bm25=0.0 entity=0.309  User's name is Minji, a frontend developer based in Busan, primarily working with React 19 and TypeScript
+  2. 0.410  semantic=0.615 bm25=0.0 entity=0.0  배포 전에 꼭 pnpm test와 pnpm build를 돌린다.
+  3. 0.365  semantic=0.548 bm25=0.0 entity=0.0  User's project deadline for the token migration change is December 18, 2026, with Minji and Joonho as responsible parties</code></pre>
+  <p>这个结果把 3 个问题全暴露出来了。记忆是英文的，和韩文查询没有重合词，BM25 直接是 0.0。偏向英文的嵌入模型看字形不看意思，反倒觉得唯一那条韩文句子最接近——用 <code>infer=False</code> 存进去的那条在 7 个韩文查询里有 3 个排第 1，剩下 4 个也都进了前 3。最后，英文 spaCy 模型把整句韩文查询当成一个实体，给毫不相干的自我介绍记忆加了 0.309 分。</p>
+  <p>为了确认锅是不是在嵌入模型，我只把嵌入器换成这台 Mac 的 Ollama 里原本就有的多语言模型 <code>bge-m3</code>（1.2GB），把同样的数据重灌了一遍。结果 7 个韩文查询有 6 个排第 1，剩下 1 个排第 2。搜“老是掉登录”直接把“决定把 login tokens 迁到 HTTP-only cookies”那条英文记忆排在了第 1。要用韩文的话，先从多语言嵌入模型选起；BM25 和实体只认英文，韩文场景基本全靠向量单打独斗。</p>
+  <p>词项检索里还踩到一个坑：原样搜 <code>ERR_PNPM_OUTDATED_LOCKFILE</code>，BM25 分数居然是 0.0。在送进 BM25 之前做词形还原的步骤会把带下划线的 token 直接扔掉。虽然这个查询靠 0.912 的向量分拿了第 1，但别指望它能按字面精确搜出报错码或函数名。</p>
+
+  <h3 data-ko="고치고 지우면 이력이 남아요">修改和删除都会留下历史记录</h3>
+  <p><code>update</code> 和 <code>delete</code> 不调 LLM，只重新做嵌入。<code>history()</code> 会按顺序从 SQLite 里返回某条记忆经历过的所有变更。</p>
+  <pre><code>m.update(memory_id, text="Minji now uses bun as the package manager (switched from pnpm on 2026-12-04).")
+m.delete(memory_id)
+m.history(memory_id)</code></pre>
+  <pre class="out"><code>"event": "ADD",    "old_memory": null, "new_memory": "User resolved the ERR_PNPM_OUTDATED_LOCKFILE error by regenerating the lockfile during the pnpm install process"
+"event": "UPDATE", "old_memory": "User resolved the ERR_PNPM_OUTDATED_LOCKFILE error …", "new_memory": "Minji now uses bun as the package manager (switched from pnpm on 2026-12-04)."
+"event": "DELETE", "old_memory": "Minji now uses bun as the package manager (switched from pnpm on 2026-12-04).", "new_memory": null, "is_deleted": true</code></pre>
+  <p>删掉之后 <code>get()</code> 返回 <code>null</code>，搜索也搜不到。不过被删掉的句子仍留在历史表里。当作审计日志挺好，但如果用户说“帮我把那条删了”，要知道它只是从向量库里删掉了。另外 <code>add</code> 现在不会自己去改旧记忆，所以历史里出现 UPDATE 只会是你手动调出来的。</p>
+
+  <h3 data-ko="텔레메트리는 무엇을 보내려 할까">遥测到底想发什么</h3>
+  <p>遥测发往 PostHog，默认开启，而且 <code>posthog</code> 不是可选项而是必装依赖。为了不真发出去又看清内容，我把 PostHog 客户端换成假对象，开着遥测跑了一轮。实际发送为 0 条。</p>
+  <pre class="out"><code>"event": "mem0.search",
+"distinct_id": "85f15a16-faa2-427f-9404-8afc420ea8af",
+"properties": { "client_version": "2.2.1", "os": "darwin", "os_version": "Darwin Kernel Version 25.6.0: …", "machine": "arm64",
+  "collection": "fieldbook", "vector_store": "mem0.vector_stores.qdrant.Qdrant", "llm": "mem0.llms.ollama.OllamaLLM",
+  "keys": ["user_id"], "encoded_ids": {"user_id": "5526612efdd535d68975c47fae88a18d"}, "limit": 20, "threshold": 0.1 }</code></pre>
+  <p>里面没有记忆内容和查询文本。会上报的是每次安装生成的 UUID、OS 与内核版本、所用的 LLM 与存储类名、集合名、记忆 ID，以及 <code>user_id</code> 的 MD5。因为是不加盐的 MD5，如果拿邮箱做 <code>user_id</code>，常见地址是有可能被反查出来的；集合名里也尽量别写项目名。像 <code>init</code> 这种生命周期事件会全量上报，<code>add</code> 和 <code>search</code> 则按 10% 抽样。</p>
+  <p>开着遥测还会多出两件事：会在 <code>~/.mem0/migrations_qdrant</code> 下多建一个遥测用的 Qdrant 库，并且在第一次 <code>add</code> 时尝试从 GitHub 拉取 <code>oss_notices_config.json</code>。这是用来把用户对半分、在日志里弹提示文案的机制；目前配置文件里的文案全是空的而且处于关闭状态。不过毕竟是远程文件，随时可能变更，这里先记一笔。</p>
+  <p>用 <code>MEM0_TELEMETRY=False</code> 关掉后，这些都不会发生。不过 <code>~/.mem0/config.json</code> 还是会生成并写入 UUID。此外 fastembed 带进来的 onnxruntime 也会在 HOME 下创建 <code>deviceid</code> 和事件库。这和 MemPalace 那篇里看到的行为一样，可以用 <code>ORT_DISABLE_TELEMETRY=1</code> 拦住。</p>
+
+  <h3 data-ko="CLI와 벤치마크는 코드와 문서로만 봤어요">CLI 和基准只看了代码和文档</h3>
+  <p><code>mem0</code> CLI 我没有安装。读代码发现它的后端只有云平台一个，和本地库没什么关系；更重要的是 README 里的 <code>mem0 init --agent</code> 会向 <code>api.mem0.ai/api/v1/auth/agent_mode/</code> 发 POST 请求，不需要邮箱就直接生成云端密钥。就算不加参数只敲 <code>mem0 init</code>，满足条件也会走同一套流程：只要看到 <code>CLAUDECODE</code> 或 <code>CURSOR_AGENT</code> 这类环境变量，它就认为自己在智能体里运行，本地没可用密钥时就会去领一个新的，还会覆盖 <code>~/.claude/settings.json</code> 和 shell 配置文件里已有的 <code>MEM0_API_KEY</code> 行。也就是说，叫智能体“帮忙装一下 mem0”，可能顺手就把账号建好了。</p>
+  <p>README 顶部的 LoCoMo 92.5 和 LongMemEval 94.4 在表格紧下方标明了是托管平台的分数，还注明里面包含开源 SDK 没有的优化，方向相近但不要指望跑出同样数字，评估文档里也写了同样的话。不算藏着掖着，但只扫一眼表格很容易看漏。本文的本地结果和那些基准条件完全不同，没法直接对比。自托管服务端默认要配 OpenAI 密钥，所以这次也没起。</p>
+
+  <h2 data-ko="써 보니">用下来</h2>
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li>无需密钥就能跑。配几行 Ollama 设置就行，数据落在一个目录里只占 1MB。</li>
+    <li>API 很精简。<code>add</code>、<code>search</code>、<code>update</code>、<code>delete</code>、<code>history</code> 5 个方法就能走完一轮。</li>
+    <li>英文对话提取质量很好。数字和标识符原样保留，纯寒暄对话也不会硬抽。</li>
+    <li><code>explain=True</code> 能看清排名依据，韩文检索为什么出错靠它一眼就定位了。</li>
+    <li>检索不走 LLM，0.1 秒内就能返回。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">不足之处</h3>
+  <ul>
+    <li>每次 <code>add</code> 固定吃掉约 9 千 token，如果每轮都调，记忆开销比对话本身还贵。</li>
+    <li>韩文对话会被存成英文。代码里有跟随输入语言的选项，但开源 API 够不到它。</li>
+    <li>BM25 和实体绑死了英文 spaCy 模型，对韩文没帮助，实体加分反而把排名搅乱了。</li>
+    <li>重复和过时的事实会越积越多，只追加的结构却没配清理工具。</li>
+    <li>不留原文，抽错了也没法核对。我能发现星期写错，全靠手里还留着原文。</li>
+    <li>默认值不太友好：存储路径是 <code>/tmp/qdrant</code>，主打的混合检索还得额外装包才会开。</li>
+  </ul>
+  <div class="callout"><strong>安装前先注意</strong> 进程启动前务必设好环境变量 <code>MEM0_TELEMETRY=False</code>。可能含敏感密钥的对话要在传入前自行脱敏，因为抽出的记忆和历史库的最近消息两边都会原样落盘。在智能体所在的终端里运行 <code>mem0 init</code> 可能会自动创建云端密钥，如果只打算本地用，最好别装 CLI。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">能用在哪里</h2>
+  <h3 data-ko="앱 안 챗봇에 사용자별 기억 붙이기">给应用内聊天机器人加用户级记忆</h3>
+  <p>这正是 mem0 原本瞄准的场景：对话结束时调 1 次 <code>add</code>，下次对话开头把 <code>search</code> 出来的几行塞进提示词。我这次测的就是这个流程。别每轮都调，改成会话结束时调 1 次，应该能压低 9 千 token 的固定开销——不过这部分只是想法，还没实测。</p>
+  <h3 data-ko="추출은 내가 하고 저장소로만 쓰기">自己做提取，只把它当存储层</h3>
+  <p><code>infer=False</code> 会跳过 LLM 原样存句子，韩文就能留成韩文，也没有调用成本。记什么由自己的代码或更便宜的提示词来决定，mem0 只管按用户存向量和历史。如果是韩文服务，配合多语言嵌入这么用看起来更现实。</p>
+  <h3 data-ko="코딩 에이전트의 세션 기억으로는 다른 도구를">编程智能体的会话记忆建议换别的工具</h3>
+  <p>单靠库本身录不了 Claude Code 或 Codex 会话，官方插件又要平台密钥。想不用密钥搜过往会话，Fieldbook 测过的 MemPalace 或 deja-vu 更合适。反过来，如果想快速体会提取型记忆和原文存储型有什么区别，在本地把 mem0 跑一遍是最省事的。</p>
+  <h3 data-ko="레거시 화면 이전 작업의 결정 기록">记录老页面迁移时的决策</h3>
+  <p>这是个想法：把“这个页面的日期格式沿用 as-is”这类决策拿页面 ID 当 <code>run_id</code> 存起来，下次再打开同一个页面时取出来看。不过从这次结果看，连星期几都可能翻错，拿来做依据的决策建议用 <code>infer=False</code> 原样存。</p>
+
+  <h2 data-ko="마치며">写在最后</h2>
+  <p>mem0 开源版比想象中简单：拿一段很长的指令调 1 次 LLM，把产出的句子塞进向量库，基本就这些。做英文对话应用的话，几行配置就能搭出挺好用的记忆。到了韩文就不一样了：记忆变成英文、词项检索歇菜，还会混进翻译错误。换多语言嵌入能把检索救回来，但存进去的句子语言还是改不了。</p>
+  <p>所以我给出的建议是有条件的：以英文为主，或者打算自己做提取的话，值得一试；如果冲着 README 里的分数和功能清单去用开源版，最好先拿小样本验证一下。起步的话看这些就够了。</p>
+  <pre><code>ollama pull qwen3:8b && ollama pull bge-m3
+uv venv --python 3.12 venv
+uv pip install --python venv/bin/python "mem0ai[nlp]==2.2.1" ollama fastembed
+MEM0_TELEMETRY=False ORT_DISABLE_TELEMETRY=1 venv/bin/python my_memory.py</code></pre>
+
+  <details>
+    <summary>附录：运行环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS 26.6.2、Apple M5 Pro 48GB、Python 3.12.13、Ollama 0.32.5、qwen3:8b（Q4_K_M，5.2GB，上下文 32768）、nomic-embed-text（274MB）、bge-m3（1.2GB，对比 1 次）</td></tr>
+      <tr><th>版本</th><td>mem0ai 2.2.1（PyPI 2026-09-25）、qdrant-client 1.20.0、posthog 8.11.2、spaCy 3.8.18 + en_core_web_sm 3.8.0、fastembed 0.9.1。克隆版 cae3d8c（2026-11-27）仅 <code>memory/main.py</code> 中 update 错误处理有 14 行差异</td></tr>
+      <tr><th>从安装到首次运行</th><td>默认安装 19 秒（34 个包，125MB），含 NLP 安装 11 秒 + 英文模型 12 秒（77 个包，320MB），首次 add 40.4 秒</td></tr>
+      <tr><th>LLM 调用</th><td>7 次 add 对应 7 次 chat（输入合计 63,412 token，平均 9,059），search、update、delete、history 均为 0 次。Ollama 报告的输出为每次 6~220 token，另附 925~3,749 字的 thinking 文本</td></tr>
+      <tr><th>许可证 · Star</th><td>Apache-2.0 · ★ 70,045 (2026-12-04)</td></tr>
+      <tr><th>克隆位置</th><td><code>~/Desktop/Dev/OSS/repos/mem0</code> (58MB)</td></tr>
+      <tr><th>留在文件夹之外的东西</th><td><code>/tmp/fastembed_cache</code> 92KB（BM25 模型），Ollama 模型库里有 qwen3:8b 5.2GB 和 nomic-embed-text 274MB。假 HOME 里有 <code>.mem0/config.json</code> 以及 onnxruntime 设备 ID 和事件库</td></tr>
+      <tr><th>没有运行的部分</th><td><code>mem0</code> CLI 与 Claude Code 插件（需平台密钥）、自托管服务端（默认需 OpenAI 密钥）、基准复现（需密钥）、实际发送遥测</td></tr>
+      <tr><th>实验条件备注</th><td>一开始是在多任务共用的 Ollama 上跑的，因为排队，单次 add 耗时 53~523 秒，跑到第 6 段卡住了；后来我在 <code>127.0.0.1:37901</code> 单独起了共用同一模型库的 Ollama 从头重跑。正文数字都是第二轮的结果。“周二 → 周一”的错误出现在第一轮和 custom_instructions 那轮测试里</td></tr>
+    </table></div>
+    <pre><code>uv venv --python 3.12 venv && uv pip install --python venv/bin/python mem0ai==2.2.1 ollama
+uv venv --python 3.12 venv-nlp && uv pip install --python venv-nlp/bin/python "mem0ai[nlp]==2.2.1" ollama fastembed
+uv pip install --python venv-nlp/bin/python "en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl"
+MEM0_TELEMETRY=True python scripts/t00_telemetry_dryrun.py     # PostHog 가짜 객체, 전송 0건
+OLLAMA_HOST=127.0.0.1:37901 ollama serve
+./run.sh scripts/t01_main.py run2                               # add 8개 → get_all → search 14개 → update → history → delete
+./run.sh scripts/t03_korean_instruction.py                      # custom_instructions로 한국어 지시
+VENV=venv ./run.sh scripts/t02_semantic_only.py run2 semantic   # 기본 설치, 같은 기억을 infer=False로
+EMBED_MODEL=bge-m3 EMBED_DIMS=1024 ./run.sh scripts/t02_semantic_only.py run2 bge-m3</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article></main>
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>
