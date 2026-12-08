@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-02-nvdriver">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-02-nvdriver">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-02-nvdriver">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-02-nvdriver">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-02-nvdriver">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-02-nvdriver">
+<meta name="description" content="nvdriver 是一个 #![no_std] 的 Rust 内核模块 nvidia_rs.ko ，去掉 NVIDIA 闭源的 Linux 内核驱动，换它进去。CUDA、PyTorch、llama.cpp 不用改，照常使用，据说 NVIDIA 在驱动里设下的软件限制也被解除了。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="nvdriver：读 Rust 写的 NVIDIA 驱动">
+<meta property="og:description" content="nvdriver 是一个 #![no_std] 的 Rust 内核模块 nvidia_rs.ko ，去掉 NVIDIA 闭源的 Linux 内核驱动，换它进去。CUDA、PyTorch、llama.cpp 不用改，照常使用，据说 NVIDIA 在驱动里设下的软件限制也被解除了。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/zh/site/2026-12-02-nvdriver">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-02-nvdriver/t1-c997af7e9e64c60f.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-02-nvdriver#article","url":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-02-nvdriver","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-02-nvdriver","headline":"nvdriver：读 Rust 写的 NVIDIA 驱动","description":"nvdriver 是一个 #![no_std] 的 Rust 内核模块 nvidia_rs.ko ，去掉 NVIDIA 闭源的 Linux 内核驱动，换它进去。CUDA、PyTorch、llama.cpp 不用改，照常使用，据说 NVIDIA 在驱动里设下的软件限制也被解除了。","inLanguage":"zh-Hans","datePublished":"2026-12-02","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-02-nvdriver/t1-c997af7e9e64c60f.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, GPU, Linux 内核, Rust, 本地 LLM, 逆向工程, 文档整理","about":{"@type":"SoftwareSourceCode","name":"nvdriver","codeRepository":"https://github.com/QuixiAI/nvdriver"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-02-nvdriver#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/zh/site/"},{"@type":"ListItem","position":2,"name":"nvdriver：读 Rust 写的 NVIDIA 驱动","item":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-02-nvdriver"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>nvdriver：读 Rust 写的 NVIDIA 驱动</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-02-nvdriver.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-02-nvdriver.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-02-nvdriver.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-02-nvdriver.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">GPU</span><span class="tag">Linux 内核</span><span class="tag">Rust</span><span class="tag">本地 LLM</span><span class="tag">逆向工程</span><span class="tag">文档整理</span></div>
+  <h1>nvdriver：读 Rust 写的 NVIDIA 驱动</h1>
+  <p class="sub">nvdriver 是一个 <code>#![no_std]</code> 的 Rust 内核模块 <code>nvidia_rs.ko</code>，去掉 NVIDIA 闭源的 Linux 内核驱动，换它进去。CUDA、PyTorch、llama.cpp 不用改，照常使用，据说 NVIDIA 在驱动里设下的软件限制也被解除了。</p>
+  <div class="byline">
+    <a href="https://github.com/QuixiAI/nvdriver">github.com/QuixiAI/nvdriver</a>
+    <span>阅读约 31 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-02-nvdriver"></span>
+    <span>master · f817744（2026-12-02，v0.2.0 之后）</span>
+    <a class="llm" href="/wiki/sources/2026-12-02-nvdriver.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/nvdriver.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>9 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>31 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">nvdriver 是一个用来替换 NVIDIA 闭源 Linux 内核驱动的 Rust 内核模块 <code>nvidia_rs.ko</code>。这台 Mac 上没法跑驱动，所以我只实际跑了 Rust 核心的宿主机测试，其余内容都是根据 README、文档和代码整理的。</p>
+<div class="fs-verdict v-watch"><span class="fs-badge">值得关注</span><p>这是一份诞生还不到一周的内核代码，README 里亮眼的大数字相当一部分来自显存超频。它只适合手头有闲置 V100 或 RTX 显卡、并且能在 VFIO 虚拟机或备用机器上做实验的人。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">到底换掉了什么</p>
+<ol class="fs-flow"><li><b>上层应用不变</b><span>llama.cpp、PyTorch、<code>nvidia-smi</code> 和 <code>libcuda.so</code> 都不用改。</span></li><li><b>同样的设备文件</b><span>库向 <code>/dev/nvidia0</code> 这类设备文件发送 <code>ioctl</code> 的路径也保持不变。</span></li><li><b>用 <code>nvidia_rs.ko</code> 替代 <code>nvidia.ko</code></b><span>在一层薄薄的 C shim 里面，Rust 核心以内核权限运行。</span></li><li><b>按架构分两条路</b><span>Turing～Rubin 负责引导 GSP-RM 固件，Maxwell～Volta 则由 Rust 直接完成初始化。</span></li><li><b>通过桥接连回原有模块</b><span>据称可以直接加载未改动的 <code>nvidia-uvm.ko</code>、<code>nvidia-modeset.ko</code>、<code>nvidia-drm.ko</code>。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">驱动划下的红线</p>
+<p>对跑本地 LLM 的人来说，NVIDIA 驱动就像脚下一直铺着的地板。平时几乎感觉不到它的存在，可一旦拿二手 V100 或多张 RTX 显卡搭家用服务器，立刻就会撞上驱动划下的红线——比如卡间直接传输显存的 P2P 被屏蔽，或者 CPU 访问 GPU 显存的窗口 BAR1 被限制在小小的 256 MiB。</p>
+<p>nvdriver 瞄准的正是这些限制。README 首屏就摆出了很容易传开的数字——“光换驱动就能让 V100 快 26%”，Star 也涨得飞快。所以我把项目的主张、已经验证的部分和潜在风险拆开来仔细读了一遍。</p>
+<div class="fs-nums"><div class="fs-num"><strong>4,412<em>个</em></strong><p>Star，截至 12月2日（Fork 562 个）</p></div><div class="fs-num"><strong>11月27日<em></em></strong><p>仓库创建日期，截至写稿还不到一周</p></div><div class="fs-num"><strong>332,010<em>行</em></strong><p>588 个 Rust 文件，直接从克隆仓库统计</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">换掉的只有内核这一格</p>
+<p>在 Linux 里，llama.cpp 和 PyTorch 运行在上层的用户态。这里出了问题，顶多只是那一个进程崩溃。驱动则以 <code>.ko</code> 模块的形式进入底层的内核，拥有和内核一样的权限。打个 Web 的比方，这就好比页面脚本和浏览器引擎的区别。</p>
+<p>CUDA 应用调用 <code>libcuda.so</code> 后，这个库会向设备文件发送 <code>ioctl</code>，让 <code>nvidia.ko</code> 干活。nvdriver 替换的只是 <code>nvidia.ko</code> 这一格，所以在应用看来，设备文件和 <code>ioctl</code> 都应该和以前完全一样。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2240/1480"><figcaption>上面三格保持不动，只替换红色虚线下方以内核权限运行的那一格（自绘图）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">C shim、Rust 核心与两条路径</p>
+<p>整体分为三层。最外层是与 Linux 内核对接的 26 个 C 文件组成的薄 shim，里面一层 <code>nv_rs_kernel</code> 负责实际拉起 GPU。体积最大的 <code>nv_rs_core</code> 有 266,168 行代码，文件第一行就是 <code>#![no_std]</code> 和 <code>#![forbid(unsafe_code)]</code>。它是假定没有操作系统的纯逻辑，因此在内核之外也能直接测试。</p>
+<p>不同 GPU 世代走的路径不一样。从 Turing 开始会引导 GPU 上的 GSP-RM 固件并通过 RPC 下发指令，而 Maxwell～Volta 则由 Rust 直接完成初始化。根据项目文档，NVIDIA 的开源内核模块不支持这些老架构，nvdriver 把最多精力投在 Volta 架构的 V100 上，原因也就在这里。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2240/1510"><figcaption><code>nvidia_rs.ko</code> 的内部结构。文件数和行数是从克隆仓库里亲自数的，验证状态标签则照搬了项目标注（自绘图）。</figcaption></figure></div>
+<p>也就是说，就算用了 nvdriver，依然离不开大量 NVIDIA 原厂组件。用户态库、GSP 固件，以及用来提取老架构固件的原始二进制文件，全都要从 NVIDIA 安装包里来。</p>
+<p class="fs-h" role="heading" aria-level="2">那 26% 是怎么来的？</p>
+<p>README 里的性能表据说是把同一张 V100 轮流直通给两台一模一样的 VFIO 虚拟机，再拿闭源驱动 580.178.04 和 nvdriver 对比跑出来的。这些全是项目自测数据，我没有复现。</p>
+<p>大幅上涨的项目都依赖显存带宽。与其说是换驱动带来的提升，不如说是把 HBM2 显存频率从 877.5 MHz 拉到 1107 MHz 的结果。看看 <code>docs/PARITY_AND_UNLOCKS.md</code> 里那张 3 列表格中保持默认频率的那一列就明白了。</p>
+<div class="fs-nums"><div class="fs-num"><strong>821.85 → 1,041.72<em>GB/s</em></strong><p>V100 STREAM Triad，含显存超频（README 自测）</p></div><div class="fs-num"><strong>821.85 对比 831.78<em>GB/s</em></strong><p>同一项目，闭源驱动对比默认频率 nvdriver（文档自测）</p></div><div class="fs-num"><strong>516.84 对比 461.38<em>tok/s</em></strong><p>tg128 Token 生成，闭源驱动对比默认频率 nvdriver（文档自测）</p></div><div class="fs-num"><strong>96.5<em>%</em></strong><p>超频列的 tg128，对比闭源驱动（文档自测）</p></div></div>
+<p>实际聊天时最直观感受到的不是提示词处理，而是 Token 生成速度。这项指标哪怕超频之后也比闭源驱动慢，所以千万别把这张表理解成“换个驱动就变快”。</p>
+<p>正确性验证倒是很扎实。它在两个驱动上跑同样的任务并比对输出哈希，CUDA 兼容性测试套件记录有 77 个键完全一致。不过“实机验证”的标签只贴在了 Volta 这一个世代上。</p>
+<p class="fs-h" role="heading" aria-level="2">我亲自跑通的只有宿主机测试</p>
+<p>这台 Mac 既没有 NVIDIA GPU 也没有 Linux 内核，所以驱动构建、加载和基准测试一个都没做。能做的只有不依赖内核头文件和 GPU 的 Rust 核心测试。我把仓库锁定的 Rust 1.100.0 下载到工作目录里，在干净的环境下跑了一遍。</p>
+<div class="fs-nums"><div class="fs-num"><strong>984<em>项</em></strong><p>通过，失败 0（亲测，1 次）</p></div><div class="fs-num"><strong>124<em>项</em></strong><p>跳过。需要 NVIDIA 原始二进制文件或 V100 实机记录的测试</p></div><div class="fs-num"><strong>21.8<em>秒</em></strong><p>总耗时，其中编译 14.40 秒</p></div></div>
+<pre><code>cargo test --workspace</code></pre>
+<p>33 万行代码跑这么快确实出乎意料。不过这个结果只能说明 Rust 核心的纯逻辑在 Apple Silicon 上也能顺利编译并通过自测。至于内核模块能不能编过、在真实 GPU 上能不能跑稳，完全看不出来。</p>
+<p>测试总数在各个文档里也对不上。README 写的是 961 项，<code>docs/PARITY_AND_UNLOCKS.md</code> 写的是 869/869，而我在这个提交里数出来的是通过 984 项、总计 1,108 项。</p>
+<p class="fs-h" role="heading" aria-level="2">README 写 1107 MHz，代码却是默认频率</p>
+<p>最关键的一处出入在 V100 显存频率。README 写着默认 1107 MHz，参数表里也把 <code>v100_hbm_ndiv=82</code> 标成默认值。可打开同一个提交里的代码一看，默认值其实是原厂频率 0。</p>
+<p>前因后果写在 Issue #76 里。有用户报告在 V100-PCIE-32GB 上用 1107 MHz 做推理时遇到了 NaN logits 和 GPU 卡死。其中一个版本还因为内核出错导致宿主机无响应，重启花了大约 11 分钟。维护者在 2026-12-02 的提交里把默认值改回了默认频率，但 README 里的文字至今没改。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1400/466"><figcaption>README 顶部的横幅图。图里的“1107 MHz HBM2”是项目宣传语，目前代码的默认值其实是原厂频率。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">我是这样看风险的</p>
+<p>最大的风险在于，一份才写了几天的新代码要以内核权限运行。用户态的 Bug 顶多干掉一个进程，内核模块的 Bug 却可能让整台机器直接死机。我只读未跑的 <code>install.sh</code> 还会阻止原版 NVIDIA 驱动重新加载，所以动手前必须先弄清楚怎么回退。</p>
+<p>项目里还包含解除 vGPU 许可证检查、按品牌限制 NVENC 等 NVIDIA 用来划分产品线的机制。我在仓库文档里没找到任何讨论 EULA 或使用条款的内容，本文也不做法律判断。</p>
+<p>如果实在想试，最现实的做法还是照搬项目自己的方式。</p>
+<ol class="fs-flow"><li><b>放在 VFIO 虚拟机里</b><span>只把一张经 IOMMU 隔离出来的 GPU 直通进去。按文档说法，就算模块挂了也只会停掉虚拟机。</span></li><li><b>锁定到标签或提交</b><span>别直接追 master，升级前先看改动。</span></li><li><b>先用默认频率</b><span>起步时把 <code>v100_hbm_ndiv</code> 保持在 0。</span></li><li><b>先看结果是否一致</b><span>比起有没有变快，先确认输出哈希和闭源驱动一不一样。</span></li></ol>
+<p>前端这边最值得借鉴的其实是它的验证思路（想法）。把原版行为录下来，在新实现里回放比对，并把已知差异清单锁死在“只能减少”，这跟把 as-is 和 to-be 对齐的迁移思路如出一辙。</p>
+<p class="fs-h" role="heading" aria-level="2">用下来</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">优点</b><ul><li>将输出哈希与闭源驱动比对的多层验证相当扎实</li><li>Rust 核心开启 <code>forbid(unsafe_code)</code> 且零外部 crate 依赖</li><li><code>make modules_install</code> 不给暂存目录就会拒绝执行</li><li>Issue #76 报告后一天内就把默认值改回了默认频率</li></ul></div><div class="no"><b class="fs-name">不足</b><ul><li>README 和代码存在出入（频率默认值、测试数量）</li><li>大幅性能提升主要来自显存超频</li><li>实机验证集中在单台 8× V100 服务器上</li><li>依然离不开 NVIDIA 580 安装包里的库和固件</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">适合谁（均为想法）</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">适合这些场景</b><ul><li>手头有闲置 V100 跑本地 LLM，且能搭起 VFIO 虚拟机时</li><li>想在虚拟机里测试多张 RTX 显卡的 P2P 时</li><li>想学习 <code>#![no_std]</code> Rust 内核模块与录制回放验证时</li></ul></div><div class="meh"><b class="fs-name">不太适合这些场景</b><ul><li>工作电脑、内部 GPU 服务器、多人共用机器</li><li>云端 GPU 实例、正在提供服务的推理服务器</li><li>无法自行评估许可证风险时</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st idea">想法</span><b>用闲置 V100 跑本地 LLM 时</b><p>这是实机验证最充分的卡，最契合，还会顺带装上 <code>volta-forever</code>。建议先用默认频率比对输出。我没有亲手试过。</p></li><li><span class="st idea">想法</span><b>测试多张 RTX 显卡的 P2P 时</b><p>做张量并行推理时解除 P2P 限制很实用。但 GSP 路径只在 RTX 3090 等少数卡上确认过，要当作虚拟机实验来对待。</p></li><li><span class="st idea">想法</span><b>学习 GPU 驱动和 no_std Rust 时</b><p><code>analysis/</code> 和 <code>reports/</code> 里有很多驱动内部结构记录。但阅读时要知道，其中相当一部分是对闭源二进制逆向工程的结果。</p></li><li><span class="st idea">想法</span><b>借鉴迁移前后比对的验证方式时</b><p>把录制好的记录在新实现里回放比对，并限制 <code>known-gaps.tsv</code> 只能减少。可以搬到页面请求和响应的回归比对上。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">安装前要知道的事</p>
+<ul class="fs-cautions"><li><span class="lv high">高</span><span><code>install.sh</code> 会用 <code>sudo</code> 屏蔽原有 NVIDIA 模块，并写入 <code>/etc</code>、<code>/lib/firmware</code>、systemd 和 udev。先看 <code>make modules_install INSTALL_MOD_PATH=&lt;暂存目录&gt;</code> 的产物。</span></li><li><span class="lv high">高</span><span>V100 显存超频已有 NaN logits、GPU 卡死和 ECC 报错的反馈。请保持 <code>v100_hbm_ndiv=0</code>（默认频率）。</span></li><li><span class="lv mid">中</span><span>README 给出的第一条验证命令 <code>tools/validate_all.sh</code> 最后也会用 <code>sudo -n</code> 往宿主机内核加载模块。请放在虚拟机里跑。</span></li><li><span class="lv mid">中</span><span>仓库没有讨论解除 vGPU 许可证检查和 NVENC 限制是否符合条款。</span></li><li><span class="lv low">低</span><span>如果是多人共用机器，请设置 <code>unpriv_profiling=0</code> 关闭普通用户的性能计数器访问权限。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>在 Mac 上最多只能跑宿主机测试。实机试验请放在一次性 VFIO 虚拟机或没有重要数据的备用机里进行。</p>
+<div class="fs-start"><pre><code># 커널·GPU 없이 할 수 있는 것 (이번에 해 봄: 984개 통과)
+git clone --depth 1 https://github.com/QuixiAI/nvdriver.git &amp;&amp; cd nvdriver
+cargo test --workspace            # rust-toolchain.toml이 Rust 1.100.0을 요구해요
+
+# 실물 시험은 README 기준 이렇게 (실행 안 함, IOMMU로 격리한 GPU와 sudo 필요)
+make modules
+sudo python3 tools/vm/run_vfio_guest.py --bdf &lt;GPU의 PCI 주소&gt; --driver rust</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li>nvdriver 是一个用 Rust 重写 NVIDIA GPU Linux 内核驱动的项目。目标是只替换内核模块，让 <code>libcuda.so</code>、<code>nvidia-smi</code>、PyTorch 和 llama.cpp 原封不动继续运行。在此基础上，它还宣称解除了 PCIe P2P、Resizable BAR、NVENC 会话数、vGPU 许可证检查等限制，甚至能拉高 Tesla V100 的显存频率。</li>
+      <li>这台 Mac 既没有 NVIDIA GPU 也没有 Linux 内核，所以驱动没法跑起来。我实际跑通的只有不依赖内核的 Rust 核心宿主机测试：984 项通过，124 项跳过。8× V100 基准测试和 77/77 兼容性测试套件全是项目自测数字，实机验证也集中在 V100 上。README 写着 V100 显存默认 1107 MHz，但在报告了 NaN、卡死和内核出错的 Issue #76 之后，代码里的默认值已经改回原厂的 877.5 MHz。</li>
+      <li>仓库创建还不到一周就是内核级代码，所以只适合手头有闲置 V100 或 RTX 显卡、能在 VFIO 虚拟机或备用机上折腾的人。放到工作电脑、多人共用服务器、云端 GPU 实例或线上推理服务器里，现在还太早。</li>
+    </ul>
+  </div>
+
+  <div class="callout"><strong>本文未做实机运行，基于官方文档、代码和图片整理</strong>这台 Mac 是 Apple Silicon macOS，既没有 NVIDIA GPU 也没有 Linux 内核。构建内核模块需要 Linux 内核头文件，加载还需要 <code>sudo</code> 和 NVIDIA GPU，而本笔记不碰 <code>sudo</code> 和系统配置。因此驱动构建、加载和基准测试一项都没做。唯一亲自跑的是不依赖内核头文件和 GPU 的 Rust 核心宿主机测试 <code>cargo test --workspace</code>。用的是项目锁定的 Rust 1.100.0，工具链、缓存和构建产物全部放在 <code>work/nvdriver</code> 里。README 提到的 Unicorn 仿真验证 <code>tools/mock_gv100_diff.py</code> 也没跑，因为它同时需要 NVIDIA 闭源二进制 <code>nv-kernel.o_binary</code>、V100 实机抓到的寄存器记录以及 <code>/usr/src/nvidia-srv-580.178.04</code> 头文件。其余信息都来自 README、<code>docs/</code>、代码和 GitHub API。配图包括 README 里的一张官方图和两张我自己画的图。</div>
+
+  <p>对跑本地 LLM 的人来说，NVIDIA 驱动就像一直铺在脚下的地板。平时根本意识不到它的存在，可一旦拿二手 V100 或几张 RTX 显卡搭家用服务器，立刻就会撞上驱动划下的红线——比如卡间直接读写显存的 P2P 被屏蔽，或者 CPU 访问 GPU 显存的窗口 BAR1 被锁在小小的 256 MiB。nvdriver 针对的正是这些红线。</p>
+  <p>这个仓库建于 2026年11月27日，到我写这篇笔记的 12月2日已经攒下 4,412 个 Star 和 562 个 Fork。README 首屏摆着很容易流传开来的数字，让人一看就觉得“换个驱动 V100 就能快 26%”。内核驱动听起来离前端开发者挺远，但只要自己跑本地模型，迟早都会听到这个名字。所以我把项目的主张、验证方式和风险拆开来读了一遍。</p>
+
+
+  <h2 data-ko="먼저 커널 드라이버와 유저스페이스부터">先从内核驱动和用户态说起</h2>
+  <p>在 Linux 里，程序分成两层运行。我们写和跑的 llama.cpp、PyTorch、<code>nvidia-smi</code> 在上层的用户态。这里每个进程只能看到自己的内存，出了问题也只是这一个进程挂掉。下面的内核是操作系统的心脏，能触及所有内存和硬件。驱动就是以模块（也就是 <code>.ko</code> 文件）的形式进入内核，拥有和内核同等的权限。用 Web 来打比方，用户态就像页面里的 JavaScript，内核更像浏览器引擎本身。页面脚本崩了只挂一个标签页，引擎崩了整个窗口就全关了。</p>
+  <p>NVIDIA GPU 软件栈也是这么划分的。CUDA 应用调用 NVIDIA 的用户态库 <code>libcuda.so</code>，这个库再往 <code>/dev/nvidiactl</code>、<code>/dev/nvidia0</code> 这类设备文件发送 <code>ioctl</code>，驱动内核模块 <code>nvidia.ko</code> 干活。统一内存由 <code>nvidia-uvm.ko</code> 负责，显示输出由 <code>nvidia-modeset.ko</code> 和 <code>nvidia-drm.ko</code> 负责。nvdriver 替换的是其中内核这一侧，具体来说就是 <code>nvidia.ko</code> 的位置。上层的库原封不动，所以在 CUDA 应用看来，设备文件和 <code>ioctl</code> 都应该跟以前一模一样。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-02-nvdriver/c997af7e9e64c60f.webp" width="2240" height="1480" alt="两列对比图。左边是普通 NVIDIA 驱动，右边是 nvdriver。用户程序、NVIDIA 库和通信通道保持不变，内核边界下方的主内核模块、配套模块和 GPU 上固件三格被标上红色边框表示替换。" decoding="async">
+    <figcaption>自绘图。上面三格保持不动，只替换红色虚线下方以内核权限运行的那几格。依据：nvdriver README, kernel-open/, src/nvidia/ (f817744)</figcaption>
+  </figure>
+
+  <h2 data-ko="nvdriver는 어떻게 생겼나">nvdriver 内部长什么样</h2>
+  <p>README 第一句话就把 nvdriver 介绍成“洁净室开源 <code>#![no_std]</code> Rust Linux 内核驱动”，可以直接原位替换 NVIDIA 闭源内核驱动。它对标的 NVIDIA 驱动版本写在 <code>version.mk</code> 的 <code>REFERENCE_DRIVER_VERSION</code> 里，是 <code>580.178.04</code>。我克隆下来数了数，一共有 588 个 Rust 文件、332,010 行代码。它没用任何外部 crate，<code>Cargo.lock</code> 里只有它自己的两个包。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-02-nvdriver/5db08e409370a869.png" width="1400" height="466" alt="nvdriver README 顶部横幅图。黑底上印着 nvdriver 标志、'Open-source Rust Linux kernel driver for NVIDIA GPUs' 标语，以及原位替换、CUDA/PyTorch 兼容、Maxwell→Rubin、Tesla V100 1107 MHz HBM2 等卖点和 GPU 服务器插图。" loading="lazy" decoding="async">
+    <figcaption>README 顶部的横幅图。项目自己做的图只有这一张。README 末尾的 Star 增长曲线是外部服务生成的，docs/ 里没有配图，也没有浅色版本。图里的“1107 MHz HBM2”是项目宣传语，当前代码的默认值其实是默认频率（见下文）。来源：<a href="https://github.com/QuixiAI/nvdriver">QuixiAI/nvdriver README</a>，缩放到 1400px</figcaption>
+  </figure>
+
+  <h3 data-ko="C shim과 Rust 코어">C shim 与 Rust 核心</h3>
+  <p>结构分为三层。最外层是 <code>kernel-open/nvidia/</code> 里的 26 个 C 文件，是贴着 Linux 内核的一层薄 shim，负责 PCI 设备认领、DMA、中断、定时器、线程、<code>/dev</code> 节点以及用户态内存拷贝。<code>src/nvidia/kernel/README.txt</code> 里也写着“缓冲区所有权和用户态拷贝归 C，Rust 只接收内核已经拷贝好的字节”。往里一层是 <code>nv_rs_kernel</code>，共 86 个文件、56,644 行，负责内核侧 FFI 和实际拉起 GPU，<code>unsafe</code> 也主要集中在这里。最大的一层是 <code>nv_rs_core</code>，有 488 个文件、266,168 行，包含 RM API、UVM、MMU、FIFO 和各代初始化流程，文件首行写着 <code>#![no_std]</code> 和 <code>#![forbid(unsafe_code)]</code>。它是假定没有操作系统且禁止不安全内存代码的纯逻辑，所以能在内核之外独立测试。</p>
+  <p>构建方式也很特别。看 <code>src/nvidia/Makefile</code>，它不用 cargo，而是直接带内核编译参数调用 <code>rustc</code>。先用 soft-float、无 red zone、<code>panic=abort</code> 等参数编出静态库，再用 <code>ld -r</code> 打包交给内核构建系统 Kbuild，连内核的 <code>CONFIG_RUST</code> 都不需要。README 称编出来的目标文件通过了 0 个 GOT 重定位、0 条 SIMD 指令、所有栈帧不超过 1,024 字节的检查。支持的内核版本范围略有出入：README 写 5.15～7.0+，<code>docs/KERNEL_COMPAT.md</code> 写 5.15～7.3+。支持 x86_64 和 arm64，但不支持 Jetson 等 Tegra 集成 GPU。</p>
+
+  <h3 data-ko="GSP-RM 길과 pre-GSP 길">GSP-RM 路径与 pre-GSP 路径</h3>
+  <p>NVIDIA GPU 驱动里最大的一块是资源管理器，简称 RM。它是管理显存、通道、引擎和电源的大脑，在闭源驱动里以闭源二进制形式存在。从 Turing 架构开始，GPU 里多了一个叫 GSP 的小核心，RM 的很大一部分挪到了运行在 GPU 上的固件 GSP-RM 里。因此这一代的内核驱动更像是把固件引导起来，再通过 RPC 消息发号施令。而更早的 Maxwell、Pascal、Volta（即 pre-GSP 世代）则必须由驱动亲手完成 PMU、ACR、Falcon、FIFO、GR 引擎的全部初始化。</p>
+  <p>nvdriver 两条路都走。Turing～Blackwell～Rubin 直接引导 NVIDIA 分发的 GSP-RM 固件并与之通信，由 <code>ga10x_gsp.rs</code>、<code>gsp_rpc.rs</code> 等文件负责；消息格式默认采用 <code>gsp_abi=620</code>，同时兼容 <code>580</code>。Maxwell～Volta 则由 Rust 直接初始化，所需的固件片段用 <code>tools/extract_gv100_firmware.py</code> 从已安装的 NVIDIA 580 安装包的 <code>nv-kernel.o_binary</code> 里提取。按项目文档说法，NVIDIA 的开源内核模块不支持 Maxwell、Pascal 和 Volta，这也是 nvdriver 在 Volta 架构的 Tesla V100 上下功夫最深的原因。</p>
+  <p>所以即便换上了 nvdriver，仍然离不开很多 NVIDIA 原厂文件。用户态库、GSP 固件文件，以及提取 pre-GSP 固件所用的原始二进制，全都来自 NVIDIA 安装包。<code>NOTICE.txt</code> 里也写明，本仓库不包含 NVIDIA 闭源 RM 目标文件、<code>libcuda</code> 和闭源固件二进制。</p>
+
+  <h3 data-ko="원래 동반 모듈을 붙이는 브리지">对接原有配套模块的桥接层</h3>
+  <p>NVIDIA 的 <code>nvidia-uvm.ko</code> 会调用 <code>nvidia.ko</code> 导出的函数。内核加载模块时会用 CRC（<code>CONFIG_MODVERSIONS</code>）核对这些函数原型是否与编译时一致，不一致就会拒载。nvdriver 为了通过这项校验，专门做了两个薄 C 模块：<code>nvidia_rs_uvm_bridge.ko</code> 以与 580.178.04 相同的原型和 CRC 导出 76 个 <code>nvUvmInterface*</code> 符号并转发给 Rust 侧；<code>nvidia_rs_modeset_bridge.ko</code> 则以同样方式导出 1 个 <code>nvidia_get_rm_ops</code>。据称借此就能不改动原来的 <code>nvidia-uvm.ko</code>、<code>nvidia-modeset.ko</code>、<code>nvidia-drm.ko</code> 直接加载。除此之外，项目也有自研的 <code>nvidia_rs_modeset.ko</code>、<code>nvidia_rs_drm.ko</code>、<code>nvidia_rs_peermem.ko</code> 和内置 UVM。由于模块名不同也会引发问题，README 建议用 <code>tools/rmapi_namespace_launcher.py</code> 包装 <code>nvidia-smi</code>，把 <code>/sys/module/nvidia_rs</code> 绑定挂载到 <code>/sys/module/nvidia</code> 再运行。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-02-nvdriver/044d887a083fbaa2.webp" width="2240" height="1510" alt="nvidia_rs.ko 内部结构图。顶部是 C shim，下方是 nv_rs_kernel 和 nv_rs_core，再往下分叉出 GSP-RM 路径（Turing～Rubin）和 pre-GSP 路径（Maxwell～Volta），右侧列出了两个桥接模块和构建方式说明。" loading="lazy" decoding="async">
+    <figcaption>自绘图。文件数和行数是直接从克隆仓库里统计出来的，验证状态标签则照搬了 README 和 docs/PARITY_AND_UNLOCKS.md 的标注。</figcaption>
+  </figure>
+
+  <h2 data-ko="문서와 코드로 살펴봤어요">通过文档和代码来看</h2>
+  <p>我通读了 <code>README.md</code>、<code>docs/</code> 下的四篇文档（<code>PARITY_AND_UNLOCKS.md</code>、<code>blog-nvidia-artificial-restrictions.md</code>、<code>KERNEL_COMPAT.md</code>、<code>REPLAY_TESTING.md</code>）、<code>AGENTS.md</code>、<code>CLAUDE.md</code>、<code>install.sh</code>、<code>Makefile</code>、<code>tools/validate_all.sh</code>、定义模块参数的 <code>kernel-open/nvidia/*.c</code>，以及通过 GitHub API 查到的提交、Issue 和 Release。下面所有数字中，只有文件/行数和宿主机测试结果是我亲手测的，其余性能和验证数字全部是项目自测结果，我没有复现。</p>
+
+  <h3 data-ko="무엇을 풀었다고 하나">它宣称解除了哪些限制</h3>
+  <p>项目称自己对 NVIDIA 580.178.04 的闭源内核二进制做了静态逆向工程，找出了按产品等级、架构和虚拟化场景设置的限制。证据整理在 <code>docs/blog-nvidia-artificial-restrictions.md</code> 里，附有函数符号、地址、<code>.rodata</code> 表和反汇编，更详细的记录在 <code>reports/nvidia-580-artificial-restrictions-rea.md</code>。把文档里的清单和 nvdriver 代码里的默认值并排对照如下。</p>
+  <div class="scroll"><table>
+    <tr><th>限制（据文档所述）</th><th>nvdriver 的做法</th><th>代码默认值（f817744）</th></tr>
+    <tr><td>屏蔽 GeForce/Titan 的 PCIe P2P 与 BAR1 P2P、芯片组白名单、VFIO 直通下屏蔽 P2P</td><td>对所有 GPU 均上报支持 P2P 读写</td><td><code>force_p2p=0x11</code>，<code>dyn_bar1_p2p=1</code>（向 GSP 注册表写入 <code>RMDynBar1P2PEnable=1</code>、<code>RMDisableFeatureDisablement=1</code>）</td></tr>
+    <tr><td>Resizable BAR1 默认关闭</td><td>将 BAR1 扩展到所支持的最大尺寸</td><td><code>enable_resizable_bar=1</code></td></tr>
+    <tr><td>GPUDirect RDMA 条件检查</td><td>不因品牌、CC 或 OS 标志拒绝，直接放行</td><td>总是</td></tr>
+    <tr><td>vGPU/SR-IOV 下的虚拟化监控程序 CPUID 检查、客户机/云厂商 PCI ID 白名单、未授权 GRID 的 20 分钟/24 小时限时计时器</td><td>无检查、无计时器</td><td>总是</td></tr>
+    <tr><td>按 GeForce 品牌标识限制 NVENC 会话数与容量</td><td>无限制</td><td>总是</td></tr>
+    <tr><td>矿卡 CMP 的算力限制</td><td>README：解除全部算力限制</td><td>以 README 清单为准</td></tr>
+    <tr><td>性能计数器仅允许管理员访问</td><td>普通用户也能使用 <code>ncu</code>、<code>nsys</code>、CUPTI</td><td><code>unpriv_profiling=1</code></td></tr>
+    <tr><td>关闭 ECC 需要重启</td><td>无需重启即可关闭</td><td><code>disable_ecc=0</code>（需手动开启）</td></tr>
+    <tr><td>Ada（RTX 40）Tensor Core 的 FP32 累加速率</td><td>解除 SM speed-select 限制</td><td><code>unlock_ada_tensor=0</code>（需手动开启）</td></tr>
+    <tr><td>Tesla V100 的 HBM2 显存频率 877.5 MHz 上限</td><td>提升至 V100S 规格的 1107 MHz</td><td><code>v100_hbm_ndiv=0</code>（默认频率）。README 写着默认值为 <code>82</code>（1107 MHz）</td></tr>
+  </table></div>
+  <p>表格左两列只是项目文档的说法，我并未拿 NVIDIA 二进制文件去核实。右列则是从 <code>kernel-open/nvidia/gpu_owner.c</code>、<code>pci_adapter.c</code>、<code>rmapi_node.c</code> 里的 <code>module_param</code> 定义读出来的。</p>
+
+  <h3 data-ko="성능 주장과 잰 방법">性能主张与测试方法</h3>
+  <p>据 README 说明，性能表是把同一张 Tesla V100-SXM2-32GB 轮流直通给两台配置完全相同的 VFIO 虚拟机，再对比闭源驱动 580.178.04 和 nvdriver 测出来的。摘出几行如下，全部为项目自测数据，我没有复现。</p>
+  <div class="scroll"><table>
+    <tr><th>测试项（README，单张 V100）</th><th>闭源 580.178.04</th><th>nvdriver 默认</th><th>README 标注差异</th></tr>
+    <tr><td>PyTorch STREAM Triad (768 MiB)</td><td>821.85 GB/s</td><td>1,041.72 GB/s</td><td>+26.8%</td></tr>
+    <tr><td>FP16 张量核心 GEMM（8192³）</td><td>97.69 TFLOPS</td><td>107.17 TFLOPS</td><td>+9.7%</td></tr>
+    <tr><td>FP32 GEMM (8192³)</td><td>14.18 TFLOPS</td><td>14.37 TFLOPS</td><td>+1.3%</td></tr>
+    <tr><td>llama.cpp 提示词处理（pp512）</td><td>31,067 tok/s</td><td>34,884 tok/s</td><td>+12.3%</td></tr>
+    <tr><td>CUDA Graph 50 个算子回放</td><td>76.17 µs</td><td>80.20 µs</td><td>约 95.0% 水平（偏慢）</td></tr>
+    <tr><td>PCIe 锁页内存 H2D / D2H</td><td>12.39 / 13.16 GB/s</td><td>12.40 / 13.16 GB/s</td><td>相同</td></tr>
+  </table></div>
+  <p>跑本地 LLM 的用户得先看清这些数字是从哪儿来的。涨幅大的项目都吃显存带宽，与其说是换了驱动，不如说是把 HBM2 显存频率从 877.5 MHz 拉到 1107 MHz 的功劳。看 <code>docs/PARITY_AND_UNLOCKS.md</code> 里的三列表格就一目了然：显存保持默认频率的 nvdriver 一列，STREAM Triad 是 831.78 GB/s，和闭源驱动的 821.85 差不多；但 FP32 GEMM 是 13.91 对比 14.45 TFLOPS，llama.cpp Token 生成（tg128，135M 模型）是 461.38 对比 516.84 tok/s，反而更慢。哪怕在超频的默认列里，tg128 也只有 498.70 tok/s，相当于闭源驱动的 96.5%。聊天时体感最明显的是 Token 生成速度而不是提示词处理，所以千万别把这张表看成“光换驱动就能提速”。</p>
+  <p>项目还贴了一台名为 <code>geodd03</code> 的 8× V100 服务器数据：8 卡合计 STREAM Triad 8,334.1 GB/s，PyTorch/NCCL AllReduce 按 BusBW 算为 59.71 GB/s，8 卡并发 FP16 GEMM 776.14 TFLOPS。把层切分到 8 卡上跑的 llama.cpp 测得 pp512 30,169.8 tok/s、tg128 492.28 tok/s，不过这一行没有写明模型名称。</p>
+  <p>不同文档之间的数字也略有出入。STREAM Triad 在 README 里是 1,041.72，文档里是 1,040.75 GB/s；llama.cpp pp512 是 34,884 对比 35,162 tok/s；闭源驱动的 FP32 GEMM 是 14.18 对比 14.45 TFLOPS，大概是不同日期测的。文档表格里的 NVLink 这一行甚至自相矛盾：单向带宽下 nvdriver 的 40.05 GB/s 明明低于闭源驱动的 47.80 GB/s，差异栏却写着“+10.5%”。</p>
+
+  <h3 data-ko="검증은 어떻게 했다고 하나">它声称做了哪些验证</h3>
+  <p>比起性能数字，更值得看的是正确性验证。项目把同样的任务分别跑在闭源驱动和 nvdriver 上，比对输出哈希，完全一致就记作“0 diffs”。把 <code>docs/PARITY_AND_UNLOCKS.md</code> 里的表格搬过来如下。</p>
+  <ul>
+    <li>CUDA Parity Suite v19（<code>tools/cuda_parity_suite.c</code>）：cuBLAS、cuFFT、cuRAND、cuSPARSE、cuSOLVER、NVRTC、Graph、Stream、托管内存、多进程等 77 个键与闭源驱动一致。</li>
+    <li>PyTorch 2.5.1 + cuDNN 9.1.0 + NCCL 2.21.5：在 1、4、8 卡上 GEMM、卷积、Transformer 训练和 NCCL 集合通信的哈希一致。</li>
+    <li>llama.cpp（CUDA 12.9.1）：<code>SmolLM2-135M-Instruct-Q4_K_M.gguf</code> 贪心解码的输出哈希一致。</li>
+    <li>全部 2,096 个 RM 控制调用在 x86_64 仿真器 Unicorn 中与 NVIDIA 原始二进制对比（<code>mock_gv100_diff.py</code> 119/119），GSP-RM 620 结构体对比 19/19，并与闭源驱动 620.73.04 的真实 <code>ioctl</code> 记录对照。</li>
+    <li>经历 S3/S4 休眠、强杀进程、Xid 31 错误恢复和模块 3 次重新加载后仍能干净卸载。</li>
+  </ul>
+  <p>方法很扎实，但实机确认的覆盖面很窄。“实机验证”标签只挂在 V100 所属的 Volta 这一代上。README 另外提到在 RTX 3090、RTX 3050 Ti Laptop 和 RTX 4060 上确认了 GSP 路径。Maxwell、Pascal 以及其余 Turing～Rubin 芯片都属于“离线验证、未做实机验证”。README 的局限性一节也写着，接了显示器的 GPU 还没在实机上验证过。</p>
+
+  <h3 data-ko="직접 돌려 본 Rust 코어 호스트 테스트">亲自跑了一遍 Rust 核心宿主机测试</h3>
+  <p>在这台 Mac 上能跑的只有 Rust 核心测试。<code>make test</code> 实际执行的就是 <code>cargo test --workspace</code>，不需要内核头文件也不需要 GPU。仓库在 <code>rust-toolchain.toml</code> 里锁定了 Rust 1.100.0，我把 <code>RUSTUP_HOME</code> 指到工作目录装好该工具链，再用 <code>env -i</code> 在干净环境里执行。第一次尝试因为 rustup 代理程序找不到 <code>rustc</code> 失败了（见附录），把工具链目录直接加进 <code>PATH</code> 后才跑通。</p>
+  <pre><code>W=~/Desktop/Dev/OSS/work/nvdriver; R=~/Desktop/Dev/OSS/repos/nvdriver
+env -i PATH=/usr/bin:/bin HOME=$W/home RUSTUP_HOME=$W/rustup-home CARGO_HOME=$W/cargo-home \
+  ~/.cargo/bin/rustup toolchain install 1.100.0 --profile minimal --no-self-update
+TC=$W/rustup-home/toolchains/1.100.0-aarch64-apple-darwin
+env -i PATH=$TC/bin:/usr/bin:/bin HOME=$W/home RUSTUP_HOME=$W/rustup-home \
+  CARGO_HOME=$W/cargo-home CARGO_TARGET_DIR=$W/target \
+  cargo test --workspace --manifest-path $R/Cargo.toml</code></pre>
+  <pre class="out"><code>rustc 1.100.0 (0ef1bc386 2026-11-09)
+host: aarch64-apple-darwin
+   Compiling nv-rs-abi v0.1.0 (~/Desktop/Dev/OSS/repos/nvdriver/src/common/abi)
+   Compiling nv-rs-core v0.1.0 (~/Desktop/Dev/OSS/repos/nvdriver/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.40s
+     Running unittests src/lib.rs (…/nv_rs_abi-29e6c07adcb436df)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (…/nv_rs_core-ea417f3a80bd9ce2)
+…
+test gpu::pmu_level::tests::boot_words_of_the_real_container ... ignored, needs NV_RS_GV100_FIRMWARE
+…
+test result: ok. 966 passed; 0 failed; 124 ignored; 0 measured; 0 filtered out; finished in 4.29s
+…
+     Running tests/stock_capture_controls.rs (…)
+test stock_controls_are_known_with_matching_sizes ... ok
+…
+     Running tests/transport_replay.rs (…)
+test all_recorded_buffers_with_recorded_backend ... ok
+…
+cargo   36.29s user 3.12s system 180% cpu 21.819 total
+exit=0</code></pre>
+  <p>汇总结果是 984 项通过、0 项失败、124 项跳过。其中库测试 2 项和 966 项，10 个集成测试文件共 16 项。编译 14.40 秒、总耗时 21.8 秒，对 33 万行代码来说相当快。被跳过的 124 项都在测试名旁边注明了原因：需要用 NVIDIA 原始二进制生成的参考文件、V100 实机采集的 BAR0 寄存器记录（<code>target/trace/b3-bar0.txt</code>），或者从 580 安装包里提取的固件容器。其中 26 项通过 <code>NV_RS_*</code> 环境变量传入路径。拿闭源驱动 620.73.04 的 <code>ioctl</code> 记录核对控制表的 <code>stock_capture_controls</code> 则仅靠仓库自带记录就跑通了。</p>
+  <p>不过这个结果最多只能说明“Rust 核心的纯逻辑在另一个架构（Apple Silicon）上也能编译并通过自测”。内核模块能不能编译、能不能加载进内核、在 GPU 上能不能正常运行，靠这项测试完全无法得知。测试总数在各文档里也对不上：README 写 961 项，<code>docs/PARITY_AND_UNLOCKS.md</code> 写 869/869，<code>HANDOFF.md</code> 写 <code>nv-rs-core</code> 1,075 项，而我在这个提交里数出来的是 984 项通过、总计 1,108 项。</p>
+
+  <h3 data-ko="README와 코드가 어긋난 곳">README 与代码对不上的地方</h3>
+  <p>最要紧的一处出入是 V100 显存频率。README 写着“+26.2% Tesla V100 Memory Bandwidth Out of the Box”，参数清单也把 <code>v100_hbm_ndiv=82</code> 列为默认值。可打开同一提交下的 <code>kernel-open/nvidia/gpu_owner.c</code>，看到的却是下面这样。</p>
+  <pre><code>static unsigned int v100_hbm_ndiv = 0;
+module_param(v100_hbm_ndiv, uint, 0644);
+MODULE_PARM_DESC(v100_hbm_ndiv, "Live GV100/V100 HBM2 PLL NDIV target (runtime-writable via sysfs; default 0=stock 877.5MHz safe across all silicon bins; opt-in 82=1107MHz V100S +26%, …");</code></pre>
+  <p>改回默认值的前因后果写在 Issue #76 里。有用户在 V100-PCIE-32GB 上分别以 1107 MHz 和 1053 MHz 跑推理，结果遇到了 NaN logits 和 GPU 卡死。加上自动降频功能之后，某个版本还在清理客户端时触发了内核 general protection fault（<code>LIST_POISON</code>，use-after-free），宿主机彻底无响应，花了约 11 分钟才重启回来。下一个版本里阶梯降频倒是生效了，但过程中 DRAM ECC 错误从 0 涨到了单比特 21 次、双比特 6 次，最后停在 999 MHz。维护者在 2026-12-02 的提交 <code>3899321</code> 里把默认值改回了原厂频率（<code>0</code>）。之后 master 又多了 5 个提交，但 README 里对应的话一直没改，本文顶部那张横幅图也还挂着 1107 MHz。</p>
+  <p>另外，<code>src/nvidia/kernel/README.txt</code> 前半段还保留着“没有 PCI 绑定、没有 GPU 初始化、也不替换原驱动”的早期描述。虽然文末补了一句“前面章节属于历史限制”，但第一次读的人很容易被绕晕。</p>
+
+  <h3 data-ko="설치 스크립트가 하는 일">安装脚本都干了些什么</h3>
+  <p>这部分我只读没跑。<code>./install.sh</code> 会先编译，编过才往下走。接着用 <code>sudo</code> 停掉 <code>nvidia-persistenced</code>、卸载原有 NVIDIA 模块，再把新模块放进 <code>/lib/modules/&lt;内核&gt;/updates/nvdriver</code>。它会在 <code>/etc/modprobe.d/nvdriver.conf</code> 里写入屏蔽 <code>nouveau</code> 和 <code>nvidia</code> 系列的 <code>blacklist</code> 以及 <code>install nvidia /bin/false</code>。此外还会改动 <code>/etc/modules-load.d/</code>、<code>/etc/udev/rules.d/70-nvdriver.rules</code>、systemd 服务、<code>/usr/local/sbin</code> 里的脚本以及 <code>/lib/firmware</code> 里的固件文件，系统各处都会动到，光带 <code>sudo</code> 的行就有 35 行。默认选项 <code>pci_target=*</code> 会接管机器上所有 NVIDIA GPU。如果检测到 V100，最后还会从 <code>raw.githubusercontent.com</code> 下载另一个仓库（<code>nbald/volta-forever</code>）的安装脚本直接执行——默认版本 0.1.6 做了 SHA-256 校验，也可以用 <code>SKIP_VOLTA_FOREVER=1</code> 关掉。如果开启了 Secure Boot 却没有签名密钥，脚本会提示“将无 GPU 启动”并中止。另外 <code>dkms.conf</code> 里写着 <code>AUTOINSTALL="yes"</code>，所以更新内核后会自动重新编译。</p>
+  <p>README 给出的第一条验证命令 <code>sh tools/validate_all.sh</code> 也得留神。跑完格式检查、lint、测试、模块编译和 QEMU 客户机测试后，最后的 <code>live</code> 阶段会调用 <code>sudo -n python3 tools/run_live_control.py</code>。这个脚本会往当前机器的内核里执行 <code>insmod nvidia_rs.ko pci_target=</code> 加载再卸载。虽说空目标不会接管 GPU，但只要机器配了免密 <code>sudo</code>，光跑“验证”就会往宿主机内核里加载一次模块。</p>
+
+  <h3 data-ko="누가 어떻게 만들고 있나">是谁在怎么开发这个项目</h3>
+  <p>仓库属于 QuixiAI 组织，<code>LICENSE</code> 的版权人是“QuixiAI / Eric Hartford”。从 GitHub API 看，master 有 246 个提交；首个提交日期是早于建仓的 2026-11-23，像是把已有历史迁过来的。贡献者 24 人，发过 v0.1.0（11-29）和 v0.2.0（12-01）两个版本；Issue 44 个打开、42 个关闭，PR 58 个已合并、15 个打开。仓库里没有 <code>SECURITY.md</code>、<code>CONTRIBUTING.md</code> 或 <code>CODEOWNERS</code>。README 顶部挂着招募联合维护者的说明和联系方式。</p>
+  <p>仓库根目录放着 <code>AGENTS.md</code>、<code>CLAUDE.md</code> 和一份 115KB 的 <code>HANDOFF.md</code>。<code>AGENTS.md</code> 开头就是写给“在这个目录里工作的所有智能体和子智能体”的规则，还规定了 7 步工作流：先对原驱动目标函数做逆向工程（REA），再用 Unicorn 参考模型离线验证，最后在实卡上录制闭源驱动行为并用 nvdriver 回放比对。逆向环节要求使用“REA MCP tools”，里面列出的 19 个工具名（<code>procedure_pseudo_code</code>、<code>inspect_kernel_module</code>、<code>trace_native_values</code> 等）全部出现在 Fieldbook 之前介绍过的 <a href="2026-12-01-rea.html">REA（rea-agents）</a> MCP 工具列表里。看起来像同一套工具，不过我能确认的也仅限于名字一致。整体看很像一个高度依赖编程智能体推进的项目（推测）。</p>
+  <p><code>AGENTS.md</code> 里还有“机器安全规则”。装有 8 张 V100 的开发服务器放在机房里，一旦死机需要断电重启，人工赶过去要 4 小时左右。2026-11-18 和 19 日确实发生过两次这类事故。记录显示，对单张 GPU 做 PCI 总线复位后，原版 NVIDIA 驱动在清理路径里崩溃并一直占着锁不放，导致之后所有打开 <code>/dev/nvidia*</code> 的操作永久卡死，连 <code>sudo reboot</code> 都执行不完，只能硬断电。正因如此，项目规定实机测试必须放在一次性 VFIO 虚拟机里进行。</p>
+
+  <h2 data-ko="읽어 보니">读下来</h2>
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li>验证层层叠加：从仿真器里跑 NVIDIA 原始二进制做参考开始，依次经过录制的 <code>ioctl</code> 回放、QEMU 客户机、一次性 VFIO 虚拟机，最后才上实机服务器。规则里还硬性要求区分亲眼观察到的结果和静态分析推断的结论。</li>
+    <li>Rust 核心是加了 <code>forbid(unsafe_code)</code> 的纯逻辑，在 Mac 上 22 秒就能跑完测试；零外部 crate 也让 Rust 侧的依赖供应链极小。</li>
+    <li>安全护栏做得很细。<code>make modules_install</code> 不传暂存目录就直接拒绝，Makefile 注释里也写着“本项目绝不改动正在运行的驱动”。安装脚本在编译失败时不会动现有驱动，远程脚本也会校验哈希。</li>
+    <li>像 Issue #76 这样用户提交了详实的现场报告后，一天之内就把默认值改回去了。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">不足之处</h3>
+  <ul>
+    <li>README 常常超前或落后于代码：显存频率默认值、测试数量、表间数据都对不上。行文语气也偏宣传（如“Smoking Gun”“(&gt;1 TB/s!)”），读的时候得自己把主张和事实分开。</li>
+    <li>实机验证集中在单台 8× V100 服务器上，绝大多数架构只有离线验证。</li>
+    <li>并不是完全脱离 NVIDIA 的独立驱动。用户态库、GSP 固件以及提取 pre-GSP 固件的原始二进制都还要从 NVIDIA 580 安装包里拿。</li>
+    <li>仓库体积偏大。浅克隆就要 521MB，其中光是 <code>reports/</code> 就有 5,271 个文件、占了 421MB。</li>
+  </ul>
+
+  <h2 data-ko="위험은 어떻게 봐야 할까">风险该怎么评估</h2>
+  <p>优点有多鲜明，风险就有多突出。下面一条条拆开看。</p>
+
+  <h3 data-ko="며칠 된 코드가 커널 권한으로 돌아요">刚写了几天的代码要以内核权限运行</h3>
+  <p>仓库建于 2026-11-27，到现在还不到一周，从首个提交算起也才九天。这期间光 Rust 代码就堆了 33 万行，默认值一天能改好几次。而这样的代码要在内核里手握访问全部内存和 PCI 设备的权限。用户态程序的 Bug 顶多崩掉一个进程，内核模块的 Bug 却可能让整台机器死机，甚至破坏其他进程的内存——Issue #76 的内核 general protection fault 与宿主机无响应、以及项目自己记录的断电重启事故都是活生生的例子。况且 <code>install.sh</code> 会阻止原版 NVIDIA 驱动重新加载，出事后怎么恢复必须提前摸清。</p>
+
+  <h3 data-ko="라이선스·제품 등급 제한을 푸는 일">解除许可证与产品等级限制</h3>
+  <p>nvdriver 解锁的内容除了性能项，还包括 vGPU 许可证检查与计时器、云厂商白名单、按品牌区分的 NVENC 限制等 NVIDIA 用来划分产品线和授权的机制。仓库在这方面的表态大致如此：README 称之为“人为软件锁”，宣称要“夺回对自己所购硬件的控制权”；文档文章说用 nvdriver 可以“绕过这些限制”。按 <code>NOTICE.txt</code> 的说法，这套重写包含源自 NVIDIA 580.178.04 安装包的数据以及同版本开源内核源码的接口定义，但不含 NVIDIA 闭源 RM 目标文件、<code>libcuda</code> 或闭源固件。仓库采用 MIT 许可证，内核 C 模块大多声明为 <code>Dual MIT/GPL</code>，modeset 桥接模块则是 <code>MIT</code>。不过一边 README 自称“洁净室”，另一边同一仓库的文档又说明是通过反汇编 NVIDIA 闭源二进制来移植行为的。</p>
+  <p>我用 <code>grep</code> 搜遍了 README、<code>docs/</code>、<code>AGENTS.md</code> 和 <code>CLAUDE.md</code>，提到 EULA、使用条款、许可协议、法务审查或担保的句子是 0 处。但用 nvdriver 就必须搭配 NVIDIA 的用户态库和固件，而它们受 NVIDIA 许可证约束。这种组合是否符合 NVIDIA 许可证或云厂商条款、“洁净室”在法律上该如何界定，都属于法律判断，本文不做结论。如果打算装在工作设备或云实例上，请先看 NVIDIA 许可证原文和云厂商条款，并先走法务部门确认。</p>
+
+  <h3 data-ko="메모리 오버클럭과 하드웨어">显存超频与硬件风险</h3>
+  <p>把 V100 的 HBM2 从 877.5 MHz 拉到 1107 MHz 属于超出该卡出厂规格的超频，README 解释称这是同门型号 V100S 的规格。正如 Issue #76 所示，每张卡的体质上限不同，而且出错并不总是显而易见：有时会像 NaN logits 那样悄悄算错，有时则会不断累积 ECC 错误。文档里也记着，GPC 频率设在 1425 MHz 时 8 张卡里有 2 张报 SM 错误，只好把默认值降到 1290 MHz。直接改电压的 <code>v100_p0_volt_uv</code> 也标着实验功能。仓库里唯一提到硬件损坏或担保的地方，只有 MIT 许可证里的“按现状提供、不作担保”。一般来说，超规格频率和电压会缩短寿命或让厂商/卖家保修失效，哪怕是二手卡也建议先确认保修条款——这是常识，不是仓库的主张。</p>
+
+  <h3 data-ko="공급망에서 누구를 믿게 되나">供应链里你得信任谁</h3>
+  <p>装上内核模块，基本等于连仓库未来的提交也一并信任了。目前项目由单一组织账号主导，不到一周就有 24 人提交过代码，README 顶部还在招联合维护者，但还没有写明安全漏洞上报渠道的文档。DKMS 自动重建以及 <code>install.sh</code> 拉取执行的另一个仓库脚本，也都落在了信任边界里。真要试用，最好不要跟 master，而是锁死到某个标签或具体提交，升级前先看 diff，再自己编译并用自己的密钥签名。</p>
+
+  <h3 data-ko="안전하게 평가하려면">怎样评估才比较安全</h3>
+  <p>最务实的做法就是照搬项目自己的流程。<code>tools/vm/run_vfio_guest.py</code> 会把一张经 IOMMU 隔离的 GPU 直通进轻量级 QEMU/KVM 虚拟机，只在虚拟机里面加载 <code>nvidia_rs.ko</code>。按文档说法，就算模块崩溃或卡死，也只会让虚拟机在 3 秒左右退出，不会波及宿主机内核。要做到这点，需要一块能把 GPU 划进独立 IOMMU 组的主板，外加一张能拿来做直通的 GPU。条件不够的话，就换一台没有重要数据的备用机。<code>AGENTS.md</code> 还警告不要把被 nvdriver 或 <code>vfio-pci</code> 碰过的 GPU 直接重新挂回闭源驱动，所以动手前就要做好靠重启把卡恢复原状的准备。</p>
+  <div class="callout"><strong>动手前先定好规矩</strong>安装前先跑 <code>make modules_install INSTALL_MOD_PATH=&lt;暂存目录&gt;</code>，把产物收拢起来看清楚。真要用 <code>install.sh</code> 时，加上 <code>CONFIGURE_MODPROBE=0</code>、<code>CONFIGURE_UDEV=0</code>、<code>BIND_DEV_NODES=0</code>、<code>SKIP_VOLTA_FOREVER=1</code>、<code>MODPROBE_ARGS="pci_target=&lt;待测 BDF&gt; runtime_engines=1"</code> 来缩小改动面。<code>v100_hbm_ndiv</code> 保持 <code>0</code>（默认频率）。多人共用的机器记得设 <code>unpriv_profiling=0</code>，关掉普通用户的性能计数器访问——这是我自己出于减少共享服务器上窥探他人 GPU 任务风险的考虑。<code>tools/validate_all.sh</code> 的最后一步会往宿主机内核加载模块，所以验证脚本也放虚拟机里跑。结果方面，照着项目的 parity 脚本把输出哈希和闭源驱动比对，先看算得对不对，再看快不快。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">能用在哪里</h2>
+  <p>下面全都是未亲手试过的想法。</p>
+
+  <h3 data-ko="남는 V100으로 로컬 LLM을 돌리는 사람 (아이디어)">手头有闲置 V100 跑本地 LLM 的人（想法）</h3>
+  <p>最适合手里有二手 Tesla V100 的人。它既是项目实机验证最充分的卡，按 README 说法还会顺带装上用于兼容 CUDA 13 的 <code>volta-forever</code>。比较稳妥的顺序是先在备用机或 VFIO 虚拟机里用默认频率跑通、确认输出一致，再按单卡体质一档一档试探显存频率。</p>
+
+  <h3 data-ko="RTX 카드 여러 장의 P2P를 시험해 보고 싶은 사람 (아이디어)">想测试多张 RTX 显卡 P2P 的人（想法）</h3>
+  <p>如果在家里拿多张 RTX 显卡跑张量并行推理，解除 P2P 限制会很有吸引力。不过 README 明确写过已验证 GSP 路径的只有 RTX 3090、3050 Ti Laptop、4060 这几张，其余都只做过离线验证。这边要抱着“在虚拟机里试试能不能跑通”的实验心态来看。</p>
+
+  <h3 data-ko="GPU 드라이버와 no_std Rust 공부 자료 (아이디어)">GPU 驱动与 no_std Rust 的学习材料（想法）</h3>
+  <p>就算不跑起来，当阅读材料也很有价值。<code>analysis/</code> 和 <code>reports/</code> 里存了大量关于 NVIDIA 驱动内部结构的记录；<code>src/nvidia/Makefile</code> 则是不用内核自带 Rust 支持、直接把 <code>#![no_std]</code> Rust 链接进内核模块的具体范例。只不过阅读时得清楚，其中很大一部分是对 NVIDIA 闭源二进制逆向分析得来的。</p>
+
+  <h3 data-ko="as-is와 to-be를 맞대는 검증 방식 (아이디어)">对比 as-is 与 to-be 的验证套路（想法）</h3>
+  <p>前端这边最值得搬走的其实是它的验证套路，和把老页面迁到新栈时对比 as-is 与 to-be 的结构完全一样。看 <code>docs/REPLAY_TESTING.md</code>，它是先把旧驱动的行为录成黄金基线，再在新实现里回放同样操作逐段比对；已知差异记进 <code>known-gaps.tsv</code>，出现新差异就判失败、修掉一项就从表里删掉，硬把差异清单锁成“只减不增”。做前端页面现代化改造时，完全可以把 as-is 的网络请求和响应录下来跟 to-be 对比，做成防止允许差异清单膨胀的卡点。</p>
+
+  <h3 data-ko="고르지 않을 자리">不建议采用的场景</h3>
+  <p>工作电脑、内部 GPU 服务器、多人共用机器、云端 GPU 实例以及线上推理服务器，目前都不该装它。毕竟是才写了几天的内核代码，许可证风险自己不好拍板，还顺带捆着可能悄悄算错的超频功能。</p>
+
+  <h2 data-ko="마치며">写在最后</h2>
+  <p>nvdriver 以惊人的速度推进了“只换内核驱动、其余 NVIDIA 栈保持不动”这个硬核目标。它的验证设计很认真，Rust 核心测试在 Mac 上跑得也很顺。不过 README 里显眼的大数字大多来自显存超频而非驱动本身，而超频已经在真实用户的卡上引发了 NaN 和卡死，实机验证目前也还集中在一台 V100 服务器上。如果你是本地 LLM 开发者，现在比起 README，更建议先看 <code>docs/PARITY_AND_UNLOCKS.md</code> 的三列表格和 Issue #76。真想上手，就先在虚拟机里用默认频率跑起来，确认它和闭源驱动算出来的答案一模一样。</p>
+  <pre><code># 커널·GPU 없이 할 수 있는 것 (이번에 해 봄: 984개 통과)
+git clone --depth 1 https://github.com/QuixiAI/nvdriver.git && cd nvdriver
+cargo test --workspace            # rust-toolchain.toml이 Rust 1.100.0을 요구해요
+
+# 실물 시험은 README 기준 이렇게 (실행 안 함, IOMMU로 격리한 GPU와 sudo 필요)
+make modules
+sudo python3 tools/vm/run_vfio_guest.py --bdf &lt;GPU의 PCI 주소&gt; --driver rust</code></pre>
+
+  <details>
+    <summary>附录：调研环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS，Apple M5 Pro 48GB。无 NVIDIA GPU、无 Linux 内核。Rust 1.100.0（aarch64-apple-darwin，装在工作目录内）、<code>git</code>、<code>gh</code>、<code>curl</code>、<code>python3</code>、截图用 uv + Playwright 1.63.0（headless Chromium，仅渲染自制 HTML）</td></tr>
+      <tr><th>实际执行内容</th><td>宿主机测试 <code>cargo test --workspace</code> 跑了 1 次（通过 984、失败 0、跳过 124，编译 14.40 秒，总耗时 21.8 秒）。首次尝试因 rustup 代理程序在 <code>PATH</code> 里找不到 <code>rustc</code> 在 0.6 秒时失败（<code>error: could not execute process `rustc -vV` (never executed)</code>），把工具链 <code>bin</code> 加入 <code>PATH</code> 后重跑通过。下载工具链耗时 16.3 秒</td></tr>
+      <tr><th>没有运行的部分</th><td>内核模块构建与加载、<code>install.sh</code>、<code>tools/validate_all.sh</code>、Unicorn 参考验证（<code>tools/mock_gv100_diff.py</code>：需 NVIDIA <code>nv-kernel.o_binary</code>、V100 BAR0 记录和 <code>/usr/src/nvidia-srv-580.178.04</code>）、<code>tools/oracle_gsp_620.py</code>（需检出 NVIDIA open-gpu-kernel-modules 620.70.06）、<code>cargo fmt</code> 与 <code>clippy</code>（最小工具链未包含）、全部基准测试</td></tr>
+      <tr><th>许可证 · Star</th><td>MIT（多数内核 C 模块声明 <code>Dual MIT/GPL</code>） · ★ 4,412，Fork 562，创建于 2026-11-27，提交 246，贡献者 24（2026-12-02，GitHub API）</td></tr>
+      <tr><th>版本</th><td>master f817744（2026-12-02 03:20 UTC），位于 v0.2.0（2026-12-01）之后。<code>version.mk</code> 0.1.0，<code>dkms.conf</code> 0.2.0，对标 NVIDIA 驱动 580.178.04</td></tr>
+      <tr><th>克隆位置</th><td><code>~/Desktop/Dev/OSS/repos/nvdriver</code>（521MB，depth 1，克隆 8.3 秒。<code>.git</code> 67MB，<code>reports/</code> 421MB）</td></tr>
+      <tr><th>工作目录</th><td><code>~/Desktop/Dev/OSS/work/nvdriver</code>：<code>logs/</code>（00 GitHub 元数据、01 仓库结构、02 GitHub 活动与 Issue、03 README 对比代码、04 安装与安全审查、05 工具链安装、06 测试输出（06a 为首次尝试）、07 测试汇总、08 文档摘录、09 代码地图与 REA 工具名对照）、<code>diagrams/</code>、<code>shots/</code>、<code>image-sources.txt</code>。测试产生了 <code>rustup-home/</code> 451MB、<code>target/</code> 804MB、<code>cargo-home/</code> 56KB（可删除）</td></tr>
+      <tr><th>留在文件夹之外的东西</th><td>仅使用了 uv 与 Playwright 缓存。未动 <code>~/.rustup</code> 和 <code>~/.cargo</code>（通过环境变量改到工作目录）。未触碰 <code>sudo</code>、内核模块或系统配置，也未启动服务器或浏览器窗口</td></tr>
+      <tr><th>图片来源</th><td><code>00-readme-banner.png</code>：<a href="https://github.com/QuixiAI/nvdriver">QuixiAI/nvdriver</a> README 第 3 行官方图（<code>github.com/user-attachments/assets/a8c2c70c-…</code>），未单列图片许可，仓库为 MIT，由 2172px 缩至 1400px，无浅色版。<code>10-</code>、<code>11-</code>：自绘图（通过 <code>tools/capture.py html</code> 截取 <code>work/nvdriver/diagrams/*.html</code>）。<code>docs/</code> 下无图片。清单见 <code>work/nvdriver/image-sources.txt</code></td></tr>
+    </table></div>
+    <pre><code>R=~/Desktop/Dev/OSS/repos/nvdriver; W=~/Desktop/Dev/OSS/work/nvdriver
+git clone --depth 1 https://github.com/QuixiAI/nvdriver.git $R
+gh api repos/QuixiAI/nvdriver                                   # logs/00-gh-meta.txt
+find/wc/grep로 파일·줄·테스트·unsafe 세기                          # logs/01-repo-structure.txt
+gh api …/commits, /contributors, /releases, search/issues, /issues/76   # logs/02-gh-activity.txt, 03-readme-vs-code.txt
+grep으로 install.sh, validate_all.sh, AGENTS.md, NOTICE.txt 읽기      # logs/04-install-and-safety-review.txt
+grep으로 AGENTS.md의 REA 도구 이름과 work/rea의 mcp-catalog.json 대조  # logs/09-code-map.txt
+rustup toolchain install 1.100.0 --profile minimal (RUSTUP_HOME=$W/rustup-home)   # logs/05-toolchain-install.txt
+cargo test --workspace --manifest-path $R/Cargo.toml (env -i, CARGO_HOME·CARGO_TARGET_DIR=$W/…)   # logs/06-cargo-test.txt, 07-test-summary.txt
+curl -sSL -o $W/dl/readme-banner.bin https://github.com/user-attachments/assets/a8c2c70c-…; sips -Z 1400
+uv run --quiet --with playwright==1.63.0 python -I tools/capture.py html $W/diagrams/layers.html $W/shots/10-diagram-layers.png --width 1180 --selector .wrap
+uv run --quiet --with playwright==1.63.0 python -I tools/capture.py html $W/diagrams/inside.html $W/shots/11-diagram-inside.png --width 1180 --selector .wrap</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article></main>
+
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

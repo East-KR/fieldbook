@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-02-nvdriver">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-02-nvdriver">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-02-nvdriver">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-02-nvdriver">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-02-nvdriver">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-02-nvdriver">
+<meta name="description" content="nvdriverは、NVIDIA独自のLinuxカーネルドライバを外し、その代わりに差し込む #![no_std] のRust製カーネルモジュール nvidia_rs.ko です。CUDA・PyTorch・llama.cppには手を入れずそのまま使えますが、NVIDIAがドライバに仕込んでいたソフトウェア上の制限は外したとのことです。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="nvdriver、Rust製NVIDIAドライバを読む">
+<meta property="og:description" content="nvdriverは、NVIDIA独自のLinuxカーネルドライバを外し、その代わりに差し込む #![no_std] のRust製カーネルモジュール nvidia_rs.ko です。CUDA・PyTorch・llama.cppには手を入れずそのまま使えますが、NVIDIAがドライバに仕込んでいたソフトウェア上の制限は外したとのことです。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/ja/site/2026-12-02-nvdriver">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-02-nvdriver/t1-c997af7e9e64c60f.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-02-nvdriver#article","url":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-02-nvdriver","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-02-nvdriver","headline":"nvdriver、Rust製NVIDIAドライバを読む","description":"nvdriverは、NVIDIA独自のLinuxカーネルドライバを外し、その代わりに差し込む #![no_std] のRust製カーネルモジュール nvidia_rs.ko です。CUDA・PyTorch・llama.cppには手を入れずそのまま使えますが、NVIDIAがドライバに仕込んでいたソフトウェア上の制限は外したとのことです。","inLanguage":"ja","datePublished":"2026-12-02","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-02-nvdriver/t1-c997af7e9e64c60f.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, GPU, Linuxカーネル, Rust, ローカルLLM, リバースエンジニアリング, ドキュメント整理","about":{"@type":"SoftwareSourceCode","name":"nvdriver","codeRepository":"https://github.com/QuixiAI/nvdriver"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-02-nvdriver#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/ja/site/"},{"@type":"ListItem","position":2,"name":"nvdriver、Rust製NVIDIAドライバを読む","item":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-02-nvdriver"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>nvdriver、Rust製NVIDIAドライバを読む</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-02-nvdriver.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-02-nvdriver.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-02-nvdriver.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-02-nvdriver.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">GPU</span><span class="tag">Linuxカーネル</span><span class="tag">Rust</span><span class="tag">ローカルLLM</span><span class="tag">リバースエンジニアリング</span><span class="tag">ドキュメント整理</span></div>
+  <h1>nvdriver、Rust製NVIDIAドライバを読む</h1>
+  <p class="sub">nvdriverは、NVIDIA独自のLinuxカーネルドライバを外し、その代わりに差し込む<code>#![no_std]</code>のRust製カーネルモジュール<code>nvidia_rs.ko</code>です。CUDA・PyTorch・llama.cppには手を入れずそのまま使えますが、NVIDIAがドライバに仕込んでいたソフトウェア上の制限は外したとのことです。</p>
+  <div class="byline">
+    <a href="https://github.com/QuixiAI/nvdriver">github.com/QuixiAI/nvdriver</a>
+    <span>読了目安 31分</span>
+    <span class="fb-vc" data-fb-views="2026-12-02-nvdriver"></span>
+    <span>master · f817744（2026-12-02、v0.2.0 以降）</span>
+    <a class="llm" href="/wiki/sources/2026-12-02-nvdriver.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/nvdriver.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>9分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>31分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">nvdriver は、NVIDIA のプロプライエタリ Linux カーネルドライバーを外してその場所に差し込む Rust カーネルモジュール <code>nvidia_rs.ko</code> です。この Mac ではドライバーを動かせないため、Rust コアのホストテストだけを実際に実行し、残りは README・ドキュメント・コードから整理しました。</p>
+<div class="fs-verdict v-watch"><span class="fs-badge">様子見でよさそう</span><p>できてから1週間も経っていないカーネルコードで、README の大きな数字の多くはメモリオーバークロックによるものです。余っている V100 や RTX カードを VFIO 仮想マシンや予備マシンで実験できる人にだけ向いています。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">何が変わるのか</p>
+<ol class="fs-flow"><li><b>アプリはそのまま</b><span>llama.cpp、PyTorch、<code>nvidia-smi</code>、<code>libcuda.so</code> は変更しません。</span></li><li><b>同じデバイスファイル</b><span>ライブラリが <code>/dev/nvidia0</code> などのデバイスファイルへ <code>ioctl</code> を送る経路もそのままです。</span></li><li><b><code>nvidia.ko</code> の代わりに <code>nvidia_rs.ko</code></b><span>薄い C shim の内側で、Rust コアがカーネル権限で動作します。</span></li><li><b>世代別の2つの経路</b><span>Turing〜Rubin は GSP-RM ファームウェアを起動し、Maxwell〜Volta は Rust が直接初期化します。</span></li><li><b>ブリッジで既存モジュールを接続</b><span>元の <code>nvidia-uvm.ko</code>、<code>nvidia-modeset.ko</code>、<code>nvidia-drm.ko</code> を変更せずに読み込めるとされています。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">ドライバーが引いた境界線</p>
+<p>ローカル LLM を動かす人にとって、NVIDIA ドライバーはいつも入っている床のような存在です。普段は意識もしませんが、中古の V100 や複数の RTX カードで自宅サーバーを組んだ瞬間に境界線へぶつかります。カード同士でメモリを直接やり取りする P2P が塞がれていたり、CPU から GPU メモリを覗く窓である BAR1 が 256 MiB に小さく制限されていたりするのです。</p>
+<p>nvdriver が狙っているのはまさにこれらの境界線です。README の最初の画面には「ドライバーを変えるだけで V100 が 26% 速くなる」と広まりやすい数字が並んでおり、スターも急速に増えました。そこで、何がプロジェクトの主張で、何が検証済みで、何が危険なのかを切り分けて読んでみました。</p>
+<div class="fs-nums"><div class="fs-num"><strong>4,412<em>個</em></strong><p>スター、12月2日時点（フォーク 562個）</p></div><div class="fs-num"><strong>11月27日<em></em></strong><p>リポジトリ作成日、執筆時点まで1週間未満</p></div><div class="fs-num"><strong>332,010<em>行</em></strong><p>Rust ファイル 588個、クローンから直接カウント</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">変わるのはカーネル側の1枠だけです</p>
+<p>Linux では、llama.cpp や PyTorch は上の層のユーザー空間で動きます。ここでは何か問題が起きても、そのプロセス1つが落ちるだけです。ドライバーはその下のカーネル内に <code>.ko</code> モジュールとして入り、カーネルと同じ権限で動きます。Web に例えるなら、ページスクリプトとブラウザエンジンの違いです。</p>
+<p>CUDA アプリが <code>libcuda.so</code> を呼ぶと、このライブラリがデバイスファイルに <code>ioctl</code> を送って <code>nvidia.ko</code> に仕事をさせます。nvdriver が置き換えるのはその <code>nvidia.ko</code> の場所だけなので、アプリから見ればデバイスファイルも <code>ioctl</code> も以前とまったく同じになるはずです。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2240/1480"><figcaption>上の3枠はそのまま残し、赤い点線の下にあるカーネル権限で動く枠だけが変わります（自作図）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">C shim、Rust コア、そして2つの経路</p>
+<p>構造は3層です。一番外側は Linux カーネルと接する C ファイル 26個の薄い shim で、その内側の <code>nv_rs_kernel</code> が実際の GPU 起動を担います。最も大きい <code>nv_rs_core</code> は 266,168行あり、ファイルの先頭行が <code>#![no_std]</code> と <code>#![forbid(unsafe_code)]</code> です。OS がない前提の純粋なロジックなので、カーネルの外でもテストできます。</p>
+<p>GPU の世代によって経路が分かれます。Turing 以降は GPU 上のファームウェア GSP-RM を起動して RPC で指示を出し、Maxwell〜Volta は Rust が直接初期化します。プロジェクトのドキュメントによれば、NVIDIA のオープンカーネルモジュールはこれら旧世代を受け入れないため、nvdriver が Volta 世代の V100 に最も力を入れているのもその理由です。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2240/1510"><figcaption><code>nvidia_rs.ko</code> の内部構造です。ファイル数と行数はクローンから直接数え、検証状態のラベルはプロジェクトの表記を転記しました（自作図）。</figcaption></figure></div>
+<p>つまり nvdriver を使っても NVIDIA 製のコンポーネントは依然として多く必要です。ユーザー空間ライブラリも、GSP ファームウェアも、旧世代ファームウェアを抽出するための元バイナリも、すべて NVIDIA パッケージから来るからです。</p>
+<p class="fs-h" role="heading" aria-level="2">26% はどこから来たのでしょうか</p>
+<p>README の性能表は、同じ V100 を1枚、同一構成の VFIO 仮想マシン2台に交互に渡してプロプライエタリドライバー 580.178.04 と比較した結果とされています。すべてプロジェクトの自社計測であり、私は再現していません。</p>
+<p>大きく伸びた項目はメモリ帯域幅に依存するものです。ドライバーを替えた効果というより、HBM2 メモリクロックを 877.5 MHz から 1107 MHz に引き上げた効果に近いです。<code>docs/PARITY_AND_UNLOCKS.md</code> の3列の表で、メモリを定格クロックにした列を見るとそれがはっきり分かります。</p>
+<div class="fs-nums"><div class="fs-num"><strong>821.85 → 1,041.72<em>GB/s</em></strong><p>V100 STREAM Triad、メモリオーバークロック込み（README 独自計測）</p></div><div class="fs-num"><strong>821.85 対 831.78<em>GB/s</em></strong><p>同項目、プロプライエタリドライバー 対 定格クロック nvdriver（ドキュメント独自計測）</p></div><div class="fs-num"><strong>516.84 対 461.38<em>tok/s</em></strong><p>tg128 トークン生成、プロプライエタリドライバー 対 定格クロック nvdriver（ドキュメント独自計測）</p></div><div class="fs-num"><strong>96.5<em>%</em></strong><p>クロックを引き上げた列の tg128、プロプライエタリドライバー比（ドキュメント独自計測）</p></div></div>
+<p>チャットをしていて体感するのはプロンプト処理よりトークン生成速度です。その項目はクロックを上げてもプロプライエタリドライバーより遅かったため、「ドライバーを変えるだけで速くなる」と受け取ってはいけない表です。</p>
+<p>正確性の検証はより入念です。同じ処理を両ドライバーで実行して結果ハッシュを突き合わせており、CUDA パリティスイートは 77個のキーが一致したと記されています。ただし「実機検証」ラベルが付いているのは Volta の1世代だけです。</p>
+<p class="fs-h" role="heading" aria-level="2">実際に動かしたのはホストテスト1つだけです</p>
+<p>この Mac には NVIDIA GPU も Linux カーネルもないため、ドライバーのビルド・ロード・ベンチマークは一切行っていません。実行できたのはカーネルヘッダーも GPU もなしで動く Rust コアのテストだけでした。リポジトリが固定している Rust 1.100.0 を作業フォルダに取得し、クリーンな環境で実行しました。</p>
+<div class="fs-nums"><div class="fs-num"><strong>984<em>件</em></strong><p>合格、失敗 0（実測、1回）</p></div><div class="fs-num"><strong>124<em>件</em></strong><p>スキップ。NVIDIA 元バイナリや V100 実機ログが必要なテスト</p></div><div class="fs-num"><strong>21.8<em>秒</em></strong><p>全体の所要時間、うちコンパイル 14.40秒</p></div></div>
+<pre><code>cargo test --workspace</code></pre>
+<p>33万行にしては速いと感じました。ただ、この結果から分かるのは Rust コアの純粋なロジックが Apple Silicon でもコンパイルされ自己テストに通るというところまでです。カーネルモジュールがビルドできるか、GPU 上で正しく動くかはまったく分かりません。</p>
+<p>テスト数もドキュメントごとに異なっていました。README は 961件、<code>docs/PARITY_AND_UNLOCKS.md</code> は 869/869 と書いていますが、私がこのコミットで数えたところ合格 984件、合計 1,108件でした。</p>
+<p class="fs-h" role="heading" aria-level="2">README は 1107 MHz、コードは定格</p>
+<p>最も重要な食い違いは V100 のメモリクロックです。README には 1107 MHz がデフォルトと書かれ、パラメータ一覧でも <code>v100_hbm_ndiv=82</code> がデフォルト値になっています。ところが同じコミットのコードを開くと、デフォルト値は定格の 0 でした。</p>
+<p>経緯は Issue #76 に出ています。あるユーザーが V100-PCIE-32GB で 1107 MHz 推論中に NaN ロジットと GPU ハングを経験したと報告したのです。あるビルドではカーネルエラーでホストが応答不能になり、再起動まで約 11分かかったとされています。メンテナーは 2026-12-02 のコミットでデフォルトを定格へ戻しましたが、README の記述はまだそのままです。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1400/466"><figcaption>README 最上部のバナーです。画像内の「1107 MHz HBM2」はプロジェクトの宣伝文句であり、現在のコードのデフォルト値は定格クロックです。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">リスクはこう見ました</p>
+<p>数日前に書かれたコードがカーネル権限で動くことが最大のリスクです。ユーザー空間のバグはプロセス1つを落とすだけですが、カーネルモジュールのバグはマシン全体を停止させかねません。読むだけにした <code>install.sh</code> は元の NVIDIA ドライバーが再ロードされないようブロックするため、元に戻す手順もあらかじめ把握しておく必要があります。</p>
+<p>vGPU ライセンスチェックやブランド別 NVENC 制限など、NVIDIA が製品区分に使っている仕組みを外す処理も含まれています。リポジトリのドキュメントに EULA や利用規約へ言及した記述は見当たらず、この記事でも法的判断は下していません。</p>
+<p>それでも試すなら、プロジェクト自身が採っている方法に倣うのが現実的です。</p>
+<ol class="fs-flow"><li><b>VFIO 仮想マシンの中で</b><span>IOMMU で分離した GPU を1枚だけ渡します。ドキュメントによればモジュールが落ちても仮想マシンだけが終了します。</span></li><li><b>タグやコミットに固定</b><span>master ではなく固定し、更新前に差分を読みます。</span></li><li><b>定格クロックで</b><span><code>v100_hbm_ndiv</code> は 0 にした状態で始めます。</span></li><li><b>一致確認から</b><span>速くなったかより、プロプライエタリドライバーと出力ハッシュが一致するかを先に見ます。</span></li></ol>
+<p>FE 側で持ち帰れそうなのは検証方式です（アイデア）。元の動作を記録して新しい実装で再生し、既知の差分リストが減る一方になるよう縛る仕組みは、as-is と to-be を突き合わせる作業と同じだからです。</p>
+<p class="fs-h" role="heading" aria-level="2">使ってみて</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">よい点</b><ul><li>出力ハッシュをプロプライエタリドライバーと突き合わせる検証が何重にも組まれている</li><li>Rust コアは <code>forbid(unsafe_code)</code> かつ外部クレートなし</li><li><code>make modules_install</code> はステージングフォルダがないと拒否する</li><li>Issue #76 の報告から1日以内にデフォルト値を定格へ戻した</li></ul></div><div class="no"><b class="fs-name">惜しい点</b><ul><li>README とコードが食い違っている（クロック初期値、テスト数）</li><li>大きな性能向上の多くはメモリオーバークロック由来</li><li>実機検証が 8× V100 サーバー1台に偏っている</li><li>NVIDIA 580 パッケージのライブラリ・ファームウェアが依然として必要</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">誰に向いているでしょうか（すべてアイデア）</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">こんなときに向いています</b><ul><li>余っている V100 でローカル LLM を動かし、VFIO 仮想マシンを組めるとき</li><li>複数の RTX カードの P2P を仮想マシンで試してみたいとき</li><li><code>#![no_std]</code> Rust カーネルモジュールと記録・再生検証を学びたいとき</li></ul></div><div class="meh"><b class="fs-name">こんなときは微妙です</b><ul><li>業務用PC、内部GPUサーバー、複数人で使うマシン</li><li>クラウド GPU インスタンス、本番稼働中の推論サーバー</li><li>ライセンス上の問題を自力で判断しにくいとき</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st idea">アイデア</span><b>余っている V100 でローカル LLM を動かすとき</b><p>実機で最も多く検証されたカードなので相性が良く、<code>volta-forever</code> も一緒にインストールされます。まずは定格クロックで出力を比較してください。実際には試していません。</p></li><li><span class="st idea">アイデア</span><b>複数の RTX カードの P2P を試すとき</b><p>テンソル並列推論では P2P 解除がありがたいです。GSP 経路の確認は RTX 3090 など数枚に限られるため、仮想マシンでの実験として扱うべきです。</p></li><li><span class="st idea">アイデア</span><b>GPU ドライバーと no_std Rust を学ぶとき</b><p><code>analysis/</code> と <code>reports/</code> にドライバー内部構造の記録が豊富にあります。ただし多くがクローズドバイナリをリバースエンジニアリングした結果である点は理解して読む必要があります。</p></li><li><span class="st idea">アイデア</span><b>移行前後を突き合わせる検証方式を取り入れるとき</b><p>記録したログを新実装で再生して突き合わせ、<code>known-gaps.tsv</code> が減る一方になるよう縛ります。画面のリクエスト・レスポンス比較にも応用できます。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv high">高</span><span><code>install.sh</code> は <code>sudo</code> で元の NVIDIA モジュールをブロックし、<code>/etc</code>・<code>/lib/firmware</code>・systemd・udev に書き込みます。まず <code>make modules_install INSTALL_MOD_PATH=&lt;ステージングフォルダ&gt;</code> から確認してください。</span></li><li><span class="lv high">高</span><span>V100 のメモリオーバークロックでは NaN ロジット・GPU ハング・ECC エラーの報告があります。<code>v100_hbm_ndiv=0</code>（定格）のままにしてください。</span></li><li><span class="lv mid">中</span><span>README の最初の検証コマンド <code>tools/validate_all.sh</code> も、最後に <code>sudo -n</code> でホストカーネルへモジュールを読み込みます。仮想マシンの中で実行してください。</span></li><li><span class="lv mid">中</span><span>vGPU ライセンスチェックや NVENC 制限の解除が規約に適合するかはリポジトリでは扱われていません。</span></li><li><span class="lv low">低</span><span>複数人で共有するマシンなら <code>unpriv_profiling=0</code> にして一般ユーザーのパフォーマンスカウンターへのアクセスを閉じてください。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>Mac でできるのはホストテストまでです。実機テストは使い捨ての VFIO 仮想マシンか、データのない予備マシンで行ってください。</p>
+<div class="fs-start"><pre><code># 커널·GPU 없이 할 수 있는 것 (이번에 해 봄: 984개 통과)
+git clone --depth 1 https://github.com/QuixiAI/nvdriver.git &amp;&amp; cd nvdriver
+cargo test --workspace            # rust-toolchain.toml이 Rust 1.100.0을 요구해요
+
+# 실물 시험은 README 기준 이렇게 (실행 안 함, IOMMU로 격리한 GPU와 sudo 필요)
+make modules
+sudo python3 tools/vm/run_vfio_guest.py --bdf &lt;GPU의 PCI 주소&gt; --driver rust</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li>nvdriver は NVIDIA GPU 向け Linux カーネルドライバーを Rust で書き直したプロジェクトです。カーネルモジュールだけを差し替え、<code>libcuda.so</code>、<code>nvidia-smi</code>、PyTorch、llama.cpp はそのまま動かすことを目指しています。さらに PCIe P2P、Resizable BAR、NVENC セッション数、vGPU ライセンスチェックといった制限を解除し、Tesla V100 のメモリクロックまで引き上げると謳っています。</li>
+      <li>この Mac には NVIDIA GPU も Linux カーネルもないためドライバーは動かせませんでした。実際に実行したのはカーネルなしで動く Rust コアのホストテスト1件で、984件合格・124件スキップでした。8× V100 ベンチマークとパリティスイート 77/77 はすべてプロジェクトの自己計測であり、実機検証も V100 に集中しています。README は V100 メモリ 1107 MHz がデフォルトと書いていますが、NaN・ハング・カーネルエラーを報告した Issue #76 以降、コードのデフォルト値は定格の 877.5 MHz に変わっていました。</li>
+      <li>リポジトリ作成から1週間も経っていないカーネルコードなので、余った V100 や RTX カードを VFIO 仮想マシンや予備マシンで実験できる人にだけ向いています。業務用PCや共有サーバー、クラウド GPU インスタンス、本番稼働中の推論サーバーに載せるにはまだ早いと考えます。</li>
+    </ul>
+  </div>
+
+  <div class="callout"><strong>この記事は実機実行せず公式ドキュメント・コード・画像から整理しました</strong>この Mac は Apple Silicon macOS なので NVIDIA GPU も Linux カーネルもありません。カーネルモジュールをビルドするには Linux カーネルヘッダーが必要で、ロードするには <code>sudo</code> と NVIDIA GPU まで必要ですが、このノートでは <code>sudo</code> やシステム設定には手を触れません。そのためドライバーのビルド・ロード・ベンチマークは一切行っていません。実際に実行したのはただ1つ、カーネルヘッダーも GPU もなしで動く Rust コアのホストテスト <code>cargo test --workspace</code> です。プロジェクトが固定している Rust 1.100.0 で実行し、ツールチェーン・キャッシュ・ビルド成果物はすべて <code>work/nvdriver</code> 内に置きました。README が挙げる Unicorn エミュレーション検証 <code>tools/mock_gv100_diff.py</code> も実行していません。NVIDIA プロプライエタリバイナリ <code>nv-kernel.o_binary</code> と V100 実機で採取したレジスタログ、<code>/usr/src/nvidia-srv-580.178.04</code> ヘッダーがすべて必要になるためです。残りは README と <code>docs/</code>、コード、GitHub API で確認しました。画像は README の公式画像1点と、自作の図2点です。</div>
+
+  <p>ローカル LLM を動かす人にとって、NVIDIA ドライバーはいつも敷かれている床のようなものです。普段は存在を意識しませんが、中古の V100 や複数の RTX カードで自宅サーバーを組む瞬間にドライバーが引いた境界線にぶつかります。カード同士でメモリを直接やり取りする P2P が塞がれていたり、CPU から GPU メモリを覗く窓である BAR1 が 256 MiB と小さく制限されていたりするわけです。nvdriver が狙っているのはまさにこの境界線です。</p>
+  <p>リポジトリは 2026年11月27日に作られ、この記事を書いた 12月2日時点でスター 4,412個、フォーク 562個が付いています。README の最初の画面には「ドライバーを変えるだけで V100 が 26% 速くなる」と広まりやすい数字が並んでいます。カーネルドライバーなので FE 開発者には遠い話に見えますが、ローカルモデルを自分で動かす開発者ならいつかは耳にする話題です。そこで、何がプロジェクトの主張で、何がどう検証され、何が危険なのかを切り分けて読んでみました。</p>
+
+
+  <h2 data-ko="먼저 커널 드라이버와 유저스페이스부터">まずはカーネルドライバーとユーザー空間から</h2>
+  <p>Linux ではプログラムが2つの層に分かれて動きます。私たちが書いて実行する llama.cpp、PyTorch、<code>nvidia-smi</code> は上の層であるユーザー空間にあります。ここではプロセスごとに自分のメモリしか見えず、何か問題が起きてもそのプロセス1つが落ちるだけです。その下のカーネルは OS の心臓部であり、すべてのメモリとハードウェアに手が届きます。ドライバーはこのカーネルの中にモジュール、つまり <code>.ko</code> ファイルとして入り、カーネルと同じ権限で動きます。Web に例えるなら、ユーザー空間はページ内の JavaScript で、カーネルはブラウザエンジンそのものに近いです。ページスクリプトが壊れてもタブが1つ落ちるだけですが、エンジンが壊れればウィンドウ全体が閉じてしまいますよね。</p>
+  <p>NVIDIA GPU スタックもこのように分かれています。CUDA アプリが NVIDIA のユーザー空間ライブラリ <code>libcuda.so</code> を呼ぶと、このライブラリが <code>/dev/nvidiactl</code> や <code>/dev/nvidia0</code> といったデバイスファイルへ <code>ioctl</code> を送り、カーネルモジュール <code>nvidia.ko</code> に仕事をさせる仕組みです。ユニファイドメモリは <code>nvidia-uvm.ko</code> が、画面出力は <code>nvidia-modeset.ko</code> と <code>nvidia-drm.ko</code> が担当します。nvdriver が置き換えるのはこのうちカーネル側、その中でも <code>nvidia.ko</code> の場所です。上のライブラリはそのまま残すので、CUDA アプリから見ればデバイスファイルも <code>ioctl</code> も以前とまったく同じになるはずです。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-02-nvdriver/c997af7e9e64c60f.webp" width="2240" height="1480" alt="2列の比較図。左が通常の NVIDIA ドライバー、右が nvdriver。自分のプログラム、NVIDIA ライブラリ、経路はそのまま維持され、カーネル境界の下にあるメインカーネルモジュール、連携モジュール、GPU 上のファームウェアの枠が赤い枠線に置き換わっている。" decoding="async">
+    <figcaption>自作の図です。上の3枠はそのまま残し、赤い点線の下でカーネル権限で動く枠だけが変わります。根拠: nvdriver README, kernel-open/, src/nvidia/ (f817744)</figcaption>
+  </figure>
+
+  <h2 data-ko="nvdriver는 어떻게 생겼나">nvdriver はどう構成されているか</h2>
+  <p>README は最初の文で nvdriver を「クリーンルームのオープンソース <code>#![no_std]</code> Rust Linux カーネルドライバー」であり、NVIDIA プロプライエタリカーネルドライバーをそのまま差し替えられるドロップイン代替だと紹介しています。基準にしている NVIDIA ドライバーのバージョンは <code>version.mk</code> の <code>REFERENCE_DRIVER_VERSION</code> に書かれた <code>580.178.04</code> です。クローンして数えてみると Rust ファイルが 588個、332,010行ありました。外部クレートを1つも使っていないため、<code>Cargo.lock</code> には自前のパッケージ2つしか入っていません。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-02-nvdriver/5db08e409370a869.png" width="1400" height="466" alt="nvdriver README 最上部のバナー。黒背景に nvdriver のロゴ、'Open-source Rust Linux kernel driver for NVIDIA GPUs' の文言、ドロップイン代替・CUDA/PyTorch 互換・Maxwell→Rubin・Tesla V100 1107 MHz HBM2 などの項目と GPU サーバーのイラストが描かれている。" loading="lazy" decoding="async">
+    <figcaption>README 最上部のバナーです。プロジェクトが自作した画像はこの1点だけです。README 末尾のスター推移チャートは外部サービスの画像で、docs/ には画像がなくライト版もありません。画像内の「1107 MHz HBM2」はプロジェクトの宣伝文句であり、現在のコードのデフォルト値は定格クロックです（本文後述）。出典: <a href="https://github.com/QuixiAI/nvdriver">QuixiAI/nvdriver README</a>、1400px に縮小</figcaption>
+  </figure>
+
+  <h3 data-ko="C shim과 Rust 코어">C shim と Rust コア</h3>
+  <p>構造は3層です。一番外側は <code>kernel-open/nvidia/</code> の C ファイル 26個で、Linux カーネルと接する薄い層の shim です。PCI デバイスの捕捉、DMA、割り込み、タイマー、スレッド、<code>/dev</code> ノード、ユーザーメモリのコピーがこの層の役目です。<code>src/nvidia/kernel/README.txt</code> にも「バッファの所有とユーザーコピーは C が行い、Rust はカーネルがコピーしたバイト列だけを受け取る」と書かれています。その内側の <code>nv_rs_kernel</code> はファイル 86個・56,644行で、カーネル側の FFI と実際の GPU 起動を担い、<code>unsafe</code> も主にここに集まっています。最も大きい <code>nv_rs_core</code> はファイル 488個・266,168行です。RM API、UVM、MMU、FIFO、世代別の初期化手順がここに入っており、ファイル先頭行が <code>#![no_std]</code> と <code>#![forbid(unsafe_code)]</code> です。OS がない前提でメモリ安全でないコードを禁止した純粋なロジックなので、カーネルの外でもテストできます。</p>
+  <p>ビルド方式も独特です。<code>src/nvidia/Makefile</code> を見ると cargo を使わず、<code>rustc</code> をカーネル向けフラグ付きで直接呼び出しています。soft-float、red zone なし、<code>panic=abort</code> といったフラグで静的ライブラリを作り、<code>ld -r</code> でまとめてカーネルビルドシステムの Kbuild へ渡す仕組みです。カーネルの <code>CONFIG_RUST</code> も不要です。README ではこうして作ったオブジェクトが GOT リロケーション 0個、SIMD 0個、全スタックフレーム 1,024バイト以下という検査に通ると書かれています。対応カーネル範囲は README が 5.15〜7.0+、<code>docs/KERNEL_COMPAT.md</code> が 5.15〜7.3+ とわずかに異なります。x86_64 と arm64 に対応しますが、Jetson などの Tegra 内蔵 GPU には非対応です。</p>
+
+  <h3 data-ko="GSP-RM 길과 pre-GSP 길">GSP-RM 経路と pre-GSP 経路</h3>
+  <p>NVIDIA GPU ドライバーで最大の塊はリソースマネージャー、略して RM です。メモリやチャネル、エンジン、電力を管理する頭脳で、プロプライエタリドライバーではこの部分がクローズドバイナリとして入っています。Turing 世代からは GPU 内に GSP という小さなコアが載り、RM のかなりの部分が GPU 上のファームウェアである GSP-RM として動くようになりました。そのためこの世代のカーネルドライバーは、ファームウェアを読み込んで RPC メッセージで指示を出す役割に近くなっています。一方、Maxwell、Pascal、Volta といったそれ以前の世代、つまり pre-GSP 世代では PMU、ACR、Falcon、FIFO、GR エンジンの初期化をドライバーがすべて自前で行わなければなりません。</p>
+  <p>nvdriver はこの2つの経路を両方カバーします。Turing〜Blackwell〜Rubin は NVIDIA が配布する GSP-RM ファームウェアをそのまま起動して通信し、<code>ga10x_gsp.rs</code> や <code>gsp_rpc.rs</code> などがこれを担います。メッセージ形式は <code>gsp_abi=620</code> がデフォルトで、<code>580</code> とも互換性があります。Maxwell〜Volta は Rust が直接初期化します。このとき必要なファームウェア片は、インストール済みの NVIDIA 580 パッケージの <code>nv-kernel.o_binary</code> から <code>tools/extract_gv100_firmware.py</code> で抽出して使います。プロジェクトのドキュメントによれば NVIDIA のオープンカーネルモジュールは Maxwell・Pascal・Volta をサポートしません。nvdriver が最も力を入れているカードが Volta 世代の Tesla V100 なのもそのためです。</p>
+  <p>ですから nvdriver を使っても NVIDIA 製のものは依然として多く必要です。ユーザー空間ライブラリも、GSP ファームウェアファイルも、pre-GSP ファームウェアを抽出するための元バイナリも、すべて NVIDIA パッケージから来るからです。<code>NOTICE.txt</code> にも、このリポジトリには NVIDIA のプロプライエタリ RM オブジェクト、<code>libcuda</code>、プロプライエタリファームウェアバイナリは含まれていないと書かれています。</p>
+
+  <h3 data-ko="원래 동반 모듈을 붙이는 브리지">元の同伴モジュールを繋ぐブリッジ</h3>
+  <p>NVIDIA の <code>nvidia-uvm.ko</code> は <code>nvidia.ko</code> がエクスポートする関数を呼び出して使います。カーネルはモジュールをロードするとき、これら関数のプロトタイプがビルド時と同じかを CRC（<code>CONFIG_MODVERSIONS</code>）で確認し、異なれば拒否します。nvdriver はこの検査を通過するため薄い C モジュールを2つ置いています。<code>nvidia_rs_uvm_bridge.ko</code> は <code>nvUvmInterface*</code> シンボル 76個を 580.178.04 と同じプロトタイプ・CRC でエクスポートして Rust 側へ橋渡しします。<code>nvidia_rs_modeset_bridge.ko</code> は <code>nvidia_get_rm_ops</code> 1つを同じ方式でエクスポートします。おかげで元の <code>nvidia-uvm.ko</code>、<code>nvidia-modeset.ko</code>、<code>nvidia-drm.ko</code> を変更せずにそのままロードできるとされています。これとは別に自前モジュールの <code>nvidia_rs_modeset.ko</code>、<code>nvidia_rs_drm.ko</code>、<code>nvidia_rs_peermem.ko</code> と内蔵 UVM もあります。モジュール名が違うことで起きる問題もあるため、README では <code>nvidia-smi</code> を <code>tools/rmapi_namespace_launcher.py</code> でラップし、<code>/sys/module/nvidia_rs</code> を <code>/sys/module/nvidia</code> の位置にバインドマウントして動かすよう案内しています。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-02-nvdriver/044d887a083fbaa2.webp" width="2240" height="1510" alt="nvidia_rs.ko の内部構造図。上に C shim、その下に nv_rs_kernel と nv_rs_core、さらにその下に GSP-RM 経路（Turing〜Rubin）と pre-GSP 経路（Maxwell〜Volta）へ分岐し、右側にブリッジモジュール2つとビルド方式の説明が配置されている。" loading="lazy" decoding="async">
+    <figcaption>自作の図です。ファイル数と行数はクローンから直接数えた値です。検証状態のラベルは README と docs/PARITY_AND_UNLOCKS.md の表記をそのまま転記しました。</figcaption>
+  </figure>
+
+  <h2 data-ko="문서와 코드로 살펴봤어요">ドキュメントとコードで確認しました</h2>
+  <p>読んだのは <code>README.md</code> と <code>docs/</code> の4つのドキュメント（<code>PARITY_AND_UNLOCKS.md</code>、<code>blog-nvidia-artificial-restrictions.md</code>、<code>KERNEL_COMPAT.md</code>、<code>REPLAY_TESTING.md</code>）、<code>AGENTS.md</code>・<code>CLAUDE.md</code>、<code>install.sh</code>、<code>Makefile</code>、<code>tools/validate_all.sh</code>、モジュールパラメータが定義された <code>kernel-open/nvidia/*.c</code>、そして GitHub API で確認したコミット・Issue・リリースです。以下の数字のうち私が直接計測したのはファイル・行数とホストテスト結果だけです。残りの性能・検証の数値はすべてプロジェクトが自己計測した結果であり、私は再現していません。</p>
+
+  <h3 data-ko="무엇을 풀었다고 하나">何を解除したとしているか</h3>
+  <p>プロジェクトは NVIDIA 580.178.04 のクローズドカーネルバイナリを静的にリバースエンジニアリングし、製品グレード・世代・仮想化ごとの制限を特定したと述べています。根拠は <code>docs/blog-nvidia-artificial-restrictions.md</code> に関数シンボルとアドレス、<code>.rodata</code> テーブル、逆アセンブリとして整理されています。さらに長い記録は <code>reports/nvidia-580-artificial-restrictions-rea.md</code> にあります。ドキュメントに挙げられた一覧と nvdriver コードのデフォルト値を並べると次の通りです。</p>
+  <div class="scroll"><table>
+    <tr><th>制限（ドキュメントによる）</th><th>nvdriver の動作</th><th>コードのデフォルト値（f817744）</th></tr>
+    <tr><td>GeForce・Titan の PCIe P2P と BAR1 P2P の遮断、チップセット許可リスト、VFIO パススルーでの P2P 遮断</td><td>すべての GPU で P2P 読み書きを報告</td><td><code>force_p2p=0x11</code>、<code>dyn_bar1_p2p=1</code>（GSP レジストリに <code>RMDynBar1P2PEnable=1</code>、<code>RMDisableFeatureDisablement=1</code>）</td></tr>
+    <tr><td>Resizable BAR1 がデフォルトで無効</td><td>BAR1 を対応する最大サイズまで拡張</td><td><code>enable_resizable_bar=1</code></td></tr>
+    <tr><td>GPUDirect RDMA の条件チェック</td><td>ブランド・CC・OS フラグによる拒否なしで許可</td><td>常時</td></tr>
+    <tr><td>vGPU・SR-IOV でのハイパーバイザー CPUID チェック、ゲスト・クラウド事業者別 PCI ID 許可リスト、未ライセンス GRID の 20分・24時間制限タイマー</td><td>チェックとタイマーなし</td><td>常時</td></tr>
+    <tr><td>GeForce ブランド識別子による NVENC セッション・容量制限</td><td>制限なし</td><td>常時</td></tr>
+    <tr><td>マイニング専用 CMP カードの演算制限</td><td>README: 全演算を解除</td><td>README の一覧基準</td></tr>
+    <tr><td>パフォーマンスカウンターを管理者のみに許可</td><td>一般ユーザーでも <code>ncu</code>・<code>nsys</code>・CUPTI を利用可能</td><td><code>unpriv_profiling=1</code></td></tr>
+    <tr><td>ECC 無効化に再起動が必要</td><td>再起動なしで無効化</td><td><code>disable_ecc=0</code>（明示的に有効化が必要）</td></tr>
+    <tr><td>Ada（RTX 40）テンソルコアの FP32 累算速度</td><td>SM speed-select を解除</td><td><code>unlock_ada_tensor=0</code>（明示的に有効化が必要）</td></tr>
+    <tr><td>Tesla V100 の HBM2 メモリクロック 877.5 MHz 上限</td><td>V100S 仕様の 1107 MHz まで引き上げ</td><td><code>v100_hbm_ndiv=0</code>（定格）。README は <code>82</code>（1107 MHz）がデフォルトと記載</td></tr>
+  </table></div>
+  <p>表の左2列はプロジェクトドキュメントの説明であり、私が NVIDIA バイナリで確認したものではありません。右列は <code>kernel-open/nvidia/gpu_owner.c</code>、<code>pci_adapter.c</code>、<code>rmapi_node.c</code> の <code>module_param</code> 定義から読み取りました。</p>
+
+  <h3 data-ko="성능 주장과 잰 방법">性能の主張と計測方法</h3>
+  <p>README によれば、性能表は同じ Tesla V100-SXM2-32GB 1枚を同一構成の VFIO 仮想マシン2台に交互に割り当ててプロプライエタリドライバー 580.178.04 と nvdriver を比較した結果です。数行抜き出すと次の通りです。すべてプロジェクトの自己計測であり、私は再現していません。</p>
+  <div class="scroll"><table>
+    <tr><th>項目（README、V100 1枚）</th><th>プロプライエタリ 580.178.04</th><th>nvdriver デフォルト</th><th>README の差分</th></tr>
+    <tr><td>PyTorch STREAM Triad (768 MiB)</td><td>821.85 GB/s</td><td>1,041.72 GB/s</td><td>+26.8%</td></tr>
+    <tr><td>FP16 テンソルコア GEMM（8192³）</td><td>97.69 TFLOPS</td><td>107.17 TFLOPS</td><td>+9.7%</td></tr>
+    <tr><td>FP32 GEMM (8192³)</td><td>14.18 TFLOPS</td><td>14.37 TFLOPS</td><td>+1.3%</td></tr>
+    <tr><td>llama.cpp プロンプト処理（pp512）</td><td>31,067 tok/s</td><td>34,884 tok/s</td><td>+12.3%</td></tr>
+    <tr><td>CUDA Graph 50演算の再生</td><td>76.17 µs</td><td>80.20 µs</td><td>95.0% 水準（遅い）</td></tr>
+    <tr><td>PCIe ピン留めメモリ H2D / D2H</td><td>12.39 / 13.16 GB/s</td><td>12.40 / 13.16 GB/s</td><td>同じ</td></tr>
+  </table></div>
+  <p>ローカル LLM ユーザーなら、まずこの数字がどこから来たのかを見るべきです。大きく伸びた項目はメモリ帯域幅に依存するもので、ドライバーを替えたというより HBM2 メモリクロックを 877.5 MHz から 1107 MHz へ引き上げた効果に近いです。<code>docs/PARITY_AND_UNLOCKS.md</code> の3列の表を見ればはっきり分かります。メモリを定格クロックにした nvdriver の列は STREAM Triad が 831.78 GB/s で、プロプライエタリドライバーの 821.85 とほぼ同じです。一方 FP32 GEMM は 13.91 対 14.45 TFLOPS、llama.cpp トークン生成（tg128、135M モデル）は 461.38 対 516.84 tok/s とむしろ遅くなっています。クロックを引き上げたデフォルト列でも tg128 は 498.70 tok/s で、プロプライエタリドライバーの 96.5% 水準です。チャットで体感するのはプロンプト処理よりトークン生成速度なので、「ドライバーを変えるだけで速くなる」と読んではいけない表です。</p>
+  <p>プロジェクトが <code>geodd03</code> と呼ぶ 8× V100 サーバーの数値もあります。8枚合計の STREAM Triad が 8,334.1 GB/s、PyTorch/NCCL AllReduce が BusBW 基準で 59.71 GB/s、8枚同時の FP16 GEMM が 776.14 TFLOPS です。8枚にレイヤーを分割して動かした llama.cpp は pp512 30,169.8 tok/s、tg128 492.28 tok/s ですが、この行にはモデル名が記載されていません。</p>
+  <p>ドキュメント間でも数値が少しずつ異なります。STREAM Triad は README が 1,041.72、ドキュメントが 1,040.75 GB/s です。llama.cpp pp512 は 34,884 対 35,162 tok/s、プロプライエタリドライバーの FP32 GEMM は 14.18 対 14.45 TFLOPS です。おそらく別の日付で計測した値と思われます。ドキュメントの表の NVLink 行は表の中でも矛盾しています。単方向基準で nvdriver の 40.05 GB/s はプロプライエタリドライバーの 47.80 GB/s より小さいのに、差分欄には「+10.5%」と書かれているのです。</p>
+
+  <h3 data-ko="검증은 어떻게 했다고 하나">どのように検証したとしているか</h3>
+  <p>性能の数字より注目すべきなのは正確性検証のほうです。プロジェクトは同じ処理をプロプライエタリドライバーと nvdriver で実行し、結果のハッシュを比較して一致すれば「0 diffs」と記録しています。<code>docs/PARITY_AND_UNLOCKS.md</code> の表をまとめると次の通りです。</p>
+  <ul>
+    <li>CUDA Parity Suite v19（<code>tools/cuda_parity_suite.c</code>）: cuBLAS、cuFFT、cuRAND、cuSPARSE、cuSOLVER、NVRTC、グラフ、ストリーム、マネージドメモリ、マルチプロセスなど 77個のキーがプロプライエタリドライバーと一致。</li>
+    <li>PyTorch 2.5.1 + cuDNN 9.1.0 + NCCL 2.21.5: 1・4・8枚構成で GEMM、畳み込み、Transformer 学習、NCCL 集合通信のハッシュが一致。</li>
+    <li>llama.cpp（CUDA 12.9.1）: <code>SmolLM2-135M-Instruct-Q4_K_M.gguf</code> の greedy デコーディング出力ハッシュが一致。</li>
+    <li>RM コントロール 2,096個すべてを x86_64 エミュレータ Unicorn 上で NVIDIA 元バイナリと比較（<code>mock_gv100_diff.py</code> 119/119）、GSP-RM 620 構造体比較 19/19、プロプライエタリドライバー 620.73.04 の実 <code>ioctl</code> ログとの照合。</li>
+    <li>S3/S4 サスペンド、プロセス強制終了、Xid 31 エラー復旧、モジュール 3回再ロード後もきれいにアンロード。</li>
+  </ul>
+  <p>手法は丁寧ですが、実機で確認した範囲は狭いです。「実機検証」ラベルは V100 が属する Volta の1世代にしか付いていません。README にはこれに加えて RTX 3090、RTX 3050 Ti Laptop、RTX 4060 で GSP 経路を確認したと書かれています。Maxwell と Pascal、その他の Turing〜Rubin チップは「オフライン検証、実機未検証」です。ディスプレイを接続した GPU もまだ実機では検証していないと README の制限事項に記されています。</p>
+
+  <h3 data-ko="직접 돌려 본 Rust 코어 호스트 테스트">実際に実行してみた Rust コアのホストテスト</h3>
+  <p>この Mac で実行できたのは Rust コアのテストだけでした。<code>make test</code> が実行するのはまさに <code>cargo test --workspace</code> で、カーネルヘッダーも GPU も要らないためです。リポジトリが <code>rust-toolchain.toml</code> で Rust 1.100.0 を固定していたので、<code>RUSTUP_HOME</code> を作業フォルダに向けてそのツールチェーンを取得したうえで、<code>env -i</code> でクリーンな環境で実行しました。最初の試行は rustup のプロキシ実行ファイルが <code>rustc</code> を見つけられず失敗しました（付録参照）。ツールチェーンフォルダを <code>PATH</code> へ直接入れて再実行しました。</p>
+  <pre><code>W=~/Desktop/Dev/OSS/work/nvdriver; R=~/Desktop/Dev/OSS/repos/nvdriver
+env -i PATH=/usr/bin:/bin HOME=$W/home RUSTUP_HOME=$W/rustup-home CARGO_HOME=$W/cargo-home \
+  ~/.cargo/bin/rustup toolchain install 1.100.0 --profile minimal --no-self-update
+TC=$W/rustup-home/toolchains/1.100.0-aarch64-apple-darwin
+env -i PATH=$TC/bin:/usr/bin:/bin HOME=$W/home RUSTUP_HOME=$W/rustup-home \
+  CARGO_HOME=$W/cargo-home CARGO_TARGET_DIR=$W/target \
+  cargo test --workspace --manifest-path $R/Cargo.toml</code></pre>
+  <pre class="out"><code>rustc 1.100.0 (0ef1bc386 2026-11-09)
+host: aarch64-apple-darwin
+   Compiling nv-rs-abi v0.1.0 (~/Desktop/Dev/OSS/repos/nvdriver/src/common/abi)
+   Compiling nv-rs-core v0.1.0 (~/Desktop/Dev/OSS/repos/nvdriver/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.40s
+     Running unittests src/lib.rs (…/nv_rs_abi-29e6c07adcb436df)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (…/nv_rs_core-ea417f3a80bd9ce2)
+…
+test gpu::pmu_level::tests::boot_words_of_the_real_container ... ignored, needs NV_RS_GV100_FIRMWARE
+…
+test result: ok. 966 passed; 0 failed; 124 ignored; 0 measured; 0 filtered out; finished in 4.29s
+…
+     Running tests/stock_capture_controls.rs (…)
+test stock_controls_are_known_with_matching_sizes ... ok
+…
+     Running tests/transport_replay.rs (…)
+test all_recorded_buffers_with_recorded_backend ... ok
+…
+cargo   36.29s user 3.12s system 180% cpu 21.819 total
+exit=0</code></pre>
+  <p>合計すると合格 984件、失敗 0件、スキップ 124件でした。ライブラリテストで 2件と 966件、統合テストファイル 10個で 16件です。コンパイル 14.40秒で全体 21.8秒なので、33万行にしては速かったです。スキップされた 124件にはテスト名の横に理由が書かれていました。NVIDIA 元バイナリから作ったオラクルファイルや V100 実機で採取した BAR0 レジスタログ（<code>target/trace/b3-bar0.txt</code>）、580 パッケージから抽出したファームウェアコンテナが必要なテスト群です。そのうち 26件は <code>NV_RS_*</code> 環境変数でファイルパスを受け取る仕組みでした。プロプライエタリドライバー 620.73.04 の <code>ioctl</code> ログとコントロール表を照合する <code>stock_capture_controls</code> は、リポジトリ内のログだけで動作して合格しました。</p>
+  <p>ただし、この結果から分かるのは「Rust コアの純粋なロジックが別アーキテクチャ（Apple Silicon）でもコンパイルされ、自己テストに通る」という点までです。カーネルモジュールがビルドできるか、カーネルにロードできるか、GPU で正常に動くかはこの結果からはまったく分かりません。テスト数もドキュメントごとに食い違っています。README は 961件、<code>docs/PARITY_AND_UNLOCKS.md</code> は 869/869、<code>HANDOFF.md</code> は <code>nv-rs-core</code> 1,075件と書いていますが、私がこのコミットで数えたのは合格 984件、合計 1,108件でした。</p>
+
+  <h3 data-ko="README와 코드가 어긋난 곳">README とコードが食い違っている箇所</h3>
+  <p>最も重要な食い違いは V100 のメモリクロックです。README は「+26.2% Tesla V100 Memory Bandwidth Out of the Box」と書き、パラメータ一覧にも <code>v100_hbm_ndiv=82</code> をデフォルト値として載せています。ところが同じコミットの <code>kernel-open/nvidia/gpu_owner.c</code> を開くと次のようになっています。</p>
+  <pre><code>static unsigned int v100_hbm_ndiv = 0;
+module_param(v100_hbm_ndiv, uint, 0644);
+MODULE_PARM_DESC(v100_hbm_ndiv, "Live GV100/V100 HBM2 PLL NDIV target (runtime-writable via sysfs; default 0=stock 877.5MHz safe across all silicon bins; opt-in 82=1107MHz V100S +26%, …");</code></pre>
+  <p>デフォルト値が変わった経緯は Issue #76 に書かれています。あるユーザーが V100-PCIE-32GB で 1107 MHz と 1053 MHz での推論中に NaN ロジットと GPU ハングを経験したと報告したのです。クロックを自動で下げる機能が入った後も、あるビルドではクライアントのクリーンアップ中にカーネルの general protection fault（<code>LIST_POISON</code>、use-after-free）が発生しました。ホストが応答しなくなり、再起動まで約 11分かかったとされています。次のビルドでは段階的なクロックダウンが機能したものの、その過程で DRAM ECC エラーが 0 からシングルビット 21件、ダブルビット 6件へ増えた後に 999 MHz で止まったそうです。メンテナーは 2026-12-02 のコミット <code>3899321</code> でデフォルト値を定格（<code>0</code>）へ戻しました。その後 master にコミットが5つ追加されましたが、README の該当記述はまだそのままです。この記事の冒頭にあるバナー画像も 1107 MHz を前面に出しています。</p>
+  <p>ほかにも <code>src/nvidia/kernel/README.txt</code> の前半には「PCI バインディングも GPU 初期化も元ドライバーの置換もない」という初期状態がそのまま残っています。後半に「前節は歴史的な制限」と書かれてはいますが、初めて読む人は混乱しかねません。</p>
+
+  <h3 data-ko="설치 스크립트가 하는 일">インストールスクリプトがすること</h3>
+  <p>この部分は実行せず読むだけにしました。<code>./install.sh</code> はまずビルドを行い、成功して初めて次へ進みます。次に <code>sudo</code> で <code>nvidia-persistenced</code> を停止して元の NVIDIA モジュールをアンロードし、<code>/lib/modules/&lt;カーネル&gt;/updates/nvdriver</code> に新しいモジュールを配置します。<code>/etc/modprobe.d/nvdriver.conf</code> には <code>nouveau</code> と <code>nvidia</code> 系列をブロックする <code>blacklist</code> と <code>install nvidia /bin/false</code> を書き込みます。このほかにも <code>/etc/modules-load.d/</code>、<code>/etc/udev/rules.d/70-nvdriver.rules</code>、systemd サービス、<code>/usr/local/sbin</code> のスクリプト、<code>/lib/firmware</code> のファームウェアファイルまでシステムのあちこちに手を入れます。<code>sudo</code> を含む行だけで 35行あります。デフォルトオプションの <code>pci_target=*</code> はそのマシンの NVIDIA GPU をすべて捕捉します。V100 がある場合は最後に別リポジトリ（<code>nbald/volta-forever</code>）のインストールスクリプトを <code>raw.githubusercontent.com</code> から取得して実行します。デフォルトのバージョン 0.1.6 は SHA-256 が固定されており、<code>SKIP_VOLTA_FOREVER=1</code> で無効化もできます。Secure Boot が有効なのに署名鍵がない場合は「GPU なしで起動することになる」として中断します。また <code>dkms.conf</code> が <code>AUTOINSTALL="yes"</code> のため、カーネルを更新すると自動で再ビルドされます。</p>
+  <p>README が最初の検証コマンドとして提示している <code>sh tools/validate_all.sh</code> にも注意点があります。フォーマット・リント・テスト・モジュールビルド・QEMU ゲストテストを経たあと、最後の <code>live</code> 段階で <code>sudo -n python3 tools/run_live_control.py</code> を呼ぶのです。このスクリプトは現在のマシンのカーネルに <code>insmod nvidia_rs.ko pci_target=</code> でモジュールをロードしてからアンロードします。GPU を捕捉しない空ターゲットとはいえ、パスワードなし <code>sudo</code> が設定されたマシンなら「検証」を回しただけでホストカーネルにモジュールが一度ロードされることになります。</p>
+
+  <h3 data-ko="누가 어떻게 만들고 있나">誰がどのように作っているのか</h3>
+  <p>リポジトリの所有者は QuixiAI 組織で、<code>LICENSE</code> の著作権者は「QuixiAI / Eric Hartford」です。GitHub API で見ると master コミットは 246件でした。最初のコミットはリポジトリ作成より前の 2026-11-23 で、既存の履歴を移してきたように見えます。コントリビューターは 24人、リリースは v0.1.0（11-29）と v0.2.0（12-01）の2つです。Issue はオープン 44件・クローズ 42件、PR はマージ済み 58件・オープン 15件でした。<code>SECURITY.md</code>、<code>CONTRIBUTING.md</code>、<code>CODEOWNERS</code> はありませんでした。README 最上部には共同メンテナーを募集する文言と連絡先が載っています。</p>
+  <p>リポジトリのルートには <code>AGENTS.md</code>、<code>CLAUDE.md</code>、115KB の <code>HANDOFF.md</code> があります。<code>AGENTS.md</code> は「このフォルダで作業するすべてのエージェントとサブエージェント」へのルールから始まります。作業手順も7段階に定められており、元のドライバーの該当関数をまずリバースエンジニアリング（REA）し、Unicorn オラクルでオフライン検証したあと、実機カードでプロプライエタリドライバーの動作を記録して nvdriver で再生・比較せよ、という流れです。リバースエンジニアリングには「REA MCP tools」を使うよう書かれています。そこに記載されたツール名 19個（<code>procedure_pseudo_code</code>、<code>inspect_kernel_module</code>、<code>trace_native_values</code> など）は、Fieldbook が以前取り上げた <a href="2026-12-01-rea.html">REA（rea-agents）</a> の MCP ツール一覧にすべて含まれていました。同じツールに見えますが確認できたのは名前が一致するところまでです。コーディングエージェントに大きく依存して開発しているプロジェクトに見えます（推定）。</p>
+  <p><code>AGENTS.md</code> には「マシン安全ルール」もあります。V100 を8枚積んだ開発サーバーはデータセンターにあり、電源を入れ直す必要があるハングが起きると人が現地へ行くまで約 4時間かかるそうです。2026-11-18 と 19日に実際にそうした事故が2回あったとのこと。記録によると GPU 1枚を PCI バスリセットした後、元の NVIDIA ドライバーがクリーンアップ経路でクラッシュしてロックを握ったまま残りました。それ以降すべての <code>/dev/nvidia*</code> のオープンが永遠に止まり、<code>sudo reboot</code> も終わらないため電源を落とすしかなかったそうです。そのためこのプロジェクトでは、実機テストを使い捨ての VFIO 仮想マシンで行うルールを定めています。</p>
+
+  <h2 data-ko="읽어 보니">読んでみて</h2>
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li>検証が何重にも組まれています。NVIDIA 元バイナリをエミュレータで動かすオラクルから始まり、記録した <code>ioctl</code> ログの再生、QEMU ゲスト、使い捨て VFIO 仮想マシンを経て実機サーバーへと上がります。観察した事実と静的解析から推論した内容は根拠の種類を分けて書くようルールに明記してもいます。</li>
+    <li>Rust コアが <code>forbid(unsafe_code)</code> を掛けた純粋ロジックなので、Mac でもテストが 22秒で回りました。外部クレートが1つもないため Rust 側の依存関係サプライチェーンも小さいです。</li>
+    <li>安全装置が随所にあります。<code>make modules_install</code> はステージングフォルダを指定しないと拒否します。Makefile のコメントにも「このプロジェクトは動作中のドライバーを絶対に書き換えない」と書かれています。インストールスクリプトはビルドに失敗すると既存ドライバーに触れず、リモートスクリプトはハッシュを検証します。</li>
+    <li>Issue #76 のようにユーザーが詳細な現場報告を上げると、1日以内にデフォルト値を変更しました。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">惜しかった点</h3>
+  <ul>
+    <li>README がコードより先行していたり遅れていたりします。メモリクロックのデフォルト値も、テスト数も、表同士の数値も噛み合っていません。文章のトーンも「Smoking Gun」「(&gt;1 TB/s!)」のように宣伝色が強いので、主張と事実を選り分けて読む必要があります。</li>
+    <li>実機検証が 8× V100 サーバー1台に集中しており、大半の世代はオフライン検証のみです。</li>
+    <li>NVIDIA から完全に独立したドライバーではありません。ユーザー空間ライブラリも、GSP ファームウェアも、pre-GSP ファームウェアを抽出するための元バイナリも NVIDIA 580 パッケージから持ってくる必要があります。</li>
+    <li>リポジトリが大きいです。浅いクローンだけで 521MB あり、そのうち <code>reports/</code> がファイル 5,271個で 421MB を占めています。</li>
+  </ul>
+
+  <h2 data-ko="위험은 어떻게 봐야 할까">リスクをどう見るべきか</h2>
+  <p>長所と同じくらいリスクも明確です。1つずつ分けて見ていきます。</p>
+
+  <h3 data-ko="며칠 된 코드가 커널 권한으로 돌아요">数日前に書かれたコードがカーネル権限で動きます</h3>
+  <p>リポジトリは 2026-11-27 に作られたばかりでまだ1週間も経っていません。最初のコミットから数えても9日です。その間に Rust だけで 33万行が積み上がり、デフォルト値は1日に何度も変わります。そんなコードがカーネル内で全メモリと PCI デバイスへアクセスできる権限で動くのです。ユーザー空間プログラムのバグはプロセス1つを落とすだけですが、カーネルモジュールのバグはマシン全体を止めたり他プロセスのメモリを壊したりしかねません。Issue #76 のカーネル general protection fault と応答不能ホスト、プロジェクト自身が記録した電源再投入事故がその例です。しかも <code>install.sh</code> は元の NVIDIA ドライバーが再ロードされないようブロックするので、問題が起きたときの戻し方も事前に押さえておく必要があります。</p>
+
+  <h3 data-ko="라이선스·제품 등급 제한을 푸는 일">ライセンス・製品グレード制限の解除について</h3>
+  <p>nvdriver が解除する制限には、性能面の機能だけでなく vGPU ライセンスチェックやタイマー、クラウド事業者別許可リスト、ブランド別 NVENC 制限など、NVIDIA が製品とライセンスを区分するために使っている仕組みも含まれています。この点についてリポジトリ側が述べているのは次の程度です。README はこれらを「人為的なソフトウェアロック」と呼び、「自分が買ったハードウェアの制御権を取り戻す」と書いています。ドキュメントの記事では nvdriver によって「これらの制限を回避できる」としています。<code>NOTICE.txt</code> によれば、この再構成には NVIDIA 580.178.04 パッケージ由来のデータと同バージョンのオープンカーネルソースのインターフェース定義が含まれていますが、NVIDIA のプロプライエタリ RM オブジェクト・<code>libcuda</code>・プロプライエタリファームウェアは含まれていません。リポジトリのライセンスは MIT です。カーネル C モジュールの多くは <code>Dual MIT/GPL</code> を宣言していますが、モードセットブリッジは <code>MIT</code> です。一方で README は自らを「クリーンルーム」と呼びつつ、同じリポジトリのドキュメントは NVIDIA のクローズドバイナリを逆アセンブルして挙動を移植したと説明しています。</p>
+  <p>README と <code>docs/</code>、<code>AGENTS.md</code>、<code>CLAUDE.md</code> を <code>grep</code> で探しましたが、EULA、利用規約、ライセンス契約、法的レビュー、保証に触れた記述は 0件でした。しかし nvdriver を使うには NVIDIA のユーザー空間ライブラリとファームウェアを併用する必要があり、それらは NVIDIA のライセンスに従います。この組み合わせが NVIDIA ライセンスやクラウド事業者の規約に適合するか、「クリーンルーム」という言葉が何を意味するかは法的判断になるため、この記事では結論を出しません。業務用マシンやクラウドインスタンスに載せるつもりなら、まず NVIDIA ライセンスの原文とクラウド事業者の規約を確認し、法務担当にも先に相談してください。</p>
+
+  <h3 data-ko="메모리 오버클럭과 하드웨어">メモリオーバークロックとハードウェア</h3>
+  <p>V100 の HBM2 を 877.5 MHz から 1107 MHz へ引き上げるのは、このカードの工場出荷仕様を超えるオーバークロックです。README は兄弟モデル V100S の仕様だと説明しています。Issue #76 に見るようにカードごとに耐えられる限界は異なり、失敗が常に分かりやすく現れるとも限りません。NaN ロジットのように結果が静かに狂うこともあり、ECC エラーが積み上がることもありました。ドキュメントには GPC クロック 1425 MHz で 8枚中 2枚が SM エラーを起こしたためデフォルト値を 1290 MHz へ下げたという記録もあります。電圧を直接指定する <code>v100_p0_volt_uv</code> は実験的機能と明記されています。リポジトリ内でハードウェア損傷や保証に言及しているのは MIT ライセンスの「現状のまま、無保証」という文言だけでした。一般に仕様を超えるクロックや電圧は寿命を縮めたりメーカー・販売店の保証対象外になったりする可能性があるため、中古カードであっても保証条件を先に確認してください。これは一般論であり、このリポジトリの主張ではありません。</p>
+
+  <h3 data-ko="공급망에서 누구를 믿게 되나">サプライチェーンで誰を信頼することになるか</h3>
+  <p>カーネルモジュールをインストールすれば、そのリポジトリの次のコミットまで信頼して任せることになります。現在は1つの組織アカウントがプロジェクトを率いています。1週間足らずの間に 24人がコントリビュートし、README 最上部では共同メンテナーを募集しています。セキュリティ報告窓口を記したドキュメントはまだありません。DKMS の自動再ビルドや、<code>install.sh</code> が取得して実行する別リポジトリのスクリプトも信頼範囲に入ります。試すなら master ではなくタグや特定コミットに固定し、更新前に差分を読んだうえで自前でビルドし、自分の鍵で署名するほうが安全です。</p>
+
+  <h3 data-ko="안전하게 평가하려면">安全に評価するには</h3>
+  <p>プロジェクト自身が採っている方法をそのまま踏襲するのが最も現実的です。<code>tools/vm/run_vfio_guest.py</code> は IOMMU で分離した GPU 1枚を軽量な QEMU/KVM 仮想マシンへ渡し、その中だけで <code>nvidia_rs.ko</code> をロードします。ドキュメントによればモジュールがクラッシュしたりハングしたりしても仮想マシンだけが約 3秒で終了し、ホストカーネルは影響を受けないとのことです。これを行うには GPU が独立した IOMMU グループに割り当てられるマザーボードと、パススルーに回せる GPU 1枚が必要です。それが難しければデータのない予備マシンで行います。<code>AGENTS.md</code> は nvdriver や <code>vfio-pci</code> が触った GPU をプロプライエタリドライバーへ戻さないよう警告しているため、実験したカードは再起動で元に戻す前提で始めてください。</p>
+  <div class="callout"><strong>試す前に決めておくこと</strong>インストールはまず <code>make modules_install INSTALL_MOD_PATH=&lt;ステージングフォルダ&gt;</code> で成果物だけを集めて確認します。<code>install.sh</code> を使う場合は <code>CONFIGURE_MODPROBE=0</code>、<code>CONFIGURE_UDEV=0</code>、<code>BIND_DEV_NODES=0</code>、<code>SKIP_VOLTA_FOREVER=1</code>、<code>MODPROBE_ARGS="pci_target=&lt;試験する BDF&gt; runtime_engines=1"</code> のように指定して変更範囲を絞ります。<code>v100_hbm_ndiv</code> は <code>0</code>（定格）のままにします。複数人で使うマシンなら <code>unpriv_profiling=0</code> で一般ユーザーのパフォーマンスカウンターへのアクセスも閉じます。共有サーバーで他ユーザーの GPU 作業を覗き見る余地を減らすための私なりの判断です。<code>tools/validate_all.sh</code> の最終段階はホストカーネルへモジュールをロードするので、検証も仮想マシンの中で実行します。結果はプロジェクトのパリティスクリプトのようにプロプライエタリドライバーと出力ハッシュを比較し、速くなったかより同じ答えが出るかを先に確認します。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+  <p>以下はすべて実際には試していないアイデアです。</p>
+
+  <h3 data-ko="남는 V100으로 로컬 LLM을 돌리는 사람 (아이디어)">余っている V100 でローカル LLM を動かす人（アイデア）</h3>
+  <p>中古の Tesla V100 を持っている人に最もよく合います。プロジェクトが実機で最も多く検証したカードであるうえ、README によれば V100 には CUDA 13 互換のための <code>volta-forever</code> も一緒にインストールしてくれるそうです。予備マシンや VFIO 仮想マシンでまず定格クロックで動かして出力が一致するか確認し、メモリクロックはそのあとでカードごとに1段階ずつ上げてみる順番が妥当に見えます。</p>
+
+  <h3 data-ko="RTX 카드 여러 장의 P2P를 시험해 보고 싶은 사람 (아이디어)">複数の RTX カードの P2P を試してみたい人（アイデア）</h3>
+  <p>自宅で複数の RTX カードを使ってテンソル並列推論をしたい人なら P2P 解除はうれしいはずです。ただ README が GSP 経路を確認済みとしているカードは RTX 3090、3050 Ti Laptop、4060 程度で、残りはオフライン検証です。こちらは「動くかもしれないか仮想マシンで確かめてみる実験」として扱う必要があります。</p>
+
+  <h3 data-ko="GPU 드라이버와 no_std Rust 공부 자료 (아이디어)">GPU ドライバーと no_std Rust の学習教材（アイデア）</h3>
+  <p>動かさなくても読み物として価値があります。<code>analysis/</code> と <code>reports/</code> には NVIDIA ドライバーの内部構造を整理した記録が豊富にあります。<code>src/nvidia/Makefile</code> はカーネルの Rust サポートなしで <code>#![no_std]</code> Rust をカーネルモジュールにリンクする具体的な実例です。ただし記録の多くが NVIDIA のクローズドバイナリをリバースエンジニアリングした結果である点は承知して読む必要があります。</p>
+
+  <h3 data-ko="as-is와 to-be를 맞대는 검증 방식 (아이디어)">as-is と to-be を突き合わせる検証方式（アイデア）</h3>
+  <p>FE 側で最も持ち帰れそうなのは検証方式です。レガシー画面を新しいスタックへ移行しながら as-is と to-be を比較する作業と構造が同じだからです。<code>docs/REPLAY_TESTING.md</code> を見ると、元のドライバーの動作を記録してゴールデンログを作り、新実装で同じ処理を再実行して段階ごとに突き合わせる仕組みになっています。既知の差分は <code>known-gaps.tsv</code> に書き留めておき、新しい差分が出れば失敗し、修正した差分はリストから抜けるようにして「差分リストが減る一方」になるよう縛っています。画面のモダナイゼーションでも、as-is のネットワークリクエストとレスポンスを記録して to-be と突き合わせ、許容差分リストが増えないよう防ぐゲートとして応用できます。</p>
+
+  <h3 data-ko="고르지 않을 자리">選ばないほうがよい場面</h3>
+  <p>業務用PCや内部GPUサーバー、複数人で使うマシン、クラウド GPU インスタンス、本番サービスを提供する推論サーバーでは今は使わないのが妥当です。できて数日のカーネルコードであるうえ、ライセンス上の問題を自力で判断しにくく、静かに誤った結果を出し得るオーバークロック機能まで一緒に入っているからです。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p>nvdriver は「カーネルドライバーだけを差し替え、残りの NVIDIA スタックはそのまま使う」という難しい目標を驚くほどのスピードで押し進めたプロジェクトです。検証設計は本格的で、Rust コアテストも Mac 上でスムーズに動きました。ただし README の大きな数字の多くはドライバー本体よりメモリオーバークロックによるものです。そのオーバークロックは実ユーザーのカードで NaN やハングを引き起こし、実機検証もまだ V100 の1サーバーに偏っています。ローカル LLM 開発者なら、今は README より先に <code>docs/PARITY_AND_UNLOCKS.md</code> の3列の表と Issue #76 を読むことを勧めます。自分で試すなら仮想マシンで定格クロックのまま動かし、プロプライエタリドライバーと同じ答えが出るかから確かめてください。</p>
+  <pre><code># 커널·GPU 없이 할 수 있는 것 (이번에 해 봄: 984개 통과)
+git clone --depth 1 https://github.com/QuixiAI/nvdriver.git && cd nvdriver
+cargo test --workspace            # rust-toolchain.toml이 Rust 1.100.0을 요구해요
+
+# 실물 시험은 README 기준 이렇게 (실행 안 함, IOMMU로 격리한 GPU와 sudo 필요)
+make modules
+sudo python3 tools/vm/run_vfio_guest.py --bdf &lt;GPU의 PCI 주소&gt; --driver rust</code></pre>
+
+  <details>
+    <summary>付録: 調査環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS、Apple M5 Pro 48GB。NVIDIA GPU・Linux カーネルなし。Rust 1.100.0（aarch64-apple-darwin、作業フォルダへ取得）、<code>git</code>、<code>gh</code>、<code>curl</code>、<code>python3</code>、図キャプチャ用の uv + Playwright 1.63.0（headless Chromium、自作 HTML のみ）</td></tr>
+      <tr><th>実行したもの</th><td>ホストテスト <code>cargo test --workspace</code> を1回（合格 984、失敗 0、スキップ 124、コンパイル 14.40秒、全体 21.8秒）。初回は rustup プロキシ実行ファイルが <code>PATH</code> から <code>rustc</code> を見つけられず 0.6秒で失敗（<code>error: could not execute process `rustc -vV` (never executed)</code>）、ツールチェーンの <code>bin</code> を <code>PATH</code> に入れて再実行。ツールチェーン取得 16.3秒</td></tr>
+      <tr><th>実行しなかったこと</th><td>カーネルモジュールのビルド・ロード、<code>install.sh</code>、<code>tools/validate_all.sh</code>、Unicorn オラクル（<code>tools/mock_gv100_diff.py</code>: NVIDIA <code>nv-kernel.o_binary</code>、V100 BAR0 ログ、<code>/usr/src/nvidia-srv-580.178.04</code> が必要）、<code>tools/oracle_gsp_620.py</code>（NVIDIA open-gpu-kernel-modules 620.70.06 のチェックアウトが必要）、<code>cargo fmt</code>・<code>clippy</code>（最小ツールチェーンのためなし）、全ベンチマーク</td></tr>
+      <tr><th>ライセンス · スター</th><td>MIT（カーネル C モジュールの大半は <code>Dual MIT/GPL</code> 宣言） · ★ 4,412、フォーク 562、作成 2026-11-27、コミット 246、コントリビューター 24（2026-12-02、GitHub API）</td></tr>
+      <tr><th>バージョン</th><td>master f817744（2026-12-02 03:20 UTC）、リリース v0.2.0（2026-12-01）以降。<code>version.mk</code> 0.1.0、<code>dkms.conf</code> 0.2.0、基準 NVIDIA ドライバー 580.178.04</td></tr>
+      <tr><th>クローン先</th><td><code>~/Desktop/Dev/OSS/repos/nvdriver</code>（521MB、depth 1、クローン 8.3秒。<code>.git</code> 67MB、<code>reports/</code> 421MB）</td></tr>
+      <tr><th>作業フォルダ</th><td><code>~/Desktop/Dev/OSS/work/nvdriver</code>: <code>logs/</code>（00 GitHub メタデータ、01 リポジトリ構造、02 GitHub 活動・Issue、03 README 対コード、04 インストール・安全確認、05 ツールチェーン導入、06 テスト出力（06a は初回試行）、07 テスト要約、08 ドキュメント抜粋、09 コードマップ・REA ツール名照合）、<code>diagrams/</code>、<code>shots/</code>、<code>image-sources.txt</code>。テスト用に <code>rustup-home/</code> 451MB、<code>target/</code> 804MB、<code>cargo-home/</code> 56KB が生成されました（削除可）</td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td>uv・Playwright キャッシュのみ。<code>~/.rustup</code>、<code>~/.cargo</code> は使っていません（環境変数で作業フォルダへ変更）。<code>sudo</code>、カーネルモジュール、システム設定には触れず、サーバーやブラウザウィンドウも起動していません</td></tr>
+      <tr><th>画像の出典</th><td><code>00-readme-banner.png</code>: <a href="https://github.com/QuixiAI/nvdriver">QuixiAI/nvdriver</a> README 3行目の公式画像（<code>github.com/user-attachments/assets/a8c2c70c-…</code>）、別途画像ライセンス表記なし、リポジトリは MIT、2172px から 1400px に縮小。ライト版なし。<code>10-</code>、<code>11-</code>: 自作図（<code>work/nvdriver/diagrams/*.html</code> を <code>tools/capture.py html</code> でキャプチャ）。<code>docs/</code> には画像なし。一覧は <code>work/nvdriver/image-sources.txt</code></td></tr>
+    </table></div>
+    <pre><code>R=~/Desktop/Dev/OSS/repos/nvdriver; W=~/Desktop/Dev/OSS/work/nvdriver
+git clone --depth 1 https://github.com/QuixiAI/nvdriver.git $R
+gh api repos/QuixiAI/nvdriver                                   # logs/00-gh-meta.txt
+find/wc/grep로 파일·줄·테스트·unsafe 세기                          # logs/01-repo-structure.txt
+gh api …/commits, /contributors, /releases, search/issues, /issues/76   # logs/02-gh-activity.txt, 03-readme-vs-code.txt
+grep으로 install.sh, validate_all.sh, AGENTS.md, NOTICE.txt 읽기      # logs/04-install-and-safety-review.txt
+grep으로 AGENTS.md의 REA 도구 이름과 work/rea의 mcp-catalog.json 대조  # logs/09-code-map.txt
+rustup toolchain install 1.100.0 --profile minimal (RUSTUP_HOME=$W/rustup-home)   # logs/05-toolchain-install.txt
+cargo test --workspace --manifest-path $R/Cargo.toml (env -i, CARGO_HOME·CARGO_TARGET_DIR=$W/…)   # logs/06-cargo-test.txt, 07-test-summary.txt
+curl -sSL -o $W/dl/readme-banner.bin https://github.com/user-attachments/assets/a8c2c70c-…; sips -Z 1400
+uv run --quiet --with playwright==1.63.0 python -I tools/capture.py html $W/diagrams/layers.html $W/shots/10-diagram-layers.png --width 1180 --selector .wrap
+uv run --quiet --with playwright==1.63.0 python -I tools/capture.py html $W/diagrams/inside.html $W/shots/11-diagram-inside.png --width 1180 --selector .wrap</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article></main>
+
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

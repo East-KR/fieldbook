@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-02-nvdriver">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-02-nvdriver">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-02-nvdriver">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-02-nvdriver">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-02-nvdriver">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-02-nvdriver">
+<meta name="description" content="nvdriver is a #![no_std] Rust kernel module, nvidia_rs.ko , that replaces NVIDIA&#x27;s proprietary Linux kernel driver. CUDA, PyTorch and llama.cpp work untouched, and it reportedly removes the software limits NVIDIA built into the driver.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="nvdriver: Reading a Rust NVIDIA Driver">
+<meta property="og:description" content="nvdriver is a #![no_std] Rust kernel module, nvidia_rs.ko , that replaces NVIDIA&#x27;s proprietary Linux kernel driver. CUDA, PyTorch and llama.cpp work untouched, and it reportedly removes the software limits NVIDIA built into the driver.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-02-nvdriver">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-02-nvdriver/t1-c997af7e9e64c60f.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-02-nvdriver#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-02-nvdriver","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-02-nvdriver","headline":"nvdriver: Reading a Rust NVIDIA Driver","description":"nvdriver is a #![no_std] Rust kernel module, nvidia_rs.ko , that replaces NVIDIA's proprietary Linux kernel driver. CUDA, PyTorch and llama.cpp work untouched, and it reportedly removes the software limits NVIDIA built into the driver.","inLanguage":"en","datePublished":"2026-12-02","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-02-nvdriver/t1-c997af7e9e64c60f.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, GPU, Linux kernel, Rust, Local LLM, Reverse engineering, Docs cleanup","about":{"@type":"SoftwareSourceCode","name":"nvdriver","codeRepository":"https://github.com/QuixiAI/nvdriver"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-02-nvdriver#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"nvdriver: Reading a Rust NVIDIA Driver","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-02-nvdriver"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>nvdriver: Reading a Rust NVIDIA Driver</title>
+<!--fb-font--><link rel="preload" as="font" type="font/woff2" crossorigin href="/site/assets/fonts/pretendard-1.3.9/Pretendard-SemiBold.subset.91.woff2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="/site/assets/pretendard.7cb7ca30ee.css"><!--/fb-font-->
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-02-nvdriver.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-02-nvdriver.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-02-nvdriver.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-02-nvdriver.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">GPU</span><span class="tag">Linux kernel</span><span class="tag">Rust</span><span class="tag">Local LLM</span><span class="tag">Reverse engineering</span><span class="tag">Docs cleanup</span></div>
+  <h1>nvdriver: Reading a Rust NVIDIA Driver</h1>
+  <p class="sub">nvdriver is a <code>#![no_std]</code> Rust kernel module, <code>nvidia_rs.ko</code>, that replaces NVIDIA's proprietary Linux kernel driver. CUDA, PyTorch and llama.cpp work untouched, and it reportedly removes the software limits NVIDIA built into the driver.</p>
+  <div class="byline">
+    <a href="https://github.com/QuixiAI/nvdriver">github.com/QuixiAI/nvdriver</a>
+    <span>31 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-02-nvdriver"></span>
+    <span>master · f817744 (2026-12-02, post-v0.2.0)</span>
+    <a class="llm" href="/wiki/sources/2026-12-02-nvdriver.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/nvdriver.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>9 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>31 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">nvdriver is a Rust kernel module (<code>nvidia_rs.ko</code>) designed to drop in place of NVIDIA's proprietary Linux kernel driver. Since this Mac cannot run the driver, I ran only the Rust core host tests directly and compiled the rest from the README, docs, and code.</p>
+<div class="fs-verdict v-watch"><span class="fs-badge">Worth watching</span><p>This is kernel code less than a week old, and most of the big README numbers come from memory overclocking. It only makes sense if you have a spare V100 or RTX card to experiment with inside a VFIO VM or a disposable machine.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">What changes</p>
+<ol class="fs-flow"><li><b>Apps stay untouched</b><span>llama.cpp, PyTorch, <code>nvidia-smi</code>, and <code>libcuda.so</code> are not modified.</span></li><li><b>Same device files</b><span>Libraries keep sending <code>ioctl</code> calls to device files like <code>/dev/nvidia0</code>.</span></li><li><b><code>nvidia_rs.ko</code> replaces <code>nvidia.ko</code></b><span>Inside a thin C shim, the Rust core runs with full kernel privileges.</span></li><li><b>Two paths by generation</b><span>Turing–Rubin boot GSP-RM firmware; Maxwell–Volta are initialized directly by Rust.</span></li><li><b>Bridges keep stock companion modules</b><span>Stock <code>nvidia-uvm.ko</code>, <code>nvidia-modeset.ko</code>, and <code>nvidia-drm.ko</code> reportedly load unmodified.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Lines drawn by the driver</p>
+<p>For anyone running local LLMs, the NVIDIA driver is invisible plumbing—until you build a home server out of used V100 or multiple RTX cards and hit artificial walls: P2P transfers blocked between cards, or BAR1 (the CPU's window into GPU memory) capped at a tiny 256 MiB.</p>
+<p>nvdriver takes aim at those walls. The top of its README sports viral-ready numbers like "26% faster V100 just by swapping the driver," and stars piled up fast. So I read through it carefully to separate project claims, verified facts, and real risks.</p>
+<div class="fs-nums"><div class="fs-num"><strong>4,412<em></em></strong><p>Stars as of 12/2 (562 forks)</p></div><div class="fs-num"><strong>11/27<em></em></strong><p>Repo creation date—less than a week before this post</p></div><div class="fs-num"><strong>332,010<em> lines</em></strong><p>588 Rust files, counted directly in the clone</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">Only one box on the kernel side changes</p>
+<p>On Linux, llama.cpp and PyTorch run upstairs in userspace, where a crash only kills that one process. A driver loads downstairs inside the kernel as a <code>.ko</code> module with full kernel privileges—like the difference between page JavaScript and the browser engine itself.</p>
+<p>When a CUDA app calls <code>libcuda.so</code>, that library sends <code>ioctl</code> calls to device files for <code>nvidia.ko</code> to handle. nvdriver swaps only that <code>nvidia.ko</code> slot, so from the app's view both device files and <code>ioctl</code> look identical.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2240/1480"><figcaption>The top three boxes stay untouched; only the kernel-privilege boxes below the red dashed line change (custom diagram).</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">C shim, Rust core, and two paths</p>
+<p>The architecture has three layers: an outer thin shim of 26 C files facing the Linux kernel, <code>nv_rs_kernel</code> handling actual GPU bring-up, and the largest piece—<code>nv_rs_core</code> at 266,168 lines—whose first lines are <code>#![no_std]</code> and <code>#![forbid(unsafe_code)]</code>, pure OS-independent logic testable outside the kernel.</p>
+<p>Paths fork by GPU generation: Turing onward boots on-GPU GSP-RM firmware and talks over RPC, whereas Maxwell–Volta are initialized directly by Rust. Per project docs, NVIDIA's open kernel modules drop those older generations—which is why nvdriver poured the most effort into the Volta-era V100.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2240/1510"><figcaption>Inside <code>nvidia_rs.ko</code>. File and line counts were measured directly in the clone; verification badges reflect project labels (custom diagram).</figcaption></figure></div>
+<p>So even with nvdriver, you still need plenty from NVIDIA: userspace libraries, GSP firmware, and the stock binary from which pre-GSP firmware is extracted all come from NVIDIA's package.</p>
+<p class="fs-h" role="heading" aria-level="2">Where did that 26% come from?</p>
+<p>The README benchmark table reportedly compares proprietary driver 580.178.04 against nvdriver by passing the same single V100 into two identical VFIO VMs. All numbers are project self-measurements; I did not reproduce them.</p>
+<p>The big gains are memory-bandwidth-bound workloads—driven less by the driver itself than by overclocking HBM2 memory from 877.5 MHz to 1107 MHz. That becomes obvious in the three-column table in <code>docs/PARITY_AND_UNLOCKS.md</code> when you look at the stock-clock column.</p>
+<div class="fs-nums"><div class="fs-num"><strong>821.85 → 1,041.72<em>GB/s</em></strong><p>V100 STREAM Triad including memory overclock (README self-measurement)</p></div><div class="fs-num"><strong>821.85 vs. 831.78<em> GB/s</em></strong><p>Same metric, proprietary driver vs. stock-clock nvdriver (docs self-measurement)</p></div><div class="fs-num"><strong>516.84 vs. 461.38<em> tok/s</em></strong><p>tg128 token generation, proprietary driver vs. stock-clock nvdriver (docs self-measurement)</p></div><div class="fs-num"><strong>96.5<em>%</em></strong><p>tg128 in the overclocked column vs. proprietary driver (docs self-measurement)</p></div></div>
+<p>What you feel in interactive chat is token generation rather than prompt processing—and even overclocked, that metric trailed the proprietary driver, so do not read this table as "swap driver, get faster."</p>
+<p>Correctness testing is more thorough: running identical workloads on both drivers and comparing output hashes, reporting 77 matching keys in the CUDA parity suite. Still, the "hardware-verified" label applies only to Volta.</p>
+<p class="fs-h" role="heading" aria-level="2">The only thing I ran directly was host tests</p>
+<p>Because this Mac has neither an NVIDIA GPU nor a Linux kernel, I ran no driver builds, loads, or benchmarks. All I could run was the Rust core host test suite (no kernel headers or GPU needed), fetching the repo's pinned Rust 1.100.0 into a working folder under a clean environment.</p>
+<div class="fs-nums"><div class="fs-num"><strong>984<em></em></strong><p>Passed, 0 failed (direct, 1 run)</p></div><div class="fs-num"><strong>124<em></em></strong><p>Ignored—require NVIDIA proprietary binaries or hardware V100 traces</p></div><div class="fs-num"><strong>21.8<em>s</em></strong><p>Total time, including 14.40s compile</p></div></div>
+<pre><code>cargo test --workspace</code></pre>
+<p>Fast for ~330,000 lines—yet all this proves is that the Rust core's pure logic compiles and passes its own tests on Apple Silicon. It says nothing about whether the kernel module builds or works on a real GPU.</p>
+<p>Test counts also varied across docs: the README says 961 and <code>docs/PARITY_AND_UNLOCKS.md</code> says 869/869, while my run on this commit counted 984 passed out of 1,108 total.</p>
+<p class="fs-h" role="heading" aria-level="2">README says 1107 MHz; code says stock</p>
+<p>The most important mismatch is V100 memory clock: the README claims 1107 MHz is default and lists <code>v100_hbm_ndiv=82</code> as default, yet opening the code at the exact same commit shows default 0 (stock).</p>
+<p>Issue #76 explains why: a user running inference on a V100-PCIE-32GB at 1107 MHz hit NaN logits and GPU hangs, and one build triggered a kernel fault that left the host unresponsive for ~11 minutes until reboot. The maintainer reverted the default to stock in a 2026-12-02 commit, while the README text remained unchanged.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1400/466"><figcaption>Banner at the top of the README. "1107 MHz HBM2" in the graphic is promotional copy; the current code defaults to stock clocks.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">How I weighed the risks</p>
+<p>Running week-old code with kernel privileges is the biggest risk: a userspace bug kills one process, whereas a kernel module bug can lock up the whole machine. And since <code>install.sh</code> (which I only read) blacklists the stock NVIDIA driver, know your rollback path first.</p>
+<p>It also removes mechanisms NVIDIA uses for product segmentation—such as vGPU license checks and brand-based NVENC limits. I found no mention of EULA or terms of use anywhere in the repo docs, and this post offers no legal opinion.</p>
+<p>If you still want to try it, copying the project's own safety setup is the realistic path:</p>
+<ol class="fs-flow"><li><b>Inside a VFIO VM</b><span>Pass through one IOMMU-isolated GPU; per docs, a module crash only kills the VM.</span></li><li><b>Pin a tag or commit</b><span>Avoid tracking master; read diffs before upgrading.</span></li><li><b>Start at stock clocks</b><span>Keep <code>v100_hbm_ndiv</code> at 0 to start.</span></li><li><b>Verify parity first</b><span>Check that output hashes match the proprietary driver before chasing speed.</span></li></ol>
+<p>What FE teams can actually borrow is the verification pattern (idea): recording baseline behavior, replaying it against the new implementation, and ratcheting a known-gaps list so it can only shrink matches as-is vs. to-be verification.</p>
+<p class="fs-h" role="heading" aria-level="2">In use</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">Pros</b><ul><li>Layered correctness checks comparing output hashes against the proprietary driver</li><li>Rust core uses <code>forbid(unsafe_code)</code> with zero external crates</li><li><code>make modules_install</code> refuses to run without a staging directory</li><li>Reverted default to stock within a day of issue #76</li></ul></div><div class="no"><b class="fs-name">Cons</b><ul><li>README and code disagree (default clock, test counts)</li><li>Most big speedups come from memory overclocking</li><li>Hardware verification is concentrated on a single 8× V100 server</li><li>Still depends on libraries and firmware from the NVIDIA 580 package</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Who it fits (all ideas)</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">Good for</b><ul><li>Running local LLMs on a spare V100 with a VFIO VM setup</li><li>Experimenting with multi-RTX P2P inside a VM</li><li>Studying <code>#![no_std]</code> Rust kernel modules and record/replay testing</li></ul></div><div class="meh"><b class="fs-name">Not so good for</b><ul><li>Work PCs, internal GPU servers, or shared multi-user machines</li><li>Cloud GPU instances or production inference servers</li><li>When you cannot evaluate the licensing implications yourself</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st idea">Ideas</span><b>Running local LLMs on a spare V100</b><p>Best-tested card on real hardware, and installs <code>volta-forever</code> alongside. Verify output parity at stock clocks first (not tried).</p></li><li><span class="st idea">Ideas</span><b>Testing P2P across multiple RTX cards</b><p>Unlocking P2P helps tensor-parallel inference, though GSP verification only covers a few cards like RTX 3090—treat as a VM experiment.</p></li><li><span class="st idea">Ideas</span><b>Studying GPU drivers and no_std Rust</b><p><code>analysis/</code> and <code>reports/</code> hold rich notes on driver internals—just keep in mind much of it comes from reverse-engineering closed binaries.</p></li><li><span class="st idea">Ideas</span><b>Borrowing its before/after parity testing</b><p>Replaying recorded traces against the new build and ratcheting <code>known-gaps.tsv</code> down maps neatly to comparing UI requests and responses.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv high">High</span><span><code>install.sh</code> uses <code>sudo</code> to block the stock NVIDIA modules and writes to <code>/etc</code>, <code>/lib/firmware</code>, systemd, and udev. Start by inspecting <code>make modules_install INSTALL_MOD_PATH=&lt;staging folder&gt;</code>.</span></li><li><span class="lv high">High</span><span>V100 memory overclocking has reports of NaN logits, GPU hangs, and ECC errors—keep <code>v100_hbm_ndiv=0</code> (stock).</span></li><li><span class="lv mid">Medium</span><span>Even the README's first check command <code>tools/validate_all.sh</code> runs <code>sudo -n</code> at the end to load the module into the host kernel—run inside a VM.</span></li><li><span class="lv mid">Medium</span><span>The repo does not address whether bypassing vGPU license checks or NVENC limits complies with terms of use.</span></li><li><span class="lv low">Low</span><span>On shared machines, set <code>unpriv_profiling=0</code> to block non-root access to performance counters.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>On a Mac, host tests are as far as you can go; run real hardware tests in a disposable VFIO VM or empty spare machine.</p>
+<div class="fs-start"><pre><code># 커널·GPU 없이 할 수 있는 것 (이번에 해 봄: 984개 통과)
+git clone --depth 1 https://github.com/QuixiAI/nvdriver.git &amp;&amp; cd nvdriver
+cargo test --workspace            # rust-toolchain.toml이 Rust 1.100.0을 요구해요
+
+# 실물 시험은 README 기준 이렇게 (실행 안 함, IOMMU로 격리한 GPU와 sudo 필요)
+make modules
+sudo python3 tools/vm/run_vfio_guest.py --bdf &lt;GPU의 PCI 주소&gt; --driver rust</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>nvdriver rewrites the Linux kernel driver for NVIDIA GPUs in Rust, aiming to swap only the kernel module while keeping <code>libcuda.so</code>, <code>nvidia-smi</code>, PyTorch, and llama.cpp unchanged—while unlocking PCIe P2P, Resizable BAR, NVENC session caps, vGPU license checks, and Tesla V100 memory clocks.</li>
+      <li>Without an NVIDIA GPU or Linux kernel on this Mac, I could not run the driver—only the kernel-free Rust core host tests (984 passed, 124 ignored). The 8× V100 benchmarks and 77/77 parity suite are all project self-measurements concentrated on V100. Although the README claims 1107 MHz default on V100, issue #76 (NaN, hangs, kernel fault) already led the code to revert to stock 877.5 MHz.</li>
+      <li>As kernel code less than a week old, it fits only developers experimenting with spare V100 or RTX cards in a VFIO VM or spare machine—far too early for work PCs, shared servers, cloud GPU instances, or production inference servers.</li>
+    </ul>
+  </div>
+
+  <div class="callout"><strong>This post is compiled from official docs, code, and images without running the driver</strong>This Apple Silicon macOS machine has neither an NVIDIA GPU nor a Linux kernel; building requires Linux kernel headers and loading requires <code>sudo</code> and an NVIDIA GPU, and these notes never touch <code>sudo</code> or system config. I ran no driver builds, loads, or benchmarks—only the Rust core host tests <code>cargo test --workspace</code> using the pinned Rust 1.100.0 with toolchain, caches, and build outputs isolated in <code>work/nvdriver</code>. I also skipped Unicorn emulation (<code>tools/mock_gv100_diff.py</code>), which requires NVIDIA's proprietary <code>nv-kernel.o_binary</code>, hardware V100 register traces, and <code>/usr/src/nvidia-srv-580.178.04</code> headers. Everything else was verified from the README, <code>docs/</code>, code, and GitHub API; visuals are one official README image plus two custom diagrams.</div>
+
+  <p>For local LLM users, the NVIDIA driver is invisible plumbing—until you assemble a home server from used V100 or multiple RTX cards and run into artificial limits: P2P transfers blocked between cards, or BAR1 (the CPU's window into GPU memory) capped at 256 MiB. Those are the exact lines nvdriver targets.</p>
+  <p>Created on 2026-11-27, the repo hit 4,412 stars and 562 forks by 12/2, propelled by README headlines like "26% faster V100 just by swapping the driver." Kernel drivers may sound far from FE work, yet anyone running local models eventually hears about this—so I read through to separate claims, verification, and risks.</p>
+
+
+  <h2 data-ko="먼저 커널 드라이버와 유저스페이스부터">First: kernel drivers vs. userspace</h2>
+  <p>Linux runs programs in two layers. llama.cpp, PyTorch, and <code>nvidia-smi</code> live upstairs in userspace, where each process sees only its own memory and a crash kills only that process. Underneath sits the kernel—the OS core with access to all memory and hardware—and drivers load inside it as <code>.ko</code> modules with full kernel privileges. In web terms, userspace is page JavaScript and the kernel is the browser engine: a script crash kills one tab, while an engine crash closes the whole window.</p>
+  <p>The NVIDIA GPU stack splits the same way. When a CUDA app calls userspace <code>libcuda.so</code>, it sends <code>ioctl</code> calls to device files like <code>/dev/nvidiactl</code> and <code>/dev/nvidia0</code> for <code>nvidia.ko</code> to execute, while <code>nvidia-uvm.ko</code> handles unified memory and <code>nvidia-modeset.ko</code>/<code>nvidia-drm.ko</code> handle display output. nvdriver replaces only <code>nvidia.ko</code> on the kernel side, keeping upper libraries untouched so device files and <code>ioctl</code> look unchanged to CUDA apps.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-02-nvdriver/c997af7e9e64c60f.webp" width="2240" height="1480" alt="Two-column comparison diagram: standard NVIDIA driver on the left, nvdriver on the right. User program, NVIDIA libraries, and device path remain identical; below the kernel boundary, main kernel module, companion modules, and on-GPU firmware are highlighted in red." decoding="async">
+    <figcaption>Custom diagram: the top three boxes stay untouched while only the kernel-privilege boxes below the red dashed line change. Sources: nvdriver README, kernel-open/, src/nvidia/ (f817744)</figcaption>
+  </figure>
+
+  <h2 data-ko="nvdriver는 어떻게 생겼나">How nvdriver is built</h2>
+  <p>The README opens by calling nvdriver a "clean-room open-source <code>#![no_std]</code> Rust Linux kernel driver" and drop-in replacement for NVIDIA's proprietary kernel driver, targeting reference version <code>580.178.04</code> (<code>REFERENCE_DRIVER_VERSION</code> in <code>version.mk</code>). Counting directly in the clone gave 588 Rust files and 332,010 lines, with zero external crates—<code>Cargo.lock</code> lists only its own two packages.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-02-nvdriver/5db08e409370a869.png" width="1400" height="466" alt="Top banner of nvdriver README on a dark background showing the nvdriver logo, 'Open-source Rust Linux kernel driver for NVIDIA GPUs', drop-in replacement, CUDA/PyTorch compatibility, Maxwell→Rubin, Tesla V100 1107 MHz HBM2, and a GPU server illustration." loading="lazy" decoding="async">
+    <figcaption>Banner at the top of the README—the project's sole original graphic (the star-history chart at the bottom is an external service, docs/ has no images, and there is no light variant). "1107 MHz HBM2" is promotional copy; current code defaults to stock clocks (see below). Source: <a href="https://github.com/QuixiAI/nvdriver">QuixiAI/nvdriver README</a>, resized to 1400px</figcaption>
+  </figure>
+
+  <h3 data-ko="C shim과 Rust 코어">C shim and Rust core</h3>
+  <p>It is built in three layers. Outside sits a thin shim of 26 C files in <code>kernel-open/nvidia/</code> handling Linux kernel hooks—PCI probing, DMA, interrupts, timers, threads, <code>/dev</code> nodes, and userspace copies (<code>src/nvidia/kernel/README.txt</code> states "C owns buffers and user copies; Rust only sees kernel-copied bytes"). Inside, <code>nv_rs_kernel</code> (86 files, 56,644 lines) handles kernel FFI and GPU bring-up, holding most <code>unsafe</code> code. The bulk is <code>nv_rs_core</code> (488 files, 266,168 lines)—RM API, UVM, MMU, FIFO, and per-generation init—starting with <code>#![no_std]</code> and <code>#![forbid(unsafe_code)]</code>, pure OS-free logic testable outside the kernel.</p>
+  <p>Its build is unusual too: <code>src/nvidia/Makefile</code> skips cargo and invokes <code>rustc</code> directly with kernel flags (soft-float, no red zone, <code>panic=abort</code>) to build a static library, links via <code>ld -r</code>, and hands it to Kbuild—requiring no kernel <code>CONFIG_RUST</code>. Per the README, the object passes checks for 0 GOT relocations, 0 SIMD instructions, and all stack frames ≤1,024 bytes. Supported kernels differ slightly between README (5.15–7.0+) and <code>docs/KERNEL_COMPAT.md</code> (5.15–7.3+); x86_64 and arm64 are supported, excluding integrated Tegra GPUs like Jetson.</p>
+
+  <h3 data-ko="GSP-RM 길과 pre-GSP 길">GSP-RM path and pre-GSP path</h3>
+  <p>The largest chunk of NVIDIA's driver is the Resource Manager (RM)—the brain managing memory, channels, engines, and power, shipped as a closed binary in the proprietary driver. Starting with Turing, GPUs include a small GSP core running much of RM as on-GPU firmware (GSP-RM), turning the kernel driver mostly into a firmware loader and RPC client. Pre-GSP generations (Maxwell, Pascal, Volta) require the driver itself to initialize PMU, ACR, Falcon, FIFO, and GR engines directly.</p>
+  <p>nvdriver supports both paths: Turing–Blackwell–Rubin boot NVIDIA's stock GSP-RM firmware and talk RPC (<code>ga10x_gsp.rs</code>, <code>gsp_rpc.rs</code>, defaulting to <code>gsp_abi=620</code> with <code>580</code> compatibility), while Maxwell–Volta are initialized in Rust using firmware blobs extracted from the installed NVIDIA 580 package's <code>nv-kernel.o_binary</code> via <code>tools/extract_gv100_firmware.py</code>. Per project docs, NVIDIA's open kernel modules omit Maxwell, Pascal, and Volta—explaining why nvdriver focused heaviest on Volta's Tesla V100.</p>
+  <p>Consequently, nvdriver still needs plenty from NVIDIA: userspace libraries, GSP firmware files, and the binary used to extract pre-GSP firmware all come from NVIDIA packages. <code>NOTICE.txt</code> explicitly notes the repo ships no proprietary RM objects, <code>libcuda</code>, or proprietary firmware binaries.</p>
+
+  <h3 data-ko="원래 동반 모듈을 붙이는 브리지">Bridges for stock companion modules</h3>
+  <p>NVIDIA's <code>nvidia-uvm.ko</code> calls symbols exported by <code>nvidia.ko</code>, and the kernel checks symbol prototype CRCs (<code>CONFIG_MODVERSIONS</code>) on load. To satisfy that check, nvdriver ships two thin C bridges: <code>nvidia_rs_uvm_bridge.ko</code> exports 76 <code>nvUvmInterface*</code> symbols with matching 580.178.04 prototypes/CRCs into Rust, and <code>nvidia_rs_modeset_bridge.ko</code> exports <code>nvidia_get_rm_ops</code>, allowing stock <code>nvidia-uvm.ko</code>, <code>nvidia-modeset.ko</code>, and <code>nvidia-drm.ko</code> to load unmodified (alongside its own <code>nvidia_rs_modeset.ko</code>, <code>nvidia_rs_drm.ko</code>, <code>nvidia_rs_peermem.ko</code>, and built-in UVM). Because the module name differs, the README wraps <code>nvidia-smi</code> with <code>tools/rmapi_namespace_launcher.py</code> to bind-mount <code>/sys/module/nvidia_rs</code> over <code>/sys/module/nvidia</code>.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-02-nvdriver/044d887a083fbaa2.webp" width="2240" height="1510" alt="Internal architecture of nvidia_rs.ko: C shim on top, nv_rs_kernel and nv_rs_core underneath, splitting into GSP-RM path (Turing–Rubin) and pre-GSP path (Maxwell–Volta), with two bridge modules and build notes on the right." loading="lazy" decoding="async">
+    <figcaption>Custom diagram: file and line counts measured directly in the clone; verification badges copied from README and docs/PARITY_AND_UNLOCKS.md.</figcaption>
+  </figure>
+
+  <h2 data-ko="문서와 코드로 살펴봤어요">Checked through docs and code</h2>
+  <p>I read <code>README.md</code>, four files in <code>docs/</code> (<code>PARITY_AND_UNLOCKS.md</code>, <code>blog-nvidia-artificial-restrictions.md</code>, <code>KERNEL_COMPAT.md</code>, <code>REPLAY_TESTING.md</code>), <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>install.sh</code>, <code>Makefile</code>, <code>tools/validate_all.sh</code>, module params in <code>kernel-open/nvidia/*.c</code>, and GitHub API commits/issues/releases. Below, only file/line counts and host test results are my own measurements; all performance and parity figures are project self-measurements I did not reproduce.</p>
+
+  <h3 data-ko="무엇을 풀었다고 하나">What it claims to unlock</h3>
+  <p>The project says it statically reverse-engineered NVIDIA 580.178.04's closed kernel binary to locate tier, generation, and virtualization gates, documenting symbols, addresses, <code>.rodata</code> tables, and disassembly in <code>docs/blog-nvidia-artificial-restrictions.md</code> (with a longer log in <code>reports/nvidia-580-artificial-restrictions-rea.md</code>). Here is the list alongside actual defaults in the code:</p>
+  <div class="scroll"><table>
+    <tr><th>Restriction (per docs)</th><th>What nvdriver does</th><th>Code default (f817744)</th></tr>
+    <tr><td>Blocks PCIe P2P and BAR1 P2P on GeForce/Titan, chipset allowlists, P2P block under VFIO passthrough</td><td>Reports P2P read/write supported on all GPUs</td><td><code>force_p2p=0x11</code>, <code>dyn_bar1_p2p=1</code> (GSP registry <code>RMDynBar1P2PEnable=1</code>, <code>RMDisableFeatureDisablement=1</code>)</td></tr>
+    <tr><td>Resizable BAR1 disabled by default</td><td>Expands BAR1 to maximum supported size</td><td><code>enable_resizable_bar=1</code></td></tr>
+    <tr><td>GPUDirect RDMA gating checks</td><td>Allows without brand/CC/OS flag rejections</td><td>Always</td></tr>
+    <tr><td>Hypervisor CPUID checks for vGPU/SR-IOV, guest/cloud PCI ID allowlists, unlicensed GRID 20-min/24-hour timers</td><td>No checks or timers</td><td>Always</td></tr>
+    <tr><td>NVENC session/capacity caps by GeForce brand flag</td><td>Unlimited</td><td>Always</td></tr>
+    <tr><td>Compute restrictions on mining-only CMP cards</td><td>README: full compute unlocked</td><td>Per README list</td></tr>
+    <tr><td>Restricts performance counters to root</td><td>Allows non-root <code>ncu</code>, <code>nsys</code>, CUPTI</td><td><code>unpriv_profiling=1</code></td></tr>
+    <tr><td>Disabling ECC requires reboot</td><td>Disables without reboot</td><td><code>disable_ecc=0</code> (opt-in)</td></tr>
+    <tr><td>Ada (RTX 40) tensor core FP32 accumulation rate</td><td>Unlocks SM speed-select</td><td><code>unlock_ada_tensor=0</code> (opt-in)</td></tr>
+    <tr><td>Tesla V100 HBM2 memory clock capped at 877.5 MHz</td><td>Raises up to V100S spec of 1107 MHz</td><td><code>v100_hbm_ndiv=0</code> (stock); README claims <code>82</code> (1107 MHz) is default</td></tr>
+  </table></div>
+  <p>The left two columns reflect project documentation—I did not verify against NVIDIA binaries. The right column was read directly from <code>module_param</code> definitions in <code>kernel-open/nvidia/gpu_owner.c</code>, <code>pci_adapter.c</code>, and <code>rmapi_node.c</code>.</p>
+
+  <h3 data-ko="성능 주장과 잰 방법">Performance claims and methodology</h3>
+  <p>Per the README, the table compares proprietary 580.178.04 against nvdriver by passing the same Tesla V100-SXM2-32GB into two identical VFIO VMs. Below are a few rows—all project self-measurements, not reproduced here.</p>
+  <div class="scroll"><table>
+    <tr><th>Metric (README, single V100)</th><th>Proprietary 580.178.04</th><th>nvdriver default</th><th>README delta</th></tr>
+    <tr><td>PyTorch STREAM Triad (768 MiB)</td><td>821.85 GB/s</td><td>1,041.72 GB/s</td><td>+26.8%</td></tr>
+    <tr><td>FP16 Tensor Core GEMM (8192³)</td><td>97.69 TFLOPS</td><td>107.17 TFLOPS</td><td>+9.7%</td></tr>
+    <tr><td>FP32 GEMM (8192³)</td><td>14.18 TFLOPS</td><td>14.37 TFLOPS</td><td>+1.3%</td></tr>
+    <tr><td>llama.cpp prompt processing (pp512)</td><td>31,067 tok/s</td><td>34,884 tok/s</td><td>+12.3%</td></tr>
+    <tr><td>CUDA Graph 50-op replay</td><td>76.17 µs</td><td>80.20 µs</td><td>~95.0% (slower)</td></tr>
+    <tr><td>PCIe pinned H2D / D2H</td><td>12.39 / 13.16 GB/s</td><td>12.40 / 13.16 GB/s</td><td>Same</td></tr>
+  </table></div>
+  <p>Local LLM users should check where those numbers come from. Big gains appear on memory-bandwidth-bound metrics, driven mostly by overclocking HBM2 from 877.5 MHz to 1107 MHz rather than the driver itself. The three-column table in <code>docs/PARITY_AND_UNLOCKS.md</code> makes this clear: at stock clocks, nvdriver's STREAM Triad is 831.78 GB/s vs. proprietary 821.85, while FP32 GEMM trails at 13.91 vs. 14.45 TFLOPS and llama.cpp token generation (tg128, 135M model) trails at 461.38 vs. 516.84 tok/s. Even overclocked, tg128 sits at 498.70 tok/s (96.5% of proprietary). Since chat responsiveness depends on token generation, do not read this table as "swap driver, get faster."</p>
+  <p>It also reports figures on an 8× V100 server named <code>geodd03</code>: aggregate STREAM Triad 8,334.1 GB/s, PyTorch/NCCL AllReduce 59.71 GB/s BusBW, and concurrent 8-GPU FP16 GEMM 776.14 TFLOPS. Layer-split llama.cpp across 8 GPUs hits pp512 30,169.8 tok/s and tg128 492.28 tok/s, though the row omits the model name.</p>
+  <p>Numbers also drift slightly across docs: STREAM Triad is 1,041.72 in README vs. 1,040.75 GB/s in docs; llama.cpp pp512 is 34,884 vs. 35,162 tok/s; proprietary FP32 GEMM is 14.18 vs. 14.45 TFLOPS—likely measured on different days. Even inside the doc table, the unidirectional NVLink row lists nvdriver at 40.05 GB/s vs. proprietary 47.80 GB/s yet prints "+10.5%" in the delta column.</p>
+
+  <h3 data-ko="검증은 어떻게 했다고 하나">How it claims to verify correctness</h3>
+  <p>More noteworthy than speed is correctness testing: running identical workloads on both drivers and comparing output hashes, marking matches as "0 diffs." From <code>docs/PARITY_AND_UNLOCKS.md</code>:</p>
+  <ul>
+    <li>CUDA Parity Suite v19 (<code>tools/cuda_parity_suite.c</code>): 77 keys matching proprietary driver across cuBLAS, cuFFT, cuRAND, cuSPARSE, cuSOLVER, NVRTC, graphs, streams, managed memory, and multi-process.</li>
+    <li>PyTorch 2.5.1 + cuDNN 9.1.0 + NCCL 2.21.5: matching hashes on 1, 4, and 8 GPUs for GEMM, convolutions, transformer training, and NCCL collectives.</li>
+    <li>llama.cpp (CUDA 12.9.1): identical greedy decoding output hash for <code>SmolLM2-135M-Instruct-Q4_K_M.gguf</code>.</li>
+    <li>All 2,096 RM controls checked against NVIDIA's binary in the x86_64 Unicorn emulator (<code>mock_gv100_diff.py</code> 119/119), GSP-RM 620 struct checks 19/19, and diffed against real <code>ioctl</code> traces from proprietary 620.73.04.</li>
+    <li>Clean unload after S3/S4 suspend, process kills, Xid 31 fault recovery, and 3 module reloads.</li>
+  </ul>
+  <p>The methodology is serious, but hardware coverage is narrow: "hardware-verified" applies only to Volta (V100). The README adds that GSP paths were checked on RTX 3090, RTX 3050 Ti Laptop, and RTX 4060, while Maxwell, Pascal, and other Turing–Rubin chips are "offline-verified, not hardware-tested." Display-attached GPUs are also listed as untested on hardware in README limitations.</p>
+
+  <h3 data-ko="직접 돌려 본 Rust 코어 호스트 테스트">Rust core host tests I ran directly</h3>
+  <p>On this Mac, only the Rust core tests can run: <code>make test</code> runs <code>cargo test --workspace</code> with no kernel headers or GPU. Because <code>rust-toolchain.toml</code> pins Rust 1.100.0, I pointed <code>RUSTUP_HOME</code> into a working folder, fetched that toolchain, and ran under <code>env -i</code>. My first try failed because rustup's proxy binary could not find <code>rustc</code> (see appendix), so I added the toolchain folder directly to <code>PATH</code> and re-ran.</p>
+  <pre><code>W=~/Desktop/Dev/OSS/work/nvdriver; R=~/Desktop/Dev/OSS/repos/nvdriver
+env -i PATH=/usr/bin:/bin HOME=$W/home RUSTUP_HOME=$W/rustup-home CARGO_HOME=$W/cargo-home \
+  ~/.cargo/bin/rustup toolchain install 1.100.0 --profile minimal --no-self-update
+TC=$W/rustup-home/toolchains/1.100.0-aarch64-apple-darwin
+env -i PATH=$TC/bin:/usr/bin:/bin HOME=$W/home RUSTUP_HOME=$W/rustup-home \
+  CARGO_HOME=$W/cargo-home CARGO_TARGET_DIR=$W/target \
+  cargo test --workspace --manifest-path $R/Cargo.toml</code></pre>
+  <pre class="out"><code>rustc 1.100.0 (0ef1bc386 2026-11-09)
+host: aarch64-apple-darwin
+   Compiling nv-rs-abi v0.1.0 (~/Desktop/Dev/OSS/repos/nvdriver/src/common/abi)
+   Compiling nv-rs-core v0.1.0 (~/Desktop/Dev/OSS/repos/nvdriver/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.40s
+     Running unittests src/lib.rs (…/nv_rs_abi-29e6c07adcb436df)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (…/nv_rs_core-ea417f3a80bd9ce2)
+…
+test gpu::pmu_level::tests::boot_words_of_the_real_container ... ignored, needs NV_RS_GV100_FIRMWARE
+…
+test result: ok. 966 passed; 0 failed; 124 ignored; 0 measured; 0 filtered out; finished in 4.29s
+…
+     Running tests/stock_capture_controls.rs (…)
+test stock_controls_are_known_with_matching_sizes ... ok
+…
+     Running tests/transport_replay.rs (…)
+test all_recorded_buffers_with_recorded_backend ... ok
+…
+cargo   36.29s user 3.12s system 180% cpu 21.819 total
+exit=0</code></pre>
+  <p>In total: 984 passed, 0 failed, 124 ignored (2 and 966 in library tests, 16 across 10 integration test files) in 21.8s including 14.40s compile—fast for ~330,000 lines. The 124 ignored tests state why beside their names: they need oracle files built from NVIDIA's binary, real V100 BAR0 traces (<code>target/trace/b3-bar0.txt</code>), or firmware containers from the 580 package (26 take paths via <code>NV_RS_*</code> env vars). Meanwhile, <code>stock_capture_controls</code>, which checks control tables against proprietary 620.73.04 <code>ioctl</code> captures, ran and passed using captures checked into the repo.</p>
+  <p>Still, all this proves is that pure Rust core logic compiles and passes its own tests on another architecture (Apple Silicon)—not that the kernel module builds, loads, or works on a GPU. Test counts also vary across docs: README says 961, <code>docs/PARITY_AND_UNLOCKS.md</code> says 869/869, and <code>HANDOFF.md</code> says 1,075 for <code>nv-rs-core</code>, vs. 984 passed and 1,108 total on this commit.</p>
+
+  <h3 data-ko="README와 코드가 어긋난 곳">Where README and code diverge</h3>
+  <p>The biggest divergence is V100 memory clock: the README headlines "+26.2% Tesla V100 Memory Bandwidth Out of the Box" and lists <code>v100_hbm_ndiv=82</code> as default, yet <code>kernel-open/nvidia/gpu_owner.c</code> at the exact same commit reads:</p>
+  <pre><code>static unsigned int v100_hbm_ndiv = 0;
+module_param(v100_hbm_ndiv, uint, 0644);
+MODULE_PARM_DESC(v100_hbm_ndiv, "Live GV100/V100 HBM2 PLL NDIV target (runtime-writable via sysfs; default 0=stock 877.5MHz safe across all silicon bins; opt-in 82=1107MHz V100S +26%, …");</code></pre>
+  <p>Issue #76 tells the story: a user running inference on a V100-PCIE-32GB at 1107 MHz and 1053 MHz reported NaN logits and GPU hangs. Even after automatic downclocking was added, one build hit a kernel general protection fault (<code>LIST_POISON</code>, use-after-free) during client teardown, leaving the host unresponsive for ~11 minutes until reboot. A follow-up build stepped clocks down properly, during which DRAM ECC errors climbed from 0 to 21 single-bit and 6 double-bit before stabilizing at 999 MHz. The maintainer reverted the default to stock (<code>0</code>) in 2026-12-02 commit <code>3899321</code>; five commits later on master, the README text and top banner still advertise 1107 MHz.</p>
+  <p>Also, the top of <code>src/nvidia/kernel/README.txt</code> still retains an early note claiming "no PCI binding, GPU init, or driver replacement"—clarified later in the file as "historical limitations," which can confuse first-time readers.</p>
+
+  <h3 data-ko="설치 스크립트가 하는 일">What the install script does</h3>
+  <p>I only read this script without running it. <code>./install.sh</code> builds first and aborts on failure; then with <code>sudo</code> it stops <code>nvidia-persistenced</code>, unloads stock NVIDIA modules, and installs new modules into <code>/lib/modules/&lt;kernel&gt;/updates/nvdriver</code>. It writes <code>blacklist</code> and <code>install nvidia /bin/false</code> for <code>nouveau</code> and <code>nvidia</code> into <code>/etc/modprobe.d/nvdriver.conf</code>, plus touches <code>/etc/modules-load.d/</code>, <code>/etc/udev/rules.d/70-nvdriver.rules</code>, systemd services, <code>/usr/local/sbin</code>, and <code>/lib/firmware</code>—35 lines invoke <code>sudo</code>. Default <code>pci_target=*</code> grabs every NVIDIA GPU on the machine. On V100s, it fetches and runs an install script from another repo (<code>nbald/volta-forever</code>) off <code>raw.githubusercontent.com</code> (v0.1.6 is SHA-256 pinned; disable with <code>SKIP_VOLTA_FOREVER=1</code>). If Secure Boot is on without signing keys, it aborts warning you would boot without a GPU; <code>dkms.conf</code> sets <code>AUTOINSTALL="yes"</code>, auto-rebuilding on kernel upgrades.</p>
+  <p>Watch out for the README's first verification command <code>sh tools/validate_all.sh</code> too: after format, lint, tests, module build, and QEMU guest tests, its final <code>live</code> stage runs <code>sudo -n python3 tools/run_live_control.py</code>, which loads and unloads <code>insmod nvidia_rs.ko pci_target=</code> on the host kernel. Even with an empty GPU target, a machine with passwordless <code>sudo</code> ends up loading a kernel module on the host just from running "validation."</p>
+
+  <h3 data-ko="누가 어떻게 만들고 있나">Who is building it, and how</h3>
+  <p>Owned by the QuixiAI org, with <code>LICENSE</code> copyright "QuixiAI / Eric Hartford." GitHub API shows 246 commits on master (first commit 2026-11-23, predating repo creation—likely imported history), 24 contributors, two releases (v0.1.0 on 11-29, v0.2.0 on 12-01), 44 open and 42 closed issues, and 58 merged and 15 open PRs. There is no <code>SECURITY.md</code>, <code>CONTRIBUTING.md</code>, or <code>CODEOWNERS</code>, and the top of the README recruits co-maintainers with contact details.</p>
+  <p>At the repo root sit <code>AGENTS.md</code>, <code>CLAUDE.md</code>, and a 115KB <code>HANDOFF.md</code>. <code>AGENTS.md</code> opens with rules for "all agents and subagents working in this repo" and lays out a 7-step workflow: reverse-engineer the stock driver function (REA), verify offline against the Unicorn oracle, then record the proprietary driver on real hardware and replay on nvdriver. For reverse engineering it prescribes "REA MCP tools"—all 19 named tools (<code>procedure_pseudo_code</code>, <code>inspect_kernel_module</code>, <code>trace_native_values</code>, etc.) match the MCP tool list of <a href="2026-12-01-rea.html">REA (rea-agents)</a> covered earlier in Fieldbook (matching by name, not verified further). It appears heavily built with coding agents (inferred).</p>
+  <p><code>AGENTS.md</code> also contains "machine safety rules": the 8× V100 dev server sits in a datacenter where a hard power-cycle takes ~4 hours for someone to reach—and two such lockups actually happened on 2026-11-18 and 19. Per the log, after a PCI bus reset on one GPU, the stock NVIDIA driver crashed in teardown while holding a lock, hanging every subsequent <code>/dev/nvidia*</code> open and even <code>sudo reboot</code> until power was cut. That is why the project mandates disposable VFIO VMs for hardware testing.</p>
+
+  <h2 data-ko="읽어 보니">From reading it</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li>Layered verification: from an emulator oracle running NVIDIA's binary through recorded <code>ioctl</code> replay, QEMU guests, and disposable VFIO VMs up to real hardware, with rules requiring evidence labels separating observations from static-analysis inferences.</li>
+    <li>Pure Rust core under <code>forbid(unsafe_code)</code> ran tests on a Mac in 22s, with zero external crates keeping the Rust supply chain tiny.</li>
+    <li>Thoughtful guardrails: <code>make modules_install</code> refuses without a staging dir (Makefile comments: "this project never replaces a working driver"), the installer aborts if builds fail, and the remote script is hash-pinned.</li>
+    <li>Maintainer responded fast—reverting the default clock within a day of issue #76's detailed field report.</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+  <ul>
+    <li>README lags or runs ahead of code (default clock, test counts, cross-table numbers), and promotional phrasing like "Smoking Gun" and "(&gt;1 TB/s!)" requires separating hype from facts.</li>
+    <li>Hardware verification is concentrated on one 8× V100 server; most generations are offline-tested only.</li>
+    <li>Not fully independent of NVIDIA: userspace libraries, GSP firmware, and the pre-GSP extraction binary still come from the NVIDIA 580 package.</li>
+    <li>Heavy repo: a shallow clone is 521MB, with <code>reports/</code> alone taking 421MB across 5,271 files.</li>
+  </ul>
+
+  <h2 data-ko="위험은 어떻게 봐야 할까">How to weigh the risks</h2>
+  <p>The risks are just as clear as the strengths—let's break them down.</p>
+
+  <h3 data-ko="며칠 된 코드가 커널 권한으로 돌아요">Days-old code running with kernel privileges</h3>
+  <p>Created on 2026-11-27—less than a week old (nine days from its first commit)—it already holds ~330,000 lines of Rust with defaults changing multiple times a day, all running inside the kernel with access to every byte of memory and PCI device. Unlike a userspace crash, a kernel bug can freeze the machine or corrupt memory—as shown by issue #76's general protection fault and unresponsive host, and the project's own power-cycle incidents. Because <code>install.sh</code> blacklists the stock NVIDIA driver, know how to revert before trying.</p>
+
+  <h3 data-ko="라이선스·제품 등급 제한을 푸는 일">Unlocking license and product-tier restrictions</h3>
+  <p>Beyond performance tweaks, nvdriver removes vGPU license checks and timers, cloud-provider allowlists, and brand-based NVENC limits. The README calls these "artificial software locks" and frames it as "reclaiming control of hardware you paid for," while docs say nvdriver "bypasses these restrictions." Per <code>NOTICE.txt</code>, it includes data derived from NVIDIA 580.178.04 and interface definitions from open-kernel sources of the same version, without NVIDIA's proprietary RM objects, <code>libcuda</code>, or proprietary firmware. The repo is MIT-licensed (most kernel C modules declare <code>Dual MIT/GPL</code>; the modeset bridge declares <code>MIT</code>). Notably, the README calls it "clean-room" while docs in the same repo describe disassembling NVIDIA's closed binary to port behavior.</p>
+  <p>Grepping README, <code>docs/</code>, <code>AGENTS.md</code>, and <code>CLAUDE.md</code> with <code>grep</code> returned 0 mentions of EULA, terms of use, license agreements, legal review, or warranty. Yet using nvdriver requires pairing it with NVIDIA's userspace libraries and firmware under NVIDIA's license. Whether that combination complies with NVIDIA's license or cloud provider terms—and what "clean-room" legally means—is a legal judgment this post will not make. Before touching a work machine or cloud instance, read the NVIDIA license and cloud terms and consult legal counsel first.</p>
+
+  <h3 data-ko="메모리 오버클럭과 하드웨어">Memory overclocking and hardware</h3>
+  <p>Pushing V100 HBM2 from 877.5 MHz to 1107 MHz exceeds the card's factory spec (the README cites the sibling V100S spec). As issue #76 showed, cards vary and failures are not always loud—silent NaN logits and mounting ECC errors both happened. Docs also note 2 of 8 cards hit SM errors at 1425 MHz GPC clock, dropping the default to 1290 MHz, while manual voltage control <code>v100_p0_volt_uv</code> is marked experimental. The repo's only mention of hardware damage or warranty is the MIT license's "as is, no warranty" clause. In general, out-of-spec clocks and voltages can shorten lifespan or void warranties—check terms even on used cards (general advice, not a claim from the repo).</p>
+
+  <h3 data-ko="공급망에서 누구를 믿게 되나">Who you are trusting in the supply chain</h3>
+  <p>Installing a kernel module means trusting future commits too. One org account currently leads the project, 24 contributors landed in under a week, the README is recruiting co-maintainers, and there is no security reporting doc yet. Trust scope also includes DKMS auto-rebuilds and the external repo script run by <code>install.sh</code>. If you try it, pin a tag or commit instead of master, read diffs before upgrading, build yourself, and sign with your own key.</p>
+
+  <h3 data-ko="안전하게 평가하려면">How to evaluate it safely</h3>
+  <p>Following the project's own setup is best: <code>tools/vm/run_vfio_guest.py</code> passes one IOMMU-isolated GPU into a lightweight QEMU/KVM VM and loads <code>nvidia_rs.ko</code> only inside it—per docs, a crash kills only the VM in ~3s without touching the host kernel. That requires a motherboard with clean IOMMU groups and a spare GPU to pass through; otherwise use a disposable machine with no data. Since <code>AGENTS.md</code> warns never to rebind a GPU touched by nvdriver or <code>vfio-pci</code> back to the proprietary driver, plan on a reboot to restore the card.</p>
+  <div class="callout"><strong>Set these rules before trying it</strong>For installation, first collect the build artifacts with <code>make modules_install INSTALL_MOD_PATH=&lt;staging folder&gt;</code>. When using <code>install.sh</code>, narrow its blast radius with <code>CONFIGURE_MODPROBE=0</code>, <code>CONFIGURE_UDEV=0</code>, <code>BIND_DEV_NODES=0</code>, <code>SKIP_VOLTA_FOREVER=1</code>, and <code>MODPROBE_ARGS="pci_target=&lt;BDF to test&gt; runtime_engines=1"</code>. Leave <code>v100_hbm_ndiv</code> at <code>0</code> (stock). On a shared machine, set <code>unpriv_profiling=0</code> to close unprivileged access to performance counters—my own call to reduce the chance of peeking at other users' GPU work on a shared server. Since the final step of <code>tools/validate_all.sh</code> loads the module into the host kernel, run validation inside the VM as well. Compare output hashes against the proprietary driver like the project's parity scripts, checking whether the answers match before worrying about speed.</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <p>All items below are untested ideas.</p>
+
+  <h3 data-ko="남는 V100으로 로컬 LLM을 돌리는 사람 (아이디어)">Running local LLMs on a spare V100 (idea)</h3>
+  <p>Best match if you own a used Tesla V100—the most hardware-tested card, and per README it also installs <code>volta-forever</code> for CUDA 13 compatibility. Verify output parity at stock clocks first inside a spare machine or VFIO VM, then step memory clocks up one notch at a time per card.</p>
+
+  <h3 data-ko="RTX 카드 여러 장의 P2P를 시험해 보고 싶은 사람 (아이디어)">Testing multi-RTX P2P (idea)</h3>
+  <p>If you run tensor-parallel inference across multiple home RTX cards, P2P unlocking is appealing—though the README only notes GSP checks on RTX 3090, 3050 Ti Laptop, and 4060 (others offline-only), so treat it as a VM experiment.</p>
+
+  <h3 data-ko="GPU 드라이버와 no_std Rust 공부 자료 (아이디어)">Study material for GPU drivers and no_std Rust (idea)</h3>
+  <p>Valuable just to read: <code>analysis/</code> and <code>reports/</code> document NVIDIA driver internals extensively, and <code>src/nvidia/Makefile</code> is a concrete example of linking <code>#![no_std]</code> Rust into a kernel module without kernel Rust support—keeping in mind much of it comes from reverse-engineering closed binaries.</p>
+
+  <h3 data-ko="as-is와 to-be를 맞대는 검증 방식 (아이디어)">Parity testing for as-is vs. to-be migrations (idea)</h3>
+  <p>What FE teams can best borrow is its verification design, which mirrors comparing as-is and to-be during legacy screen migrations. <code>docs/REPLAY_TESTING.md</code> records golden traces from the stock driver, replays them against the new build step by step, and tracks known diffs in <code>known-gaps.tsv</code> so new diffs fail and fixed ones drop off—ratcheting the gap list strictly downward. In UI modernization, you can apply the same gate to recorded as-is vs. to-be network requests and responses.</p>
+
+  <h3 data-ko="고르지 않을 자리">Where not to use it</h3>
+  <p>Avoid work PCs, internal GPU servers, shared machines, cloud GPU instances, and production inference servers for now: it is days-old kernel code with unresolved licensing questions and overclocking features capable of silent miscalculations.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>nvdriver pushes an ambitious goal—swapping only the kernel driver while keeping the rest of NVIDIA's stack—at startling speed. Its verification design is serious and Rust core tests ran cleanly on a Mac. Still, most headline speedups come from memory overclocking that caused NaNs and hangs on real cards, and hardware testing remains centered on one V100 server. For local LLM developers, read the three-column table in <code>docs/PARITY_AND_UNLOCKS.md</code> and issue #76 before the README—and if you test it, start at stock clocks in a VM and verify output parity first.</p>
+  <pre><code># 커널·GPU 없이 할 수 있는 것 (이번에 해 봄: 984개 통과)
+git clone --depth 1 https://github.com/QuixiAI/nvdriver.git && cd nvdriver
+cargo test --workspace            # rust-toolchain.toml이 Rust 1.100.0을 요구해요
+
+# 실물 시험은 README 기준 이렇게 (실행 안 함, IOMMU로 격리한 GPU와 sudo 필요)
+make modules
+sudo python3 tools/vm/run_vfio_guest.py --bdf &lt;GPU의 PCI 주소&gt; --driver rust</code></pre>
+
+  <details>
+    <summary>Appendix: test environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS, Apple M5 Pro 48GB; no NVIDIA GPU or Linux kernel. Rust 1.100.0 (aarch64-apple-darwin, downloaded to work folder), <code>git</code>, <code>gh</code>, <code>curl</code>, <code>python3</code>, uv + Playwright 1.63.0 (headless Chromium, only for my own diagram HTML)</td></tr>
+      <tr><th>What I ran</th><td>1 run of host tests <code>cargo test --workspace</code> (984 passed, 0 failed, 124 ignored; 14.40s compile, 21.8s total). First attempt failed in 0.6s because rustup proxy could not find <code>rustc</code> in <code>PATH</code> (<code>error: could not execute process `rustc -vV` (never executed)</code>); re-ran after prepending toolchain <code>bin</code> to <code>PATH</code>. Toolchain download: 16.3s</td></tr>
+      <tr><th>What I didn't run</th><td>Kernel module build/load, <code>install.sh</code>, <code>tools/validate_all.sh</code>, Unicorn oracle (<code>tools/mock_gv100_diff.py</code>: requires NVIDIA <code>nv-kernel.o_binary</code>, V100 BAR0 traces, <code>/usr/src/nvidia-srv-580.178.04</code>), <code>tools/oracle_gsp_620.py</code> (requires NVIDIA open-gpu-kernel-modules 620.70.06 checkout), <code>cargo fmt</code>/<code>clippy</code> (absent in minimal toolchain), all benchmarks</td></tr>
+      <tr><th>License · Stars</th><td>MIT (most kernel C modules declare <code>Dual MIT/GPL</code>) · ★ 4,412, 562 forks, created 2026-11-27, 246 commits, 24 contributors (2026-12-02, GitHub API)</td></tr>
+      <tr><th>Version</th><td>master f817744 (2026-12-02 03:20 UTC), post-v0.2.0 (2026-12-01). <code>version.mk</code> 0.1.0, <code>dkms.conf</code> 0.2.0, reference NVIDIA driver 580.178.04</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/repos/nvdriver</code> (521MB, depth 1, 8.3s clone; <code>.git</code> 67MB, <code>reports/</code> 421MB)</td></tr>
+      <tr><th>Working folder</th><td><code>~/Desktop/Dev/OSS/work/nvdriver</code>: <code>logs/</code> (00 GitHub metadata, 01 repo structure, 02 GitHub activity/issues, 03 README vs. code, 04 install/safety review, 05 toolchain install, 06 test output [06a first try], 07 test summary, 08 doc excerpts, 09 code map &amp; REA tool name match), <code>diagrams/</code>, <code>shots/</code>, <code>image-sources.txt</code>. Test artifacts: <code>rustup-home/</code> 451MB, <code>target/</code> 804MB, <code>cargo-home/</code> 56KB (safe to delete)</td></tr>
+      <tr><th>What it left outside the folder</th><td>Only uv/Playwright caches. Did not touch <code>~/.rustup</code> or <code>~/.cargo</code> (redirected via env vars); did not touch <code>sudo</code>, kernel modules, or system config, and launched no servers or browser windows</td></tr>
+      <tr><th>Image source</th><td><code>00-readme-banner.png</code>: official image from line 3 of <a href="https://github.com/QuixiAI/nvdriver">QuixiAI/nvdriver</a> README (<code>github.com/user-attachments/assets/a8c2c70c-…</code>), no separate image license notice, MIT repo, resized from 2172px to 1400px, no light variant. <code>10-</code>, <code>11-</code>: custom diagrams (<code>work/nvdriver/diagrams/*.html</code> captured via <code>tools/capture.py html</code>). No images in <code>docs/</code>. List in <code>work/nvdriver/image-sources.txt</code></td></tr>
+    </table></div>
+    <pre><code>R=~/Desktop/Dev/OSS/repos/nvdriver; W=~/Desktop/Dev/OSS/work/nvdriver
+git clone --depth 1 https://github.com/QuixiAI/nvdriver.git $R
+gh api repos/QuixiAI/nvdriver                                   # logs/00-gh-meta.txt
+find/wc/grep로 파일·줄·테스트·unsafe 세기                          # logs/01-repo-structure.txt
+gh api …/commits, /contributors, /releases, search/issues, /issues/76   # logs/02-gh-activity.txt, 03-readme-vs-code.txt
+grep으로 install.sh, validate_all.sh, AGENTS.md, NOTICE.txt 읽기      # logs/04-install-and-safety-review.txt
+grep으로 AGENTS.md의 REA 도구 이름과 work/rea의 mcp-catalog.json 대조  # logs/09-code-map.txt
+rustup toolchain install 1.100.0 --profile minimal (RUSTUP_HOME=$W/rustup-home)   # logs/05-toolchain-install.txt
+cargo test --workspace --manifest-path $R/Cargo.toml (env -i, CARGO_HOME·CARGO_TARGET_DIR=$W/…)   # logs/06-cargo-test.txt, 07-test-summary.txt
+curl -sSL -o $W/dl/readme-banner.bin https://github.com/user-attachments/assets/a8c2c70c-…; sips -Z 1400
+uv run --quiet --with playwright==1.63.0 python -I tools/capture.py html $W/diagrams/layers.html $W/shots/10-diagram-layers.png --width 1180 --selector .wrap
+uv run --quiet --with playwright==1.63.0 python -I tools/capture.py html $W/diagrams/inside.html $W/shots/11-diagram-inside.png --width 1180 --selector .wrap</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article></main>
+
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>
