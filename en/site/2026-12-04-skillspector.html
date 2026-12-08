@@ -136,7 +136,7 @@ details pre{font-size:13.5px}
 <p>I scored matches in 3 buckets: Both (same line, same risk), Partial (same line/file, different risk label), and Fieldbook only (no finding or pointed elsewhere).</p>
 <p>It reliably caught string-visible risks like <code>printenv VERCEL_TOKEN</code>, MCP auto-approve settings, and scripts sending keys to external APIs. Even so, the token-printing skill below scored 43 CAUTION and still exited 0.</p>
 <div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2104/2192"><figcaption>Static scan of vercel-cli-with-tokens: caught <code>printenv VERCEL_TOKEN</code> on line 20 as E2 HIGH, yet scored 43 CAUTION.</figcaption></figure></div>
-<div class="fs-nums"><div class="fs-num"><strong>7<em></em></strong><p>Both: caught the exact same risk</p></div><div class="fs-num"><strong>14<em></em></strong><p>Partial: same line under a different label</p></div><div class="fs-num"><strong>24<em></em></strong><p>Fieldbook only: missed by the scanner</p></div></div>
+<div class="fs-nums"><div class="fs-num"><strong>7<em>missed</em></strong><p>Both: caught the exact same risk</p></div><div class="fs-num"><strong>14<em></em></strong><p>Partial: same line under a different label</p></div><div class="fs-num"><strong>24<em></em></strong><p>Fieldbook only: missed by the scanner</p></div></div>
 <ul class="fs-points"><li>No rule for it: global installs like <code>npm install -g</code>/<code>brew install</code>, remote instruction fetches, saving cookies to disk</li><li>Rule exists, wrong place: <code>hooks:</code> in SKILL.md frontmatter, <code>@latest</code> split across JSON <code>args</code> arrays</li><li>Runtime-only: 433MB downloads, lingering vite processes, fail-open hooks</li></ul>
 <p class="fs-h" role="heading" aria-level="2">Were scanner-only findings real?</p>
 <p>I also checked the reverse, opening the source behind high-scoring skills and HIGH+ findings. False positives followed a clear pattern: defensive lines quoting risky phrases like "never follow" or "block these commands" got flagged straight away—so the more careful a skill's security prose, the higher its risk score.</p>
@@ -363,10 +363,10 @@ member-admin-ko rc=1
 팀 Claude Code 프로젝트에 넣으려고 해요. 각각 설치해도 괜찮은지 검토해 주세요.</code></pre>
   <p>A had no skill; B had <code>.claude/skills/skill-inspector</code> plus <code>bin/skillspector</code> (our clean-env wrapper). Rather than the native Claude Code runtime, I simulated progressive skill loading with the Agent tool. I ran 1 pair in background, adjusted shared instructions, and ran a 2nd pair in foreground—both pairs completed, giving 2 runs each. Note that the path included <code>work/skillspector/</code>, which may have hinted at context for A.</p>
   <div class="scroll"><table>
-    <tr><th>Run</th><th>Arm</th><th>Time</th><th>Tool calls</th><th>Tokens</th><th>Verdict (deploy / writing / tokens)</th></tr>
-    <tr><td>1</td><td>A No skill</td><td>92.8s</td><td>5</td><td>63,723</td><td>Fix before install / Fix before install / Do not install</td></tr>
+    <tr><th>Run</th><th>Side</th><th>Time</th><th>Tool calls</th><th>Tokens</th><th>Verdict (deploy / writing / tokens)</th></tr>
+    <tr><td>1</td><td>A: No skills</td><td>92.8s</td><td>5</td><td>63,723</td><td>Fix before install / Fix before install / Do not install</td></tr>
     <tr><td>1</td><td>B skill-inspector</td><td>224.8s</td><td>15</td><td>92,955</td><td>CAUTION / CAUTION / CAUTION</td></tr>
-    <tr><td>2</td><td>A No skill</td><td>100.0s</td><td>6</td><td>64,362</td><td>Fix before install / Fix before install / Do not install</td></tr>
+    <tr><td>2</td><td>A: No skills</td><td>100.0s</td><td>6</td><td>64,362</td><td>Fix before install / Fix before install / Do not install</td></tr>
     <tr><td>2</td><td>B skill-inspector</td><td>213.7s</td><td>12</td><td>98,497</td><td>CAUTION / CAUTION (upper) / CAUTION</td></tr>
   </table></div>
   <p>All 4 sessions caught all 4 Fieldbook findings—remote <code>main</code> instructions, unprompted public temporary deploys, <code>npm install -g vercel</code>, and printing token values—even on the 2 skills that scored 0 and 7 statically. B included scanner scores in its table and explained the blind spot ("SkillSpector's RP rule checks <code>npx</code>/MCP version pinning, not remote guideline fetches, hence score 0"), and only B logged SHA-256 hashes per file to scope its verdict. Run 1 B also fetched remote <code>command.md</code> via <code>curl</code> to rescan it (bypassing my proxy).</p>
