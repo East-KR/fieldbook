@@ -615,6 +615,9 @@ def rewrite_paths(s, lang, avail):
     """번역 페이지(/<lang>/site/)에서 /site/의 자원을 같이 쓰게 주소를 바꾼다."""
     s = re.sub(r'(\s(?:href|src)=")assets/', r"\1/site/assets/", s)
     s = re.sub(r'(\s(?:href|src)=")img/', r"\1/site/img/", s)
+    # 글에 넣은 게임(site/games/). 게임은 한국어·영어만 있어 번역 페이지에서는 영어로 연다
+    s = re.sub(r'(\s(?:href|src)=")games/([^"?]*)\?lang=ko', r"\1/site/games/\2?lang=en", s)
+    s = re.sub(r'(\s(?:href|src)=")games/', r"\1/site/games/", s)
     s = re.sub(r'(\s(?:href|src)=")\.\./', r"\1/", s)
     s = s.replace("url(assets/", "url(/site/assets/")
 
