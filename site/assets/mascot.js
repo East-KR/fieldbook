@@ -5,6 +5,8 @@
  * "?", 누르면 고개를 들고 "?" 말풍선을 띄운다. 마우스가 있는 넓은 화면에서는 마우스의 가로 위치 쪽으로 걸어가고
  * (띠 끝을 넘으면 끝에서 그쪽을 바라본다), 도착해 마우스가 3.5초 멈춰 있으면 다시 책을 읽는다. 검색·필터 동작은 건드리지 않고
  * #q와 #empty를 읽기만 한다. 움직임 줄이기면 책 읽는 한 장, 탭이 안 보이면 멈춘다. 좁은 화면에서는 CSS가 숨긴다.
+ * 이름은 부기(Boogi). 짧은 시간에 여러 번 누르면 "흥!" 하고 삐져서 검색창 옆으로 돌아가 숨거나 담요를 뒤집어쓰거나
+ * 등을 돌리고 쪼그려 앉는다(아래 기분). 부기 위에서 마우스나 손가락으로 왔다 갔다 쓰다듬으면 풀려서 다시 따라다닌다.
  */
 (() => {
   // 번역 목록(/en/site/ 등)에서도 그림은 /site/assets/에서 읽는다. 말풍선 글자는 언어별 사전에서.
@@ -17,7 +19,11 @@
   const R = (a, n) => Array.from({ length: n }, (_, i) => a + i);
   const F = { walkR: R(0, 8), tripR: R(8, 4), walkL: R(12, 8), tripL: R(20, 4), phew: [48, 49], stand: 24, turnR: 25, turnL: 26, read: R(27, 6), search: R(33, 4),
     puzzled: R(37, 3), ask: [40, 41], lookR: 42, lookL: 43, blink: 44, breath: 45, wave: [46, 47],
-    runR: R(50, 6), ham: [56, 57], climb: [58, 59] };   // 모험(아래 roam): 달리기·망치질·사다리 오르기, 오른쪽만 그리고 왼쪽은 뒤집는다
+    runR: R(50, 6), ham: [56, 57], climb: [58, 59],    // 모험(아래 roam): 달리기·망치질·사다리 오르기, 오른쪽만 그리고 왼쪽은 뒤집는다
+    // 기분(60–79): 흥, 째려보기, 검색창 뒤에 숨기·빼꼼, 담요, 등 돌려 쪼그려 앉기·낙서·힐끗, 풀림(하트), 나오기
+    huff: [60, 61], grr: 62, hide: 63, peek: 64, peekBlink: 65, peekSoft: 66, blanket: 67, blanketHeave: 68, blanketPeek: 69,
+    blanketDust: 70, backStand: 71, crouch: 72, doodle: [73, 74], glance: 75, happy: [76, 77, 78], comeOut: 79 };
+  const SHEET = `${COLS * CW}px ${7 * CH}px`;                                   // 시트 12×7칸
   // [칸, 몇 틱 머무나]: 12틱 = 1초. 읽기: 눈 내림, 줄 따라 보기, 책장 넘김(들어 올림 → 접힌 선 위), 숨
   const READ = [[0, 3], [1, 12], [2, 3], [1, 9], [3, 3], [4, 3], [1, 12], [5, 3], [1, 6]].map(([i, n]) => [F.read[i], n]);
   const SEARCH = [[0, 4], [1, 4], [0, 4], [1, 4], [2, 4], [3, 4], [2, 4], [3, 4]].map(([i, n]) => [F.search[i], n]);
@@ -31,6 +37,18 @@
   const PHEW = [[F.phew[0], 6], [F.phew[1], 8], [F.phew[0], 4]];                  // 오래 걸은 뒤 땀을 닦는다
   const NUDGE = { 8: 3, 9: 3, 20: -3, 21: -3 };                                    // 휘청 칸 0·1은 그림이 3 px 뒤로 그려져 있다
   const FOLLOW_MS = 3500, HOLD = 2000, NEAR = 6, FAR = 48;                         // 3.5초 멈추면 읽기(도착해 2초는 바라본다), 6 px 안쪽이면 도착
+  // 기분: 2초 안에 4번 누르면 삐진다(세 번째에 째려본다). 삐진 자리에서 1.8초 안에 8 px 넘게 오간 방향 바꾸기가 3번이면 풀린다.
+  // 3분 동안 아무도 건드리지 않으면 스스로 슬쩍 풀린다. 삐짐은 이 탭의 세션 동안 다른 페이지에서도 이어진다.
+  const POKES = 4, POKE_MS = 2000, PET_TURNS = 3, PET_MS = 1800, PET_MIN = 8, SULK_SELF = 180000, EDGE = 26, SPOT = 4;
+  const HUFF = [[F.huff[0], 4], [F.huff[1], 4], [F.huff[0], 4], [F.huff[1], 6]];
+  const HAPPY = [[F.happy[0], 6], [F.happy[1], 4], [F.happy[0], 4], [F.happy[1], 4], [F.happy[2], 8], [F.happy[0], 6]];
+  const DOODLE = [0, 1, 0, 1, 0, 1].map((i) => [F.doodle[i], 5]);
+  const REST = { hide: [[F.hide, 54]], blanket: [[F.blanket, 30], [F.blanketHeave, 4], [F.blanket, 14], [F.blanketHeave, 4]],
+    back: [...DOODLE, [F.crouch, 18]] };
+  const PEEK = { hide: [[F.peek, 16], [F.peekBlink, 2], [F.peek, 12]], blanket: [[F.blanketPeek, 14], [F.blanket, 3], [F.blanketPeek, 10]],
+    back: [[F.glance, 20]] };
+  const SOFT = { hide: F.peekSoft, blanket: F.blanketPeek, back: F.glance };            // 반쯤 쓰다듬었을 때(흔들리며)
+  const POKED = { hide: [[F.hide, 10]], blanket: [[F.blanketHeave, 2], [F.blanket, 2], [F.blanketHeave, 2], [F.blanket, 4]], back: [[F.crouch, 10]] };
 
   // 자리·목표·이동은 띠 왼쪽 끝을 0으로 하는 그림 px(1 CSS px)로 다룬다. 나중에 띠 밖(페이지 전체)까지 걷게 하려면
   // world의 span(걸을 수 있는 범위)과 fromClient(마우스 → 그 좌표)만 넓히면 된다. 걷기·도착·바라보기는 그대로 쓴다.
@@ -44,6 +62,7 @@
 
   let mode = "", seq = [], si = 0, left = 0, loop = true, then = null, mood = "", step = 0;
   let shown = -1, raf = 0, last = 0, acc = 0, wide = true, ready = false, nudge = 0, walked = 0, calm = 0, out = false;   // out: 모험 중(집 그림은 숨고 쉰다)
+  let sulk = null, pokes = [], jig = 0, duck = 0, exWhere = null, exAsk = null;   // sulk: { kind, since, last, soft }; exWhere·exAsk: 모험 중 그림(roam이 채운다)
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const fine = matchMedia("(hover: hover) and (pointer: fine)");                 // 마우스가 있는 화면만 따라 걷는다
 
@@ -54,7 +73,7 @@
     const n = NUDGE[cell] || 0;
     if (n !== nudge) { nudge = n; place(); }
   };
-  const place = () => { el.style.transform = `translateX(${me.x + nudge}px)`; };
+  const place = () => { el.style.transform = `translateX(${me.x + nudge + jig + duck}px)`; };
   const play = (s, o = {}) => { seq = s; si = 0; left = s[0][1]; loop = o.loop !== false; then = o.then || null; draw(s[0][0]); };
   const turnTo = (d) => (d > 0 ? F.turnR : F.turnL);
   const facing = () => (mode === "walk" ? me.dir : mode === "lookR" ? 1 : mode === "lookL" ? -1 : 0);   // 0 = 정면
@@ -68,7 +87,7 @@
   };
   const FACING = { stand: 1, lookR: 1, lookL: 1 };
   const moved = () => performance.now() - ptr.t < FOLLOW_MS;                     // 마우스가 요즘 움직였다
-  const canFollow = () => fine.matches && !still.matches && wide && mood === "idle" && mode !== "ask" && world.visible();
+  const canFollow = () => fine.matches && !still.matches && wide && mood === "idle" && mode !== "ask" && !sulk && world.visible();
 
   const rest = () => { mode = "rest"; play(PAUSE, { loop: false, then: wander }); };
   const read = () => front(READ, { mode: "read", loop: false, then: () => (Math.random() < 0.5 ? play(READ, { loop: false, then: rest }) : rest()) });
@@ -147,6 +166,7 @@
     left = seq[si][1]; draw(seq[si][0]);
   }
   function tick() {
+    if (sulk || MOODY[mode]) return moodTick();
     const m = want();
     if (mode !== "ask" && m !== mood) { me.chase = false; return settle(m); }
     const [, b] = world.span();
@@ -167,17 +187,17 @@
   const run = () => {
     if (!ready) return;
     cancelAnimationFrame(raf); raf = 0; last = 0; acc = 0;
-    if (still.matches) { draw(F.read[1]); return; }        // 움직임 줄이기: 책 읽는 한 장
+    if (still.matches) { stillPose(); return; }            // 움직임 줄이기: 책 읽는 한 장(삐졌으면 삐진 한 장)
     if (!document.hidden && wide && !out) raf = requestAnimationFrame(frame);   // 탭이 안 보이거나 숨겨질 만큼 좁으면 쉰다
   };
   const fits = () => stage.clientWidth > 110;                // CSS의 @container (max-width:110px)와 같은 선
-  if (window.ResizeObserver) new ResizeObserver(() => { if (fits() !== wide) { wide = !wide; run(); } }).observe(stage);
+  if (window.ResizeObserver) new ResizeObserver(() => {
+    if (fits() !== wide) { wide = !wide; run(); }
+    if (sulk && sulk.kind === "hide" && mode === "sin") { me.x = hideX(); place(); }   // 검색창 끝이 옮겨 가면 따라 숨는다
+  }).observe(stage);
   addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { ptr.x = e.clientX; ptr.t = performance.now(); } }, { passive: true });
   el.addEventListener("mousedown", (e) => e.preventDefault());   // 눌러도 검색창 포커스를 가져가지 않는다
-  el.addEventListener("click", () => {
-    if (still.matches || mode === "ask") return;
-    front(ASK, { mode: "ask", loop: false, then: () => { mode = ""; settle(want()); } });
-  });
+  el.addEventListener("click", () => poke(false));
   document.addEventListener("visibilitychange", run);
   still.addEventListener("change", run);
 
@@ -185,30 +205,192 @@
   img.src = BASE + "mascot.png";
   (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => {
     const [, b] = world.span();
+    el.style.backgroundSize = SHEET;                       // 페이지 CSS가 옛 크기(5줄)여도 맞게
     me.x = me.goal = 2 * Math.round((b * 0.3) / 2); place();
     mood = want();
-    if (mood === "idle") { mode = "read"; play(READ, { loop: false, then: rest }); } else settle(mood);
-    if (still.matches) draw(F.read[1]);
+    const kept = load();
+    if (kept) { sulk = kept; stage.classList.add("fb-sulk"); me.x = spotX(); place(); sulkIdle(); }
+    else if (mood === "idle") { mode = "read"; play(READ, { loop: false, then: rest }); } else settle(mood);
     wide = fits(); ready = true;
+    tipNow();
     el.classList.add("on");
     run();
     roam();
   });
 
+  /* 기분: 괴롭히면 삐지고(흥 → 집으로 → 숨기·담요·등 돌리기), 쓰다듬으면 풀린다 */
+  const MOODY = { huff: 1, sgo: 1, sin: 1, hout: 1, happy: 1 };
+  const SK = "fb-boogi", KK = "fb-boogi-k";
+  try { localStorage.removeItem("fb-roam"); } catch (e) { }     // 예전 "두 번 눌러 따라다니기 끄기" 값은 지운다
+  const css = document.createElement("style");
+  css.textContent = `.row>.search{z-index:1}.fb-mascot i{touch-action:pan-y}.fb-mascot.fb-sulk{pointer-events:auto;touch-action:pan-y}
+.fb-say{position:absolute;left:0;top:0;z-index:6;width:max-content;max-width:180px;padding:3px 7px;font:700 12px/1.3 system-ui,-apple-system,sans-serif;color:#462d1c;background:#fff;border:2px solid #462d1c;border-radius:7px;box-shadow:2px 2px 0 rgba(70,45,28,.18);pointer-events:none;opacity:0;transition:opacity .15s}
+.fb-say.on{opacity:1}@media (prefers-reduced-motion:reduce){.fb-say{transition:none}}`;
+  document.head.append(css);
+  const bub = document.createElement("b");
+  bub.className = "fb-say"; bub.setAttribute("aria-hidden", "true");
+  let bubT = 0, stillT = 0;
+  const now = () => performance.now();
+  function tipNow() {                                        // 이름표: 평소 "탐험가 부기", 삐졌으면 쓰다듬어 달라는 말
+    const t = TL(sulk ? "mascot.sulkTip" : "mascot.tip");
+    for (const e of [el, document.querySelector(".fb-rme")]) if (e) { e.title = t; e.setAttribute("role", "img"); e.setAttribute("aria-label", TL("mascot.name")); }
+  }
+  function talk(key, ms) {                                   // 머리 옆 말풍선(사전 글자). 화면 밖으로 나가지 않게 자리를 맞춘다
+    const w = (out && exWhere && exWhere()) || { p: stage, x: me.x + duck, y: stage.clientHeight - 56, lim: stage.clientWidth };
+    bub.textContent = TL(key);
+    if (bub.parentNode !== w.p) w.p.append(bub);
+    const bw = bub.offsetWidth, lim = w.lim || document.documentElement.clientWidth - 4;
+    let x = w.x + (!out && sulk && sulk.kind === "hide" ? 40 : 33);
+    if (x + bw > lim) x = Math.max(w.p === stage ? 0 : 4, Math.min(lim - bw, w.x + 6 - bw));
+    bub.style.transform = `translate(${Math.round(x)}px,${w.y + 6}px)`;
+    bub.classList.add("on"); clearTimeout(bubT); bubT = setTimeout(() => bub.classList.remove("on"), ms);
+  }
+  function save() {
+    try { if (sulk) sessionStorage.setItem(SK, JSON.stringify({ kind: sulk.kind, since: sulk.since, last: sulk.last })); else sessionStorage.removeItem(SK); } catch (e) { }
+  }
+  function load() {
+    try {
+      const v = JSON.parse(sessionStorage.getItem(SK) || "null");
+      if (v && REST[v.kind] && Date.now() - v.last < SULK_SELF) return { kind: v.kind, since: v.since, last: v.last, soft: 0 };
+      sessionStorage.removeItem(SK);
+    } catch (e) { }
+    return null;
+  }
+  function nextKind() {                                      // 셋을 돌아가며(처음은 무작위). 이 세션 동안 이어서 돈다
+    const K = ["hide", "blanket", "back"];
+    let i = Math.floor(Math.random() * 3);
+    try { const v = sessionStorage.getItem(KK); if (v !== null) i = (+v + 1) % 3; sessionStorage.setItem(KK, i); } catch (e) { }
+    return K[i];
+  }
+  const hideX = () => { const s = q.closest(".search") || q; return Math.round(s.getBoundingClientRect().right - stage.getBoundingClientRect().left) - EDGE; };
+  const spotX = () => (sulk && sulk.kind === "hide" ? hideX() : SPOT);
+  function poke(fromEx) {                                    // 누를 때마다: "?", 세 번째는 째려보기, 네 번째는 삐짐
+    const t = now();
+    pokes = pokes.filter((v) => t - v < POKE_MS); pokes.push(t);
+    if (sulk) return sulkPoke();
+    if (pokes.length >= POKES) { pokes = []; return startSulk(); }
+    const grr = pokes.length === POKES - 1;
+    if (fromEx) return exAsk && exAsk(grr);
+    if (still.matches) return stillShow(grr ? F.grr : F.ask[1], 1500, stillPose);
+    if (mode === "ask" && !grr) return;
+    const back = () => { mode = ""; settle(want()); };
+    front(grr ? [[F.grr, 12], [F.stand, 2]] : ASK, { mode: "ask", loop: false, then: back });
+  }
+  function startSulk() {
+    sulk = { kind: nextKind(), since: Date.now(), last: Date.now(), soft: 0 };
+    pet.turns = []; save(); tipNow(); stage.classList.add("fb-sulk");
+    me.chase = false;
+    talk("mascot.huff", 1300);
+    if (out) return exAsk && exAsk("huff");                 // 모험 중이면 그 자리에서 흥 하고 걸어서 집으로(roam), 집에 오면 goSpot
+    if (still.matches) return stillShow(F.huff[0], 1300, stillPose);
+    front(HUFF, { mode: "huff", loop: false, then: goSpot });
+  }
+  function goSpot() {                                        // 집(검색창 옆)으로 씩씩대며 걸어간다. 숨을 때는 검색창 뒤까지
+    if (!sulk) return;
+    if (still.matches) return stillPose();
+    me.goal = sulk.kind === "hide" ? hideX() - 8 : SPOT;
+    if (Math.abs(me.goal - me.x) < 2) return settleIn();
+    mode = "sgo"; step = 0;
+  }
+  function settleIn() {
+    const k = sulk.kind;
+    mode = "sin"; me.x = spotX(); place();
+    if (k === "blanket") play([[F.stand, 2], [F.blanketDust, 5]], { loop: false, then: sulkIdle });
+    else if (k === "back") play([[F.stand, 2], [F.backStand, 5], [F.crouch, 6]], { loop: false, then: sulkIdle });
+    else sulkIdle();
+  }
+  function sulkIdle() {                                      // 삐진 채로 쉰다. 가끔(오래 삐질수록 자주) 슬쩍 내다본다
+    if (!sulk) return;
+    mode = "sin";
+    if (Date.now() - sulk.last > SULK_SELF) return heal(false);
+    const long = Date.now() - sulk.since > 45000, k = sulk.kind;
+    play(Math.random() < (long ? 0.5 : 0.25) ? PEEK[k] : REST[k], { loop: false, then: sulkIdle });
+  }
+  function sulkPoke() {                                      // 삐진 채 또 누르면: "흥!"이나 "칫!" 하고 움츠린다. 쓰다듬던 것도 처음부터
+    sulk.last = Date.now(); sulk.soft = 0; pet.turns = []; save();
+    talk(Math.random() < 0.5 ? "mascot.huff" : "mascot.huff2", 1100);
+    if (still.matches || mode !== "sin") return;
+    if (sulk.kind === "hide") duck = -8;
+    play(POKED[sulk.kind], { loop: false, then: () => { duck = 0; place(); sulkIdle(); } });
+  }
+  function heal(petted) {                                    // 풀림: 나와서(숨었으면 걸어 나와서) 하트, 그다음 평소대로 따라다닌다
+    const k = sulk.kind;
+    sulk = null; pokes = []; pet.turns = []; jig = duck = 0; save(); tipNow(); stage.classList.remove("fb-sulk");
+    const done = () => { mode = ""; settle(want()); };
+    const happy = () => { if (petted) talk("mascot.happy", 2400); front(petted ? HAPPY : [[F.breath, 8], [F.stand, 6]], { mode: "happy", loop: false, then: done }); };
+    if (still.matches) { if (k === "hide") me.x = SPOT; place(); return stillShow(F.happy[0], petted ? 2000 : 1, stillPose); }
+    if (k === "hide") { me.x = hideX() - 4; me.goal = SPOT + 4; me.dir = 1; mode = "hout"; step = 0; then = happy; place(); return; }
+    mode = "happy";
+    play(k === "blanket" ? [[F.comeOut, 5]] : [[F.backStand, 3], [F.stand, 2]], { loop: false, then: happy });
+  }
+  function moodTick() {                                      // 기분 중인 한 틱
+    if (mode === "sgo" || mode === "hout") {                 // 걷기(멀면 4 px, 가까우면 2 px)
+      const d = me.goal - me.x;
+      if (d) {
+        const n = Math.min(Math.abs(d), Math.abs(d) > FAR ? 4 : 2);
+        me.dir = Math.sign(d); me.x += me.dir * n; place(); step += n / 2;
+        return draw((me.dir > 0 ? F.walkR : F.walkL)[Math.floor(step) % 8]);
+      }
+      if (mode === "sgo") return settleIn();
+      const t = then; then = null; return t && t();
+    }
+    if (mode === "sin" && sulk && now() < sulk.soft) {        // 반쯤 쓰다듬는 중: 풀린 얼굴로 살짝 흔들린다(진행은 멈춘다)
+      jig = jig > 0 ? -1 : 1; draw(SOFT[sulk.kind]); place();
+      return;
+    }
+    if (jig) { jig = 0; draw(seq[si][0]); place(); }
+    advance();
+  }
+  function stillPose() {                                     // 움직임 줄이기: 한 장씩만(삐졌으면 그 자리의 삐진 한 장)
+    clearTimeout(stillT);
+    if (!sulk) { mode = ""; me.x = Math.max(0, me.x); place(); return draw(F.read[1]); }
+    mode = "sin"; me.x = spotX(); place();
+    draw(sulk.kind === "hide" ? F.hide : sulk.kind === "blanket" ? F.blanket : F.crouch);
+  }
+  const stillShow = (cell, ms, after) => { clearTimeout(stillT); draw(cell); stillT = setTimeout(after, ms); };
+
+  /* 쓰다듬기: 삐진 부기 근처(그림 가운데 ±30 px)에서 마우스나 손가락이 8 px 넘게 간 뒤 방향을 바꾸면 한 번.
+     1.8초 안에 세 번이면 풀린다. 한 방향으로 지나가는 마우스는 방향을 바꾸지 않아 세지 않는다. */
+  const pet = { x: 0, dir: 0, run: 0, turns: [], touch: null, in: false };
+  function zone() {
+    const r = stage.getBoundingClientRect(), c = r.left + me.x + (sulk.kind === "hide" ? 32 : 20);
+    return { l: c - 30, r: c + 30, t: r.bottom - 52, b: r.bottom + 10 };
+  }
+  function petMove(cx, cy) {
+    if (!sulk || mode !== "sin") return;
+    const z = zone();
+    if (cx < z.l || cx > z.r || cy < z.t || cy > z.b) { pet.in = false; return; }
+    if (!pet.in) { pet.in = true; pet.dir = 0; pet.run = 0; pet.x = cx; return; }   // 들어온 순간부터 잰다
+    const dx = cx - pet.x; pet.x = cx;
+    if (!dx) return;
+    const d = Math.sign(dx);
+    if (d === pet.dir) { pet.run += Math.abs(dx); return; }
+    if (pet.dir && pet.run >= PET_MIN) {
+      const t = now();
+      pet.turns = pet.turns.filter((v) => t - v < PET_MS); pet.turns.push(t);
+      if (pet.turns.length >= PET_TURNS) return heal(true);
+      sulk.soft = t + 900;
+      if (still.matches) { clearTimeout(stillT); draw(SOFT[sulk.kind]); stillT = setTimeout(stillPose, 900); }
+    }
+    pet.dir = d; pet.run = Math.abs(dx);
+  }
+  addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" || e.pointerId === pet.touch) petMove(e.clientX, e.clientY); }, { passive: true });
+  stage.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") { pet.touch = e.pointerId; pet.in = false; petMove(e.clientX, e.clientY); } });
+  const lift = (e) => { if (e.pointerId === pet.touch) pet.touch = null; };
+  addEventListener("pointerup", lift); addEventListener("pointercancel", lift);
+
   /* 모험(roam): 넓은 PC 화면에서 마우스가 카드에 0.5초 머물면 널빤지·사다리를 놓으며 그 카드까지 간다(A*). */
   function roam() {
     const bar = document.querySelector(".bar"), grid = document.getElementById("grid"), chips = document.getElementById("chips");
-    const hdr = bar && bar.previousElementSibling, KEY = "fb-roam";
+    const hdr = bar && bar.previousElementSibling;
     if (!hdr || !grid || !chips) return;
-    let roamOn = true;
-    try { roamOn = localStorage.getItem(KEY) !== "0"; } catch (e) { }
     const SINK = 2, BODY = 46, WALK = 98, UP = 77, DOWN = 160, T_PLANK = 0.6, T_LAD = 0.8;
     const DWELL = 500, CALM = 1400, IDLE = 9000, OUTT = 1200, TTL = 3500, SAME = 140, DEAD = 24;
     const now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const O = "#3a2416", W1 = "#ac8458", W2 = "#86603a";
     const css = document.createElement("style");
     css.textContent = `.fb-rl{position:absolute;left:0;top:0;pointer-events:none;z-index:4}.bar>.fb-rl{z-index:3}
-.fb-rme{position:absolute;left:0;top:0;z-index:1;width:40px;height:60px;background:url(${BASE}mascot.png) 0 0/480px 300px no-repeat;image-rendering:pixelated}
+.fb-rme{position:absolute;left:0;top:0;z-index:1;width:40px;height:60px;background:url(${BASE}mascot.png) 0 0/${SHEET} no-repeat;image-rendering:pixelated}
 .fb-rme::after{content:"";position:absolute;left:10px;top:8px;width:20px;height:46px;pointer-events:auto;cursor:pointer}
 .fb-lad,.fb-plk{position:absolute;left:0;top:0;transition:transform .35s steps(7),opacity .45s}
 .fb-lad{width:14px;background:linear-gradient(90deg,${O} 1px,${W1} 1px 2px,${W2} 2px 3px,${O} 3px 4px,#0000 4px 10px,${O} 10px 11px,${W1} 11px 12px,${W2} 12px 13px,${O} 13px),repeating-linear-gradient(#0000 0 7px,${O} 7px 8px,${W1} 8px 9px,${W2} 9px 10px,${O} 10px 11px)}
@@ -219,8 +401,7 @@
     const mk = (t, c, p) => { const e = document.createElement(t); e.className = c; p.append(e); return e; };
     const docL = mk("div", "fb-rl", document.body), barL = mk("div", "fb-rl", bar), ex = mk("i", "fb-rme", barL);
     docL.ariaHidden = barL.ariaHidden = "true"; ex.hidden = true; ex.dataset.n = ex.dataset.f = 0;
-    const tip = () => { el.title = ex.title = TL(roamOn ? "mascot.tipOff" : "mascot.tipOn"); };
-    tip();
+    tipNow();
 
     /* 발판: 시작과 배치가 바뀔 때만 잰다 */
     let G = null, dirty = true;
@@ -430,6 +611,7 @@
     };
     const face = (c, d) => cellE(d > 0 ? c : ~c), sec = (a) => a.map(([c, n]) => [c, n / 12]);
     const say = (s) => { if (ex.dataset.s !== s) ex.dataset.s = s; };
+    exWhere = () => ({ p: ex.parentNode, x: Math.round(P.x) - 20, y: Math.round(P.y) - 54 });
     const layer = (f) => (f === "bar" ? barL : docL);
     function putE() {
       if (ex.parentNode !== layer(P.f)) layer(P.f).append(ex);
@@ -518,7 +700,7 @@
 
     /* 목표와 정책 */
     let mouse = null, movedAt = 0, dwellT = 0, outT = 0, idleT = 0, calmUntil = 0, recent = [], scrolling = false, scrollT = 0;
-    const enabled = () => roamOn && fine.matches && !still.matches && wide && innerWidth >= 900 && innerHeight >= 560;
+    const enabled = () => !sulk && fine.matches && !still.matches && wide && innerWidth >= 900 && innerHeight >= 560;
     const SKIP = ".fb-chat,.fb-fab,.fb-find,.fb-findfab,.fb-sel,dialog,.fb-dlg,.fb-rme,#mascot";
     function target() {
       if (!mouse) return null;
@@ -601,6 +783,7 @@
       mode = "walk"; mood = ""; place();
       ex.hidden = true; say("home"); dropAll();
       out = false; el.classList.add("on"); run();
+      if (sulk) goSpot();                                    // 삐져서 돌아왔으면 숨을 자리로 이어 간다
       return false;
     }
     function offscreen() {
@@ -708,23 +891,17 @@
       outT = setTimeout(goHome, OUTT);
     });
 
-    /* 한 번 누르면 "?", 두 번은 모험 끄기·켜기 */
-    let tapAt = 0;
-    function tap(onEx) {
-      const t = now(), back = { mode: "ask", loop: false, then: () => { mode = ""; settle(want()); } };
-      if (t - tapAt > 380) {
-        tapAt = t;
-        if (onEx && !busy()) { playE([...sec(ASK), [F.stand, 0.1]], blinkLater); goE(); }
+    /* 모험 중에 누르면: "?", 세 번째는 째려보기, 삐지면 그 자리에서 "흥" 하고 걸어서 집으로(집에 오면 숨을 자리로) */
+    exAsk = (what) => {
+      if (what === "huff") {
+        steps = []; sI = 0; cur = goal = pend = null; recent = [];
+        playE([...sec(HUFF), [F.stand, 0.1]], goHome); goE();
         return;
       }
-      tapAt = 0; roamOn = !roamOn; tip();
-      try { localStorage.setItem(KEY, +roamOn); } catch (e) { }
-      if (!roamOn) { if (out) goHome(); else front([[F.breath, 8], [F.stand, 4]], back); }
-      else if (out) { playE([...sec([...WAVE, ...WAVE]), [F.stand, 0.1]], blinkLater); goE(); }
-      else front([...WAVE, ...WAVE], back);
-    }
+      if (busy() && !seqE) return;
+      playE([...sec(what ? [[F.grr, 12]] : ASK), [F.stand, 0.1]], blinkLater); goE();
+    };
     ex.addEventListener("mousedown", (e) => e.preventDefault());
-    ex.addEventListener("click", () => tap(true));
-    el.addEventListener("click", () => tap(false));
+    ex.addEventListener("click", () => poke(true));
   }
 })();
