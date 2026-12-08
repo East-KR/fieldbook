@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-agentmemory">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-01-agentmemory">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-agentmemory">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-agentmemory">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-agentmemory">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-agentmemory">
+<meta name="description" content="A memory server that records coding-agent sessions (Claude Code, Cursor and the like) through hooks and keeps them on a server on my Mac. It can search with BM25 without any API key, and you can pull things back up through MCP, a viewer or replay.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="agentmemory: Memory That Outlives the Session">
+<meta property="og:description" content="A memory server that records coding-agent sessions (Claude Code, Cursor and the like) through hooks and keeps them on a server on my Mac. It can search with BM25 without any API key, and you can pull things back up through MCP, a viewer or replay.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-agentmemory">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-01-agentmemory/t1-9ec3fa46003ec710.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-agentmemory#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-agentmemory","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-agentmemory","headline":"agentmemory: Memory That Outlives the Session","description":"A memory server that records coding-agent sessions (Claude Code, Cursor and the like) through hooks and keeps them on a server on my Mac. It can search with BM25 without any API key, and you can pull things back up through MCP, a viewer or replay.","inLanguage":"en","datePublished":"2026-12-01","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-01-agentmemory/t1-9ec3fa46003ec710.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, Agent memory, MCP, Claude Code, Local search","about":{"@type":"SoftwareSourceCode","name":"agentmemory","codeRepository":"https://github.com/rohitg00/agentmemory"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-01-agentmemory#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"agentmemory: Memory That Outlives the Session","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-agentmemory"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>agentmemory: Memory That Outlives the Session</title>
+<!--fb-font--><link rel="preload" as="font" type="font/woff2" crossorigin href="/site/assets/fonts/pretendard-1.3.9/Pretendard-SemiBold.subset.91.woff2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="/site/assets/pretendard.7cb7ca30ee.css"><!--/fb-font-->
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-01-agentmemory.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-01-agentmemory.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-01-agentmemory.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-01-agentmemory.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">Agent memory</span><span class="tag">MCP</span><span class="tag">Claude Code</span><span class="tag">Local search</span></div>
+  <h1>agentmemory: Memory That Outlives the Session</h1>
+  <p class="sub">A memory server that records coding-agent sessions (Claude Code, Cursor and the like) through hooks and keeps them on a server on my Mac. It can search with BM25 without any API key, and you can pull things back up through MCP, a viewer or replay.</p>
+  <div class="byline">
+    <a href="https://github.com/rohitg00/agentmemory">github.com/rohitg00/agentmemory</a>
+    <span>26 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-01-agentmemory"></span>
+    <span>v0.9.34 (da093fa)</span>
+    <a class="llm" href="/wiki/sources/2026-12-01-agentmemory.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/agentmemory.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>8 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>26 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">agentmemory is a memory server that records coding agent sessions via hooks and stores them on a local server on my Mac. Testing it without an API key using synthetic sessions showed it works well for finding past work using exact terms.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">Recommended with conditions</span><p>It is worth trying if you keep re-explaining the same decisions to your agent. However, without a key, graph relations and summaries stay empty, the install is heavy, and you have to keep a server running.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">How it works</p>
+<ol class="fs-flow"><li><b>Hooks record</b><span>On every session start, prompt, tool call, and response end, a hook sends data to <code>/agentmemory/observe</code>.</span></li><li><b>Redact &amp; store</b><span>After masking <code>&lt;private&gt;</code> blocks and token/key-like values, it stores them as observations and indexes them in BM25.</span></li><li><b>Saving as memory</b><span>Long-term rules or decisions are saved separately with <code>memory_save</code>.</span></li><li><b>Retrieving again</b><span>Agents use 48 MCP tools, while humans inspect them through the viewer and replay.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Where do undocumented decisions go?</p>
+<p>While modernizing screens, you keep making decisions with your agent—things like "show dates in the order list as yyyy.MM.dd like the as-is screen" or "the recurring logout issue was caused by the SameSite cookie." Open a new session the next day, though, and the agent does not know any of it. Codex or Cursor knows even less about what you decided in Claude Code.</p>
+<p>agentmemory is built specifically for this problem. I wanted to check three things hands-on. I did not feed in any of my real sessions—only the built-in demo command and synthetic sessions I made up.</p>
+<ul class="fs-points"><li>How much works without an API key</li><li>What hooks record and what they mask</li><li>What leaves this Mac over the network</li></ul>
+<p class="fs-h" role="heading" aria-level="2">A memory server that runs alongside your agent</p>
+<p>The server stores each incoming record as an observation and adds it to a BM25 keyword index. Files and concepts mentioned in observations become nodes in a knowledge graph. It is not just a single Node program: a Rust engine called iii launches and ties together three worker processes.</p>
+<p>"Keyless mode" means no LLM provider is selected. In this mode, observations are neither summarized nor compressed, and no concepts are extracted for the graph. Search uses BM25 only, and that default setup is all I tested here.</p>
+<ol class="fs-flow stack"><li><b>http worker · 5670</b><span>Handles REST API, MCP, and real-time viewer events. The default port is 3111.</span></li><li><b>iii engine · 5671</b><span>Internal WebSocket used between workers. The default port is 49134.</span></li><li><b>Node worker · 5672</b><span>The main agentmemory process that serves the web viewer. The default port is 3113.</span></li></ol>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2880/1800"><figcaption>The Overview tab of the viewer. This is after loading 3 demo sessions and 3 synthetic sessions; "6 FEATURES OFF" at the top right shows how many features are disabled.</figcaption></figure></div>
+<p>All three ports listened only on <code>127.0.0.1</code>.</p>
+<p class="fs-h" role="heading" aria-level="2">The install was heavy, and the first startup hit a snag</p>
+<p>Because <code>npx</code> runs install scripts as-is, I first downloaded the same version with scripts disabled to see what runs. agentmemory itself had no install script. 40% of the size comes from the macOS Claude Agent SDK package, but the summary path that uses it is off by default and I did not turn it on.</p>
+<p>The snag happened on the first startup. The engine fetches the state and http workers from the iii worker registry, and I was running on a network that re-signs HTTPS with a private root certificate. The Rust engine did not trust that certificate.</p>
+<div class="fs-nums"><div class="fs-num"><strong>975<em>MB</em></strong><p>Dependency size; downloaded 190 packages in 12 seconds (1 run)</p></div><div class="fs-num"><strong>384<em>MB</em></strong><p>Of which the macOS Claude Agent SDK package</p></div><div class="fs-num"><strong>4<em>s</em></strong><p>Time until <code>/agentmemory/livez</code> responded after placing the workers manually (1 run)</p></div></div>
+<p>So I used <code>AGENTMEMORY_WORKER_BIN_DIR</code> as the error message suggested. I fetched the macOS arm64 binary URL and SHA-256 from the registry, downloaded the file, verified the hash, and unpacked it into the work folder—getting the exact same file the engine would have downloaded, just over a different transfer path.</p>
+<p class="fs-h" role="heading" aria-level="2">Hooks mask sensitive values before saving</p>
+<p>I did not attach a real agent. Instead, I piped event JSON into the plugin hook script's stdin the same way Claude Code invokes hooks. I used three sessions: order list screen migration, post-deploy logout bug, and list grid scroll performance. In the second session prompt I put a <code>&lt;private&gt;</code> tag, and in the tool output I planted a fake Bearer token and a fake API key.</p>
+<p>Each hook took 22–81ms and all exited with 0. Fetching the saved observations showed that everything inside <code>&lt;private&gt;</code> was replaced with <code>[REDACTED]</code>, and both the token and the key starting with <code>sk-ant-</code> became <code>[REDACTED_SECRET]</code>.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2880/1800"><figcaption>A synthetic session in the Sessions tab. You can see it was stored already masked. I covered the absolute path in the DIRECTORY column with a gray box when capturing.</figcaption></figure></div>
+<p>Because masking is pattern-based, short values like <code>sid=abc</code> remain as-is. The working directory's absolute path is also stored with each session. Since it was keyless mode, <code>concepts</code> and <code>facts</code> were empty.</p>
+<p class="fs-h" role="heading" aria-level="2">Exact terms match; paraphrasing does not</p>
+<p>Running the same queries against both search APIs gave identical counts and rankings, taking 1–39ms per call. Looking at the source, Korean text is tokenized on spaces, and indexed words that start with the query term still get about half the score—so Korean words with particles attached still match fairly well.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2880/1800"><figcaption>The detail panel in the Memories tab. It shows concepts, files, version, and source, plus buttons to copy the MCP call and curl command.</figcaption></figure></div>
+<div class="fs-compare"><div><b class="fs-name">Queries that matched</b><ul><li>"login" → 1 hit: the "keeps getting logged out" prompt</li><li>"date format" → 2 hits, including the session 1 prompt</li><li>"logout loop" → 1 hit: the Edit output containing that phrase</li><li>"scroll stutter" → 2 hits: session 3 answer and prompt</li></ul></div><div><b class="fs-name">Queries that missed</b><ul><li>"repeated logout" → 0 hits, asked the same meaning with different words</li><li>Demo's "database performance optimization" → 0 hits</li><li>I did not test whether turning on vectors improves this</li></ul></div></div>
+<p>If observations are the raw record of a session, memories are rules or decisions you explicitly save to keep. After saving two migration rules and searching for "date format" again, those two memories ranked 1st and 3rd alongside the session prompt. Because scores are derived from rank, it is hard to judge relevance from the number alone.</p>
+<p class="fs-h" role="heading" aria-level="2">The graph stayed empty, while replay worked right away</p>
+<p>Without an API key, the graph had 8 nodes—all files—and 0 edges. Non-LLM extraction only links files and concepts that appear together in a single observation, so with concepts empty and only one file per observation, there is nothing to link. Even on a brand-new store, graph stats only appeared after I manually ran the graph index migration.</p>
+<p>Curious what the graph looks like when an LLM populates concepts, I manually filled concepts into three observations. So the concepts shown in the screenshot were typed by me, not extracted by an LLM.</p>
+<div class="fs-shots"><figure data-fb-shot="4" style="--ar:2880/1800"><figcaption>The Graph tab. The hexagonal concepts were added manually, and the five files under "NO RELATIONS YET" at the bottom are nodes created without a key.</figcaption></figure><figure data-fb-shot="5" style="--ar:2880/1120"><figcaption>The Replay tab stepped forward to the third event of session 1, a Write result.</figcaption></figure></div>
+<p>Replay needed no extra setup. It plays back saved sessions in chronological order, and you can step through one event at a time with arrow keys. I did not run <code>import-jsonl</code>, which imports past Claude Code transcripts, because it would read my real history.</p>
+<p class="fs-h" role="heading" aria-level="2">When the server is off, what went out, and qmd</p>
+<p>Sending an event to the hook while the server was stopped exited with 0 in 94ms. Instead of blocking the agent, it queues the event in a local spool file. When I restarted the server and ran <code>drain</code>, that 1 event entered the session. Note that if you move the data folder, it will diverge from the spool path the hook uses unless you pass the same value to the agent environment.</p>
+<p>I sampled outbound connections every 0.3 seconds. Aside from npm, the engine download from GitHub, and the worker registry, there were 0 connections during roughly 9 minutes of saving, searching, graph queries, MCP calls, and replay. Because this is sampling-based, very brief connections could be missed.</p>
+<div class="fs-compare"><div><b class="fs-name">qmd (results from the previous post)</b><ul><li>Takes your own Markdown folders</li><li>Populated when you register and index a collection</li><li>BM25, vector, and hybrid with 3 local models (about 2.1GB)</li><li>CLI and MCP, 5 tools</li></ul></div><div><b class="fs-name">agentmemory</b><ul><li>Takes session records from hooks and saved memories</li><li>Accumulates automatically while the agent works</li><li>Keyless BM25 (+ graph); vectors optional</li><li>Resident server and viewer, 48 MCP tools</li></ul></div></div>
+<p>qmd fits knowledge you have already written down, like screen specs or meeting notes. agentmemory fits undocumented work trails and decisions that multiple agents need to share—at the cost of a heavier install and a server you must keep running.</p>
+<p class="fs-h" role="heading" aria-level="2">In use</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">What worked</b><ul><li>Storage, search, and replay worked right away without an API key</li><li>Searching <code>SameSite</code> or "logout loop" pulled up the edited file and command output</li><li>Even with the server off, hooks do not block the agent and queue events in a spool</li><li>No session content left the Mac</li></ul></div><div class="no"><b class="fs-name">What didn't work · What fell short</b><ul><li>Without a key, the graph only gets file nodes and 0 relations</li><li>Paraphrased queries like "repeated logout" returned 0 hits</li><li>Behind a TLS inspection proxy, I had to download and place the workers manually</li><li>Scores come from rank, making it hard to set a relevance cutoff</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st partly">What I partly tried</span><b>Carrying migration rules across sessions and agents</b><p>Searching "date format" returned both the saved rule memory and that session's prompt. Sharing across two agents is an idea.</p></li><li><span class="st partly">What I partly tried</span><b>Looking up incident and bug-fix history</b><p>Searching terms like <code>SameSite</code> or "logout loop" immediately surfaced the changed file and command output. Tested only with synthetic sessions.</p></li><li><span class="st partly">What I partly tried</span><b>Reviewing agent work via replay</b><p>You can step through which files the agent read, what it changed, and which tests it ran in order. Only tested up to the replay screen.</p></li><li><span class="st idea">Ideas</span><b>Splitting responsibilities with qmd</b><p>The idea is to keep screen specs and meeting notes in qmd and agent session logs in agentmemory, connecting both via MCP. Not tried yet.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv mid">Medium</span><span>Any process on the same Mac could read all sessions through the viewer port (5672) without a token. Records include absolute paths, prompts, and tool outputs.</span></li><li><span class="lv mid">Medium</span><span>The README install is a single <code>@latest</code> line with 975MB of dependencies. On first startup it downloads the engine and workers from GitHub and the iii registry.</span></li><li><span class="lv low">Low</span><span>The <code>connect</code> command edits <code>~/.claude.json</code> and <code>~/.claude/settings.json</code>. I did not run it here.</span></li><li><span class="lv low">Low</span><span>Setting <code>AGENTMEMORY_ALLOW_AGENT_SDK=true</code> opens a path that launches summary sessions using your Claude subscription. It is off by default.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>Verify storage and search with the demo first, then attach the plugin afterward.</p>
+<div class="fs-start"><pre><code>npx -y @agentmemory/agentmemory            # 서버 시작. 첫 실행 때 iii 엔진과 워커를 받아요
+npx -y @agentmemory/agentmemory demo       # 샘플 세션 3개로 저장·검색 확인
+# 뷰어: http://localhost:3113
+# TLS 검사 프록시 때문에 워커 레지스트리에 못 붙으면: AGENTMEMORY_WORKER_BIN_DIR=&lt;state·http 바이너리 폴더&gt;
+# Claude Code에 붙일 때: /plugin marketplace add rohitg00/agentmemory → /plugin install agentmemory</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>agentmemory is a memory server that collects prompts, tool calls, and replies sent by coding agent hooks on a local server on your Mac. Multiple agents can query the collected history through 48 MCP tools and a web viewer.</li>
+      <li>Even in keyless mode, storage, session replay, and secret masking worked well, and BM25 search finished in 1–39ms. The knowledge graph only creates file nodes, since edges between nodes require an LLM to extract concepts. On a network that re-signs HTTPS with a private root certificate, the engine could not reach the worker registry, so I had to download and place the worker binaries manually.</li>
+      <li>It fits well if you find yourself repeating the same decisions to your agent. You can split duties by keeping written docs in qmd and undocumented working memory in agentmemory.</li>
+    </ul>
+  </div>
+
+  <p>In the previous qmd post I looked at searching Markdown docs you already wrote; this time I wanted to look at the undocumented side. While modernizing screens, you keep making decisions with your agent—"show dates in the order list as yyyy.MM.dd like the as-is screen," "the recurring logout issue was caused by the SameSite cookie." Open a fresh session the next day, though, and the agent knows none of it. Codex or Cursor knows even less about what was decided in Claude Code.</p>
+  <p>agentmemory targets this exact problem. It has over 30,000 GitHub stars and its README lists more than twenty supported agents. I wanted to verify three things hands-on: how much works without an API key, what hooks record and mask, and what leaves this Mac. I did not feed in any real sessions of mine—only the built-in demo command and synthetic sessions I created.</p>
+
+  <h2 data-ko="에이전트 옆에 붙는 기억 서버">A memory server attached to your agent</h2>
+  <p>Here is the flow. Whenever the agent starts a session, receives a prompt, calls a tool, or finishes a reply, a hook sends that payload to <code>/agentmemory/observe</code> on the local server. The server saves each record as an observation and indexes it in a BM25 keyword index. Files and concepts found in observations become nodes in the knowledge graph. Agents search these records or save long-lived memories via MCP tools, and humans browse them in the web viewer.</p>
+  <p>The server is not a single Node process. A Rust engine called iii spawns and coordinates three worker processes: a state worker that stores key-values on disk, an http worker that handles REST, and the Node worker that is agentmemory itself. Here are the ports I ran; all three listened only on 127.0.0.1.</p>
+  <div class="scroll"><table>
+    <tr><th>Port</th><th>Process</th><th>What it does</th><th>Default port</th></tr>
+    <tr><td>5670</td><td>http worker</td><td>REST API, MCP (Streamable HTTP), viewer real-time events (SSE)</td><td>3111</td></tr>
+    <tr><td>5671</td><td>iii engine</td><td>Internal WebSocket between workers</td><td>49134</td></tr>
+    <tr><td>5672</td><td>Node worker</td><td>Web viewer</td><td>3113</td></tr>
+  </table></div>
+  <p>"Keyless mode" means no LLM provider is configured. In this state it does not summarize or compress observations with an LLM, does not consolidate memories, does not extract concepts for the graph, and searches only with BM25. According to the README, you can enable semantic search by running a small local embedding model on your Mac with <code>EMBEDDING_PROVIDER=local</code>, but here I only tested the keyless default.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-agentmemory/9ec3fa46003ec710.webp" width="2880" height="1800" alt="agentmemory viewer Overview tab showing 2 memories, 20 observations, 6 sessions, 15 graph nodes and 17 relations, search index 22, keyword only, and recent sessions list" decoding="async">
+    <figcaption>The Overview tab of the viewer. This is after loading 3 demo sessions and 3 synthetic sessions; "6 FEATURES OFF" at the top right shows how many features are disabled.</figcaption>
+  </figure>
+  <p>I tested npm 0.9.34 published on 2026-11-28, and cloned the later commit da093fa. It is Apache-2.0 licensed with 30,706 stars. The README is 100KB, the CHANGELOG is 251KB, and README translations are provided in 32 languages.</p>
+
+  <h2 data-ko="직접 써 봤어요">What I tried myself</h2>
+  <p>I tested on a 48GB Apple M5 Pro Mac running Node 22.23.3. Every command ran through a wrapper that isolates a clean environment (<code>env -i</code>) and a fake HOME inside the work folder. I inspected dependencies first, started the server, and walked through storage, search, graph, and replay using the demo and synthetic sessions. Next I checked the MCP tool list and Claude Code connection config, and finally tested how hooks behave when the server is down and what outbound connections occur. Command outputs below include only the relevant lines from real runs, with omissions marked by ….</p>
+
+  <h3 data-ko="설치 전에 의존성부터 열어 보기">Inspecting dependencies before installing</h3>
+  <p>The README install is one line: <code>npx -y @agentmemory/agentmemory@latest</code>. Since npx runs install scripts automatically, I first installed the same version into the work folder with scripts disabled to see which packages run what. Downloading 190 packages took 12 seconds and <code>node_modules</code> came to 975MB.</p>
+  <pre><code>npm install --ignore-scripts --no-audit --no-fund @agentmemory/agentmemory@0.9.34
+npm query ':attr(scripts, [postinstall])'
+du -sh node_modules/*</code></pre>
+  <pre class="out"><code>added 190 packages in 12s
+…
+onnxruntime-node@1.30.0 {"postinstall":"node ./script/install", …}
+protobufjs@7.6.6 {"postinstall":"node scripts/postinstall"}
+…
+975M	node_modules
+384M	node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64
+287M	node_modules/onnxruntime-node
+140M	node_modules/onnxruntime-web</code></pre>
+  <p>agentmemory itself has no install script. Only two packages ran install scripts: onnxruntime-node downloads extra platform binaries, but checking its list showed only Linux x64 (CUDA) had anything to fetch while macOS arm64 was empty. The other, protobufjs, only printed a version warning, so I went ahead with npx.</p>
+  <p>40% of the size is a 384MB macOS Claude Agent SDK package containing a single <code>claude</code> binary. Per the README, it serves as a fallback path to run summaries via a Claude subscription when <code>AGENTMEMORY_ALLOW_AGENT_SDK=true</code> is enabled; it is off by default and I left it off. The two onnxruntime packages are optional dependencies for local embeddings.</p>
+
+  <h3 data-ko="가짜 HOME과 포트를 고정한 실행 래퍼">A wrapper with a fake HOME and fixed ports</h3>
+  <p>agentmemory writes three things to the home directory: config at <code>~/.agentmemory/.env</code>, server secret at <code>~/.agentmemory/secret</code>, and engine binary at <code>~/.agentmemory/bin</code>. On macOS it also stores data in <code>~/Library/Application Support/agentmemory</code>. To redirect all of that into the work folder, I ran everything through the wrapper below, passing <code>NODE_EXTRA_CA_CERTS</code> for the private root certificate so npm could use it.</p>
+  <pre><code># scripts/am.sh (경로는 줄여 적었어요)
+W=~/Desktop/Dev/OSS/work/agentmemory
+exec env -i HOME="$W/home" PATH="&lt;node bin&gt;:/usr/bin:/bin:/usr/sbin:/sbin" \
+  NODE_EXTRA_CA_CERTS="&lt;사설 루트 인증서 경로&gt;" \
+  III_TELEMETRY_ENABLED=false DO_NOT_TRACK=1 \
+  III_REST_PORT=5670 III_ENGINE_PORT=5671 III_VIEWER_PORT=5672 AGENTMEMORY_METRICS_PORT=5673 \
+  AGENTMEMORY_URL=http://localhost:5670 AGENTMEMORY_DATA_DIR="$W/data" \
+  AGENTMEMORY_WORKER_BIN_DIR="$W/workers" \
+  npx -y @agentmemory/agentmemory@0.9.34 "$@"</code></pre>
+  <p>I specified every port explicitly. Passing only <code>--port 5670</code> puts the viewer on 5672, but calculates the engine as 5670+46023=51693 and metrics as 5670+6353=12023, which falls outside my assigned range. I added <code>AGENTMEMORY_WORKER_BIN_DIR</code> on the last line after hitting the snag in the next step.</p>
+  <p>When run outside a TTY, it skips both the first-run wizard (for picking agents and an LLM provider) and the global install prompt, starting with no agents and no provider. I confirmed this in the source, and the generated <code>preferences.json</code> indeed recorded <code>"lastAgents": []</code> and <code>"lastProvider": null</code>.</p>
+
+  <h3 data-ko="엔진은 받았는데 워커 레지스트리에서 막힌 첫 기동">Got the engine, then hit a wall at the worker registry</h3>
+  <pre><code>./scripts/am.sh --verbose</code></pre>
+  <pre class="out"><code>●  Non-interactive environment detected — auto-installing iii-engine.
+◇  Installing iii-engine v0.25.1 (pinned) ✓
+◇  Compose daemon started (pid 88799)
+…
+│  ✓ Engine Ready · iii 0.25.1 (2.1s)
+│  → Downloads Checking (0ms)
+│  ✗ Downloads Failed (2.0s)
+│  error[REGISTRY_UNREACHABLE]: container 'state': cannot reach the registry
+│  at https://api.workers.iii.dev: error sending request for url
+│  (https://api.workers.iii.dev/resolve)
+…
+■  Worker registry unavailable while resolving state/http; retry later or set AGENTMEMORY_WORKER_BIN_DIR.</code></pre>
+  <p>Installing the engine went smoothly. The CLI fetched the iii engine tar.gz from GitHub Releases with curl, verified it against a hardcoded SHA-256, and unpacked a 27MB <code>.agentmemory/bin/iii</code> inside the fake HOME. The source also mentions a remote install script URL <code>install.iii.dev</code>, but it only appears in manual-install instructions and is never executed.</p>
+  <p>The wall came right after. The engine fetches the state and http workers from iii's worker registry at <code>api.workers.iii.dev</code>, and I was on a network that re-signs HTTPS with a private root certificate (a TLS inspection proxy). The Rust engine did not trust that certificate. curl connected to the same URL fine, and openssl confirmed the issuer was that private root certificate. For Node, <code>NODE_EXTRA_CA_CERTS</code> solves this, but it does not apply to the engine. On top of that, the CLI strips environment variables down to a few like HOME and PATH when spawning the engine daemon. I spotted <code>SSL_CERT_FILE</code> inside the engine binary and tried a wrapper that injected it, but got the same error.</p>
+  <p>So I followed the error message and used <code>AGENTMEMORY_WORKER_BIN_DIR</code>. I called the registry's <code>/resolve</code> API with curl to get the macOS arm64 binary URL and SHA-256, downloaded the file, verified its hash, and unpacked it into the work folder—the exact same file the engine would have downloaded, just over a different transfer path.</p>
+  <pre><code>curl -sS -X POST https://api.workers.iii.dev/resolve -H 'content-type: application/json' \
+  -d '{"worker":"state","version":"0.22.22"}'     # http는 0.22.8, 버전은 CLI 소스에 고정돼 있어요
+curl -sSL -o dl/state.bin https://api.workers.iii.dev/download/state/0.22.22/aarch64-apple-darwin
+echo "284a31ea…  dl/state.bin" | shasum -a 256 -c -
+tar -xzf dl/state.bin -C workers</code></pre>
+  <pre class="out"><code>state 200 4430660B https://cdn.iii.cloud/workers/state/0.22.22/state-aarch64-apple-darwin.tar.gz
+state.bin: OK
+http 200 4319296B https://cdn.iii.cloud/workers/http/0.22.8/http-aarch64-apple-darwin.tar.gz
+http.bin: OK</code></pre>
+  <p>Restarting with that variable set, <code>/agentmemory/livez</code> responded in 4 seconds. The CLI exits right away while the engine and workers keep running in the background. Every open port bound to 127.0.0.1, and metrics port 5673 never opened.</p>
+  <pre class="out"><code>◇  agentmemory v0.9.34 ───────────────╮
+│  REST API     http://localhost:5670  │
+│  Viewer       http://localhost:5672  │
+│  Engine       ws://localhost:5671    │
+…
+$ lsof -nP -iTCP -sTCP:LISTEN (해당 프로세스만)
+iii     97667  TCP 127.0.0.1:5671 (LISTEN)
+http    97831  TCP 127.0.0.1:5670 (LISTEN)
+node    97885  TCP 127.0.0.1:5672 (LISTEN)</code></pre>
+
+  <h3 data-ko="demo 명령으로 저장과 검색 확인하기">Checking storage and search with the demo command</h3>
+  <p>This is the first check the README recommends. It inserts 3 sample sessions covering JWT auth, an N+1 query fix, and rate limiting, then runs three searches—all finishing in under 1 second.</p>
+  <pre><code>./scripts/am.sh demo</code></pre>
+  <pre class="out"><code>◇  Seeded 6 observations across 3 sessions
+◇  Demo observations are searchable (0.0 s)
+…
+│  Search results:
+│    "jwt auth middleware"
+│      → 3 hit(s), top: Write
+│    "database performance optimization"
+│      → 0 hit(s), top: (no results)
+│    "rate limiting"
+│      → 1 hit(s), top: Write
+│  Note: "database performance optimization" found nothing —
+│  set EMBEDDING_PROVIDER=local for on-device semantic recall, …</code></pre>
+  <p>The two queries with overlapping keywords returned results, while the meaning-only query "database performance optimization" returned 0 hits—just as the README warns can happen on a keyless install. I appreciated that the demo did not disguise the miss as a pass and instead pointed out enabling vectors.</p>
+
+  <h3 data-ko="Claude Code 훅 이벤트를 합성 세션으로 흉내 내기">Simulating Claude Code hook events with synthetic sessions</h3>
+  <p>I did not attach a real agent. Instead, I piped event JSON into the plugin hook scripts (<code>plugin/scripts/*.mjs</code>) over stdin just as Claude Code does, to see what they send. I created three sessions: order list screen migration, post-deploy logout bug, and list grid scroll performance. The second session prompt included a <code>&lt;private&gt;</code> tag, and the tool output contained a fake Bearer token and fake API key. The session-end hook reads the transcript file via <code>transcript_path</code>, which I omitted completely.</p>
+  <pre><code>python3 -I scripts/fake_sessions.py &lt;plugin/scripts&gt; sample-fe-app &lt;가짜 HOME&gt;</code></pre>
+  <pre class="out"><code># session 2: 로그인 세션 끊김
+SessionStart            exit=0 60ms
+UserPromptSubmit        exit=0 66ms
+PreToolUse       Grep   exit=0 22ms
+PostToolUse      Grep   exit=0 63ms
+PreToolUse       Edit   exit=0 22ms
+PostToolUse      Edit   exit=0 61ms
+PostToolUse      Bash   exit=0 61ms
+Stop                    exit=0 81ms
+SessionEnd              exit=0 32ms</code></pre>
+  <p>Each hook took 22–81ms and all exited with 0. Fetching the stored observations via REST confirmed that masking happened before saving.</p>
+  <pre><code>scripts/api.sh GET "/agentmemory/observations?sessionId=synthetic-s2-login-cookie"</code></pre>
+  <pre class="out"><code>prompt_submit  "narrative": "배포 후에 로그인이 자꾸 풀린대. 원인 찾아줘. [REDACTED]"
+…
+Bash           "narrative": "{\"command\":\"curl -I https://api.example.test/login\"} | HTTP/2 200\n
+               set-cookie: sid=abc; SameSite=None; Secure\nAuthorization: [REDACTED_SECRET]\n
+               ANTHROPIC_[REDACTED_SECRET]"
+…
+"concepts": [], "facts": [], "confidence": 0.3</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-agentmemory/8055cf2ae52e8024.webp" width="2880" height="1800" alt="Bash observation from the login session in the Sessions tab, with Authorization and API key values replaced by REDACTED_SECRET" loading="lazy" decoding="async">
+    <figcaption>The same observation viewed in the Sessions tab. Since the absolute path in DIRECTORY contains a username, I covered it with a gray box when capturing.</figcaption>
+  </figure>
+  <p>Content inside <code>&lt;private&gt;</code> became <code>[REDACTED]</code>, and the Bearer token plus the key starting with <code>sk-ant-</code> became <code>[REDACTED_SECRET]</code>. Because it uses pattern matching, short values like <code>sid=abc</code> stay unmasked. In keyless mode, <code>concepts</code> and <code>facts</code> are empty. Because it was not a git repository, the project name defaulted to the folder name <code>sample-fe-app</code>. The working directory's absolute path is stored with every session too.</p>
+
+  <h3 data-ko="BM25로 찾으면 한국어는 단어 앞부분만 맞아도 걸려요">With BM25, Korean matches even when only the word prefix aligns</h3>
+  <p>There are two search APIs. <code>/agentmemory/search</code>, corresponding to MCP's <code>memory_recall</code>, returns the full body. <code>/agentmemory/smart-search</code>, corresponding to MCP's <code>memory_smart_search</code>, returns only titles and IDs first and lets you fetch what you need via <code>expandIds</code>. Running the same queries on both gave identical hit counts and rankings in 1–39ms.</p>
+  <pre><code>python3 -I scripts/search_compare.py &lt;secret 파일&gt; "날짜 표기" "날짜 표기가" "로그인" …</code></pre>
+  <div class="scroll"><table>
+    <tr><th>Query</th><th>Result</th><th>Top-ranked observation</th></tr>
+    <tr><td>Date format</td><td>2 hits</td><td>Session 1 prompt ("date format must match as-is")</td></tr>
+    <tr><td>date format (with particle)</td><td>2 hits</td><td>Same</td></tr>
+    <tr><td>Login</td><td>1 hit</td><td>Session 2 prompt ("keeps getting logged out")</td></tr>
+    <tr><td>recurring login drop issue</td><td>1 hit</td><td>Same</td></tr>
+    <tr><td>Repeated logouts</td><td>0 flags</td><td></td></tr>
+    <tr><td>logout loop</td><td>1 hit</td><td>Session 2 Edit output ("Fixes the logout loop after deploy")</td></tr>
+    <tr><td>scroll stutter</td><td>2 hits</td><td>Session 3 reply ("scrolling is now smooth"), prompt</td></tr>
+    <tr><td>virtualization (KO) / virtualization</td><td>1 hit / 1 hit</td><td>Session 3 reply / Session 3 Edit output</td></tr>
+    <tr><td>database performance optimization</td><td>1 hit</td><td>Session 3 Bash (<code>npm run perf:grid</code>)</td></tr>
+  </table></div>
+  <p>The source code explains why searching for the bare noun matched inflected Korean forms with particles attached (like "login" matching "login+particle" or "scroll" matching "scroll+particle"). Korean is tokenized on whitespace, and indexed tokens that start with the query term still receive roughly half credit. Moreover, matching just one query word is enough to include a result. That lets Korean words with particles match reasonably well, whereas paraphrasing the same idea with different words ("repeated logout") returned 0 hits. English "logout loop" matched because that exact phrase appeared in the tool output. The reason "database performance optimization" returned 1 hit here is that the synonym list links <code>perf</code> and <code>performance</code>; the demo project lacked that word, so it returned 0 hits in the demo.</p>
+  <p>Scores look like 1.00, 0.98, and 0.97, but because they are rank-derived (RRF), you cannot compare relevance by raw magnitude alone. The smart-search response is compact like this:</p>
+  <pre class="out"><code>{"lessons":[],"mode":"compact","results":[{"layer":"observation","obsId":"obs_mx4k2bn1_57bce9581a04",
+"score":1,"sessionId":"synthetic-s2-login-cookie","timestamp":"…","title":"stop","type":"other"}, …]}</code></pre>
+
+  <h3 data-ko="오래 남길 기억 저장하기">Saving long-lived memories</h3>
+  <p>While observations log a session, memories are rules or decisions an agent explicitly saves to keep. I saved two migration rules using the REST endpoint equivalent to MCP's <code>memory_save</code>, intentionally writing the second one very close to the first.</p>
+  <pre><code>scripts/api.sh POST /agentmemory/remember '{"content":"주문 목록처럼 이관하는 목록 화면은 as-is와 같은
+  yyyy.MM.dd 날짜 표기를 쓴다. …","type":"pattern","concepts":["date-format","legacy-migration"],
+  "files":["src/pages/OrderList.tsx"],"project":"sample-fe-app"}'</code></pre>
+  <pre class="out"><code>{"memory":{"concepts":["date-format","legacy-migration"], … ,"id":"mem_mx4k3ibv_920604203ad0",
+"isLatest":true,"origin":{"capturedAt":"…","channel":"agent"},"project":"sample-fe-app", …
+"strength":7,"supersedes":[], … ,"version":1},"success":true}</code></pre>
+  <p>Searching "date format" again placed the two saved memories at 1st and 3rd alongside the session prompt. The README says saving similar content returns a <code>similarTo</code> hint, but in keyless mode my second save response did not include that hint.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-agentmemory/df3809fb2742355b.webp" width="2880" height="1800" alt="Memories tab in the viewer showing two saved memories and the detail panel (concepts, files, version, source)" loading="lazy" decoding="async">
+    <figcaption>The detail panel in the Memories tab. It shows concepts, files, version, and source, plus buttons to copy the MCP call and curl command.</figcaption>
+  </figure>
+
+  <h3 data-ko="키 없이는 지식 그래프에 파일 노드만 생겨요">Without a key, the knowledge graph only creates file nodes</h3>
+  <p>After each session ended, the server log printed "Summarize skipped — no LLM provider configured" and "Graph extraction complete {"nodes":2,"edges":0, …,"llm":false}". Yet when I queried graph stats, they came back empty: even on a brand-new store, the graph index was in a "migration required" state, which only cleared after running the command the CLI suggested.</p>
+  <pre><code>./scripts/am.sh graph-index status
+./scripts/am.sh graph-index migrate --allow-legacy-scan
+scripts/api.sh GET /agentmemory/graph/stats</code></pre>
+  <pre class="out"><code>Graph index: needs-migration
+…
+Graph index: ready
+Job: eb65e1b2-…, processed 8 of 8
+{"available":true,"coverage":"complete","edgesByType":{},"fromIndex":true,"nodesByType":{"file":8},
+"totalEdges":0,"totalNodes":8, …}</code></pre>
+  <p>All 8 nodes were files, with 0 relations. Non-LLM extraction only connects files and concepts that co-occur in the same observation; in keyless mode concepts are empty and each hook observation has only one file, leaving nothing to connect.</p>
+  <p>To see what the graph looks like when an LLM fills in concepts, I manually added concepts to the same three observation IDs and sent them to the graph extraction API. So these concepts were written by me, not extracted by an LLM.</p>
+  <pre><code>scripts/api.sh POST /agentmemory/graph/extract '{"observations":[{"id":"obs_mx4k2b6k_…",
+  "concepts":["AG Grid","date-format","legacy-migration"],
+  "files":["src/pages/OrderList.tsx","src/legacy/orderList.jsp"], …}, …]}'</code></pre>
+  <pre class="out"><code>{"edgesAdded":17,"nodesAdded":10,"success":true}
+{"available":true,"coverage":"complete","edgesByType":{"related_to":17},"fromIndex":true,
+"nodesByType":{"concept":6,"file":9},"totalEdges":17,"totalNodes":15, …}</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-agentmemory/55e3487ab6f05893.webp" width="2880" height="1800" alt="Graph tab showing concept nodes (hexagons) and file nodes (rectangles) connected by related to edges, while five files from the demo sessions sit unconnected" loading="lazy" decoding="async">
+    <figcaption>The Graph tab. The hexagonal concepts were entered manually, and the five files under "NO RELATIONS YET" at the bottom are keyless nodes from the demo sessions.</figcaption>
+  </figure>
+  <p>Expanding one hop from "AG Grid" pulls in <code>OrderList.tsx</code>, <code>orderList.jsp</code>, <code>date-format</code>, and <code>row virtualization</code>—linking the screen migration and performance fix through the same grid. Once the graph existed, searching "AG Grid" returned scores over 1 like 1.02, presumably with a graph-matching bonus added.</p>
+
+  <h3 data-ko="세션 리플레이">Session replay</h3>
+  <p>Saved sessions can be replayed in chronological order. The API returns the event list, and the viewer's Replay tab supports play, pause, playback speed, and stepping one event at a time with arrow keys.</p>
+  <pre><code>scripts/api.sh GET "/agentmemory/replay/load?sessionId=synthetic-s1-order-list"</code></pre>
+  <pre class="out"><code>5 events
+  0   prompt       주문 목록 화면(orderList.jsp)을 React로 옮겨줘. as-is와 날짜 표기가 같아야 해.
+  91  tool_result  Read
+  179 tool_result  Write
+  244 tool_result  Bash
+  310 response     주문 목록 화면을 옮겼어요. 날짜는 as-is처럼 yyyy.MM.dd로 맞췄고, 그리드는 AG Grid로 바꿨어요.</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-agentmemory/6f3c843346c7dc3b.webp" width="2880" height="1120" alt="Replay tab with the third of 5 events in session 1—a Write tool result—selected" loading="lazy" decoding="async">
+    <figcaption>The Replay tab stepped forward to the third event of session 1, a Write result.</figcaption>
+  </figure>
+  <p>According to the README, <code>import-jsonl</code> can also import past Claude Code logs from <code>~/.claude/projects</code> for replay. I did not run it because it would read my real history.</p>
+
+  <h3 data-ko="MCP 서버의 도구 목록">MCP server tool list</h3>
+  <p>I launched the stdio MCP server (<code>agentmemory mcp</code>), ran initialize and tools/list, and called <code>memory_recall</code>. The README notes that when connected to a running server it exposes the full toolset, and when no server is running it falls back to 7 local tools.</p>
+  <pre><code>python3 -I scripts/mcp_list.py stdio ./scripts/am.sh mcp
+python3 -I scripts/mcp_list.py http http://localhost:5670/agentmemory/mcp &lt;secret 파일&gt;</code></pre>
+  <pre class="out"><code>(stdio, 0.4s)
+server: agentmemory 0.9.34 | protocol 2025-06-18
+tools (48):
+  memory_recall, memory_compress_file, memory_save, memory_file_history
+  memory_patterns, memory_sessions, memory_smart_search, memory_vision_search
+  memory_timeline, memory_profile, memory_export, memory_relations
+  memory_commit_lookup, memory_commits, memory_claude_bridge_sync, memory_graph_query
+  …
+  memory_facet_query, memory_verify, memory_lesson_save, memory_lesson_recall
+  memory_lesson_delete, memory_obsidian_export, memory_reflect, memory_insight_list
+memory_recall(SameSite) -&gt; {   "excluded_by_budget": 0, … "matched_count": 2, …</code></pre>
+  <p>It listed 48 tools. Out of the 54 mentioned in the README, 6 slot tools only appear when <code>AGENTMEMORY_SLOTS=true</code>. Checking the HTTP endpoint returned the same 48 tools, and calling it without a token returned <code>401 Unauthorized</code>. If having this many tools worries you about agent context size, the README says <code>AGENTMEMORY_TOOLS=core</code> trims it down to 9 core tools.</p>
+
+  <h3 data-ko="Claude Code에는 이렇게 붙어요 (설치하지 않고 읽기만)">How it connects to Claude Code (read-only, not installed)</h3>
+  <p>The recommended route is the Claude Code plugin: with the server running separately, installing the plugin registers 12 hooks, 17 skills, and the MCP server all at once. Without the plugin, the <code>connect</code> command merges the MCP entry into <code>~/.claude.json</code> and hooks with absolute paths into <code>~/.claude/settings.json</code>. Either way modifies global config, so I did not run them.</p>
+  <pre><code># 이번에는 실행하지 않았어요
+npx -y @agentmemory/agentmemory                    # 서버(별도 터미널)
+/plugin marketplace add rohitg00/agentmemory       # Claude Code 안에서
+/plugin install agentmemory
+agentmemory connect claude-code --with-hooks       # 플러그인 없이 붙일 때</code></pre>
+  <p>The hooks registered by the plugin live in <code>plugin/hooks/hooks.json</code>. Here is a summary from reading it:</p>
+  <pre class="out"><code>SessionStart        matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/session-start.mjs
+UserPromptSubmit    matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/prompt-submit.mjs
+PreToolUse          matcher=Edit|Write|Read|Glob|Grep  node ${CLAUDE_PLUGIN_ROOT}/scripts/pre-tool-use.mjs
+PostToolUse         matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/post-tool-use.mjs
+PostToolUseFailure  matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/post-tool-failure.mjs
+PreCompact          matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/pre-compact.mjs
+SubagentStart       matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/subagent-start.mjs
+SubagentStop        matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/subagent-stop.mjs
+Notification        matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/notification.mjs
+TaskCompleted       matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/task-completed.mjs
+Stop                matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/stop.mjs
+SessionEnd          matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/session-end.mjs  timeout=10
+
+# plugin/.mcp.json
+"agentmemory": { "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/plugin-bridge.mjs"],
+  "env": { "CLAUDE_PLUGIN_OPTION_AGENTMEMORY_URL": "${user_config.agentmemory_url}",
+           "CLAUDE_PLUGIN_OPTION_AGENTMEMORY_SECRET": "${user_config.agentmemory_secret}" } }</code></pre>
+  <p>Tool calls are recorded by PostToolUse, excluding a few by default such as agentmemory's own <code>memory_*</code> tools. PreToolUse only attaches to file-handling tools. The plugin config has two fields: server URL and secret. Per the README, if left blank it falls back to <code>AGENTMEMORY_URL</code> and then <code>http://localhost:3111</code>, and the secret is only sent to loopback addresses. Injecting past memories into conversations (SessionStart's <code>additionalContext</code>) only turns on when <code>AGENTMEMORY_INJECT_CONTEXT=true</code>; by default it only records.</p>
+
+  <h3 data-ko="서버가 꺼져 있을 때 훅은 어떻게 되나">What happens to hooks when the server is stopped</h3>
+  <p>Sending a synthetic event to the PostToolUse hook while the server was stopped exited with 0 in 94ms—so it does not block the agent even when the server is down. Instead, it writes the event to a local spool file.</p>
+  <pre class="out"><code>$ (서버를 끈 상태) PostToolUse 훅에 합성 이벤트 하나
+exit=0 94ms
+
+$ ./scripts/am.sh capture
+Local spool: 0 waiting, 0 bytes
+  file: ~/Desktop/Dev/OSS/work/agentmemory/data/capture-spool/local-5670.jsonl
+…
+$ (데이터 폴더 지정 없이, 훅과 같은 기본 위치를 보게) agentmemory capture
+Local spool: 1 waiting, 556 bytes
+  file: ~/Desktop/Dev/OSS/work/agentmemory/home/Library/Application Support/agentmemory/capture-spool/local-5670.jsonl
+…
+$ (서버 재시작 뒤) agentmemory capture --drain
+Drain skipped: nothing to send
+Local spool: 0 waiting, 0 bytes
+  totals: 1 spooled, 1 delivered, 0 duplicates, 0 dropped, 0 expired
+s4 observations: 1 ['{"file_path":"src/pages/OrderList.tsx"} | Moved the search button back to the ri']</code></pre>
+  <p>At first the spool looked empty (0 items). Because the hook did not know about my custom data folder, it wrote to the default <code>~/Library/Application Support/agentmemory</code>, whereas my wrapper pointed server data into the work folder. If you move the data folder, set the same value in the agent's environment too. When I restarted the server and ran drain, the first line printed "nothing to send" yet stats updated to 1 delivered, and the observation appeared in the session. Restarting took 3 seconds, and all 7 sessions, 21 observations, 2 memories, and 15 graph nodes stayed intact.</p>
+
+  <h3 data-ko="무엇이 밖으로 나갔나">What went out over the network</h3>
+  <p>I logged outbound TCP connections every 0.3 seconds for processes whose path contained the work folder plus the engine's child processes (including the Node worker). Because it is sampling-based, very short connections could be missed.</p>
+  <div class="scroll"><table>
+    <tr><th>When</th><th>Process</th><th>Destination</th><th>What</th></tr>
+    <tr><td>Every time npx runs</td><td>node(npx)</td><td>registry.npmjs.org</td><td>Package metadata and tarballs</td></tr>
+    <tr><td>First startup</td><td>curl</td><td>github.com, release-assets.githubusercontent.com</td><td>iii engine v0.25.1 tar.gz (pinned SHA-256)</td></tr>
+    <tr><td>On startup (default config)</td><td>iii</td><td>api.workers.iii.dev</td><td>Fetching state and http workers. Failed on TLS here; actual files come from cdn.iii.cloud</td></tr>
+    <tr><td>While server is running</td><td>iii, state, http, Node workers</td><td>None</td><td>0 connections across saving, search, graph, MCP, and replay</td></tr>
+  </table></div>
+  <p>No session content left the machine; the worker log even prints "no session content leaves this machine for an LLM". Every outbound path requires explicit opt-in: an LLM provider via <code>AGENTMEMORY_LLM_PROVIDER</code> and key, remote embeddings via <code>EMBEDDING_PROVIDER</code>, the initial model download for local embeddings, or the Agent SDK fallback. The 531KB viewer HTML loads no external assets. The iii engine has a <code>--no-update-check</code> flag to disable background update and security advisory checks, which agentmemory does not pass—though during ~9 minutes of runtime the engine made no outbound connections.</p>
+
+  <h3 data-ko="qmd와는 어디가 다른가">How it differs from qmd</h3>
+  <p>Both run local search on my Mac and connect to agents via MCP, but what goes in and when you use them differ. The qmd column is carried over from my previous post.</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>qmd</th><th>agentmemory</th></tr>
+    <tr><td>What goes in</td><td>Your own Markdown folders (meeting notes, docs, READMEs)</td><td>Session logs from agent hooks and memories saved by agents</td></tr>
+    <tr><td>When it accumulates</td><td>When you register and index a collection</td><td>Automatically while the agent works</td></tr>
+    <tr><td>Search</td><td>BM25, vector, and hybrid with 3 local models (about 2.1GB)</td><td>Keyless BM25 (+ graph); vectors optional</td></tr>
+    <tr><td>Runtime form</td><td>CLI, MCP stdio·HTTP</td><td>Resident server (engine + 3 workers), REST, MCP, viewer</td></tr>
+    <tr><td>MCP tools</td><td>5</td><td>48</td></tr>
+    <tr><td>Outbound traffic</td><td>One-time model download (HuggingFace)</td><td>npm, GitHub (engine), iii worker registry</td></tr>
+  </table></div>
+  <p>qmd fits knowledge already written down, like screen specs or meeting notes. agentmemory fits undocumented work trails and decisions multiple agents need to share. In my qmd post I floated the idea of re-indexing agent work notes as a memory store; agentmemory automates that via hooks—at the cost of a heavier install and a resident server.</p>
+
+  <h2 data-ko="써 보니">In use</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li>Storage, search, and replay worked immediately without an API key, with searches finishing in 1–39ms.</li>
+    <li>Hooks are lightweight: they finish in under 100ms and never block the agent even when the server is off, queuing events in a spool for later.</li>
+    <li><code>&lt;private&gt;</code> blocks, Bearer tokens, and API-key-like strings are masked before saving.</li>
+    <li>All ports bind only to 127.0.0.1, and REST and MCP reject unauthenticated calls with 401.</li>
+    <li>The viewer is thorough: per-session observations, memory provenance and versions, MCP/curl copy buttons, and replay are all in one place.</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+  <ul>
+    <li>The install is heavy: 975MB of dependencies alone, including a 384MB Claude Agent SDK binary, plus separate downloads for the engine and workers from GitHub and the iii registry. Behind a TLS inspection proxy it could not reach the worker registry and required manual placement.</li>
+    <li>In keyless mode the knowledge graph only creates file nodes with no edges, and even a fresh store needed a manual graph index migration before stats showed up.</li>
+    <li>Korean search needs the same words—paraphrasing like "repeated logout" returned 0 hits. I did not verify whether enabling vectors fixes that.</li>
+    <li>Scores are rank-derived, so it is hard to decide what threshold to trust.</li>
+    <li>Moving the data folder causes it to drift out of sync with the spool path used by hooks.</li>
+  </ul>
+  <div class="callout"><strong>Note: on the same Mac, the viewer port can read all memories</strong>REST requires a token, but the viewer server (5672) behaves differently: when listening on loopback, it attaches the server secret to unauthenticated requests and forwards them to REST. That meant any process on the same Mac could dump all sessions with one line: <code>curl http://localhost:5672/agentmemory/sessions</code>. A different Host header was blocked with 403 (forbidden host), and cross-origin POST was blocked with 403 (origin not allowed). Saved records contain absolute working directory paths, prompts, and tool outputs, and pattern-based secret masking leaves short values behind. Also, <code>Access-Control-Allow-Origin</code> still returned <code>http://localhost:3111</code> even after changing ports. One more thing: enabling <code>AGENTMEMORY_ALLOW_AGENT_SDK=true</code> opens a path that spawns summary sessions on your Claude subscription, so check the README before turning it on.</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <h3 data-ko="현대화 규칙을 세션과 에이전트 사이에 이어 가기">Carrying modernization rules across sessions and agents</h3>
+  <p>I tested this with synthetic sessions: searching "date format" returned both the saved migration rule and the session prompt where it came up. Beyond that is an idea—if you connect both Claude Code and Codex to the same server, rules decided in one session (date formats, search button placement, shared function names) can be recalled by the other agent with <code>memory_recall</code>. Saving rules explicitly with <code>memory_save</code> made them much easier to find.</p>
+  <h3 data-ko="장애·버그 수정 이력 찾기">Looking up incident and bug-fix history</h3>
+  <p>Also tested with synthetic sessions: searching terms that came up during the fix, like <code>SameSite</code> or "logout loop", immediately surfaced the edited file and command output. As an extension, it suits looking up past fixes by exact strings like error messages, config keys, or screen IDs—which is what keyless BM25 does best.</p>
+  <h3 data-ko="에이전트 작업을 리플레이로 검토하기">Reviewing agent work with replay</h3>
+  <p>I tested up to the replay screen. As an idea, when reviewing to-be screen work you could step through which files the agent read, what it changed, and which tests it ran in order—making it easier to follow why changes were made than reading a diff alone.</p>
+  <h3 data-ko="qmd와 나눠 쓰기">Splitting duties with qmd</h3>
+  <p>This is an idea: keep screen specs and meeting notes in a qmd collection, keep agent session logs in agentmemory, and attach both over MCP. Then an agent can see both what the docs say and what actually happened last time.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>agentmemory worked well for recalling "we decided this with the agent last time." Even without an API key, hook recording, keyword search, replay, and MCP all worked while keeping session content on the Mac. Features that organize memory—like graphs and summaries—do need an LLM to really shine. Because the install is heavy and downloads an engine and workers separately, check that part first if you are behind a TLS inspection proxy.</p>
+  <p>If you spend long hours working with agents and keep repeating the same explanations, it is worth a try. Verify storage and search with the demo first, then attach the plugin.</p>
+  <pre><code>npx -y @agentmemory/agentmemory            # 서버 시작. 첫 실행 때 iii 엔진과 워커를 받아요
+npx -y @agentmemory/agentmemory demo       # 샘플 세션 3개로 저장·검색 확인
+# 뷰어: http://localhost:3113
+# TLS 검사 프록시 때문에 워커 레지스트리에 못 붙으면: AGENTMEMORY_WORKER_BIN_DIR=&lt;state·http 바이너리 폴더&gt;
+# Claude Code에 붙일 때: /plugin marketplace add rohitg00/agentmemory → /plugin install agentmemory</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS, Apple M5 Pro 48GB, Node 22.23.3, npm 10.9.9, uv + Playwright 1.63.0 (headless Chromium) for screenshots</td></tr>
+      <tr><th>Install and first run</th><td>Dependency check install 12s (190 packages, 975MB). npx reused the same cache so <code>--help</code> took 4.4s. First startup installed the engine but failed at the worker registry. After placing workers manually: startup 4s, restart 3s, stop 1.4s</td></tr>
+      <tr><th>License · Stars</th><td>Apache-2.0 · ★ 30,706 (2026-12-01)</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/repos/agentmemory</code> (78MB, da093fa)</td></tr>
+      <tr><th>Where the data lives</th><td><code>~/Desktop/Dev/OSS/work/agentmemory</code> total 1.4GB. Fake HOME npm cache 1.4GB (including 975MB npx install), engine <code>home/.agentmemory/bin/iii</code> 27MB, workers <code>workers/</code> 31MB (including tar.gz), server data <code>data/</code> 2.8MB (<code>state_store.db</code> 580KB), hook spool <code>home/Library/Application Support/agentmemory/capture-spool</code></td></tr>
+      <tr><th>What it left outside the folder</th><td><code>~/.cache/uv</code> and <code>~/Library/Caches/ms-playwright</code> (for screenshots). npm cache and agentmemory config, secret, engine, and data are all inside the fake HOME and work folder. <code>~/.agentmemory</code> and <code>~/Library/Application Support/agentmemory</code> were not created, and <code>~/.claude</code> was untouched</td></tr>
+      <tr><th>Processes left running</th><td>None. Stopped engine and workers with <code>agentmemory stop</code> and verified <code>lsof -iTCP:5670-5679</code> was empty. Stopped the connection logger script by PID</td></tr>
+    </table></div>
+    <pre><code># 0. 클론과 메타데이터
+git clone --depth 1 https://github.com/rohitg00/agentmemory.git ~/Desktop/Dev/OSS/repos/agentmemory   # da093fa
+gh api repos/rohitg00/agentmemory                     # ★ 30706, Apache-2.0
+npm view @agentmemory/agentmemory dist-tags scripts   # latest 0.9.34, install 스크립트 없음
+
+# 1. 의존성 확인 (작업 폴더 inspect/, 확인 뒤 지움)
+npm install --ignore-scripts --no-audit --no-fund @agentmemory/agentmemory@0.9.34   # 12초, 190 packages
+npm query ':attr(scripts, [postinstall])'             # onnxruntime-node, protobufjs
+
+# 2. 실행 (모두 scripts/am.sh: env -i, 가짜 HOME, 데이터·포트 고정)
+./scripts/am.sh --help
+./scripts/am.sh --verbose                             # 엔진 설치 OK, REGISTRY_UNREACHABLE
+curl -X POST https://api.workers.iii.dev/resolve …    # state 0.22.22, http 0.22.8 URL과 SHA-256
+curl -L -o dl/state.bin …; shasum -a 256 -c; tar -xzf …   # http도 같게
+./scripts/am.sh --verbose                             # AGENTMEMORY_WORKER_BIN_DIR, 4초 만에 livez
+./scripts/am.sh status
+./scripts/am.sh demo
+
+# 3. 합성 세션과 검색
+python3 -I scripts/fake_sessions.py &lt;plugin/scripts&gt; sample-fe-app &lt;가짜 HOME&gt;   # 세션 3개, 훅 27번
+scripts/api.sh GET "/agentmemory/observations?sessionId=synthetic-s2-login-cookie"
+python3 -I scripts/search_compare.py &lt;secret&gt; "날짜 표기" "날짜 표기가" "로그인" "로그인이 자꾸 풀리는 문제" \
+  "로그아웃 반복" "logout loop" "스크롤 끊김" "스크롤이" "가상화" "virtualization" "database performance optimization"
+scripts/api.sh POST /agentmemory/remember '{…}'       # 기억 2개
+python3 -I scripts/search_compare.py &lt;secret&gt; "날짜 표기" "yyyy.MM.dd"
+
+# 4. 그래프·리플레이
+scripts/api.sh GET /agentmemory/graph/stats           # available:false (needs-migration)
+./scripts/am.sh graph-index migrate --allow-legacy-scan
+scripts/api.sh POST /agentmemory/graph/extract '{…}'  # 개념을 손으로 채운 관찰 3개
+scripts/api.sh POST /agentmemory/graph/query '{"startNodeId":"&lt;AG Grid&gt;","maxDepth":1}'
+scripts/api.sh GET "/agentmemory/replay/load?sessionId=synthetic-s1-order-list"
+
+# 5. MCP와 접근 확인
+python3 -I scripts/mcp_list.py stdio ./scripts/am.sh mcp
+python3 -I scripts/mcp_list.py http http://localhost:5670/agentmemory/mcp &lt;secret&gt;
+curl -i -X POST http://localhost:5670/agentmemory/mcp …      # 401
+curl http://localhost:5672/agentmemory/sessions              # 200 (토큰 없이)
+curl -H 'Host: evil.example:5672' http://127.0.0.1:5672/…    # 403 forbidden host
+curl -X POST -H 'Origin: https://evil.example' …/remember    # 403 origin not allowed
+
+# 6. 캡처 (headless, 라이트 테마, 사용자 경로는 가림)
+uv run --quiet --with playwright==1.63.0 python -I scripts/shots.py shots
+
+# 7. 서버를 끈 상태의 훅과 spool
+./scripts/am.sh stop
+echo '{…PostToolUse…}' | node plugin/scripts/post-tool-use.mjs   # exit 0, 94ms
+./scripts/am.sh capture; ./scripts/am-nodatadir.sh capture
+./scripts/am.sh; ./scripts/am-nodatadir.sh capture --drain       # 1 delivered
+./scripts/am.sh status; ./scripts/am.sh stop
+# 연결 기록: scripts/netwatch.sh (lsof 0.3초 표본) → logs/35-net-summary.txt
+# 로그 원본: ~/Desktop/Dev/OSS/work/agentmemory/logs/*.txt</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article></main>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

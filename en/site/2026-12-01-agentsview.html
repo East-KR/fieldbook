@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-agentsview">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-01-agentsview">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-agentsview">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-agentsview">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-agentsview">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-agentsview">
+<meta name="description" content="A single Go binary that gathers the session files coding agents leave behind into SQLite on my Mac, then shows chat history, search, token cost and session quality in a web UI and a CLI.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="agentsview: Agent Sessions and Cost on One Screen">
+<meta property="og:description" content="A single Go binary that gathers the session files coding agents leave behind into SQLite on my Mac, then shows chat history, search, token cost and session quality in a web UI and a CLI.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-agentsview">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-01-agentsview/t1-24c1838897a23dc1.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-agentsview#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-agentsview","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-agentsview","headline":"agentsview: Agent Sessions and Cost on One Screen","description":"A single Go binary that gathers the session files coding agents leave behind into SQLite on my Mac, then shows chat history, search, token cost and session quality in a web UI and a CLI.","inLanguage":"en","datePublished":"2026-12-01","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-01-agentsview/t1-24c1838897a23dc1.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, Session analysis, Token cost, Claude Code, Codex","about":{"@type":"SoftwareSourceCode","name":"agentsview","codeRepository":"https://github.com/kenn-io/agentsview"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-01-agentsview#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"agentsview: Agent Sessions and Cost on One Screen","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-agentsview"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>agentsview: Agent Sessions and Cost on One Screen</title>
+<!--fb-font--><link rel="preload" as="font" type="font/woff2" crossorigin href="/site/assets/fonts/pretendard-1.3.9/Pretendard-SemiBold.subset.91.woff2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="/site/assets/pretendard.7cb7ca30ee.css"><!--/fb-font-->
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-01-agentsview.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-01-agentsview.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-01-agentsview.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-01-agentsview.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">Session analysis</span><span class="tag">Token cost</span><span class="tag">Claude Code</span><span class="tag">Codex</span></div>
+  <h1>agentsview: Agent Sessions and Cost on One Screen</h1>
+  <p class="sub">A single Go binary that gathers the session files coding agents leave behind into SQLite on my Mac, then shows chat history, search, token cost and session quality in a web UI and a CLI.</p>
+  <div class="byline">
+    <a href="https://github.com/kenn-io/agentsview">github.com/kenn-io/agentsview</a>
+    <span>28 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-01-agentsview"></span>
+    <span>v0.49.1 (71c4134)</span>
+    <a class="llm" href="/wiki/sources/2026-12-01-agentsview.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/agentsview.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>9 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>28 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">A single Go binary that collects coding-agent session files (Claude Code, Codex, etc.) into local SQLite to show chats, search, token costs, and session health. Tested on 7 fake sessions: costs matched hand math, while web Korean search missed words with attached particles.</p>
+<div class="fs-verdict v-try"><span class="fs-badge">Worth trying</span><p>Great for reviewing work across multiple agents and tracking spend in 1 place. Just note that the Insights button passes session summaries to your <code>claude</code> CLI, so understand what goes where before clicking.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">How it works</p>
+<ol class="fs-flow"><li><b>Read session folders</b><span>Discovers and reads agent session files under HOME such as <code>~/.claude</code> and <code>~/.codex</code>.</span></li><li><b>Store in SQLite</b><span>Saves parsed records into <code>sessions.db</code> inside default data folder <code>~/.agentsview</code>.</span></li><li><b>Web UI on 127.0.0.1</b><span>The same process serves the web UI and API, reflecting new messages live.</span></li><li><b>Query via CLI &amp; MCP</b><span><code>report usage</code>, <code>session search</code>, and read-only MCP tools read from the same daemon.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Why I looked</p>
+<p>Using both Claude Code and Codex is common now, leaving you wondering which session fixed last week's cookie bug or how much agents cost this month. The answers sit in JSONL files under <code>~/.claude/projects</code> and <code>~/.codex/sessions</code>, scattered by date and painful to open manually.</p>
+<p>agentsview gathers those files into 1 UI, supporting Claude Code, Codex, Copilot CLI, Gemini CLI, Cursor, OpenCode, and more (74 lines in the README support table alone). Built in Go + Svelte 5 under MIT, its UI supports 8 languages including Korean, auto-selecting Korean when your browser is set to it.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2880/1800"><figcaption>Home screen loaded with 7 fake sessions: session list on the left, summary cards and activity heatmap on the right.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Using a fake HOME instead of real sessions</p>
+<p>Session files contain code, paths, and occasional secrets verbatim, so my real sessions were never touched. I generated 7 fake FE project sessions (4 Claude Code, 3 Codex) inside a fake HOME.</p>
+<p>Before starting the server, I checked <code>agentsview doctor sync</code>: all 147 discovery paths pointed inside the fake HOME with zero leaks back to real <code>~/.claude</code> or <code>~/.codex</code>. The server then bound only 127.0.0.1.</p>
+<ol class="fs-flow"><li><b>Fetching the binary</b><span>Downloaded the release archive directly into my work folder—no Node or npm needed.</span></li><li><b>Wrap in clean env</b><span>Used <code>env -i</code> to clear env vars and point HOME inside the work folder.</span></li><li><b>Generate fake sessions</b><span>7 sessions including an order-grid migration and a login-cookie outage.</span></li><li><b>Verify paths</b><span>Checked <code>doctor sync</code> to ensure no real folders were scanned.</span></li><li><b>Start server</b><span>Launched only after checks and captured screens in a headless browser.</span></li></ol>
+<div class="fs-nums"><div class="fs-num"><strong>28<em>ms</em></strong><p>Syncing 7 session files (1 run)</p></div><div class="fs-num"><strong>147<em> lines</em></strong><p>Discovery paths, all inside fake HOME</p></div><div class="fs-num"><strong>148<em>MB</em></strong><p>Single extracted binary (55.8MB compressed)</p></div></div>
+<p>On first launch, each session's machine label defaulted to my Mac's hostname—which exposes usernames in screenshots or team shares. I set <code>local_machine_name = &quot;demo-mac&quot;</code> in <code>config.toml</code> and restarted.</p>
+<p class="fs-h" role="heading" aria-level="2">Opening the chat showed the key unmasked</p>
+<p>Opening a session lists messages with 1-line collapsible tool calls and a header showing model, steps, cost, and health grade. In the cookie-outage session I planted a fake AWS key to test secret detection—expanding the Bash call showed the key unmasked.</p>
+<p>Storage rules are worth noting: file contents from Read calls aren't stored in the archive, whereas Bash, Grep, and Edit outputs are. So the same key isn't saved if Read, but is saved if found via <code>git grep</code>.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2880/1800"><figcaption>Opus login-cookie outage session: expanding the Bash call exposes the dummy test key unmasked.</figcaption></figure></div>
+<p>The secrets list shows only the first and last 4 characters and <code>session export</code> redacts by default, but the chat view does not—keep that in mind when screen-sharing.</p>
+<p class="fs-h" role="heading" aria-level="2">Korean search stumbled on particles</p>
+<p>English identifiers like <code>SameSite</code> and <code>OrderGrid</code> matched reliably across messages and tool outputs. Korean fared worse: web full-text search uses word-tokenized SQLite FTS5, so searching "스크롤" matched only the space-separated Codex session and missed the Claude session containing "스크롤이 끊긴다".</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2880/1800"><figcaption>Searching "스크롤" in the web modal missed the Claude session containing "스크롤이" and "스크롤도".</figcaption></figure></div>
+<p>CLI <code>session search</code> defaults to substring matching, so it finds those words—however, the CLI treats single-user-message sessions as one-shot and excludes them by default (4 of 7 here). Remember <code>--include-one-shot</code> if you run many one-shot Codex tasks.</p>
+<p class="fs-h" role="heading" aria-level="2">Costs matched hand calculation</p>
+<p>The Usage tab is the heart of the tool, filtering by period, project, agent, and model with cost/token views. All 7 fake sessions totaled US$0.68 with a 95.4% cache hit rate.</p>
+<p>Hand-checking matched: the Nov 26 Opus session came to $0.2566 ($0.26 in table) and the Nov 25 Codex session to $0.0687 ($0.07 in table). With my proxy blocking price-sheet downloads, it calculated from the embedded LiteLLM snapshot—using public rates, which may differ from subscription billing.</p>
+<div class="fs-shots"><figure data-fb-shot="4" style="--ar:2880/1800"><figcaption>30-day cost view with project-split chart and treemap.</figcaption></figure><figure data-fb-shot="5" style="--ar:2880/1800"><figcaption>Scrolling down shows cache efficiency and model comparison, estimating US$1.94 saved by caching.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Health and Quality show where agents struggled</p>
+<p>Clicking a session's grade badge opens diagnostics (deducted from 100). The screen-comparison session where a legacy server was down failed Bash twice and scored 94, tracing each failed Bash → Edit → Bash recovery with message numbers.</p>
+<p>The Quality tab aggregates these into zero-cost rule-based recommendations without calling an LLM. One bug: CLI <code>session health</code> listed 0 in every FAILS column, disagreeing with the detail view. Also, a session with a leaked secret still scored 100 since health doesn't deduct for leaks.</p>
+<div class="fs-shots"><figure data-fb-shot="6" style="--ar:2880/1800"><figcaption>Session health panel: red dots mark failed calls, both sequences ending in "recovered".</figcaption></figure><figure data-fb-shot="7" style="--ar:2880/1800"><figcaption>Quality tab flagging a repeated-failure pattern across 2 of 7 sessions.</figcaption></figure><figure data-fb-shot="8" style="--ar:2880/1040"><figcaption>Recent Edits tab combining Claude and Codex edits—though <code>OrderGrid.tsx</code> split into 2 rows for the same file.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">What leaves the machine?</p>
+<p>I routed all HTTP(S) through a log-and-reject local proxy. Under defaults, only 2 outbound requests occurred: price-sheet fetches from <code>raw.githubusercontent.com</code> at startup, and update checks to <code>github.com</code> on every page open—neither carried session data, and telemetry was off by default.</p>
+<p>Watch out for "Generate Activity Insights" on the Activity tab: without an endpoint under <code>[insights]</code>, it executes <code>claude</code> from PATH and pipes session summaries via stdin. With only a dummy <code>claude</code> on PATH, clicking it captured daily stats plus each session's project name and first user message.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="9" style="--ar:2880/1800"><figcaption>Insights box under the Activity tab showing error and retry after the dummy <code>claude</code> exited non-zero.</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>1,456 → 0<em></em></strong><p>Page requests hitting external hosts (1 run)</p></div><div class="fs-num"><strong>0<em> errors</em></strong><p>Direct connections bypassing proxy (1 run)</p></div><div class="fs-num"><strong>11 → 0<em></em></strong><p>Update checks after passing <code>--no-update-check</code> (1 run)</p></div></div>
+<p>The same archive is exposed via <code>agentsview mcp</code>. I listed all 23 read-only MCP tools and invoked 2 of them, skipping <code>agentsview agent setup</code> since it modifies agent configs.</p>
+<p class="fs-h" role="heading" aria-level="2">In use</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">What worked</b><ul><li>Shows Claude Code and Codex sessions in 1 list and 1 cost dashboard</li><li>Cache-split cost calculation matched hand math</li><li>All discovery paths follow HOME, making fake-HOME isolation clean</li><li>Computes health and quality signals free without calling an LLM</li></ul></div><div class="no"><b class="fs-name">What didn't work · What fell short</b><ul><li>Web Korean search misses words with attached particles</li><li>CLI hides 1-message sessions by default</li><li>CLI health table FAILS column disagreed with detail view</li><li>31 top-level commands and a 2,926-line config doc make setup dense</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st partly">What I partly tried</span><b>Reviewing agent usage in team retros</b><p>Quality tab and health scores quickly showed where sessions struggled. Aggregating stats via <code>report stats</code> is an idea.</p></li><li><span class="st tried">What I tried</span><b>Tracking agent spend</b><p>Ran <code>report usage daily --breakdown</code> for per-day/model costs; uses public rates so subscription bills may differ.</p></li><li><span class="st partly">What I partly tried</span><b>Auditing secrets left in sessions</b><p>Verified sync catches a dummy AWS key and redacts it in list/export; scheduling <code>secrets list --json</code> is an idea.</p></li><li><span class="st partly">What I partly tried</span><b>Tracing legacy screen migration history</b><p>Searched <code>OrderGrid</code> to pull related sessions together and jumped from Recent Edits; didn't test the <code>why</code> reverse-lookup command.</p></li><li><span class="st partly">What I partly tried</span><b>Letting coding agents recall past chats</b><p>Listed all 23 MCP tools and called <code>search_content</code>; skipped <code>agentsview agent setup</code>.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv mid">Medium</span><span>"Generate Activity Insights" runs <code>claude</code> from PATH with your full environment and sends session summaries via stdin.</span></li><li><span class="lv mid">Medium</span><span>The chat view does not mask detected secrets, and the machine label defaults to your hostname.</span></li><li><span class="lv low">Low</span><span>Defaults fetch price sheets and check updates on every page open (no session content sent).</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>Start by pointing to a dedicated data folder with update checks disabled.</p>
+<div class="fs-start"><pre><code># README 방식은 curl -fsSL https://agentsview.io/install.sh | bash (이 글에서는 릴리스 파일을 직접 받았어요)
+gh release download v0.49.1 --repo kenn-io/agentsview -p &#x27;agentsview_0.49.1_darwin_arm64.tar.gz&#x27; -p SHA256SUMS
+tar -xzf agentsview_0.49.1_darwin_arm64.tar.gz
+AGENTSVIEW_DATA_DIR=~/agentsview-data DO_NOT_TRACK=1 ./agentsview serve --no-update-check   # http://127.0.0.1:8080
+./agentsview report usage daily --breakdown                    # 날짜·모델별 비용
+./agentsview session search &#x27;로그인&#x27; --include-one-shot         # 한국어는 CLI 부분 문자열 검색이 잘 찾아요</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>agentsview reads agent session folders like <code>~/.claude</code> and <code>~/.codex</code> into local SQLite, serving a 127.0.0.1 web UI for sessions, search, token costs, and health—also queryable via CLI and MCP.</li>
+      <li>Keeping my real sessions untouched, I ran 7 fake FE sessions (4 Claude Code, 3 Codex) in a fake HOME: sync took 28ms, costs matched hand math, and web Korean search missed particle-attached words that CLI substring search caught.</li>
+      <li>Under defaults, only price-sheet fetches and update checks went outbound with no session data—though clicking "Generate Activity Insights" pipes session summaries to <code>claude</code> on PATH. Great fit for multi-agent teams reviewing usage and spend.</li>
+    </ul>
+  </div>
+
+  <p>Using Claude Code and Codex together is everyday work now—say Claude Code ports legacy JSP to React while Codex tunes performance. Soon you wonder which session fixed last week's cookie bug or what this month's spend looks like. Everything sits in JSONL files under <code>~/.claude/projects</code> and <code>~/.codex/sessions</code>, scattered by date.</p>
+  <p>agentsview pulls them into 1 local-first search, analytics, and token-stats hub for Claude Code, Codex, and 50+ agents. Created in February 2026, it has 6,577 stars and 688 forks as of writing, moving fast enough that v0.49.1 shipped this morning.</p>
+  <p>Because session files hold code, paths, and sometimes secrets, I never exposed my real sessions—creating fake FE sessions inside a fake HOME, verifying zero leaks outside, then testing browsing, search, cost dashboards, insights, and outbound traffic.</p>
+
+  <h2 data-ko="에이전트 세션을 모아 보는 로컬 아카이브">A local archive for coding-agent sessions</h2>
+  <p>The layout is simple: 1 <code>agentsview</code> binary reads per-agent session folders into <code>sessions.db</code> (default <code>~/.agentsview</code>), serves the web UI and API on <code>127.0.0.1:8080</code>, watches for new messages live, and acts as the daemon backing CLI commands like <code>session list</code> and <code>report usage</code>.</p>
+  <p>Supported agents include Claude Code, Codex, Copilot CLI, Gemini CLI, Cursor, OpenCode, and more (74 lines in the README table). The UI covers:</p>
+  <ul>
+    <li><strong>Sessions</strong>: list, transcript, per-message context/output tokens, tool calls, session cost</li>
+    <li><strong>Search</strong>: <code>Cmd+K</code> full-text search, plus optional semantic search</li>
+    <li><strong>Usage</strong>: daily cost/tokens, project/model/agent breakdown, cache efficiency, 2-model comparison</li>
+    <li><strong>Quality</strong>: session health score, tool failure &amp; recovery flows, rule-based recommendations</li>
+    <li><strong>Recent Edits</strong>: files modified by agents</li>
+    <li><strong>More</strong>: secret detection, activity insights (LLM summary), MCP server</li>
+  </ul>
+  <p>MIT-licensed, written in Go with a Svelte 5 UI supporting 8 languages including Korean (auto-detected from browser language).</p>
+  <figure>
+    <img src="/site/img/2026-12-01-agentsview/24c1838897a23dc1.webp" width="2880" height="1800" alt="agentsview home screen with 7 fake sessions on the left, session/message cards, activity heatmap, weekday/hour chart, and top sessions on the right" decoding="async">
+    <figcaption>Home screen with 7 fake sessions: session list left, summary cards, heatmap, and top sessions right. Machine label demo-mac was set in config.toml; captured headlessly at 127.0.0.1:5650.</figcaption>
+  </figure>
+
+  <h2 data-ko="직접 써 봤어요">What I tried myself</h2>
+  <p>I tested on a 48GB Apple M5 Pro running macOS 26.6.2. After downloading the release binary into my work folder, I wrote a wrapper around it with a clean environment (<code>env -i</code>) and a fake HOME. I placed synthetic session files in that fake HOME and verified the tool never read outside it before starting the server. All HTTP(S) requests were routed to a local log-and-reject proxy, and I polled outbound connections every 0.5s with <code>lsof</code>. Command outputs below excerpt only the relevant lines from real runs, with omissions marked by … and the username in paths shortened to <code>~</code>.</p>
+
+  <h3 data-ko="릴리스 바이너리 받기">Downloading the release binary</h3>
+  <p>The README offers 3 install methods: <code>curl -fsSL https://agentsview.io/install.sh | bash</code>, desktop app (<code>brew install --cask agentsview</code>), and Docker. Reading the 214-line install script showed it installs to <code>/usr/local/bin</code> (or <code>~/.local/bin</code>), verifies <code>SHA256SUMS</code>, ad-hoc signs via <code>codesign -s -</code>, and doesn't touch shell rc files—still, I downloaded the release archive directly into my work folder.</p>
+  <pre><code>gh release download v0.49.1 --repo kenn-io/agentsview \
+  -p 'agentsview_0.49.1_darwin_arm64.tar.gz' -p 'SHA256SUMS'
+shasum -a 256 -c sum.txt
+tar -xzf agentsview_0.49.1_darwin_arm64.tar.gz -C bin
+bin/av-sandbox.sh version</code></pre>
+  <pre class="out"><code>download seconds: 5
+agentsview_0.49.1_darwin_arm64.tar.gz: OK
+…
+agentsview v0.49.1 (commit 71c41346a11463b840633220b7c9de82db81f335, built 2026-12-01T00:38:55Z)</code></pre>
+  <p>The 55.8MB archive unpacks to a single 148MB binary with the web UI embedded (no Node or npm needed), accompanied by an Apple notarization JSON (<code>"status": "accepted"</code>). Note that the README still mentioned v0.48.0 as latest.</p>
+
+  <h3 data-ko="빈 환경과 가짜 HOME으로 감싸기">Wrapping in a clean env and fake HOME</h3>
+  <p>Because agentsview resolves both its data folder and agent folders from HOME, I ran it solely through <code>av-sandbox.sh</code> with cleared env vars, fake HOME, and explicit Claude Code/Codex folder overrides.</p>
+  <pre><code># bin/av-sandbox.sh (요약)
+W=~/Desktop/Dev/OSS/work/agentsview
+exec env -i PATH="$W/shim:$W/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
+  HOME="$W/home" TMPDIR="$W/tmp" \
+  AGENTSVIEW_DATA_DIR="$W/home/.agentsview" \
+  CLAUDE_PROJECTS_DIR="$W/home/.claude/projects" \
+  CODEX_SESSIONS_DIR="$W/home/.codex/sessions" \
+  NODE_EXTRA_CA_CERTS="…" DO_NOT_TRACK=1 AGENTSVIEW_TELEMETRY_ENABLED=0 \
+  HTTPS_PROXY=http://127.0.0.1:5651 HTTP_PROXY=http://127.0.0.1:5651 \
+  "$W/bin/agentsview" "$@"</code></pre>
+  <p>For the default-behavior test I omitted the 2 telemetry vars. A <code>shim</code> directory at the front of PATH held dummy binaries for <code>open</code>, <code>osascript</code>, <code>claude</code>, <code>codex</code>, <code>gemini</code>, <code>copilot</code>, and <code>kiro-cli</code> that log args and fail—letting me see exactly when agentsview invokes <code>open</code>, agent CLIs, or <code>osascript</code>.</p>
+
+  <h3 data-ko="가짜 FE 프로젝트 세션 만들기">Generating fake FE project sessions</h3>
+  <p>A small Python script generated sessions for nonexistent paths <code>/Users/dev/projects/shop-admin-fe</code> and <code>design-tokens</code>: 4 Claude Code sessions (order-grid migration, login-cookie outage, dayjs swap, as-is/to-be screen diff) and 3 Codex sessions (virtual scroll, eslint cleanup, i18n key check), complete with tool calls, test failures/retries, token counts, and 1 dummy AWS key in the cookie outage session.</p>
+  <pre><code># Claude Code: ~/.claude/projects/&lt;cwd의 /를 -로 바꾼 이름&gt;/&lt;세션 ID&gt;.jsonl
+{"type":"user","sessionId":"…","cwd":"/Users/dev/projects/shop-admin-fe","gitBranch":"fix/login-session",
+ "message":{"role":"user","content":"배포 직후부터 사용자가 몇 분마다 다시 로그인해야 한대. …"},…}
+{"type":"assistant","message":{"model":"claude-opus-4-8","content":[{"type":"tool_use","name":"Grep",…}],
+ "usage":{"input_tokens":8,"cache_creation_input_tokens":6120,"cache_read_input_tokens":14200,"output_tokens":240}},…}
+{"type":"ai-title","aiTitle":"배포 후 로그인이 자꾸 풀리는 문제 조사",…}
+
+# Codex: ~/.codex/sessions/YYYY/MM/DD/rollout-&lt;시각&gt;-&lt;ID&gt;.jsonl
+{"type":"session_meta","payload":{"id":"…","cwd":"/Users/dev/projects/shop-admin-fe","originator":"codex_cli_rs",…}}
+{"type":"turn_context","payload":{"model":"gpt-5.3-codex",…}}
+{"type":"response_item","payload":{"type":"function_call","name":"exec_command","arguments":"{\"cmd\": \"rg -n …\"}",…}}
+{"type":"response_item","payload":{"type":"custom_tool_call","name":"apply_patch","input":"*** Begin Patch\n*** Update File: src/pages/orders/OrderGrid.tsx …"}}
+{"type":"event_msg","payload":{"type":"token_count","info":{"last_token_usage":{"input_tokens":21030,"cached_input_tokens":18304,"output_tokens":1288,…}}}}</code></pre>
+  <p>Field shapes matched <code>internal/testjsonl</code> and parser code, using priced models <code>claude-sonnet-4-6</code>, <code>claude-opus-4-8</code>, and <code>gpt-5.3-codex</code>.</p>
+
+  <h3 data-ko="진짜 폴더로 새는지부터 확인하기">Checking for leaks into real folders first</h3>
+  <p>In source, default folders all use Go's <code>os.UserHomeDir()</code> (which reads HOME on macOS; <code>user.Current()</code> only appears in PostgreSQL service setup). Running <code>agentsview doctor sync</code> prints every discovery path without starting the daemon.</p>
+  <pre><code>AGENTSVIEW_NO_DAEMON=1 bin/av-sandbox.sh doctor sync</code></pre>
+  <pre class="out"><code>Sync Diagnostics
+Version: v0.49.1 (commit 71c41346a11463b840633220b7c9de82db81f335, built 2026-12-01T00:38:55Z)
+Data directory: ~/Desktop/Dev/OSS/work/agentsview/home/.agentsview
+…
+Database exists: no
+…
+Agent roots:
+  claude: ~/Desktop/Dev/OSS/work/agentsview/home/.claude/projects (ok, configured)
+  openclaude: ~/Desktop/Dev/OSS/work/agentsview/home/.openclaude/projects (missing, default)
+  cowork: ~/Desktop/Dev/OSS/work/agentsview/home/Library/Application Support/Claude/local-agent-mode-sessions (missing, default)
+  …
+  codex: ~/Desktop/Dev/OSS/work/agentsview/home/.codex/sessions (ok, configured)
+  …</code></pre>
+  <p>All 147 paths sat inside fake HOME—only the 2 folders I created showed <code>ok</code>, with nothing pointing to real <code>~/.claude</code> or <code>~/.codex</code>. Afterward I also confirmed neither <code>~/.agentsview</code> nor <code>~/Library/Caches/agentsview</code> appeared in my real home.</p>
+
+  <h3 data-ko="서버 띄우고 동기화하기">Starting the server and syncing</h3>
+  <pre><code>bin/av-sandbox.sh serve --port 5650 --no-browser</code></pre>
+  <pre class="out"><code>  Opening database...
+  Opening database completed in 2ms
+  …
+Watching 3 directories for changes (1 shallow) (2ms)
+agentsview v0.49.1 listening at http://127.0.0.1:5650 (started in 114ms)
+Database: ~/Desktop/Dev/OSS/work/agentsview/home/.agentsview/sessions.db</code></pre>
+  <p>It bound only 127.0.0.1 (<code>TCP 127.0.0.1:5650 (LISTEN)</code> in <code>lsof</code>), logging <code>discovered 7 files (4 claude, 3 codex, …)</code> and <code>file sync: 7 files (7 synced, 0 skipped, 0 failed) in 28ms</code> in <code>debug.log</code>. The data folder totaled 2.9MB (<code>sessions.db</code>, <code>config.toml</code> with auto-generated <code>auth_token</code> and <code>cursor_secret</code>, <code>telemetry-install-id</code>, usage cache).</p>
+  <p>First launch used my Mac's hostname as the machine label—risking exposing usernames on a work Mac in screenshots or shares—so I set <code>local_machine_name = "demo-mac"</code> in <code>config.toml</code> on a fresh data folder for all screenshots here.</p>
+
+  <h3 data-ko="세션 목록과 대화 보기">Browsing sessions and transcripts</h3>
+  <p>Opening a session displays messages, 1-line collapsed tool calls (Read paths, Bash commands, Edit <code>+2 -2</code>), per-assistant-message context and output tokens, plus model, steps, US$0.26 cost, and grade A in the header.</p>
+  <figure>
+    <img src="/site/img/2026-12-01-agentsview/0047357be4cebf49.webp" width="2880" height="1800" alt="Login-cookie outage transcript with expanded Bash git grep tool call showing an AWS key in output" loading="lazy" decoding="async">
+    <figcaption>Opus login-cookie outage session: expanding Bash shows the dummy test key from <code>git grep</code> unmasked.</figcaption>
+  </figure>
+  <p>Two storage details stood out: Read tool outputs aren't archived—checking the DB showed lengths 166 and 90 for <code>.env.local</code> and <code>session.ts</code> with 0 chars stored because <code>result_content_blocked_categories</code> defaults to <code>["Read", "Glob"]</code>—whereas Bash, Grep, and Edit outputs are stored, so <code>git grep</code> retains the key.</p>
+  <pre class="out"><code>$ sqlite3 'file:sessions.db?immutable=1' "select tool_name, file_path, result_content_length, … from tool_calls …"
+Grep|/Users/dev/projects/shop-admin-fe/src|130|0
+Read|/Users/dev/projects/shop-admin-fe/.env.local|166|0
+…
+tool_result_events (message ordinal | content_length | stored chars):
+1|130|130
+3|166|0
+5|110|108
+7|90|0
+…</code></pre>
+  <p>Also, the transcript view never masks secrets—expanding a tool call shows the full value, unlike the secrets list and export.</p>
+
+  <h3 data-ko="영어 식별자는 잘 찾고 한국어는 조사에 걸리는 검색">Search: sharp on English IDs, tripped by Korean particles</h3>
+  <p><code>Cmd+K</code> offers full-text, semantic, and hybrid modes. Semantic starts off with a prompt to download a shared 295MB model across Kenn apps (left disabled here).</p>
+  <p>English IDs like <code>SameSite</code> and <code>OrderGrid</code> matched everywhere. Korean missed particles because web full-text uses SQLite FTS5 word tokens: searching "스크롤" found only the space-separated Codex session and missed Claude's "스크롤이 끊긴다" and "가상 스크롤도".</p>
+  <figure>
+    <img src="/site/img/2026-12-01-agentsview/d7678c1ad0f1465e.webp" width="2880" height="1800" alt="Search modal with &quot;scroll&quot; entered, returning only 1 Codex session with a notice below that semantic search is disabled" loading="lazy" decoding="async">
+    <figcaption>Searching "스크롤" in web UI missed the Claude session containing "스크롤이" and "스크롤도"; note below shows semantic search disabled.</figcaption>
+  </figure>
+  <p>CLI <code>session search</code> defaults to substring search (pass <code>--fts</code> to match web FTS5).</p>
+  <pre><code>bin/av-sandbox.sh session search '로그인' --fts --include-one-shot
+bin/av-sandbox.sh session search '로그인' --include-one-shot</code></pre>
+  <pre class="out"><code>$ agentsview session search '로그인' --fts --include-one-shot
+(no matches)
+
+$ agentsview session search '로그인' --include-one-shot
+ID                                    MATCH  AGE  PROJECT        LOCATION  SNIPPET
+3edc21af-8665-5c08-9a0a-e7856bfd6262  #0     5d   shop_admin_fe  message   배포 직후부터 사용자가 몇 분마다 다시 로그인해야 한대. …
+3edc21af-8665-5c08-9a0a-e7856bfd6262  #15    5d   shop_admin_fe  message   O 리디렉션 뒤 세션 쿠키가 빠져 몇 분마다 재로그인이 필요했다. …</code></pre>
+  <p>Character-level Korean search needs a cppjieba sidecar built via <code>make install-cjk-fts</code> (not bundled in releases; requires Git, CMake 3.19+, C++14—skipped since this Mac lacks CMake).</p>
+  <p>Why <code>--include-one-shot</code>? The CLI treats 1-user-message sessions as "one-shot" and hides them by default (3 Codex sessions + dayjs swap here, printing <code>Excluded 4 sessions by default: 4 one-shot.</code> in <code>session list</code>), though the web UI shows them all.</p>
+
+  <h3 data-ko="토큰과 비용 대시보드">Token and cost dashboard</h3>
+  <p>The Usage tab is the centerpiece, slicing by period, project, agent, and model across cost and token views.</p>
+  <figure>
+    <img src="/site/img/2026-12-01-agentsview/a381d644850448bf.webp" width="2880" height="1800" alt="Usage tab showing US$0.68 total cost, 95.4% cache hit rate, per-project timeline chart, and cost treemap" loading="lazy" decoding="async">
+    <figcaption>30-day cost view: US$0.68 across 7 fake sessions, 95.4% cache hit rate, chart and treemap split by project.</figcaption>
+  </figure>
+  <p>In the CLI, numbers render as a table:</p>
+  <pre><code>bin/av-sandbox.sh report usage daily --since 2026-11-20 --breakdown</code></pre>
+  <pre class="out"><code>DATE                 INPUT  OUTPUT  CACHE_CR  CACHE_RD  COST   MODELS
+----                 -----  ------  --------  --------  ----   ------
+2026-11-24           33     1855    12860     152610    $0.12  claude-sonnet-4-6
+  claude-sonnet-4-6  33     1855    12860     152610    $0.12
+2026-11-25           14312  2240    0         70528     $0.07  gpt-5.3-codex
+  gpt-5.3-codex      14312  2240    0         70528     $0.07
+2026-11-26           39     2385    16680     185150    $0.26  claude-opus-4-8
+  claude-opus-4-8    39     2385    16680     185150    $0.26
+…
+2026-12-01           9868   1320    0         36352     $0.04  gpt-5.3-codex
+  gpt-5.3-codex      9868   1320    0         36352     $0.04
+----                 -----  ------  --------  --------  ----   ------
+TOTAL                32258  11390   45670     669706    $0.68  </code></pre>
+  <p>Hand math agreed: Nov 26 Opus at $5/M input, $25/M output, $6.25/M cache write, $0.50/M cache read = $0.2566 ($0.26); Nov 25 Codex at $1.75 uncached input, $0.175 cache read, $14 output = $0.0687 ($0.07), confirming cached tokens are subtracted from Codex <code>input_tokens</code>. Computed from the embedded LiteLLM snapshot while offline.</p>
+  <figure>
+    <img src="/site/img/2026-12-01-agentsview/b7d4949e737a6498.webp" width="2880" height="1800" alt="Top cost sessions, cache efficiency bar and savings, plus claude-sonnet-4-6 vs claude-opus-4-8 comparison table" loading="lazy" decoding="async">
+    <figcaption>Scrolling down reveals top sessions, US$1.94 estimated cache savings, and a side-by-side model comparison table.</figcaption>
+  </figure>
+  <p>The table shows 3 Sonnet sessions totaling US$0.27 vs. 1 Opus session at US$0.26—Opus running 180.2% higher per session.</p>
+
+  <h3 data-ko="세션 헬스와 품질 화면">Session health and quality screens</h3>
+  <p>Clicking the grade badge opens diagnostics (deducted from 100): the screen-diff session with 2 Bash failures scored 94 (-6 tool failures), listing Bash → Edit and Bash → Bash recovery sequences with message numbers.</p>
+  <figure>
+    <img src="/site/img/2026-12-01-agentsview/fca692935d0d27fb.webp" width="2880" height="1800" alt="Session health panel: A 94/100, -6 tool failures, 2 observed tool sequences (Bash error → Edit, Bash error → Bash recovery)" loading="lazy" decoding="async">
+    <figcaption>Session health panel: red dots for failed calls, green for substantive output; both sequences ended "recovered".</figcaption>
+  </figure>
+  <p>The Quality tab aggregates deterministic rule-based advice (0 LLM cost), flagging repeated failures in 2 of 7 sessions (average score 99, all 7 grade A).</p>
+  <figure>
+    <img src="/site/img/2026-12-01-agentsview/2658ab345b0a1bbd.webp" width="2880" height="1800" alt="Quality tab showing deterministic advice, friction log notice, average score 99, 7 scored sessions, prompt completeness and context health tables" loading="lazy" decoding="async">
+    <figcaption>Quality tab with prompt completeness and context health (compaction, pressure) tables; friction logs default off.</figcaption>
+  </figure>
+  <p>CLI <code>session health</code> showed 0 in every FAILS column even though inspecting by ID showed 2 and 1 failures. Also, the cookie session with <code>Secret findings: 1</code> still scored 100 since leaks aren't deducted.</p>
+  <pre class="out"><code>$ agentsview session health
+DATE        AGENT   GRADE  OUTCOME    MSGS  FAILS  PROJECT        ID
+2026-11-30  claude  A      completed  9     0      shop_admin_fe  520c4545
+2026-11-26  claude  A      completed  10    0      shop_admin_fe  3edc21af
+2026-11-24  claude  A      completed  10    0      shop_admin_fe  ee1518bb
+…
+$ agentsview session health 520c4545-357a-5527-a67b-135ba8da8417
+  Grade:   A (score 94)
+  Tool failures:        2
+$ agentsview session health 3edc21af-8665-5c08-9a0a-e7856bfd6262
+  Grade:   A (score 100)
+  …
+  Secret findings:      1</code></pre>
+
+  <h3 data-ko="에이전트가 고친 파일 모아 보기">Viewing agent-edited files together</h3>
+  <p>Recent Edits groups modified files by project/path and jumps to the editing message, combining Claude Edit/Write and Codex <code>apply_patch</code>—though <code>OrderGrid.tsx</code> split into 2 rows, likely because Claude logs absolute paths and Codex relative paths.</p>
+  <figure>
+    <img src="/site/img/2026-12-01-agentsview/fc3aca07bb49f331.webp" width="2880" height="1040" alt="Recent Edits table with Project, File, Edits, Last Edit columns showing orders/OrderGrid.tsx on 2 rows (6d ago and Nov 24)" loading="lazy" decoding="async">
+    <figcaption>Recent Edits list: the bottom 2 rows and row 7's <code>orders/OrderGrid.tsx</code> are the same file.</figcaption>
+  </figure>
+
+  <h3 data-ko="세션에 남은 비밀값 찾기">Finding secrets left in sessions</h3>
+  <p>Sync runs fast confirmed-secret rules (add candidate rules via <code>secrets scan</code>). The dummy key in <code>git grep</code> was caught and masked to first/last 4 chars in the list.</p>
+  <pre><code>bin/av-sandbox.sh secrets list</code></pre>
+  <pre class="out"><code>SESSION                                   PROJECT           RULE                    LOCATION            VALUE
+3edc21af-8665-5c08-9a0a-e7856bfd6262      shop_admin_fe     aws-access-key          tool_result_event   AKIA…4MVT</code></pre>
+  <p>AWS's doc example key <code>AKIAIOSFODNN7EXAMPLE</code> in the same output was skipped by <code>notAWSPlaceholder</code> in source. Running <code>secrets scan</code> on run-1 data surfaced 10 <code>high-entropy-assignment</code> false positives (<code>…Grid</code>, <code>…date</code>, <code>…sion</code> path fragments), which stay hidden from default <code>secrets list</code>.</p>
+  <p><code>session export</code> redacts secrets by default; pass <code>--reveal</code> for raw text.</p>
+  <pre class="out"><code>$ agentsview session export 3edc21af-… | grep -o 'AWS_ACCESS_KEY_ID=[^\"]*'
+   4 AWS_ACCESS_KEY_ID=AKIA…4MVT
+   2 AWS_ACCESS_KEY_ID=…MPLE</code></pre>
+  <p>So lists and exports redact secrets while the chat view doesn't—keep that in mind when sharing your screen.</p>
+
+  <h3 data-ko="활동 인사이트는 PATH의 claude CLI를 불러요">Activity Insights invokes claude CLI on PATH</h3>
+  <p>At the bottom of Activity, "Activity Insights" defaults to Claude. Without an OpenAI-compatible <code>endpoint</code> and <code>model</code> in <code>[insights]</code>, it launches <code>claude</code> from PATH with stdin prompt and full environment ("The full environment is passed through intentionally." in source)—sending summaries through your real <code>claude</code> login if present.</p>
+  <p>With only my dummy <code>claude</code> on PATH, clicking it logged these args and stdin:</p>
+  <pre class="out"><code>19:34:44 claude -p --output-format json --no-session-persistence --tools
+---- stdin (912바이트) ----
+You are summarizing a day of AI agent activity. Provide a concise markdown summary of what was accomplished, key decisions made, and notable patterns. Group by project if multiple projects are present.
+
+## Date: 2026-12-01
+…
+- Output tokens: 1320
+- Cost: $0.04
+…
+### Session 1
+- ID: codex:e32ec895-7013-5478-84ff-30bb08b5302e
+- Project: shop_admin_fe
+- Agent: codex
+…
+- First message: ko.json이랑 en.json 사이에 빠진 번역 키를 찾는 스크립트를 scripts/에 만들어 줘.</code></pre>
+  <p>Daily stats plus each session's project name and first user message were sent, with <code>--tools ""</code> and <code>--no-session-persistence</code> to keep it out of Claude Code history; when the dummy exited 1, the UI showed <code>claude CLI failed: exit status 1</code> and Retry.</p>
+  <figure>
+    <img src="/site/img/2026-12-01-agentsview/953f1bad847188fa.webp" width="2880" height="1800" alt="Activity tab with 2026-12-01 concurrency chart, session table, and Activity Insights showing claude CLI failed: exit status 1 with Retry button" loading="lazy" decoding="async">
+    <figcaption>Activity tab showing concurrency, sessions, cost, and the Insights box failing on dummy <code>claude</code>.</figcaption>
+  </figure>
+
+  <h3 data-ko="MCP 서버로 꺼내 보기">Retrieving via the MCP server</h3>
+  <p><code>agentsview mcp</code> exposes the archive as read-only MCP tools so agents can cite past decisions. I connected over stdio via Python, listed all 23 tools, and called 2.</p>
+  <pre><code>python3 -I tools/mcp_probe.py bin/av-sandbox.sh   # 안에서 agentsview mcp를 띄워 JSON-RPC를 주고받고 종료</code></pre>
+  <pre class="out"><code>server: agentsview v0.49.1 | protocol 2025-06-18
+tools (23): agentsview.skills, compare_usage, get_activity_report, get_child_sessions, … search_content, search_docs, search_sessions
+
+--- tools/call search_content {"pattern": "SameSite", "limit": 3}
+{"activity_cutoff":"…","coverage":{"lexical":{"status":"ready"},"semantic":{"reason":"not_configured","status":"unavailable"},…},
+ "effective_mode":"substring","effective_scope":"all","exclusions":{"automated":true,"children":false,"one_shot":true,"recent_active":true},…}
+
+--- tools/call get_usage_summary {}
+{"agentTotals":[{"agent":"claude",…,"cost":{"microdollars":531394},…},{"agent":"codex",…,"cost":{"microdollars":148164},…}],
+ "cacheStats":{…,"hitRate":0.9540460764369683,…,"savingsVsUncached":{"microdollars":1937321},…},…}</code></pre>
+  <p>MCP search also defaults to substring matching, skips one-shot and live sessions, and reports costs in integer microdollars. I skipped <code>agentsview agent setup</code> and <code>skills install</code> since they edit agent configs.</p>
+
+  <h3 data-ko="밖으로 무엇이 나가나">What goes outbound</h3>
+  <p>Comparing runs through the log-and-403 proxy: nothing actually left, <code>lsof</code> saw 0 direct connections, and 0 of 1,456 browser page requests hit external hosts (no external fonts or CDN).</p>
+  <div class="scroll"><table>
+    <tr><th>Run</th><th>Conditions</th><th>Outbound attempts</th></tr>
+    <tr><td>Defaults</td><td>No telemetry vars, update check on; 11 page loads after start</td><td><code>raw.githubusercontent.com:443</code> ×2 (startup), <code>github.com:443</code> ×11 (every page load)</td></tr>
+    <tr><td>Quiet</td><td><code>--no-update-check</code>, <code>DO_NOT_TRACK=1</code>; 15 page loads, CLI, MCP</td><td><code>raw.githubusercontent.com:443</code> ×2 (startup)</td></tr>
+  </table></div>
+  <p><code>raw.githubusercontent.com</code> fetches public price sheets (<code>BerriAI/litellm</code> <code>model_prices_and_context_window.json</code> and <code>pydantic/genai-prices</code> <code>data.json</code>—logged <code>Forbidden</code> in <code>debug.log</code>, no session data, no server flag found since <code>--offline</code> is usage-only, embedded snapshot worked fine). <code>github.com</code> is update checks—failures aren't cached for 1h so it retried every page load until <code>--no-update-check</code> silenced it.</p>
+  <p>PostHog telemetry (<code>app_opened</code>, <code>search_run</code>, <code>session_viewed</code>) defaults off—zero connections even without opt-out vars, and no opt-in popup.</p>
+
+  <h2 data-ko="써 보니">In use</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li>Single binary starts fast: 5s download, 0.1s boot, 28ms to sync 7 sessions.</li>
+    <li>Unifies Claude Code and Codex in 1 list and 1 cost view, with accurate cache-split pricing.</li>
+    <li><code>doctor sync</code> previews discovery paths; everything honors HOME for clean fake-HOME isolation.</li>
+    <li>Cautious defaults: 127.0.0.1-only, telemetry off, Read tool outputs not stored.</li>
+    <li>Free rule-based health and quality signals jumping straight to source messages.</li>
+    <li>Built-in Korean UI.</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+  <ul>
+    <li>Web Korean search misses particle-attached words; needs CLI substring search or a self-built sidecar.</li>
+    <li>CLI hides 1-message sessions by default, potentially hiding single-turn Codex runs.</li>
+    <li>Transcript view shows detected secrets unmasked, and machine label defaults to hostname.</li>
+    <li>Failed update checks retry every page load; no server flag found to disable price-sheet fetches.</li>
+    <li>CLI health table FAILS column disagreed with detail view.</li>
+    <li>Large surface area: 31 top-level commands and a 2,926-line <code>configuration.md</code>.</li>
+  </ul>
+  <div class="callout"><strong>Caution: Insights button and outbound features</strong>Without an endpoint in <code>[insights]</code>, "Generate Activity Insights" and "Tool Effectiveness" run <code>claude</code> (or selected CLI like <code>codex</code>) from PATH with your full env and session summaries on stdin—point to a local model endpoint or skip clicking for work sessions. Gist publishing and PostgreSQL/ClickHouse push also send session data out (unused here); binding beyond 127.0.0.1 requires <code>--require-auth</code>.</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <h3 data-ko="팀 회고에서 에이전트 쓰임새 돌아보기">Reviewing agent usage in team retros</h3>
+  <p>On fake sessions, Quality recommendations, health scores, recovery flows, and Recent Edits clearly highlighted where agents struggled (like the down-server screen diff). Ideas: run <code>report stats --format json</code> locally to compare patterns in retros without sharing transcripts, or use PostgreSQL push scoped via <code>projects</code>/<code>exclude_projects</code> (untested).</p>
+  <h3 data-ko="에이전트 비용 추적">Tracking agent spend</h3>
+  <p>What I actually tested was pulling daily per-model costs with <code>report usage daily --breakdown</code>, and viewing the model comparison and cache savings in the UI. In the model comparison, Opus cost 180% more per session than Sonnet, and cache savings came to US$1.94. As ideas, you could run <code>report usage daily --json</code> 1 time a week and post it to a team channel, or wire <code>report usage statusline</code> into your status bar to show today's spend. If you only want to track costs, the docs also describe <code>archive_content = "usage"</code> to keep a separate usage-only archive without conversation text. I did not try those two. Costs are calculated from LiteLLM public pricing, so on a subscription plan they may not match your actual bill.</p>
+  <h3 data-ko="세션에 남은 비밀값 점검">Auditing secrets left in sessions</h3>
+  <p>Verified sync flags a dummy AWS key and redacts it in list/export. Idea: run <code>secrets list --json</code> periodically to catch keys exposed via <code>cat</code>/<code>grep</code> on <code>.env</code> in Bash logs and rotate them.</p>
+  <h3 data-ko="화면 이관 작업의 기록 찾기">Finding screen-migration history</h3>
+  <p>Searched <code>OrderGrid</code> to pull grid-migration and virtual-scroll sessions together and jumped from Recent Edits to <code>OrderGrid.tsx</code>. Idea: trace "which session changed this screen and why" across multi-agent migrations, or try the <code>why</code> command (untested).</p>
+  <h3 data-ko="코딩 에이전트의 지난 대화 기억">Giving coding agents past-chat memory</h3>
+  <p>What I tested was fetching the list of 23 MCP server tools and calling <code>search_content</code> and <code>get_usage_summary</code>. As an idea, you could attach <code>agentsview mcp --profile memory</code> to Claude Code or Codex so the agent can look up decisions from past sessions and cite them with evidence. However, I did not run <code>agentsview agent setup</code> because it modifies agent config files.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>agentsview fits reviewing multi-agent work and tracking spend in 1 place: 1 fast binary, unified Claude Code + Codex views, accurate cost math, and cautious defaults—just watch for Korean particle search limits, unmasked secrets in transcripts, and the Insights button calling <code>claude</code>.</p>
+  <p>Start with a dedicated data folder and update checks off, and understand what Insights sends before clicking.</p>
+  <pre><code># README 방식은 curl -fsSL https://agentsview.io/install.sh | bash (이 글에서는 릴리스 파일을 직접 받았어요)
+gh release download v0.49.1 --repo kenn-io/agentsview -p 'agentsview_0.49.1_darwin_arm64.tar.gz' -p SHA256SUMS
+tar -xzf agentsview_0.49.1_darwin_arm64.tar.gz
+AGENTSVIEW_DATA_DIR=~/agentsview-data DO_NOT_TRACK=1 ./agentsview serve --no-update-check   # http://127.0.0.1:8080
+./agentsview report usage daily --breakdown                    # 날짜·모델별 비용
+./agentsview session search '로그인' --include-one-shot         # 한국어는 CLI 부분 문자열 검색이 잘 찾아요</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS 26.6.2, Apple M5 Pro 48GB, agentsview v0.49.1 darwin_arm64 release binary, uv 0.11.32 + Playwright 1.63.0 (headless Chromium, 1440×900, ko-KR)</td></tr>
+      <tr><th>Install and first run</th><td>Download 5s (gh release download), first <code>version</code> 1.3s, <code>serve</code> startup 114ms, 7-session sync 28ms</td></tr>
+      <tr><th>License · Stars</th><td>MIT · ★ 6,577, 688 forks (2026-12-01)</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/repos/agentsview</code> (97MB, 1bdff82, docs/source only, not built)</td></tr>
+      <tr><th>Working folder</th><td><code>~/Desktop/Dev/OSS/work/agentsview</code> (205MB: binary 148MB, archive 56MB, fake HOME 3.1MB)</td></tr>
+      <tr><th>What it left outside the folder</th><td><code>~/.cache/uv</code> and existing Playwright browser cache (captures). Created <code>.agentsview</code> (2.9MB) and <code>Library/Caches/agentsview</code> (40KB, <code>sqlite-trends</code>) inside fake HOME only; real <code>~/.agentsview</code>, <code>~/Library/Caches/agentsview</code>, <code>~/.local/bin/agentsview</code>, <code>/usr/local/bin/agentsview</code> untouched.</td></tr>
+      <tr><th>Processes left running</th><td>None. Stopped <code>serve</code>, logging proxy (5651), and <code>lsof</code> loop; verified ports 5650 and 5651 free.</td></tr>
+    </table></div>
+    <pre><code># 1. 클론(읽기용)과 릴리스 받기
+git clone --depth 1 https://github.com/kenn-io/agentsview.git ~/Desktop/Dev/OSS/repos/agentsview
+gh api repos/kenn-io/agentsview                       # ★ 6,577, MIT, 2026-02-19 생성
+cd ~/Desktop/Dev/OSS/work/agentsview/dl
+gh release download v0.49.1 --repo kenn-io/agentsview -p 'agentsview_0.49.1_darwin_arm64.tar.gz' -p SHA256SUMS \
+  -p 'agentsview_0.49.1_darwin_arm64.tar.gz.macos-notarization.json'
+shasum -a 256 -c sum.txt                              # OK
+tar -xzf agentsview_0.49.1_darwin_arm64.tar.gz -C ../bin
+
+# 2. 격리 래퍼 bin/av-sandbox.sh (env -i, 가짜 HOME, shim PATH, 프록시) + shim/ 7개 + tools/deny_proxy.py
+bin/av-sandbox.sh version; bin/av-sandbox.sh --help; bin/av-sandbox.sh serve --help
+
+# 3. 가짜 세션 7개
+python3 -I tools/gen_sessions.py home                 # Claude 4개, Codex 3개
+AGENTSVIEW_NO_DAEMON=1 bin/av-sandbox.sh doctor sync  # 147줄 모두 가짜 HOME 아래
+
+# 4. 관찰 장치
+python3 -I tools/deny_proxy.py 5651 logs/proxy.txt &  # 기록 후 403
+tools/net_watch.sh logs/lsof-net.txt &                # 0.5초마다 lsof -a -nP -i -c agentsview
+
+# 5. 실행 1·2 (기본값): AV_DEFAULTS=1 AV_PROXY=1 bin/av-sandbox.sh serve --port 5650 --no-browser
+bin/av-sandbox.sh session list [--include-one-shot]; report usage daily --since 2026-11-20 --breakdown
+bin/av-sandbox.sh session diagnose 520c4545-…; session health; secrets list; secrets scan; secrets list --confidence all
+uv run --quiet --with playwright==1.63.0 python -I tools/explore.py http://127.0.0.1:5650 tmp/explore / /usage … /data
+#   세션 파일 한 개를 중간부터 고쳐 다시 쓰자 증분 파서가 이전 오프셋부터 읽어서(실제 에이전트는 덧붙이기만 함),
+#   데이터 폴더를 지우고 처음부터 다시 동기화했어요.
+
+# 6. 실행 3 (조용히): config.toml에 local_machine_name = "demo-mac", 데이터 폴더 새로 만들기
+AV_PROXY=1 bin/av-sandbox.sh serve --port 5650 --no-browser --no-update-check
+uv run --quiet --with playwright==1.63.0 python -I tools/capture_ui.py http://127.0.0.1:5650 shots logs \
+  sessions detail health search search2 usage cache quality edits activity insight
+bin/av-sandbox.sh session search '로그인' [--fts] --include-one-shot     # 한국어 FTS 대 부분 문자열
+bin/av-sandbox.sh report usage daily --since 2026-11-20 --breakdown; session health; report stats --include-one-shot
+bin/av-sandbox.sh secrets list; session export 3edc21af-… | grep -o 'AWS_ACCESS_KEY_ID=…'
+python3 -I tools/mcp_probe.py bin/av-sandbox.sh       # initialize → tools/list → search_content, get_usage_summary
+
+# 7. 정리
+kill &lt;serve, proxy, lsof 감시 PID&gt;; lsof -nP -iTCP:5650; lsof -nP -iTCP:5651   # 비어 있음
+# 로그 원본: work/agentsview/logs/*.txt (60-network-summary.txt에 바깥 연결 시도 정리)</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article></main>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

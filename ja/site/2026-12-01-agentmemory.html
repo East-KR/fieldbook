@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-agentmemory">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-01-agentmemory">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-agentmemory">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-agentmemory">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-agentmemory">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-agentmemory">
+<meta name="description" content="Claude CodeやCursorのようなコーディングエージェントのセッションをフックで記録し、自分のMacのサーバーに集めておくメモリサーバーです。APIキーなしでもBM25で検索でき、MCP・ビューア・リプレイで取り出し直せます。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="agentmemory、セッションが終わっても残る記憶">
+<meta property="og:description" content="Claude CodeやCursorのようなコーディングエージェントのセッションをフックで記録し、自分のMacのサーバーに集めておくメモリサーバーです。APIキーなしでもBM25で検索でき、MCP・ビューア・リプレイで取り出し直せます。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-agentmemory">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-01-agentmemory/t1-9ec3fa46003ec710.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-agentmemory#article","url":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-agentmemory","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-agentmemory","headline":"agentmemory、セッションが終わっても残る記憶","description":"Claude CodeやCursorのようなコーディングエージェントのセッションをフックで記録し、自分のMacのサーバーに集めておくメモリサーバーです。APIキーなしでもBM25で検索でき、MCP・ビューア・リプレイで取り出し直せます。","inLanguage":"ja","datePublished":"2026-12-01","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-01-agentmemory/t1-9ec3fa46003ec710.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, エージェントメモリ, MCP, Claude Code, ローカル検索","about":{"@type":"SoftwareSourceCode","name":"agentmemory","codeRepository":"https://github.com/rohitg00/agentmemory"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-01-agentmemory#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/ja/site/"},{"@type":"ListItem","position":2,"name":"agentmemory、セッションが終わっても残る記憶","item":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-agentmemory"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>agentmemory、セッションが終わっても残る記憶</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-01-agentmemory.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-01-agentmemory.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-01-agentmemory.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-01-agentmemory.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">エージェントメモリ</span><span class="tag">MCP</span><span class="tag">Claude Code</span><span class="tag">ローカル検索</span></div>
+  <h1>agentmemory、セッションが終わっても残る記憶</h1>
+  <p class="sub">Claude CodeやCursorのようなコーディングエージェントのセッションをフックで記録し、自分のMacのサーバーに集めておくメモリサーバーです。APIキーなしでもBM25で検索でき、MCP・ビューア・リプレイで取り出し直せます。</p>
+  <div class="byline">
+    <a href="https://github.com/rohitg00/agentmemory">github.com/rohitg00/agentmemory</a>
+    <span>読了目安 26分</span>
+    <span class="fb-vc" data-fb-views="2026-12-01-agentmemory"></span>
+    <span>v0.9.34 (da093fa)</span>
+    <a class="llm" href="/wiki/sources/2026-12-01-agentmemory.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/agentmemory.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>8分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>26分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">agentmemoryはコーディングエージェントのセッションをフックで記録し、Mac上のローカルサーバーにためておくメモリサーバーです。APIキーなしで合成セッションを使って試したところ、正確な単語で過去の作業を探し出す用途によく合っていました。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">条件つきでおすすめ</span><p>同じ決定をエージェントに何度も説明し直しているなら試す価値があります。ただしキーなしではグラフ関係や要約が空のままになり、インストールが重い上にサーバーを常駐させる必要があります。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">どう動くのか</p>
+<ol class="fs-flow"><li><b>フックが記録</b><span>セッション開始・プロンプト・ツール呼び出し・回答終了のたびに、フックが<code>/agentmemory/observe</code>へ送ります。</span></li><li><b>マスクして保存</b><span><code>&lt;private&gt;</code>とトークン・キーらしい値をマスクしてから観察として保存し、BM25に入れます。</span></li><li><b>記憶として残す</b><span>長く残したいルールや決定は<code>memory_save</code>で別に保存します。</span></li><li><b>もう一度取り出す</b><span>エージェントは48個のMCPツールで、人はビューアとリプレイで確認します。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">ドキュメントに残さない決定はどこへ行くのか</p>
+<p>画面モダナイゼーションを進めていると、エージェントと作業しながら決めることが次々に出てきます。「注文一覧はas-isどおり日付をyyyy.MM.ddで表示する」「ログインが何度も切れるのはSameSiteクッキーが原因だった」といった内容です。ところが翌日新しいセッションを開くと、エージェントはそれを覚えていません。Claude Codeで決めたことをCodexやCursorはなおさら知りません。</p>
+<p>agentmemoryはまさにこの課題を狙ったツールです。実際に触って確かめたかったのは3点です。自分の実セッションは一切入れず、ツール付属のデモコマンドと自分で作った合成セッションだけを使いました。</p>
+<ul class="fs-points"><li>APIキーなしでどこまで動くか</li><li>フックが何を記録して何をマスクするか</li><li>このMacから外へ何が出るか</li></ul>
+<p class="fs-h" role="heading" aria-level="2">エージェントの隣に常駐する記憶サーバーです</p>
+<p>サーバーは受け取った記録を観察として1件ずつ保存し、BM25キーワードインデックスに入れます。観察に出てきたファイルや概念はナレッジグラフのノードになります。Nodeプログラム1本で完結するのではなく、iiiというRustエンジンが3つのワーカープロセスを起動して束ねる構成です。</p>
+<p>「キーなしモード」はLLMプロバイダを選んでいない状態を指します。この状態では観察の要約や圧縮は行われず、グラフに入れる概念も抽出しません。検索はBM25のみを使い、今回はこのデフォルト構成だけを確認しました。</p>
+<ol class="fs-flow stack"><li><b>httpワーカー · 5670</b><span>REST APIとMCP、ビューアのリアルタイムイベントを受けます。デフォルトポートは3111です。</span></li><li><b>iiiエンジン · 5671</b><span>ワーカー同士が使う内部WebSocketです。デフォルトポートは49134です。</span></li><li><b>Nodeワーカー · 5672</b><span>agentmemory本体で、Webビューアを提供します。デフォルトポートは3113です。</span></li></ol>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2880/1800"><figcaption>ビューアの概要タブです。デモセッション3件と合成セッション3件を入れた後の画面で、右上の「6 FEATURES OFF」が無効になっている機能数を示しています。</figcaption></figure></div>
+<p>3つのポートはいずれも<code>127.0.0.1</code>にだけ開いていました。</p>
+<p class="fs-h" role="heading" aria-level="2">インストールは重く、初回起動で一度つまずきました</p>
+<p><code>npx</code>はインストールスクリプトをそのまま実行するため、まず同じバージョンをスクリプト無効で落として何が動くか確認しました。agentmemory本体にはインストールスクリプトがありませんでした。サイズの40%はClaude Agent SDKのMac向けパッケージですが、これを使う要約経路はデフォルトでオフになっており、今回も有効にしていません。</p>
+<p>つまずいたのは初回起動です。エンジンはstate・httpワーカーをiiiワーカーレジストリから取得しますが、動かした環境はプライベートなルート証明書でHTTPSを再署名するネットワークでした。Rust製のエンジンはその証明書を信頼しませんでした。</p>
+<div class="fs-nums"><div class="fs-num"><strong>975<em>MB</em></strong><p>依存関係のサイズ、190パッケージを12秒で取得（1回）</p></div><div class="fs-num"><strong>384<em>MB</em></strong><p>そのうちClaude Agent SDKのMac向けパッケージ</p></div><div class="fs-num"><strong>4<em>秒</em></strong><p>ワーカーを手動配置してから<code>/agentmemory/livez</code>が応答するまで（1回）</p></div></div>
+<p>そこでエラーメッセージの案内どおり<code>AGENTMEMORY_WORKER_BIN_DIR</code>を使いました。レジストリからMac arm64向けバイナリのURLとSHA-256を取得してファイルを落とし、ハッシュを照合してから作業フォルダに展開しました。エンジンが取得するはずだった同じファイルを、転送経路だけ変えて用意した形です。</p>
+<p class="fs-h" role="heading" aria-level="2">フックはマスクしてから保存します</p>
+<p>実際のエージェントは接続していません。代わりにClaude Codeがフックを呼ぶのと同じように、イベントJSONをプラグインのフックスクリプトのstdinへ流し込みました。セッションは注文一覧画面の移行、デプロイ後のログイン切れ、一覧グリッドのスクロール性能の3件です。2件目のプロンプトには<code>&lt;private&gt;</code>タグを入れ、ツール出力には偽のBearerトークンと偽のAPIキーを仕込みました。</p>
+<p>フックは1回あたり22〜81msで終わり、すべてexit 0でした。保存された観察を取り出すと、<code>&lt;private&gt;</code>の中身は<code>[REDACTED]</code>に、トークンと<code>sk-ant-</code>で始まるキーは<code>[REDACTED_SECRET]</code>に置き換わっていました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2880/1800"><figcaption>セッションタブで見た合成セッションです。マスクされた状態で保存されているのがわかります。DIRECTORY欄の絶対パスはキャプチャ時に灰色の枠で隠しました。</figcaption></figure></div>
+<p>ただしパターン検出方式のため、<code>sid=abc</code>のような短い値はそのまま残ります。作業フォルダの絶対パスもセッションごとに保存されます。キーなしモードなので<code>concepts</code>と<code>facts</code>は空でした。</p>
+<p class="fs-h" role="heading" aria-level="2">同じ単語なら見つかり、言い換えると見つかりません</p>
+<p>同じクエリを2つの検索APIに投げたところ、件数と順位はすべて一致し、1回1〜39msで返りました。ソースを見ると、スペース区切りでトークン化し、クエリ語で始まるインデックス語にも約半分のスコアを与える仕組みでした。そのため助詞が付いた語もかなり引っかかります。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2880/1800"><figcaption>記憶タブの詳細パネルです。概念・ファイル・バージョン・出典が見え、MCP呼び出しとcurlコマンドをコピーするボタンもあります。</figcaption></figure></div>
+<div class="fs-compare"><div><b class="fs-name">見つかったクエリ</b><ul><li>「ログイン」→「ログインが何度も切れる」プロンプト1件</li><li>「日付表記」→セッション1プロンプトなど2件</li><li>「logout loop」→その語を含むEdit出力1件</li><li>「スクロールカクつき」→セッション3の回答とプロンプト2件</li></ul></div><div><b class="fs-name">見つからなかったクエリ</b><ul><li>「ログアウト繰り返し」→0件、同じ意味を別の単語で検索</li><li>デモの「database performance optimization」→0件</li><li>ベクトル検索を有効にすると改善するかは未確認</li></ul></div></div>
+<p>観察がセッションの記録だとすれば、記憶は「これは残しておこう」と別に保存するルールや決定です。移行ルールを2件保存してから改めて「日付表記」で検索すると、記憶2件がセッションプロンプトと一緒に1位と3位に並びました。スコアは順位から変換した値なので、数値の大きさだけで関連度を比べるのは難しいです。</p>
+<p class="fs-h" role="heading" aria-level="2">グラフは空のままで、リプレイはすぐ動きました</p>
+<p>キーなしでできたグラフはノード8個すべてがファイルで、関係は0件でした。LLMなしの抽出は同じ観察内に同時に出たファイルと概念だけを結ぶため、概念が空で1観察にファイルが1つしかないと結ぶ相手がいません。新しく作ったストアなのに、グラフインデックスのマイグレーションを手動で実行して初めて統計が表示されました。</p>
+<p>LLMが概念を埋めたらどう見えるか気になり、観察3件に概念を手入力してみました。そのため図の概念はLLMが抽出したものではなく私が書いた値です。</p>
+<div class="fs-shots"><figure data-fb-shot="4" style="--ar:2880/1800"><figcaption>グラフタブです。六角形の概念は手入力した値で、下の「NO RELATIONS YET」にあるファイル5件がキーなしで生成されたノードです。</figcaption></figure><figure data-fb-shot="5" style="--ar:2880/1120"><figcaption>Replayタブでセッション1の3番目のイベントであるWrite結果へ進めた画面です。</figcaption></figure></div>
+<p>リプレイは特別な準備が要りませんでした。保存されたセッションを時系列で再生でき、矢印キーで1ステップずつ進められます。過去のClaude Code会話履歴を取り込む<code>import-jsonl</code>は自分の実履歴を読んでしまうため実行しませんでした。</p>
+<p class="fs-h" role="heading" aria-level="2">停止中の挙動、外へ出た通信、そしてqmdとの違い</p>
+<p>サーバーを止めたままフックにイベントを渡すと、94msでexit 0になりました。エージェントを止めずにイベントをローカルのspoolファイルへ溜めておきます。サーバーを再起動して<code>drain</code>を実行すると、その1件がセッションに入りました。ただしデータフォルダを移すとフックが使うspool位置とずれるため、エージェント側の環境にも同じ値を渡す必要があります。</p>
+<p>外部接続は0.3秒ごとに記録しました。npmとGitHubからのエンジン取得、ワーカーレジストリ以外はなく、サーバー稼働中の約9分間は保存・検索・グラフ・MCP・リプレイを通じて0件でした。サンプリング方式のため極端に短い接続は見落とす可能性がある点は記しておきます。</p>
+<div class="fs-compare"><div><b class="fs-name">qmd（前回記事の結果）</b><ul><li>手元のMarkdownフォルダを入れる</li><li>コレクションを登録してインデックス作成時に蓄積</li><li>BM25・ベクトル・ハイブリッド、ローカルモデル3個（約2.1GB）</li><li>CLIとMCP、ツール5個</li></ul></div><div><b class="fs-name">agentmemory</b><ul><li>フックが送るセッション記録と保存した記憶を入れる</li><li>エージェントの作業中に自動で蓄積</li><li>キーなしでBM25（+グラフ）、ベクトルは任意</li><li>常駐サーバーとビューア、MCPツール48個</li></ul></div></div>
+<p>画面仕様書や議事録のようにすでに文章化済みの知識にはqmdが向いています。ドキュメント化されていない作業の痕跡や複数エージェントで共有したい決定はagentmemory向きです。その代わりインストールが重く、サーバーを常駐させる必要があります。</p>
+<p class="fs-h" role="heading" aria-level="2">使ってみて</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">できたこと</b><ul><li>キーなしでも保存・検索・リプレイがすぐ動いた</li><li><code>SameSite</code>や「logout loop」で修正ファイルと出力が見つかった</li><li>サーバー停止中でもフックはエージェントを止めずspoolに溜める</li><li>セッション内容はMacの外へ出なかった</li></ul></div><div class="no"><b class="fs-name">できなかったこと · 惜しかったこと</b><ul><li>キーなしではグラフにファイルノードしかできず関係が0件</li><li>「ログアウト繰り返し」のように言い換えると0件だった</li><li>TLS検査プロキシ配下ではワーカーを手動取得して配置する必要があった</li><li>スコアが順位由来の値なのでしきい値を決めにくい</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st partly">一部だけ試しました</span><b>移行ルールをセッションやエージェント間で引き継ぐとき</b><p>「日付表記」で検索するとルールを保存した記憶とそのセッションのプロンプトが一緒に返りました。2つのエージェント間での共有はアイデア段階です。</p></li><li><span class="st partly">一部だけ試しました</span><b>障害・バグ修正の履歴を探すとき</b><p><code>SameSite</code>や「logout loop」といった単語で検索すると修正したファイルとコマンド出力がすぐ出ました。合成セッションでのみ試しています。</p></li><li><span class="st partly">一部だけ試しました</span><b>エージェントの作業をリプレイで確認するとき</b><p>どのファイルを読んで何を変え、どのテストを回したか順番に見返せます。試したのはリプレイ画面の確認までです。</p></li><li><span class="st idea">アイデア</span><b>qmdと使い分けるとき</b><p>画面仕様や議事録はqmdに、エージェントのセッション記録はagentmemoryに置いて両方MCPでつなぐ構想です。まだ試していません。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span>同じMac上のプロセスならビューアポート（5672）からトークンなしで全セッションを読めました。記録には絶対パス・プロンプト・ツール出力が含まれます。</span></li><li><span class="lv mid">中</span><span>READMEのインストールは<code>@latest</code>の1行で依存関係が975MBあります。初回起動時にエンジンとワーカーをGitHubとiiiレジストリから取得します。</span></li><li><span class="lv low">低</span><span><code>connect</code>コマンドは<code>~/.claude.json</code>と<code>~/.claude/settings.json</code>を書き換えます。今回は実行していません。</span></li><li><span class="lv low">低</span><span><code>AGENTMEMORY_ALLOW_AGENT_SDK=true</code>を有効にするとClaudeサブスクリプションで要約セッションを起動する経路が開きます。デフォルトはオフです。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>まずはデモで保存と検索を確かめてから、プラグインをつなぐのがおすすめです。</p>
+<div class="fs-start"><pre><code>npx -y @agentmemory/agentmemory            # 서버 시작. 첫 실행 때 iii 엔진과 워커를 받아요
+npx -y @agentmemory/agentmemory demo       # 샘플 세션 3개로 저장·검색 확인
+# 뷰어: http://localhost:3113
+# TLS 검사 프록시 때문에 워커 레지스트리에 못 붙으면: AGENTMEMORY_WORKER_BIN_DIR=&lt;state·http 바이너리 폴더&gt;
+# Claude Code에 붙일 때: /plugin marketplace add rohitg00/agentmemory → /plugin install agentmemory</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li>agentmemoryはコーディングエージェントのフックが送るプロンプト・ツール呼び出し・回答をMac上のサーバーに集めるメモリサーバーです。集めた記録は48個のMCPツールとWebビューアで複数エージェントから共有して取り出せます。</li>
+      <li>キーなしモードでも保存とセッションリプレイ、シークレットのマスクが問題なく動き、BM25検索は1〜39msで完了しました。ナレッジグラフにはファイルノードしかできませんが、ノード間の関係はLLMが概念を抽出して初めて埋まります。プライベートなルート証明書でHTTPSを再署名するネットワークではエンジンがワーカーレジストリへ接続できず、ワーカーバイナリを手動で取得して配置する必要がありました。</li>
+      <li>エージェントに同じ決定を毎回説明し直しているならぴったりのツールです。書き終えたドキュメントはqmdに任せ、ドキュメントに残らない作業記憶はagentmemoryに置く形で使い分けられます。</li>
+    </ul>
+  </div>
+
+  <p>前回のqmd記事ではすでに書いてあるMarkdownドキュメントを探す方法を見ましたが、今回はドキュメントに残さない側を見てみます。画面モダナイゼーションを進めているとエージェントと作業しながら決めることが次々に出てきます。「注文一覧はas-isどおり日付をyyyy.MM.ddで表示する」「ログインが何度も切れるのはSameSiteクッキーが原因だった」といった内容です。ところが翌日新しいセッションを開くとエージェントはそれを知りません。Claude Codeで決めたことをCodexやCursorはなおさら知りません。</p>
+  <p>agentmemoryはまさにこの問題を狙ったツールです。GitHubスターは3万を超え、READMEに対応と書かれているエージェントも20以上あります。実際に使って確かめたかったのは3点です。APIキーなしでどこまで動くのか、フックが何を記録して何をマスクするのか、そしてこのMacから外へ何が出るのかです。自分の実セッションは一切入れず、付属のデモコマンドと自作の合成セッションだけを使いました。</p>
+
+  <h2 data-ko="에이전트 옆에 붙는 기억 서버">エージェントの隣に付く記憶サーバー</h2>
+  <p>流れはこうです。エージェントがセッション開始時・プロンプト受信時・ツール使用時・回答終了時に、フックがその内容をローカルサーバーの<code>/agentmemory/observe</code>へ送ります。サーバーは受け取った記録を観察（observation）として保存し、BM25キーワードインデックスに入れます。観察に出てきたファイルと概念はナレッジグラフのノードになります。エージェントはMCPツールでこの記録を検索したり長く残す記憶（memory）を保存したりし、人はWebビューアで確認します。</p>
+  <p>サーバーはNodeプログラム1本では終わりません。iiiというRustエンジンが3つのワーカープロセスを起動して束ねる構造です。ファイルにキーバリューを保存するstateワーカー、RESTを受けるhttpワーカー、そしてagentmemory本体のNodeワーカーです。今回開いたポートをまとめると以下のとおりで、3つとも127.0.0.1にだけ開いていました。</p>
+  <div class="scroll"><table>
+    <tr><th>ポート</th><th>プロセス</th><th>できること</th><th>デフォルトポート</th></tr>
+    <tr><td>5670</td><td>httpワーカー</td><td>REST API、MCP（Streamable HTTP）、ビューアのリアルタイムイベント（SSE）</td><td>3111</td></tr>
+    <tr><td>5671</td><td>iiiエンジン</td><td>ワーカー間で使う内部WebSocket</td><td>49134</td></tr>
+    <tr><td>5672</td><td>Nodeワーカー</td><td>Webビューア</td><td>3113</td></tr>
+  </table></div>
+  <p>「キーなしモード」はLLMプロバイダを選んでいない状態です。このときは観察をLLMで要約・圧縮しません。記憶の統合（consolidation）もグラフ用の概念抽出も行わず、検索はBM25のみ使います。READMEによれば<code>EMBEDDING_PROVIDER=local</code>でMac上の小さな埋め込みモデルを動かして意味検索もできますが、今回はキーなしのデフォルトだけを見ました。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-agentmemory/9ec3fa46003ec710.webp" width="2880" height="1800" alt="agentmemoryビューアの概要タブ。記憶2、観察20、セッション6、グラフ15ノード・17関係、検索インデックス22、keyword only、最近のセッション一覧" decoding="async">
+    <figcaption>ビューアの概要タブです。デモセッション3件と合成セッション3件を入れた後の画面で、右上の「6 FEATURES OFF」は無効になっている機能数を示しています。</figcaption>
+  </figure>
+  <p>試したバージョンは2026-11-28公開のnpm 0.9.34で、クローンはその後のコミットda093faです。ライセンスはApache-2.0、スターは30,706個です。READMEは100KB、CHANGELOGは251KBあり、READMEの翻訳版も32言語で用意されています。</p>
+
+  <h2 data-ko="직접 써 봤어요">実際に使ってみました</h2>
+  <p>メモリ48GBのApple M5 Pro MacとNode 22.23.3で試しました。コマンドはすべてラッパー経由で実行し、クリーンな環境（<code>env -i</code>）と作業フォルダ内の偽HOMEで包んでいます。まず依存関係の中身を見てからサーバーを起動し、デモと合成セッションで保存・検索・グラフ・リプレイを確認しました。続いてMCPツール一覧とClaude Code連携設定を調べ、最後にサーバー停止時のフック動作と外部通信を確認しました。実行結果は実際の出力から必要な部分だけ抜き出し、省略箇所は…で示しています。</p>
+
+  <h3 data-ko="설치 전에 의존성부터 열어 보기">インストール前に依存関係を開いて確認する</h3>
+  <p>READMEにあるインストールは<code>npx -y @agentmemory/agentmemory@latest</code>の1行です。ただnpxはインストールスクリプトをそのまま走らせます。まず作業フォルダ内に同じバージョンをスクリプト無効で取得し、どのパッケージが何を実行するか確認しました。190パッケージの取得に12秒かかり、<code>node_modules</code>は975MBでした。</p>
+  <pre><code>npm install --ignore-scripts --no-audit --no-fund @agentmemory/agentmemory@0.9.34
+npm query ':attr(scripts, [postinstall])'
+du -sh node_modules/*</code></pre>
+  <pre class="out"><code>added 190 packages in 12s
+…
+onnxruntime-node@1.30.0 {"postinstall":"node ./script/install", …}
+protobufjs@7.6.6 {"postinstall":"node scripts/postinstall"}
+…
+975M	node_modules
+384M	node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64
+287M	node_modules/onnxruntime-node
+140M	node_modules/onnxruntime-web</code></pre>
+  <p>agentmemory本体にはインストールスクリプトがありません。インストール時に動くのは2つだけで、そのうちonnxruntime-nodeはプラットフォーム別に追加バイナリを取得します。一覧を見ると対象はLinux x64（CUDA）のみでMac arm64は空でした。もう一方のprotobufjsはバージョン警告を出すだけだったので、そのままnpxで進めました。</p>
+  <p>サイズの40%は384MBのClaude Agent SDK Mac向けパッケージが占めています。中には<code>claude</code>という実行ファイルが1つ入っています。READMEによれば<code>AGENTMEMORY_ALLOW_AGENT_SDK=true</code>を有効にしたときClaudeサブスクリプションで要約を回す代替経路に使われますが、デフォルトはオフで今回も有効にしていません。onnxruntimeの2つはローカル埋め込み用の任意依存関係です。</p>
+
+  <h3 data-ko="가짜 HOME과 포트를 고정한 실행 래퍼">偽HOMEとポートを固定した実行ラッパー</h3>
+  <p>agentmemoryはホームフォルダに3つ書き込みます。設定は<code>~/.agentmemory/.env</code>、サーバーシークレットは<code>~/.agentmemory/secret</code>、エンジンバイナリは<code>~/.agentmemory/bin</code>です。Macではデータも<code>~/Library/Application Support/agentmemory</code>に置きます。これらをすべて作業フォルダへ向けるため下のラッパーで実行し、npmが使えるようプライベートなルート証明書変数<code>NODE_EXTRA_CA_CERTS</code>を渡しました。</p>
+  <pre><code># scripts/am.sh (경로는 줄여 적었어요)
+W=~/Desktop/Dev/OSS/work/agentmemory
+exec env -i HOME="$W/home" PATH="&lt;node bin&gt;:/usr/bin:/bin:/usr/sbin:/sbin" \
+  NODE_EXTRA_CA_CERTS="&lt;사설 루트 인증서 경로&gt;" \
+  III_TELEMETRY_ENABLED=false DO_NOT_TRACK=1 \
+  III_REST_PORT=5670 III_ENGINE_PORT=5671 III_VIEWER_PORT=5672 AGENTMEMORY_METRICS_PORT=5673 \
+  AGENTMEMORY_URL=http://localhost:5670 AGENTMEMORY_DATA_DIR="$W/data" \
+  AGENTMEMORY_WORKER_BIN_DIR="$W/workers" \
+  npx -y @agentmemory/agentmemory@0.9.34 "$@"</code></pre>
+  <p>ポートは1つずつ明示しました。<code>--port 5670</code>だけ渡すとビューアは5672になりますが、エンジンは5670+46023=51693、メトリクスは5670+6353=12023と計算されて割り当て範囲を外れてしまうためです。ラッパー最終行の<code>AGENTMEMORY_WORKER_BIN_DIR</code>は次の段階でつまずいてから追加しました。</p>
+  <p>端末以外から実行すると、接続するエージェントとLLMプロバイダを選ぶ初回ウィザードもグローバルインストール提案もスキップされます。その結果エージェントなし・プロバイダなしで起動します。ソースで確認した挙動どおり、生成された<code>preferences.json</code>にも<code>"lastAgents": []</code>、<code>"lastProvider": null</code>と記録されていました。</p>
+
+  <h3 data-ko="엔진은 받았는데 워커 레지스트리에서 막힌 첫 기동">エンジンは取得できたがワーカーレジストリで止まった初回起動</h3>
+  <pre><code>./scripts/am.sh --verbose</code></pre>
+  <pre class="out"><code>●  Non-interactive environment detected — auto-installing iii-engine.
+◇  Installing iii-engine v0.25.1 (pinned) ✓
+◇  Compose daemon started (pid 88799)
+…
+│  ✓ Engine Ready · iii 0.25.1 (2.1s)
+│  → Downloads Checking (0ms)
+│  ✗ Downloads Failed (2.0s)
+│  error[REGISTRY_UNREACHABLE]: container 'state': cannot reach the registry
+│  at https://api.workers.iii.dev: error sending request for url
+│  (https://api.workers.iii.dev/resolve)
+…
+■  Worker registry unavailable while resolving state/http; retry later or set AGENTMEMORY_WORKER_BIN_DIR.</code></pre>
+  <p>エンジンの導入までは順調でした。CLIがGitHubリリースからiiiエンジンのtar.gzをcurlで取得し、コードに固定されたSHA-256と照合してから偽HOME内に27MBの<code>.agentmemory/bin/iii</code>として展開しました。ソースにはリモートインストールスクリプト<code>install.iii.dev</code>のURLもありますが、手動導入案内の文言に出るだけで実行はされません。</p>
+  <p>詰まったのはその次でした。エンジンはstate・httpワーカーをiiiのワーカーレジストリ<code>api.workers.iii.dev</code>から取得しますが、動かした環境はプライベートなルート証明書でHTTPSを再署名するネットワーク（TLS検査プロキシ）でした。Rust製のエンジンはその証明書を信頼しませんでした。同じURLにcurlでは問題なく接続でき、opensslで見た発行者もそのプライベートルート証明書でした。Nodeなら<code>NODE_EXTRA_CA_CERTS</code>で解決しますがエンジンには効きません。さらにCLIはエンジンデーモン起動時にHOMEやPATHなど数個を残して環境変数を消します。エンジンバイナリ内に<code>SSL_CERT_FILE</code>という文字列があったのでこれを渡すラッパーも試しましたが、同じエラーになりました。</p>
+  <p>そこでエラーメッセージどおり<code>AGENTMEMORY_WORKER_BIN_DIR</code>を使いました。レジストリの<code>/resolve</code> APIをcurlで呼んでMac arm64用バイナリのURLとSHA-256を受け取り、ファイルを落としてハッシュを照合し作業フォルダへ展開しました。エンジンが取得するはずの同じファイルを転送経路だけ変えて用意した形です。</p>
+  <pre><code>curl -sS -X POST https://api.workers.iii.dev/resolve -H 'content-type: application/json' \
+  -d '{"worker":"state","version":"0.22.22"}'     # http는 0.22.8, 버전은 CLI 소스에 고정돼 있어요
+curl -sSL -o dl/state.bin https://api.workers.iii.dev/download/state/0.22.22/aarch64-apple-darwin
+echo "284a31ea…  dl/state.bin" | shasum -a 256 -c -
+tar -xzf dl/state.bin -C workers</code></pre>
+  <pre class="out"><code>state 200 4430660B https://cdn.iii.cloud/workers/state/0.22.22/state-aarch64-apple-darwin.tar.gz
+state.bin: OK
+http 200 4319296B https://cdn.iii.cloud/workers/http/0.22.8/http-aarch64-apple-darwin.tar.gz
+http.bin: OK</code></pre>
+  <p>この変数を設定して再起動すると4秒で<code>/agentmemory/livez</code>が応答しました。CLIはすぐ終了しますがエンジンとワーカーは裏で動き続けます。開いたポートはすべて127.0.0.1で、メトリクスポート5673は開きませんでした。</p>
+  <pre class="out"><code>◇  agentmemory v0.9.34 ───────────────╮
+│  REST API     http://localhost:5670  │
+│  Viewer       http://localhost:5672  │
+│  Engine       ws://localhost:5671    │
+…
+$ lsof -nP -iTCP -sTCP:LISTEN (해당 프로세스만)
+iii     97667  TCP 127.0.0.1:5671 (LISTEN)
+http    97831  TCP 127.0.0.1:5670 (LISTEN)
+node    97885  TCP 127.0.0.1:5672 (LISTEN)</code></pre>
+
+  <h3 data-ko="demo 명령으로 저장과 검색 확인하기">demoコマンドで保存と検索を確認する</h3>
+  <p>READMEが最初の確認として勧めるコマンドです。JWT認証、N+1クエリ修正、レート制限のサンプルセッション3件を入れて検索を3回走らせますが、1秒以内に終わりました。</p>
+  <pre><code>./scripts/am.sh demo</code></pre>
+  <pre class="out"><code>◇  Seeded 6 observations across 3 sessions
+◇  Demo observations are searchable (0.0 s)
+…
+│  Search results:
+│    "jwt auth middleware"
+│      → 3 hit(s), top: Write
+│    "database performance optimization"
+│      → 0 hit(s), top: (no results)
+│    "rate limiting"
+│      → 1 hit(s), top: Write
+│  Note: "database performance optimization" found nothing —
+│  set EMBEDDING_PROVIDER=local for on-device semantic recall, …</code></pre>
+  <p>キーワードが重なる2つのクエリは結果が返りましたが、意味だけでつながる「database performance optimization」は0件でした。「キーなしインストールでは0件になることがある」とREADMEに書かれているとおりです。デモが失敗を成功に見せかけず、ベクトル検索を有効にするよう案内してくれるのは好印象でした。</p>
+
+  <h3 data-ko="Claude Code 훅 이벤트를 합성 세션으로 흉내 내기">Claude Codeのフックイベントを合成セッションで再現する</h3>
+  <p>実エージェントは接続せず、Claude Codeがフックを呼ぶときのようにイベントJSONをプラグインのフックスクリプト（<code>plugin/scripts/*.mjs</code>）のstdinへ渡して送信内容を確認しました。セッションは注文一覧画面の移行、デプロイ後のログイン切れ、一覧グリッドのスクロール性能の3件です。2件目のプロンプトには<code>&lt;private&gt;</code>タグを入れ、ツール出力には偽のBearerトークンと偽のAPIキーを仕込みました。セッション終了フックは<code>transcript_path</code>で会話ログを読みますが、この値は渡していません。</p>
+  <pre><code>python3 -I scripts/fake_sessions.py &lt;plugin/scripts&gt; sample-fe-app &lt;가짜 HOME&gt;</code></pre>
+  <pre class="out"><code># session 2: 로그인 세션 끊김
+SessionStart            exit=0 60ms
+UserPromptSubmit        exit=0 66ms
+PreToolUse       Grep   exit=0 22ms
+PostToolUse      Grep   exit=0 63ms
+PreToolUse       Edit   exit=0 22ms
+PostToolUse      Edit   exit=0 61ms
+PostToolUse      Bash   exit=0 61ms
+Stop                    exit=0 81ms
+SessionEnd              exit=0 32ms</code></pre>
+  <p>フックは1回22〜81msで終わり、すべてexit 0でした。保存された観察をRESTで取得すると、保存前にマスクが行われていることがわかりました。</p>
+  <pre><code>scripts/api.sh GET "/agentmemory/observations?sessionId=synthetic-s2-login-cookie"</code></pre>
+  <pre class="out"><code>prompt_submit  "narrative": "배포 후에 로그인이 자꾸 풀린대. 원인 찾아줘. [REDACTED]"
+…
+Bash           "narrative": "{\"command\":\"curl -I https://api.example.test/login\"} | HTTP/2 200\n
+               set-cookie: sid=abc; SameSite=None; Secure\nAuthorization: [REDACTED_SECRET]\n
+               ANTHROPIC_[REDACTED_SECRET]"
+…
+"concepts": [], "facts": [], "confidence": 0.3</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-agentmemory/8055cf2ae52e8024.webp" width="2880" height="1800" alt="セッションタブのログインセッションにおけるBash観察。AuthorizationとAPIキー部分がREDACTED_SECRETに置換されている" loading="lazy" decoding="async">
+    <figcaption>同じ観察をセッションタブで見た画面です。DIRECTORY欄の絶対パスにユーザー名が入っていたため、キャプチャ時に灰色の枠で隠しました。</figcaption>
+  </figure>
+  <p><code>&lt;private&gt;</code>の中身は<code>[REDACTED]</code>に変わり、Bearerトークンと<code>sk-ant-</code>で始まるキーは<code>[REDACTED_SECRET]</code>になりました。ただしパターン一致方式なので<code>sid=abc</code>のような短い値はそのまま残ります。キーなしモードのため<code>concepts</code>と<code>facts</code>は空です。gitリポジトリではないためプロジェクト名はフォルダ名の<code>sample-fe-app</code>になりました。作業フォルダの絶対パスもセッションごとに保存されます。</p>
+
+  <h3 data-ko="BM25로 찾으면 한국어는 단어 앞부분만 맞아도 걸려요">BM25検索では語頭が一致するだけでも引っかかります</h3>
+  <p>検索APIは2種類あります。MCPの<code>memory_recall</code>に当たる<code>/agentmemory/search</code>は本文まで返します。MCPの<code>memory_smart_search</code>に当たる<code>/agentmemory/smart-search</code>はまずタイトルとIDだけ返し、必要なものだけ<code>expandIds</code>で取り直す方式です。同じクエリを両方に投げると件数・順位はすべて同じで、1回1〜39msでした。</p>
+  <pre><code>python3 -I scripts/search_compare.py &lt;secret 파일&gt; "날짜 표기" "날짜 표기가" "로그인" …</code></pre>
+  <div class="scroll"><table>
+    <tr><th>クエリ</th><th>結果</th><th>1位に出た観察</th></tr>
+    <tr><td>日付表記</td><td>2件</td><td>セッション1プロンプト（「as-isと日付表記をそろえて」）</td></tr>
+    <tr><td>日付表記が</td><td>2件</td><td>同じ</td></tr>
+    <tr><td>ログイン</td><td>1件</td><td>セッション2プロンプト（「ログインが何度も切れるって」）</td></tr>
+    <tr><td>ログインが何度も切れる問題</td><td>1件</td><td>同じ</td></tr>
+    <tr><td>ログアウト繰り返し</td><td>0 件</td><td></td></tr>
+    <tr><td>logout loop</td><td>1件</td><td>セッション2 Edit出力（「Fixes the logout loop after deploy」）</td></tr>
+    <tr><td>スクロールカクつき</td><td>2件</td><td>セッション3回答（「スクロールが滑らかになりました」）、プロンプト</td></tr>
+    <tr><td>仮想化 / virtualization</td><td>1件 / 1件</td><td>セッション3回答 / セッション3 Edit出力</td></tr>
+    <tr><td>database performance optimization</td><td>1件</td><td>セッション3 Bash（<code>npm run perf:grid</code>）</td></tr>
+  </table></div>
+  <p>「ログイン」で助詞付きの語を、「スクロール」で助詞付きの語を拾えた理由はソースを見るとわかります。韓国語はスペース単位でトークン化し、クエリ語で始まるインデックス語にも約半分の点数を付けます。しかもクエリ語の1つが合うだけで結果に入ります。そのため助詞が付いた語もかなり見つかりますが、同じ意味を別の単語で尋ねた「ログアウト繰り返し」は0件でした。英語の「logout loop」はツール出力にそのまま含まれていたのでヒットしました。今回「database performance optimization」が1件出たのは、同義語リストで<code>perf</code>と<code>performance</code>が結ばれているためです。デモプロジェクトにはこの語がないのでデモでは0件でした。</p>
+  <p>スコアは1.00、0.98、0.97のように出ます。ただし順位から変換した値（RRF）なので数値の大きさだけで関連度を比べるのは難しいです。smart-searchの応答は次のとおり簡潔です。</p>
+  <pre class="out"><code>{"lessons":[],"mode":"compact","results":[{"layer":"observation","obsId":"obs_mx4k2bn1_57bce9581a04",
+"score":1,"sessionId":"synthetic-s2-login-cookie","timestamp":"…","title":"stop","type":"other"}, …]}</code></pre>
+
+  <h3 data-ko="오래 남길 기억 저장하기">長く残す記憶を保存する</h3>
+  <p>観察がセッションの記録なら、記憶はエージェントが「これは残そう」と保存するルールや決定です。MCPの<code>memory_save</code>と同じREST経路で移行ルールを2件保存し、2件目はわざと1件目に似せて書きました。</p>
+  <pre><code>scripts/api.sh POST /agentmemory/remember '{"content":"주문 목록처럼 이관하는 목록 화면은 as-is와 같은
+  yyyy.MM.dd 날짜 표기를 쓴다. …","type":"pattern","concepts":["date-format","legacy-migration"],
+  "files":["src/pages/OrderList.tsx"],"project":"sample-fe-app"}'</code></pre>
+  <pre class="out"><code>{"memory":{"concepts":["date-format","legacy-migration"], … ,"id":"mem_mx4k3ibv_920604203ad0",
+"isLatest":true,"origin":{"capturedAt":"…","channel":"agent"},"project":"sample-fe-app", …
+"strength":7,"supersedes":[], … ,"version":1},"success":true}</code></pre>
+  <p>改めて「日付表記」で探すと、保存した記憶2件がセッションプロンプトとともに1位と3位に入りました。READMEには似た内容を保存すると<code>similarTo</code>ヒントが返るとありますが、キーなしモードでの2件目の保存応答にはこのヒントがありませんでした。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-agentmemory/df3809fb2742355b.webp" width="2880" height="1800" alt="ビューアの記憶タブ。保存した記憶2件と詳細パネル（概念、ファイル、バージョン、出典）" loading="lazy" decoding="async">
+    <figcaption>記憶タブの詳細パネルです。概念・ファイル・バージョン・出典が見え、MCP呼び出しとcurlコマンドをコピーするボタンもあります。</figcaption>
+  </figure>
+
+  <h3 data-ko="키 없이는 지식 그래프에 파일 노드만 생겨요">キーなしではナレッジグラフにファイルノードしかできません</h3>
+  <p>セッション終了のたびにサーバーログへ「Summarize skipped — no LLM provider configured」と「Graph extraction complete {"nodes":2,"edges":0, …,"llm":false}」が出ました。ところがグラフ統計を呼ぶと空でした。新規ストアなのにグラフインデックスが「マイグレーション必要」状態だったためで、CLIが案内したコマンドを実行して初めて解消しました。</p>
+  <pre><code>./scripts/am.sh graph-index status
+./scripts/am.sh graph-index migrate --allow-legacy-scan
+scripts/api.sh GET /agentmemory/graph/stats</code></pre>
+  <pre class="out"><code>Graph index: needs-migration
+…
+Graph index: ready
+Job: eb65e1b2-…, processed 8 of 8
+{"available":true,"coverage":"complete","edgesByType":{},"fromIndex":true,"nodesByType":{"file":8},
+"totalEdges":0,"totalNodes":8, …}</code></pre>
+  <p>ノード8個はすべてファイルで関係は0件でした。LLMなしの抽出は1つの観察内に同時に出たファイルと概念だけをつなぎます。キーなしモードでは概念が空の上、フック観察1件にファイルが1つだけなので結ぶ相手がありません。</p>
+  <p>LLMが概念を埋めたときにどんな形になるか見るため、同じ観察ID 3件に概念を手で入れてグラフ抽出APIへ渡しました。したがってこれらの概念はLLMが抽出したものではなく私が直接書いた値です。</p>
+  <pre><code>scripts/api.sh POST /agentmemory/graph/extract '{"observations":[{"id":"obs_mx4k2b6k_…",
+  "concepts":["AG Grid","date-format","legacy-migration"],
+  "files":["src/pages/OrderList.tsx","src/legacy/orderList.jsp"], …}, …]}'</code></pre>
+  <pre class="out"><code>{"edgesAdded":17,"nodesAdded":10,"success":true}
+{"available":true,"coverage":"complete","edgesByType":{"related_to":17},"fromIndex":true,
+"nodesByType":{"concept":6,"file":9},"totalEdges":17,"totalNodes":15, …}</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-agentmemory/55e3487ab6f05893.webp" width="2880" height="1800" alt="グラフタブ。概念ノード（六角形）とファイルノード（四角形）がrelated to関係で結ばれ、デモセッションのファイル5件は関係なしで独立している" loading="lazy" decoding="async">
+    <figcaption>グラフタブです。六角形で描かれた概念は手入力した値で、下の「NO RELATIONS YET」にあるファイル5件はデモセッションからキーなしで生成されたノードです。</figcaption>
+  </figure>
+  <p>「AG Grid」から1ホップ展開すると<code>OrderList.tsx</code>、<code>orderList.jsp</code>、<code>date-format</code>、<code>row virtualization</code>がつながって出てきます。画面移行と性能修正が同じグリッドを介して結びつくわけです。グラフができた後は「AG Grid」の検索スコアが1.02のように1を超え、グラフ一致スコアが加算されたようでした。</p>
+
+  <h3 data-ko="세션 리플레이">セッションリプレイ</h3>
+  <p>保存したセッションは時系列順に再生できます。APIで取るとイベント一覧が返り、ビューアのReplayタブでは再生・一時停止・倍速に加えて矢印キーで1ステップずつ進めることもできます。</p>
+  <pre><code>scripts/api.sh GET "/agentmemory/replay/load?sessionId=synthetic-s1-order-list"</code></pre>
+  <pre class="out"><code>5 events
+  0   prompt       주문 목록 화면(orderList.jsp)을 React로 옮겨줘. as-is와 날짜 표기가 같아야 해.
+  91  tool_result  Read
+  179 tool_result  Write
+  244 tool_result  Bash
+  310 response     주문 목록 화면을 옮겼어요. 날짜는 as-is처럼 yyyy.MM.dd로 맞췄고, 그리드는 AG Grid로 바꿨어요.</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-agentmemory/6f3c843346c7dc3b.webp" width="2880" height="1120" alt="Replayタブ。セッション1のイベント5件のうち3番目のWriteツール結果が選択されている" loading="lazy" decoding="async">
+    <figcaption>Replayタブでセッション1の3番目のイベントであるWrite結果へ進めた画面です。</figcaption>
+  </figure>
+  <p>READMEを見ると<code>import-jsonl</code>で<code>~/.claude/projects</code>にある過去のClaude Code会話履歴を取り込んでリプレイする機能もあります。自分の実履歴を読むことになるので実行しませんでした。</p>
+
+  <h3 data-ko="MCP 서버의 도구 목록">MCPサーバーのツール一覧</h3>
+  <p>stdio接続のMCPサーバー（<code>agentmemory mcp</code>）を起動し、initializeとtools/listを経て<code>memory_recall</code>呼び出しまで試しました。起動中のサーバーにつなぐと全ツールが、サーバーがなければ7個のローカル代替ツールが出るとREADMEにあります。</p>
+  <pre><code>python3 -I scripts/mcp_list.py stdio ./scripts/am.sh mcp
+python3 -I scripts/mcp_list.py http http://localhost:5670/agentmemory/mcp &lt;secret 파일&gt;</code></pre>
+  <pre class="out"><code>(stdio, 0.4s)
+server: agentmemory 0.9.34 | protocol 2025-06-18
+tools (48):
+  memory_recall, memory_compress_file, memory_save, memory_file_history
+  memory_patterns, memory_sessions, memory_smart_search, memory_vision_search
+  memory_timeline, memory_profile, memory_export, memory_relations
+  memory_commit_lookup, memory_commits, memory_claude_bridge_sync, memory_graph_query
+  …
+  memory_facet_query, memory_verify, memory_lesson_save, memory_lesson_recall
+  memory_lesson_delete, memory_obsidian_export, memory_reflect, memory_insight_list
+memory_recall(SameSite) -&gt; {   "excluded_by_budget": 0, … "matched_count": 2, …</code></pre>
+  <p>返ってきたツールは48個でした。READMEにある54個のうちスロットツール6個は<code>AGENTMEMORY_SLOTS=true</code>のときだけ出ます。HTTP経路で見ても同じ48個で、トークンなしで呼ぶと<code>401 Unauthorized</code>が返りました。ツールが多くてエージェントのコンテキストが気になる場合は、<code>AGENTMEMORY_TOOLS=core</code>で主要9個だけに絞れるとREADMEにあります。</p>
+
+  <h3 data-ko="Claude Code에는 이렇게 붙어요 (설치하지 않고 읽기만)">Claude Codeへの接続方法（導入せず読み取りのみ）</h3>
+  <p>推奨はClaude Codeプラグインです。サーバーを別に起動した状態でプラグインを入れると、フック12個・スキル17個・MCPサーバーが一括登録されます。プラグインを使わない場合は<code>connect</code>コマンドが<code>~/.claude.json</code>にMCPを、<code>~/.claude/settings.json</code>にフックを絶対パスで追記します。どちらもグローバル設定を変えるため実行しませんでした。</p>
+  <pre><code># 이번에는 실행하지 않았어요
+npx -y @agentmemory/agentmemory                    # 서버(별도 터미널)
+/plugin marketplace add rohitg00/agentmemory       # Claude Code 안에서
+/plugin install agentmemory
+agentmemory connect claude-code --with-hooks       # 플러그인 없이 붙일 때</code></pre>
+  <p>プラグインが登録するフックは<code>plugin/hooks/hooks.json</code>にあります。読んでまとめると次のとおりです。</p>
+  <pre class="out"><code>SessionStart        matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/session-start.mjs
+UserPromptSubmit    matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/prompt-submit.mjs
+PreToolUse          matcher=Edit|Write|Read|Glob|Grep  node ${CLAUDE_PLUGIN_ROOT}/scripts/pre-tool-use.mjs
+PostToolUse         matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/post-tool-use.mjs
+PostToolUseFailure  matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/post-tool-failure.mjs
+PreCompact          matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/pre-compact.mjs
+SubagentStart       matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/subagent-start.mjs
+SubagentStop        matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/subagent-stop.mjs
+Notification        matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/notification.mjs
+TaskCompleted       matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/task-completed.mjs
+Stop                matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/stop.mjs
+SessionEnd          matcher=*                          node ${CLAUDE_PLUGIN_ROOT}/scripts/session-end.mjs  timeout=10
+
+# plugin/.mcp.json
+"agentmemory": { "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/plugin-bridge.mjs"],
+  "env": { "CLAUDE_PLUGIN_OPTION_AGENTMEMORY_URL": "${user_config.agentmemory_url}",
+           "CLAUDE_PLUGIN_OPTION_AGENTMEMORY_SECRET": "${user_config.agentmemory_secret}" } }</code></pre>
+  <p>ツール呼び出しはPostToolUseが記録し、agentmemory自身の<code>memory_*</code>ツールなど数個はデフォルトで除外されます。PreToolUseはファイル操作ツールだけに掛かります。プラグイン設定にはサーバーURLとシークレットの2項目があります。READMEによれば空欄だと環境変数<code>AGENTMEMORY_URL</code>、それもなければ<code>http://localhost:3111</code>へ送り、シークレットはループバックアドレスにだけ送信します。フックが過去の記憶を会話に差し込む機能（SessionStartの<code>additionalContext</code>）は<code>AGENTMEMORY_INJECT_CONTEXT=true</code>のときだけ有効で、デフォルトは記録のみです。</p>
+
+  <h3 data-ko="서버가 꺼져 있을 때 훅은 어떻게 되나">サーバー停止時のフックの挙動</h3>
+  <p>サーバーを止めた状態でPostToolUseフックに合成イベントを1件渡すと、94msでexit 0になりました。サーバーがなくてもエージェントを止めず、代わりにイベントをローカルのspoolファイルへ溜めます。</p>
+  <pre class="out"><code>$ (서버를 끈 상태) PostToolUse 훅에 합성 이벤트 하나
+exit=0 94ms
+
+$ ./scripts/am.sh capture
+Local spool: 0 waiting, 0 bytes
+  file: ~/Desktop/Dev/OSS/work/agentmemory/data/capture-spool/local-5670.jsonl
+…
+$ (데이터 폴더 지정 없이, 훅과 같은 기본 위치를 보게) agentmemory capture
+Local spool: 1 waiting, 556 bytes
+  file: ~/Desktop/Dev/OSS/work/agentmemory/home/Library/Application Support/agentmemory/capture-spool/local-5670.jsonl
+…
+$ (서버 재시작 뒤) agentmemory capture --drain
+Drain skipped: nothing to send
+Local spool: 0 waiting, 0 bytes
+  totals: 1 spooled, 1 delivered, 0 duplicates, 0 dropped, 0 expired
+s4 observations: 1 ['{"file_path":"src/pages/OrderList.tsx"} | Moved the search button back to the ri']</code></pre>
+  <p>最初はspoolが0件に見えました。フックはデータフォルダ設定を知らないためデフォルトの<code>~/Library/Application Support/agentmemory</code>へ書き込んでおり、私のラッパーが作業フォルダへ移したサーバーデータとずれていたのです。データフォルダを移すならエージェント側の環境にも同じ値を渡す必要があります。サーバーを再起動してdrainを回すと、1行目は「nothing to send」でしたが統計は1件配信に変わり、その観察もセッションに入っていました。再起動は3秒かかり、セッション7件・観察21件・記憶2件・グラフ15ノードがそのまま残っていました。</p>
+
+  <h3 data-ko="무엇이 밖으로 나갔나">外へ出た通信</h3>
+  <p>作業フォルダのパスを含むプロセスと、Nodeワーカーを含むエンジンの子プロセスが外部へ張るTCP接続を0.3秒ごとに記録しました。サンプリング方式なのでごく短い接続は見落とすことがあります。</p>
+  <div class="scroll"><table>
+    <tr><th>いつ</th><th>プロセス</th><th>接続先</th><th>項目</th></tr>
+    <tr><td>npxを実行するたび</td><td>node(npx)</td><td>registry.npmjs.org</td><td>パッケージ情報とtarball</td></tr>
+    <tr><td>初回起動</td><td>curl</td><td>github.com, release-assets.githubusercontent.com</td><td>iiiエンジン v0.25.1 tar.gz（SHA-256固定）</td></tr>
+    <tr><td>起動時（デフォルト設定）</td><td>iii</td><td>api.workers.iii.dev</td><td>state・httpワーカー取得。今回はTLSで失敗し、実ファイルはcdn.iii.cloudから来る</td></tr>
+    <tr><td>サーバー稼働中</td><td>iii、state、http、Nodeワーカー</td><td>なし</td><td>保存・検索・グラフ・MCP・リプレイを通じて0件</td></tr>
+  </table></div>
+  <p>セッション内容は外へ出ませんでした。ワーカーログにも「no session content leaves this machine for an LLM」と出ます。外部へ出うる経路はすべて設定で有効にしないと開きません。<code>AGENTMEMORY_LLM_PROVIDER</code>とキーで選ぶLLMプロバイダ、<code>EMBEDDING_PROVIDER</code>で有効にするリモート埋め込み、ローカル埋め込みの初回モデル取得、そしてAgent SDK代替経路です。531KBのビューアHTMLは外部ファイルを読み込みません。iiiエンジンには「バックグラウンド更新・セキュリティ勧告確認を無効にする」<code>--no-update-check</code>オプションがあり、agentmemoryはこれを渡していません。ただしサーバーが動いた約9分間にエンジンの外部接続はありませんでした。</p>
+
+  <h3 data-ko="qmd와는 어디가 다른가">qmdとはどこが違うか</h3>
+  <p>どちらもMac上で動く検索でMCP経由でエージェントにつながりますが、入れる対象と使う場面が違います。qmd側は前回記事の結果をそのまま載せています。</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>qmd</th><th>agentmemory</th></tr>
+    <tr><td>何を入れるか</td><td>手元のMarkdownフォルダ（議事録、ドキュメント、README）</td><td>エージェントフックが送るセッション記録、エージェントが保存した記憶</td></tr>
+    <tr><td>いつ溜まるか</td><td>コレクションを登録してインデックス作成するとき</td><td>エージェントの作業中に自動で</td></tr>
+    <tr><td>検索</td><td>BM25・ベクトル・ハイブリッド、ローカルモデル3個（約2.1GB）</td><td>キーなしでBM25（+グラフ）、ベクトルは任意</td></tr>
+    <tr><td>実行形態</td><td>CLI, MCP stdio·HTTP</td><td>常駐サーバー（エンジン＋ワーカー3個）、REST、MCP、ビューア</td></tr>
+    <tr><td>MCPツール</td><td>5個</td><td>48個</td></tr>
+    <tr><td>外へ出た通信</td><td>初回1回のモデル取得（HuggingFace）</td><td>npm、GitHub（エンジン）、iiiワーカーレジストリ</td></tr>
+  </table></div>
+  <p>画面仕様書や議事録のようにすでに文章化した知識にはqmdが合います。ドキュメントに残らない作業の痕跡や複数エージェントで共有したい決定はagentmemory向きです。qmd記事で「エージェントの作業メモを再インデックスして記憶ストアにする」アイデアを書きましたが、agentmemoryはそれをフックで自動実行してくれます。代わりにインストールが重くサーバーを常駐させる必要があります。</p>
+
+  <h2 data-ko="써 보니">使ってみて</h2>
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li>キーなしでも保存・検索・リプレイがすぐ動き、検索は1回1〜39msで終わった。</li>
+    <li>フックが軽い。1回100ms以内で終わり、サーバーが止まっていてもエージェントを止めずイベントをspoolに溜めて後で送る。</li>
+    <li><code>&lt;private&gt;</code>ブロックやBearerトークン、APIキーらしい値は保存前にマスクする。</li>
+    <li>ポートはすべて127.0.0.1にのみ開き、RESTとMCPはトークンなしで呼ぶと401で拒否する。</li>
+    <li>ビューアが丁寧。セッション別の観察から記憶の出典・バージョン、MCP呼び出し・curlコピー、リプレイまで1画面で見られる。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">惜しかった点</h3>
+  <ul>
+    <li>インストールが重い。依存関係だけで975MBあり、その中に384MBのClaude Agent SDK実行ファイルが入る。エンジンとワーカーもGitHubとiiiレジストリから別途取得する。TLS検査プロキシのあるネットワークではワーカーレジストリへ接続できず手動配置が必要だった。</li>
+    <li>キーなしモードではナレッジグラフにファイルノードしかできず関係がない。新規ストアなのにグラフインデックスのマイグレーションを手動実行しないと統計が出なかった。</li>
+    <li>同じ単語がないと見つからない。「ログアウト繰り返し」のように言い換えると0件だった。ベクトルを有効にして改善するかは未確認。</li>
+    <li>スコアが順位由来の値なので何点から信頼するか基準を決めにくい。</li>
+    <li>データフォルダを移すとフックが使うspool位置とずれる。</li>
+  </ul>
+  <div class="callout"><strong>注意：同じMac内からはビューアポートで記憶全体を読めます</strong>RESTにはトークンが必要ですが、ビューアサーバー（5672）は事情が違います。ループバックで待ち受けているときはトークンなしのリクエストにもサーバーシークレットを付けてRESTへ転送します。そのため同じMac上のプロセスなら<code>curl http://localhost:5672/agentmemory/sessions</code>の1行で全セッションが返りました。別のHostヘッダは403（forbidden host）、別オリジンからのPOSTは403（origin not allowed）で弾かれました。保存記録には作業フォルダの絶対パスやプロンプト、ツール出力が含まれます。シークレットのマスクもパターン方式なので短い値は残ります。応答の<code>Access-Control-Allow-Origin</code>はポートを変えても<code>http://localhost:3111</code>のままでした。もう1点、<code>AGENTMEMORY_ALLOW_AGENT_SDK=true</code>を有効にするとClaudeサブスクリプションで要約セッションを起動する経路が開くので、有効化する前にREADMEを確認してください。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+  <h3 data-ko="현대화 규칙을 세션과 에이전트 사이에 이어 가기">モダナイゼーションのルールをセッションやエージェント間で引き継ぐ</h3>
+  <p>合成セッションで試しました。「日付表記」で検索すると移行ルールを保存した記憶とそのルールが出たセッションプロンプトが一緒に返りました。ここからはアイデアです。Claude CodeとCodexを同じサーバーにつないでおけば、片方のセッションで決めた移行ルール（日付形式、検索ボタン位置、共通関数名）をもう一方のエージェントが<code>memory_recall</code>で取り出せます。ルールは<code>memory_save</code>で明示的に保存しておく方が見つけやすかったです。</p>
+  <h3 data-ko="장애·버그 수정 이력 찾기">障害・バグ修正履歴を探す</h3>
+  <p>こちらも合成セッションで試しました。<code>SameSite</code>や「logout loop」のように修正中に出てきた単語で検索すると、当時直したファイルとコマンド出力がすぐ出てきました。アイデアを足すと、エラーメッセージや設定キー、画面IDなど正確な文字列で過去の修正を探す用途によく合います。キーなしBM25が最も得意な分野だからです。</p>
+  <h3 data-ko="에이전트 작업을 리플레이로 검토하기">エージェントの作業をリプレイでレビューする</h3>
+  <p>リプレイ画面の確認まで試しました。ここからはアイデアですが、to-be画面の作業をレビューするとき、エージェントがどのファイルを読んで何を変え、どのテストを回したか時系列で見返せます。diffだけを見るより、なぜそう変えたのか追いやすくなります。</p>
+  <h3 data-ko="qmd와 나눠 쓰기">qmdと使い分ける</h3>
+  <p>アイデアです。画面仕様書や議事録はqmdコレクションに、エージェントのセッション記録はagentmemoryに置き、両方をMCPでつないでおくのはどうでしょうか。そうすればエージェントが「ドキュメントにはどう書いてあり、前回実際どう進めたか」をまとめて見られます。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p>agentmemoryは「前回エージェントとこれを決めたはず」を取り出す用途によく合うツールでした。キーなしでもフック記録・キーワード検索・リプレイ・MCPがすべて動き、その間セッション内容はMacの外へ出ませんでした。ただしグラフや要約など「記憶を整理する」機能はLLMをつないで初めて本領を発揮します。インストールが重くエンジンやワーカーを別途取得するので、TLS検査プロキシのあるネットワークならまずそこを確認してみてください。</p>
+  <p>エージェントと作業する時間が長く同じ説明を何度も繰り返しているなら、一度試してみる価値があります。デモで保存と検索を確認してからプラグインをつなげば十分です。</p>
+  <pre><code>npx -y @agentmemory/agentmemory            # 서버 시작. 첫 실행 때 iii 엔진과 워커를 받아요
+npx -y @agentmemory/agentmemory demo       # 샘플 세션 3개로 저장·검색 확인
+# 뷰어: http://localhost:3113
+# TLS 검사 프록시 때문에 워커 레지스트리에 못 붙으면: AGENTMEMORY_WORKER_BIN_DIR=&lt;state·http 바이너리 폴더&gt;
+# Claude Code에 붙일 때: /plugin marketplace add rohitg00/agentmemory → /plugin install agentmemory</code></pre>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS、Apple M5 Pro 48GB、Node 22.23.3、npm 10.9.9、キャプチャ用uv + Playwright 1.63.0（headless Chromium）</td></tr>
+      <tr><th>インストールから初回実行まで</th><td>依存確認インストール12秒（190 packages、975MB）。npxは同じキャッシュを使い<code>--help</code>が4.4秒。初回起動はエンジン導入まで成功したがワーカーレジストリで失敗。ワーカー手動配置後は起動4秒、再起動3秒、終了1.4秒</td></tr>
+      <tr><th>ライセンス · スター</th><td>Apache-2.0 · ★ 30,706 (2026-12-01)</td></tr>
+      <tr><th>クローン先</th><td><code>~/Desktop/Dev/OSS/repos/agentmemory</code> (78MB, da093fa)</td></tr>
+      <tr><th>データの場所</th><td><code>~/Desktop/Dev/OSS/work/agentmemory</code>合計1.4GB。偽HOMEのnpmキャッシュ1.4GB（npx導入分975MB含む）、エンジン<code>home/.agentmemory/bin/iii</code> 27MB、ワーカー<code>workers/</code> 31MB（tar.gz含む）、サーバーデータ<code>data/</code> 2.8MB（<code>state_store.db</code> 580KB）、フックspool <code>home/Library/Application Support/agentmemory/capture-spool</code></td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td><code>~/.cache/uv</code>と<code>~/Library/Caches/ms-playwright</code>（キャプチャ用）。npmキャッシュとagentmemory設定・シークレット・エンジン・データはすべて偽HOMEと作業フォルダ内。<code>~/.agentmemory</code>と<code>~/Library/Application Support/agentmemory</code>は作成されず、<code>~/.claude</code>も未変更</td></tr>
+      <tr><th>起動したままのプロセス</th><td>なし。<code>agentmemory stop</code>でエンジン・ワーカーを停止し<code>lsof -iTCP:5670-5679</code>が空であることを確認。接続記録スクリプトもPIDで終了</td></tr>
+    </table></div>
+    <pre><code># 0. 클론과 메타데이터
+git clone --depth 1 https://github.com/rohitg00/agentmemory.git ~/Desktop/Dev/OSS/repos/agentmemory   # da093fa
+gh api repos/rohitg00/agentmemory                     # ★ 30706, Apache-2.0
+npm view @agentmemory/agentmemory dist-tags scripts   # latest 0.9.34, install 스크립트 없음
+
+# 1. 의존성 확인 (작업 폴더 inspect/, 확인 뒤 지움)
+npm install --ignore-scripts --no-audit --no-fund @agentmemory/agentmemory@0.9.34   # 12초, 190 packages
+npm query ':attr(scripts, [postinstall])'             # onnxruntime-node, protobufjs
+
+# 2. 실행 (모두 scripts/am.sh: env -i, 가짜 HOME, 데이터·포트 고정)
+./scripts/am.sh --help
+./scripts/am.sh --verbose                             # 엔진 설치 OK, REGISTRY_UNREACHABLE
+curl -X POST https://api.workers.iii.dev/resolve …    # state 0.22.22, http 0.22.8 URL과 SHA-256
+curl -L -o dl/state.bin …; shasum -a 256 -c; tar -xzf …   # http도 같게
+./scripts/am.sh --verbose                             # AGENTMEMORY_WORKER_BIN_DIR, 4초 만에 livez
+./scripts/am.sh status
+./scripts/am.sh demo
+
+# 3. 합성 세션과 검색
+python3 -I scripts/fake_sessions.py &lt;plugin/scripts&gt; sample-fe-app &lt;가짜 HOME&gt;   # 세션 3개, 훅 27번
+scripts/api.sh GET "/agentmemory/observations?sessionId=synthetic-s2-login-cookie"
+python3 -I scripts/search_compare.py &lt;secret&gt; "날짜 표기" "날짜 표기가" "로그인" "로그인이 자꾸 풀리는 문제" \
+  "로그아웃 반복" "logout loop" "스크롤 끊김" "스크롤이" "가상화" "virtualization" "database performance optimization"
+scripts/api.sh POST /agentmemory/remember '{…}'       # 기억 2개
+python3 -I scripts/search_compare.py &lt;secret&gt; "날짜 표기" "yyyy.MM.dd"
+
+# 4. 그래프·리플레이
+scripts/api.sh GET /agentmemory/graph/stats           # available:false (needs-migration)
+./scripts/am.sh graph-index migrate --allow-legacy-scan
+scripts/api.sh POST /agentmemory/graph/extract '{…}'  # 개념을 손으로 채운 관찰 3개
+scripts/api.sh POST /agentmemory/graph/query '{"startNodeId":"&lt;AG Grid&gt;","maxDepth":1}'
+scripts/api.sh GET "/agentmemory/replay/load?sessionId=synthetic-s1-order-list"
+
+# 5. MCP와 접근 확인
+python3 -I scripts/mcp_list.py stdio ./scripts/am.sh mcp
+python3 -I scripts/mcp_list.py http http://localhost:5670/agentmemory/mcp &lt;secret&gt;
+curl -i -X POST http://localhost:5670/agentmemory/mcp …      # 401
+curl http://localhost:5672/agentmemory/sessions              # 200 (토큰 없이)
+curl -H 'Host: evil.example:5672' http://127.0.0.1:5672/…    # 403 forbidden host
+curl -X POST -H 'Origin: https://evil.example' …/remember    # 403 origin not allowed
+
+# 6. 캡처 (headless, 라이트 테마, 사용자 경로는 가림)
+uv run --quiet --with playwright==1.63.0 python -I scripts/shots.py shots
+
+# 7. 서버를 끈 상태의 훅과 spool
+./scripts/am.sh stop
+echo '{…PostToolUse…}' | node plugin/scripts/post-tool-use.mjs   # exit 0, 94ms
+./scripts/am.sh capture; ./scripts/am-nodatadir.sh capture
+./scripts/am.sh; ./scripts/am-nodatadir.sh capture --drain       # 1 delivered
+./scripts/am.sh status; ./scripts/am.sh stop
+# 연결 기록: scripts/netwatch.sh (lsof 0.3초 표본) → logs/35-net-summary.txt
+# 로그 원본: ~/Desktop/Dev/OSS/work/agentmemory/logs/*.txt</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article></main>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>
