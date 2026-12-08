@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-vercel-ai-cli">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-06-vercel-ai-cli">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-vercel-ai-cli">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-vercel-ai-cli">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-vercel-ai-cli">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-vercel-ai-cli">
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>vercel-labs/ai-cli、マルチモーダル生成・型付き判断・MCPをまとめたターミナルAI CLI</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-06-vercel-ai-cli.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-06-vercel-ai-cli.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-06-vercel-ai-cli.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-06-vercel-ai-cli.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">ターミナル</span><span class="tag">LLMゲートウェイ</span><span class="tag">MCP</span><span class="tag">エージェントスキル</span><span class="tag">TypeScript</span></div>
+  <h1>vercel-labs/ai-cli、マルチモーダル生成・型付き判断・MCPをまとめたターミナルAI CLI</h1>
+  <p class="sub">テキスト・画像・動画・音声の生成と型付きの判断を、ターミナルコマンドで呼び出すVercel LabsのマルチモーダルAI CLIです。</p>
+  <div class="byline">
+    <a href="https://github.com/vercel-labs/ai-cli">github.com/vercel-labs/ai-cli</a>
+    <span>読了目安 19分</span>
+    <span class="fb-vc" data-fb-views="2026-12-06-vercel-ai-cli"></span>
+    <span>v0.9.2 (commit fcdf85b · 2026-12-06)</span>
+    <a class="llm" href="/wiki/sources/2026-12-06-vercel-ai-cli.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/vercel-ai-cli.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>11分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>19分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">ai-cli は対話型のチャットボットではなく、シェルのパイプラインやコーディングエージェントが呼び出すツールです。Vercel AI Gateway で生成した結果をファイル・JSON・終了コードで返し、<code>ai decide</code> による判断と内蔵 MCP サーバー（<code>ai mcp</code>）も備えています。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">目的に応じて使い分けます</span><p>Vercel AI Gateway のアカウントで画像・動画・音声のパイプラインや <code>ai decide</code> の確率分岐をシェルや CI に載せたいときや、Claude Code・Codex のようなコーディングエージェントに <code>ai mcp</code> でメディア生成ツールをまとめて追加したいときに強力です。逆に、Ollama のローカルモデル、BYOK（自前の API キー）での直接利用、テキストのストリーミングや会話履歴が必要なら <code>llm</code>・<code>mods</code>・<code>aichat</code> が向いています。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">vercel-labs/ai-cli がリクエストを処理する4つの流れ</p>
+<ol class="fs-flow stack"><li><b>単一バンドルのエントリと3段階の認証</b><span><code>dist/index.js</code>（222.5 kB）が 61 ms で起動します。認証は <code>AI_GATEWAY_API_KEY</code> → <code>0600 auth.json</code> → <code>@vercel/oidc</code> の順です。</span></li><li><b>カスタム Gateway 経路（<code>decide</code>・<code>image</code>・<code>video</code>・<code>models</code>）</b><span><code>mediaSettings()</code> が <code>--base-url</code>・<code>--scope</code>・<code>--headers</code> と <code>seed=0</code> のパッチを適用し、Vercel AI Gateway v4 専用の経路で呼び出します。</span></li><li><b>シングルトン固定経路（<code>text</code>・<code>audio</code>）：非対称</b><span>デフォルトの <code>gateway()</code> シングルトンをそのまま使うので <code>AI_GATEWAY_BASE_URL</code> を無視し、<code>generateText</code> によるバッファリング（非ストリーミング）で動きます。</span></li><li><b>出力・プレビューと内蔵 MCP サーバー（<code>ai mcp</code>）</b><span>TTY ではファイル保存と Kitty / OpenH264 WASM によるプレビュー、パイプでは生のバイナリを出力します。<code>ai mcp</code> は detached な子プロセスで8個のツールを公開します。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">依存4つで組まれたマルチモーダルなパイプ CLI と、公開カタログの482モデル</p>
+<p><code>vercel-labs/ai-cli</code>（v0.9.2、commit <code>fcdf85b</code>、★ 959）は、チャットボットでもコード修正エージェントでもありません。会話履歴とストリーミングを思い切って省き、テキスト・画像・動画・音声の生成と <code>ai decide</code> による確率判断を、予測しやすいファイル・JSON・終了コード（0/1/2）で実行することに絞っています。</p>
+<p>ランタイム依存は <code>ai</code>、<code>@ai-sdk/gateway</code>、遅延ロードの <code>sharp</code>、<code>undici</code> のたった4つです。CLI パーサー、MP4 パーサー、Kitty プレビュー、MCP 2026-07-28 サーバーまで、すべて自前で書かれています。API キーなし、空の設定フォルダーで <code>ai models</code> を実行したところ、公開エンドポイントから56クリエイターの482モデルと、プロバイダーごとのリアルタイムの遅延・TPS・稼働率がそのまま取得できました。</p>
+<div class="fs-shots"><figure data-fb-shot="1" style="--ar:2240/2552"><figcaption>API キーなしで取得した Vercel AI Gateway の公開カタログ（482モデル）と、<code>claude-opus-4.6</code>・<code>--type evaluation</code> の実際のキャプチャです（自分で実行）。</figcaption></figure><figure data-fb-shot="2" style="--ar:2240/1314"><figcaption>単一バンドル、3段階の認証チェーン、そして <code>mediaSettings()</code> とシングルトン <code>gateway()</code> のルーティング非対称を示したアーキテクチャ図です（自作）。</figcaption></figure></div>
+<p><code>packages/ai-cli/package.json</code> には <code>Apache-2.0</code> と書かれていますが、リポジトリのどこにも実際の <code>LICENSE</code> ファイルがなく、GitHub API は <code>license: null</code> を返します。</p>
+<p class="fs-h" role="heading" aria-level="2">Apple M4 Pro でのビルド・399テスト・隔離インストール（44 MB）・61 ms 起動の実測</p>
+<p>Apple M4 Pro（Node v24.16.0）で、<code>ai-cli</code> の単一ビルドは0.22秒（<code>index.js</code> 222.5 kB + <code>openh264.wasm</code> 387.6 kB）、<code>tsc-ts</code> の型チェックは0.87秒（エラー0）、<code>oxlint</code> は14 ms（エラー0、警告25件）でした。<code>vitest</code> は28ファイル・399テストすべてが10.13秒で通りました。</p>
+<p><code>npm pack</code>（198.2 kB）を空のフォルダーに <code>npm install --omit=dev</code> で入れてみると、18パッケージ・0.82秒・脆弱性0件・合計44 MB でした。ターミナルプレビュー用の <code>sharp</code>（libvips 込みで19 MB）が容量の43%を占めますが、動的 <code>import()</code> なので起動時には読み込まれません。コールドスタートの中央値は60.7〜62.1 ms（Max RSS 75.8 MiB）で、<code>codex --version</code>（59.9 ms）とほぼ同じでした。</p>
+<div class="fs-shots"><figure data-fb-shot="4" style="--ar:2240/1228"><figcaption>M4 Pro でのローカルビルド・型チェック・399/399テスト通過の記録と、隔離インストール44 MB の内訳の実際のキャプチャです（自分で実行）。</figcaption></figure><figure data-fb-shot="5" style="--ar:2240/1054"><figcaption>44 MB のディスク構成、<code>claude</code>・<code>codex</code>・<code>ai-cli</code> のコールドスタート比較、公開カタログ482モデルの分布チャートです（自作）。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>482<em>モデル</em></strong><p>認証不要の公開カタログ（56クリエイター）</p></div><div class="fs-num"><strong>61.4<em>ms</em></strong><p><code>ai --help</code> の中央値（Max RSS 75.8 MiB）</p></div><div class="fs-num"><strong>44<em>MB</em></strong><p>隔離インストール18パッケージ（脆弱性0、sharp 43%）</p></div><div class="fs-num"><strong>399/399<em>通過</em></strong><p>Vitest 28テストファイル（10.13秒）</p></div></div>
+<p>動画プレビューは <code>ffmpeg</code> を入れなくても、378 KiB の <code>openh264.wasm</code> と自前の MP4 パーサーで中間のキーフレームを取り出し、Kitty グラフィックスで表示します。</p>
+<p class="fs-h" role="heading" aria-level="2">ローカル Mock Gateway での実証：ワイヤペイロード、マルチモーダルパイプ、ルーティング非対称</p>
+<p>バイナリには手を加えず、<code>127.0.0.1</code> でローカル HTTP の Mock Gateway を立てて、実際のリクエストを追跡しました。<code>ai login</code> は <code>/v1/credits</code> が401のときはファイルを作らず、200のときは <code>0700</code> のディレクトリと <code>0600</code> の <code>auth.json</code> をアトミックに保存しました。<code>ai decide</code> は <code>POST /v4/ai/decision-model</code> に <code>ai-decision-model-specification-version: 4</code>、<code>ai-model-id</code>、<code>x-vercel-ai-gateway-team</code>、<code>http-referer</code>、<code>x-title</code> の各ヘッダーを付けて送り、最初の503障害は自動リトライして成功しました。</p>
+<p><code>ai image &quot;a glass dragon&quot; -q | ai video &quot;animate wings&quot;</code> は、非 TTY で68バイトの生の PNG をそのままパイプし、<code>video-model/start</code> と2回のステータスポーリングを経て <code>.webm</code> を保存しました。<code>--seed 0</code> のパッチと、マルチモデルの部分失敗時の終了コード <code>2</code> も正常に動きました。一方、<code>AI_GATEWAY_BASE_URL</code> を指定した <code>ai text</code> はローカルサーバーへのヒットが0件で、実際の本番ゲートウェイにアクセスして失敗し、コードで見た非対称がそのまま裏付けられました。</p>
+<div class="fs-shots"><figure data-fb-shot="6" style="--ar:2240/2326"><figcaption>ローカル Mock Gateway が受信した <code>ai decide</code> のワイヤヘッダー・JSON 本文と、503の自動リトライの実際のキャプチャです（自分で実行）。</figcaption></figure><figure data-fb-shot="7" style="--ar:2240/1078"><figcaption><code>ai image | ai video</code> の生パイプ、<code>seed=0</code> パッチ、部分失敗時の exit 2、<code>ai text</code> の baseURL 非対称を実証したものです（自分で実行）。</figcaption></figure></div>
+<p>空白を含むモデル ID、壊れた JSON の stdin、通常ファイルを指す <code>AI_CLI_OUTPUT_DIR</code>、503によるカタログ取得失敗（<code>exit 1</code>）など、エッジケース5種もすべて正しく弾かれました。</p>
+<p class="fs-h" role="heading" aria-level="2">内蔵 MCP サーバー（<code>ai mcp</code>）と、代表的な AI CLI 5種との位置づけ比較</p>
+<p><code>ai mcp</code> は外部の MCP SDK を使わず、4 MiB のフレームデコーダーと最大8個の同時実行レジストリを自前で実装し、最新の MCP <code>2026-07-28</code>（<code>server/discover</code>、<code>ttlMs: 3600000</code>）とレガシーの <code>2025-11-25</code>（<code>initialize</code>）の両方に対応しています。特に、エージェントが <code>extraArgs</code> に <code>--base-url</code>・<code>--scope</code>・<code>--headers</code> を入れて呼び出すのを遮断し、サーバーの <code>AI_GATEWAY_API_KEY</code> が盗まれるのを根本から防いでいます。</p>
+<p><code>llm</code> は SQLite の履歴・埋め込み・ローカルモデル、<code>mods</code> はストリーミングするテキストフィルター、<code>aichat</code> は Rust 製の REPL・RAG、<code>claude -p</code>・<code>codex exec</code> は自律的なコード編集が得意です。<code>ai-cli</code> はこれらと競うより、コーディングエージェントに <code>ai mcp</code> でつないでマルチモーダル生成と確率分岐（<code>decide</code>）を任せる、補完役として使うときに一番輝きます。</p>
+<div class="fs-shots"><figure data-fb-shot="8" style="--ar:2240/1578"><figcaption><code>ai mcp</code> の 2026-07-28 <code>server/discover</code>、<code>--base-url</code> 注入の遮断、144.9 ms の <code>decide</code> ツール実行の実際のキャプチャです（自分で実行）。</figcaption></figure><figure data-fb-shot="9" style="--ar:2240/1248"><figcaption><code>vercel-labs/ai-cli</code> と <code>llm</code>・<code>mods</code>・<code>aichat</code>・<code>claude -p</code>・<code>codex exec</code> を7つの軸で比べた比較マトリクスです（自作）。</figcaption></figure></div>
+<p>有料の個人 API キーが必要な実際のクラウドモデルの応答品質、Kitty ターミナルでの目視レンダリング、Vercel OIDC の自動認証経路は、自分では実行していません。</p>
+<p class="fs-h" role="heading" aria-level="2">Apple M4 Pro での自前ビルドとローカル Mock Gateway 実測のまとめ</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">よかった点</b><ul><li>極限まで薄いランタイム：依存4つ（合計18パッケージ・脆弱性0件）、0.22秒のビルド、61 ms 台の起動速度、399/399テスト通過を自分で確認しました。</li><li>マルチモーダルが一級市民のパイピングと型付きの判断：<code>image | video</code> の生バイナリパイプ、0/1/2の終了コード、<code>ai decide</code> の確率 JSON と503の自動リトライがすっきりしています。</li><li>セキュリティ境界がはっきりした内蔵 MCP：0-dep の並行 stdio で MCP <code>2026-07-28</code> と <code>2025-11-25</code> を兼用し、<code>extraArgs</code> の <code>--base-url</code> を使った乗っ取りの試みを的確に防ぎます。</li><li>認証不要の公開モデルカタログ：API キーなしで、482モデルの価格とプロバイダー別のリアルタイムの遅延・TPS・稼働率をすぐに確認できます。</li></ul></div><div class="no"><b class="fs-name">惜しかった点</b><ul><li>Vercel AI Gateway への強制的な依存：OpenAI・Anthropic の直接キー（BYOK）や、Ollama のようなローカルモデル、OpenAI 互換サーバーは使えません。</li><li><code>text</code>・<code>audio</code> のルーティング非対称と非ストリーミング：<code>decide</code>・<code>image</code>・<code>video</code> と違い、<code>AI_GATEWAY_BASE_URL</code> を無視し、<code>generateText</code> のバッファリングなのでストリーミングがありません。</li><li>会話履歴・REPL がなく、Labs の実験段階：stateless の単発実行のみで、1.0前（<code>v0.9.2</code>）なのでフラグの変更が頻繁です。</li><li>リポジトリに <code>LICENSE</code> ファイルがない：<code>package.json</code> は <code>Apache-2.0</code> ですが、実際の <code>LICENSE</code> ファイルがなく、GitHub API は <code>license: null</code> を返します。</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>コーディングエージェント（Claude Code・Codex）に画像・動画・音声・分類ツールをつなぐとき</b><p><code>ai mcp --profile all</code> の 2026-07-28・2025-11-25 デュアルプロトコル、<code>--base-url</code> のセキュリティ遮断、144.9 ms の <code>decide</code> ツール実行を自分で確認しました。</p></li><li><span class="st tried">試してみました</span><b>シェルや CI のパイプラインで Boolean/Choice/Score の確率分岐やマルチモデルの画像比較を回すとき</b><p>ローカル Mock Gateway で、<code>ai decide | jq</code> の構造、503リトライ、<code>image | video</code> パイプ、部分失敗時の終了コード <code>2</code> を自分で検証しました。</p></li><li><span class="st tried">試してみました</span><b>API キーなしで、複数プロバイダーのモデル価格・リアルタイムの遅延・TPS をさっと調べたいとき</b><p><code>ai models</code> と <code>ai models &lt;id&gt;</code> で、482モデルとプロバイダー別のリアルタイムの遅延・TPS・稼働率を認証なしで直接確認しました。</p></li><li><span class="st partly">一部だけ試しました</span><b>ローカルの Ollama 推論、BYOK での直接課金、リアルタイムにストリーミングされるターミナル要約が必要なとき</b><p><code>ai-cli</code> は Gateway v4 専用で <code>text</code> のストリーミングもないので、<code>llm</code>、<code>mods</code>、<code>aichat</code> を使うほうがずっと合理的です。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span><code>ai text</code> と <code>ai audio</code> はシングルトンの <code>gateway()</code> を使うため、<code>AI_GATEWAY_BASE_URL</code> を無視して本番の <code>ai-gateway.vercel.sh</code> にしか接続しません。社内プロキシやカスタムゲートウェイの環境では、<code>decide</code>・<code>image</code>・<code>video</code>・<code>models</code> と動作が異なるので注意が必要です。</span></li><li><span class="lv low">低</span><span><code>packages/ai-cli/package.json</code> には <code>Apache-2.0</code> が宣言されていますが、リポジトリのどこにも <code>LICENSE</code> ファイルがなく、GitHub API は <code>license: null</code> を返します。また、<code>ai video start -o operation.json</code> の <code>providerMetadata</code> には Webhook の署名シークレットが含まれることがあるので、公開しないよう管理が必要です。</span></li><li><span class="lv low">低</span><span>生成・判断の入力はすべて Vercel AI Gateway を経由して、外部のアップストリームプロバイダーに送信されます。<code>ai login</code> のキーは <code>~/.config/ai-cli/auth.json</code>（0600）に平文の JSON で保存され、<code>AI_GATEWAY_API_KEY</code> 環境変数が優先されます。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>Node.js 22以上が必要です（<code>npm install --omit=dev</code> で18パッケージ、44 MB）。<code>ai models</code> は認証なしですぐ使えますが、生成と判断には Vercel AI Gateway の API キーが必要です。</p>
+<div class="fs-start"><pre><code>npm install -g ai-cli
+ai models claude-opus-4.6          # API 키 없이 공개 카탈로그 조회
+ai login                           # ~/.config/ai-cli/auth.json (0600)
+ai image &quot;a dragon&quot; | ai video &quot;animate this&quot; -o ./clips/
+ai decide --boolean &quot;refund=Refund requested?&quot; &lt; ticket.txt
+ai mcp --profile all               # MCP 2026-07-28 + 2025-11-25 stdio 서버</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li><strong>何か：</strong>Vercel AI SDK 7（<code>ai@7.0.139</code>）と Vercel AI Gateway（<code>@ai-sdk/gateway@4.0.112</code>）の上に載った、マルチモーダルな生成・判断 CLI です。テキスト・画像・動画・音声の生成、<code>ai decide</code> による型付きの確率判断、<code>ai mcp</code> の内蔵 MCP サーバー（2026-07-28 + 2025-11-25）を、222.5 kB のバンドル1つと 378 KiB の <code>openh264.wasm</code> に収めています。会話履歴やテキストのストリーミングはない代わりに、結果をファイル・JSON・終了コード（0/1/2）で返してくれます。</li>
+      <li><strong>実際に動かしてみて：</strong>隔離インストールは18パッケージ・0.82秒・脆弱性0件で、コールドスタートの中央値は60.7〜62.1 ms でした。API キーなしでも公開カタログの482モデルをすぐ取得でき、ローカル Mock Gateway で <code>ai image | ai video</code> のパイピングと、<code>ai mcp</code> の <code>--base-url</code> 乗っ取り遮断を確認しました。ただ、<code>ai text</code> と <code>ai audio</code> はシングルトンの <code>gateway()</code> を使うので <code>AI_GATEWAY_BASE_URL</code> を無視しますし、ストリーミングもできないという非対称がありました。</li>
+      <li><strong>どんな人に合うか：</strong>すでに Vercel AI Gateway を使っている人や、Claude Code・Codex のようなコーディングエージェントに画像・動画・音声・分類ツールをまとめて追加したい人にはよく合います。OpenAI・Anthropic の直接キー（BYOK）や Ollama のようなローカルモデル、会話履歴とストリーミングが必要なら <code>llm</code>・<code>mods</code>・<code>aichat</code> のほうが向いています。リポジトリのルートに <code>LICENSE</code> ファイルがない点（<code>package.json</code> は <code>Apache-2.0</code>）も、導入前に確認しておいてください。</li>
+    </ul>
+  </div>
+
+  <h2 data-ko="1. 왜 또 하나의 AI CLI인가 — 정체와 첫인상">1. なぜまた AI CLI なのか：正体と第一印象</h2>
+
+  <p>ターミナルの AI CLI 市場はすでに混み合っています。Simon Willison の <code>llm</code> は SQLite ログと数十のプラグインで地位を築き、Charm の <code>mods</code> は Unix テキストフィルターの定番を見せてくれて、Rust 製の <code>aichat</code> は REPL・RAG・ローカルモデルを1つのバイナリに詰め込んでいます。そこへ <code>claude -p</code> や <code>codex exec</code> のようなコーディングエージェント CLI まで加わりました。そんな中で、Vercel Labs の <code>vercel-labs/ai-cli</code>（v0.9.2、commit <code>fcdf85b</code>、★ 959、フォーク81、オープン issue 15）は、出発点からして違います。</p>
+
+  <p><code>ai-cli</code> は「ターミナルのチャットボット」でも「コード修正エージェント」でもありません。<strong>会話履歴も、REPL も、テキストのストリーミングもありません。</strong>代わりに、1つの問題に集中しています。シェルのパイプラインやコーディングエージェントが、<em>テキスト・画像・動画・音声の生成</em>と <em>Boolean/Choice/Score の型付き判断</em>を、<strong>予測しやすいファイル・JSON・終了コード（0/1/2）</strong>で呼び出せるようにすることです。ひとことで言えば「マルチモーダル生成と判断のための Unix パイプツールであり、コーディングエージェントにそのままつなげる MCP サーバー」です。</p>
+
+  <p>実際に、個人の API キーを一切入れず、空の <code>XDG_CONFIG_HOME</code> で <code>ai models</code> だけを先に実行してみたところ、意外にもそのまま動きました。Vercel AI Gateway の <code>GET /v1/models</code> と <code>/endpoints</code> は公開エンドポイントなので、ログインなしでも、現在対応している<strong>482モデル（56クリエイター）</strong>の価格・コンテキスト・プロバイダー別の p50 遅延・TPS・稼働率をリアルタイムで取得できました。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-vercel-ai-cli/365454691feb396a.webp" width="2240" height="2552" alt="API キーなしで取得した Vercel AI Gateway の公開モデルカタログと、claude-opus-4.6 の詳細、evaluation モデル27種の実際のキャプチャ" decoding="async">
+    <figcaption>図1. API キーを設定しない状態で <code>ai models claude-opus-4.6</code> と <code>ai models --type evaluation</code> を実行した実際の画面です。482モデル（56クリエイター）とプロバイダー別のリアルタイムの遅延・TPS・稼働率がすぐ確認できます（自分で実行）。</figcaption>
+  </figure>
+
+  <h2 data-ko="2. 코드·아키텍처 해부 — 의존성 4개, 자체 파서, 그리고 라우팅 비대칭">2. コードとアーキテクチャの解剖：依存4つ、自前パーサー、そしてルーティング非対称</h2>
+
+  <p>リポジトリ（<code>repos/vercel-ai-cli</code>）は Turborepo のモノレポで、CLI 本体（<code>packages/ai-cli</code>、TypeScript 70ファイル・テスト込みで16,421行）、公式ドキュメントサイト（<code>apps/web</code>、Next.js）、エージェントスキルのドキュメント（<code>skills/ai-cli/SKILL.md</code>）に分かれています。CLI パッケージの <code>package.json</code> を開くと、まず目に入る点があります。<strong>ランタイム依存がたった4つ</strong>なのです。</p>
+
+  <ul>
+    <li><code>ai@7.0.139</code>：Vercel AI SDK 7 のコア（<code>generateText</code>、<code>generateImage</code>、<code>experimental_generateVideo</code>、<code>generateSpeech</code>、<code>transcribe</code>、<code>experimental_decide</code>）</li>
+    <li><code>@ai-sdk/gateway@4.0.112</code>：Vercel AI Gateway v4 プロバイダー（下位の依存として <code>@vercel/oidc</code> を含む）</li>
+    <li><code>sharp@0.35.5</code>：WebP・SVG・JPEG 画像を Kitty ターミナルのプレビュー用 PNG に変換するときだけ、動的な <code>import("sharp")</code> で遅延ロード</li>
+    <li><code>undici@7.30.2</code>：AI SDK の動画 URL ダウンロード用トランスポート層のセキュリティパッチ版に固定（PR #136）</li>
+  </ul>
+
+  <p><code>commander</code>、<code>yargs</code>、<code>chalk</code>、さらには <code>@modelcontextprotocol/sdk</code> すらありません。CLI オプションパーサー（<code>src/lib/command.ts</code>、692行）、ANSI カラーとシマー風の進捗表示（<code>shimmer.ts</code>・<code>progress.ts</code>）、MP4 ボックスパーサー（<code>mp4.ts</code>、560行）、PNG エンコーダー（<code>png.ts</code>）、Kitty グラフィックスプロトコル（<code>kitty.ts</code>）、そして MCP 2026-07-28 の並行 stdio サーバー（<code>mcp-protocol.ts</code>・<code>mcp-transport.ts</code>、917行）まで、すべて自前で書かれています。ビルドスクリプト（<code>scripts/build.mjs</code>）は <code>esbuild</code> で <code>src/index.ts</code> を <code>dist/index.js</code>（222.5 kB）の1ファイルにまとめ、Cisco OpenH264 を Emscripten でコンパイルした <code>openh264.wasm</code>（387.6 kB）だけを横にコピーします。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-vercel-ai-cli/df2eab73a8725a36.webp" width="2240" height="1314" alt="vercel-labs/ai-cli の内部アーキテクチャ、3段階の認証チェーン、mediaSettings と singleton gateway の非対称ルーティングの図" loading="lazy" decoding="async">
+    <figcaption>図2. <code>vercel-labs/ai-cli</code> の内部モジュール構成と3段階の認証チェーン、そして <code>mediaSettings()</code> の経路とシングルトン <code>gateway()</code> の経路が分かれるルーティング非対称です（自作）。</figcaption>
+  </figure>
+
+  <h3 data-ko="2.1 인증 체인과 원자적 auth.json 보안 설계">2.1 認証チェーンとアトミックな <code>auth.json</code> のセキュリティ設計</h3>
+
+  <p>認証の経路は、<code>src/lib/auth.ts</code> と <code>@ai-sdk/gateway/dist/index.js</code> を合わせて読まないと正確には見えてきません。優先順位は3段階です。</p>
+
+  <ol>
+    <li><strong><code>AI_GATEWAY_API_KEY</code> 環境変数</strong>：最優先で適用され、<code>ai-gateway-auth-method: api-key</code> ヘッダーで送信されます。</li>
+    <li><strong><code>~/.config/ai-cli/auth.json</code></strong>（<code>XDG_CONFIG_HOME</code> に対応）：<code>ai login</code> がブラウザを開くか stdin でキーを受け取り、<code>GET /v1/credits</code> でまず有効性を検証してから保存します。<code>writePrivateFile()</code>（<code>auth.ts:58-76</code>）は、<code>open(tempPath, "wx", 0o600)</code> → ファイルディスクリプターへの <code>chmod(0o600)</code>（umask 対策）→ <code>fsync()</code> → <code>rename()</code> の順でアトミックに書き込み、親ディレクトリの権限も <code>0o700</code> に絞ります（PR #133）。<code>src/index.ts:10</code> では、<code>login</code>・<code>logout</code>・<code>mcp</code> を除くすべてのコマンドの実行前に、<code>applyStoredKey()</code> がこのキーを環境変数に載せます。</li>
+    <li><strong><code>@vercel/oidc</code> フォールバック</strong>：<code>AI_GATEWAY_API_KEY</code> も <code>auth.json</code> もないとき、<code>@ai-sdk/gateway</code> 内部の <code>getGatewayAuthToken()</code> が <code>getVercelOidcToken()</code> を呼び出し、<code>authMethod: "oidc"</code> で認証を試みます。Vercel のデプロイ環境や、OIDC トークンが注入された CI で、別途キーなしにつなげる隠れた経路です。</li>
+  </ol>
+
+  <h3 data-ko="2.2 코드에서 발견한 핵심 설계 비대칭과 SDK 버그 우회">2.2 コードで見つけた設計上の重要な非対称と、SDK バグの回避策</h3>
+
+  <p>全コマンドのソースを一通り読むと、ドキュメントだけでは見えない重要な内部の事情が2つ見えてきました。</p>
+
+  <div class="callout">
+    <strong>発見1：<code>text</code>・<code>audio</code> と <code>decide</code>・<code>image</code>・<code>video</code>・<code>models</code> の Gateway ルーティング非対称</strong> <code>decide</code>、<code>image</code>、<code>video</code>、<code>models</code> はいずれも <code>src/lib/media-options.ts</code> の <code>mediaSettings()</code> を通り、<code>createGateway({ baseURL, teamIdOrSlug, headers })</code> のインスタンスを新しく作ります。そのため <code>--base-url</code>・<code>AI_GATEWAY_BASE_URL</code>・<code>--scope</code>・<code>--headers</code> が一貫して効きます。一方、<code>src/commands/text.ts</code> と <code>src/commands/audio.ts</code> は <code>ai</code> / <code>@ai-sdk/gateway</code> の<strong>デフォルトのシングルトン <code>gateway</code></strong> をそのまま呼び出し、<code>fetchGatewayModels()</code> もオプションなしで呼びます。このシングルトンは <code>baseURL</code> が <code>https://ai-gateway.vercel.sh/v4/ai</code> に固定されているので、社内プロキシやローカルの Mock Gateway に振り向けることはできません。しかも <code>text.ts</code> は <code>streamText</code> ではなく <code>generateText</code> を使うので、応答が終わるまでトークンが画面に出ません。
+  </div>
+
+  <p>2つ目に目を引いたのは、<code>src/lib/media-options.ts:193-209</code> のカスタム <code>fetch</code> パッチです。コメントに<em>「Gateway 4.0.101 drops zero seeds with a truthiness check」</em>とあり、<code>--seed 0</code> を指定すると SDK が <code>if (seed)</code> という真偽値チェックで <code>0</code> を捨ててしまうバグを防ぐため、<code>/image-model</code> と <code>/video-model(/start)</code> のリクエスト本文を横取りして <code>seed: 0</code> を埋め直します。また、<code>src/commands/image.ts</code> はモデルカタログの <code>tags: ["image-generation"]</code> を見て、Gemini の画像モデルや Quiver Arrow 2 の SVG モデルは自動で <code>generateText</code> 経路に回し、専用の画像モデル（GPT Image、Flux など）は <code>generateImage</code> 経路に振り分けます。カタログの取得に失敗したときは API を勝手に推測せず、明示的な <code>--api</code> の指定を求めてすぐに中断します。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-vercel-ai-cli/8cc983b65ff07bc4.webp" width="2240" height="1576" alt="vercel-labs/ai-cli の9個のサブコマンド、デフォルトモデル、入出力ルール、タイムアウト、カスタム URL 対応の有無、MCP プロファイルのマップ" loading="lazy" decoding="async">
+    <figcaption>図3. <code>ai-cli</code> の9個のサブコマンド全体のマップです。TTY とパイプでの出力の挙動、デフォルトのタイムアウト、<code>--base-url</code> 対応の非対称、MCP プロファイルの対応を1つの表にまとめました（自作）。</figcaption>
+  </figure>
+
+  <h3 data-ko="2.3 ffmpeg 없는 터미널 영상·이미지·음성 프리뷰">2.3 <code>ffmpeg</code> なしのターミナル動画・画像・音声プレビュー</h3>
+
+  <p><code>ai-cli</code> のターミナル UX で最も力が入っているのは、インラインプレビューです。<code>src/lib/kitty.ts</code> は <code>TERM=xterm-kitty</code>、<code>TERM_PROGRAM</code>（<code>kitty</code>・<code>ghostty</code>・<code>wezterm</code>・<code>warpterminal</code>）、<code>LC_TERMINAL=iterm2</code> を自動検出し、PNG を4,096バイトのチャンクにした Kitty Graphics のエスケープシーケンス（<code>\x1b_Ga=T,f=100,...</code>）で stderr に出力します。PNG でない WebP や SVG が来たときだけ <code>sharp</code> を動的インポートして PNG に変換します（SVG は長辺512px、白背景に <code>flatten</code>）。</p>
+
+  <p>動画プレビューはさらに独特です。外部の <code>ffmpeg</code> のインストールを求めず、自前の MP4 パーサー（<code>src/lib/mp4.ts</code>）で動画の中間地点にある H.264 の IDR キーフレーム（SPS/PPS/スライス）を取り出し、バンドルに含まれる 378 KiB の <code>openh264.wasm</code>（<code>src/lib/h264-wasm.ts</code>）で YUV フレームをデコードして、自前の PNG エンコーダー（<code>png.ts</code>）を通し、ターミナルに1枚表示します。<code>audio speak</code> は対話型 TTY で WAV を直接デコードするか、ローカルのデコーダー（<code>afconvert</code>・<code>ffmpeg</code> など）を使って正確な波形を描き、そのまま音声を再生します（<code>--no-play</code>、<code>--no-waveform</code> で無効化できます）。</p>
+
+  <h2 data-ko="3. Apple M4 Pro 로컬 설치·테스트·성능 실측">3. Apple M4 Pro でのローカルインストール・テスト・性能の実測</h2>
+
+  <p>ここでコードを閉じて、実機の Mac（Apple M4 Pro、24 GB、macOS 27.2.1、Node v24.16.0、npm 11.17.0）で、ビルド・テスト・隔離インストール・コールドスタート・メモリを順に測りました。</p>
+
+  <pre><code>git clone https://github.com/vercel-labs/ai-cli.git repos/vercel-ai-cli
+cd repos/vercel-ai-cli
+npm ci
+npm run build --workspace ai-cli
+npm run typecheck --workspace ai-cli   # tsc-ts --noEmit (TypeScript 7 Go 컴파일러)
+npm run lint --workspace ai-cli        # oxlint src/
+npm test --workspace ai-cli            # vitest run</code></pre>
+
+  <p>開発環境での測定結果はとても快適でした。<code>apps/web</code> まで含めたモノレポ全体の <code>npm ci</code> は、956パッケージのインストールに13.09秒かかりました（このとき報告された17件の脆弱性は <code>apps/web</code> と dev 依存側のものです）。<code>ai-cli</code> の単一ビルド（<code>esbuild</code>）は<strong>0.22秒</strong>、TypeScript 7 ベースの <code>tsc-ts</code> による型チェックは<strong>0.87秒（エラー0）</strong>、<code>oxlint</code> は70ファイル・96ルールの検査に<strong>14 ms（エラー0、警告25件。大半は Emscripten が生成した <code>openh264.mjs</code>）</strong>でした。<code>vitest run</code> は<strong>28テストファイル、399テストすべて通過（10.13秒）</strong>でした。</p>
+
+  <p>実際のユーザーが <code>npm install -g ai-cli</code> を実行したときのランタイムコストを正確に測るため、<code>packages/ai-cli</code> で <code>npm pack</code> を使って配布用の tarball を作り、空の隔離フォルダーに <code>npm install --omit=dev</code> でインストールしてみました。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-vercel-ai-cli/80780fd343c8b658.webp" width="2240" height="1228" alt="ローカルビルド0.22秒、tsc-ts 0.87秒、Vitest 399/399通過、npm pack 198.2 kB と隔離インストール44 MB の実際のキャプチャ" loading="lazy" decoding="async">
+    <figcaption>図4. Apple M4 Pro でのビルド・型チェック・リント・399テスト通過の記録（左）と、<code>npm pack</code> および隔離ランタイムインストールのサイズ内訳（右）です（自分で実行）。</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>測定項目</th><th>実測値（Apple M4 Pro・Node 24.16）</th><th>詳細</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>npm 配布 tarball（<code>npm pack</code>）</td><td><strong>198.2 kB</strong>（展開後 641.7 kB）</td><td>4ファイル：<code>dist/index.js</code> 222.5 kB、<code>dist/openh264.wasm</code> 387.6 kB、<code>README.md</code> 30.3 kB、<code>package.json</code> 1.4 kB</td></tr>
+      <tr><td>隔離インストール（<code>npm install --omit=dev</code>）</td><td><strong>0.82秒</strong> · 18パッケージ · <strong>脆弱性0件</strong></td><td><code>node_modules</code> 合計 <strong>44 MB</strong>（<code>@img/sharp-libvips</code>+<code>sharp</code> 19 MB で43%、<code>ai</code> 9.5 MB、<code>zod</code> 8.1 MB、<code>@ai-sdk/*</code> 4.3 MB、<code>undici</code> 2.1 MB、<code>ai-cli</code> 636 KB）</td></tr>
+      <tr><td>コールドスタート中央値（10回繰り返し）</td><td><strong>60.7〜62.1 ms</strong>（最初の1回は 449.3 ms）</td><td><code>--version</code> 60.7 ms · <code>--help</code> 61.4 ms · <code>image --help</code> 61.0 ms · <code>decide --help</code> 61.6 ms · <code>video --help</code> 62.1 ms</td></tr>
+      <tr><td>同じマシンでの他の CLI との比較（<code>--version</code>、8回）</td><td><code>claude</code> 9.9 ms · <code>codex</code> 59.9 ms · <code>ai</code> 61.1 ms</td><td>ネイティブバイナリの <code>claude</code> よりは遅いものの、Rust 製の <code>codex</code> と事実上同じ起動時間</td></tr>
+      <tr><td>メモリ（<code>/usr/bin/time -l</code>）</td><td><code>--help</code> の Max RSS <strong>75.8 MiB</strong>（ピーク 38.6 MiB）</td><td><code>ai models --json</code>（公開 API 呼び出しを含む）1.22秒 · Max RSS <strong>129.5 MiB</strong>（ピーク 86.6 MiB）</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>ディスクの内訳からは、興味深いトレードオフが見えてきます。<code>ai-cli</code> 自体のコードは636 KB にすぎず、ランタイム依存も18個だけですが、ターミナル画像プレビュー用の <code>sharp</code>（<code>@img/sharp-libvips-darwin-arm64</code> の17 MB を含む）がインストール容量の<strong>43%（19 MB）</strong>を占めています。ただ、<code>sharp</code> は起動時に静的にインポートせず、実際にプレビューするときだけ動的な <code>import("sharp")</code> で読み込むので、<code>--help</code> や <code>decide</code> の実行速度は Node ESM ではほぼ限界の <strong>61 ms 台</strong>を保てています。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-vercel-ai-cli/ff3f6fb61b468215.webp" width="2240" height="1054" alt="44 MB の node_modules のディスク内訳、M4 Pro でのコールドスタート比較、リアルタイムの公開カタログ482モデルの分布を示す3パネルのチャート" loading="lazy" decoding="async">
+    <figcaption>図5. Apple M4 Pro の実測をまとめたチャートです。(A) 44 MB のランタイムディスク内訳、(B) <code>claude</code>・<code>codex</code>・<code>ai-cli</code> のコールドスタート比較、(C) API キーなしで取得した公開カタログ482モデルの分布です（自作）。</figcaption>
+  </figure>
+
+  <h2 data-ko="4. 로컬 Mock Gateway로 끝까지 검증한 파이핑·페이로드·MCP·엣지 케이스">4. ローカル Mock Gateway で最後まで検証したパイピング・ペイロード・MCP・エッジケース</h2>
+
+  <p>有料の外部アカウントが必要な実モデルの推論（実際の OpenAI/Anthropic/Seedance の課金呼び出し）は、無理に回避しませんでした。代わりに、<code>ai-cli</code> のバイナリには一切手を加えないまま、Node.js で<strong>Vercel AI Gateway v4 プロトコルをそのまま返すローカル HTTP サーバー（<code>127.0.0.1</code>）</strong>を立て、隔離インストールした本物の <code>ai</code> バイナリを <code>AI_GATEWAY_BASE_URL</code> と <code>--base-url</code> で接続して、9つのシナリオの実際の TCP/HTTP リクエスト・ヘッダー・本文・パイプ・終了コードを細かく追跡しました。</p>
+
+  <h3 data-ko="4.1 ai login/logout과 ai decide 와이어 프로토콜 + 503 자동 재시도">4.1 <code>ai login</code>/<code>logout</code> と <code>ai decide</code> のワイヤプロトコル + 503の自動リトライ</h3>
+
+  <p>まず <code>ai login --no-browser</code> に間違ったキーをパイプで渡すと、ローカルサーバーの <code>GET /v1/credits</code> で401を受け取り、終了コード <code>1</code> とともに<em>「Nothing was saved.」</em>と表示して、ファイルは何も作られませんでした。有効なテスト用キーを渡すと、<code>XDG_CONFIG_HOME/ai-cli</code> ディレクトリを <code>0700</code>、<code>auth.json</code> を <code>0600</code> の権限でアトミックに保存し、<code>ai logout</code> の直後にファイルが削除されました。</p>
+
+  <p>続いて、<code>ai decide</code> に JSON のチケットを stdin で渡し、<code>--boolean</code>・<code>--choice</code>・<code>--score</code> の3つの質問を同時に投げながら、最初のリクエストだけ強制的に <code>HTTP 503</code> を返すよう設定しました。ローカルサーバーが実際に受信したリクエストは <code>POST /v4/ai/decision-model</code> で、最初の503の後に SDK が自動で2回目のリトライを送り、正常な JSON を出力して終了コード <code>0</code> で終わりました。ワイヤヘッダーを見ると、<code>ai-decision-model-specification-version: 4</code>、<code>ai-gateway-protocol-version: 0.0.1</code>、<code>ai-gateway-auth-method: api-key</code>、<code>ai-model-id: typesafe-ai/jev</code>、<code>x-vercel-ai-gateway-team: team-fieldbook</code>、そしてすべてのリクエストに付く <code>http-referer: https://github.com/vercel-labs/ai-cli</code> と <code>x-title: ai-cli</code> が確認できました。つまり Vercel AI Gateway v4 は、OpenAI 互換の <code>/v1/chat/completions</code> ではなく、<strong>専用の経路と専用のヘッダー規約</strong>を使っています。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-vercel-ai-cli/cbb49905bf7a320e.webp" width="2240" height="2326" alt="ローカル Mock Gateway で追跡した ai decide の実行結果と、実際の HTTP リクエストヘッダーおよび424バイトの JSON 本文の実際のキャプチャ" loading="lazy" decoding="async">
+    <figcaption>図6. ローカル Mock Gateway に対して本物の <code>ai decide</code> を実行し、503の自動リトライ（2回目で成功）と、<code>POST /v4/ai/decision-model</code> のワイヤヘッダー・JSON リクエスト本文をキャプチャした画面です（自分で実行）。</figcaption>
+  </figure>
+
+  <p>おまけとして、おもしろい安全装置にも偶然気づきました。<code>ai mcp</code> で <code>decide</code> の質問を1つだけ送ったのに、Mock サーバーが3つのキー（<code>refund</code>・<code>team</code>・<code>tone</code>）を返すと、AI SDK の <code>experimental_decide</code> は、リクエストしていないキーが混ざった応答をプロバイダーエラーと判定し、一部だけの JSON を出さずにすぐ失敗として処理しました。質問 ID と応答キーをきちんと合わせると、すぐに通りました。</p>
+
+  <h3 data-ko="4.2 멀티모달 Unix 파이프(image | video), seed=0 패치, 종료 코드(0/1/2), text 비대칭 실증">4.2 マルチモーダルな Unix パイプ（<code>image | video</code>）、<code>seed=0</code> パッチ、終了コード（0/1/2）、<code>text</code> 非対称の実証</h3>
+
+  <p><code>ai-cli</code> の看板デモである <code>ai image "a glass dragon" -q | ai video "animate wings"</code> を、実際のパイプで動かしてみました。<code>ai image</code> は stdout が TTY でないことを検知すると、ファイルを保存する代わりに<strong>68バイトの生の PNG バイト列（ヘッダー <code>89504e47</code>）</strong>をそのまま stdout に流しました。<code>ai video</code> がそれを stdin から読み取り、<code>POST /v4/ai/video-model/start</code> の本文の <code>image</code>（<code>mediaType: "image/png"</code>）として渡し、<code>/video-model/status</code> を2回ポーリング（<code>pending → completed</code>）して <code>vid_done_001.webm</code> を保存しました。非同期ジョブを分離するパターンの <code>ai video start -o op.json</code> → <code>ai video status op.json</code>（<code>pending</code>、exit 0）→ <code>ai video status op.json --download -o ./clips/</code>（<code>completed</code>、ファイル保存）もスムーズに動きました。</p>
+
+  <p>ソースで見た <code>--seed 0</code> のパッチと終了コードの規約、そして <code>ai text</code> の <code>baseURL</code> 非対称も、そのまま再現されました。</p>
+
+  <ul>
+    <li><strong><code>--seed 0 --n 2 --max-images-per-call 1</code></strong>：<code>POST /v4/ai/image-model</code> への2回の呼び出しのどちらも、ワイヤ上の JSON 本文に <code>seed: 0</code> が欠けずに載っていました。</li>
+    <li><strong>マルチモデルの部分失敗時の終了コード</strong>：<code>-m "openai/gpt-image-2,test/fail-model"</code> で1つ成功・1つ失敗のときは、成功した PNG を残したまま<strong>終了コード <code>2</code></strong> を返し、失敗するモデルだけをリクエストしたときは<strong>終了コード <code>1</code></strong> を返しました。</li>
+    <li><strong><code>ai text</code> の非対称を裏付け</strong>：<code>AI_GATEWAY_BASE_URL=http://127.0.0.1:&lt;port&gt;/v4/ai</code> を指定して <code>ai text "hello"</code> を実行したところ、ローカルサーバーへのヒット数は<strong>0件</strong>で、実際の <code>ai-gateway.vercel.sh</code> に接続したあと、ダミーキーを拒否されて終わりました（<code>exit 1</code>）。</li>
+    <li><strong>ローカルの入力検証とエッジケース（5種）</strong>：空白を含むモデル ID（<code>"openai/gpt image 2"</code>）、壊れた JSON の stdin（<code>{broken json</code> → <code>--input text</code> の案内）、通常ファイルを指す <code>AI_CLI_OUTPUT_DIR</code>（PR #135）、503によるカタログ取得失敗のとき <code>ai models --json</code> が空配列ではなく <code>exit 1</code> を返す動作（PR #134）は、いずれもネットワーク呼び出しの前、またはエラーの直後に正しく遮断されました。</li>
+  </ul>
+
+  <figure>
+    <img src="/site/img/2026-12-06-vercel-ai-cli/ab08303d78f770da.webp" width="2240" height="1078" alt="ai image | ai video パイプ、seed=0 パッチ、マルチモデル部分失敗時の終了コード2、ai text の baseURL 非対称を実証した実際のキャプチャ" loading="lazy" decoding="async">
+    <figcaption>図7. ローカル Mock Gateway で検証した <code>ai image | ai video</code> の生バイナリパイプ、<code>seed: 0</code> のワイヤパッチ、部分失敗時の終了コード <code>2</code>、そして <code>ai text</code> が <code>AI_GATEWAY_BASE_URL</code> を無視する非対称の実証です（自分で実行）。</figcaption>
+  </figure>
+
+  <h3 data-ko="4.3 내장 MCP 서버(ai mcp) — 듀얼 프로토콜과 키 탈취 방지 보안 경계">4.3 内蔵 MCP サーバー（<code>ai mcp</code>）：デュアルプロトコルと、キー乗っ取りを防ぐセキュリティ境界</h3>
+
+  <p><code>ai-cli</code> が他の汎用 AI CLI と最も大きく分かれる点の1つが <code>ai mcp</code> です。外部の MCP SDK を使わず自前で実装した並行 stdio サーバー（最大4 MiB のフレーム、同時実行ツール最大8個、超過時は <code>SERVER_BUSY -32000</code>、デフォルトのドレイン30秒）が、<strong>最新の MCP <code>2026-07-28</code></strong>（<code>server/discover</code>、<code>ttlMs: 3600000</code>、<code>cacheScope: "public"</code>、<code>_meta</code> ベースのバージョンネゴシエーション）と、<strong>レガシーの <code>2025-11-25</code>〜<code>2024-11-05</code></strong>（<code>initialize</code> ハンドシェイク）を、1つのプロセスで同時にサポートしています。</p>
+
+  <p>さらに目を引くのがセキュリティ設計です。MCP のツールスキーマは CLI の <code>CommandDefinition</code> ツリーから自動生成されますが、このとき <code>CONNECTION_OPTIONS</code>（<code>headers</code>、<code>baseUrl</code>、<code>teamIdOrSlug</code>、<code>scope</code>）を入力スキーマから外すだけでなく、<code>extraArgs</code> 配列でも正規表現で検査して防いでいます。プロンプトインジェクションにやられたエージェントが <code>extraArgs: ["--base-url", "https://attacker.example"]</code> を入れて、サーバー環境変数の <code>AI_GATEWAY_API_KEY</code> を外部に持ち出す攻撃を、根本から遮断するわけです。実際に JSON-RPC リクエストを送ってみると、<code>isError: true</code> とともに<em>「extraArgs must not set --base-url; set it in the MCP server environment」</em>とすぐ拒否され、正常な <code>decide</code> ツール呼び出しは detached な子プロセスを立ち上げて、<strong>144.9 ms</strong> で <code>structuredContent</code> を返しました。プロファイルは <code>core</code>（4個：<code>text</code>・<code>image</code>・<code>decide</code>・<code>models</code>）、<code>media</code>（4個：<code>video_start</code>・<code>video_status</code>・<code>audio_speak</code>・<code>audio_transcribe</code>）、<code>all</code>（8個）に分かれ、ブロッキングする <code>video</code> と認証情報のコマンド（<code>login</code>・<code>logout</code>）は、MCP からは意図的に外されています。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-vercel-ai-cli/28a74353322e4a71.webp" width="2240" height="1578" alt="ai mcp の 2026-07-28 server/discover、レガシー 2025-11-25 互換、extraArgs --base-url の遮断、decide ツール呼び出し 144.9 ms の実際のキャプチャ" loading="lazy" decoding="async">
+    <figcaption>図8. <code>ai mcp --profile all</code> の MCP 2026-07-28 <code>server/discover</code> とレガシー 2025-11-25 互換（左）、<code>--base-url</code> 乗っ取りの試みの遮断と、<code>decide</code> ツール呼び出し 144.9 ms の実証（右）です（自分で実行）。</figcaption>
+  </figure>
+
+  <h2 data-ko="5. 생태계 비교 — llm·mods·aichat·claude -p·codex exec와 어디서 갈리나">5. エコシステム比較：<code>llm</code>・<code>mods</code>・<code>aichat</code>・<code>claude -p</code>・<code>codex exec</code> とどこで分かれるか</h2>
+
+  <p>開発者として本当に気になるのは、「すでに <code>llm</code> や <code>claude -p</code> を使っているのに、わざわざ <code>vercel-labs/ai-cli</code> を入れる必要があるのか」という点だと思います。代表的な AI CLI 5種と、設計思想、認証・ゲートウェイ、ローカルモデル、マルチモーダル生成、ストリーミング、エージェント連携の観点で並べて比べてみました。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-vercel-ai-cli/d23f4954e28aed00.webp" width="2240" height="1248" alt="vercel-labs/ai-cli と llm、mods、aichat、claude -p、codex exec を7つの軸で比べた比較マトリクス" loading="lazy" decoding="async">
+    <figcaption>図9. <code>vercel-labs/ai-cli</code> と代表的な AI CLI 5種を、設計思想・認証・ローカルモデル・マルチモーダル・型付き判断・ストリーミング・MCP で比べた比較マトリクスです（自作）。</figcaption>
+  </figure>
+
+  <ul>
+    <li><strong>vs <code>llm</code>（Simon Willison、Python）</strong>：テキストプロンプトの SQLite への自動記録・検索、埋め込み、Ollama・MLX のローカルモデル、数十のサードパーティプラグインのエコシステムでは、<code>llm</code> が圧倒的です。一方 <code>ai-cli</code> は、会話 DB やプラグインの代わりに、単一の Gateway キーで482モデルの<strong>画像・動画・TTS/STT・専用の評価モデル（<code>decide</code>）</strong>を、追加プラグインなしにそのままパイプできます。</li>
+    <li><strong>vs <code>mods</code>（Charm、Go）</strong>：<code>git diff | mods "要約して"</code> のような高速なストリーミングのテキストフィルタリングや、Glamour によるマークダウンのターミナル表示が目的なら、<code>mods</code> のほうがずっと快適です。<code>ai text</code> はストリーミングがなく、デフォルトでは TTY で画面に出さずに <code>&lt;id&gt;.md</code> ファイルを作ってしまうので、手軽な質問用途だと面倒です。</li>
+    <li><strong>vs <code>aichat</code>（Rust）</strong>：単一バイナリで、REPL、会話セッション、内蔵 RAG、20以上のプロバイダーの直接キー、Ollama のローカル推論までほしいなら、<code>aichat</code> が正解です。<code>ai-cli</code> は意図的に stateless の単発実行にとどまっています。</li>
+    <li><strong>vs <code>claude -p</code> / <code>codex exec</code></strong>：コードベースを読み、ファイルを直し、テストを回す自律型のコーディングエージェントとは、競合ではなく<strong>補完関係</strong>です。むしろ Claude Code や Codex に <code>ai mcp --profile all</code> を MCP サーバーとして追加するか、<code>skills/ai-cli/SKILL.md</code> をインストールしておいて、コーディングエージェントが苦手な画像・動画・音声の生成と超軽量な確率分岐（<code>decide</code>）を <code>ai-cli</code> に外注する構成が、いちばんスムーズです。</li>
+  </ul>
+
+  <figure>
+    <img src="/site/img/2026-12-06-vercel-ai-cli/9aaa836ddc0d1645.webp" width="2240" height="1104" alt="ターミナル・エージェントの作業タイプ別に見た、vercel-labs/ai-cli、llm・aichat、mods、claude -p・codex exec の実務での選択ツリー" loading="lazy" decoding="async">
+    <figcaption>図10. 実務でどんな制約・目標のときに <code>vercel-labs/ai-cli</code> を選び、いつほかの AI CLI を選ぶべきかを整理した選択ツリーです（自作）。</figcaption>
+  </figure>
+
+  <h2 data-ko="6. 도입 전 반드시 짚어 둘 제약과 주의점">6. 導入前に必ず押さえておきたい制約と注意点</h2>
+
+  <p>ソースを読み、実際に動かして見つけた制約ははっきりしています。導入前に、次の4点を先に確認しておくと、試行錯誤せずに済みます。</p>
+
+  <ol>
+    <li><strong>Vercel AI Gateway への依存（BYOK・ローカルモデルは不可）</strong>：OpenAI・Anthropic・Google の直接 API キーや、Ollama・LM Studio のような OpenAI 互換のローカルエンドポイントは使えません。Gateway v4 専用の経路とヘッダー規約を使うので、Vercel AI Gateway のアカウントと課金体系を受け入れられるチームでなければ意味がありません。</li>
+    <li><strong><code>text</code>・<code>audio</code> の機能の非対称と非ストリーミング</strong>：<code>decide</code>・<code>image</code>・<code>video</code>・<code>models</code> は <code>--base-url</code>・<code>--scope</code>・<code>--headers</code> のすべてに対応していますが、<code>text</code> と <code>audio</code> はシングルトンの <code>gateway()</code> に縛られていて、カスタムのベース URL を無視します。また <code>ai text</code> は <code>generateText()</code> のバッファリング方式なので、長い応答をリアルタイムにストリーミングすることはできません。</li>
+    <li><strong>リポジトリの <code>LICENSE</code> ファイルの欠落と Labs の実験ラベル</strong>：<code>packages/ai-cli/package.json</code> には <code>"license": "Apache-2.0"</code> と明記されていますが、リポジトリのルートにもパッケージフォルダーにも実際の <code>LICENSE</code> ファイルがなく、GitHub API はライセンスを <code>null</code> として返し、README のライセンスリンクも切れています。さらに、公式バッジ自体が<em>Vercel Labs Experiment</em>で、<code>v0.9.2</code> と1.0前の段階なので、フラグの変更（<code>--count → --n</code>、<code>--image → --images</code> など）が頻繁にありました。</li>
+    <li><strong>外部サーバーへの送信と、作業ファイル内のシークレットへの注意</strong>：<code>ai models</code> 以外のすべての生成・判断の呼び出しは、入力のプロンプト・画像・音声を Vercel AI Gateway 経由で、アップストリームのモデルプロバイダーに送信します。また、<code>ai video start -o operation.json</code> が保存する作業ファイルの <code>providerMetadata</code> には Webhook の署名シークレットが入ることがあるので、Git にコミットしたり共有したりしてはいけません。</li>
+  </ol>
+
+  <h2 data-ko="7. 정리 — 누구에게 권할까">7. まとめ：どんな人におすすめか</h2>
+
+  <p><code>vercel-labs/ai-cli</code> は、「万能のターミナルチャットボット」を期待して入れるとがっかりします。ストリーミングも、会話履歴も、ローカルモデルも、BYOK もないからです。ただ、<strong>視点を「自動化スクリプトとコーディングエージェントのためのマルチモーダル生成・判断エンジン」に切り替えると、完成度は驚くほどしっかりしています。</strong>たった4つのランタイム依存、61 ms 台の起動速度、<code>ffmpeg</code> 不要の 378 KiB OpenH264 WASM プレビュー、0/1/2の終了コードと JSON マニフェスト、<code>ai decide</code> の確率評価、そしてキーの乗っ取りを防ぐ 2026-07-28 の MCP サーバーまで、設計の一貫性がはっきりしています。</p>
+
+  <p>すでに Vercel AI Gateway を使っている人や、Claude Code・Codex のようなコーディングエージェントに画像・動画・音声・分類ツールをまとめて追加したいなら、<code>npm install -g ai-cli</code> でさっそく試してみる価値は十分あります。</p>
+
+  <pre><code># 1) 설치 및 API 키 없이 공개 카탈로그(482개 모델) 먼저 확인
+npm install -g ai-cli
+ai models claude-opus-4.6
+ai models --type evaluation
+
+# 2) Vercel AI Gateway 키 등록 후 파이프·MCP 활용
+ai login
+ai image "a glass dragon" | ai video "animate wings" -o ./clips/
+ai decide --boolean "refund=Refund requested?" &lt; ticket.txt | jq -e '.answers.refund.probability &gt;= 0.9'
+ai mcp --profile all</code></pre>
+
+  <details>
+    <summary>付録：実行環境と検証範囲の記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS 27.2.1（Build 26B131） · Apple M4 Pro · 24 GB ユニファイドメモリ · Node v24.16.0 · npm 11.17.0</td></tr>
+      <tr><th>分析対象</th><td><code>vercel-labs/ai-cli</code> v0.9.2 · commit <code>fcdf85b</code>（2026-12-04 プッシュ、2026-12-06 検証） · <code>package.json</code> 上は Apache-2.0（ルートに <code>LICENSE</code> ファイルなし、GitHub API は <code>license: null</code>） · ★ 959 / フォーク81 / オープン issue 15（2026-12-06 時点の GitHub API）</td></tr>
+      <tr><th>実際に検証した範囲</th><td>① モノレポの <code>npm ci</code>（13.09秒） · <code>ai-cli</code> のビルド（0.22秒） · <code>tsc-ts</code>（0.87秒、エラー0） · <code>oxlint</code>（14 ms、エラー0/警告25） · <code>vitest</code>（28ファイル 399/399通過、10.13秒）、② <code>npm pack</code>（198.2 kB）+ 隔離インストール（18パッケージ、0.82秒、44 MB、脆弱性0件）、③ コールドスタート10回・RSS および <code>claude</code>/<code>codex</code> との比較、④ API キーなしのライブ公開カタログ（<code>ai models</code> 482モデル・<code>claude-opus-4.6</code>・<code>--type evaluation</code> 27モデル）、⑤ ローカル HTTP Mock Gateway（<code>127.0.0.1</code>）での <code>login</code>/<code>logout</code>（0700/0600）・<code>decide</code>（503リトライ+ヘッダー/本文）・<code>image</code>（<code>seed=0</code>+部分失敗 exit 2）・<code>image | video</code> パイプ・<code>video start/status</code>・<code>text</code> の非対称・<code>mcp</code>（2026-07-28 + 2025-11-25 + <code>--base-url</code> 遮断 + 144.9 ms のツール実行）・エッジケース5種の実証</td></tr>
+      <tr><th>未検証の範囲（正直に公開）</th><td>有料の Vercel AI Gateway の個人 API キーが必要な実際のクラウドモデル推論（GPT-5.5/GPT-Image-2/Seedance-2.0/TTS-1/Whisper-1/Jev の実際の応答品質・遅延・課金）、実際の Kitty/Ghostty/iTerm2 の TTY でのインライン画像・OpenH264 キーフレーム・音声波形レンダリングの目視確認、Vercel OIDC トークンの自動認証経路は、自分では実行しておらず、<code>open_questions</code> に明記しています</td></tr>
+      <tr><th>クローン先</th><td>隔離ワークツリー <code>repos/vercel-ai-cli</code>（作業ログ・隔離インストールは <code>work/vercel-ai-cli/</code>、プロジェクト外に残ったファイルなし）</td></tr>
+      <tr><th>画像の出典・ライセンス</th><td>図1・4・6・7・8は、自分で実行・収集した実際の CLI 出力とローカル Mock Gateway のパケットトレースに基づくキャプチャです（<code>vercel-labs/ai-cli</code> Apache-2.0 の出力を含みます）。図2・3・5・9・10は、自作の図表とチャートです（CC BY 4.0）。</td></tr>
+    </table></div>
+    <pre><code>git clone https://github.com/vercel-labs/ai-cli.git repos/vercel-ai-cli
+(cd repos/vercel-ai-cli &amp;&amp; npm ci &amp;&amp; npm run build --workspace ai-cli &amp;&amp; npm run typecheck --workspace ai-cli &amp;&amp; npm test --workspace ai-cli)
+(cd repos/vercel-ai-cli/packages/ai-cli &amp;&amp; npm pack)
+npm install --omit=dev ./ai-cli-0.9.2.tgz &amp;&amp; npm audit --omit=dev
+XDG_CONFIG_HOME=/tmp/ai-cli-empty-cfg ai models --json
+XDG_CONFIG_HOME=/tmp/ai-cli-empty-cfg ai models claude-opus-4.6
+node work/vercel-ai-cli/run-experiments.mjs   # 로컬 127.0.0.1 Mock Gateway 10종 검증</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>

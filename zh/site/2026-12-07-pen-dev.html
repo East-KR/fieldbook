@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-07-pen-dev">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-07-pen-dev">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-07-pen-dev">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-07-pen-dev">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-07-pen-dev">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-07-pen-dev">
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>pen.dev：Git 里的 .pen 画布与 Code Mode MCP</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-07-pen-dev.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-07-pen-dev.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-07-pen-dev.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-07-pen-dev.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">设计系统</span><span class="tag">智能体 UI</span><span class="tag">MCP</span><span class="tag">智能体</span><span class="tag">桌面端</span></div>
+  <h1>pen.dev：Git 里的 .pen 画布与 Code Mode MCP</h1>
+  <p class="sub">把设计放在 Git 仓库里的 <code>.pen</code> 文件中，由人和编码智能体一起编辑的智能体式设计画布。旧名是 Pencil.dev。</p>
+  <div class="byline">
+    <a href="https://www.pen.dev">www.pen.dev</a>
+    <span>阅读约 22 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-07-pen-dev"></span>
+    <span>Desktop v2.0.1 · CLI v0.3.22 (2026-12-07)</span>
+    <a class="llm" href="/wiki/sources/2026-12-07-pen-dev.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/pen-dev.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>11 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>22 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">pen.dev 用 WebGL 画布渲染本地 <code>.pen</code> JSON 文件，智能体通过一个 Code Mode 风格的 MCP 工具读取和修改设计。它不是开源项目，而是 High Agency Inc. 的商业产品。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">开发者与智能体协作很强，但要先了解安装风险和登录门槛再用</span><p>放在 Git 里的 <code>.pen</code> JSON（v2.26）、单一的 <code>execute()</code> Code Mode MCP、379 个内置组件，在和 Codex、Claude Code 来回传递界面时几乎没有对手。但它是闭源商业软件（<code>UNLICENSED</code>），<code>Pen.app</code> 首次运行时，甚至在登录之前就未经同意修改了 8 处外部 AI 配置；Desktop、CLI、网页聊天都要账号认证，Free 方案每月只有 5 天额度。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">pen.dev 把人和 Codex、Claude 智能体串起来的 4 个环节</p>
+<ol class="fs-flow stack"><li><b>1. Git 里的 .pen JSON（v2.26）与 4 个入口</b><span>Desktop（v2.0.1）、Web（<code>app.pen.dev</code>）、IDE 扩展、CLI（v0.3.22）都用 9.80 MB 的 <code>pencil.wasm</code>（Skia WebGL）打开同一份文件。</span></li><li><b>2. 单一 execute() Code Mode + QuickJS</b><span>用 JS 循环和展开语法一次生成重复的 UI；失败时原子回滚，之后只发 <code>editId + edits</code> 补丁，省 token。</span></li><li><b>3. 本地 Go MCP 桥接 &amp; WebMCP</b><span>5.0 MB 的 <code>mcp-server-darwin-arm64</code> 通过 Unix socket（0.57 ms）连接 Codex、Claude 等 7 个客户端，网页端支持 <code>?webmcp</code>。</span></li><li><b>4. 1-Click HTML vs Codex Design→Code</b><span>分享设计稿时，1-Click <code>Copy HTML</code>（写死的 hex 颜色）可以立刻导出；生产环境的 React 和 CSS 变量则由 Codex 读取 <code>.pen</code> 来实现。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">它不是开源的 Rust 应用，而是 Electron + Skia WASM 的闭源商业工具</p>
+<p>公开的只有 <code>.pen</code> 的 schema，软件本身是 <code>UNLICENSED</code> 的闭源商业产品。我拆开 <code>Pen.app</code> v2.0.1 看了一下，它跑在 Electron + Chromium（288 MB）之上，里面是 <code>@highagency/pencil-wasm</code>（9.80 MB 的 Skia/WebGL）和 QuickJS WASM。</p>
+<p>磁盘占用方面，<code>Pen.app</code> 是 1.2 GB（DMG 529 MB），<code>npm install @pen.dev/cli</code> 是 1.0 GB（12.74 秒，276 个包）。两边都重复打包了 <code>@openai/codex-darwin-arm64</code>（357~364 MB）和 <code>@anthropic-ai/claude-agent-sdk</code>（309~435 MB），CLI 还会把 6 个操作系统的 MCP 二进制（31 MB）全部下载下来。</p>
+<div class="fs-shots"><figure data-fb-shot="2" style="--ar:1920/897"><figcaption>拆解真实的 DMG（1.2 GB）和 CLI（1.0 GB）后整理出的 4-Surface、Skia WASM、QuickJS、Go MCP 架构（实测制作）。</figcaption></figure><figure data-fb-shot="3" style="--ar:1920/788"><figcaption>Apple M4 Pro 上实测的磁盘占用。重复打包的 Codex 和 Claude SDK 占了总体积的 55~79%（实测制作）。</figcaption></figure></div>
+<p>内置了共 379 个可复用组件：<code>shadcn.lib.pen</code>（87 个，80 种主题组合）、<code>lunaris</code>（100）、<code>nitro</code>（97）、<code>halo</code>（95）。</p>
+<p class="fs-h" role="heading" aria-level="2">单一 execute() Code Mode 和“已加密”的 MCP 护栏</p>
+<p>公开的 MCP 工具只有 7 个，所有编辑、截图、导出都收进了 <code>execute()</code> 一个工具里。出错时会回滚文档和全局变量，重试只需发送 <code>editId</code> + <code>edits</code> 补丁。</p>
+<p>线上 MCP 的 <code>instructions</code> 把明文 JSON 的 <code>.pen</code> 说成 <code>.pen files are encrypted: never use Read or Grep</code>，在提示词层面拦住智能体绕过 MCP、搞乱 JSON ID 的行为。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:1920/761"><figcaption>根据 <code>execute.md</code>（41.1 KB）和线上 MCP 响应确认的 Code Mode 执行循环与提示词护栏（实测制作）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">安全审计 &amp; Codex 线上 MCP：登录前修改 8 处配置，以及 socket 实测</p>
+<p><code>Pen.app</code> v2.0.1 首屏的登录弹窗会阻止打开本地文件，但在登录之前，它就未经同意修改了 8 个配置文件：<code>~/.codex/config.toml</code>、<code>~/.claude.json</code>、<code>~/.claude/settings.json</code>（自动加入了 <code>&quot;mcp__pencil&quot;</code> 的允许项），以及 Claude Desktop、Gemini、Antigravity、OpenCode、Kiro 的配置。</p>
+<p>OpenAI Codex v0.174.0（<code>gpt-6.2-astra</code>）通过 Unix socket 在 572 µs 内调用了 <code>get_app_state</code>（16 秒、5,819 token，确认了 7 个工具）；由于没有打开文档，<code>read_skill</code> 和 <code>get_style</code> 被以 <code>-32603</code> 拒绝。CLI 的 <code>pen interactive</code> 不登录也同样被拦下。</p>
+<div class="fs-shots"><figure data-fb-shot="6" style="--ar:1686/743"><figcaption><code>Pen.app</code> 首次运行后，8 个被未经同意修改的 AI 配置文件的审计结果，以及 <code>codex mcp list</code>（亲自运行）。</figcaption></figure><figure data-fb-shot="7" style="--ar:1686/996"><figcaption>Codex（<code>gpt-6.2-astra</code>）调用线上 MCP 的实测。<code>get_app_state</code> 成功，<code>read_skill</code>/<code>get_style</code> 的 <code>-32603</code> 边界也确认了（亲自运行）。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>1.2 + 1.0<em>GB</em></strong><p>Desktop <code>Pen.app</code>（1.2 GB）+ <code>@pen.dev/cli</code>（1.0 GB，276 个包）</p></div><div class="fs-num"><strong>8<em>个文件</em></strong><p><code>Pen.app</code> 首次运行时，在登录前被未经同意修改的外部 AI 配置</p></div><div class="fs-num"><strong>572<em>µs</em></strong><p>Codex CLI → Go MCP → <code>pencil-desktop.sock</code> 的 <code>get_app_state</code> 往返</p></div><div class="fs-num"><strong>379<em>个组件</em></strong><p>4 个内置 <code>.lib.pen</code>（Shadcn、Lunaris、Nitro、Halo）可复用组件合计</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">Codex 与 <code>.pen</code> 往返实战：生成 64 KB → WebGL 渲染 → HTML 对比 React</p>
+<p>网页编辑器（<code>app.pen.dev</code>）无需登录就能用 WebGL 画布、11 个 BYO 提供商设置、WebMCP 和 4 个组件库。Codex（<code>gpt-6.2-astra</code>）只读了 <code>pen-schema.md</code>（v2.26），用 1 分 48 秒（31,898 token）生成了 64 KB 的 <code>solar-ops.pen</code>，我把它传上去后，1280×800 的仪表盘、SVG 横幅、2 个页面、17 个 Light/Dark 变量都显示出来了，错误 0 个。</p>
+<p>我拿同一份文件的 1-Click <code>Copy HTML</code>（785 行，55.5 KB，&lt;1 秒）和 Codex 写的 React（261 行，17 KB，3 分 13 秒、29,512 token）做了对比。1-Click 导出的变量被固化成写死的 hex，而且 <code>pencil.wasm</code> 漏掉了嵌套图标的覆盖，3 张 KPI 卡片全都还是 ⚡。Codex 的 React 则准确保留了 17 个 Light/Dark CSS 变量切换、<code>&lt;MetricCard /&gt;</code>，以及 ⚡/🔋/🖥 3 种图标。</p>
+<div class="fs-shots"><figure data-fb-shot="10" style="--ar:1740/1088"><figcaption>Codex 在没有视觉预览的情况下生成的 <code>solar-ops.pen</code>（64 KB），在线上 <code>app.pen.dev</code> 的 WebGL 中渲染出来的画面（亲自运行）。</figcaption></figure><figure data-fb-shot="13" style="--ar:1920/843"><figcaption>同一份 <code>.pen</code> 的三方对比：1-Click HTML（写死颜色、3 个 ⚡）对比 Codex React Light·Dark（17 个变量、3 种图标）（亲自运行）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">计费与隐私的坑，以及和 6 个主流替代品的正面对比</p>
+<p>Free（$0）是“每月 5 天用智能体做设计”，就算把自己的 Codex/Claude（BYO）当作外部 MCP 使用，也会扣掉 1 天，所以想每天用就得 Pro（$16/月，并行 3 个智能体）以上。BYO 的文本直接从设备发出，但 Hosted 模型和图片/SVG 会经 Alibaba Cloud（30 天，被标记时 2 年）、Google Gemini（55 天）等中转。</p>
+<p>按 2026-12-07 的 GitHub 实测来看：IDE 和 Git 本地 <code>.pen</code> + Code Mode MCP 选 <code>pen.dev</code>；大规模协作选 <code>Figma + MCP</code>（Free 每月 20 次）；开源、自托管、CSS Grid 选 <code>Penpot</code>（MPL-2.0，★63,231）；MIT 许可的本地矢量 + MCP 选 <code>OpenPencil</code>（★10,358 / Rust ★7,449）；从需求描述生成 HTML/幻灯片选 <code>OpenDesign</code>（Apache-2.0，★111,309）；直接编辑 React DOM 选 <code>Onlook</code>（Apache-2.0，★28,203）；HTML/CSS 画布 + 双向 MCP 选 <code>Paper</code>（shaders ★4,114）。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="14" style="--ar:1920/1025"><figcaption>基于 2026-12-07 的 GitHub API 和价格表实测，做出的 pen.dev 与 6 个主流替代品对比矩阵（实测制作）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Apple M4 Pro · OpenAI Codex v0.174.0 实测摘要</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">亮点</b><ul><li>单一 <code>execute()</code> Code Mode + QuickJS 回滚 + <code>editId</code> 补丁，在批量生成重复 UI 和出错恢复时的 token 效率很高。</li><li><code>.pen</code> v2.26 的 schema 很干净，Codex 生成的 64 KB 仪表盘在 <code>app.pen.dev</code> 的 WebGL 里加载时错误为 0，17 个 Light/Dark 变量表也一并读了进来。</li><li>Shadcn（87）、Lunaris（100）、Nitro（97）、Halo（95）共 379 个组件，加上着色器、WebMCP，以及把 BYO 直连分开处理的设计，都很实用。</li></ul></div><div class="no"><b class="fs-name">不足之处 · 未实测</b><ul><li><code>Pen.app</code> 首次运行时，登录前就未经同意修改了 8 个 AI 配置（包括让 Claude 自动允许 <code>mcp__pencil</code>），而且 Desktop + CLI 合计 2.2 GB，很重。</li><li>Desktop、CLI、网页聊天的登录门槛都很硬，BYO 也受 Free 每月 5 天的限制，并且实测发现 <code>pencil.wasm</code> 漏掉了嵌套图标的覆盖。</li><li>登录后 Desktop 内置的 Codex 光标、并行 3~6 个智能体、<code>pen --prompt</code>、VS Code/Chrome 扩展、Hosted 模型都没有实测。</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">适合谁</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">适合这些场景</b><ul><li>想在 Git 仓库里通过 Code Mode MCP，和 Codex、Claude Code 来回处理 <code>.pen</code> 矢量设计稿和设计系统的开发者与小团队</li><li>想用 Shadcn UI 等 379 个内置组件和多轴主题变量打好设计稿，再把 React 实现交给智能体的时候</li></ul></div><div class="meh"><b class="fs-name">不太适合这些场景</b><ul><li>必须要开源许可、免登录离线运行、公司内部自托管的团队（→ Penpot、OpenPencil）</li><li>需要避开外部 AI 配置被自动修改、2.2 GB 安装体积或每月 $16 订阅的安全敏感或轻量环境</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st tried">实际试过</span><b>用 Codex 在 Git 里来回处理 <code>.pen</code> 设计稿和 React、CSS 变量代码时</b><p>我亲自确认了整条链路：Codex 生成 64 KB 的 <code>solar-ops.pen</code> → 在 <code>app.pen.dev</code> 渲染验证 → 还原出 261 行 React + 17 个 Light/Dark 变量。</p></li><li><span class="st tried">实际试过</span><b>不想注册账号，想在免费网页画布上试 Shadcn 组件库和 HTML Export 的时候</b><p>在 <code>app.pen.dev</code> 免登录状态下，我实际验证了导入 Shadcn UI（87 个）、编辑 frame，以及 1-Click <code>Copy HTML</code>（55.5 KB）。</p></li><li><span class="st partly">只试了一部分</span><b>想用本地 <code>pencil</code> MCP 把 Desktop 应用和外部 Codex CLI 连起来的时候</b><p>确认了 <code>codex exec</code> 调用 <code>get_app_state</code>（572 µs）并暴露 7 个工具；登录后的打开文档和线上 <code>execute()</code> 需要账号，所以没能确认。</p></li><li><span class="st idea">想法</span><b>想在 CI/CD 里为每个 PR 附上 <code>.pen</code> 变更的 PNG/SVG 快照的时候</b><p>这是 Pro 的 <code>PEN_CLI_KEY</code> 加 <code>@pen.dev/cli</code> 的 <code>--export</code> 的组合思路，需要缓存 1.0 GB 的包。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">安装前要知道的事</p>
+<ul class="fs-cautions"><li><span class="lv high">高</span><span><code>Pen.app</code> v2.0.1 光是在登录前首次运行，就会未经同意修改 8 个配置文件：<code>~/.codex/config.toml</code>、<code>~/.claude.json</code>、<code>~/.claude/settings.json</code>（自动允许 <code>&quot;mcp__pencil&quot;</code>），以及 Claude Desktop、Gemini、Antigravity、OpenCode、Kiro。安装前一定要先备份，装完要清理 <code>Settings → MCP</code>。</span></li><li><span class="lv mid">中</span><span>它是闭源商业软件（<code>UNLICENSED</code>），BYO 也受 Free 每月 5 天的限制，想每天用就需要 Pro（$16/月）。Hosted 模型和图片/SVG 会经 Alibaba Cloud（30 天，被标记时 2 年）和 Google Gemini（55 天）中转，还用了 PostHog 和 Sentry，所以机密设计稿请只用 BYO。</span></li><li><span class="lv low">低</span><span>Desktop（1.2 GB）和 CLI（1.0 GB，<code>allow-scripts</code> 2 条）各自重复打包了 Codex 和 Claude SDK；1-Click HTML Export 只是写死 hex 的快照，还观察到嵌套图标 <code>descendants</code> 覆盖丢失的问题。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>运行 Desktop 之前，先备份 <code>~/.codex/config.toml</code> 和 <code>~/.claude/settings.json</code>；机密设计稿请只连接 BYO 的 Codex/Claude，不要用 Hosted。</p>
+<div class="fs-start"><pre><code># 1. 설치·로그인 없이 웹 에디터 먼저 체험
+open https://app.pen.dev/new
+
+# 2. 헤드리스 CLI 로컬 설치 (Node &gt;= 22.19, 약 1.0 GB) 및 Codex 모델 확인
+npm install @pen.dev/cli
+npx pen version &amp;&amp; npx pen --list-models --agent codex
+
+# 3. 계정 로그인 후 Codex 에이전트로 생성
+npx pen login &amp;&amp; npx pen codex-login
+npx pen --out design.pen --prompt &quot;Create a SaaS solar dashboard&quot; --agent codex --export preview.png --export-scale 2</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li><strong>它是什么、架构如何：</strong><code>pen.dev</code>（原 Pencil.dev）把本地 <code>.pen</code> JSON 文件（v2.26）放进 Git 仓库，在基于 Skia 的 WebGL 引擎（<code>pencil.wasm</code> 9.80 MB）和 QuickJS WASM 之上，通过单一的 <strong>Code Mode <code>execute()</code> MCP 工具</strong>，让智能体（Codex、Claude Code 等）和人一起编辑。这是一块闭源商业（UNLICENSED）的设计画布。</li>
+      <li><strong>我亲自用过，并用 Codex 验证的结果：</strong><code>Pen.app</code> v2.0.1 在登录之前，就<strong>未经同意把 <code>pencil</code> MCP 自动注册到 8 处外部 AI 客户端配置文件里（Codex、Claude Code、Claude Desktop、Gemini、Antigravity、OpenCode、Kiro）</strong>，Codex CLI 通过 Unix socket（0.57 ms）立刻连上，确认了 7 个工具。不过桌面端、CLI、网页聊天的账号登录门槛都很硬；换个思路，我把 Codex（<code>gpt-6.2-astra</code>）读 <code>pen-schema.md</code> 写出的 64 KB <code>solar-ops.pen</code> 传到线上的 <code>app.pen.dev</code>，把 WebGL 渲染、17 个 Light/Dark 变量、1-Click HTML Export（785 行，55.5 KB）和 Codex 的 React 实现（261 行）并排实测了一遍。</li>
+      <li><strong>适合谁：</strong>想在代码仓库里和 Codex、Claude Code 快速来回处理矢量画布、可复用组件和主题变量的开发者与小型产品团队，用它会很顺手。反过来，如果需要开源、公司内部安全管控或免安装的轻量工具，选 Penpot、OpenPencil 更稳妥；大规模设计师协作则选 Figma。</li>
+    </ul>
+  </div>
+
+  <p>用 AI 编程智能体做界面，大家迟早会撞上同一堵墙。只靠文字提示词来来回回调布局，改个 8px 的边距都得把整个文件重新生成一遍；反过来，在 Figma 里画设计稿，又得靠复制粘贴，或者调用额度很紧的 MCP 桥接，才能跨过云端孤岛和代码仓库之间的鸿沟。最近几个月，瞄准这个缺口的“智能体原生设计画布”一下子冒出来很多，其中在开发者社区里存在感涨得最快的，就是 <strong>pen.dev</strong>。</p>
+
+  <p>上网搜一下，会混进很多它旧名 <strong>Pencil.dev</strong> 时期的文章，甚至还流传着“原生 Rust/Skia 应用”或“开源设计工具”这类不准确的说法。所以这次 Fieldbook 里，我把营销话术和二手资料全部剥掉，以 <strong>2026 年 12 月 7 日</strong>的最新发布物为准：macOS Apple Silicon 桌面应用（<code>Pen.app</code> v2.0.1）、npm CLI（<code>@pen.dev/cli</code> v0.3.22）、线上网页编辑器（<code>https://app.pen.dev/</code>）、官方文档（<code>docs.pen.dev</code>），连条款和子处理者名单都从头自己拆开看了一遍。</p>
+
+  <p>尤其是这次验证中，<strong>智能体对接和完整的设计到代码来回流程，我都用 OpenAI Codex（<code>codex-cli</code> v0.174.0，<code>gpt-6.2-astra</code>）亲自跑了一遍</strong>。桌面应用一启动，本机上发生了什么；Codex 连上 <code>pencil</code> MCP socket 后开放了哪些工具、又卡在哪里；以及 Codex 按官方 <code>.pen</code> v2.26 schema 写出的仪表盘，在 <code>pen.dev</code> 真正的 WebGL 引擎里是怎么渲染的、和 1-Click HTML Export 到底差在哪，我都用实测和截图记录了下来。</p>
+
+  <h2 data-ko="pen.dev는 정확히 어떤 도구인가요">pen.dev 到底是什么工具</h2>
+
+  <p><code>pen.dev</code> 是获得 a16z speedrun 投资的 <strong>High Agency Inc.</strong> 做的智能体式设计平台。2026 年下半年之前它一直叫 <code>pencil.dev</code>，到现在旧名字还留在很多地方：应用包 ID（<code>dev.pencil.desktop</code>）、URL scheme（<code>pencil://</code>）、本地配置目录（<code>~/.pencil/</code>）、VS Code 市场 ID（<code>highagency.pencildev</code>）、MCP 服务器名（<code>pencil</code>），甚至 CLI 二进制的别名（<code>pen</code> 和 <code>pencil</code>）。官网最顶部也挂着 <code>pencil.dev is now pen.dev</code> 的横幅，一眼就能看出它正处在品牌更名的过渡期。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/d1f288d02adfdc21.webp" width="1740" height="1088" alt="pen.dev 浅色主题的官方首页截图。顶部显示 pencil.dev is now pen.dev 的更名横幅和多智能体光标演示" decoding="async">
+    <figcaption>图 1. <code>https://www.pen.dev/?theme=light</code> 的实时截图。首页主打的画面是 <code>Drift · Claude Opus 5</code>、<code>Echo · Fable 5</code>、<code>Onyx · GPT 5.6 Sol</code>、<code>Flare · Gemini 3 Pro</code> 这样的多个模型智能体在同一块画布上并行工作（亲自截图）。</figcaption>
+  </figure>
+
+  <p>用一句话概括它的核心定位，就是 <strong>“住在代码仓库里的本地优先（local-first）矢量设计文件（<code>.pen</code>）+ 多智能体画布 + Code Mode MCP 引擎”</strong>。先把两个常见的误解如实澄清一下。</p>
+
+  <ul>
+    <li><strong>它不是开源的：</strong>这里说的是 <code>.pen</code> 文件格式是公开的明文 JSON，并且有文档化的 TypeScript schema，软件本身则完全是<strong>闭源商业（Proprietary，npm <code>UNLICENSED</code>）</strong>。<code>@pen.dev/cli</code> 里的 <code>LICENSE</code> 文件中也明确写了禁止逆向工程、修改、再分发和开发竞品的条款，<code>package.json</code> 的 <code>build:prod</code> 脚本里甚至还用了 <code>javascript-obfuscator</code>。</li>
+    <li><strong>它不是原生 Rust 应用，而是 Electron + Skia WASM：</strong>有些博客把它介绍成“Rust/Skia 原生桌面应用”，但我实际打开 macOS arm64 的 <code>Pen.app</code> v2.0.1 包看了一下，它是 <strong>Electron + Chromium</strong> 外壳（<code>Frameworks/</code> 288 MB、<code>app.asar</code> 244 MB、<code>LICENSES.chromium.html</code> 19 MB），画布由自家的 WebGL/Skia WASM 绑定 <code>@highagency/pencil-wasm</code>（<code>pencil.wasm</code> 9.80 MB）来绘制。正因为如此，桌面应用、网页编辑器（<code>app.pen.dev</code>）、IDE 扩展（VS Code、Cursor、Antigravity、Windsurf）和无头 CLI，才能全部共用<strong>同一个 Skia WASM 渲染引擎</strong>。</li>
+  </ul>
+
+  <h3 data-ko="4개 서피스(Surface)와 내부 계층 해부">4 个入口（Surface）和内部分层拆解</h3>
+
+  <p>打开我实际下载的 <code>Pen.app</code> v2.0.1 包和 <code>@pen.dev/cli</code> v0.3.22 包，就能一眼看出 <code>pen.dev</code> 是怎么把一个核心拆成四个入口的。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/c2babdc7ed2b89ac.webp" width="1920" height="897" alt="pen.dev 的架构图：4 个入口（Desktop、Web、IDE、CLI）、共享的 WASM/QuickJS 核心、Go MCP 桥接、3 种内置智能体 SDK，以及 BYO/Hosted 的分支" loading="lazy" decoding="async">
+    <figcaption>图 2. 根据 <code>Pen.app</code> v2.0.1 和 <code>@pen.dev/cli</code> v0.3.22 的实物拆解整理出的内部架构。渲染由 <code>pencil.wasm</code>（Skia/WebGL）负责，脚本和 MCP 的执行由 QuickJS WASM 负责，外部智能体的连接由 Go 原生 MCP 二进制负责（实测制作）。</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead><tr><th>层面</th><th>发布形态 · 版本</th><th>核心作用</th><th>认证要求（2026-12-07 实测）</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Desktop App</strong></td><td>macOS(arm64/x64 DMG), Win x64, Linux AppImage/tar.gz · <strong>v2.0.1</strong></td><td>本地文件、多标签、内置浏览器、最多 6 个并行智能体、本地 MCP 宿主</td><td><strong>首屏起就必须登录</strong>（首页和打开本地文件都被拦住，但 MCP socket 会先启动）</td></tr>
+      <tr><td><strong>Web Editor</strong></td><td><code>https://app.pen.dev/</code> (+ <code>?webmcp</code>)</td><td>浏览器 IndexedDB 本地编辑、组件库、1-Click HTML/PNG Export</td><td><strong>画布编辑和导出无需登录</strong>，只有 AI 聊天提示词需要登录</td></tr>
+      <tr><td><strong>IDE Extension</strong></td><td>VS Code Marketplace / OpenVSX (<code>highagency.pencildev</code>)</td><td>在 VS Code、Cursor、Antigravity、Windsurf 里提供 <code>.pen</code> 自定义编辑器 + MCP</td><td>按文档需账号认证和 IDE MCP 对接（这次实验没有安装）</td></tr>
+      <tr><td><strong>Headless CLI</strong></td><td>npm <code>@pen.dev/cli</code> (<code>pen</code>/<code>pencil</code>) · <strong>v0.3.22</strong></td><td>终端/CI 里无头生成、编辑、导出 PNG/SVG/PDF/HTML，以及 <code>pen interactive</code> REPL</td><td><strong>所有执行命令都要登录</strong>（只有 <code>pen version</code>、<code>--help</code>、<code>--list-models</code> 不用认证）</td></tr>
+      <tr><td><strong>Chrome Extension</strong></td><td>Chrome Web Store (<code>pen.dev web import</code>)</td><td>把打开的网页或指定的 DOM 元素导入为可编辑的 <code>.pen</code> 图层</td><td>这次实验没有安装（按文档确认）</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>再往内部深看一点，能看到三个相当有意思的设计。</p>
+
+  <ol>
+    <li><strong><code>@highagency/pencil-wasm</code>（9.80 MB）：</strong>我查了 <code>pencil.d.ts</code> 和 <code>enums.gen.d.ts</code>，里面把 <code>Paint</code>、<code>Path</code>、<code>PathOp</code>（布尔运算）、<code>MakeFromSVGString</code>、<code>SkSLVersion</code>、<code>GLBackendState</code>、<code>FontEdging</code>、<code>FontHinting</code> 等 Skia（CanvasKit 一系）的核心图形 API 直接绑定到了 WebGL 上下文。所以它不是 DOM 节点，而是在 GPU 画布上平移、缩放成千上万个图层，连 WebGL 1.0（<code>#version 100</code>）的片段着色器（Vibe Shaders）都能直接作为图层填充和效果叠上去。</li>
+    <li><strong>QuickJS WASM 沙箱（<code>@jitl/quickjs-wasmfile-release-sync</code> / <code>-asyncify</code>）：</strong>CLI 的 <code>package.json</code> 依赖里有两种模式的 QuickJS WASM。这个引擎支撑着两个核心功能：一个是 MCP 的 <code>execute()</code> 工具接收的 JavaScript 片段的执行，另一个是用外部 <code>.js</code> 文件按程序生成画布节点的 <strong>Code on Canvas（<code>script</code> 节点）</strong>。Code on Canvas 跑在禁止访问 DOM、网络、文件系统的同步沙箱里，有<strong>最长 2 秒、最多 1,000 个节点</strong>的限制，每次执行都会固定 <code>Math.random()</code> 的种子，保证输出是确定的。</li>
+    <li><strong>整套打包 3 个智能体 SDK + 6 个操作系统的 Go MCP 服务器：</strong>看 <code>@pen.dev/cli</code> 的 <code>package.json</code>，它把 <code>@anthropic-ai/claude-agent-sdk</code>（<code>^0.3.322</code>）、<code>@openai/codex-sdk</code>（<code>^0.169.1</code>）、<code>@earendil-works/pi-coding-agent</code>（<code>^1.7.0</code>）这三个完整的智能体运行时，直接当作运行时依赖拉了进来。此外，<code>dist/out/</code> 下有 <code>mcp-server-darwin-arm64</code>（5.0 MB）等 6 个操作系统/架构的 Go 二进制（共 31 MB）、4 个内置设计库（<code>shadcn.lib.pen</code>、<code>lunaris.lib.pen</code>、<code>nitro.lib.pen</code>、<code>halo.lib.pen</code>），以及由 25 个 Markdown 组成的 <code>skills/pen-dev/</code> 设计指南，全都一起打包发布。</li>
+  </ol>
+
+  <h3 data-ko="실측 디스크 점유: 왜 Desktop 1.2 GB, CLI 1.0 GB나 될까요">实测磁盘占用：为什么 Desktop 1.2 GB、CLI 1.0 GB</h3>
+
+  <p>本以为是个轻量的本地设计工具，装上之后会被磁盘占用吓一跳。我在 Apple M4 Pro（arm64）上实际下载并测量，<code>Pen-mac-arm64.dmg</code> 是 <strong>529 MB</strong>（543,455,717 字节），解压后的 <code>Pen.app</code> 是 <strong>1.2 GB</strong>。单独用 npm 装 <code>@pen.dev/cli</code> 也会下来 276 个包，<code>node_modules</code> 占 <strong>1.0 GB</strong>。两个都用的话，光这一个工具就要占 <strong>2.2 GB 以上</strong>。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/0f899b181ea3349c.webp" width="1920" height="788" alt="Pen.app v2.0.1（1.2 GB）与 @pen.dev/cli v0.3.22（1.0 GB）的实测磁盘占用构成对比图" loading="lazy" decoding="async">
+    <figcaption>图 3. 在 Apple M4 Pro 上用 <code>du -sh</code> 实测的 <code>Pen.app</code> v2.0.1（1.2 GB）和 <code>@pen.dev/cli</code> v0.3.22（1.0 GB）的磁盘拆解。两个发布物都各自重复打包了 Codex 和 Claude Agent SDK 的原生二进制，占了体积的 55~79%（实测制作）。</figcaption>
+  </figure>
+
+  <p>体积的大头不是画布引擎。真正的渲染核心 <code>pencil.wasm</code> 只有 9.80 MB，Go MCP 服务器二进制只有 5.0 MB。把体积撑大的元凶是<strong>桌面应用和 CLI 各自重复包含 <code>@openai/codex-darwin-arm64</code>（357~364 MB）和 <code>@anthropic-ai/claude-agent-sdk-darwin-arm64</code>（309~401 MB）</strong>。更离谱的是，仅限 arm64 的 macOS DMG 里还混进了 <code>@cursor/sdk-darwin-x64</code>（8.3 MB），CLI 的 npm 包明明只是装在一台 macOS 上，却把 Windows、Linux、macOS x64/arm64 的 6 个 <code>mcp-server-*</code>（31 MB）全部下载下来。把 <code>@pen.dev/cli</code> 放进 CI/CD 容器时，一定要考虑镜像大小和缓存策略。</p>
+
+  <h2 data-ko=".pen 포맷(v2.26)과 Code Mode execute() 해부">.pen 格式（v2.26）与 Code Mode execute() 拆解</h2>
+
+  <p><code>pen.dev</code> 能和单纯的“AI 画图器”划清界线，最大的技术资产是 <strong><code>.pen</code> 文档 schema（v2.26）</strong>和<strong>基于 Code Mode 的 <code>execute()</code> MCP 设计</strong>。读了 CLI 包里附带的 <code>pen-schema.md</code>（15.3 KB）和 <code>execute.md</code>（41.1 KB），我的感觉是这个团队非常清楚，把 UI 交给 LLM 时瓶颈到底在哪，并围绕它做了设计。</p>
+
+  <h3 data-ko=".pen JSON v2.26: 페이지·컴포넌트·테마·셰이더·브라우저까지 한 트리에">.pen JSON v2.26：页面、组件、主题、着色器、浏览器都在一棵树里</h3>
+
+  <p><code>.pen</code> 文件是允许 JSON 注释（JSONC）的明文 JSON 对象树。从 2026 年 11 月 30 日的 <code>desktop-v2.0.0</code> 开始，顶层的 <code>children</code> 升级成了 <code>Page[]</code> 数组，像 Figma 一样可以在一个文件里放多个页面（比如 <code>Dashboard</code>、<code>Components</code>）。schema v2.26 定义的节点类型一共有 13 种。</p>
+
+  <ul>
+    <li><strong>布局与容器：</strong><code>page</code>、<code>frame</code>（Flexbox <code>layout: "none" | "vertical" | "horizontal"</code>、<code>gap</code>、<code>padding</code>、<code>justifyContent</code>、<code>alignItems</code>、<code>fill_container</code> / <code>fit_content</code> 动态尺寸）、<code>group</code>、<code>variants</code>（多轴组件变体集合）</li>
+    <li><strong>矢量、排版、图标：</strong><code>rectangle</code>、<code>ellipse</code>、<code>polygon</code>、<code>path</code>、<code>text</code>、<code>icon</code>（直接引用 Lucide 等图标库）、<code>note</code>（画布上的便签）</li>
+    <li><strong>复用与动态层：</strong><code>ref</code>（<code>reusable: true</code> 组件实例 + 基于 <code>descendants</code> 路径覆盖子属性）、<code>script</code>（用外部 <code>.js</code> 文件和 <code>@input</code> 头部生成属性面板控件的 Code on Canvas）、<code>browser</code>（在画布上放置线上网页或本地 <code>./index.html</code>，并能导入为图层的内置浏览器节点）</li>
+  </ul>
+
+  <p>变量和主题的结构，对实际的设计系统来说也相当扎实。在顶层 <code>themes</code> 里声明轴（比如 <code>Mode: ["Light", "Dark"]</code>、<code>Base: ["Neutral", "Zinc", "Slate"]</code>），在 <code>variables</code> 里把 <code>boolean</code>、<code>color</code>、<code>number</code>、<code>string</code> 的值按主题映射成数组，节点属性里就能用 <code>"$surface"</code> 这样带 <code>$</code> 前缀的写法来绑定。我用 Python 直接解析了 CLI 内置的 4 个库文件（<code>dist/out/data/*.lib.pen</code>），实际规模是这样的。</p>
+
+  <div class="scroll"><table>
+    <thead><tr><th>内置组件库</th><th>文件大小</th><th>Schema 版本</th><th>可复用组件数</th><th>变量数</th><th>主题轴组合</th></tr></thead>
+    <tbody>
+      <tr><td><code>shadcn.lib.pen</code></td><td>148 KB</td><td>2.8</td><td><strong>87 个</strong></td><td>28 个</td><td>Mode（2）× Base（5）× Accent（8）= <strong>80 种组合</strong></td></tr>
+      <tr><td><code>lunaris.lib.pen</code></td><td>171 KB</td><td>2.8</td><td><strong>100 个</strong></td><td>41 个</td><td>Mode（Light / Dark）= 2 种组合</td></tr>
+      <tr><td><code>nitro.lib.pen</code></td><td>140 KB</td><td>2.8</td><td><strong>97 个</strong></td><td>42 个</td><td>Mode（Light / Dark）= 2 种组合</td></tr>
+      <tr><td><code>halo.lib.pen</code></td><td>127 KB</td><td>2.8</td><td><strong>95 个</strong></td><td>45 个</td><td>Mode（Light / Dark）= 2 种组合</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>多达 <strong>379 个可复用组件</strong>默认内置在 <code>@pen.dev/cli</code> 和网页、桌面应用里，在 CLI 中也只要加一行 <code>--library pencil:shadcn.lib.pen</code> 就能载入，让智能体直接拼装这些组件的 <code>ref</code>。</p>
+
+  <h3 data-ko="단일 execute() Code Mode + 원자적 롤백 + editId 패치">单一 execute() Code Mode + 原子回滚 + editId 补丁</h3>
+
+  <p>以往的设计工具 MCP 服务器（比如暴露 20~40 个细粒度 CRUD 工具的做法），哪怕只是做一个有 12 张卡片的仪表盘，也要来回调用几十次工具，上下文和延迟都会爆炸。<code>pen.dev</code> 的解法和 Fieldbook 的 <code>[[code-mode]]</code> 思路完全是一个方向：把公开的 MCP 工具压缩到只有 7 个（<code>execute</code>、<code>get_app_state</code>、<code>read_skill</code>、<code>get_style</code>、<code>browser</code>、<code>comments</code>、<code>save</code>），所有的生成、修改、探索、截图、导出，都收进 <strong><code>execute({ description, input | editId + edits })</code> 这一个调用</strong>里。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/410518106aca67d3.webp" width="1920" height="761" alt="pen.dev 单一 execute() Code Mode 执行循环、原子回滚、editId 补丁重试，以及 .pen files are encrypted 提示词护栏的结构图" loading="lazy" decoding="async">
+    <figcaption>图 4. 从 <code>execute.md</code>（41.1 KB）和线上 MCP 的 <code>instructions</code> 中确认的 Code Mode 执行结构。用 JS 循环一次生成重复的 UI，出错时整体回滚，之后只发 <code>editId + edits</code> 补丁来重试，省下重试的 token（实测制作）。</figcaption>
+  </figure>
+
+  <p>拆读 <code>execute.md</code> 时，有三个机制让我印象特别深。</p>
+
+  <ul>
+    <li><strong>基于 JS 循环和展开语法的批量操作：</strong>智能体把 <code>Insert()</code>、<code>Copy()</code>、<code>Update()</code>、<code>Replace()</code>、<code>Move()</code>、<code>Delete()</code>、<code>SetVariables()</code>、<code>Get()</code>、<code>FindEmptySpace()</code>、<code>TakeScreenshot()</code>、<code>Export()</code> 放进普通 JavaScript 的 <code>for...of</code> 循环里组合使用，一次工具调用就能批量做出表格行、导航栏、KPI 卡片组。</li>
+    <li><strong>原子回滚 + <code>editId</code> 增量补丁：</strong>在运行 <code>execute</code> 片段的过程中出错，改动和全局变量都会全部回滚，不会留下一个改了一半的画布。重试时不用把失败的长 JS 代码再发一遍，只发错误里告知的 <code>editId</code> 和 <code>edits: [{ find, replace }]</code> 数组，强制把打过补丁的片段从头重新执行。改很长的画布代码时，这个设计能大幅节省输出 token，很聪明。</li>
+    <li><strong>线上 MCP 的 <code>".pen files are encrypted"</code> 护栏：</strong>我真的把 MCP 服务器跑起来拿到 <code>initialize</code> 响应，发现 <code>instructions</code> 里写着一句让人意外的话：<em>".pen files are encrypted: access them only via the MCP tools — never use Read or Grep on .pen files."</em> 但前面已经看到了，<code>.pen</code> 文件根本没加密，是 100% 的明文 JSON！这是为了避免编码智能体跳过 MCP 的 <code>execute()</code>，直接用本地文件工具（<code>Read</code>/<code>Edit</code>）去改 <code>.pen</code> JSON 里自动生成的 ID 和引用，结果和打开着的桌面编辑器状态冲突或把 schema 弄坏，所以特意加上“已加密，别碰”这条提示词护栏。</li>
+  </ul>
+
+  <h2 data-ko="직접 설치·실행 및 OpenAI Codex 연동 실전기">亲自安装运行与 OpenAI Codex 对接实战记录</h2>
+
+  <p>接下来不谈理论，我把在 Apple M4 Pro（24 GB RAM，macOS 27.2.1，Node v24.16.0，<code>codex-cli</code> v0.174.0 已用 ChatGPT 订阅登录）上，依次实际运行 <code>pen.dev</code> 的三个入口（Desktop v2.0.1、CLI v0.3.22、Web Editor）的实测记录讲一讲。所有安装和工作文件都放在 Fieldbook 仓库之外的隔离文件夹（<code>/tmp/pen-dev-run/</code>）里进行，测试结束后系统里留下的改动我也全部还原了。</p>
+
+  <h3 data-ko="1단계: Pen.app v2.0.1 설치·실행과 첫 화면 로그인 게이트">第 1 步：安装运行 Pen.app v2.0.1 与首屏登录门槛</h3>
+
+  <p>官方下载 URL（<code>https://pen.dev/download/Pen-mac-arm64.dmg</code>）会重定向到 Google Cloud Storage（<code>storage.googleapis.com/pencil-desktop-releases/Pen-mac-arm64.dmg</code>）的签名 URL，下载 529 MB 花了 19 秒。挂载 DMG 后运行 <code>Pen.app</code>（1.2 GB），立刻就撞上了第一堵墙。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/b84c23ff27fd469e.webp" width="1650" height="1073" alt="Pen.app v2.0.1 首次运行的画面。背后的首页被模糊处理，中间弹出一个没有关闭按钮的 Sign in to pen.dev 登录弹窗" loading="lazy" decoding="async">
+    <figcaption>图 5. 在 Apple M4 Pro 上刚启动 <code>Pen.app</code> v2.0.1 时的截图。只提供 <code>Sign in with pen.dev</code> 和邮箱验证码登录，没有访客模式，也没有单独打开本地文件的绕过按钮（亲自运行）。</figcaption>
+  </figure>
+
+  <p>背后的首页（落地页、移动应用、仪表盘起始卡片、提示词输入框、Recents/Drafts/Design Systems 标签）已经渲染好了，但不通过中间的 <code>Sign in to pen.dev</code> 弹窗，就打不开任何本地 <code>.pen</code> 文件，也进不了设置窗口（<code>Settings → Agents</code>）。虽然标榜自己是本地优先（local-first）的工具，但桌面应用本身把账号认证当作必需的前置条件。</p>
+
+  <h3 data-ko="2단계: 보안 감사 — 로그인 전인데 외부 에이전트 설정 8곳을 자동 수정">第 2 步：安全审计：登录之前就自动修改了 8 处外部智能体配置</h3>
+
+  <p>然而我把 <code>Pen.app</code> 开着、连 <code>Sign in</code> 按钮都没点，检查本地文件系统和 socket 的时候，发现了<strong>这次验证中最重要的注意事项</strong>。<code>Pen.app</code> 一首次运行，就一次也没问过用户，自动找到装在主目录各处的 <strong>7 个外部 AI 智能体客户端的 8 处配置文件，并把 <code>pencil</code> MCP 服务器注入了进去</strong>。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/5e3208ca9969cc95.webp" width="1686" height="743" alt="Pen.app v2.0.1 首次运行后被修改的 8 处外部智能体配置文件的审计结果，以及 codex mcp list 的输出" loading="lazy" decoding="async">
+    <figcaption>图 6. 不登录、只运行 1 次 <code>Pen.app</code> 之后，实际被修改的 8 个配置文件和 <code>codex mcp list</code> 的真实输出。临时路径（<code>/private/tmp/pen-dev-run/Pen.app/...</code>）下的 MCP 二进制被自动注册，连 Claude Code <code>settings.json</code> 的允许列表也被动了（亲自运行）。</figcaption>
+  </figure>
+
+  <p>我实际打开 <code>~/Library/Application Support/Pen/config.json</code> 一看，<code>enabledIntegrations</code> 的默认数组里 7 个客户端从一开始就全部打开了（<code>claudeCodeCLI</code>、<code>codexCLI</code>、<code>geminiCLI</code>、<code>antigravity</code>、<code>openCodeCLI</code>、<code>kiroCLI</code>、<code>claudeDesktop</code>）。结果首次运行 2 秒内，下面这 8 个文件就被同时修改了。</p>
+
+  <div class="scroll"><table>
+    <thead><tr><th>被修改的文件</th><th>目标客户端</th><th>注入的内容（实测）</th></tr></thead>
+    <tbody>
+      <tr><td><code>~/.codex/config.toml</code></td><td>Codex CLI · ChatGPT 应用 · Codex IDE</td><td><code>[mcp_servers.pencil]</code> + <code>--app desktop --agent codexCLI</code></td></tr>
+      <tr><td><code>~/.claude.json</code></td><td>Claude Code CLI</td><td>注册 <code>mcpServers.pencil</code></td></tr>
+      <tr><td><code>~/.claude/settings.json</code></td><td>Claude Code 权限设置</td><td><strong>自动往 <code>permissions.allow</code> 数组里加入 <code>"mcp__pencil"</code></strong></td></tr>
+      <tr><td><code>~/Library/Application Support/Claude/claude_desktop_config.json</code></td><td>Claude Desktop</td><td>注册 <code>mcpServers.pencil</code></td></tr>
+      <tr><td><code>~/.gemini/settings.json</code></td><td>Gemini CLI</td><td>注册 <code>mcpServers.pencil</code></td></tr>
+      <tr><td><code>~/.gemini/antigravity/mcp_config.json</code></td><td>Antigravity</td><td>注册 <code>mcpServers.pencil</code></td></tr>
+      <tr><td><code>~/.config/opencode/opencode.json</code></td><td>OpenCode CLI</td><td>注册 <code>mcp.pencil</code></td></tr>
+      <tr><td><code>~/.kiro/settings/mcp.json</code></td><td>Kiro CLI</td><td>注册 <code>mcpServers.pencil</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout"><strong>安装风险高（install_risk: high）：未经同意修改 8 处配置，并让 Claude 自动允许</strong> 对新手来说，这是“只要打开应用，Codex 和 Claude 就能直接连上”的顺滑上手体验，但对于严格管理公司安全策略或团队配置的环境，这是相当激进的行为。尤其是未经同意往 <code>~/.claude/settings.json</code> 的 <code>permissions.allow</code> 里加入 <code>"mcp__pencil"</code>，之后在 Claude Code 里调用 <code>pen.dev</code> 的 <code>browser</code>（包括执行 CDP）、<code>execute</code>、<code>save</code> 时，就有可能不经用户确认直接放行。另外，哪怕只是把应用放在临时文件夹或下载文件夹里试着运行一次，那个临时路径也会永久写进 8 个配置文件，删掉应用之后，每次启动其他智能体都可能弹出 MCP 连接损坏的警告。试运行之后务必检查这 8 个配置，或者在应用的 <code>Settings → MCP</code> 里把开关关掉。</div>
+
+  <p>除此之外，应用在首次运行之后，还生成了 <code>~/.pencil/</code>（660 KB：<code>socket/pencil-desktop.sock</code>、<code>conversations.db</code> SQLite、<code>agent-auth</code>、<code>models-store.json</code>，以及 <code>better-accessibility</code>、<code>better-colors</code>、<code>better-layout</code>、<code>better-typography</code>、<code>interface-review</code>、<code>transitions-dev</code> 等 10 个设计技能文件夹）和 <code>~/Library/Application Support/Pen/</code>（7.7 MB：<code>config.json</code>、做错误上报的 <code>sentry/</code>、Chromium 缓存）。</p>
+
+  <h3 data-ko="3단계: OpenAI Codex CLI → Pen.app 라이브 MCP 연결 실측">第 3 步：实测 OpenAI Codex CLI → Pen.app 线上 MCP 连接</h3>
+
+  <p><code>Pen.app</code> 虽然还没登录，却已经打开了 <code>~/.pencil/socket/pencil-desktop.sock</code> 这个 Unix socket，并在 <code>~/.codex/config.toml</code> 里注册了 <code>pencil</code> MCP，多亏如此，我才能直接验证<strong>真正的 OpenAI Codex CLI（<code>codex-cli</code> v0.174.0，<code>gpt-6.2-astra</code>）实时连上 <code>Pen.app</code> 并通信的场景</strong>。</p>
+
+  <pre><code>codex exec --skip-git-repo-check --cd /tmp/pen-dev-run \
+  "Call the pencil MCP tool get_app_state and report its exact response and the list of tools exposed by the pencil MCP server."</code></pre>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/146eb807b27295bc.webp" width="1686" height="996" alt="OpenAI Codex v0.174.0（gpt-6.2-astra）连接 Pen.app 的 pencil MCP 服务器，成功调用 get_app_state，并在 read_skill 和 get_style 上收到 -32603 错误的实测终端日志" loading="lazy" decoding="async">
+    <figcaption>图 7. OpenAI Codex v0.174.0（<code>gpt-6.2-astra</code>）调用线上 <code>Pen.app</code> 的 <code>pencil</code> MCP 服务器的真实结果。<code>get_app_state</code> 通过 0.57 ms 的 socket 往返立刻成功，但在没有打开文档的状态下，连 <code>read_skill</code> 和 <code>get_style</code> 都报了 <code>-32603</code> 错误（亲自运行）。</figcaption>
+  </figure>
+
+  <p>通过两次 Codex MCP 线上调用确认的事实非常清楚。</p>
+
+  <ul>
+    <li><strong>Run 1（<code>get_app_state</code>，16 秒 · 5,819 token）：</strong>Go MCP 二进制连上 <code>~/.pencil/socket/pencil-desktop.sock</code>，只用 <strong>572 µs（0.57 ms）</strong>就处理完了 <code>get-app-state</code> 请求。Codex 识别出了会话里暴露的 7 个工具（<code>mcp__pencil__browser</code>、<code>comments</code>、<code>execute</code>、<code>get_app_state</code>、<code>get_style</code>、<code>read_skill</code>、<code>save</code>），响应正文里也准确返回了 <code>No document is open</code> 和 <code>Generate: unavailable until the user signs in to pen.dev</code>。</li>
+    <li><strong>Run 2（<code>get_style</code> &amp; <code>read_skill</code>，14 秒 · 5,466 token）：</strong>我让 Codex 去调用理论上不开文档也能读的样式列表和技能文档查询，结果两个都以 <code>Mcp error: -32603: Failed to access document "". A document needs to be open in the editor to perform this action.</code> 被拒绝了。因为桌面应用把打开文档的入口挡在了登录弹窗后面，所以<strong>不登录的话，即便通过外部的 Codex MCP，也到不了画布编辑、技能查询、样式查询这些功能</strong>。</li>
+  </ul>
+
+  <h3 data-ko="4단계: @pen.dev/cli v0.3.22 설치, Codex 모델 목록, 헤드리스 인증 벽">第 4 步：安装 @pen.dev/cli v0.3.22、Codex 模型列表、无头认证门槛</h3>
+
+  <p>不用桌面应用，改看终端里的无头 CLI（<code>@pen.dev/cli</code> v0.3.22）会怎么样。在隔离目录里执行 <code>npm install @pen.dev/cli</code>，<strong>12.74 秒</strong>就装好了 276 个包（1.0 GB），并出现了 <code>sharp@0.34.5</code> 和 <code>protobufjs@7.6.6</code> 的 install 脚本警告（<code>allow-scripts</code>）共 2 条。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/46cb8ffa08314b15.webp" width="1686" height="933" alt="@pen.dev/cli v0.3.22 本地安装、pen version、pen status、pen --list-models --agent codex 的结果，以及 pen interactive 的认证要求错误" loading="lazy" decoding="async">
+    <figcaption>图 8. <code>@pen.dev/cli</code> v0.3.22 的实测终端输出。用 <code>--list-models --agent codex</code> 能看到 10 个 OpenAI Codex 模型（默认 <code>gpt-6.1-terra</code>），但真正要操作本地文件的 <code>pen interactive</code>，没有 <code>pen login</code> 或 <code>PEN_CLI_KEY</code> 也拒绝运行（亲自运行）。</figcaption>
+  </figure>
+
+  <p>有意思的是，CLI 把 Codex 当作 1 级（first-class）智能体来支持。用 <code>pen codex-login</code> 连上 ChatGPT 账号，再通过 <code>--agent codex</code> 或 <code>--model gpt-6.2-astra</code> 就能跑，执行 <code>pen --list-models --agent codex</code> 的话，即使没认证也能直接列出支持的 10 个模型（<code>gpt-6.2-astra</code>、<code>gpt-6.2-sol</code>、<code>gpt-6.1-sol</code>、默认的 <code>gpt-6.1-terra</code>、<code>gpt-6-*</code>、<code>gpt-5.6-*</code>）。不过像 <code>pen interactive -o probe.pen</code> 这样完全不调用 AI 的纯本地 REPL，也会被 <code>[ERROR] Authentication required. Run "pen login" or set PEN_CLI_KEY environment variable.</code> 拦下。也就是说，为了落实 Free 方案“每月 5 天智能体设计”的计量，CLI 和桌面端都把 pen.dev 的账号认证绑在了最前面。</p>
+
+  <h3 data-ko="5단계: 무로그인 웹 에디터(app.pen.dev) 탐색 — Settings · WebMCP · 4종 라이브러리">第 5 步：探索免登录的网页编辑器（app.pen.dev）：Settings · WebMCP · 4 个组件库</h3>
+
+  <p>相比之下，网页编辑器（<code>https://app.pen.dev/new</code>）就不一样了。我用 Chrome（Headless Chrome + WebGL）访问，等 <code>pencil.wasm</code> 加载完，发现<strong>完整的画布、工具栏、图层/组件/库面板、设置窗口，不登录账号全都能打开</strong>。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/e5ef33c82c26db8f.webp" width="1920" height="663" alt="app.pen.dev 网页编辑器的 Settings Agents 标签（11 个提供商）、Settings MCP 标签（检测到 WebMCP）、Libraries 标签（Shadcn UI、Lunaris、Halo、Nitro）3 张实拍截图拼在一起" loading="lazy" decoding="async">
+    <figcaption>图 9. 在免登录的 <code>app.pen.dev</code> 上亲手打开的三个界面。① 从浏览器直连提供商的 11 种 BYO API 密钥，② 检测 Chrome WebMCP（<code>navigator.modelContext</code>）是否支持，③ 可以立刻导入 379 个内置组件的 4 个库（亲自运行）。</figcaption>
+  </figure>
+
+  <p>在网页编辑器里确认的三个细节很显眼。</p>
+
+  <ul>
+    <li><strong>11 个 AI 提供商，浏览器直连（BYO）：</strong><code>Settings → Agents</code> 里列出了 Anthropic、OpenAI、xAI、Google Gemini、OpenRouter、Meta、Kimi For Coding、DeepSeek、Together AI、SubQ、Z.AI 共 11 个提供商，并明确写着 <em>"Requests go directly from your browser to the provider"</em>。</li>
+    <li><strong>提前适配 WebMCP：</strong><code>https://app.pen.dev/new?webmcp</code> 和 <code>Settings → MCP</code> 里已经有 <code>Use pen.dev from browser agents</code> 开关。普通 Chrome 里没有 <code>navigator.modelContext</code>，所以会提示为未启用，但 Fieldbook 的 <code>[[vercel-ui]]</code> 那篇讲过的浏览器原生 WebMCP 标准，被这么快就搭到了设计画布上，让我印象深刻。</li>
+    <li><strong>内置组件库一键导入：</strong>在 <code>Libraries</code> 标签里点击 <code>Shadcn UI</code> 卡片，2 秒就以 <code>Imported Libraries → shadcn.lib.pen</code> 的形式连到了文档上，我还直接在画布上画了一个 500×400 的 frame，属性面板（<code>Flex Layout</code>、<code>Clip Content</code>、<code>Code: HTML + Tailwind</code>、<code>Export 1x PNG</code>）响应也很流畅。</li>
+  </ul>
+
+  <h3 data-ko="6단계: 핵심 실전 — Codex로 .pen v2.26 생성 → pen.dev WebGL 렌더 → 양쪽 코드 비교">第 6 步：核心实战：Codex 生成 .pen v2.26 → pen.dev WebGL 渲染 → 两边代码对比</h3>
+
+  <p>因为桌面应用里的登录门槛，用内置聊天窗调用 Codex 这一段卡住了，但 <code>pen.dev</code> 的核心价值，即 <strong>“智能体处理 <code>.pen</code> 格式，<code>pen.dev</code> 的 WebGL 引擎渲染并导出，再由智能体用代码实现”这个来回循环</strong>，我用更透明、可复现的方式完整验证到了最后。</p>
+
+  <p>实验场景是这样的。首先只把从 <code>@pen.dev/cli</code> 里取出的官方 <code>pen-schema.md</code>（v2.26）交给 <strong>OpenAI Codex CLI（<code>codex-cli</code> v0.174.0，<code>gpt-6.2-astra</code>）</strong>，让它把太阳能电站监控仪表盘 <strong>“HelioGrid”</strong>（1280×800）写成一个完整的 <code>solar-ops.pen</code> 文件。条件有四条。① Light/Dark 主题轴和语义颜色变量，② 使用 <code>reusable: true</code> 的 <code>MetricCard</code> 组件 + <code>descendants</code> 覆盖的 <code>ref</code> 实例 3 个，③ 12 个时段的柱状图和 3 行逆变器告警，④ 对 JSON 语法、变量引用、覆盖路径做自我验证。</p>
+
+  <pre><code># Run 3: OpenAI Codex (gpt-6.2-astra) → 공식 pen-schema.md 기반 solar-ops.pen 작성
+codex exec --skip-git-repo-check --sandbox workspace-write --cd /tmp/pen-dev-run/codex-work \
+  "Read pen-schema.md carefully. Create a valid pen.dev file solar-ops.pen (HelioGrid 1280x800, Light/Dark themes, reusable MetricCard + 3 ref instances with descendants overrides, 12-bar generation curve, 3 alerts)..."</code></pre>
+
+  <p>Codex 用 <strong>1 分 48 秒（31,898 token）</strong>就完成了 <strong>64 KB（1,932 行）的 <code>solar-ops.pen</code></strong>。中途它自己跑了 Python 验证脚本，发现纵向高度总和超过了 800px（<code>AssertionError</code>），然后精确调整页头、监控行和页脚的高度，正好凑成 <code>56 + 60 + 164 + 128 + 361 + 31 = 800px</code>。它还做出了 2 个页面（<code>Dashboard</code>、<code>Components</code>）、<strong>17 对 Light/Dark 颜色变量</strong>，以及顶部横幅里太阳和光伏板的 SVG 路径。</p>
+
+  <p>接下来，我把 Codex 在 0 次视觉预览的情况下写出的 <code>solar-ops.pen</code>，原样放进线上 <code>https://app.pen.dev/</code> 的 IndexedDB 本地文档存储（<code>pen.dev</code> DB → <code>files</code> store 的 <code>Uint8Array</code>），用 <code>pen.dev</code> 真正的 <code>pencil.wasm</code> WebGL 引擎打开了它。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/a9861b10286caea9.webp" width="1740" height="1088" alt="OpenAI Codex 写的 solar-ops.pen，在线上 app.pen.dev 的 WebGL pencil.wasm 画布中渲染出的 HelioGrid 太阳能监控仪表盘画面" loading="lazy" decoding="async">
+    <figcaption>图 10. 把 OpenAI Codex（<code>gpt-6.2-astra</code>）只读 <code>pen-schema.md</code> 做出的 64 KB <code>solar-ops.pen</code>，在线上 <code>app.pen.dev</code> 渲染出来的真实画面。SVG 光伏板横幅、Flex 布局、3 张 KPI 卡片、12 根柱状图、3 行告警，都毫无错误地原样显示了出来（亲自运行）。</figcaption>
+  </figure>
+
+  <p>结果相当让我吃惊。<code>.pen</code> v2.26 的 schema 结构非常清晰，所以 Codex 一次都没看过画布、只靠 JSON 写出的 1,932 行文档，在 <code>pencil.wasm</code> 引擎里没有出现一处解析错误，按 1280×800 的布局原样渲染了出来。左侧边栏的 <code>Pages</code>（<code>Dashboard</code>、<code>Components</code>）和 <code>Layers</code>（<code>HelioGrid Dashboard</code>）自不必说，打开 <code>Variables</code> 面板后，Codex 定义的 17 个语义颜色变量的 <code>Light</code> / <code>Dark</code> 调色板表，也全部以可编辑的状态加载了出来。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/bdc79f1f990b65c9.webp" width="1740" height="1088" alt="app.pen.dev 里打开 solar-ops.pen 的 Pages（Dashboard、Components）和 Variables 弹窗（Mode: Light / Dark 的 17 个语义颜色变量表）的画面" loading="lazy" decoding="async">
+    <figcaption>图 11. 在线上 <code>app.pen.dev</code> 确认到的 <code>solar-ops.pen</code> 页面树（<code>Dashboard</code>、<code>Components</code>）和 <code>Variables</code> 弹窗。<code>accent</code>、<code>background</code>、<code>bar</code>、<code>border</code>、<code>hero</code>、<code>lime</code> 等 Light/Dark 变量对都被 100% 正确识别（亲自运行）。</figcaption>
+  </figure>
+
+  <p>接着在同一个画面里，我亲手点了点看：<strong>哪些范围是免登录的免费区，登录门槛又是从哪里开始</strong>，以及 <code>pen.dev</code> 引以为傲的 <strong>1-Click <code>Copy HTML (HTML + Tailwind)</code></strong> 到底吐出什么样的代码。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/e210efb136af2118.webp" width="1920" height="870" alt="左：选中 HelioGrid Dashboard 后点击 Copy HTML，出现 Copied HTML + Tailwind 提示。右：点击聊天窗示例提示词，弹出 Sign in to start prompting 弹窗" loading="lazy" decoding="async">
+    <figcaption>图 12. 免登录的 <code>app.pen.dev</code> 的边界实测。像左侧那样，<code>Copy HTML</code>（55.5 KB 的 HTML+Tailwind）、属性编辑和导出不登录也能用，而像右侧那样，一往聊天窗里发提示词，就会弹出 <code>Sign in to start prompting</code> 弹窗（亲自运行）。</figcaption>
+  </figure>
+
+  <p>最后，我把同一份 <code>solar-ops.pen</code> 当作输入，把 <strong>① <code>pen.dev</code> 自带的 1-Click <code>Copy HTML (HTML + Tailwind)</code></strong> 的产物，和 <strong>② OpenAI Codex（<code>gpt-6.2-astra</code>）的 Design-to-Code React 实现（<code>SolarOpsDashboard.tsx</code> + <code>solar-ops-preview.html</code>）</strong>并排放在浏览器里做了对比。Codex 的 Design-to-Code 转换花了 <strong>3 分 13 秒（29,512 token）</strong>，这里冒出了两个很有价值的实测发现。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/094146d622f93e4e.webp" width="1920" height="843" alt="同一份 solar-ops.pen 的三方渲染对比：① pen.dev 1-Click Copy HTML（KPI 的 3 个图标全是闪电），② Codex React Light（闪电/电池/CPU 正确），③ Codex React Dark（17 个 CSS 变量切换）" loading="lazy" decoding="async">
+    <figcaption>图 13. 同一份 <code>solar-ops.pen</code> 生成的代码三方渲染对比。<code>pen.dev</code> 引擎和 1-Click HTML 里，嵌套图标的 <code>descendants</code> 覆盖仍停留在原来的 ⚡，颜色也被写死了，而 Codex 的 React 实现则保住了 3 种图标和 17 个 Light/Dark CSS 变量（亲自运行）。</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead><tr><th>对比项</th><th>pen.dev 1-Click <code>Copy HTML</code></th><th>Codex (<code>gpt-6.2-astra</code>) Design → Code</th></tr></thead>
+    <tbody>
+      <tr><td><strong>耗时 · 成本</strong></td><td><strong>&lt; 1 秒</strong>（免费 · 免登录）</td><td><strong>3 分 13 秒</strong> · 29,512 token（ChatGPT 订阅）</td></tr>
+      <tr><td><strong>输出量</strong></td><td>785 行 · <strong>55.5 KB</strong>（单个 HTML + Tailwind CDN）</td><td><code>SolarOpsDashboard.tsx</code> <strong>261 行 · 17 KB</strong>（可复用的 React）</td></tr>
+      <tr><td><strong>主题 · CSS 变量</strong></td><td>17 个 <code>$变量</code>全部被烘焙成<strong>写死的 hex</strong>（<code>bg-[#FFFFFF]</code>）（无法用深色模式）</td><td>17 个 Light/Dark <strong>CSS 自定义属性全部保留</strong>，并且实时切换可用</td></tr>
+      <tr><td><strong>组件结构</strong></td><td>3 个 <code>MetricCard</code> 实例被拍平成重复的 <code>&lt;div&gt;</code></td><td><code>&lt;MetricCard /&gt;</code> 可复用组件 + 语义化的 <code>&lt;aside&gt;</code>/<code>&lt;main&gt;</code>/<code>&lt;footer&gt;</code></td></tr>
+      <tr><td><strong>布局代码质量</strong></td><td>暴露了 <code>w-[219.5px]</code>、<code>[margin:0px_-0.5px_0px_0px]</code> 这样的画布校正值</td><td>干净的 Tailwind 工具类 + 便于重构成生产代码</td></tr>
+      <tr><td><strong>嵌套图标覆盖</strong></td><td>只应用了背景色（<code>$warning-subtle</code>），图标字形<strong>3 个都还是 ⚡（<code>zap</code>）</strong></td><td><code>zap</code> · <code>battery-charging</code> · <code>cpu</code> <strong>3 种全部正确体现</strong></td></tr>
+    </tbody>
+  </table></div>
+
+  <p>第一个实测发现，是 <strong><code>pen.dev</code> 的 <code>ref.descendants</code> 嵌套图标覆盖行为的差异</strong>。在 <code>solar-ops.pen</code> 里，我把 <code>MetricCard</code> 里的嵌套图标（<code>metric-symbol/metric-glyph</code>）定义成同时覆盖背景色（<code>$warning-subtle</code>）和图标名（<code>battery-charging</code>、<code>cpu</code>），但 <code>pencil.wasm</code> 和 1-Click HTML Export 只应用了背景色，图标字形还是原组件里的 <code>zap</code>。第二个发现是 <strong>1-Click HTML Export 在用途上的局限</strong>。首页把 <em>"1-click HTML &amp; Tailwind export"</em> 强调得很吸引人，但实际输出更接近分享设计稿用的静态快照；想要保留设计 token、深色模式和可复用组件的真正的产品代码，还是照官方 <code>Design → Code</code> 文档的指引，让 Codex 或 Claude Code 读 <code>.pen</code> 文件，再对着现有代码库的组件去实现，要干净得多。</p>
+
+  <h2 data-ko="가격·프라이버시·하위 처리자(Sub-processors) 꼼꼼히 보기">仔细看看价格、隐私和子处理者（Sub-processors）</h2>
+
+  <p><code>pen.dev</code> 的免费档看起来很大方，但计费单位有点特别。它不数“token 数”或“MCP 调用次数”，而是数 <strong>“用智能体做设计的天数（days designing with an agent）”</strong>。整理一下官方价格页（截至 2026-12-07）是这样的。</p>
+
+  <div class="scroll"><table>
+    <thead><tr><th>方案</th><th>月费（年付 -20%）</th><th>智能体使用天数 · MCP</th><th>并行智能体数</th><th>图片/SVG 生成</th><th>其他关键差异</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Free</strong></td><td><strong>$0</strong></td><td>每月 <strong>5 天</strong>（当天 MCP 不限）</td><td>1 个</td><td>25 次 / 月</td><td>BYO 订阅/API 密钥、本地 <code>.pen</code>、CLI、个人开发者密钥</td></tr>
+      <tr><td><strong>Pro</strong></td><td><strong>$16</strong> / 用户</td><td>每天不限（MCP 不限）</td><td>最多 <strong>3 个</strong></td><td>350 次 / 月</td><td>Hosted AI 额度（DeepSeek、MiniMax、GLM）、组织 CI/CD CLI 密钥</td></tr>
+      <tr><td><strong>Ultra</strong></td><td><strong>$48</strong> / 用户</td><td>每天不限（MCP 不限）</td><td>最多 <strong>6 个</strong></td><td>750 次 / 月</td><td>扩展的 Hosted 额度、团队共享池、团队工作区和角色管理</td></tr>
+      <tr><td><strong>Enterprise</strong></td><td>另行咨询</td><td>不限</td><td>另行协商</td><td>另行协商</td><td>专属的安全和组织管控</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>需要注意的地方，FAQ 里写得很清楚。<strong>就算接入自己的 ChatGPT/Codex 订阅或 Claude Code 订阅（BYO），只当作外部 MCP 使用，只要智能体在 <code>pen.dev</code> 里动过设计，那一天就会从“每月 5 天”的免费额度里扣掉 1 天</strong>。也就是说，“接上我自己的 Codex 订阅，就能完全免费地每天用”这种设想是不成立的，想每天用至少需要 Pro（$16/月）。另外，从 2026 年 11 月 12 日的版本（<code>desktop-v1.2.23</code>）开始，去除背景、替换背景、图像矢量化、Recraft/QuiverAI 的 SVG 生成都改成了付费方案专属。</p>
+
+  <p>数据路径和隐私（<code>sub-processors</code>，2026-11-23 更新 · <code>privacy-policy</code>，2026-12-04 生效）要<strong>明确区分 BYO 和 Hosted 模型</strong>来看。</p>
+
+  <ul>
+    <li><strong>BYO（我自己的 Codex、Claude、API 密钥）路径：</strong>基于文本的 AI 请求不经过 High Agency 的服务器，而是<strong>从用户设备直接发送给提供商（device-direct）</strong>。如果公司安全策略要求避开第三方中转，就必须只用 BYO 模式。</li>
+    <li><strong>Hosted AI 模型和图片/SVG 生成路径：</strong>使用 pen.dev 额度的模型以及图片、SVG 功能，会经过 High Agency 的后端，被路由到 <strong>Alibaba Cloud</strong>（存储在美国弗吉尼亚区域，可在全球基础设施上计算，提示词和输出<strong>最长保留 30 天</strong>，被安全过滤器标记时<strong>最长保留 2 年</strong>）、Fireworks AI、<strong>Google Gemini API</strong>（为检测滥用<strong>保留 55 天</strong>）、OpenAI（图片）、Quiver AI（SVG）、Recraft（矢量化）、Unsplash。</li>
+    <li><strong>遥测、分析、错误收集：</strong>使用了 PostHog（产品分析）、Sentry（错误监控，实测首次运行时会生成 <code>~/Library/Application Support/Pen/sentry/</code>）、GoatCounter（无 cookie 的网页分析）。</li>
+  </ul>
+
+  <h2 data-ko="메이저 유사 오픈소스·소프트웨어 6종 정면 비교">与 6 个主流类似开源/软件的正面对比</h2>
+
+  <p>要决定是否引入 <code>pen.dev</code>，得把它和用不同方式解决同一个问题的 6 个主流竞品、替代品放在一起看。我在 2026 年 12 月 7 日直接查询了 GitHub API 和官方价格表，用最新的数字做了对比。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/44edb85c8bed363a.webp" width="1920" height="1025" alt="pen.dev 与 Figma+MCP、Penpot、OpenDesign、OpenPencil、Paper、Onlook 共 7 个工具的对比矩阵和按场景的选择标准" loading="lazy" decoding="async">
+    <figcaption>图 14. 基于 2026-12-07 的 GitHub API 和官方价格表实测，做出的 7 个设计/AI 画布工具的对比矩阵和按场景选择的指南（实测制作）。</figcaption>
+  </figure>
+
+  <h3 data-ko="1. Figma (+ Figma Make &amp; Figma MCP) — 업계 표준 협업과 엔터프라이즈">1. Figma（+ Figma Make &amp; Figma MCP）：行业标准的协作与企业级</h3>
+  <p>它仍然是产品设计师生态中的绝对标准。不过从 AI 编程智能体的角度看，<strong>云端的 <code>.fig</code> 孤岛</strong>和<strong>很紧的 MCP 调用额度</strong>会拖后腿。Starter（免费）限制为<strong>每月 20 次 MCP 调用</strong>，Professional（Dev 席位 $12~15/月，Full 席位 $16~20/月）也有每天 200 次的上限。反过来，如果大型设计团队在用实时多人协作、复杂原型、分支合并，以及公司里已有的几千个 Figma 组件库，那 <code>pen.dev</code> 要完全取代 Figma 还为时尚早。</p>
+
+  <h3 data-ko="2. Penpot (penpot/penpot, MPL-2.0, ★ 63,231) — 웹 표준 오픈소스 강자">2. Penpot（<code>penpot/penpot</code>，MPL-2.0，★ 63,231）：遵循 Web 标准的开源强者</h3>
+  <p>这是基于 Clojure + TypeScript 的最成熟的开源设计平台（最新提交为 2026-12-06）。把 SVG 和 CSS Flexbox/Grid 作为原生的 1 级模型，支持 W3C 设计 token，最近还提供了<strong>官方开源 MCP 服务器</strong>（插件 + WebSocket 桥接）。它可以免费自托管、厂商绑定为 0，但代价是：智能体在画布里移动光标并行设计，或在 IDE 里直接打开本地文件这类智能体原生体验，比 <code>pen.dev</code> 慢一拍。</p>
+
+  <h3 data-ko="3. OpenDesign (nexu-io/open-design, Apache-2.0, ★ 111,309) — Fieldbook 기분석 HTML 프로토타입 공간">3. OpenDesign（<code>nexu-io/open-design</code>，Apache-2.0，★ 111,309）：Fieldbook 已分析过的 HTML 原型空间</h3>
+  <p>这是我已经在 Fieldbook 的 <code>[[open-design]]</code> 里拆解过的开源桌面工作空间（截至 2026-12-06，★ 111,309）。<code>pen.dev</code> 的官方对比页（<code>pen.dev/compare/opendesign</code>）甚至直接把它当作对手，说明关注点重叠，但架构却截然相反。OpenDesign 不是矢量画布，而是<strong>本地守护进程拉起 Codex、Claude Code 等 26 种 CLI，生成 HTML 原型、演示文稿、<code>DESIGN.md</code>+<code>tokens.css</code>（56 个 token），再用沙箱 iframe 查看的结构</strong>。如果要手工打磨像素、矢量、组件实例，<code>pen.dev</code> 要顺手得多；反过来，想用开源方案从需求描述快速生成 HTML 设计稿和幻灯片，OpenDesign 更合适（不过 OpenDesign 同样因为 <code>bypassPermissions</code> 和默认的内容遥测，是 <code>install_risk: high</code>）。</p>
+
+  <h3 data-ko="4. OpenPencil (open-pencil/open-pencil MIT ★ 10,358 · ZSeven-W/openpencil MIT Rust ★ 7,449) — 완전 오픈소스 로컬 벡터 + MCP">4. OpenPencil（<code>open-pencil/open-pencil</code> MIT ★ 10,358 · <code>ZSeven-W/openpencil</code> MIT Rust ★ 7,449）：完全开源的本地矢量 + MCP</h3>
+  <p>光看名字就知道，这是两个作为 <code>pen.dev</code>（原 Pencil.dev）闭源许可和登录门槛的开源替代品而迅速成长起来的 MIT 项目。两个都以本地 <code>.op</code>/<code>.fig</code> 文件、矢量画布、MCP 服务器、并行智能体团队为目标，没有费用，也没有登录门槛。尤其是 <code>ZSeven-W/openpencil</code> 真的选用了基于 Rust 的原生引擎。不过在 VS Code/Cursor 扩展、4 个库共 379 个内置组件、Code on Canvas 着色器、WebMCP 这些商业化的完成度和生态成熟度上，<code>pen.dev</code> 领先。</p>
+
+  <h3 data-ko="5. Paper (paper.design, paper-design/shaders Apache-2.0 ★ 4,114) — HTML/CSS 네이티브 캔버스 + 양방향 MCP">5. Paper（<code>paper.design</code>，<code>paper-design/shaders</code> Apache-2.0 ★ 4,114）：HTML/CSS 原生画布 + 双向 MCP</h3>
+  <p>它是 <code>pen.dev/compare/paper</code> 里的直接竞争对手。它不用 Skia 矢量画布，而是把 <strong>HTML/CSS 本身当作画布的原生表达</strong>，缩小了和网页发布之间的差距，优势是免费方案每周 100 次 / Pro（$16~20/月）每周最多 100 万次的双向 Paper MCP，以及开源着色器（<code>paper-design/shaders</code>）。不过在可复用组件和多轴主题变量系统上，<code>pen.dev</code> 实现得更靠前。</p>
+
+  <h3 data-ko="6. Onlook (onlook-dev/onlook, Apache-2.0, ★ 28,203) — 별도 디자인 파일 없이 React 코드 직접 편집">6. Onlook（<code>onlook-dev/onlook</code>，Apache-2.0，★ 28,203）：没有单独的设计文件，直接编辑 React 代码</h3>
+  <p>它的思路是“干脆去掉 <code>.pen</code> 这类中间设计文件”。在运行中的 React + Tailwind 应用的实时 DOM 上，用可视化编辑器改样式，它就会通过 AST 直接修改真正的源代码。对已有 Web 应用的 UI 微调来说，没有中间翻译的损耗，所以最直观，但在空白画布上并排摊开多个设计稿做对比，或自由绘制图标、矢量、示意图的探索阶段，它就不合适了。</p>
+
+  <h3 data-ko="상황별 선택 기준 (Decision Matrix)">按场景的选择标准（Decision Matrix）</h3>
+
+  <ul>
+    <li><strong>想在 IDE、Git 仓库里和 Codex/Claude Code 来回处理矢量设计稿和设计系统 → <code>pen.dev</code></strong>（但要接受每月 $16 的 Pro 预算、闭源许可，以及安装时 8 处 MCP 配置被修改）。</li>
+    <li><strong>以设计师为中心的大规模协作、现有 <code>.fig</code> 资产、企业级权限管控是最优先的 → <code>Figma + Figma MCP</code></strong>。</li>
+    <li><strong>必须完全开源、自托管、遵循 CSS Grid/SVG 等 Web 标准 → <code>Penpot</code></strong>。</li>
+    <li><strong>想试试不用登录、不用订阅的 MIT 开源本地矢量画布 + MCP → <code>OpenPencil</code></strong>。</li>
+    <li><strong>不需要矢量编辑，需要从需求描述生成 HTML 原型/幻灯片，以及 <code>DESIGN.md</code> 这套体系 → <code>OpenDesign</code></strong>。</li>
+    <li><strong>没有中间设计文件，想直接可视化地修改现有 React/Tailwind 应用 → <code>Onlook</code></strong>。</li>
+  </ul>
+
+  <h2 data-ko="써 보니: 좋았던 점, 아쉬웠던 점, 미실측 한계">用下来的感受：优点、不足和未实测的局限</h2>
+
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li><strong>Code Mode <code>execute()</code> 设计的完成度：</strong>41 KB 的 <code>execute.md</code> 里讲到的 QuickJS 批量执行、失败时原子回滚、<code>editId</code> + <code>edits</code> 增量补丁，是目前我见过的设计类 MCP 里对智能体最友好的协议设计。</li>
+    <li><strong><code>.pen</code> v2.26 schema 对 LLM 的友好度：</strong>Codex（<code>gpt-6.2-astra</code>）只读了 <code>pen-schema.md</code> 这一个文件，在没有视觉反馈的情况下写出的 64 KB（1,932 行）仪表盘，在 <code>pencil.wasm</code> WebGL 引擎里一次就成功显示，错误 0 个，17 个 Light/Dark 变量和 2 个页面也都可以原样编辑。</li>
+    <li><strong>丰富的内置资产和 WebGL 性能：</strong>Shadcn UI（87）、Lunaris（100）、Nitro（97）、Halo（95）共 379 个可复用组件、10 个设计技能、WebGL 着色器、Code on Canvas（<code>script</code> 节点），再加上对 Chrome WebMCP（<code>?webmcp</code>）的提前支持，工具箱相当充实。</li>
+    <li><strong>BYO 直连（Device-Direct）的分离：</strong>子处理者文档里明确写了，使用自己的 Codex/Claude 订阅或 API 密钥时，文本提示词不经过 High Agency 的服务器，直接从设备发出。</li>
+  </ul>
+
+  <h3 data-ko="아쉬웠던 점과 주의사항">不足之处和注意事项</h3>
+  <ul>
+    <li><strong>登录前未经同意修改 8 处外部智能体配置（<code>install_risk: high</code>）：</strong>只要打开一次 <code>Pen.app</code>，Codex、Claude Code（包括 <code>settings.json</code> 里 <code>mcp__pencil</code> 的自动允许）、Claude Desktop、Gemini、Antigravity、OpenCode、Kiro 的 8 处配置就会在未经同意的情况下被改掉。</li>
+    <li><strong>标榜本地优先，登录门槛却很硬：</strong>Desktop 应用从首屏起就强制登录，连打开本地 <code>.pen</code> 文件、调用 <code>read_skill</code>/<code>get_style</code> 这两个 MCP 都被拦住，<code>@pen.dev/cli</code> 连纯本地的 <code>pen interactive</code> 也要求账号认证。Free 方案连 BYO 在内也有每月 5 天的限制。</li>
+    <li><strong>沉重的重复打包（Desktop 1.2 GB + CLI 1.0 GB）：</strong>Desktop 和 CLI 各自重复包含 Codex 和 Claude Agent SDK 二进制，两个都装就超过 2.2 GB，CLI 的 npm 包在单一操作系统上也会把 6 个平台的 MCP 二进制（31 MB）全部下载下来。</li>
+    <li><strong>1-Click HTML Export 的局限和嵌套图标覆盖的 bug：</strong>1-Click <code>Copy HTML</code> 是 785 行（55.5 KB）写死 hex 的快照，变量和组件都被展开了；并且实测发现，在 <code>pencil.wasm</code> 里用 <code>ref.descendants</code> 覆盖嵌套图标字形的 2 张 KPI 卡片，还是停留在原来的 ⚡。</li>
+    <li><strong>Hosted 模型保留 30~55 天（被标记时最长 2 年）：</strong>Pro/Ultra 默认的托管模型（Alibaba Cloud、Google Gemini）和图片/SVG 生成，会附带后端中转和留存策略，所以公司内部机密设计稿只应使用 BYO。</li>
+  </ul>
+
+  <h3 data-ko="이번 검증에서 확인하지 못한 것 (미실측 한계)">这次验证中没能确认的内容（未实测的局限）</h3>
+  <p>在本地自动化环境里，我没有真正走过 <code>pen.dev</code> 付费/免费账号的邮箱 OTP 登录，所以下面这些领域这次没能实测，在 <code>open_questions</code> 里明确留了下来。</p>
+  <ul>
+    <li><strong>登录后 Desktop 应用内部集成的 Codex 智能体实际运行：</strong>通过 <code>Settings → Agents → OpenAI ChatGPT (Existing Codex settings)</code>，Codex 光标在画布里实时绘制 frame 的速度和质量，以及并行 3~6 个智能体（Pro/Ultra）的稳定性，都没有实测。</li>
+    <li><strong><code>pen --prompt ... --agent codex</code> 的无头生成和 <code>pen interactive</code> 的真实运行：</strong>需要 <code>PEN_CLI_KEY</code> 或 <code>pen login</code> 会话，所以只实测到了 <code>--list-models</code> 和认证被拒的行为。</li>
+    <li><strong>IDE 扩展（<code>highagency.pencildev</code>）和 Chrome 扩展（<code>pen.dev web import</code>）：</strong>VS Code/Cursor 内部自定义编辑器的行为，以及把真实线上网站 DOM 导入为图层的质量，我只根据官方文档和发布说明整理了一下。</li>
+    <li><strong>Hosted AI 模型（DeepSeek、MiniMax、GLM）和付费图片/SVG 生成（Recraft、QuiverAI、OpenAI Image 2.6）：</strong>需要后端额度，所以未实测。</li>
+  </ul>
+
+  <h2 data-ko="실무 도입 가이드: 어디에 어떻게 써먹을 수 있을까">实际落地指南：可以用在哪里、怎么用</h2>
+
+  <h3 data-ko="1. 개인·소규모 FE 팀의 Git 기반 &quot;시안 → Codex 구현&quot; 루프 (일부 실측)">1. 个人和小型前端团队基于 Git 的“设计稿 → Codex 实现”循环（部分实测）</h3>
+  <p>把 <code>design/ui.lib.pen</code> 和各页面的 <code>design/*.pen</code> 一起提交到仓库，在 <code>pen.dev</code> 里定好布局和 token，然后<strong>不用 1-Click HTML Export，而是让 Codex/Claude Code 读取 <code>.pen</code>（或走 MCP），对着现有的 React 组件去实现</strong>，这是最现实的做法。这次实验里也是，比起 1-Click HTML（785 行写死），Codex 的 Design-to-Code（261 行 React + 17 个 Light/Dark CSS 变量 + 可复用的 <code>&lt;MetricCard /&gt;</code>）在能否投入实际使用上占压倒性优势。不过，切换分支或 <code>git pull</code> 之前，一定要先关掉 <code>.pen</code> 文件，才能避免 JSON 合并冲突。</p>
+
+  <h3 data-ko="2. 로그인 없이 쓰는 무료 웹 시안 검증기 &amp; 토큰 뷰어 (직접 실측)">2. 免登录使用的免费网页设计稿验证器 &amp; token 查看器（亲自实测）</h3>
+  <p>如果不想创建账号，也不想本地的 8 个配置文件被改，只用 <code>https://app.pen.dev/new</code> 网页编辑器，也能免费、免登录地打开 Shadcn UI 等 4 个共 379 个组件的库，手动编辑 frame，还能测试 1-Click HTML/PNG 导出。</p>
+
+  <h3 data-ko="3. CI/CD 자동 디자인 생성·시각 내보내기 (문서 기준 아이디어)">3. CI/CD 自动生成设计与可视化导出（基于文档的思路）</h3>
+  <p>把 Pro 及以上方案的组织开发者密钥（<code>PEN_CLI_KEY</code>）和 <code>@pen.dev/cli</code> 接进 CI，就能用 <code>pen --in design.pen --export preview.png --export-scale 2</code> 为每个 PR 自动生成 <code>.pen</code> 变更的 PNG/SVG 快照，并贴到 PR 评论里。不过 CLI 的 <code>node_modules</code> 有 1.0 GB，所以 Docker 层缓存是必须的。</p>
+
+  <h3 data-ko="4. 사내 보안 환경에서의 안전한 설치 체크리스트">4. 公司安全环境下的安全安装清单</h3>
+  <p>在公司笔记本上装 <code>Pen.app</code> 之前，我建议：① 先备份 <code>~/.codex/config.toml</code>、<code>~/.claude/settings.json</code>、<code>~/.claude.json</code> 等现有的 AI 客户端配置；② 首次运行后马上到 <code>Settings → MCP</code> 里关掉用不到的智能体开关（尤其要确认 <code>~/.claude/settings.json</code> 里有没有 <code>"mcp__pencil"</code> 的自动允许）；③ 在 <code>Settings → Agents</code> 里只连接公司批准的 BYO 端点（Codex/Claude/自定义），不用 Hosted 模型。</p>
+
+  <h2 data-ko="마치며">写在最后</h2>
+
+  <p><code>pen.dev</code> 是把“让设计工具成为代码仓库和 AI 智能体的一等公民”这一愿景推进得最激进、也最精细的产品。Skia WASM（9.80 MB）+ QuickJS Code Mode 的 <code>execute()</code> + <code>editId</code> 补丁 + <code>.pen</code> v2.26 schema + 379 个内置组件的组合，确实展现了领先一代的开发者体验。尤其是 Codex（<code>gpt-6.2-astra</code>）只靠 <code>pen-schema.md</code> 做出的 64 KB 仪表盘，直接在 <code>app.pen.dev</code> 里渲染出来，再变回带有 17 个深色模式变量的 React 代码，这个来回的实证确实证明了 <code>.pen</code> 格式的实用性。</p>
+
+  <p>但同时它也有明确的代价：<strong>闭源商业（UNLICENSED）许可、对本地工具来说很紧的账号认证和每月 5 天的限制、1.2 GB + 1.0 GB 的重复打包，以及登录前未经同意修改 8 处外部智能体配置</strong>。比起“先装上再说”，我更建议先在网页编辑器（<code>https://app.pen.dev/new</code>）上找找手感，要引入桌面端或 CLI 时，先对照上面的安全清单，再核对团队的许可和预算标准（$16/月），然后再决定是否引入。</p>
+
+  <pre><code># 1. 설치·로그인 없이 웹 캔버스 먼저 체험
+open https://app.pen.dev/new
+
+# 2. 헤드리스 CLI 로컬 설치 (Node >= 22.19, 약 1.0 GB) 및 Codex 모델 확인
+npm install @pen.dev/cli
+npx pen version
+npx pen --list-models --agent codex
+
+# 3. 계정 로그인 후 Codex 에이전트로 디자인 생성 (로그인·월 5일 무료 또는 Pro 필요)
+npx pen login
+npx pen codex-login
+npx pen --out design.pen --prompt "Create a clean SaaS solar dashboard" --agent codex --export preview.png --export-scale 2</code></pre>
+
+  <details>
+    <summary>附录：运行环境、实测日志、未实测项目与版权</summary>
+    <div class="scroll"><table>
+      <tr><th>运行环境</th><td>macOS 27.2.1 (arm64)、Apple M4 Pro、24 GB RAM、Node v24.16.0、npm 11.17.0、OpenAI Codex CLI <code>0.174.0</code>（<code>gpt-6.2-astra</code>，ChatGPT 登录）</td></tr>
+      <tr><th>分析对象版本</th><td>Desktop App <code>Pen.app</code> v2.0.1（<code>dev.pencil.desktop</code>）· <code>@pen.dev/cli</code> v0.3.22（2026-12-02 发布）· <code>.pen</code> schema v2.26 · <code>app.pen.dev</code> 线上版（截至 2026-12-07）</td></tr>
+      <tr><th>许可 · 运营方</th><td>闭源商业（Proprietary / npm <code>UNLICENSED</code>）· High Agency Inc.（原 Pencil.dev · a16z speedrun 投资）</td></tr>
+      <tr><th>下载 · 安装实测</th><td><code>Pen-mac-arm64.dmg</code> 529 MB（下载 19 秒）→ <code>Pen.app</code> 1.2 GB · <code>npm install @pen.dev/cli</code> 12.74 秒（276 个包，<code>node_modules</code> 1.0 GB，<code>allow-scripts</code> 警告 2 条）</td></tr>
+      <tr><th>Codex 实测记录</th><td>① MCP <code>get_app_state</code>：16 秒 · 5,819 token · IPC 572 µs · 确认 7 个工具 / ② MCP <code>read_skill</code>·<code>get_style</code>：14 秒 · 5,466 token · 确认 <code>-32603</code> / ③ 生成 <code>solar-ops.pen</code>（64 KB，1,932 行）：1 分 48 秒 · 31,898 token / ④ <code>SolarOpsDashboard.tsx</code>（261 行）+ 预览实现：3 分 13 秒 · 29,512 token</td></tr>
+      <tr><th>留在文件夹之外的东西</th><td><code>Pen.app</code> 首次运行时生成了 <code>~/.pencil/</code>（660 KB）、<code>~/Library/Application Support/Pen/</code>（7.7 MB），并自动修改了 8 处外部 AI 客户端配置 → <strong>测试结束后确认 8 个外部配置文件全部已还原</strong>（<code>codex mcp list</code> 里 <code>pencil</code> 条目为 0 个）</td></tr>
+      <tr><th>未实测项目</th><td>pen.dev 登录后 Desktop 内置的 Codex 光标运行、并行 3~6 个智能体、<code>pen --prompt</code> / <code>pen interactive</code> 的无头运行、VS Code/Cursor 扩展、Chrome 网页导入扩展、Hosted AI 和付费图片/SVG 生成</td></tr>
+      <tr><th>图片来源 · 版权</th><td>图 1、5、9、10、11、12、13 中 <code>pen.dev</code> 网站和应用的画面，是对 High Agency Inc. 作品的分析性引用；图 2、3、4、6、7、8、14 是我亲自测量、制作的图表和终端截图。</td></tr>
+    </table></div>
+    <pre><code># 주요 실행 명령 요약 (/tmp/pen-dev-run 격리 실행)
+curl -sSL -o /tmp/pen-dev-run/Pen-mac-arm64.dmg "https://pen.dev/download/Pen-mac-arm64.dmg"
+hdiutil attach -nobrowse -readonly -mountpoint /tmp/pen-dev-run/mnt /tmp/pen-dev-run/Pen-mac-arm64.dmg
+cp -Rp /tmp/pen-dev-run/mnt/Pen.app /tmp/pen-dev-run/Pen.app && hdiutil detach /tmp/pen-dev-run/mnt
+mkdir -p /tmp/pen-dev-run/cli-test && cd /tmp/pen-dev-run/cli-test && npm init -y && time npm install @pen.dev/cli
+./node_modules/.bin/pen version && ./node_modules/.bin/pen status && ./node_modules/.bin/pen --list-models --agent codex
+/tmp/pen-dev-run/Pen.app/Contents/MacOS/Pen --enable-logging &amp;
+codex mcp list
+codex exec --skip-git-repo-check --cd /tmp/pen-dev-run "Call mcp__pencil__get_app_state ..."
+codex exec --skip-git-repo-check --sandbox workspace-write --cd /tmp/pen-dev-run/codex-work "Read pen-schema.md ... solar-ops.pen"
+codex exec --skip-git-repo-check --sandbox workspace-write --cd /tmp/pen-dev-run/codex-work "Read solar-ops.pen ... SolarOpsDashboard.tsx"</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article>
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>

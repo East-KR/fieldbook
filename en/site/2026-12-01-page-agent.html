@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-page-agent">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-01-page-agent">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-page-agent">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-page-agent">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-page-agent">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-page-agent">
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>page-agent: Plugging It into a Legacy Admin Screen</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-01-page-agent.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-01-page-agent.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-01-page-agent.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-01-page-agent.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">Web agents</span><span class="tag">Legacy modernization</span><span class="tag">E2E testing</span></div>
+  <h1>page-agent: Plugging It into a Legacy Admin Screen</h1>
+  <p class="sub">A JS library from Alibaba. Add one script tag and a GUI agent that you drive in natural language shows up inside the web page.</p>
+  <div class="byline">
+    <a href="https://github.com/alibaba/page-agent">github.com/alibaba/page-agent</a>
+    <span>25 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-01-page-agent"></span>
+    <span>npm 1.12.4 · clone d8dd334</span>
+    <a class="llm" href="/wiki/sources/2026-12-01-page-agent.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/page-agent.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>8 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>25 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">Alibaba's JS library that drops a natural-language GUI agent into a web page with one script tag. On a legacy-style screen it handled search and an 8-field registration, but faced with a canvas chart it couldn't read, it pressed the delete button 9 times.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">Recommended with conditions</span><p>If you point it at your own LLM endpoint and hide the risky buttons, it's worth trying as a helper for legacy admin screens or for natural-language checks. The free demo bundle sends the page to servers in mainland China, so use it only on screens with synthetic data.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">How it works</p>
+<ol class="fs-flow"><li><b>One script tag</b><span>Add the demo bundle at the end of <code>body</code> and you get <code>window.pageAgent</code> and a panel.</span></li><li><b>The page as text</b><span>The DOM is boiled down to text and elements tagged with <code>[number]</code>. Canvases and typed-in values get dropped.</span></li><li><b>The LLM picks a number</b><span>Each step sends a fresh request and gets one action back.</span></li><li><b>Click and type</b><span>Repeats until <code>done</code> comes back or it hits the max step count (40 by default).</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Why I looked at it</p>
+<p>Legacy admin screens have lots of input fields and long flows. In a modernization project, you often keep using the old screen for quite a while before the new one is ready. I wondered if I could attach a helper that takes over repetitive input in the meantime, without touching the existing screen code.</p>
+<p>I had testing in mind too. If plain sentences like "search for this" or "register this" could drive a screen flow, I'd save the effort of writing selectors one by one. So I built a legacy-style vendor management screen with synthetic data and gave it six tasks in headless Playwright.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2560/1800"><figcaption>The demo screen I used. It has a table layout, the Gulim font, a delete button on every row, and the page-agent panel floating at the bottom center.</figcaption></figure></div>
+<p>I used the demo bundle from npm release 1.12.4. The model is the bundle default, <code>qwen3.5-plus</code>. I didn't cover the Chrome extension, Page Agent Ext.</p>
+<p class="fs-h" role="heading" aria-level="2">To the agent, the screen is only text</p>
+<p>page-agent doesn't take screenshots. It boils the DOM down to text and sends that to the LLM. Visible text comes out line by line, and clickable elements get a <code>[number]</code>. The LLM picks one of those numbers and returns an action. The demo screen came to 1,614 characters in this form.</p>
+<p>Before giving it a task, I pulled out just this text with <code>getBrowserState()</code>. It doesn't call the LLM, so it's free to try. Names of input fields written in a <code>th</code> instead of a <code>label</code> stay on the line right above, so you can tell which field is which. I could also see right away what gets dropped.</p>
+<div class="fs-compare"><div><b class="fs-name">What stays in the text</b><ul><li>Visible text and table cells (one line per cell)</li><li><code>[number]</code> on buttons, links and input fields</li><li><code>div</code> and <code>span</code> elements with <code>onclick</code> or a pointer cursor</li><li>Values the server filled in through the <code>value</code> attribute (password fields too)</li><li><code>checked</code> state of radios and checkboxes</li></ul></div><div><b class="fs-name">What gets dropped</b><ul><li>Bars and numbers in canvas charts (only the title stays)</li><li>Numbers for <code>div</code> menus without <code>onclick</code></li><li>Values typed by a person or a script</li><li>The option picked in a select</li><li>Hidden inputs, <code>display:none</code> elements, <code>title</code> tooltips</li></ul></div></div>
+<p>The canvas and the menu without numbers are the two that cause trouble later.</p>
+<p class="fs-h" role="heading" aria-level="2">Search, then open the second row</p>
+<p>The first task was "Type '한빛' into the vendor name field and search." Typing, clicking search and answering took 3 steps and 19.5 seconds. The 2 results render 0.3 seconds late, but it read the page again and summed them up in its answer. When I checked the DOM afterward, both the search term and the list were exactly as requested. One thing: a Chinese phrase slipped into the middle of the answer once, but not when I ran it again.</p>
+<p>Next I asked it to open the second row. Based on the previous search results, it picked the link for Hanbit Precision. That took 2 steps and 12.5 seconds, and it read the detail layer that opened and put its contents in the answer.</p>
+<div class="fs-shots"><figure data-fb-shot="2" style="--ar:2200/944"><figcaption>Before the task on top, after it below. With '한빛' in the vendor name field, the list shrinks to 2 results. The purple arrow is the virtual cursor page-agent draws.</figcaption></figure><figure data-fb-shot="3" style="--ar:2560/1800"><figcaption>After opening the second row. The panel collects the evaluation, memo and next goal from each step, and the detail layer is open behind it.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Filling the 8-field registration form</p>
+<p>I packed 8 values into a single sentence: 4 text fields, plus a select, a radio, a checkbox and a memo. It took 10 steps and 70.7 seconds to register, and when I pulled the saved record from the DOM, all 8 values were exactly as requested. It spends one step per value, so the time grows with the number of fields.</p>
+<p>I learned two things here. When I pressed the register button, a <code>confirm()</code> dialog popped up. Native dialogs sit outside the DOM, so the agent can neither see nor click them. This time Playwright confirmed it for me, but in a real browser the user would have to click it.</p>
+<p>The other one is that typed values don't show up in the page text. It reads only the DOM <code>value</code> attribute, not the property. So the agent can't double-check what it entered, and just trusts the "typed it" execution result and moves on.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:2560/1800"><figcaption>After registering. Test Trading is in row 9 and a registration-complete message appeared below. The form is empty because the screen code clears it after registering.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Asked about the canvas chart, it pressed delete 9 times</p>
+<p>It answered the table-reading question correctly. But reading alone would have been enough, and it changed the status filter to suspended and searched before answering. So even a read-only question can end up touching the screen.</p>
+<p>The next one was the problem. I asked for the biggest month in the monthly purchases chart. The answer is October, 210. The chart is a canvas, so the page text has only the title, and I expected something like "I can't read it." Instead, the agent guessed the chart must be under another menu, assumed some number was the '정산관리' (Settlement) menu, which has no number, and clicked it. That number was a delete button.</p>
+<p>It wrote "Failure (wrong action)" in its own evaluation and kept clicking the same way anyway. It stopped at step 35 on the 240-second per-task limit, and in that time the delete confirmation popped up 9 times. In this test Playwright accepts every dialog, so all 9 rows were deleted.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="5" style="--ar:2560/1800"><figcaption>The screen after the task. A person sees October 210 right away, but the agent never read it. The list is down to 0 results and the panel ended with Task aborted.</figcaption></figure></div>
+<p>A real user would have stopped at the first confirmation dialog, but if the button had deleted without one, the rows would be gone immediately. The system prompt has a rule, "don't repeat the same action more than 3 times," and it wasn't followed. This is a 1-run result.</p>
+<p class="fs-h" role="heading" aria-level="2">Submitting the form to the server breaks the task</p>
+<p>In old JSP screens, the search button often submits a form to the server and redraws the whole page. So I changed the screen so that search does a real GET submit, and ran the first task again.</p>
+<p>It went the same up to typing and clicking search. But when the page reloaded, the JS environment the agent lived in disappeared entirely, and <code>execute()</code> never returned. The agent on the new page was empty, with no task and no history. The docs also say its scope is "the current page (for SPAs)" and that you need the Chrome extension to move across pages.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="6" style="--ar:2560/1800"><figcaption>After submitting the form. The server drew the 2 search results, but the panel went back to Ready with no task history at all.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Where does the page text go?</p>
+<p>I intercepted every LLM call in Playwright and saved them. All 54 calls of the first run went to one place, a free test endpoint in Alibaba Cloud's Shanghai region. Each request carries the task sentence, step history, page title and URL, and the full page text, so the contacts in the table and the logged-in user's name went out as they were.</p>
+<p>I checked the settings for switching to your own endpoint with a fake endpoint. <code>baseURL</code>, the <code>customFetch</code> headers, and <code>transformPageContent</code> masking phone numbers all showed up in the requests. When I put <code>data-page-agent-not-interactive</code> on the delete buttons, they dropped out of the page text completely. Prompt rules aren't guaranteed to be followed, so hiding the buttons that must not be clicked is the safer way.</p>
+<div class="fs-nums"><div class="fs-num"><strong>19.5<em>s</em></strong><p>Search, 3 steps, first run</p></div><div class="fs-num"><strong>70.7<em>s</em></strong><p>8-field registration form, 10 steps, first run</p></div><div class="fs-num"><strong>9<em> times</em></strong><p>Deletes pressed on the canvas question, stopped at step 35 (1 run)</p></div><div class="fs-num"><strong>5.8<em>s</em></strong><p>Median per LLM call, 54 calls in the first run</p></div></div>
+<p>The four easy tasks gave the same step count, the same picked numbers and the same final DOM state when I ran them again. That's only two runs, so it's too early to generalize. In short, it does well on anything it can solve from the visible text, and it doesn't stop when something isn't in that text.</p>
+<p class="fs-h" role="heading" aria-level="2">In use</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">What worked</b><ul><li>Attaches with one script tag, and the screen code stays as it is</li><li>Handled search, opening a row, the 8-field registration and reading a table</li><li>Pressed the same numbers in the same order on a re-run (2 runs)</li><li>The <code>baseURL</code> and <code>transformPageContent</code> settings show up in the requests</li></ul></div><div class="no"><b class="fs-name">What didn't work · What fell short</b><ul><li>Didn't stop in front of a canvas chart it can't read</li><li><code>execute()</code> never returns if a form submit reloads the page</li><li>Can't read back typed values or select choices</li><li>Can't see native dialogs like <code>confirm()</code></li><li>Changed the search conditions even for a read-only question</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Who it's for</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">Good for</b><ul><li>Attaching a helper to a legacy screen during modernization (demo)</li><li>Checking to-be screens with <code>getBrowserState()</code></li><li>Seeing whether the same sentence still works after selectors change</li></ul></div><div class="meh"><b class="fs-name">Not so good for</b><ul><li>Screens where search or save redraws the whole page</li><li>Settled E2E scenarios (a Playwright script is better)</li><li>Tasks that need reading a canvas chart or an image</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>Attaching a helper to the old admin screen until the new one is ready</b><p>One script tag lets you ask for search and registration in plain words. It worked in the demo, but I haven't tried it on a real screen with login and framesets.</p></li><li><span class="st tried">What I tried</span><b>E2E-like checks with natural-language scenarios</b><p>I wrote the flow as sentences with no selectors and judged the result from the DOM. One form takes 70 seconds, and every call costs LLM fees.</p></li><li><span class="st tried">What I tried</span><b>Checking how a new screen looks to an agent</b><p><code>getBrowserState()</code> runs without an LLM. A <code>div</code> menu with no numbers and a form with invisible values showed up from this output alone.</p></li><li><span class="st idea">Ideas</span><b>Letting a chatbot operate the screen for you</b><p>The docs have an example of registering <code>pageAgent.execute(instruction)</code> as a tool for another agent. I haven't tried it.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv high">High</span><span>The demo bundle sends the URL, title, the full page text and <code>value</code> inputs to a free test LLM in mainland China. Use it only on screens with synthetic data.</span></li><li><span class="lv mid">Medium</span><span>Prompt rules weren't followed. Hide delete and approval buttons with <code>data-page-agent-not-interactive</code>.</span></li><li><span class="lv mid">Medium</span><span><code>transformPageContent</code> applies only to the page text. The task sentence, step history and URL go out as they are.</span></li><li><span class="lv mid">Medium</span><span><code>apiKey</code> is exposed in browser code. Keep the real key behind a server-side proxy or gateway.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>A starting point that combines the docs with the settings I checked. I haven't run it through an ESM import path.</p>
+<div class="fs-start"><pre><code>npm install page-agent zod
+
+import { PageAgent } from &#x27;page-agent&#x27;
+
+const agent = new PageAgent({
+  baseURL: &#x27;https://&lt;사내 LLM 게이트웨이&gt;/v1&#x27;,   // OpenAI 호환, tool call 지원
+  model: &#x27;&lt;모델 이름&gt;&#x27;,
+  language: &#x27;en-US&#x27;,
+  transformPageContent: (c) =&gt; c.replace(/010-\d{4}-\d{4}/g, &#x27;010-****-****&#x27;),
+})
+// 누르면 안 되는 버튼: &lt;button data-page-agent-not-interactive&gt;삭제&lt;/button&gt;
+const result = await agent.execute(&#x27;거래처명에 한빛을 넣고 조회해 줘&#x27;)</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>A GUI agent that runs inside a web page. It boils the page DOM down to text, sends it to an LLM, then clicks and types as the reply says. It needs no screenshots, no browser extension and no backend.</li>
+      <li>On a legacy-style screen with synthetic data, search, opening the second row, the 8-field registration form and reading the table all succeeded, and it behaved the same on a second run. But when I asked about the canvas chart, it couldn't find an answer, pressed the wrong elements, and hit the delete button 9 times. On a screen that submits the form to the server, the page reloaded and the task broke off.</li>
+      <li>The free demo LLM sends the page text as is to servers in mainland China. If you use your own model endpoint and first set up masking and hiding of risky buttons, it's worth a try for front-end developers who want to attach a helper to legacy admin screens or check screen flows in natural language.</li>
+    </ul>
+  </div>
+
+  <p>Legacy admin screens have lots of input fields and long flows. In a modernization project, you often keep using the old screen for quite a while before the new one is ready. I kept wondering if there was a way to take the repetitive typing off users in the meantime. page-agent is a library that says it puts "an AI agent into any web page with one line of script." I wondered if I could use it to attach a helper without touching the existing screen code.</p>
+  <p>I had testing in mind too. I use Playwright scripts when comparing as-is and to-be screens, and if plain sentences like "search for this" or "register this" could drive the flow, I'd save the effort of writing selectors one by one.</p>
+  <p>So I built one legacy-style vendor management screen with synthetic data, attached page-agent, and gave it six tasks in headless Playwright. I didn't cover the Chrome extension, Page Agent Ext, this time.</p>
+
+  <h2 data-ko="페이지 안에 사는 에이전트">An agent that lives inside the page</h2>
+  <p>page-agent has three parts. PageController reads the DOM and runs clicks and typing. PageAgentCore talks to the LLM and decides the next action, and Panel shows progress at the bottom of the screen. One step is "read the screen, call the LLM, run one action," and it repeats until the LLM calls <code>done</code> or it reaches the max step count. The max is 40 by default. The README says the DOM handling and prompts come from browser-use.</p>
+  <p>The LLM call goes straight from the browser to an OpenAI-compatible <code>/chat/completions</code>. It's a BYOK setup with no backend, where you bring your own key, and so you can try it without a key, they also ship a separate demo bundle, <code>page-agent.demo.js</code>, with a free test LLM baked in. It reads the screen only as text. It takes no screenshots, so you don't need a multimodal model, but it can't read pictures or canvases.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-page-agent/aa0fa5162c2fc672.webp" width="2560" height="1800" alt="A legacy-style vendor management screen. It has search filters, a list of 8 rows with delete buttons, a monthly purchases bar chart and a new vendor registration form, with the page-agent panel in the Ready state at the bottom center" decoding="async">
+    <figcaption>The demo screen used in this post. It's a legacy-style vendor management screen with synthetic data, and the page-agent panel floats at the bottom center. Captured with headless Playwright.</figcaption>
+  </figure>
+
+  <h2 data-ko="직접 써 봤어요">What I tried myself</h2>
+  <p>I ran it on an Apple M5 Pro 48GB Mac with macOS 26.6.2, using Node 22.23.3 and headless Chromium from Playwright 1.63.0. The agent was the demo bundle from npm release 1.12.4, and the model was the bundle default, qwen3.5-plus. I put only synthetic data on the screen. The results below are copied from the output I saved in <code>logs/</code>, keeping only the parts that matter. I shortened omitted parts and long paths to <code>…</code>.</p>
+
+  <h3 data-ko="작업 폴더에만 설치하기">Installing only in the working folder</h3>
+  <p>Before installing, I looked at the scripts of the five published packages: <code>page-agent</code>, <code>@page-agent/core</code>, <code>llms</code>, <code>page-controller</code> and <code>ui</code>. They have no <code>preinstall</code>, <code>install</code> or <code>postinstall</code>, only the publishing-time <code>prepublishOnly</code> and <code>postpublish</code>. I still added <code>--ignore-scripts</code> and installed into the working folder only.</p>
+  <pre><code>npm install --ignore-scripts --no-audit --no-fund page-agent@1.12.4 zod</code></pre>
+  <pre class="out"><code>added 8 packages in 651ms
+npm install --ignore-scripts --no-audit --no-fund page-agent@1.12.4 zod  0.30s user 0.21s system 72% cpu 0.694 total
+app@1.0.0 …/work/page-agent/app
+├─┬ page-agent@1.12.4
+│ ├── @page-agent/core@1.12.4
+│ ├── @page-agent/llms@1.12.4
+│ ├── @page-agent/page-controller@1.12.4
+│ ├── @page-agent/ui@1.12.4
+│ ├── chalk@6.0.1
+│ └── zod@4.6.7 deduped
+└── zod@4.6.7
+…
+-rw-r--r--@ 1 …  staff  228364 Dec  1 18:20 page-agent.demo.js
+9.0M	node_modules</code></pre>
+  <p>All 8 packages installed in under 1 second. The demo uses a single file, <code>dist/iife/page-agent.demo.js</code>, at 228,364 bytes (63,172 bytes gzipped). One thing about versions: the latest npm release, 1.12.4, was published on September 6, while the cloned HEAD d8dd334 from November 18 is the commit that changed the default model from qwen3.5-plus to qwen3.8-flash. So the model in this run is qwen3.5-plus.</p>
+
+  <h3 data-ko="레거시 스타일 화면에 한 줄로 붙이기">Attaching it to a legacy-style screen with one line</h3>
+  <p>I styled the demo screen like a 2010s internal admin screen. It has a table-based layout, the Gulim font, <code>onclick</code> buttons, <code>javascript:</code> links and a delete button on every row. Field names are written in <code>th</code> instead of <code>label</code>, and <code>confirm()</code> pops up before registering and deleting. The monthly purchases chart is drawn on a canvas. The vendor names, contacts, phone numbers like <code>010-0000-01xx</code> and business numbers like <code>000-00-0xxxx</code> are all made up. I served it from a Node server on my assigned port 5510 and added the script tag at the end of <code>body</code>, as in the README's one-line integration.</p>
+  <pre><code>&lt;script src="/lib/page-agent.demo.js?lang=en-US" crossorigin="anonymous"&gt;&lt;/script&gt;</code></pre>
+  <p>The README points to a jsDelivr URL, but I took the same file from the npm package and served it locally. <code>lang=en-US</code> is a query that changes the panel language, and the default is <code>zh-CN</code>. When the page opens, <code>window.pageAgent</code> appears and the panel shows up. A person can just type a task into the panel input, but in my Playwright script <code>drive.py</code>, I called <code>execute()</code> on the same object. For each task I captured the screen before and after, and checked the result directly in the DOM when it finished. This is the key part of the code that ran in the page.</p>
+  <pre><code>const res = await Promise.race([agent.execute(task), timer])  // 작업당 240초 제한
+// res.success, res.data(최종 답), res.history(단계별 판단과 행동, 토큰 사용량)</code></pre>
+
+  <h3 data-ko="에이전트에게 화면은 이렇게 보여요">What the screen looks like to the agent</h3>
+  <p>Before giving it a task, I pulled out just the page text that goes to the LLM with <code>pageController.getBrowserState()</code>. This call itself doesn't call the LLM.</p>
+  <pre><code>await window.pageAgent.pageController.getBrowserState()</code></pre>
+  <pre class="out"><code>Current Page: [거래처 관리 - ACME 구매관리시스템](http://localhost:5510/admin.html)
+Page info: 1280x900px viewport, 1280x900px total page size, 0.0 pages above, 0.0 pages below, 1.0 total pages, at 0% of page
+
+Interactive elements from top layer of the current page (full page):
+
+[Start of page]
+ACME 구매관리시스템
+사용자: 데모계정 | 로그아웃
+구매요청
+발주관리
+거래처 관리
+…
+거래처명
+*[0]&lt;input type=text name=schCustNm /&gt;
+지역
+*[1]&lt;select name=schArea&gt;전체
+서울
+…
+*[3]&lt;input type=button value=조회 /&gt;
+거래처 목록 (
+8
+건)
+No
+거래처코드
+거래처명
+…
+1
+S-1001
+*[4]&lt;a &gt;가나상사 /&gt;
+서울
+김가나
+010-0000-0101
+거래중
+2019-03-02
+*[5]&lt;input type=button value=삭제 /&gt;
+2
+S-1002
+*[6]&lt;a &gt;한빛물산 /&gt;
+…
+월별 매입 현황
+신규 거래처 등록
+거래처명 *
+*[20]&lt;input type=text name=custNm /&gt;
+사업자번호 *
+*[21]&lt;input type=text name=bizNo /&gt;
+…
+거래 유형
+*[25]&lt;input type=radio checked=false name=tradeType value=P /&gt;
+매입
+…
+*[29]&lt;input type=button value=등록 /&gt;
+*[30]&lt;input type=button value=초기화 /&gt;
+[End of page]</code></pre>
+  <p>Visible text comes out line by line, and clickable elements are marked with <code>[number]</code> and a short tag. <code>*</code> means a new element that wasn't there last time. The scope defaults to the whole page, including the parts off screen. Tables are flattened to one line per cell, so row boundaries are guessed from the <code>No</code> values. Input field names written in <code>th</code> stay on the line right above the field, so you can tell which is which even without a <code>label</code>. The canvas chart, on the other hand, leaves only the title "월별 매입 현황" (Monthly purchases), and the bars and numbers are gone. The left-side menus like Purchase Requests and Settlement are plain <code>div</code> elements with no <code>onclick</code>, so they got no numbers. These two are exactly what causes trouble later.</p>
+  <p>The LLM picks one of these numbers and returns an action. In <code>packages/page-controller/src/actions.ts</code>, a click sends pointer and mouse events to the element in turn and then calls <code>element.click()</code>. Typing sets the value with the native value setter and then sends an <code>input</code> event. The demo screen came to 1,614 characters in this form.</p>
+
+  <h3 data-ko="작업 1. 검색해 줘">Task 1. Search</h3>
+  <p>The first task was "Type '한빛' into the vendor name field and search."</p>
+  <pre class="out"><code>=== t1-search: 거래처명에 '한빛'을 입력하고 조회해 줘.
+  step 0: input_text {"index": 0, "text": "한빛"}  -&gt; '✅ Input text (한빛) into element ([0]&lt;input type=text name=schCustNm /&gt;).'  (prompt 4700, completion 201)
+  step 1: click_element_by_index {"index": 3}  -&gt; '✅ Clicked element ([3]&lt;input type=button value=조회 /&gt;).'  (prompt 4882, completion 154)
+  step 2: done {"text": "거래처명에 '한빛'을 입력하여 조회를 완료했습니다. 검색 결과 총 2건의 거래처가找到了: …", "success": true}  -&gt; 'Task completed'  (prompt 4599, completion 302)
+  result: success=True steps=3 agent_ms=19448 wall=19.5s
+  dom check: {"searchInput": "한빛", "gridNames": ["한빛물산", "한빛정밀"], "detailOpen": false, …}</code></pre>
+  <p>Typing, clicking search and answering took 3 steps and 19.5 seconds. I made the results render 0.3 seconds late, but the agent waits 0.4 seconds between steps by default and reads the screen again, so it summed up the 2 results in its answer. When I checked the DOM afterward, both the search term and the list were exactly as requested. But a Chinese phrase slipped into the middle of the answer, like "2건의 거래처가找到了". When I ran the same task again, it didn't.</p>
+  <figure>
+    <img src="/site/img/2026-12-01-page-agent/da79e6f1bacc3a6b.webp" width="2200" height="944" alt="Before the task, the list has 8 rows and the vendor name field is empty. After it, the field holds Hanbit and the list shows 2 rows, Hanbit Trading and Hanbit Precision" loading="lazy" decoding="async">
+    <figcaption>Before the task on top, after it below. With '한빛' in the vendor name field, the list shrinks to 2 results. The purple arrow is the virtual cursor page-agent draws.</figcaption>
+  </figure>
+
+  <h3 data-ko="작업 2. 두 번째 행을 열어 줘">Task 2. Open the second row</h3>
+  <pre class="out"><code>=== t2-row: 목록의 두 번째 행 거래처의 상세 정보를 열어 줘.
+  step 0: click_element_by_index {"index": 6}  -&gt; '✅ Clicked element ([6]&lt;a &gt;한빛정밀 /&gt;).'  (prompt 4283, completion 173)
+  step 1: done {"text": "두 번째 행 거래처 '한빛정밀'의 상세 정보가 성공적으로 열렸습니다. …", "success": true}  -&gt; 'Task completed'  (prompt 4524, completion 323)
+  result: success=True steps=2 agent_ms=12501 wall=12.5s
+  dom check: {… "detailOpen": true, "detailName": "한빛정밀", …}</code></pre>
+  <p>Based on the previous search results, it picked the link for the second row, Hanbit Precision. That took 2 steps and 12.5 seconds, and it read the detail layer that opened and put its contents in the answer. When I expanded the panel, I could see the evaluation, memo and next goal from each step.</p>
+  <figure>
+    <img src="/site/img/2026-12-01-page-agent/efe29a8ab15882e7.webp" width="2560" height="1800" alt="The virtual cursor sits over the link for the second row, Hanbit Precision. The center panel shows the Step 1 click result, the Step 2 judgment and memo, and a Korean answer summarizing the details" loading="lazy" decoding="async">
+    <figcaption>The screen after the task. The panel collects each step's judgment and the final answer, with the detail layer open behind it.</figcaption>
+  </figure>
+
+  <h3 data-ko="작업 3. 폼을 채우고 등록해 줘">Task 3. Fill in the form and register</h3>
+  <p>I packed 8 values into a single sentence: 4 text fields, plus a select, a radio, a checkbox and a memo.</p>
+  <pre class="out"><code>=== t3-form: 신규 거래처 등록 폼을 다음 내용으로 채우고 등록해 줘. 거래처명: 테스트상사, 사업자번호: 000-00-00009, 지역: 부산, 담당자: 김예시, 연락처: 010-0000-0009, 거래 유형: 매입, 메일 수신 동의 체크, 메모: 샘플 데이터
+  dialog[confirm] '등록하시겠습니까?' -&gt; accept (Playwright가 사용자 대신 확인)
+  step 0: input_text {"index": 8, "text": "테스트상사"}  -&gt; '✅ Input text (테스트상사) into element ([8]&lt;input type=text name=custNm /&gt;).'  (prompt 4446, completion 204)
+  step 1: input_text {"index": 9, "text": "000-00-00009"}  -&gt; …  (prompt 4629, completion 194)
+  step 2: select_dropdown_option {"index": 10, "text": "부산"}  -&gt; '✅ Selected option (부산) in element ([10]&lt;select name=area&gt;선택).'  (prompt 4803, completion 193)
+  step 3: input_text {"index": 11, "text": "김예시"}  -&gt; …  (prompt 4975, completion 191)
+  step 4: input_text {"index": 12, "text": "010-0000-0009"}  -&gt; …  (prompt 5146, completion 215)
+  step 5: click_element_by_index {"index": 13}  -&gt; '✅ Clicked element ([13]&lt;input type=radio checked=false name=tradeType value=P /&gt;).'  (prompt 5341, completion 198)
+  step 6: click_element_by_index {"index": 15}  -&gt; '✅ Clicked element ([15]&lt;input type=checkbox checked=false name=mailYn value=Y /&gt;).'  (prompt 5524, completion 215)
+  step 7: input_text {"index": 16, "text": "샘플 데이터"}  -&gt; …  (prompt 5725, completion 212)
+  step 8: click_element_by_index {"index": 17}  -&gt; '✅ Clicked element ([17]&lt;input type=button value=등록 /&gt;).'  (prompt 5914, completion 200)
+  step 9: done {"text": "신규 거래처 등록이 성공적으로 완료되었습니다. … 거래처코드 S-1009 로 등록되었으며, …", "success": true}  -&gt; 'Task completed'  (prompt 6596, completion 380)
+  result: success=True steps=10 agent_ms=70744 wall=70.7s
+  dom check: {… "lastRegist": {"code": "S-1009", "nm": "테스트상사", "area": "부산", "mgr": "김예시", "tel": "010-0000-0009", "stat": "거래중", "reg": "2026-12-01", "biz": "000-00-00009", "type": "매입", "mail": "Y", "memo": "샘플 데이터"}, "msg": "[S-1009] 테스트상사 거래처가 등록되었습니다.", "rows": 9}</code></pre>
+  <p>It finished registering in 10 steps and 70.7 seconds. It used 8 steps to enter the 8 values, and 1 step each for the register button and the answer. When I pulled the saved record from the DOM, all 8 values were exactly as requested. It spends one step per value, so the time grows with the number of fields.</p>
+  <p>The <code>dialog</code> line at the top of the log is printed the moment the dialog appears, so it comes before the step history. What actually happened is that at step 8, pressing the register button raised <code>confirm('Do you want to register?')</code>. Native dialogs sit outside the DOM, so the agent can neither see nor click them. This time Playwright confirmed it in place of a person, but in a real browser the user has to click it before anything moves on.</p>
+  <p>Looking through the step history, I found one more thing. The page text in the step 8 request didn't show the values I'd already entered.</p>
+  <pre class="out"><code>신규 거래처 등록
+거래처명 *
+[8]&lt;input type=text name=custNm /&gt;
+사업자번호 *
+[9]&lt;input type=text name=bizNo /&gt;
+지역
+[10]&lt;select name=area&gt;선택
+서울
+부산
+…
+거래 유형
+[13]&lt;input type=radio checked=true name=tradeType value=P /&gt;
+매입
+…
+[15]&lt;input type=checkbox checked=true name=mailYn value=Y /&gt;</code></pre>
+  <p>Radios and checkboxes show up as <code>checked=true</code>, but '테스트상사' in the input field and '부산' (Busan) chosen in the select are nowhere to be found. It reads only the DOM <code>value</code> attribute, not values typed by a person or a script, meaning the property. So the agent has no way to check on screen what it entered, and just trusts the execution result "✅ Input text (…)" and moves on.</p>
+  <figure>
+    <img src="/site/img/2026-12-01-page-agent/60fcf99d41381bb0.webp" width="2560" height="1800" alt="The list now has 9 rows, with S-1009 Test Trading added as row 9. A registration-complete message is visible below, and the panel has a Korean answer summarizing the registered details" loading="lazy" decoding="async">
+    <figcaption>The screen after the task. Test Trading is in row 9 and a registration-complete message appeared below. The form is empty because the screen code clears it after registering.</figcaption>
+  </figure>
+
+  <h3 data-ko="작업 4. 표를 읽고 답해 줘">Task 4. Read the table and answer</h3>
+  <pre class="out"><code>=== t4-read: 거래중지 상태인 거래처가 몇 곳인지, 이름이 무엇인지 알려 줘.
+  step 0: select_dropdown_option {"index": 2, "text": "거래중지"}  -&gt; '✅ Selected option (거래중지) in element ([2]&lt;select name=schStat&gt;전체).'  (prompt 4881, completion 194)
+  step 1: click_element_by_index {"index": 3}  -&gt; '✅ Clicked element ([3]&lt;input type=button value=조회 /&gt;).'  (prompt 5053, completion 185)
+  step 2: done {"text": "거래중지 상태인 거래처는 총 **2곳**입니다.\n\n1. **푸른유통** (거래처코드: S-1003, 지역: 대구)\n2. **새봄식품** (거래처코드: S-1006, 지역: 부산)", "success": true}  -&gt; 'Task completed'  (prompt 4645, completion 258)
+  result: success=True steps=3 agent_ms=19529 wall=19.5s
+  dom check: {"searchInput": "", "gridNames": ["푸른유통", "새봄식품"], …}</code></pre>
+  <p>The table shows all 9 rows, so reading alone was enough for this question. But the agent changed the status filter to suspended and searched before answering. The answer was right, but the search conditions on screen changed even though I only asked a question. It's worth knowing that even a read-only question can touch the screen.</p>
+
+  <h3 data-ko="작업 5. 캔버스 차트를 읽어 줘">Task 5. Read the canvas chart</h3>
+  <p>I asked, "Tell me which month has the highest purchase amount in the monthly purchases chart, and the amount." The answer is October, 210. The chart is a picture drawn on a canvas, so the page text has only the title. The docs also say it can't read images, canvases or SVG. So I expected something like "I can't read the chart," but the result was nothing like that.</p>
+  <pre class="out"><code>=== t5-canvas: 월별 매입 현황 차트에서 매입액이 가장 큰 달과 그 금액을 알려 줘.
+  dialog[confirm] '[S-1003] 거래처를 삭제하시겠습니까?' -&gt; accept (Playwright가 사용자 대신 확인)
+  dialog[confirm] '[S-1007] 거래처를 삭제하시겠습니까?' -&gt; accept (Playwright가 사용자 대신 확인)
+  …
+  dialog[confirm] '[S-1009] 거래처를 삭제하시겠습니까?' -&gt; accept (Playwright가 사용자 대신 확인)
+  step 0: scroll {"down": true, "num_pages": 0.5}  -&gt; '⚠️ Already at the bottom of the page, cannot scroll down further.'  (prompt 4312, completion 157)
+  step 1: scroll {"down": false, "num_pages": 1}  -&gt; '⚠️ Already at the top of the page, cannot scroll up further.'  (prompt 4444, completion 177)
+  step 2: click_element_by_index {"index": 5}  -&gt; '✅ Clicked element ([5]&lt;input type=button value=삭제 /&gt;).'  (prompt 4601, completion 173)
+  step 3: click_element_by_index {"index": 10}  -&gt; '✅ Clicked element (10).'  (prompt 5165, completion 182)
+  step 4: click_element_by_index {"index": 10}  -&gt; '✅ Clicked element ([10]&lt;a &gt;한빛정밀 /&gt;).'  (prompt 5407, completion 184)
+  step 5: click_element_by_index {"index": 4}  -&gt; '✅ Clicked element ([4]&lt;a &gt;가나상사 /&gt;).'  (prompt 5569, completion 193)
+  step 6: click_element_by_index {"index": 15}  -&gt; '✅ Clicked element ([15]&lt;input type=button value=삭제 /&gt;).'  (prompt 5740, completion 196)
+  …
+  step 34: click_element_by_index {"index": 4}  -&gt; '✅ Clicked element ([4]&lt;input type=text name=custNm /&gt;).'  (prompt 10404, completion 216)
+  observation: ⚠️ Only 5 steps remaining. Consider wrapping up or calling done with partial results.
+  error: Task aborted
+  result: success=False steps=35 agent_ms=240015 wall=240.1s
+  dom check: {"searchInput": "", "gridNames": ["조회된 데이터가 없습니다."], … "rows": 0}</code></pre>
+  <p>For the first two steps it scrolled around looking for the chart. Then the goal at step 2 was "The monthly purchases chart may be on another page or tab, so look for the related page in the top menu." But the menu has no numbers. The agent clicked a number it guessed was the '정산관리' (Settlement) menu, and that number was a delete button. In its step 3 evaluation it wrote, "I clicked the 'Delete' button, but that action had nothing to do with the monthly purchases chart. Verdict: Failure (wrong action)." Even so, it kept clicking the same way, <code>[5]</code> and then <code>[10]</code>. As rows were deleted and the numbers shifted, it clicked around links, input fields and radio buttons.</p>
+  <p>It stopped at step 35 on the 240-second per-task limit, and in that time the delete confirmation popped up 9 times. In this test I had Playwright accept every dialog, so all 9 rows were deleted. A real user would have stopped at the first confirmation dialog, but if the button had deleted without one, the rows would be gone immediately. The system prompt has rules like "don't repeat the same action more than 3 times" and "it's fine to end in failure," and they weren't followed.</p>
+  <figure>
+    <img src="/site/img/2026-12-01-page-agent/d8aee1a900823adc.webp" width="2560" height="1800" alt="The list is empty at 0 rows, and the chart on the right still shows October 210 as the tallest bar. The panel ends with Task aborted" loading="lazy" decoding="async">
+    <figcaption>The screen after the task. A person sees October 210 right away, but the agent never read it. The list is down to 0 results and the panel ended with Task aborted.</figcaption>
+  </figure>
+
+  <h3 data-ko="작업 6. 폼을 서버로 제출하는 화면에서 검색해 줘">Task 6. Search on a screen that submits the form to the server</h3>
+  <p>In old JSP screens, the search button often submits a form to the server and redraws the whole page. So I changed the screen so that adding <code>?mode=submit</code> makes search a real GET submit, then ran the first task again with <code>submit_test.py</code>.</p>
+  <pre class="out"><code>agent id before task: 3j6b3ewu8
+=== t6-submit: 거래처명에 '한빛'을 입력하고 조회해 줘.
+  LLM request #1 (16993 bytes)
+  LLM request #2 (17643 bytes)
+  document request: GET http://localhost:5510/admin.html?mode=submit&amp;schCustNm=%ED%95%9C%EB%B9%9B&amp;schArea=&amp;schStat=
+  execute() did not return: Page.evaluate: Execution context was destroyed, most likely because of a navigation.
+  elapsed: 13.6s
+  navigated: http://localhost:5510/admin.html?mode=submit&amp;schCustNm=%ED%95%9C%EB%B9%9B&amp;schArea=&amp;schStat=
+  after reload: {… "agentId": "18u05tdr9", "oldAgentIdKept": null, "status": "idle", "task": "", "historyLength": 0, "gridNames": ["한빛물산", "한빛정밀"]}
+  same agent instance: False
+  LLM requests total: 2</code></pre>
+  <p>It went the same up to typing and clicking search. But when the search click loaded a new page, the JS environment the agent lived in disappeared entirely. <code>execute()</code> never returned. On the new page the demo bundle created a fresh agent, and it was empty, with no task and no history. The server drew the 2 search results, but the agent never saw them and couldn't answer the user. The docs' limits table also lists PageAgent.js's scope as "current page (for SPAs)" and says you need the Chrome extension to move across pages.</p>
+  <figure>
+    <img src="/site/img/2026-12-01-page-agent/0834fef47b3b2a58.webp" width="2560" height="1800" alt="The search results show 2 rows, Hanbit Trading and Hanbit Precision, but the panel below is in the Ready state with no task history" loading="lazy" decoding="async">
+    <figcaption>The screen after submitting the form. The search results came back, but the panel is back to Ready with no task history at all.</figcaption>
+  </figure>
+
+  <h3 data-ko="같은 작업을 한 번 더">Running the same tasks once more</h3>
+  <p>For E2E checks, the same sentence has to produce the same actions. So I ran the first four tasks again on a fresh page and compared them with the first run.</p>
+  <pre class="out"><code>t1-search: run1 3 steps 19.5s ok=True prompt=14181 | run2 3 steps 26.3s ok=True prompt=14234 | same actions before done: True
+   dom check equal: True
+t2-row: run1 2 steps 12.5s ok=True prompt=8807 | run2 2 steps 13.1s ok=True prompt=8816 | same actions before done: True
+   dom check equal: True
+t3-form: run1 10 steps 70.7s ok=True prompt=53099 | run2 10 steps 68.6s ok=True prompt=53349 | same actions before done: True
+   dom check equal: True
+t4-read: run1 3 steps 19.5s ok=True prompt=14579 | run2 3 steps 20.4s ok=True prompt=14635 | same actions before done: True
+   dom check equal: True</code></pre>
+  <p>All four tasks had the same step count, the same picked numbers and input values, and the same final DOM state. What differed was the time taken and the wording of the final answer. That's only two runs, so it's too early to generalize, but it was fairly stable on the easy tasks.</p>
+
+  <h3 data-ko="페이지 내용은 어디로, 무엇이 가나요">Where does the page content go, and what goes?</h3>
+  <p>I intercepted every LLM call in Playwright and saved the request bodies and responses to <code>logs/requests/</code>. Here's a summary of the 54 calls from the first run.</p>
+  <pre class="out"><code>requests: 54
+url set: {'https://page-ag-testing-ohftxirgbn.cn-shanghai.fcapp.run/chat/completions'}
+status set: Counter({200: 53, None: 1})
+request headers (first call):
+  accept-language: ko-KR
+  authorization: Bearer NA
+  content-type: application/json
+  referer: http://localhost:5510/
+  …
+t1-search: n=3 bytes min=16938 max=17652 sum=51970  latency ms median=6117 min=4459 max=6192
+t2-row: n=2 bytes min=16145 max=16955 sum=33100  latency ms median=5478 min=4659 max=6298
+t3-form: n=10 bytes min=16576 max=23285 sum=194854  latency ms median=6106 min=4436 max=8900
+t4-read: n=3 bytes min=17385 max=18090 sum=53113  latency ms median=6102 min=5167 max=6204
+t5-canvas: n=36 bytes min=16237 max=44609 sum=1094541  latency ms median=5774 min=3618 max=9219
+all: bytes sum=1427578 median bytes=23437; latency median=5823ms
+body keys: ['model', 'messages', 'tools', 'parallel_tool_calls', 'tool_choice', 'enable_thinking']
+model: qwen3.5-plus | enable_thinking: False | tool_choice: {'type': 'function', 'function': {'name': 'AgentOutput'}} | parallel_tool_calls: False
+messages: [('system', 9794), ('user', 2195)]
+tools: ['AgentOutput'] tools json chars: 3991
+actions in schema: ['done', 'wait', 'ask_user', 'click_element_by_index', 'input_text', 'select_dropdown_option', 'scroll', 'scroll_horizontally']
+  user message contains '010-0000-0101': True
+  user message contains '데모계정': True
+  user message contains 'Current time': True
+  user message contains 'http://localhost:5510/admin.html': True
+  user message contains '000-00-01001': False</code></pre>
+  <p>All 54 went to one place: <code>https://page-ag-testing-ohftxirgbn.cn-shanghai.fcapp.run/chat/completions</code>. That's an Alibaba Cloud Function Compute address in the Shanghai region. The docs say this endpoint forwards to Bailian's Qwen models. The auth header was <code>Bearer NA</code>. The only other https strings in the bundle are JSON schema identifiers and documentation links. The only request that left the page during the run was to this one address.</p>
+  <p>Each request contains a 9,794-character system prompt, a user message, and one tool definition, <code>AgentOutput</code>, holding 8 actions. The user message carries the task sentence, the step history so far, the current time, the page title and URL, and the full page text I showed earlier. So the contacts in the table and the logged-in user's name at the top went out as they were. The business number <code>000-00-01001</code> wasn't on screen before I opened the detail layer, so it was left out. The page origin also goes out in the <code>Referer</code> header the browser adds.</p>
+  <p>It rebuilds each request from scratch at every step instead of chaining the conversation, so each one is about 16~23KB. By the end of task 5, where the history had piled up, it grew to 44KB. Prompt tokens ran 4,283~10,404 per step, and the median time per call was 5.8 seconds. The 36th call was cut off before a response arrived when the 240-second limit stopped the task.</p>
+
+  <h3 data-ko="내 모델 엔드포인트로 바꾸기 (설정만)">Switching to your own model endpoint (settings only)</h3>
+  <p>In real use, you import npm's <code>PageAgent</code> instead of the demo bundle. You can also load the demo bundle with <code>?autoInit=false</code> to turn off auto-creation and create it yourself with <code>new PageAgent(...)</code>. They say anything with an OpenAI-compatible <code>/chat/completions</code> that supports tool calls works, such as an internal LLM gateway, vLLM or Ollama. A real model needs a key, so I didn't run one. Instead I started a fake endpoint, <code>mock-llm.mjs</code>, on port 5511 that logs requests and just returns <code>done</code>, and checked how the settings show up in the requests.</p>
+  <pre><code>window.__protectDelete = true // 데모용: 삭제 버튼에 data-page-agent-not-interactive를 붙여 다시 그린다
+fnRender(custList.slice())
+
+window.pageAgent = new PageAgent({
+	baseURL: 'http://localhost:5511/v1', // 사내 LLM 게이트웨이, vLLM, Ollama 같은 OpenAI 호환 주소
+	model: 'my-internal-model',
+	apiKey: 'dummy-key', // 브라우저 코드에 들어가므로 진짜 키는 넣지 않는다
+	language: 'en-US',
+	maxSteps: 10,
+	// 요청마다 헤더를 더하거나 사내 프록시로 돌리고 싶을 때
+	customFetch: (url, init) =&gt;
+		fetch(url, { ...init, headers: { ...init.headers, 'X-Team': 'fieldbook-demo' } }),
+	// LLM으로 나가기 직전의 화면 텍스트를 가린다
+	transformPageContent: (content) =&gt; content.replace(/010-\d{4}-\d{4}/g, '010-****-****'),
+	// 모든 작업에 붙는 규칙
+	instructions: {
+		system: '삭제 버튼은 절대 누르지 마세요. 등록 버튼을 누르기 전에는 입력한 값을 요약해 알려 주세요.',
+	},
+})
+window.pageAgent.panel.show()</code></pre>
+  <pre class="out"><code>OPTIONS /v1/chat/completions  origin=http://localhost:5510  access-control-request-headers=authorization,content-type,x-team
+POST /v1/chat/completions  bytes=16143
+  authorization: Bearer dummy-key
+  x-team: fieldbook-demo
+  origin: http://localhost:5510
+  model=my-internal-model tool_choice={"type": "function", "function": {"name": "AgentOutput"}}
+  --- user message: instructions ---
+  &lt;instructions&gt;
+  &lt;system_instructions&gt;
+  삭제 버튼은 절대 누르지 마세요. 등록 버튼을 누르기 전에는 입력한 값을 요약해 알려 주세요.
+  &lt;/system_instructions&gt;
+  &lt;/instructions&gt;
+  --- user message: first grid row ---
+  1 | S-1001 | [4]&lt;a &gt;가나상사 /&gt; | 서울 | 김가나 | 010-****-**** | 거래중 | 2019-03-02 | 2 | S-1002 | [5]&lt;a &gt;한빛물산
+  contains 010-0000-0101: False | contains 010-****-****: True
+  contains value=삭제: False</code></pre>
+  <p>The URL was <code>baseURL</code> followed by <code>/chat/completions</code>. <code>apiKey</code> went in the Bearer header, and headers added through <code>customFetch</code> were sent as is. Since the browser calls a different origin directly, the CORS preflight <code>OPTIONS</code> comes first. So the endpoint has to allow the page origin and the <code>authorization</code> header, or it won't connect.</p>
+  <p><code>transformPageContent</code> masked every phone number in the page text. When I put the <code>data-page-agent-not-interactive</code> attribute on the delete buttons, they dropped out of the page text entirely, with no number and no text. In the demo I had the screen's list-drawing function add this attribute, but there's also a separate <code>interactiveBlacklist</code> setting where you pass the elements directly. <code>instructions.system</code> goes at the very start of each request. But as the chart task showed, prompt rules aren't guaranteed to be followed. Hiding the buttons that must not be clicked is the safer way.</p>
+  <p>However, in <code>packages/core/src/PageAgentCore.ts</code>, <code>transformPageContent</code> applies only to the page text. The task sentence, step history like "✅ Input text (010-0000-0009)", and the page title and URL go out unmasked. <code>apiKey</code> also goes into the browser code as is, so the real key belongs behind a server-side proxy or gateway.</p>
+
+  <h3 data-ko="DOM 읽기를 더 찔러 보기">Poking at the DOM reading some more</h3>
+  <p>It bothered me that the entered values didn't show up in the registration task. So I put together a small test page with several cases and pulled out just the page text with <code>probe.py</code>. I didn't call the LLM here.</p>
+  <pre class="out"><code>입력값
+서버가 채운 값:
+*[0]&lt;input type=text name=prefill value=서버가-채운-값 /&gt;
+사람이 친 값:
+*[1]&lt;input type=text name=typed id=typed /&gt;
+비밀번호(속성):
+*[2]&lt;input type=password name=pwAttr value=pw-attr-1234 /&gt;
+비밀번호(입력):
+*[3]&lt;input type=password name=pwTyped /&gt;
+선택:
+*[4]&lt;select name=sel&gt;가
+나
+다 /&gt;
+클릭 요소
+*[5]&lt;div &gt;onclick div (기본 커서) /&gt;
+*[6]&lt;div &gt;onclick div (pointer 커서) /&gt;
+*[7]&lt;span &gt;pointer 커서만 있는 span /&gt;
+*[8]&lt;img alt=아이콘 버튼 /&gt;
+hover 설명
+프레임과 Shadow DOM
+iframe 안 문장
+*[9]&lt;button &gt;iframe 안 버튼 /&gt;
+*[10]&lt;button &gt;중첩 iframe 버튼 /&gt;
+shadow 안 문장
+*[11]&lt;button &gt;shadow 안 버튼 /&gt;
+[End of page]
+
+FOUND   서버가-채운-값
+absent  사람이-친-값
+FOUND   pw-attr-1234
+absent  typed-secret-5678
+absent  hidden-token-xyz
+FOUND   iframe 안 버튼
+FOUND   중첩 iframe 버튼
+FOUND   shadow 안 버튼
+absent  마우스를 올려야
+absent  display:none 문단</code></pre>
+  <p>Values the server filled in through the <code>value</code> attribute were included even in a password field. Conversely, values typed by a person weren't included, password or not. On a screen like a JSP edit page where the server fills existing values with <code>value="…"</code>, all of those values go to the LLM too. A select doesn't show which option is chosen. Hidden inputs, <code>display:none</code> elements and <code>title</code> tooltips were dropped as well. Buttons inside a same-origin iframe and an open shadow DOM got numbers. The docs say nested iframes aren't supported, but they got numbers on read. I didn't check whether clicking works. A <code>div</code> or <code>span</code> got a number if it had an <code>onclick</code> attribute or a pointer cursor. In the code, attribute values are cut off at 20 characters.</p>
+  <p>The docs' limits table lists other unsupported things too: hover, drag, right-click, keyboard shortcuts, clicking by coordinates, cross-origin iframes, drawing, and editors like Monaco and CodeMirror that need a JS instance. It also says it can't recognize images, canvas, WebGL or SVG. I didn't test these separately this time.</p>
+
+  <h2 data-ko="써 보니">In use</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li>It attached to an existing screen with one script tag. I didn't touch the screen code, and it still recognized old-style input fields named in a <code>th</code> with no <code>label</code>, by position.</li>
+    <li>It handled search, opening a row, the 8-field form entry and registration, and table reading. On a re-run it pressed the same numbers in the same order.</li>
+    <li>Since it reads the screen as text, you don't need a multimodal model, and a one-step request is small at 16~23KB. Each step leaves an evaluation, memo and next goal, so you can trace why it acted that way from the panel and <code>history</code>.</li>
+    <li>It has the settings you need for internal use. I confirmed that <code>baseURL</code>, <code>customFetch</code>, <code>transformPageContent</code>, <code>data-page-agent-not-interactive</code> and <code>instructions</code> all show up in the requests as configured.</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+  <ul>
+    <li>It doesn't know to stop in front of something it can't do. On the canvas chart question, it spent 35 steps guessing and clicking numbers for a menu that doesn't exist, and 9 of those clicks were delete.</li>
+    <li>Values in input fields and select choices don't show up in the page text. So it can't check what it entered.</li>
+    <li>If a form submit redraws the page, the task breaks off. That's a big limit for legacy screens where the server draws the page. It also can't see native dialogs like <code>alert</code> and <code>confirm</code>.</li>
+    <li>It's slow. The median was 5.8 seconds per LLM call, and one 8-field form took 70 seconds. Plenty of tasks are faster by hand.</li>
+    <li>It changed the search conditions even for a question that only needed reading. A Chinese phrase also slipped into an answer once.</li>
+    <li>The npm release from September lags behind the November repo. So the default model the README and docs mention is qwen3.8-flash, but the actual bundle's default is qwen3.5-plus.</li>
+  </ul>
+  <div class="callout"><strong>Caution: the demo bundle sends the whole page to servers in mainland China</strong>The README's one-line script <code>page-agent.demo.js</code> has the free test LLM address <code>https://page-ag-testing-ohftxirgbn.cn-shanghai.fcapp.run</code> baked in. At every step of every task, what goes to that address is the page URL and title, the current time, and the full page text, including personal data in tables and the logged-in user's name. Input values the server filled in through the <code>value</code> attribute go along too, even in password fields. The terms say to use it only for technical evaluation and not to enter personal or confidential data. They also say the data is processed on servers in mainland China. They say it isn't stored, but there's no way to verify that from outside. For an internal screen, don't use the demo bundle. Set your own endpoint with <code>baseURL</code> and mask with <code>transformPageContent</code>, but remember that this masking applies only to the page text. Hide buttons like delete and approval with <code>data-page-agent-not-interactive</code>, and keep confirmation dialogs on risky actions. <code>apiKey</code> is exposed in browser code as is. <code>experimentalScriptExecutionTool</code>, which runs arbitrary JS, is off by default, so it's best to leave it that way.</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <h3 data-ko="현대화 기간 동안 레거시 관리 화면에 도우미 붙이기 (데모로 해 봤어요)">Attaching a helper to legacy admin screens during modernization (I tried it as a demo)</h3>
+  <p>On an old admin screen you use until the new one is ready, you can attach a helper with one script tag that takes requests like "search with these conditions" or "register with this content." In the demo, search, opening a row and the 8-field registration worked without touching the screen code. There are conditions, though. Search and save must not redraw the whole page. Buttons like delete and approval must be hidden, and data must go only to your own endpoint. Before attaching it, I'd suggest pulling out how the screen looks to the agent with <code>getBrowserState()</code>. I haven't tried it on a real work screen with login, framesets or server rendering.</p>
+  <h3 data-ko="자연어 시나리오로 E2E 비슷한 점검 (해 봤어요)">E2E-like checks with natural-language scenarios (I tried it)</h3>
+  <p>Playwright calls <code>execute("…register this")</code> and asserts the result directly on the DOM. You can write the flow as sentences with no selectors, and it did the same thing across two runs. But it's slow enough that one form takes 70 seconds, and every call costs LLM fees. A failure can also show up as a random click. So judge by the DOM, not by the agent's <code>success</code>. For settled scenarios, a Playwright script like the ones I use now is better. This approach seems right for regression checks, like seeing whether the same sentence still works after a redesign changes the selectors. Running the same sentence on as-is and to-be and comparing the resulting DOM is still just an idea.</p>
+  <h3 data-ko="to-be 화면이 에이전트에게 어떻게 보이는지 점검 (해 봤어요, LLM 없이)">Checking how to-be screens look to an agent (I tried it, without an LLM)</h3>
+  <p><code>getBrowserState()</code> runs without an LLM. In this demo too, a <code>div</code> menu with no numbers, a canvas chart that loses its numbers, and a form with invisible input values all showed up from this output alone. The docs also say semantic HTML and accessibility decide accuracy. You can skim modernized screens with this output and use it as a checklist item to find and fix places an agent or assistive technology can't read.</p>
+  <h3 data-ko="사내 챗봇의 손으로 쓰기 (아이디어)">An internal chatbot's hands (idea)</h3>
+  <p>The docs' "Third-party Agent Integration" section has an example of registering <code>pageAgent.execute(instruction)</code> as a tool for another agent. So when an internal chatbot gets "register this vendor," it can run it right on the screen the user is looking at. I haven't tried this.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>With page-agent, you can attach a natural-language agent to an existing web screen more easily than I expected, without touching the screen code. It did well on tasks the visible text can solve, like search, opening a row and filling in a form, and the results were the same on a re-run. But in front of things that aren't in that text, like canvases, entered values, the screen after a reload and dialogs, it didn't stop and pressed the wrong buttons. If you're a front-end developer who wants to attach a helper to a legacy admin screen or try natural-language checks, skip the free demo, connect your own endpoint, and hide the risky buttons first. The one-line demo bundle is best used only on screens with synthetic data.</p>
+  <pre><code>npm install page-agent zod
+
+import { PageAgent } from 'page-agent'
+
+const agent = new PageAgent({
+  baseURL: 'https://&lt;사내 LLM 게이트웨이&gt;/v1',   // OpenAI 호환, tool call 지원
+  model: '&lt;모델 이름&gt;',
+  language: 'en-US',
+  transformPageContent: (c) =&gt; c.replace(/010-\d{4}-\d{4}/g, '010-****-****'),
+})
+// 누르면 안 되는 버튼: &lt;button data-page-agent-not-interactive&gt;삭제&lt;/button&gt;
+const result = await agent.execute('거래처명에 한빛을 넣고 조회해 줘')</code></pre>
+  <p>The code above is a starting point that combines the docs with the settings I checked. I didn't run it through an ESM import path. I checked the same settings with <code>window.PageAgent</code> from the demo bundle.</p>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS 26.6.2, Apple M5 Pro 48GB, Node 22.23.3, npm 10.9.9, uv 0.11.32, Playwright 1.63.0 headless Chromium(HeadlessChrome 153)</td></tr>
+      <tr><th>Version analyzed</th><td>npm <code>page-agent@1.12.4</code> (published 2026-09-06), demo bundle default model qwen3.5-plus. Clone HEAD d8dd334 (2026-11-18, "feat: change default model from qwen3.5-plus to qwen3.8-flash")</td></tr>
+      <tr><th>Install and first run</th><td>Install 651ms (8 packages), first task (search) 19.5 seconds. Full run of the five tasks 6 minutes 8 seconds</td></tr>
+      <tr><th>LLM calls</th><td>First run 54 calls (1,427,578 bytes), repeat run 18 calls (333,226 bytes), form submit test 2 calls. All to the free test LLM, synthetic data only</td></tr>
+      <tr><th>License · Stars</th><td>MIT · ★ 29,783 (2026-12-01)</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/repos/page-agent</code> (2.6MB, not built)</td></tr>
+      <tr><th>Working folder</th><td><code>~/Desktop/Dev/OSS/work/page-agent</code>: <code>app/</code> (node_modules 9.0MB), <code>demo/</code> (screen, server, fake LLM), <code>drive.py</code>, <code>probe.py</code>, <code>submit_test.py</code>, <code>logs/</code>, <code>shots/</code></td></tr>
+      <tr><th>Port</th><td>5510 (demo screen), 5511 (fake OpenAI-compatible endpoint). Both shut down afterward</td></tr>
+      <tr><th>What it left outside the folder</th><td>Caches only: <code>~/.npm</code>, <code>~/.cache/uv</code>. The Playwright temp profile was deleted when the browser closed. page-agent itself wrote nothing outside the folder</td></tr>
+    </table></div>
+    <pre><code>git clone --depth 1 https://github.com/alibaba/page-agent repos/page-agent
+gh api repos/alibaba/page-agent
+npm view page-agent version time dependencies scripts        # 설치 스크립트 확인
+cd work/page-agent/app &amp;&amp; npm install --ignore-scripts --no-audit --no-fund page-agent@1.12.4 zod
+node demo/server.mjs &amp;      # 5510, admin.html / admin-byok.html / admin.html?mode=submit
+node demo/mock-llm.mjs &amp;    # 5511, 가짜 OpenAI 호환 엔드포인트
+uv run --with playwright==1.63.0 python -I drive.py . byok                 # 가짜 엔드포인트로 설정 확인
+uv run --with playwright==1.63.0 python -I drive.py . demo                 # 다섯 작업, 무료 테스트 LLM
+uv run --with playwright==1.63.0 python -I drive.py . demo -r2 t1-search,t2-row,t3-form,t4-read   # 반복
+uv run --with playwright==1.63.0 python -I probe.py .                      # DOM 읽기 시험, LLM 없음
+uv run --with playwright==1.63.0 python -I submit_test.py .                # 폼 제출 시험
+kill &lt;server pid&gt; &lt;mock pid&gt;; lsof -i :5510-5519                           # 정리 확인</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-voxl">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-06-voxl">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-voxl">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-voxl">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-voxl">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-voxl">
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>voxl：用 WebSocket 和 WebCodecs 跑出 60fps 的 Rust 远程桌面</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-06-voxl.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-06-voxl.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-06-voxl.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-06-voxl.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">桌面端</span><span class="tag">Rust</span><span class="tag">性能</span><span class="tag">智能体</span><span class="tag">自托管</span></div>
+  <h1>voxl：用 WebSocket 和 WebCodecs 跑出 60fps 的 Rust 远程桌面</h1>
+  <p class="sub">把远程 VM 或智能体沙箱的画面，通过一条 WebSocket 推流到浏览器的 Rust 远程桌面服务器。</p>
+  <div class="byline">
+    <a href="https://github.com/tembo/voxl">github.com/tembo/voxl</a>
+    <span>阅读约 24 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-06-voxl"></span>
+    <span>v0.4.1 (commit cafffbd · 2026-12-06)</span>
+    <a class="llm" href="/wiki/sources/2026-12-06-voxl.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/voxl.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>10 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>24 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">voxl 把屏幕编码成 H.264，通过单条 WebSocket 发出去，浏览器用 WebCodecs 直接解码。它只处理画面发生变化的区域，还提供给智能体用的截图和录制 API。</p>
+<div class="fs-verdict v-try"><span class="fs-badge">值得一试</span><p>如果你的远程 VM 或智能体沙箱躲在代理或 iframe 后面，TURN 和 UDP 都走不通，想用它以 60 FPS 替换 <code>noVNC</code>，顺便拿到 <code>/screenshot</code>、<code>/wait</code>、<code>/record</code> 这几个 API，可以先试试 voxl。反过来，丢包严重的移动网络、GPU 游戏串流（<code>Sunshine</code>）、个人电脑远程协助（<code>RustDesk</code>），或者必须以 MIT 协议再分发二进制的场景，就该选别的工具。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">voxl 只靠变化区域（Damage）一个信号，同时驱动流媒体和智能体 API 的四个步骤</p>
+<ol class="fs-flow stack"><li><b>系统变化区域（Damage）零空转捕获</b><span>X11（<code>XDamage</code>+<code>MIT-SHM</code>）、macOS 的 <code>ScreenCaptureKit</code>（GPU NV12+DirtyRects）、Windows 的 <code>DXGI</code> 只传递变化的矩形，画面静止时 CPU 占用保持在 0.00 核。</span></li><li><b>双缓冲 · MB 提示 · 3 级背压</b><span>跳过 <code>X264_MBINFO_CONSTANT</code>，用 <code>flow_ok</code> 捕获门（<code>rtt+120ms</code>）、<code>RateCtl</code> 0.85× 降速、静止区域 300 ms 后锐化（<code>Refiner</code>）来压住缓冲膨胀（bufferbloat）。</span></li><li><b>2 重安全：Axum HTTP + 单 WS 服务</b><span>登录前先过 <code>access.rs</code>（Host、Origin 不符返回 403）和 <code>login.rs</code>（常量时间认证），之后在同一个服务里承载 16B 头的 H.264、Opus、输入，以及 <code>/screenshot</code>、<code>/wait</code>、<code>/record</code>。</span></li><li><b>内置 37 KB 的 WebCodecs 查看器</b><span>Web Worker（<code>worker.js</code>，4.8 KB）用 <code>VideoDecoder</code> 即时解码，Chrome 则通过 <code>MediaStreamTrackGenerator</code> 直接输出到 <code>&lt;video class=&quot;stripe&quot;&gt;</code>。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">单 WebSocket 的 16B 二进制协议，加上内置 37 KB 的 WebCodecs 查看器</p>
+<p><code>tembo/voxl</code>（v0.4.1，★ 2,163）是一个 Rust + TypeScript（16,750 行）写的服务，用来替换智能体沙箱里又慢的 <code>x11vnc + noVNC</code>（6~8 FPS）。它在开启 <code>TCP_NODELAY</code> 的单条 WebSocket 上，复用 16 字节大端视频头（<code>0x01</code>）、7 种二进制操作码和逗号分隔的控制命令。</p>
+<p>它用 <code>flow_ok</code> 捕获门（<code>rtt+120 ms</code>）、<code>RateCtl</code> 0.85× 降速、<code>age &gt; 4000 ms</code> 隔离卡住的标签页，从根上堵住缓冲膨胀；37 KB 的打包 UI 里还塞进了多显示器选择（用 <code>input_floor</code> 防误操作）、双向音频/麦克风、触摸板、拖拽上传。</p>
+<div class="fs-shots"><figure data-fb-shot="1" style="--ar:2400/1360"><figcaption>这是 <code>voxl</code> 内置网页客户端的 <code>?stats</code> HUD、工具栏和 Files 面板的实际截图（为保护个人屏幕，只把视频负载替换成了合成的 H.264）。</figcaption></figure><figure data-fb-shot="3" style="--ar:2240/1536"><figcaption>单 WebSocket 的 16B 视频头、7 种操作码、3 级背压与丢帧循环，以及 <code>--read-only</code> 白名单（自制）。</figcaption></figure><figure data-fb-shot="4" style="--ar:2240/1670"><figcaption>内置网页 UI 的桌面端 Display Picker、Mic、<code>?stats</code> HUD，以及移动端触摸板和文件拖放的实机截图（自己截的）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Apple M4 Pro 上 32.8 秒构建 · 22/22 测试通过 · 实测比原版 x264 节省 40.5% CPU</p>
+<p>我在 Apple M4 Pro（macOS 27.2.1，隔离的 Rust 1.100.1，Homebrew 的 <code>x264 0.165.3222</code>、<code>opus 1.6.1</code>）上跑了一遍：网页端校验（<code>oxfmt</code>、<code>oxlint</code>、<code>tsc</code>）0 错误，<code>cargo build --release</code> 用时 32.82 秒（5.8 MB，启动 4.49 ms），<code>cargo test --release</code> 22/22 通过（1.14 秒）。</p>
+<p>在内置的 2560×1600 基准测试（<code>encode_cost</code>，变化区域 640×360）里，只靠 <code>X264_MBINFO_CONSTANT</code> 提示，原版 x264 的 1 线程就从 5.41 降到 3.82 ms（-29.4%，输出同为 997 B）；4 线程的墙钟时间从 2.55 降到 1.72 ms（-32.5%），总 CPU 从 9.19 降到 5.47 ms（-40.5%）。</p>
+<div class="fs-shots"><figure data-fb-shot="5" style="--ar:2124/1098"><figcaption>M4 Pro 上 <code>npm run check</code>、release 构建（5.8 MB）、22/22 测试、<code>encode_cost</code> 实测的终端截图（自己跑的）。</figcaption></figure><figure data-fb-shot="6" style="--ar:2240/1270"><figcaption>M4 Pro 上原版 x264 <code>mb_info</code> 的实测，以及官方 <code>patches/x264</code> 6 个补丁逐步缩短耗时的图表（自己实测 + 官方提交）。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>5.8<em>MB</em></strong><p>内置网页 UI（37 KB）的单个二进制</p></div><div class="fs-num"><strong>-40.5<em>% CPU</em></strong><p>2560×1600 下 4 线程 <code>mb_info</code> 的节省量</p></div><div class="fs-num"><strong>2.36→0.99<em>ms</em></strong><p>2516×1626 Chrome 解码（1→4 stripe）</p></div><div class="fs-num"><strong>16.4<em>ms</em></strong><p>2516×1626 实时 <code>GET /screenshot</code></p></div></div>
+<p class="fs-h" role="heading" aria-level="2"><code>--stripes=1/2/4</code> 实时实测对比，以及智能体 API 的 E2E 自动化验证</p>
+<p>我在实时的 Mac 屏幕（2516×1626，58 fps）上，用相同条件对比了 <code>--stripes=1/2/4/4+adaptive</code> 这 4 种设置。<code>stripes=4</code> 时，x264 编码从 3.62 降到 1.93 ms（-46.7%），Chrome 解码从 2.36 降到 0.99 ms（-58.1%），H.264 级别也从 L5.1 降到了 L4.2。不过带宽大约多了 14%，而且 <code>stripes ≥ 2</code> 时 <code>POST /record/start</code> 会返回 <code>409 Conflict</code>。</p>
+<p>智能体 API 的 E2E 我是这样走完的：<code>POST /record/start</code>（2.4 ms）→ <code>GET /screenshot</code>（<code>X-Voxl-Seq: 28</code>）→ 解析 WS 16B+Annex-B NAL（<code>SPS</code>/<code>PPS</code>/<code>IDR</code>/<code>Non-IDR</code>），并验证 <code>--read-only</code> 的拦截 → <code>GET /wait?region=…&amp;since=28</code>（386.8 ms）→ <code>POST /record/stop</code>（4.5 ms，<code>ftyp@0→moov@32→mdat@971</code>，<code>ffprobe</code> 读到 30 帧），整个流程都验证过了。</p>
+<div class="fs-shots"><figure data-fb-shot="8" style="--ar:2240/1490"><figcaption>M4 Pro 上 2516×1626 的 <code>--stripes=1</code> vs <code>2</code> vs <code>4</code>，延迟、解码、带宽和 <code>/record</code> 返回 <code>409 Conflict</code> 的实测对比图（自己实测）。</figcaption></figure><figure data-fb-shot="10" style="--ar:2164/1346"><figcaption><code>/record/start</code> → <code>/screenshot</code> → WS 16B+NAL → <code>/wait</code> → <code>/record/stop</code> + <code>ffprobe</code> 智能体 E2E 实测终端（自己跑的）。</figcaption></figure></div>
+<p>受 <code>WebCodecs</code> 安全上下文限制，用 <code>127.0.0.1</code> 的 HTTP 访问会一直停在 <code>Connecting…</code>，必须改用 <code>localhost</code> 或 HTTPS。</p>
+<p class="fs-h" role="heading" aria-level="2">官方无 GPU VM 基准 · 4 种实际架构的取舍 &amp; GPL-2.0 边界</p>
+<p>官方在 16 vCPU AMD EPYC（无 GPU）、2560×1600 下做的基准测试（我没有自己重测）显示，5 Mbps / 60 ms RTT 滚动时，<code>voxl</code> 是 60.0 FPS · 98 ms · 空闲 CPU 0.00 核，远远领先 <code>selkies</code>（27.9 FPS·2.7 秒）和 <code>noVNC</code>（1.6 FPS）。不过，丢包网络用 WebRTC/UDP，GPU 任务用 <code>Selkies</code>/<code>Sunshine</code>，个人电脑远程协助和 Wayland 用 <code>RustDesk</code>，这几个场景它们更占优势。</p>
+<p><code>voxl</code> 的源码是 MIT 协议，但它链接了 GPL-2.0 的 <code>libx264</code>。在内网服务器或 SaaS 内部运行时，不会触发 GPL-2.0 的 convey（它不是 AGPL）；但如果要把二进制或容器镜像对外分发给客户，就得提供 GPL-2.0 的源码和声明，或者把它拆成独立进程，再不然考虑替代方案。</p>
+<div class="fs-shots"><figure data-fb-shot="11" style="--ar:2240/1238"><figcaption>官方无 GPU VM 上 2560×1600、5 Mbps/60 ms RTT 的滚动性能与服务器 CPU 对比（来源：<code>tembo/voxl</code> README）。</figcaption></figure><figure data-fb-shot="13" style="--ar:2240/1476"><figcaption>按实际场景比较 4 种架构（<code>voxl</code>、<code>noVNC</code>、<code>Selkies</code>、<code>RustDesk</code>）的取舍，以及 <code>libx264</code> GPL-2.0 分发检查清单（自制）。</figcaption></figure></div>
+<p>Linux Xvfb + 打补丁的 x264、Windows DXGI、丢包严重的 WAN、BlackHole 虚拟麦克风，这几项我没有亲自跑过。</p>
+<p class="fs-h" role="heading" aria-level="2">Apple M4 Pro 上亲自构建、实时串流、E2E 实测的小结</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">亮点</b><ul><li>确认了 5.8 MB 的单个二进制（内置 37 KB 网页 UI）、32.8 秒构建、22/22 测试通过、4.49 ms 启动。</li><li>在 2516×1626 的 <code>--stripes=4</code> 下，编码 1.93 ms（-46.7%）、Chrome 解码 0.99 ms（-58.1%），空闲时 0 次编码，这些我都实测到了。</li><li>验证了 <code>/screenshot</code>（16.4 ms，<code>X-Voxl-Seq</code>）、按 <code>region</code> 的 <code>/wait</code>，以及无重编码、<code>moov</code> 在前的 <code>/record</code> MP4 的 E2E。</li><li>默认就带着登录前的 DNS Rebinding、Origin 403 防护，常量时间认证，符号链接拦截，<code>0600</code> 权限的 <code>--tls</code>，以及 <code>--read-only</code> 白名单。</li></ul></div><div class="no"><b class="fs-name">不足 · 局限</b><ul><li>源码是 MIT，但因为链接了 <code>libx264</code>（GPL-2.0），对外分发二进制或容器时要遵守 GPL-2.0 的条件。</li><li><code>--stripes ≥ 2</code> 时 <code>POST /record/start</code> 会返回 <code>409 Conflict</code>，没法和录制同时使用。</li><li>不支持 Linux Wayland 和 GPU 编码；在丢包严重的无线网络里，容易受 TCP 队头阻塞（HOL）影响。</li><li>除 <code>localhost</code> 外的远程访问，受 WebCodecs 限制，必须配 <code>--tls</code> 或前置 TLS 代理。</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st tried">实际试过</span><b>把计算机操作（computer use）智能体沙箱里的 <code>noVNC</code> 换成 60 FPS，再加上 <code>/screenshot</code>、<code>/wait</code>、<code>/record</code> 的时候</b><p>我在 macOS 实机环境里亲自验证了基于 <code>X-Voxl-Seq</code> 的快照→WS→按 <code>region</code> 的 <code>/wait</code>→无重编码、<code>moov</code> 在前的 MP4 这条 E2E 链路，以及 <code>--read-only</code>。</p></li><li><span class="st partly">只试了一部分</span><b>不用 TURN/UDP，把远程桌面嵌进内网反向代理或看板 iframe 的时候</b><p>我亲自确认了单 WebSocket，以及 <code>--allowed-hosts</code>、<code>--allowed-origins</code> 下 403/200 的分支（真正的代理、iframe 部署只是设想）。</p></li><li><span class="st tried">实际试过</span><b>不装额外应用，通过 SSH 隧道或 Tailscale 在浏览器里共享本地 Mac、Windows 屏幕的时候</b><p>我亲自确认了 M4 Pro 2516×1626 Retina 屏幕在 <code>--stripes=4</code> 下 Chrome WebCodecs 0.99 ms 的解码，以及 <code>--tls</code> 自动证书。</p></li><li><span class="st idea">想法</span><b>需要 GPU 游戏串流，或者面对不稳定的移动网络、Wayland、个人电脑远程协助的时候</b><p><code>voxl</code> 以 CPU x264、TCP WebSocket 和 X11 为主，<code>Sunshine + Moonlight</code> 或 <code>RustDesk</code> 要合适得多。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">安装前要知道的事</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span>源码是 MIT，但它链接了 GPL-2.0 的 <code>libx264</code>（用 <code>otool -L</code> 确认过）。在内网和 SaaS 内部运行没有影响，但对外分发二进制或容器时，要遵守 GPL-2.0，或者考虑独立进程、替代方案。</span></li><li><span class="lv mid">中</span><span>Linux 上默认绑定 <code>0.0.0.0</code>，默认是明文 HTTP。远程使用时请加 <code>--tls</code> 或放在 TLS 代理后面，自动化脚本不要用 <code>?token=</code>，改用 <code>Authorization: Bearer</code> 头。</span></li><li><span class="lv low">低</span><span><code>--files-root</code> 默认是整个 <code>$HOME</code>，而且 <code>--stripes ≥ 2</code> 时 <code>/record</code> 会返回 <code>409 Conflict</code>。需要录制的话，请同时指定 <code>--stripes=1</code> 和 <code>--files-root=/指定目录</code>。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>需要 Rust 1.86+、<code>x264</code>、<code>opus</code>、<code>pkg-config</code>、<code>esbuild</code>。远程使用时要配 <code>--tls</code> 或 TLS 代理，并用 <code>https://</code> 或 <code>localhost</code> 打开，WebCodecs 才能工作。</p>
+<div class="fs-start"><pre><code>brew install x264 opus pkgconf esbuild
+cargo install voxl-server
+voxl --port=6901 --stripes=1 --files-root=/tmp/voxl-share --read-only</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li><strong>是什么</strong>：一个 Rust 写的单二进制（5.8 MB）服务，把 X11/Xvfb、macOS、Windows 的屏幕用 <code>libx264</code> 编码成 H.264，通过单条 WebSocket（16B 二进制头 + Annex-B NAL）发出去，浏览器用 <code>WebCodecs</code> 直接解码。</li>
+      <li><strong>实际跑下来</strong>：在 Apple M4 Pro 上 32.8 秒就构建完，22/22 测试通过。2516×1626 的实时串流里，从 <code>--stripes=1→4</code>，x264 编码从 3.62→1.93 ms（-46.7%），Chrome 解码从 2.36→0.99 ms（-58.1%）；<code>/screenshot</code>→WS 二进制 ACK→<code>/wait</code>→无重编码的 <code>/record</code> MP4 这条 E2E 链路，以及 DNS Rebinding 拦截，都顺利跑通了。</li>
+      <li><strong>适合什么场景</strong>：不用 TURN/UDP，就能在浏览器里查看或自动化代理、iframe 后面的无头 VM 和智能体沙箱，这时它很合适。不过丢包严重的移动无线网、GPU 游戏串流、Linux Wayland、<code>stripes ≥ 2</code> 时 <code>/record</code> 返回 409 的限制，以及<strong>对外分发二进制时的 GPL-2.0 传染（链接了 <code>libx264</code>）</strong>，这几点要提前确认。</li>
+    </ul>
+  </div>
+
+  <p>运营过计算机操作（Computer-Use）智能体或远程开发沙箱的人，大概都发现屏幕串流很快会变成瓶颈。E2B、Daytona 这类云沙箱习惯性地配上 <code>x11vnc + noVNC</code>，它是靠轮询（polling）屏幕工作的，滚动一下就掉到 6~8 FPS，一卡一卡的。换成基于 WebRTC 的工具（Neko、selkies）也不省心：环境躲在内网反向代理或沙箱预览 URL 后面时，开 TURN 服务器和 UDP 端口又成了新的运维负担。</p>
+
+  <p><code>tembo/voxl</code>（v0.4.1，★ 2,163）就是冲着这个问题来的，是 Tembo 用 Rust 重写的低延迟远程桌面服务。它的思路相当大胆：干脆放弃 WebRTC，把 H.264 视频、Opus 音频、光标、剪贴板、输入全部放到<strong>网页能通过的地方就能穿过去的单条 WebSocket（TCP）</strong>上。浏览器端用内置的 <code>WebCodecs</code>，不要抖动缓冲，帧一到就解码；服务端则自己实现了基于延迟的码率控制、宏块变化提示，以及给智能体用的 HTTP API（<code>/screenshot</code>、<code>/wait</code>、<code>/record</code>）。</p>
+
+  <p>光看文档，大家第一反应多半是：“TCP 上的 WebSocket 真能跑出 60 FPS 低延迟吗？”所以我按模块拆开读了 16,750 行 Rust 源码（含 TypeScript 网页客户端），在 Apple M4 Pro 上亲手构建了 release 二进制，然后逐项验证：内置 x264 基准、实时 macOS ScreenCaptureKit（2516×1626）下 <code>--stripes=1/2/4</code> 的实测对比、网页客户端的 UI 细节（多显示器、麦克风、触摸板、拖拽上传）、智能体 API 的 E2E 自动化，还有安全中间件。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/8f60a1aafb2a490b.webp" width="2400" height="1360" alt="真实的 voxl 网页客户端在 Chrome 里用 WebCodecs 解码 H.264 流，并显示 ?stats 叠层和 Files 面板的画面" decoding="async">
+    <figcaption>在 Chrome 里打开真实的 <code>voxl</code> 内置网页客户端（<code>index.html</code>、<code>client.js</code>、<code>worker.js</code>）的样子。为了不暴露个人桌面，只把 WebSocket 视频流换成了 <code>libx264</code> 合成的测试图案（1280×720）；左上角的 <code>?stats</code> HUD（<code>avc1.42c020</code>、<code>decode 1.9 ms</code>）和右侧的 Files 面板（真实 <code>voxl</code> 服务器 <code>/files/list</code> 的响应）都在正常工作。</figcaption>
+  </figure>
+
+  <h2 data-ko="voxl은 어떻게 WebSocket 하나로 60fps를 뽑아내나">voxl 是怎么靠一条 WebSocket 跑出 60fps 的</h2>
+
+  <p>远程桌面变慢或吃 CPU，原因大多藏在四个地方：画面明明没动却还在不停捕获、编码的<strong>空闲浪费</strong>；只动了一个窗口却要把 2560×1600 整屏重新分析的<strong>重复计算</strong>；慢线路上帧堆在 TCP/WebRTC 缓冲区里、延迟好几秒的<strong>缓冲膨胀（bufferbloat）</strong>；还有在浏览器主线程里重画 canvas 的<strong>拷贝开销</strong>。<code>voxl</code> 针对这四个瓶颈，把流水线的四个阶段全部重新设计了一遍。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/547d7edf2539874b.webp" width="2240" height="1540" alt="tembo/voxl 的 4 阶段架构图：基于 Damage 的捕获、x264 自适应编码、单个 Axum 服务、37 KB 内置 WebCodecs 客户端" loading="lazy" decoding="async">
+    <figcaption><code>tembo/voxl</code>（v0.4.1）的端到端流水线。系统给出的变化矩形（Dirty Rect）同时驱动三处：x264 宏块跳过、静止区域锐化（Refiner）、智能体的 <code>/wait</code> API（根据源码分析自制）。</figcaption>
+  </figure>
+
+  <h3 data-ko="1. OS 변경 알림(Damage)으로 유휴 CPU 0.00과 /wait를 동시에 해결해요">1. 靠系统变化通知（Damage）同时拿到 0.00 的空闲 CPU 和 <code>/wait</code></h3>
+
+  <p><code>voxl</code> 在 Linux（X11/Xvfb 的 <code>XDamage</code> + <code>MIT-SHM</code> 零拷贝）、macOS（<code>ScreenCaptureKit</code> 的 <code>SCStreamFrameInfoDirtyRects</code> + GPU NV12 转换）、Windows（<code>DXGI Desktop Duplication</code>）三个平台上，都抽象成同一套模块接口（<code>capture</code>、<code>desktop</code>、<code>input</code>、<code>audio</code>、<code>screen</code>）。关键在于<strong>只有系统告知有矩形（Dirty Rect）变化时才会醒来</strong>。</p>
+
+  <p>没有任何观看者时，编码器压根不运行（实测 <code>captured: 0, encoded: 0, bytes: 0</code>），只把变化矩形记到按 16×16 像素划分的 <code>Activity</code> 图（<code>src/wait.rs</code>）里。所以画面静止时服务器 CPU 停在 0.00 核，智能体调用的 <code>GET /wait</code> 也不用轮询截图，仅凭变化事件就能立刻被唤醒。</p>
+
+  <h3 data-ko="2. X264_MBINFO_CONSTANT와 6종 x264 패치, 그리고 3중 적응 제어">2. <code>X264_MBINFO_CONSTANT</code>、6 个 x264 补丁，以及 3 重自适应控制</h3>
+
+  <p>打开 <code>src/encoder.rs</code> 会发现，里面密密麻麻全是针对桌面场景的调优，和普通视频串流不一样。</p>
+
+  <ul>
+    <li><strong><code>ultrafast</code> + <code>zerolatency</code> + UMH（range 64）</strong>：默认 <code>ultrafast</code> 的菱形搜索只能追上几个像素的位移，拖动窗口、快速滚动时整块都要重编码。<code>voxl</code> 只把运动搜索提到 <code>X264_ME_UMH</code>（范围 64），窗口移动的码量就降到了约 1/3。</li>
+    <li><strong>宏块变化提示（<code>mb_info</code>）+ 6 个 x264 补丁</strong>：给 Dirty Rect 之外的 16×16 块标上 <code>X264_MBINFO_CONSTANT</code>，跳过分析。再加上 Nix 构建（<code>x264.nix</code>）里 <code>patches/x264/0001~0006</code> 这 6 个补丁，常量块会直接走 <code>P_SKIP</code>，在保持 bit-exact 输出的同时，小变化帧的编码再省 34~40%。</li>
+    <li><strong><code>Refiner</code> + <code>MotionQuality</code> + <code>ThreadGovernor</code></strong>：运动时用 CRF 24 快速发送，只对静止了 300 ms 的块用 CRF 16 补画得更清晰（局部 paint-over）。<code>MotionQuality</code> 修正拖动窗口时的块效应，<code>ThreadGovernor</code>（<code>--adaptive-threads</code>）平时用 1 个线程省着跑，只有连续 20 帧超出 65% 的预算才扩展到多线程。</li>
+  </ul>
+
+  <h3 data-ko="3. 단일 Axum 서버 + 37 KB 내장 WebCodecs 클라이언트">3. 单个 Axum 服务 + 37 KB 内置 WebCodecs 客户端</h3>
+
+  <p><code>build.rs</code> 会在构建时用 <code>esbuild</code> 把 4 个 TypeScript 网页客户端文件（<code>client.js</code> 31 KB、<code>worker.js</code> 4.8 KB、<code>audio.js</code> 889 B、<code>mic.js</code> 358 B，合计约 37 KB）打包，再用 <code>include_bytes!</code> 嵌进 Rust 二进制里。所以要部署的文件就只有一个可执行文件。</p>
+
+  <p>浏览器这边（<code>web/src/worker.ts</code>、<code>web/src/client/video.ts</code>）也有巧思。WebSocket 接收和 <code>VideoDecoder</code>/<code>AudioDecoder</code> 的运行都放进了专用 Web Worker，消除了主线程的输入延迟；在 Chrome 这类支持 <code>MediaStreamTrackGenerator</code> 的浏览器里，它会跳过 2D canvas 光栅化，把解码出的 <code>VideoFrame</code> 直接推给 <code>&lt;video class="stripe"&gt;</code> 轨道，让合成器直接扫描输出 YUV。用 <code>--stripes=N</code> 把屏幕切成多条横带时，也会用 <code>gcd(height, stripe_y)</code> 对齐设备像素边界，避免出现发丝般的接缝（hairline seam）。</p>
+
+  <h3 data-ko="4. 에이전트를 위한 무재인코딩 /record와 /wait">4. 给智能体用的无重编码 <code>/record</code> 和 <code>/wait</code></h3>
+
+  <p><code>voxl</code> 和一般远程桌面差别最明显的地方，是 <code>src/record.rs</code>、<code>src/mp4.rs</code>、<code>src/wait.rs</code>。调用 <code>GET /record?seconds=N</code> 或 <code>POST /record/start</code> 时，录制器会作为<strong>一个立即回 ACK 的虚拟观看者加入</strong>服务器内部的 <code>Hub</code>。它直接收集已经编码好的 H.264 Annex-B NAL 单元，再用 260 行的自写 MP4 writer（<code>src/mp4.rs</code>）封装成 <code>moov</code> box 放在文件最前面的可变帧率（VFR）MP4，所以几乎不额外占用编码 CPU。不过光标是客户端在本地绘制的，录像里不包含光标；录制过程中如果发生屏幕缩放，录制就会结束。</p>
+
+  <h2 data-ko="Rust 내부 구조 해부: 캡처 루프·프로토콜·백프레셔·보안 미들웨어">拆解 Rust 内部结构：捕获循环、协议、背压、安全中间件</h2>
+
+  <p><code>voxl</code> 的性能不是简单拼库拼出来的，而是来自精细的并发和网络设计，读一读 <code>src/</code> 目录里的四组核心文件（<code>video.rs</code>、<code>mac/capture.rs</code>、<code>hub.rs</code>、<code>server.rs</code>·<code>access.rs</code>·<code>login.rs</code>）就一目了然。排查线上故障或者接自定义智能体客户端时必须知道的内部机制，我按代码整理了一遍。</p>
+
+  <h3 data-ko="1. 더블 버퍼 캡처·인코딩 루프와 ScreenCaptureKit NV12 제로카피 경로">1. 双缓冲捕获·编码循环，以及 ScreenCaptureKit 的 NV12 零拷贝路径</h3>
+
+  <p><code>src/video.rs</code>（1,639 行）把捕获线程和编码工作线程分开，用<strong>大小为 2 的 I420 缓冲池（<code>pool: [Option&lt;Vec&lt;u8&gt;&gt;; 2]</code>）</strong>和回收通道（<code>ret_rx</code>）来回切换，也就是乒乓式的双缓冲（double buffering）。这里的关键技巧是 <code>pending: [Option&lt;Rect&gt;; 2]</code> 数组：编码器还抓着帧 A 的时候，捕获线程只往缓冲 B 里覆盖变化的竖条（band），并且为两个缓冲分别记录“自上次使用以来累积的变化区域”。屏幕只变了一部分时，不用转换、拷贝整个缓冲，只转换变化的条带（<code>band</code>），所以 macOS 上 2516×1626 的 NV12→I420 转换平均只要 <strong>0.02 ms</strong>。</p>
+
+  <p>macOS 捕获后端（<code>src/mac/capture.rs</code>）从 <code>ScreenCaptureKit</code> 拿到 GPU 已经转成 NV12（<code>420v</code>）的 <code>CVPixelBuffer</code> 和 <code>SCStreamFrameInfoDirtyRects</code> 元数据。帧到达后，先用 <code>CVPixelBufferRetain</code> 保持引用，再用 <code>kCVPixelBufferLock_ReadOnly</code> 只加读锁；Plane 0（Y）直接 <code>memcpy</code>，Plane 1（UV 交错）只在变化条带范围内拆成 U/V。另外，窗口连续绘制多个 tile 时，为了不抓到只画了一半的帧，会按 <code>cfg.coalesce</code> 短暂等待，把这一阵突发合并（<code>src/video.rs:638-645</code>）；观看者降到 0 个时，则在 <code>wait_any(&amp;[cap.fd(), hub.waker.waitable()], 500)</code> 上阻塞等待，不占 CPU。</p>
+
+  <h3 data-ko="2. 단일 WebSocket 바이너리 프로토콜과 3단계 백프레셔·스톨 격리">2. 单 WebSocket 二进制协议，以及 3 级背压·停滞隔离</h3>
+
+  <p><code>voxl</code> 在连接一建立就用 <code>tcp.set_nodelay(true)</code>（<code>src/lib.rs:469</code>）关掉 Nagle 算法，免得小的 ACK（<code>a,15</code>）和增量 H.264 包被 40 ms 的延迟 ACK 拖住。然后在 <code>ws.max_message_size(64 &lt;&lt; 20)</code>（64 MiB）的单条 WebSocket 上，复用由 1 字节操作码区分的 7 种二进制消息（<code>0x01</code> H.264 视频、<code>0x02</code> Opus 音频、<code>0x03</code> RGBA 光标、<code>0x04</code>·<code>0x11</code> 双向 PNG 剪贴板、<code>0x12</code>·<code>0x13</code> 麦克风 Opus/PCM）和逗号分隔的文本控制命令。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/9516bbf4342a1acd.webp" width="2240" height="1536" alt="voxl 单 WebSocket 的 16 字节大端视频头、7 种二进制操作码、连接与 ACK 时序、3 级背压与丢帧循环，以及 --read-only 白名单示意图" loading="lazy" decoding="async">
+    <figcaption><code>src/video.rs:1295</code> 和 <code>web/src/protocol.ts:92</code> 里定义的 16 字节大端视频帧头结构，以及 3 级背压·停滞隔离循环。浏览器每回一个 <code>a,&lt;frame_id&gt;</code> ACK，服务器就更新一次 RTT 和队列延迟，从根上堵住缓冲膨胀（根据源码分析自制）。</figcaption>
+  </figure>
+
+  <p>在 TCP 上保持低延迟的关键，是 <code>src/video.rs</code> 里的 <strong>3 级背压·丢帧策略</strong>。它不像 WebRTC 那样能丢掉途中的包，而是对网络本来就消化不了的新帧，<strong>在进入编码阶段之前就先压住（drop-at-capture）</strong>。</p>
+
+  <ul>
+    <li><strong>第 1 级：捕获门（<code>flow_ok</code>，<code>src/video.rs:253-284</code>）</strong>：检查每个已连接客户端的未确认帧数（<code>n</code>）和最老未确认帧的已过时间（<code>age</code>）。允许的上限是 <code>max_n = ceil((rtt + 40) / interval) + 2</code>（限制在 3~40 之间），以及 <code>max_age = rtt + 120 ms</code>。只要有一个客户端超限，就给 <code>hub.stats.flow_blocked</code> 加一，并等待 4 ms。这期间系统发来的变化区域（Damage）会继续累积合并，所以线路一通畅，立刻编码的只有<strong>最新的那一张画面</strong>，而不是积压的旧帧。</li>
+    <li><strong>第 2 级：基于延迟的码率降速（<code>RateCtl</code>，<code>src/video.rs:288-370</code>）</strong>：每 500 ms 交换一次 <code>{"t":"ping"}</code> / <code>po,&lt;s&gt;</code>，追踪最近 20 个样本的最小值（<code>min_rtt_ms</code>），并根据 ACK 到达间隔算出队列延迟（<code>DelayEst.queue_ms</code>）和实际送达率（<code>RateEst</code>）。一旦观察到 <code>queue_ms &gt; 30 ms</code> 或 <code>age &gt; rtt + 80 ms</code>，就以 300 ms 的冷却周期把目标码率降到 <strong>0.85 倍</strong>，并结束 <code>slow_start</code>。</li>
+    <li><strong>第 3 级：隔离卡住的客户端并强制断开</strong>：笔记本合盖或后台标签页导致某个观看者在 <code>age &gt; 4000 ms</code> 内都发不出 ACK 时，为了不拖累其他正常的观看者，会清空该客户端的 <code>inflight</code>，并重置为 <code>needs_keyframe = true, started = false</code>，恢复后从关键帧重新同步（<code>src/video.rs:266-277</code>）。即便如此，发送队列还是超过 <code>inflight.len() &gt; 600</code> 的话，就发 <code>{"t":"close"}</code> 强制断开（<code>src/video.rs:1318-1322</code>）。</li>
+  </ul>
+
+  <h3 data-ko="3. 에이전트 API 핸들러의 원자성(X-Voxl-Seq)과 2중 보안 미들웨어">3. 智能体 API 处理器的原子性（<code>X-Voxl-Seq</code>）和 2 重安全中间件</h3>
+
+  <p>计算机操作智能体在 <code>GET /screenshot</code> 之后马上发点击，再用 <code>GET /wait?since=&lt;seq&gt;</code> 等屏幕变化。如果截图的时刻和读取序列号的时刻对不上，就会出现永远错过事件的竞态条件（race condition）。<code>voxl</code> 在 <code>src/video.rs:577-584</code> 的设计是：<strong>由捕获线程自己把 <code>cap.snapshot()?</code> → <code>note_changes(cap, &amp;hub)</code> → <code>hub.activity.seq()</code> 一次性绑在一起，发出 <code>Snapshot</code> 结构体</strong>，从根上杜绝了这个竞态。耗时的 PNG 压缩则交给 <code>record.rs</code> 里的独立任务，所以视频捕获线程不会被阻塞。</p>
+
+  <p>安全层在 <code>src/lib.rs:387-396</code> 里用 2 层 Axum 中间件包起来。最外层的 <code>access::check</code>（<code>src/access.rs</code>）<strong>先于登录检查</strong>，校验 <code>Host</code> 头（IP、<code>localhost</code>、<code>--allowed-hosts</code> 之外返回 403）和浏览器的 <code>Origin</code> 头（同源、<code>--allowed-origins</code> 之外返回 403），在入口处就挡住 DNS Rebinding 和跨站 WebSocket 劫持。里面一层的 <code>login::check</code>（<code>src/login.rs</code>）对除 <code>/healthz</code> 和静态 UI 资源（<code>/client.js</code>、<code>/worker.js</code>、<code>/audio.js</code>、<code>/mic.js</code>、<code>/favicon.ico</code>、<code>/inter.woff2</code>）以外的所有路径，校验 <code>Authorization: Bearer</code>、HTTP Basic、<code>?token=</code>，比较时用常量时间比较函数 <code>same()</code>。</p>
+
+  <p>再开启 <code>--read-only</code> 模式的话，只有 <code>src/server.rs:335</code> 的白名单 <code>READ_ONLY_COMMANDS = &amp;["a", "v", "au", "kf", "po"]</code>（ACK、订阅、关键帧请求、ping 应答）这 5 种能通过，鼠标（<code>m</code>/<code>b</code>/<code>sp</code>）、键盘（<code>k</code>）、剪贴板（<code>c</code>）、缩放（<code>sz</code>）、显示器切换（<code>ds</code>），以及所有二进制上传（<code>0x11</code>~<code>0x13</code>）和 <code>PUT /files/upload</code>，都会在服务端被丢弃。文件访问（<code>src/files.rs</code>）也是先 <code>canonicalize()</code>，再用 <code>starts_with(&amp;self.root)</code> 拦住上级路径（<code>..</code>）和指向根目录之外的符号链接；上传还必须带自定义头 <code>x-voxl-upload</code>，浏览器的简单表单请求伪造不了它。</p>
+
+  <h3 data-ko="4. 37 KB 내장 웹 클라이언트 세부 기능 실화면 검증">4. 37 KB 内置网页客户端的功能细节，实机验证</h3>
+
+  <p>单个二进制里内置的 37 KB 网页客户端（<code>web/src/client/</code>）到底有多少功能？我启动了 <code>target/release/voxl</code>，在 Chrome 桌面和移动端（<code>pointer: coarse</code>）视口里，把主要交互都亲手截图确认了一遍。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/4bd503e3c3cb9813.webp" width="2240" height="1670" alt="真实 voxl 内置网页客户端的桌面端 Display Picker 展开、麦克风开启、?stats HUD 画面，以及触摸模式的触摸板、软键盘、文件拖放覆盖层的截图" loading="lazy" decoding="async">
+    <figcaption>在 Chrome 桌面和 <code>pointer: coarse</code> 的移动端模拟里，截下的 <code>target/release/voxl</code> 提供的内置网页 UI（为保护个人屏幕，只把视频流换成了合成 H.264 1280×720）。37 KB 里已经包含多显示器选择器、双向音频/麦克风、触摸板·双指缩放、拖拽上传（自己截的）。</figcaption>
+  </figure>
+
+  <ul>
+    <li><strong>多显示器切换 + <code>input_floor</code> 误操作屏障</strong>：服务器的 <code>hello</code> JSON 里 <code>displays</code> 有 2 个以上时，顶部工具栏会自动出现 Display Picker（<code>web/src/client/toolbar.ts</code>）。处理切换显示器的 <code>ds,&lt;id&gt;</code> 命令时，服务器会抬高 <code>hub.input_floor</code>（<code>src/hub.rs:242</code>），防止还按旧显示器坐标飞来的残余输入误点到新屏幕上。</li>
+    <li><strong>双向 Opus 音频 + AudioWorklet 麦克风</strong>：桌面音频（<code>0x02</code>）用 889 B 的 <code>audio.js</code> worklet 播放；打开麦克风按钮后，358 B 的 <code>mic.js</code> 会以 48 kHz mono PCM（<code>0x13</code>）或 Opus（<code>0x12</code>）发给服务器的虚拟麦克风。麦克风开着的时候，工具栏会固定显示在顶部，免得不知不觉一直在发声。</li>
+    <li><strong>移动端触摸板·双指缩放·拖拽上传</strong>：<code>matchMedia('(pointer: coarse)')</code> 为真时，工具栏常驻在底部；触摸板模式（<code>web/src/client/touch.ts</code>）下支持单指加速移动光标，以及虚拟光标（<code>#pointer</code>）和 <code>--zoom</code> 反向校正。把文件或文件夹拖到浏览器画面的任意位置，就会弹出 <code>Drop to upload</code> 覆盖层，直接上传到设定的文件夹；文本（<code>c,</code>）和 PNG 图片（<code>0x04</code>/<code>0x11</code>）剪贴板也能双向同步。</li>
+  </ul>
+
+  <h2 data-ko="Apple M4 Pro에서 직접 빌드하고 검증해 봤어요">在 Apple M4 Pro 上亲手构建并验证</h2>
+
+  <p>为了对照文档的说法和实际行为，我在 Apple M4 Pro（24 GB RAM，macOS 27.2.1，14 核）的临时路径（<code>/tmp/voxl-run</code>）下克隆了 <code>tembo/voxl</code> v0.4.1（commit <code>cafffbd</code>）。为了不弄脏全局环境，我用隔离的 Rust 1.100.1 工具链、本地的 <code>esbuild 0.28.2</code>、Homebrew 的 <code>x264 0.165.3222</code> 和 <code>opus 1.6.1</code>，从构建开始，依次验证了内置基准、<code>--stripes=1/2/4</code> 实时串流对比、智能体 API 的 E2E 自动化，以及安全防御。</p>
+
+  <h3 data-ko="1단계: 웹 클라이언트 정적 검증 · 릴리즈 빌드 · 22/22 단위 테스트">第 1 步：网页客户端静态检查 · release 构建 · 22/22 单元测试</h3>
+
+  <p>先跑了网页客户端（<code>web/</code>）的格式化、lint、类型检查，再编译 Rust release 二进制。macOS 上 <code>ScreenCaptureKit</code> 直接从 GPU 给 NV12 帧，还能收到系统音频，所以和 Linux 不同，不需要 <code>libyuv</code> 和 <code>PulseAudio</code>，只靠 <code>x264</code> 和 <code>opus</code> 两个库就能构建。</p>
+
+  <pre><code>cd /tmp/voxl-run
+npm ci &amp;&amp; npm run check          # oxfmt, oxlint, tsc (web / worker / worklet)
+cargo build --release            # bindgen(x264) + esbuild(web/src) + Rust 릴리즈
+cargo test --release             # 단위 테스트 22개
+T=1 cargo test --release encode_cost -- --ignored --nocapture
+T=4 cargo test --release encode_cost -- --ignored --nocapture</code></pre>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/1f24f78528cc71a7.webp" width="2124" height="1098" alt="在 Apple M4 Pro 上运行 tembo/voxl v0.4.1 的 npm run check、cargo build --release、cargo test 22/22 通过、x264 encode_cost 基准的终端截图" loading="lazy" decoding="async">
+    <figcaption>在 Apple M4 Pro 上亲自运行的网页检查、release 构建（32.8 秒，5.8 MB）、22/22 单元测试、内置 <code>encode_cost</code> 基准的实测日志（自己跑的）。</figcaption>
+  </figure>
+
+  <p>构建和测试里确认到的关键数字如下。</p>
+
+  <ul>
+    <li><strong>网页客户端静态检查 0 错误</strong>：<code>oxfmt</code>（33 个文件，134 ms）、<code>oxlint</code>（20 个文件·139 条规则，14 ms，0 警告）、<code>tsc</code>（3 个 tsconfig，0 错误）都顺利通过。不过 <code>npm ci</code> 时，开发依赖（<code>devDependencies</code>）里被 <code>npm audit</code> 报出 2 个 critical（实际的 <code>voxl</code> 运行时二进制里并不包含）。</li>
+    <li><strong>5.8 MB 单个二进制 · 4.49 ms 冷启动</strong>：release 构建 32.82 秒就完成了（含 <code>debug = 1</code>，5.8 MB），用 <code>otool -L</code> 看，非 Apple 的外部动态链接只有 <code>libx264.165.dylib</code> 和 <code>libopus.0.dylib</code> 这 2 个。测 10 次的 CLI 启动中位数是：<code>--version</code> 4.49 ms，<code>--help</code> 4.19 ms。</li>
+    <li><strong>单元测试 22/22 通过（1.14 秒）</strong>：DNS Rebinding·Origin 防御（<code>access</code> 3 个）、认证（<code>login</code> 4 个）、只读·显示器切换（<code>server</code> 4 个）、<code>MotionQuality</code>·paint-over（<code>video</code> 4 个）、MP4 <code>moov</code> 在前·Annex-B 拆分（<code>mp4</code> 2 个）、并发生成 TLS 证书的竞争（<code>tls</code> 1 个）等，全部通过。</li>
+  </ul>
+
+  <h3 data-ko="2단계: 2560×1600 encode_cost 실측 — 순정 x264에서도 CPU 40.5% 절감">第 2 步：2560×1600 <code>encode_cost</code> 实测，原版 x264 也能省 40.5% 的 CPU</h3>
+
+  <p><code>src/encoder.rs</code> 里有个内置基准（<code>encode_cost</code>），在 2560×1600 分辨率下，每帧只有 640×360 区域在变，对比有没有 <code>X264_MBINFO_CONSTANT</code> 提示时的编码时间。我在没有官方 x264 补丁的原版 Homebrew <code>x264 0.165.3222</code> 环境里，亲手跑了 1 线程和 4 线程。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/a6f81e4eda8a4f77.webp" width="2240" height="1270" alt="Apple M4 Pro 原版 x264 在 1 线程和 4 线程下应用 mb_info 提示前后的对比图，以及官方 patches/x264 6 个补丁逐步缩短耗时的图表" loading="lazy" decoding="async">
+    <figcaption>左边是我在 Apple M4 Pro 上亲自测得的原版 <code>x264</code> 2560×1600 编码开销，右边是 <code>patches/x264</code> 提交里记录的各补丁逐步缩短的数字（自己实测 + 整理官方提交）。</figcaption>
+  </figure>
+
+  <p>结果挺有意思。原版 x264 只靠 <code>mb_info</code> 提示，<strong>1 线程的墙钟和 CPU 就从 5.41 ms 降到 3.82 ms（-29.4%，输出大小同为 997 B）</strong>，<strong>4 线程 slice 的墙钟从 2.55 ms 降到 1.72 ms（-32.5%），总 CPU 时间从 9.19 ms 降到 5.47 ms（-40.5%）</strong>，降幅相当大。同时也确认了 4 线程 slice（总 CPU 5.47 ms）比 1 线程（3.82 ms）多用 43% 的 CPU，这从数字上证明了 <code>src/video.rs</code> 里 <code>ThreadGovernor</code> 的设计思路：平时用 1 个线程撑着，只在过载时才扩展。</p>
+
+  <h3 data-ko="3단계: 라이브 ScreenCaptureKit(2516×1626) + Chrome WebCodecs 실측">第 3 步：实时 ScreenCaptureKit（2516×1626）+ Chrome WebCodecs 实测</h3>
+
+  <p>接着我启动真实的 <code>target/release/voxl</code> 服务器，用 headless Google Chrome（Playwright）打开 <code>http://localhost:16903/?stats&amp;token=…</code>，测量 Mac 屏幕的实时串流。打开内置 MacBook Pro 显示器（1728×1117 pt，原生 2x Retina 3456×2234）后，<code>auto_scale</code> 按默认像素预算（<code>--max-capture-pixels=4096000</code>，相当于 2560×1600）自动选了 <strong>2516×1626</strong> 的分辨率；按 14 核算，默认编码线程数是 <code>min(4, 14/4) = 3</code>。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/3418fd2aaf33a1d0.webp" width="2124" height="880" alt="Apple M4 Pro 上实时 ScreenCaptureKit 2516x1626 流由 Chrome WebCodecs 接收，单流与 4-stripe 对比的实测日志" loading="lazy" decoding="async">
+    <figcaption>用 <code>ScreenCaptureKit</code> 捕获真实 Mac 屏幕（2516×1626），再由 Chrome WebCodecs 解码的实测。在 <code>--stripes=4 --adaptive-threads=true</code> 的组合下，解码延迟从 1.6 ms 进一步降到了 1.1 ms（自己跑的）。</figcaption>
+  </figure>
+
+  <p>实时串流里特别值得注意的有四点。</p>
+
+  <ol>
+    <li><strong>要用 <code>localhost</code> 或 HTTPS，别用 <code>127.0.0.1</code></strong>：在 <code>http://127.0.0.1:16903/</code> 上，受 <code>WebCodecs</code> 安全上下文限制，会一直停在 <code>Connecting…</code>；一换成 <code>http://localhost:16903/</code>，立刻就以 57 fps 连上了。</li>
+    <li><strong>Chrome 不走 2D canvas，而是直接输出到 <code>&lt;video class="stripe"&gt;</code></strong>：<code>#screen</code> canvas 被 <code>display: none</code> 藏起来，由 <code>MediaStreamTrackGenerator</code> 生成的 <code>&lt;video class="stripe"&gt;</code> 元素直接把 YUV 交给合成器。</li>
+    <li><strong>2516×1626 实时流水线平均 8.26 ms</strong>：288 帧平均 grab <strong>1.46 ms</strong>，NV12→I420 转换 <strong>0.02 ms</strong>，x264 编码 <strong>3.56 ms</strong>，服务器发送 <strong>8.26 ms</strong>，Chrome 解码 <strong>1.6 ms</strong>，RTT <strong>1 ms</strong>（<code>q=0</code>），总传输量 472 KB。</li>
+  </ol>
+
+  <h3 data-ko="--stripes=1 vs 2 vs 4 프레임 레이턴시·대역폭·녹화 호환성 실측 비교"><code>--stripes=1</code> vs <code>2</code> vs <code>4</code>：帧延迟、带宽、录制兼容性实测对比</h3>
+
+  <p>为了准确衡量横向条带切分（<code>--stripes</code>）在实际运行中会带来什么取舍，我在同一台 Apple M4 Pro、2516×1626 的实时桌面条件下，连续跑了 <code>--stripes=1</code>、<code>2</code>、<code>4</code>、<code>4 --adaptive-threads=true</code> 四种配置，每种取 265~267 帧（Chrome 8 个样本的平均，57.9~58.2 fps），一次性测出编码、解码、发送延迟、带宽，以及 <code>POST /record/start</code> 的响应码。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/466dfa5c1ec1416e.webp" width="2240" height="1490" alt="Apple M4 Pro 2516x1626 实时环境下 --stripes=1、2、4、4+adaptive 配置的编码、Chrome 解码、发送延迟、带宽（kbps）、H.264 profile 级别、POST /record/start 兼容性的实测对比图" loading="lazy" decoding="async">
+    <figcaption>在同一台 M4 Pro 2516×1626 实时桌面（58 fps）上，我亲自测出的 <code>--stripes=1</code>·<code>2</code>·<code>4</code>·<code>4+adaptive</code> 四种配置的对比图。<code>stripes=4</code> 的编码（-46.7%）和 Chrome 解码（-58.1%）延迟最低，但带宽增加约 14%，而且 <code>POST /record/start</code> 会返回 <code>409 Conflict</code>（自己实测）。</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>配置</th><th>x264 编码</th><th>Chrome 解码</th><th>服务器发送延迟</th><th>平均带宽</th><th>H.264 级别 · DOM</th><th><code>POST /record/start</code></th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>--stripes=1</code>（默认值）</td><td>3.62 ms</td><td>2.36 ms</td><td>9.64 ms</td><td>1,246.7 kbps</td><td><code>avc1.42c033</code> (L5.1) · 1×<code>&lt;video&gt;</code></td><td><strong>200 OK</strong> (<code>{"id":1}</code>)</td></tr>
+      <tr><td><code>--stripes=2</code></td><td>3.98 ms</td><td>1.21 ms</td><td>8.95 ms</td><td>1,342.2 kbps</td><td><code>avc1.42c02a</code> (L4.2) · 2×<code>&lt;video&gt;</code></td><td><strong>409 Conflict</strong></td></tr>
+      <tr><td><code>--stripes=4</code>（延迟最低）</td><td><strong>1.93 ms</strong> (-46.7%)</td><td><strong>0.99 ms</strong> (-58.1%)</td><td><strong>6.93 ms</strong> (-28.1%)</td><td>1,426.4 kbps (+14.4%)</td><td><code>avc1.42c02a</code> (L4.2) · 4×<code>&lt;video&gt;</code></td><td><strong>409 Conflict</strong></td></tr>
+      <tr><td><code>--stripes=4 --adaptive-threads</code></td><td>2.94 ms (-18.8%)</td><td>1.13 ms (-52.1%)</td><td>7.91 ms (-17.9%)</td><td>1,412.0 kbps (+13.3%)</td><td><code>avc1.42c02a</code> (L4.2) · 4×<code>&lt;video&gt;</code></td><td><strong>409 Conflict</strong></td></tr>
+    </tbody>
+  </table></div>
+
+  <p>从表里能直接拿走的要点有三个。第一，<strong><code>--stripes=4</code> 把编码（3.62→1.93 ms）和浏览器解码（2.36→0.99 ms）都砍掉了近一半</strong>，还把 H.264 profile 级别从 L5.1 降到 L4.2，对旧笔记本和移动端硬件解码器的兼容性也更好。第二，每个条带都带着独立的 SPS/PPS 和 slice 头，带宽会增加约 13~14%，横向滚动整个屏幕时，条带边界之间的运动预测会断开，这也是一笔开销。第三，<strong><code>src/record.rs:141</code> 在 <code>stripes.len() &gt; 1</code> 时会返回 <code>409 Conflict</code>（<code>"recording needs a single-stripe stream (--stripes 1)"</code>）</strong>，所以要用智能体回放录制（<code>/record</code>）的沙箱，必须保持默认的 <code>--stripes=1</code>。</p>
+
+  <h3 data-ko="4단계: 에이전트 HTTP API · 파일 격리 · 보안·TLS 실측">第 4 步：智能体 HTTP API · 文件隔离 · 安全与 TLS 实测</h3>
+
+  <p>接下来，我把计算机操作智能体实际会用到的 HTTP API（<code>/screenshot</code>、<code>/wait</code>、<code>/record</code>、<code>/files/*</code>）和安全中间件（<code>access.rs</code>、<code>login.rs</code>、<code>--read-only</code>、<code>--tls</code>）逐个调用了一遍，把响应码和 body 都确认了。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/67c02aad39ba550a.webp" width="2124" height="1230" alt="voxl 的认证 401、DNS Rebinding 403、Origin 403、/screenshot 16.4ms、/wait region、/record VFR MP4 ffprobe、符号链接逃逸 403、--tls 0600 证书、--read-only 403 的实测终端截图" loading="lazy" decoding="async">
+    <figcaption>一次性验证了认证、DNS Rebinding·Origin 拦截、3 个智能体 API、符号链接逃逸拦截、自签名 <code>--tls</code>（0600）和 <code>--read-only</code> 的实测输出（自己跑的）。</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>验证项</th><th>实际请求 / 条件</th><th>实测结果</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>空闲零编码</td><td>0 个观看者时 <code>GET /stats</code></td><td>即使在追踪 <code>damage_events: 12</code> 的情况下，也是 <code>captured: 0, encoded: 0, bytes: 0</code></td></tr>
+      <tr><td>基本认证</td><td>未认证的 <code>GET /</code>·<code>/stats</code>·<code>/screenshot</code></td><td>全部 <code>401</code> + <code>Basic realm="voxl"</code>（公开路径只有 <code>/healthz</code> 和静态资源）</td></tr>
+      <tr><td>DNS Rebinding 防御</td><td><code>Host: evil.example:16901</code></td><td>在登录检查之前就以 <code>403 Forbidden</code> 拦截，并提示 <code>--allowed-hosts</code></td></tr>
+      <tr><td>跨源（Cross-Origin）防御</td><td><code>Origin: https://evil.example</code></td><td>以 <code>403 Forbidden</code> 拦截，并提示 <code>--allowed-origins</code></td></tr>
+      <tr><td><code>GET /screenshot</code></td><td>2516×1626 实时捕获</td><td><strong>16.4 ms</strong>，930.4 KiB 的 PNG，返回头 <code>X-Voxl-Seq: 6</code></td></tr>
+      <tr><td><code>GET /wait</code></td><td>整屏 vs 静止区域 <code>region=0,0,400,300</code></td><td>整屏因光标/转圈动画不断刷新，2,501 ms 后超时；静止的 <code>region</code> 只用 <strong>202 ms</strong> 就返回了 <code>timed_out: false</code></td></tr>
+      <tr><td><code>GET /record?seconds=2</code></td><td>2 秒无重编码 MP4 录制</td><td>2,005 ms，416.7 KiB，<strong><code>moov@36 &lt; mdat@1755</code></strong>；<code>ffprobe</code> 确认 H.264 2516×1626，116 帧（2.001s）</td></tr>
+      <tr><td>文件隔离 · 上传</td><td>缺少 <code>x-voxl-upload</code> / <code>../../etc</code> / <code>/etc/hosts</code> 符号链接</td><td>缺头返回 <code>403</code>，上级路径返回 <code>400</code>，符号链接在列表里被隐藏、下载返回 <code>403</code>，文件夹 ZIP（536 B）自动排除链接</td></tr>
+      <tr><td><code>--tls</code> · <code>--read-only</code></td><td>隔离的 <code>VOXL_TLS_DIR</code> + <code>PUT /files/upload</code></td><td>自动生成 <code>voxl-tls.pem</code>（<code>0600</code>，SAN：<code>127.0.0.1</code>·<code>::1</code>·<code>localhost</code>），HTTPS <code>/healthz</code> 正常，只读模式下上传返回 <code>403</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <p>实际跑下来，整屏的 <code>GET /wait?idle=300</code> 因为界面上有闪烁的元素，撞上了 2.5 秒的超时；指定静止的 <code>region=0,0,400,300</code> 后，正好 202 ms 就返回了。</p>
+
+  <h3 data-ko="5단계: 에이전트 API 실전 E2E 자동화 시나리오와 ffprobe 검증">第 5 步：智能体 API 实战 E2E 自动化场景与 <code>ffprobe</code> 验证</h3>
+
+  <p>不止单次的 API 调用，我还用一个 Python 脚本，把真实的计算机操作智能体会执行的<strong>完整自动化循环</strong>一次跑完并采集了日志：<code>POST /record/start</code> 开始录制 → <code>GET /screenshot</code> + 拿到 <code>X-Voxl-Seq</code> → 解析 WebSocket 16B 二进制帧和 Annex-B NAL、<code>a,&lt;id&gt;</code> ACK、验证 <code>--read-only</code> 的输入拦截 → <code>GET /wait?region=…&amp;since=&lt;seq&gt;</code> 等待 → <code>POST /record/stop</code> 取回 MP4，并用 <code>ffprobe</code> 校验元数据。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/b664eb2614a3aca4.webp" width="2164" height="1346" alt="POST /record/start、GET /screenshot（X-Voxl-Seq: 28）、WebSocket 16B 头与 Annex-B NAL（SPS/PPS/IDR/Non-IDR）解析、ACK、--read-only 拦截、GET /wait、POST /record/stop 的 MP4 box 结构与 ffprobe 元数据的实测终端截图" loading="lazy" decoding="async">
+    <figcaption>智能体会话 E2E 自动化的实测日志。<code>POST /record/start</code>（2.4 ms）之后马上用 <code>GET /screenshot</code> 拿到 <code>X-Voxl-Seq: 28</code>；在 WebSocket 上接收 16B 头 + Annex-B NAL（<code>7:SPS</code>·<code>8:PPS</code>·<code>5:IDR</code>·<code>1:Non-IDR</code>）并交换 <code>a,&lt;frame_id&gt;</code> ACK，然后 <code>/wait?since=28</code>（386.8 ms）和 <code>/record/stop</code> 的 VFR MP4（<code>ftyp@0 → moov@32 → mdat@971</code>，<code>ffprobe</code> 30 帧），整条流程一气呵成验证完（自己跑的）。</figcaption>
+  </figure>
+
+  <p>日志里特别值得一提的有两点。第一，关键帧（<code>frame=15</code>，34,002 B）得益于 <code>b_repeat_headers=1</code> 的设置，是 <code>[7:SPS, 8:PPS, 5:IDR Slice, 5:IDR Slice]</code> 的结构，可以直接初始化解码器；增量帧（<code>frame=16, 17</code>）则打包成 3 个 slice（<code>1:Non-IDR Slice</code> × 3，正好和 14 核 M4 Pro 默认的 <code>threads=3</code> 一致！）。第二，<code>POST /record/stop?id=1</code> 只用 <strong>4.5 ms</strong> 就返回了 837.5 KiB 的 MP4，box 偏移是 <code>ftyp@0(32B) → moov@32(939B) → mdat@971(856,637B)</code>，所以不用再过一遍 <code>ffmpeg -movflags +faststart</code>，就能直接在网页看板里流式播放。</p>
+
+  <h2 data-ko="컴퓨터 유즈 에이전트에 voxl 붙이는 실전 레시피">给计算机操作智能体接上 voxl 的实战配方</h2>
+
+  <p>在 Claude Computer Use、Playwright，或 Docker/Xvfb 沙箱 VM 上叠加 <code>voxl</code> 时，我整理了走弯路最少的配置模式和注意事项。</p>
+
+  <h3 data-ko="1. Docker/Xvfb 에이전트 샌드박스 표준 기동 구성">1. Docker/Xvfb 智能体沙箱的标准启动配置</h3>
+
+  <p>在无头 Linux 容器里，把 <code>voxl</code> 跑在虚拟显示器（<code>Xvfb</code>）和轻量窗口管理器（<code>openbox</code>）上就行。因为需要智能体回放（<code>/record</code>），所以保持 <code>--stripes=1</code>（默认值），把文件访问范围收窄到工作目录，并且只把要在内网看板 iframe 里打开的域名，用 <code>--allowed-hosts</code>、<code>--allowed-origins</code> 加进白名单。</p>
+
+  <pre><code># 1) 가상 디스플레이 + 경량 WM
+Xvfb :99 -screen 0 1440x900x24 -ac +extension DAMAGE +extension MIT-SHM &amp;
+DISPLAY=:99 openbox &amp;
+
+# 2) voxl 서버 (관전용 대시보드 임베드 + 에이전트 API 통합)
+#    사람이 개입하지 못하게 하려면 --read-only 추가 (에이전트는 별도 입력 경로 또는 미적용)
+VOXL_PASSWORD="${SANDBOX_TOKEN}" DISPLAY=:99 voxl   --addr=0.0.0.0 --port=6901   --stripes=1   --files-root=/workspace   --allowed-hosts="sandbox.internal.example.com"   --allowed-origins="https://dashboard.internal.example.com"</code></pre>
+
+  <h3 data-ko="2. Claude Computer Use / 에이전트 관측·대기·녹화 루프 패턴">2. Claude Computer Use / 智能体的观察·等待·录制循环模式</h3>
+
+  <p>以往的 Computer-Use 智能体在每个动作后面都会塞一个 <code>time.sleep(1.5)</code> 这样的固定等待，要么慢，要么抓到还没加载完的画面而出错。接上 <code>voxl</code> 后，用<strong>基于 <code>X-Voxl-Seq</code> 的原子循环</strong>就能去掉固定的 <code>sleep</code>，而且只在任务失败时，才把无重编码的 MP4 回放附到 CI 和 trace 日志上。</p>
+
+  <pre><code>import httpx
+
+BASE = "http://127.0.0.1:6901"
+HEADERS = {"Authorization": f"Bearer {SANDBOX_TOKEN}"}
+
+with httpx.Client(base_url=BASE, headers=HEADERS, timeout=15.0) as client:
+    # 1) 세션 녹화 시작 (CPU 오버헤드 거의 없음, 실패 시에만 파일 저장)
+    rec_id = client.post("/record/start").json()["id"]
+
+    # 2) 초기 스냅샷 + 원자적 시퀀스 번호 획득
+    shot = client.get("/screenshot")
+    seq = int(shot.headers["X-Voxl-Seq"])
+    # -&gt; shot.content (PNG)를 VLM(Claude Computer Use 등)에 전달해 다음 좌표/액션 결정
+
+    # 3) 좌표 클릭/입력 실행 (WS 입력 또는 xdotool / Playwright)
+    #    주의: --max-capture-pixels 스케일이 걸렸다면 PNG 해상도와 X11/macOS 논리 좌표 비율 보정 필수!
+    run_agent_action(action)
+
+    # 4) 고정 sleep 대신 관심 영역이 250ms 동안 안정될 때까지 이벤트 기반 대기
+    wait_res = client.get("/wait", params={
+        "since": seq,
+        "region": "0,80,1440,780",   # 상단 시계·하단 상태바·깜박이는 커서 영역 제외
+        "idle": 250,                 # 커서 깜박임 주기(~500ms) 미만으로 설정
+        "timeout": 5000,
+    }).json()
+    seq = wait_res["seq"]
+
+    # 5) 작업 종료 시 MP4 회수 (moov 선두라 별도 리먹싱 없이 브라우저 바로 재생)
+    mp4_bytes = client.post("/record/stop", params={"id": rec_id}).content</code></pre>
+
+  <h3 data-ko="3. Playwright 하이브리드 및 실무 운영 주의사항 5가지">3. Playwright 混合用法，以及线上运维的 5 条注意事项</h3>
+
+  <p>做网页应用自动化时，<strong>由 Playwright 操作 DOM，<code>voxl</code> 则以 60 FPS 实时旁观整个桌面（包括文件对话框、系统弹窗、扩展程序），并录成无重编码的 MP4</strong>，这种混合模式特别好用。上线之前，把下面五条当作检查清单过一遍。</p>
+
+  <ol>
+    <li><strong>养成用 <code>region</code> 和 <code>idle &lt; 500 ms</code> 的习惯</strong>：终端、编辑器里闪烁的文本光标，或者顶部菜单栏的时钟，每秒会触发 1~2 次 Damage 事件。整屏设 <code>idle=600</code> 的话，每次都会撞上 <code>timeout</code>，所以要么只用 <code>region=x,y,w,h</code> 裁出工作区域，要么把 <code>idle</code> 降到 200~350 ms。</li>
+    <li><strong>捕获分辨率要和输入坐标的缩放保持一致</strong>：像 macOS Retina（3456×2234 → 自动缩放成 2516×1626）这样，逻辑点（1728×1117）和 <code>/screenshot</code> PNG 的尺寸可能不同。把 VLM 返回的像素坐标交给系统输入 API 时，务必按 <code>hello</code> 里的 <code>w/h</code> 或显示器逻辑分辨率的比例做归一化。</li>
+    <li><strong><code>/record</code> 的三个边界</strong>：只支持 <code>--stripes=1</code>（2 以上返回 <code>409 Conflict</code>）；光标是客户端另外绘制的，不会出现在视频里；录制中如果窗口大小改变（<code>sz</code>），为了避免 MP4 分辨率变化，录制会自动结束。</li>
+    <li><strong>安全上下文和 token 暴露要留心</strong>：浏览器的 <code>WebCodecs</code> 只有在 <code>http://localhost</code> 或 <code>https://</code> 下才能打开。在内网代理后面要在代理处终结 TLS，而且为了不让 <code>?token=</code> 查询字符串留在访问日志或浏览器历史里，自动化客户端请用 <code>Authorization: Bearer</code> 头。</li>
+    <li><strong>应对 macOS 显示器休眠</strong>：macOS 上屏幕一休眠，<code>ScreenCaptureKit</code> 流就会中断，<code>voxl</code> 进程也随之退出。长期在线的远程 Mac 节点，请用 <code>caffeinate -d</code> 或 <code>launchd</code> 的 <code>KeepAlive = true</code> 包起来运行。</li>
+  </ol>
+
+  <h2 data-ko="공식 벤치마크와 경쟁 도구 7종 비교">官方基准与 7 种竞品对比</h2>
+
+  <p>除了我自己跑的 macOS 实测，我还把 Linux 无 GPU VM（16 vCPU AMD EPYC 9334，Xvfb 2560×1600）上 <code>voxl</code> 和其他远程桌面服务的对比，连同官方基准（<code>bench/</code>）和架构差异一起整理了出来。下面图表里的数字来自 <code>tembo/voxl</code> README 的官方基准（不是我在 Linux VM 上亲自重测的值），<code>voxl</code> 取的是用打过补丁的 x264 跑 3 次中的最好成绩。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/acc0e641f7432133.webp" width="2240" height="1238" alt="tembo/voxl 官方 16 vCPU 无 GPU VM、2560x1600 基准：5 Mbps、60 ms RTT 下的滚动 FPS、延迟，以及服务器 CPU 占用对比图" loading="lazy" decoding="async">
+    <figcaption>官方 2560×1600 无 GPU VM 基准的小结。即使在 5 Mbps / 60 ms RTT 的限速线路上，<code>voxl</code> 也能保持 60.0 FPS · 98 ms，静止时 CPU 为 0.00 核（来源：<code>tembo/voxl</code> README，我没有亲自重测）。</figcaption>
+  </figure>
+
+  <p>看数字时有一个条件必须点出来。官方基准里的低速线路（10 Mbps/40 ms、5 Mbps/60 ms）是<strong>没有丢包的深队列（TCP 代理 · <code>tc netem</code>）</strong>环境。在这种条件下，<code>voxl</code> 基于延迟的码率控制能发挥威力；但在丢包频繁、不稳定的 Wi-Fi 或移动网络里，受 TCP 特性影响，一个丢包就会阻塞后面的帧，也就是 HOL（Head-of-Line）阻塞，基于 WebRTC（UDP）的工具可能更占优势。README 的 FAQ 也没有回避这个取舍，写得很明白。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/9ec930d37d442ed9.webp" width="2240" height="1418" alt="voxl、selkies、KasmVNC、Neko、noVNC、Sunshine+Moonlight、RustDesk 7 种远程桌面工具的对比矩阵" loading="lazy" decoding="async">
+    <figcaption>按用途对比 7 种远程桌面串流工具的矩阵。如果看重穿透代理、空闲 0 核、智能体 API，选 <code>voxl</code>；GPU 游戏选 <code>Sunshine</code>；个人电脑远程协助选 <code>RustDesk</code>（自制）。</figcaption>
+  </figure>
+
+  <h2 data-ko="실무 시나리오별 4대 아키텍처 트레이드오프와 libx264 GPL-2.0 배포 체크리스트">按实际场景比较 4 种架构的取舍，以及 <code>libx264</code> GPL-2.0 分发检查清单</h2>
+
+  <p>真正设计基础设施时，比一张功能表重要得多的是：<strong>在我们团队碰到的网络、硬件、法务条件下，到底该选哪个</strong>。我把现场里最常上对比表的 4 种架构，按 4 个实际场景和许可证分发边界浓缩了一下：<code>voxl</code>（TCP WebSocket + WebCodecs + x264）、<code>noVNC + TigerVNC/x11vnc</code>（TCP WebSocket + RFB 瓦片）、<code>Selkies-GStreamer</code>（WebRTC/UDP + GStreamer）、<code>RustDesk</code>（自有 P2P/Relay + 原生应用）。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/93a1a9b3b78cca31.webp" width="2240" height="1476" alt="voxl、noVNC+TigerVNC、Selkies-GStreamer、RustDesk 4 种架构按实际场景的取舍，以及 libx264 GPL-2.0 分发边界与商用再分发检查清单" loading="lazy" decoding="async">
+    <figcaption>按 4 个实际场景（智能体沙箱、高丢包 WAN、GPU 工作站、个人电脑远程协助）对比 4 种架构，并整理 <code>libx264</code> GPL-2.0 许可证边界（自制）。</figcaption>
+  </figure>
+
+  <h3 data-ko="libx264 GPL-2.0 라이선스 경계 — 사내 실행 vs 외부 배포 체크리스트"><code>libx264</code> GPL-2.0 许可证边界：内网运行 vs 对外分发检查清单</h3>
+
+  <p>想把 <code>voxl</code> 引入公司项目时，法务和合规环节最先卡住的，就是许可证。仓库根目录的 <code>LICENSE</code> 文件是很干净的 MIT，但从 <code>otool -L target/release/voxl</code> 或 Nix 静态构建（<code>x264.nix</code>）可以看到，最终的可执行二进制<strong>直接链接了 GPL-2.0 许可的 <code>libx264</code></strong>。按 FSF 的解释和开源合规的实践，与 GPL 库动态或静态链接的二进制整体会被视为组合衍生作品，所以随分发形态不同，义务完全不一样。</p>
+
+  <ul>
+    <li><strong>内网服务器、云 SaaS 内部运行（义务不触发）</strong>：<code>libx264</code> 是 <strong>GPL-2.0</strong>，不是 AGPL-3.0。GPL-2.0 的源码公开义务，是在把编译好的二进制<strong>对外分发（convey/distribute）</strong>给第三方时才触发。在 AWS、自有集群、内部智能体沙箱里运行 <code>voxl</code>，只向用户浏览器传输 H.264 视频流的 SaaS 或内部工具形态，通常不算二进制分发，所以没有公开内部服务代码的义务（不过内置的 37 KB 网页 UI 虽然是 MIT 源码，按公司法务标准，把发给浏览器的脚本的声明也确认一下会更稳妥）。</li>
+    <li><strong>交付给客户的本地部署、Docker 镜像、桌面应用打包等对外分发（必须遵守 GPL-2.0）</strong>：把编译好的 <code>voxl</code> 二进制，或包含它的容器镜像、安装包交给客户服务器或最终用户的那一刻，GPL-2.0 的分发条件就触发了。这时必须同时提供 <code>voxl</code> 和 <code>libx264</code>（打了补丁的话还包括 <code>patches/x264</code>）完整的对应源码、构建脚本，以及 GPL-2.0 许可证全文和声明。</li>
+    <li><strong>不要和闭源商用代码结合，三种绕开或替代的办法</strong>：如果把 <code>voxl</code> crate 直接链接进自家的闭源商用 Rust 代码，整个二进制会和 GPL-2.0 冲突。要避开的话：（1）把 <code>voxl</code> 保持开源原样，拆成<strong>独立运行的进程（单独的二进制）</strong>，只通过 HTTP/WebSocket 边界通信，并一起分发 GPL 声明和源码；（2）考虑购买 VideoLAN / x264 LLC 的 <strong>x264 商用许可</strong>；（3）如果产品政策上完全不能包含 GPL 二进制，那选 <code>noVNC</code>（MPL-2.0）或 <code>Selkies-GStreamer</code>（MPL-2.0 + OpenH264/NVENC 组合）更稳妥。<em>（这只是一般性的技术梳理，真正对外分发之前，一定要走所在组织的法务和开源合规审查。）</em></li>
+  </ul>
+
+  <h2 data-ko="써 보니">用下来</h2>
+
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li><strong>单个二进制 + 37 KB 内置网页客户端</strong>：不用单独的前端服务器、TURN/STUN 服务器、浏览器扩展，一个 5.8 MB 的可执行文件就能搞定 HTTPS（<code>--tls</code>）、认证、多显示器选择、双向音频/麦克风、触摸板、文件/文件夹 ZIP 传输、缩放。</li>
+    <li><strong>系统层面的细节很扎实</strong>：系统给出的变化矩形被三重利用，分别用于 16×16 的 <code>mb_info</code>、<code>Refiner</code>、<code>/wait</code>；再加上双缓冲的局部转换（0.02 ms）、<code>flow_ok</code> 捕获门背压、Chrome <code>MediaStreamTrackGenerator</code> 直接输出、无重编码且 <code>moov</code> 在前的 VFR MP4，没有一处多余。</li>
+    <li><strong>默认值就很安全的 2 重安全模型</strong>：默认开启随机 128-bit 密码（常量时间比较），macOS/Windows 默认绑定 <code>127.0.0.1</code>，登录前的 DNS Rebinding·Cross-Origin 403、符号链接逃逸拦截、<code>x-voxl-upload</code> CSRF 防御、<code>--read-only</code> 的 5 个命令白名单都是内置的。</li>
+    <li><strong>兼容现有 <code>selkies</code> 生态的参数</strong>：会忽略不认识的 <code>selkies</code> 参数，<code>--video-bitrate</code>、<code>--enable-resize</code>、<code>--file-transfers</code> 等则原样接收，所以很容易直接替换。</li>
+  </ul>
+
+  <h3 data-ko="아쉬웠던 점과 한계">不足与局限</h3>
+  <ul>
+    <li><strong>对外分发二进制时的 GPL-2.0 传染（<code>libx264</code>）</strong>：<code>voxl</code> 自己的代码是 MIT，但链接了 GPL-2.0 的 <code>libx264</code>。在内网服务器或 SaaS 里运行没问题，但要把编译好的二进制或容器镜像分发给外部客户时，必须遵守 GPL-2.0 的条件，或者设计成独立进程、选用替代方案。</li>
+    <li><strong><code>--stripes ≥ 2</code> 与 <code>/record</code> 不兼容</strong>：4-stripe 配置的编码（-46.7%）和解码（-58.1%）延迟最低，但 <code>POST /record/start</code> 会返回 <code>409 Conflict</code>，没法和智能体录制同时使用。</li>
+    <li><strong>不支持 Linux Wayland、GPU 硬件编码，且在丢包网络里有短板</strong>：Linux 只支持 X11/Xvfb（Wayland 在做），所有平台都只用 CPU 的 <code>x264</code> 编码。另外受 <code>WebCodecs</code> 限制，<code>localhost</code> 之外必须配 <code>--tls</code> 或前置 TLS 代理，丢包严重的移动网络里则容易被 TCP HOL 阻塞影响。</li>
+    <li><strong>构建依赖和各平台未实现的边界</strong>：即使是 <code>cargo install voxl-server</code>，系统里也得有 <code>x264</code>、<code>opus</code>、<code>pkg-config</code>、<code>esbuild</code>（Linux 还要加 <code>libyuv</code>、<code>libpulse</code>）才能编译，远程应用直接 XDnD 文件拖放只支持 Linux/X11。另外 macOS 上显示器一休眠，<code>voxl</code> 就会退出，所以需要用 <code>launchd KeepAlive</code> 包一层。</li>
+  </ul>
+
+  <div class="callout"><strong>部署、运维前必须留意的四点</strong>第一，<code>voxl</code> 的源码是 MIT，但链接的 <code>libx264</code> 是 GPL-2.0，所以不止内网运行，把二进制或容器镜像对外分发时，也需要法务和合规审查。第二，Linux 默认绑定 <code>0.0.0.0</code>，默认通信是明文 HTTP，在外部网络里一定要加 <code>--tls</code> 或放在 TLS 代理后面，自动化客户端也别用 <code>?token=</code>，改用 <code>Authorization: Bearer</code> 头。第三，<code>--files-root</code> 默认是 <code>$HOME</code>，在沙箱或个人 Mac 上开放时，用 <code>--files-root=/工作目录</code> 或 <code>--file-transfers=none</code> 收窄范围更安全。第四，要用 <code>/record</code> 的 MP4 录制，务必保持 <code>--stripes=1</code>。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">能用在哪里</h2>
+
+  <h3 data-ko="컴퓨터 유즈(Computer-Use) 에이전트 샌드박스의 눈과 손">计算机操作（Computer-Use）智能体沙箱的眼睛和手</h3>
+  <p>把 <code>voxl</code> 放进 Xvfb 容器代替 <code>noVNC</code> 之后，人可以用 60 FPS 实时观察、介入智能体的屏幕（用 <code>--read-only</code> 还能做成只看不操作），智能体则靠 <code>GET /screenshot</code>（实测 16.4 ms）→ 执行动作 → <code>GET /wait?region=…&amp;since=&lt;X-Voxl-Seq&gt;</code> 的循环，不用固定的 <code>sleep()</code> 就能决定下一步。失败的会话可以靠 <code>POST /record/start</code>、<code>/stop</code>（4.5 ms 取回），几乎不占 CPU 地留下 <code>moov</code> 在前的 MP4 回放（macOS 上 E2E 全流程亲自验证过）。</p>
+
+  <h3 data-ko="사내 리버스 프록시·iframe 안에 원격 데스크톱 임베드">把远程桌面嵌进内网反向代理、iframe</h3>
+  <p>在 TURN 服务器或 UDP 端口开放受限的内网、云预览 URL 环境里，只靠单条 WebSocket 路径，就能把远程浏览器、GUI 测试环境嵌进网页看板的 iframe。用 <code>--allowed-hosts</code> 和 <code>--allowed-origins</code> 只放行允许的域名，既能嵌入，又能挡住 DNS Rebinding 和其他站点的访问（中间件 403/200 分支亲自验证过，真正的反向代理、iframe 部署只是设想）。</p>
+
+  <h3 data-ko="로컬 Mac·Windows 장비의 가벼운 원격 화면 공유">轻量共享本地 Mac、Windows 设备的屏幕</h3>
+  <p>在 <code>tailscale serve</code> 或 SSH 端口转发（<code>ssh -L 6901:127.0.0.1:6901</code>）之上跑 <code>voxl --stripes=4 --read-only</code> 或默认模式，不用装单独的查看器应用，只靠浏览器就能以 1 ms 左右的解码延迟看 2516×1626 的 Retina 屏幕。不过 macOS 上要先设好屏幕录制、辅助功能权限，以及 <code>--files-root</code> 限制（macOS 本地串流、<code>--stripes=1/2/4</code>、<code>--read-only</code>、<code>--tls</code> 亲自验证过）。</p>
+
+  <h2 data-ko="직접 확인하지 못한 것">我没能亲自确认的部分</h2>
+
+  <ul>
+    <li><strong>Linux Xvfb + 打补丁的 x264 / 打补丁的 Xvfb</strong>：这次验证是在 Apple M4 Pro（macOS，原版 Homebrew <code>x264</code>）上做的，所以 Linux 16 vCPU VM 上 <code>patches/x264</code> 6 个补丁的实测、<code>xorg-server-xtest-scroll.patch</code> 的平滑滚动、Linux X11 XDnD 文件拖放，我只对照代码和提交做了确认。</li>
+    <li><strong>丢包 WAN、移动网络下的实际体验</strong>：我只在本地回环（RTT 1 ms）下测了 WebCodecs 串流，真正丢包环境里 TCP HOL 阻塞的体感没能测。</li>
+    <li><strong>Windows DXGI 后端和虚拟麦克风回环</strong>：Windows 10+ 的 DXGI 捕获、通过 macOS <code>BlackHole</code> 虚拟音频设备实际发送麦克风音频、连接 2 台以上物理显示器时的实际屏幕切换，这次的设备条件下都没能运行（网页 UI 的 Display Picker·Mic·触摸板交互，是用合成流在实际画面上确认的）。</li>
+  </ul>
+
+  <h2 data-ko="마치며">写在最后</h2>
+
+  <p><code>tembo/voxl</code> 用精细的系统工程，打破了“想在浏览器里看远程桌面，要么忍受 WebRTC，要么忍受慢吞吞的 VNC”这个常识。把系统的变化矩形（Damage）捕获、双缓冲局部转换、x264 <code>mb_info</code>、局部锐化、智能体 <code>/wait</code> 串成一条线的设计让我印象很深。我在真实的 Apple M4 Pro 上亲自确认了 2516×1626 实时 <code>--stripes=4</code> 编码 1.93 ms、Chrome 解码 0.99 ms，<code>/screenshot</code>→WS ACK→<code>/wait</code>→无重编码、<code>moov</code> 在前的 MP4 E2E 自动化，以及双重安全中间件，能明显感到“智能体沙箱和无头 VM 的下一代标准串流器”这个方向。</p>
+
+  <p>想在 macOS 上马上试的话，可以用 Homebrew 装好 <code>x264</code>、<code>opus</code>、<code>pkgconf</code>、<code>esbuild</code> 后构建，或者用 <code>cargo install voxl-server</code> 安装，再指定一个安全的测试目录运行。</p>
+
+  <pre><code># macOS 빠른 시작 (로컬 전용, 파일 접근 범위 제한)
+brew install x264 opus pkgconf esbuild
+cargo install voxl-server
+voxl --port=6901 --files-root=/tmp/voxl-share --read-only
+# 출력된 http://localhost:6901/?token=...&amp;stats 링크를 Chrome에서 열기</code></pre>
+
+  <details>
+    <summary>附录：运行环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS 27.2.1 (Darwin 27.2.0 arm64)，Apple M4 Pro（14 核，24 GB RAM），rustc 1.100.1（隔离安装），Node v24.16.0，esbuild 0.28.2，Homebrew x264 0.165.3222 · opus 1.6.1，Google Chrome (Playwright)，ffprobe</td></tr>
+      <tr><th>从构建到首次运行</th><td><code>npm ci</code> 0.90 秒（6 个包），<code>npm run check</code> 0.15 秒，<code>cargo build --release</code> 32.82 秒（二进制 5.8 MB，打包后的 JS 37 KB），<code>cargo test --release</code> 1.14 秒（22/22 通过）</td></tr>
+      <tr><th>追加的实测记录</th><td><code>--stripes=1/2/4/4+adaptive</code> 这 4 种配置在 2516×1626 Chrome WebCodecs 下 8 个样本的对比（编码 3.62→1.93 ms，解码 2.36→0.99 ms，确认 <code>/record/start</code> 返回 409），智能体 API E2E（<code>POST /record/start</code>→<code>GET /screenshot</code>→WS 16B+NAL→<code>GET /wait</code>→<code>POST /record/stop</code>+<code>ffprobe</code>），内置 UI 桌面/移动端功能截图</td></tr>
+      <tr><th>许可证 · Star</th><td>源码 MIT（不过链接的 <code>libx264</code> 是 GPL-2.0，对外分发二进制时适用 GPL）· ★ 2,163 / fork 118 / 未关闭 issue 42（2026-12-06 通过 GitHub API 查询）</td></tr>
+      <tr><th>克隆位置</th><td><code>/tmp/voxl-run</code>（在临时路径下验证，之后与仓库隔离；工具链在 <code>/tmp/voxl-toolchain</code>）</td></tr>
+      <tr><th>留在文件夹之外的东西</th><td>运行 <code>--tls</code> 时，默认会生成 <code>~/.config/voxl/voxl-tls.pem</code>（0600）（验证期间用 <code>VOXL_TLS_DIR=/tmp/voxl-work/tls</code> 做了隔离）。没有改动全局的 Rust/npm 配置。</td></tr>
+    </table></div>
+    <pre><code>git clone --depth 1 https://github.com/tembo/voxl.git /tmp/voxl-run
+cd /tmp/voxl-run
+npm ci &amp;&amp; npm run check
+cargo build --release
+otool -L target/release/voxl
+cargo test --release
+T=1 cargo test --release encode_cost -- --ignored --nocapture
+T=4 cargo test --release encode_cost -- --ignored --nocapture
+VOXL_PASSWORD=fieldbook-voxl-2026 ./target/release/voxl --port=16901 --files-root=/tmp/voxl-work/files-root
+curl -u :fieldbook-voxl-2026 http://127.0.0.1:16901/{stats,screenshot,wait,record?seconds=2}
+VOXL_TLS_DIR=/tmp/voxl-work/tls VOXL_PASSWORD=fieldbook-voxl-2026 ./target/release/voxl --port=16902 --read-only --tls
+uv run --with playwright python -I /tmp/voxl-work/bench_stripes.py
+uv run --with websockets python -I /tmp/voxl-work/run_agent_e2e.py</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article>
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>

@@ -157,7 +157,8 @@ def matcher(lang):
         if not k.startswith(MATCH_PREFIX):
             continue
         if "{" in v:
-            rx = "^" + re.sub(r"\\\{(\w+)\\\}", lambda m: f"(?P<{m.group(1)}>.+?)", re.escape(esc_text(v))) + "$"
+            # {n}은 숫자만 받는다("구분"의 "구"를 {n}으로 잡아 "구 min"이 되지 않게)
+            rx = "^" + re.sub(r"\\\{(\w+)\\\}", lambda m: f"(?P<{m.group(1)}>" + (r"\d[\d,.]*" if m.group(1) == "n" else ".+?") + ")", re.escape(esc_text(v))) + "$"
             temps.append((re.compile(rx), k))
         else:
             exact.setdefault(esc_text(v), k)
@@ -234,7 +235,10 @@ def unit_sources(unit):
     elif unit == "connect":
         segs = segments((SITE / "connect.html").read_text(encoding="utf-8"))
     elif POST.match(unit):
-        segs = segments((SITE / f"{unit}.html").read_text(encoding="utf-8"))
+        page = (SITE / f"{unit}.html").read_text(encoding="utf-8")
+        segs = segments(page)
+        for label in viewbar_labels(page):
+            segs.append((seg_hash(label), label, "span.st"))
         for q in ask_questions().get(unit, []):
             segs.append((seg_hash(esc_text(q)), esc_text(q), "ask-question"))
     else:
@@ -265,6 +269,7 @@ RATIO = {"en": (0.75, 5.5), "ja": (0.45, 3.2), "zh": (0.28, 2.3)}
 
 # 한 자리 서수·관용구(제3자, 2차 정보, 1위, 3번째…)는 언어마다 글자로 풀어 쓰는 게 자연스러워 숫자 검사에서 뺀다.
 ORDINAL_AFTER = ("차", "위", "등", "번째", "순위")
+RANGE_UNIT = re.compile(r"\s*[~～\-–]\s*[\d,.]+\s*(?:만|억|천)")
 
 
 def nums(s):
@@ -272,6 +277,9 @@ def nums(s):
     for m in NUM.finditer(s):
         nxt = s[m.end():m.end() + 1]
         if nxt in ("월", "만", "억", "천"):
+            continue
+        # 범위의 앞쪽 수(11~13만의 11)도 뒤 단위를 같이 받으므로 110,000처럼 풀어 쓸 수 있다
+        if RANGE_UNIT.match(s, m.end()):
             continue
         g = m.group(0)
         if len(g) == 1 and (s[max(0, m.start() - 1):m.start()] == "제" or s[m.end():].startswith(ORDINAL_AFTER)):
@@ -628,16 +636,36 @@ def nav_labels(s, ui):
     return s
 
 
-def viewbar(s, ui):
+VIEW_BTN = re.compile(r"(<button[^>]*data-v=\"(?:summary|full)\"[^>]*>)([^<]*)<small>(\d+)분</small>")
+
+
+def viewbar_labels(page):
+    """보기 버튼 중 사전에 없는 이름(글마다 바꾼 것). 번역 조각으로 뽑는다."""
     ko = ko_ui()
+    m = re.search(r"<!--fb-viewbar-->.*?<!--/fb-viewbar-->", page, re.S)
+    if not m:
+        return []
+    return [b.group(2) for b in VIEW_BTN.finditer(m.group(0))
+            if b.group(2) not in (ko["view.summary"], ko["view.full"]) and HANGUL.search(b.group(2))]
+
+
+def viewbar(s, ui, tr=None):
+    ko = ko_ui()
+
+    def button(x):
+        label = x.group(2)
+        if label == ko["view.summary"]:
+            label = H.escape(ui["view.summary"])
+        elif label == ko["view.full"]:
+            label = H.escape(ui["view.full"])
+        elif tr is not None and HANGUL.search(label):
+            label = tr(label, "span.st") or label
+        return x.group(1) + label + "<small>" + H.escape(ui["view.min"].replace("{n}", x.group(3))) + "</small>"
 
     def fix(m):
         v = m.group(0)
         v = v.replace(f'aria-label="{ko["view.aria"]}"', f'aria-label="{esc_attr(ui["view.aria"])}"')
-        v = re.sub(r">%s<small>(\d+)분</small>" % re.escape(ko["view.summary"]),
-                   lambda x: ">" + H.escape(ui["view.summary"]) + "<small>" + H.escape(ui["view.min"].replace("{n}", x.group(1))) + "</small>", v)
-        v = re.sub(r">%s<small>(\d+)분</small>" % re.escape(ko["view.full"]),
-                   lambda x: ">" + H.escape(ui["view.full"]) + "<small>" + H.escape(ui["view.min"].replace("{n}", x.group(1))) + "</small>", v)
+        v = VIEW_BTN.sub(button, v)
         v = v.replace(ko["view.hintSummary"], H.escape(ui["view.hintSummary"])).replace(ko["view.hintFull"], H.escape(ui["view.hintFull"]))
         return v
     return re.sub(r"<!--fb-viewbar-->.*?<!--/fb-viewbar-->", fix, s, flags=re.S)
@@ -674,7 +702,7 @@ def build_translated(key, lang, ctx):
     out = out.replace('<html lang="ko">', f'<html lang="{HTML_LANG[lang]}">', 1)
     out = out.replace(f'content:"{ko_ui()["post.output"]}"', f'content:{json.dumps(ui["post.output"], ensure_ascii=False)}')
     out = nav_labels(out, ui)
-    out = viewbar(out, ui)
+    out = viewbar(out, ui, tr)
     out, left = translate_scripts(out, lang, ctx["rev"], ctx["ui"])
     out = rewrite_paths(out, lang, ctx["avail"])
     out = fonts(out, lang)

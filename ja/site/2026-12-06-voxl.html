@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-voxl">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-06-voxl">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-voxl">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-voxl">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-voxl">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-voxl">
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>voxl、WebSocketとWebCodecsで60fpsを出すRust製リモートデスクトップ</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-06-voxl.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-06-voxl.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-06-voxl.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-06-voxl.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">デスクトップ</span><span class="tag">Rust</span><span class="tag">パフォーマンス</span><span class="tag">エージェント</span><span class="tag">セルフホスティング</span></div>
+  <h1>voxl、WebSocketとWebCodecsで60fpsを出すRust製リモートデスクトップ</h1>
+  <p class="sub">リモートVMやエージェントのサンドボックスの画面を、WebSocket一本でブラウザにストリーミングする、Rust製のリモートデスクトップサーバーです。</p>
+  <div class="byline">
+    <a href="https://github.com/tembo/voxl">github.com/tembo/voxl</a>
+    <span>読了目安 24分</span>
+    <span class="fb-vc" data-fb-views="2026-12-06-voxl"></span>
+    <span>v0.4.1 (commit cafffbd · 2026-12-06)</span>
+    <a class="llm" href="/wiki/sources/2026-12-06-voxl.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/voxl.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>10分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>24分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">voxl は画面を H.264 にエンコードし、単一の WebSocket で送ります。ブラウザ側は WebCodecs でそのままデコードします。画面が変わった領域だけを処理し、エージェントが使うスクリーンショット・録画 API も用意されています。</p>
+<div class="fs-verdict v-try"><span class="fs-badge">試す価値あり</span><p>TURN や UDP の開放ができないプロキシや iframe の裏にあるリモート VM・エージェントサンドボックスで、<code>noVNC</code> を 60 FPS で置き換え、<code>/screenshot</code>・<code>/wait</code>・<code>/record</code> API もまとめて手に入れたいなら、最初に試す価値があります。一方、パケット損失の多いモバイル回線、GPU ゲームストリーミング（<code>Sunshine</code>）、個人 PC のリモートサポート（<code>RustDesk</code>）、バイナリの MIT 再配布が必須の場合は、別のツールが向いています。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">voxl が変更領域（Damage）ひとつでストリーミングとエージェント API をまかなう 4 つの段階</p>
+<ol class="fs-flow stack"><li><b>OS の変更領域（Damage）によるアイドルゼロのキャプチャ</b><span>X11（<code>XDamage</code>+<code>MIT-SHM</code>）、macOS の <code>ScreenCaptureKit</code>（GPU NV12+DirtyRects）、Windows の <code>DXGI</code> が、変化した矩形だけを渡してくれるので、静止中の CPU 使用は 0.00 コアのままです。</span></li><li><b>ダブルバッファ・MB ヒント・3 段階のバックプレッシャー</b><span><code>X264_MBINFO_CONSTANT</code> によるスキップ、<code>flow_ok</code> キャプチャゲート（<code>rtt+120ms</code>）、<code>RateCtl</code> による 0.85× の減速、300 ms 静止した領域を鮮明にする処理（<code>Refiner</code>）で、バッファブロートを防ぎます。</span></li><li><b>2重のセキュリティを備えた Axum HTTP + 単一 WS サーバー</b><span>ログインの前段にある <code>access.rs</code>（Host・Origin の 403）と <code>login.rs</code>（定数時間の認証）の内側に、16B ヘッダの H.264・Opus・入力と、<code>/screenshot</code>・<code>/wait</code>・<code>/record</code> をまとめています。</span></li><li><b>37 KB 内蔵の WebCodecs ビューア</b><span>Web Worker（<code>worker.js</code> 4.8 KB）が <code>VideoDecoder</code> ですぐにデコードし、Chrome では <code>MediaStreamTrackGenerator</code> 経由で <code>&lt;video class=&quot;stripe&quot;&gt;</code> に直接出力します。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">単一 WebSocket の 16B バイナリプロトコルと、37 KB 内蔵の WebCodecs ビューア</p>
+<p><code>tembo/voxl</code>（v0.4.1、★ 2,163）は、エージェントサンドボックスで遅い <code>x11vnc + noVNC</code>（6〜8 FPS）を置き換える、Rust + TypeScript（16,750 行）製のサーバーです。<code>TCP_NODELAY</code> を有効にした単一 WebSocket の上で、16 バイトのビッグエンディアン動画ヘッダ（<code>0x01</code>）、7 種類のバイナリオペコード、カンマ区切りの制御コマンドを多重化しています。</p>
+<p><code>flow_ok</code> キャプチャゲート（<code>rtt+120 ms</code>）、<code>RateCtl</code> による 0.85× の減速、<code>age &gt; 4000 ms</code> で止まったタブを隔離する仕組みでバッファブロートを根本から断ち、37 KB のバンドル UI の中に、マルチディスプレイ選択（<code>input_floor</code> による誤入力防止）、双方向のオーディオ／マイク、タッチトラックパッド、ドラッグアップロードまで収めています。</p>
+<div class="fs-shots"><figure data-fb-shot="1" style="--ar:2400/1360"><figcaption>実際の <code>voxl</code> 内蔵 Web クライアントの <code>?stats</code> HUD、ツールバー、Files パネルのキャプチャです（個人の画面を守るため、ビデオペイロードだけ合成 H.264 に差し替えています）。</figcaption></figure><figure data-fb-shot="3" style="--ar:2240/1536"><figcaption>単一 WebSocket の 16B 動画ヘッダ、7 種類のオペコード、3 段階のバックプレッシャー・フレームドロップのループ、<code>--read-only</code> のホワイトリストです（自作）。</figcaption></figure><figure data-fb-shot="4" style="--ar:2240/1670"><figcaption>内蔵 Web UI のデスクトップ版 Display Picker・Mic・<code>?stats</code> HUD と、モバイル版のタッチトラックパッド・ファイルドロップを実画面でキャプチャしました（自分でキャプチャ）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Apple M4 Pro で 32.8 秒ビルド・22/22 テスト・素の x264 で CPU 40.5% 削減を実測</p>
+<p>Apple M4 Pro（macOS 27.2.1、分離した Rust 1.100.1、Homebrew の <code>x264 0.165.3222</code>・<code>opus 1.6.1</code>）で、Web の検証（<code>oxfmt</code>・<code>oxlint</code>・<code>tsc</code>）はエラー 0 件、<code>cargo build --release</code> は 32.82 秒（5.8 MB、起動 4.49 ms）、<code>cargo test --release</code> は 22/22 通過（1.14 秒）でした。</p>
+<p>内蔵の 2560×1600 ベンチマーク（<code>encode_cost</code>、640×360 が変化）では、<code>X264_MBINFO_CONSTANT</code> のヒントだけで、素の x264 は 1 スレッドで 5.41 → 3.82 ms（-29.4%、997 B で同一）に、4 スレッドでは実時間が 2.55 → 1.72 ms（-32.5%）、総 CPU が 9.19 → 5.47 ms（-40.5%）に減りました。</p>
+<div class="fs-shots"><figure data-fb-shot="5" style="--ar:2124/1098"><figcaption>M4 Pro での <code>npm run check</code>、リリースビルド（5.8 MB）、22/22 テスト、<code>encode_cost</code> 実測のターミナルキャプチャです（自分で実行）。</figcaption></figure><figure data-fb-shot="6" style="--ar:2240/1270"><figcaption>M4 Pro で測った素の x264 の <code>mb_info</code> 実測と、公式 <code>patches/x264</code> の 6 種パッチによる段階別の短縮チャートです（自分での実測 + 公式コミット）。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>5.8<em>MB</em></strong><p>Web UI（37 KB）を内蔵した単一バイナリ</p></div><div class="fs-num"><strong>-40.5<em>% CPU</em></strong><p>2560×1600・4 スレッドでの <code>mb_info</code> による削減</p></div><div class="fs-num"><strong>2.36→0.99<em>ms</em></strong><p>2516×1626 の Chrome デコード（1→4 stripe）</p></div><div class="fs-num"><strong>16.4<em>ms</em></strong><p>2516×1626 のライブ <code>GET /screenshot</code></p></div></div>
+<p class="fs-h" role="heading" aria-level="2"><code>--stripes=1/2/4</code> のライブ実測比較と、エージェント API の E2E 自動化の実証</p>
+<p>ライブの Mac 画面（2516×1626、58 fps）で <code>--stripes=1/2/4/4+adaptive</code> の 4 種を同じ条件で比べたところ、<code>stripes=4</code> では x264 エンコードが 3.62 → 1.93 ms（-46.7%）、Chrome デコードが 2.36 → 0.99 ms（-58.1%）になり、H.264 のレベルも L5.1→L4.2 に下がることを確認しました。ただし帯域は約 +14% 増え、<code>stripes ≥ 2</code> では <code>POST /record/start</code> が <code>409 Conflict</code> を返します。</p>
+<p>エージェント API の E2E では、<code>POST /record/start</code>（2.4 ms）→ <code>GET /screenshot</code>（<code>X-Voxl-Seq: 28</code>）→ WS 16B+Annex-B NAL（<code>SPS</code>/<code>PPS</code>/<code>IDR</code>/<code>Non-IDR</code>）のパースと <code>--read-only</code> による遮断 → <code>GET /wait?region=…&amp;since=28</code>（386.8 ms）→ <code>POST /record/stop</code>（4.5 ms、<code>ftyp@0→moov@32→mdat@971</code>、<code>ffprobe</code> で 30 フレーム）まで、全工程を検証しました。</p>
+<div class="fs-shots"><figure data-fb-shot="8" style="--ar:2240/1490"><figcaption>M4 Pro・2516×1626 で <code>--stripes=1</code> と <code>2</code> と <code>4</code> の遅延・デコード・帯域・<code>/record</code> の <code>409 Conflict</code> を実測して比べたチャートです（自分での実測）。</figcaption></figure><figure data-fb-shot="10" style="--ar:2164/1346"><figcaption><code>/record/start</code> → <code>/screenshot</code> → WS 16B+NAL → <code>/wait</code> → <code>/record/stop</code> + <code>ffprobe</code> というエージェント E2E を実測したターミナルです（自分で実行）。</figcaption></figure></div>
+<p><code>WebCodecs</code> がセキュアコンテキストを要求するため、<code>127.0.0.1</code> の HTTP では <code>Connecting…</code> のまま進まず、必ず <code>localhost</code> か HTTPS で接続する必要があります。</p>
+<p class="fs-h" role="heading" aria-level="2">公式の GPU なし VM ベンチマーク・実務向け 4 アーキテクチャのトレードオフ &amp; GPL-2.0 の境界</p>
+<p>公式の 16 vCPU AMD EPYC（GPU なし）・2560×1600 のベンチマーク（私は再測定していません）では、5 Mbps / 60 ms RTT でのスクロール時に <code>voxl</code> は 60.0 FPS・98 ms・アイドル CPU 0.00 コアで、<code>selkies</code>（27.9 FPS・2.7 秒）や <code>noVNC</code>（1.6 FPS）を大きく上回りました。ただし、パケット損失のある回線なら WebRTC/UDP、GPU を使う作業なら <code>Selkies</code>/<code>Sunshine</code>、個人 PC のリモートサポートや Wayland なら <code>RustDesk</code> のほうが優位です。</p>
+<p><code>voxl</code> のソースは MIT ですが、GPL-2.0 の <code>libx264</code> をリンクしています。社内サーバーや SaaS 内部での実行なら GPL-2.0 の convey は発動しません（AGPL ではないため）。ただ、バイナリやコンテナイメージを顧客に外部配布する場合は、GPL-2.0 のソース・告知の提供、別プロセスへの分離、代替の検討が必要です。</p>
+<div class="fs-shots"><figure data-fb-shot="11" style="--ar:2240/1238"><figcaption>公式の GPU なし VM・2560×1600・5 Mbps/60 ms RTT でのスクロール性能とサーバー CPU の比較です（出典: <code>tembo/voxl</code> README）。</figcaption></figure><figure data-fb-shot="13" style="--ar:2240/1476"><figcaption>実務シナリオ別に 4 つのアーキテクチャ（<code>voxl</code>・<code>noVNC</code>・<code>Selkies</code>・<code>RustDesk</code>）のトレードオフと、<code>libx264</code> GPL-2.0 の配布チェックリストをまとめました（自作）。</figcaption></figure></div>
+<p>Linux の Xvfb + パッチ済み x264、Windows の DXGI、パケット損失のある WAN、BlackHole の仮想マイクは、自分では実行していません。</p>
+<p class="fs-h" role="heading" aria-level="2">Apple M4 Pro での自前ビルド・ライブストリーミング・E2E 実測のまとめ</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">よかった点</b><ul><li>5.8 MB の単一バイナリ（Web UI 37 KB を内蔵）、32.8 秒のビルド、22/22 テスト通過、4.49 ms の起動を確認しました。</li><li>2516×1626 の <code>--stripes=4</code> でエンコード 1.93 ms（-46.7%）・Chrome デコード 0.99 ms（-58.1%）となり、アイドル時のエンコードが 0 件であることも実証しました。</li><li><code>/screenshot</code>（16.4 ms・<code>X-Voxl-Seq</code>）、<code>region</code> 指定の <code>/wait</code>、再エンコードなしで <code>moov</code> を先頭に置く <code>/record</code> の MP4 まで、E2E で検証しました。</li><li>ログイン前段での DNS Rebinding・Origin の 403、定数時間の認証、シンボリックリンクの遮断、<code>0600</code> の <code>--tls</code>、<code>--read-only</code> のホワイトリストが、デフォルトで有効です。</li></ul></div><div class="no"><b class="fs-name">惜しい点・限界</b><ul><li>ソースは MIT ですが、<code>libx264</code>（GPL-2.0）をリンクしているため、バイナリやコンテナを外部配布するときは GPL-2.0 の条件が適用されます。</li><li><code>--stripes ≥ 2</code> では <code>POST /record/start</code> が <code>409 Conflict</code> を返すので、録画との併用はできません。</li><li>Linux の Wayland と GPU エンコードには未対応で、パケット損失の大きい無線回線では TCP の HOL ブロッキングに弱いです。</li><li><code>localhost</code> 以外からリモート接続するには、WebCodecs の制約により <code>--tls</code> か前段の TLS プロキシが必須です。</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>コンピュータユースエージェントのサンドボックスで <code>noVNC</code> を 60 FPS に置き換え、<code>/screenshot</code>・<code>/wait</code>・<code>/record</code> を付けたいとき</b><p>macOS のライブ環境で、<code>X-Voxl-Seq</code> ベースのスナップショット→WS→<code>region</code> 指定の <code>/wait</code>→再エンコードなしで <code>moov</code> を先頭に置く MP4 までの E2E と、<code>--read-only</code> を自分で検証しました。</p></li><li><span class="st partly">一部だけ試しました</span><b>TURN/UDP なしで、社内のリバースプロキシやダッシュボードの iframe にリモートデスクトップを埋め込みたいとき</b><p>単一 WebSocket と、<code>--allowed-hosts</code>・<code>--allowed-origins</code> による 403/200 の分岐を自分で確認しました（実際のプロキシや iframe での配備は、まだアイデア段階です）。</p></li><li><span class="st tried">試してみました</span><b>ローカルの Mac・Windows の画面を、専用アプリなしで SSH トンネルや Tailscale 経由のブラウザで共有したいとき</b><p>M4 Pro・2516×1626 の Retina 画面で、<code>--stripes=4</code> の Chrome WebCodecs が 0.99 ms でデコードできることと、<code>--tls</code> の自動証明書を自分で確認しました。</p></li><li><span class="st idea">アイデア</span><b>GPU ゲームストリーミングや、不安定なモバイル回線・Wayland・個人 PC のリモートサポートが必要なとき</b><p><code>voxl</code> は CPU の x264・TCP の WebSocket・X11 が中心なので、<code>Sunshine + Moonlight</code> や <code>RustDesk</code> のほうがはるかに向いています。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span>ソースは MIT ですが、GPL-2.0 の <code>libx264</code> をリンクしています（<code>otool -L</code> で確認）。社内や SaaS での実行には関係しませんが、バイナリやコンテナを外部配布するときは、GPL-2.0 への準拠や、別プロセス・代替の検討が必要です。</span></li><li><span class="lv mid">中</span><span>Linux のデフォルトのバインド先は <code>0.0.0.0</code> で、通信は平文の HTTP です。リモートでは <code>--tls</code> か TLS プロキシの内側に置き、自動化には <code>?token=</code> ではなく <code>Authorization: Bearer</code> ヘッダを使ってください。</span></li><li><span class="lv low">低</span><span><code>--files-root</code> のデフォルトは <code>$HOME</code> 全体で、<code>--stripes ≥ 2</code> では <code>/record</code> が <code>409 Conflict</code> を返します。録画が必要なら <code>--stripes=1</code> と <code>--files-root=/指定フォルダ</code> を一緒に指定してください。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>Rust 1.86+、<code>x264</code>、<code>opus</code>、<code>pkg-config</code>、<code>esbuild</code> が必要です。リモートでは <code>--tls</code> か TLS プロキシを置き、<code>https://</code> または <code>localhost</code> で開かないと WebCodecs が動きません。</p>
+<div class="fs-start"><pre><code>brew install x264 opus pkgconf esbuild
+cargo install voxl-server
+voxl --port=6901 --stripes=1 --files-root=/tmp/voxl-share --read-only</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li><strong>どんなものか</strong> — X11/Xvfb・macOS・Windows の画面を <code>libx264</code> で H.264 にエンコードし、単一の WebSocket（16B のバイナリヘッダ + Annex-B NAL）で送って、ブラウザの <code>WebCodecs</code> でそのままデコードする、Rust 製の単一バイナリ（5.8 MB）サーバーです。</li>
+      <li><strong>実際に動かしてみると</strong> — Apple M4 Pro で 32.8 秒でビルドでき、22/22 テストも通りました。2516×1626 のライブストリーミングでは <code>--stripes=1→4</code> に切り替えると x264 エンコードが 3.62→1.93 ms（-46.7%）、Chrome デコードが 2.36→0.99 ms（-58.1%）に縮まり、<code>/screenshot</code>→WS バイナリ ACK→<code>/wait</code>→再エンコードなしの <code>/record</code> MP4 という E2E や、DNS Rebinding の遮断まで、きれいに動きました。</li>
+      <li><strong>向いている場面</strong> — TURN/UDP なしで、プロキシや iframe の裏にあるヘッドレス VM・エージェントサンドボックスをブラウザから見たり自動化したりするなら、ぴったりです。ただし、パケット損失の大きいモバイル無線回線、GPU ゲームストリーミング、Linux の Wayland、<code>stripes ≥ 2</code> での <code>/record</code> の 409 制約、そして<strong>バイナリを外部配布するときの GPL-2.0 の伝播（<code>libx264</code> のリンク）</strong>は、事前に確認しておく必要があります。</li>
+    </ul>
+  </div>
+
+  <p>コンピュータユース（Computer-Use）エージェントやリモート開発用サンドボックスを運用していると、画面ストリーミングは思ったよりすぐボトルネックになります。E2B や Daytona のようなクラウドサンドボックスが惰性で載せている <code>x11vnc + noVNC</code> の組み合わせは、画面をポーリング（polling）する仕組みなので、スクロールするたびに 6〜8 FPS でカクつくのが当たり前です。かといって WebRTC ベースのツール（Neko、selkies）を持ち出すと、社内のリバースプロキシやサンドボックスのプレビュー URL の裏にある環境では、TURN サーバーと UDP ポートを開ける作業が、また別の運用負担になって返ってきます。</p>
+
+  <p><code>tembo/voxl</code>（v0.4.1、★ 2,163）は、この問題に正面から取り組むために Tembo が Rust でゼロから書いた、低遅延のリモートデスクトップサーバーです。戦略は意外なほど大胆です。WebRTC を思い切って捨て、<strong>Web ページが通れる場所ならどこでも抜けられる単一の WebSocket（TCP）</strong>ひとつに、H.264 の映像、Opus の音声、カーソル、クリップボード、入力をすべて載せます。そのかわり、ブラウザに標準で入っている <code>WebCodecs</code> を使い、ジッターバッファなしでフレームが届いた瞬間にデコードします。サーバー側には、遅延ベースのレート制御、マクロブロックの変更ヒント、エージェント専用の HTTP API（<code>/screenshot</code>、<code>/wait</code>、<code>/record</code>）を自前で実装しています。</p>
+
+  <p>ドキュメントを読むだけだと、まず「TCP 上の WebSocket で本当に 60 FPS の低遅延が出るのだろうか？」と疑ってしまいます。そこで、Rust 16,750 行（Web クライアントの TypeScript を含む）のソースコードをモジュール単位で読み解き、Apple M4 Pro でリリースバイナリを自分でビルドして、内蔵の x264 ベンチマーク、リアルタイムの macOS ScreenCaptureKit（2516×1626）での <code>--stripes=1/2/4</code> の比較実測、Web クライアントの細かい UI（マルチディスプレイ・マイク・タッチトラックパッド・ドラッグアップロード）、エージェント API の E2E 自動化、セキュリティミドルウェアまで、ひとつずつ検証してみました。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/8f60a1aafb2a490b.webp" width="2400" height="1360" alt="実際の voxl Web クライアントが Chrome の WebCodecs で H.264 ストリームをデコードし、?stats のオーバーレイと Files パネルを表示している画面" decoding="async">
+    <figcaption>実際の <code>voxl</code> 内蔵 Web クライアント（<code>index.html</code>・<code>client.js</code>・<code>worker.js</code>）を Chrome で開いたところです。個人のデスクトップ画面が映らないよう、WebSocket のビデオストリームだけを <code>libx264</code> の合成テストパターン（1280×720）に差し替えています。左上の <code>?stats</code> HUD（<code>avc1.42c020</code>、<code>decode 1.9 ms</code>）と、右側の Files パネル（実際の <code>voxl</code> サーバーの <code>/files/list</code> のレスポンス）も一緒に動いています。</figcaption>
+  </figure>
+
+  <h2 data-ko="voxl은 어떻게 WebSocket 하나로 60fps를 뽑아내나">voxl はどうやって WebSocket ひとつで 60fps を出しているのか</h2>
+
+  <p>リモートデスクトップが遅くなったり CPU を食ったりする原因は、たいてい 4 か所に潜んでいます。画面が止まっているのにキャプチャとエンコードを続ける<strong>アイドル時の無駄</strong>、ウィンドウをひとつ動かしただけで 2560×1600 全体を解析し直す<strong>重複計算</strong>、遅い回線でフレームが TCP/WebRTC のバッファに溜まって数秒も遅れる<strong>バッファブロート</strong>、そしてブラウザのメインスレッドでキャンバスを描き直す<strong>コピーのオーバーヘッド</strong>です。<code>voxl</code> は、パイプラインの 4 段階すべてを、この 4 つのボトルネックに合わせてゼロから設計し直しています。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/547d7edf2539874b.webp" width="2240" height="1540" alt="tembo/voxl の、Damage ベースのキャプチャ、x264 の適応型エンコード、単一の Axum サーバー、37 KB 内蔵の WebCodecs クライアントという 4 段階のアーキテクチャ図" loading="lazy" decoding="async">
+    <figcaption><code>tembo/voxl</code>（v0.4.1）のエンドツーエンドのパイプラインです。OS が知らせてくれる変更矩形（Dirty Rect）が、x264 のマクロブロックスキップ、静止領域の鮮明化（Refiner）、エージェントの <code>/wait</code> API の 3 か所を同時に動かします（ソース分析にもとづく自作）。</figcaption>
+  </figure>
+
+  <h3 data-ko="1. OS 변경 알림(Damage)으로 유휴 CPU 0.00과 /wait를 동시에 해결해요">1. OS の変更通知（Damage）で、アイドル CPU 0.00 と <code>/wait</code> を同時に解決します</h3>
+
+  <p><code>voxl</code> は、Linux（X11/Xvfb の <code>XDamage</code> + <code>MIT-SHM</code> によるゼロコピー）、macOS（<code>ScreenCaptureKit</code> の <code>SCStreamFrameInfoDirtyRects</code> + GPU での NV12 変換）、Windows（<code>DXGI Desktop Duplication</code>）の 3 プラットフォームすべてを、同じモジュールインターフェース（<code>capture</code>、<code>desktop</code>、<code>input</code>、<code>audio</code>、<code>screen</code>）で抽象化しています。肝は、<strong>画面が変わった矩形（Dirty Rect）を OS が知らせてくれたときだけ起きる</strong>という点です。</p>
+
+  <p>視聴者がひとりもいないときはエンコーダーをそもそも回さず（実測で <code>captured: 0, encoded: 0, bytes: 0</code>）、変更矩形だけを 16×16 ピクセル単位の <code>Activity</code> マップ（<code>src/wait.rs</code>）に記録しておきます。おかげで静止画面ではサーバー CPU が 0.00 コアにとどまり、エージェントが呼ぶ <code>GET /wait</code> も、スクリーンショットのポーリングなしで、変更イベントだけですぐに起きます。</p>
+
+  <h3 data-ko="2. X264_MBINFO_CONSTANT와 6종 x264 패치, 그리고 3중 적응 제어">2. <code>X264_MBINFO_CONSTANT</code> と 6 種の x264 パッチ、そして 3 重の適応制御</h3>
+
+  <p><code>src/encoder.rs</code> を開くと、一般的な動画ストリーミングとは違う、デスクトップ向けのチューニングがびっしり入っています。</p>
+
+  <ul>
+    <li><strong><code>ultrafast</code> + <code>zerolatency</code> + UMH（range 64）</strong> — デフォルトの <code>ultrafast</code> のダイヤモンド探索だと、数ピクセルの移動しか追えず、ウィンドウのドラッグや高速スクロールを丸ごと再エンコードしてしまいます。<code>voxl</code> はモーション探索だけを <code>X264_ME_UMH</code>（範囲 64）に引き上げ、ウィンドウ移動時のビット量を約 1/3 に減らしました。</li>
+    <li><strong>マクロブロックの変更ヒント（<code>mb_info</code>）+ 6 種の x264 パッチ</strong> — Dirty Rect の外側にある 16×16 ブロックに <code>X264_MBINFO_CONSTANT</code> を付けて、解析を省きます。Nix ビルド（<code>x264.nix</code>）の <code>patches/x264/0001~0006</code> にある 6 種のパッチを加えると、定数ブロックがそのまま <code>P_SKIP</code> に回り、bit-exact な出力を保ったまま、小さな変更フレームのエンコードがさらに 34〜40% 短くなります。</li>
+    <li><strong><code>Refiner</code> + <code>MotionQuality</code> + <code>ThreadGovernor</code></strong> — 動いているあいだは CRF 24 で素早く送り、300 ms 静止したブロックだけを CRF 16 で鮮明に塗り直します（領域ごとのペイントオーバー）。<code>MotionQuality</code> はウィンドウをドラッグしたときのブロックノイズを補正し、<code>ThreadGovernor</code>（<code>--adaptive-threads</code>）は普段は 1 スレッドで節約し、20 フレーム連続で予算の 65% を超えたときだけマルチスレッドに広げます。</li>
+  </ul>
+
+  <h3 data-ko="3. 단일 Axum 서버 + 37 KB 내장 WebCodecs 클라이언트">3. 単一の Axum サーバー + 37 KB 内蔵の WebCodecs クライアント</h3>
+
+  <p><code>build.rs</code> はビルド時に <code>esbuild</code> で TypeScript の Web クライアント 4 つ（<code>client.js</code> 31 KB、<code>worker.js</code> 4.8 KB、<code>audio.js</code> 889 B、<code>mic.js</code> 358 B、合計約 37 KB）をバンドルし、Rust バイナリの中に <code>include_bytes!</code> で埋め込みます。おかげで、配布するファイルは実行ファイルひとつだけです。</p>
+
+  <p>ブラウザ側（<code>web/src/worker.ts</code>、<code>web/src/client/video.ts</code>）もよくできています。WebSocket の受信と <code>VideoDecoder</code>/<code>AudioDecoder</code> の実行を専用の Web Worker にまとめて、メインスレッドの入力遅延をなくしました。Chrome のように <code>MediaStreamTrackGenerator</code> に対応したブラウザでは、2D キャンバスのラスタライズを飛ばし、デコード済みの <code>VideoFrame</code> をそのまま <code>&lt;video class="stripe"&gt;</code> のトラックに流し込んで、コンポジターが YUV を直接スキャンアウトできるようにしています。<code>--stripes=N</code> で画面を横帯に何本か分けた場合も、<code>gcd(height, stripe_y)</code> でデバイスピクセルの境界をそろえ、境目のわずかな隙間（hairline seam）を防いでいます。</p>
+
+  <h3 data-ko="4. 에이전트를 위한 무재인코딩 /record와 /wait">4. エージェントのための、再エンコードなしの <code>/record</code> と <code>/wait</code></h3>
+
+  <p><code>voxl</code> が普通のリモートデスクトップといちばんはっきり分かれるのは、<code>src/record.rs</code>・<code>src/mp4.rs</code>・<code>src/wait.rs</code> のところです。<code>GET /record?seconds=N</code> や <code>POST /record/start</code> を呼ぶと、レコーダーはサーバー内部の <code>Hub</code> に、<strong>即座に ACK を返す仮想ビューアとして 1 人分参加</strong>します。すでにエンコード済みの H.264 Annex-B NAL ユニットをそのまま集め、260 行の自前 MP4 ライター（<code>src/mp4.rs</code>）で、<code>moov</code> ボックスをファイルの先頭に置いた可変フレームレート（VFR）の MP4 に包むだけなので、追加のエンコード CPU はほとんどかかりません。ただし、カーソルはクライアントがローカルで描くため録画映像にはカーソルが入りませんし、途中で画面のリサイズが起きると録画は終了します。</p>
+
+  <h2 data-ko="Rust 내부 구조 해부: 캡처 루프·프로토콜·백프레셔·보안 미들웨어">Rust 内部の構造を解剖する: キャプチャループ・プロトコル・バックプレッシャー・セキュリティミドルウェア</h2>
+
+  <p><code>voxl</code> の性能が、単なるライブラリの組み合わせではなく、精密な並行処理とネットワークの設計から来ていることは、<code>src/</code> ディレクトリの主要ファイル 4 つ（<code>video.rs</code>、<code>mac/capture.rs</code>、<code>hub.rs</code>、<code>server.rs</code>・<code>access.rs</code>・<code>login.rs</code>）を実際に読めばはっきり分かります。実務で障害を追うときや、自前のエージェントクライアントをつなぐときに必ず知っておきたい内部の仕組みを、コードに沿ってまとめました。</p>
+
+  <h3 data-ko="1. 더블 버퍼 캡처·인코딩 루프와 ScreenCaptureKit NV12 제로카피 경로">1. ダブルバッファのキャプチャ・エンコードループと、ScreenCaptureKit の NV12 ゼロコピー経路</h3>
+
+  <p><code>src/video.rs</code>（1,639 行）は、キャプチャスレッドとエンコーダーのワーカースレッドを分け、<strong>サイズ 2 の I420 バッファプール（<code>pool: [Option&lt;Vec&lt;u8&gt;&gt;; 2]</code>）</strong>と返却チャネル（<code>ret_rx</code>）で、ピンポン（double buffering）を回しています。ここでの肝は <code>pending: [Option&lt;Rect&gt;; 2]</code> という配列です。フレーム A をエンコーダーが握っているあいだ、キャプチャスレッドはバッファ B に、変わった縦の帯（band）だけを上書きします。このとき、2 つのバッファそれぞれについて「直前に使われてから累積した変更領域」を別々に追跡しています。画面の一部しか変わっていなければ、バッファ全体を変換・コピーする代わりに、変わった帯（<code>band</code>）だけを変換するので、macOS での 2516×1626 の NV12→I420 変換にかかる時間は、平均で <strong>0.02 ms</strong> にすぎません。</p>
+
+  <p>macOS のキャプチャバックエンド（<code>src/mac/capture.rs</code>）は、<code>ScreenCaptureKit</code> から、GPU がすでに NV12（<code>420v</code>）に変換した <code>CVPixelBuffer</code> と、<code>SCStreamFrameInfoDirtyRects</code> のメタデータを受け取ります。フレームが届くと、<code>CVPixelBufferRetain</code> で参照を保持したまま、<code>kCVPixelBufferLock_ReadOnly</code> で読み取りロックだけをかけ、Plane 0（Y）は <code>memcpy</code>、Plane 1（UV のインターリーブ）は変更された帯の区間だけを U/V に分けます。また、ウィンドウが複数のタイルを続けて描くときに中途半端なフレームを拾わないよう、<code>cfg.coalesce</code> の分だけ短く待ってバーストをまとめ（<code>src/video.rs:638-645</code>）、視聴者が 0 人になると <code>wait_any(&amp;[cap.fd(), hub.waker.waitable()], 500)</code> でブロックして待つので、CPU を使いません。</p>
+
+  <h3 data-ko="2. 단일 WebSocket 바이너리 프로토콜과 3단계 백프레셔·스톨 격리">2. 単一 WebSocket のバイナリプロトコルと、3 段階のバックプレッシャー・ストール隔離</h3>
+
+  <p><code>voxl</code> は、接続が開いた直後に <code>tcp.set_nodelay(true)</code>（<code>src/lib.rs:469</code>）で Nagle アルゴリズムを切り、小さな ACK（<code>a,15</code>）やデルタ H.264 パケットが 40 ms の遅延 ACK に足止めされないようにします。そして <code>ws.max_message_size(64 &lt;&lt; 20)</code>（64 MiB）の単一 WebSocket 上で、1 バイトのオペコードで区別する 7 種類のバイナリメッセージ（<code>0x01</code> H.264 ビデオ、<code>0x02</code> Opus オーディオ、<code>0x03</code> RGBA カーソル、<code>0x04</code>・<code>0x11</code> 双方向の PNG クリップボード、<code>0x12</code>・<code>0x13</code> マイクの Opus/PCM）と、カンマ区切りのテキスト制御コマンドを多重化しています。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/9516bbf4342a1acd.webp" width="2240" height="1536" alt="voxl の単一 WebSocket の 16 バイト・ビッグエンディアン動画ヘッダ、7 種類のバイナリオペコード、接続・ACK のシーケンス、3 段階のバックプレッシャー・フレームドロップのループ、--read-only ホワイトリストの図" loading="lazy" decoding="async">
+    <figcaption><code>src/video.rs:1295</code> と <code>web/src/protocol.ts:92</code> で定義されている、16 バイトのビッグエンディアン動画フレームヘッダの構造と、3 段階のバックプレッシャー・ストール隔離ループです。ブラウザが <code>a,&lt;frame_id&gt;</code> の ACK を返すたびに、サーバーが RTT とキュー遅延を更新して、バッファブロートを根本から断ちます（ソース分析にもとづく自作）。</figcaption>
+  </figure>
+
+  <p>TCP 上で低遅延を保つ要は、<code>src/video.rs</code> の<strong> 3 段階のバックプレッシャー・フレームドロップ戦略</strong>です。WebRTC のように途中のパケットを捨てることはできないので、そもそもネットワークがさばけない新しいフレームを、<strong>エンコード段階に入る前に保留（drop-at-capture）</strong>します。</p>
+
+  <ul>
+    <li><strong>1 段階目 — キャプチャゲート（<code>flow_ok</code>、<code>src/video.rs:253-284</code>）</strong>: 接続中の各クライアントについて、未確認フレームの数（<code>n</code>）と、いちばん古い未確認フレームの経過時間（<code>age</code>）を調べます。許容の上限は <code>max_n = ceil((rtt + 40) / interval) + 2</code>（3〜40 の範囲にクランプ）、<code>max_age = rtt + 120 ms</code> です。ひとりでも上限を超えたら <code>hub.stats.flow_blocked</code> を増やして 4 ms 待ちます。そのあいだも OS が送ってくる変更領域（Damage）は積み上がってマージされ続けるので、回線が空いた瞬間には、溜まった過去のフレームではなく<strong>最新の画面 1 枚</strong>だけがすぐにエンコードされます。</li>
+    <li><strong>2 段階目 — 遅延ベースのビットレート減速（<code>RateCtl</code>、<code>src/video.rs:288-370</code>）</strong>: 500 ms ごとにやりとりする <code>{"t":"ping"}</code> / <code>po,&lt;s&gt;</code> で、直近 20 サンプルの最小値（<code>min_rtt_ms</code>）を追跡し、ACK の到着間隔から、キュー遅延（<code>DelayEst.queue_ms</code>）と実際の配信レート（<code>RateEst</code>）を計算します。<code>queue_ms &gt; 30 ms</code> または <code>age &gt; rtt + 80 ms</code> が観測されると、300 ms のクールダウン周期で目標ビットレートを <strong>0.85 倍</strong>に下げ、<code>slow_start</code> を終了します。</li>
+    <li><strong>3 段階目 — 止まったクライアントの隔離 &amp; 強制切断</strong>: ノート PC のフタや、バックグラウンドのタブのせいで、あるビューアが <code>age &gt; 4000 ms</code> のあいだ ACK を返せないと、ほかの正常なビューアまで巻き込まないよう、そのクライアントの <code>inflight</code> を空にして、<code>needs_keyframe = true, started = false</code> に戻し、復帰時にキーフレームから同期し直します（<code>src/video.rs:266-277</code>）。それでも送信キューが <code>inflight.len() &gt; 600</code> を超えたら、<code>{"t":"close"}</code> を送って強制的に切断します（<code>src/video.rs:1318-1322</code>）。</li>
+  </ul>
+
+  <h3 data-ko="3. 에이전트 API 핸들러의 원자성(X-Voxl-Seq)과 2중 보안 미들웨어">3. エージェント API ハンドラのアトミック性（<code>X-Voxl-Seq</code>）と、2重のセキュリティミドルウェア</h3>
+
+  <p>コンピュータユースエージェントが <code>GET /screenshot</code> の直後にクリックを送り、<code>GET /wait?since=&lt;seq&gt;</code> で画面の変化を待つとき、スクリーンショットを撮るタイミングとシーケンス番号を読むタイミングがずれると、イベントを永遠に取りこぼす競合状態（race condition）が起きます。<code>voxl</code> は <code>src/video.rs:577-584</code> で、<strong>キャプチャスレッド自身が <code>cap.snapshot()?</code> → <code>note_changes(cap, &amp;hub)</code> → <code>hub.activity.seq()</code> を一続きにまとめて、<code>Snapshot</code> 構造体を発行する</strong>設計にして、このレースを根本から封じました。重い PNG 圧縮は <code>record.rs</code> の別タスクに回すので、ビデオのキャプチャスレッドがブロックされることはありません。</p>
+
+  <p>セキュリティ層は <code>src/lib.rs:387-396</code> で、Axum のミドルウェア 2 枚で包んでいます。いちばん外側の <code>access::check</code>（<code>src/access.rs</code>）が、<strong>ログインの検査より先に</strong> <code>Host</code> ヘッダ（IP・<code>localhost</code>・<code>--allowed-hosts</code> 以外は 403）とブラウザの <code>Origin</code> ヘッダ（同一オリジン・<code>--allowed-origins</code> 以外は 403）を検証して、DNS Rebinding とクロスサイトの WebSocket ハイジャックを入口で防ぎます。内側の <code>login::check</code>（<code>src/login.rs</code>）は、<code>/healthz</code> と静的な UI アセット（<code>/client.js</code>、<code>/worker.js</code>、<code>/audio.js</code>、<code>/mic.js</code>、<code>/favicon.ico</code>、<code>/inter.woff2</code>）を除いたすべてのパスについて、<code>Authorization: Bearer</code>・HTTP Basic・<code>?token=</code> を、定数時間の比較関数 <code>same()</code> で検証します。</p>
+
+  <p>さらに <code>--read-only</code> モードをオンにすると、<code>src/server.rs:335</code> のホワイトリスト <code>READ_ONLY_COMMANDS = &amp;["a", "v", "au", "kf", "po"]</code>（ACK・購読・キーフレーム要求・ping 応答）の 5 種だけを通し、マウス（<code>m</code>/<code>b</code>/<code>sp</code>）・キーボード（<code>k</code>）・クリップボード（<code>c</code>）・リサイズ（<code>sz</code>）・ディスプレイ切り替え（<code>ds</code>）、およびすべてのバイナリアップロード（<code>0x11</code>〜<code>0x13</code>）と <code>PUT /files/upload</code> を、サーバー側で破棄します。ファイルアクセス（<code>src/files.rs</code>）も、<code>canonicalize()</code> の後に <code>starts_with(&amp;self.root)</code> で、上位パス（<code>..</code>）とルート外へのシンボリックリンクを遮断し、アップロードには、ブラウザの単純なフォームリクエストでは偽造できないカスタムヘッダ <code>x-voxl-upload</code> を必須にしています。</p>
+
+  <h3 data-ko="4. 37 KB 내장 웹 클라이언트 세부 기능 실화면 검증">4. 37 KB 内蔵 Web クライアントの細かい機能を、実画面で検証</h3>
+
+  <p>単一バイナリに内蔵された 37 KB の Web クライアント（<code>web/src/client/</code>）が、実際にどこまで機能を備えているのか、<code>target/release/voxl</code> を起動し、Chrome のデスクトップとモバイル（<code>pointer: coarse</code>）のビューポートで、主な操作を自分でキャプチャして確認しました。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/4bd503e3c3cb9813.webp" width="2240" height="1670" alt="実際の voxl 内蔵 Web クライアントで、デスクトップ版の Display Picker を開いた状態・マイクが有効な状態・?stats HUD の画面と、タッチモードのトラックパッド・ソフトキーボード・ファイルドロップのオーバーレイのキャプチャ" loading="lazy" decoding="async">
+    <figcaption>実際の <code>target/release/voxl</code> が配信する内蔵 Web UI を、Chrome のデスクトップと <code>pointer: coarse</code> のモバイルエミュレーションでキャプチャした画面です（個人の画面を守るため、ビデオストリームだけ合成 H.264 の 1280×720 に差し替えています）。37 KB の中に、マルチモニターのセレクター、双方向のオーディオ／マイク、タッチトラックパッド・ピンチズーム、ドラッグアップロードまで、すべて入っています（自分でキャプチャ）。</figcaption>
+  </figure>
+
+  <ul>
+    <li><strong>マルチディスプレイの切り替え + <code>input_floor</code> による誤入力バリア</strong> — サーバーの <code>hello</code> JSON に <code>displays</code> が 2 つ以上入っていると、上部のツールバーに Display Picker が自動で表示されます（<code>web/src/client/toolbar.ts</code>）。モニターを切り替える <code>ds,&lt;id&gt;</code> コマンドが処理された瞬間に、サーバーは <code>hub.input_floor</code>（<code>src/hub.rs:242</code>）を引き上げ、元のモニターの座標で飛んでくる残りの入力が、新しい画面を誤クリックする事故を防ぎます。</li>
+    <li><strong>双方向の Opus オーディオ + AudioWorklet のマイク</strong> — デスクトップの音声（<code>0x02</code>）は、889 B の <code>audio.js</code> の worklet で再生します。マイクボタンをオンにすると、358 B の <code>mic.js</code> が 48 kHz モノラルの PCM（<code>0x13</code>）または Opus（<code>0x12</code>）で、サーバーの仮想マイクに送信します。マイクがオンのあいだは、気づかないまま送り続けてしまわないよう、ツールバーが上部に固定表示されます。</li>
+    <li><strong>モバイルのタッチトラックパッド・ピンチズーム・ドラッグアップロード</strong> — <code>matchMedia('(pointer: coarse)')</code> が true だと、ツールバーが下部に常時固定され、トラックパッドモード（<code>web/src/client/touch.ts</code>）では、指 1 本での加速付きカーソル移動と、仮想カーソル（<code>#pointer</code>）・<code>--zoom</code> の逆補正が働きます。ブラウザ画面のどこにでもファイルやフォルダをドラッグ＆ドロップすると、<code>Drop to upload</code> のオーバーレイが出て、設定したフォルダにそのままアップロードされ、テキスト（<code>c,</code>）と PNG 画像（<code>0x04</code>/<code>0x11</code>）のクリップボードも双方向に同期されます。</li>
+  </ul>
+
+  <h2 data-ko="Apple M4 Pro에서 직접 빌드하고 검증해 봤어요">Apple M4 Pro で自分でビルドして検証してみました</h2>
+
+  <p>ドキュメントの主張と実際の動作を突き合わせるため、Apple M4 Pro（24 GB RAM、macOS 27.2.1、14 コア）の一時パス（<code>/tmp/voxl-run</code>）に <code>tembo/voxl</code> v0.4.1（commit <code>cafffbd</code>）をクローンしました。グローバル環境を汚さないよう、分離した Rust 1.100.1 のツールチェーン、ローカルの <code>esbuild 0.28.2</code>、Homebrew の <code>x264 0.165.3222</code>・<code>opus 1.6.1</code> の組み合わせで、ビルドから、内蔵ベンチマーク、<code>--stripes=1/2/4</code> のライブストリーミング比較、エージェント API の E2E 自動化、セキュリティの防御まで、順番に検証しました。</p>
+
+  <h3 data-ko="1단계: 웹 클라이언트 정적 검증 · 릴리즈 빌드 · 22/22 단위 테스트">ステップ 1: Web クライアントの静的検証 · リリースビルド · 22/22 の単体テスト</h3>
+
+  <p>まず Web クライアント（<code>web/</code>）のフォーマッタ・リンター・型チェックを回し、Rust のリリースバイナリをコンパイルしました。macOS では <code>ScreenCaptureKit</code> が GPU から直接 NV12 フレームを渡してくれて、システムオーディオまで受け取れるので、Linux と違って <code>libyuv</code> や <code>PulseAudio</code> なしで、<code>x264</code> と <code>opus</code> の 2 つのライブラリだけでビルドできます。</p>
+
+  <pre><code>cd /tmp/voxl-run
+npm ci &amp;&amp; npm run check          # oxfmt, oxlint, tsc (web / worker / worklet)
+cargo build --release            # bindgen(x264) + esbuild(web/src) + Rust 릴리즈
+cargo test --release             # 단위 테스트 22개
+T=1 cargo test --release encode_cost -- --ignored --nocapture
+T=4 cargo test --release encode_cost -- --ignored --nocapture</code></pre>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/1f24f78528cc71a7.webp" width="2124" height="1098" alt="Apple M4 Pro での tembo/voxl v0.4.1 の npm run check、cargo build --release、cargo test の 22/22 通過、x264 encode_cost ベンチマーク実行のターミナルキャプチャ" loading="lazy" decoding="async">
+    <figcaption>Apple M4 Pro で自分で実行した、Web の検証、リリースビルド（32.8 秒、5.8 MB）、22/22 の単体テスト、内蔵 <code>encode_cost</code> ベンチマークの実測ログです（自分で実行）。</figcaption>
+  </figure>
+
+  <p>ビルドとテストで確認した主な数値は次のとおりです。</p>
+
+  <ul>
+    <li><strong>Web クライアントの静的検証はエラー 0 件</strong> — <code>oxfmt</code>（33 ファイル、134 ms）、<code>oxlint</code>（20 ファイル・139 ルール、14 ms、警告 0）、<code>tsc</code>（3 つの tsconfig、エラー 0）を、きれいに通過しました。ただし <code>npm ci</code> のときに、開発依存（<code>devDependencies</code>）で <code>npm audit</code> の critical が 2 件報告されました（実際の <code>voxl</code> のランタイムバイナリには含まれません）。</li>
+    <li><strong>5.8 MB の単一バイナリ · 4.49 ms のコールドスタート</strong> — リリースビルドは 32.82 秒で終わり（<code>debug = 1</code> を含めて 5.8 MB）、<code>otool -L</code> で確認した Apple 以外の外部動的リンクは、<code>libx264.165.dylib</code> と <code>libopus.0.dylib</code> のちょうど 2 つだけでした。10 回測定した CLI 起動の中央値は、<code>--version</code> が 4.49 ms、<code>--help</code> が 4.19 ms でした。</li>
+    <li><strong>単体テスト 22/22 通過（1.14 秒）</strong> — DNS Rebinding・Origin の防御（<code>access</code> 3 件）、認証（<code>login</code> 4 件）、読み取り専用・ディスプレイ切り替え（<code>server</code> 4 件）、<code>MotionQuality</code>・ペイントオーバー（<code>video</code> 4 件）、MP4 の <code>moov</code> 先頭配置・Annex-B の分離（<code>mp4</code> 2 件）、同時 TLS 証明書生成の競合（<code>tls</code> 1 件）などが、すべて通りました。</li>
+  </ul>
+
+  <h3 data-ko="2단계: 2560×1600 encode_cost 실측 — 순정 x264에서도 CPU 40.5% 절감">ステップ 2: 2560×1600 の <code>encode_cost</code> 実測 — 素の x264 でも CPU 40.5% 削減</h3>
+
+  <p><code>src/encoder.rs</code> には、2560×1600 の解像度で 640×360 の領域だけが毎フレーム変わるときの、<code>X264_MBINFO_CONSTANT</code> ヒントの有無によるエンコード時間を測る、内蔵ベンチマーク（<code>encode_cost</code>）が入っています。公式の x264 パッチが入っていない素の Homebrew <code>x264 0.165.3222</code> 環境で、1 スレッドと 4 スレッドを自分で回してみました。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/a6f81e4eda8a4f77.webp" width="2240" height="1270" alt="Apple M4 Pro の素の x264 での、1 スレッドと 4 スレッドの mb_info ヒント適用前後の比較チャートと、公式 patches/x264 の 6 種パッチによる段階別の短縮チャート" loading="lazy" decoding="async">
+    <figcaption>左は Apple M4 Pro で自分で測った素の <code>x264</code> の 2560×1600 エンコードコスト、右は <code>patches/x264</code> のコミットに記録されているパッチ段階ごとの短縮値です（自分での実測 + 公式コミットの整理）。</figcaption>
+  </figure>
+
+  <p>結果はなかなか興味深いものでした。素の x264 でも、<code>mb_info</code> のヒントだけで、<strong>1 スレッドの実時間・CPU が 5.41 ms → 3.82 ms（-29.4%、出力サイズ 997 B は同一）</strong>に減り、<strong>4 スレッドのスライスは、実時間 2.55 ms → 1.72 ms（-32.5%）、総 CPU 時間 9.19 ms → 5.47 ms（-40.5%）</strong>と大きく下がりました。同時に、4 スレッドのスライス（総 CPU 5.47 ms）は 1 スレッド（3.82 ms）より CPU を 43% 多く使うことも分かり、<code>src/video.rs</code> の <code>ThreadGovernor</code> が普段は 1 スレッドで粘り、過負荷のときだけ広げるという設計の理由が、数字で裏づけられました。</p>
+
+  <h3 data-ko="3단계: 라이브 ScreenCaptureKit(2516×1626) + Chrome WebCodecs 실측">ステップ 3: ライブの ScreenCaptureKit（2516×1626）+ Chrome WebCodecs の実測</h3>
+
+  <p>今度は実際の <code>target/release/voxl</code> サーバーを立ち上げ、ヘッドレスの Google Chrome（Playwright）で <code>http://localhost:16903/?stats&amp;token=…</code> に接続して、Mac 画面のリアルタイムストリーミングを測りました。内蔵の MacBook Pro ディスプレイ（1728×1117 pt、ネイティブ 2x Retina で 3456×2234）を有効にすると、<code>auto_scale</code> がデフォルトのピクセル予算（<code>--max-capture-pixels=4096000</code>、2560×1600 相当）に合わせて、自動的に <strong>2516×1626</strong> の解像度を選び、14 コアでのデフォルトのエンコーダースレッド数は <code>min(4, 14/4) = 3</code> になりました。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/3418fd2aaf33a1d0.webp" width="2124" height="880" alt="Apple M4 Pro のライブ ScreenCaptureKit 2516x1626 ストリームを Chrome WebCodecs で受信した、単一ストリームと 4-stripe の比較実測ログ" loading="lazy" decoding="async">
+    <figcaption>実際の Mac 画面（2516×1626）を <code>ScreenCaptureKit</code> でキャプチャし、Chrome の WebCodecs でデコードした実測です。<code>--stripes=4 --adaptive-threads=true</code> の組み合わせで、デコード遅延が 1.6 ms → 1.1 ms にさらに下がりました（自分で実行）。</figcaption>
+  </figure>
+
+  <p>ライブストリーミングで、とくに目についた観察ポイントが 4 つあります。</p>
+
+  <ol>
+    <li><strong><code>127.0.0.1</code> ではなく <code>localhost</code> か HTTPS が必要です</strong> — <code>http://127.0.0.1:16903/</code> では、<code>WebCodecs</code> のセキュアコンテキストの制約で <code>Connecting…</code> のまま止まりましたが、<code>http://localhost:16903/</code> に変えたとたん、すぐに 57 fps で接続されました。</li>
+    <li><strong>Chrome は 2D キャンバスではなく <code>&lt;video class="stripe"&gt;</code> に直接出力します</strong> — <code>#screen</code> キャンバスは <code>display: none</code> で隠れ、<code>MediaStreamTrackGenerator</code> が作った <code>&lt;video class="stripe"&gt;</code> 要素が、コンポジターに直接 YUV を渡します。</li>
+    <li><strong>2516×1626 のリアルタイムパイプライン、平均 8.26 ms</strong> — 288 フレームの平均で、grab が <strong>1.46 ms</strong>、NV12→I420 変換が <strong>0.02 ms</strong>、x264 エンコードが <strong>3.56 ms</strong>、サーバー送信が <strong>8.26 ms</strong>、Chrome デコードが <strong>1.6 ms</strong>、RTT が <strong>1 ms</strong>（<code>q=0</code>）、総転送量は 472 KB でした。</li>
+  </ol>
+
+  <h3 data-ko="--stripes=1 vs 2 vs 4 프레임 레이턴시·대역폭·녹화 호환성 실측 비교"><code>--stripes=1</code> と <code>2</code> と <code>4</code> の、フレームレイテンシ・帯域・録画互換性の実測比較</h3>
+
+  <p>横ストライプ分割（<code>--stripes</code>）が、実運用でどんなトレードオフを生むのかを正確に測るため、同じ Apple M4 Pro・2516×1626 のライブデスクトップの条件で、<code>--stripes=1</code>、<code>2</code>、<code>4</code>、<code>4 --adaptive-threads=true</code> の 4 構成を続けて回し、それぞれ 265〜267 フレーム（Chrome 8 サンプルの平均、57.9〜58.2 fps）のエンコード・デコード・送信遅延・帯域と、<code>POST /record/start</code> のレスポンスコードを一度に測りました。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/466dfa5c1ec1416e.webp" width="2240" height="1490" alt="Apple M4 Pro・2516x1626 のライブ環境で、--stripes=1、2、4、4+adaptive の構成について、エンコード・Chrome デコード・送信遅延・帯域（kbps）・H.264 プロファイルレベル・POST /record/start の互換性を実測して比べたチャート" loading="lazy" decoding="async">
+    <figcaption>同じ M4 Pro・2516×1626 のライブデスクトップ（58 fps）で、<code>--stripes=1</code>・<code>2</code>・<code>4</code>・<code>4+adaptive</code> の 4 構成を自分で測った比較チャートです。<code>stripes=4</code> では、エンコード（-46.7%）と Chrome デコード（-58.1%）が最も低い遅延になりますが、帯域が約 +14% 増え、<code>POST /record/start</code> が <code>409 Conflict</code> を返します（自分での実測）。</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>構成</th><th>x264 エンコード</th><th>Chrome デコード</th><th>サーバー送信遅延</th><th>平均帯域</th><th>H.264 レベル · DOM</th><th><code>POST /record/start</code></th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>--stripes=1</code>（デフォルト）</td><td>3.62 ms</td><td>2.36 ms</td><td>9.64 ms</td><td>1,246.7 kbps</td><td><code>avc1.42c033</code> (L5.1) · 1×<code>&lt;video&gt;</code></td><td><strong>200 OK</strong> (<code>{"id":1}</code>)</td></tr>
+      <tr><td><code>--stripes=2</code></td><td>3.98 ms</td><td>1.21 ms</td><td>8.95 ms</td><td>1,342.2 kbps</td><td><code>avc1.42c02a</code> (L4.2) · 2×<code>&lt;video&gt;</code></td><td><strong>409 Conflict</strong></td></tr>
+      <tr><td><code>--stripes=4</code>（最低遅延）</td><td><strong>1.93 ms</strong> (-46.7%)</td><td><strong>0.99 ms</strong> (-58.1%)</td><td><strong>6.93 ms</strong> (-28.1%)</td><td>1,426.4 kbps (+14.4%)</td><td><code>avc1.42c02a</code> (L4.2) · 4×<code>&lt;video&gt;</code></td><td><strong>409 Conflict</strong></td></tr>
+      <tr><td><code>--stripes=4 --adaptive-threads</code></td><td>2.94 ms (-18.8%)</td><td>1.13 ms (-52.1%)</td><td>7.91 ms (-17.9%)</td><td>1,412.0 kbps (+13.3%)</td><td><code>avc1.42c02a</code> (L4.2) · 4×<code>&lt;video&gt;</code></td><td><strong>409 Conflict</strong></td></tr>
+    </tbody>
+  </table></div>
+
+  <p>表から、実務ですぐ押さえておきたいポイントが 3 つ読み取れます。1 つ目、<strong><code>--stripes=4</code> はエンコード（3.62→1.93 ms）とブラウザでのデコード（2.36→0.99 ms）をどちらも半分近くまで削り</strong>、H.264 のプロファイルレベルも L5.1 から L4.2 に下げるので、古いノート PC やモバイルのハードウェアデコーダーとの互換性も上がります。2 つ目、ストライプごとに独立した SPS/PPS・スライスヘッダが付くため、帯域が約 13〜14% 増え、画面を横切ってスクロールするときに、ストライプの境界をまたぐ動き予測が途切れるコストが生じます。3 つ目、<strong><code>src/record.rs:141</code> は <code>stripes.len() &gt; 1</code> のとき <code>409 Conflict</code>（<code>"recording needs a single-stripe stream (--stripes 1)"</code>）を返す</strong>ので、エージェントのリプレイ録画（<code>/record</code>）を使うサンドボックスは、必ずデフォルトの <code>--stripes=1</code> のままにしておく必要があります。</p>
+
+  <h3 data-ko="4단계: 에이전트 HTTP API · 파일 격리 · 보안·TLS 실측">ステップ 4: エージェント HTTP API · ファイル隔離 · セキュリティ・TLS の実測</h3>
+
+  <p>次に、コンピュータユースエージェントが実際に使う HTTP API（<code>/screenshot</code>、<code>/wait</code>、<code>/record</code>、<code>/files/*</code>）とセキュリティミドルウェア（<code>access.rs</code>、<code>login.rs</code>、<code>--read-only</code>、<code>--tls</code>）を、ひとつずつ呼び出して、レスポンスコードとボディをすべて確認しました。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/67c02aad39ba550a.webp" width="2124" height="1230" alt="voxl の認証 401、DNS Rebinding 403、Origin 403、/screenshot 16.4ms、/wait region、/record VFR MP4 の ffprobe、シンボリックリンク脱出の 403、--tls 0600 の証明書、--read-only 403 を実測したターミナルキャプチャ" loading="lazy" decoding="async">
+    <figcaption>認証、DNS Rebinding・Origin の遮断、エージェント API 3 種、シンボリックリンク脱出の遮断、自己署名の <code>--tls</code>（0600）、<code>--read-only</code> までを一度に検証した実測出力です（自分で実行）。</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>検証項目</th><th>実際のリクエスト / 条件</th><th>実測結果</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>アイドル時のエンコードゼロ</td><td>視聴者 0 人の状態での <code>GET /stats</code></td><td><code>damage_events: 12</code> を追跡中でも <code>captured: 0, encoded: 0, bytes: 0</code></td></tr>
+      <tr><td>基本認証</td><td>認証なしの <code>GET /</code>・<code>/stats</code>・<code>/screenshot</code></td><td>すべて <code>401</code> + <code>Basic realm="voxl"</code>（公開パスは <code>/healthz</code> と静的アセットだけ）</td></tr>
+      <tr><td>DNS Rebinding の防御</td><td><code>Host: evil.example:16901</code></td><td>ログイン検査の前に <code>403 Forbidden</code> で遮断 + <code>--allowed-hosts</code> の案内</td></tr>
+      <tr><td>Cross-Origin の防御</td><td><code>Origin: https://evil.example</code></td><td><code>403 Forbidden</code> で遮断 + <code>--allowed-origins</code> の案内</td></tr>
+      <tr><td><code>GET /screenshot</code></td><td>2516×1626 のライブキャプチャ</td><td><strong>16.4 ms</strong>、930.4 KiB の PNG、ヘッダ <code>X-Voxl-Seq: 6</code> を返却</td></tr>
+      <tr><td><code>GET /wait</code></td><td>全画面 vs 静止領域 <code>region=0,0,400,300</code></td><td>全画面はカーソルやスピナーの更新で 2,501 ms のタイムアウト。静止した <code>region</code> は <strong>202 ms</strong> で <code>timed_out: false</code> を返却</td></tr>
+      <tr><td><code>GET /record?seconds=2</code></td><td>2 秒間の再エンコードなし MP4 録画</td><td>2,005 ms、416.7 KiB、<strong><code>moov@36 &lt; mdat@1755</code></strong>。<code>ffprobe</code> で確認した H.264 2516×1626・116 フレーム（2.001s）</td></tr>
+      <tr><td>ファイル隔離 · アップロード</td><td><code>x-voxl-upload</code> の欠落 / <code>../../etc</code> / <code>/etc/hosts</code> へのシンボリックリンク</td><td>ヘッダ欠落は <code>403</code>、上位パスは <code>400</code>、シンボリックリンクは一覧から隠れてダウンロードが <code>403</code>、フォルダの ZIP（536 B）ではリンクが自動で除外</td></tr>
+      <tr><td><code>--tls</code> · <code>--read-only</code></td><td>隔離した <code>VOXL_TLS_DIR</code> + <code>PUT /files/upload</code></td><td><code>voxl-tls.pem</code>（<code>0600</code>、SAN: <code>127.0.0.1</code>・<code>::1</code>・<code>localhost</code>）が自動生成され、HTTPS の <code>/healthz</code> は ok、読み取り専用でのアップロードは <code>403</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <p>実際に、全画面での <code>GET /wait?idle=300</code> は、点滅する UI 要素のせいで 2.5 秒のタイムアウトにかかりましたが、静止している <code>region=0,0,400,300</code> を指定すると、ちょうど 202 ms で返ってきました。</p>
+
+  <h3 data-ko="5단계: 에이전트 API 실전 E2E 자동화 시나리오와 ffprobe 검증">ステップ 5: エージェント API の実戦的な E2E 自動化シナリオと <code>ffprobe</code> での検証</h3>
+
+  <p>単発の API 呼び出しにとどまらず、実際のコンピュータユースエージェントが行う<strong>自動化サイクル全体</strong>（<code>POST /record/start</code> で録画開始 → <code>GET /screenshot</code> + <code>X-Voxl-Seq</code> の取得 → WebSocket の 16B バイナリフレーム・Annex-B NAL のパース・<code>a,&lt;id&gt;</code> の ACK・<code>--read-only</code> での入力遮断の検証 → <code>GET /wait?region=…&amp;since=&lt;seq&gt;</code> で待機 → <code>POST /record/stop</code> で MP4 を回収し、<code>ffprobe</code> でメタデータを検証）を、Python スクリプトで一度に実行して、ログを集めました。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/b664eb2614a3aca4.webp" width="2164" height="1346" alt="POST /record/start、GET /screenshot（X-Voxl-Seq: 28）、WebSocket の 16B ヘッダと Annex-B NAL（SPS/PPS/IDR/Non-IDR）のパース・ACK・--read-only での遮断、GET /wait、POST /record/stop の MP4 ボックス構造と ffprobe メタデータを実測したターミナルキャプチャ" loading="lazy" decoding="async">
+    <figcaption>エージェントセッションの E2E 自動化の実測ログです。<code>POST /record/start</code>（2.4 ms）の直後に <code>GET /screenshot</code> で <code>X-Voxl-Seq: 28</code> を受け取っておき、WebSocket で 16B ヘッダ + Annex-B NAL（<code>7:SPS</code>・<code>8:PPS</code>・<code>5:IDR</code>・<code>1:Non-IDR</code>）を受信して <code>a,&lt;frame_id&gt;</code> の ACK をやりとりしたあと、<code>/wait?since=28</code>（386.8 ms）と <code>/record/stop</code> の VFR MP4（<code>ftyp@0 → moov@32 → mdat@971</code>、<code>ffprobe</code> で 30 フレーム）まで、ひと続きの流れで検証しました（自分で実行）。</figcaption>
+  </figure>
+
+  <p>ログで特に注目したい点は 2 つです。1 つ目、キーフレーム（<code>frame=15</code>、34,002 B）は、<code>b_repeat_headers=1</code> の設定のおかげで <code>[7:SPS, 8:PPS, 5:IDR Slice, 5:IDR Slice]</code> となり、すぐにデコーダーを初期化できました。デルタフレーム（<code>frame=16, 17</code>）はスライス 3 つ（<code>1:Non-IDR Slice</code> × 3 — 14 コアの M4 Pro のデフォルト <code>threads=3</code> とぴったり一致！）にパッキングされて届きました。2 つ目、<code>POST /record/stop?id=1</code> は <strong>4.5 ms</strong> で 837.5 KiB の MP4 を返しました。ボックスのオフセットが <code>ftyp@0(32B) → moov@32(939B) → mdat@971(856,637B)</code> の順なので、追加の <code>ffmpeg -movflags +faststart</code> パスなしでも、Web ダッシュボードですぐにストリーミング再生できました。</p>
+
+  <h2 data-ko="컴퓨터 유즈 에이전트에 voxl 붙이는 실전 레시피">コンピュータユースエージェントに voxl をつなぐ実践レシピ</h2>
+
+  <p>実務で Claude Computer Use、Playwright、または Docker/Xvfb のサンドボックス VM に <code>voxl</code> を載せるときに、いちばん試行錯誤が少なくて済む構成パターンと注意点をまとめました。</p>
+
+  <h3 data-ko="1. Docker/Xvfb 에이전트 샌드박스 표준 기동 구성">1. Docker/Xvfb エージェントサンドボックスの標準的な起動構成</h3>
+
+  <p>ヘッドレスの Linux コンテナでは、仮想ディスプレイ（<code>Xvfb</code>）と軽量なウィンドウマネージャー（<code>openbox</code>）の上に <code>voxl</code> を立ち上げれば大丈夫です。エージェントのリプレイ（<code>/record</code>）が必要なので <code>--stripes=1</code>（デフォルト）のままにし、ファイルアクセスの範囲を作業ディレクトリに絞り、社内ダッシュボードの iframe で開くドメインだけを <code>--allowed-hosts</code>・<code>--allowed-origins</code> でホワイトリストに入れます。</p>
+
+  <pre><code># 1) 가상 디스플레이 + 경량 WM
+Xvfb :99 -screen 0 1440x900x24 -ac +extension DAMAGE +extension MIT-SHM &amp;
+DISPLAY=:99 openbox &amp;
+
+# 2) voxl 서버 (관전용 대시보드 임베드 + 에이전트 API 통합)
+#    사람이 개입하지 못하게 하려면 --read-only 추가 (에이전트는 별도 입력 경로 또는 미적용)
+VOXL_PASSWORD="${SANDBOX_TOKEN}" DISPLAY=:99 voxl   --addr=0.0.0.0 --port=6901   --stripes=1   --files-root=/workspace   --allowed-hosts="sandbox.internal.example.com"   --allowed-origins="https://dashboard.internal.example.com"</code></pre>
+
+  <h3 data-ko="2. Claude Computer Use / 에이전트 관측·대기·녹화 루프 패턴">2. Claude Computer Use / エージェントの観測・待機・録画ループのパターン</h3>
+
+  <p>従来の Computer-Use エージェントは、アクションのたびに <code>time.sleep(1.5)</code> のような固定の待機を入れていたので、遅かったり、読み込みが終わっていない画面をキャプチャして誤動作したりしがちでした。<code>voxl</code> をつなぐと、<strong><code>X-Voxl-Seq</code> ベースのアトミックなループ</strong>で固定の <code>sleep</code> を外し、タスクが失敗したときだけ、再エンコードなしの MP4 リプレイを CI やトレースログに添付できます。</p>
+
+  <pre><code>import httpx
+
+BASE = "http://127.0.0.1:6901"
+HEADERS = {"Authorization": f"Bearer {SANDBOX_TOKEN}"}
+
+with httpx.Client(base_url=BASE, headers=HEADERS, timeout=15.0) as client:
+    # 1) 세션 녹화 시작 (CPU 오버헤드 거의 없음, 실패 시에만 파일 저장)
+    rec_id = client.post("/record/start").json()["id"]
+
+    # 2) 초기 스냅샷 + 원자적 시퀀스 번호 획득
+    shot = client.get("/screenshot")
+    seq = int(shot.headers["X-Voxl-Seq"])
+    # -&gt; shot.content (PNG)를 VLM(Claude Computer Use 등)에 전달해 다음 좌표/액션 결정
+
+    # 3) 좌표 클릭/입력 실행 (WS 입력 또는 xdotool / Playwright)
+    #    주의: --max-capture-pixels 스케일이 걸렸다면 PNG 해상도와 X11/macOS 논리 좌표 비율 보정 필수!
+    run_agent_action(action)
+
+    # 4) 고정 sleep 대신 관심 영역이 250ms 동안 안정될 때까지 이벤트 기반 대기
+    wait_res = client.get("/wait", params={
+        "since": seq,
+        "region": "0,80,1440,780",   # 상단 시계·하단 상태바·깜박이는 커서 영역 제외
+        "idle": 250,                 # 커서 깜박임 주기(~500ms) 미만으로 설정
+        "timeout": 5000,
+    }).json()
+    seq = wait_res["seq"]
+
+    # 5) 작업 종료 시 MP4 회수 (moov 선두라 별도 리먹싱 없이 브라우저 바로 재생)
+    mp4_bytes = client.post("/record/stop", params={"id": rec_id}).content</code></pre>
+
+  <h3 data-ko="3. Playwright 하이브리드 및 실무 운영 주의사항 5가지">3. Playwright とのハイブリッド構成と、実運用での注意点 5 つ</h3>
+
+  <p>Web アプリの自動化では、<strong>Playwright が DOM を操作し、<code>voxl</code> がデスクトップ全体（ファイルダイアログ・OS のポップアップ・拡張機能を含む）を 60 FPS でライブ観戦しながら、再エンコードなしの MP4 で記録する</strong>というハイブリッドパターンが特に強力です。本番環境に載せる前に、次の 5 つをチェックリストとして押さえておいてください。</p>
+
+  <ol>
+    <li><strong><code>region</code> と <code>idle &lt; 500 ms</code> を習慣にする</strong> — ターミナルやエディタの点滅するテキストカーソル、上部メニューバーの時計は、毎秒 1〜2 回 Damage イベントを発生させます。全画面に <code>idle=600</code> をかけると毎回 <code>timeout</code> にかかるので、作業領域だけを <code>region=x,y,w,h</code> で切り出すか、<code>idle</code> を 200〜350 ms に下げてください。</li>
+    <li><strong>キャプチャ解像度と入力座標のスケールをそろえる</strong> — macOS の Retina（3456×2234 → 自動スケールで 2516×1626）のように、論理ポイント（1728×1117）と <code>/screenshot</code> の PNG サイズが違うことがあります。VLM が返したピクセル座標を OS の入力 API に渡すときは、必ず <code>hello</code> の <code>w/h</code> か、ディスプレイの論理解像度の比率で正規化してください。</li>
+    <li><strong><code>/record</code> の 3 つの境界</strong> — <code>--stripes=1</code> 専用（2 以上は <code>409 Conflict</code>）であること、カーソルはクライアントが別に描くので映像に映らないこと、録画中にウィンドウサイズの変更（<code>sz</code>）が起きると、MP4 の解像度が変わるのを防ぐために録画が自動で終了することです。</li>
+    <li><strong>セキュアコンテキストとトークン露出への注意</strong> — ブラウザの <code>WebCodecs</code> は <code>http://localhost</code> か <code>https://</code> でしか開けません。社内プロキシの裏では TLS を終端し、<code>?token=</code> のクエリ文字列がアクセスログやブラウザ履歴に残らないよう、自動化クライアントは <code>Authorization: Bearer</code> ヘッダを使ってください。</li>
+    <li><strong>macOS のディスプレイスリープへの対応</strong> — macOS で画面がスリープすると <code>ScreenCaptureKit</code> のストリームが切れて、<code>voxl</code> のプロセスが終了します。常時稼働のリモート Mac ノードは、<code>caffeinate -d</code> か、<code>launchd</code> の <code>KeepAlive = true</code> で包んで運用してください。</li>
+  </ol>
+
+  <h2 data-ko="공식 벤치마크와 경쟁 도구 7종 비교">公式ベンチマークと、競合ツール 7 種の比較</h2>
+
+  <p>私が自分で回した macOS での実測とは別に、Linux の GPU なし VM（16 vCPU AMD EPYC 9334、Xvfb 2560×1600）で <code>voxl</code> がほかのリモートデスクトップサーバーとどう比べられるのかを、公式ベンチマーク（<code>bench/</code>）とアーキテクチャの違いとあわせてまとめました。下のチャートの数値は <code>tembo/voxl</code> の README にある公式ベンチマークが出典で（私が Linux VM で再測定した値ではありません）、<code>voxl</code> はパッチ済みの x264 を使った 3 回のうちの最高記録です。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/acc0e641f7432133.webp" width="2240" height="1238" alt="tembo/voxl 公式の 16 vCPU・GPU なし VM・2560x1600 ベンチマーク: 5 Mbps・60 ms RTT でのスクロール FPS・遅延とサーバー CPU 使用量の比較チャート" loading="lazy" decoding="async">
+    <figcaption>公式の 2560×1600・GPU なし VM ベンチマークのまとめです。5 Mbps / 60 ms RTT に制限された回線でも、<code>voxl</code> は 60.0 FPS・98 ms を保ち、静止時の CPU は 0.00 コアです（出典: <code>tembo/voxl</code> README、私は再測定していません）。</figcaption>
+  </figure>
+
+  <p>数値を読むときは、ひとつ条件を必ず押さえておく必要があります。公式ベンチマークの低速回線（10 Mbps/40 ms、5 Mbps/60 ms）は、<strong>パケット損失のない深いキュー（TCP プロキシ · <code>tc netem</code>）</strong>の環境です。この条件では <code>voxl</code> の遅延ベースのレート制御が真価を発揮しますが、パケット損失の多い不安定な Wi-Fi やモバイル回線では、TCP の性質上、損失したパケット 1 つが後続のフレームを止める HOL（Head-of-Line）ブロッキングが起きるため、WebRTC（UDP）ベースのツールのほうが有利になることがあります。README の FAQ も、このトレードオフを隠さずに明記しています。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/9ec930d37d442ed9.webp" width="2240" height="1418" alt="voxl、selkies、KasmVNC、Neko、noVNC、Sunshine+Moonlight、RustDesk の 7 種のリモートデスクトップツールの比較マトリクス" loading="lazy" decoding="async">
+    <figcaption>用途別に見た、リモートデスクトップストリーミングツール 7 種の比較マトリクスです。プロキシ通過・アイドル 0 コア・エージェント API が重要なら <code>voxl</code>、GPU ゲーミングなら <code>Sunshine</code>、個人 PC のリモートサポートなら <code>RustDesk</code> が合います（自作）。</figcaption>
+  </figure>
+
+  <h2 data-ko="실무 시나리오별 4대 아키텍처 트레이드오프와 libx264 GPL-2.0 배포 체크리스트">実務シナリオ別 4 アーキテクチャのトレードオフと、<code>libx264</code> GPL-2.0 の配布チェックリスト</h2>
+
+  <p>実際のインフラを設計するときは、機能表ひとつより、<strong>自分たちのチームが直面しているネットワーク・ハードウェア・法務の条件で何を選ぶか</strong>のほうがはるかに重要です。現場で比較表にいちばんよく載る 4 つのアーキテクチャ — <code>voxl</code>（TCP WebSocket + WebCodecs + x264）、<code>noVNC + TigerVNC/x11vnc</code>（TCP WebSocket + RFB タイル）、<code>Selkies-GStreamer</code>（WebRTC/UDP + GStreamer）、<code>RustDesk</code>（独自の P2P/Relay + ネイティブアプリ）— を、4 つの実務シナリオとライセンスの配布境界を基準に絞り込みました。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/93a1a9b3b78cca31.webp" width="2240" height="1476" alt="voxl、noVNC+TigerVNC、Selkies-GStreamer、RustDesk の 4 アーキテクチャについて、実務シナリオ別のトレードオフ、libx264 GPL-2.0 の配布境界、商用再配布のチェックリスト" loading="lazy" decoding="async">
+    <figcaption>実務シナリオ 4 種（エージェントサンドボックス・パケット損失の多い WAN・GPU ワークステーション・個人 PC のリモートサポート）を基準にした 4 アーキテクチャの比較と、<code>libx264</code> の GPL-2.0 ライセンス境界の整理です（自作）。</figcaption>
+  </figure>
+
+  <h3 data-ko="libx264 GPL-2.0 라이선스 경계 — 사내 실행 vs 외부 배포 체크리스트"><code>libx264</code> の GPL-2.0 ライセンス境界 — 社内実行 vs 外部配布のチェックリスト</h3>
+
+  <p><code>voxl</code> を会社のプロジェクトに導入しようとしたとき、法務・コンプライアンスの段階でまず引っかかる論点が、ライセンスです。リポジトリのルートにある <code>LICENSE</code> ファイルはすっきりした MIT ですが、<code>otool -L target/release/voxl</code> や Nix の静的ビルド（<code>x264.nix</code>）で確認できるように、最終的な実行バイナリは <strong>GPL-2.0 ライセンスの <code>libx264</code> を直接リンク</strong>しています。FSF の解釈とオープンソースコンプライアンスの実務では、GPL ライブラリと動的・静的にリンクされたバイナリ全体を結合された派生物とみなすため、配布の形によって義務がまったく変わります。</p>
+
+  <ul>
+    <li><strong>社内サーバー · クラウド SaaS 内部での実行（義務は発動しません）</strong> — <code>libx264</code> は AGPL-3.0 ではなく <strong>GPL-2.0</strong> です。GPL-2.0 のソース公開義務は、コンパイル済みバイナリを第三者に<strong>外部配布（convey/distribute）</strong>するときに発動します。AWS や自前クラスタ、社内のエージェントサンドボックスの内部で <code>voxl</code> を立ち上げ、ユーザーのブラウザへ H.264 の映像ストリームだけを送る SaaS・社内ツールの形は、一般にバイナリの配布にあたらないので、社内サービスのコードを公開する義務は生じません（ただし、内蔵の Web UI 37 KB は MIT のソースですが、社内の法務基準に応じて、ブラウザに送るスクリプトの告知を確認しておくときれいです）。</li>
+    <li><strong>顧客のオンプレミス · Docker イメージ · デスクトップアプリのバンドルの外部配布（GPL-2.0 の遵守が必須）</strong> — コンパイル済みの <code>voxl</code> バイナリや、それを含むコンテナイメージ・インストーラーを、顧客のサーバーやエンドユーザーに渡した瞬間に、GPL-2.0 の配布条件が発動します。その場合は、<code>voxl</code> と <code>libx264</code>（パッチを当てた場合は <code>patches/x264</code> を含む）の完全な対応ソースコード、ビルドスクリプト、GPL-2.0 のライセンス全文と告知を、あわせて提供する必要があります。</li>
+    <li><strong>クローズドな商用コードとの結合禁止、および回避策・代替案 3 つ</strong> — 自社の非公開の商用 Rust コードの中に <code>voxl</code> クレートを直接リンクすると、バイナリ全体が GPL-2.0 と衝突します。これを避けるには、(1) <code>voxl</code> はオープンソースのまま <strong>独立した実行プロセス（別バイナリ）</strong>として切り離し、HTTP/WebSocket の境界だけで通信して、GPL の告知とソースをあわせて配布するか、(2) VideoLAN / x264 LLC の <strong>x264 商用ライセンス</strong>の取得を検討するか、(3) 製品ポリシー上 GPL のバイナリ自体を絶対に含められないなら、<code>noVNC</code>（MPL-2.0）か <code>Selkies-GStreamer</code>（MPL-2.0 + OpenH264/NVENC の組み合わせ）を選ぶのが安全です。<em>（この整理は一般的な技術的検討であり、実際に外部配布する前に、所属組織の法務・オープンソースコンプライアンスの確認を必ず受けてください。）</em></li>
+  </ul>
+
+  <h2 data-ko="써 보니">使ってみて</h2>
+
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li><strong>単一バイナリ + 37 KB 内蔵の Web クライアント</strong> — 別のフロントエンドサーバー、TURN/STUN サーバー、ブラウザ拡張なしで、5.8 MB の実行ファイルひとつで、HTTPS（<code>--tls</code>）、認証、マルチディスプレイの選択、双方向のオーディオ／マイク、タッチトラックパッド、ファイル／フォルダの ZIP 転送、リサイズまで、すべて済みます。</li>
+    <li><strong>システムレベルの細部がしっかりしています</strong> — OS の変更矩形を 16×16 の <code>mb_info</code>・<code>Refiner</code>・<code>/wait</code> に三重で活用し、ダブルバッファの部分変換（0.02 ms）、<code>flow_ok</code> キャプチャゲートのバックプレッシャー、Chrome の <code>MediaStreamTrackGenerator</code> への直接出力、再エンコードなしで <code>moov</code> を先頭に置く VFR MP4 まで、無駄がありません。</li>
+    <li><strong>デフォルトが安全な 2重のセキュリティモデル</strong> — ランダムな 128-bit のパスワード（定数時間の比較）が最初から有効で、macOS/Windows のデフォルトのバインド先は <code>127.0.0.1</code>、ログイン前段での DNS Rebinding・Cross-Origin の 403、シンボリックリンク脱出の遮断、<code>x-voxl-upload</code> による CSRF 防御、<code>--read-only</code> の 5 コマンドのホワイトリストが、標準で組み込まれています。</li>
+    <li><strong>既存の <code>selkies</code> エコシステムとフラグ互換</strong> — 未知の <code>selkies</code> フラグは無視し、<code>--video-bitrate</code>、<code>--enable-resize</code>、<code>--file-transfers</code> などをそのまま受け付けるので、ドロップインで置き換えやすいです。</li>
+  </ul>
+
+  <h3 data-ko="아쉬웠던 점과 한계">惜しかった点と限界</h3>
+  <ul>
+    <li><strong>バイナリを外部配布するときの GPL-2.0 の伝播（<code>libx264</code>）</strong> — <code>voxl</code> 自体のコードは MIT ですが、GPL-2.0 の <code>libx264</code> をリンクしています。社内サーバーや SaaS での実行なら問題ありませんが、コンパイル済みのバイナリやコンテナイメージを外部の顧客に配布するときは、GPL-2.0 の条件を守るか、別プロセスや代替案を設計する必要があります。</li>
+    <li><strong><code>--stripes ≥ 2</code> と <code>/record</code> の非互換</strong> — 4-stripe 構成はエンコード（-46.7%）・デコード（-58.1%）で最低の遅延を出しますが、<code>POST /record/start</code> が <code>409 Conflict</code> を返すので、エージェントの録画と同時には使えません。</li>
+    <li><strong>Linux の Wayland · GPU ハードウェアエンコード未対応 &amp; パケット損失網での弱さ</strong> — Linux は X11/Xvfb にしか対応しておらず（Wayland は作業中）、全プラットフォームが CPU の <code>x264</code> エンコードだけを使います。また <code>WebCodecs</code> の制約により、<code>localhost</code> の外では <code>--tls</code> か前段の TLS プロキシが必須で、パケット損失の大きいモバイル回線では TCP の HOL ブロッキングに弱いです。</li>
+    <li><strong>ビルド依存関係と、プラットフォームごとの未実装の境界</strong> — <code>cargo install voxl-server</code> でも、システムに <code>x264</code>・<code>opus</code>・<code>pkg-config</code>・<code>esbuild</code>（Linux は <code>libyuv</code>・<code>libpulse</code> も追加）がないとコンパイルできず、リモートアプリへの直接の XDnD ファイルドロップは Linux/X11 専用です。また、macOS でディスプレイがスリープすると <code>voxl</code> が終了するので、<code>launchd KeepAlive</code> でのラップが必要です。</li>
+  </ul>
+
+  <div class="callout"><strong>配備・運用の前に必ず押さえたい 4 つ</strong>1 つ目、<code>voxl</code> のソースは MIT ですが、リンクしている <code>libx264</code> が GPL-2.0 なので、社内での実行を超えて、バイナリやコンテナイメージを外部配布するときは、法務・コンプライアンスの確認が必要です。2 つ目、Linux のデフォルトのバインド先は <code>0.0.0.0</code> で、通信は平文の HTTP なので、外部ネットワークでは必ず <code>--tls</code> か TLS プロキシの内側に置き、自動化クライアントは <code>?token=</code> ではなく <code>Authorization: Bearer</code> ヘッダを使ってください。3 つ目、<code>--files-root</code> のデフォルトが <code>$HOME</code> なので、サンドボックスや個人の Mac で開くときは、<code>--files-root=/作業フォルダ</code> か <code>--file-transfers=none</code> で範囲を絞ったほうが安全です。4 つ目、<code>/record</code> の MP4 録画を使うなら、必ず <code>--stripes=1</code> のままにしてください。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+
+  <h3 data-ko="컴퓨터 유즈(Computer-Use) 에이전트 샌드박스의 눈과 손">コンピュータユース（Computer-Use）エージェントのサンドボックスの目と手</h3>
+  <p><code>noVNC</code> の代わりに <code>voxl</code> を Xvfb コンテナに入れると、人は 60 FPS でエージェントの画面をリアルタイムに観察・介入でき（<code>--read-only</code> で観戦専用にもできます）、エージェントは <code>GET /screenshot</code>（実測 16.4 ms）→ アクションの実行 → <code>GET /wait?region=…&amp;since=&lt;X-Voxl-Seq&gt;</code> というループで、固定の <code>sleep()</code> なしに次の行動を決められます。失敗したセッションは、<code>POST /record/start</code>・<code>/stop</code>（4.5 ms で回収）で、CPU 負担をほとんどかけずに、<code>moov</code> を先頭に置いた MP4 のリプレイとして残せます（macOS で E2E の全工程を自分で検証しました）。</p>
+
+  <h3 data-ko="사내 리버스 프록시·iframe 안에 원격 데스크톱 임베드">社内のリバースプロキシ・iframe の中にリモートデスクトップを埋め込む</h3>
+  <p>TURN サーバーや UDP ポートの開放ができない社内網・クラウドのプレビュー URL 環境でも、単一の WebSocket 経路だけで、リモートブラウザや GUI テスト環境を、Web ダッシュボードの iframe に埋め込めます。<code>--allowed-hosts</code> と <code>--allowed-origins</code> で許可するドメインだけを開けておけば、DNS Rebinding や他サイトからの接続を防ぎながら埋め込めます（ミドルウェアの 403/200 の分岐は自分で検証しましたが、実際のリバースプロキシや iframe での配備は、まだアイデア段階です）。</p>
+
+  <h3 data-ko="로컬 Mac·Windows 장비의 가벼운 원격 화면 공유">ローカルの Mac・Windows 機の、手軽なリモート画面共有</h3>
+  <p><code>tailscale serve</code> や SSH のポートフォワーディング（<code>ssh -L 6901:127.0.0.1:6901</code>）の上で、<code>voxl --stripes=4 --read-only</code> かデフォルトモードを立ち上げれば、専用のビューアアプリを入れなくても、ブラウザだけで 2516×1626 の Retina 画面を、約 1 ms のデコード遅延で見られます。ただし macOS では、画面収録とアクセシビリティの権限と、<code>--files-root</code> の制限を、先に設定しておく必要があります（macOS でのローカルストリーミング・<code>--stripes=1/2/4</code>・<code>--read-only</code>・<code>--tls</code> は自分で検証しました）。</p>
+
+  <h2 data-ko="직접 확인하지 못한 것">自分では確認できなかったこと</h2>
+
+  <ul>
+    <li><strong>Linux の Xvfb + パッチ済みの x264 / パッチ済みの Xvfb</strong> — 今回の検証は Apple M4 Pro（macOS、素の Homebrew <code>x264</code>）で行ったため、Linux 16 vCPU VM での <code>patches/x264</code> の 6 種の実測、<code>xorg-server-xtest-scroll.patch</code> によるなめらかなスクロール、Linux X11 の XDnD ファイルドロップは、コードとコミットの上でしか確認できていません。</li>
+    <li><strong>パケット損失のある WAN・モバイルネットワークでの体感</strong> — WebCodecs ストリーミングをローカルのループバック（RTT 1 ms）でしか測っていないので、実際のパケット損失環境での TCP HOL ブロッキングの体感は、測れませんでした。</li>
+    <li><strong>Windows の DXGI バックエンドと、仮想マイクのループバック</strong> — Windows 10+ の DXGI キャプチャと、macOS の <code>BlackHole</code> 仮想オーディオデバイスを通した実際のマイク音声の送出、物理モニターを 2 台以上つないだときの実際の画面切り替え動作は、今回の機材の条件では実行できませんでした（Web UI の Display Picker・Mic・タッチトラックパッドの操作は、合成ストリームで実画面を確認しています）。</li>
+  </ul>
+
+  <h2 data-ko="마치며">おわりに</h2>
+
+  <p><code>tembo/voxl</code> は、「ブラウザでリモートデスクトップを見るには、WebRTC か遅い VNC のどちらかを我慢するしかない」という通念を、精巧なシステムエンジニアリングで覆したプロジェクトです。OS の変更矩形（Damage）を、キャプチャ・ダブルバッファの部分変換・x264 の <code>mb_info</code>・領域ごとの鮮明化・エージェントの <code>/wait</code> まで、一本の線でつなぎ上げた設計が印象的でした。実際に Apple M4 Pro で、2516×1626 のリアルタイム <code>--stripes=4</code> のエンコード 1.93 ms・Chrome デコード 0.99 ms、<code>/screenshot</code>→WS ACK→<code>/wait</code>→再エンコードなしで <code>moov</code> を先頭に置く MP4 の E2E 自動化、二重のセキュリティミドルウェアまで自分で確認してみて、「エージェントサンドボックスとヘッドレス VM のための次世代の標準ストリーマー」という方向性が、はっきり感じられました。</p>
+
+  <p>macOS ですぐ試すなら、Homebrew で <code>x264</code>・<code>opus</code>・<code>pkgconf</code>・<code>esbuild</code> を入れてビルドするか、<code>cargo install voxl-server</code> でインストールしたうえで、安全なテスト用フォルダを指定して実行すれば大丈夫です。</p>
+
+  <pre><code># macOS 빠른 시작 (로컬 전용, 파일 접근 범위 제한)
+brew install x264 opus pkgconf esbuild
+cargo install voxl-server
+voxl --port=6901 --files-root=/tmp/voxl-share --read-only
+# 출력된 http://localhost:6901/?token=...&amp;stats 링크를 Chrome에서 열기</code></pre>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS 27.2.1 (Darwin 27.2.0 arm64)、Apple M4 Pro（14 コア、24 GB RAM）、rustc 1.100.1（分離インストール）、Node v24.16.0、esbuild 0.28.2、Homebrew x264 0.165.3222 · opus 1.6.1、Google Chrome (Playwright)、ffprobe</td></tr>
+      <tr><th>ビルドから初回実行まで</th><td><code>npm ci</code> 0.90 秒（6 パッケージ）、<code>npm run check</code> 0.15 秒、<code>cargo build --release</code> 32.82 秒（バイナリ 5.8 MB、バンドル JS 37 KB）、<code>cargo test --release</code> 1.14 秒（22/22 通過）</td></tr>
+      <tr><th>追加の実測記録</th><td><code>--stripes=1/2/4/4+adaptive</code> の 4 種を 2516×1626・Chrome WebCodecs・8 サンプルで比較（エンコード 3.62→1.93 ms、デコード 2.36→0.99 ms、<code>/record/start</code> の 409 を確認）、エージェント API の E2E（<code>POST /record/start</code>→<code>GET /screenshot</code>→WS 16B+NAL→<code>GET /wait</code>→<code>POST /record/stop</code>+<code>ffprobe</code>）、内蔵 UI のデスクトップ／モバイルの機能キャプチャ</td></tr>
+      <tr><th>ライセンス · スター</th><td>ソースは MIT（ただしリンクされた <code>libx264</code> は GPL-2.0 → バイナリを外部配布するときは GPL が適用されます）· ★ 2,163 / フォーク 118 / オープン issue 42（2026-12-06 の GitHub API で取得）</td></tr>
+      <tr><th>クローン先</th><td><code>/tmp/voxl-run</code>（一時パスで検証したあと、リポジトリの外に隔離したまま。ツールチェーンは <code>/tmp/voxl-toolchain</code>）</td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td><code>--tls</code> で実行すると、デフォルトで <code>~/.config/voxl/voxl-tls.pem</code>（0600）が生成されます（検証中は <code>VOXL_TLS_DIR=/tmp/voxl-work/tls</code> で隔離しました）。グローバルの Rust/npm の設定は変更していません。</td></tr>
+    </table></div>
+    <pre><code>git clone --depth 1 https://github.com/tembo/voxl.git /tmp/voxl-run
+cd /tmp/voxl-run
+npm ci &amp;&amp; npm run check
+cargo build --release
+otool -L target/release/voxl
+cargo test --release
+T=1 cargo test --release encode_cost -- --ignored --nocapture
+T=4 cargo test --release encode_cost -- --ignored --nocapture
+VOXL_PASSWORD=fieldbook-voxl-2026 ./target/release/voxl --port=16901 --files-root=/tmp/voxl-work/files-root
+curl -u :fieldbook-voxl-2026 http://127.0.0.1:16901/{stats,screenshot,wait,record?seconds=2}
+VOXL_TLS_DIR=/tmp/voxl-work/tls VOXL_PASSWORD=fieldbook-voxl-2026 ./target/release/voxl --port=16902 --read-only --tls
+uv run --with playwright python -I /tmp/voxl-work/bench_stripes.py
+uv run --with websockets python -I /tmp/voxl-work/run_agent_e2e.py</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>

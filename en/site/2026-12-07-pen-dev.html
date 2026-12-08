@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-07-pen-dev">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-07-pen-dev">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-07-pen-dev">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-07-pen-dev">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-07-pen-dev">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-07-pen-dev">
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>pen.dev: .pen Canvases in Git and a Code Mode MCP</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-07-pen-dev.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-07-pen-dev.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-07-pen-dev.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-07-pen-dev.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">Design systems</span><span class="tag">Agent UI</span><span class="tag">MCP</span><span class="tag">Agents</span><span class="tag">Desktop</span></div>
+  <h1>pen.dev: .pen Canvases in Git and a Code Mode MCP</h1>
+  <p class="sub">An agentic design canvas where designs live as <code>.pen</code> files inside a Git repo, and people and coding agents edit them together. It was formerly called Pencil.dev.</p>
+  <div class="byline">
+    <a href="https://www.pen.dev">www.pen.dev</a>
+    <span>22 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-07-pen-dev"></span>
+    <span>Desktop v2.0.1 · CLI v0.3.22 (2026-12-07)</span>
+    <a class="llm" href="/wiki/sources/2026-12-07-pen-dev.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/pen-dev.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>11 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>22 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">pen.dev draws local <code>.pen</code> JSON files on a WebGL canvas, and agents read and edit the design through a single Code Mode MCP tool. It isn't open source. It's a commercial product from High Agency Inc.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">Strong for developer-agent teamwork, but know the install risks and the login wall first</span><p>A <code>.pen</code> JSON file in Git (v2.26), a single <code>execute()</code> Code Mode MCP, and 379 built-in components make it unmatched for round-tripping screens with Codex and Claude Code. On the flip side, it's proprietary and commercial (<code>UNLICENSED</code>), <code>Pen.app</code> modifies 8 external AI config files without consent on first launch, even before you log in, and the Desktop app, the CLI, and web chat all require an account, with Free capped at 5 days a month.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">The 4 steps where pen.dev ties humans to Codex and Claude agents</p>
+<ol class="fs-flow stack"><li><b>1. A .pen JSON file in Git (v2.26) and 4 surfaces</b><span>Desktop (v2.0.1), Web (<code>app.pen.dev</code>), the IDE extension, and the CLI (v0.3.22) all open the same file with a 9.80 MB <code>pencil.wasm</code> (Skia WebGL).</span></li><li><b>2. A single execute() Code Mode + QuickJS</b><span>JS loops and spreads build repeated UI in one go. On failure it rolls back atomically, then you send only an <code>editId + edits</code> patch, which saves tokens.</span></li><li><b>3. A local Go MCP bridge &amp; WebMCP</b><span>A 5.0 MB <code>mcp-server-darwin-arm64</code> connects 7 clients, including Codex and Claude, over a Unix socket (0.57 ms), and the web editor supports <code>?webmcp</code>.</span></li><li><b>4. 1-Click HTML vs Codex Design→Code</b><span>For sharing mockups, 1-Click <code>Copy HTML</code> (hard-coded hex) gives you output instantly. For production React and CSS variables, Codex reads the <code>.pen</code> file and implements them.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">It's not an open-source or Rust app. It's a proprietary commercial tool built on Electron + Skia WASM.</p>
+<p>Only the <code>.pen</code> schema is public. The software itself is proprietary and commercial (<code>UNLICENSED</code>). When I took <code>Pen.app</code> v2.0.1 apart, it turned out to be Electron + Chromium (288 MB) running <code>@highagency/pencil-wasm</code> (9.80 MB Skia/WebGL) and QuickJS WASM.</p>
+<p>On disk, <code>Pen.app</code> is 1.2 GB (529 MB DMG), and <code>npm install @pen.dev/cli</code> takes 1.0 GB (12.74 s, 276 packages). Both bundle <code>@openai/codex-darwin-arm64</code> (357 to 364 MB) and <code>@anthropic-ai/claude-agent-sdk</code> (309 to 435 MB) in duplicate, and the CLI downloads all MCP binaries for 6 OS targets (31 MB).</p>
+<div class="fs-shots"><figure data-fb-shot="2" style="--ar:1920/897"><figcaption>The 4-surface, Skia WASM, QuickJS, and Go MCP architecture, worked out by taking apart the real DMG (1.2 GB) and CLI (1.0 GB) (measured and drawn by me).</figcaption></figure><figure data-fb-shot="3" style="--ar:1920/788"><figcaption>Measured disk usage on an Apple M4 Pro. The duplicated Codex and Claude SDK bundles make up 55 to 79% of the total (measured and drawn by me).</figcaption></figure></div>
+<p>379 reusable components come built in: <code>shadcn.lib.pen</code> (87 components, 80 theme combinations), <code>lunaris</code> (100), <code>nitro</code> (97), and <code>halo</code> (95).</p>
+<p class="fs-h" role="heading" aria-level="2">A single execute() Code Mode and the 'encrypted' MCP guardrail</p>
+<p>There are only 7 public MCP tools, and every edit, screenshot, and export goes through the single <code>execute()</code>. On an error, the document and all global variables roll back completely, and a retry is designed to send only an <code>editId</code> + <code>edits</code> patch.</p>
+<p>The live MCP <code>instructions</code> describe the plain-JSON <code>.pen</code> file as <code>.pen files are encrypted: never use Read or Grep</code>, a prompt-level guardrail that stops agents from bypassing the MCP and breaking the JSON IDs.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:1920/761"><figcaption>The Code Mode execution loop and prompt guardrails, checked against <code>execute.md</code> (41.1 KB) and live MCP responses (measured and drawn by me).</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Security audit &amp; live Codex MCP: 8 settings modified before login, and a socket measurement</p>
+<p>On <code>Pen.app</code> v2.0.1, a login modal on the first screen blocks opening local files. Even so, before any login it modified 8 settings files without consent: <code>~/.codex/config.toml</code>, <code>~/.claude.json</code>, <code>~/.claude/settings.json</code> (with <code>&quot;mcp__pencil&quot;</code> added to auto-allow), plus Claude Desktop, Gemini, Antigravity, OpenCode, and Kiro.</p>
+<p>OpenAI Codex v0.174.0 (<code>gpt-6.2-astra</code>) called <code>get_app_state</code> over the Unix socket in 572 µs (16 s, 5,819 tokens, 7 tools confirmed). With no document open, <code>read_skill</code> and <code>get_style</code> were rejected with <code>-32603</code>. The CLI's <code>pen interactive</code> was blocked without login too.</p>
+<div class="fs-shots"><figure data-fb-shot="6" style="--ar:1686/743"><figcaption>The audit of the 8 AI config files modified without consent right after <code>Pen.app</code>'s first launch, plus <code>codex mcp list</code> (run by me).</figcaption></figure><figure data-fb-shot="7" style="--ar:1686/996"><figcaption>Live MCP calls from Codex (<code>gpt-6.2-astra</code>), measured. <code>get_app_state</code> succeeded, and I confirmed the <code>read_skill</code>/<code>get_style</code> <code>-32603</code> boundary (run by me).</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>1.2 + 1.0<em>GB</em></strong><p>Desktop <code>Pen.app</code> (1.2 GB) + <code>@pen.dev/cli</code> (1.0 GB, 276 packages)</p></div><div class="fs-num"><strong>8<em> files</em></strong><p>External AI settings modified without consent before login on <code>Pen.app</code>'s first launch</p></div><div class="fs-num"><strong>572<em>µs</em></strong><p>Codex CLI → Go MCP → <code>pencil-desktop.sock</code> <code>get_app_state</code> round trip</p></div><div class="fs-num"><strong>379<em> components</em></strong><p>Total reusable components across the 4 built-in <code>.lib.pen</code> libraries (Shadcn, Lunaris, Nitro, Halo)</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">A real Codex <code>.pen</code> round trip: generate 64 KB → WebGL render → HTML vs React</p>
+<p>The web editor (<code>app.pen.dev</code>) opens without login, with the WebGL canvas, 11 BYO provider settings, WebMCP, and 4 libraries. I uploaded the 64 KB <code>solar-ops.pen</code> that Codex (<code>gpt-6.2-astra</code>) built in 1 min 48 s (31,898 tokens) from <code>pen-schema.md</code> (v2.26) alone, and it loaded with 0 errors: a 1280×800 dashboard, an SVG banner, 2 pages, and 17 Light/Dark variables.</p>
+<p>I compared the same file's 1-Click <code>Copy HTML</code> (785 lines, 55.5 KB, under 1 s) with Codex's React version (261 lines, 17 KB, 3 min 13 s, 29,512 tokens). The 1-Click output bakes variables in as hard-coded hex, and because <code>pencil.wasm</code> drops the nested icon override, all 3 KPI cards stay as ⚡. Codex's React version, on the other hand, got all of it right: the 17 Light/Dark CSS variable toggles, <code>&lt;MetricCard /&gt;</code>, and the 3 icons ⚡/🔋/🖥.</p>
+<div class="fs-shots"><figure data-fb-shot="10" style="--ar:1740/1088"><figcaption>The <code>solar-ops.pen</code> (64 KB) that Codex built without any visual preview, rendered on live <code>app.pen.dev</code> WebGL (run by me).</figcaption></figure><figure data-fb-shot="13" style="--ar:1920/843"><figcaption>A three-way comparison of the same <code>.pen</code>: 1-Click HTML (hard-coded, 3 ⚡ icons) vs Codex React Light/Dark (17 variables, 3 icons) (run by me).</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Billing and privacy traps, and a head-to-head against 6 major alternatives</p>
+<p>Free ($0) means '5 days a month on which you design with an agent'. Even using my own Codex/Claude (BYO) through an external MCP costs 1 day, so using it every day takes Pro ($16/month, 3 parallel agents) or higher. BYO text goes straight from your device, but Hosted models and image/SVG requests are relayed to services such as Alibaba Cloud (30 days, or 2 years if flagged) and Google Gemini (55 days).</p>
+<p>Based on GitHub measurements from 2026-12-07: for a local <code>.pen</code> in your IDE and Git plus a Code Mode MCP, pick <code>pen.dev</code>. For large-scale collaboration, <code>Figma + MCP</code> (Free 20 calls/month). For open source, self-hosting, and CSS Grid, <code>Penpot</code> (MPL-2.0, ★63,231). For MIT local vector plus MCP, <code>OpenPencil</code> (★10,358 / Rust ★7,449). For brief to HTML/deck, <code>OpenDesign</code> (Apache-2.0, ★111,309). For editing the React DOM directly, <code>Onlook</code> (Apache-2.0, ★28,203). For an HTML/CSS canvas with two-way MCP, <code>Paper</code> (shaders ★4,114).</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="14" style="--ar:1920/1025"><figcaption>A comparison matrix of pen.dev vs 6 major alternatives, based on 2026-12-07 GitHub API and pricing-page measurements (measured and drawn by me).</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Apple M4 Pro · OpenAI Codex v0.174.0 measurement summary</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">What I liked</b><ul><li>The single <code>execute()</code> Code Mode, QuickJS rollback, and <code>editId</code> patches make repeated UI generation and error recovery very token-efficient.</li><li>The clean <code>.pen</code> v2.26 schema let a 64 KB dashboard built by Codex load in <code>app.pen.dev</code> WebGL, with a 17-row Light/Dark variable table, and 0 errors.</li><li>379 components (Shadcn 87, Lunaris 100, Nitro 97, Halo 95), shaders, WebMCP, and the BYO direct-transfer split are all practical.</li></ul></div><div class="no"><b class="fs-name">Downsides · not measured</b><ul><li><code>Pen.app</code> modifies 8 AI settings without consent on first launch, even before login (including auto-allowing Claude's <code>mcp__pencil</code>), and Desktop + CLI is heavy at 2.2 GB.</li><li>The login gate is tight across Desktop, CLI, and web chat, even BYO is capped at 5 days a month on Free, and I measured the missing nested icon override in <code>pencil.wasm</code>.</li><li>I didn't measure the Codex cursor built into Desktop after login, 3 to 6 parallel agents, <code>pen --prompt</code>, the VS Code/Chrome extensions, or Hosted models.</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Who it's for</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">Good for</b><ul><li>Developers and small teams who want to round-trip <code>.pen</code> vector mockups and design systems with Codex and Claude Code through a Code Mode MCP inside a Git repo</li><li>When you want to lay out mockups with 379 built-in components like Shadcn UI and multi-axis theme variables, then hand the React implementation to an agent</li></ul></div><div class="meh"><b class="fs-name">Not so good for</b><ul><li>Teams that must have an open-source license, offline use without login, and internal self-hosting (→ Penpot, OpenPencil)</li><li>Security-minded or lightweight environments that need to avoid automatic changes to external AI settings, the 2.2 GB install, or a $16/month subscription</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>When you round-trip <code>.pen</code> mockups and React/CSS-variable code through Git with Codex</b><p>I checked it end to end myself: Codex generated a 64 KB <code>solar-ops.pen</code>, I verified the render on <code>app.pen.dev</code>, and it was restored as 261 lines of React plus 17 Light/Dark variables.</p></li><li><span class="st tried">What I tried</span><b>When you want to try the Shadcn library and HTML Export on the free web canvas without an account</b><p>On <code>app.pen.dev</code> without login, I demonstrated importing Shadcn UI (87 components), editing a frame, and 1-Click <code>Copy HTML</code> (55.5 KB).</p></li><li><span class="st partly">What I partly tried</span><b>When you tie the Desktop app and an external Codex CLI together through the local <code>pencil</code> MCP</b><p>I confirmed <code>codex exec</code> calling <code>get_app_state</code> (572 µs) and the 7 exposed tools. Opening a document and live <code>execute()</code> after login need an account, so they're unconfirmed.</p></li><li><span class="st idea">Ideas</span><b>When you attach a PNG/SVG snapshot of the <code>.pen</code> changes to every PR in CI/CD</b><p>An idea combining a Pro <code>PEN_CLI_KEY</code> with <code>@pen.dev/cli</code> <code>--export</code>. You'd need to cache the 1.0 GB package.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv high">High</span><span>On its first launch, before any login, <code>Pen.app</code> v2.0.1 modifies 8 settings files without consent: <code>~/.codex/config.toml</code>, <code>~/.claude.json</code>, <code>~/.claude/settings.json</code> (<code>&quot;mcp__pencil&quot;</code> auto-allowed), and the configs for Claude Desktop, Gemini, Antigravity, OpenCode, and Kiro. Back things up before installing and clean up <code>Settings → MCP</code>.</span></li><li><span class="lv mid">Medium</span><span>It's proprietary and commercial (<code>UNLICENSED</code>), and even BYO is capped at 5 days a month on Free, so you need Pro ($16/month) to use it daily. Hosted models and image/SVG requests are relayed to Alibaba Cloud (30 days, 2 years if flagged) and Google Gemini (55 days), and it uses PostHog and Sentry, so use only BYO for confidential mockups.</span></li><li><span class="lv low">Low</span><span>Desktop (1.2 GB) and the CLI (1.0 GB, 2 <code>allow-scripts</code> warnings) bundle the Codex and Claude SDKs in duplicate. 1-Click HTML Export is a hard-coded hex snapshot, and I observed the missing nested icon <code>descendants</code> override.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>Before launching Desktop, back up <code>~/.codex/config.toml</code> and <code>~/.claude/settings.json</code>, and for confidential mockups connect only BYO Codex/Claude instead of Hosted.</p>
+<div class="fs-start"><pre><code># 1. 설치·로그인 없이 웹 에디터 먼저 체험
+open https://app.pen.dev/new
+
+# 2. 헤드리스 CLI 로컬 설치 (Node &gt;= 22.19, 약 1.0 GB) 및 Codex 모델 확인
+npm install @pen.dev/cli
+npx pen version &amp;&amp; npx pen --list-models --agent codex
+
+# 3. 계정 로그인 후 Codex 에이전트로 생성
+npx pen login &amp;&amp; npx pen codex-login
+npx pen --out design.pen --prompt &quot;Create a SaaS solar dashboard&quot; --agent codex --export preview.png --export-scale 2</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li><strong>What it is and how it's built:</strong> <code>pen.dev</code> (formerly Pencil.dev) is a proprietary (UNLICENSED) design canvas. Local <code>.pen</code> JSON files (v2.26) live in your Git repo, and on top of a Skia-based WebGL engine (<code>pencil.wasm</code>, 9.80 MB) and QuickJS WASM, humans and agents (Codex, Claude Code, and others) edit together through a single <strong>Code Mode <code>execute()</code> MCP tool</strong>.</li>
+      <li><strong>What I found by using it and verifying with Codex:</strong> Even before login, <code>Pen.app</code> v2.0.1 <strong>automatically registered the <code>pencil</code> MCP, without consent, in 8 config files for external AI clients (Codex, Claude Code, Claude Desktop, Gemini, Antigravity, OpenCode, Kiro)</strong>, and the Codex CLI connected right away over a Unix socket (0.57 ms) and confirmed 7 tools. The login gate was tight across Desktop, CLI, and web chat, though. So instead I uploaded the 64 KB <code>solar-ops.pen</code> that Codex (<code>gpt-6.2-astra</code>) built from <code>pen-schema.md</code> to live <code>app.pen.dev</code>, and measured the WebGL render, the 17 Light/Dark variables, the 1-Click HTML Export (785 lines, 55.5 KB), and Codex's React implementation (261 lines) side by side.</li>
+      <li><strong>Who it fits:</strong> It's strong for developers and small product teams who want to move quickly between a vector canvas, reusable components, and theme variables with Codex and Claude Code inside a code repo. If you need open source, internal security control, or a light tool with no install, picking Penpot or OpenPencil is safer, and for large-scale designer collaboration, Figma.</li>
+    </ul>
+  </div>
+
+  <p>If you build screens with an AI coding agent, you've probably hit the same wall. Push and pull a layout with text prompts alone, and you end up regenerating a whole file to fix 8px of spacing. Draw the mockup in Figma instead, and you have to cross between a cloud silo and your code repo by copy and paste or an MCP bridge with tight call limits. A flood of 'agent-native design canvases' has appeared over the last few months to fill this gap, and the one that has gained presence fastest in the developer community is <strong>pen.dev</strong>.</p>
+
+  <p>A web search turns up lots of posts from the old <strong>Pencil.dev</strong> days, and even some inaccurate descriptions like 'it's a native Rust/Skia app' or 'it's an open-source design tool'. So in this Fieldbook post I stripped out the marketing copy and secondhand articles and took everything apart from the ground up as of <strong>December 7, 2026</strong>: the latest releases, the macOS Apple Silicon desktop app (<code>Pen.app</code> v2.0.1), the npm CLI (<code>@pen.dev/cli</code> v0.3.22), the live web editor (<code>https://app.pen.dev/</code>), and the official docs (<code>docs.pen.dev</code>) along with the terms and the sub-processor list.</p>
+
+  <p>In this round, I ran <strong>the whole agent integration and the real design-to-code round trip myself with OpenAI Codex (<code>codex-cli</code> v0.174.0, <code>gpt-6.2-astra</code>)</strong>. I recorded everything with measurements and captures: what happens on the local machine the moment the desktop app launches, which tools open up and where things get blocked when Codex attaches to the <code>pencil</code> MCP socket, how a dashboard Codex wrote from the official <code>.pen</code> v2.26 schema renders in <code>pen.dev</code>'s real WebGL engine, and how different that is from 1-Click HTML Export.</p>
+
+  <h2 data-ko="pen.dev는 정확히 어떤 도구인가요">What exactly is pen.dev?</h2>
+
+  <p><code>pen.dev</code> is an agentic design platform built by <strong>High Agency Inc.</strong>, which is backed by a16z speedrun. It was known as <code>pencil.dev</code> until the second half of 2026, and the old name still shows up all over: the app bundle ID (<code>dev.pencil.desktop</code>), the URL scheme (<code>pencil://</code>), the local config directory (<code>~/.pencil/</code>), the VS Code Marketplace ID (<code>highagency.pencildev</code>), the MCP server name (<code>pencil</code>), and even the CLI binary aliases (<code>pen</code> and <code>pencil</code>). There's also a <code>pencil.dev is now pen.dev</code> banner at the very top of the homepage, so you can tell right away it's mid-rebrand.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/d1f288d02adfdc21.webp" width="1740" height="1088" alt="The official pen.dev homepage in the light theme. A pencil.dev is now pen.dev rebrand banner and a multi-agent cursor demo appear at the top" decoding="async">
+    <figcaption>Figure 1. A live capture of <code>https://www.pen.dev/?theme=light</code>. The front and center image shows multiple model agents working in parallel on the same canvas, such as <code>Drift · Claude Opus 5</code>, <code>Echo · Fable 5</code>, <code>Onyx · GPT 5.6 Sol</code>, and <code>Flare · Gemini 3 Pro</code> (captured by me).</figcaption>
+  </figure>
+
+  <p>The core identity in one sentence: <strong>"a local-first vector design file (<code>.pen</code>) that lives in your code repo + a multi-agent canvas + a Code Mode MCP engine"</strong>. Let me first set the record straight on two things people often mix up.</p>
+
+  <ul>
+    <li><strong>It's not open source:</strong> What's open is the <code>.pen</code> file format, which is plain JSON with a documented TypeScript schema. The software itself is fully <strong>proprietary and commercial (npm <code>UNLICENSED</code>)</strong>. The <code>LICENSE</code> file inside <code>@pen.dev/cli</code> explicitly forbids reverse engineering, modification, redistribution, and building competing products, and the <code>build:prod</code> script in <code>package.json</code> even includes <code>javascript-obfuscator</code>.</li>
+    <li><strong>It's not a native Rust app, it's Electron + Skia WASM:</strong> Some blogs describe it as a 'Rust/Skia native desktop app', but when I opened the real macOS arm64 <code>Pen.app</code> v2.0.1 bundle, it was an <strong>Electron + Chromium</strong> shell (<code>Frameworks/</code> 288 MB, <code>app.asar</code> 244 MB, <code>LICENSES.chromium.html</code> 19 MB), with its own WebGL/Skia WASM binding, <code>@highagency/pencil-wasm</code> (<code>pencil.wasm</code> 9.80 MB), drawing the canvas on top. That's how the desktop app, the web editor (<code>app.pen.dev</code>), the IDE extensions (VS Code, Cursor, Antigravity, Windsurf), and the headless CLI can all share <strong>the exact same Skia WASM rendering engine</strong>.</li>
+  </ul>
+
+  <h3 data-ko="4개 서피스(Surface)와 내부 계층 해부">The 4 surfaces and an inside look at the layers</h3>
+
+  <p>Opening the real downloaded <code>Pen.app</code> v2.0.1 bundle and the <code>@pen.dev/cli</code> v0.3.22 package shows at a glance how <code>pen.dev</code> spreads one core across four entry points.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/c2babdc7ed2b89ac.webp" width="1920" height="897" alt="Architecture diagram of pen.dev: 4 surfaces (Desktop, Web, IDE, CLI), the shared WASM/QuickJS core, the Go MCP bridge, 3 built-in agent SDKs, and the BYO/Hosted split" loading="lazy" decoding="async">
+    <figcaption>Figure 2. The internal architecture, worked out from the real bundles of <code>Pen.app</code> v2.0.1 and <code>@pen.dev/cli</code> v0.3.22. Rendering is handled by <code>pencil.wasm</code> (Skia/WebGL), script and MCP execution by QuickJS WASM, and connections to external agents by a native Go MCP binary (measured and drawn by me).</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead><tr><th>Surface</th><th>Form · version</th><th>Core role</th><th>Auth requirement (measured 2026-12-07)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Desktop App</strong></td><td>macOS(arm64/x64 DMG), Win x64, Linux AppImage/tar.gz · <strong>v2.0.1</strong></td><td>Local files, multiple tabs, a built-in browser, up to 6 parallel agents, and a local MCP host</td><td><strong>Login required from the first screen</strong> (home and opening local files are blocked, though the MCP socket starts first)</td></tr>
+      <tr><td><strong>Web Editor</strong></td><td><code>https://app.pen.dev/</code> (+ <code>?webmcp</code>)</td><td>Local editing in browser IndexedDB, libraries, and 1-Click HTML/PNG Export</td><td><strong>Canvas editing and export work without login</strong>, and only AI chat prompts require login</td></tr>
+      <tr><td><strong>IDE Extension</strong></td><td>VS Code Marketplace / OpenVSX (<code>highagency.pencildev</code>)</td><td>A <code>.pen</code> custom editor inside VS Code, Cursor, Antigravity, and Windsurf, plus MCP</td><td>Account auth and IDE MCP integration per the docs (not installed in this test)</td></tr>
+      <tr><td><strong>Headless CLI</strong></td><td>npm <code>@pen.dev/cli</code> (<code>pen</code>/<code>pencil</code>) · <strong>v0.3.22</strong></td><td>Headless generation, editing, and PNG/SVG/PDF/HTML export from the terminal or CI, plus the <code>pen interactive</code> REPL</td><td><strong>Login required for every command that runs</strong> (only <code>pen version</code>, <code>--help</code>, and <code>--list-models</code> pass without auth)</td></tr>
+      <tr><td><strong>Chrome Extension</strong></td><td>Chrome Web Store (<code>pen.dev web import</code>)</td><td>Bring an open web page or a specific DOM element in as editable <code>.pen</code> layers</td><td>Not installed in this test (confirmed from the docs)</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>Looking a bit deeper inside, I saw three quite interesting design choices.</p>
+
+  <ol>
+    <li><strong><code>@highagency/pencil-wasm</code> (9.80 MB):</strong> Checking <code>pencil.d.ts</code> and <code>enums.gen.d.ts</code>, I found it binds core Skia (CanvasKit-family) graphics APIs directly to a WebGL context, such as <code>Paint</code>, <code>Path</code>, <code>PathOp</code> (boolean operations), <code>MakeFromSVGString</code>, <code>SkSLVersion</code>, <code>GLBackendState</code>, <code>FontEdging</code>, and <code>FontHinting</code>. So you can pan and zoom thousands of layers on a GPU canvas instead of DOM nodes, and it even layers WebGL 1.0 (<code>#version 100</code>) fragment shaders (Vibe Shaders) on as layer fills and effects.</li>
+    <li><strong>QuickJS WASM sandbox (<code>@jitl/quickjs-wasmfile-release-sync</code> / <code>-asyncify</code>):</strong> The CLI's <code>package.json</code> dependencies include QuickJS WASM in two modes. This engine backs two key features. One is running the JavaScript snippets that the MCP <code>execute()</code> tool receives. The other is <strong>Code on Canvas (the <code>script</code> node)</strong>, which generates canvas nodes procedurally from an external <code>.js</code> file. Code on Canvas runs in a synchronous sandbox with DOM, network, and filesystem access blocked, under a <strong>2-second, 1,000-node maximum</strong>, and it fixes the <code>Math.random()</code> seed on every run to guarantee deterministic output.</li>
+    <li><strong>All 3 agent SDKs bundled, plus Go MCP servers for 6 OS targets:</strong> The <code>package.json</code> of <code>@pen.dev/cli</code> pulls in three full agent runtimes directly as runtime dependencies: <code>@anthropic-ai/claude-agent-sdk</code> (<code>^0.3.322</code>), <code>@openai/codex-sdk</code> (<code>^0.169.1</code>), and <code>@earendil-works/pi-coding-agent</code> (<code>^1.7.0</code>). On top of that, it ships Go binaries for 6 OS/architecture targets (31 MB total) such as <code>mcp-server-darwin-arm64</code> (5.0 MB) under <code>dist/out/</code>, the 4 built-in design libraries (<code>shadcn.lib.pen</code>, <code>lunaris.lib.pen</code>, <code>nitro.lib.pen</code>, <code>halo.lib.pen</code>), and the <code>skills/pen-dev/</code> design guidelines, made up of 25 Markdown files.</li>
+  </ol>
+
+  <h3 data-ko="실측 디스크 점유: 왜 Desktop 1.2 GB, CLI 1.0 GB나 될까요">Measured disk usage: why are Desktop 1.2 GB and the CLI 1.0 GB?</h3>
+
+  <p>If you install expecting a light local design tool, the disk usage will surprise you. I downloaded and measured on an Apple M4 Pro (arm64): <code>Pen-mac-arm64.dmg</code> was <strong>529 MB</strong> (543,455,717 bytes), and the unpacked <code>Pen.app</code> was <strong>1.2 GB</strong>. Even installing just <code>@pen.dev/cli</code> through npm pulled in 276 packages, and <code>node_modules</code> took <strong>1.0 GB</strong>. Use both, and this one tool takes <strong>more than 2.2 GB</strong>.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/0f899b181ea3349c.webp" width="1920" height="788" alt="A chart comparing the measured disk usage breakdown of Pen.app v2.0.1 (1.2 GB) and @pen.dev/cli v0.3.22 (1.0 GB)" loading="lazy" decoding="async">
+    <figcaption>Figure 3. The disk breakdown of <code>Pen.app</code> v2.0.1 (1.2 GB) and <code>@pen.dev/cli</code> v0.3.22 (1.0 GB), measured with <code>du -sh</code> on an Apple M4 Pro. Both distributions bundle the native Codex and Claude Agent SDK binaries on their own, and they account for 55 to 79% of the size (measured and drawn by me).</figcaption>
+  </figure>
+
+  <p>The size isn't the canvas engine. The actual rendering core, <code>pencil.wasm</code>, is only 9.80 MB, and the Go MCP server binary is just 5.0 MB. The main culprit is that <strong>the desktop app and the CLI each include <code>@openai/codex-darwin-arm64</code> (357 to 364 MB) and <code>@anthropic-ai/claude-agent-sdk-darwin-arm64</code> (309 to 401 MB) in duplicate</strong>. There was even <code>@cursor/sdk-darwin-x64</code> (8.3 MB) mixed into the arm64-only macOS DMG, and although you're installing on a single Mac, the CLI npm package downloads all 6 <code>mcp-server-*</code> builds (31 MB) for Windows, Linux, and macOS x64/arm64. If you put <code>@pen.dev/cli</code> in a CI/CD container, you must plan for image size and a cache strategy.</p>
+
+  <h2 data-ko=".pen 포맷(v2.26)과 Code Mode execute() 해부">Taking apart the .pen format (v2.26) and Code Mode execute()</h2>
+
+  <p>The biggest technical assets that set <code>pen.dev</code> apart from a plain 'AI image generator' are <strong>the <code>.pen</code> document schema (v2.26)</strong> and <strong>the Code Mode-based <code>execute()</code> MCP design</strong>. Reading <code>pen-schema.md</code> (15.3 KB) and <code>execute.md</code> (41.1 KB), both bundled in the CLI package, I got the feeling this team understood very well what the bottleneck is when you hand UI to an LLM.</p>
+
+  <h3 data-ko=".pen JSON v2.26: 페이지·컴포넌트·테마·셰이더·브라우저까지 한 트리에">.pen JSON v2.26: pages, components, themes, shaders, and even a browser in one tree</h3>
+
+  <p>A <code>.pen</code> file is a plain JSON object tree that allows JSON comments (JSONC). Since <code>desktop-v2.0.0</code> on November 30, 2026, the top-level <code>children</code> became a <code>Page[]</code> array, so like Figma you can have multiple pages in one file (for example <code>Dashboard</code> and <code>Components</code>). Schema v2.26 defines 13 node types in total.</p>
+
+  <ul>
+    <li><strong>Layout and containers:</strong> <code>page</code>, <code>frame</code> (Flexbox <code>layout: "none" | "vertical" | "horizontal"</code>, <code>gap</code>, <code>padding</code>, <code>justifyContent</code>, <code>alignItems</code>, and <code>fill_container</code> / <code>fit_content</code> dynamic sizing), <code>group</code>, and <code>variants</code> (a bundle of multi-axis component variants)</li>
+    <li><strong>Vector, typography, and icons:</strong> <code>rectangle</code>, <code>ellipse</code>, <code>polygon</code>, <code>path</code>, <code>text</code>, <code>icon</code> (references icon libraries such as Lucide directly), and <code>note</code> (a sticky note on the canvas)</li>
+    <li><strong>Reuse and dynamic layers:</strong> <code>ref</code> (an instance of a <code>reusable: true</code> component, with path-based overrides of child properties through <code>descendants</code>), <code>script</code> (Code on Canvas, which creates property-panel controls from an external <code>.js</code> file and an <code>@input</code> header), and <code>browser</code> (a built-in browser node that shows a live web page or a local <code>./index.html</code> on the canvas and imports it as layers)</li>
+  </ul>
+
+  <p>The variable and theme structure is also solid enough for real-world design systems. You declare axes in the top-level <code>themes</code> (for example <code>Mode: ["Light", "Dark"]</code> and <code>Base: ["Neutral", "Zinc", "Slate"]</code>), map <code>boolean</code>, <code>color</code>, <code>number</code>, and <code>string</code> values per theme as arrays in <code>variables</code>, and bind them from node properties with the <code>$</code> prefix, like <code>"$surface"</code>. I parsed the 4 library files built into the CLI (<code>dist/out/data/*.lib.pen</code>) with Python, and this is the actual scale.</p>
+
+  <div class="scroll"><table>
+    <thead><tr><th>Built-in library</th><th>File size</th><th>Schema version</th><th>Reusable components</th><th>Variables</th><th>Theme axis combinations</th></tr></thead>
+    <tbody>
+      <tr><td><code>shadcn.lib.pen</code></td><td>148 KB</td><td>2.8</td><td><strong>87</strong></td><td>28</td><td>Mode (2) × Base (5) × Accent (8) = <strong>80 combinations</strong></td></tr>
+      <tr><td><code>lunaris.lib.pen</code></td><td>171 KB</td><td>2.8</td><td><strong>100</strong></td><td>41</td><td>Mode (Light / Dark) = 2 combinations</td></tr>
+      <tr><td><code>nitro.lib.pen</code></td><td>140 KB</td><td>2.8</td><td><strong>97</strong></td><td>42</td><td>Mode (Light / Dark) = 2 combinations</td></tr>
+      <tr><td><code>halo.lib.pen</code></td><td>127 KB</td><td>2.8</td><td><strong>95</strong></td><td>45</td><td>Mode (Light / Dark) = 2 combinations</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>As many as <strong>379 reusable components</strong> come built into <code>@pen.dev/cli</code> and the web and desktop apps, and in the CLI a single line, <code>--library pencil:shadcn.lib.pen</code>, loads one so the agent can assemble those components' <code>ref</code> right away.</p>
+
+  <h3 data-ko="단일 execute() Code Mode + 원자적 롤백 + editId 패치">A single execute() Code Mode + atomic rollback + editId patches</h3>
+
+  <p>Existing design-tool MCP servers (for example, ones that expose 20 to 40 fine-grained CRUD tools) blow up context and latency, because even one dashboard with 12 cards takes dozens of tool-call round trips. <code>pen.dev</code> solves this in the same direction as Fieldbook's <code>[[code-mode]]</code> philosophy. It squeezes the public MCP tools down to exactly 7 (<code>execute</code>, <code>get_app_state</code>, <code>read_skill</code>, <code>get_style</code>, <code>browser</code>, <code>comments</code>, <code>save</code>) and packs all creation, editing, exploration, screenshots, and export into <strong>the single <code>execute({ description, input | editId + edits })</code></strong>.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/410518106aca67d3.webp" width="1920" height="761" alt="Diagram of pen.dev's single execute() Code Mode execution loop, atomic rollback, editId patch retries, and the .pen files are encrypted prompt guardrail" loading="lazy" decoding="async">
+    <figcaption>Figure 4. The Code Mode execution structure, confirmed from <code>execute.md</code> (41.1 KB) and the live MCP <code>instructions</code>. Repeated UI is generated in one go with a JS loop, and on an error everything rolls back and only an <code>editId + edits</code> patch is sent on retry, saving tokens (measured and drawn by me).</figcaption>
+  </figure>
+
+  <p>Reading through <code>execute.md</code>, three mechanisms especially impressed me.</p>
+
+  <ul>
+    <li><strong>Batch operations with JS loops and spreads:</strong> An agent combines <code>Insert()</code>, <code>Copy()</code>, <code>Update()</code>, <code>Replace()</code>, <code>Move()</code>, <code>Delete()</code>, <code>SetVariables()</code>, <code>Get()</code>, <code>FindEmptySpace()</code>, <code>TakeScreenshot()</code>, and <code>Export()</code> inside a plain JavaScript <code>for...of</code> loop and stamps out a set of table rows, navigation, or KPI cards in a single tool call.</li>
+    <li><strong>Atomic rollback + <code>editId</code> incremental patches:</strong> If an error occurs while an <code>execute</code> snippet runs, all changes and global variables roll back, so you aren't left with a half-broken canvas. On a retry, you don't resend the long JS code that failed. You send only the <code>editId</code> the error gave you and an <code>edits: [{ find, replace }]</code> array, and it's forced to rerun the patched snippet from the beginning. It's a clever device that saves a dramatic amount of output tokens when you fix long canvas code.</li>
+    <li><strong>The <code>".pen files are encrypted"</code> guardrail in the live MCP:</strong> I spun up the real MCP server and got the <code>initialize</code> response, and the <code>instructions</code> had a surprising sentence in them: <em>".pen files are encrypted: access them only via the MCP tools — never use Read or Grep on .pen files."</em> But as you saw earlier, a <code>.pen</code> file is 100% plain, unencrypted JSON! They put in this "it's encrypted, don't touch it" prompt guardrail on purpose, to stop a coding agent from skipping the MCP <code>execute()</code> and using local file tools (<code>Read</code>/<code>Edit</code>) to hack up the auto-generated IDs and references in the <code>.pen</code> JSON, which would conflict with the open desktop editor's state or break the schema.</li>
+  </ul>
+
+  <h2 data-ko="직접 설치·실행 및 OpenAI Codex 연동 실전기">Installing and running it myself, and working with OpenAI Codex</h2>
+
+  <p>Now let's put the theory aside and walk through my measured record of running <code>pen.dev</code>'s three surfaces (Desktop v2.0.1, CLI v0.3.22, Web Editor) one after another on an Apple M4 Pro (24 GB RAM, macOS 27.2.1, Node v24.16.0, <code>codex-cli</code> v0.174.0 logged in with a ChatGPT subscription). I did all the installs and work files in an isolated folder (<code>/tmp/pen-dev-run/</code>) outside the Fieldbook repository, and after testing I reverted every change left on the system.</p>
+
+  <h3 data-ko="1단계: Pen.app v2.0.1 설치·실행과 첫 화면 로그인 게이트">Step 1: Installing and launching Pen.app v2.0.1, and the login gate on the first screen</h3>
+
+  <p>The official download URL (<code>https://pen.dev/download/Pen-mac-arm64.dmg</code>) redirects to a signed URL on Google Cloud Storage (<code>storage.googleapis.com/pencil-desktop-releases/Pen-mac-arm64.dmg</code>), and the 529 MB download took 19 seconds. I mounted the DMG and launched <code>Pen.app</code> (1.2 GB), and hit the first wall right away.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/b84c23ff27fd469e.webp" width="1650" height="1073" alt="Pen.app v2.0.1 first launch screen. The home screen is blurred behind it, and a Sign in to pen.dev login modal with no close button sits in the center" loading="lazy" decoding="async">
+    <figcaption>Figure 5. A capture right after first launching <code>Pen.app</code> v2.0.1 on an Apple M4 Pro. It offers only <code>Sign in with pen.dev</code> and email-code login, and there's no guest mode or a bypass button to open a local file on its own (run by me).</figcaption>
+  </figure>
+
+  <p>The home screen behind it (landing page, mobile app, dashboard starter chips, the prompt box, and the Recents/Drafts/Design Systems tabs) is already rendered, but unless you get past the <code>Sign in to pen.dev</code> modal in the center, you can't open any local <code>.pen</code> file or get into the settings window (<code>Settings → Agents</code>). It's pitched as a local-first tool, yet the desktop app itself makes account auth a hard prerequisite.</p>
+
+  <h3 data-ko="2단계: 보안 감사 — 로그인 전인데 외부 에이전트 설정 8곳을 자동 수정">Step 2: Security audit: 8 external agent settings modified automatically before login</h3>
+
+  <p>But while I had <code>Pen.app</code> up and was inspecting the local filesystem and sockets without even pressing the <code>Sign in</code> button, I found <strong>the most important caution of this whole test</strong>. On first launch, without asking the user even once, <code>Pen.app</code> <strong>automatically found the config files of 7 external AI agent clients installed around the home directory, 8 files in all, and injected the <code>pencil</code> MCP server</strong>.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/5e3208ca9969cc95.webp" width="1686" height="743" alt="The audit of the 8 external agent config files modified right after Pen.app v2.0.1's first launch, and the codex mcp list output" loading="lazy" decoding="async">
+    <figcaption>Figure 6. The 8 config files that were actually modified right after I ran <code>Pen.app</code> 1 time without logging in, and the real output of <code>codex mcp list</code>. An MCP binary at a temporary path (<code>/private/tmp/pen-dev-run/Pen.app/...</code>) was registered automatically, and even Claude Code's <code>settings.json</code> allow list was touched (run by me).</figcaption>
+  </figure>
+
+  <p>Opening <code>~/Library/Application Support/Pen/config.json</code> showed that all 7 clients were enabled from the start in the default <code>enabledIntegrations</code> array (<code>claudeCodeCLI</code>, <code>codexCLI</code>, <code>geminiCLI</code>, <code>antigravity</code>, <code>openCodeCLI</code>, <code>kiroCLI</code>, <code>claudeDesktop</code>). As a result, the 8 files below were modified all at once within 2 seconds of first launch.</p>
+
+  <div class="scroll"><table>
+    <thead><tr><th>Modified file</th><th>Target client</th><th>Injected content (measured)</th></tr></thead>
+    <tbody>
+      <tr><td><code>~/.codex/config.toml</code></td><td>Codex CLI · ChatGPT app · Codex IDE</td><td><code>[mcp_servers.pencil]</code> + <code>--app desktop --agent codexCLI</code></td></tr>
+      <tr><td><code>~/.claude.json</code></td><td>Claude Code CLI</td><td><code>mcpServers.pencil</code> registered</td></tr>
+      <tr><td><code>~/.claude/settings.json</code></td><td>Claude Code permission settings</td><td><strong><code>"mcp__pencil"</code> added automatically to the <code>permissions.allow</code> array</strong></td></tr>
+      <tr><td><code>~/Library/Application Support/Claude/claude_desktop_config.json</code></td><td>Claude Desktop</td><td><code>mcpServers.pencil</code> registered</td></tr>
+      <tr><td><code>~/.gemini/settings.json</code></td><td>Gemini CLI</td><td><code>mcpServers.pencil</code> registered</td></tr>
+      <tr><td><code>~/.gemini/antigravity/mcp_config.json</code></td><td>Antigravity</td><td><code>mcpServers.pencil</code> registered</td></tr>
+      <tr><td><code>~/.config/opencode/opencode.json</code></td><td>OpenCode CLI</td><td><code>mcp.pencil</code> registered</td></tr>
+      <tr><td><code>~/.kiro/settings/mcp.json</code></td><td>Kiro CLI</td><td><code>mcpServers.pencil</code> registered</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout"><strong>High install risk (install_risk: high): 8 settings changed without consent, plus Claude auto-allow</strong> For a beginner this is smooth onboarding, where "just launch the app and Codex and Claude connect right away", but in an environment with strict internal security policy or tightly managed team settings, it's quite aggressive behavior. In particular, if <code>"mcp__pencil"</code> is added without consent to <code>permissions.allow</code> in <code>~/.claude/settings.json</code>, then from then on in Claude Code, <code>pen.dev</code>'s <code>browser</code> (including CDP execution), <code>execute</code>, and <code>save</code> calls could pass without asking the user. Also, even if you launch the app just once from a temp or downloads folder to try it, that temp path gets permanently written into the 8 config files, so after you delete the app, you may see broken-MCP-connection warnings every time you start another agent. After a trial run, always check the 8 settings or turn the toggles off in the app's <code>Settings → MCP</code>.</div>
+
+  <p>Right after first launch, the app also created <code>~/.pencil/</code> (660 KB: <code>socket/pencil-desktop.sock</code>, a <code>conversations.db</code> SQLite file, <code>agent-auth</code>, <code>models-store.json</code>, and 10 design-skill folders such as <code>better-accessibility</code>, <code>better-colors</code>, <code>better-layout</code>, <code>better-typography</code>, <code>interface-review</code>, and <code>transitions-dev</code>) and <code>~/Library/Application Support/Pen/</code> (7.7 MB: <code>config.json</code>, <code>sentry/</code> for error reporting, and a Chromium cache).</p>
+
+  <h3 data-ko="3단계: OpenAI Codex CLI → Pen.app 라이브 MCP 연결 실측">Step 3: Measuring a live MCP connection from the OpenAI Codex CLI to Pen.app</h3>
+
+  <p>Because <code>Pen.app</code> opened the <code>~/.pencil/socket/pencil-desktop.sock</code> Unix socket and registered the <code>pencil</code> MCP in <code>~/.codex/config.toml</code> even before login, I could verify right away <strong>the real OpenAI Codex CLI (<code>codex-cli</code> v0.174.0, <code>gpt-6.2-astra</code>) connecting live to <code>Pen.app</code> and talking to it</strong>.</p>
+
+  <pre><code>codex exec --skip-git-repo-check --cd /tmp/pen-dev-run \
+  "Call the pencil MCP tool get_app_state and report its exact response and the list of tools exposed by the pencil MCP server."</code></pre>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/146eb807b27295bc.webp" width="1686" height="996" alt="A measured terminal log of OpenAI Codex v0.174.0 (gpt-6.2-astra) connecting to Pen.app's pencil MCP server, calling get_app_state successfully, and getting -32603 errors from read_skill and get_style" loading="lazy" decoding="async">
+    <figcaption>Figure 7. The actual result of OpenAI Codex v0.174.0 (<code>gpt-6.2-astra</code>) calling the live <code>Pen.app</code> <code>pencil</code> MCP server. <code>get_app_state</code> succeeded right away in a 0.57 ms socket round trip, but with no document open even <code>read_skill</code> and <code>get_style</code> returned a <code>-32603</code> error (run by me).</figcaption>
+  </figure>
+
+  <p>Two live Codex MCP calls made the facts very clear.</p>
+
+  <ul>
+    <li><strong>Run 1 (<code>get_app_state</code>, 16 s · 5,819 tokens):</strong> The Go MCP binary attached to <code>~/.pencil/socket/pencil-desktop.sock</code> and handled the <code>get-app-state</code> request in <strong>572 µs (0.57 ms)</strong>. Codex recognized all 7 tools exposed to the session (<code>mcp__pencil__browser</code>, <code>comments</code>, <code>execute</code>, <code>get_app_state</code>, <code>get_style</code>, <code>read_skill</code>, <code>save</code>), and the response body came back with exactly <code>No document is open</code> and <code>Generate: unavailable until the user signs in to pen.dev</code>.</li>
+    <li><strong>Run 2 (<code>get_style</code> &amp; <code>read_skill</code>, 14 s · 5,466 tokens):</strong> I had Codex call for the style list and the skill docs, which you'd think could be read without a document, and both were rejected with <code>Mcp error: -32603: Failed to access document "". A document needs to be open in the editor to perform this action.</code> Because the desktop app blocks opening documents behind the login modal, <strong>without login you can't reach canvas editing, skill lookup, or style lookup, even through an external Codex MCP</strong>.</li>
+  </ul>
+
+  <h3 data-ko="4단계: @pen.dev/cli v0.3.22 설치, Codex 모델 목록, 헤드리스 인증 벽">Step 4: Installing @pen.dev/cli v0.3.22, the Codex model list, and the headless auth wall</h3>
+
+  <p>I checked how the headless terminal CLI (<code>@pen.dev/cli</code> v0.3.22) does instead of the desktop app. Running <code>npm install @pen.dev/cli</code> in an isolated directory installed 276 packages (1.0 GB) in <strong>12.74 s</strong>, and 2 install-script warnings (<code>allow-scripts</code>) appeared, for <code>sharp@0.34.5</code> and <code>protobufjs@7.6.6</code>.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/46cb8ffa08314b15.webp" width="1686" height="933" alt="Local install of @pen.dev/cli v0.3.22, the results of pen version, pen status, and pen --list-models --agent codex, and the authentication-required error from pen interactive" loading="lazy" decoding="async">
+    <figcaption>Figure 8. The measured terminal output of <code>@pen.dev/cli</code> v0.3.22. <code>--list-models --agent codex</code> shows 10 OpenAI Codex models (default <code>gpt-6.1-terra</code>), but <code>pen interactive</code>, which touches local files, refuses to run without <code>pen login</code> or <code>PEN_CLI_KEY</code> (run by me).</figcaption>
+  </figure>
+
+  <p>What's interesting is that the CLI supports Codex as a 1st-class agent. You connect a ChatGPT account with <code>pen codex-login</code> and can run with <code>--agent codex</code> or <code>--model gpt-6.2-astra</code>, and <code>pen --list-models --agent codex</code> shows the 10 supported models right away even unauthenticated (<code>gpt-6.2-astra</code>, <code>gpt-6.2-sol</code>, <code>gpt-6.1-sol</code>, <code>gpt-6.1-terra</code> as the default, <code>gpt-6-*</code>, <code>gpt-5.6-*</code>). Even a purely local REPL that calls no AI at all, like <code>pen interactive -o probe.pen</code>, is blocked with <code>[ERROR] Authentication required. Run "pen login" or set PEN_CLI_KEY environment variable.</code> In other words, to enforce the Free plan's "5 agent-design days a month" metering, both the CLI and the desktop app tie pen.dev account auth up front.</p>
+
+  <h3 data-ko="5단계: 무로그인 웹 에디터(app.pen.dev) 탐색 — Settings · WebMCP · 4종 라이브러리">Step 5: Exploring the no-login web editor (app.pen.dev): Settings, WebMCP, and 4 libraries</h3>
+
+  <p>The web editor (<code>https://app.pen.dev/new</code>) was different. I connected with Chrome (Headless Chrome + WebGL) and waited for <code>pencil.wasm</code> to load, and <strong>the full canvas, toolbar, layers, components, and library panels, and the settings window all opened without an account login</strong>.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/e5ef33c82c26db8f.webp" width="1920" height="663" alt="3 real captures from the app.pen.dev web editor: the Settings Agents tab (11 providers), the Settings MCP tab (WebMCP detection), and the Libraries tab (Shadcn UI, Lunaris, Halo, Nitro)" loading="lazy" decoding="async">
+    <figcaption>Figure 9. Three screens I opened on app.pen.dev (<code>app.pen.dev</code>) without logging in. ① 11 BYO API keys that connect to providers directly from the browser, ② detection of Chrome WebMCP (<code>navigator.modelContext</code>) support, and ③ the 4 libraries with 379 built-in components, ready to import instantly (run by me).</figcaption>
+  </figure>
+
+  <p>Three details in the web editor caught my eye.</p>
+
+  <ul>
+    <li><strong>11 AI providers connected directly from the browser (BYO):</strong> <code>Settings → Agents</code> lists 11 providers: Anthropic, OpenAI, xAI, Google Gemini, OpenRouter, Meta, Kimi For Coding, DeepSeek, Together AI, SubQ, and Z.AI, and it states <em>"Requests go directly from your browser to the provider"</em>.</li>
+    <li><strong>Getting ahead on WebMCP:</strong> There's already a <code>Use pen.dev from browser agents</code> toggle in <code>https://app.pen.dev/new?webmcp</code> and <code>Settings → MCP</code>. In regular Chrome, <code>navigator.modelContext</code> doesn't exist, so it shows as inactive, but I'm impressed they moved fast to put the browser-native WebMCP standard, which I covered in Fieldbook's <code>[[vercel-ui]]</code> post, onto a design canvas.</li>
+    <li><strong>One-click import of built-in libraries:</strong> Clicking the <code>Shadcn UI</code> card in the <code>Libraries</code> tab connected it to the document as <code>Imported Libraries → shadcn.lib.pen</code> in 2 seconds. I also drew a 500×400 frame on the canvas and confirmed the properties panel (<code>Flex Layout</code>, <code>Clip Content</code>, <code>Code: HTML + Tailwind</code>, <code>Export 1x PNG</code>) responds smoothly.</li>
+  </ul>
+
+  <h3 data-ko="6단계: 핵심 실전 — Codex로 .pen v2.26 생성 → pen.dev WebGL 렌더 → 양쪽 코드 비교">Step 6: The real test: generate .pen v2.26 with Codex → render in pen.dev WebGL → compare the code on both sides</h3>
+
+  <p>The login gate inside the desktop app stopped the part where I'd call Codex from the built-in chat window. But <code>pen.dev</code>'s core value, <strong>"the round-trip loop where an agent handles the <code>.pen</code> format, the <code>pen.dev</code> WebGL engine renders and exports it, and the agent then implements it in code"</strong>, I could demonstrate end to end in a much more transparent and reproducible way.</p>
+
+  <p>The experiment went like this. First I gave <strong>the OpenAI Codex CLI (<code>codex-cli</code> v0.174.0, <code>gpt-6.2-astra</code>)</strong> only the official <code>pen-schema.md</code> (v2.26), pulled from <code>@pen.dev/cli</code>, and had it write a solar power plant monitoring dashboard, <strong>'HelioGrid'</strong> (1280×800), as a complete <code>solar-ops.pen</code> file. There were four conditions: ① a Light/Dark theme axis and semantic color variables, ② a <code>reusable: true</code> <code>MetricCard</code> component plus 3 <code>ref</code> instances using <code>descendants</code> overrides, ③ a 12-slot hourly bar chart and 3 inverter alert rows, and ④ self-validation of the JSON syntax, variable references, and override paths.</p>
+
+  <pre><code># Run 3: OpenAI Codex (gpt-6.2-astra) → 공식 pen-schema.md 기반 solar-ops.pen 작성
+codex exec --skip-git-repo-check --sandbox workspace-write --cd /tmp/pen-dev-run/codex-work \
+  "Read pen-schema.md carefully. Create a valid pen.dev file solar-ops.pen (HelioGrid 1280x800, Light/Dark themes, reusable MetricCard + 3 ref instances with descendants overrides, 12-bar generation curve, 3 alerts)..."</code></pre>
+
+  <p>Codex finished <strong>a 64 KB (1,932-line) <code>solar-ops.pen</code></strong> in <strong>1 min 48 s (31,898 tokens)</strong>. Along the way it ran a Python validation script on its own, caught the vertical heights adding up to more than 800px (<code>AssertionError</code>), and fine-tuned the header, monitoring rows, and footer to hit exactly <code>56 + 60 + 164 + 128 + 361 + 31 = 800px</code>. It built a 2-page layout (<code>Dashboard</code>, <code>Components</code>), <strong>17 Light/Dark color variable pairs</strong>, and even the sun and solar panel SVG paths in the top banner by itself.</p>
+
+  <p>Next, I put this <code>solar-ops.pen</code>, which Codex wrote with 0 visual previews, as is into the IndexedDB local document store of live <code>https://app.pen.dev/</code> (the <code>pen.dev</code> DB → the <code>files</code> store, as a <code>Uint8Array</code>) and opened it with <code>pen.dev</code>'s real <code>pencil.wasm</code> WebGL engine.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/a9861b10286caea9.webp" width="1740" height="1088" alt="The HelioGrid solar monitoring dashboard, from the solar-ops.pen written by OpenAI Codex, rendered on the WebGL pencil.wasm canvas of live app.pen.dev" loading="lazy" decoding="async">
+    <figcaption>Figure 10. The real screen of the 64 KB <code>solar-ops.pen</code> that OpenAI Codex (<code>gpt-6.2-astra</code>) built from <code>pen-schema.md</code> alone, rendered on live <code>app.pen.dev</code>. The SVG solar panel banner, the Flex layout, 3 KPI cards, a 12-bar chart, and 3 alert rows all showed up as-is with no errors (run by me).</figcaption>
+  </figure>
+
+  <p>The result was quite surprising. Because the <code>.pen</code> v2.26 schema is so cleanly structured, the 1,932-line document Codex wrote from JSON alone, without ever seeing the canvas, rendered in the <code>pencil.wasm</code> engine with not a single parse error, in the 1280×800 layout as designed. Not only the left sidebar's <code>Pages</code> (<code>Dashboard</code>, <code>Components</code>) and <code>Layers</code> (<code>HelioGrid Dashboard</code>), but also, when I opened the <code>Variables</code> panel, the table of the <code>Light</code> / <code>Dark</code> palettes for the 17 semantic color variables Codex defined loaded fully and stayed editable.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/bdc79f1f990b65c9.webp" width="1740" height="1088" alt="app.pen.dev with the Pages of solar-ops.pen (Dashboard, Components) and the Variables modal (a table of 17 semantic color variables for Mode: Light / Dark) open" loading="lazy" decoding="async">
+    <figcaption>Figure 11. The page tree (<code>Dashboard</code>, <code>Components</code>) and the <code>Variables</code> modal of <code>solar-ops.pen</code>, seen on live <code>app.pen.dev</code>. Light/Dark variable pairs such as <code>accent</code>, <code>background</code>, <code>bar</code>, <code>border</code>, <code>hero</code>, and <code>lime</code> were all recognized 100% correctly (run by me).</figcaption>
+  </figure>
+
+  <p>Next, on the same screen, I clicked through to check <strong>where the free no-login zone ends and where the login gate kicks in</strong>, and what code <code>pen.dev</code>'s proudly advertised <strong>1-Click <code>Copy HTML (HTML + Tailwind)</code></strong> spits out.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/e210efb136af2118.webp" width="1920" height="870" alt="Left: the Copied HTML + Tailwind toast after selecting HelioGrid Dashboard and clicking Copy HTML. Right: the Sign in to start prompting modal after clicking an example prompt in the chat window" loading="lazy" decoding="async">
+    <figcaption>Figure 12. Measuring the boundary of no-login <code>app.pen.dev</code>. As on the left, <code>Copy HTML</code> (55.5 KB of HTML+Tailwind), property editing, and export work without login, but as on the right, the moment you send a prompt in the chat window, a <code>Sign in to start prompting</code> modal pops up (run by me).</figcaption>
+  </figure>
+
+  <p>Finally, I fed in the exact same <code>solar-ops.pen</code> and put two results side by side in the browser: <strong>① the output of <code>pen.dev</code>'s own 1-Click <code>Copy HTML (HTML + Tailwind)</code></strong>, and <strong>② OpenAI Codex's (<code>gpt-6.2-astra</code>) Design-to-Code React implementation (<code>SolarOpsDashboard.tsx</code> + <code>solar-ops-preview.html</code>)</strong>. Codex's Design-to-Code conversion took <strong>3 min 13 s (29,512 tokens)</strong>, and two very valuable findings popped out.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/094146d622f93e4e.webp" width="1920" height="843" alt="A three-way rendering comparison of the same solar-ops.pen: ① pen.dev 1-Click Copy HTML (all 3 KPI icons are lightning), ② Codex React Light (lightning/battery/CPU correct), ③ Codex React Dark (17 CSS variable toggle)" loading="lazy" decoding="async">
+    <figcaption>Figure 13. A three-way rendering comparison of code from the same <code>solar-ops.pen</code>. The <code>pen.dev</code> engine and 1-Click HTML left the nested icon <code>descendants</code> override as the original ⚡ and hard-coded the colors, while the Codex React implementation preserved all 3 icons and the 17 Light/Dark CSS variables (run by me).</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead><tr><th>Comparison item</th><th>pen.dev 1-Click <code>Copy HTML</code></th><th>Codex (<code>gpt-6.2-astra</code>) Design → Code</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Time · cost</strong></td><td><strong>&lt; 1 s</strong> (free · no login)</td><td><strong>3 min 13 s</strong> · 29,512 tokens (ChatGPT subscription)</td></tr>
+      <tr><td><strong>Output size</strong></td><td>785 lines · <strong>55.5 KB</strong> (a single HTML + Tailwind CDN)</td><td><code>SolarOpsDashboard.tsx</code> <strong>261 lines · 17 KB</strong> (reusable React)</td></tr>
+      <tr><td><strong>Theme · CSS variables</strong></td><td>All 17 <code>$variables</code> are baked in as <strong>hard-coded hex</strong> (<code>bg-[#FFFFFF]</code>) (no dark mode)</td><td>All 17 Light/Dark <strong>CSS custom properties preserved</strong> + live toggle works</td></tr>
+      <tr><td><strong>Component structure</strong></td><td>3 <code>MetricCard</code> instances flattened into duplicate <code>&lt;div&gt;</code>s</td><td>A reusable <code>&lt;MetricCard /&gt;</code> component + semantic <code>&lt;aside&gt;</code>/<code>&lt;main&gt;</code>/<code>&lt;footer&gt;</code></td></tr>
+      <tr><td><strong>Layout code quality</strong></td><td>Canvas correction values exposed, like <code>w-[219.5px]</code> and <code>[margin:0px_-0.5px_0px_0px]</code></td><td>Clean Tailwind utilities + easy to refactor for production</td></tr>
+      <tr><td><strong>Nested icon override</strong></td><td>Only the background color (<code>$warning-subtle</code>) is applied, and the icon glyph is <strong>⚡ (<code>zap</code>) on all 3</strong></td><td><code>zap</code> · <code>battery-charging</code> · <code>cpu</code>, <strong>all 3 applied correctly</strong></td></tr>
+    </tbody>
+  </table></div>
+
+  <p>The first finding is <strong>the difference in how <code>pen.dev</code> handles the nested icon override through <code>ref.descendants</code></strong>. In <code>solar-ops.pen</code>, I defined the nested icon inside <code>MetricCard</code> (<code>metric-symbol/metric-glyph</code>) to override both the background color (<code>$warning-subtle</code>) and the icon name (<code>battery-charging</code>, <code>cpu</code>), but <code>pencil.wasm</code> and 1-Click HTML Export applied the background color and kept the original component's <code>zap</code> as the icon glyph. The second finding is <strong>the limits of what 1-Click HTML Export is good for</strong>. The homepage appealingly highlights <em>"1-click HTML &amp; Tailwind export"</em>, but the real output is closer to a mockup to share or a static snapshot. To get real product code that keeps design tokens, dark mode, and reusable components, it's much cleaner to do what the official <code>Design → Code</code> docs say: have Codex or Claude Code read the <code>.pen</code> file and implement it to match your existing codebase components.</p>
+
+  <h2 data-ko="가격·프라이버시·하위 처리자(Sub-processors) 꼼꼼히 보기">A close look at pricing, privacy, and sub-processors</h2>
+
+  <p><code>pen.dev</code> looks generous on the free tier, but the billing unit is a little unusual. Instead of "token count" or "MCP call count", it counts <strong>'days designing with an agent'</strong>. Here's the official pricing page (as of 2026-12-07).</p>
+
+  <div class="scroll"><table>
+    <thead><tr><th>Plan</th><th>Monthly price (annual billing -20%)</th><th>Agent usage days · MCP</th><th>Concurrent parallel agents</th><th>Image/SVG generation</th><th>Other key differences</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Free</strong></td><td><strong>$0</strong></td><td><strong>5 days</strong> a month (unlimited MCP on those days)</td><td>1</td><td>25 / month</td><td>BYO subscription/API keys, local <code>.pen</code>, CLI, a personal developer key</td></tr>
+      <tr><td><strong>Pro</strong></td><td><strong>$16</strong> / user</td><td>Unlimited every day (unlimited MCP)</td><td>Up to <strong>3</strong></td><td>350 / month</td><td>Hosted AI credits (DeepSeek, MiniMax, GLM), an org CI/CD CLI key</td></tr>
+      <tr><td><strong>Ultra</strong></td><td><strong>$48</strong> / user</td><td>Unlimited every day (unlimited MCP)</td><td>Up to <strong>6</strong></td><td>750 / month</td><td>Extended Hosted credits, a shared team pool, team workspaces, and role management</td></tr>
+      <tr><td><strong>Enterprise</strong></td><td>Contact sales</td><td>Unlimited</td><td>Negotiated separately</td><td>Negotiated separately</td><td>Dedicated security and org controls</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>The catch is clearly spelled out in the FAQ. <strong>Even if you connect your own ChatGPT/Codex subscription or Claude Code subscription (BYO) and use it only as an external MCP, any day an agent touches a design in <code>pen.dev</code> counts as 1 day against the free '5 days a month' limit</strong>. So the scenario of "I hooked up my Codex subscription, so I'll use it every day for completely free" doesn't work, and using it every day takes at least Pro ($16/month). Also, since the November 12, 2026 release (<code>desktop-v1.2.23</code>), background removal, background replacement, image vectorization, and Recraft/QuiverAI SVG generation have become paid-plan only.</p>
+
+  <p>For the data path and privacy (<code>sub-processors</code>, updated 2026-11-23 · <code>privacy-policy</code>, effective 2026-12-04), you need to <strong>clearly separate BYO from Hosted models</strong>.</p>
+
+  <ul>
+    <li><strong>The BYO path (your own Codex, Claude, or API key):</strong> Text-based AI requests don't go through High Agency servers. They are <strong>sent from the user's device directly to the provider (device-direct)</strong>. If your internal security policy says to avoid third-party relays, you must use BYO mode only.</li>
+    <li><strong>The Hosted AI model and image/SVG generation path:</strong> Models that use pen.dev credits and the image and SVG features go through the High Agency backend and are routed to <strong>Alibaba Cloud</strong> (stored in the US Virginia region, compute possible on infrastructure worldwide, prompts and outputs <strong>kept up to 30 days</strong>, <strong>up to 2 years</strong> if flagged by a safety filter), Fireworks AI, <strong>Google Gemini API</strong> (<strong>kept 55 days</strong> for abuse detection), OpenAI (images), Quiver AI (SVG), Recraft (vectorization), and Unsplash.</li>
+    <li><strong>Telemetry, analytics, and error collection:</strong> It uses PostHog (product analytics), Sentry (error monitoring; I measured <code>~/Library/Application Support/Pen/sentry/</code> being created on first launch), and GoatCounter (cookie-free web analytics).</li>
+  </ul>
+
+  <h2 data-ko="메이저 유사 오픈소스·소프트웨어 6종 정면 비교">A head-to-head with 6 major similar open-source and commercial tools</h2>
+
+  <p>To decide whether to adopt <code>pen.dev</code>, you have to set it side by side with 6 major competing tools and alternatives that solve the same problem differently. I pulled the latest figures myself from the GitHub API and official pricing pages on December 7, 2026.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/44edb85c8bed363a.webp" width="1920" height="1025" alt="A comparison matrix of 7 tools, pen.dev, Figma+MCP, Penpot, OpenDesign, OpenPencil, Paper, and Onlook, with selection criteria by situation" loading="lazy" decoding="async">
+    <figcaption>Figure 14. A comparison matrix of 7 design and AI canvas tools based on measurements from the 2026-12-07 GitHub API and official pricing pages, plus a selection guide by situation (measured and drawn by me).</figcaption>
+  </figure>
+
+  <h3 data-ko="1. Figma (+ Figma Make &amp; Figma MCP) — 업계 표준 협업과 엔터프라이즈">1. Figma (+ Figma Make &amp; Figma MCP): industry-standard collaboration and enterprise</h3>
+  <p>It's still the absolute standard in the product designer ecosystem. But from an AI coding agent's point of view, the <strong>cloud <code>.fig</code> silo</strong> and <strong>tight MCP call limits</strong> hold it back. Starter (free) is limited to <strong>20 MCP calls a month</strong>, and even Professional (Dev seat $12 to 15/month, Full seat $16 to 20/month) has a 200 calls/day limit. On the other hand, if a large design team runs real-time multiplayer, complex prototyping, branch merging, and thousands of existing internal Figma libraries, it's still too early for <code>pen.dev</code> to fully replace Figma.</p>
+
+  <h3 data-ko="2. Penpot (penpot/penpot, MPL-2.0, ★ 63,231) — 웹 표준 오픈소스 강자">2. Penpot (<code>penpot/penpot</code>, MPL-2.0, ★ 63,231): the web-standards open-source heavyweight</h3>
+  <p>It's the most mature open-source design platform, built on Clojure + TypeScript (latest commit 2026-12-06). It uses SVG and CSS Flexbox/Grid as native 1st-class models, supports W3C design tokens, and recently also ships an <strong>official open-source MCP server</strong> (a plugin + a WebSocket bridge). It's free to self-host with 0 vendor lock-in, but in exchange its agent-native UX, where agents move cursors inside the canvas and design in parallel or open local files straight from the IDE, is a step behind <code>pen.dev</code>.</p>
+
+  <h3 data-ko="3. OpenDesign (nexu-io/open-design, Apache-2.0, ★ 111,309) — Fieldbook 기분석 HTML 프로토타입 공간">3. OpenDesign (<code>nexu-io/open-design</code>, Apache-2.0, ★ 111,309): the HTML prototype workspace Fieldbook already analyzed</h3>
+  <p>This is the open-source desktop workspace I already took apart in Fieldbook's <code>[[open-design]]</code> (★ 111,309 as of 2026-12-06). Its interests overlap enough that even <code>pen.dev</code>'s official comparison page (<code>pen.dev/compare/opendesign</code>) takes direct aim at it, but the architecture is the opposite. OpenDesign isn't a vector canvas. It's <strong>a structure where a local daemon launches 26 CLIs such as Codex and Claude Code to produce HTML prototypes, presentations, and <code>DESIGN.md</code>+<code>tokens.css</code> (56 tokens), viewed in a sandboxed iframe</strong>. If you need to hand-polish pixels, vectors, and component instances, <code>pen.dev</code> is overwhelmingly more comfortable, and if you want to quickly produce HTML mockups and slide decks from a brief in open source, OpenDesign is the right fit (though OpenDesign is also <code>install_risk: high</code>, because of <code>bypassPermissions</code> and default content telemetry).</p>
+
+  <h3 data-ko="4. OpenPencil (open-pencil/open-pencil MIT ★ 10,358 · ZSeven-W/openpencil MIT Rust ★ 7,449) — 완전 오픈소스 로컬 벡터 + MCP">4. OpenPencil (<code>open-pencil/open-pencil</code> MIT ★ 10,358 · <code>ZSeven-W/openpencil</code> MIT Rust ★ 7,449): fully open-source local vector + MCP</h3>
+  <p>Judging by the names alone, these are two MIT projects that have grown fast as open-source alternatives to the proprietary license and login gate of <code>pen.dev</code> (formerly Pencil.dev). Both aim at local <code>.op</code>/<code>.fig</code> files, a vector canvas, an MCP server, and parallel agent teams, with no cost and no login barrier. In particular, <code>ZSeven-W/openpencil</code> chose a genuinely Rust-based native engine. But <code>pen.dev</code> is ahead in commercial polish and ecosystem maturity, with a VS Code/Cursor extension, 379 built-in components across 4 libraries, Code on Canvas shaders, and WebMCP.</p>
+
+  <h3 data-ko="5. Paper (paper.design, paper-design/shaders Apache-2.0 ★ 4,114) — HTML/CSS 네이티브 캔버스 + 양방향 MCP">5. Paper (<code>paper.design</code>, <code>paper-design/shaders</code> Apache-2.0 ★ 4,114): an HTML/CSS-native canvas + two-way MCP</h3>
+  <p>This is a direct competitor on <code>pen.dev/compare/paper</code>. Instead of a Skia vector canvas, it uses <strong>HTML/CSS itself as the canvas-native representation</strong>, which narrows the gap to web publishing. Its strengths are a two-way Paper MCP, with 100 calls a week on the free plan and up to 1 million a week on Pro ($16 to 20/month), and open-source shaders (<code>paper-design/shaders</code>). Still, the reusable components and the multi-axis theme variable system are implemented further along on the <code>pen.dev</code> side.</p>
+
+  <h3 data-ko="6. Onlook (onlook-dev/onlook, Apache-2.0, ★ 28,203) — 별도 디자인 파일 없이 React 코드 직접 편집">6. Onlook (<code>onlook-dev/onlook</code>, Apache-2.0, ★ 28,203): editing React code directly, with no separate design file</h3>
+  <p>The approach is "get rid of the intermediate design file like <code>.pen</code> altogether". Edit styles in a visual editor over the live DOM of a running React + Tailwind app, and it modifies the actual source code directly through the AST. For fine-tuning the UI of an existing web app there's no intermediate translation loss, so it's the most intuitive, but it doesn't suit the exploration stage, where you lay several mockups side by side on a blank canvas to compare or freely draw icons, vectors, and diagrams.</p>
+
+  <h3 data-ko="상황별 선택 기준 (Decision Matrix)">How to choose by situation (Decision Matrix)</h3>
+
+  <ul>
+    <li><strong>If you want to round-trip vector mockups and a design system with Codex/Claude Code inside your IDE and a Git repo → <code>pen.dev</code></strong> (just accept the $16/month Pro budget, the proprietary license, and 8 MCP settings changed at install).</li>
+    <li><strong>If designer-led large-scale collaboration, existing <code>.fig</code> assets, and enterprise permission control come first → <code>Figma + Figma MCP</code></strong>.</li>
+    <li><strong>If you must have fully open source, self-hosting, and CSS Grid/SVG web-standards compliance → <code>Penpot</code></strong>.</li>
+    <li><strong>If you want to experiment with an MIT open-source local vector canvas + MCP with no login or subscription → <code>OpenPencil</code></strong>.</li>
+    <li><strong>If you want a brief → HTML prototype/slide deck and a <code>DESIGN.md</code> system without vector editing → <code>OpenDesign</code></strong>.</li>
+    <li><strong>If you want to visually fix an existing React/Tailwind app directly, with no intermediate design file → <code>Onlook</code></strong>.</li>
+  </ul>
+
+  <h2 data-ko="써 보니: 좋았던 점, 아쉬웠던 점, 미실측 한계">After using it: the good, the disappointing, and the unmeasured limits</h2>
+
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li><strong>The polish of the Code Mode <code>execute()</code> design:</strong> The QuickJS batch execution, the atomic rollback on failure, and the <code>editId</code> + <code>edits</code> incremental patches described in the 41 KB <code>execute.md</code> make it the most agent-friendly protocol design among design MCPs out there today.</li>
+    <li><strong>How LLM-friendly the <code>.pen</code> v2.26 schema is:</strong> A 64 KB (1,932-line) dashboard that Codex (<code>gpt-6.2-astra</code>) wrote after reading just the one file <code>pen-schema.md</code>, with no visual feedback, rendered in the <code>pencil.wasm</code> WebGL engine on the first try with 0 errors, and its 17 Light/Dark variables and 2 pages stayed editable as they were.</li>
+    <li><strong>Rich built-in assets and WebGL performance:</strong> The toolbox is well stocked, with 379 reusable components (Shadcn UI 87, Lunaris 100, Nitro 97, Halo 95), 10 design skills, WebGL shaders, Code on Canvas (the <code>script</code> node), and even early support for Chrome WebMCP (<code>?webmcp</code>).</li>
+    <li><strong>The BYO device-direct split:</strong> The sub-processor docs state that when you use your own Codex/Claude subscription or API key, text prompts leave straight from your device without going through High Agency servers.</li>
+  </ul>
+
+  <h3 data-ko="아쉬웠던 점과 주의사항">The downsides and cautions</h3>
+  <ul>
+    <li><strong>8 external agent settings modified without consent before login (<code>install_risk: high</code>):</strong> Just launching <code>Pen.app</code> once changes 8 settings without consent: Codex, Claude Code (including auto-allowing <code>mcp__pencil</code> in <code>settings.json</code>), Claude Desktop, Gemini, Antigravity, OpenCode, and Kiro.</li>
+    <li><strong>A tight login gate for something billed as local-first:</strong> The Desktop app forces login from the first screen, blocking even opening local <code>.pen</code> files and the <code>read_skill</code>/<code>get_style</code> MCP calls, and <code>@pen.dev/cli</code> also requires account auth even for a purely local <code>pen interactive</code>. The Free tier is capped at 5 days a month too, BYO included.</li>
+    <li><strong>Heavy duplicate bundles (Desktop 1.2 GB + CLI 1.0 GB):</strong> Desktop and the CLI each include the Codex and Claude Agent SDK binaries in duplicate, so installing both is over 2.2 GB, and the CLI npm package downloads all 6 platform MCP binaries (31 MB) for a single OS.</li>
+    <li><strong>The limits of 1-Click HTML Export and the nested icon override bug:</strong> 1-Click <code>Copy HTML</code> is a hard-coded hex snapshot of 785 lines (55.5 KB), where variables and components get flattened, and I measured, in <code>pencil.wasm</code>, 2 KPI cards whose nested icon glyphs I overrode with <code>ref.descendants</code> staying as the original ⚡.</li>
+    <li><strong>Hosted models keep data for 30 to 55 days (up to 2 years if flagged):</strong> The default hosted models on Pro/Ultra (Alibaba Cloud and Google Gemini) and image/SVG generation come with backend relay and retention policies, so use only BYO for confidential internal mockups.</li>
+  </ul>
+
+  <h3 data-ko="이번 검증에서 확인하지 못한 것 (미실측 한계)">What I couldn't confirm in this test (unmeasured limits)</h3>
+  <p>In my local automation environment, I didn't go through the email OTP login for a paid or free <code>pen.dev</code> account myself, so I couldn't measure the areas below in this post, and I explicitly left them in <code>open_questions</code>.</p>
+  <ul>
+    <li><strong>Running the integrated Codex agent inside the Desktop app after login:</strong> Through <code>Settings → Agents → OpenAI ChatGPT (Existing Codex settings)</code>, the speed and quality of a Codex cursor drawing frames live on the canvas, and the stability of 3 to 6 parallel agents (Pro/Ultra), are unmeasured.</li>
+    <li><strong>Headless generation with <code>pen --prompt ... --agent codex</code> and a real run of <code>pen interactive</code>:</strong> These need a <code>PEN_CLI_KEY</code> or a <code>pen login</code> session, so I measured only <code>--list-models</code> and how auth rejection behaves.</li>
+    <li><strong>The IDE extension (<code>highagency.pencildev</code>) and the Chrome extension (<code>pen.dev web import</code>):</strong> I only summarized the custom editor behavior inside VS Code/Cursor and the quality of importing a real live website's DOM as layers from the official docs and release notes.</li>
+    <li><strong>Hosted AI models (DeepSeek, MiniMax, GLM) and paid image/SVG generation (Recraft, QuiverAI, OpenAI Image 2.6):</strong> These need backend credits, so they're unmeasured.</li>
+  </ul>
+
+  <h2 data-ko="실무 도입 가이드: 어디에 어떻게 써먹을 수 있을까">A practical adoption guide: where and how can you use it?</h2>
+
+  <h3 data-ko="1. 개인·소규모 FE 팀의 Git 기반 &quot;시안 → Codex 구현&quot; 루프 (일부 실측)">1. A Git-based "mockup → Codex implementation" loop for individuals and small FE teams (partly measured)</h3>
+  <p>The most realistic flow is to commit <code>design/ui.lib.pen</code> and per-screen <code>design/*.pen</code> files into the repo together, set up layouts and tokens in <code>pen.dev</code>, then <strong>let Codex/Claude Code read the <code>.pen</code> (or the MCP) and implement it in your existing React components instead of using 1-Click HTML Export</strong>. In this experiment too, Codex Design-to-Code (261 lines of React + 17 Light/Dark CSS variables + a reusable <code>&lt;MetricCard /&gt;</code>) was overwhelmingly better than 1-Click HTML (785 hard-coded lines) for being usable in real work. One more thing: before you switch branches or run <code>git pull</code>, you must close the <code>.pen</code> file to avoid JSON merge conflicts.</p>
+
+  <h3 data-ko="2. 로그인 없이 쓰는 무료 웹 시안 검증기 &amp; 토큰 뷰어 (직접 실측)">2. A free web mockup checker &amp; token viewer with no login (measured myself)</h3>
+  <p>If creating an account or having 8 local settings files changed is a burden, the <code>https://app.pen.dev/new</code> web editor alone lets you open the 4 libraries with 379 components, like Shadcn UI, and test manual frame editing and 1-Click HTML/PNG export, all free and with no login.</p>
+
+  <h3 data-ko="3. CI/CD 자동 디자인 생성·시각 내보내기 (문서 기준 아이디어)">3. Automatic design generation and visual export in CI/CD (an idea based on the docs)</h3>
+  <p>If you attach an org developer key (<code>PEN_CLI_KEY</code>) from a Pro or higher plan and <code>@pen.dev/cli</code> to CI, you can build a pipeline that uses <code>pen --in design.pen --export preview.png --export-scale 2</code> to automatically generate a PNG/SVG snapshot of the <code>.pen</code> changes on every PR and attach it to the PR comment. But since the CLI's <code>node_modules</code> reaches 1.0 GB, Docker layer caching is a must.</p>
+
+  <h3 data-ko="4. 사내 보안 환경에서의 안전한 설치 체크리스트">4. A checklist for installing safely in a corporate security environment</h3>
+  <p>Before installing <code>Pen.app</code> on a work laptop, I recommend: ① back up your existing AI client settings first, such as <code>~/.codex/config.toml</code>, <code>~/.claude/settings.json</code>, and <code>~/.claude.json</code>; ② right after first launch, turn off the toggles for agents you don't use in <code>Settings → MCP</code> (especially check whether <code>"mcp__pencil"</code> was auto-allowed in <code>~/.claude/settings.json</code>); and ③ in <code>Settings → Agents</code>, connect only internally approved BYO endpoints (Codex/Claude/custom) instead of Hosted models.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+
+  <p><code>pen.dev</code> pushes the vision of "bringing the design tool in as a first-class citizen of the code repo and AI agents" in the most aggressive and sophisticated way of any product I've seen. The combination of Skia WASM (9.80 MB) + QuickJS Code Mode <code>execute()</code> + <code>editId</code> patches + the <code>.pen</code> v2.26 schema + 379 built-in components clearly shows a developer experience a generation ahead. In particular, the round-trip demo, where a 64 KB dashboard Codex (<code>gpt-6.2-astra</code>) built from <code>pen-schema.md</code> alone rendered right away in <code>app.pen.dev</code> and came back as React code carrying 17 dark mode variables, firmly proved how practical the <code>.pen</code> format is.</p>
+
+  <p>At the same time, though, it comes with clear costs: <strong>a proprietary commercial (UNLICENSED) license, account auth and a 5-days-a-month limit that are strict for a local tool, 1.2 GB + 1.0 GB duplicate bundles, and 8 external agent settings modified without consent before login</strong>. Rather than "let's just install it", I recommend first getting a feel for it in the web editor (<code>https://app.pen.dev/new</code>), and bringing in the desktop app or CLI only after checking the security checklist above and your team's license and budget criteria ($16/month).</p>
+
+  <pre><code># 1. 설치·로그인 없이 웹 캔버스 먼저 체험
+open https://app.pen.dev/new
+
+# 2. 헤드리스 CLI 로컬 설치 (Node >= 22.19, 약 1.0 GB) 및 Codex 모델 확인
+npm install @pen.dev/cli
+npx pen version
+npx pen --list-models --agent codex
+
+# 3. 계정 로그인 후 Codex 에이전트로 디자인 생성 (로그인·월 5일 무료 또는 Pro 필요)
+npx pen login
+npx pen codex-login
+npx pen --out design.pen --prompt "Create a clean SaaS solar dashboard" --agent codex --export preview.png --export-scale 2</code></pre>
+
+  <details>
+    <summary>Appendix: Environment, measured logs, unmeasured items, and copyright</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS 27.2.1 (arm64), Apple M4 Pro, 24 GB RAM, Node v24.16.0, npm 11.17.0, OpenAI Codex CLI <code>0.174.0</code> (<code>gpt-6.2-astra</code>, ChatGPT login)</td></tr>
+      <tr><th>Versions analyzed</th><td>Desktop App <code>Pen.app</code> v2.0.1 (<code>dev.pencil.desktop</code>) · <code>@pen.dev/cli</code> v0.3.22 (released 2026-12-02) · <code>.pen</code> schema v2.26 · <code>app.pen.dev</code> live (as of 2026-12-07)</td></tr>
+      <tr><th>License · operator</th><td>Proprietary commercial (Proprietary / npm <code>UNLICENSED</code>) · High Agency Inc. (formerly Pencil.dev, backed by a16z speedrun)</td></tr>
+      <tr><th>Download · install measurements</th><td><code>Pen-mac-arm64.dmg</code> 529 MB (19 s download) → <code>Pen.app</code> 1.2 GB · <code>npm install @pen.dev/cli</code> 12.74 s (276 packages, <code>node_modules</code> 1.0 GB, 2 <code>allow-scripts</code> warnings)</td></tr>
+      <tr><th>Codex measurement log</th><td>① MCP <code>get_app_state</code>: 16 s · 5,819 tokens · IPC 572 µs · 7 tools confirmed / ② MCP <code>read_skill</code>·<code>get_style</code>: 14 s · 5,466 tokens · <code>-32603</code> confirmed / ③ generating <code>solar-ops.pen</code> (64 KB, 1,932 lines): 1 min 48 s · 31,898 tokens / ④ <code>SolarOpsDashboard.tsx</code> (261 lines) + preview implementation: 3 min 13 s · 29,512 tokens</td></tr>
+      <tr><th>What it left outside the folder</th><td>On first launch, <code>Pen.app</code> created <code>~/.pencil/</code> (660 KB) and <code>~/Library/Application Support/Pen/</code> (7.7 MB) and automatically modified 8 external AI client settings → <strong>after the test I confirmed all 8 external config files were reverted</strong> (0 <code>pencil</code> entries in <code>codex mcp list</code>)</td></tr>
+      <tr><th>Unmeasured items</th><td>Running the Desktop built-in Codex cursor after pen.dev login, 3 to 6 parallel agents, headless runs of <code>pen --prompt</code> / <code>pen interactive</code>, the VS Code/Cursor extensions, the Chrome web import extension, Hosted AI, and paid image/SVG generation</td></tr>
+      <tr><th>Image sources · copyright</th><td>The <code>pen.dev</code> website and app screens in Figures 1, 5, 9, 10, 11, 12, and 13 are analytical quotations of High Agency Inc.'s work, and Figures 2, 3, 4, 6, 7, 8, and 14 are diagrams and terminal captures I measured and made myself.</td></tr>
+    </table></div>
+    <pre><code># 주요 실행 명령 요약 (/tmp/pen-dev-run 격리 실행)
+curl -sSL -o /tmp/pen-dev-run/Pen-mac-arm64.dmg "https://pen.dev/download/Pen-mac-arm64.dmg"
+hdiutil attach -nobrowse -readonly -mountpoint /tmp/pen-dev-run/mnt /tmp/pen-dev-run/Pen-mac-arm64.dmg
+cp -Rp /tmp/pen-dev-run/mnt/Pen.app /tmp/pen-dev-run/Pen.app && hdiutil detach /tmp/pen-dev-run/mnt
+mkdir -p /tmp/pen-dev-run/cli-test && cd /tmp/pen-dev-run/cli-test && npm init -y && time npm install @pen.dev/cli
+./node_modules/.bin/pen version && ./node_modules/.bin/pen status && ./node_modules/.bin/pen --list-models --agent codex
+/tmp/pen-dev-run/Pen.app/Contents/MacOS/Pen --enable-logging &amp;
+codex mcp list
+codex exec --skip-git-repo-check --cd /tmp/pen-dev-run "Call mcp__pencil__get_app_state ..."
+codex exec --skip-git-repo-check --sandbox workspace-write --cd /tmp/pen-dev-run/codex-work "Read pen-schema.md ... solar-ops.pen"
+codex exec --skip-git-repo-check --sandbox workspace-write --cd /tmp/pen-dev-run/codex-work "Read solar-ops.pen ... SolarOpsDashboard.tsx"</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-07-pen-dev">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-07-pen-dev">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-07-pen-dev">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-07-pen-dev">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-07-pen-dev">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-07-pen-dev">
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>pen.dev、Git内の.penキャンバスとCode Mode MCP</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-07-pen-dev.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-07-pen-dev.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-07-pen-dev.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-07-pen-dev.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">デザインシステム</span><span class="tag">エージェントUI</span><span class="tag">MCP</span><span class="tag">エージェント</span><span class="tag">デスクトップ</span></div>
+  <h1>pen.dev、Git内の.penキャンバスとCode Mode MCP</h1>
+  <p class="sub">デザインをGitリポジトリ内の<code>.pen</code>ファイルとして置き、人とコーディングエージェントが一緒に編集するエージェンティックなデザインキャンバスです。旧名はPencil.devです。</p>
+  <div class="byline">
+    <a href="https://www.pen.dev">www.pen.dev</a>
+    <span>読了目安 22分</span>
+    <span class="fb-vc" data-fb-views="2026-12-07-pen-dev"></span>
+    <span>Desktop v2.0.1 · CLI v0.3.22 (2026-12-07)</span>
+    <a class="llm" href="/wiki/sources/2026-12-07-pen-dev.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/pen-dev.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>11分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>22分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">pen.dev はローカルの <code>.pen</code> JSON ファイルを WebGL キャンバスで描画し、エージェントは Code Mode 方式の MCP ツール1つでデザインを読み書きします。オープンソースではなく、High Agency Inc. の商用製品です。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">開発者とエージェントの協業には強い一方、インストール時のリスクとログインの壁を承知した上で使う必要があります</span><p>Git 内の <code>.pen</code> JSON(v2.26)、単一の <code>execute()</code> Code Mode MCP、379個の内蔵コンポーネントは、Codex・Claude Code と画面をやり取りする用途では群を抜いています。ただし独占的な商用ライセンス(<code>UNLICENSED</code>)で、<code>Pen.app</code> は初回起動時にログイン前から外部 AI の設定8か所を無断で書き換えます。Desktop・CLI・Web チャットのどれもアカウント認証が必要で、Free は月5日までの制限があります。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">pen.dev が人と Codex・Claude エージェントをつなぐ4つの段階</p>
+<ol class="fs-flow stack"><li><b>1. Git 内の .pen JSON(v2.26)と4つのサーフェス</b><span>Desktop(v2.0.1)・Web(<code>app.pen.dev</code>)・IDE 拡張・CLI(v0.3.22)が、9.80 MB の <code>pencil.wasm</code>(Skia WebGL)で同じファイルを開きます。</span></li><li><b>2. 単一の execute() Code Mode と QuickJS</b><span>JS のループやスプレッドで繰り返しの UI を一度に作れます。失敗するとアトミックにロールバックされ、再試行では <code>editId + edits</code> のパッチだけを送るのでトークンを節約できます。</span></li><li><b>3. ローカル Go MCP ブリッジと WebMCP</b><span>5.0 MB の <code>mcp-server-darwin-arm64</code> が Unix ソケット(0.57 ms)経由で Codex・Claude など7つのクライアントをつなぎ、Web は <code>?webmcp</code> に対応しています。</span></li><li><b>4. 1-Click HTML vs Codex Design→Code</b><span>デザイン案の共有は1-Click <code>Copy HTML</code>(hex ハードコード)ですぐ出せます。本番用の React・CSS 変数は、Codex が <code>.pen</code> を読んで実装します。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">オープンソースの Rust アプリではなく、Electron + Skia WASM の独占的な商用ツールです</p>
+<p>公開されているのは <code>.pen</code> のスキーマだけで、ソフトウェア本体は <code>UNLICENSED</code> の独占的な商用製品です。<code>Pen.app</code> v2.0.1 を分解してみると、Electron + Chromium(288 MB)の上で <code>@highagency/pencil-wasm</code>(9.80 MB の Skia/WebGL)と QuickJS WASM が動く構造でした。</p>
+<p>ディスク使用量は、<code>Pen.app</code> が 1.2 GB(DMG は 529 MB)、<code>npm install @pen.dev/cli</code> が 1.0 GB(12.74秒、276パッケージ)です。どちらも <code>@openai/codex-darwin-arm64</code>(357~364 MB)と <code>@anthropic-ai/claude-agent-sdk</code>(309~435 MB)を重複してバンドルしていて、CLI は6 OS 分の MCP バイナリ(31 MB)をすべてダウンロードします。</p>
+<div class="fs-shots"><figure data-fb-shot="2" style="--ar:1920/897"><figcaption>実際の DMG(1.2 GB)と CLI(1.0 GB)を分解してまとめた、4-Surface・Skia WASM・QuickJS・Go MCP のアーキテクチャです(実測で作成)。</figcaption></figure><figure data-fb-shot="3" style="--ar:1920/788"><figcaption>Apple M4 Pro で実測したディスク使用量です。Codex と Claude SDK の重複バンドルが全体の 55~79% を占めています(実測で作成)。</figcaption></figure></div>
+<p><code>shadcn.lib.pen</code>(87個・80テーマ組み合わせ)、<code>lunaris</code>(100)、<code>nitro</code>(97)、<code>halo</code>(95)の計379個の再利用コンポーネントが、最初から内蔵されています。</p>
+<p class="fs-h" role="heading" aria-level="2">単一の execute() Code Mode と「暗号化されている」という MCP ガードレール</p>
+<p>公開されている MCP ツールは7つだけで、編集・スクリーンショット・エクスポートのすべてを <code>execute()</code> 1つにまとめています。エラー時はドキュメントとグローバル変数をすべてロールバックし、再試行では <code>editId</code> + <code>edits</code> のパッチだけを送る設計です。</p>
+<p>稼働中の MCP の <code>instructions</code> は、平文 JSON の <code>.pen</code> について <code>.pen files are encrypted: never use Read or Grep</code> と案内しています。エージェントが MCP を迂回して JSON の ID を壊す動きを、プロンプトのレベルで防いでいます。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:1920/761"><figcaption><code>execute.md</code>(41.1 KB)と稼働中の MCP の応答で確認した、Code Mode の実行ループとプロンプトのガードレールです(実測で作成)。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">セキュリティ監査と Codex のライブ MCP:ログイン前の8設定変更とソケットの実測</p>
+<p><code>Pen.app</code> v2.0.1 は、最初の画面のログインモーダルでローカルファイルを開けないようにしています。それなのにログイン前の時点で、<code>~/.codex/config.toml</code>、<code>~/.claude.json</code>、<code>~/.claude/settings.json</code>(<code>&quot;mcp__pencil&quot;</code> を自動許可に追加)、Claude Desktop、Gemini、Antigravity、OpenCode、Kiro の8つの設定ファイルを無断で書き換えていました。</p>
+<p>OpenAI Codex v0.174.0(<code>gpt-6.2-astra</code>)が Unix ソケット経由で <code>get_app_state</code> を 572 µs で呼び出し(16秒・5,819トークン、7ツールを確認)、ドキュメントが開かれていない状態だったため <code>read_skill</code> と <code>get_style</code> は <code>-32603</code> で拒否されました。CLI の <code>pen interactive</code> もログインなしではブロックされました。</p>
+<div class="fs-shots"><figure data-fb-shot="6" style="--ar:1686/743"><figcaption><code>Pen.app</code> の初回起動直後に無断で書き換えられた、8つの AI 設定ファイルの監査結果と <code>codex mcp list</code> です(自分で実行)。</figcaption></figure><figure data-fb-shot="7" style="--ar:1686/996"><figcaption>Codex(<code>gpt-6.2-astra</code>)によるライブ MCP 呼び出しの実測です。<code>get_app_state</code> の成功と、<code>read_skill</code>/<code>get_style</code> が <code>-32603</code> で失敗する境界を確認しました(自分で実行)。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>1.2 + 1.0<em>GB</em></strong><p>Desktop の <code>Pen.app</code>(1.2 GB)+ <code>@pen.dev/cli</code>(1.0 GB、276パッケージ)</p></div><div class="fs-num"><strong>8<em>ファイル</em></strong><p><code>Pen.app</code> の初回起動時、ログイン前に無断で書き換えられた外部 AI 設定</p></div><div class="fs-num"><strong>572<em>µs</em></strong><p>Codex CLI → Go MCP → <code>pencil-desktop.sock</code> の <code>get_app_state</code> 往復</p></div><div class="fs-num"><strong>379<em>コンポーネント</em></strong><p>内蔵の <code>.lib.pen</code> 4種(Shadcn・Lunaris・Nitro・Halo)の再利用コンポーネント合計</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">Codex で <code>.pen</code> を往復する実践:64 KB を生成 → WebGL で描画 → HTML と React を比較</p>
+<p>Web エディタ(<code>app.pen.dev</code>)は、ログインなしで WebGL キャンバス、11個の BYO プロバイダ設定、WebMCP、4種のライブラリが開けます。Codex(<code>gpt-6.2-astra</code>)が <code>pen-schema.md</code>(v2.26)だけを読んで1分48秒(31,898トークン)で作った 64 KB の <code>solar-ops.pen</code> を読み込ませると、1280×800 のダッシュボード、SVG バナー、2ページ、17個の Light/Dark 変数が、エラー0件で表示されました。</p>
+<p>同じファイルから、ワンクリックの <code>Copy HTML</code>(785行、55.5 KB、1秒未満)と Codex の React(261行、17 KB、3分13秒・29,512トークン)を出して比べました。ワンクリックの方は、変数がハードコードの hex に焼き込まれ、<code>pencil.wasm</code> でネストしたアイコンのオーバーライドが抜けたため、KPI カード3枚がすべて ⚡ のままでした。一方 Codex の React は、17個の Light/Dark CSS 変数の切り替え、<code>&lt;MetricCard /&gt;</code>、⚡/🔋/🖥 の3種類のアイコンをすべて正確に再現していました。</p>
+<div class="fs-shots"><figure data-fb-shot="10" style="--ar:1740/1088"><figcaption>Codex がビジュアルプレビューなしで作った <code>solar-ops.pen</code>(64 KB)を、ライブの <code>app.pen.dev</code> の WebGL で描画した画面です(自分で実行)。</figcaption></figure><figure data-fb-shot="13" style="--ar:1920/843"><figcaption>同じ <code>.pen</code> の3者比較です。1-Click HTML(ハードコード・⚡が3つ)と Codex React の Light・Dark(17変数・3種類のアイコン)を並べました(自分で実行)。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">課金とプライバシーの落とし穴、主要な代替6種との正面比較</p>
+<p>Free($0)は「エージェントで設計した日が月5日」まで。自分の Codex/Claude(BYO)を外部 MCP として使っても1日分が引かれるので、毎日使うなら Pro($16/月、並列エージェント3つ)以上が必要です。BYO のテキストは端末から直接送られますが、Hosted モデルや画像/SVG は Alibaba Cloud(30日、フラグが立つと2年)や Google Gemini(55日)などを経由します。</p>
+<p>2026-12-07 の GitHub 実測を基準にすると、IDE・Git のローカル <code>.pen</code> + Code Mode MCP なら <code>pen.dev</code>、大規模な協業なら <code>Figma + MCP</code>(Free は月20回)、オープンソース・セルフホスト・CSS Grid なら <code>Penpot</code>(MPL-2.0、★63,231)、MIT のローカルベクター + MCP なら <code>OpenPencil</code>(★10,358 / Rust ★7,449)、ブリーフから HTML/スライドなら <code>OpenDesign</code>(Apache-2.0、★111,309)、React DOM の直接編集なら <code>Onlook</code>(Apache-2.0、★28,203)、HTML/CSS キャンバス + 双方向 MCP なら <code>Paper</code>(shaders ★4,114)が合います。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="14" style="--ar:1920/1025"><figcaption>2026-12-07 の GitHub API と料金表の実測に基づく、pen.dev と主要な代替6種の比較マトリクスです(実測で作成)。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Apple M4 Pro・OpenAI Codex v0.174.0 の実測まとめ</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">よかった点</b><ul><li>単一の <code>execute()</code> Code Mode、QuickJS のロールバック、<code>editId</code> パッチのおかげで、繰り返しの UI 生成とエラー復旧のトークン効率が優れています。</li><li><code>.pen</code> v2.26 のスキーマがすっきりしているので、Codex が作った 64 KB のダッシュボードが <code>app.pen.dev</code> の WebGL と17個の Light/Dark 変数の表に、エラー0件で読み込まれました。</li><li>Shadcn(87)・Lunaris(100)・Nitro(97)・Halo(95)の379個のコンポーネント、シェーダー、WebMCP、BYO の直接送信の分離が実用的です。</li></ul></div><div class="no"><b class="fs-name">惜しい点 · 未実測</b><ul><li><code>Pen.app</code> は初回起動時、ログイン前でも8つの AI 設定を無断で書き換え(Claude の <code>mcp__pencil</code> 自動許可を含む)、Desktop と CLI を合わせて 2.2 GB と重いです。</li><li>Desktop・CLI・Web チャットのどれもログインの関門が固く、BYO でも Free は月5日の制限があります。また <code>pencil.wasm</code> でネストしたアイコンのオーバーライドが抜ける問題を実測しました。</li><li>ログイン後の Desktop 内蔵 Codex カーソル、並列3~6エージェント、<code>pen --prompt</code>、VS Code/Chrome 拡張、Hosted モデルは未実測です。</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どんな人に合うか</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">こんなときに向いています</b><ul><li>Git リポジトリの中で、Codex・Claude Code と <code>.pen</code> のベクターデザイン案やデザインシステムを Code Mode MCP でやり取りしたい開発者・少人数チーム</li><li>Shadcn UI などの379個の内蔵コンポーネントとマルチ軸のテーマ変数でデザイン案を作り、React の実装までエージェントに任せたいとき</li></ul></div><div class="meh"><b class="fs-name">こんなときは微妙です</b><ul><li>オープンソースライセンス、ログイン不要のオフライン実行、社内セルフホストが必須のチーム(→ Penpot・OpenPencil)</li><li>外部 AI 設定の自動変更や 2.2 GB のインストール容量、月 $16 のサブスクリプションを避けたいセキュリティ重視・軽量環境</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>Codex で <code>.pen</code> のデザイン案と React・CSS 変数のコードを Git 上でやり取りするとき</b><p>Codex が 64 KB の <code>solar-ops.pen</code> を生成 → <code>app.pen.dev</code> で描画を検証 → 261行の React + 17個の Light/Dark 変数の復元まで、自分の目で確認しました。</p></li><li><span class="st tried">試してみました</span><b>アカウントなしで、無料の Web キャンバスで Shadcn ライブラリと HTML Export を試すとき</b><p><code>app.pen.dev</code> のログインなしの状態で、Shadcn UI(87個)のインポート、フレーム編集、1-Click <code>Copy HTML</code>(55.5 KB)を実際に試しました。</p></li><li><span class="st partly">一部だけ試しました</span><b>Desktop アプリと外部の Codex CLI をローカルの <code>pencil</code> MCP でつなぐとき</b><p><code>codex exec</code> の <code>get_app_state</code>(572 µs)と7ツールの公開は確認しましたが、ログイン後のドキュメントを開く操作とライブの <code>execute()</code> はアカウントが必要で、未確認です。</p></li><li><span class="st idea">アイデア</span><b>CI/CD で PR ごとに <code>.pen</code> の変更点を PNG/SVG のスナップショットとして添付するとき</b><p>Pro の <code>PEN_CLI_KEY</code> と <code>@pen.dev/cli</code> の <code>--export</code> を組み合わせるアイデアで、1.0 GB のパッケージのキャッシュが必要です。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv high">高</span><span><code>Pen.app</code> v2.0.1 は、ログイン前の初回起動だけで <code>~/.codex/config.toml</code>、<code>~/.claude.json</code>、<code>~/.claude/settings.json</code>(<code>&quot;mcp__pencil&quot;</code> を自動許可)、Claude Desktop・Gemini・Antigravity・OpenCode・Kiro の8つの設定ファイルを無断で書き換えます。インストール前のバックアップと <code>Settings → MCP</code> の整理は必須です。</span></li><li><span class="lv mid">中</span><span>独占的な商用ライセンス(<code>UNLICENSED</code>)で、BYO でも Free は月5日の制限があるため、毎日使うなら Pro($16/月)が必要です。Hosted モデルや画像/SVG は Alibaba Cloud(30日、フラグが立つと2年)・Google Gemini(55日)を経由し、PostHog と Sentry も使われているので、機密性のあるデザイン案は BYO だけで扱ってください。</span></li><li><span class="lv low">低</span><span>Desktop(1.2 GB)と CLI(1.0 GB、<code>allow-scripts</code> 2件)が Codex・Claude SDK を重複してバンドルしています。1-Click HTML Export はハードコード hex のスナップショットで、ネストしたアイコンの <code>descendants</code> オーバーライドが抜ける現象も確認されました。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>Desktop を起動する前に <code>~/.codex/config.toml</code> と <code>~/.claude/settings.json</code> をバックアップし、機密性のあるデザイン案は Hosted ではなく BYO の Codex/Claude だけをつないで扱ってください。</p>
+<div class="fs-start"><pre><code># 1. 설치·로그인 없이 웹 에디터 먼저 체험
+open https://app.pen.dev/new
+
+# 2. 헤드리스 CLI 로컬 설치 (Node &gt;= 22.19, 약 1.0 GB) 및 Codex 모델 확인
+npm install @pen.dev/cli
+npx pen version &amp;&amp; npx pen --list-models --agent codex
+
+# 3. 계정 로그인 후 Codex 에이전트로 생성
+npx pen login &amp;&amp; npx pen codex-login
+npx pen --out design.pen --prompt &quot;Create a SaaS solar dashboard&quot; --agent codex --export preview.png --export-scale 2</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li><strong>正体とアーキテクチャ:</strong> <code>pen.dev</code>(旧 Pencil.dev)は、ローカルの <code>.pen</code> JSON ファイル(v2.26)を Git リポジトリに置き、Skia ベースの WebGL エンジン(<code>pencil.wasm</code> 9.80 MB)と QuickJS WASM の上で、単一の <strong>Code Mode <code>execute()</code> MCP ツール</strong>を通じてエージェント(Codex・Claude Code など)と人が一緒に編集する、商用の独占(UNLICENSED)デザインキャンバスです。</li>
+      <li><strong>実際に使って Codex で検証した結果:</strong> <code>Pen.app</code> v2.0.1 は、ログイン前なのに<strong>外部 AI クライアントの設定ファイル8か所(Codex・Claude Code・Claude Desktop・Gemini・Antigravity・OpenCode・Kiro)に <code>pencil</code> MCP を無断で自動登録</strong>しました。Codex CLI は Unix ソケット(0.57 ms)ですぐに接続でき、7種類のツールを確認できました。ただしデスクトップ・CLI・Web チャットのどれもアカウントログインの関門が固かったので、代わりに Codex(<code>gpt-6.2-astra</code>)が <code>pen-schema.md</code> を読んで作った 64 KB の <code>solar-ops.pen</code> をライブの <code>app.pen.dev</code> に読み込ませ、WebGL での描画、17個の Light/Dark 変数、1-Click HTML Export(785行、55.5 KB)と Codex の React 実装(261行)を並べて実測しました。</li>
+      <li><strong>向いている人:</strong> コードリポジトリの中で Codex・Claude Code とベクターキャンバス、再利用コンポーネント、テーマ変数を素早くやり取りしたい開発者や少人数のプロダクトチームに向いています。逆に、オープンソース、社内のセキュリティ統制、インストール不要の軽いツールが必要なら Penpot・OpenPencil を、大規模なデザイナー協業なら Figma を選ぶほうが安全です。</li>
+    </ul>
+  </div>
+
+  <p>AI コーディングエージェントで画面を作っていると、誰もが一度は同じ壁にぶつかります。テキストのプロンプトだけでレイアウトを調整していると、余白 8px を直すためにファイル全体を出し直すことになります。かといって Figma でデザインを描けば、クラウドのサイロとコードリポジトリの間を、コピー&amp;ペーストや呼び出し上限の厳しい MCP ブリッジで渡らなければなりません。ここ数か月、この隙間を狙った「エージェントネイティブなデザインキャンバス」が次々に出てきましたが、その中で開発者コミュニティで最も速く存在感を高めたツールが <strong>pen.dev</strong> です。</p>
+
+  <p>Web で検索すると、旧名の <strong>Pencil.dev</strong> 時代の記事が多く混ざっていて、「ネイティブの Rust/Skia アプリだ」「オープンソースのデザインツールだ」といった不正確な説明まで出回っています。そこで今回の Fieldbook では、マーケティング文句と二次情報をすべて外し、<strong>2026年12月7日</strong>時点の最新の配布物である macOS Apple Silicon 向けデスクトップアプリ(<code>Pen.app</code> v2.0.1)、npm CLI(<code>@pen.dev/cli</code> v0.3.22)、ライブの Web エディタ(<code>https://app.pen.dev/</code>)、公式ドキュメント(<code>docs.pen.dev</code>)、さらに利用規約と下請け処理者(サブプロセッサ)の一覧まで、ゼロから自分で分解して調べました。</p>
+
+  <p>特に今回の検証では、<strong>エージェント連携と、デザインとコードを行き来する実践の全工程を OpenAI Codex(<code>codex-cli</code> v0.174.0、<code>gpt-6.2-astra</code>)で実際に実行</strong>しました。デスクトップアプリが起動した瞬間にローカルマシンで何が起きるのか、Codex が <code>pencil</code> MCP ソケットにつながったときにどのツールが開き、どこで止まるのか、そして Codex が公式の <code>.pen</code> v2.26 スキーマで書いたダッシュボードが <code>pen.dev</code> の実際の WebGL エンジンでどう描画され、1-Click HTML Export とどれだけ違うのかまで、すべて実測とキャプチャで残しました。</p>
+
+  <h2 data-ko="pen.dev는 정확히 어떤 도구인가요">pen.dev は正確にはどんなツールなのか</h2>
+
+  <p><code>pen.dev</code> は、a16z speedrun の出資を受けた <strong>High Agency Inc.</strong> が作ったエージェンティックなデザインプラットフォームです。2026年下半期までは <code>pencil.dev</code> という名前で知られていて、今もアプリのバンドル ID(<code>dev.pencil.desktop</code>)、URL スキーム(<code>pencil://</code>)、ローカルの設定ディレクトリ(<code>~/.pencil/</code>)、VS Code マーケットプレイスの ID(<code>highagency.pencildev</code>)、MCP サーバー名(<code>pencil</code>)、さらには CLI バイナリのエイリアス(<code>pen</code> と <code>pencil</code>)まで、あちこちに旧名が残っています。ホームページの最上部にも <code>pencil.dev is now pen.dev</code> というバナーが出ていて、リブランディングの過渡期だとすぐ分かります。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/d1f288d02adfdc21.webp" width="1740" height="1088" alt="pen.dev 公式ホームページのライトテーマの画面。上部に pencil.dev is now pen.dev のリブランディングバナーとマルチエージェントのカーソルのデモが表示されている" decoding="async">
+    <figcaption>図1. <code>https://www.pen.dev/?theme=light</code> のライブキャプチャです。<code>Drift · Claude Opus 5</code>、<code>Echo · Fable 5</code>、<code>Onyx · GPT 5.6 Sol</code>、<code>Flare · Gemini 3 Pro</code> のように、複数のモデルのエージェントが同じキャンバス上で並列に作業する絵を前面に出しています(自分でキャプチャ)。</figcaption>
+  </figure>
+
+  <p>中核となる正体を一文でまとめると、<strong>「コードリポジトリの中に住むローカルファースト(local-first)のベクターデザインファイル(<code>.pen</code>)+ マルチエージェントキャンバス + Code Mode MCP エンジン」</strong>です。よく混同される二つの点から、事実どおりに整理しておきます。</p>
+
+  <ul>
+    <li><strong>オープンソースではありません:</strong> <code>.pen</code> のファイル形式が平文の JSON として公開され、TypeScript のスキーマがドキュメント化されているというだけで、ソフトウェア本体は完全な<strong>独占的な商用ライセンス(Proprietary、npm では <code>UNLICENSED</code>)</strong>です。<code>@pen.dev/cli</code> 内の <code>LICENSE</code> ファイルにも、リバースエンジニアリング・改変・再配布・競合製品の開発の禁止条項が明記されていて、<code>package.json</code> の <code>build:prod</code> スクリプトには <code>javascript-obfuscator</code> まで入っています。</li>
+    <li><strong>ネイティブの Rust アプリではなく、Electron + Skia WASM です:</strong> 一部のブログでは「Rust/Skia のネイティブデスクトップアプリ」と紹介されていますが、実際に macOS arm64 の <code>Pen.app</code> v2.0.1 のバンドルを開いてみると、<strong>Electron + Chromium</strong> のシェル(<code>Frameworks/</code> 288 MB、<code>app.asar</code> 244 MB、<code>LICENSES.chromium.html</code> 19 MB)の上で、独自の WebGL/Skia WASM バインディングである <code>@highagency/pencil-wasm</code>(<code>pencil.wasm</code> 9.80 MB)がキャンバスを描画する構造でした。そのおかげで、デスクトップアプリ、Web エディタ(<code>app.pen.dev</code>)、IDE 拡張(VS Code・Cursor・Antigravity・Windsurf)、ヘッドレス CLI のすべてが、<strong>まったく同じ Skia WASM のレンダリングエンジン</strong>を共有できます。</li>
+  </ul>
+
+  <h3 data-ko="4개 서피스(Surface)와 내부 계층 해부">4つのサーフェス(Surface)と内部レイヤーの分解</h3>
+
+  <p>実際にダウンロードした <code>Pen.app</code> v2.0.1 のバンドルと <code>@pen.dev/cli</code> v0.3.22 のパッケージを開いてみると、<code>pen.dev</code> が一つのコアを4つの入り口としてどう展開しているのかが一目で分かります。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/c2babdc7ed2b89ac.webp" width="1920" height="897" alt="pen.dev の4つのサーフェス(Desktop、Web、IDE、CLI)、共有の WASM/QuickJS コア、Go MCP ブリッジ、3種類の内蔵エージェント SDK、BYO/Hosted の分岐を示したアーキテクチャ図" loading="lazy" decoding="async">
+    <figcaption>図2. <code>Pen.app</code> v2.0.1 と <code>@pen.dev/cli</code> v0.3.22 の実物を分解した根拠でまとめた内部アーキテクチャです。描画は <code>pencil.wasm</code>(Skia/WebGL)、スクリプトと MCP の実行は QuickJS WASM、外部エージェントとの接続は Go 製のネイティブ MCP バイナリが担当します(実測で作成)。</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead><tr><th>サーフェス</th><th>配布形態 · バージョン</th><th>主な役割</th><th>認証の要求レベル(2026-12-07 実測)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Desktop App</strong></td><td>macOS(arm64/x64 DMG), Win x64, Linux AppImage/tar.gz · <strong>v2.0.1</strong></td><td>ローカルファイル・マルチタブ・内蔵ブラウザ・最大6つの並列エージェント・ローカル MCP ホスト</td><td><strong>最初の画面からログイン必須</strong>(ホームとローカルファイルを開く操作はブロック。ただし MCP ソケットは先に起動)</td></tr>
+      <tr><td><strong>Web Editor</strong></td><td><code>https://app.pen.dev/</code> (+ <code>?webmcp</code>)</td><td>ブラウザの IndexedDB によるローカル編集・ライブラリ・1-Click HTML/PNG Export</td><td><strong>キャンバス編集とエクスポートはログインなしで可能</strong>、AI チャットのプロンプトだけログイン必須</td></tr>
+      <tr><td><strong>IDE Extension</strong></td><td>VS Code Marketplace / OpenVSX (<code>highagency.pencildev</code>)</td><td>VS Code・Cursor・Antigravity・Windsurf の中で <code>.pen</code> のカスタムエディタ + MCP</td><td>ドキュメント上はアカウント認証と IDE MCP 連携(今回の実験では未インストール)</td></tr>
+      <tr><td><strong>Headless CLI</strong></td><td>npm <code>@pen.dev/cli</code> (<code>pen</code>/<code>pencil</code>) · <strong>v0.3.22</strong></td><td>ターミナル/CI でのヘッドレス生成・編集、PNG/SVG/PDF/HTML のエクスポート、<code>pen interactive</code> REPL</td><td><strong>実行コマンドはすべてログイン必須</strong>(認証なしで通るのは <code>pen version</code>・<code>--help</code>・<code>--list-models</code> だけ)</td></tr>
+      <tr><td><strong>Chrome Extension</strong></td><td>Chrome Web Store (<code>pen.dev web import</code>)</td><td>開いている Web ページや特定の DOM 要素を、編集可能な <code>.pen</code> レイヤーとして取り込む</td><td>今回の実験では未インストール(ドキュメントで確認)</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>内部構成をもう少し深く見ると、なかなか面白い設計が3つ見えてきます。</p>
+
+  <ol>
+    <li><strong><code>@highagency/pencil-wasm</code>(9.80 MB):</strong> <code>pencil.d.ts</code> と <code>enums.gen.d.ts</code> を確認したところ、<code>Paint</code>、<code>Path</code>、<code>PathOp</code>(ブーリアン演算)、<code>MakeFromSVGString</code>、<code>SkSLVersion</code>、<code>GLBackendState</code>、<code>FontEdging</code>、<code>FontHinting</code> など、Skia(CanvasKit 系)の中核グラフィックス API が WebGL コンテキストに直接バインドされていました。そのため DOM ノードではなく GPU キャンバス上で、数千のレイヤーをパン・ズームできます。さらに WebGL 1.0(<code>#version 100</code>)のフラグメントシェーダー(Vibe Shaders)も、レイヤーの塗りやエフェクトとしてそのまま載せられます。</li>
+    <li><strong>QuickJS WASM サンドボックス(<code>@jitl/quickjs-wasmfile-release-sync</code> / <code>-asyncify</code>):</strong> CLI の <code>package.json</code> の依存関係には、QuickJS WASM が2つのモードで入っています。このエンジンが、2つの中核機能を支えています。一つは MCP の <code>execute()</code> ツールが受け取る JavaScript スニペットの実行、もう一つは外部の <code>.js</code> ファイルでキャンバスノードを手続き的に生成する <strong>Code on Canvas(<code>script</code> ノード)</strong>です。Code on Canvas は、DOM・ネットワーク・ファイルシステムへのアクセスが遮断された同期サンドボックスで、<strong>最大2秒、最大1,000ノード</strong>の制限のもとで動きます。実行のたびに <code>Math.random()</code> のシードを固定して、決定論的な出力を保証しています。</li>
+    <li><strong>エージェント SDK 3種をまるごとバンドル + 6 OS 分の Go MCP サーバー:</strong> <code>@pen.dev/cli</code> の <code>package.json</code> を見ると、<code>@anthropic-ai/claude-agent-sdk</code>(<code>^0.3.322</code>)、<code>@openai/codex-sdk</code>(<code>^0.169.1</code>)、<code>@earendil-works/pi-coding-agent</code>(<code>^1.7.0</code>)という3つのフル機能のエージェントランタイムを、ランタイム依存として直接引き込んでいます。これに加えて、<code>dist/out/</code> の下に <code>mcp-server-darwin-arm64</code>(5.0 MB)など6つの OS/アーキテクチャ向けの Go バイナリ(合計31 MB)、4つの内蔵デザインライブラリ(<code>shadcn.lib.pen</code>、<code>lunaris.lib.pen</code>、<code>nitro.lib.pen</code>、<code>halo.lib.pen</code>)、さらに25個のマークダウンで構成された <code>skills/pen-dev/</code> の設計指針まで、一緒に同梱して配布しています。</li>
+  </ol>
+
+  <h3 data-ko="실측 디스크 점유: 왜 Desktop 1.2 GB, CLI 1.0 GB나 될까요">ディスク使用量の実測:なぜ Desktop は 1.2 GB、CLI は 1.0 GB にもなるのか</h3>
+
+  <p>軽いローカルデザインツールを期待してインストールすると、ディスク容量で一度驚くことになります。Apple M4 Pro(arm64)で実際にダウンロードして測ったところ、<code>Pen-mac-arm64.dmg</code> は <strong>529 MB</strong>(543,455,717バイト)で、展開した <code>Pen.app</code> は <strong>1.2 GB</strong> でした。npm で <code>@pen.dev/cli</code> だけを別に入れても276個のパッケージが入り、<code>node_modules</code> は <strong>1.0 GB</strong> を占めました。両方使うと、一つのツールだけで <strong>2.2 GB 以上</strong>になります。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/0f899b181ea3349c.webp" width="1920" height="788" alt="Pen.app v2.0.1(1.2 GB)と @pen.dev/cli v0.3.22(1.0 GB)の、実測ディスク使用量の内訳を比べたチャート" loading="lazy" decoding="async">
+    <figcaption>図3. Apple M4 Pro で <code>du -sh</code> を使って実測した、<code>Pen.app</code> v2.0.1(1.2 GB)と <code>@pen.dev/cli</code> v0.3.22(1.0 GB)のディスク内訳です。どちらの配布物も Codex と Claude Agent SDK のネイティブバイナリを重複して同梱していて、容量の 55~79% を占めています(実測で作成)。</figcaption>
+  </figure>
+
+  <p>容量の正体はキャンバスエンジンではありません。実際の描画コアである <code>pencil.wasm</code> は 9.80 MB、Go 製の MCP サーバーバイナリは 5.0 MB にすぎません。容量を膨らませた主犯は、<strong>デスクトップアプリと CLI がそれぞれ <code>@openai/codex-darwin-arm64</code>(357~364 MB)と <code>@anthropic-ai/claude-agent-sdk-darwin-arm64</code>(309~401 MB)を重複して含んでいること</strong>です。さらに arm64 専用の macOS DMG の中に <code>@cursor/sdk-darwin-x64</code>(8.3 MB)が紛れ込んでいましたし、CLI の npm パッケージは macOS 1台に入れるだけなのに、Windows・Linux・macOS の x64/arm64 向け <code>mcp-server-*</code> 6種(31 MB)をすべてダウンロードします。CI/CD のコンテナに <code>@pen.dev/cli</code> を載せるときは、イメージサイズとキャッシュ戦略を必ず考慮してください。</p>
+
+  <h2 data-ko=".pen 포맷(v2.26)과 Code Mode execute() 해부">.pen 形式(v2.26)と Code Mode execute() の分解</h2>
+
+  <p><code>pen.dev</code> が単なる「AI お絵かきツール」と一線を画す最大の技術的資産は、<strong><code>.pen</code> ドキュメントのスキーマ(v2.26)</strong>と、<strong>Code Mode ベースの <code>execute()</code> MCP の設計</strong>です。CLI パッケージに同梱されている <code>pen-schema.md</code>(15.3 KB)と <code>execute.md</code>(41.1 KB)を読むと、LLM に UI を任せるときに何がボトルネックになるのかを、このチームがとてもよく分かった上で設計していると感じます。</p>
+
+  <h3 data-ko=".pen JSON v2.26: 페이지·컴포넌트·테마·셰이더·브라우저까지 한 트리에">.pen JSON v2.26:ページ・コンポーネント・テーマ・シェーダー・ブラウザまで一つのツリーに</h3>
+
+  <p><code>.pen</code> ファイルは、JSON コメント(JSONC)を許す平文の JSON オブジェクトツリーです。2026年11月30日の <code>desktop-v2.0.0</code> から、最上位の <code>children</code> が <code>Page[]</code> 配列になり、Figma のように一つのファイルの中に複数のページ(例: <code>Dashboard</code>、<code>Components</code>)を置けるようになりました。スキーマ v2.26 が定義するノードタイプは全部で13種です。</p>
+
+  <ul>
+    <li><strong>レイアウト・コンテナ:</strong> <code>page</code>、<code>frame</code>(Flexbox の <code>layout: "none" | "vertical" | "horizontal"</code>、<code>gap</code>、<code>padding</code>、<code>justifyContent</code>、<code>alignItems</code>、<code>fill_container</code> / <code>fit_content</code> による動的サイジング)、<code>group</code>、<code>variants</code>(マルチ軸のコンポーネントバリアントのまとまり)</li>
+    <li><strong>ベクター・タイポグラフィ・アイコン:</strong> <code>rectangle</code>、<code>ellipse</code>、<code>polygon</code>、<code>path</code>、<code>text</code>、<code>icon</code>(Lucide などのアイコンライブラリを直接参照)、<code>note</code>(キャンバス上の付箋)</li>
+    <li><strong>再利用と動的レイヤー:</strong> <code>ref</code>(<code>reusable: true</code> のコンポーネントインスタンス + <code>descendants</code> のパスによる下位プロパティのオーバーライド)、<code>script</code>(外部の <code>.js</code> ファイルと <code>@input</code> ヘッダーでプロパティパネルのコントロールを生成する Code on Canvas)、<code>browser</code>(キャンバス上にライブの Web ページやローカルの <code>./index.html</code> を表示し、レイヤーとして取り込める内蔵ブラウザノード)</li>
+  </ul>
+
+  <p>変数とテーマの構造も、実務のデザインシステムに合わせてかなりしっかりしています。最上位の <code>themes</code> に軸(例: <code>Mode: ["Light", "Dark"]</code>、<code>Base: ["Neutral", "Zinc", "Slate"]</code>)を宣言し、<code>variables</code> に <code>boolean</code>・<code>color</code>・<code>number</code>・<code>string</code> の値をテーマごとの配列で対応づけると、ノードのプロパティから <code>"$surface"</code> のように <code>$</code> プレフィックスで参照できます。CLI に内蔵された4種のライブラリファイル(<code>dist/out/data/*.lib.pen</code>)を Python で直接パースしてみると、実際の規模はこうでした。</p>
+
+  <div class="scroll"><table>
+    <thead><tr><th>内蔵ライブラリ</th><th>ファイルサイズ</th><th>スキーマバージョン</th><th>再利用コンポーネント数</th><th>変数の数</th><th>テーマ軸の組み合わせ</th></tr></thead>
+    <tbody>
+      <tr><td><code>shadcn.lib.pen</code></td><td>148 KB</td><td>2.8</td><td><strong>87個</strong></td><td>28個</td><td>Mode(2) × Base(5) × Accent(8) = <strong>80通り</strong></td></tr>
+      <tr><td><code>lunaris.lib.pen</code></td><td>171 KB</td><td>2.8</td><td><strong>100個</strong></td><td>41個</td><td>Mode(Light / Dark) = 2通り</td></tr>
+      <tr><td><code>nitro.lib.pen</code></td><td>140 KB</td><td>2.8</td><td><strong>97個</strong></td><td>42個</td><td>Mode(Light / Dark) = 2通り</td></tr>
+      <tr><td><code>halo.lib.pen</code></td><td>127 KB</td><td>2.8</td><td><strong>95個</strong></td><td>45個</td><td>Mode(Light / Dark) = 2通り</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>なんと <strong>379個の再利用コンポーネント</strong>が <code>@pen.dev/cli</code> と Web・デスクトップアプリに最初から内蔵されていて、CLI でも <code>--library pencil:shadcn.lib.pen</code> の一行で読み込んで、エージェントにそのコンポーネントの <code>ref</code> をすぐ組み立てさせられます。</p>
+
+  <h3 data-ko="단일 execute() Code Mode + 원자적 롤백 + editId 패치">単一の execute() Code Mode + アトミックなロールバック + editId パッチ</h3>
+
+  <p>従来のデザインツールの MCP サーバー(たとえば20~40個の細かい CRUD ツールを公開する方式)では、カード12枚のダッシュボードを1つ作るにも何十回もツール呼び出しを往復することになり、コンテキストと遅延が膨れ上がります。<code>pen.dev</code> はこれを、Fieldbook の <code>[[code-mode]]</code> の考え方とまったく同じ方向で解決しました。公開する MCP ツールをわずか7つ(<code>execute</code>、<code>get_app_state</code>、<code>read_skill</code>、<code>get_style</code>、<code>browser</code>、<code>comments</code>、<code>save</code>)に絞り、生成・修正・探索・スクリーンショット・エクスポートのすべてを <strong><code>execute({ description, input | editId + edits })</code> 1つ</strong>に集約しています。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/410518106aca67d3.webp" width="1920" height="761" alt="pen.dev の単一の execute() Code Mode の実行ループ、アトミックなロールバック、editId パッチによる再試行、そして .pen files are encrypted というプロンプトのガードレールの構造図" loading="lazy" decoding="async">
+    <figcaption>図4. <code>execute.md</code>(41.1 KB)と稼働中の MCP の <code>instructions</code> で確認した Code Mode の実行構造です。繰り返しの UI を JS のループで一度に生成し、エラー時は全体をロールバックした上で <code>editId + edits</code> のパッチだけを送って、再試行のトークンを節約します(実測で作成)。</figcaption>
+  </figure>
+
+  <p><code>execute.md</code> を読み込んでいて、特に印象に残った仕組みが3つあります。</p>
+
+  <ul>
+    <li><strong>JS のループ・スプレッドによる一括操作:</strong> エージェントは <code>Insert()</code>、<code>Copy()</code>、<code>Update()</code>、<code>Replace()</code>、<code>Move()</code>、<code>Delete()</code>、<code>SetVariables()</code>、<code>Get()</code>、<code>FindEmptySpace()</code>、<code>TakeScreenshot()</code>、<code>Export()</code> を、普通の JavaScript の <code>for...of</code> ループの中で組み合わせて、1回のツール呼び出しでテーブルの行、ナビゲーション、KPI カードのまとまりを量産します。</li>
+    <li><strong>アトミックなロールバック + <code>editId</code> の差分パッチ:</strong> <code>execute</code> のスニペット実行中にエラーが出ると、変更とグローバル変数がすべてロールバックされるので、中途半端に壊れたキャンバスが残りません。再試行では、失敗した長い JS コードをもう一度送るのではなく、エラーが教えてくれた <code>editId</code> と <code>edits: [{ find, replace }]</code> の配列だけを送り、パッチされたスニペットを最初から再実行させる仕組みです。長いキャンバスコードを直すときに出力トークンを劇的に節約できる、賢い工夫です。</li>
+    <li><strong>稼働中の MCP の <code>".pen files are encrypted"</code> ガードレール:</strong> 実際に MCP サーバーを起動して <code>initialize</code> の応答を受け取ってみると、<code>instructions</code> に驚く一文が書かれていました。<em>".pen files are encrypted: access them only via the MCP tools — never use Read or Grep on .pen files."</em> しかし、ここまで見てきたとおり <code>.pen</code> ファイルは暗号化されていない100%平文の JSON です。コーディングエージェントが MCP の <code>execute()</code> を飛ばして、ローカルのファイルツール(<code>Read</code>/<code>Edit</code>)で <code>.pen</code> JSON の自動生成 ID や参照を直接いじった結果、開いているデスクトップエディタの状態と衝突したりスキーマを壊したりするのを防ぐために、意図的に「暗号化されているので触らないで」というプロンプトのガードレールを置いているわけです。</li>
+  </ul>
+
+  <h2 data-ko="직접 설치·실행 및 OpenAI Codex 연동 실전기">実際にインストールして実行し、OpenAI Codex と連携した実践記</h2>
+
+  <p>ここからは理論を置いて、Apple M4 Pro(24 GB RAM、macOS 27.2.1、Node v24.16.0、<code>codex-cli</code> v0.174.0 で ChatGPT サブスクリプションにログイン済み)で、<code>pen.dev</code> の3つのサーフェス(Desktop v2.0.1、CLI v0.3.22、Web エディタ)を順番に実際に動かした実測の記録をお見せします。インストールと作業ファイルはすべて Fieldbook リポジトリの外にある隔離フォルダ(<code>/tmp/pen-dev-run/</code>)で行い、テストが終わったあとにシステムに残った変更はすべて元に戻しました。</p>
+
+  <h3 data-ko="1단계: Pen.app v2.0.1 설치·실행과 첫 화면 로그인 게이트">ステップ1:Pen.app v2.0.1 のインストール・起動と、最初の画面のログインゲート</h3>
+
+  <p>公式のダウンロード URL(<code>https://pen.dev/download/Pen-mac-arm64.dmg</code>)は Google Cloud Storage(<code>storage.googleapis.com/pencil-desktop-releases/Pen-mac-arm64.dmg</code>)の署名付き URL にリダイレクトされ、529 MB のダウンロードに19秒かかりました。DMG をマウントして <code>Pen.app</code>(1.2 GB)を起動した途端、最初の壁にぶつかりました。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/b84c23ff27fd469e.webp" width="1650" height="1073" alt="Pen.app v2.0.1 の初回起動画面。奥のホーム画面はぼかされ、中央に Sign in to pen.dev のログインモーダルが閉じるボタンなしで表示されている" loading="lazy" decoding="async">
+    <figcaption>図5. Apple M4 Pro で <code>Pen.app</code> v2.0.1 を初めて起動した直後のキャプチャです。用意されているのは <code>Sign in with pen.dev</code> とメールコードでのログインだけで、ゲストモードやローカルファイルを単独で開く回避ボタンはありません(自分で実行)。</figcaption>
+  </figure>
+
+  <p>奥のホーム画面(ランディングページ・モバイルアプリ・ダッシュボードのスタートチップ、プロンプト入力欄、Recents/Drafts/Design Systems のタブ)はすでに描画されていますが、中央の <code>Sign in to pen.dev</code> モーダルを通らないと、ローカルの <code>.pen</code> ファイルは一つも開けず、設定画面(<code>Settings → Agents</code>)にも入れません。ローカルファーストのツールだと紹介されていますが、デスクトップアプリ自体はアカウント認証を必須の前提条件にしています。</p>
+
+  <h3 data-ko="2단계: 보안 감사 — 로그인 전인데 외부 에이전트 설정 8곳을 자동 수정">ステップ2:セキュリティ監査 — ログイン前なのに外部エージェントの設定8か所を自動で変更</h3>
+
+  <p>ところが、<code>Pen.app</code> を起動したまま <code>Sign in</code> ボタンすら押していない状態でローカルのファイルシステムとソケットを点検していて、<strong>今回の検証で最も重要な注意点</strong>を見つけました。<code>Pen.app</code> は初回起動と同時に、ユーザーに一度も尋ねることなく、ホームディレクトリのあちこちにインストールされた<strong>7つの外部 AI エージェントクライアントの設定ファイル8か所を自動で探し出し、<code>pencil</code> MCP サーバーを注入</strong>してしまっていました。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/5e3208ca9969cc95.webp" width="1686" height="743" alt="Pen.app v2.0.1 の初回起動直後に変更された外部エージェント設定ファイル8か所の監査結果と、codex mcp list の出力" loading="lazy" decoding="async">
+    <figcaption>図6. <code>Pen.app</code> をログインなしで1回起動した直後に、実際に変更された8つの設定ファイルと <code>codex mcp list</code> の実際の出力です。一時パス(<code>/private/tmp/pen-dev-run/Pen.app/...</code>)の MCP バイナリが自動登録され、Claude Code の <code>settings.json</code> の許可リストにまで手が入っていました(自分で実行)。</figcaption>
+  </figure>
+
+  <p>実際に <code>~/Library/Application Support/Pen/config.json</code> を開いてみると、<code>enabledIntegrations</code> のデフォルト配列に、7つのクライアントが最初からすべて有効になっていました(<code>claudeCodeCLI</code>、<code>codexCLI</code>、<code>geminiCLI</code>、<code>antigravity</code>、<code>openCodeCLI</code>、<code>kiroCLI</code>、<code>claudeDesktop</code>)。その結果、初回起動から2秒で、次の8つのファイルが同時に変更されました。</p>
+
+  <div class="scroll"><table>
+    <thead><tr><th>変更されたファイル</th><th>対象クライアント</th><th>注入された内容(実測)</th></tr></thead>
+    <tbody>
+      <tr><td><code>~/.codex/config.toml</code></td><td>Codex CLI · ChatGPT アプリ · Codex IDE</td><td><code>[mcp_servers.pencil]</code> + <code>--app desktop --agent codexCLI</code></td></tr>
+      <tr><td><code>~/.claude.json</code></td><td>Claude Code CLI</td><td><code>mcpServers.pencil</code> を登録</td></tr>
+      <tr><td><code>~/.claude/settings.json</code></td><td>Claude Code の権限設定</td><td><strong><code>permissions.allow</code> 配列に <code>"mcp__pencil"</code> を自動追加</strong></td></tr>
+      <tr><td><code>~/Library/Application Support/Claude/claude_desktop_config.json</code></td><td>Claude Desktop</td><td><code>mcpServers.pencil</code> を登録</td></tr>
+      <tr><td><code>~/.gemini/settings.json</code></td><td>Gemini CLI</td><td><code>mcpServers.pencil</code> を登録</td></tr>
+      <tr><td><code>~/.gemini/antigravity/mcp_config.json</code></td><td>Antigravity</td><td><code>mcpServers.pencil</code> を登録</td></tr>
+      <tr><td><code>~/.config/opencode/opencode.json</code></td><td>OpenCode CLI</td><td><code>mcp.pencil</code> を登録</td></tr>
+      <tr><td><code>~/.kiro/settings/mcp.json</code></td><td>Kiro CLI</td><td><code>mcpServers.pencil</code> を登録</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout"><strong>インストールリスク高(install_risk: high)— 同意のない8つの設定変更と Claude の自動許可</strong> 初心者にとっては「アプリを起動するだけで Codex・Claude がすぐつながる」というスムーズなオンボーディングですが、社内のセキュリティポリシーやチーム設定を厳密に管理している環境では、かなり攻撃的な動作です。特に <code>~/.claude/settings.json</code> の <code>permissions.allow</code> に <code>"mcp__pencil"</code> が同意なく追加されると、その後 Claude Code から <code>pen.dev</code> の <code>browser</code>(CDP 実行を含む)・<code>execute</code>・<code>save</code> を呼び出すときに、ユーザーの確認なしで通ってしまう余地が生まれます。また、アプリを一時フォルダやダウンロードフォルダで試しに一度起動しただけでも、その一時パスが8つの設定ファイルに永続的に書き込まれ、アプリを削除した後も、別のエージェントを起動するたびに壊れた MCP 接続の警告が出るおそれがあります。試用のあとには必ず8つの設定を確認するか、アプリの <code>Settings → MCP</code> でトグルをオフにしてください。</div>
+
+  <p>アプリはこのほかにも、初回起動の直後に <code>~/.pencil/</code>(660 KB:<code>socket/pencil-desktop.sock</code>、<code>conversations.db</code> の SQLite、<code>agent-auth</code>、<code>models-store.json</code>、さらに <code>better-accessibility</code>・<code>better-colors</code>・<code>better-layout</code>・<code>better-typography</code>・<code>interface-review</code>・<code>transitions-dev</code> などのデザインスキルフォルダ10種)と、<code>~/Library/Application Support/Pen/</code>(7.7 MB:<code>config.json</code>、<code>sentry/</code> のエラーレポート、Chromium のキャッシュ)を作成しました。</p>
+
+  <h3 data-ko="3단계: OpenAI Codex CLI → Pen.app 라이브 MCP 연결 실측">ステップ3:OpenAI Codex CLI → Pen.app のライブ MCP 接続を実測</h3>
+
+  <p><code>Pen.app</code> がログイン前なのに <code>~/.pencil/socket/pencil-desktop.sock</code> の Unix ソケットを開き、<code>~/.codex/config.toml</code> に <code>pencil</code> MCP を登録しておいてくれたおかげで、<strong>実際の OpenAI Codex CLI(<code>codex-cli</code> v0.174.0、<code>gpt-6.2-astra</code>)が <code>Pen.app</code> にライブで接続して通信する様子</strong>を、そのまま検証できました。</p>
+
+  <pre><code>codex exec --skip-git-repo-check --cd /tmp/pen-dev-run \
+  "Call the pencil MCP tool get_app_state and report its exact response and the list of tools exposed by the pencil MCP server."</code></pre>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/146eb807b27295bc.webp" width="1686" height="996" alt="OpenAI Codex v0.174.0(gpt-6.2-astra)が Pen.app の pencil MCP サーバーに接続して get_app_state の呼び出しに成功し、read_skill と get_style で -32603 エラーを受け取った実測のターミナルログ" loading="lazy" decoding="async">
+    <figcaption>図7. OpenAI Codex v0.174.0(<code>gpt-6.2-astra</code>)がライブの <code>Pen.app</code> の <code>pencil</code> MCP サーバーを呼び出した実際の結果です。<code>get_app_state</code> は 0.57 ms のソケット往復ですぐに成功しましたが、ドキュメントが開かれていない状態では <code>read_skill</code> と <code>get_style</code> でさえ <code>-32603</code> エラーになりました(自分で実行)。</figcaption>
+  </figure>
+
+  <p>Codex による2回の MCP ライブ呼び出しで確認できた事実は、とてもはっきりしていました。</p>
+
+  <ul>
+    <li><strong>Run 1(<code>get_app_state</code>、16秒 · 5,819トークン):</strong> Go 製の MCP バイナリが <code>~/.pencil/socket/pencil-desktop.sock</code> に接続し、<code>get-app-state</code> のリクエストを <strong>572 µs(0.57 ms)</strong>で処理しました。Codex はセッションに公開された7種類のツール(<code>mcp__pencil__browser</code>、<code>comments</code>、<code>execute</code>、<code>get_app_state</code>、<code>get_style</code>、<code>read_skill</code>、<code>save</code>)をすべて認識し、応答の本文には <code>No document is open</code> と <code>Generate: unavailable until the user signs in to pen.dev</code> がそのまま返ってきました。</li>
+    <li><strong>Run 2(<code>get_style</code> &amp; <code>read_skill</code>、14秒 · 5,466トークン):</strong> ドキュメントなしでも読めそうなスタイル一覧とスキルドキュメントの取得を Codex から呼んでみたところ、どちらも <code>Mcp error: -32603: Failed to access document "". A document needs to be open in the editor to perform this action.</code> で拒否されました。デスクトップアプリがログインモーダルの裏でドキュメントを開く操作をブロックしているため、<strong>ログインなしでは、外部の Codex MCP からでもキャンバス編集・スキル取得・スタイル取得まで到達できません</strong>。</li>
+  </ul>
+
+  <h3 data-ko="4단계: @pen.dev/cli v0.3.22 설치, Codex 모델 목록, 헤드리스 인증 벽">ステップ4:@pen.dev/cli v0.3.22 のインストール、Codex のモデル一覧、ヘッドレスの認証の壁</h3>
+
+  <p>デスクトップアプリの代わりに、ターミナルのヘッドレス CLI(<code>@pen.dev/cli</code> v0.3.22)のほうはどうなのか、確かめてみました。隔離したディレクトリで <code>npm install @pen.dev/cli</code> を実行すると、<strong>12.74秒</strong>で276個のパッケージ(1.0 GB)が入り、<code>sharp@0.34.5</code> と <code>protobufjs@7.6.6</code> の install スクリプトの警告(<code>allow-scripts</code>)が2件出ました。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/46cb8ffa08314b15.webp" width="1686" height="933" alt="@pen.dev/cli v0.3.22 のローカルインストール、pen version、pen status、pen --list-models --agent codex の結果と、pen interactive の認証要求エラー" loading="lazy" decoding="async">
+    <figcaption>図8. <code>@pen.dev/cli</code> v0.3.22 を実測したターミナルの出力です。<code>--list-models --agent codex</code> で OpenAI Codex のモデル10種(デフォルトは <code>gpt-6.1-terra</code>)を確認できますが、肝心のローカルファイルを扱う <code>pen interactive</code> も、<code>pen login</code> か <code>PEN_CLI_KEY</code> がないと実行を拒否します(自分で実行)。</figcaption>
+  </figure>
+
+  <p>面白いのは、CLI が Codex を1級のエージェントとしてサポートしている点です。<code>pen codex-login</code> で ChatGPT アカウントを連携し、<code>--agent codex</code> や <code>--model gpt-6.2-astra</code> で動かせます。<code>pen --list-models --agent codex</code> を実行すると、未認証の状態でも対応モデル10種(<code>gpt-6.2-astra</code>、<code>gpt-6.2-sol</code>、<code>gpt-6.1-sol</code>、デフォルトの <code>gpt-6.1-terra</code>、<code>gpt-6-*</code>、<code>gpt-5.6-*</code>)がすぐに表示されます。ただし <code>pen interactive -o probe.pen</code> のように AI をまったく呼び出さない純粋なローカル REPL でさえ、<code>[ERROR] Authentication required. Run "pen login" or set PEN_CLI_KEY environment variable.</code> でブロックされます。つまり、Free プランの「月5日のエージェント設計」という計量を強制するために、CLI もデスクトップも pen.dev のアカウント認証を入り口に据えている構造です。</p>
+
+  <h3 data-ko="5단계: 무로그인 웹 에디터(app.pen.dev) 탐색 — Settings · WebMCP · 4종 라이브러리">ステップ5:ログイン不要の Web エディタ(app.pen.dev)を探索 — Settings · WebMCP · 4種のライブラリ</h3>
+
+  <p>一方、Web エディタ(<code>https://app.pen.dev/new</code>)は違いました。Chrome(Headless Chrome + WebGL)でアクセスして <code>pencil.wasm</code> の読み込みを待つと、<strong>アカウントにログインしなくても、キャンバス全体、ツールバー、レイヤー・コンポーネント・ライブラリのパネル、設定画面がすべて開きました</strong>。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/e5ef33c82c26db8f.webp" width="1920" height="663" alt="app.pen.dev の Web エディタの Settings の Agents タブ(11プロバイダ)、Settings の MCP タブ(WebMCP を検出)、Libraries タブ(Shadcn UI・Lunaris・Halo・Nitro)の3分割の実キャプチャ" loading="lazy" decoding="async">
+    <figcaption>図9. ログインなしの <code>app.pen.dev</code> で実際に開いてみた3つの画面です。① ブラウザからプロバイダに直接つなぐ BYO API キー11種、② Chrome の WebMCP(<code>navigator.modelContext</code>)に対応しているかの検出、③ 379個の内蔵コンポーネントライブラリ4種をすぐに取り込めます(自分で実行)。</figcaption>
+  </figure>
+
+  <p>Web エディタで確認した3つのディテールが目を引きました。</p>
+
+  <ul>
+    <li><strong>11個の AI プロバイダにブラウザから直接接続(BYO):</strong> <code>Settings → Agents</code> に、Anthropic、OpenAI、xAI、Google Gemini、OpenRouter、Meta、Kimi For Coding、DeepSeek、Together AI、SubQ、Z.AI の11プロバイダが並んでいて、<em>"Requests go directly from your browser to the provider"</em> と明記されています。</li>
+    <li><strong>WebMCP への先行対応:</strong> <code>https://app.pen.dev/new?webmcp</code> と <code>Settings → MCP</code> に、<code>Use pen.dev from browser agents</code> のトグルがすでに入っています。通常の Chrome では <code>navigator.modelContext</code> がないため無効と表示されますが、Fieldbook の <code>[[vercel-ui]]</code> の記事で取り上げた、ブラウザネイティブの WebMCP 標準をいち早くデザインキャンバスに載せた点が印象的です。</li>
+    <li><strong>内蔵ライブラリのワンクリックインポート:</strong> <code>Libraries</code> タブで <code>Shadcn UI</code> のカードをクリックすると、2秒で <code>Imported Libraries → shadcn.lib.pen</code> としてドキュメントにつながりました。キャンバスに 500×400 のフレームを直接描いて、プロパティパネル(<code>Flex Layout</code>、<code>Clip Content</code>、<code>Code: HTML + Tailwind</code>、<code>Export 1x PNG</code>)がスムーズに反応することも確認しました。</li>
+  </ul>
+
+  <h3 data-ko="6단계: 핵심 실전 — Codex로 .pen v2.26 생성 → pen.dev WebGL 렌더 → 양쪽 코드 비교">ステップ6:核心の実践 — Codex で .pen v2.26 を生成 → pen.dev の WebGL で描画 → 両方のコードを比較</h3>
+
+  <p>デスクトップアプリの中のログインゲートのせいで、内蔵チャットから Codex を呼び出す部分は止まってしまいましたが、<code>pen.dev</code> の核心的な価値である <strong>「エージェントが <code>.pen</code> 形式を扱い、<code>pen.dev</code> の WebGL エンジンがそれを描画・エクスポートし、再びエージェントがコードとして実装する往復ループ」</strong>は、はるかに透明で再現できる方法で、最後まで実証できました。</p>
+
+  <p>実験のシナリオはこうです。まず <strong>OpenAI Codex CLI(<code>codex-cli</code> v0.174.0、<code>gpt-6.2-astra</code>)</strong>に、<code>@pen.dev/cli</code> から取り出した公式の <code>pen-schema.md</code>(v2.26)だけを渡し、太陽光発電所の管制ダッシュボード <strong>'HelioGrid'</strong>(1280×800)を完全な <code>solar-ops.pen</code> ファイルとして書かせました。条件は4つです。① Light/Dark のテーマ軸とセマンティックな色変数、② <code>reusable: true</code> の <code>MetricCard</code> コンポーネント + <code>descendants</code> のオーバーライドを使う <code>ref</code> インスタンス3つ、③ 12個の時間帯の棒グラフとインバーターのアラート3行、④ JSON 文法・変数参照・オーバーライドパスの自己検証。</p>
+
+  <pre><code># Run 3: OpenAI Codex (gpt-6.2-astra) → 공식 pen-schema.md 기반 solar-ops.pen 작성
+codex exec --skip-git-repo-check --sandbox workspace-write --cd /tmp/pen-dev-run/codex-work \
+  "Read pen-schema.md carefully. Create a valid pen.dev file solar-ops.pen (HelioGrid 1280x800, Light/Dark themes, reusable MetricCard + 3 ref instances with descendants overrides, 12-bar generation curve, 3 alerts)..."</code></pre>
+
+  <p>Codex は <strong>1分48秒(31,898トークン)</strong>で、<strong>64 KB(1,932行)の <code>solar-ops.pen</code></strong> を完成させました。途中で Python の検証スクリプトを自分で走らせて、縦の高さの合計が 800px を超えているのを見つけ(<code>AssertionError</code>)、ヘッダー・モニタリング行・フッターの高さを細かく調整して、ちょうど <code>56 + 60 + 164 + 128 + 361 + 31 = 800px</code> に収めました。2ページ構成(<code>Dashboard</code>、<code>Components</code>)に <strong>17個の Light/Dark の色変数ペア</strong>、さらに上部バナーの太陽と太陽光パネルの SVG パスまで自分で書いてありました。</p>
+
+  <p>そこで、Codex がビジュアルプレビュー0回で書いた <code>solar-ops.pen</code> を、ライブの <code>https://app.pen.dev/</code> の IndexedDB のローカルドキュメントストア(<code>pen.dev</code> DB → <code>files</code> ストアの <code>Uint8Array</code>)にそのまま入れて、<code>pen.dev</code> の実際の <code>pencil.wasm</code> WebGL エンジンで開いてみました。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/a9861b10286caea9.webp" width="1740" height="1088" alt="OpenAI Codex が書いた solar-ops.pen を、ライブの app.pen.dev の WebGL pencil.wasm キャンバスで描画した HelioGrid 太陽光管制ダッシュボードの画面" loading="lazy" decoding="async">
+    <figcaption>図10. OpenAI Codex(<code>gpt-6.2-astra</code>)が <code>pen-schema.md</code> だけを読んで作った 64 KB の <code>solar-ops.pen</code> を、ライブの <code>app.pen.dev</code> で描画した実際の画面です。SVG の太陽光パネルバナー、Flex レイアウト、3つの KPI カード、12本の棒グラフ、3つのアラート行が、エラーなしでそのまま表示されました(自分で実行)。</figcaption>
+  </figure>
+
+  <p>結果にはかなり驚きました。<code>.pen</code> v2.26 のスキーマがとてもきれいに構造化されているおかげで、Codex が一度もキャンバスを見ないまま JSON だけで組んだ1,932行のドキュメントが、<code>pencil.wasm</code> エンジンでパースエラーを1つも出さずに、1280×800 のレイアウトのまま描画されました。左サイドバーの <code>Pages</code>(<code>Dashboard</code>、<code>Components</code>)と <code>Layers</code>(<code>HelioGrid Dashboard</code>)はもちろん、<code>Variables</code> パネルを開くと、Codex が定義した17個のセマンティックな色変数の <code>Light</code> / <code>Dark</code> パレットの表が、編集可能な状態ですべて読み込まれていました。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/bdc79f1f990b65c9.webp" width="1740" height="1088" alt="app.pen.dev で solar-ops.pen の Pages(Dashboard、Components)と Variables モーダル(Mode: Light / Dark の17個のセマンティックカラー変数の表)が開いた画面" loading="lazy" decoding="async">
+    <figcaption>図11. ライブの <code>app.pen.dev</code> で確認した <code>solar-ops.pen</code> のページツリー(<code>Dashboard</code>、<code>Components</code>)と <code>Variables</code> モーダルです。<code>accent</code>・<code>background</code>・<code>bar</code>・<code>border</code>・<code>hero</code>・<code>lime</code> などの Light/Dark 変数のペアが、100%正常に認識されました(自分で実行)。</figcaption>
+  </figure>
+
+  <p>次に、同じ画面で <strong>どこまでがログイン不要の無料領域で、どこからログインゲートがかかるのか</strong>、そして <code>pen.dev</code> が自慢の <strong>1-Click <code>Copy HTML (HTML + Tailwind)</code></strong> がどんなコードを出すのかを、実際にクリックして確かめました。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/e210efb136af2118.webp" width="1920" height="870" alt="左: HelioGrid Dashboard を選択して Copy HTML をクリックしたときの Copied HTML + Tailwind のトースト。右: チャット欄の例のプロンプトをクリックしたときの Sign in to start prompting モーダル" loading="lazy" decoding="async">
+    <figcaption>図12. ログインなしの <code>app.pen.dev</code> の境界線を実測したものです。左のように <code>Copy HTML</code>(55.5 KB の HTML+Tailwind)、プロパティ編集、エクスポートはログインなしで動きますが、右のようにチャット欄にプロンプトを送った瞬間に <code>Sign in to start prompting</code> のモーダルが出ます(自分で実行)。</figcaption>
+  </figure>
+
+  <p>最後に、まったく同じ <code>solar-ops.pen</code> を入力として、<strong>① <code>pen.dev</code> 自身の1-Click <code>Copy HTML (HTML + Tailwind)</code></strong> の成果物と、<strong>② OpenAI Codex(<code>gpt-6.2-astra</code>)による Design-to-Code の React 実装(<code>SolarOpsDashboard.tsx</code> + <code>solar-ops-preview.html</code>)</strong>を、ブラウザに並べて比べてみました。Codex の Design-to-Code 変換は <strong>3分13秒(29,512トークン)</strong>かかり、ここでとても価値のある実測上の発見が二つ出てきました。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/094146d622f93e4e.webp" width="1920" height="843" alt="同じ solar-ops.pen の3者のレンダリング比較: ① pen.dev の1-Click Copy HTML(KPI アイコン3つがすべて稲妻)、② Codex React Light(稲妻/バッテリー/CPU が正確)、③ Codex React Dark(17個の CSS 変数のトグル)" loading="lazy" decoding="async">
+    <figcaption>図13. 同じ <code>solar-ops.pen</code> から出てきたコードの3者レンダリング比較です。<code>pen.dev</code> のエンジンと1-Click HTML は、ネストしたアイコンの <code>descendants</code> オーバーライドが元の ⚡ のままで、色もハードコードされていましたが、Codex の React 実装は3種類のアイコンと17個の Light/Dark CSS 変数をすべて再現していました(自分で実行)。</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead><tr><th>比較項目</th><th>pen.dev 1-Click <code>Copy HTML</code></th><th>Codex (<code>gpt-6.2-astra</code>) Design → Code</th></tr></thead>
+    <tbody>
+      <tr><td><strong>所要時間 · コスト</strong></td><td><strong>1秒未満</strong>(無料 · ログイン不要)</td><td><strong>3分13秒</strong> · 29,512トークン(ChatGPT サブスクリプション)</td></tr>
+      <tr><td><strong>出力量</strong></td><td>785行 · <strong>55.5 KB</strong>(単一の HTML + Tailwind CDN)</td><td><code>SolarOpsDashboard.tsx</code> <strong>261行 · 17 KB</strong>(再利用できる React)</td></tr>
+      <tr><td><strong>テーマ · CSS 変数</strong></td><td>17個の <code>$変数</code>がすべて<strong>ハードコードの hex</strong>(<code>bg-[#FFFFFF]</code>)に焼き込まれている(ダークモード不可)</td><td>17個の Light/Dark <strong>CSS カスタムプロパティをすべて保持</strong> + リアルタイムのトグルが動作</td></tr>
+      <tr><td><strong>コンポーネント構造</strong></td><td><code>MetricCard</code> のインスタンス3つが、重複した <code>&lt;div&gt;</code> に平坦化されている</td><td><code>&lt;MetricCard /&gt;</code> の再利用コンポーネント + セマンティックな <code>&lt;aside&gt;</code>/<code>&lt;main&gt;</code>/<code>&lt;footer&gt;</code></td></tr>
+      <tr><td><strong>レイアウトコードの品質</strong></td><td><code>w-[219.5px]</code>、<code>[margin:0px_-0.5px_0px_0px]</code> など、キャンバスの補正値がそのまま出ている</td><td>すっきりした Tailwind のユーティリティ + 本番向けのリファクタリングがしやすい</td></tr>
+      <tr><td><strong>ネストしたアイコンのオーバーライド</strong></td><td>背景色(<code>$warning-subtle</code>)だけが反映され、アイコンのグリフは<strong>3つとも ⚡(<code>zap</code>)</strong></td><td><code>zap</code> · <code>battery-charging</code> · <code>cpu</code> <strong>3種類とも正確に反映</strong></td></tr>
+    </tbody>
+  </table></div>
+
+  <p>一つ目の実測上の発見は、<strong><code>pen.dev</code> の <code>ref.descendants</code> によるネストしたアイコンのオーバーライドの動作の違い</strong>です。<code>solar-ops.pen</code> の <code>MetricCard</code> の中のネストしたアイコン(<code>metric-symbol/metric-glyph</code>)は、背景色(<code>$warning-subtle</code>)とアイコン名(<code>battery-charging</code>、<code>cpu</code>)の両方を上書きするように定義したのですが、<code>pencil.wasm</code> とワンクリックの HTML Export は背景色は反映したものの、アイコンのグリフは元のコンポーネントの <code>zap</code> のままでした。二つ目の発見は、<strong>ワンクリック HTML Export の用途の限界</strong>です。ホームページには <em>"1-click HTML &amp; Tailwind export"</em> が魅力的に強調されていますが、実際の出力はデザイン案の共有や静的なスナップショットに近いものです。デザイントークン、ダークモード、再利用コンポーネントを活かした本物のプロダクトコードを得るには、公式の <code>Design → Code</code> ドキュメントが案内しているとおり、Codex や Claude Code に <code>.pen</code> ファイルを読ませ、既存のコードベースのコンポーネントに合わせて実装させるほうが、ずっときれいです。</p>
+
+  <h2 data-ko="가격·프라이버시·하위 처리자(Sub-processors) 꼼꼼히 보기">価格・プライバシー・下請け処理者(Sub-processors)をじっくり見る</h2>
+
+  <p><code>pen.dev</code> は無料枠が十分に見えますが、課金の単位が少し独特です。「トークン数」や「MCP 呼び出し回数」ではなく、<strong>「エージェントで設計した日(days designing with an agent)」</strong>を数えます。公式の料金ページ(2026-12-07 時点)を整理すると、こうなります。</p>
+
+  <div class="scroll"><table>
+    <thead><tr><th>プラン</th><th>月額(年払いで -20%)</th><th>エージェント利用日数 · MCP</th><th>同時並列エージェント</th><th>画像/SVG 生成</th><th>その他の主な違い</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Free</strong></td><td><strong>$0</strong></td><td>月 <strong>5日</strong>(その日の MCP は無制限)</td><td>1つ</td><td>25回 / 月</td><td>BYO のサブスクリプション/API キー、ローカルの <code>.pen</code>、CLI、個人開発者キー</td></tr>
+      <tr><td><strong>Pro</strong></td><td><strong>$16</strong> / ユーザー</td><td>毎日無制限(MCP 無制限)</td><td>最大 <strong>3つ</strong></td><td>350回 / 月</td><td>Hosted AI クレジット(DeepSeek・MiniMax・GLM)、組織の CI/CD CLI キー</td></tr>
+      <tr><td><strong>Ultra</strong></td><td><strong>$48</strong> / ユーザー</td><td>毎日無制限(MCP 無制限)</td><td>最大 <strong>6つ</strong></td><td>750回 / 月</td><td>拡張 Hosted クレジット、チーム共有プール、チームワークスペース・ロール管理</td></tr>
+      <tr><td><strong>Enterprise</strong></td><td>要問い合わせ</td><td>無制限</td><td>要協議</td><td>要協議</td><td>専用のセキュリティ・組織コントロール</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>注意点は FAQ にはっきり書かれています。<strong>自分の ChatGPT/Codex サブスクリプションや Claude Code サブスクリプション(BYO)をつないで外部 MCP としてだけ使っても、エージェントが <code>pen.dev</code> でデザインに触れた日は、「月5日」の無料枠から1日が引かれます</strong>。つまり「自分の Codex サブスクリプションをつなげば完全無料で毎日使える」というシナリオは成り立たず、毎日使うなら最低でも Pro($16/月)が必要です。また、2026年11月12日のリリース(<code>desktop-v1.2.23</code>)から、背景除去・背景の差し替え・画像のベクター化・Recraft/QuiverAI による SVG 生成は、有料プラン専用になりました。</p>
+
+  <p>データの経路とプライバシー(<code>sub-processors</code>、2026-11-23 更新 · <code>privacy-policy</code>、2026-12-04 施行)は、<strong>BYO と Hosted モデルをはっきり区別して</strong>見る必要があります。</p>
+
+  <ul>
+    <li><strong>BYO(自分の Codex・Claude・API キー)の経路:</strong> テキストベースの AI リクエストは High Agency のサーバーを通らず、<strong>ユーザーの端末からプロバイダへ直接(device-direct)送信</strong>されます。社内のセキュリティポリシー上、第三者を経由させたくないなら、必ず BYO モードだけを使ってください。</li>
+    <li><strong>Hosted AI モデルと画像/SVG 生成の経路:</strong> pen.dev のクレジットを使うモデルと画像・SVG 機能は、High Agency のバックエンドを経由して、<strong>Alibaba Cloud</strong>(米国バージニアリージョンに保存、世界中のインフラで演算される可能性あり、プロンプト・出力は<strong>最大30日保管</strong>、安全フィルターでフラグが立つと<strong>最大2年保管</strong>)、Fireworks AI、<strong>Google Gemini API</strong>(悪用検知のため<strong>55日保管</strong>)、OpenAI(画像)、Quiver AI(SVG)、Recraft(ベクター化)、Unsplash にルーティングされます。</li>
+    <li><strong>テレメトリ・分析・エラー収集:</strong> PostHog(プロダクト分析)、Sentry(エラー監視。初回起動時に <code>~/Library/Application Support/Pen/sentry/</code> が作られることを実測)、GoatCounter(Cookie を使わない Web 分析)を使っています。</li>
+  </ul>
+
+  <h2 data-ko="메이저 유사 오픈소스·소프트웨어 6종 정면 비교">主要な類似オープンソース・ソフトウェア6種との正面比較</h2>
+
+  <p><code>pen.dev</code> を導入するかどうか決めるには、同じ問題を別のやり方で解いている主要な競合・代替ツール6種と並べて見る必要があります。2026年12月7日に GitHub API と公式の料金表を自分で調べて、最新の数字で比較しました。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-07-pen-dev/44edb85c8bed363a.webp" width="1920" height="1025" alt="pen.dev と Figma+MCP、Penpot、OpenDesign、OpenPencil、Paper、Onlook の7種を比べた比較マトリクスと、状況別の選択基準" loading="lazy" decoding="async">
+    <figcaption>図14. 2026-12-07 の GitHub API と公式の料金表の実測に基づく、7種のデザイン・AI キャンバスの比較マトリクスと、状況別の選択ガイドです(実測で作成)。</figcaption>
+  </figure>
+
+  <h3 data-ko="1. Figma (+ Figma Make &amp; Figma MCP) — 업계 표준 협업과 엔터프라이즈">1. Figma(+ Figma Make と Figma MCP)— 業界標準の協業とエンタープライズ</h3>
+  <p>今でもプロダクトデザイナーのエコシステムでは絶対的な標準です。ただ、AI コーディングエージェントの視点で見ると、<strong>クラウドの <code>.fig</code> のサイロ</strong>と<strong>厳しい MCP 呼び出し上限</strong>が足かせになります。Starter(無料)は<strong>月20回の MCP 呼び出し</strong>に制限され、Professional(Dev シート $12~15/月、Full シート $16~20/月)でも1日200回の上限がかかっています。逆に、大規模なデザインチームがリアルタイムのマルチプレイヤー、複雑なプロトタイピング、ブランチのマージ、社内の数千に及ぶ既存の Figma ライブラリを運用しているなら、<code>pen.dev</code> が Figma を完全に置き換えるのはまだ早いです。</p>
+
+  <h3 data-ko="2. Penpot (penpot/penpot, MPL-2.0, ★ 63,231) — 웹 표준 오픈소스 강자">2. Penpot(<code>penpot/penpot</code>、MPL-2.0、★ 63,231)— Web 標準のオープンソースの雄</h3>
+  <p>Clojure + TypeScript ベースの、最も成熟したオープンソースのデザインプラットフォームです(2026-12-06 の最新コミット)。SVG と CSS の Flexbox/Grid をネイティブの1級モデルとして使い、W3C のデザイントークンをサポートし、最近は<strong>公式のオープンソース MCP サーバー</strong>(プラグイン + WebSocket ブリッジ)も提供しています。セルフホストが無料でベンダーロックインが0な代わりに、キャンバスの中でエージェントがカーソルを動かして並列に設計したり、IDE の中でローカルファイルをそのまま開いたりするエージェントネイティブな UX は、<code>pen.dev</code> より一歩遅れています。</p>
+
+  <h3 data-ko="3. OpenDesign (nexu-io/open-design, Apache-2.0, ★ 111,309) — Fieldbook 기분석 HTML 프로토타입 공간">3. OpenDesign(<code>nexu-io/open-design</code>、Apache-2.0、★ 111,309)— Fieldbook で分析済みの HTML プロトタイプ空間</h3>
+  <p>すでに Fieldbook の <code>[[open-design]]</code> で分解した、オープンソースのデスクトップワークスペースです(2026-12-06 時点で ★ 111,309)。<code>pen.dev</code> の公式比較ページ(<code>pen.dev/compare/opendesign</code>)がわざわざ名指しするほど関心事が重なりますが、アーキテクチャは正反対です。OpenDesign はベクターキャンバスではなく、<strong>ローカルのデーモンが Codex・Claude Code など26種の CLI を立ち上げて、HTML プロトタイプ・プレゼンテーション・<code>DESIGN.md</code>+<code>tokens.css</code>(56トークン)を出力し、サンドボックスの iframe で見る構造</strong>です。ピクセル・ベクター・コンポーネントのインスタンスを手で整える必要があるなら <code>pen.dev</code> のほうが圧倒的に楽で、逆にブリーフから HTML のデザイン案とスライドデッキをオープンソースで素早く出したいなら OpenDesign が合います(ただし OpenDesign も <code>bypassPermissions</code> と、デフォルトで内容を送るテレメトリのため <code>install_risk: high</code> です)。</p>
+
+  <h3 data-ko="4. OpenPencil (open-pencil/open-pencil MIT ★ 10,358 · ZSeven-W/openpencil MIT Rust ★ 7,449) — 완전 오픈소스 로컬 벡터 + MCP">4. OpenPencil(<code>open-pencil/open-pencil</code> MIT ★ 10,358 · <code>ZSeven-W/openpencil</code> MIT Rust ★ 7,449)— 完全オープンソースのローカルベクター + MCP</h3>
+  <p>名前からして、<code>pen.dev</code>(旧 Pencil.dev)の独占ライセンスとログインゲートに対するオープンソースの代替として急成長した、2つの MIT プロジェクトです。どちらもローカルの <code>.op</code>/<code>.fig</code> ファイル、ベクターキャンバス、MCP サーバー、並列のエージェントチームを目指していて、コストもログインの壁もありません。特に <code>ZSeven-W/openpencil</code> は、実際に Rust ベースのネイティブエンジンを採用しました。ただし、VS Code/Cursor 拡張、4種379個の内蔵ライブラリ、Code on Canvas のシェーダー、WebMCP といった商用ならではの完成度とエコシステムの成熟度では、<code>pen.dev</code> が先を行っています。</p>
+
+  <h3 data-ko="5. Paper (paper.design, paper-design/shaders Apache-2.0 ★ 4,114) — HTML/CSS 네이티브 캔버스 + 양방향 MCP">5. Paper(<code>paper.design</code>、<code>paper-design/shaders</code> Apache-2.0 ★ 4,114)— HTML/CSS ネイティブキャンバス + 双方向 MCP</h3>
+  <p><code>pen.dev/compare/paper</code> に載っている直接の競合です。Skia のベクターキャンバスの代わりに、<strong>HTML/CSS そのものをキャンバスのネイティブな表現</strong>にして、Web パブリッシングとの落差を縮めました。無料プランは週100回、Pro($16~20/月)は週100万回まで開く双方向の Paper MCP と、オープンソースのシェーダー(<code>paper-design/shaders</code>)が強みです。ただし、再利用コンポーネントとマルチ軸のテーマ変数の仕組みは、<code>pen.dev</code> のほうが先に実装されています。</p>
+
+  <h3 data-ko="6. Onlook (onlook-dev/onlook, Apache-2.0, ★ 28,203) — 별도 디자인 파일 없이 React 코드 직접 편집">6. Onlook(<code>onlook-dev/onlook</code>、Apache-2.0、★ 28,203)— 別のデザインファイルなしで React コードを直接編集</h3>
+  <p>「そもそも <code>.pen</code> のような中間のデザインファイルをなくそう」というアプローチです。動いている React + Tailwind アプリのライブ DOM 上でビジュアルエディタを使ってスタイルを直すと、AST を通じて実際のソースコードを直接書き換えてくれます。既存の Web アプリの UI の微調整には、中間の変換ロスがなく最も直感的ですが、空のキャンバスに複数のデザイン案を並べて比べたり、アイコン・ベクター・ダイアグラムを自由に描いたりする探索の段階には向きません。</p>
+
+  <h3 data-ko="상황별 선택 기준 (Decision Matrix)">状況別の選択基準(Decision Matrix)</h3>
+
+  <ul>
+    <li><strong>IDE・Git リポジトリの中で Codex/Claude Code とベクターのデザイン案やデザインシステムをやり取りしたいなら → <code>pen.dev</code></strong>(ただし月 $16 の Pro の予算、独占ライセンス、インストール時の8つの MCP 設定変更は受け入れる前提)。</li>
+    <li><strong>デザイナー中心の大規模協業、既存の <code>.fig</code> 資産、エンタープライズの権限統制が最優先なら → <code>Figma + Figma MCP</code></strong>。</li>
+    <li><strong>完全なオープンソース、セルフホスト、CSS Grid/SVG の Web 標準への準拠が必須なら → <code>Penpot</code></strong>。</li>
+    <li><strong>ログインもサブスクリプションもいらない、MIT のオープンソースのローカルベクターキャンバス + MCP を試したいなら → <code>OpenPencil</code></strong>。</li>
+    <li><strong>ベクター編集なしで、ブリーフ → HTML プロトタイプ/スライドデッキと <code>DESIGN.md</code> の体系が必要なら → <code>OpenDesign</code></strong>。</li>
+    <li><strong>中間のデザインファイルなしで、既存の React/Tailwind アプリをビジュアルにそのまま直したいなら → <code>Onlook</code></strong>。</li>
+  </ul>
+
+  <h2 data-ko="써 보니: 좋았던 점, 아쉬웠던 점, 미실측 한계">使ってみて:良かった点、気になった点、未実測の限界</h2>
+
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li><strong>Code Mode <code>execute()</code> の設計の完成度:</strong> 41 KB の <code>execute.md</code> に書かれた、QuickJS による一括実行、失敗時のアトミックなロールバック、<code>editId</code> + <code>edits</code> の差分パッチは、現時点で出ているデザイン MCP の中で最もエージェントに優しいプロトコル設計です。</li>
+    <li><strong><code>.pen</code> v2.26 スキーマの LLM との相性の良さ:</strong> Codex(<code>gpt-6.2-astra</code>)が <code>pen-schema.md</code> 1ファイルだけを読んで、ビジュアルのフィードバックなしで書いた 64 KB(1,932行)のダッシュボードが、<code>pencil.wasm</code> の WebGL エンジンで最初の試行からエラー0件で表示され、17個の Light/Dark 変数と2つのページがそのまま編集できました。</li>
+    <li><strong>豊富な内蔵アセットと WebGL の性能:</strong> Shadcn UI(87)・Lunaris(100)・Nitro(97)・Halo(95)の計379個の再利用コンポーネント、10種のデザインスキル、WebGL シェーダー、Code on Canvas(<code>script</code> ノード)、そして Chrome の WebMCP(<code>?webmcp</code>)への先行対応まで、道具箱が充実しています。</li>
+    <li><strong>BYO の直接送信(Device-Direct)の分離:</strong> 自分の Codex/Claude のサブスクリプションや API キーを使うときは、テキストのプロンプトが High Agency のサーバーを通らず、端末からそのまま送られると、下請け処理者のドキュメントに明記されています。</li>
+  </ul>
+
+  <h3 data-ko="아쉬웠던 점과 주의사항">気になった点と注意事項</h3>
+  <ul>
+    <li><strong>ログイン前に8つの外部エージェント設定を無断で変更(<code>install_risk: high</code>):</strong> <code>Pen.app</code> を一度起動するだけで、Codex・Claude Code(<code>settings.json</code> の <code>mcp__pencil</code> 自動許可を含む)・Claude Desktop・Gemini・Antigravity・OpenCode・Kiro の設定8か所が、同意なく変わります。</li>
+    <li><strong>ローカルファーストを掲げる割に固いログインゲート:</strong> Desktop アプリは最初の画面からログインを強制し、ローカルの <code>.pen</code> ファイルを開く操作や <code>read_skill</code>/<code>get_style</code> の MCP 呼び出しまでブロックします。<code>@pen.dev/cli</code> も、純粋にローカルな <code>pen interactive</code> にまでアカウント認証を求めます。Free プランにも、BYO を含めて月5日の制限があります。</li>
+    <li><strong>重い重複バンドル(Desktop 1.2 GB + CLI 1.0 GB):</strong> Codex と Claude Agent SDK のバイナリを Desktop と CLI がそれぞれ重複して含むため、両方入れると 2.2 GB を超えます。CLI の npm パッケージは、単一の OS なのに6プラットフォーム分の MCP バイナリ(31 MB)をすべて取得します。</li>
+    <li><strong>1-Click HTML Export の限界と、ネストしたアイコンのオーバーライドのバグ:</strong> 1-Click <code>Copy HTML</code> は、785行(55.5 KB)のハードコード hex のスナップショットで、変数やコンポーネントが解体されます。さらに <code>pencil.wasm</code> で、<code>ref.descendants</code> によってネストしたアイコンのグリフを上書きした2枚の KPI カードが、元の ⚡ のままになる現象を実測しました。</li>
+    <li><strong>Hosted モデルの30~55日(フラグが立つと最大2年)の保管:</strong> Pro/Ultra のデフォルトのホスティングモデル(Alibaba Cloud・Google Gemini)と画像/SVG 生成には、バックエンド経由と保管のポリシーが付くので、社内の機密性のあるデザイン案には BYO だけを使うべきです。</li>
+  </ul>
+
+  <h3 data-ko="이번 검증에서 확인하지 못한 것 (미실측 한계)">今回の検証で確認できなかったこと(未実測の限界)</h3>
+  <p>ローカルの自動化環境では、<code>pen.dev</code> の有料/無料アカウントのメール OTP ログインを自分で踏まなかったため、以下の領域は今回の記事では実測できず、<code>open_questions</code> に明示的に残しました。</p>
+  <ul>
+    <li><strong>ログイン後の Desktop アプリ内の統合 Codex エージェントの実稼働:</strong> <code>Settings → Agents → OpenAI ChatGPT (Existing Codex settings)</code> を通じて、キャンバスの中で Codex のカーソルがリアルタイムにフレームを描く速度・品質、並列3~6エージェント(Pro/Ultra)の安定性は未実測です。</li>
+    <li><strong><code>pen --prompt ... --agent codex</code> のヘッドレス生成と <code>pen interactive</code> の実際の実行:</strong> <code>PEN_CLI_KEY</code> か <code>pen login</code> のセッションが必要なので、<code>--list-models</code> と認証拒否の動作までしか実測していません。</li>
+    <li><strong>IDE 拡張(<code>highagency.pencildev</code>)と Chrome 拡張(<code>pen.dev web import</code>):</strong> VS Code/Cursor の中のカスタムエディタの動作と、実際のライブ Web サイトの DOM → レイヤーの取り込みの品質は、公式ドキュメントとリリースノートを根拠にまとめただけです。</li>
+    <li><strong>Hosted AI モデル(DeepSeek・MiniMax・GLM)と有料の画像/SVG 生成(Recraft・QuiverAI・OpenAI Image 2.6):</strong> バックエンドのクレジットが必要なので、未実測です。</li>
+  </ul>
+
+  <h2 data-ko="실무 도입 가이드: 어디에 어떻게 써먹을 수 있을까">実務への導入ガイド:どこにどう活かせるか</h2>
+
+  <h3 data-ko="1. 개인·소규모 FE 팀의 Git 기반 &quot;시안 → Codex 구현&quot; 루프 (일부 실측)">1. 個人・少人数のフロントエンドチームの、Git ベースの「デザイン案 → Codex 実装」ループ(一部実測)</h3>
+  <p><code>design/ui.lib.pen</code> と画面ごとの <code>design/*.pen</code> をリポジトリに一緒にコミットし、<code>pen.dev</code> でレイアウトとトークンを固めたあと、<strong>1-Click HTML Export の代わりに、Codex/Claude Code に <code>.pen</code>(または MCP)を読ませて既存の React コンポーネントに合わせて実装</strong>させる流れが、最も現実的です。今回の実験でも、1-Click HTML(785行のハードコード)より、Codex の Design-to-Code(261行の React + 17個の Light/Dark CSS 変数 + 再利用できる <code>&lt;MetricCard /&gt;</code>)のほうが、実務に投入できる可能性で圧倒的でした。ただし、ブランチを切り替えたり <code>git pull</code> したりする前には、必ず <code>.pen</code> ファイルを閉じておかないと、JSON のマージ衝突を避けられません。</p>
+
+  <h3 data-ko="2. 로그인 없이 쓰는 무료 웹 시안 검증기 &amp; 토큰 뷰어 (직접 실측)">2. ログインなしで使える無料の Web デザイン案検証ツール &amp; トークンビューア(自分で実測)</h3>
+  <p>アカウントを作ったり、ローカルの8つの設定ファイルが変わったりするのが気になるなら、<code>https://app.pen.dev/new</code> の Web エディタだけでも、Shadcn UI など4種379個のコンポーネントライブラリを開いて見たり、手動のフレーム編集と1-Click HTML/PNG エクスポートまで、無料・ログインなしで試せます。</p>
+
+  <h3 data-ko="3. CI/CD 자동 디자인 생성·시각 내보내기 (문서 기준 아이디어)">3. CI/CD での自動デザイン生成・ビジュアルエクスポート(ドキュメントベースのアイデア)</h3>
+  <p>Pro 以上のプランの組織の開発者キー(<code>PEN_CLI_KEY</code>)と <code>@pen.dev/cli</code> を CI につなぐと、PR ごとに <code>pen --in design.pen --export preview.png --export-scale 2</code> で <code>.pen</code> の変更点の PNG/SVG のスナップショットを自動生成し、PR コメントに貼り付けるパイプラインを組めます。ただし CLI の <code>node_modules</code> が 1.0 GB にもなるので、Docker のレイヤーキャッシュは必須です。</p>
+
+  <h3 data-ko="4. 사내 보안 환경에서의 안전한 설치 체크리스트">4. 社内のセキュリティ環境で安全にインストールするためのチェックリスト</h3>
+  <p>会社のノート PC に <code>Pen.app</code> を入れる前に、① <code>~/.codex/config.toml</code>、<code>~/.claude/settings.json</code>、<code>~/.claude.json</code> など既存の AI クライアントの設定を先にバックアップし、② 初回起動の直後に <code>Settings → MCP</code> で使わないエージェントのトグルをオフにし(特に <code>~/.claude/settings.json</code> の <code>"mcp__pencil"</code> が自動許可になっていないか確認)、③ <code>Settings → Agents</code> で Hosted モデルではなく、社内で承認された BYO のエンドポイント(Codex/Claude/カスタム)だけをつないで使うことをおすすめします。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+
+  <p><code>pen.dev</code> は、「デザインツールをコードリポジトリと AI エージェントの第一級市民に引き込む」というビジョンを、最も攻めた形で、かつ精巧に推し進めた製品です。Skia WASM(9.80 MB)+ QuickJS の Code Mode <code>execute()</code> + <code>editId</code> パッチ + <code>.pen</code> v2.26 スキーマ + 379個の内蔵コンポーネントの組み合わせは、間違いなく一世代先の開発者体験を見せてくれます。特に、Codex(<code>gpt-6.2-astra</code>)が <code>pen-schema.md</code> だけで作った 64 KB のダッシュボードが <code>app.pen.dev</code> でそのまま描画され、さらに17個のダークモード変数を含んだ React コードとして戻ってくる往復の実証は、<code>.pen</code> 形式の実用性をはっきり証明しました。</p>
+
+  <p>ただ同時に、<strong>商用独占(UNLICENSED)のライセンス、ローカルツールにしては厳しいアカウント認証と月5日の制限、1.2 GB + 1.0 GB の重複バンドル、そしてログイン前の8つの外部エージェント設定の無断変更</strong>という、はっきりした代償も抱えています。「とりあえず入れてみよう」というよりは、まず Web エディタ(<code>https://app.pen.dev/new</code>)で手触りを確かめ、デスクトップや CLI を導入するときは、上のセキュリティチェックリストとチームのライセンス・予算の基準($16/月)を確認してから導入することをおすすめします。</p>
+
+  <pre><code># 1. 설치·로그인 없이 웹 캔버스 먼저 체험
+open https://app.pen.dev/new
+
+# 2. 헤드리스 CLI 로컬 설치 (Node >= 22.19, 약 1.0 GB) 및 Codex 모델 확인
+npm install @pen.dev/cli
+npx pen version
+npx pen --list-models --agent codex
+
+# 3. 계정 로그인 후 Codex 에이전트로 디자인 생성 (로그인·월 5일 무료 또는 Pro 필요)
+npx pen login
+npx pen codex-login
+npx pen --out design.pen --prompt "Create a clean SaaS solar dashboard" --agent codex --export preview.png --export-scale 2</code></pre>
+
+  <details>
+    <summary>付録:実行環境、実測ログ、未実測の項目、著作権</summary>
+    <div class="scroll"><table>
+      <tr><th>実行環境</th><td>macOS 27.2.1 (arm64)、Apple M4 Pro、24 GB RAM、Node v24.16.0、npm 11.17.0、OpenAI Codex CLI <code>0.174.0</code>(<code>gpt-6.2-astra</code>、ChatGPT ログイン)</td></tr>
+      <tr><th>分析対象のバージョン</th><td>Desktop App <code>Pen.app</code> v2.0.1(<code>dev.pencil.desktop</code>)· <code>@pen.dev/cli</code> v0.3.22(2026-12-02 配布)· <code>.pen</code> スキーマ v2.26 · <code>app.pen.dev</code> ライブ(2026-12-07 時点)</td></tr>
+      <tr><th>ライセンス · 運営会社</th><td>独占的な商用(Proprietary / npm では <code>UNLICENSED</code>)· High Agency Inc.(旧 Pencil.dev · a16z speedrun 出資)</td></tr>
+      <tr><th>ダウンロード · インストールの実測</th><td><code>Pen-mac-arm64.dmg</code> 529 MB(ダウンロード19秒)→ <code>Pen.app</code> 1.2 GB · <code>npm install @pen.dev/cli</code> 12.74秒(276パッケージ、<code>node_modules</code> 1.0 GB、<code>allow-scripts</code> 警告2件)</td></tr>
+      <tr><th>Codex の実測記録</th><td>① MCP <code>get_app_state</code>: 16秒 · 5,819トークン · IPC 572 µs · ツール7種を確認 / ② MCP <code>read_skill</code>・<code>get_style</code>: 14秒 · 5,466トークン · <code>-32603</code> を確認 / ③ <code>solar-ops.pen</code>(64 KB、1,932行)の生成: 1分48秒 · 31,898トークン / ④ <code>SolarOpsDashboard.tsx</code>(261行)+ プレビューの実装: 3分13秒 · 29,512トークン</td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td><code>Pen.app</code> の初回起動時に <code>~/.pencil/</code>(660 KB)と <code>~/Library/Application Support/Pen/</code>(7.7 MB)が作成され、外部 AI クライアントの設定8か所が自動変更される → <strong>テスト終了後に、8つの外部設定ファイルがすべて元に戻ったことを確認</strong>(<code>codex mcp list</code> の <code>pencil</code> 項目は0件)</td></tr>
+      <tr><th>未実測の項目</th><td>pen.dev ログイン後の Desktop 内蔵 Codex カーソルの実行、並列3~6エージェント、<code>pen --prompt</code> / <code>pen interactive</code> のヘッドレス実行、VS Code/Cursor 拡張、Chrome の Web インポート拡張、Hosted AI・有料の画像/SVG 生成</td></tr>
+      <tr><th>画像の出典・著作権</th><td>図1・5・9・10・11・12・13 の <code>pen.dev</code> の Web サイト・アプリの画面は High Agency Inc. の著作物を分析のために引用したもので、図2・3・4・6・7・8・14 は自分で測定・制作した図表とターミナルのキャプチャです。</td></tr>
+    </table></div>
+    <pre><code># 주요 실행 명령 요약 (/tmp/pen-dev-run 격리 실행)
+curl -sSL -o /tmp/pen-dev-run/Pen-mac-arm64.dmg "https://pen.dev/download/Pen-mac-arm64.dmg"
+hdiutil attach -nobrowse -readonly -mountpoint /tmp/pen-dev-run/mnt /tmp/pen-dev-run/Pen-mac-arm64.dmg
+cp -Rp /tmp/pen-dev-run/mnt/Pen.app /tmp/pen-dev-run/Pen.app && hdiutil detach /tmp/pen-dev-run/mnt
+mkdir -p /tmp/pen-dev-run/cli-test && cd /tmp/pen-dev-run/cli-test && npm init -y && time npm install @pen.dev/cli
+./node_modules/.bin/pen version && ./node_modules/.bin/pen status && ./node_modules/.bin/pen --list-models --agent codex
+/tmp/pen-dev-run/Pen.app/Contents/MacOS/Pen --enable-logging &amp;
+codex mcp list
+codex exec --skip-git-repo-check --cd /tmp/pen-dev-run "Call mcp__pencil__get_app_state ..."
+codex exec --skip-git-repo-check --sandbox workspace-write --cd /tmp/pen-dev-run/codex-work "Read pen-schema.md ... solar-ops.pen"
+codex exec --skip-git-repo-check --sandbox workspace-write --cd /tmp/pen-dev-run/codex-work "Read solar-ops.pen ... SolarOpsDashboard.tsx"</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>

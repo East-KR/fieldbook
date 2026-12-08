@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-voxl">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-06-voxl">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-voxl">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-voxl">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-voxl">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-voxl">
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>voxl: A Rust Remote Desktop Hitting 60fps with WebSockets and WebCodecs</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-06-voxl.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-06-voxl.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-06-voxl.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-06-voxl.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">Desktop</span><span class="tag">Rust</span><span class="tag">Performance</span><span class="tag">Agents</span><span class="tag">Self-hosting</span></div>
+  <h1>voxl: A Rust Remote Desktop Hitting 60fps with WebSockets and WebCodecs</h1>
+  <p class="sub">A Rust remote desktop server that streams the screen of a remote VM or agent sandbox to the browser over a single WebSocket.</p>
+  <div class="byline">
+    <a href="https://github.com/tembo/voxl">github.com/tembo/voxl</a>
+    <span>24 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-06-voxl"></span>
+    <span>v0.4.1 (commit cafffbd · 2026-12-06)</span>
+    <a class="llm" href="/wiki/sources/2026-12-06-voxl.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/voxl.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>10 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>24 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">voxl encodes the screen as H.264, sends it over a single WebSocket, and the browser decodes it right away with WebCodecs. It only processes regions that changed, and it also has screenshot and recording APIs for agents.</p>
+<div class="fs-verdict v-try"><span class="fs-badge">Worth trying</span><p>If you want to replace <code>noVNC</code> at 60 FPS in a remote VM or agent sandbox behind a proxy or iframe, where TURN and open UDP aren't an option, and get the <code>/screenshot</code>, <code>/wait</code> and <code>/record</code> APIs in the same package, voxl is the first thing I'd try. If you deal with lossy mobile networks, GPU game streaming (<code>Sunshine</code>), remote support for personal PCs (<code>RustDesk</code>), or need binaries redistributable under plain MIT, other tools fit better.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">The four stages where voxl handles both streaming and the agent API from a single damage (changed region) signal</p>
+<ol class="fs-flow stack"><li><b>OS damage (changed region) capture with zero idle work</b><span>X11 (<code>XDamage</code> + <code>MIT-SHM</code>), macOS <code>ScreenCaptureKit</code> (GPU NV12 + DirtyRects) and Windows <code>DXGI</code> hand over only the changed rectangles, so CPU stays at 0.00 cores when the screen is still.</span></li><li><b>Double buffer · MB hints · 3-level backpressure</b><span><code>X264_MBINFO_CONSTANT</code> skipping, the <code>flow_ok</code> capture gate (<code>rtt+120ms</code>), <code>RateCtl</code> 0.85x slowdown and 300 ms regional sharpening of still areas (<code>Refiner</code>) keep bufferbloat out.</span></li><li><b>2-layer security: Axum HTTP + a single WS server</b><span>Behind the pre-login <code>access.rs</code> (403 on Host/Origin) and <code>login.rs</code> (constant-time auth), it bundles the 16B-header H.264, Opus and input stream with <code>/screenshot</code>, <code>/wait</code> and <code>/record</code>.</span></li><li><b>37 KB built-in WebCodecs viewer</b><span>A Web Worker (<code>worker.js</code>, 4.8 KB) decodes instantly with <code>VideoDecoder</code>, and Chrome outputs straight to <code>&lt;video class=&quot;stripe&quot;&gt;</code> via <code>MediaStreamTrackGenerator</code>.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">A single-WebSocket 16B binary protocol and a 37 KB built-in WebCodecs viewer</p>
+<p><code>tembo/voxl</code> (v0.4.1, ★ 2,163) is a Rust + TypeScript (16,750 lines) server that replaces the slow <code>x11vnc + noVNC</code> (6-8 FPS) in agent sandboxes. On a single <code>TCP_NODELAY</code> WebSocket, it multiplexes a 16-byte big-endian video header (<code>0x01</code>), 7 binary opcodes and comma-separated control commands.</p>
+<p>The <code>flow_ok</code> capture gate (<code>rtt+120 ms</code>), <code>RateCtl</code> 0.85x slowdown and <code>age &gt; 4000 ms</code> isolation of stalled tabs shut out bufferbloat at the source. The 37 KB bundled UI also packs in multi-display selection (with <code>input_floor</code> to prevent stray input), two-way audio/mic, a touch trackpad and drag-and-drop upload.</p>
+<div class="fs-shots"><figure data-fb-shot="1" style="--ar:2400/1360"><figcaption>Screenshot of the <code>voxl</code> built-in web client showing the <code>?stats</code> HUD, toolbar and Files panel (only the video payload is swapped for synthetic H.264 to protect my personal screen).</figcaption></figure><figure data-fb-shot="3" style="--ar:2240/1536"><figcaption>The single-WebSocket 16B video header, 7 opcodes, the 3-level backpressure and frame-drop loop, and the <code>--read-only</code> whitelist (made by me).</figcaption></figure><figure data-fb-shot="4" style="--ar:2240/1670"><figcaption>Real-screen captures of the built-in web UI: the desktop Display Picker, Mic and <code>?stats</code> HUD, plus the mobile touch trackpad and file drop (captured by me).</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Apple M4 Pro: 32.8 s build · 22/22 tests · 40.5% CPU saved on stock x264, measured</p>
+<p>On an Apple M4 Pro (macOS 27.2.1, isolated Rust 1.100.1, Homebrew <code>x264 0.165.3222</code> and <code>opus 1.6.1</code>), the web checks (<code>oxfmt</code>, <code>oxlint</code>, <code>tsc</code>) had 0 errors, <code>cargo build --release</code> took 32.82 s (5.8 MB, 4.49 ms startup), and <code>cargo test --release</code> passed 22/22 (1.14 s).</p>
+<p>In the built-in 2560×1600 benchmark (<code>encode_cost</code>, 640×360 changed), the <code>X264_MBINFO_CONSTANT</code> hint alone took stock x264 on 1 thread from 5.41 to 3.82 ms (-29.4%, same 997 B). With 4 threads, wall time went from 2.55 to 1.72 ms (-32.5%) and total CPU from 9.19 to 5.47 ms (-40.5%).</p>
+<div class="fs-shots"><figure data-fb-shot="5" style="--ar:2124/1098"><figcaption>Terminal capture of <code>npm run check</code>, the release build (5.8 MB), 22/22 tests and the <code>encode_cost</code> measurement on the M4 Pro (run by me).</figcaption></figure><figure data-fb-shot="6" style="--ar:2240/1270"><figcaption>Chart of my measured stock-x264 <code>mb_info</code> results on the M4 Pro, and the step-by-step savings from the 6 official <code>patches/x264</code> patches (my measurements + official commits).</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>5.8<em>MB</em></strong><p>A single binary with the web UI (37 KB) built in</p></div><div class="fs-num"><strong>-40.5<em>% CPU</em></strong><p><code>mb_info</code> savings at 2560×1600 with 4 threads</p></div><div class="fs-num"><strong>2.36→0.99<em>ms</em></strong><p>Chrome decode at 2516×1626 (1→4 stripes)</p></div><div class="fs-num"><strong>16.4<em>ms</em></strong><p>Live <code>GET /screenshot</code> at 2516×1626</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">Live <code>--stripes=1/2/4</code> comparison and agent API E2E automation, proven in practice</p>
+<p>I compared 4 setups, <code>--stripes=1/2/4/4+adaptive</code>, under identical conditions on my live Mac screen (2516×1626, 58 fps). With <code>stripes=4</code>, x264 encode went from 3.62 to 1.93 ms (-46.7%), Chrome decode from 2.36 to 0.99 ms (-58.1%), and the H.264 level dropped from L5.1 to L4.2. The catch: bandwidth grows by about 14%, and with <code>stripes ≥ 2</code>, <code>POST /record/start</code> returns <code>409 Conflict</code>.</p>
+<p>In the agent API E2E, I verified the whole flow: <code>POST /record/start</code> (2.4 ms) → <code>GET /screenshot</code> (<code>X-Voxl-Seq: 28</code>) → parsing WS 16B + Annex-B NALs (<code>SPS</code>/<code>PPS</code>/<code>IDR</code>/<code>Non-IDR</code>) and the <code>--read-only</code> block → <code>GET /wait?region=…&amp;since=28</code> (386.8 ms) → <code>POST /record/stop</code> (4.5 ms, <code>ftyp@0→moov@32→mdat@971</code>, 30 frames per <code>ffprobe</code>).</p>
+<div class="fs-shots"><figure data-fb-shot="8" style="--ar:2240/1490"><figcaption>Chart of my measured comparison of <code>--stripes=1</code> vs <code>2</code> vs <code>4</code> on the M4 Pro at 2516×1626: latency, decode, bandwidth and the <code>/record</code> <code>409 Conflict</code> (my measurements).</figcaption></figure><figure data-fb-shot="10" style="--ar:2164/1346"><figcaption>Terminal of the agent E2E run: <code>/record/start</code> → <code>/screenshot</code> → WS 16B+NAL → <code>/wait</code> → <code>/record/stop</code> + <code>ffprobe</code> (run by me).</figcaption></figure></div>
+<p>Because of the <code>WebCodecs</code> secure-context requirement, over <code>127.0.0.1</code> HTTP the page stays stuck on <code>Connecting…</code>. You have to use <code>localhost</code> or HTTPS.</p>
+<p class="fs-h" role="heading" aria-level="2">The official GPU-less VM benchmark · 4 real-world architecture trade-offs &amp; the GPL-2.0 boundary</p>
+<p>In the official 2560×1600 benchmark on a 16 vCPU AMD EPYC (no GPU), which I didn't re-measure myself, scrolling at 5 Mbps / 60 ms RTT gave <code>voxl</code> 60.0 FPS · 98 ms · 0.00 cores of idle CPU, well ahead of <code>selkies</code> (27.9 FPS · 2.7 s) and <code>noVNC</code> (1.6 FPS). Still, WebRTC/UDP wins on lossy networks, <code>Selkies</code>/<code>Sunshine</code> on GPU workloads, and <code>RustDesk</code> on personal PC remote support and Wayland.</p>
+<p>The <code>voxl</code> source is MIT, but it links <code>libx264</code>, which is GPL-2.0. Running it inside your own servers or a SaaS doesn't trigger GPL-2.0 conveying (it's not AGPL). But if you ship the binary or container image to customers, you need to provide GPL-2.0 source and notices, split it into a separate process, or look at alternatives.</p>
+<div class="fs-shots"><figure data-fb-shot="11" style="--ar:2240/1238"><figcaption>Official GPU-less VM comparison of scroll performance and server CPU at 2560×1600, 5 Mbps / 60 ms RTT (source: <code>tembo/voxl</code> README).</figcaption></figure><figure data-fb-shot="13" style="--ar:2240/1476"><figcaption>Trade-offs of 4 architectures (<code>voxl</code>, <code>noVNC</code>, <code>Selkies</code>, <code>RustDesk</code>) by real-world scenario, and a <code>libx264</code> GPL-2.0 distribution checklist (made by me).</figcaption></figure></div>
+<p>I didn't run Linux Xvfb + patched x264, Windows DXGI, a lossy WAN, or the BlackHole virtual mic myself.</p>
+<p class="fs-h" role="heading" aria-level="2">Summary of my own build, live streaming and E2E measurements on Apple M4 Pro</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">What I liked</b><ul><li>I confirmed a 5.8 MB single binary (37 KB web UI built in), a 32.8 s build, 22/22 tests passing and a 4.49 ms startup.</li><li>At 2516×1626 with <code>--stripes=4</code>, I saw 1.93 ms encoding (-46.7%), 0.99 ms Chrome decode (-58.1%) and 0 encodes while idle.</li><li>I verified <code>/screenshot</code> (16.4 ms, <code>X-Voxl-Seq</code>), <code>region</code> <code>/wait</code>, and an E2E run of <code>/record</code> MP4 with no re-encoding and <code>moov</code> first.</li><li>By default you get pre-login DNS Rebinding and Origin 403s, constant-time auth, symlink blocking, a <code>0600</code> <code>--tls</code> file and the <code>--read-only</code> whitelist.</li></ul></div><div class="no"><b class="fs-name">Downsides · limits</b><ul><li>The source is MIT, but because it links <code>libx264</code> (GPL-2.0), GPL-2.0 terms apply when you distribute the binary or container externally.</li><li>With <code>--stripes ≥ 2</code>, <code>POST /record/start</code> returns <code>409 Conflict</code>, so you can't use it together with recording.</li><li>There's no Linux Wayland or GPU encoding support, and on lossy wireless networks it's vulnerable to TCP HOL blocking.</li><li>For remote access beyond <code>localhost</code>, WebCodecs' restrictions mean you need <code>--tls</code> or a TLS proxy in front.</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>When you want to swap <code>noVNC</code> in a computer-use agent sandbox for 60 FPS and add <code>/screenshot</code>, <code>/wait</code> and <code>/record</code></b><p>On a live macOS setup, I verified the <code>X-Voxl-Seq</code>-based flow of snapshot → WS → <code>region</code> <code>/wait</code> → an E2E run of MP4 with no re-encoding and <code>moov</code> first, plus <code>--read-only</code>.</p></li><li><span class="st partly">What I partly tried</span><b>When you embed a remote desktop in an internal reverse proxy or dashboard iframe without TURN/UDP</b><p>I checked the single WebSocket and the 403/200 branching of <code>--allowed-hosts</code> and <code>--allowed-origins</code> myself (an actual proxy/iframe deployment is just an idea).</p></li><li><span class="st tried">What I tried</span><b>When you share a local Mac or Windows screen through an SSH tunnel or Tailscale in a browser, with no extra app</b><p>I checked the 0.99 ms Chrome WebCodecs decode with <code>--stripes=4</code> on the M4 Pro's 2516×1626 Retina screen, and the <code>--tls</code> auto-generated certificate, myself.</p></li><li><span class="st idea">Ideas</span><b>When you need GPU game streaming, an unstable mobile network, Wayland or remote support for a personal PC</b><p><code>voxl</code> centers on CPU x264, TCP WebSocket and X11, so <code>Sunshine + Moonlight</code> or <code>RustDesk</code> is a much better fit.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv mid">Medium</span><span>The source is MIT, but it links <code>libx264</code>, which is GPL-2.0 (confirmed with <code>otool -L</code>). Running it internally or in a SaaS doesn't matter here, but shipping the binary or container externally means complying with GPL-2.0 or considering a separate process or alternatives.</span></li><li><span class="lv mid">Medium</span><span>On Linux the default binding is <code>0.0.0.0</code> and the default is plain HTTP. For remote use, put it behind <code>--tls</code> or a TLS proxy, and for automation use the <code>Authorization: Bearer</code> header instead of <code>?token=</code>.</span></li><li><span class="lv low">Low</span><span>The default for <code>--files-root</code> is your whole <code>$HOME</code>, and with <code>--stripes ≥ 2</code>, <code>/record</code> returns <code>409 Conflict</code>. If you need recording, set <code>--stripes=1</code> together with <code>--files-root=/workfolder</code>.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>You need Rust 1.86+, <code>x264</code>, <code>opus</code>, <code>pkg-config</code> and <code>esbuild</code>. For remote use, put it behind <code>--tls</code> or a TLS proxy and open it via <code>https://</code> or <code>localhost</code>, otherwise WebCodecs won't work.</p>
+<div class="fs-start"><pre><code>brew install x264 opus pkgconf esbuild
+cargo install voxl-server
+voxl --port=6901 --stripes=1 --files-root=/tmp/voxl-share --read-only</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li><strong>What it is</strong>: a single Rust binary (5.8 MB) server that encodes X11/Xvfb, macOS and Windows screens as H.264 with <code>libx264</code>, sends them over one WebSocket (16B binary header + Annex-B NALs), and has the browser decode them straight away with <code>WebCodecs</code>.</li>
+      <li><strong>What I saw when I ran it</strong>: on an Apple M4 Pro it built in 32.8 s and passed 22/22 tests. In live 2516×1626 streaming, switching <code>--stripes=1→4</code> cut x264 encoding from 3.62 to 1.93 ms (-46.7%) and Chrome decode from 2.36 to 0.99 ms (-58.1%). The <code>/screenshot</code> → WS binary ACK → <code>/wait</code> → <code>/record</code> no-re-encode MP4 E2E run and the DNS Rebinding block all worked cleanly.</li>
+      <li><strong>Where it fits</strong>: it's a great match for viewing or automating headless VMs and agent sandboxes behind a proxy or iframe, with no TURN/UDP, from a browser. But check these first: lossy mobile wireless networks, GPU game streaming, Linux Wayland, the <code>/record</code> 409 limit at <code>stripes ≥ 2</code>, and <strong>GPL-2.0 spreading to externally distributed binaries (via the <code>libx264</code> link)</strong>.</li>
+    </ul>
+  </div>
+
+  <p>If you run computer-use agents or remote dev sandboxes, screen streaming turns into a bottleneck faster than you'd expect. The <code>x11vnc + noVNC</code> combo that cloud sandboxes like E2B or Daytona tend to ship out of habit polls the screen, so a single scroll often drops to a choppy 6-8 FPS. And if you reach for WebRTC-based tools (Neko, selkies), you're back to opening a TURN server and UDP ports in environments hidden behind an internal reverse proxy or a sandbox preview URL, which is another operational burden.</p>
+
+  <p><code>tembo/voxl</code> (v0.4.1, ★ 2,163) is a low-latency remote desktop server that Tembo rewrote from scratch in Rust to tackle this problem head-on. The strategy is surprisingly bold. It drops WebRTC entirely and puts H.264 video, Opus audio, the cursor, the clipboard and input all on <strong>a single WebSocket (TCP) that gets through anywhere a web page does</strong>. In exchange, the browser decodes frames the moment they arrive with its built-in <code>WebCodecs</code>, with no jitter buffer, and the server implements latency-based rate control, macroblock change hints and an agent-only HTTP API (<code>/screenshot</code>, <code>/wait</code>, <code>/record</code>) itself.</p>
+
+  <p>Reading the docs, the first question that comes to mind is whether a WebSocket over TCP can really give 60 FPS at low latency. So I went through the 16,750 lines of Rust (including the TypeScript web client) module by module, built the release binary myself on an Apple M4 Pro, and checked everything one by one: the built-in x264 benchmark, live macOS ScreenCaptureKit (2516×1626) <code>--stripes=1/2/4</code> measurements, the web client's UI details (multi-display, mic, touch trackpad, drag-and-drop upload), agent API E2E automation and the security middleware.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/8f60a1aafb2a490b.webp" width="2400" height="1360" alt="The real voxl web client decoding an H.264 stream with Chrome WebCodecs, showing the ?stats overlay and the Files panel" decoding="async">
+    <figcaption>The real <code>voxl</code> built-in web client (<code>index.html</code>, <code>client.js</code>, <code>worker.js</code>) opened in Chrome. To avoid exposing my personal desktop, only the WebSocket video stream is swapped for a synthetic <code>libx264</code> test pattern (1280×720). The <code>?stats</code> HUD at the top left (<code>avc1.42c020</code>, <code>decode 1.9 ms</code>) and the Files panel on the right (a real <code>voxl</code> server's <code>/files/list</code> response) are both live.</figcaption>
+  </figure>
+
+  <h2 data-ko="voxl은 어떻게 WebSocket 하나로 60fps를 뽑아내나">How voxl gets 60 fps out of one WebSocket</h2>
+
+  <p>A remote desktop gets slow or eats CPU for reasons that usually hide in four places. There's <strong>idle waste</strong>, where it keeps capturing and encoding even though the screen is still. There's <strong>redundant work</strong>, where moving one window makes it re-analyze the entire 2560×1600 frame. There's <strong>bufferbloat</strong>, where on slow links frames pile up in TCP/WebRTC buffers and lag by seconds. And there's <strong>copy overhead</strong>, where the browser's main thread redraws a canvas. <code>voxl</code> redesigned all four pipeline stages from scratch around these four bottlenecks.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/547d7edf2539874b.webp" width="2240" height="1540" alt="Diagram of tembo/voxl's 4-stage architecture: Damage-based capture, x264 adaptive encoding, a single Axum server and a 37 KB built-in WebCodecs client" loading="lazy" decoding="async">
+    <figcaption>The end-to-end pipeline of <code>tembo/voxl</code> (v0.4.1). The changed rectangles (Dirty Rects) the OS reports drive three things at once: x264 macroblock skipping, sharpening of still areas (Refiner) and the agent's <code>/wait</code> API (made by me, based on reading the source).</figcaption>
+  </figure>
+
+  <h3 data-ko="1. OS 변경 알림(Damage)으로 유휴 CPU 0.00과 /wait를 동시에 해결해요">1. OS damage notifications solve idle CPU at 0.00 and <code>/wait</code> at the same time</h3>
+
+  <p><code>voxl</code> abstracts all three platforms behind the same module interface (<code>capture</code>, <code>desktop</code>, <code>input</code>, <code>audio</code>, <code>screen</code>): Linux (<code>XDamage</code> + <code>MIT-SHM</code> zero-copy on X11/Xvfb), macOS (<code>SCStreamFrameInfoDirtyRects</code> from <code>ScreenCaptureKit</code> + GPU NV12 conversion) and Windows (<code>DXGI Desktop Duplication</code>). The key point is that <strong>it only wakes up when the OS tells it which rectangles (Dirty Rects) changed</strong>.</p>
+
+  <p>When there are no viewers, it doesn't run the encoder at all (measured <code>captured: 0, encoded: 0, bytes: 0</code>) and just records the changed rectangles in a 16×16-pixel <code>Activity</code> map (<code>src/wait.rs</code>). So on a still screen the server CPU stays at 0.00 cores, and the <code>GET /wait</code> an agent calls wakes up immediately on change events alone, without polling screenshots.</p>
+
+  <h3 data-ko="2. X264_MBINFO_CONSTANT와 6종 x264 패치, 그리고 3중 적응 제어">2. <code>X264_MBINFO_CONSTANT</code>, 6 x264 patches and 3-way adaptive control</h3>
+
+  <p>Open <code>src/encoder.rs</code> and you'll find dense desktop-specific tuning that regular video streaming doesn't have.</p>
+
+  <ul>
+    <li><strong><code>ultrafast</code> + <code>zerolatency</code> + UMH (range 64)</strong>: the default <code>ultrafast</code> diamond search only follows movements of a few pixels, so dragging a window or fast scrolling gets re-encoded wholesale. <code>voxl</code> raises only the motion search to <code>X264_ME_UMH</code> (range 64), which cut the bits for window moves to about 1/3.</li>
+    <li><strong>Macroblock change hints (<code>mb_info</code>) + 6 x264 patches</strong>: it marks 16×16 blocks outside the Dirty Rect with <code>X264_MBINFO_CONSTANT</code> so analysis is skipped. Add the 6 patches in <code>patches/x264/0001~0006</code> from the Nix build (<code>x264.nix</code>), and constant blocks go straight to <code>P_SKIP</code>, cutting small-change frame encoding by another 34-40% while keeping the output bit-exact.</li>
+    <li><strong><code>Refiner</code> + <code>MotionQuality</code> + <code>ThreadGovernor</code></strong>: while things move it sends quickly at CRF 24, and only blocks that have been still for 300 ms get repainted sharply at CRF 16 (a regional paint-over). <code>MotionQuality</code> corrects blockiness while dragging windows, and <code>ThreadGovernor</code> (<code>--adaptive-threads</code>) saves CPU on 1 thread normally and expands to multiple threads only when it goes over 65% of the budget for 20 frames in a row.</li>
+  </ul>
+
+  <h3 data-ko="3. 단일 Axum 서버 + 37 KB 내장 WebCodecs 클라이언트">3. A single Axum server + a 37 KB built-in WebCodecs client</h3>
+
+  <p><code>build.rs</code> bundles the 4 TypeScript web client files (<code>client.js</code> 31 KB, <code>worker.js</code> 4.8 KB, <code>audio.js</code> 889 B, <code>mic.js</code> 358 B, about 37 KB in total) with <code>esbuild</code> at build time and embeds them in the Rust binary with <code>include_bytes!</code>. So the executable is the only file you need to deploy.</p>
+
+  <p>The browser side (<code>web/src/worker.ts</code>, <code>web/src/client/video.ts</code>) is clever too. WebSocket receiving and the <code>VideoDecoder</code>/<code>AudioDecoder</code> run in a dedicated Web Worker, which removes input lag on the main thread. In browsers that support <code>MediaStreamTrackGenerator</code>, like Chrome, it skips 2D canvas rasterization and pushes the decoded <code>VideoFrame</code> straight into a <code>&lt;video class="stripe"&gt;</code> track, so the compositor scans out the YUV directly. Even when <code>--stripes=N</code> splits the screen into several horizontal bands, it aligns them to device pixel boundaries with <code>gcd(height, stripe_y)</code> to avoid hairline seams.</p>
+
+  <h3 data-ko="4. 에이전트를 위한 무재인코딩 /record와 /wait">4. <code>/record</code> without re-encoding, and <code>/wait</code>, for agents</h3>
+
+  <p>Where <code>voxl</code> splits most clearly from an ordinary remote desktop is <code>src/record.rs</code>, <code>src/mp4.rs</code> and <code>src/wait.rs</code>. When you call <code>GET /record?seconds=N</code> or <code>POST /record/start</code>, the recorder joins the server's internal <code>Hub</code> as <strong>a virtual viewer that ACKs instantly</strong>. It just collects the already-encoded H.264 Annex-B NAL units and wraps them in a variable-frame-rate (VFR) MP4 with the <code>moov</code> box at the very front, using its own 260-line MP4 writer (<code>src/mp4.rs</code>), so it costs almost no extra encoding CPU. One caveat: the client draws the cursor locally, so recordings don't include it, and a screen resize mid-recording ends the recording.</p>
+
+  <h2 data-ko="Rust 내부 구조 해부: 캡처 루프·프로토콜·백프레셔·보안 미들웨어">Inside the Rust code: the capture loop, protocol, backpressure and security middleware</h2>
+
+  <p>That <code>voxl</code>'s performance comes from careful concurrency and network design rather than just a mix of libraries becomes clear once you read four core files in the <code>src/</code> directory yourself (<code>video.rs</code>, <code>mac/capture.rs</code>, <code>hub.rs</code>, and <code>server.rs</code>, <code>access.rs</code> and <code>login.rs</code>). I've written up, based on the code, the internals you really need to know when you're tracing an outage or attaching a custom agent client.</p>
+
+  <h3 data-ko="1. 더블 버퍼 캡처·인코딩 루프와 ScreenCaptureKit NV12 제로카피 경로">1. The double-buffered capture/encode loop and the ScreenCaptureKit NV12 zero-copy path</h3>
+
+  <p><code>src/video.rs</code> (1,639 lines) separates the capture thread from the encoder worker thread, and ping-pongs (double buffering) with <strong>an I420 buffer pool of size 2 (<code>pool: [Option&lt;Vec&lt;u8&gt;&gt;; 2]</code>)</strong> and a return channel (<code>ret_rx</code>). The key trick is the <code>pending: [Option&lt;Rect&gt;; 2]</code> array. While the encoder holds frame A, the capture thread overwrites only the changed vertical band in buffer B, and it tracks separately for each of the two buffers the changed region accumulated since its last use. When only part of the screen changes, it converts just the changed band (<code>band</code>) instead of converting and copying the whole buffer, so on macOS the NV12→I420 conversion at 2516×1626 takes just <strong>0.02 ms</strong> on average.</p>
+
+  <p>The macOS capture backend (<code>src/mac/capture.rs</code>) receives from <code>ScreenCaptureKit</code> a <code>CVPixelBuffer</code> that the GPU has already converted to NV12 (<code>420v</code>), plus <code>SCStreamFrameInfoDirtyRects</code> metadata. When a frame arrives, it keeps the reference with <code>CVPixelBufferRetain</code>, takes only a read lock with <code>kCVPixelBufferLock_ReadOnly</code>, does a <code>memcpy</code> for Plane 0 (Y), and splits Plane 1 (interleaved UV) into U/V only for the changed band. It also waits briefly for <code>cfg.coalesce</code> to merge bursts, so it doesn't grab half-drawn frames when a window paints several tiles in a row (<code>src/video.rs:638-645</code>), and when viewers drop to 0 it blocks on <code>wait_any(&amp;[cap.fd(), hub.waker.waitable()], 500)</code> and uses no CPU.</p>
+
+  <h3 data-ko="2. 단일 WebSocket 바이너리 프로토콜과 3단계 백프레셔·스톨 격리">2. The single-WebSocket binary protocol, 3-level backpressure and stall isolation</h3>
+
+  <p>As soon as a connection opens, <code>voxl</code> turns off Nagle's algorithm with <code>tcp.set_nodelay(true)</code> (<code>src/lib.rs:469</code>), so small ACKs (<code>a,15</code>) and delta H.264 packets don't get stuck behind a 40 ms delayed ACK. Then, on a single WebSocket with <code>ws.max_message_size(64 &lt;&lt; 20)</code> (64 MiB), it multiplexes 7 kinds of binary messages told apart by a 1-byte opcode (<code>0x01</code> H.264 video, <code>0x02</code> Opus audio, <code>0x03</code> RGBA cursor, <code>0x04</code> and <code>0x11</code> two-way PNG clipboard, <code>0x12</code> and <code>0x13</code> mic Opus/PCM) together with comma-separated text control commands.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/9516bbf4342a1acd.webp" width="2240" height="1536" alt="Diagram of voxl's single-WebSocket 16-byte big-endian video header, 7 binary opcodes, connection and ACK sequence, 3-level backpressure and frame-drop loop, and the --read-only whitelist" loading="lazy" decoding="async">
+    <figcaption>The 16-byte big-endian video frame header defined at <code>src/video.rs:1295</code> and <code>web/src/protocol.ts:92</code>, and the 3-level backpressure and stall isolation loop. Each time the browser sends back an <code>a,&lt;frame_id&gt;</code> ACK, the server updates RTT and queue delay, which shuts out bufferbloat at the source (made by me, based on reading the source).</figcaption>
+  </figure>
+
+  <p>The key to keeping latency low over TCP is the <strong>3-level backpressure and frame-drop strategy</strong> in <code>src/video.rs</code>. Unlike WebRTC, it can't drop packets mid-flight, so instead it <strong>holds back new frames the network can't absorb before they even enter the encoding stage (drop-at-capture)</strong>.</p>
+
+  <ul>
+    <li><strong>Level 1: the capture gate (<code>flow_ok</code>, <code>src/video.rs:253-284</code>)</strong>: it checks, for each connected client, the number of unACKed frames (<code>n</code>) and the age of the oldest unACKed frame (<code>age</code>). The limits are <code>max_n = ceil((rtt + 40) / interval) + 2</code> (clamped to 3-40) and <code>max_age = rtt + 120 ms</code>. If even one client goes over, it bumps <code>hub.stats.flow_blocked</code> and waits 4 ms. Meanwhile the damage (changed regions) from the OS keeps accumulating and merging, so the moment the link frees up, only <strong>the single latest screen</strong> gets encoded right away instead of a backlog of old frames.</li>
+    <li><strong>Level 2: latency-based bitrate slowdown (<code>RateCtl</code>, <code>src/video.rs:288-370</code>)</strong>: using <code>{"t":"ping"}</code> / <code>po,&lt;s&gt;</code> exchanged every 500 ms, it tracks the minimum of the last 20 samples (<code>min_rtt_ms</code>) and computes queue delay (<code>DelayEst.queue_ms</code>) and actual delivery rate (<code>RateEst</code>) from ACK arrival intervals. When it sees <code>queue_ms &gt; 30 ms</code> or <code>age &gt; rtt + 80 ms</code>, it lowers the target bitrate to <strong>0.85x</strong> on a 300 ms cooldown cycle and ends <code>slow_start</code>.</li>
+    <li><strong>Level 3: isolating and force-closing stalled clients</strong>: if a viewer can't send ACKs for <code>age &gt; 4000 ms</code> because of a closed laptop lid or a background tab, the server clears that client's <code>inflight</code> and resets it to <code>needs_keyframe = true, started = false</code> so it resyncs from a keyframe when it returns, which keeps other healthy viewers from being blocked (<code>src/video.rs:266-277</code>). If the send queue still exceeds <code>inflight.len() &gt; 600</code>, it sends <code>{"t":"close"}</code> to force it closed (<code>src/video.rs:1318-1322</code>).</li>
+  </ul>
+
+  <h3 data-ko="3. 에이전트 API 핸들러의 원자성(X-Voxl-Seq)과 2중 보안 미들웨어">3. Atomicity of the agent API handlers (<code>X-Voxl-Seq</code>) and the 2-layer security middleware</h3>
+
+  <p>Say a computer-use agent sends a click right after <code>GET /screenshot</code> and then waits for a screen change with <code>GET /wait?since=&lt;seq&gt;</code>. If the moment of the screenshot and the moment the sequence number is read drift apart, you get a race condition where it misses events forever. <code>voxl</code> shuts that race down at the source in <code>src/video.rs:577-584</code> by designing it so that <strong>the capture thread itself bundles <code>cap.snapshot()?</code> → <code>note_changes(cap, &amp;hub)</code> → <code>hub.activity.seq()</code> into one step and publishes a <code>Snapshot</code> struct</strong>. The heavy PNG compression is handed off to a separate task in <code>record.rs</code>, so the video capture thread is never blocked.</p>
+
+  <p>The security layer wraps everything in 2 Axum middleware layers at <code>src/lib.rs:387-396</code>. The outermost <code>access::check</code> (<code>src/access.rs</code>) validates, <strong>before the login check</strong>, the <code>Host</code> header (403 for anything other than an IP, <code>localhost</code> or <code>--allowed-hosts</code>) and the browser <code>Origin</code> header (403 for anything other than same-origin or <code>--allowed-origins</code>), blocking DNS Rebinding and cross-site WebSocket hijacking at the door. The inner <code>login::check</code> (<code>src/login.rs</code>) verifies <code>Authorization: Bearer</code>, HTTP Basic and <code>?token=</code> with the constant-time comparison function <code>same()</code> for every path except <code>/healthz</code> and the static UI assets (<code>/client.js</code>, <code>/worker.js</code>, <code>/audio.js</code>, <code>/mic.js</code>, <code>/favicon.ico</code>, <code>/inter.woff2</code>).</p>
+
+  <p>On top of that, turning on <code>--read-only</code> mode lets only the 5 commands in the whitelist <code>READ_ONLY_COMMANDS = &amp;["a", "v", "au", "kf", "po"]</code> at <code>src/server.rs:335</code> through (ACK, subscribe, keyframe request, ping reply). The server drops the mouse (<code>m</code>/<code>b</code>/<code>sp</code>), keyboard (<code>k</code>), clipboard (<code>c</code>), resize (<code>sz</code>), display switch (<code>ds</code>), all binary uploads (<code>0x11</code> to <code>0x13</code>) and <code>PUT /files/upload</code>. File access (<code>src/files.rs</code>) also runs <code>canonicalize()</code> and then <code>starts_with(&amp;self.root)</code> to block parent paths (<code>..</code>) and symlinks pointing outside the root, and uploads require the custom header <code>x-voxl-upload</code>, which a plain browser form request can't forge.</p>
+
+  <h3 data-ko="4. 37 KB 내장 웹 클라이언트 세부 기능 실화면 검증">4. Checking the 37 KB built-in web client's features on a real screen</h3>
+
+  <p>To see how far the 37 KB web client (<code>web/src/client/</code>) embedded in the single binary really goes, I ran <code>target/release/voxl</code> and captured the main interactions myself in Chrome desktop and mobile (<code>pointer: coarse</code>) viewports.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/4bd503e3c3cb9813.webp" width="2240" height="1670" alt="The real voxl built-in web client: the desktop Display Picker open, mic active and ?stats HUD, plus touch-mode trackpad, soft keyboard and file drop overlay" loading="lazy" decoding="async">
+    <figcaption>The built-in web UI served by the real <code>target/release/voxl</code>, captured in Chrome desktop and in <code>pointer: coarse</code> mobile emulation (only the video stream is swapped for a synthetic 1280×720 H.264 to protect my personal screen). Within 37 KB it has a multi-monitor picker, two-way audio/mic, a touch trackpad with pinch zoom, and drag-and-drop upload (captured by me).</figcaption>
+  </figure>
+
+  <ul>
+    <li><strong>Multi-display switching + the <code>input_floor</code> misclick barrier</strong>: when the server's <code>hello</code> JSON carries 2 or more <code>displays</code>, a Display Picker shows up automatically in the top toolbar (<code>web/src/client/toolbar.ts</code>). The moment a <code>ds,&lt;id&gt;</code> command to switch monitors is handled, the server raises <code>hub.input_floor</code> (<code>src/hub.rs:242</code>), which prevents leftover input still aimed at the old monitor's coordinates from misclicking on the new screen.</li>
+    <li><strong>Two-way Opus audio + an AudioWorklet mic</strong>: desktop audio (<code>0x02</code>) plays through the 889 B <code>audio.js</code> worklet, and when you turn on the mic button, the 358 B <code>mic.js</code> sends 48 kHz mono PCM (<code>0x13</code>) or Opus (<code>0x12</code>) to the server's virtual mic. While the mic is on, the toolbar stays pinned at the top so you don't end up broadcasting without noticing.</li>
+    <li><strong>Mobile touch trackpad, pinch zoom and drag-and-drop upload</strong>: when <code>matchMedia('(pointer: coarse)')</code> is true, the toolbar is pinned at the bottom, and in trackpad mode (<code>web/src/client/touch.ts</code>) you get one-finger accelerated cursor movement, a virtual cursor (<code>#pointer</code>) and <code>--zoom</code> inverse correction. Drag a file or folder anywhere on the browser screen and a <code>Drop to upload</code> overlay appears and uploads straight to the configured folder, and text (<code>c,</code>) and PNG image (<code>0x04</code>/<code>0x11</code>) clipboards also sync both ways.</li>
+  </ul>
+
+  <h2 data-ko="Apple M4 Pro에서 직접 빌드하고 검증해 봤어요">I built and verified it myself on an Apple M4 Pro</h2>
+
+  <p>To check the docs' claims against what actually happens, I cloned <code>tembo/voxl</code> v0.4.1 (commit <code>cafffbd</code>) into a temp path (<code>/tmp/voxl-run</code>) on an Apple M4 Pro (24 GB RAM, macOS 27.2.1, 14 cores). To keep my global environment clean, I used an isolated Rust 1.100.1 toolchain, a local <code>esbuild 0.28.2</code>, Homebrew <code>x264 0.165.3222</code> and <code>opus 1.6.1</code>, and went in order from the build to the built-in benchmark, the <code>--stripes=1/2/4</code> live streaming comparison, agent API E2E automation and the security defenses.</p>
+
+  <h3 data-ko="1단계: 웹 클라이언트 정적 검증 · 릴리즈 빌드 · 22/22 단위 테스트">Step 1: static checks on the web client · release build · 22/22 unit tests</h3>
+
+  <p>First I ran the formatter, linter and type check on the web client (<code>web/</code>) and compiled the Rust release binary. On macOS, <code>ScreenCaptureKit</code> hands over NV12 frames straight from the GPU and also brings in system audio, so unlike on Linux it builds with just two libraries, <code>x264</code> and <code>opus</code>, without <code>libyuv</code> and <code>PulseAudio</code>.</p>
+
+  <pre><code>cd /tmp/voxl-run
+npm ci &amp;&amp; npm run check          # oxfmt, oxlint, tsc (web / worker / worklet)
+cargo build --release            # bindgen(x264) + esbuild(web/src) + Rust 릴리즈
+cargo test --release             # 단위 테스트 22개
+T=1 cargo test --release encode_cost -- --ignored --nocapture
+T=4 cargo test --release encode_cost -- --ignored --nocapture</code></pre>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/1f24f78528cc71a7.webp" width="2124" height="1098" alt="Terminal capture of tembo/voxl v0.4.1 on Apple M4 Pro running npm run check, cargo build --release, cargo test with 22/22 passing, and the x264 encode_cost benchmark" loading="lazy" decoding="async">
+    <figcaption>Measured logs from my own run on Apple M4 Pro: the web checks, the release build (32.8 s, 5.8 MB), 22/22 unit tests and the built-in <code>encode_cost</code> benchmark (run by me).</figcaption>
+  </figure>
+
+  <p>Here are the key numbers from the build and tests.</p>
+
+  <ul>
+    <li><strong>0 errors in the web client static checks</strong>: <code>oxfmt</code> (33 files, 134 ms), <code>oxlint</code> (20 files, 139 rules, 14 ms, 0 warnings) and <code>tsc</code> (3 tsconfigs, 0 errors) all passed cleanly. One note: during <code>npm ci</code>, <code>npm audit</code> reported 2 critical issues in the dev dependencies (<code>devDependencies</code>), which aren't in the actual <code>voxl</code> runtime binary.</li>
+    <li><strong>A 5.8 MB single binary · 4.49 ms cold start</strong>: the release build finished in 32.82 s (5.8 MB, including <code>debug = 1</code>), and <code>otool -L</code> showed only 2 non-Apple external dynamic links, <code>libx264.165.dylib</code> and <code>libopus.0.dylib</code>. The median CLI startup over 10 runs was 4.49 ms for <code>--version</code> and 4.19 ms for <code>--help</code>.</li>
+    <li><strong>22/22 unit tests passed (1.14 s)</strong>: DNS Rebinding/Origin defense (3 in <code>access</code>), auth (4 in <code>login</code>), read-only and display switching (4 in <code>server</code>), <code>MotionQuality</code> and paint-over (4 in <code>video</code>), MP4 <code>moov</code>-first and Annex-B splitting (2 in <code>mp4</code>), and a race in concurrent TLS certificate generation (1 in <code>tls</code>) all passed.</li>
+  </ul>
+
+  <h3 data-ko="2단계: 2560×1600 encode_cost 실측 — 순정 x264에서도 CPU 40.5% 절감">Step 2: <code>encode_cost</code> measured at 2560×1600: 40.5% CPU saved even on stock x264</h3>
+
+  <p><code>src/encoder.rs</code> contains a built-in benchmark (<code>encode_cost</code>) that measures encoding time at 2560×1600 when only a 640×360 region changes every frame, with and without the <code>X264_MBINFO_CONSTANT</code> hint. I ran it myself on 1 thread and 4 threads with stock Homebrew <code>x264 0.165.3222</code>, which doesn't have the official x264 patches.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/a6f81e4eda8a4f77.webp" width="2240" height="1270" alt="Charts for Apple M4 Pro stock x264: before and after the mb_info hint on 1 and 4 threads, and the step-by-step savings of the 6 official patches/x264 patches" loading="lazy" decoding="async">
+    <figcaption>On the left, the stock <code>x264</code> 2560×1600 encoding cost I measured myself on the Apple M4 Pro. On the right, the step-by-step savings recorded in the <code>patches/x264</code> commits (my measurements + a summary of the official commits).</figcaption>
+  </figure>
+
+  <p>The results were pretty interesting. Even on stock x264, the <code>mb_info</code> hint alone took <strong>1-thread wall time and CPU from 5.41 ms to 3.82 ms (-29.4%, same 997 B output)</strong>, and <strong>with 4-thread slices, wall time dropped from 2.55 ms to 1.72 ms (-32.5%) and total CPU time from 9.19 ms to 5.47 ms (-40.5%)</strong>. I also confirmed that 4-thread slices (5.47 ms of total CPU) use 43% more CPU than 1 thread (3.82 ms), which proves with numbers why <code>ThreadGovernor</code> in <code>src/video.rs</code> is designed to stay on 1 thread normally and expand only under overload.</p>
+
+  <h3 data-ko="3단계: 라이브 ScreenCaptureKit(2516×1626) + Chrome WebCodecs 실측">Step 3: live ScreenCaptureKit (2516×1626) + Chrome WebCodecs measurements</h3>
+
+  <p>Next I started the real <code>target/release/voxl</code> server, connected to <code>http://localhost:16903/?stats&amp;token=…</code> with headless Google Chrome (Playwright), and measured live streaming of my Mac's screen. When I turned on the built-in MacBook Pro display (1728×1117 pt, native 2x Retina 3456×2234), <code>auto_scale</code> automatically picked a <strong>2516×1626</strong> resolution to fit the default pixel budget (<code>--max-capture-pixels=4096000</code>, roughly 2560×1600), and with 14 cores the default encoder threads came out as <code>min(4, 14/4) = 3</code>.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/3418fd2aaf33a1d0.webp" width="2124" height="880" alt="Single-stream vs 4-stripe measurement logs of the live Apple M4 Pro ScreenCaptureKit 2516x1626 stream received with Chrome WebCodecs" loading="lazy" decoding="async">
+    <figcaption>A measurement of my real Mac screen (2516×1626) captured with <code>ScreenCaptureKit</code> and decoded with Chrome WebCodecs. With <code>--stripes=4 --adaptive-threads=true</code>, decode latency dropped further from 1.6 ms to 1.1 ms (run by me).</figcaption>
+  </figure>
+
+  <p>Here are four things that stood out in the live streaming.</p>
+
+  <ol>
+    <li><strong>Use <code>localhost</code> or HTTPS instead of <code>127.0.0.1</code></strong>: on <code>http://127.0.0.1:16903/</code> it got stuck on <code>Connecting…</code> because of the <code>WebCodecs</code> secure-context restriction, and as soon as I switched to <code>http://localhost:16903/</code> it connected immediately at 57 fps.</li>
+    <li><strong>Chrome outputs straight to <code>&lt;video class="stripe"&gt;</code> instead of a 2D canvas</strong>: the <code>#screen</code> canvas is hidden with <code>display: none</code>, and the <code>&lt;video class="stripe"&gt;</code> element made by <code>MediaStreamTrackGenerator</code> hands YUV straight to the compositor.</li>
+    <li><strong>The 2516×1626 live pipeline averaged 8.26 ms</strong>: over 288 frames the averages were grab <strong>1.46 ms</strong>, NV12→I420 conversion <strong>0.02 ms</strong>, x264 encoding <strong>3.56 ms</strong>, server send <strong>8.26 ms</strong>, Chrome decode <strong>1.6 ms</strong> and RTT <strong>1 ms</strong> (<code>q=0</code>), with 472 KB transferred in total.</li>
+  </ol>
+
+  <h3 data-ko="--stripes=1 vs 2 vs 4 프레임 레이턴시·대역폭·녹화 호환성 실측 비교"><code>--stripes=1</code> vs <code>2</code> vs <code>4</code>: measured frame latency, bandwidth and recording compatibility</h3>
+
+  <p>To measure exactly what trade-offs horizontal stripe splitting (<code>--stripes</code>) creates in real use, I ran 4 setups back to back under identical conditions on the Apple M4 Pro's live 2516×1626 desktop: <code>--stripes=1</code>, <code>2</code>, <code>4</code> and <code>4 --adaptive-threads=true</code>. For each, over 265-267 frames (average of 8 Chrome samples, 57.9-58.2 fps), I measured encode, decode and send latency, bandwidth and the <code>POST /record/start</code> response code in one go.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/466dfa5c1ec1416e.webp" width="2240" height="1490" alt="Chart comparing measurements of --stripes=1, 2, 4 and 4+adaptive on a live Apple M4 Pro 2516x1626 setup: encode, Chrome decode and send latency, bandwidth (kbps), H.264 profile level and POST /record/start compatibility" loading="lazy" decoding="async">
+    <figcaption>A chart of my own measurements of 4 setups, <code>--stripes=1</code>, <code>2</code>, <code>4</code> and <code>4+adaptive</code>, on the same M4 Pro 2516×1626 live desktop (58 fps). <code>stripes=4</code> gets the lowest latency for encode (-46.7%) and Chrome decode (-58.1%), but bandwidth grows by about 14% and <code>POST /record/start</code> returns <code>409 Conflict</code> (my measurements).</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>Setup</th><th>x264 encode</th><th>Chrome decode</th><th>Server send latency</th><th>Average bandwidth</th><th>H.264 level · DOM</th><th><code>POST /record/start</code></th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>--stripes=1</code> (default)</td><td>3.62 ms</td><td>2.36 ms</td><td>9.64 ms</td><td>1,246.7 kbps</td><td><code>avc1.42c033</code> (L5.1) · 1×<code>&lt;video&gt;</code></td><td><strong>200 OK</strong> (<code>{"id":1}</code>)</td></tr>
+      <tr><td><code>--stripes=2</code></td><td>3.98 ms</td><td>1.21 ms</td><td>8.95 ms</td><td>1,342.2 kbps</td><td><code>avc1.42c02a</code> (L4.2) · 2×<code>&lt;video&gt;</code></td><td><strong>409 Conflict</strong></td></tr>
+      <tr><td><code>--stripes=4</code> (lowest latency)</td><td><strong>1.93 ms</strong> (-46.7%)</td><td><strong>0.99 ms</strong> (-58.1%)</td><td><strong>6.93 ms</strong> (-28.1%)</td><td>1,426.4 kbps (+14.4%)</td><td><code>avc1.42c02a</code> (L4.2) · 4×<code>&lt;video&gt;</code></td><td><strong>409 Conflict</strong></td></tr>
+      <tr><td><code>--stripes=4 --adaptive-threads</code></td><td>2.94 ms (-18.8%)</td><td>1.13 ms (-52.1%)</td><td>7.91 ms (-17.9%)</td><td>1,412.0 kbps (+13.3%)</td><td><code>avc1.42c02a</code> (L4.2) · 4×<code>&lt;video&gt;</code></td><td><strong>409 Conflict</strong></td></tr>
+    </tbody>
+  </table></div>
+
+  <p>Three takeaways from the table that you can use right away. First, <strong><code>--stripes=4</code> cuts both encoding (3.62→1.93 ms) and browser decoding (2.36→0.99 ms) by nearly half</strong>, and it lowers the H.264 level from L5.1 to L4.2, which also improves compatibility with hardware decoders on older laptops and mobile. Second, each stripe gets its own SPS/PPS and slice headers, so bandwidth grows by about 13-14%, and there's a cost when scrolling across the screen because motion prediction across stripe boundaries breaks. Third, <strong><code>src/record.rs:141</code> returns <code>409 Conflict</code> (<code>"recording needs a single-stripe stream (--stripes 1)"</code>) when <code>stripes.len() &gt; 1</code></strong>, so a sandbox that uses agent replay recording (<code>/record</code>) must keep the default <code>--stripes=1</code>.</p>
+
+  <h3 data-ko="4단계: 에이전트 HTTP API · 파일 격리 · 보안·TLS 실측">Step 4: measuring the agent HTTP API, file isolation, security and TLS</h3>
+
+  <p>Next I called, one by one, the HTTP API a computer-use agent would actually use (<code>/screenshot</code>, <code>/wait</code>, <code>/record</code>, <code>/files/*</code>) and the security middleware (<code>access.rs</code>, <code>login.rs</code>, <code>--read-only</code>, <code>--tls</code>), and checked every response code and body.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/67c02aad39ba550a.webp" width="2124" height="1230" alt="Terminal capture of voxl measurements: auth 401, DNS Rebinding 403, Origin 403, /screenshot 16.4ms, /wait region, /record VFR MP4 ffprobe, symlink escape 403, --tls 0600 certificate, --read-only 403" loading="lazy" decoding="async">
+    <figcaption>Measured output verifying everything in one go: auth, DNS Rebinding and Origin blocking, the 3 agent APIs, symlink escape blocking, self-signed <code>--tls</code> (0600) and <code>--read-only</code> (run by me).</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>What I checked</th><th>Actual request / condition</th><th>Measured result</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Zero encoding while idle</td><td><code>GET /stats</code> with 0 viewers</td><td>Even while tracking <code>damage_events: 12</code>, <code>captured: 0, encoded: 0, bytes: 0</code></td></tr>
+      <tr><td>Basic auth</td><td>Unauthenticated <code>GET /</code>, <code>/stats</code> and <code>/screenshot</code></td><td>All <code>401</code> + <code>Basic realm="voxl"</code> (the only public paths are <code>/healthz</code> and static assets)</td></tr>
+      <tr><td>DNS Rebinding defense</td><td><code>Host: evil.example:16901</code></td><td>Blocked with <code>403 Forbidden</code> before the login check, plus a hint about <code>--allowed-hosts</code></td></tr>
+      <tr><td>Cross-Origin defense</td><td><code>Origin: https://evil.example</code></td><td>Blocked with <code>403 Forbidden</code>, plus a hint about <code>--allowed-origins</code></td></tr>
+      <tr><td><code>GET /screenshot</code></td><td>Live capture at 2516×1626</td><td><strong>16.4 ms</strong>, a 930.4 KiB PNG, with the header <code>X-Voxl-Seq: 6</code> returned</td></tr>
+      <tr><td><code>GET /wait</code></td><td>Full screen vs a still region <code>region=0,0,400,300</code></td><td>The full screen timed out at 2,501 ms because of cursor/spinner updates; the still <code>region</code> returned <code>timed_out: false</code> in just <strong>202 ms</strong></td></tr>
+      <tr><td><code>GET /record?seconds=2</code></td><td>2-second MP4 recording with no re-encoding</td><td>2,005 ms, 416.7 KiB, <strong><code>moov@36 &lt; mdat@1755</code></strong>; <code>ffprobe</code> confirmed H.264 2516×1626, 116 frames (2.001s)</td></tr>
+      <tr><td>File isolation · upload</td><td>Missing <code>x-voxl-upload</code> / <code>../../etc</code> / a <code>/etc/hosts</code> symlink</td><td>Missing header gave <code>403</code>, parent path gave <code>400</code>, symlinks were hidden from listings and downloads gave <code>403</code>, and links were left out automatically from a folder ZIP (536 B)</td></tr>
+      <tr><td><code>--tls</code> · <code>--read-only</code></td><td>Isolated <code>VOXL_TLS_DIR</code> + <code>PUT /files/upload</code></td><td><code>voxl-tls.pem</code> (<code>0600</code>, SAN: <code>127.0.0.1</code>, <code>::1</code>, <code>localhost</code>) auto-generated, HTTPS <code>/healthz</code> ok, read-only upload <code>403</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <p>In practice, <code>GET /wait?idle=300</code> on the full screen hit the 2.5 s timeout because of blinking UI elements, but when I specified the still <code>region=0,0,400,300</code>, it returned in exactly 202 ms.</p>
+
+  <h3 data-ko="5단계: 에이전트 API 실전 E2E 자동화 시나리오와 ffprobe 검증">Step 5: a real-world agent API E2E automation scenario and <code>ffprobe</code> verification</h3>
+
+  <p>Beyond one-off API calls, I ran the <strong>whole automation cycle</strong> a real computer-use agent goes through in one Python script and collected the logs: start recording with <code>POST /record/start</code> → <code>GET /screenshot</code> + grab <code>X-Voxl-Seq</code> → parse WebSocket 16B binary frames and Annex-B NALs, send <code>a,&lt;id&gt;</code> ACKs and verify the <code>--read-only</code> input block → wait with <code>GET /wait?region=…&amp;since=&lt;seq&gt;</code> → fetch the MP4 with <code>POST /record/stop</code> and verify its metadata with <code>ffprobe</code>.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/b664eb2614a3aca4.webp" width="2164" height="1346" alt="Terminal capture of POST /record/start, GET /screenshot (X-Voxl-Seq: 28), parsing of the WebSocket 16B header and Annex-B NALs (SPS/PPS/IDR/Non-IDR), ACKs, the --read-only block, GET /wait, and the POST /record/stop MP4 box structure with ffprobe metadata" loading="lazy" decoding="async">
+    <figcaption>Measured log of the agent session E2E automation. Right after <code>POST /record/start</code> (2.4 ms), I grabbed <code>X-Voxl-Seq: 28</code> with <code>GET /screenshot</code>, received the 16B header + Annex-B NALs (<code>7:SPS</code>, <code>8:PPS</code>, <code>5:IDR</code>, <code>1:Non-IDR</code>) on the WebSocket and exchanged <code>a,&lt;frame_id&gt;</code> ACKs, then verified <code>/wait?since=28</code> (386.8 ms) and the <code>/record/stop</code> VFR MP4 (<code>ftyp@0 → moov@32 → mdat@971</code>, 30 frames per <code>ffprobe</code>) in a single flow (run by me).</figcaption>
+  </figure>
+
+  <p>Two things in the log stood out. First, thanks to <code>b_repeat_headers=1</code>, the keyframe (<code>frame=15</code>, 34,002 B) came as <code>[7:SPS, 8:PPS, 5:IDR Slice, 5:IDR Slice]</code> and could initialize a decoder right away, and the delta frames (<code>frame=16, 17</code>) came down packed as 3 slices (<code>1:Non-IDR Slice</code> × 3, which matches the default <code>threads=3</code> of the 14-core M4 Pro exactly!). Second, <code>POST /record/stop?id=1</code> returned an 837.5 KiB MP4 in just <strong>4.5 ms</strong>, and since the box offsets were in the order <code>ftyp@0(32B) → moov@32(939B) → mdat@971(856,637B)</code>, it could stream-play in a web dashboard right away without an extra <code>ffmpeg -movflags +faststart</code> pass.</p>
+
+  <h2 data-ko="컴퓨터 유즈 에이전트에 voxl 붙이는 실전 레시피">A practical recipe for attaching voxl to a computer-use agent</h2>
+
+  <p>I've collected the setup patterns that cause the fewest headaches, plus caveats, for putting <code>voxl</code> on top of Claude Computer Use, Playwright, or a Docker/Xvfb sandbox VM.</p>
+
+  <h3 data-ko="1. Docker/Xvfb 에이전트 샌드박스 표준 기동 구성">1. A standard startup config for Docker/Xvfb agent sandboxes</h3>
+
+  <p>In a headless Linux container, you can run <code>voxl</code> on top of a virtual display (<code>Xvfb</code>) and a lightweight window manager (<code>openbox</code>). Since you need agent replay (<code>/record</code>), keep <code>--stripes=1</code> (the default), narrow file access to the working directory, and whitelist only the domains that will open it from your internal dashboard iframe with <code>--allowed-hosts</code> and <code>--allowed-origins</code>.</p>
+
+  <pre><code># 1) 가상 디스플레이 + 경량 WM
+Xvfb :99 -screen 0 1440x900x24 -ac +extension DAMAGE +extension MIT-SHM &amp;
+DISPLAY=:99 openbox &amp;
+
+# 2) voxl 서버 (관전용 대시보드 임베드 + 에이전트 API 통합)
+#    사람이 개입하지 못하게 하려면 --read-only 추가 (에이전트는 별도 입력 경로 또는 미적용)
+VOXL_PASSWORD="${SANDBOX_TOKEN}" DISPLAY=:99 voxl   --addr=0.0.0.0 --port=6901   --stripes=1   --files-root=/workspace   --allowed-hosts="sandbox.internal.example.com"   --allowed-origins="https://dashboard.internal.example.com"</code></pre>
+
+  <h3 data-ko="2. Claude Computer Use / 에이전트 관측·대기·녹화 루프 패턴">2. An observe, wait and record loop pattern for Claude Computer Use / agents</h3>
+
+  <p>Existing computer-use agents tended to be slow because they hardcode a fixed wait like <code>time.sleep(1.5)</code> after every action, or they misbehave by capturing a screen that hasn't finished loading. With <code>voxl</code> attached, you can strip out the fixed <code>sleep</code> with <strong>an atomic loop based on <code>X-Voxl-Seq</code></strong>, and attach the no-re-encode MP4 replay to your CI or trace logs only when a task fails.</p>
+
+  <pre><code>import httpx
+
+BASE = "http://127.0.0.1:6901"
+HEADERS = {"Authorization": f"Bearer {SANDBOX_TOKEN}"}
+
+with httpx.Client(base_url=BASE, headers=HEADERS, timeout=15.0) as client:
+    # 1) 세션 녹화 시작 (CPU 오버헤드 거의 없음, 실패 시에만 파일 저장)
+    rec_id = client.post("/record/start").json()["id"]
+
+    # 2) 초기 스냅샷 + 원자적 시퀀스 번호 획득
+    shot = client.get("/screenshot")
+    seq = int(shot.headers["X-Voxl-Seq"])
+    # -&gt; shot.content (PNG)를 VLM(Claude Computer Use 등)에 전달해 다음 좌표/액션 결정
+
+    # 3) 좌표 클릭/입력 실행 (WS 입력 또는 xdotool / Playwright)
+    #    주의: --max-capture-pixels 스케일이 걸렸다면 PNG 해상도와 X11/macOS 논리 좌표 비율 보정 필수!
+    run_agent_action(action)
+
+    # 4) 고정 sleep 대신 관심 영역이 250ms 동안 안정될 때까지 이벤트 기반 대기
+    wait_res = client.get("/wait", params={
+        "since": seq,
+        "region": "0,80,1440,780",   # 상단 시계·하단 상태바·깜박이는 커서 영역 제외
+        "idle": 250,                 # 커서 깜박임 주기(~500ms) 미만으로 설정
+        "timeout": 5000,
+    }).json()
+    seq = wait_res["seq"]
+
+    # 5) 작업 종료 시 MP4 회수 (moov 선두라 별도 리먹싱 없이 브라우저 바로 재생)
+    mp4_bytes = client.post("/record/stop", params={"id": rec_id}).content</code></pre>
+
+  <h3 data-ko="3. Playwright 하이브리드 및 실무 운영 주의사항 5가지">3. A Playwright hybrid and 5 operational cautions</h3>
+
+  <p>For web app automation, a hybrid pattern is especially powerful: <strong>Playwright drives the DOM while <code>voxl</code> lets you watch the whole desktop (file dialogs, OS popups and extensions included) live at 60 FPS and records it as an MP4 with no re-encoding</strong>. Before you move to production, run through the five items below as a checklist.</p>
+
+  <ol>
+    <li><strong>Make <code>region</code> and <code>idle &lt; 500 ms</code> a habit</strong>: a blinking text cursor in a terminal or editor, or a clock in the top menu bar, fires a Damage event 1-2 times a second. If you set <code>idle=600</code> on the full screen, it hits <code>timeout</code> every time, so either crop to the work area with <code>region=x,y,w,h</code> or lower <code>idle</code> to 200-350 ms.</li>
+    <li><strong>Match the capture resolution to the input coordinate scale</strong>: on a macOS Retina display (3456×2234 → auto-scaled to 2516×1626), the logical points (1728×1117) and the <code>/screenshot</code> PNG size can differ. When you pass pixel coordinates returned by a VLM to the OS input API, always normalize with the <code>w/h</code> in <code>hello</code> or the display's logical resolution ratio.</li>
+    <li><strong>The three boundaries of <code>/record</code></strong>: it works only with <code>--stripes=1</code> (2 or more gives <code>409 Conflict</code>), the cursor is drawn separately by the client so it doesn't show up in the video, and if the window is resized (<code>sz</code>) during recording, the recording ends automatically so the MP4 resolution doesn't change.</li>
+    <li><strong>The secure context and token exposure</strong>: browser <code>WebCodecs</code> only works on <code>http://localhost</code> or <code>https://</code>. Behind an internal proxy, terminate TLS there, and have automation clients use the <code>Authorization: Bearer</code> header so the <code>?token=</code> query string doesn't end up in access logs or browser history.</li>
+    <li><strong>Handling macOS display sleep</strong>: when the screen sleeps on macOS, the <code>ScreenCaptureKit</code> stream drops and the <code>voxl</code> process exits. For an always-on remote Mac node, wrap it with <code>caffeinate -d</code> or <code>launchd</code> with <code>KeepAlive = true</code>.</li>
+  </ol>
+
+  <h2 data-ko="공식 벤치마크와 경쟁 도구 7종 비교">The official benchmark and a comparison of 7 competing tools</h2>
+
+  <p>Besides my own macOS measurements, I put together the official benchmark (<code>bench/</code>) and the architectural differences showing how <code>voxl</code> compares with other remote desktop servers on a GPU-less Linux VM (16 vCPU AMD EPYC 9334, Xvfb 2560×1600). The numbers in the chart below come from the official benchmark in the <code>tembo/voxl</code> README (I didn't re-measure them on a Linux VM myself), and for <code>voxl</code> the figure is the best of 3 runs with patched x264.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/acc0e641f7432133.webp" width="2240" height="1238" alt="tembo/voxl official 16 vCPU GPU-less VM 2560x1600 benchmark: chart comparing scroll FPS and latency at 5 Mbps and 60 ms RTT, and server CPU usage" loading="lazy" decoding="async">
+    <figcaption>Summary of the official 2560×1600 GPU-less VM benchmark. Even on a 5 Mbps / 60 ms RTT limited link, <code>voxl</code> holds 60.0 FPS · 98 ms, and CPU is 0.00 cores when still (source: <code>tembo/voxl</code> README, not re-measured by me).</figcaption>
+  </figure>
+
+  <p>There's one condition you have to flag when reading these numbers. The official benchmark's slow links (10 Mbps/40 ms, 5 Mbps/60 ms) are <strong>deep-queue environments with no packet loss (a TCP proxy · <code>tc netem</code>)</strong>. Under those conditions, <code>voxl</code>'s latency-based rate control shines, but on unstable Wi-Fi or cellular networks with frequent packet loss, TCP's nature means one lost packet blocks the frames behind it (HOL, head-of-line blocking), so WebRTC (UDP) tools may have the edge. The README FAQ states this trade-off openly too.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/9ec930d37d442ed9.webp" width="2240" height="1418" alt="Comparison matrix of 7 remote desktop tools: voxl, selkies, KasmVNC, Neko, noVNC, Sunshine+Moonlight and RustDesk" loading="lazy" decoding="async">
+    <figcaption>A comparison matrix of 7 remote desktop streaming tools by use case. If proxy traversal, 0 cores when idle and an agent API are what matter, pick <code>voxl</code>. <code>Sunshine</code> is right for GPU gaming and <code>RustDesk</code> for remote support of a personal PC (made by me).</figcaption>
+  </figure>
+
+  <h2 data-ko="실무 시나리오별 4대 아키텍처 트레이드오프와 libx264 GPL-2.0 배포 체크리스트">Trade-offs of 4 architectures by real-world scenario, and a <code>libx264</code> GPL-2.0 distribution checklist</h2>
+
+  <p>When you design real infrastructure, <strong>what to pick given the network, hardware and legal conditions your team actually faces</strong> matters far more than any single feature table. I boiled down the 4 architectures that show up most often in comparison tables in the field, <code>voxl</code> (TCP WebSocket + WebCodecs + x264), <code>noVNC + TigerVNC/x11vnc</code> (TCP WebSocket + RFB tiles), <code>Selkies-GStreamer</code> (WebRTC/UDP + GStreamer) and <code>RustDesk</code> (its own P2P/Relay + a native app), against four real-world scenarios and the license distribution boundary.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-voxl/93a1a9b3b78cca31.webp" width="2240" height="1476" alt="Trade-offs of 4 architectures (voxl, noVNC+TigerVNC, Selkies-GStreamer, RustDesk) by real-world scenario, plus the libx264 GPL-2.0 distribution boundary and a commercial redistribution checklist" loading="lazy" decoding="async">
+    <figcaption>A comparison of 4 architectures across 4 real-world scenarios (agent sandbox, high-packet-loss WAN, GPU workstation, personal PC remote support), plus the <code>libx264</code> GPL-2.0 license boundary (made by me).</figcaption>
+  </figure>
+
+  <h3 data-ko="libx264 GPL-2.0 라이선스 경계 — 사내 실행 vs 외부 배포 체크리스트">The <code>libx264</code> GPL-2.0 license boundary: running internally vs distributing externally, a checklist</h3>
+
+  <p>When you try to bring <code>voxl</code> into a company project, the first snag at the legal and compliance stage is licensing. The <code>LICENSE</code> file at the repo root is a clean MIT, but as <code>otool -L target/release/voxl</code> or the Nix static build (<code>x264.nix</code>) shows, the final executable <strong>links <code>libx264</code>, which is GPL-2.0, directly</strong>. Under the FSF's interpretation and in open-source compliance practice, a binary linked dynamically or statically with a GPL library is treated as a combined derivative as a whole, so your obligations split completely depending on how you distribute.</p>
+
+  <ul>
+    <li><strong>Running inside your own servers or a cloud SaaS (no obligations triggered)</strong>: <code>libx264</code> is <strong>GPL-2.0</strong>, not AGPL-3.0. GPL-2.0's source disclosure obligation kicks in when you <strong>distribute (convey) the compiled binary externally</strong> to a third party. Running <code>voxl</code> inside AWS, your own cluster or an internal agent sandbox and sending only the H.264 video stream to users' browsers, as a SaaS or internal tool, generally isn't binary distribution, so you have no obligation to disclose your internal service code (though the built-in 37 KB web UI is MIT source, so it's tidy to check the notice for browser-delivered scripts against your own legal team's standards).</li>
+    <li><strong>External distribution to customer on-prem, Docker images or desktop app bundles (GPL-2.0 compliance is required)</strong>: the moment you hand a compiled <code>voxl</code> binary, or a container image or installer that contains it, to a customer's servers or end users, GPL-2.0 distribution terms kick in. You then have to provide the complete corresponding source of <code>voxl</code> and <code>libx264</code> (including <code>patches/x264</code> if patched), build scripts, and the full GPL-2.0 license text and notices.</li>
+    <li><strong>No mixing with closed commercial code, plus 3 workarounds and alternatives</strong>: if you link the <code>voxl</code> crate directly into your own proprietary commercial Rust code, the whole binary conflicts with GPL-2.0. To avoid that, (1) keep <code>voxl</code> as open source <strong>in a standalone process (a separate binary)</strong>, communicating only across an HTTP/WebSocket boundary, and ship the GPL notices and source with it, (2) look into getting an <strong>x264 commercial license</strong> from VideoLAN / x264 LLC, or (3) if your product policy forbids including any GPL binary at all, picking <code>noVNC</code> (MPL-2.0) or <code>Selkies-GStreamer</code> (MPL-2.0 + an OpenH264/NVENC combination) is the safe choice. <em>(This is a general technical review. Before any real external distribution, be sure to get a review from your organization's legal and open-source compliance team.)</em></li>
+  </ul>
+
+  <h2 data-ko="써 보니">In use</h2>
+
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li><strong>A single binary + a 37 KB built-in web client</strong>: with no separate front-end server, TURN/STUN server or browser extension, one 5.8 MB executable covers HTTPS (<code>--tls</code>), auth, multi-display selection, two-way audio/mic, a touch trackpad, file/folder ZIP transfer and resizing.</li>
+    <li><strong>The system-level details are solid</strong>: it uses the OS's changed rectangles three ways, for 16×16 <code>mb_info</code>, <code>Refiner</code> and <code>/wait</code>, and there's no fluff in the double-buffered partial conversion (0.02 ms), the <code>flow_ok</code> capture-gate backpressure, Chrome's direct <code>MediaStreamTrackGenerator</code> output, or the no-re-encode <code>moov</code>-first VFR MP4.</li>
+    <li><strong>A 2-layer security model with safe defaults</strong>: a random 128-bit password (constant-time comparison) is on by default, the default binding on macOS/Windows is <code>127.0.0.1</code>, and pre-login DNS Rebinding and Cross-Origin 403s, symlink escape blocking, <code>x-voxl-upload</code> CSRF defense and the <code>--read-only</code> 5-command whitelist are all built in.</li>
+    <li><strong>Flag-compatible with the existing <code>selkies</code> ecosystem</strong>: it ignores unknown <code>selkies</code> flags and accepts <code>--video-bitrate</code>, <code>--enable-resize</code>, <code>--file-transfers</code> and the like as they are, so it's easy to swap in as a drop-in replacement.</li>
+  </ul>
+
+  <h3 data-ko="아쉬웠던 점과 한계">Downsides and limits</h3>
+  <ul>
+    <li><strong>GPL-2.0 spreads on external binary distribution (<code>libx264</code>)</strong>: <code>voxl</code>'s own code is MIT, but it links <code>libx264</code>, which is GPL-2.0. Running on your own servers or in a SaaS is fine, but when you distribute the compiled binary or a container image to outside customers, you have to comply with GPL-2.0 terms or design around it with a separate process or alternatives.</li>
+    <li><strong><code>--stripes ≥ 2</code> is incompatible with <code>/record</code></strong>: the 4-stripe setup gives the lowest latency for encode (-46.7%) and decode (-58.1%), but <code>POST /record/start</code> returns <code>409 Conflict</code>, so you can't use it together with agent recording.</li>
+    <li><strong>No Linux Wayland or GPU hardware encoding, and a weakness on lossy networks</strong>: on Linux only X11/Xvfb is supported (Wayland is in progress), and every platform uses CPU <code>x264</code> encoding only. Also, because of <code>WebCodecs</code> restrictions, outside <code>localhost</code> you need <code>--tls</code> or a TLS proxy in front, and on mobile networks with heavy packet loss it's vulnerable to TCP HOL blocking.</li>
+    <li><strong>Build dependencies and per-platform gaps</strong>: even <code>cargo install voxl-server</code> only compiles if the system has <code>x264</code>, <code>opus</code>, <code>pkg-config</code> and <code>esbuild</code> (on Linux, plus <code>libyuv</code> and <code>libpulse</code>), and direct XDnD file drop into remote apps is Linux/X11 only. Also, <code>voxl</code> exits when the display sleeps on macOS, so you need to wrap it with <code>launchd KeepAlive</code>.</li>
+  </ul>
+
+  <div class="callout"><strong>Four things to take care of before deploying and operating</strong>First, the <code>voxl</code> source is MIT but the <code>libx264</code> it links is GPL-2.0, so if you go beyond internal use and distribute the binary or container image externally, you need a legal and compliance review. Second, on Linux the default binding is <code>0.0.0.0</code> and the default transport is plain HTTP, so on external networks always put it behind <code>--tls</code> or a TLS proxy, and have automation clients use the <code>Authorization: Bearer</code> header instead of <code>?token=</code>. Third, the default for <code>--files-root</code> is <code>$HOME</code>, so when you open it on a sandbox or a personal Mac, it's safer to narrow the scope with <code>--files-root=/workfolder</code> or <code>--file-transfers=none</code>. Fourth, if you want <code>/record</code> MP4 recording, be sure to keep <code>--stripes=1</code>.</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+
+  <h3 data-ko="컴퓨터 유즈(Computer-Use) 에이전트 샌드박스의 눈과 손">The eyes and hands of a computer-use agent sandbox</h3>
+  <p>If you put <code>voxl</code> in an Xvfb container instead of <code>noVNC</code>, people can watch and step into the agent's screen live at 60 FPS (watch-only is possible too with <code>--read-only</code>), and the agent can decide its next move in a loop of <code>GET /screenshot</code> (measured 16.4 ms) → run the action → <code>GET /wait?region=…&amp;since=&lt;X-Voxl-Seq&gt;</code>, with no fixed <code>sleep()</code>. A failed session can be kept as a <code>moov</code>-first MP4 replay with almost no CPU load using <code>POST /record/start</code> and <code>/stop</code> (4.5 ms to retrieve) (I verified the whole E2E flow on macOS).</p>
+
+  <h3 data-ko="사내 리버스 프록시·iframe 안에 원격 데스크톱 임베드">Embedding a remote desktop in an internal reverse proxy or iframe</h3>
+  <p>In an internal network or a cloud preview URL environment where TURN servers or open UDP ports are blocked, you can embed a remote browser or GUI test environment in a web dashboard iframe over a single WebSocket path. If you open only the allowed domains with <code>--allowed-hosts</code> and <code>--allowed-origins</code>, you can embed it while blocking DNS Rebinding and access from other sites (I verified the middleware's 403/200 branching myself, but an actual reverse proxy/iframe deployment is just an idea).</p>
+
+  <h3 data-ko="로컬 Mac·Windows 장비의 가벼운 원격 화면 공유">Lightweight remote screen sharing for local Mac and Windows machines</h3>
+  <p>If you run <code>voxl --stripes=4 --read-only</code> or the default mode on top of <code>tailscale serve</code> or SSH port forwarding (<code>ssh -L 6901:127.0.0.1:6901</code>), you can view a 2516×1626 Retina screen with about 1 ms of decode latency using only a browser, with no viewer app to install. On macOS, though, you first need to set up the screen recording and accessibility permissions and a <code>--files-root</code> restriction (I verified macOS local streaming, <code>--stripes=1/2/4</code>, <code>--read-only</code> and <code>--tls</code> myself).</p>
+
+  <h2 data-ko="직접 확인하지 못한 것">What I couldn't check myself</h2>
+
+  <ul>
+    <li><strong>Linux Xvfb + patched x264 / patched Xvfb</strong>: since this check ran on an Apple M4 Pro (macOS, stock Homebrew <code>x264</code>), I only verified the 6 <code>patches/x264</code> measurements on a 16 vCPU Linux VM, the smooth scrolling of <code>xorg-server-xtest-scroll.patch</code> and Linux X11 XDnD file drop from the code and commits.</li>
+    <li><strong>How a lossy WAN or mobile network feels</strong>: I measured WebCodecs streaming only on local loopback (RTT 1 ms), so I couldn't gauge how TCP HOL blocking feels in a real packet loss environment.</li>
+    <li><strong>The Windows DXGI backend and virtual mic loopback</strong>: on my setup I couldn't run Windows 10+ DXGI capture, real mic audio sent through the macOS <code>BlackHole</code> virtual audio device, or the actual screen switching with 2 or more physical monitors connected (I did check the web UI's Display Picker, Mic and touch trackpad interactions on a real screen with a synthetic stream).</li>
+  </ul>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+
+  <p><code>tembo/voxl</code> is a project that breaks the common belief that to watch a remote desktop in a browser you have to put up with either WebRTC or slow VNC, through careful systems engineering. I was impressed by the design that threads the OS's changed rectangles (Damage) through capture, double-buffered partial conversion, x264 <code>mb_info</code>, regional sharpening and the agent's <code>/wait</code> in a single line. After checking it on a real Apple M4 Pro, with live 2516×1626 <code>--stripes=4</code> encoding at 1.93 ms, Chrome decode at 0.99 ms, the E2E automation of <code>/screenshot</code> → WS ACK → <code>/wait</code> → no-re-encode <code>moov</code>-first MP4, and the two-layer security middleware, I could clearly feel its direction as a next-generation standard streamer for agent sandboxes and headless VMs.</p>
+
+  <p>To try it on macOS right now, install <code>x264</code>, <code>opus</code>, <code>pkgconf</code> and <code>esbuild</code> with Homebrew and build it, or install with <code>cargo install voxl-server</code>, then run it with a safe test folder specified.</p>
+
+  <pre><code># macOS 빠른 시작 (로컬 전용, 파일 접근 범위 제한)
+brew install x264 opus pkgconf esbuild
+cargo install voxl-server
+voxl --port=6901 --files-root=/tmp/voxl-share --read-only
+# 출력된 http://localhost:6901/?token=...&amp;stats 링크를 Chrome에서 열기</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS 27.2.1 (Darwin 27.2.0 arm64), Apple M4 Pro (14 cores, 24 GB RAM), rustc 1.100.1 (isolated install), Node v24.16.0, esbuild 0.28.2, Homebrew x264 0.165.3222 · opus 1.6.1, Google Chrome (Playwright), ffprobe</td></tr>
+      <tr><th>Build to first run</th><td><code>npm ci</code> 0.90 s (6 packages), <code>npm run check</code> 0.15 s, <code>cargo build --release</code> 32.82 s (5.8 MB binary, 37 KB bundled JS), <code>cargo test --release</code> 1.14 s (22/22 passed)</td></tr>
+      <tr><th>Additional measurement records</th><td>An 8-sample comparison of 4 setups, <code>--stripes=1/2/4/4+adaptive</code>, at 2516×1626 in Chrome WebCodecs (encode 3.62→1.93 ms, decode 2.36→0.99 ms, <code>/record/start</code> 409 confirmed), agent API E2E (<code>POST /record/start</code> → <code>GET /screenshot</code> → WS 16B+NAL → <code>GET /wait</code> → <code>POST /record/stop</code> + <code>ffprobe</code>), and captures of the built-in UI's desktop/mobile features</td></tr>
+      <tr><th>License · Stars</th><td>Source is MIT (but the linked <code>libx264</code> is GPL-2.0, so GPL applies when you distribute the binary externally) · ★ 2,163 / 118 forks / 42 open issues (checked via the GitHub API on 2026-12-06)</td></tr>
+      <tr><th>Clone location</th><td><code>/tmp/voxl-run</code> (verified in a temp path and kept isolated outside the repo; toolchain at <code>/tmp/voxl-toolchain</code>)</td></tr>
+      <tr><th>What it left outside the folder</th><td>Running with <code>--tls</code> generates <code>~/.config/voxl/voxl-tls.pem</code> (0600) by default (during verification I isolated it with <code>VOXL_TLS_DIR=/tmp/voxl-work/tls</code>). No changes to global Rust/npm settings.</td></tr>
+    </table></div>
+    <pre><code>git clone --depth 1 https://github.com/tembo/voxl.git /tmp/voxl-run
+cd /tmp/voxl-run
+npm ci &amp;&amp; npm run check
+cargo build --release
+otool -L target/release/voxl
+cargo test --release
+T=1 cargo test --release encode_cost -- --ignored --nocapture
+T=4 cargo test --release encode_cost -- --ignored --nocapture
+VOXL_PASSWORD=fieldbook-voxl-2026 ./target/release/voxl --port=16901 --files-root=/tmp/voxl-work/files-root
+curl -u :fieldbook-voxl-2026 http://127.0.0.1:16901/{stats,screenshot,wait,record?seconds=2}
+VOXL_TLS_DIR=/tmp/voxl-work/tls VOXL_PASSWORD=fieldbook-voxl-2026 ./target/release/voxl --port=16902 --read-only --tls
+uv run --with playwright python -I /tmp/voxl-work/bench_stripes.py
+uv run --with websockets python -I /tmp/voxl-work/run_agent_e2e.py</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>
