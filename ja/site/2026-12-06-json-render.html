@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-json-render">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-06-json-render">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-json-render">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-json-render">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-json-render">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-json-render">
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>json-render、JSONスペックで安全に描くGenerative UI</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-06-json-render.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-06-json-render.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-06-json-render.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-06-json-render.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">エージェントUI</span><span class="tag">React</span><span class="tag">デザインシステム</span><span class="tag">MCP</span><span class="tag">TypeScript</span></div>
+  <h1>json-render、JSONスペックで安全に描くGenerative UI</h1>
+  <p class="sub">LLMが、事前に登録したコンポーネントカタログの中だけで、JSONスペックにより画面を描くようにする、Vercel LabsのGenerative UIフレームワークです。</p>
+  <div class="byline">
+    <a href="https://github.com/vercel-labs/json-render">github.com/vercel-labs/json-render</a>
+    <span>読了目安 22分</span>
+    <span class="fb-vc" data-fb-views="2026-12-06-json-render"></span>
+    <span>v0.23.2 (commit edab026 · 2026-12-06)</span>
+    <a class="llm" href="/wiki/sources/2026-12-06-json-render.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/json-render.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>11分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>22分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">json-render は LLM に HTML や JSX コードの代わりに JSONL パッチや YAML スペックをストリーミングさせます。同じスペックを React・Vue・Svelte・Solid から React Native、PDF、メールまで多彩なレンダラーで描画できます。</p>
+<div class="fs-verdict v-try"><span class="fs-badge">目的に合えばすぐ試す価値あり</span><p>Vercel AI SDK ベースの Web アプリやマルチターゲット（Web＋メール＋PDF＋TUI＋MCP Apps）で、社内デザインシステムを崩さず安全な動的 UI をストリーミングしたいときに最も実用的です。リモートエージェント標準（A2A）なら Google A2UI、LangGraph コパイロットなら CopilotKit+AG-UI、固定ツールカード型チャットなら assistant-ui の方が合います。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">json-render が自然言語リクエストを安全な UI に変える 4 ステップ</p>
+<ol class="fs-flow stack"><li><b>1. ドメイン別 Zod 4 カタログ宣言</b><span><code>defineCatalog()</code> で許可コンポーネント・Props・Actions をドメインごとに 5〜8 種へ分割宣言し、<code>prompt()</code> と <code>validate()</code> を一箇所から生成します。</span></li><li><b>2. SpecStream（JSONL RFC 6902）/ YAML ストリーミング</b><span>モデルが行単位パッチを出力すると、<code>pipeJsonRender()</code> がテキストと <code>spec</code> ブロックを分離して増分パッチを流します。</span></li><li><b>3. スキーマ検証・2 段階自動修復・バインディング</b><span><code>catalog.validate()</code> と <code>autoFixSpec()</code>（無損失・有損失の分離）で幻覚をふるい落とし、<code>$bindState</code>・<code>visible</code>・<code>watch</code> を解決します。</span></li><li><b>4. 隔離ランタイム &amp; 15+ マルチターゲット描画</b><span>Null-Proto レジストリで登録済みコンポーネントだけをマウントし、<code>ElementErrorBoundary</code>・64 ステップ上限・DevTools で運用します。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">コード実行 0 件、文法と語彙を分離した 34 パッケージのマルチターゲット設計</p>
+<p><code>vercel-labs/json-render</code>（v0.23.2、★ 19,977）は LLM に生の HTML/JSX を生成させません。開発者が Zod 4 で登録したカタログの範囲内だけでフラットな JSON スペック（<code>{ root, elements, state }</code>）を RFC 6902 パッチの行単位でストリーミングし、画面を段階的に組み立てます。</p>
+<p>モデル呼び出しを切り離しているため Vercel AI SDK v6（<code>pipeJsonRender</code>）をはじめ任意のモデル SDK に接続でき、コアの依存は <code>zod@^4.3.6</code> 1 つだけながら、React・Vue・Svelte・Solid・shadcn 36 種・RN・SwiftUI・Ink・PDF・メール・動画・3D・MCP Apps・DevTools まで 34 パッケージを備えています。</p>
+<div class="fs-shots"><figure data-fb-shot="1" style="--ar:2760/1760"><figcaption><code>examples/devtools</code> のローカル <code>pipeJsonRender</code> モックストリーム実画面です。Fitness Tracker の描画・<code>ScriptInjector</code> 遮断・リアルタイムパッチストリームが並んでいます（実測）。</figcaption></figure><figure data-fb-shot="2" style="--ar:2360/1362"><figcaption><code>packages/core/src/</code> に基づき整理した 4 層アーキテクチャと 15+ 出力ターゲット・セキュリティガードレール構成図です（自作）。</figcaption></figure></div>
+<p>後続の修正では全体を再生成せず、RFC 6902 <code>patch</code>・RFC 7396 <code>merge</code>・POSIX <code>diff</code> の 3 種の Edit Mode で差分だけを反映します。</p>
+<p class="fs-h" role="heading" aria-level="2">AI キーなしで検証した shadcn 36 種、4 大フレームワークの状態同期、段階的ストリーム</p>
+<p>Apple M4 Pro で最小インストール（<code>core</code>+<code>react</code>+<code>zod</code>）は 6 パッケージ 18 MB（1.73秒）、モノレポ全体は 4.2 GB（41.31秒）でした。31 パッケージの事前ビルド（11.68秒）後、Vitest は 94 ファイル 1,582/1,582 が 6.57 秒で通過し、<code>examples/no-ai</code> で shadcn Status Dashboard と <code>validateForm</code> インライン検証を確認しました。</p>
+<p><code>examples/vite-renderers</code> では同じ <code>spec.ts</code> で React 19・Vue 3・Svelte 5・SolidJS を同時実行し、<code>+</code> を 10 回クリックした際の条件付き表示（<code>visible: gte 10</code>）Milestone バッジ出現と Todo 3/3 完了が React・Svelte で同一に反応することをキャプチャしました。</p>
+<div class="fs-shots"><figure data-fb-shot="6" style="--ar:2564/1230"><figcaption><code>examples/vite-renderers</code> の条件付き表示（<code>visible: gte 10</code>）・Todo 操作前後の実キャプチャです。React 19 も Svelte 5 も 10 回目のクリックと同時に Milestone バッジが表示されます（実測）。</figcaption></figure><figure data-fb-shot="7" style="--ar:2644/852"><figcaption><code>examples/devtools</code> で 260ms/行の SpecStream パッチが到着し <code>Spec 2 → 8 → 12</code> へ段階的に組み上がりながら <code>ScriptInjector</code> が遮断される 3 段階実キャプチャです（実測）。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>1,582<em>件通過</em></strong><p>Vitest 94 ファイル 100% 通過（31 パッケージビルド 11.68秒）</p></div><div class="fs-num"><strong>18<em>MB</em></strong><p>最小利用者インストール 6 パッケージ（モノレポ全体 4.2 GB）</p></div><div class="fs-num"><strong>-84.2<em>%</em></strong><p>shadcn 36→6 種分割時のコンポーネントスキーマ削減（8,373→1,319文字）</p></div><div class="fs-num"><strong>0.19<em>ms</em></strong><p>JSONL 852B ストリーム解析（YAML 773B は 12.46ms）</p></div></div>
+<p><code>&lt;JsonRenderDevtools /&gt;</code> で <code>+500 Steps</code> クリック直後の <code>Actions</code>（<code>setState 0ms</code>）・<code>Spec</code> ツリー+Props・<code>State</code>（<code>steps: 8920</code>）・<code>Catalog</code>（17種）をライブ確認しました。</p>
+<p class="fs-h" role="heading" aria-level="2">本番導入アーキテクチャ：カタログ分割・プロトタイプ防御・MCP CSP・ストリーム復旧</p>
+<p>空カタログ（0種）でも <code>catalog.prompt()</code> の固定プリアンブルが 16,091 文字（約 4,023 トークン）、shadcn 36 種全体では 24,464 文字（約 6,116 トークン）になります。固定プリアンブルを Prompt Caching でまとめ、ドメイン別に 6 種のサブカタログへ分割すると全体プロンプトが 17,410 文字（-28.8%）、コンポーネント定義部は 84.2% 減ります。</p>
+<p>セキュリティと安定性は、<code>catalog.validate(spec, { directives })</code> の強制、<code>renderer.tsx:675</code> の通常オブジェクト参照を防ぐ <code>Object.create(null)</code> レジストリ、<code>@json-render/mcp</code> の検証失敗拒否＋CSP 許可リスト、<code>&lt;Renderer loading={isStreaming} /&gt;</code>＋<code>autoFixSpec</code> 2 段階復旧で補強し、<code>verify-production-patterns.mjs</code> で実証しました。</p>
+<div class="fs-shots"><figure data-fb-shot="11" style="--ar:2480/1318"><figcaption>本番導入 4 段階防御アーキテクチャと shadcn カタログ分割の実測チャート・チェックリストです（自作・Apple M4 Pro 実測）。</figcaption></figure><figure data-fb-shot="12" style="--ar:2084/1494"><figcaption><code>verify-production-patterns.mjs</code> の実測ターミナルです。カタログ分割・Zod 4 遮断・<code>Object.create(null)</code> 防御・ストリーム復旧・MCP ポリシーを検証しました（実測）。</figcaption></figure></div>
+<p><code>@json-render/yaml</code> はバイト数を 9.3% 減らしますが（773B vs 852B）、毎行の再パース＋diff により JSONL より 65 倍遅い（12.46ms vs 0.19ms）ため、大規模スペックには JSONL が有利です。</p>
+<p class="fs-h" role="heading" aria-level="2">主要 Generative UI OSS 6 種のワイヤーペイロード・選定フローチャート比較</p>
+<p>2026 年の Generative UI は 4 層に分かれています。UI フォーマット（<code>json-render</code> ★19,977・<code>Google A2UI</code> ★19,404・<code>Thesys OpenUI</code> ★18,672）、トランスポート（<code>AG-UI</code> ★22,675・<code>Vercel AI SDK</code> ★28,397）、チャット/コパイロット SDK（<code>CopilotKit</code> ★39,153・<code>assistant-ui</code> ★13,554・<code>Tambo</code> ★11,225）、外部ホスト標準（<code>MCP Apps</code> ★3,203）です。</p>
+<p>Web DX・shadcn・15+ マルチターゲットは <code>json-render</code>、リモートエージェント（A2A）・Flutter/Compose は <code>Google A2UI</code>、LangGraph フルスタックコパイロットは <code>CopilotKit+AG-UI</code>、圧縮 DSL は <code>Thesys OpenUI</code>、固定ツールカードチャットは <code>assistant-ui</code> が合います。<code>Tambo</code> は 2026-10-31 に Tambo Cloud が終了しセルフホストのみ残っています。</p>
+<div class="fs-shots"><figure data-fb-shot="9" style="--ar:2644/1082"><figcaption><code>&lt;JsonRenderDevtools /&gt;</code> インスペクタ 3 タブ（<code>Spec</code> ツリー+Props・<code>State</code> <code>steps: 8920</code>・<code>Catalog</code> 17種）の実キャプチャです（実測）。</figcaption></figure><figure data-fb-shot="14" style="--ar:2480/2076"><figcaption>同一 KPI カードの 6 種ワイヤーペイロード比較と、チーム状況別のスタック選定意思決定フローチャートです（自作）。</figcaption></figure></div>
+<p><code>MCP Apps</code> は競合ツールではなく Claude・ChatGPT・Cursor 内の iframe 埋め込み標準であり、<code>@json-render/mcp</code> がその規格を実装しています。</p>
+<p class="fs-h" role="heading" aria-level="2">Apple M4 Pro ローカルビルド・3 アプリ・本番パターン実測まとめ</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">よかった点</b><ul><li>軽い最小インストール（6 パッケージ 18 MB、1.73秒）と圧倒的な出力ターゲット幅（React・Vue・Svelte・Solid・shadcn 36種・RN・SwiftUI・Ink・PDF・Email・Image・Remotion・R3F・MCP Apps）。</li><li>実戦的な防御層：Zod 4 ホワイトリスト、ドメイン分割（-84.2% スキーマ）、<code>Object.create(null)</code> 防御、<code>autoFixSpec</code> 2 段階復旧、<code>ElementErrorBoundary</code>、64 ステップ上限。</li><li>4 大 Web フレームワークの同一スペックパリティ（<code>visible: gte 10</code>・Todo 同期含む）と、Spec・State・Actions・Stream・Catalog を一覧できる <code>&lt;JsonRenderDevtools /&gt;</code>。</li><li>モデル呼び出しを切り離したきれいな境界により、Vercel AI SDK（<code>pipeJsonRender</code>）、Zustand/Redux/Jotai/XState、静的 <code>no-ai</code> 描画まで自由に組み合わせられます。</li></ul></div><div class="no"><b class="fs-name">惜しかった点 ・ 未実測</b><ul><li>空カタログ（0種）でも <code>catalog.prompt()</code> が 16,091 文字、shadcn 36 種で 24,464 文字と大きく、プロンプトキャッシュとドメイン分割が必須です。</li><li><code>@json-render/yaml</code> はバイト数を 9.3% 減らすものの、毎行の再パース＋diff により JSONL の 65 倍遅くなります（12.46ms vs 0.19ms）。</li><li><code>@json-render/mcp</code> サーバーの検証失敗フォールバック通過とデフォルト CSP の <code>https:</code> 全許可は、本番前に強化が必要です。</li><li>有料 <code>AI_GATEWAY_API_KEY</code> を使わずローカルモックストリームで検証したため、実クラウド LLM の 1 回通過率と OpenUI Lang の実測トークン比較は測っていません。</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>Vercel AI SDK の Web アプリで社内デザインシステムを守りつつ動的ダッシュボード・フォームをストリーミングするとき</b><p><code>@json-render/shadcn</code> 36 種（<code>no-ai</code>）、6 種分割、<code>pipeJsonRender</code> 3 段階漸進ストリーム（<code>devtools</code>）、<code>validateForm</code>、<code>ScriptInjector</code> 遮断を直接検証しました。</p></li><li><span class="st tried">試してみました</span><b>同じ AI UI スペックを React・Vue・Svelte・Solid とメール・PDF・コード生成までマルチターゲットで再利用するとき</b><p><code>vite-renderers</code> 4 大フレームワーク実行と <code>visible: gte 10</code>・Todo 同期（エラー 0 件）、<code>react-email</code>（1,373B）・<code>codegen</code> を直接確認しました。</p></li><li><span class="st idea">アイデア</span><b>Claude・ChatGPT・Cursor 内にインタラクティブなダッシュボードを出す MCP Apps サーバーを作るとき</b><p><code>@json-render/mcp</code> の構造と検証失敗拒否・CSP ホワイトリストのラッパーパターンを確認しました（外部 MCP ホストとの実連携は未実施）。</p></li><li><span class="st partly">一部だけ試しました</span><b>リモートマルチエージェント（A2A）標準・既存 LangGraph コパイロット・固定ツールカードチャットだけが必要なとき</b><p>それぞれ <code>Google A2UI</code>、<code>CopilotKit + AG-UI</code>、<code>assistant-ui</code> の方が目的にぴったり合います。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span><code>packages/mcp/src/server.ts:52-53</code> は検証失敗時も元の <code>spec</code> をそのまま iframe に渡し、95-98 行のデフォルト CSP は <code>[&quot;https:&quot;]</code> 全体を許可しています。本番では <code>isError: true</code> 拒否と社内ドメイン許可リストへ強化してください。</span></li><li><span class="lv mid">中</span><span><code>packages/react/src/renderer.tsx:675</code> は <code>Object.hasOwn</code> なしで <code>registry[type]</code> を参照します。描画前に <code>catalog.validate()</code> を強制し、<code>registry</code> を <code>Object.create(null)</code> プロキシで包んでください。</span></li><li><span class="lv low">低</span><span><code>catalog.prompt()</code> は標準 16,091 文字（shadcn 36 種で 24,464 文字）あり、<code>jsonSchema({ strict: true })</code> は <code>elements</code> を空オブジェクトとして出力します。プロンプトキャッシュ＋ドメイン分割を使い、モノレポ 4.2 GB・事前ビルド・<code>portless</code> にも注意してください。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>Node 24+、React 18/19、Zod 4 が必要です。モノレポの <code>pnpm dev</code> ではなく各サンプルの <code>next dev</code>/<code>vite</code> を直接実行すれば、グローバル <code>portless</code> なしですぐ起動します。</p>
+<div class="fs-start"><pre><code># 내 React/Next.js 앱에 최소 설치 (6개 패키지 · 18 MB)
+npm install @json-render/core @json-render/react zod
+
+# AI 키 없이 공식 예제(shadcn 36종 · 4대 프레임워크) 바로 실행
+git clone https://github.com/vercel-labs/json-render.git &amp;&amp; cd json-render
+pnpm install --frozen-lockfile &amp;&amp; pnpm turbo run build --filter=&#x27;./packages/*&#x27;
+(cd examples/no-ai &amp;&amp; ./node_modules/.bin/next dev --port 3411)
+(cd examples/vite-renderers &amp;&amp; ./node_modules/.bin/vite --port 3412)</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li><strong>何か：</strong> LLM に任意の HTML/JSX コードを吐かせる代わりに、開発者が Zod 4 で登録した<strong>コンポーネント・アクションカタログ</strong>内だけで JSONL パッチ（RFC 6902）や YAML スペックをストリーミングし、<strong>React・Vue・Svelte・Solid・React Native・SwiftUI・Ink TUI・PDF・メール・動画・3D・MCP Apps</strong> まで描ける Generative UI フレームワークです。</li>
+      <li><strong>実際に動かしてみて：</strong> Apple M4 Pro で最小インストールは 6 パッケージ 18 MB（1.73秒）、モノレポ 31 パッケージのビルド 11.68 秒後に Vitest <strong>94 ファイル 1,582/1,582 通過</strong>を確認しました。<code>examples/no-ai</code>（shadcn 36種）、<code>examples/vite-renderers</code>（React 19・Vue 3・Svelte 5・SolidJS で同一スペックを同時実行）、ローカルモック <code>pipeJsonRender</code> ストリーム＋<code>&lt;JsonRenderDevtools /&gt;</code> で漸進パッチ描画、未登録 <code>ScriptInjector</code> 遮断、<code>setState</code> アクション（8,420 → 9,420）、64 ステップ無限ループ上限、プロトタイプ汚染防御まで実証しました。ただし実モデル API キーなしのモックストリーム検証のため、実 LLM の生成精度と TTFT は計測していません。</li>
+      <li><strong>誰に向いているか：</strong> Vercel AI SDK ベースの Web アプリやマルチターゲット（Web＋メール＋PDF＋TUI＋MCP Apps）で社内デザインシステムを壊さずに安全な動的 UI をストリーミングしたいチームに向いています。逆にリモートマルチエージェント標準（A2A）は <strong>Google A2UI</strong>、既存 LangGraph/ADK エージェントにフルスタックコパイロットを素早く載せるなら <strong>CopilotKit + AG-UI</strong>、出力トークンを極限まで削りたいなら <strong>Thesys OpenUI</strong>、完成済みチャット UX 上で固定ツールカードだけ要るなら <strong>assistant-ui</strong> が適しています。</li>
+    </ul>
+  </div>
+
+  <p>LLM にダッシュボードや入力フォームをリアルタイム描画させてみたフロントエンド開発者なら、すぐに同じジレンマにぶつかります。生の HTML や JSX コードを丸ごと生成させると自由度は高いものの、存在しないコンポーネントをでっち上げたり（幻覚）、社内デザイントークンを無視したり、<code>onerror</code> のようなスクリプト注入の穴が空いたり、ストリーミング途中の閉じられていないタグで画面が崩れたりします。逆に固定ツール結果カードを数種類だけ用意しておけば安全ですが、ユーザーの質問に合わせてレイアウトを組み立てる柔軟性が失われます。</p>
+
+  <p><code>vercel-labs/json-render</code>（v0.23.2、Apache-2.0、★ 19,977）はまさにその間を突く OSS です。コアの発想はシンプルで、<strong>モデルはコードではなく「どのコンポーネントをどんな値で並べるか」だけを宣言的な JSON パッチ（または YAML）としてストリーミングし、アプリ側は開発者が事前登録したカタログコンポーネントだけで描画する</strong>仕組みです。モデル呼び出しを内包しないため Vercel AI SDK でも OpenAI/Anthropic SDK でも好みのパイプラインに差し込め、1 つの JSON スペックから React・Vue・Svelte・Solid の Web アプリはもちろん PDF、メール、ターミナル（Ink）、3D（R3F）、動画（Remotion）、MCP Apps まで 15 以上のターゲットへ出力できます。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/4a8d65df6ffb1b72.webp" width="2760" height="1760" alt="examples/devtools でローカルモック pipeJsonRender ストリームにより描画された Fitness Tracker UI とリアルタイム RFC 6902 パッチ Stream パネル" decoding="async">
+    <figcaption><code>examples/devtools</code> をローカル <code>pipeJsonRender()</code> モックストリームで動かした実画面です。左チャット欄に Fitness Tracker カードが段階描画され（<code>+500 Steps</code> 2 回クリック → 9,420）、未登録の <code>ScriptInjector</code> は遮断され、右の <code>&lt;JsonRenderDevtools /&gt;</code> Stream パネルに RFC 6902 <code>add</code> パッチがリアルタイムに積もっていきます（実測）。</figcaption>
+  </figure>
+
+  <h2 data-ko="아키텍처 해부: 문법과 어휘를 분리한 4계층 구조">アーキテクチャ解剖：文法と語彙を切り分けた 4 層構造</h2>
+  <p><code>json-render</code> リポジトリを初めて開いて一番驚いたのはその規模でした。2026 年 1 月の公開からわずか 11 ヶ月で、<strong>34 パッケージ</strong>（公開 <code>@json-render/*</code> 31＋内部設定 3）、<strong>24 の実行サンプル</strong>、<strong>32 のエージェントスキル</strong>（<code>skills/*/SKILL.md</code>）、さらには SwiftUI 用の <code>Package.swift</code> まで揃う巨大モノレポへ育っています。それでいて中核エンジン <code>@json-render/core</code> のランタイム依存は <strong>Zod 4（<code>zod@^4.3.6</code>）ただ 1 つ</strong>だけです。</p>
+
+  <p>コード構造をたどると <code>packages/core/src/schema.ts</code> が全体設計の背骨になっており、ここで <strong>Schema（文法）</strong> と <strong>Catalog（語彙）</strong> をきれいに分離しています。</p>
+  <ul>
+    <li><strong>Schema（<code>defineSchema</code>）：</strong> スペックの形を定義します。React/Vue/Svelte/Solid 向け標準スキーマは <code>{ root, elements, state }</code> のフラットマップを使い、Remotion はタイムラインスキーマ、Next.js/TanStack Start はルート・レイアウト・メタデータ付きのフルアプリスキーマを使います。</li>
+    <li><strong>Catalog（<code>defineCatalog</code>）：</strong> アプリごとに AI へ許可するコンポーネント名、Zod 4 の <code>props</code> スキーマ、<code>slots</code>、<code>events</code>、<code>actions</code> をホワイトリスト宣言します。一度定義すれば <code>catalog.prompt()</code>（システムプロンプト）、<code>catalog.jsonSchema()</code>（Structured Outputs）、<code>catalog.validate()</code>（ランタイム検証）の 3 つを同じ真実のソースから生成できます。</li>
+  </ul>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/4d2aebe090708601.webp" width="2360" height="1362" alt="vercel-labs/json-render の 4 層アーキテクチャとストリーミング・ガードレール・マルチターゲットパイプライン図" loading="lazy" decoding="async">
+    <figcaption><code>packages/core/src/</code> と 34 パッケージのソースコードから整理した <code>json-render</code> の 4 層アーキテクチャです。モデル呼び出しを外に出し、カタログ → ワイヤーストリーム → 検証・復旧 → マルチターゲットランタイムへ責務を分けています（自作）。</figcaption>
+  </figure>
+
+  <h3 data-ko="SpecStream(JSONL RFC 6902) vs YAML 와이어 포맷과 Mixed Stream">SpecStream（JSONL RFC 6902）vs YAML ワイヤーフォーマットと Mixed Stream</h3>
+  <p>通常のネストした JSON ツリーは最後の閉じ波括弧（<code>}</code>）が届くまで有効なオブジェクトになりません。<code>json-render</code> はこれを解決するため、<strong>フラット要素マップ＋行単位 RFC 6902 JSON Patch（SpecStream）</strong>を既定のワイヤーフォーマットに採用しています（<code>packages/core/src/types.ts:630-985</code>）。モデルが 1 行ずつパッチを吐くと、<code>createSpecStreamCompiler</code> が改行ごとに即座に <code>add</code>・<code>replace</code>・<code>remove</code>・<code>move</code>・<code>copy</code>・<code>test</code> を適用して UI を段階的に描きます。</p>
+
+  <pre><code>{"op":"add","path":"/root","value":"dash"}
+{"op":"add","path":"/state","value":{"region":"APAC","revenue":128450}}
+{"op":"add","path":"/elements/dash","value":{"type":"Card","props":{"title":"Q4 KPI"},"children":["m1"]}}
+{"op":"add","path":"/elements/m1","value":{"type":"Metric","props":{"label":"Revenue","value":{"$state":"/revenue"}},"children":[]}}</code></pre>
+
+  <p>チャットアプリのように説明文と UI を混ぜたいときは、<code>createMixedStreamParser</code> と Vercel AI SDK 向け <code>pipeJsonRender()</code> / <code>createJsonRenderTransform()</code> が活躍します（<code>types.ts:991-1300</code>）。内部の状態機械 <code>createStreamScanner</code> が通常テキストを遅延なく流し、<code>{</code> やバッククォートで始まる候補行や <code>```spec</code> フェンス内の JSONL パッチだけを拾って <code>SPEC_DATA_PART</code>（<code>data-spec</code>）チャンクへ分離します。</p>
+
+  <p>面白い追加機能がもう 2 つあります。1 つ目は <strong><code>@json-render/yaml</code></strong>（<code>packages/yaml/src/parser.ts</code>）で、JSON の引用符や波括弧の負担を減らす YAML 1.2 ストリーミングパーサーを提供します。改行が届くたびに累積 YAML を <code>yaml.parse()</code> で解析し、直前スナップショットと <code>diffToPatches()</code> で差分比較して同じ RFC 6902 パッチを出します。2 つ目は既存 UI を後続質問で直す <strong>Edit Mode 3 種</strong>（<code>packages/core/src/edit-modes.ts</code>）——RFC 6902 <code>patch</code>、RFC 7396 <code>merge</code>（<code>__json_edit: true</code>）、POSIX <code>diff</code>——で、画面全体を作り直さず変更分だけ修正できます。</p>
+
+  <h3 data-ko="데이터 바인딩·동적 식·액션·구조 검증 가드레일">データバインディング・動的式・アクション・構造検証ガードレール</h3>
+  <p>静的な表示を超えてインタラクティブなアプリを作るため、<code>@json-render/core</code> はかなり完成度の高い宣言的ランタイム文法を内蔵しています。</p>
+  <ul>
+    <li><strong>動的 Prop 式（<code>props.ts</code>）：</strong> グローバル状態読み取り（<code>$state</code>）、ループ要素（<code>$item</code>・<code>$index</code>）、双方向フォームバインディング（<code>$bindState</code>・<code>$bindItem</code>）、条件分岐（<code>$cond</code>/<code>$then</code>/<code>$else</code>）、文字列補間（<code>$template</code>）、ホスト登録関数呼び出し（<code>$computed</code>）、そして <code>@json-render/directives</code> の 8 種ディレクティブ（<code>$format</code>・<code>$math</code>・<code>$concat</code>・<code>$count</code>・<code>$truncate</code>・<code>$pluralize</code>・<code>$join</code>・<code>$t</code>）に対応しています。</li>
+    <li><strong>状態ストア &amp; 連鎖リアクション：</strong> 標準の <code>StateProvider</code> に加え、<code>@json-render/zustand</code>・<code>redux</code>・<code>jotai</code>・<code>xstate</code> アダプタで既存アプリストアにそのまま接続でき、要素の <code>watch</code> フィールドで国選択 → 都市リスト更新のような連鎖状態更新を宣言できます。</li>
+    <li><strong>アクションチェーン &amp; 安全装置（<code>actions.ts</code>）：</strong> <code>on.press</code> などのイベントに <code>confirm</code> 確認モーダルや <code>onSuccess</code>・<code>onError</code> の多段チェーンを張れます。特に <code>watch</code> や <code>onSuccess</code> の循環参照で無限ループに陥らないよう、<code>WeakMap</code> ベースの共有予算 <strong><code>DEFAULT_MAX_ACTION_STEPS = 64</code></strong>（<code>actions.ts:170, 247</code>）で強制遮断します。</li>
+    <li><strong>LLM 幻覚の自動修復（<code>spec-validator.ts</code>）：</strong> LLM は <code>visible</code>・<code>on</code>・<code>repeat</code>・<code>watch</code> を要素トップレベルではなく <code>props</code> の中へ誤配置したり、存在しない子キーを参照したりしがちです。<code>validateSpec()</code> が 13 種のエラーコードを検知し、<code>autoFixSpec()</code> は<strong>無損失修正（<code>lossy: false</code>、誤配置フィールドの移動）</strong>と<strong>有損失修正（<code>lossy: true</code>、幽霊子参照の削除）</strong>を分けて、再プロンプトと最終フォールバックを使い分けられる設計です。</li>
+    <li><strong>レンダラー隔離（<code>packages/react/src/renderer.tsx</code>）：</strong> 全要素を個別の <code>ElementErrorBoundary</code>（<code>renderer.tsx:127-162</code>）で包み、1 つのコンポーネントが落ちてもページ全体が死なないようにしています。</li>
+  </ul>
+
+  <h3 data-ko="모노레포 34개 패키지 한눈에 보기">モノレポ 34 パッケージ一覧</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>分類</th><th>パッケージ（<code>@json-render/*</code>）</th><th>役割</th></tr></thead>
+    <tbody>
+      <tr><td><strong>コア・フォーマット</strong></td><td><code>core</code>, <code>yaml</code>, <code>directives</code>, <code>codegen</code></td><td>スキーマ・カタログ・SpecStream・検証・動的式、YAML 1.2 ストリーミング、8 種ディレクティブ、JSX コード生成ユーティリティ</td></tr>
+      <tr><td><strong>Web レンダラー</strong></td><td><code>react</code>, <code>vue</code>, <code>svelte</code>, <code>solid</code>, <code>next</code>, <code>tanstack-start</code></td><td>4 大フレームワークレンダラー＋Next.js/TanStack Start フルアプリ（ルート・SSR・メタデータ）レンダラー</td></tr>
+      <tr><td><strong>プリビルト UI</strong></td><td><code>shadcn</code>, <code>shadcn-svelte</code></td><td>Radix/Tailwind ベースの 36 種 React コンポーネントおよび 36 種 Svelte 5 コンポーネントのカタログ＋実装</td></tr>
+      <tr><td><strong>モバイル・ネイティブ</strong></td><td><code>react-native</code>, <code>swift/</code> (<code>Package.swift</code>)</td><td>React Native モバイルコンポーネント、SwiftUI ネイティブパッケージ</td></tr>
+      <tr><td><strong>文書・メディア・3D</strong></td><td><code>react-pdf</code>, <code>react-email</code>, <code>image</code>, <code>remotion</code>, <code>react-three-fiber</code></td><td>PDF 文書、HTML/テキストメール、Satori OG 画像（SVG/PNG）、Remotion 動画、3D・Gaussian Splatting</td></tr>
+      <tr><td><strong>エージェント・TUI</strong></td><td><code>mcp</code>, <code>ink</code>, <code>chat</code></td><td>MCP Apps（<code>ui://</code> iframe）、Ink ターミナル TUI、Slack・Teams・Discord・Google Chat カード</td></tr>
+      <tr><td><strong>状態・開発ツール</strong></td><td><code>redux</code>, <code>zustand</code>, <code>jotai</code>, <code>xstate</code>, <code>devtools</code>（+4 アダプタ）</td><td>外部状態管理アダプタ 4 種＋Spec/State/Actions/Stream/Picker リアルタイム DevTools</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 data-ko="직접 설치·빌드·실행해 봤어요">実際にインストール・ビルド・実行してみました</h2>
+  <p>ドキュメントの説明を鵜呑みにせず、Apple M4 Pro（macOS 27.2.1、24 GB RAM、Node v24.16.0）環境の一時ディレクトリ（<code>/tmp/json-render-run</code>）にリポジトリをクローンし、① 最小利用者インストール vs モノレポ全体インストール・テスト、② AI キーなしの <code>examples/no-ai</code> と 4 大フレームワーク <code>examples/vite-renderers</code> ライブ実行、③ ローカルモック <code>pipeJsonRender</code> ストリームをつないだ <code>examples/devtools</code> 実証、④ セキュリティ・YAML・ガードレール・マルチターゲットの Node 検証スクリプトまで 4 段階で動かしました。</p>
+
+  <h3 data-ko="1단계: 설치 무게(18 MB vs 4.2 GB), 사전 빌드 함정, 1,582개 테스트 통과">第 1 段階：インストールの重さ（18 MB vs 4.2 GB）、事前ビルドの罠、1,582 件テスト通過</h3>
+  <p>まず一般のアプリ開発者が <code>@json-render/core</code> + <code>@json-render/react</code> + <code>zod</code> + <code>react</code> を新規インストールしたときの重さを別で測りました。<strong>6 パッケージ、<code>node_modules</code> 18 MB、インストール 1.73 秒</strong>と非常に軽量です。一方、34 パッケージと 24 サンプルが全部入った公式モノレポを <code>pnpm install --frozen-lockfile</code> で入れると <strong>40.5 秒（実時間 41.31 秒）、4.2 GB</strong> になりました。</p>
+
+  <p>インストール直後に <code>pnpm test</code> を叩いたところで最初の罠を踏みました。94 テストファイル中 67 件が <code>Failed to resolve entry for package "@json-render/core"</code> で失敗したのです。ワークスペースパッケージの <code>exports</code> がビルド成果物（<code>./dist/index.mjs</code>）を指しているため、テスト前に必ず事前ビルドが必要です。<code>pnpm turbo run build --filter='./packages/*'</code> で 31 パッケージを 11.68 秒かけてビルドし直したあと <code>pnpm test</code> を回すと、<strong>94 ファイル、1,582 件のテストが 6.57 秒で 100% 通過</strong>しました。</p>
+
+  <pre><code># 소비자 앱 최소 설치 실측
+npm install --no-audit --no-fund @json-render/core @json-render/react zod react react-dom
+# 모노레포 패키지 빌드 후 전체 Vitest 실행
+pnpm turbo run build --filter='./packages/*' &amp;&amp; pnpm test</code></pre>
+  <pre class="out"><code># 최소 설치: added 6 packages in 2s (real 1.73s) · node_modules 18 MB
+# 모노레포 패키지 빌드: Tasks: 31 successful, 31 total · Time: 11.684s
+# 빌드 전 pnpm test:  Test Files 67 failed | 27 passed (94)
+# 빌드 후 pnpm test:
+ Test Files  94 passed (94)
+      Tests  1582 passed (1582)
+   Duration  6.57s (real 11.65s)</code></pre>
+
+  <p>もう 1 つ小さな引っかかりがありました。モノレポ内の全 <code>pnpm dev</code> スクリプトが <code>predev</code> でグローバル CLI <code>portless</code> の有無を確認し、なければ即終了します（<code>npm i -g portless</code> を要求）。グローバルツールを入れたくない場合は、各サンプルフォルダから <code>./node_modules/.bin/next dev --port 3411</code> や <code>./node_modules/.bin/vite --port 3412</code> を直接叩けば <code>portless</code> なしできれいに起動します。</p>
+
+  <h3 data-ko="2단계: AI 키 없이 돌린 shadcn 36종(no-ai)과 4대 프레임워크 동시 실행">第 2 段階：AI キーなしで動かした shadcn 36 種（no-ai）と 4 大フレームワーク同時実行</h3>
+  <p><code>examples/no-ai</code>（Next.js 16 + <code>@json-render/shadcn</code>）をローカルの 3411 ポートで立ち上げ、Chrome Playwright でタブを切り替えながら確認しました。<strong>Status Dashboard</strong> タブは通知バナー・レイテンシ表・アコーディオンを純粋な JSON スペックだけで滑らかに描き、<strong>Registration Form</strong> タブで空のまま <code>Register</code> ボタンを押すと <code>validateForm</code> アクションが動いて必須入力 4 項目に赤い検証エラーが即座に出ました（コンソールページエラー 0 件）。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/58c1ac882a1694bc.webp" width="2560" height="1720" alt="examples/no-ai の Status Dashboard タブ実画面：@json-render/shadcn の通知、テーブル、アコーディオン" loading="lazy" decoding="async">
+    <figcaption><code>examples/no-ai</code> の Status Dashboard 実画面です。LLM 呼び出しもバックエンドもなく、静的 JSON スペックだけで <code>@json-render/shadcn</code> 36 種の中から Alert・Table・Accordion の組み合わせが描画されます（実測）。</figcaption>
+  </figure>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/5c2272800cf2364f.webp" width="2560" height="1720" alt="examples/no-ai の Registration Form タブで Register クリック時に validateForm のインラインエラーが表示された実画面" loading="lazy" decoding="async">
+    <figcaption><code>examples/no-ai</code> の Registration Form で空のまま <code>Register</code> を押した直後です。<code>$bindState</code>・<code>checks</code>・<code>validateForm</code> の組み込み検証がインラインエラーを表示します（実測）。</figcaption>
+  </figure>
+
+  <p>続いて <code>examples/vite-renderers</code>（Vite 7）を 3412 ポートで起動し、<strong>まったく同じ JSON Spec</strong> が React 19、Vue 3、Svelte 5 Runes、SolidJS の 4 レンダラーで同じように動くか試しました。各フレームワークタブで <code>+</code> ボタンを 2・3・4・5 回ずつ押すと Counter 値が <code>2 / 3 / 4 / 5</code> と独立して反応し、4 つすべてでページエラー 0 件のまま同一レイアウトと Todo 操作が動きました。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/85176c68c3fa32ec.webp" width="2320" height="1994" alt="examples/vite-renderers で React 19、Vue 3、Svelte 5、SolidJS の 4 レンダラーが同一 JSON Spec を描いた 2x2 実画面" loading="lazy" decoding="async">
+    <figcaption><code>examples/vite-renderers</code> の 4 タブをそれぞれ実駆動して合成した 2×2 実キャプチャです。同じ <code>spec.ts</code> が React（2）・Vue（3）・Svelte（4）・Solid（5）レンダラーで同一 UI と独立状態で動きます（実測）。</figcaption>
+  </figure>
+
+  <p>単なるカウンター増減にとどまらず、<strong>条件付き表示（<code>visible</code>）と繰り返しリストの状態同期</strong>までフレームワーク間で完全に一致するかも確かめました。<code>examples/vite-renderers/src/spec.ts</code> には <code>count &gt;= 10</code> のときだけ出る条件バッジ（<code>visible: { $state: "/count", gte: 10 }</code>）と <code>repeat</code>・<code>toggleItem</code> アクションを組み合わせた Todo リストが入っています。初期状態（<code>count=0</code>、Todo 1/3）から <code>+</code> ボタンを 10 回押し、未完了 Todo 2 件をクリックすると、React 19 も Svelte 5 Runes もぴったり 10 回目のクリックと同時に <strong>「Milestone reached: 10!」</strong> バッジが現れ、Todo 3/3 が打ち消し線付きの完了状態になりました。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/1f795cff7f11d4a8.webp" width="2564" height="1230" alt="examples/vite-renderers で React 19 初期状態（count=0）、10 回クリック後の Milestone バッジ出現・Todo 全完了状態、さらに Svelte 5 の同一操作結果を並べて比較した実キャプチャ" loading="lazy" decoding="async">
+    <figcaption><code>examples/vite-renderers</code> の同一 <code>spec.ts</code> で条件付き表示（<code>visible: { $state: "/count", gte: 10 }</code>）と <code>toggleItem</code> Todo 操作の前後を実測した画面です。React 19 と Svelte 5 のどちらも <code>count=10</code> 到達と同時に Milestone バッジが出て Todo 3/3 が完了します（実測）。</figcaption>
+  </figure>
+
+  <h3 data-ko="3단계: 로컬 모의 SpecStream + pipeJsonRender + DevTools 실증">第 3 段階：ローカルモック SpecStream + pipeJsonRender + DevTools 実証</h3>
+  <p><code>examples/devtools</code> は本来 <code>AI_GATEWAY_API_KEY</code> がないと <code>/api/chat</code> が HTTP 500 を返します。有料 API キーなしでも<strong>実物のストリーミングパイプライン全体</strong>（<code>ReadableStream</code> → <code>pipeJsonRender()</code> → <code>SPEC_DATA_PART</code> → <code>@ai-sdk/react</code> <code>useChat</code> → <code>buildSpecFromParts</code> → <code>&lt;Renderer /&gt;</code> → <code>&lt;JsonRenderDevtools /&gt;</code>）を最後まで検証するため、一時クローンの <code>examples/devtools/app/api/chat/route.ts</code> に RFC 6902 SpecStream 14 行を流すローカルモックストリーム（全応答検証および 260ms/行のスローモーション撮影）を仕込みました。最終行にはカタログ外の悪性コンポーネント <code>ScriptInjector</code>（<code>&lt;img src=x onerror=alert(1)&gt;</code>）も意図的に混ぜています。</p>
+
+  <p>1 行あたり 260ms 間隔で SpecStream パッチが流れ込む様子を <code>t ≈ 1.1s</code>、<code>2.5s</code>、<code>5.3s</code> の 3 時点で連続撮影すると、段階的組み立ての動きが一目でわかります。Stage 1 では <code>/root</code>・<code>/state</code>・<code>Card</code> パッチが届いた直後に空のカード骨格（<code>Spec 2</code>）がまずマウントされ、Stage 2 で <code>Grid</code>・<code>Metric</code> 3 種・<code>ProgressBar</code>・<code>Callout</code>（<code>Spec 8</code>）が順に埋まり、Stage 3 で <code>+500 Steps</code> ボタンと <code>84% Goal</code> バッジまで完成（<code>Spec 12</code>）する一方、最後の <code>ScriptInjector</code> パッチは DOM に 1 文字も入らず遮断されます。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/2d67857c79ccc00d.webp" width="2644" height="852" alt="examples/devtools で pipeJsonRender 260ms/行ストリームにより Stage 1 カード骨格、Stage 2 Metric と ProgressBar 組み立て、Stage 3 ボタン完成と ScriptInjector 遮断まで段階描画を捉えた実キャプチャ" loading="lazy" decoding="async">
+    <figcaption><code>examples/devtools</code> で <code>pipeJsonRender()</code> モックストリーム（260ms/行）が届くにつれ画面が段階的に組み上がる 3 段階実キャプチャです。下部 <code>Stream</code> パネルに RFC 6902 <code>add</code> パッチが溜まるたびに <code>Spec 2 → 8 → 12</code> と即座にマウントされます（実測）。</figcaption>
+  </figure>
+
+  <p>ブラウザで <code>Dashboard</code> ボタンを押すと説明文と Fitness Tracker カードが段階的に現れ、コンソールには <code>No renderer for component type: ScriptInjector</code> の警告だけを残してスクリプトは DOM に 1 文字も注入されませんでした。<code>+500 Steps</code> ボタンを 2 回押して 8,420 → 9,420 へ更新したあと <code>{}</code> バッジから <code>&lt;JsonRenderDevtools /&gt;</code> を開くと、<strong>Stream</strong> タブに RFC 6902 <code>add</code> パッチ、<strong>Actions</strong> タブに <code>setState {"statePath":"/mgctmzv/steps",...} ok 0ms</code> の実行履歴 2 件がリアルタイムに記録されていました。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/ccc0c3123e91a84e.webp" width="2760" height="1760" alt="examples/devtools で +500 Steps を 2 回クリックしたあと JsonRenderDevtools Actions パネルに setState 履歴 2 件が表示された実画面" loading="lazy" decoding="async">
+    <figcaption><code>+500 Steps</code> ボタンを 2 回押して <code>8420 → 9420</code> に更新したあと、<code>&lt;JsonRenderDevtools /&gt;</code> の Actions パネルを開いた画面です。<code>setState</code> アクション 2 件と処理時間（<code>0ms</code>）がリアルタイムに記録されます（実測）。</figcaption>
+  </figure>
+
+  <p><code>&lt;JsonRenderDevtools /&gt;</code> の真価は Actions・Stream タブに加え <strong>Spec・State・Catalog の 3 インスペクタタブ</strong>を並べて開いたときにはっきりします。<code>+500 Steps</code> を 1 回押して <code>steps</code> を <code>8,420 → 8,920</code> に変えた直後に 3 タブを確認すると、<strong>Spec タブ</strong>ではフラットな <code>elements</code> マップが <code>Card → Stack → Grid → Metric</code> の階層ツリーとして展開され、選択中の <code>Card</code> が画面上で青い枠でハイライトされ右側に実際の Props JSON が表示されました。<strong>State タブ</strong>にはメッセージ ID で名前空間分けされた <code>/meuygiu/steps: 8920</code> など 5 つのライブ状態値が即時反映され、<strong>Catalog タブ</strong>ではこのアプリに許可された 17 個の Zod 4 コンポーネントと各 Props 型ホワイトリストを一目で検索できました。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/ac40ddd48f89dfcf.webp" width="2644" height="1082" alt="JsonRenderDevtools インスペクタ 3 タブの詳細実キャプチャ：Spec ツリーと Card Props JSON、+500 Steps クリック後に steps 8920 が反映された State タブ、17 個の許可コンポーネント一覧を示す Catalog タブ" loading="lazy" decoding="async">
+    <figcaption><code>&lt;JsonRenderDevtools /&gt;</code> の <code>Spec</code>・<code>State</code>・<code>Catalog</code> 3 インスペクタタブを順に撮影した実キャプチャです。選択要素の Props JSON、クリック直後に更新されたライブ State（<code>steps: 8920</code>）、17 種の許可コンポーネントスキーマを 1 パネルで追跡できます（実測）。</figcaption>
+  </figure>
+
+  <p>実行中に実務的な細部も 1 つ見つけました。<code>examples/devtools/app/page.tsx:112</code> が <code>&lt;Renderer spec={spec} registry={registry} /&gt;</code> に <code>loading={isStreaming}</code> を渡していないため、ストリーミング中に親 <code>Card</code> パッチが子 <code>Stack</code> パッチより先に届く瞬間ごとに、コンソールへ <code>[json-render] Missing element ... referenced as child of "Card"</code> の警告が何件も出ました。本番でストリーミングするときは必ず <code>loading={isStreaming}</code> を渡して不要な警告を抑えてください。</p>
+
+  <h3 data-ko="4단계: 가드레일·YAML 비교·프로토타입 보안·멀티 타깃 CLI 실측">第 4 段階：ガードレール・YAML 比較・プロトタイプセキュリティ・マルチターゲット CLI 実測</h3>
+  <p>最後に、ビルド済み <code>@json-render/*</code> パッケージを直接インポートし、コアエンジンの動作 7 項目を <code>verify-engine.mjs</code> で精密計測しました。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/2392befbb993a419.webp" width="2120" height="1956" alt="verify-engine.mjs 実行ターミナル出力：プロンプト長、JSONL vs YAML 比較、カタログ検証、プロトタイプ汚染テスト、autoFixSpec、64 ステップループ遮断、codegen/react-email" loading="lazy" decoding="async">
+    <figcaption>ビルド済み <code>@json-render/{core,react,yaml,directives,codegen,react-email}</code> を直接実行した検証ターミナル出力です（実測）。</figcaption>
+  </figure>
+
+  <p>この 1 本のスクリプトから、ドキュメントだけでは分かりにくい重要な実測値が次々に出てきました。</p>
+  <ol>
+    <li><strong>システムプロンプトの標準サイズ：</strong> コンポーネントを 1 つ登録しただけでも <code>catalog.prompt()</code> は <strong>16,211 文字</strong>（3 コンポーネントで <code>standalone</code> 16,533 文字、<code>inline</code> 17,099 文字、おおよそ 4,000 トークン以上）になります。組み込みアクション・動的式・条件付き表示・RFC 6902 ルール一式が含まれるため、本番で <strong>プロンプトキャッシュ（Prompt Caching）</strong> を入れないと毎ターンの入力トークン代がかなり嵩みます。</li>
+    <li><strong>Strict JSON Schema の <code>elements</code> 空白：</strong> <code>catalog.jsonSchema({ strict: true })</code> を呼ぶと OpenAI/Gemini Structured Outputs の制約（<code>additionalProperties: false</code> 必須）により、動的キーマップである <code>elements</code> が <code>{"type":"object","properties":{},"required":[],"additionalProperties":false}</code> と空になります（<code>schema.ts:142-148</code> にも明記された制限）。<code>strict</code> スキーマだけに頼らず <code>catalog.prompt()</code> の説明と <code>catalog.validate()</code> の事後検証を組み合わせてください。</li>
+    <li><strong>JSONL SpecStream vs YAML ワイヤーフォーマットのトレードオフ：</strong> 同じ 6 パッチのダッシュボードスペックを 24 バイトチャンクで流したところ、<strong>JSONL は 852 バイト・6 パッチ・6 レンダーフレーム・0.19ms</strong>、一方 <strong>YAML は 773 バイト（9.3% 削減）・41 diff パッチ・25 レンダーフレーム・12.46ms</strong> でした。YAML はワイヤー容量を減らせますが、改行ごとに YAML 全体を再パースして diff を取るため CPU 時間は約 65 倍、中間レンダーフレームは 4 倍に増えました。</li>
+    <li><strong>ディレクティブ検証の落とし穴：</strong> <code>$format</code>（<code>$128,450.00</code> に正しく整形）のようなカスタムディレクティブを使ったスペックは、<code>catalog.validate(spec)</code> だけ呼ぶと <code>false</code> になります。<code>catalog.validate(spec, { directives: standardDirectives })</code> とランタイムと同じディレクティブ一覧を渡して初めて <code>true</code> になります。</li>
+    <li><strong>セキュリティプローブ 3 種：</strong> 未登録の <code>ScriptInjector</code> は Zod が <code>expected one of "Card"|"Metric"|"Button"</code> で即座に遮断し、<code>applySpecStreamPatch</code> へ <code>/__proto__/polluted</code> と <code>/constructor/prototype/polluted2</code> を注入しても <code>({}).polluted === undefined</code> でプロトタイプ汚染を防ぎました（<code>types.ts:422, 441</code> の <code>__proto__</code> 拒否＋<code>Object.hasOwn</code> 中間パス隔離）。<code>onSuccess</code> の自己循環アクションは <code>DEFAULT_MAX_ACTION_STEPS=64</code> の上限に当たり、65 ステップ目で警告を出して停止しました。</li>
+    <li><strong>自動修復 &amp; マルチターゲット：</strong> <code>autoFixSpec(broken, { lossy: false })</code> は <code>props</code> 内に誤配置された <code>visible</code>・<code>on</code> 2 件だけを無損失移動しつつ幽霊子は残し（<code>valid=false</code>）モデルの再試行余地を残します。<code>lossy: true</code> なら幽霊子まで刈り取って <code>valid=true</code> に復旧しました。同じスペック構造から <code>@json-render/codegen</code> は使用コンポーネント・状態パス・アクションを正確に抽出し、<code>@json-render/react-email</code> は 1,373 バイトの HTML メールとプレーンテキストを同時生成しました。</li>
+  </ol>
+
+  <h2 data-ko="프로덕션 도입 아키텍처 패턴: 토큰·보안·스트리밍 복구">本番導入アーキテクチャパターン：トークン・セキュリティ・ストリーミング復旧</h2>
+  <p>サンプルアプリを動かすのと、社内・顧客向け本番サービスへ <code>json-render</code> を載せるのは別問題です。第 4 段階の実測とソース監査で見つかった 4 つのボトルネック——<strong>① 16 KB 超の基本プロンプトトークン負担</strong>、<strong>② <code>renderer.tsx:675</code> の通常オブジェクト・プロトタイプキー参照</strong>、<strong>③ <code>@json-render/mcp</code> の検証失敗フォールバック通過と <code>https:</code> ワイルドカード CSP</strong>、<strong>④ ストリーミング中の欠損 JSONL 行・未到着子要素の復旧</strong>——を実戦コードパターンでどう解くか整理し、<code>verify-production-patterns.mjs</code> で再現・検証しました。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/fe103c208d61508a.webp" width="2480" height="1318" alt="json-render 本番導入 4 段階防御アーキテクチャ（ドメインカタログ分割とプロンプトキャッシュ、ストリーミング部分描画と autoFixSpec 復旧、Zod 4 検証と Null-Proto レジストリ、MCP CSP 強化）および shadcn カタログ分割実測チャート" loading="lazy" decoding="async">
+    <figcaption><code>json-render</code> を実サービスに導入する際の 4 段階防御アーキテクチャと <code>@json-render/shadcn</code> カタログ分割の実測結果です（自作・Apple M4 Pro 実測反映）。</figcaption>
+  </figure>
+
+  <h3 data-ko="1. 카탈로그 분할 + 프롬프트 캐싱으로 16.2 KB 토큰 부담 줄이기">1. カタログ分割＋プロンプトキャッシュで 16.2 KB トークン負担を減らす</h3>
+  <p><code>@json-render/shadcn</code> 36 種を丸ごと <code>defineCatalog()</code> に入れると <code>catalog.prompt()</code> は <strong>24,464 文字（約 6,116 トークン）</strong>まで膨らみます。ところがコンポーネント 0 個の空カタログで <code>catalog.prompt()</code> を測ると <strong>16,091 文字（約 4,023 トークン）</strong>でした。つまりプロンプト全体の約 2/3 は RFC 6902 パッチ規則・動的式・表示条件文法を説明する<strong>固定プリアンブル</strong>で、残り <strong>8,373 文字</strong>が 36 コンポーネントのスキーマ定義です。</p>
+
+  <p>そのため本番では 2 つの策を組み合わせる必要があります。1 つ目は<strong>ドメイン別サブカタログ分割</strong>で、意図（ダッシュボード・入力フォーム・通知カード）ごとに 5〜8 コンポーネントだけを LLM に見せます。実際 <code>@json-render/shadcn</code> 36 種から Dashboard 6 種（<code>Card·Stack·Grid·Heading·Text·Table</code>）だけ切り出すと、全体プロンプトは <code>24,464 → 17,410文字(-28.8%)</code>、純粋なコンポーネント定義部は <strong><code>8,373 → 1,319文字(-84.2%)</code></strong>へ縮み、モデルの選択迷いも大幅に減ります（Form 6 種は <code>19,695文字, -19.5%</code>、最小カスタム 2 種は <code>16,598文字, -32.2%</code>）。2 つ目は先頭の固定 16.1 KB 文法プリアンブルを <strong>Anthropic/OpenAI Prompt Caching</strong> でキャッシュし、後続の修正ターンでは <code>editMode: "patch"</code> を有効にして全体再生成ではなく差分パッチだけ受け取ることです。</p>
+
+  <pre><code>import { defineCatalog } from "@json-render/core";
+import { schema } from "@json-render/react/schema";
+import { shadcnComponentDefinitions } from "@json-render/shadcn/catalog";
+
+const pick = &lt;K extends keyof typeof shadcnComponentDefinitions&gt;(keys: K[]) =&gt;
+  Object.fromEntries(keys.map((k) =&gt; [k, shadcnComponentDefinitions[k]]));
+
+// 1) 전체 36종(24,464자) 대신 의도별 6종 서브 카탈로그로 분할 (컴포넌트 스키마 -84.2%)
+export const catalogs = {
+  dashboard: defineCatalog(schema, {
+    components: pick(["Card", "Stack", "Grid", "Heading", "Text", "Table"]),
+    actions: {},
+  }),
+  form: defineCatalog(schema, {
+    components: pick(["Card", "Stack", "Input", "Select", "Checkbox", "Button"]),
+    actions: {},
+  }),
+} as const;
+
+// 2) 고정 16.1 KB 문법 프리앰블은 Prompt Cache 적중 + 후속 턴은 patch 모드
+export function buildCachedSystemPrompt(intent: keyof typeof catalogs, hasExistingSpec: boolean) {
+  return {
+    role: "system" as const,
+    content: catalogs[intent].prompt({
+      mode: "inline",
+      editModes: hasExistingSpec ? ["patch"] : undefined,
+    }),
+    providerOptions: { anthropic: { cacheControl: { type: "ephemeral" } } },
+  };
+}</code></pre>
+
+  <h3 data-ko="2. 커스텀 Zod 4 카탈로그 검증 &amp; 레지스트리 프로토타입 키 조회 방어">2. カスタム Zod 4 カタログ検証 &amp; レジストリのプロトタイプキー参照防御</h3>
+  <p>社内カスタムコンポーネントを公開するときは <code>z.enum()</code>・<code>z.string()</code> などの厳格な Zod 4 スキーマでカタログを宣言し、モデルや外部 API から届いたスペックを描画する前に必ず <code>catalog.validate(spec, { directives })</code> を通します。実際に <code>KpiCard</code> と <code>AlertBanner</code> の 2 種だけ登録したカスタムカタログへ正常な <code>KpiCard</code>、未登録の <code>EvilIframe</code>、型・列挙値が壊れた <code>KpiCard</code>（数値 <code>value: 128450</code>、<code>trend: "hacked"</code>）を通したところ、正常スペックだけが <code>success=true</code> となり、残り 2 件は Zod 4 が正確なパスと許可オプション一覧を示して遮断しました。</p>
+
+  <p>さらにソース監査で見つけた <code>packages/react/src/renderer.tsx:675</code>（<code>registry[resolvedElement.type]</code> の通常オブジェクト参照）もレンダラーラッパー側で根絶できます。通常のオブジェクトリテラルでは <code>plainRegistry["toString"]</code>・<code>["constructor"]</code> が <code>function</code> を、<code>["__proto__"]</code> が <code>object</code> を返しますが、<strong><code>Object.create(null)</code> ベースの Null-Prototype レジストリ</strong>へ切り替えるか <code>Object.hasOwn()</code> チェック付きプロキシを被せれば、3 つのプローブキーすべてがきれいに <code>undefined</code> になります。</p>
+
+  <pre><code>import { z } from "zod";
+import { defineCatalog } from "@json-render/core";
+import { schema } from "@json-render/react/schema";
+
+export const kpiCatalog = defineCatalog(schema, {
+  components: {
+    KpiCard: {
+      props: z.object({
+        label: z.string(),
+        value: z.string(),
+        trend: z.enum(["up", "down", "flat"]),
+      }),
+      description: "Read-only KPI metric card.",
+    },
+    AlertBanner: {
+      props: z.object({ title: z.string(), severity: z.enum(["info", "warn", "error"]) }),
+      description: "Status alert banner.",
+    },
+  },
+  actions: {},
+});
+
+// renderer.tsx:675 프로토타입 체인 조회 우회(toString/constructor/__proto__) 원천 차단
+export function createSafeRegistry&lt;T extends Record&lt;string, unknown&gt;&gt;(components: T): T {
+  const nullProto = Object.assign(Object.create(null), components);
+  return new Proxy(nullProto, {
+    get(target, prop) {
+      return typeof prop === "string" &amp;&amp; Object.hasOwn(target, prop) ? target[prop] : undefined;
+    },
+  });
+}</code></pre>
+
+  <h3 data-ko="3. @json-render/mcp 보안 기본값 강화: 검증 실패 거부 &amp; CSP 화이트리스트">3. @json-render/mcp セキュリティ初期値の強化：検証失敗拒否 &amp; CSP ホワイトリスト</h3>
+  <p><code>@json-render/mcp</code> を Claude Desktop・Cursor・ChatGPT 向けの社内 MCP Apps サーバーとして使う際は、標準ハンドラの 2 つの穴を必ず塞いでください。<code>packages/mcp/src/server.ts:52-53</code> は <code>catalog.validate(spec)</code> が失敗しても元の <code>spec</code> をフォールバックとしてそのまま iframe に流し、同ファイル 95-98 行は標準 CSP の <code>resourceDomains</code>・<code>connectDomains</code> に <code>["https:"]</code> 全体を開いています。本番サーバーでは検証失敗時に即 <code>isError: true</code> を返して未登録コンポーネントがホスト iframe に届かないようにし、CSP ドメインを社内の静的資産 CDN と API オリジンへ絞り込んで固定しましょう。また MCP ツールの <code>description</code> に 16 KB プロンプト全体を入れるとホストの全ターンコンテキストを圧迫するため、ドメイン別 5〜8 種の要約スキーマだけを載せるのが現実的です。</p>
+
+  <pre><code>// @json-render/mcp 운영 래퍼: 검증 실패 fallback 차단 + CSP 도메인 화이트리스트 고정
+const HARDENED_CSP = {
+  resourceDomains: ["https://cdn.company.internal"],
+  connectDomains: ["https://api.company.internal"],
+};
+
+export function handleRenderUiTool(rawSpec: unknown) {
+  const checked = kpiCatalog.validate(rawSpec);
+  if (!checked.success) {
+    return {
+      isError: true,
+      content: [{ type: "text", text: `Spec rejected: ${checked.error.issues[0]?.message}` }],
+    };
+  }
+  return {
+    isError: false,
+    content: [{ type: "text", text: JSON.stringify(checked.data) }],
+    _meta: { ui: { csp: HARDENED_CSP } },
+  };
+}</code></pre>
+
+  <h3 data-ko="4. 스트리밍 에러 복구 · 부분 렌더 UX (loading + autoFixSpec 2단계 전략)">4. ストリーミングエラー復旧・部分描画 UX（loading + autoFixSpec 2 段階戦略）</h3>
+  <p>実際のネットワークや LLM ストリームでは、応答が途中で切れて半端な JSONL 行が届いたり、親パッチが子パッチより先に来たり、LLM が <code>visible</code> を <code>props</code> 内に誤配置したりするのは日常茶飯事です。<code>createSpecStreamCompiler()</code> は壊れた JSONL 行で例外を投げず安全にスキップし、直前までの有効 UI を維持してくれます。ここに <strong>① ストリーミング中は必ず <code>&lt;Renderer loading={isStreaming} /&gt;</code> を渡して未到着子要素の警告を抑える</strong>、<strong>② ストリーム終了時に <code>autoFixSpec(spec, { lossy: false })</code> で無損失移動してから <code>validateSpec()</code> を回し、失敗すればモデルへ 1 回パッチ再要求する</strong>、<strong>③ 再要求も失敗・タイムアウトしたら <code>autoFixSpec(spec, { lossy: true })</code> で幽霊子参照を刈り取り崩れない部分画面を描く</strong> 2 段階復旧パイプラインを足すと UX がぐっと安定します。</p>
+
+  <pre><code>import { createSpecStreamCompiler, validateSpec, autoFixSpec } from "@json-render/core";
+
+export function finalizeStreamedSpec(chunks: string[]) {
+  const compiler = createSpecStreamCompiler();
+  for (const chunk of chunks) compiler.push(chunk); // 깨진 JSONL 줄은 throw 없이 스킵
+  const raw = compiler.getResult();
+
+  // 1단계: 무손실 복구 (props 안 visible/on 등을 요소 최상위로 이동)
+  const lossless = autoFixSpec(raw, { lossy: false });
+  const check = validateSpec(lossless.spec);
+  if (check.valid) return { spec: lossless.spec, needsRetry: false };
+
+  // 2단계: 재프롬프트 실패 시 손실 복구(유령 자식 제거)로 안전한 부분 렌더 보장
+  const lossy = autoFixSpec(lossless.spec, { lossy: true });
+  return { spec: lossy.spec, needsRetry: true, issues: check.issues };
+}</code></pre>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/7fd5afab36ef465a.webp" width="2084" height="1494" alt="verify-production-patterns.mjs の実行ターミナル出力：shadcn カタログ 36 種 vs 6 種分割プロンプト長、Zod 4 カスタムカタログ許可と遮断、Object.create(null) プロトタイプキー防御、破損ストリーム autoFixSpec 復旧、強化 MCP ポリシー実測" loading="lazy" decoding="async">
+    <figcaption>ビルド済み <code>@json-render/*</code> パッケージ上で <code>verify-production-patterns.mjs</code> を直接実行した実測ターミナル出力です。カタログ分割（-84.2% コンポーネントスキーマ）、Zod 4 許可/遮断、<code>Object.create(null)</code> プロトタイプキー防御、破損 JSONL ストリーム復旧、強化 MCP ポリシーまでまとめて検証しました（実測）。</figcaption>
+  </figure>
+
+  <h2 data-ko="메이저 Generative UI 오픈소스 6종 심층 비교">主要 Generative UI OSS 6 種の徹底比較</h2>
+  <p>Generative UI エコシステムは 2026 年に入って急速に整理され、<strong>「一見似ているが実際に受け持つ層が違う」</strong> 4 層構造へと分化しました。<code>json-render</code> を正しく評価するには、同じ層の直接ライバル（<strong>Google A2UI</strong>、<strong>Thesys OpenUI</strong>）だけでなく、トランスポート層（<strong>AG-UI</strong>）、上位アプリ/チャットフレームワーク（<strong>CopilotKit</strong>、<strong>assistant-ui</strong>、<strong>Tambo</strong>）、さらに外部チャットホスト標準（<strong>MCP Apps</strong>）まで並べて見る必要があります。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/51b14d4f6b94bae7.webp" width="2320" height="1900" alt="2026 年 Generative UI 主要 OSS 4 層マップと json-render、Google A2UI、CopilotKit+AG-UI、Thesys OpenUI、assistant-ui、Tambo 6 種比較マトリクス" loading="lazy" decoding="async">
+    <figcaption>2026-12-06 の GitHub API 実測値と各プロジェクト公式 README・仕様をもとに整理した Generative UI 4 層マップと 6 種比較マトリクスです（自作）。</figcaption>
+  </figure>
+
+  <h3 data-ko="6개 메이저 프로젝트 핵심 차이 (2026-12-06 GitHub 실측 기준)">主要 6 プロジェクトの核心的な違い（2026-12-06 GitHub 実測基準）</h3>
+  <div class="scroll"><table>
+    <thead>
+      <tr>
+        <th>プロジェクト（リポジトリ）</th>
+        <th>スター・ライセンス</th>
+        <th>プロトコル・フォーマット</th>
+        <th>ストリーミング方式</th>
+        <th>フレームワーク・ターゲット</th>
+        <th>セキュリティ・ガードレール</th>
+        <th>状態・アクション・エージェント</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>json-render</strong><br><code>vercel-labs/json-render</code></td>
+        <td>★ 19,977<br>Apache-2.0</td>
+        <td>Flat Spec + JSONL Patch（RFC 6902）/ YAML 1.2 / Edit 3 モード</td>
+        <td>行単位増分パッチ・<code>pipeJsonRender</code>（AI SDK v6）</td>
+        <td>React·Vue·Svelte·Solid·RN·SwiftUI·Ink·PDF·Email·Image·Remotion·R3F·MCP</td>
+        <td>Zod 4 カタログホワイトリスト・<code>autoFixSpec</code>・64 ステップ上限・コード実行 0</td>
+        <td><code>$bindState</code>・<code>watch</code>・<code>confirm</code>・4 種 Store アダプタ・モデル呼び出し非包含</td>
+      </tr>
+      <tr>
+        <td><strong>Google A2UI</strong><br><code>a2ui-project/a2ui</code></td>
+        <td>★ 19,404<br>Apache-2.0</td>
+        <td>v1.0 フラット隣接リスト（<code>createSurface</code>、<code>updateComponents</code>、<code>updateDataModel</code>）</td>
+        <td>JSON メッセージストリーム（AG-UI・A2A・MCP・SSE トランスポート中立）</td>
+        <td>React·Angular·Lit(<code>@a2ui/web_core</code>)·Flutter·SwiftUI·Jetpack Compose</td>
+        <td>宣言的カタログ＋<code>@checks</code>・信頼境界外のリモートエージェント想定</td>
+        <td><code>@path</code> バインディング・<code>@call</code> 関数・ボタン <code>action.event</code>（Fieldbook <a href="/site/2026-12-01-a2ui.html">A2UI 実測記事</a>参照）</td>
+      </tr>
+      <tr>
+        <td><strong>CopilotKit + AG-UI</strong><br><code>CopilotKit/CopilotKit</code><br><code>ag-ui-protocol/ag-ui</code></td>
+        <td>★ 39,153 + ★ 22,675<br>MIT</td>
+        <td>AG-UI 1.0 双方向イベントストリーム＋A2UI 1.0・MCP Apps ネイティブ搭載</td>
+        <td>SSE/WebSocket ベースの型付きイベント（トークン・ツール・状態パッチ・HITL）</td>
+        <td>React・Angular・Vue・RN・Slack・Teams（バックエンド：LangGraph・ADK・CrewAI・Mastra）</td>
+        <td>登録ツール/A2UI カタログ＋Human-in-the-Loop 承認ゲート</td>
+        <td>フルスタックエージェントランタイム・双方向共有状態・サブエージェント・継続学習込み</td>
+      </tr>
+      <tr>
+        <td><strong>Thesys OpenUI</strong><br><code>thesysdev/openui</code></td>
+        <td>★ 18,672<br>MIT</td>
+        <td><strong>OpenUI Lang</strong>（行ベース圧縮 DSL）</td>
+        <td>DSL 専用ストリーミングパーサー（JSON 比最大 67% トークン削減を標榜）</td>
+        <td>React・Vue・Svelte・Angular（React はチャート・フォーム・テーブル・チャット UI 内蔵）</td>
+        <td>コンポーネントライブラリ基準のプロンプト生成・ホワイトリスト解析</td>
+        <td>内蔵コンポーネントライブラリ＋ストリーミングレンダラー＋チャット/コパイロット基盤</td>
+      </tr>
+      <tr>
+        <td><strong>assistant-ui</strong><br><code>assistant-ui/assistant-ui</code></td>
+        <td>★ 13,554<br>MIT</td>
+        <td>Tool-Call UI マッピング（<code>makeAssistantToolUI</code>）</td>
+        <td>Vercel AI SDK・LangGraph ストリーム上のツール引数/結果ストリーミング</td>
+        <td>React 専用（Headless / shadcn 風チャットプリミティブ）</td>
+        <td>開発者が書いた静的 React ツール UI のみマウント（予測可能性が最も高い）</td>
+        <td>スレッド・分岐・ファイル添付・承認カードなど完成型チャット UX ランタイム</td>
+      </tr>
+      <tr>
+        <td><strong>Tambo</strong><br><code>tambo-ai/tambo</code></td>
+        <td>★ 11,225<br>MIT</td>
+        <td>Zod 登録 React コンポーネント＋会話/エージェントバックエンド</td>
+        <td>コンポーネント Props の段階ストリーミング・再接続/キャンセル内蔵</td>
+        <td>React 専用＋MCP クライアント連携</td>
+        <td>Zod スキーマベースのコンポーネントホワイトリスト</td>
+        <td>永続状態 Interactable コンポーネント・<strong>注意：Tambo Cloud は 2026-10-31 終了</strong></td>
+      </tr>
+      <tr>
+        <td><strong>MCP Apps</strong><br><code>modelcontextprotocol/ext-apps</code></td>
+        <td>★ 3,203<br>Apache-2.0</td>
+        <td><code>ui://</code> HTML リソース＋JSON-RPC <code>ontoolresult</code>（ホスト標準）</td>
+        <td>MCP ツール結果の受け渡し（ホスト iframe 内で描画）</td>
+        <td>Claude・ChatGPT・Cursor・VS Code など外部 AI チャットホスト</td>
+        <td>ブラウザサンドボックス iframe＋CSP 宣言</td>
+        <td>競合ではなく<strong>埋め込みターゲット</strong> — <code>@json-render/mcp</code> がこの標準を実装</td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <h3 data-ko="비교에서 드러난 핵심 인사이트 4가지">比較から見えてきた 4 つのポイント</h3>
+  <ul>
+    <li><strong><code>json-render</code> vs <code>Google A2UI</code>（最も混同されやすいライバル）：</strong> どちらも Apache-2.0、スター約 1.9〜2.0 万で、フラット JSON＋カタログホワイトリストという思想がよく似ています。決定的な違いは<strong>「アプリ内部のマルチターゲットフレームワーク」か「リモートエージェント間のオープンプロトコル」か</strong>です。<code>json-render</code> は Zod 4・Vercel AI SDK・shadcn 36 種・DevTools・メール/PDF/TUI/動画/3D まで Web DX と出力ターゲットの幅が圧倒的です。一方 <strong>Google A2UI</strong> は A2A・AG-UI・MCP 転送と切り離された仕様を掲げ、アプリ外の第三者/リモートエージェントが Android（Jetpack Compose）・Flutter・iOS・Web クライアントへネイティブ UI を送る組織横断標準に照準を合わせています。</li>
+    <li><strong><code>json-render</code> vs <code>Thesys OpenUI</code>（標準 JSONL/YAML vs 専用 DSL）：</strong> <code>json-render</code> が標準 RFC 6902 JSONL（および YAML）でモデルの学習分布との相性を取る代わりに <code>catalog.prompt()</code> が 16 KB 台で JSON 文法のオーバーヘッドが残るのに対し、<strong>OpenUI</strong> は専用 <code>OpenUI Lang</code> DSL で JSON 比最大 67% のトークン削減を正面からうたっています（ただし公式主張であり今回の実験では直接ベンチマークしていません）。</li>
+    <li><strong><code>json-render</code> vs <code>CopilotKit(AG-UI)</code>・<code>assistant-ui</code>（層が違うので併用可能）：</strong> <code>json-render</code> はモデル呼び出し・チャットスレッド・エージェントオーケストレーションを行いません。すでに LangGraph・Google ADK・CrewAI・Mastra エージェントがあり、チャット画面・サイドバー・HITL・共有状態まで一気に載せたいなら <strong>CopilotKit + AG-UI</strong>（A2UI 1.0 と MCP Apps も内包）が速く、ChatGPT 級のチャット UX と固定ツールカードだけ必要なら <strong>assistant-ui</strong> の方がずっとシンプルです。逆に Vercel AI SDK（<code>vercel/ai</code>、★ 28,397）は競合ではなく <code>json-render</code> の公式パートナー（<code>pipeJsonRender</code>）です。</li>
+    <li><strong><code>Tambo</code> 採用時の注意点（2026-12-06 公式 README 確認）：</strong> <code>tambo-ai/tambo</code> はスター 1.1 万超でよく名前が挙がりますが、公式 README 冒頭に <strong>Tambo Cloud が 2026 年 10 月 31 日をもって終了</strong>したこと（データは 11 月 30 日に削除）、開発チームが新製品（Charming）へ移ったことが告知されています。OSS の Docker セルフホストは残るものの、新規採用時は保守の継続性を必ず見極める必要があります。</li>
+  </ul>
+
+  <p>6 プロジェクトの思想の違いは、<strong>同じ KPI カード（<code>"Q4 Revenue $128,450"</code>）をワイヤー上に流したときの実ペイロード</strong>を並べてみると一発で実感できます。<code>json-render</code> は RFC 6902 JSONL パッチ、<code>Google A2UI v1.0</code> は Surface・DataModel・Components の 3 種隣接メッセージ、<code>CopilotKit + AG-UI</code> は <code>STATE_DELTA</code>・<code>TOOL_CALL_ARGS</code> の SSE イベント、<code>Thesys OpenUI</code> は引用符とキーを省いた行 DSL、<code>assistant-ui</code> は固定ツール呼び出し結果マッピング、<code>MCP Apps</code> は <code>ui://</code> リソース＋JSON-RPC <code>ontoolresult</code> で送ります。上段の 6 種ペイロード比較と下段の 4 段階意思決定フローチャートをたどれば、自分のチームに合う層を素早く絞れます。</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/4ea0b6a30fec556c.webp" width="2480" height="2076" alt="同一の Q4 Revenue KPI カードの 6 種ワイヤーペイロード比較（json-render RFC 6902 JSONL、Google A2UI v1.0、CopilotKit AG-UI SSE、Thesys OpenUI Lang、assistant-ui Tool Mapping、MCP Apps ui:// JSON-RPC）と Generative UI スタック選定フローチャート" loading="lazy" decoding="async">
+    <figcaption>同じ KPI カードを表現する 6 種プロトコルの実ワイヤーペイロード比較（Part 1）と、チーム状況別のスタック選定フローチャート（Part 2）です（自作）。</figcaption>
+  </figure>
+
+  <h3 data-ko="상황별 선택 가이드 (Decision Matrix)">状況別の選び方ガイド（Decision Matrix）</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>置かれている状況</th><th>第一候補</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr><td>Next.js / React / Vue / Svelte / Solid アプリで<strong>社内デザインシステム（shadcn など）を使った安全な動的 UI</strong> をストリーミングしたい</td><td><strong>json-render</strong></td><td>Zod 4 カタログ・<code>autoFixSpec</code>・DevTools・36 種 shadcn・<code>pipeJsonRender</code> まで Web DX の完成度が最も高いです。</td></tr>
+      <tr><td>同じ AI 応答スペックを <strong>Web＋メール＋PDF＋OG 画像＋ターミナル（Ink）＋MCP Apps</strong> で再利用したい</td><td><strong>json-render</strong></td><td>15 以上の出力ターゲットレンダラーを 1 つの Flat Spec モデルに統合している唯一のフレームワークです。</td></tr>
+      <tr><td>複数チームや外部ベンダーの<strong>リモートエージェント（A2A）</strong>が Web・Flutter・Android Compose・SwiftUI にネイティブ UI を送る必要がある</td><td><strong>Google A2UI</strong></td><td>トランスポート中立のオープンプロトコルとモバイルネイティブレンダラー（Flutter・Compose・SwiftUI）が主目的です。</td></tr>
+      <tr><td>既存の <strong>LangGraph / ADK / Mastra エージェント</strong>にチャット・サイドバー・共有状態・HITL 承認までフルスタックで素早く載せたい</td><td><strong>CopilotKit + AG-UI</strong></td><td>バックエンドエージェントアダプタ・双方向イベントストリーム・A2UI 1.0・MCP Apps をひとまとめに提供します。</td></tr>
+      <tr><td>大規模ダッシュボードやチャート生成で<strong>出力トークンコストと TTFT 遅延</strong>を極限まで減らしたい</td><td><strong>Thesys OpenUI</strong></td><td>圧縮行ベースの <code>OpenUI Lang</code> DSL と React 内蔵チャート/テーブルライブラリが強みです。</td></tr>
+      <tr><td>自由なレイアウト組み立てより<strong>固定ツールカード＋完成型チャット UX（スレッド・分岐・承認）</strong>が大事だ</td><td><strong>assistant-ui</strong></td><td>プロンプト容量の負担やスペック幻覚なしに <code>makeAssistantToolUI</code> で最も予測しやすく動きます。</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 data-ko="써 보니: 좋았던 점, 아쉬웠던 점, 소스에서 찾은 주의점">使ってみて：良かった点、惜しかった点、ソースから見つけた注意点</h2>
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li><strong>驚くほど軽いコアと広い拡張性：</strong> 利用アプリ側なら <code>@json-render/core</code> + <code>@json-render/react</code> + <code>zod</code> が 6 パッケージ 18 MB（1.73秒）で収まりつつ、必要になれば同じスペックのまま Vue/Svelte/Solid・PDF・メール・画像・ターミナル・MCP Apps まで広げられます。</li>
+    <li><strong>実戦の LLM 失敗パターンを見抜いた防御設計：</strong> <code>autoFixSpec()</code> の無損失/有損失分離、要素ごとの <code>ElementErrorBoundary</code>、64 ステップの循環遮断（<code>DEFAULT_MAX_ACTION_STEPS</code>）、<code>__proto__</code>＋<code>Object.hasOwn</code> のプロトタイプ汚染防御まで、本番で踏みがちなエッジケースがコードレベルでびっしり対策されています。</li>
+    <li><strong>デバッグ体験を変えた <code>&lt;JsonRenderDevtools /&gt;</code>：</strong> Generative UI は「なぜこのボタンが押せないのか」「パッチがどこで途切れたのか」を追うのがとかく大変ですが、Spec ツリー・State・Actions 実行時間・リアルタイム Stream パッチを 1 パネルで見られるので開発速度がぐんと上がります。</li>
+  </ul>
+
+  <h3 data-ko="아쉬웠던 점과 미실측 제약">惜しかった点と、未実測の制約</h3>
+  <ul>
+    <li><strong>基本システムプロンプトの重さ（約 16.2 KB）：</strong> コンポーネント 1 個のカタログでも <code>catalog.prompt()</code> が 16,211 文字を生成します。プロンプトキャッシュがない環境やコンテキストの狭い小型ローカルモデルでは、トークン費用と指示追従性が負担になり得ます。</li>
+    <li><strong>YAML ストリーミングの CPU・再描画コスト：</strong> <code>@json-render/yaml</code> はワイヤー容量を 9.3% 削りますが、毎行ドキュメント全体を再パースして diff を取るため JSONL 比 65 倍遅く（12.46ms vs 0.19ms）、中間パッチフレームも 4 倍になりました。大規模スペックは JSONL SpecStream の方が安定します。</li>
+    <li><strong>実クラウド LLM の生成品質は未計測：</strong> 今回の検証は有料 <code>AI_GATEWAY_API_KEY</code> を使わず、静的スペック（<code>no-ai</code>・<code>vite-renderers</code>）とローカルモック <code>pipeJsonRender</code> ストリームでエンジン・レンダラー・ガードレールを確かめました。実物の Claude/GPT/Gemini が複雑なカタログで 1 回通過率（First-pass validity）をどれくらい出せるか、Thesys OpenUI Lang との実トークン・TTFT 対決は測っていません。</li>
+  </ul>
+
+  <div class="callout">
+    <strong>ソースコードで確認したセキュリティ・運用の注意点 3 つ</strong> ① <strong><code>@json-render/mcp</code> の検証失敗フォールバック通過 &amp; 広すぎる CSP：</strong> <code>packages/mcp/src/server.ts:52-53</code> を見ると <code>catalog.validate(spec)</code> が失敗してもエラーを投げず <code>validation.success ? validation.data : spec</code> で元の <code>spec</code> をそのまま iframe へ渡しています。さらに同ファイル 95-98 行のリソース既定 CSP が <code>resourceDomains: ["https:"]</code>、<code>connectDomains: ["https:"]</code> と全 HTTPS オリジンを開いているため、社内 MCP Apps 導入時は検証失敗拒否とドメイン許可リストで締め直す必要があります。<br> ② <strong>Plain Object レジストリのプロトタイプキー参照：</strong> <code>packages/react/src/renderer.tsx:675</code> が <code>Object.hasOwn</code> なしで <code>registry[resolvedElement.type]</code> を直接引きます。信頼できないスペックに <code>type: "toString"</code> のようなキーが入ると <code>Object.prototype.toString</code> 関数がヒットし、<code>ElementErrorBoundary</code> が飲み込むまで不要なエラーログが出ます。外部入力は必ず先に <code>catalog.validate()</code> を通してください。<br> ③ <strong>ストリーミング中の <code>loading</code> prop 抜け &amp; ディレクティブ検証抜け：</strong> <code>&lt;Renderer loading={isStreaming} /&gt;</code> を省くとパッチ到着順のせいで欠損子警告が大量に出ますし、<code>@json-render/directives</code> を使いながら <code>catalog.validate(spec, { directives })</code> を忘れると正常スペックまで検証失敗します。
+  </div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+  <h3 data-ko="1. 사내 백오피스·분석 챗봇의 동적 리포트 UI">1. 社内バックオフィス・分析チャットボットの動的レポート UI</h3>
+  <p><code>examples/no-ai</code> と <code>examples/devtools</code> で確認したように、<code>@json-render/shadcn</code> 36 種カタログへ自社チャートコンポーネントを数個足すだけで、LLM が SQL・API 結果に合わせた KPI カード・表・フィルターフォーム・通知バナーを即席で組み合わせてストリーミングできます。<code>confirm</code> 確認ダイアログと <code>catalog.validate()</code> により、「削除ボタン」や「未登録タグ」が勝手に動く事故を根本から防げます。</p>
+
+  <h3 data-ko="2. 멀티 프레임워크 디자인 시스템 &amp; 멀티 채널 출력 (웹 + 이메일 + PDF)">2. マルチフレームワークのデザインシステム &amp; マルチチャネル出力（Web＋メール＋PDF）</h3>
+  <p><code>examples/vite-renderers</code> や <code>@json-render/react-email</code>・<code>codegen</code> の実測どおり、組織内に React・Vue・Svelte チームが混在していたり、同じ AI 分析結果を Web 画面・週次メールレポート・PDF 添付・OG カード画像へ同時出力したい場合、単一の JSON Spec を共有モデルにすれば重複開発を大きく減らせます。</p>
+
+  <h3 data-ko="3. Claude·ChatGPT·Cursor 안으로 들어가는 MCP Apps UI (아이디어 / 코드 확인)">3. Claude・ChatGPT・Cursor の中に入る MCP Apps UI（アイデア / コード確認）</h3>
+  <p><code>@json-render/mcp</code> はカタログを <code>@modelcontextprotocol/ext-apps</code> 規格の <code>render-ui</code> ツールと <code>ui://</code> リソースで包んでくれます。今回 MCP ホストクライアントでの実駆動までは行っていませんが、社内 MCP サーバーがテキスト表の代わりにインタラクティブなダッシュボードを Claude/Cursor 内へ表示したいときの有力な出発点です（ただし先述の検証失敗通過と CSP <code>https:</code> 既定値は必ず強化してください）。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p><code>vercel-labs/json-render</code> は「LLM に UI を任せつつ、制御権は最後までフロントエンドコードが握る」という宣言的 Generative UI の思想を、2026 年時点で最も実用的な Web DX に落とし込んだプロジェクトです。モデル呼び出しを潔く外したおかげで Vercel AI SDK・既存状態管理ストア・shadcn デザインシステムと衝突せず溶け込み、18 MB の最小構成から 15 以上の出力ターゲットまで幅も広いです。あとは 16 KB 基本プロンプトに対するキャッシュ戦略、<code>@json-render/mcp</code> の標準 CSP 強化、そして A2UI・CopilotKit・OpenUI・assistant-ui の中で自チームの層（フォーマット vs トランスポート vs チャット UX）に本当に合う選択肢を見極めてから導入するのが賢明です。</p>
+
+  <pre><code># 내 React/Next.js 앱에 최소 설치로 시작하기 (6개 패키지 · 18 MB)
+npm install @json-render/core @json-render/react zod
+
+# AI 키 없이 공식 예제(shadcn 36종 + 4대 프레임워크) 바로 띄워 보기
+git clone https://github.com/vercel-labs/json-render.git &amp;&amp; cd json-render
+pnpm install --frozen-lockfile &amp;&amp; pnpm turbo run build --filter='./packages/*'
+(cd examples/no-ai &amp;&amp; ./node_modules/.bin/next dev --port 3411)
+(cd examples/vite-renderers &amp;&amp; ./node_modules/.bin/vite --port 3412)</code></pre>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS 27.2.1 (Apple M4 Pro, 24 GB RAM), Node v24.16.0, npm 11.17.0, pnpm 11.1.3, Python 3.9.6 / uv 0.11.26, Google Chrome + Playwright 1.63.0</td></tr>
+      <tr><th>対象バージョン・コミット</th><td><code>vercel-labs/json-render</code> v0.23.2（commit <code>edab026</code>、2026-12-06 時点）</td></tr>
+      <tr><th>ライセンス · スター</th><td>Apache-2.0・★ 19,977・フォーク 1,068・オープン Issue 115（2026-12-06 GitHub API）</td></tr>
+      <tr><th>インストール・ビルド・テスト</th><td>最小利用者インストール 6 パッケージ 18 MB（1.73秒）・モノレポ <code>pnpm install</code> 4.2 GB（41.31秒）・31 パッケージビルド 11.68 秒・Vitest 94 ファイル 1,582/1,582 通過（6.57秒）</td></tr>
+      <tr><th>クローン・実行場所</th><td><code>/tmp/json-render-run/json-render</code>（リポジトリ本体 25 MB、インストール後 4.2 GB）・Fieldbook リポジトリ外の一時フォルダで実行・隔離</td></tr>
+      <tr><th>未実測の項目</th><td>実クラウド LLM（<code>AI_GATEWAY_API_KEY</code>）ベースの 1 回通過率・応答遅延、Thesys OpenUI Lang との実測トークンベンチマーク、React Native・SwiftUI・Remotion・R3F・Ink・MCP ホスト（Claude/Cursor）の実駆動</td></tr>
+      <tr><th>画像の出典 ・ ライセンス</th><td>計 14 枚：ライブアプリキャプチャ 8 枚（<code>no-ai</code> 2 枚・<code>vite-renderers</code> 4 フレームワークおよび状態同期前後 2 枚・<code>devtools</code> 全体/段階ストリーム/Actions/3 タブインスペクタ 4 枚）とターミナル実測キャプチャ 2 枚（<code>verify-engine.mjs</code>・<code>verify-production-patterns.mjs</code>）はローカル実実行画面（元サンプルコード Apache-2.0）、アーキテクチャ・本番防御・6 種比較・ペイロード/意思決定フローチャート図 4 枚は自作（CC BY 4.0）</td></tr>
+    </table></div>
+    <pre><code>git clone https://github.com/vercel-labs/json-render.git /tmp/json-render-run/json-render
+cd /tmp/json-render-run/json-render
+npx -y pnpm@11.1.3 install --frozen-lockfile
+npx -y pnpm@11.1.3 turbo run build --filter='./packages/*'
+npx -y pnpm@11.1.3 test
+node /tmp/json-render-run/verify-engine.mjs
+node /tmp/json-render-run/verify-production-patterns.mjs
+# 라이브 앱 3종(3411 no-ai, 3412 vite-renderers, 3413 devtools 로컬 모의 pipeJsonRender) 기동 및 Playwright 검증</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>

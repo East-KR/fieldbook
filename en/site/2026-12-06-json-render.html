@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-json-render">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-06-json-render">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-json-render">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-json-render">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-json-render">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-json-render">
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>json-render: Safe Generative UI from a JSON Spec</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-06-json-render.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-06-json-render.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-06-json-render.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-06-json-render.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">Agent UI</span><span class="tag">React</span><span class="tag">Design systems</span><span class="tag">MCP</span><span class="tag">TypeScript</span></div>
+  <h1>json-render: Safe Generative UI from a JSON Spec</h1>
+  <p class="sub">A Generative UI framework from Vercel Labs where an LLM draws screens as a JSON spec, using only a catalog of components registered in advance.</p>
+  <div class="byline">
+    <a href="https://github.com/vercel-labs/json-render">github.com/vercel-labs/json-render</a>
+    <span>22 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-06-json-render"></span>
+    <span>v0.23.2 (commit edab026 · 2026-12-06)</span>
+    <a class="llm" href="/wiki/sources/2026-12-06-json-render.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/json-render.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>11 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>22 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">json-render has the LLM stream JSONL patches or a YAML spec instead of HTML/JSX code. Multiple renderers—from React, Vue, Svelte, and Solid to React Native, PDF, and email—then render that same spec.</p>
+<div class="fs-verdict v-try"><span class="fs-badge">Worth trying if it fits</span><p>It is most practical when streaming safe dynamic UIs in Vercel AI SDK web apps or multi-target setups (web + email + PDF + TUI + MCP Apps) without breaking your internal design system. For remote agent standards (A2A), Google A2UI fits better; for LangGraph copilots, CopilotKit + AG-UI; for fixed tool-card chat, assistant-ui.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">4 steps json-render uses to turn natural language into safe UI</p>
+<ol class="fs-flow stack"><li><b>1. Declare per-domain Zod 4 catalogs</b><span>Split allowed components, props, and actions into 5–8 per domain with <code>defineCatalog()</code>, and generate <code>prompt()</code> and <code>validate()</code> from one source.</span></li><li><b>2. SpecStream (JSONL RFC 6902) / YAML streaming</b><span>As the model emits line-by-line patches, <code>pipeJsonRender()</code> separates prose from <code>spec</code> blocks and streams incremental patches.</span></li><li><b>3. Schema validation · 2-step auto-repair · bindings</b><span><code>catalog.validate()</code> and <code>autoFixSpec()</code> (splitting lossless vs. lossy fixes) filter hallucinations, then resolve <code>$bindState</code>, <code>visible</code>, and <code>watch</code>.</span></li><li><b>4. Isolated runtime &amp; 15+ multi-target rendering</b><span>Mounts only registered components via a null-prototype registry, backed by <code>ElementErrorBoundary</code>, a 64-step cap, and DevTools.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">0 code execution: a 34-package multi-target design separating grammar from vocabulary</p>
+<p><code>vercel-labs/json-render</code> (v0.23.2, ★ 19,977) never lets the LLM generate raw HTML or JSX. Strictly within the catalog you register in Zod 4, it streams a flat JSON spec (<code>{ root, elements, state }</code>) as line-by-line RFC 6902 patches to assemble the UI incrementally.</p>
+<p>Because model calls are decoupled, you can plug it into Vercel AI SDK v6 (<code>pipeJsonRender</code>) or any model SDK. Core has just 1 runtime dependency (<code>zod@^4.3.6</code>), yet the monorepo ships 34 packages covering React, Vue, Svelte, Solid, 36 shadcn components, RN, SwiftUI, Ink, PDF, email, video, 3D, MCP Apps, and DevTools.</p>
+<div class="fs-shots"><figure data-fb-shot="1" style="--ar:2760/1760"><figcaption>Live screen of <code>examples/devtools</code> driven by a local <code>pipeJsonRender</code> mock stream, showing Fitness Tracker rendering, <code>ScriptInjector</code> blocking, and the live patch stream (hands-on run).</figcaption></figure><figure data-fb-shot="2" style="--ar:2360/1362"><figcaption>4-layer architecture, 15+ output targets, and security guardrails mapped from <code>packages/core/src/</code> (self-made).</figcaption></figure></div>
+<p>For follow-up edits, 3 Edit Modes—RFC 6902 <code>patch</code>, RFC 7396 <code>merge</code>, and POSIX <code>diff</code>—apply only the delta instead of regenerating the entire UI.</p>
+<p class="fs-h" role="heading" aria-level="2">36 shadcn components, 4-framework state sync, and incremental streaming verified without an AI key</p>
+<p>On Apple M4 Pro, a minimal consumer install (<code>core</code> + <code>react</code> + <code>zod</code>) took 6 packages and 18 MB (1.73 s), while the full monorepo took 4.2 GB (41.31 s). After pre-building 31 packages (11.68 s), Vitest passed 1,582/1,582 tests across 94 files in 6.57 s, and <code>examples/no-ai</code> confirmed the shadcn Status Dashboard and inline <code>validateForm</code> checks.</p>
+<p>In <code>examples/vite-renderers</code>, the exact same <code>spec.ts</code> ran simultaneously on React 19, Vue 3, Svelte 5, and SolidJS; clicking <code>+</code> 10 times triggered the conditional visibility (<code>visible: gte 10</code>) Milestone badge and 3/3 Todo completion identically in both React and Svelte.</p>
+<div class="fs-shots"><figure data-fb-shot="6" style="--ar:2564/1230"><figcaption>Before/after captures of conditional visibility (<code>visible: gte 10</code>) and Todo interactions in <code>examples/vite-renderers</code>. Both React 19 and Svelte 5 show the Milestone badge immediately on the 10th click (hands-on run).</figcaption></figure><figure data-fb-shot="7" style="--ar:2644/852"><figcaption>3-stage capture in <code>examples/devtools</code> as 260ms/line SpecStream patches arrive, progressively building <code>Spec 2 → 8 → 12</code> while blocking <code>ScriptInjector</code> (hands-on run).</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>1,582<em> passed</em></strong><p>Vitest 94 files 100% passed (31-package build 11.68 s)</p></div><div class="fs-num"><strong>18<em>MB</em></strong><p>Minimal consumer install: 6 packages (full monorepo 4.2 GB)</p></div><div class="fs-num"><strong>-84.2<em>%</em></strong><p>Component schema reduction splitting shadcn 36 → 6 (8,373 → 1,319 chars)</p></div><div class="fs-num"><strong>0.19<em>ms</em></strong><p>JSONL 852B stream parsing (YAML 773B took 12.46 ms)</p></div></div>
+<p>Right after clicking <code>+500 Steps</code>, I verified <code>Actions</code> (<code>setState 0ms</code>), <code>Spec</code> tree + props, <code>State</code> (<code>steps: 8920</code>), and <code>Catalog</code> (17 types) live in <code>&lt;JsonRenderDevtools /&gt;</code>.</p>
+<p class="fs-h" role="heading" aria-level="2">Production architecture: catalog splitting, prototype defense, MCP CSP, and stream recovery</p>
+<p>Even an empty catalog (0 components) produces a 16,091-char (~4,023-token) fixed preamble from <code>catalog.prompt()</code>, and all 36 shadcn components reach 24,464 chars (~6,116 tokens). Putting that fixed preamble under Prompt Caching and splitting into 6-component domain sub-catalogs cuts total prompt size to 17,410 chars (-28.8%) and component definitions by 84.2%.</p>
+<p>For security and reliability, I paired mandatory <code>catalog.validate(spec, { directives })</code>, an <code>Object.create(null)</code> registry blocking plain-object lookup at <code>renderer.tsx:675</code>, strict rejection + CSP allowlists for <code>@json-render/mcp</code>, and <code>&lt;Renderer loading={isStreaming} /&gt;</code> + 2-stage <code>autoFixSpec</code> recovery—all verified with <code>verify-production-patterns.mjs</code>.</p>
+<div class="fs-shots"><figure data-fb-shot="11" style="--ar:2480/1318"><figcaption>4-stage production defense architecture, shadcn catalog-splitting benchmarks, and checklist (self-made · measured on Apple M4 Pro).</figcaption></figure><figure data-fb-shot="12" style="--ar:2084/1494"><figcaption>Terminal output of <code>verify-production-patterns.mjs</code>, verifying catalog splitting, Zod 4 blocking, <code>Object.create(null)</code> defense, stream recovery, and hardened MCP policy (hands-on run).</figcaption></figure></div>
+<p><code>@json-render/yaml</code> trims wire bytes by 9.3% (773B vs 852B), but reparsing + diffing on every newline makes it 65x slower than JSONL (12.46 ms vs 0.19 ms), so JSONL is better for large specs.</p>
+<p class="fs-h" role="heading" aria-level="2">Comparing 6 major open-source Generative UI stacks: wire payloads and selection flowchart</p>
+<p>In 2026, Generative UI splits into 4 layers: UI formats (<code>json-render</code> ★19,977 · <code>Google A2UI</code> ★19,404 · <code>Thesys OpenUI</code> ★18,672), transport (<code>AG-UI</code> ★22,675 · <code>Vercel AI SDK</code> ★28,397), chat/copilot SDKs (<code>CopilotKit</code> ★39,153 · <code>assistant-ui</code> ★13,554 · <code>Tambo</code> ★11,225), and external host standards (<code>MCP Apps</code> ★3,203).</p>
+<p>Pick <code>json-render</code> for web DX, shadcn, and 15+ targets; <code>Google A2UI</code> for remote agents (A2A) and Flutter/Compose; <code>CopilotKit+AG-UI</code> for full-stack LangGraph copilots; <code>Thesys OpenUI</code> for a compact DSL; and <code>assistant-ui</code> for fixed tool-card chat. Note that <code>Tambo</code> shut down Tambo Cloud on 2026-10-31, leaving self-hosting only.</p>
+<div class="fs-shots"><figure data-fb-shot="9" style="--ar:2644/1082"><figcaption>Live captures of 3 <code>&lt;JsonRenderDevtools /&gt;</code> inspector tabs (<code>Spec</code> tree + props · <code>State</code> <code>steps: 8920</code> · <code>Catalog</code> 17 types) (hands-on run).</figcaption></figure><figure data-fb-shot="14" style="--ar:2480/2076"><figcaption>6 wire payloads for the same KPI card and a stack-selection decision flowchart by team context (self-made).</figcaption></figure></div>
+<p><code>MCP Apps</code> isn't a rival—it's the iframe-embedding standard inside Claude, ChatGPT, and Cursor, and <code>@json-render/mcp</code> implements it.</p>
+<p class="fs-h" role="heading" aria-level="2">Summary of Apple M4 Pro local build, 3 apps, and production-pattern measurements</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">What I liked</b><ul><li>Tiny minimal install (6 packages, 18 MB, 1.73 s) paired with huge target reach (React, Vue, Svelte, Solid, 36 shadcn components, RN, SwiftUI, Ink, PDF, Email, Image, Remotion, R3F, MCP Apps).</li><li>Battle-tested guardrails: Zod 4 whitelist, domain splitting (-84.2% schema), <code>Object.create(null)</code> defense, 2-stage <code>autoFixSpec</code> recovery, <code>ElementErrorBoundary</code>, and a 64-step cap.</li><li>Identical-spec parity across all 4 major web frameworks (including <code>visible: gte 10</code> and Todo sync) plus <code>&lt;JsonRenderDevtools /&gt;</code> for live Spec, State, Actions, Stream, and Catalog inspection.</li><li>Clean separation from model calls lets you freely mix Vercel AI SDK (<code>pipeJsonRender</code>), Zustand/Redux/Jotai/XState, and even static <code>no-ai</code> rendering.</li></ul></div><div class="no"><b class="fs-name">What disappointed me · not measured</b><ul><li>Even an empty catalog (0 components) generates a 16,091-char <code>catalog.prompt()</code> (24,464 chars for 36 shadcn components), making prompt caching and domain splitting essential.</li><li><code>@json-render/yaml</code> cuts wire bytes by 9.3%, but reparsing + diffing every line makes it 65x slower than JSONL (12.46 ms vs 0.19 ms).</li><li>The <code>@json-render/mcp</code> server's validation-failure fallback passthrough and default wildcard <code>https:</code> CSP need hardening before production.</li><li>I tested with a local mock stream instead of a paid <code>AI_GATEWAY_API_KEY</code>, so real cloud LLM 1-shot pass rates and live OpenUI Lang token benchmarks were not measured.</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>Streaming dynamic dashboards and forms in a Vercel AI SDK web app while sticking to your internal design system</b><p>I directly verified 36 <code>@json-render/shadcn</code> components (<code>no-ai</code>), 6-component splitting, 3-stage <code>pipeJsonRender</code> streaming (<code>devtools</code>), <code>validateForm</code>, and <code>ScriptInjector</code> blocking.</p></li><li><span class="st tried">What I tried</span><b>Reusing one AI UI spec across React, Vue, Svelte, Solid, plus email, PDF, and codegen</b><p>I verified all 4 <code>vite-renderers</code> frameworks, <code>visible: gte 10</code> and Todo sync (0 errors), <code>react-email</code> (1,373B), and <code>codegen</code>.</p></li><li><span class="st idea">Ideas</span><b>Building an MCP Apps server that embeds interactive dashboards inside Claude, ChatGPT, or Cursor</b><p>I verified the <code>@json-render/mcp</code> architecture and wrapper patterns for validation rejection and CSP allowlisting (live external MCP host integration was not run).</p></li><li><span class="st partly">What I partly tried</span><b>Only needing remote multi-agent (A2A) standards, an existing LangGraph copilot, or fixed tool-card chat</b><p><code>Google A2UI</code>, <code>CopilotKit + AG-UI</code>, and <code>assistant-ui</code> are each a cleaner fit for those respective jobs.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv mid">Medium</span><span><code>packages/mcp/src/server.ts:52-53</code> forwards the raw <code>spec</code> to the iframe even when validation fails, and lines 95-98 set the default CSP to all <code>[&quot;https:&quot;]</code>. In production, reject with <code>isError: true</code> and lock down an internal domain allowlist.</span></li><li><span class="lv mid">Medium</span><span><code>packages/react/src/renderer.tsx:675</code> looks up <code>registry[type]</code> without <code>Object.hasOwn</code>. Always enforce <code>catalog.validate()</code> before rendering and wrap <code>registry</code> in an <code>Object.create(null)</code> proxy.</span></li><li><span class="lv low">Low</span><span><code>catalog.prompt()</code> starts at 16,091 chars (24,464 chars for 36 shadcn components), and <code>jsonSchema({ strict: true })</code> emits <code>elements</code> as an empty object. Use prompt caching + domain splitting, and watch out for the 4.2 GB monorepo, pre-build step, and <code>portless</code>.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>Requires Node 24+, React 18/19, and Zod 4. Running each example's <code>next dev</code> or <code>vite</code> directly instead of monorepo <code>pnpm dev</code> starts cleanly without installing <code>portless</code> globally.</p>
+<div class="fs-start"><pre><code># 내 React/Next.js 앱에 최소 설치 (6개 패키지 · 18 MB)
+npm install @json-render/core @json-render/react zod
+
+# AI 키 없이 공식 예제(shadcn 36종 · 4대 프레임워크) 바로 실행
+git clone https://github.com/vercel-labs/json-render.git &amp;&amp; cd json-render
+pnpm install --frozen-lockfile &amp;&amp; pnpm turbo run build --filter=&#x27;./packages/*&#x27;
+(cd examples/no-ai &amp;&amp; ./node_modules/.bin/next dev --port 3411)
+(cd examples/vite-renderers &amp;&amp; ./node_modules/.bin/vite --port 3412)</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li><strong>What it is:</strong> A Generative UI framework that stops LLMs from emitting raw HTML/JSX and instead streams JSONL patches (RFC 6902) or YAML specs strictly within a Zod 4 <strong>component &amp; action catalog</strong>, rendering to <strong>React, Vue, Svelte, Solid, React Native, SwiftUI, Ink TUI, PDF, email, video, 3D, and MCP Apps</strong>.</li>
+      <li><strong>Hands-on results:</strong> On Apple M4 Pro, a minimal install took 6 packages and 18 MB (1.73 s), and after building all 31 monorepo packages in 11.68 s, Vitest passed <strong>1,582/1,582 tests across 94 files</strong>. Across <code>examples/no-ai</code> (36 shadcn components), <code>examples/vite-renderers</code> (React 19, Vue 3, Svelte 5, SolidJS running the same spec), and a local mock <code>pipeJsonRender</code> stream + <code>&lt;JsonRenderDevtools /&gt;</code>, I verified incremental patch rendering, unregistered <code>ScriptInjector</code> blocking, <code>setState</code> actions (8,420 → 9,420), the 64-step infinite-loop cap, and prototype-pollution defense. Note: I used a mock stream without a real model API key, so live LLM accuracy and TTFT were not measured.</li>
+      <li><strong>Who it's for:</strong> Teams streaming safe dynamic UIs in Vercel AI SDK web apps or multi-target setups (web + email + PDF + TUI + MCP Apps) without breaking their internal design system. For remote multi-agent standards (A2A), go with <strong>Google A2UI</strong>; for quickly adding a full-stack copilot to LangGraph/ADK agents, <strong>CopilotKit + AG-UI</strong>; for aggressively shrinking output tokens, <strong>Thesys OpenUI</strong>; and for fixed tool cards in a polished chat UX, <strong>assistant-ui</strong>.</li>
+    </ul>
+  </div>
+
+  <p>Every front-end developer who has asked an LLM to draw a dashboard or form live hits the same dilemma. Letting the model emit raw HTML or JSX gives you freedom, but it hallucinates nonexistent components, ignores internal design tokens, opens script-injection holes like <code>onerror</code>, and breaks the layout mid-stream on unclosed tags. Pre-building a handful of fixed tool-result cards is safe, but you lose the flexibility to compose layouts on the fly.</p>
+
+  <p><code>vercel-labs/json-render</code> (v0.23.2, Apache-2.0, ★ 19,977) lands right in the sweet spot between those two extremes. The idea is simple: <strong>the model streams declarative JSON patches (or YAML) describing only which components to place with what props—never code—and the app renders exclusively from a pre-registered catalog</strong>. Because it stays out of model calls, it slots into Vercel AI SDK or OpenAI/Anthropic SDKs alike, and one JSON spec renders across 15+ targets: React, Vue, Svelte, Solid, PDF, email, terminal (Ink), 3D (R3F), video (Remotion), and MCP Apps.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/4a8d65df6ffb1b72.webp" width="2760" height="1760" alt="Fitness Tracker UI rendered via a local mock pipeJsonRender stream in examples/devtools alongside the live RFC 6902 patch Stream panel" decoding="async">
+    <figcaption>Live screen of <code>examples/devtools</code> running on a local <code>pipeJsonRender()</code> mock stream. On the left, the Fitness Tracker card renders incrementally (<code>+500 Steps</code> clicked 2 times → 9,420) while unregistered <code>ScriptInjector</code> is blocked; on the right, <code>&lt;JsonRenderDevtools /&gt;</code> logs RFC 6902 <code>add</code> patches live (hands-on run).</figcaption>
+  </figure>
+
+  <h2 data-ko="아키텍처 해부: 문법과 어휘를 분리한 4계층 구조">Architecture breakdown: a 4-layer design separating grammar and vocabulary</h2>
+  <p>The first thing that surprised me when opening <code>json-render</code> was its scale. In just 11 months since its January 2026 release, it has grown into a huge monorepo with <strong>34 packages</strong> (31 public <code>@json-render/*</code> + 3 internal configs), <strong>24 runnable examples</strong>, <strong>32 agent skills</strong> (<code>skills/*/SKILL.md</code>), and even a SwiftUI <code>Package.swift</code>. Yet the core engine <code>@json-render/core</code> has only <strong>1 runtime dependency: Zod 4 (<code>zod@^4.3.6</code>)</strong>.</p>
+
+  <p>Digging into the code, <code>packages/core/src/schema.ts</code> forms the backbone by cleanly separating <strong>Schema (grammar)</strong> from <strong>Catalog (vocabulary)</strong>.</p>
+  <ul>
+    <li><strong>Schema (<code>defineSchema</code>):</strong> Defines the shape of a spec. The default schema for React/Vue/Svelte/Solid uses a flat <code>{ root, elements, state }</code> map, Remotion uses a timeline schema, and Next.js/TanStack Start use a full-app schema with routes, layouts, and metadata.</li>
+    <li><strong>Catalog (<code>defineCatalog</code>):</strong> Declares a whitelist of allowed component names, Zod 4 <code>props</code> schemas, <code>slots</code>, <code>events</code>, and <code>actions</code> for a specific app. Define it once, and you derive <code>catalog.prompt()</code> (system prompt), <code>catalog.jsonSchema()</code> (Structured Outputs), and <code>catalog.validate()</code> (runtime check) from the same source of truth.</li>
+  </ul>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/4d2aebe090708601.webp" width="2360" height="1362" alt="Diagram of vercel-labs/json-render's 4-layer architecture and streaming, guardrail, and multi-target pipeline" loading="lazy" decoding="async">
+    <figcaption>4-layer <code>json-render</code> architecture compiled from <code>packages/core/src/</code> and all 34 packages. It decouples model calls and splits duties across catalog → wire stream → validation/repair → multi-target runtime (self-made).</figcaption>
+  </figure>
+
+  <h3 data-ko="SpecStream(JSONL RFC 6902) vs YAML 와이어 포맷과 Mixed Stream">SpecStream (JSONL RFC 6902) vs. YAML wire formats and Mixed Stream</h3>
+  <p>A regular nested JSON tree isn't valid until the very last closing brace (<code>}</code>) arrives. <code>json-render</code> sidesteps this with a <strong>flat element map + line-by-line RFC 6902 JSON Patch (SpecStream)</strong> as its default wire format (<code>packages/core/src/types.ts:630-985</code>). As each newline arrives, <code>createSpecStreamCompiler</code> immediately applies <code>add</code>, <code>replace</code>, <code>remove</code>, <code>move</code>, <code>copy</code>, or <code>test</code> to build the UI incrementally.</p>
+
+  <pre><code>{"op":"add","path":"/root","value":"dash"}
+{"op":"add","path":"/state","value":{"region":"APAC","revenue":128450}}
+{"op":"add","path":"/elements/dash","value":{"type":"Card","props":{"title":"Q4 KPI"},"children":["m1"]}}
+{"op":"add","path":"/elements/m1","value":{"type":"Metric","props":{"label":"Revenue","value":{"$state":"/revenue"}},"children":[]}}</code></pre>
+
+  <p>When prose and UI need to interleave in a chat app, <code>createMixedStreamParser</code> and Vercel AI SDK's <code>pipeJsonRender()</code> / <code>createJsonRenderTransform()</code> step in (<code>types.ts:991-1300</code>). Internally, the <code>createStreamScanner</code> state machine passes plain text through with zero delay while intercepting candidate lines starting with <code>{</code> or backticks—or JSONL patches inside <code>```spec</code> fences—and emitting them as <code>SPEC_DATA_PART</code> (<code>data-spec</code>) chunks.</p>
+
+  <p>2 extra features stand out. First, <strong><code>@json-render/yaml</code></strong> (<code>packages/yaml/src/parser.ts</code>) offers a YAML 1.2 streaming parser to cut down on JSON quotes and braces: on every newline it reparses accumulated YAML with <code>yaml.parse()</code>, diffs it against the prior snapshot via <code>diffToPatches()</code>, and emits the same RFC 6902 patches. Second, for follow-up edits to an existing UI, <strong>3 Edit Modes</strong> (<code>packages/core/src/edit-modes.ts</code>)—RFC 6902 <code>patch</code>, RFC 7396 <code>merge</code> (<code>__json_edit: true</code>), and POSIX <code>diff</code>—let you patch only what changed instead of regenerating the whole UI.</p>
+
+  <h3 data-ko="데이터 바인딩·동적 식·액션·구조 검증 가드레일">Data binding, dynamic expressions, actions, and structural guardrails</h3>
+  <p>To go beyond static cards into interactive apps, <code>@json-render/core</code> ships a surprisingly complete declarative runtime grammar.</p>
+  <ul>
+    <li><strong>Dynamic prop expressions (<code>props.ts</code>):</strong> Supports global state reads (<code>$state</code>), loop items (<code>$item</code>, <code>$index</code>), two-way form bindings (<code>$bindState</code>, <code>$bindItem</code>), conditionals (<code>$cond</code>/<code>$then</code>/<code>$else</code>), string interpolation (<code>$template</code>), host-registered functions (<code>$computed</code>), and 8 directives in <code>@json-render/directives</code> (<code>$format</code>, <code>$math</code>, <code>$concat</code>, <code>$count</code>, <code>$truncate</code>, <code>$pluralize</code>, <code>$join</code>, <code>$t</code>).</li>
+    <li><strong>State stores &amp; cascading reactions:</strong> Beyond the built-in <code>StateProvider</code>, adapters for <code>@json-render/zustand</code>, <code>redux</code>, <code>jotai</code>, and <code>xstate</code> hook straight into your existing app store, and an element's <code>watch</code> field lets you declare cascading updates like country selection → refreshing the city list.</li>
+    <li><strong>Action chaining &amp; safety cap (<code>actions.ts</code>):</strong> Events like <code>on.press</code> can attach <code>confirm</code> modals and multi-step <code>onSuccess</code>/<code>onError</code> chains. To prevent infinite loops from cyclic <code>watch</code> or <code>onSuccess</code> references, a <code>WeakMap</code>-backed shared budget enforces <strong><code>DEFAULT_MAX_ACTION_STEPS = 64</code></strong> (<code>actions.ts:170, 247</code>).</li>
+    <li><strong>Auto-repairing LLM hallucinations (<code>spec-validator.ts</code>):</strong> LLMs frequently misplace <code>visible</code>, <code>on</code>, <code>repeat</code>, or <code>watch</code> inside <code>props</code> instead of on the element root, or reference missing child keys. <code>validateSpec()</code> catches 13 error codes, and <code>autoFixSpec()</code> separates <strong>lossless fixes (<code>lossy: false</code>, hoisting misplaced fields)</strong> from <strong>lossy fixes (<code>lossy: true</code>, pruning ghost child refs)</strong> so you can pair retry loops with last-resort fallbacks.</li>
+    <li><strong>Renderer isolation (<code>packages/react/src/renderer.tsx</code>):</strong> Wraps every element in its own <code>ElementErrorBoundary</code> (<code>renderer.tsx:127-162</code>) so one broken component never takes down the whole page.</li>
+  </ul>
+
+  <h3 data-ko="모노레포 34개 패키지 한눈에 보기">All 34 monorepo packages at a glance</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Category</th><th>Packages (<code>@json-render/*</code>)</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Core · Formats</strong></td><td><code>core</code>, <code>yaml</code>, <code>directives</code>, <code>codegen</code></td><td>Schema, catalog, SpecStream, validation, dynamic expressions, YAML 1.2 streaming, 8 directives, JSX codegen utilities</td></tr>
+      <tr><td><strong>Web renderers</strong></td><td><code>react</code>, <code>vue</code>, <code>svelte</code>, <code>solid</code>, <code>next</code>, <code>tanstack-start</code></td><td>4 major web framework renderers + full-app (routes, SSR, metadata) renderers for Next.js and TanStack Start</td></tr>
+      <tr><td><strong>Prebuilt UI</strong></td><td><code>shadcn</code>, <code>shadcn-svelte</code></td><td>Catalogs + implementations for 36 Radix/Tailwind React components and 36 Svelte 5 components</td></tr>
+      <tr><td><strong>Mobile · Native</strong></td><td><code>react-native</code>, <code>swift/</code> (<code>Package.swift</code>)</td><td>React Native mobile components, SwiftUI native package</td></tr>
+      <tr><td><strong>Docs · Media · 3D</strong></td><td><code>react-pdf</code>, <code>react-email</code>, <code>image</code>, <code>remotion</code>, <code>react-three-fiber</code></td><td>PDF documents, HTML/text email, Satori OG images (SVG/PNG), Remotion video, 3D &amp; Gaussian Splatting</td></tr>
+      <tr><td><strong>Agents · TUI</strong></td><td><code>mcp</code>, <code>ink</code>, <code>chat</code></td><td>MCP Apps (<code>ui://</code> iframe), Ink terminal TUI, Slack/Teams/Discord/Google Chat cards</td></tr>
+      <tr><td><strong>State · DevTools</strong></td><td><code>redux</code>, <code>zustand</code>, <code>jotai</code>, <code>xstate</code>, <code>devtools</code> (+4 adapters)</td><td>4 external state-management adapters + real-time Spec/State/Actions/Stream/Picker DevTools</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 data-ko="직접 설치·빌드·실행해 봤어요">Installing, building, and running it hands-on</h2>
+  <p>Instead of taking the docs at face value, I cloned the repo to a temp directory (<code>/tmp/json-render-run</code>) on Apple M4 Pro (macOS 27.2.1, 24 GB RAM, Node v24.16.0) and ran 4 stages: ① minimal consumer install vs. full monorepo install and tests, ② keyless live runs of <code>examples/no-ai</code> and 4-framework <code>examples/vite-renderers</code>, ③ <code>examples/devtools</code> with a local mock <code>pipeJsonRender</code> stream, and ④ Node verification scripts covering security, YAML, guardrails, and multi-target output.</p>
+
+  <h3 data-ko="1단계: 설치 무게(18 MB vs 4.2 GB), 사전 빌드 함정, 1,582개 테스트 통과">Stage 1: Install weight (18 MB vs 4.2 GB), pre-build gotcha, and 1,582 passing tests</h3>
+  <p>First I measured a fresh consumer install of <code>@json-render/core</code> + <code>@json-render/react</code> + <code>zod</code> + <code>react</code>: super light at <strong>6 packages, 18 MB <code>node_modules</code>, 1.73 s</strong>. By contrast, running <code>pnpm install --frozen-lockfile</code> on the official monorepo with all 34 packages and 24 examples took <strong>40.5 s (41.31 s wall time) and 4.2 GB</strong>.</p>
+
+  <p>Running <code>pnpm test</code> right after install hit the first gotcha: 67 of 94 test files failed with <code>Failed to resolve entry for package "@json-render/core"</code>. Because workspace packages point <code>exports</code> to built files (<code>./dist/index.mjs</code>), you must build first. After <code>pnpm turbo run build --filter='./packages/*'</code> built 31 packages in 11.68 s, <code>pnpm test</code> passed <strong>1,582 tests across 94 files (100%) in 6.57 s</strong>.</p>
+
+  <pre><code># 소비자 앱 최소 설치 실측
+npm install --no-audit --no-fund @json-render/core @json-render/react zod react react-dom
+# 모노레포 패키지 빌드 후 전체 Vitest 실행
+pnpm turbo run build --filter='./packages/*' &amp;&amp; pnpm test</code></pre>
+  <pre class="out"><code># 최소 설치: added 6 packages in 2s (real 1.73s) · node_modules 18 MB
+# 모노레포 패키지 빌드: Tasks: 31 successful, 31 total · Time: 11.684s
+# 빌드 전 pnpm test:  Test Files 67 failed | 27 passed (94)
+# 빌드 후 pnpm test:
+ Test Files  94 passed (94)
+      Tests  1582 passed (1582)
+   Duration  6.57s (real 11.65s)</code></pre>
+
+  <p>There's one more minor snag: every monorepo <code>pnpm dev</code> script checks in <code>predev</code> for the global <code>portless</code> CLI and exits immediately (asking for <code>npm i -g portless</code>). If you don't want another global tool, invoking <code>./node_modules/.bin/next dev --port 3411</code> or <code>./node_modules/.bin/vite --port 3412</code> inside each example folder starts cleanly without <code>portless</code>.</p>
+
+  <h3 data-ko="2단계: AI 키 없이 돌린 shadcn 36종(no-ai)과 4대 프레임워크 동시 실행">Stage 2: Keyless 36 shadcn components (no-ai) and 4-framework parity</h3>
+  <p>I booted <code>examples/no-ai</code> (Next.js 16 + <code>@json-render/shadcn</code>) on local port 3411 and walked its tabs with Chrome Playwright. The <strong>Status Dashboard</strong> tab rendered alert banners, a latency table, and accordions from pure JSON specs, and clicking <code>Register</code> with empty fields on <strong>Registration Form</strong> triggered <code>validateForm</code> to show red inline errors on all 4 required inputs (0 console page errors).</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/58c1ac882a1694bc.webp" width="2560" height="1720" alt="Live screenshot of the Status Dashboard tab in examples/no-ai showing @json-render/shadcn alerts, table, and accordion" loading="lazy" decoding="async">
+    <figcaption>Live Status Dashboard in <code>examples/no-ai</code>. Alert, Table, and Accordion from the 36 <code>@json-render/shadcn</code> components render from a static JSON spec with no LLM or backend (hands-on run).</figcaption>
+  </figure>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/5c2272800cf2364f.webp" width="2560" height="1720" alt="Live screenshot of inline validateForm errors after clicking Register in the Registration Form tab of examples/no-ai" loading="lazy" decoding="async">
+    <figcaption>Right after clicking <code>Register</code> with empty inputs in <code>examples/no-ai</code>'s Registration Form. Built-in <code>$bindState</code>, <code>checks</code>, and <code>validateForm</code> display inline validation errors (hands-on run).</figcaption>
+  </figure>
+
+  <p>Next, I launched <code>examples/vite-renderers</code> (Vite 7) on port 3412 to test whether the <strong>exact same JSON Spec</strong> behaves identically across React 19, Vue 3, Svelte 5 Runes, and SolidJS. Clicking <code>+</code> 2, 3, 4, and 5 times in each tab updated the counters independently to <code>2 / 3 / 4 / 5</code>, with identical layouts, working Todo toggles, and 0 page errors across all 4.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/85176c68c3fa32ec.webp" width="2320" height="1994" alt="2x2 live composite from examples/vite-renderers showing 4 renderers—React 19, Vue 3, Svelte 5, and SolidJS—rendering the exact same JSON Spec" loading="lazy" decoding="async">
+    <figcaption>2×2 composite of all 4 live tabs in <code>examples/vite-renderers</code>. The same <code>spec.ts</code> drives identical UIs with independent state in React (2), Vue (3), Svelte (4), and Solid (5) (hands-on run).</figcaption>
+  </figure>
+
+  <p>Beyond simple counters, I also checked whether <strong>conditional visibility (<code>visible</code>) and repeated-list state sync</strong> match across frameworks. <code>examples/vite-renderers/src/spec.ts</code> includes a badge shown only when <code>count &gt;= 10</code> (<code>visible: { $state: "/count", gte: 10 }</code>) plus a Todo list combining <code>repeat</code> and <code>toggleItem</code>. Starting from <code>count=0</code> and Todo 1/3, clicking <code>+</code> 10 times and checking the 2 open Todos made the <strong>"Milestone reached: 10!"</strong> badge appear on click 10 and crossed out Todo 3/3 in both React 19 and Svelte 5 Runes.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/1f795cff7f11d4a8.webp" width="2564" height="1230" alt="Side-by-side capture from examples/vite-renderers comparing React 19 initial state (count=0), React 19 after 10 clicks with Milestone badge and completed Todos, and the identical Svelte 5 result" loading="lazy" decoding="async">
+    <figcaption>Before/after verification of conditional visibility (<code>visible: { $state: "/count", gte: 10 }</code>) and <code>toggleItem</code> Todos using the same <code>spec.ts</code> in <code>examples/vite-renderers</code>. Both React 19 and Svelte 5 show the Milestone badge at <code>count=10</code> and complete Todo 3/3 (hands-on run).</figcaption>
+  </figure>
+
+  <h3 data-ko="3단계: 로컬 모의 SpecStream + pipeJsonRender + DevTools 실증">Stage 3: Local mock SpecStream + pipeJsonRender + DevTools</h3>
+  <p><code>examples/devtools</code> normally returns HTTP 500 from <code>/api/chat</code> without an <code>AI_GATEWAY_API_KEY</code>. To test the <strong>entire real streaming pipeline</strong> (<code>ReadableStream</code> → <code>pipeJsonRender()</code> → <code>SPEC_DATA_PART</code> → <code>@ai-sdk/react</code> <code>useChat</code> → <code>buildSpecFromParts</code> → <code>&lt;Renderer /&gt;</code> → <code>&lt;JsonRenderDevtools /&gt;</code>) without a paid key, I wired a local mock stream into the temp clone's <code>examples/devtools/app/api/chat/route.ts</code> emitting 14 RFC 6902 SpecStream lines (both full-speed and slow-mo at 260ms/line). I also injected an unregistered malicious component <code>ScriptInjector</code> (<code>&lt;img src=x onerror=alert(1)&gt;</code>) on the final line.</p>
+
+  <p>Capturing the 260ms/line stream at <code>t ≈ 1.1s</code>, <code>2.5s</code>, and <code>5.3s</code> shows incremental assembly clearly. At Stage 1, the empty card shell (<code>Spec 2</code>) mounts as soon as <code>/root</code>, <code>/state</code>, and <code>Card</code> arrive; at Stage 2, <code>Grid</code>, 3 <code>Metric</code>s, <code>ProgressBar</code>, and <code>Callout</code> (<code>Spec 8</code>) fill in; at Stage 3, the <code>+500 Steps</code> button and <code>84% Goal</code> badge complete (<code>Spec 12</code>) while the trailing <code>ScriptInjector</code> patch is blocked without injecting a single character into the DOM.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/2d67857c79ccc00d.webp" width="2644" height="852" alt="3-stage progressive rendering capture in examples/devtools over a 260ms/line pipeJsonRender stream: Stage 1 card shell, Stage 2 Metric and ProgressBar, Stage 3 button completion and ScriptInjector block" loading="lazy" decoding="async">
+    <figcaption>3-stage capture of incremental UI assembly in <code>examples/devtools</code> over a 260ms/line <code>pipeJsonRender()</code> mock stream. As RFC 6902 <code>add</code> patches accumulate in the <code>Stream</code> panel below, components mount immediately from <code>Spec 2 → 8 → 12</code> (hands-on run).</figcaption>
+  </figure>
+
+  <p>Clicking <code>Dashboard</code> in the browser streamed the intro text and Fitness Tracker card smoothly, logging only <code>No renderer for component type: ScriptInjector</code> in the console with zero script injection into the DOM. After clicking <code>+500 Steps</code> twice (8,420 → 9,420) and opening <code>&lt;JsonRenderDevtools /&gt;</code> via the <code>{}</code> badge, the <strong>Stream</strong> tab showed the RFC 6902 <code>add</code> patches and the <strong>Actions</strong> tab recorded 2 live entries: <code>setState {"statePath":"/mgctmzv/steps",...} ok 0ms</code>.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/ccc0c3123e91a84e.webp" width="2760" height="1760" alt="Live screen of examples/devtools after clicking +500 Steps twice, showing 2 setState entries in the JsonRenderDevtools Actions panel" loading="lazy" decoding="async">
+    <figcaption>The Actions panel in <code>&lt;JsonRenderDevtools /&gt;</code> after clicking <code>+500 Steps</code> twice (<code>8420 → 9420</code>), logging 2 <code>setState</code> actions with <code>0ms</code> duration live (hands-on run).</figcaption>
+  </figure>
+
+  <p>The real power of <code>&lt;JsonRenderDevtools /&gt;</code> shows up when you open the <strong>Spec, State, and Catalog inspector tabs</strong> alongside Actions and Stream. Right after clicking <code>+500 Steps</code> once (<code>steps</code> <code>8,420 → 8,920</code>), the <strong>Spec tab</strong> unfolded the flat <code>elements</code> map into a <code>Card → Stack → Grid → Metric</code> hierarchy, highlighted the selected <code>Card</code> in blue on screen, and displayed its live props JSON on the right. The <strong>State tab</strong> immediately reflected 5 live values namespaced by message ID (like <code>/meuygiu/steps: 8920</code>), and the <strong>Catalog tab</strong> let me search all 17 Zod 4 components allowed in this app along with their prop type whitelists.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/ac40ddd48f89dfcf.webp" width="2644" height="1082" alt="Detailed capture of 3 JsonRenderDevtools inspector tabs: Spec tree and Card props JSON, State tab showing steps 8920 after +500 Steps, and Catalog tab listing 17 allowed components" loading="lazy" decoding="async">
+    <figcaption>Captures of the 3 inspector tabs (<code>Spec</code>, <code>State</code>, <code>Catalog</code>) in <code>&lt;JsonRenderDevtools /&gt;</code>. Track selected-element props JSON, live state right after a click (<code>steps: 8920</code>), and all 17 allowed component schemas in one panel (hands-on run).</figcaption>
+  </figure>
+
+  <p>I also spotted a practical detail during the run: <code>examples/devtools/app/page.tsx:112</code> omits <code>loading={isStreaming}</code> on <code>&lt;Renderer spec={spec} registry={registry} /&gt;</code>, so whenever a parent <code>Card</code> patch arrived ahead of its child <code>Stack</code> patch, the console logged repeated <code>[json-render] Missing element ... referenced as child of "Card"</code> warnings. Always pass <code>loading={isStreaming}</code> in production streaming.</p>
+
+  <h3 data-ko="4단계: 가드레일·YAML 비교·프로토타입 보안·멀티 타깃 CLI 실측">Stage 4: Guardrails, YAML comparison, prototype security, and multi-target CLI measurements</h3>
+  <p>Finally, I imported the built <code>@json-render/*</code> packages directly and measured 7 core engine behaviors with <code>verify-engine.mjs</code>.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/2392befbb993a419.webp" width="2120" height="1956" alt="Terminal output of verify-engine.mjs: prompt length, JSONL vs YAML comparison, catalog validation, prototype pollution test, autoFixSpec, 64-step loop cap, and codegen/react-email" loading="lazy" decoding="async">
+    <figcaption>Verification terminal output running the built <code>@json-render/{core,react,yaml,directives,codegen,react-email}</code> packages directly (hands-on run).</figcaption>
+  </figure>
+
+  <p>That single script surfaced hard numbers you wouldn't guess from the docs alone.</p>
+  <ol>
+    <li><strong>Baseline system-prompt weight:</strong> Even with just 1 component registered, <code>catalog.prompt()</code> outputs <strong>16,211 chars</strong> (3 components: <code>standalone</code> 16,533 chars, <code>inline</code> 17,099 chars—roughly 4,000+ tokens). Because it embeds all built-in actions, dynamic expressions, visibility rules, and RFC 6902 grammar, you need <strong>Prompt Caching</strong> in production or input token costs add up fast.</li>
+    <li><strong>Empty <code>elements</code> in Strict JSON Schema:</strong> Calling <code>catalog.jsonSchema({ strict: true })</code> turns the dynamic-key <code>elements</code> map into <code>{"type":"object","properties":{},"required":[],"additionalProperties":false}</code> due to OpenAI/Gemini Structured Outputs requiring <code>additionalProperties: false</code> (a documented limit at <code>schema.ts:142-148</code>). Don't rely on <code>strict</code> schema alone—pair <code>catalog.prompt()</code> with post-hoc <code>catalog.validate()</code>.</li>
+    <li><strong>JSONL SpecStream vs. YAML wire tradeoff:</strong> Streaming the same 6-patch dashboard spec in 24-byte chunks took <strong>852 bytes, 6 patches, 6 render frames, and 0.19 ms in JSONL</strong> vs. <strong>773 bytes (-9.3%), 41 diff patches, 25 render frames, and 12.46 ms in YAML</strong>. YAML trims wire size, but reparsing and diffing the whole document on every newline costs ~65x more CPU and 4x more intermediate renders.</li>
+    <li><strong>Directive validation gotcha:</strong> A spec using custom directives like <code>$format</code> (properly formatting <code>$128,450.00</code>) returns <code>false</code> if you only call <code>catalog.validate(spec)</code>; you must pass the same directives list via <code>catalog.validate(spec, { directives: standardDirectives })</code> to get <code>true</code>.</li>
+    <li><strong>3 security probes:</strong> Zod rejected unregistered <code>ScriptInjector</code> immediately with <code>expected one of "Card"|"Metric"|"Button"</code>; injecting <code>/__proto__/polluted</code> and <code>/constructor/prototype/polluted2</code> into <code>applySpecStreamPatch</code> left <code>({}).polluted === undefined</code> (blocked by <code>__proto__</code> rejection + <code>Object.hasOwn</code> path guards at <code>types.ts:422, 441</code>); and a self-looping <code>onSuccess</code> action hit <code>DEFAULT_MAX_ACTION_STEPS=64</code>, logged a warning, and halted at step 65.</li>
+    <li><strong>Auto-repair &amp; multi-target:</strong> <code>autoFixSpec(broken, { lossy: false })</code> losslessly hoisted 2 misplaced <code>visible</code>/<code>on</code> fields out of <code>props</code> while leaving a ghost child intact (<code>valid=false</code>) so the model can retry; <code>lossy: true</code> pruned the ghost child too (<code>valid=true</code>). From the same spec, <code>@json-render/codegen</code> extracted used components, state paths, and actions, and <code>@json-render/react-email</code> generated both a 1,373-byte HTML email and plain text.</li>
+  </ol>
+
+  <h2 data-ko="프로덕션 도입 아키텍처 패턴: 토큰·보안·스트리밍 복구">Production architecture patterns: tokens, security, and stream recovery</h2>
+  <p>Running an example app is nothing like shipping <code>json-render</code> to internal or customer production. Based on Stage 4 measurements and source audits, here is how to solve the 4 bottlenecks—<strong>① 16 KB+ base prompt token overhead</strong>, <strong>② plain-object prototype-key lookup at <code>renderer.tsx:675</code></strong>, <strong>③ <code>@json-render/mcp</code> validation-failure passthrough and wildcard <code>https:</code> CSP</strong>, and <strong>④ broken JSONL lines or out-of-order children mid-stream</strong>—all reproduced and verified in <code>verify-production-patterns.mjs</code>.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/fe103c208d61508a.webp" width="2480" height="1318" alt="4-stage json-render production defense architecture (domain catalog splitting + prompt caching, partial stream rendering + autoFixSpec, Zod 4 validation + Null-Proto registry, MCP CSP hardening) and shadcn catalog-splitting chart" loading="lazy" decoding="async">
+    <figcaption>4-stage production defense architecture for <code>json-render</code> and <code>@json-render/shadcn</code> catalog-splitting benchmarks (self-made · Apple M4 Pro measurements).</figcaption>
+  </figure>
+
+  <h3 data-ko="1. 카탈로그 분할 + 프롬프트 캐싱으로 16.2 KB 토큰 부담 줄이기">1. Cutting the 16.2 KB token overhead with catalog splitting + prompt caching</h3>
+  <p>Passing all 36 <code>@json-render/shadcn</code> components into <code>defineCatalog()</code> bloats <code>catalog.prompt()</code> to <strong>24,464 chars (~6,116 tokens)</strong>. Measuring <code>catalog.prompt()</code> on an empty 0-component catalog separately showed <strong>16,091 chars (~4,023 tokens)</strong>—so roughly 2/3 of the prompt is a <strong>fixed preamble</strong> covering RFC 6902 rules, dynamic expressions, and visibility syntax, and the remaining <strong>8,373 chars</strong> are the 36 component schemas.</p>
+
+  <p>In production, combine two tactics. First, <strong>split into per-domain sub-catalogs</strong> exposing only 5–8 components per intent (dashboard, form, alert card). Slicing just 6 Dashboard components (<code>Card·Stack·Grid·Heading·Text·Table</code>) out of the 36 <code>@json-render/shadcn</code> set dropped total prompt size from <code>24,464 → 17,410 chars (-28.8%)</code> and component definitions from <strong><code>8,373 → 1,319 chars (-84.2%)</code></strong>, while reducing component confusion (6 Form components: <code>19,695 chars, -19.5%</code>; minimal 2 custom components: <code>16,598 chars, -32.2%</code>). Second, pin the 16.1 KB grammar preamble with <strong>Anthropic/OpenAI Prompt Caching</strong>, and enable <code>editMode: "patch"</code> on follow-up turns so you only pay for diffs.</p>
+
+  <pre><code>import { defineCatalog } from "@json-render/core";
+import { schema } from "@json-render/react/schema";
+import { shadcnComponentDefinitions } from "@json-render/shadcn/catalog";
+
+const pick = &lt;K extends keyof typeof shadcnComponentDefinitions&gt;(keys: K[]) =&gt;
+  Object.fromEntries(keys.map((k) =&gt; [k, shadcnComponentDefinitions[k]]));
+
+// 1) 전체 36종(24,464자) 대신 의도별 6종 서브 카탈로그로 분할 (컴포넌트 스키마 -84.2%)
+export const catalogs = {
+  dashboard: defineCatalog(schema, {
+    components: pick(["Card", "Stack", "Grid", "Heading", "Text", "Table"]),
+    actions: {},
+  }),
+  form: defineCatalog(schema, {
+    components: pick(["Card", "Stack", "Input", "Select", "Checkbox", "Button"]),
+    actions: {},
+  }),
+} as const;
+
+// 2) 고정 16.1 KB 문법 프리앰블은 Prompt Cache 적중 + 후속 턴은 patch 모드
+export function buildCachedSystemPrompt(intent: keyof typeof catalogs, hasExistingSpec: boolean) {
+  return {
+    role: "system" as const,
+    content: catalogs[intent].prompt({
+      mode: "inline",
+      editModes: hasExistingSpec ? ["patch"] : undefined,
+    }),
+    providerOptions: { anthropic: { cacheControl: { type: "ephemeral" } } },
+  };
+}</code></pre>
+
+  <h3 data-ko="2. 커스텀 Zod 4 카탈로그 검증 &amp; 레지스트리 프로토타입 키 조회 방어">2. Custom Zod 4 catalog validation &amp; blocking registry prototype-key lookup</h3>
+  <p>When exposing custom internal components, define strict Zod 4 schemas with <code>z.enum()</code> and <code>z.string()</code>, and always call <code>catalog.validate(spec, { directives })</code> before rendering any spec from a model or external API. Testing a 2-component custom catalog (<code>KpiCard</code>, <code>AlertBanner</code>) against a valid <code>KpiCard</code>, an unregistered <code>EvilIframe</code>, and a malformed <code>KpiCard</code> (numeric <code>value: 128450</code>, <code>trend: "hacked"</code>) passed only the valid spec (<code>success=true</code>) while Zod 4 blocked the other two with exact paths and allowed options.</p>
+
+  <p>You can also seal off the <code>packages/react/src/renderer.tsx:675</code> plain-object lookup (<code>registry[resolvedElement.type]</code>) in a renderer wrapper. On a plain object literal, <code>plainRegistry["toString"]</code> and <code>["constructor"]</code> return <code>function</code> and <code>["__proto__"]</code> returns <code>object</code>, whereas switching to an <strong><code>Object.create(null)</code> Null-Prototype registry</strong> or wrapping it with an <code>Object.hasOwn()</code> proxy makes all 3 probes cleanly return <code>undefined</code>.</p>
+
+  <pre><code>import { z } from "zod";
+import { defineCatalog } from "@json-render/core";
+import { schema } from "@json-render/react/schema";
+
+export const kpiCatalog = defineCatalog(schema, {
+  components: {
+    KpiCard: {
+      props: z.object({
+        label: z.string(),
+        value: z.string(),
+        trend: z.enum(["up", "down", "flat"]),
+      }),
+      description: "Read-only KPI metric card.",
+    },
+    AlertBanner: {
+      props: z.object({ title: z.string(), severity: z.enum(["info", "warn", "error"]) }),
+      description: "Status alert banner.",
+    },
+  },
+  actions: {},
+});
+
+// renderer.tsx:675 프로토타입 체인 조회 우회(toString/constructor/__proto__) 원천 차단
+export function createSafeRegistry&lt;T extends Record&lt;string, unknown&gt;&gt;(components: T): T {
+  const nullProto = Object.assign(Object.create(null), components);
+  return new Proxy(nullProto, {
+    get(target, prop) {
+      return typeof prop === "string" &amp;&amp; Object.hasOwn(target, prop) ? target[prop] : undefined;
+    },
+  });
+}</code></pre>
+
+  <h3 data-ko="3. @json-render/mcp 보안 기본값 강화: 검증 실패 거부 &amp; CSP 화이트리스트">3. Hardening @json-render/mcp defaults: reject invalid specs &amp; tighten CSP</h3>
+  <p>If you deploy <code>@json-render/mcp</code> as an internal MCP Apps server for Claude Desktop, Cursor, or ChatGPT, plug 2 holes in the default handler. <code>packages/mcp/src/server.ts:52-53</code> falls back to sending the raw <code>spec</code> to the iframe even when <code>catalog.validate(spec)</code> fails, and lines 95-98 open <code>resourceDomains</code> and <code>connectDomains</code> to all <code>["https:"]</code>. In production, immediately return <code>isError: true</code> on validation failure so unregistered components never reach the host iframe, and narrow CSP domains to your internal CDN and API origins. Also avoid dumping the full 16 KB prompt into the MCP tool <code>description</code>—it eats context on every host turn—and ship a concise 5–8-component domain summary instead.</p>
+
+  <pre><code>// @json-render/mcp 운영 래퍼: 검증 실패 fallback 차단 + CSP 도메인 화이트리스트 고정
+const HARDENED_CSP = {
+  resourceDomains: ["https://cdn.company.internal"],
+  connectDomains: ["https://api.company.internal"],
+};
+
+export function handleRenderUiTool(rawSpec: unknown) {
+  const checked = kpiCatalog.validate(rawSpec);
+  if (!checked.success) {
+    return {
+      isError: true,
+      content: [{ type: "text", text: `Spec rejected: ${checked.error.issues[0]?.message}` }],
+    };
+  }
+  return {
+    isError: false,
+    content: [{ type: "text", text: JSON.stringify(checked.data) }],
+    _meta: { ui: { csp: HARDENED_CSP } },
+  };
+}</code></pre>
+
+  <h3 data-ko="4. 스트리밍 에러 복구 · 부분 렌더 UX (loading + autoFixSpec 2단계 전략)">4. Streaming error recovery &amp; partial-render UX (loading + 2-stage autoFixSpec)</h3>
+  <p>On real networks and LLM streams, truncated JSONL lines, parent patches arriving before children, or misplaced <code>visible</code> keys inside <code>props</code> happen all the time. <code>createSpecStreamCompiler()</code> safely skips malformed JSONL lines without throwing so the last valid UI stays intact. Pair that with a 2-stage recovery pipeline: <strong>① always pass <code>&lt;Renderer loading={isStreaming} /&gt;</code> during streaming to suppress missing-child warnings</strong>, <strong>② on stream end, run lossless <code>autoFixSpec(spec, { lossy: false })</code> followed by <code>validateSpec()</code>, triggering 1 patch retry if errors remain</strong>, and <strong>③ if retry fails or times out, run <code>autoFixSpec(spec, { lossy: true })</code> to prune ghost child refs and render a clean partial view</strong>.</p>
+
+  <pre><code>import { createSpecStreamCompiler, validateSpec, autoFixSpec } from "@json-render/core";
+
+export function finalizeStreamedSpec(chunks: string[]) {
+  const compiler = createSpecStreamCompiler();
+  for (const chunk of chunks) compiler.push(chunk); // 깨진 JSONL 줄은 throw 없이 스킵
+  const raw = compiler.getResult();
+
+  // 1단계: 무손실 복구 (props 안 visible/on 등을 요소 최상위로 이동)
+  const lossless = autoFixSpec(raw, { lossy: false });
+  const check = validateSpec(lossless.spec);
+  if (check.valid) return { spec: lossless.spec, needsRetry: false };
+
+  // 2단계: 재프롬프트 실패 시 손실 복구(유령 자식 제거)로 안전한 부분 렌더 보장
+  const lossy = autoFixSpec(lossless.spec, { lossy: true });
+  return { spec: lossy.spec, needsRetry: true, issues: check.issues };
+}</code></pre>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/7fd5afab36ef465a.webp" width="2084" height="1494" alt="Terminal output of verify-production-patterns.mjs: 36 vs 6 shadcn catalog prompt sizes, custom Zod 4 allow/block, Object.create(null) prototype-key defense, broken-stream autoFixSpec recovery, and hardened MCP policy" loading="lazy" decoding="async">
+    <figcaption>Terminal output of <code>verify-production-patterns.mjs</code> running on built <code>@json-render/*</code> packages, verifying catalog splitting (-84.2% component schema), Zod 4 allow/block, <code>Object.create(null)</code> prototype defense, broken JSONL recovery, and hardened MCP policy (hands-on run).</figcaption>
+  </figure>
+
+  <h2 data-ko="메이저 Generative UI 오픈소스 6종 심층 비교">Deep-dive comparison of 6 major open-source Generative UI stacks</h2>
+  <p>As the Generative UI ecosystem settled in 2026, it split into 4 distinct layers—<strong>"tools that look alike on the surface but own different layers."</strong> Evaluating <code>json-render</code> fairly means comparing it alongside direct format rivals (<strong>Google A2UI</strong>, <strong>Thesys OpenUI</strong>), transport layers (<strong>AG-UI</strong>), higher-level app/chat frameworks (<strong>CopilotKit, <strong>assistant-ui</strong>, <strong>Tambo</strong>), and external chat-host standards (<strong>MCP Apps</strong>).</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/51b14d4f6b94bae7.webp" width="2320" height="1900" alt="2026 4-layer Generative UI open-source map and 6-project comparison matrix for json-render, Google A2UI, CopilotKit+AG-UI, Thesys OpenUI, assistant-ui, and Tambo" loading="lazy" decoding="async">
+    <figcaption>4-layer Generative UI map and 6-project comparison matrix compiled from 2026-12-06 GitHub API metrics and official READMEs/specs (self-made).</figcaption>
+  </figure>
+
+  <h3 data-ko="6개 메이저 프로젝트 핵심 차이 (2026-12-06 GitHub 실측 기준)">Key differences across 6 major projects (GitHub metrics as of 2026-12-06)</h3>
+  <div class="scroll"><table>
+    <thead>
+      <tr>
+        <th>Project (repo)</th>
+        <th>Stars · License</th>
+        <th>Protocol · Format</th>
+        <th>Streaming</th>
+        <th>Frameworks · Targets</th>
+        <th>Security · Guardrails</th>
+        <th>State · Actions · Agents</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>json-render</strong><br><code>vercel-labs/json-render</code></td>
+        <td>★ 19,977<br>Apache-2.0</td>
+        <td>Flat Spec + JSONL Patch (RFC 6902) / YAML 1.2 / 3 Edit Modes</td>
+        <td>Line-by-line incremental patches · <code>pipeJsonRender</code> (AI SDK v6)</td>
+        <td>React·Vue·Svelte·Solid·RN·SwiftUI·Ink·PDF·Email·Image·Remotion·R3F·MCP</td>
+        <td>Zod 4 catalog whitelist · <code>autoFixSpec</code> · 64-step cap · 0 code execution</td>
+        <td><code>$bindState</code>, <code>watch</code>, <code>confirm</code>, 4 store adapters · no model calls</td>
+      </tr>
+      <tr>
+        <td><strong>Google A2UI</strong><br><code>a2ui-project/a2ui</code></td>
+        <td>★ 19,404<br>Apache-2.0</td>
+        <td>v1.0 flat adjacency list (<code>createSurface</code>, <code>updateComponents</code>, <code>updateDataModel</code>)</td>
+        <td>JSON message stream (transport-agnostic: AG-UI, A2A, MCP, SSE)</td>
+        <td>React·Angular·Lit(<code>@a2ui/web_core</code>)·Flutter·SwiftUI·Jetpack Compose</td>
+        <td>Declarative catalog + <code>@checks</code> · designed for untrusted remote agents</td>
+        <td><code>@path</code> binding, <code>@call</code> functions, button <code>action.event</code> (see Fieldbook's <a href="/site/2026-12-01-a2ui.html">A2UI hands-on post</a>)</td>
+      </tr>
+      <tr>
+        <td><strong>CopilotKit + AG-UI</strong><br><code>CopilotKit/CopilotKit</code><br><code>ag-ui-protocol/ag-ui</code></td>
+        <td>★ 39,153 + ★ 22,675<br>MIT</td>
+        <td>AG-UI 1.0 bidirectional event stream + native A2UI 1.0 &amp; MCP Apps</td>
+        <td>SSE/WebSocket typed events (tokens, tools, state patches, HITL)</td>
+        <td>React, Angular, Vue, RN, Slack, Teams (backends: LangGraph, ADK, CrewAI, Mastra)</td>
+        <td>Registered tools / A2UI catalog + Human-in-the-Loop approval gates</td>
+        <td>Full-stack agent runtime, bidirectional shared state, subagents, continual learning</td>
+      </tr>
+      <tr>
+        <td><strong>Thesys OpenUI</strong><br><code>thesysdev/openui</code></td>
+        <td>★ 18,672<br>MIT</td>
+        <td><strong>OpenUI Lang</strong> (line-based compact DSL)</td>
+        <td>Dedicated DSL streaming parser (claims up to 67% token savings vs. JSON)</td>
+        <td>React, Vue, Svelte, Angular (React ships built-in charts, forms, tables, chat UI)</td>
+        <td>Component-library prompt generation · whitelist parsing</td>
+        <td>Built-in component library + streaming renderer + chat/copilot scaffold</td>
+      </tr>
+      <tr>
+        <td><strong>assistant-ui</strong><br><code>assistant-ui/assistant-ui</code></td>
+        <td>★ 13,554<br>MIT</td>
+        <td>Tool-call UI mapping (<code>makeAssistantToolUI</code>)</td>
+        <td>Tool args/results streaming over Vercel AI SDK or LangGraph streams</td>
+        <td>React only (headless / shadcn-style chat primitives)</td>
+        <td>Mounts only developer-authored static React tool UIs (highest predictability)</td>
+        <td>Turnkey chat UX runtime with threads, branching, attachments, approval cards</td>
+      </tr>
+      <tr>
+        <td><strong>Tambo</strong><br><code>tambo-ai/tambo</code></td>
+        <td>★ 11,225<br>MIT</td>
+        <td>Zod-registered React components + conversation/agent backend</td>
+        <td>Incremental component prop streaming · built-in reconnect &amp; cancel</td>
+        <td>React only + MCP client integration</td>
+        <td>Zod schema component whitelist</td>
+        <td>Persistent Interactable components · <strong>Note: Tambo Cloud shut down 2026-10-31</strong></td>
+      </tr>
+      <tr>
+        <td><strong>MCP Apps</strong><br><code>modelcontextprotocol/ext-apps</code></td>
+        <td>★ 3,203<br>Apache-2.0</td>
+        <td><code>ui://</code> HTML resources + JSON-RPC <code>ontoolresult</code> (host standard)</td>
+        <td>MCP tool-result delivery (rendered inside host iframe)</td>
+        <td>External AI chat hosts: Claude, ChatGPT, Cursor, VS Code</td>
+        <td>Browser sandboxed iframe + CSP declaration</td>
+        <td>Not a rival, an <strong>embed target</strong> — <code>@json-render/mcp</code> implements this standard</td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <h3 data-ko="비교에서 드러난 핵심 인사이트 4가지">4 key takeaways from the comparison</h3>
+  <ul>
+    <li><strong><code>json-render</code> vs. <code>Google A2UI</code> (the most commonly confused rivals):</strong> Both are Apache-2.0, sit around 19,000–20,000 stars, and share the flat-JSON + catalog-whitelist philosophy. The real split is <strong>"in-app multi-target framework" vs. "open protocol across remote agents."</strong> <code>json-render</code> wins on web DX and target breadth—Zod 4, Vercel AI SDK, 36 shadcn components, DevTools, email/PDF/TUI/video/3D. <strong>Google A2UI</strong> focuses on a cross-org spec decoupled from A2A/AG-UI/MCP transport so third-party remote agents can push native UI to Android (Jetpack Compose), Flutter, iOS, and web clients.</li>
+    <li><strong><code>json-render</code> vs. <code>Thesys OpenUI</code> (standard JSONL/YAML vs. custom DSL):</strong> <code>json-render</code> bets on standard RFC 6902 JSONL (and YAML) for model-training compatibility, accepting a ~16 KB <code>catalog.prompt()</code> and JSON syntax overhead. <strong>OpenUI</strong> bets on its custom <code>OpenUI Lang</code> DSL, claiming up to 67% fewer tokens than JSON (an official claim I did not benchmark directly here).</li>
+    <li><strong><code>json-render</code> vs. <code>CopilotKit(AG-UI)</code> · <code>assistant-ui</code> (different layers, composable):</strong> <code>json-render</code> doesn't handle model calls, chat threads, or agent orchestration. If you already run LangGraph, Google ADK, CrewAI, or Mastra agents and want chat, sidebars, HITL, and shared state out of the box, <strong>CopilotKit + AG-UI</strong> (which also embraces A2UI 1.0 and MCP Apps) gets you there faster; if you only want ChatGPT-grade chat UX with fixed tool cards, <strong>assistant-ui</strong> is far simpler. Vercel AI SDK (<code>vercel/ai</code>, ★ 28,397) isn't a competitor—it's <code>json-render</code>'s official companion (<code>pipeJsonRender</code>).</li>
+    <li><strong>Caveat before adopting <code>Tambo</code> (verified on 2026-12-06 README):</strong> <code>tambo-ai/tambo</code> is still cited often with 11,000+ stars, but the top of its README announces that <strong>Tambo Cloud shut down on October 31, 2026</strong> (data deleted November 30) and the team moved to a new product (Charming). Open-source Docker self-hosting remains, but weigh long-term maintenance carefully for new projects.</li>
+  </ul>
+
+  <p>The philosophical gap across all 6 projects jumps out when you put <strong>their actual wire payloads for the exact same KPI card (<code>"Q4 Revenue $128,450"</code>)</strong> side by side. <code>json-render</code> sends RFC 6902 JSONL patches; <code>Google A2UI v1.0</code> sends 3 adjacency messages (Surface, DataModel, Components); <code>CopilotKit + AG-UI</code> streams <code>STATE_DELTA</code> and <code>TOOL_CALL_ARGS</code> SSE events; <code>Thesys OpenUI</code> sends a compact line DSL without quotes/keys; <code>assistant-ui</code> maps fixed tool-call results; and <code>MCP Apps</code> delivers <code>ui://</code> resources plus JSON-RPC <code>ontoolresult</code>. Follow the 6-payload comparison at the top and the 4-step decision flowchart below to narrow down your team's layer fast.</p>
+
+  <figure>
+    <img src="/site/img/2026-12-06-json-render/4ea0b6a30fec556c.webp" width="2480" height="2076" alt="6 wire payloads for the same Q4 Revenue KPI card (json-render RFC 6902 JSONL, Google A2UI v1.0, CopilotKit AG-UI SSE, Thesys OpenUI Lang, assistant-ui Tool Mapping, MCP Apps ui:// JSON-RPC) and a Generative UI stack decision flowchart" loading="lazy" decoding="async">
+    <figcaption>Actual wire payloads for the same KPI card across 6 protocols (Part 1) and a team stack-selection flowchart (Part 2) (self-made).</figcaption>
+  </figure>
+
+  <h3 data-ko="상황별 선택 가이드 (Decision Matrix)">Choosing by situation (Decision Matrix)</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Your situation</th><th>Top pick</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Stream <strong>safe dynamic UIs using an internal design system (shadcn, etc.)</strong> in a Next.js / React / Vue / Svelte / Solid app</td><td><strong>json-render</strong></td><td>Best-in-class web DX with Zod 4 catalogs, <code>autoFixSpec</code>, DevTools, 36 shadcn components, and <code>pipeJsonRender</code>.</td></tr>
+      <tr><td>Reuse one AI response spec across <strong>web + email + PDF + OG images + terminal (Ink) + MCP Apps</strong></td><td><strong>json-render</strong></td><td>The only framework unifying 15+ output target renderers under a single Flat Spec model.</td></tr>
+      <tr><td><strong>Remote agents (A2A)</strong> across teams or vendors pushing native UI to web, Flutter, Android Compose, and SwiftUI</td><td><strong>Google A2UI</strong></td><td>Built around a transport-neutral open protocol and native mobile renderers (Flutter, Compose, SwiftUI).</td></tr>
+      <tr><td>Quickly add full-stack chat, sidebars, shared state, and HITL approvals to existing <strong>LangGraph / ADK / Mastra agents</strong></td><td><strong>CopilotKit + AG-UI</strong></td><td>Bundles backend agent adapters, bidirectional event streams, A2UI 1.0, and MCP Apps in one stack.</td></tr>
+      <tr><td>Aggressively cut <strong>output token costs and TTFT latency</strong> on large dashboards and charts</td><td><strong>Thesys OpenUI</strong></td><td>Shines with its compact line-based <code>OpenUI Lang</code> DSL and built-in React chart/table library.</td></tr>
+      <tr><td>Care more about <strong>fixed tool cards + turnkey chat UX (threads, branching, approvals)</strong> than free-form layouts</td><td><strong>assistant-ui</strong></td><td>Most predictable option via <code>makeAssistantToolUI</code>, with zero prompt-bloat or spec-hallucination worries.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 data-ko="써 보니: 좋았던 점, 아쉬웠던 점, 소스에서 찾은 주의점">Hands-on verdict: what worked well, what fell short, and caveats from the source</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li><strong>Surprisingly light core with wide reach:</strong> A consumer app needs only 6 packages and 18 MB (1.73 s) for <code>@json-render/core</code> + <code>@json-render/react</code> + <code>zod</code>, yet the same spec scales out to Vue/Svelte/Solid, PDF, email, images, terminal, and MCP Apps whenever needed.</li>
+    <li><strong>Defenses built for real LLM failure modes:</strong> Lossless/lossy <code>autoFixSpec()</code>, per-element <code>ElementErrorBoundary</code>, the 64-step cycle cap (<code>DEFAULT_MAX_ACTION_STEPS</code>), and <code>__proto__</code> + <code>Object.hasOwn</code> pollution guards are baked straight into the code.</li>
+    <li><strong><code>&lt;JsonRenderDevtools /&gt;</code> transforms debugging:</strong> Generative UI is notoriously painful to debug ("why isn't this button firing?", "where did the patch stop?"), so seeing the Spec tree, State, Action timings, and live Stream patches in one panel speeds up iteration dramatically.</li>
+  </ul>
+
+  <h3 data-ko="아쉬웠던 점과 미실측 제약">Downsides and unmeasured limits</h3>
+  <ul>
+    <li><strong>Heavy baseline system prompt (~16.2 KB):</strong> Even a 1-component catalog generates a 16,211-char <code>catalog.prompt()</code>. Without prompt caching—or on small local models with tight context windows—token costs and instruction following can suffer.</li>
+    <li><strong>CPU &amp; rerender cost of YAML streaming:</strong> <code>@json-render/yaml</code> saves 9.3% on wire bytes, but reparsing and diffing the full document per line was 65x slower than JSONL (12.46 ms vs 0.19 ms) with 4x more intermediate patch frames. Stick to JSONL SpecStream for large specs.</li>
+    <li><strong>Real cloud LLM generation quality unmeasured:</strong> Without a paid <code>AI_GATEWAY_API_KEY</code>, I verified the engine, renderers, and guardrails using static specs (<code>no-ai</code>, <code>vite-renderers</code>) and a local mock <code>pipeJsonRender</code> stream. Real 1-shot pass rates (first-pass validity) of Claude/GPT/Gemini on complex catalogs and live token/TTFT matchups against Thesys OpenUI Lang remain unmeasured.</li>
+  </ul>
+
+  <div class="callout">
+    <strong>3 security &amp; ops caveats spotted in the source code</strong> ① <strong><code>@json-render/mcp</code> validation fallback passthrough &amp; wide-open CSP:</strong> At <code>packages/mcp/src/server.ts:52-53</code>, even when <code>catalog.validate(spec)</code> fails, it doesn't throw—it passes the raw <code>spec</code> to the iframe via <code>validation.success ? validation.data : spec</code>. Worse, lines 95-98 default to <code>resourceDomains: ["https:"]</code> and <code>connectDomains: ["https:"]</code>, allowing every HTTPS origin. Harden internal MCP Apps deployments by rejecting invalid specs and restricting domains.<br> ② <strong>Plain-object registry prototype-key lookup:</strong> <code>packages/react/src/renderer.tsx:675</code> reads <code>registry[resolvedElement.type]</code> without <code>Object.hasOwn</code>. If an untrusted spec includes <code>type: "toString"</code>, it resolves <code>Object.prototype.toString</code> and triggers noisy error logs before <code>ElementErrorBoundary</code> catches it. Always run <code>catalog.validate()</code> on external input first.<br> ③ <strong>Forgetting the <code>loading</code> prop &amp; directive validation:</strong> Omitting <code>&lt;Renderer loading={isStreaming} /&gt;</code> floods the console with missing-child warnings as patches arrive out of order, and calling <code>catalog.validate(spec, { directives })</code> without passing <code>@json-render/directives</code> makes valid specs fail.
+  </div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <h3 data-ko="1. 사내 백오피스·분석 챗봇의 동적 리포트 UI">1. Dynamic report UIs for internal back-office and analytics chatbots</h3>
+  <p>As verified in <code>examples/no-ai</code> and <code>examples/devtools</code>, adding a few in-house chart components to the 36 <code>@json-render/shadcn</code> catalog lets an LLM stream tailored KPI cards, tables, filter forms, and alert banners for any SQL/API result. <code>confirm</code> dialogs and <code>catalog.validate()</code> prevent rogue delete buttons or unregistered tags.</p>
+
+  <h3 data-ko="2. 멀티 프레임워크 디자인 시스템 &amp; 멀티 채널 출력 (웹 + 이메일 + PDF)">2. Multi-framework design systems &amp; multi-channel output (web + email + PDF)</h3>
+  <p>As seen in <code>examples/vite-renderers</code>, <code>@json-render/react-email</code>, and <code>codegen</code>, when an org spans React, Vue, and Svelte teams—or needs the same AI analysis rendered as a web view, weekly email, PDF attachment, and OG card—sharing one JSON Spec cuts duplicate work drastically.</p>
+
+  <h3 data-ko="3. Claude·ChatGPT·Cursor 안으로 들어가는 MCP Apps UI (아이디어 / 코드 확인)">3. MCP Apps UIs inside Claude, ChatGPT, and Cursor (idea / code-checked)</h3>
+  <p><code>@json-render/mcp</code> wraps a catalog into a <code>render-ui</code> tool and <code>ui://</code> resources following <code>@modelcontextprotocol/ext-apps</code>. While I didn't test a live MCP host client here, it's a solid starting point when an internal MCP server needs interactive dashboards instead of markdown tables inside Claude or Cursor (just harden validation rejection and the default <code>https:</code> CSP first).</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p><code>vercel-labs/json-render</code> delivers the most practical 2026 web DX for the declarative Generative UI ethos: "let the LLM compose the UI, while front-end code keeps full control." Leaving out model calls lets it blend seamlessly with Vercel AI SDK, existing state stores, and shadcn, spanning from an 18 MB minimal install to 15+ output targets. Just pair it with prompt caching for the 16 KB preamble, tighten <code>@json-render/mcp</code>'s default CSP, and make sure you've picked the right layer—format vs. transport vs. chat UX—among A2UI, CopilotKit, OpenUI, and assistant-ui.</p>
+
+  <pre><code># 내 React/Next.js 앱에 최소 설치로 시작하기 (6개 패키지 · 18 MB)
+npm install @json-render/core @json-render/react zod
+
+# AI 키 없이 공식 예제(shadcn 36종 + 4대 프레임워크) 바로 띄워 보기
+git clone https://github.com/vercel-labs/json-render.git &amp;&amp; cd json-render
+pnpm install --frozen-lockfile &amp;&amp; pnpm turbo run build --filter='./packages/*'
+(cd examples/no-ai &amp;&amp; ./node_modules/.bin/next dev --port 3411)
+(cd examples/vite-renderers &amp;&amp; ./node_modules/.bin/vite --port 3412)</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS 27.2.1 (Apple M4 Pro, 24 GB RAM), Node v24.16.0, npm 11.17.0, pnpm 11.1.3, Python 3.9.6 / uv 0.11.26, Google Chrome + Playwright 1.63.0</td></tr>
+      <tr><th>Target version · Commit</th><td><code>vercel-labs/json-render</code> v0.23.2 (commit <code>edab026</code>, as of 2026-12-06)</td></tr>
+      <tr><th>License · Stars</th><td>Apache-2.0 · ★ 19,977 · 1,068 forks · 115 open issues (2026-12-06 GitHub API)</td></tr>
+      <tr><th>Install · Build · Tests</th><td>Minimal consumer install: 6 packages, 18 MB (1.73 s) · Monorepo <code>pnpm install</code>: 4.2 GB (41.31 s) · 31-package build: 11.68 s · Vitest: 94 files, 1,582/1,582 passed (6.57 s)</td></tr>
+      <tr><th>Clone · Run path</th><td><code>/tmp/json-render-run/json-render</code> (25 MB raw repo, 4.2 GB installed) · isolated in a temp folder outside Fieldbook</td></tr>
+      <tr><th>Unmeasured items</th><td>Real cloud LLM (<code>AI_GATEWAY_API_KEY</code>) 1-shot pass rate and latency, live token benchmark vs. Thesys OpenUI Lang, and live runs of React Native, SwiftUI, Remotion, R3F, Ink, and MCP hosts (Claude/Cursor)</td></tr>
+      <tr><th>Image sources · licenses</th><td>14 images total: 8 live app captures (2 <code>no-ai</code>, 2 <code>vite-renderers</code> 4-framework &amp; state-sync before/after, 4 <code>devtools</code> overview/progressive stream/Actions/3-tab inspector) and 2 terminal captures (<code>verify-engine.mjs</code>, <code>verify-production-patterns.mjs</code>) from local runs (original example code Apache-2.0); 4 diagrams (architecture, production defense, 6-stack comparison, payloads/decision flowchart) self-made (CC BY 4.0)</td></tr>
+    </table></div>
+    <pre><code>git clone https://github.com/vercel-labs/json-render.git /tmp/json-render-run/json-render
+cd /tmp/json-render-run/json-render
+npx -y pnpm@11.1.3 install --frozen-lockfile
+npx -y pnpm@11.1.3 turbo run build --filter='./packages/*'
+npx -y pnpm@11.1.3 test
+node /tmp/json-render-run/verify-engine.mjs
+node /tmp/json-render-run/verify-production-patterns.mjs
+# 라이브 앱 3종(3411 no-ai, 3412 vite-renderers, 3413 devtools 로컬 모의 pipeJsonRender) 기동 및 Playwright 검증</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>

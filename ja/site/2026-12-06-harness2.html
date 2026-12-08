@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-harness2">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-06-harness2">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-harness2">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-harness2">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-harness2">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-harness2">
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Harness²、正解なしでエージェントハーネスを再帰的に最適化する</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-06-harness2.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-06-harness2.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-06-harness2.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-06-harness2.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">エージェント</span><span class="tag">オーケストレーション</span><span class="tag">エージェントフレームワーク</span><span class="tag">LLM評価</span><span class="tag">ワークフロー</span></div>
+  <h1>Harness²、正解なしでエージェントハーネスを再帰的に最適化する</h1>
+  <p class="sub">モデルはそのままに、エージェントハーネス全体を、正解も採点器もなしに自分で直し続けさせる、Google Researchのオープンソースフレームワークです。</p>
+  <div class="byline">
+    <a href="https://github.com/google-research/harness2">github.com/google-research/harness2</a>
+    <span>読了目安 22分</span>
+    <span class="fb-vc" data-fb-views="2026-12-06-harness2"></span>
+    <span>v0.1.0 (commit 6868817 · 2026-12-06)</span>
+    <a class="llm" href="/wiki/sources/2026-12-06-harness2.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/harness2.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>11分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>22分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">Harness² は OpenCode や Codex のプロンプト・スキル・スクリプト・フックといったハーネス構成要素を、候補ごとの実行時の振る舞いを対照しながら磨いていきます。採用したハーネスと教訓はドメインライブラリに蓄積し、次の課題へ引き継ぎます。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">目的に応じて使い分けます</span><p>法務・財務・複合オフィス業務のように実行時点で自動検証器や正解が存在しないオープンワールド専門業務で、OpenCode・Codex の 8 種ハーネスツリー全体を振る舞い対照で鍛えたいときに際立ちます。逆に学習データと評価指標があり本番での 1× 低遅延推論が重要なら、オフラインコンパイル型の <code>DSPy</code>・<code>GEPA</code>・<code>OpenEvolve</code> の方がずっと経済的です。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">Harness² が正解なしでエージェントハーネスを進化させる 4 ステップ</p>
+<ol class="fs-flow stack"><li><b>1. ベースライン実行 &amp; 2 軸候補提案（<code>INV</code> + <code>DOM</code>）</b><span>基本ハーネスを <code>k</code> 回実行したあと全軌跡と成果物を <code>context/</code> ファイルとして渡し、手順（<code>INV</code>）<code>k</code> 個と実務知識（<code>DOM</code>）<code>k</code> 個の候補を提案します。</span></li><li><b>2. サーフェス検証・自動修復・プローブ（<code>2k</code>）</b><span><code>autotrigger()</code> と <code>tree.validate()</code> で上限・文法・スクリプト・フックを検査し（失敗時は 1 回再試行）、候補 <code>2k</code> 個を同じタスクで実行します。</span></li><li><b>3. 振る舞い対照合成 &amp; ブラインド選定</b><span>基本と候補の振る舞い差分をもとに最終版 <code>k</code> 個を合成します（<code>R=4k</code>、<code>P=3k</code>）。<code>k=1</code> では選定器を省略し、<code>k≥2</code> では匿名 ID（<code>A, B…</code>）でブラインド採択します。</span></li><li><b>4. 経験蒸留 &amp; ドメインライブラリ蓄積</b><span><code>reflect_adoption()</code> が <code>cue·lesson·evidence</code> を抽出し、採択ハーネスの全ツリーとともにドメインの <code>INDEX.md</code> に積んで次のタスクへ渡します。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">正解なしで 2 層再帰する構造とディスク中心の状態機械</p>
+<p><code>google-research/harness2</code>（v0.1.0、★ 27,238、arXiv:2610.14224）はモデル重みを固定したままエージェントハーネス全体を最適化する Apache-2.0 フレームワークです（39 ファイル 13,062 行、コア実行時依存 0 件）。</p>
+<p>現在のタスクを振る舞い対照（<code>Propose–Probe–Compose</code>）で直す Level 1 と、採択ハーネスの全ツリーをドメイン <code>Library</code> に積む Level 2 を結びます。別 DB なしで <code>runmark</code> キャッシュ・<code>flock</code> アトミック統合・<code>lib.retain()</code> 時間隔離をディスク上で制御し、<code>core/judge.py</code> は改善ループからの import を完全に遮断します。</p>
+<div class="fs-shots"><figure data-fb-shot="1" style="--ar:2320/1646"><figcaption>Harness² の 2 段階再帰パイプラインと Answer-Free 信頼境界図です（自作）。</figcaption></figure><figure data-fb-shot="2" style="--ar:2320/1858"><figcaption>内部再帰ループの状態遷移（<code>runmark</code>・再試行・<code>flock</code>）と <code>demo-k2</code> ファイルシステム構成です（自作）。</figcaption></figure></div>
+<p>並列（<code>agg</code>）と逐次（<code>seq</code>）のどちらも <code>Ledger.assert_identity()</code> により、タスクあたり厳密に <code>R=4k</code> ロールアウトと <code>P=3k</code> 改善セッションの恒等式を強制します。</p>
+<p class="fs-h" role="heading" aria-level="2">OpenCode・Codex の 8 種サーフェス（<code>SurfaceSpec</code>）とコンテキストコストはしご</p>
+<p>OpenCode（常駐 4 ファイル 24,000 文字・<code>plugin/*.ts</code>）と Codex（単一 <code>AGENTS.md</code> 8,000 文字・<code>.codex/hooks.json</code>）の違いを、継承ではなく <code>SurfaceSpec</code> データオブジェクト 1 つに平坦化しています。</p>
+<p>常駐テキストの肥大化を防ぐため <code>Skill → Script(.py) → Subagent → Plugin/Hook → Always-on</code> のコストはしごを強制し、抜けたトリガーは <code>autotrigger()</code> が補完、検証失敗時は 1 回目の編集を残して 1 回再試行します（コミット <code>aa02dbc</code>）。</p>
+<div class="fs-shots"><figure data-fb-shot="3" style="--ar:2320/1750"><figcaption>OpenCode と Codex の 8 種編集可能サーフェスおよびコンテキストコストはしごの比較表です（自作）。</figcaption></figure><figure data-fb-shot="4" style="--ar:2320/1320"><figcaption>並列（<code>agg</code>）vs 逐次（<code>seq</code>）の再帰フローと予算スケーリング構造です（自作）。</figcaption></figure></div>
+<p>公式論文・README では単一ステップで WorkBuddy-Bench 最大 +11.5 点、JobBench +4.5 点、LAB 部分通過率 +11.8%p 向上と報告されています（論文数値、今回のローカルでは未再現）。</p>
+<p class="fs-h" role="heading" aria-level="2">Apple M4 Pro 実証 — 70 テスト、アーティファクト監査 &amp; k=1..4 スケーリング</p>
+<p>Apple M4 Pro（Python 3.12.13）で <code>.[render]</code>＋テスト導入は 0.68 秒（65 MB）、47 チェックサム・<code>ruff</code> 0 エラー・<code>pytest</code> 70/70（73 サブテスト、27.17 秒）が全通過しました。<code>harness2-demo --k 2</code> は 1.28 秒で <code>scripts/summarize.py</code> のバグを直し、台帳合計を <code>105.25→85.15</code>、<code>35.50→20.25</code> へ訂正しました。</p>
+<p>アーティファクト監査で <code>always_on_chars: 62</code>・<code>Ledger R=8/P=6</code>・ブラインド <code>id_map(A→agg1)</code>・<code>INDEX.md</code> 蓄積を確認し、<code>k=1..4</code> 実測では実行回数 <code>14k</code>（14→56回）・実行時間 <code>0.475s→2.255s</code> の線形スケーリングと 1 ラウンド誤差 <code>0.00</code> 収束を計測しました。</p>
+<div class="fs-shots"><figure data-fb-shot="7" style="--ar:2144/2052"><figcaption><code>harness2-demo --k 2</code> のアーティファクト監査実出力 — census、diff、<code>Ledger</code>、ブラインド <code>id_map</code>、<code>INDEX.md</code> です（実測）。</figcaption></figure><figure data-fb-shot="8" style="--ar:2320/1468"><figcaption><code>k=1..4</code> 実行数（<code>14k</code>）・呼び出し数・実行時間の実測と段階別精度収束グラフです（実測・自作）。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>70 / 70<em>通過</em></strong><p>pytest 15 ファイル（73 サブテスト・27.17 秒・macOS）</p></div><div class="fs-num"><strong>0.68<em>秒</em></strong><p>.[render]＋テスト導入（<code>.venv</code> 65 MB・コア依存 0）</p></div><div class="fs-num"><strong>14k<em>回実行</em></strong><p>k=1..4 線形スケーリング（14→56回・0.475s→2.255s）</p></div><div class="fs-num"><strong>0/3 → 3/3<em>通過</em></strong><p>カスタム InvoiceAuditAdapter + core.judge 隔離採点</p></div></div>
+<p>有料 Vertex AI ADC・クラウド LLM や Linux フルベンチマーク環境は回していないため、実モデル別のスコア上昇幅とドルコストは測っていません。</p>
+<p class="fs-h" role="heading" aria-level="2">自分のプロジェクトへの実践連携 — カスタム SurfaceSpec、Anti-Leak &amp; 隔離採点</p>
+<p>社内の請求書監査ワークフロー（<code>InvoiceAuditAdapter</code>）を自作する過程で <code>SurfaceSpec(name=&#x27;custom_audit&#x27;)</code> が <code>core/prompts.py</code> で <code>ValueError</code> になる罠を見つけ、<code>dataclasses.replace(CODEX_SURFACE, always_on_max=6000, ...)</code> で派生させる解法を検証しました。</p>
+<p><code>SCRUB_ENV</code> 21 種 3 プロファイル遮断、Anti-Leak 3 重トリップワイヤー、キャッシュ再開（0 実行）と CSV 改変の選択無効化（<code>ledger-1</code> のみ 14 回再実行 → <code>160.00</code>）、さらにカスタムアダプタの <code>autotrigger</code> 自動挿入・<code>core.judge</code> 事後採点 <code>0/3→3/3</code>（0.419秒）まで実証しました。</p>
+<div class="fs-shots"><figure data-fb-shot="10" style="--ar:2144/1384"><figcaption><code>SCRUB_ENV</code> 21 種遮断、Anti-Leak 3 重トリップワイヤー、キャッシュ再開・入力指紋無効化の実出力キャプチャです（実測）。</figcaption></figure><figure data-fb-shot="11" style="--ar:2144/800"><figcaption>カスタム <code>SurfaceSpec</code> + <code>InvoiceAuditAdapter</code> の実実行、<code>autotrigger</code> 挿入、<code>core.judge</code> 事後採点（<code>0/3→3/3</code>）のキャプチャです（実測）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">6 種 OSS の 2D ポジショニングと選び方</p>
+<p>最適化対象 × 正解依存度 × コストの 2D マップで、<code>Harness²</code> は唯一右上（Answer-Free 全体ハーネス）に位置します。その代わりテスト時 <code>4k+3k</code> コストが大きく、Codex のサンドボックス解除・ネットワーク開放リスクに備えたファイアウォール遮断が必須です。</p>
+<p>定量評価指標があり低遅延 <code>1×</code> 配信が重要なら <code>DSPy</code>・<code>GEPA</code>、決定的なコード進化なら <code>OpenEvolve</code>、エージェントソース進化なら <code>DGM</code>・<code>Meta-Harness</code> が合います。実務では代表タスクでハーネスを収穫し、本番に <code>1×</code> 展開するパターンが効きます。</p>
+<div class="fs-shots"><figure data-fb-shot="12" style="--ar:2320/1330"><figcaption><code>Harness²</code>・<code>DSPy</code>・<code>GEPA</code>・<code>OpenEvolve</code>・<code>TextGrad</code>・<code>DGM/Meta-Harness</code> の 6 種 2D ポジショニングマップです（自作）。</figcaption></figure><figure data-fb-shot="13" style="--ar:2320/1608"><figcaption>OSS 6 種の詳細比較マトリクスと意思決定ガイドです（2026-12-06 GitHub API 実取得をもとに自作）。</figcaption></figure></div>
+<p>WorkBuddy-Bench 上流（<code>Tencent/workbuddy-bench</code>）と派生ランナーは地域制限を含むカスタム Tencent ライセンスに従うため、導入前に確認が必要です。</p>
+<p class="fs-h" role="heading" aria-level="2">Apple M4 Pro コアエンジン・カスタムアダプタ実測まとめ</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">よかった点</b><ul><li>コア依存 0 件と堅牢な信頼性：0.68 秒導入、47 チェックサム、<code>pytest</code> 70/70 通過、<code>flock</code> アトミック統合と <code>runmark</code> 入力指紋による選択無効化を確認しました。</li><li>4 重の Answer-Free 防壁：<code>BenchPrompts</code> 5 禁止語、<code>leak_globs</code>、7 種採点マーカー走査、<code>SCRUB_ENV</code> 21 種スクラビングがコードレベルで効いています。</li><li>素早い社内ワークフロー拡張性：<code>dataclasses.replace(CODEX_SURFACE)</code> と <code>InvoiceAuditAdapter</code> で 0.419 秒のうちに <code>autotrigger</code>・<code>core.judge</code> 隔離採点（<code>0/3→3/3</code>）まで実証しました。</li><li>無認証ローカルデモとスケーリング：1.28 秒で台帳訂正（<code>105.25→85.15</code>）・ドメイン <code>INDEX.md</code> 蓄積と <code>k=1..4</code> 線形予算（<code>14k</code>）を確認しました。</li></ul></div><div class="no"><b class="fs-name">惜しかった点</b><ul><li>高いテスト時コストと遅延：最小の <code>k=1</code> でもタスクあたり 8 セッション回るため、リアルタイム応答より非同期の高付加価値バッチやオフラインのハーネス収穫に向きます。</li><li><code>SurfaceSpec.name</code> のハードコード：<code>&#x27;codex&#x27;</code>・<code>&#x27;opencode&#x27;</code> 以外の名前は <code>core/prompts.py</code> が弾くため、<code>dataclasses.replace()</code> による派生が必要です。</li><li>Codex サンドボックス解除とネットワーク無制限が既定：評価時はホストファイアウォールで <code>huggingface.co</code>・<code>github.com</code> への出口を自前で塞ぐ必要があります。</li><li>クラウド LLM 実ベンチマーク未計測：有料 Vertex AI キーなしのローカル検証のみで実証したため、実モデル別のスコア上昇幅やドルコストは測っていません。</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>社内専用エージェントワークフロー（財務照合・監査・文書化）にカスタム <code>SurfaceSpec</code> とハーネス研磨ループをつなぐとき</b><p><code>dataclasses.replace(CODEX_SURFACE)</code> と <code>InvoiceAuditAdapter</code> で <code>autotrigger</code>・<code>core.judge</code> 隔離採点（<code>0/3→3/3</code>）まで実証しました。収穫したハーネスを本番へ <code>1×</code> 展開するパターンが経済的です。</p></li><li><span class="st tried">試してみました</span><b>OpenCode・Codex 社内ハーネスの静的検証器・リンター（上限・トリガー・Jinja・フック・スクリプト構文）が欲しいとき</b><p><code>tree.validate()</code>、<code>autotrigger()</code>、<code>assert_jinja_safe()</code>、<code>scrub_env()</code> がコア依存 0 件で単体動作することを <code>verify_engine.py</code> で確認しました。</p></li><li><span class="st tried">試してみました</span><b>独自のエージェント評価・改善ループに採点器リーク防止と入力指紋キャッシュを組み込むとき</b><p><code>BenchPrompts</code> 禁止語、<code>leak_globs</code>、7 種 <code>GRADER_VERDICT_MARKERS</code> トリップワイヤー、<code>runmark.inputs_fingerprint()</code> 選択無効化を直接実行して確認しました。</p></li><li><span class="st partly">一部だけ試しました</span><b>明確な評価指標とデータセットがあり低遅延 1× 配信が必要なとき</b><p>タスクあたり <code>4k</code> ロールアウト費用の大きい <code>Harness²</code> ではなく、オフラインコンパイル型 <code>DSPy</code>・<code>GEPA</code> やコード進化型 <code>OpenEvolve</code> の方がずっと経済的です。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv high">高</span><span>Codex ランナーは <code>--dangerously-bypass-approvals-and-sandbox</code>・<code>--dangerously-bypass-hook-trust</code> で、<code>claude_cli</code> チャネルは <code>--dangerously-skip-permissions</code> で起動され、ネットワーク制限はデフォルト OFF です。公式ドキュメントに Codex が Hugging Face から <code>RUBRICS.json</code> を取得した事例が載っているので、ホストファイアウォール・DNS で <code>huggingface.co</code>・<code>github.com</code> への出口を塞いでください。</span></li><li><span class="lv mid">中</span><span><code>SCRUB_ENV</code>（21 個の環境変数）が <code>GITHUB_TOKEN</code>、<code>AWS_*</code>、<code>SLACK_BOT_TOKEN</code> などを自動削除するため、外部トークンを要するスクリプトは失敗し得ます。<code>harness2-bridge --host 0.0.0.0</code> は全インターフェースに LiteLLM プロキシを開くためアクセス制御が要ります。</span></li><li><span class="lv low">低</span><span><code>Harness²</code> 本体は Apache-2.0 ですが、WorkBuddy-Bench（<code>Tencent/workbuddy-bench</code>）および派生ランナー・パッチは地域制限付きカスタム Tencent ライセンスです。モデル実行前に <code>--dry-run</code> と <code>--max-tasks 1 --k 1</code> でコストを先に確認してください。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>モデルキーや Docker なしで、ローカルで 2 段階再帰（並列・逐次）とドメインライブラリ蓄積をすぐ試せます。実ベンチマークには Linux、Python 3.12、Node 20+、Vertex AI ADC（<code>gcloud</code>）が必要です。</p>
+<div class="fs-start"><pre><code>git clone https://github.com/google-research/harness2.git &amp;&amp; cd harness2
+uv venv --python 3.12 .venv &amp;&amp; source .venv/bin/activate
+uv pip install -e &#x27;.[render]&#x27;
+harness2-demo --output runs/demo --k 2</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+<div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li><strong>正解・採点器なしでハーネス全体を直す 2 段階再帰フレームワーク</strong>です。モデル重みを固定したまま OpenCode・Codex の 8 種コンポーネント（プロンプト・ガードレール・メモリ・ツール案内・スキル・サブエージェント・スクリプト・プラグイン/フック）を実行時の振る舞い対照（Propose–Probe–Compose）で磨き、採択ツリーと教訓をドメインライブラリに積み上げます。</li>
+      <li><strong>Apple M4 Pro でコアエンジン・セキュリティ防壁・カスタムアダプタ連携まで直接実証しました</strong>。実行時依存 0 件（<code>.[render]</code>＋テスト込み 0.68 秒・65 MB）、47 アセット SHA-256 整合性・<code>ruff</code> 0 エラー・<code>pytest</code> 70/70（73 サブテスト、27.17 秒）通過、ローカルデモ <code>k=1..4</code> 予算スケーリング（<code>14k</code> 実行、0.475s→2.255s）・アーティファクト監査・<code>SCRUB_ENV</code> 21 種・Anti-Leak 3 重トリップワイヤー・入力指紋無効化、自作 <code>InvoiceAuditAdapter</code>＋カスタム <code>SurfaceSpec</code>（<code>0/3 → 3/3</code>）まで検証済みです（実 Vertex AI クラウド LLM ベンチマーク点数は未計測）。</li>
+      <li><strong>検証器がない高付加価値オープンワールド業務で唯一無二</strong>ですが、タスクあたり <code>4k</code> ロールアウト＋<code>3k</code> 改善セッションのテスト時コストは大きいです。評価指標とデータセットがあるならオフラインコンパイル型の <code>DSPy</code>・<code>GEPA</code>・<code>OpenEvolve</code> の方がずっと経済的で、実務では代表タスクでハーネスを収穫して本番に <code>1×</code> で配るハイブリッド運用が現実的です。</li>
+    </ul>
+  </div>
+
+  <p>同じ最新モデルを使っているのに、あるコーディングエージェントは複雑な財務報告書や法務文書をきれいに仕上げ、別のエージェントは推論トークンだけ溶かして空ファイルを残して止まります。差を分けるのはモデル重みではなくモデルを囲む<strong>ハーネス（Harness）</strong>——システムプロンプト、ガードレール、長期メモリ、ツール利用指針、オンデマンドスキル、サブエージェント、補助スクリプト、ツールループフックの組み合わせです。</p>
+
+  <p>問題は、現実のオープンワールド業務に事前用意されたテストスイートや正解（Ground Truth）がないことです。<code>DSPy</code>・<code>GEPA</code>・<code>OpenEvolve</code> のような既存自動最適化ツールは学習データと自動評価関数（Verifier）を前提にオフラインでプロンプトやコードを調整します。一方、社内の法務レビューや初見のデータルーム分析では、実行時に点数を付けてくれる採点器自体が存在しません。</p>
+
+  <p>Google Research が 2026 年 10 月に論文（arXiv:2610.14224）とあわせて Apache-2.0 で公開した <code>google-research/harness2</code> は、まさにそこへ真っ向から挑みます。公開 1 ヶ月で GitHub スター 27,238（フォーク 2,713）を集めたこのリポジトリは、Python 39 ファイル（13,062 行）、コア実行時依存 0 件という意外なほど引き締まった精巧なコードベースです。ソースを最後まで読み切り、ローカル環境でコアエンジンの安全装置・再帰ループ・カスタムアダプタ連携まで 13 枚の実行キャプチャと図表で確かめました。</p>
+
+  <h2 data-ko="한마디로 어떤 프레임워크인가 — 2단계 재귀와 Answer-Free 경계">一言でどんなフレームワークか — 2 段階再帰と Answer-Free 境界</h2>
+  <p><code>Harness²</code> に二乗（²）が付くのは<strong>2 層の再帰（Two-Level Recursion）</strong>をつなぐからです。モデル重みには一切触れず、いま目の前のタスクを解くために実行ハーネスを直すループ（Level 1）と、その経験を蓄えて未来の改善能力そのものを伸ばすループ（Level 2）を結びつけます。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-harness2/024235ef626e80bc.webp" width="2320" height="1646" alt="Harness² の 2 段階再帰パイプラインと Answer-Free 信頼境界図" decoding="async">
+    <figcaption>図 1. Harness² の Level 1（タスク単位 Propose–Probe–Compose）・Level 2（ドメインライブラリ蓄積）再帰構造と採点器隔離防壁（ソースコード分析をもとに自作）</figcaption>
+  </figure>
+
+  <h3 data-ko="Level 1: 정답 없이 행동 대조로 고치는 Propose–Probe–Compose">Level 1：正解なしで振る舞い対照により直す Propose–Probe–Compose</h3>
+  <p>タスクが 1 件入ると、<code>harness2/core/recursion.py</code> はまず無改変の基本ハーネスで <code>k</code> 回の基準実行（<code>base1..basek</code>）を回し、全軌跡と成果物を <code>context/</code> ディレクトリにそのままファイル保存します。プロンプト長に合わせて途中を削るのではなく、改善器（Proposer）エージェントがファイルシステムを自ら辿って原文を読む設計です（<code>harness2/core/context.py:15-26</code>）。</p>
+
+  <p>続いて<strong>直交する 2 つの編集軸</strong>に分けて候補を提案します（<code>harness2/core/prompts.py:347-408</code>）。</p>
+  <ul>
+    <li><strong><code>INV</code>（Invariant・手順/ツール軸）</strong>：テーマに関係なくエージェントの<em>働き方</em>を担います。ツールエラー復旧、反復計算の <code>scripts/*.py</code> 化、出力予算枯渇の防止、ツールループフック/プラグインによる検証強制といった機械的な欠陥を直します。</li>
+    <li><strong><code>DOM</code>（Domain・実務知識軸）</strong>：その分野の専門家が<em>知っておくべき基準</em>を担います。文書構造の規約、権威ある出典の優先順位、ドメイン固有の整合性チェック規則を主にオンデマンドスキル（<code>SKILL.md</code>）へエンコードします。</li>
+  </ul>
+
+  <p>肝心なのは、<code>INV</code> と <code>DOM</code> の候補 <code>2k</code> 個を実際に同じタスクで実行（<strong>Probe</strong>）したあと、合成器（Composer）が基本実行と候補実行の<strong>振る舞い差分（behavioral contrasts）</strong>と実成果物を突き合わせて最終ハーネス <code>k</code> 個を合成（<strong>Compose</strong>）する点です。採点スコアの代わりに「どちらが要求ファイルを漏れなく作れたか、どの軌跡でツールエラーが消えたか、スキルが実際に呼ばれたか」を証拠として判断します。根拠がなければ基本ハーネスを維持する <code>KEEP_BASE</code> も正規の答えです。</p>
+
+  <p>予算会計は <code>harness2/core/ledger.py</code> が厳格に縛ります。並列モード（<code>agg</code>）でも逐次モード（<code>seq</code>）でも、1 タスクあたり<strong>厳密に <code>R = 4k</code> 回のロールアウト</strong>（共有基準 <code>k</code>＋候補プローブ <code>2k</code>＋最終合成版 <code>k</code>）と<strong><code>P = 3k</code> 回の改善セッション</strong>（<code>INV k</code>＋<code>DOM k</code>＋合成 <code>k</code>）が成り立つ必要があり、重複ラベルや回数不一致が起きると <code>Ledger.assert_identity()</code> が即座に <code>BudgetError</code> を投げます。最終採択は <code>k=1</code> なら選定 LLM を呼ばず（<code>trivial_selection</code>）唯一の最終版を採用し、<code>k≥2</code> なら最終版 <code>k</code> 個だけ（基本実行は候補外）を決定的シードでシャッフルした匿名 ID（<code>A, B, …</code>）でブラインド比較して選びます（<code>harness2/core/selection.py:71-112</code>）。</p>
+
+  <h3 data-ko="Level 2: 도메인별 지속 학습 라이브러리(Library)">Level 2：ドメイン別の継続学習ライブラリ（<code>Library</code>）</h3>
+  <p>最終ハーネスが採択されると、<code>reflect_adoption()</code> が基本ハーネス・候補プール・編集メモ・最終成果物を丸ごと見比べて <code>&lt;experience&gt;</code> ブロック（<code>cue</code>・<code>lesson</code>・<code>evidence</code>・<code>confidence</code> の 4 項目）とコンポーネント別判定（<code>edits.md</code>）を蒸留します。<code>harness2/core/library.py</code> は要約だけでなく<strong>採択ハーネスの全ファイルツリー</strong>と <code>EXPERIENCE.md</code> をドメイン別ディレクトリ（<code>&lt;library_root&gt;/&lt;mode&gt;/&lt;domain&gt;/INDEX.md</code>）へ丸ごと保存します。</p>
+
+  <p>同じドメインのタスクは逐次実行され、<code>schedule.run_domain()</code> が各タスク直前に <code>lib.retain(task_ids[:i-1])</code> を呼んで未来の知識が過去へ漏れないようにします（<code>harness2/core/schedule.py:768-769</code>）。異なるドメイン同士は <code>--workers N</code> で並列実行でき、次のタスクの改善器は <code>context/library/INDEX.md</code> を読んで役立つスキルやスクリプトを <code>context/harness/</code> へコピーし、再検証しながら使い回します。</p>
+
+  <h3 data-ko="내부 재귀 상태 전이와 디스크 중심 파일 시스템 레이아웃">内部再帰の状態遷移とディスク中心のファイルシステム構成</h3>
+  <p><code>Harness²</code> は別 DB も状態サーバーも持たず、<strong>ディスク上のディレクトリ自体を状態機械兼監査ログ</strong>として使います。<code>schedule.run_domain()</code> の 1 タスク処理を追うと、① <code>runmark.inputs_fingerprint()</code> でキャッシュ有効性を確認し、② 基準実行と <code>lib.retain()</code> による過去ドメイン項目だけを <code>context/</code> に詰めた直後に <code>assert_no_leak_paths()</code> と 7 種マーカー走査を通します。③ 提案ツリーは <code>autotrigger()</code> 補完 → <code>tree.validate()</code>＋<code>adapter.validate_tree()</code> ゲートを通り、失敗時は 1 次編集を保ったまま 1 回再試行、再失敗で <code>fell_back=True</code> へ安全復帰します。④ <code>agg</code> と <code>seq</code> が同一タスクディレクトリへ同時書き込みする際は <code>summary.lock</code> に <code>flock</code> 排他ロックを掛けて <code>summary.json</code> をアトミック統合します。⑤ 選定コミット後に初めて <code>reflect_adoption()</code> がドメインライブラリへ全ツリーをコピーし、⑥ 採点は完全別プロセス（<code>core/judge.py</code>）が <code>selection.json</code> だけを読んで行います。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-harness2/a29fbbc4d70e8502.webp" width="2320" height="1858" alt="harness2 内部再帰ループの状態遷移と demo-k2 実ファイルシステム構成図" loading="lazy" decoding="async">
+    <figcaption>図 2. harness2 内部再帰ループの状態遷移（runmark キャッシュ・1 回再試行ゲート・flock アトミック統合・単方向 judge）と実際の demo-k2 ディスク構成（ソースコード・ローカル実測をもとに自作）</figcaption>
+  </figure>
+
+  <h3 data-ko="Answer-Free를 코드 레벨에서 강제하는 4중 방벽">Answer-Free をコードレベルで強制する 4 重防壁</h3>
+  <p>論文ベンチマークで起きがちな「改善ループへ採点基準や評価結果がこっそり紛れ込む問題」を断つため、コード全体にしつこいほど防壁を張っています。</p>
+  <ol>
+    <li><strong>単方向隔離</strong>：採点モジュール <code>harness2/core/judge.py</code> は改善・選定モジュールのどこからも import されません。採点は選定がディスクへコミットされたあと別コマンド（<code>harness2-judge</code>）でのみ実行されます。</li>
+    <li><strong>プロンプト禁止語チェック</strong>：<code>BenchPrompts.__post_init__()</code> はベンチマーク説明文に <code>benchmark</code>・<code>evaluation</code>・<code>grader</code>・<code>rubric</code>・<code>score</code> の 5 語のうち 1 つでも含まれると初期化時に <code>ValueError</code> を出します（<code>harness2/core/spec.py:121-126</code>）。</li>
+    <li><strong>パスグロブ &amp; 採点器マーカートリップワイヤー</strong>：<code>context.assert_no_leak_paths()</code> がベンチマーク固有の正解パス（<code>RUBRICS.json</code>、<code>tests/**</code>、<code>solution/**</code>）を遮断し、<code>assert_no_grader_verdicts()</code> がファイル名と本文から <code>deterministic_eval_summary</code>・<code>"pass_rate"</code>・<code>"test_pass_rate"</code> など 7 種マーカーを全数走査して 1 件でも当たれば即停止します（<code>harness2/core/context.py:419-519</code>）。</li>
+    <li><strong>成果物本文の隔離（<code>names</code> モード）</strong>：WorkBuddy 一部のように抽出成果物と採点器出力が同じトライアルフォルダに混在する場合、<code>proposer_deliverables="names"</code> でファイル名一覧だけを渡し本文は意図的に隠します（<code>harness2/core/context.py:351-361</code>）。</li>
+  </ol>
+
+  <h2 data-ko="소스 코드 해부 — 8종 편집 가능 표면과 컨텍스트 비용 사다리">ソースコード解剖 — 8 種編集可能サーフェスとコンテキストコストはしご</h2>
+  <p><code>Harness²</code> のコードで一番感心したのは、OpenCode と Codex CLI という 2 つの実行器の差を複雑な継承ツリーではなく<strong><code>SurfaceSpec</code> データオブジェクト 1 つ</strong>に平坦化した点です（<code>harness2/core/tree.py:40-61</code>）。ファイル読み書き・検証・diff・多様性計算（<code>diversity</code>）は 1 セットだけで、パス規則・常駐文字上限・フロントマター制約・フックスキーマだけをサーフェス仕様として注入します。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-harness2/fe2d290e4854fe68.webp" width="2320" height="1750" alt="OpenCode vs Codex の 8 種編集可能ハーネスサーフェスとコンテキストコストはしご" loading="lazy" decoding="async">
+    <figcaption>図 3. OpenCode（常駐 24,000 文字・プラグイン）と Codex（常駐 8,000 文字・hooks.json）の SurfaceSpec 比較およびコンテキストコストはしご（ソースコードをもとに自作）</figcaption>
+  </figure>
+
+  <p>2 つの実行器の制約差をコードで見ると、実践的なエージェントエンジニアリングのノウハウがそのまま透けて見えます。</p>
+  <ul>
+    <li><strong>常駐プロンプト上限とコストはしご</strong>：OpenCode は 4 つの常駐ファイル（<code>systemprompt.md</code>、<code>guardrails.md</code>、<code>LongTermMEMORY.md</code>、<code>tool_descriptions/tool_guidance.md</code>）合計 <strong>24,000 文字</strong>、Codex は単一 <code>AGENTS.md</code> <strong>8,000 文字</strong>（Codex CLI が 32,768 バイト超で無言切り捨てするため余裕を持たせて強制、空ファイルも禁止）で縛っています。プロンプト（<code>prompts.py:134-146</code>）は改善器へ <strong>Skill（オンデマンド）→ Script（決定的 <code>.py</code>）→ Subagent（大入力・小出力隔離）→ Plugin/Hook（ツールループ強制）→ Always-on テキスト（最終手段）</strong> のコストはしごを明示します。推論でトークンを使い切って成果物を出せない失敗が一番多いからです。</li>
+    <li><strong>無言ドロップ（Silent Drop）の事前遮断 &amp; 自動修復</strong>：<code>skills/&lt;name&gt;/SKILL.md</code> はフロントマター <code>description:</code>（OpenCode はフォルダ名と一致する <code>name:</code> も）が抜けると実行器が警告なしで捨てます。さらに常駐テキストにスキル名がトリガー文言として書かれていないとエージェントはスキルを開きすらません。そこで <code>recursion._accept_tree()</code> は検証直前に <code>tree.autotrigger()</code> を回して不足トリガー行を <code>guardrails.md</code> や <code>AGENTS.md</code> に自動追記し、それでも上限超過や構文エラー（<code>compile()</code>）・欠損スクリプト参照・Jinja <code>StrictUndefined</code> 違反（<code>{{</code>、<code>{%</code>、<code>{#</code>）・不正な <code>.codex/hooks.json</code> があれば提案全体を却下します。</li>
+    <li><strong>失敗した編集を残す 1 回再試行</strong>：検証に失敗すると <code>recursion._run_stage()</code> はエラー理由を <code># YOUR PREVIOUS ATTEMPT WAS REJECTED</code> ブロックへそのまま添えて 1 回再試行します。特に最近のコミット（<code>aa02dbc</code>）で 1 回目の試行がサーフェス内に書いたファイルを <code>context/harness/</code> に残したまま 2 回目へ渡すように改善され、1 次修正が丸ごと消えずにエラー箇所だけ直せるようになりました。2 回目も失敗して初めて直前の正常ハーネスへフォールバック（<code>fell_back=True</code>）します。</li>
+  </ul>
+
+  <h3 data-ko="병렬(agg) vs 순차(seq) 재귀와 논문 벤치마크 결과">並列（<code>agg</code>）vs 逐次（<code>seq</code>）再帰と論文ベンチマーク結果</h3>
+  <p>同じ予算（<code>R=4k</code>、<code>P=3k</code>）を使う 2 つのスケーリング戦略の違いは明確です。<strong>並列再帰（<code>--mode parallel</code>、リスクトークンではなくディスク識別子 <code>agg</code>）</strong>は共有基準実行から <code>k</code> 個の <code>INV</code> と <code>k</code> 個の <code>DOM</code> 候補を独立に探索・プローブし、全候補プールを見て <code>k</code> 個の独立合成版（<code>agg1..aggk</code>）を作ります。<strong>逐次再帰（<code>--mode sequential</code>、ディスク識別子 <code>seq</code>）</strong>は 1 ラウンド目の合成版 <code>c1</code> と累積履歴を 2 ラウンド目の入力へ渡し、<code>c1 → c2 → … → ck</code> と段階改善します。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-harness2/44a826ba74058860.webp" width="2320" height="1320" alt="並列 vs 逐次再帰スケーリングと Apple M4 Pro ローカル実測 k=1, 2, 3" loading="lazy" decoding="async">
+    <figcaption>図 4. 並列（agg）vs 逐次（seq）再帰フローとローカル DemoAdapter 基準の予算スケーリング構造（実測・自作）</figcaption>
+  </figure>
+
+  <p>公式 README と論文（arXiv:2610.14224）が報告するモデルベースのベンチマーク向上は次の通りです（下表のスコアは論文・公式 README の報告値であり、今回のローカル検証では有料 Vertex AI クラウドモデルを実行していないため直接再現していません）。</p>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>ベンチマーク</th><th>上流・領域</th><th>タスク・実行環境</th><th>論文/README 報告の向上（単一ステップ基準）</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>WorkBuddy-Bench</strong> (<code>wb</code>)</td><td><code>Tencent/workbuddy-bench</code><br>（office・web・code 3 サブセット）</td><td>Docker コンテナ（Harbor ランタイム）、OpenCode <code>home_dir_jinja</code> / Codex</td><td>基本ハーネス比 最大 <strong>+11.5点</strong> 向上（例：GLM-5 + OpenCode 64.2 → 75.7）</td></tr>
+      <tr><td><strong>JobBench</strong> (<code>jb</code>)</td><td><code>Job-Bench/job-bench-eval</code><br>（職種別の専門業務・オフィス成果物）</td><td>Hugging Face 公開データセット、OpenCode <code>workspace_agents_md</code> / Codex</td><td>単一ステップ最大 <strong>+4.5点</strong> 向上（再帰予算 <code>k</code> 拡大でさらに上昇）</td></tr>
+      <tr><td><strong>LAB</strong> (<code>lab</code>)</td><td><code>harveyai/harvey-labs</code><br>（法務助言・レビュー・起案・リサーチ）</td><td>全 1,143 タスク、Pandoc + Poppler、OpenCode <code>workspace_config</code> / Codex</td><td>Partial Pass Rate 最大 <strong>+11.8%p</strong> 向上</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 data-ko="직접 써 봤어요 — Apple M4 Pro 설치, 70개 테스트, 데모 &amp; 엔진 검증">実際に使ってみました — Apple M4 Pro 導入、70 テスト、デモ &amp; エンジン検証</h2>
+  <p>リポジトリ外の一時ディレクトリ（<code>/tmp/harness2-run</code>）に <code>google-research/harness2</code>（commit <code>6868817</code>）をクローンし、macOS（Apple M4 Pro 24 GB、Python 3.12.13、<code>uv 0.11.26</code>、Node v24.16.0）でインストール・整合性検証・リンター・全単体テスト・公式ローカルデモ・アーティファクト監査・<code>k=1..4</code> スケーリング・セキュリティ/キャッシュ模擬・カスタムアダプタ実践連携・ベンチマークセットアップ <code>--dry-run</code> まで回しました。</p>
+
+  <h3 data-ko="1단계: 0.68초 설치, 47개 무결성, 70개 단위 테스트 &amp; 로컬 데모(k=2)">第 1 段階：0.68 秒インストール、47 整合性、70 単体テスト &amp; ローカルデモ（<code>k=2</code>）</h3>
+  <p><code>pyproject.toml</code> を見るとコアパッケージは <code>dependencies = []</code> で標準ライブラリのみです。オフィス描画オプション（<code>.[render]</code>：<code>openpyxl</code>、<code>python-pptx</code>）と <code>pytest</code>・<code>ruff</code> までまとめて入れても <strong>0.68 秒・65 MB</strong> で終わりました。そのまま 47 リリースアセットの SHA-256 検証（<code>scripts/check_provenance.py</code>）、<code>ruff check</code>、15 テストファイルの <code>pytest</code>、公式無認証ローカルデモ <code>harness2-demo --k 2</code> を順に実行しました。</p>
+
+  <pre><code>uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -e '.[render]' pytest ruff
+.venv/bin/python scripts/check_provenance.py
+.venv/bin/ruff check harness2 tests scripts
+.venv/bin/pytest -v
+.venv/bin/harness2-demo --output /tmp/harness2-run/runs/demo-k2 --k 2</code></pre>
+
+  <pre class="out"><code>PASS: 47 release asset checksums
+All checks passed!
+=================== 70 passed, 73 subtests passed in 27.17s ====================
+  [accounting] 1/2 ok           ledger-1
+  [accounting] 2/2 ok           ledger-2
+Local demo: 2 tasks completed; 0 failed. /private/tmp/harness2-run/runs/demo-k2/demo.json
+real 1.28s | execution_count: 28 | editor_calls: 32</code></pre>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-harness2/e2ac9dab63e24208.webp" width="2104" height="1840" alt="Apple M4 Pro で実行した check_provenance、ruff、pytest 70/70 通過および harness2-demo k=2 の実出力" loading="lazy" decoding="async">
+    <figcaption>図 5. Apple M4 Pro 実実行ターミナルキャプチャ — 47 アセットチェックサム、ruff 0 エラー、pytest 70/70（73 サブテスト）通過、harness2-demo --k 2 結果（実測）</figcaption>
+  </figure>
+
+  <p>README では Linux + Python 3.12 が推奨されていますが、コアパッケージと 70 単体テスト・73 サブテスト（隔離サンドボックス、採点器失敗隔離、<code>SCRUB_ENV</code>、<code>runmark</code> 入力指紋、ワークフロー再開/再試行など）は macOS ARM64 環境でも失敗 0 件ですべて通過しました。</p>
+
+  <h3 data-ko="2단계: 데모가 실제로 고친 하네스 아티팩트와 도메인 라이브러리 전이 감사">第 2 段階：デモが実際に直したハーネス成果物とドメインライブラリ転移の監査</h3>
+  <p><code>harness2-demo</code> は偽ログを出すシミュレーションではなく、実物の <code>schedule.run_domain()</code> → <code>recursion.run_mode()</code> → <code>selection.run_selection()</code> → <code>reflect_adoption()</code> → <code>Library.add()</code> パイプライン全体を実行します。基本ハーネスの <code>scripts/summarize.py</code> には意図的なバグ（<code>if amount &gt; 0</code>、負の貸方項目を落とす）が仕込まれています。</p>
+
+  <p>出力を確認すると、<code>ledger-1</code>（<code>100.25, -20.10, 5.00</code>）で基本ハーネスは <code>Total: 105.25</code> を出しましたが、Propose–Probe–Compose が <code>if amount &gt; 0</code> を削った修正版（<code>agg1</code>、<code>c1</code>）は実際の Python サブプロセス実行で <code>Total: 85.15</code> を算出しました。続く <code>ledger-2</code>（<code>35.50, -10.25, -5.00</code>）では <code>library_entries_before</code> が <code>0 → 1</code> に増えた状態で <code>ledger-1</code> の採択ツリーと <code>EXPERIENCE.md</code> を引き継ぎ、<code>35.50 → 20.25</code> へ訂正されました。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-harness2/484d28dacfda38d4.webp" width="2104" height="2436" alt="base vs agg1 の scripts/summarize.py diff と出力変化（105.25 -&gt; 85.15）、ドメインライブラリ INDEX.md と EXPERIENCE.md の実ファイル" loading="lazy" decoding="async">
+    <figcaption>図 6. harness2-demo --k 2 が生成した実際の diff、台帳合計の訂正結果（105.25→85.15、35.50→20.25）、ドメインライブラリ INDEX.md・EXPERIENCE.md 原文（実測）</figcaption>
+  </figure>
+
+  <p>さらに踏み込んで <code>tree.validate()</code>・<code>tree.diff_summary()</code> と <code>summary.json</code>・<code>selection.json</code>・<code>reflection/agg2/edits.md</code> まで全数監査しました。<code>base</code> も採択版 <code>agg1</code> も <code>always_on_chars: 62</code>（差分 0 文字）・5 ファイル構成を保ったまま <code>scripts/summarize.py</code> の 1 行だけを外科的に修正していました。<code>summary.json</code> には <code>agg ledger: R=8 (expected 4k=8), P=6 (expected 3k=6)</code> が正確に記録され、ブラインド選定の <code>selection.json</code> は <code>id_map={'A': 'agg1', 'B': 'agg2'}</code> のもと匿名 ID <code>A</code>（<code>agg1</code>）を採択しました。続いて <code>reflection/agg2/edits.md</code> が <code>component · candidates · change · observed · verdict: helped</code> の 5 項目で根拠を残し、ドメイン <code>INDEX.md</code> に <code>harnesses/ledger-1/</code> と <code>harnesses/ledger-2/</code> の 2 項目を順に蓄積しました。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-harness2/b9055c6c92bacbf4.webp" width="2144" height="2052" alt="harness2-demo --k 2 実行前後の Surface census、diff_summary、summary.json Ledger、ブラインド selection id_map、reflection edits.md およびドメインライブラリ INDEX.md の監査実出力" loading="lazy" decoding="async">
+    <figcaption>図 7. harness2-demo --k 2 アーティファクト深掘り監査の実出力 — Surface census・diff_summary・Ledger（R=8/P=6）・ブラインド選定 id_map・edits.md・ドメイン INDEX.md 蓄積結果（実測）</figcaption>
+  </figure>
+
+  <h3 data-ko="3단계: k=1..4 진화 라운드별 스케일링 &amp; 정확도 수렴 실측">第 3 段階：<code>k=1..4</code> 進化ラウンド別のスケーリング &amp; 精度収束実測</h3>
+  <p>予算パラメータ <code>k</code> を <code>1 → 2 → 3 → 4</code> へ上げたとき、エージェント実行数・編集器呼び出し数・実行時間・ラウンド別誤差減少がどう推移するかを Apple M4 Pro で直接計測しました（<code>run_extra_experiments.py</code>）。</p>
+  <ul>
+    <li><strong>線形実行予算（<code>14k</code>）と選定器の分岐点（<code>k=1</code> vs <code>k≥2</code>）</strong>：2 タスク × 2 モード（<code>agg</code>・<code>seq</code>）で基準実行 <code>k</code> 回を両モードが共有するため、総エージェント実行回数は <code>2 × (k + 3k + 3k) = 14k</code>（<strong>14 → 28 → 42 → 56 回</strong>）と完全に線形増加しました。編集器（Proposer/Selector/Reflector）総呼び出し数は <code>k=1</code> でブラインド選定が省略され（<code>trivial_selection=True</code>）<strong>16 回</strong>（<code>12k+4</code>）、<code>k≥2</code> からはモードごとに選定 1 回ずつが加わり <strong>32 → 44 → 56 回</strong>（<code>12k+8</code>）とぴったり一致しました。</li>
+    <li><strong>実測時間と 1 ラウンド収束</strong>：ローカルの決定的 Proposer 基準で総実行時間は <code>k=1</code> <strong>0.475 秒</strong> → <code>k=2</code> <strong>0.971 秒</strong> → <code>k=3</code> <strong>1.591 秒</strong> → <code>k=4</code> <strong>2.255 秒</strong> でした。<code>ledger-1</code>（基準誤差 20.10）、<code>ledger-2</code>（基準誤差 15.25）、さらに後半で自作した <code>InvoiceAuditAdapter</code>（基準 0/3 通過）のいずれも最初の <code>Probe → Compose</code> で誤差 <code>0.00</code>・<code>3/3</code> 通過へ収束したため、実務でも最初から <code>k=3, 4</code> を張るより <code>k=1</code> で素早く検証し、分散の大きいタスクだけ <code>k=2</code> に上げる方が合理的です。</li>
+  </ul>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-harness2/70a013dff5ffd013.webp" width="2320" height="1468" alt="Apple M4 Pro ローカル実測 k=1..4 の実行時間、実行数（14k）、編集器呼び出し数スケーリングおよび段階別誤差・スコア収束グラフ" loading="lazy" decoding="async">
+    <figcaption>図 8. k=1..4 進化ラウンド別実測グラフ — エージェント実行数（14k）・編集器呼び出し数・実行時間（0.475s→2.255s）スケーリングと Base→Probe→Compose→転移の段階別精度収束（実測・自作）</figcaption>
+  </figure>
+
+  <h3 data-ko="4단계: 표면 검증·보안 방벽·입력 무효화·재시도 종합 검증">第 4 段階：サーフェス検証・セキュリティ防壁・入力無効化・再試行の総合検証</h3>
+  <p>単体テストとデモだけでは足りないため、<code>harness2</code> コア API を直接叩く検証スクリプト（<code>verify_engine.py</code>）とセキュリティ・キャッシュ模擬スクリプトで 4 つの軸を実証しました。</p>
+
+  <pre><code>.venv/bin/python /tmp/harness2-run/verify_engine.py</code></pre>
+
+  <pre class="out"><code>OK oc untriggered skill rejected ...
+OK oc autotrigger repaired: ['invoice_check'] -> guardrails.md appended
+OK opencode always-on cap (24000) rejected 24001 chars
+OK codex always-on cap (8000) rejected 8001 chars
+OK jinja guard caught double_brace_var / jinja_block / jinja_comment / duplicate_placeholder
+OK script compile + missing-ref rejected
+OK codex bad hooks rejected | valid hooks accepted
+OK SCRUB_ENV (21 vars): vertex kept 0 secrets, openai kept OPENAI_API_KEY only, anthropic kept 2 keys only
+OK BenchPrompts blocked all 5 banned words: ['benchmark', 'evaluation', 'grader', 'rubric', 'score']
+OK leak glob caught: RUBRICS.json | grader verdict tripwire fired: '"pass_rate"' &amp; 'deterministic_eval_summary'
+OK k=1: wall=0.480s | R=4(4k), P=3(3k) | execs=14, calls=16, trivial_sel=True
+OK k=2: wall=0.939s | R=8(4k), P=6(3k) | execs=28, calls=32, trivial_sel=False
+OK k=3: wall=1.604s | R=12(4k), P=9(3k) | execs=42, calls=44, trivial_sel=False
+OK resume k=2: statuses=['skipped', 'skipped'], new_execs=0, new_calls=0
+OK input invalidation: ledger-1 mutated (44ac5f4d3cf91761 != 9e0239e853c4e600) -> ['ok', 'skipped'], execs=14, answer='Total: 160.00'
+OK stage retry + autotrigger + diversity: inv1 attempts=2, cost=$0.023, similarity={'n': 2, 'n_distinct': 2, 'mean_line_jaccard': 0.4444}</code></pre>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-harness2/3f2243ccc4e0feb5.webp" width="2104" height="3674" alt="verify_engine.py 実行出力全体 — SurfaceSpec、SCRUB_ENV、Anti-Leak、軌跡レンダラー、k=1..3 スケーリング、再開、入力無効化、再試行" loading="lazy" decoding="async">
+    <figcaption>図 9. verify_engine.py 実実行キャプチャ — SurfaceSpec 検証・自動修復、SCRUB_ENV 21 種、Anti-Leak トリップワイヤー、軌跡レンダラー、k=1..3 スケーリング、再開・無効化・再試行の実証（実測）</figcaption>
+  </figure>
+
+  <p>セキュリティ防壁とキャッシュ再開の模擬は別ターミナルログでもう一度掘り下げました。<code>config.SCRUB_ENV</code> には <code>ANTHROPIC_API_KEY</code>・<code>AWS_ACCESS_KEY_ID</code>・<code>GITHUB_TOKEN</code>・<code>HARNESS2_JUDGE_API_KEY</code>・<code>JIRA_API_TOKEN</code>・<code>SLACK_BOT_TOKEN</code> などちょうど <strong>21 個の環境変数</strong>が登録されており、<code>vertex</code> プロファイルで 21/21 すべて除去、<code>openai</code> は <code>OPENAI_API_KEY</code> のみ維持（20/21 除去）、<code>anthropic</code> は <code>ANTHROPIC_API_KEY</code>・<code>ANTHROPIC_BASE_URL</code> のみ維持（19/21 除去）しました。Anti-Leak 3 重トリップワイヤーは 5 禁止語を <code>BenchPrompts</code> で止め、<code>RUBRICS.json</code> を <code>assert_no_leak_paths()</code> が、<code>eval_out.json</code> 内の <code>deterministic_eval_summary</code> を <code>assert_no_grader_verdicts()</code> がバイトオフセット（<code>offset 2</code>）まで示して即停止しました。続いて <code>k=2</code> コールド実行（28 実行）→ 即時再開（<code>['skipped', 'skipped']</code>、<strong>0 実行 CACHE HIT</strong>）→ <code>ledger-1/ledger.csv</code> だけを <code>200.00, -40.00</code> へ改変（<code>44ac5f4d3cf91761 != 4a39063f30b30195</code>）→ 再実行で <code>ledger-1</code> のみ 14 回再実行して <code>Total: 160.00</code> を更新し、<code>ledger-2</code> は <code>skipped</code> のまま保ちました。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-harness2/5373b1f99488fca7.webp" width="2144" height="1384" alt="SCRUB_ENV 21 種環境変数遮断、Anti-Leak 3 重トリップワイヤー、キャッシュ再開および入力指紋選択無効化シミュレーションの実ターミナル出力" loading="lazy" decoding="async">
+    <figcaption>図 10. SCRUB_ENV 21 種 3 プロファイル遮断、Anti-Leak 3 重トリップワイヤーエラー全文、コールド→キャッシュ再開（0 実行）→CSV 改変選択無効化（14 実行→160.00）の実出力キャプチャ（実測）</figcaption>
+  </figure>
+
+  <p>この検証を回す中で、実戦的な 2 つのルールに直接ぶつかりました。</p>
+  <ul>
+    <li><strong>コンポーネント名の大文字・小文字厳格検査</strong>：最初の実験でスキルフォルダ名を <code>skills/variant_A/SKILL.md</code> のように大文字混じりにしたら、<code>tree.py:37</code> の <code>_NAME = r"[a-z0-9][a-z0-9_\-]*"</code> 規則に引っかかり "off the editable surface" で即却下されました。小文字の <code>variant_a</code>/<code>variant_b</code> に直すとすぐ通り、<code>autotrigger</code> が <code>guardrails.md</code> にトリガー行を追記、<code>diversity()</code> が 2 合成ツリーの <code>mean_line_jaccard = 0.4444</code> を正確に算出しました。</li>
+    <li><strong>失敗した 1 次試行の編集状態保持（コミット <code>aa02dbc</code>）</strong>：<code>inv1.a1</code> にわざと構文エラー（<code>def broken(:</code>）を仕込んだところ、2 次試行（<code>inv1.a2</code>）へ <code># YOUR PREVIOUS ATTEMPT WAS REJECTED</code> のフィードバックと一緒に 1 次試行の壊れたファイルがそのまま渡されました。2 次試行で修復すると <code>attempts=2</code>、累計コスト <code>$0.023</code>（<code>$0.012 + $0.011</code>）としてきれいに合算され通過しました。</li>
+  </ul>
+
+  <h3 data-ko="5단계: 벤치마크 셋업 계획(--dry-run)과 사전 점검(harness2-check)">第 5 段階：ベンチマークセットアップ計画（<code>--dry-run</code>）と事前点検（<code>harness2-check</code>）</h3>
+  <p>実ベンチマーク 3 種（<code>lab</code>、<code>jb</code>、<code>wb --subset office</code>）に対し <code>harness2-setup &lt;bench&gt; --dry-run</code> と <code>harness2-check --bench lab</code> を叩いて外部依存チェーンを確認しました。セットアップ計画はピン止めコミット 4 つ（<code>opencode@23fb5e0516c9</code>、<code>harvey-labs@b58a28ae9fde</code>、<code>job-bench-eval@fa03a17f9ff6</code>、<code>workbuddy-bench@b516950be5b5</code>）を浅くクローンして <code>third_party/patches/*.diff</code> を当て、<code>dependencies/tools</code> に <code>bun@1.3.11</code> を入れて上流 OpenCode をソースから直接動かす仕組みです。<code>harness2-check --bench lab</code> はモデル設定・タスク・OpenCode チェックアウト・パッチ・<code>pandoc</code>・<code>pdftoppm</code>・<code>.venv</code> など 10 個の不足項目をモデル呼び出しなし・オフラインで正確に指摘しました。</p>
+
+  <div class="callout">
+    <strong>今回の検証で直接測っていない範囲（未計測の制約）</strong> 有料の Google Cloud Vertex AI プロジェクト（ADC）・クラウド LLM API キー、および Linux 専用フルベンチマーク環境（Docker イメージ、Pandoc/Poppler、数 GB 規模の Hugging Face データセット）は構築していません。そのため<strong>実際の Gemini 3.5 Flash / GLM-5 / Claude モデルによる WorkBuddy-Bench・JobBench・LAB のスコア向上幅、実際のドル API コスト、Codex＋<code>harness2-bridge</code>（LiteLLM）のライブコンテナ実行</strong>は測っていません。本記事の実行数値はすべてコアエンジン・単体テスト・ローカル決定的デモ・自作エンジン検証およびカスタムアダプタ実証による実測値であり、ベンチマーク点数は公式論文・README の報告値として区別して記載しています。
+  </div>
+
+  <h2 data-ko="실전 가이드 — 내 프로젝트에 SurfaceSpec과 평가 함수 붙이기">実践ガイド — 自分のプロジェクトに <code>SurfaceSpec</code> と評価関数をつなぐ</h2>
+  <p><code>Harness²</code> を公式 3 種ベンチマークではなく<strong>自チーム独自のエージェントワークフローや社内ベンチマーク</strong>へ直接つなぐには、設計するものがちょうど 3 つだけです。① 編集可能ハーネスサーフェス（<code>SurfaceSpec</code>）、② 実行・検証・事後採点を結ぶ <code>BenchmarkAdapter</code>、③ 評価汚染と API コスト暴走を防ぐ Anti-Leak・キャッシュ・予算上限ガードレールです。社内の財務請求書監査ワークフロー（重複 <code>invoice_id</code> 除去＋消費税 10% 精算）を想定した <code>InvoiceAuditAdapter</code> を自作して最後まで回しながら、踏んだ罠と解法をまとめました。</p>
+
+  <h3 data-ko="1단계: 커스텀 SurfaceSpec 정의와 prompts._SURFACE_TEXTS 함정 피하기">ステップ 1：カスタム <code>SurfaceSpec</code> 定義と <code>prompts._SURFACE_TEXTS</code> の罠を避ける</h3>
+  <p>最初に <code>SurfaceSpec(name="custom_audit", ...)</code> のように任意のサーフェス名を渡すと、<code>core/prompts.py</code> の <code>_st()</code> が即座に <code>ValueError: no prompt surface for 'custom_audit'; known: ['codex', 'opencode']</code> を投げて止まります。改善器プロンプトのテンプレートが <code>surface.name</code> をキーにして OpenCode/Codex の文言を引くためです。独自ワークフロー用のサーフェスを作るときは、<strong><code>dataclasses.replace()</code> で <code>CODEX_SURFACE</code> または <code>OPENCODE_SURFACE</code> から派生</strong>させ、<code>name</code> は保ったまま常駐文字上限（<code>always_on_max</code>）・スキル自動トリガー文言（<code>trigger_line</code>）・フックファイルパス（<code>hooks_file</code>）だけを自プロジェクトに合わせて調整するのが定石です。</p>
+
+  <pre><code>from dataclasses import replace
+from harness2.substrate.codex import CODEX_SURFACE
+
+# name="codex"를 유지해야 core/prompts._SURFACE_TEXTS 조회를 통과해요
+CUSTOM_AUDIT_SURFACE = replace(
+    CODEX_SURFACE,
+    always_on_max=6_000,
+    always_on_cap_reason="Keep internal audit AGENTS.md under 6,000 chars for deterministic budget",
+    trigger_line="Use skill `{name}` when auditing tax or duplicate invoice rows.",
+    hooks_file=".audit/hooks.json",
+    hook_events=frozenset({"PreToolUse", "PostToolUse", "Stop"}),
+)</code></pre>
+
+  <h3 data-ko="2단계: BenchmarkAdapter · validate_tree() · 격리된 score() 구현">ステップ 2：<code>BenchmarkAdapter</code>・<code>validate_tree()</code>・隔離 <code>score()</code> の実装</h3>
+  <p><code>BenchmarkAdapter</code> プロトコル（<code>harness2/core/spec.py:201-251</code>）はタスク一覧（<code>tasks</code>）、ドメイン対応（<code>domain_of</code>）、プロンプト/入力ファイルパス（<code>task_prompt</code>・<code>task_files</code>）、実行（<code>execute</code>）、成果物確認（<code>delivered</code>・<code>trajectory</code>・<code>deliverable_text</code>・<code>deliverable_files</code>）、そして選定コミット後にのみ呼ばれる <code>score()</code> から成ります。要点は 3 つです。</p>
+  <ul>
+    <li><strong><code>validate_tree(harness)</code> で社内必須契約を強制</strong>：コアの構文・上限検証に加え「必ず <code>scripts/audit_invoices.py</code> が存在し JSON 出力を出すこと」といったドメイン不変条件を入れれば、違反候補はプローブ実行にすら進まず 1 回自動修復ループへ戻ります。</li>
+    <li><strong><code>execute()</code> 内で <code>config.scrub_env()</code> を明示呼び出し</strong>：サブプロセス実行時に 21 種のシークレット環境変数がハーネススクリプトやエージェントへ漏れないよう、必ず浄化済み <code>env</code> を渡します。</li>
+    <li><strong><code>score()</code> は <code>core.judge.judge_selections()</code> 専用</strong>：改善ループ（<code>schedule.run_domain</code>）終了後に別ステップで <code>selection.json</code> を集めて <code>judge.judge_selections(adapter, selections)</code> を呼ぶことで Answer-Free 境界を守れます。</li>
+  </ul>
+
+  <pre><code>import json, subprocess, sys
+from pathlib import Path
+from harness2 import config
+from harness2.core import judge, schedule, tree
+from harness2.core.spec import BenchPrompts, BenchSpec, ChannelSpec
+
+class InvoiceAuditAdapter:
+    def __init__(self, root: Path):
+        self.root = root
+        self.substrate = CustomAuditSubstrate()  # surface() -> CUSTOM_AUDIT_SURFACE
+        ch = ChannelSpec("opencode", "local/audit-proposer")
+        self.spec = BenchSpec(
+            name="invaudit",
+            runs_root=root / "runs",
+            install_mode="codex_root",
+            prompts=BenchPrompts(
+                # 금지어 5종(benchmark/evaluation/grader/rubric/score) 절대 미포함!
+                work="deduplicate vendor invoices and compute VAT-inclusive net payable",
+                domain_word="department",
+                inv_levers="Fix calculation defects in scripts/audit_invoices.py and add validation hooks.",
+                dom_levers="Encode VAT and duplicate-detection rules into .agents/skills/vat_rules/SKILL.md.",
+            ),
+            channels={"proposer": ch, "selector": ch},
+            leak_globs=("expected_audit.json", "rubric/**"),
+        )
+
+    def validate_tree(self, harness: tree.Tree) -&gt; None:
+        if "scripts/audit_invoices.py" not in harness:
+            raise ValueError("Missing required script: scripts/audit_invoices.py")
+        if "json" not in harness["scripts/audit_invoices.py"]:
+            raise ValueError("scripts/audit_invoices.py must emit valid JSON output")
+
+    def execute(self, task_id: str, harness_dir: Path | None, run_id: str, *, timeout: int | None = None) -&gt; Path:
+        run_dir = self.root / "executions" / run_id
+        run_dir.mkdir(parents=True, exist_ok=True)
+        script = (harness_dir or self.base_harness()) / "scripts/audit_invoices.py"
+        res = subprocess.run(
+            [sys.executable, str(script), str(self.task_files(task_id) / "invoices.csv")],
+            capture_output=True, text=True, check=True, timeout=timeout or 10,
+            env=config.scrub_env(),  # 21종 비밀 환경변수 차단
+        )
+        (run_dir / "report.json").write_text(res.stdout.strip() + "
+", encoding="utf-8")
+        (run_dir / "trajectory.md").write_text(f"[ACTION] audit_invoices.py
+[OBS]
+{res.stdout}", encoding="utf-8")
+        return run_dir
+
+    def score(self, run_dir: Path, task_id: str) -&gt; dict:
+        # 개선 루프에서는 절대 호출되지 않고, 선택 커밋 후 core.judge만 호출해요
+        got = json.loads((run_dir / "report.json").read_text())
+        exp = self._ground_truth[task_id]
+        checks = [got.get("net_payable") == exp["net_payable"],
+                  got.get("duplicates") == exp["duplicates"],
+                  got.get("vat_checked") is True]
+        return {"n_passed": sum(checks), "n_criteria": len(checks), "all_pass": all(checks), "got": got}
+
+# 1) Answer-Free 개선 실행 (agg 모드, k=2)
+res = schedule.run_domain("finance_audit", adapter.tasks(), 2, adapter=adapter,
+                          prop=proposer, runs_root=adapter.spec.runs_root,
+                          library_root=root / "library", modes=("agg",), selector_prop=proposer)
+# 2) 선택 커밋 이후 완전 격리 채점
+scored = judge.judge_selections(adapter, selections)</code></pre>
+
+  <p>このコードを Apple M4 Pro でそのまま動かした結果が下の図 11 です。<code>SurfaceSpec(name='custom_audit')</code> の罠を確認してから <code>dataclasses.replace(CODEX_SURFACE, ...)</code> で回避すると、2 タスク（<code>inv-q1</code>、<code>inv-q2</code>）が <strong>0.419 秒（16 実行・16 呼び出し）</strong>で完了しました。改善器が新設した <code>.agents/skills/vat_rules/SKILL.md</code> には <code>autotrigger()</code> が <code>AGENTS.md</code> 末尾へカスタムトリガー行（<code>Use skill `vat_rules` when auditing tax or duplicate invoice rows.</code>）を自動挿入し、ドメインライブラリも <code>0 → 1</code> へ転移しました。事後隔離採点（<code>core.judge.judge_selections</code>）では <code>inv-q1</code>（<code>2500.00 → 1650.00</code>、重複 1 件除去＋10% VAT）と <code>inv-q2</code>（<code>1600.00 → 880.00</code>、重複 2 件除去＋10% VAT）ともに <strong><code>base 0/3 → adopted 3/3 (ALL_PASS=True)</code></strong> へ改善し、再実行キャッシュヒット（0 実行）と <code>validate_tree</code> の欠損スクリプト遮断まで一気に確認できました。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-harness2/8f2357f3091f5d23.webp" width="2144" height="800" alt="カスタム SurfaceSpec と InvoiceAuditAdapter の実実行、autotrigger 自動挿入、core.judge 事後隔離採点（0/3 -&gt; 3/3）の実ターミナルキャプチャ" loading="lazy" decoding="async">
+    <figcaption>図 11. 自プロジェクト実践連携キャプチャ — SurfaceSpec の罠解消、InvoiceAuditAdapter run_domain（0.419s）、autotrigger 自動挿入、core.judge 事後隔離採点（0/3→3/3）および validate_tree 遮断（実測）</figcaption>
+  </figure>
+
+  <h3 data-ko="3단계: 사내 어댑터용 Anti-Leak 설계 체크리스트">ステップ 3：社内アダプタ向け Anti-Leak 設計チェックリスト</h3>
+  <p>独自ベンチマークや社内検証セットをつなぐとき最も多いミスは、正解ファイルやテストログがエージェントの作業ディレクトリやプロンプトへうっかり漏れ込むことです。下の 6 項目をデプロイ前チェックリストにしておけばコードレベルで汚染を根絶できます。</p>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>点検項目</th><th>適用箇所（コード）</th><th>防御対象 &amp; 実践設定のコツ</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>1. プロンプト 5 禁止語の回避</strong></td><td><code>BenchPrompts(work=..., inv_levers=..., dom_levers=...)</code></td><td><code>benchmark</code>・<code>evaluation</code>・<code>grader</code>・<code>rubric</code>・<code>score</code> を業務寄りの語彙（例：<em>audit, reconcile, verify contract</em>）へ置換。初期化時に自動チェックされます。</td></tr>
+      <tr><td><strong>2. 正解・ルーブリックのグロブ遮断</strong></td><td><code>BenchSpec.leak_globs</code></td><td>正解 JSON・テストディレクトリ・参照解答（<code>expected_*.json</code>、<code>rubric/**</code>、<code>golden/**</code>）をすべて登録し、<code>context/</code> コピー直前に <code>assert_no_leak_paths()</code> で遮断させます。</td></tr>
+      <tr><td><strong>3. 成果物本文の隔離モード</strong></td><td><code>BenchSpec.proposer_deliverables</code></td><td>採点結果と成果物が同じ実行フォルダに混ざる恐れがあるなら <code>"names"</code> に設定し、改善器にはファイル一覧だけを見せます。</td></tr>
+      <tr><td><strong>4. シークレット環境変数のスクラビング</strong></td><td><code>execute()</code> 内の <code>config.scrub_env(keep=...)</code></td><td>標準 21 種トークン（GitHub・AWS・Slack・Jira・採点器キー）を削除し、実行に必須なモデルキーだけを <code>keep</code> タプルで許可します。</td></tr>
+      <tr><td><strong>5. 採点モジュールの単方向分離</strong></td><td><code>adapter.score()</code> + <code>core.judge</code></td><td><code>execute()</code> や <code>Proposer</code> が正解辞書・採点ファイルを読めないよう分離し、<code>selection.json</code> コミット後にだけ <code>judge.judge_selections()</code> を呼びます。</td></tr>
+      <tr><td><strong>6. ネットワーク出口遮断</strong></td><td>コンテナ / ホストファイアウォール・DNS</td><td>Codex（<code>--dangerously-bypass-approvals-and-sandbox</code>）等のエージェントが外部リポジトリから正解を取得できないよう <code>huggingface.co</code>・<code>github.com</code> への出口を塞ぎます。</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 data-ko="4단계: 캐시·재개(runmark) 및 비용 상한 관리 전략">ステップ 4：キャッシュ・再開（<code>runmark</code>）とコスト上限管理戦略</h3>
+  <p>クラウド LLM で <code>Harness²</code> を回す際、コストが一番速く跳ね上がるのは <code>k</code> の引き上げと無計画な再実行です。コアエンジン標準の会計・指紋機能を組み合わせた下 4 段階の予算戦略を使えば API コストを予測可能に抑えられます。</p>
+  <ol>
+    <li><strong><code>--dry-run</code> → <code>--max-tasks 1 --k 1</code> の 2 段階投入</strong>：<code>k=1</code> はタスクあたり 4 ロールアウト＋3 改善＋1 振り返り（選定省略）の最小コスト（8 セッション）で配線とサーフェス検証を確認できます。<code>k=2</code> は実行・呼び出し数がちょうど 2 倍＋ブラインド選定 1 回増えるため、1 タスク分の <code>summary.json</code> 内 <code>ledger.usd</code>（<code>rollout_usd + session_usd</code>）を先に実測してから全体バッチ予算を見積もってください。</li>
+    <li><strong><code>runmark</code> 二重指紋キャッシュで再試行コスト 0 円化</strong>：中断したバッチを同じ <code>runs_root</code> で再実行すると完了タスクは <code>status="skipped"</code>（0 実行）で飛ばされ、入力ファイルやタスクプロンプトを変えたタスクだけ <code>inputs_fingerprint()</code> 不一致で選択再実行されます。<code>base</code> ハーネスを変えた場合もハーネス指紋が変わり自動でキャッシュ無効化されます。</li>
+    <li><strong><code>obs_trunc</code> と常駐文字上限でトークン暴走を抑制</strong>：長いターミナルログや CSV ダンプがコンテキストを食い潰さないよう <code>BenchSpec.obs_trunc</code>（既定 50,000 文字）とカスタム <code>SurfaceSpec.always_on_max</code>（例：6,000 文字）を保守的に絞っておくと、<code>Proposer</code> の入力トークン単価を大きく下げられます。</li>
+    <li><strong>オフラインライブラリ収穫 → 本番 <code>1×</code> 展開</strong>：毎リクエストでテスト時 <code>4k+3k</code> を燃やすのではなく、ドメイン別の代表タスク 5〜10 件に非同期夜間バッチで <code>Harness²</code> を回して検証済み <code>library/&lt;mode&gt;/&lt;domain&gt;/harnesses/&lt;task&gt;/harness/</code>（スキル・スクリプト・フック）を収穫し、本番エージェントへは最終ハーネスだけを配って<strong>実行時 <code>1×</code> コスト</strong>で回すのが最も経済的です。</li>
+  </ol>
+
+  <h2 data-ko="유사 오픈소스 6종 정면 비교 &amp; 선택 기준">類似 OSS 6 種の正面比較 &amp; 選び分け</h2>
+  <p>「LLM エージェントやプロンプトを自動最適化する」領域にはすでに強力な OSS がいくつもあります。2026 年 12 月時点の GitHub 最新指標を確認し、<code>Harness²</code> と主要 5 代替案を<strong>最適化対象の範囲（プロンプト → コード → 全体ハーネス）× 正解（GT）・検証器依存度 × 実行時コスト構造</strong>の 2D 座標と詳細比較表に並べました。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-harness2/045185eae2c71fd6.webp" width="2320" height="1330" alt="Harness²、DSPy、GEPA、OpenEvolve、TextGrad、DGM/Meta-Harness の 6 種 2D ポジショニングマップ — 最適化対象 x 正解依存度 x コスト構造" loading="lazy" decoding="async">
+    <figcaption>図 12. 6 種 OSS の 2D ポジショニングマップ — X 軸（最適化対象範囲）、Y 軸（正解/自動検証器依存度）、色（実行時コスト構造）。Harness² のみが右上 Answer-Free 全体ハーネス領域を占める（2026-12-06 GitHub API 実取得をもとに自作）</figcaption>
+  </figure>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-harness2/338fd24b807f9e74.webp" width="2320" height="1608" alt="Harness²、DSPy、GEPA、OpenEvolve、TextGrad、DGM/Meta-Harness の 6 種正面比較と意思決定マトリクス" loading="lazy" decoding="async">
+    <figcaption>図 13. エージェント・ハーネス・プロンプト自動最適化 OSS 6 種の比較マトリクスと選択ガイド（2026-12-06 GitHub API 実取得をもとに自作）</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>ツール（リポジトリ）</th><th>スター・ライセンス</th><th>最適化対象</th><th>正解/評価器</th><th>最適化タイミング・実行時コスト</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Harness²</strong><br><code>google-research/harness2</code></td><td>★ 27,238 · Apache-2.0</td><td>OpenCode・Codex <strong>8 種ハーネスツリー</strong>（プロンプト・スキル・スクリプト・サブエージェント・プラグイン/フック）</td><td><strong>不要</strong>（Answer-Free 振る舞い対照）</td><td><strong>Test-time</strong>（＋ドメイン蓄積）<br>タスクあたり <code>4k</code> ロールアウト＋<code>3k</code> セッション</td></tr>
+      <tr><td><strong>DSPy</strong><br><code>stanfordnlp/dspy</code></td><td>★ 39,387 · MIT</td><td>宣言的 LLM モジュールのプロンプト・Few-shot 例・重み</td><td><strong>必須</strong>（Train/Val + Metric）</td><td><strong>Offline コンパイル</strong><br>デプロイ後 <code>1×</code> 推論コスト</td></tr>
+      <tr><td><strong>GEPA</strong><br><code>gepa-ai/gepa</code></td><td>★ 7,715 · MIT</td><td>プロンプト・ツールスキーマ・設定・コード（<code>optimize_anything</code>）</td><td><strong>必須</strong>（Metric + 実行トレース）</td><td><strong>Offline 進化</strong>（20〜500 ロールアウト）<br>デプロイ後 <code>1×</code> 推論コスト</td></tr>
+      <tr><td><strong>OpenEvolve</strong><br><code>codelion/openevolve</code></td><td>★ 7,949 · Apache-2.0</td><td>アルゴリズム・カーネル・一般プログラムのソースコード</td><td><strong>必須</strong>（決定的なベンチマーク/評価関数）</td><td><strong>Offline 進化</strong>（MAP-Elites）<br>最終コード <code>1×</code> 実行</td></tr>
+      <tr><td><strong>TextGrad</strong><br><code>zou-group/textgrad</code></td><td>★ 3,811 · MIT</td><td>プロンプト・単一解答・小規模コード片</td><td><strong>必須</strong>（損失関数/フィードバック）</td><td>Offline またはインスタンス別反復<br>逆伝播ステップ分の LLM 呼び出し</td></tr>
+      <tr><td><strong>DGM / Meta-Harness</strong><br><code>jennyzzt/dgm</code><br><code>stanford-iris-lab/meta-harness-tbench2-artifact</code></td><td>★ 2,577（Apache-2.0）<br>★ 1,265（未明記）</td><td>エージェント Python ソースコード本体（DGM）・コンテキストループ（Meta-Harness）</td><td><strong>必須</strong>（SWE-bench・Terminal-Bench 検証器）</td><td><strong>Offline 探索</strong>（進化アーカイブ / ファイルシステムトレース探索）</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 data-ko="언제 무엇을 고르면 좋을까 (Decision Matrix)">いつどれを選ぶべきか（Decision Matrix）</h3>
+  <ul>
+    <li><strong><code>Harness²</code> を選ぶとき</strong>：法務レビュー・財務分析・複合オフィス報告書のように<em>実行時に自動テストも正解もないオープンワールド業務</em>で、コーディングエージェント（OpenCode・Codex）のスキル・スクリプト・フック全体を改善しつつ、タスクあたり数倍のテスト時コスト・遅延を受け入れられるかオフラインでハーネスライブラリを収穫できるときに最も合います。</li>
+    <li><strong><code>DSPy</code> または <code>GEPA</code> を選ぶとき</strong>：学習/検証データセットと定量評価指標があり、本番では追加遅延なしの <code>1×</code> コストで配信したいときです。定型パイプライン・分類・RAG コンパイルは <code>DSPy</code>（内蔵 <code>dspy.GEPA</code> 込み）、実行トレースの自然言語省察とパレートフロンティア探索で少ないサンプル（20〜500 回）からプロンプト・ツールスキーマを調整したいなら <code>GEPA</code> が圧倒的に効率的です。</li>
+    <li><strong><code>OpenEvolve</code> または <code>DGM / Meta-Harness</code> を選ぶとき</strong>：単体テストや性能ベンチマーク点数が決定的に出るアルゴリズム・カーネル探索は <code>OpenEvolve</code>、エージェントの Python ソース本体をサンドボックス検証で開放進化させる研究には <code>DGM</code>・<code>Meta-Harness</code> が向いています。</li>
+    <li><strong><code>TextGrad</code> を選ぶとき</strong>：PyTorch 風の軽量テキスト勾配インターフェースで、単一プロンプトや数学・コード解答の最適化アイデアを素早くプロトタイピングしたいときに適しています。</li>
+  </ul>
+
+  <h2 data-ko="써 보니">使ってみて</h2>
+
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li><strong>エンジニアリング完成度が論文コードの域を大きく超えている</strong>：コア実行時依存 0 件、47 リリースファイルの SHA-256 チェックサム検証、<code>flock</code> によるアトミック <code>summary.json</code> 統合、<code>runmark</code> 入力・ハーネス二重指紋キャッシュ、<code>Ledger.assert_identity()</code> 予算表明まで再現性と障害復旧を徹底しています。</li>
+    <li><strong>「コンテキストコストはしご」が実践エージェント設計の教科書になる</strong>：常駐プロンプトへ規則をべたべた貼る代わりに <code>Skill → Script → Subagent → Plugin/Hook → Always-on</code> の優先順を強制し、未トリガースキルの自動補完（<code>autotrigger</code>）や 32KB 無言切り捨て防御（Codex 8,000 文字上限）をコードで固定した設計は、<code>Harness²</code> 自体を使わなくても社内エージェントハーネス設計にそのまま借りる価値があります。</li>
+    <li><strong><code>SurfaceSpec</code> 抽象化がきれいでカスタム拡張が速い</strong>：OpenCode（常駐 4 ファイル＋<code>plugin/*.ts</code>）と Codex（単一 <code>AGENTS.md</code>＋<code>.codex/hooks.json</code>）を 1 つのデータ仕様に統合しており、<code>dataclasses.replace(CODEX_SURFACE, ...)</code> と <code>BenchmarkAdapter</code> 実装だけで社内の請求書監査ワークフローを 0.42 秒で最後までつないで検証できました。</li>
+    <li><strong>無認証 <code>harness2-demo</code> と 70 件の回帰テストがすぐ回る</strong>：クラウドキーも Docker もなしで 1 秒ほどあれば、実物の 2 段階再帰・選定・振り返り・ドメインライブラリ蓄積の全工程をローカルでデバッグして掴めます。</li>
+  </ul>
+
+  <h3 data-ko="아쉬웠던 점">惜しかった点</h3>
+  <ul>
+    <li><strong>テスト時 API コストと遅延が非常に大きい</strong>：最小構成の <code>--k 1</code> でもタスクあたりエージェントロールアウト 4 回＋改善セッション 3 回＋振り返り 1 回（計 8 セッション）回ります。<code>k=2</code> なら単一モードで 8 ロールアウト＋8 セッション（選定・振り返り込み）になるためリアルタイム対話にはそのまま載せにくく、非同期の高付加価値バッチやオフラインのハーネス発掘寄りです。</li>
+    <li><strong><code>SurfaceSpec.name</code> が <code>codex</code>・<code>opencode</code> の 2 値にハードコードされている</strong>：完全に新しいサーフェス名（<code>custom_audit</code>）を渡すと <code>core/prompts.py</code> で <code>ValueError</code> が出るため、既存サーフェスからの派生（<code>dataclasses.replace</code>）かプロンプト表の拡張が必要です。</li>
+    <li><strong>モデル・ベンチマーク実行経路が Google Vertex AI と Linux に強く結びついている</strong>：コアエンジン自体は汎用ですが、公式セットアップ・事前点検（<code>harness2-check</code>）・WorkBuddy ルーティングは <code>gcloud</code> ADC、<code>google-vertex/gemini...</code> モデル ID、Linux 環境を前提としています。</li>
+    <li><strong>内蔵 UI やダッシュボードがない</strong>：実行結果はすべて <code>runs/</code> 以下の JSON・Markdown ファイルツリーへ出力され、<code>harness2-report</code> も CLI 要約だけです。数十タスクのハーネス進化 diff を視覚的に追うには別ビューアが必要です。</li>
+  </ul>
+
+  <div class="callout">
+    <strong>セキュリティ・評価汚染への注意 — Codex サンドボックス解除とオンラインルーブリック取得</strong> <code>harness2/substrate/codex.py:166-167</code> は Codex を <code>--dangerously-bypass-approvals-and-sandbox</code> と <code>--dangerously-bypass-hook-trust</code> フラグで起動し、<code>claude_cli</code> 改善チャネル（<code>proposer.py:207</code>）も <code>--dangerously-skip-permissions</code> を使います。しかも実行器のネットワークアクセスに独自遮断がないため、<code>docs/EXPERIMENTS.md#web-access</code> には<strong>実際のリリース検証中に JobBench を回していた Codex ロールアウトが指示なく Hugging Face からタスクの <code>RUBRICS.json</code> を直接ダウンロードしてしまった事例</strong>が率直に記録されています。また WorkBuddy 用の <code>harness2-bridge --host 0.0.0.0</code> は全インターフェースに LiteLLM プロキシを開きます。実評価や社内実行では必ず隔離コンテナ/VM＋ホストファイアウォール・DNS で <code>huggingface.co</code>・<code>hf.co</code>・<code>*.hf.co</code>・<code>github.com</code>・<code>raw.githubusercontent.com</code> への出口を遮断してください。
+  </div>
+
+  <div class="callout">
+    <strong>運用・ライセンスへの注意 — <code>SCRUB_ENV</code> 21 種と WorkBuddy 地域制限ライセンス</strong> <code>harness2/config.py:193-217</code> の <code>SCRUB_ENV</code> はサブプロセス起動時に <code>GITHUB_TOKEN</code>、<code>SLACK_BOT_TOKEN</code>、<code>JIRA_API_TOKEN</code>、<code>AWS_*</code>、他社 API キーなど 21 環境変数を自動除去し、該当モデルプロバイダのキーだけを残します。セキュリティ上は優秀ですが、ハーネススクリプトが社内 GitHub/Jira トークンを使うワークフローでは思わぬ認証失敗になり得ます。また <code>Harness²</code> 本体は Apache-2.0 ですが、3 ベンチマークのうち <strong>WorkBuddy-Bench（<code>Tencent/workbuddy-bench</code>）と派生ランナー・パッチは地域制限（territorial limitation）を含むカスタム Tencent ライセンス</strong>に従うため（<code>docs/BENCHMARKS.md:80-83</code>）、導入前に必ず法務・ライセンス確認を行ってください。
+  </div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+
+  <h3 data-ko="1. 정답 없는 고가치 사내 에이전트 업무의 하네스 자동 연마 (직접 해 봤어요 · 로컬 어댑터 실증)">1. 正解のない高付加価値な社内エージェント業務のハーネス自動研磨（実測・ローカルアダプタ実証）</h3>
+  <p><code>InvoiceAuditAdapter</code> 実証で確認した通り、<code>dataclasses.replace(CODEX_SURFACE, ...)</code> と <code>BenchmarkAdapter</code> プロトコル・<code>validate_tree()</code> さえ実装すれば、社内固有ドメイン（月末の財務照合、請求書監査、セキュリティ監査報告書作成、レガシー移行文書化など）にも <code>Harness²</code> の 2 段階再帰をそのまま載せられます。毎日の高頻度リクエストごとに <code>k=2</code> を回すのではなく、代表タスク 5〜10 件に非同期で回してドメインライブラリ（<code>INDEX.md</code>＋検証済み <code>skills/</code>・<code>scripts/</code>・<code>hooks.json</code>）を収穫し、本番には完成ハーネスだけを <code>1×</code> コストで配るハイブリッド運用が現実的です。</p>
+
+  <h3 data-ko="2. OpenCode · Codex 사내 하네스 품질 게이트 및 Linter 차용 (직접 해 봤어요)">2. OpenCode・Codex 社内ハーネスの品質ゲートと Linter の借用（実測）</h3>
+  <p>再帰ループごと導入しなくても、<code>harness2/core/tree.py</code> の <code>validate()</code>・<code>autotrigger()</code>、<code>opencode.py</code> の <code>assert_jinja_safe()</code>、<code>config.py</code> の <code>scrub_env()</code> は単体で動かせるほどきれいに分離されています。社内の <code>AGENTS.md</code>（8,000 文字上限）・<code>.agents/skills/*/SKILL.md</code>（フロントマター・トリガー漏れ・スクリプト構文検査）・<code>.codex/hooks.json</code> の CI リンターとしてそのまま転用できることを今回の <code>verify_engine.py</code> で確かめました。</p>
+
+  <h3 data-ko="3. LLM 에이전트 벤치마크 평가 시 데이터 누출 방지 설계 참고 (직접 해 봤어요)">3. LLM エージェントベンチマーク評価時のデータ漏洩防止設計の参考（実測）</h3>
+  <p><code>BenchPrompts</code> 禁止語チェック、<code>leak_globs</code>、7 種 <code>GRADER_VERDICT_MARKERS</code> 走査、<code>proposer_deliverables="names"</code> 隔離、<code>runmark</code> 入力指紋無効化は、自社エージェント評価ハーネスを作るチームがすぐ取り入れられる実践的な防御パターンです。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p><code>google-research/harness2</code> は「プロンプトをもう 1 行削る」段階を超え、<strong>スキル・スクリプト・サブエージェント・ツールループフックから成るエージェントハーネス全体を、正解なしで振る舞い対照により進化させる青写真</strong>を動くコードで示したリポジトリです。テスト時 <code>4k</code> ロールアウトの重さと Vertex AI/Linux 中心のベンチマーク環境から、どのチームでも即本番投入できる道具ではありませんが、正解のない高付加価値エージェント業務に挑む方や社内コーディングエージェントのハーネス設計を担うエンジニアなら、ぜひ <code>harness2/core/</code> を開いてローカルデモとカスタムアダプタから動かしてみる価値があります。</p>
+
+  <pre><code>git clone https://github.com/google-research/harness2.git &amp;&amp; cd harness2
+uv venv --python 3.12 .venv &amp;&amp; source .venv/bin/activate
+uv pip install -e '.[render]'
+harness2-demo --output runs/demo --k 2</code></pre>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>実行環境</th><td>macOS 27.2.1 (Apple M4 Pro, 24 GB RAM), Python 3.12.13, uv 0.11.26, Node v24.16.0</td></tr>
+      <tr><th>分析対象のバージョン</th><td><code>google-research/harness2</code> v0.1.0、commit <code>6868817</code>（2026-11-02 プッシュ）</td></tr>
+      <tr><th>ライセンス · スター</th><td>Apache-2.0・★ 27,238・フォーク 2,713・オープン Issue 205（2026-12-06 GitHub API 実取得）。ただし <code>third_party/wb_runner</code> および WorkBuddy-Bench 上流は地域制限付きカスタム Tencent ライセンス</td></tr>
+      <tr><th>インストール時間・ディスク</th><td>クローン 15 MB、<code>uv venv</code> 0.01 秒、<code>uv pip install -e '.[render]' pytest ruff</code> 0.68 秒（<code>.venv</code> 65 MB）</td></tr>
+      <tr><th>実測結果まとめ</th><td><code>check_provenance.py</code> 47/47 チェックサム通過・<code>ruff check</code> 0 エラー・<code>pytest</code> 15 ファイル 70/70（73 サブテスト、27.17 秒）通過・<code>harness2-demo --k 2</code> 1.28 秒（28 実行・32 呼び出し、<code>105.25→85.15</code>、<code>35.50→20.25</code>、アーティファクト監査 <code>Ledger R=8/P=6</code>・ブラインド <code>A→agg1</code>）・<code>run_extra_experiments.py</code>（<code>k=1..4</code> 0.475s/0.971s/1.591s/2.255s・<code>14k</code> 実行、<code>SCRUB_ENV</code> 21 種 3 プロファイル、Anti-Leak 3 重トリップワイヤー、キャッシュ再開 0 実行・選択無効化 <code>44ac5f4d3cf91761 != 4a39063f30b30195</code>→<code>Total: 160.00</code>、カスタム <code>SurfaceSpec</code>+<code>InvoiceAuditAdapter</code> 0.419s・<code>core.judge</code> <code>0/3→3/3</code>）・<code>verify_engine.py</code> 全通過</td></tr>
+      <tr><th>未実測の項目</th><td>Vertex AI ADC ベースのクラウド LLM（Gemini 3.5 Flash・GLM-5・Claude）実呼び出し、WorkBuddy-Bench（Docker）・JobBench（HF）・LAB（Pandoc/Poppler）実ベンチマーク点数の再現とドルコスト、<code>harness2-bridge</code>（LiteLLM）によるライブ Codex 実行</td></tr>
+      <tr><th>一時作業パス</th><td><code>/tmp/harness2-run</code>（リポジトリ外隔離実行、Fieldbook リポジトリに外部クローンや一時ファイルは含まず）</td></tr>
+      <tr><th>画像の出典</th><td>図 1・2・3・4・8・12・13 はソースコード・GitHub API・ローカル実測をもとに自作（7 枚）、図 5・6・7・9・10・11 はローカルターミナル実実行出力キャプチャ（6 枚、計 13 枚 base64 インライン、CC BY 4.0）</td></tr>
+    </table></div>
+    <pre><code>git clone https://github.com/google-research/harness2 /tmp/harness2-run
+cd /tmp/harness2-run
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -e '.[render]' pytest ruff
+.venv/bin/python scripts/check_provenance.py
+.venv/bin/ruff check harness2 tests scripts
+.venv/bin/pytest -v
+.venv/bin/harness2-demo --output /tmp/harness2-run/runs/demo-k2 --k 2
+.venv/bin/python /tmp/harness2-run/verify_engine.py
+.venv/bin/python /tmp/harness2-run/run_extra_experiments.py
+.venv/bin/harness2-setup lab --dry-run
+.venv/bin/harness2-setup jb --dry-run
+.venv/bin/harness2-setup wb --subset office --dry-run
+.venv/bin/harness2-check --bench lab</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>
