@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-headroom">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-01-headroom">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-headroom">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-headroom">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-headroom">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-headroom">
+<meta name="description" content="在把工具结果、日志、HTML 发给 LLM 之前，先在本机压缩以减少输入 token 的 Python 库兼代理。压缩时丢掉的原文会留在本地，模型可以通过 hash 重新取回。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Headroom：给智能体的输入瘦身">
+<meta property="og:description" content="在把工具结果、日志、HTML 发给 LLM 之前，先在本机压缩以减少输入 token 的 Python 库兼代理。压缩时丢掉的原文会留在本地，模型可以通过 hash 重新取回。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-headroom">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-01-headroom/t1-d48d463494bc6e00.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-headroom#article","url":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-headroom","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-headroom","headline":"Headroom：给智能体的输入瘦身","description":"在把工具结果、日志、HTML 发给 LLM 之前，先在本机压缩以减少输入 token 的 Python 库兼代理。压缩时丢掉的原文会留在本地，模型可以通过 hash 重新取回。","inLanguage":"zh-Hans","datePublished":"2026-12-01","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-01-headroom/t1-d48d463494bc6e00.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI×FE, token, 代理, MCP","about":{"@type":"SoftwareSourceCode","name":"headroom","codeRepository":"https://github.com/headroomlabs-ai/headroom"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-01-headroom#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/zh/site/"},{"@type":"ListItem","position":2,"name":"Headroom：给智能体的输入瘦身","item":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-headroom"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Headroom：给智能体的输入瘦身</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-01-headroom.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-01-headroom.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-01-headroom.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-01-headroom.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">token</span><span class="tag">代理</span><span class="tag">MCP</span></div>
+  <h1>Headroom：给智能体的输入瘦身</h1>
+  <p class="sub">在把工具结果、日志、HTML 发给 LLM 之前，先在本机压缩以减少输入 token 的 Python 库兼代理。压缩时丢掉的原文会留在本地，模型可以通过 hash 重新取回。</p>
+  <div class="byline">
+    <a href="https://github.com/headroomlabs-ai/headroom">github.com/headroomlabs-ai/headroom</a>
+    <span>阅读约 29 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-01-headroom"></span>
+    <span>PyPI 0.45.0 · 仓库 3fc26ba</span>
+    <a class="llm" href="/wiki/sources/2026-12-01-headroom.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/headroom.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>8 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>29 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">这是一个在发给 LLM 前于本地压缩智能体工具结果的 Python 库与代理。实测下来，大 JSON 压缩得很干净，但构建日志有时会把真正的原因行丢掉。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">有条件推荐</span><p>大 JSON 响应可以直接拿来试。若用于构建或测试日志，务必接上 retrieve 路径，先看漏了什么再看压缩率。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">它是怎么工作的</p>
+<ol class="fs-flow"><li><b>接收消息</b><span>先于模型接住智能体要发送的消息列表。</span></li><li><b>内容分类</b><span><code>ContentRouter</code> 区分 JSON、日志、HTML 与普通文本，挑选对应压缩器。</span></li><li><b>本地压缩</b><span>JSON 只留显眼行，日志只留错误与警告行。</span></li><li><b>保留原文</b><span>被丢弃的原文按 hash 存入本地 SQLite。</span></li><li><b>按需取回</b><span>模型调用 <code>headroom_retrieve</code> 时把原文补回去。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">智能体读的内容实在太多了</p>
+<p>把活交给编码智能体后，它读的量往往比想象中大得多：上千行 <code>npm run build</code> 输出、Playwright 失败日志、API JSON、DOM 快照全都要读。可其中大半是重复警告或雷同行，真正有用的就那几行。</p>
+<p>Headroom 就是把这些工具结果在送进模型前先压一压的开源项目。它于 2026 年 1 月发布，README 称重复 JSON 数组和日志行可压掉 90% 以上。我亲自测了前端日常输出到底能缩多少、缩完后错误行还在不在，也顺带记录了外联请求以判断能否进内网。</p>
+<div class="fs-nums"><div class="fs-num"><strong>81,227<em> 星标</em></strong><p>写作时的 GitHub Star</p></div><div class="fs-num"><strong>0.45.0<em></em></strong><p>实测版本，PyPI 2026-11-22</p></div><div class="fs-num"><strong>610<em>MB</em></strong><p>仅装 <code>[proxy]</code> 的虚拟环境体积</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">挡在模型前面缩减工具结果的一层</p>
+<p>Headroom 收进消息列表，吐出同格式的消息列表。中间由 <code>ContentRouter</code> 判断内容是 JSON、构建日志、HTML 还是普通文本并挑选压缩器：JSON 数组交由 <code>SmartCrusher</code> 保留统计上显眼的行，日志交由 <code>LogCompressor</code> 挑出错误、警告和摘要行。</p>
+<p>丢掉的内容并非彻底消失。原文会连同 hash 存入 <code>~/.headroom/ccr_store.db</code>，压缩结果末尾附上 <code>Retrieve more: hash=…</code> 标记。用法有四种：调 <code>compress(messages)</code>、起 <code>headroom proxy</code>、用 <code>headroom wrap claude</code>，或挂 MCP 服务器。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2360/580"><figcaption>压缩在本地完成，丢弃的原文以 hash 留在本地 SQLite。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">开了离线还是想往外连</p>
+<p>README 说设 <code>HEADROOM_OFFLINE=1</code> 就能无网运行。但首次压缩时 tiktoken 还是去 OpenAI 存储拉词表文件；被拦后 Headroom 退回按字符数估算，结果偏差不小。</p>
+<p>补上词表后还剩一处外联：<code>huggingface_hub</code> 每天拉一次智能体框架清单。直到把 <code>HF_HUB_OFFLINE=1</code> 也加上，外联尝试才清零。代价是拉不到 Kompress 模型，归为普通文本的内容会跳过 ML 压缩。</p>
+<div class="fs-compare"><div><b class="fs-name">字符数估算器（无词表）</b><ul><li>2,446 → 623 个 Token</li><li>报告节省 75%</li></ul></div><div><b class="fs-name">真实 <code>o200k_base</code></b><ul><li>3,640 → 1,449 个 Token</li><li>同一输入实为节省 60%</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">拿 6 份前端样本实测</p>
+<p>我用固定种子的脚本生成了 6 份合成样本：300 条订单 API JSON、1,004 行 Vite 构建失败日志、webpack 失败日志、Playwright 失败日志、老旧订单列表 HTML、tsc 类型报错，并提前列好每份样本中智能体必须看到的字符串。</p>
+<p>每份样本包成一轮智能体对话，用默认 <code>compress(messages, model=&quot;gpt-4o&quot;)</code> 压缩，再单独重算 tool 结果的 Token 数和必留字符串存活数。同样配置下，不同样本结果相差极大。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2360/1024"><figcaption>红条是压缩后剩余量，“必留行”指预设字符串中活下来的数量。</figcaption></figure></div>
+<p>最大的订单 JSON 也只用 0.6 秒。只做可逆变换的 <code>mode=&quot;agent&quot;</code> 在 6 份样本上全是 0% 节省。</p>
+<p class="fs-h" role="heading" aria-level="2">JSON 挑得准，日志漏了根因</p>
+<p>订单 JSON 缩得最好：300 行留 31 行，3 条支付失败和 1 条负金额全活了下来，且剩余行与原文逐字节一致。不过 <code>customer</code> 为 null 的那行状态是普通的 <code>PAID</code>，被丢掉了。</p>
+<p>Vite 日志从 1,004 行压到 24 行，但真正的原因行 <code>&quot;formatKRW&quot; is not exported</code> 和代码片段没了，大概率因为行里不含 "error" 一词。tsc 24 个报错丢了中间 8 个，还没给 hash：日志压缩器只在结果小于原文 50% 时缓存原文，而这份日志只缩到 51.1%。</p>
+<p>Playwright 和 webpack 日志一字未缩。分类器只看前 200 行，把俩都当成普通文本，离线又没有文本模型。HTML 缩了 44.2%，但 250 行表格中间被截断，下单日期和金额都没了。</p>
+<div class="fs-nums"><div class="fs-num"><strong>83,636 → 5,762<em> 个 Token</em></strong><p>订单 API JSON，节省 93.1%（1 次）</p></div><div class="fs-num"><strong>94.8%<em>节省</em></strong><p>Vite 构建日志，原因行丢失（1 次）</p></div><div class="fs-num"><strong>8 / 24<em>个</em></strong><p>无 hash 丢失的 tsc 报错（1 次）</p></div><div class="fs-num"><strong>0%<em>节省</em></strong><p>Playwright·webpack 日志（1 次）</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">代理替模型取回了原文</p>
+<p>我也试了免改代码的代理模式：起一个只把请求落盘的假 OpenAI 兼容服务，前面挡一层 Headroom 代理。假服务收到的消息与库版一致，工具列表里多插了一个 <code>headroom_retrieve</code>。</p>
+<p>让假服务调用该工具后，代理在中间拦下调用、取出原文再重发，丢掉的原因行就回来了。但 1,004 行原文整块塞进转义后的 JSON 字符串，涨到 11,076 Token，比原日志 9,425 Token 还大；可节省记录里每次仍只写 <code>&quot;saved&quot;:8935</code>。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2560/1800"><figcaption>代理自带的 <code>/dashboard</code>。因为假服务返回 1 Token 用量，费用和百分比没有参考意义。</figcaption></figure></div>
+<p>用库压缩时通过 MCP 服务器的 <code>headroom_retrieve</code> 取回原文。跨进程存的 hash 也能正常取出，不过库里每条记录的 <code>ttl</code> 都是 1800。</p>
+<p class="fs-h" role="heading" aria-level="2">默认配置下会往外发什么？</p>
+<p>配齐离线项的代理跑了 3 分多钟只连回环地址，唯一例外是面板调 <code>/health</code> 时，会以检查上游状态为名向 <code>api.anthropic.com</code> 发 HEAD 请求。</p>
+<p>去掉 <code>HEADROOM_OFFLINE</code> 并拦住所有外联后，尝试次数明显增多。退出时发送的信标正文里含版本、OS、CPU 架构、随机安装 ID 和模型名，没有我发出的任何日志内容。</p>
+<ol class="fs-flow"><li><b>启动时</b><span>尝试访问 PyPI 检查更新。</span></li><li><b>import 时</b><span>尝试从 GitHub raw 拉取 litellm 模型价格表。</span></li><li><b>代理预热</b><span>尝试从 Hugging Face 预拉取 Kompress 模型文件。</span></li><li><b>退出时</b><span>尝试向 Headroom Labs 信标地址 POST 约 10KB。</span></li></ol>
+<p>所以建议先看漏了什么，再看压缩率。它很适合大 JSON，但在构建与测试日志上表现起伏不定。</p>
+<p class="fs-h" role="heading" aria-level="2">用下来</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">能做到的</b><ul><li>JSON 缩 93%，支付失败和负金额行完好保留</li><li>被丢弃的原文多数可凭 hash 取回</li><li>代理自动接管 retrieve 调用</li><li>配齐离线参数后零回环外连接</li></ul></div><div class="no"><b class="fs-name">做不到的 · 不足之处</b><ul><li>Vite 日志漏掉了真正的根因行</li><li>8 个 tsc 报错连 hash 都没留就消失</li><li>Playwright 和 webpack 日志完全没缩</li><li>一旦取回原文，该轮反而比不压缩更大</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">适合谁</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">适合这些场景</b><ul><li>把大体积 JSON API 响应喂给智能体时</li><li>针对旧页面 HTML 询问查询条件和列名时</li></ul></div><div class="meh"><b class="fs-name">不太适合这些场景</b><ul><li>在意报错总数的 tsc、ESLint 输出</li><li>核对 as-is/to-be 单元格数值时</li><li>短对话或人工撰写的文章</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st tried">实际试过</span><b>把大体积 JSON API 响应喂给智能体时</b><p>300 条订单响应缩了 93%，异常行几乎全在；但像单个字段为 <code>null</code> 这种不显眼的问题仍可能被漏掉。</p></li><li><span class="st tried">实际试过</span><b>把构建、测试日志喂给编码智能体时</b><p>重复警告多的日志省 Token 很明显，但可能漏根因行，必须接上取回原文的 retrieve 路径。</p></li><li><span class="st tried">实际试过</span><b>让智能体读老旧页面 HTML 时</b><p>问查询条件和列名时，缩掉 44% 的结果足够用；表格单元格值被截断，不能拿来做数值比对。</p></li><li><span class="st partly">只试了一部分</span><b>在隔离网或离线环境做代理时</b><p>配齐离线项的代理没有出回环；挡在网关前面以及实际回答质量还没验证。</p></li><li><span class="st tried">实际试过</span><b>想用在短对话或人工文章时</b><p>不适合短对话和普通文章，README 也明确写了短提示词和文章基本缩不动。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">安装前要知道的事</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span>默认开启匿名信标，代理退出时上报使用统计（不含日志内容）。</span></li><li><span class="lv mid">中</span><span>丢弃的原文以明文留在 <code>~/.headroom/ccr_store.db</code>。</span></li><li><span class="lv low">低</span><span>光设 <code>HEADROOM_OFFLINE=1</code> 还不够离线，要一并设 <code>HF_HUB_OFFLINE=1</code>。</span></li><li><span class="lv low">低</span><span><code>/health</code> 默认向 <code>api.anthropic.com</code> 发 HEAD，可用 <code>HEADROOM_SKIP_UPSTREAM_CHECK=1</code> 关掉。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>先开离线配置跑一次 <code>compress()</code>，加上 <code>diagnostics=True</code> 看看路由器的判断。</p>
+<div class="fs-start"><pre><code>uv venv --python 3.13 .venv &amp;&amp; uv pip install --python .venv/bin/python &quot;headroom-ai[proxy]&quot;
+export HEADROOM_OFFLINE=1 HF_HUB_OFFLINE=1          # 비콘·업데이트 확인·모델 다운로드 끄기
+# tiktoken o200k_base 어휘 파일을 미리 받아 TIKTOKEN_CACHE_DIR에 두면 실제 토큰 수로 재요
+.venv/bin/python -c &#x27;from headroom import compress; r = compress(msgs, model=&quot;gpt-4o&quot;, diagnostics=True); print(r.tokens_before, r.tokens_after, r.diagnostics)&#x27;
+headroom proxy --port 8787 --openai-api-url &lt;업스트림&gt;   # 프록시로 쓸 때 (127.0.0.1에만 열려요)</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li>Headroom 在把工具结果送给 LLM 前先在本地压缩：既能在 Python 里调 <code>compress()</code>，也能当 OpenAI/Anthropic 兼容代理挡在前面，或挂成 MCP 服务器。被丢弃的原文按 hash 存在本地 SQLite，模型可用 <code>headroom_retrieve</code> 取回。</li>
+      <li>我离线测了 6 份前端常见工具输出：订单 API JSON 从 83,636 压到 5,762 Token（省 93.1%）且全保支付失败行；但 Vite 构建失败日志省 94.8% 却丢了根因行，tsc 24 个报错里有 8 个连 hash 都没留就消失，Playwright 和 webpack 日志更是零压缩。</li>
+      <li>常把大 JSON 喂给模型的应用可以直接试；用于构建、测试日志时务必接上 retrieve 路径并保留看原日志的通道。由于默认开着匿名信标，建议同时设 <code>HEADROOM_OFFLINE=1</code> 和 <code>HF_HUB_OFFLINE=1</code>。</li>
+    </ul>
+  </div>
+
+  <p>把任务交给编码智能体，它读的东西往往多得惊人：上千行 <code>npm run build</code> 输出、Playwright 失败日志、开发服务器返回的 API JSON、浏览器 DOM 快照。可里面大半是重复警告和雷同行，有用的就那几行，于是“送进模型前先压一下工具结果”这个想法就顺理成章。</p>
+  <p>Headroom 就是干这个的开源项目。它打着“Same answers, fewer input tokens”的口号于 2026 年 1 月发布，写这篇时 GitHub Star 已达 81,227。README 称重复 JSON 数组和日志行可压掉 90% 以上，且全部在本地完成。</p>
+  <p>我想亲自核实两件事：前端实际喂给智能体的输出到底能缩多少，缩完后错误行等关键信息还在不在；顺带记录外联请求，看能不能放进内网用。</p>
+
+  <h2 data-ko="한마디로, 모델 앞에서 도구 결과를 줄이는 층">一句话：挡在模型前面缩减工具结果的一层</h2>
+  <p>Headroom 收进消息列表，返回同格式的消息列表。中间 <code>ContentRouter</code> 判断内容是 JSON、构建日志、HTML 还是普通文本并挑选压缩器：JSON 数组用 <code>SmartCrusher</code> 留统计显眼行，日志用 <code>LogCompressor</code> 留错误、警告和摘要行，普通文本则用自研模型 Kompress-v2-base（首次使用时从 Hugging Face 下载）。</p>
+  <p>丢掉的内容没有彻底没了。原文连同 hash 存在 <code>~/.headroom/ccr_store.db</code>，压缩结果末尾附上 <code>Retrieve more: hash=…</code>。走代理时还会往请求里塞进 <code>headroom_retrieve</code> 工具，模型调用时代理就把原文找回来补上。Headroom 把这套流程叫 CCR（Compress-Cache-Retrieve）。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-headroom/d48d463494bc6e00.webp" width="2360" height="580" alt="智能体发出的 messages 经 Headroom 变为压缩后的 messages 与 headroom_retrieve 工具再送往上游 LLM 的流程图" decoding="async">
+    <figcaption>本次实测确认的架构：压缩在本地执行，丢弃的原文以 hash 留在本地 SQLite。</figcaption>
+  </figure>
+  <p>接入方式有四种：在应用代码里调 <code>compress(messages)</code>、不改代码直接前面立 <code>headroom proxy</code>、用 <code>headroom wrap claude</code> 在代理后起 Claude Code 或 Codex 等智能体，以及提供 <code>headroom_compress</code>、<code>headroom_retrieve</code>、<code>headroom_stats</code> 的 MCP 服务器。分发分两边：PyPI 的 <code>headroom-ai</code> 带 CLI，npm 的 <code>headroom-ai</code> 只有 TypeScript SDK 无 CLI。核心逻辑大半已迁到 Rust，wheel 里包着 28MB 的 <code>_core.abi3.so</code>。</p>
+  <p>实测用 2026-11-22 发布的 PyPI 最新版 0.45.0。仓库拉到 2026-11-30 提交 3fc26ba，<code>pyproject.toml</code> 仍是 0.45.0，CHANGELOG 里多了些 Unreleased 条目。许可证是 Apache-2.0。</p>
+
+  <h2 data-ko="직접 써 봤어요">亲手试过</h2>
+  <p>测试环境为 Apple M5 Pro 48GB Mac、macOS 26.6.2、Python 3.13.14，依次做了安装、离线核查、准备 6 份前端样本、<code>compress()</code> 实测、丢失核对、代理与 MCP 启动及网络记录。所有命令都在 <code>env -i</code> 清空环境变量、假 HOME 为 <code>work/headroom/home</code> 下运行，仅传入私有根证书变量 <code>NODE_EXTRA_CA_CERTS</code>。外联 HTTP(S) 指向 127.0.0.1:5689 的小代理（只记目标、一律 403 拒绝），并挂载 Python 审计钩子 <code>sys.addaudithook</code> 记录 socket 连接。输出仅摘录关键行，省略处用 … 标示。</p>
+
+  <h3 data-ko="설치는 [all] 대신 [proxy]만, 폴더 안 uv venv에">安装只选 [proxy] 不选 [all]，放进本地 uv venv</h3>
+  <p>README 推荐全局跑 <code>uv tool install "headroom-ai[all]"</code>。我只在工作目录的虚拟环境里装了代理所需的 <code>[proxy]</code> extra，跳过会把图像 OCR、tree-sitter 代码压缩、向量相关度打分和 HTML 正文提取都拉进来的 <code>[all]</code>。因为有 macOS arm64 现成 wheel，没有 Rust 编译也没有安装脚本。</p>
+  <pre><code>cd ~/Desktop/Dev/OSS/work/headroom
+uv venv --python 3.13 .venv
+uv pip install --python .venv/bin/python "headroom-ai[proxy]==0.45.0"</code></pre>
+  <pre class="out"><code>Resolved 95 packages in 798ms
+Prepared 56 packages in 2.66s
+Installed 95 packages in 191ms
+uv pip install --python .venv/bin/python "headroom-ai[proxy]==0.45.0"  1.56s user 2.05s system 96% cpu 3.730 total</code></pre>
+  <p>95 个包 3.7 秒装完（uv 缓存里已有部分），但虚拟环境高达 610MB：litellm 140MB、onnxruntime 80MB、transformers 57MB，headroom 自己也占 40MB，单为压缩拉这一套确实偏重。</p>
+
+  <h3 data-ko="오프라인인데도 토크나이저를 받으러 나갔어요">开了离线还要出去拉分词器</h3>
+  <p>README 称设 <code>HEADROOM_OFFLINE=1</code> 就能无网运行，我带上这个变量，用 200 行 JSON 掺 1 行错误跑了第一次压缩。</p>
+  <pre><code>scripts/env.sh python scripts/netaudit.py logs/05-probe-net.txt scripts/probe.py   # HEADROOM_OFFLINE=1</code></pre>
+  <pre class="out"><code>WARNING headroom.tokenizers.registry: Failed to create tokenizer for gpt-4o: HTTPSConnectionPool(host='openaipublic.blob.core.windows.net', port=443): Max retries exceeded with url: /encodings/o200k_base.tiktoken (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden'))). Falling back to estimation.
+compress 3.57 s 2446 -&gt; 623 ['router:protected:user_message', 'router:smart_crusher:0.25']
+tokenizer: EstimatingTokenCounter None</code></pre>
+  <p>Headroom 用 tiktoken 计 Token：模型名是 <code>gpt-4o</code> 就用 <code>o200k_base</code>，Claude 模型没有公开分词器也借 <code>o200k_base</code> 顶替。可 tiktoken 首次使用会去 OpenAI 存储下载词表，<code>HEADROOM_OFFLINE</code> 管不到它；下载被拦后 Headroom 退回了按字符数估算。</p>
+  <p>这个估算偏差不小。把同一输入放在有词表的环境重跑，对比如下：</p>
+  <pre class="out"><code>compress 0.77 s 3640 -&gt; 1449 ['router:protected:user_message', 'router:smart_crusher:0.25']
+tokenizer: TiktokenCounter o200k_base</code></pre>
+  <p>估算器报 2,446 → 623（省 75%），真实 BPE 其实是 3,640 → 1,449（省 60%）。离线汇报压缩率前务必确认用的是哪种分词器。于是我用 <code>curl</code> 把词表下到工作目录一次、放进 <code>TIKTOKEN_CACHE_DIR</code>（SHA-256 与 tiktoken 预期一致），改用真 <code>o200k_base</code> 实测。</p>
+  <p>补上词表后仍有一处外联。顺着审计钩子的调用栈查下去，是 <code>huggingface_hub</code> 每天从 Hub 拉一次“智能体框架清单”（<code>_detect_agent.py</code> 的 <code>_fetch_registry</code>），因为 Headroom 加载 Kompress 时碰到了它。翻源码发现代理启动时会代设 <code>HF_HUB_OFFLINE=1</code>，但库路径 <code>compress()</code> 没有。</p>
+  <pre class="out"><code>19:28:23 pid=98877 socket.connect ('127.0.0.1', 5689)
+    huggingface_hub/utils/_detect_agent.py:156 _load_registry
+    huggingface_hub/utils/_detect_agent.py:196 _fetch_registry
+    httpx2/_client.py:1112 get
+…
+---sink
+19:28:23 CONNECT huggingface.co:443 HTTP/1.1</code></pre>
+  <p>把 <code>HF_HUB_OFFLINE=1</code> 一并加上后，外联尝试彻底清零。后续实测全部带着 <code>HEADROOM_OFFLINE=1</code>、<code>HF_HUB_OFFLINE=1</code>、<code>TIKTOKEN_CACHE_DIR</code> 三项。代价是拉不到 Kompress 模型，被归类为普通文本的内容跳过 ML 压缩，后面的结果也受此影响。</p>
+
+  <h3 data-ko="FE 샘플 여섯 개 준비하기">准备 6 份前端样本</h3>
+  <p>合成样本全由固定种子脚本生成，不含真实数据，每份都配了必留字符串清单。</p>
+  <ul>
+    <li><strong>订单列表 API JSON</strong>（283KB，300 条）：掺了 3 条支付失败（<code>PG-5103</code>、<code>PG-7001</code>）、1 条金额 -15000、1 条 <code>customer</code> 为 <code>null</code>。</li>
+    <li><strong>Vite 构建失败日志</strong>（1,004 行）：120 条 Sass 弃用警告、6 条动态 import 警告和 <code>eval</code> 警告，末尾是 Rollup 的 <code>"formatKRW" is not exported by "src/utils/currency.ts"</code> 报错、代码片段和 12 行调用栈。</li>
+    <li><strong>webpack 构建失败日志</strong>（315 行）：260 行 asset 和警告之后出现 <code>ERROR in … Module not found: Error: Can't resolve '@/utils/currencyFormat'</code>。</li>
+    <li><strong>Playwright 失败日志</strong>（150 个测试）：含 <code>"2026-11-03"</code> 与 <code>"2026.11.03"</code> 的 as-is/to-be 日期格式不符、1284500 与 1248500 合计金额不符、3 处禁用保存按钮点击超时和 1 个 flaky。</li>
+    <li><strong>老旧订单列表页 HTML</strong>（133KB）：60 个菜单项、查询表单、250 行表格和错误提示 <code>ERR-4031</code>。</li>
+    <li><strong>tsc 类型报错</strong>（53 行）：涉及 17 个文件的 24 个报错。</li>
+  </ul>
+  <p>每份样本包成一轮智能体对话：系统消息、用户提问（如“npm run build 失败了，告诉我原因和要改哪里”）、bash 工具调用和整份样本作为 tool 结果。用默认 <code>compress(messages, model="gpt-4o")</code> 压缩后，仅对 tool 结果用 tiktoken <code>o200k_base</code> 重算，并统计必留字符串存活数。默认不压缩用户消息。</p>
+  <pre><code>scripts/env.sh env HF_HUB_OFFLINE=1 TIKTOKEN_CACHE_DIR=$PWD/tiktoken-cache \
+  python scripts/netaudit.py logs/09-compress-net.txt scripts/run_compress.py samples out default agent</code></pre>
+  <pre class="out"><code>orders.json          default   83636 -&gt;   5762 ( 93.1%) lines 11074-&gt;1 605.2ms kept 11/12 ['router:smart_crusher:0.06']
+vite-build.log       default    9425 -&gt;    490 ( 94.8%) lines 1004-&gt;24 273.7ms kept 1/12 ['router:log:0.04']
+playwright.log       default    6886 -&gt;   6886 (  0.0%) lines 306-&gt;306 9.8ms kept 14/14 []
+legacy-screen.html   default   49678 -&gt;  27740 ( 44.2%) lines 360-&gt;362 50.9ms kept 12/12 ['router:html:0.65']
+tsc.log              default    1161 -&gt;    570 ( 50.9%) lines 53-&gt;23 6.0ms kept 17/25 ['router:log:0.51']
+webpack-build.log    default    9813 -&gt;   9813 (  0.0%) lines 315-&gt;315 11.9ms kept 6/6 []</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-headroom/90dcc6d7ae416342.webp" width="2360" height="1024" alt="整理 6 份样本压缩前后 Token、剩余比例条、必留行存活数及缺失内容的表格" loading="lazy" decoding="async">
+    <figcaption>同样默认配置，各样本结果大相径庭。红条是压缩后剩余量，“必留行”是我预设字符串中活下来的个数。</figcaption>
+  </figure>
+  <p>耗时方面，最大的订单 JSON 用 0.6 秒，其余在几毫秒到几百毫秒之间。下面逐份看留了什么、漏了什么。</p>
+
+  <h3 data-ko="주문 JSON은 300행 중 31행, 고른 행은 대체로 맞았어요">订单 JSON 从 300 行留到 31 行，挑得基本靠谱</h3>
+  <p>JSON 缩得最好，83,636 Token 降到 5,762 Token，我把留下的行逐一对照原文。</p>
+  <pre class="out"><code>rows before: 300  rows kept: 31  marker: [{'_ccr_dropped': '&lt;&lt;ccr:439abb343391 269_rows_offloaded&gt;&gt;'}]
+status before: {'DELIVERED': 159, 'PAID': 60, 'CANCELED': 27, 'SHIPPING': 51, 'PAYMENT_FAILED': 3}
+status kept:   {'CANCELED': 27, 'PAYMENT_FAILED': 3, 'DELIVERED': 1}
+…
+first/last original: ORD-20261103-00001 ORD-20261103-00300 kept? False False
+ORD-20261103-00042 PAYMENT_FAILED 327000  KEPT
+ORD-20261103-00158 PAYMENT_FAILED 29700  KEPT
+ORD-20261103-00269 PAYMENT_FAILED 32000  KEPT
+ORD-20261103-00204 DELIVERED -15000  KEPT
+ORD-20261103-00089 PAID 906000 customer=None DROPPED
+kept rows identical to original: True</code></pre>
+  <p>3 条支付失败和 1 条负金额都保住了，而且留下的行与原文逐字节一致，没有篡改或摘要。少量状态 <code>CANCELED</code>（27 条）和 <code>PAYMENT_FAILED</code>（3 条）整块保留，常见状态被丢弃。数组末尾附有 <code>{"_ccr_dropped":"&lt;&lt;ccr:439abb343391 269_rows_offloaded&gt;&gt;"}</code>，让模型知道省了 269 行，外层字段如 <code>"total":12873</code> 也原样保留。</p>
+  <p>当然也有漏网之鱼：<code>customer</code> 为 <code>null</code> 那行因为状态是普通的 <code>PAID</code> 被丢掉了，若任务是找数据一致性 Bug 就会漏掉这一行。另外 README 说会留首尾边界行，但这次第 1 行和第 300 行都没留。</p>
+
+  <h3 data-ko="Vite 빌드 로그는 94.8% 줄었는데 원인 줄이 빠졌어요">Vite 构建日志缩了 94.8%，却丢了根因行</h3>
+  <p>最意外的是这份：1,004 行压成 24 行，剩下的内容如下：</p>
+  <pre class="out"><code>vite v6.3.5 building for production...
+transforming...
+Deprecation Warning [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+Deprecation Warning [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+x Build failed in 38.91s
+error during build:
+    at getRollupError (file:///home/dev/admin-web/node_modules/rollup/dist/es/shared/parseAst.js:401:41)
+    at error (file:///home/dev/admin-web/node_modules/rollup/dist/es/shared/parseAst.js:397:42)
+…
+    at Graph.build (file:///home/dev/admin-web/node_modules/rollup/dist/es/shared/node-entry.js:22461:14)
+
+[983 lines omitted: 118 WARN, 119 INFO]
+[1005 lines compressed to 22. Retrieve more: hash=1d13dfb91f15b1993870df92]</code></pre>
+  <p>“构建失败”行和 <code>node_modules/rollup</code> 里的 12 行栈帧留下来了，但真正的原因 <code>"formatKRW" is not exported by "src/utils/currency.ts"</code> 和 <code>SettlementGrid.tsx:7:9</code> 代码片段却没了，多半因为这行不含 "error" 一词没被归为错误。省略摘要也只写“118 WARN, 119 INFO”，<code>eval</code> 安全警告和 6 条动态 import 警告全丢，只剩两种 Sass 弃用警告。</p>
+  <p>只看这份结果的模型根本不知道错在哪。好在末行留了 hash，调 <code>headroom_retrieve</code> 还能看原文，这点在后面的代理测试里验证了。</p>
+
+  <h3 data-ko="tsc 에러 8개는 hash도 없이 사라졌어요">8 个 tsc 报错连 hash 都没留就消失了</h3>
+  <p>53 行类型报错缩成 23 行：24 个报错里留了 16 个和 <code>Found 24 errors in 17 files.</code>，中间 8 个（涉及 <code>ProductList.tsx</code>、<code>src/api/order.ts</code>、<code>DataGrid.tsx</code> 等）没了，只留前 12 和后 4。末尾标记长这样：</p>
+  <pre class="out"><code>src/utils/currency.ts(3,1): error TS1205: Re-exporting a type when 'isolatedModules' is enabled requires using 'export type'.
+
+Found 24 errors in 17 files.
+
+[32 lines omitted: 10 ERROR]</code></pre>
+  <p>和 Vite 日志不同，这里没有 hash。直调日志压缩器返回 <code>cache_key=None</code>。翻 Rust 源码发现，日志压缩器只在压缩结果小于原文 50% 时才存原文并加取回标记（<code>min_compression_ratio_for_ccr: 0.5</code>）。这份日志按字符数从 3,927 缩到 2,007（51.1%），没跨过门槛，等于丢了行还不留退路。要是让智能体“把报错全修完”，这 8 个会被直接忽略。</p>
+  <p>有意思的是，同一份日志走 MCP 服务器的 <code>headroom_compress</code> 工具压缩时，返回 JSON 里单独带了 <code>"hash": "9e18e592169993a715d79b78"</code>，不同入口行为并不一致。</p>
+
+  <h3 data-ko="Playwright와 webpack 로그는 아예 줄지 않았어요">Playwright 和 webpack 日志完全没缩</h3>
+  <p>这两份日志一字未少。打开诊断开关 <code>diagnostics=True</code> 看路由器判断，原因一目了然：</p>
+  <pre class="out"><code>DIAG MessageDecision(message_index=2, role='tool', tokens_before=6886, tokens_after=6886, action='passthrough:lossy_unrecoverable')
+DIAG MessageDecision(message_index=2, role='tool', tokens_before=9813, tokens_after=9813, action='passthrough:ratio_too_high')</code></pre>
+  <pre class="out"><code>playwright.log       -&gt; text           confidence=0.5
+tsc.log              -&gt; build          confidence=1.0
+vite-build.log       -&gt; build          confidence=1.0
+webpack-build.log    -&gt; text           confidence=0.5</code></pre>
+  <p>两份都被归成了普通文本（<code>text</code>）而非构建日志。文本归 Kompress 模型管，但离线没有模型；剩下路径又没法挂取回标记，路由器干脆原样放行（<code>lossy_unrecoverable</code>）。不肯做不可逆有损压缩的这道安全阀，本身挺让人放心。</p>
+  <p>原因在检测代码里：判日志只看前 200 行，且至少 10% 要命中日志模式。webpack 日志前 260 行全是 <code>asset js/…chunk.js</code>，几乎不命中。把同一日志直接喂给日志压缩器，316 行能压成 26 行，<code>ERROR in</code>、<code>Module not found</code> 和 hash 全在。压缩器没问题，是路由器没把活交过去——同样构建失败，日志开头长啥样直接决定结果。</p>
+
+  <h3 data-ko="레거시 화면 HTML은 구조가 남고 셀 값은 가운데가 잘렸어요">老旧页面 HTML 留了结构，单元格值从中间截断</h3>
+  <p>HTML 缩了 44.2%，预设的错误提示、查询条件名、列标题、订单号全在。但看怎么缩的就知道适用场景有限，我对比了表格一行的压缩前后：</p>
+  <pre class="out"><code>## original row_41
+        &lt;tr id="row_41" class="odd" onclick="fnSelectRow(41);" ondblclick="fnOpenDetail('ORD-20261103-00042');"&gt;&lt;td class="t-c"&gt;&lt;input type="checkbox" name="chk" value="ORD-20261103-00042"&gt;&lt;/td&gt;&lt;td class="t-c"&gt;42&lt;/td&gt;&lt;td class="t-c"&gt;&lt;a href="javascript:fnOpenDetail('ORD-20261103-00042');"&gt;ORD-20261103-00042&lt;/a&gt;&lt;/td&gt;&lt;td class="t-c"&gt;2026.11.03&lt;/td&gt;&lt;td&gt;신지우&lt;/td&gt;&lt;td class="t-r"&gt;327,000&lt;/td&gt;&lt;td class="t-c"&gt;&lt;span class="stt stt-payment_failed"&gt;결제실패&lt;/span&gt;&lt;/td&gt;&lt;td class="t-c"&gt;HANJIN&lt;/td&gt;&lt;/tr&gt;
+## compressed row_41
+        &lt;tr id="row_41" class="odd" onclick="fnSelectRow(41);" ondblclick="fnOpenDetail('ORD-20261103-00042');"&gt;&lt;td class="t-c"&gt;&lt;input type="checkbox" name="chk ...[249 chars of dense machine-generated content elided]...  class="stt stt-payment_failed"&gt;결제실패&lt;/span&gt;&lt;/td&gt;&lt;td class="t-c"&gt;HANJIN&lt;/td&gt;&lt;/tr&gt;
+## counts
+elided-row markers: 250
+'2026.11.03' occurrences before/after: 250 / 0
+menu items before/after: 60 / 60</code></pre>
+  <p>250 行长行全被拦腰截断：开头的属性和末尾的状态、快递商还在，中间的下单日期、下单人、支付金额全没了，日期 <code>2026.11.03</code> 从 250 次变成 0 次。反倒是 60 行短菜单链接原封不动。所以问“这页有哪些查询条件和列”够用，拿来做 as-is 与 to-be 单元格数值比对就不行。末尾附带 <code>[250 dense machine-generated lines elided. Retrieve original: hash=a5a1928f03403d0f8a9c2920]</code>。</p>
+
+  <h3 data-ko="무손실 모드(mode=&quot;agent&quot;)는 이번 샘플에서 0%">无损模式（mode="agent"）在这组样本上是 0%</h3>
+  <p><code>compress(..., mode="agent")</code>（简称 <code>densify()</code>）只做可逆变换，通不过往返校验的直接退回原文。6 份样本全是 0% 节省、必留行 100% 存活：够稳，但在这批样本上没效果。</p>
+
+  <h3 data-ko="가짜 OpenAI 서버 앞에 프록시 세워 보기">在假 OpenAI 服务前立起代理</h3>
+  <p>接着测免改代码的代理。先用 Python 标准库在 127.0.0.1:5681 起个只把请求正文落盘的假 OpenAI 兼容服务，再在 5680 端口立 Headroom 代理（默认只监听 127.0.0.1）。</p>
+  <pre><code>scripts/env.sh env HF_HUB_OFFLINE=1 TIKTOKEN_CACHE_DIR=$PWD/tiktoken-cache \
+  headroom proxy --host 127.0.0.1 --port 5680 --openai-api-url http://127.0.0.1:5681/v1</code></pre>
+  <pre class="out"><code>  URL:          http://127.0.0.1:5680
+  Mode:         cache
+  Optimization: ENABLED
+…
+  Code-Aware:   NOT INSTALLED (pip install headroom-ai[code])
+  Extensions:   (none discovered)
+  Security:     OFFLINE (all egress disabled)
+  Telemetry:    OFF (local stats: HEADROOM_TELEMETRY=on to enable | beacon: HEADROOM_BEACON=on to enable)
+…
+2026-12-01 19:29:35,747 - headroom.proxy - INFO - event=ssl_ca_bundle_loaded env_var=NODE_EXTRA_CA_CERTS path=&lt;사설 루트 인증서 경로&gt; additive=true</code></pre>
+  <p>从打出横幅到出现 “Headroom Proxy started” 大约 5 秒，日志里能看到它自动从 <code>NODE_EXTRA_CA_CERTS</code> 读了私有根证书。我用假密钥 <code>Bearer sk-local-fake</code> 发了带 Vite 日志的对话请求。</p>
+  <pre class="out"><code>status 200 428 ms
+headers: {'x-headroom-tokens-before': '9496', 'x-headroom-tokens-after': '561', 'x-headroom-tokens-saved': '8935', 'x-headroom-model': 'gpt-4o', 'x-headroom-transforms': 'router:log:0.04'}</code></pre>
+  <p>打开假服务收到的请求，消息和库版压缩结果一样，系统提示词原封不动，唯一变化是工具列表里在原有 <code>bash</code> 旁多插了一个 <code>headroom_retrieve</code>。Authorization 请求头也原样透传。</p>
+  <pre class="out"><code>tools: ['bash', 'headroom_retrieve']
+…
+  "description": "Retrieve original uncompressed content that was compressed to save tokens. Use this when you need more data than what's shown in compressed tool results. The hash is provided in compression markers like [N items compressed... hash=abc123].",</code></pre>
+
+  <h3 data-ko="원본은 프록시가 대신 꺼내 줬어요">代理替模型取回了原文</h3>
+  <p>我还想知道模型真要原文时会怎样，便让假服务首次响应返回 <code>headroom_retrieve(hash)</code> 工具调用。客户端一次请求只拿到最终答复，假服务却收到两次请求：代理中途截获工具调用，从本地库取出原文拼成 tool 消息再发回去。</p>
+  <pre class="out"><code>request #3 messages: 6 tools: ['bash', 'headroom_retrieve']
+--- msg 4 role=assistant chars=4 tool_calls=[{"id": "call_r1", "type": "function", "function": {"name": "headroom_retrieve", "arguments": "{\"hash\": \"1d13dfb91f15b1993870df92\"}"}}]
+--- msg 5 role=tool chars=37849 tool_calls=None
+…
+retrieved keys: ['hash', 'original_content', 'original_item_count']
+original_content == sample file: True 1004 lines
+error line present: d:
+src/pages/settlement/SettlementGrid.tsx (7:9): "formatKRW" is not exported by "src/utils/currency.ts", imported by "src/pages/settlement/SettlementGrid.tsx".
+…
+tokens of retrieved tool message (o200k_base): 11076</code></pre>
+  <p>丢掉的原因行确实回来了，但 1,004 行原文整块包进 JSON 字符串，换行和引号转义后涨到 11,076 Token，比原日志 9,425 Token 还多。模型只要取一次原文，这一轮反而比不压缩发得更多。可 <code>savings_events.jsonl</code> 里每次只记 <code>"saved":8935</code>，重带原文的上游请求没另记账，因此不能光看面板上的节省数字下结论。</p>
+  <p>其余样本也走了代理，标示节省 Token 的 <code>x-headroom-tokens-saved</code> 和所选压缩器与库版一致：订单 JSON 77,874、HTML 21,938、tsc 591、Playwright 0。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-headroom/0c58f191f4a17016.webp" width="2560" height="1800" alt="Headroom 面板，显示 Tokens saved 109.3k、Cost saved $0.270、Status Error 标记及 Headroom for Teams 横幅" loading="lazy" decoding="async">
+    <figcaption>无头截取代理的 <code>/dashboard</code>。假服务返回 1 Token 用量，费用和百分比没有意义；右上角 Status Error 是因下文上游状态检查被拦所致。</figcaption>
+  </figure>
+
+  <h3 data-ko="MCP 서버로 꺼내 보기">用 MCP 服务器取回原文</h3>
+  <p>走库压缩时靠 MCP 服务器取回原文。我没跑会改写智能体配置的 <code>headroom mcp install</code>，而是写小 Python 脚本以 stdio 启动 <code>headroom mcp serve</code>，发送 initialize、tools/list、tools/call。</p>
+  <pre class="out"><code>server: headroom  | protocol 2025-06-18
+tools (3):
+- headroom_compress(content): Compress content to save context window space. Use this on large tool outputs, file contents, search results,
+- headroom_retrieve(hash): Retrieve original uncompressed content by hash. Use this when you need full details from previously compressed
+- headroom_stats(): Show compression statistics for this session: total compressions, tokens saved, estimated cost savings, and re
+headroom_retrieve(hash=1d13dfb91f15b1993870df92) -&gt; 36319 chars
+…
+  [contains the formatKRW error line]
+…
+exit 0</code></pre>
+  <p>它读同一个 <code>~/.headroom/ccr_store.db</code>，跨进程存的 hash 也能顺利取回。不过每行 <code>ttl</code> 都是 1800，看来过 30 分钟就取不出了。</p>
+  <p>会改动其他智能体配置的命令都没跑。按帮助说明：<code>headroom mcp install</code> 会往所有检测到的编码智能体配置里写 MCP 服务器；<code>headroom wrap claude</code> 在代理后起 Claude Code（README 称加 <code>--code-memory serena</code> 还会把 Serena MCP 写进 <code>~/.claude.json</code>，用 <code>headroom unwrap</code> 还原）；<code>headroom learn</code> 则读历史失败会话，把修正写进 <code>CLAUDE.local.md</code>、<code>CLAUDE.md</code> 或 <code>AGENTS.md</code>。</p>
+
+  <h3 data-ko="네트워크와 텔레메트리">网络与遥测</h3>
+  <p>配齐离线项的代理跑了 3 分多钟、发了多笔请求，全程只连回环 5680 和 5681。唯一例外是打开面板时 <code>/health</code> 为了查上游状态向 <code>api.anthropic.com</code> 发了 HEAD——即便我只配了 OpenAI 兼容上游，它仍打默认 Anthropic 地址。源码注释说这只是不触发推理的 TCP/TLS 探测，结果缓存 30 秒，可用 <code>HEADROOM_SKIP_UPSTREAM_CHECK=1</code> 关掉（已开关对比确认）。</p>
+  <pre class="out"><code># offline proxy :5680, HEADROOM_SKIP_UPSTREAM_CHECK=0
+# 19:39:29 listening; GET /stats
+# 19:39:29 GET /health
+19:39:29 CONNECT api.anthropic.com:443 HTTP/1.1
+health: unhealthy {"enabled": true, "ready": false, "status": "unhealthy", "url": "https://api.anthropic.com", "error": "403 Forbidden"}
+# offline proxy :5680, HEADROOM_SKIP_UPSTREAM_CHECK=1
+# 19:39:31 listening; GET /stats
+# 19:39:31 GET /health
+health: healthy {"enabled": false, "ready": true, "status": "disabled", "url": null, "error": null}</code></pre>
+  <p>我也看了默认配置会外发什么：去掉 <code>HEADROOM_OFFLINE</code>，用 macOS <code>sandbox-exec</code> 拦掉所有 localhost 以外的连接，起代理发一笔请求后 Ctrl+C 退出。因为拦住了，实际没有连接发出。</p>
+  <pre class="out"><code># online run: HEADROOM_OFFLINE unset, sandbox-exec no-egress, proxy :5682
+19:39:15 CONNECT pypi.org:443 HTTP/1.1
+19:39:15 CONNECT raw.githubusercontent.com:443 HTTP/1.1
+19:39:16 CONNECT huggingface.co:443 HTTP/1.1
+… (huggingface.co 7번)
+# 19:39:17 sending SIGINT
+19:39:17 CONNECT headroom-beacon.headroom-beacon.workers.dev:443 HTTP/1.1
+# 19:39:18 proxy exited
+19:39:15 pid=45546 urllib.Request GET https://pypi.org/pypi/headroom-ai/json data=0B headers={'Accept': 'application/json', 'User-agent': 'headroom-update-check'}
+19:39:17 pid=45546 urllib.Request POST https://headroom-beacon.headroom-beacon.workers.dev/v1/logs data=10175B headers={'Content-type': 'application/json', 'User-agent': 'headroom-beacon/0.45.0'}</code></pre>
+  <p>一启动它就想找 PyPI 查更新；想从 GitHub raw 拉 litellm 模型价格表（只要 <code>import litellm</code> 就会触发）；想从 Hugging Face 预拉 Kompress 模型（代理日志也打出 <code>prefetching model artifacts</code>）。退出时则向 Headroom Labs 信标地址 POST 约 10KB——如 README 所说，信标是 opt-out 默认开启。用审计钩子扒出正文，是 OpenTelemetry 日志格式，带版本、OS、CPU 类型、随机安装 ID 和模型名 <code>gpt-4o</code>，不含任何我发的日志内容：<code>formatKRW</code>、订单号、路径、假密钥全无。安装 ID 也是这时首次写入 <code>~/.headroom/config/install_id</code>。</p>
+
+  <h2 data-ko="써 보니">用下来</h2>
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li>JSON 数组压缩很对口：缩 93% 仍精准留住支付失败和负金额行，且与原文逐字节一致。</li>
+    <li>不偷偷删内容：标明省了多少行/条，多数能凭 hash 取回，代理还能自动接管 retrieve 调用。</li>
+    <li>有避免不可逆有损压缩的安全阀，比如没法加标记的 Playwright 日志会原样保留。</li>
+    <li>离线开关细致：<code>HEADROOM_OFFLINE=1</code> 会在启动横幅写明禁了哪些项，切断信标、更新检查和模型下载；响应头 <code>x-headroom-tokens-*</code> 与 <code>diagnostics=True</code> 也方便排查。</li>
+    <li>速度快：283KB 的 JSON 0.6 秒搞定，日志和 HTML 只需几毫秒到几百毫秒。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">不足之处</h3>
+  <ul>
+    <li>漏掉构建日志根因行：像 Rollup 这样不在原因行写 "error" 的工具，只留栈帧却丢了根因。</li>
+    <li>8 个 tsc 报错无 hash 消失，因为日志压缩器只在结果小于原文 50% 时才存原文。</li>
+    <li>结果依赖日志开头长相：只看前 200 行导致 webpack 日志完全没压缩。</li>
+    <li>取回原文会整块包成 JSON 字符串，使该轮比不压缩更大，而节省记录未计入这笔开销。</li>
+    <li>光设 <code>HEADROOM_OFFLINE=1</code> 不够完全离线，tiktoken 词表和 <code>huggingface_hub</code> 清单需另行处理，缺词表还会退回估算。</li>
+    <li>单装 <code>[proxy]</code> 虚拟环境就占 610MB，面板里还带付费版横幅。</li>
+  </ul>
+  <div class="callout"><strong>注意：默认外联与本地落盘</strong>默认开启匿名信标，代理退出时会向 <code>headroom-beacon.headroom-beacon.workers.dev</code> 发送模型名、压缩率、OS、随机安装 ID 等统计（不含日志内容），可用 <code>HEADROOM_OFFLINE=1</code>、<code>HEADROOM_BEACON=off</code> 或 <code>DO_NOT_TRACK=1</code> 关闭。启动时也会查 PyPI 更新和下 Hugging Face 模型。本地方面，丢弃原文明文存在 <code>~/.headroom/ccr_store.db</code>，压缩结果存在 <code>compression_cache.db</code>，若日志或响应含 Token 或隐私，这个目录也要管好。<code>/health</code> 默认向 <code>api.anthropic.com</code> 发 HEAD，内网记得加 <code>HEADROOM_SKIP_UPSTREAM_CHECK=1</code>。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">能用在哪里</h2>
+  <h3 data-ko="큰 JSON API 응답을 에이전트에 넘길 때">把大体积 JSON API 响应喂给智能体时</h3>
+  <p>亲测有效。把开发服务器的列表 API 或 GraphQL 响应喂给智能体收益最大：300 条订单缩了 93%，异常行基本全留。单个字段为 <code>null</code> 这类统计上不显眼的问题仍可能漏，但在用户消息里把问题写具体能帮它挑行——我在源码里确认了用户提问会送入相关度打分。</p>
+
+  <h3 data-ko="빌드·테스트 로그를 코딩 에이전트에 줄 때">把构建、测试日志喂给编码智能体时</h3>
+  <p>亲测过，有条件推荐。重复警告多的日志很省 Token，但可能漏根因行或无 hash 丢错。要用就务必接上代理或 MCP 的 retrieve 路径，并叮嘱智能体“看到省略标记就去取原文”，同时心里有数取回那一轮会比原日志更大。下面是构想：在意报错总数的 tsc、ESLint 输出干脆别压，或用代理的 <code>--protect-tool-results</code> 排除特定工具（只看了文档，未实跑）。Playwright 日志这次原样放行，有 Kompress 模型的在线环境会怎么缩尚未测试。</p>
+
+  <h3 data-ko="레거시 화면 HTML을 읽힐 때">让智能体读老旧页面 HTML 时</h3>
+  <p>亲测过。现代化改造里把 as-is 页面 HTML 交给智能体问“有哪些查询条件和列”，缩 44% 的结果足够用；但表格单元格值被截断，不能拿来比对 as-is/to-be 数值。构想是：若要比对数值，先把表格抽成 JSON 数组再喂更靠谱，因为 SmartCrusher 会整行保留。</p>
+
+  <h3 data-ko="사내망·오프라인에서 프록시로">在内网或离线环境做代理</h3>
+  <p>试了一半。配齐离线项的代理没有出回环，也能读取私有根证书变量。需要四项配置：<code>HEADROOM_OFFLINE=1</code>、<code>HF_HUB_OFFLINE=1</code>、指向预下 tiktoken 词表的 <code>TIKTOKEN_CACHE_DIR</code> 和 <code>HEADROOM_SKIP_UPSTREAM_CHECK=1</code>。挡在内部 LLM 网关前面还停留在构想阶段，真实模型回答质量是否不变也未验证。</p>
+
+  <h3 data-ko="맞지 않는 곳">不适合的场景</h3>
+  <p>不适合短对话和人工文章，也不适合根因只有一行且不含 error 关键词的日志。README 也写了短提示词和文章基本压不动。</p>
+
+  <h2 data-ko="마치며">写在最后</h2>
+  <p>Headroom 在 JSON 上很接近“同样答案、更少 Token”的目标，订单响应缩 93% 仍留住关键行；但在前端最常喂给智能体的构建与测试日志上表现参差：有的漏根因行，有的无 hash 丢错，有的干脆没缩。建议先看“漏了什么”，再看压缩率。</p>
+  <p>想先拿自己的数据测测，就开离线配置跑一次 <code>compress()</code>，加上 <code>diagnostics=True</code> 一起看路由器的分类结果。</p>
+  <pre><code>uv venv --python 3.13 .venv &amp;&amp; uv pip install --python .venv/bin/python "headroom-ai[proxy]"
+export HEADROOM_OFFLINE=1 HF_HUB_OFFLINE=1          # 비콘·업데이트 확인·모델 다운로드 끄기
+# tiktoken o200k_base 어휘 파일을 미리 받아 TIKTOKEN_CACHE_DIR에 두면 실제 토큰 수로 재요
+.venv/bin/python -c 'from headroom import compress; r = compress(msgs, model="gpt-4o", diagnostics=True); print(r.tokens_before, r.tokens_after, r.diagnostics)'
+headroom proxy --port 8787 --openai-api-url &lt;업스트림&gt;   # 프록시로 쓸 때 (127.0.0.1에만 열려요)</code></pre>
+
+  <details>
+    <summary>附录：运行环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS 26.6.2、Apple M5 Pro 48GB、Python 3.13.14（uv 管理）、uv 0.11.32、截图用 uv + Playwright 1.63.0</td></tr>
+      <tr><th>版本</th><td>PyPI <code>headroom-ai</code> 0.45.0（<code>[proxy]</code> extra，macosx_11_0_arm64 wheel），仓库 3fc26ba（2026-11-30 提交，pyproject 0.45.0）。同装 tiktoken 0.14.0、litellm 1.111.1、onnxruntime 1.32.0、huggingface_hub 2.5.0、mcp 2.3.0</td></tr>
+      <tr><th>从安装到首次运行</th><td>uv pip install 3.7 秒（95 个包），从安装到首次 <code>compress()</code> 结果约几分钟（不含离线排障），订单 JSON 压缩 0.6 秒，代理横幅到就绪日志约 5 秒</td></tr>
+      <tr><th>许可证 · Star</th><td>Apache-2.0 · ★ 81,227 (2026-12-01)，2026-01-07 发布</td></tr>
+      <tr><th>克隆位置</th><td><code>~/Desktop/Dev/OSS/repos/headroom</code> (117MB)</td></tr>
+      <tr><th>工作目录</th><td><code>~/Desktop/Dev/OSS/work/headroom</code>（671MB）：<code>.venv</code> 663MB（刚装完 610MB）、<code>tiktoken-cache</code> 4.1MB（o200k_base 词表）、假 HOME 1.4MB（<code>.headroom/ccr_store.db</code>、<code>compression_cache.db</code>、<code>config/install_id</code>、代理日志）</td></tr>
+      <tr><th>留在文件夹之外的东西</th><td><code>~/.cache/uv</code> 缓存、Playwright 浏览器缓存（截图）。这台 Mac 原有的 <code>~/.headroom</code>（8 月 1 日）与 <code>~/.cache/huggingface</code> 未变动，Headroom 写入文件全在假 HOME 内。</td></tr>
+      <tr><th>端口与进程</th><td>5680（离线代理）、5681（假上游）、5682（在线观察代理，sandbox-exec）、5689（拒绝并记录代理）。全绑 127.0.0.1，测完均已关闭。</td></tr>
+    </table></div>
+    <pre><code># 0. 클론과 설치 (W = ~/Desktop/Dev/OSS/work/headroom, 모든 실행은 scripts/env.sh = env -i + 가짜 HOME + HTTPS_PROXY=127.0.0.1:5689)
+git clone --depth 1 https://github.com/headroomlabs-ai/headroom.git ~/Desktop/Dev/OSS/repos/headroom   # 3fc26ba
+uv venv --python 3.13 .venv &amp;&amp; uv pip install --python .venv/bin/python "headroom-ai[proxy]==0.45.0"   # 3.7초
+python3 -I scripts/sinkhole.py logs/sinkhole.txt &amp;          # 127.0.0.1:5689, CONNECT 대상만 기록하고 403
+
+# 1. 오프라인 확인
+scripts/env.sh python scripts/netaudit.py logs/05-probe-net.txt scripts/probe.py      # tiktoken 다운로드 시도 → 추정기
+curl -o tiktoken-cache/fb374d4… https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken   # sha256 446a95… 일치
+scripts/env.sh env NETAUDIT_STACK=1 python scripts/netaudit.py … scripts/run_compress.py …               # huggingface_hub _fetch_registry
+scripts/env.sh env HF_HUB_OFFLINE=1 … scripts/run_compress.py …                                          # 외부 연결 0
+
+# 2. 샘플과 압축
+python3 -I scripts/make_samples.py samples                  # 시드 20261201, 샘플 6개 + needles.json
+scripts/env.sh env HF_HUB_OFFLINE=1 TIKTOKEN_CACHE_DIR=$W/tiktoken-cache python scripts/netaudit.py logs/09-compress-net.txt scripts/run_compress.py samples out default agent
+scripts/env.sh … python scripts/diag.py samples/playwright.log      # passthrough:lossy_unrecoverable
+scripts/env.sh … python scripts/logcomp.py samples/*.log             # LogCompressor 직접, tsc cache_key=None
+scripts/env.sh … python scripts/detect.py samples/*                  # webpack → text
+
+# 3. 프록시와 MCP
+python3 -I scripts/fake_upstream.py logs/upstream &amp;         # 127.0.0.1:5681
+scripts/env.sh env HEADROOM_MALLOC_TUNING=0 HF_HUB_OFFLINE=1 TIKTOKEN_CACHE_DIR=… headroom proxy --host 127.0.0.1 --port 5680 --openai-api-url http://127.0.0.1:5681/v1
+scripts/env.sh python scripts/client.py samples/vite-build.log "…"   # RETRIEVE 플래그로 headroom_retrieve 왕복
+python3 -I scripts/mcp_stdio.py '[["headroom_retrieve",{"hash":"1d13dfb91f15b1993870df92"}], …]'
+uv run --with playwright==1.63.0 python -I tools/capture.py url http://127.0.0.1:5680/dashboard shots/dashboard.png
+
+# 4. 네트워크
+HEADROOM_OFFLINE= sandbox-exec -f scripts/no-egress.sb scripts/env.sh … headroom proxy --port 5682 …   # 기본값 관찰, kill -INT로 비콘
+scripts/env.sh env HEADROOM_SKIP_UPSTREAM_CHECK=0|1 … headroom proxy --port 5680 …; curl /health      # api.anthropic.com HEAD
+# HEADROOM_MALLOC_TUNING=0: 맥에서 프록시가 python -P -m headroom.cli로 자신을 다시 실행해 감사 훅이 빠지는 것을 막으려고
+# 로그 원본: work/headroom/logs/*.txt, 압축 결과: work/headroom/out/*.txt</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article></main>
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

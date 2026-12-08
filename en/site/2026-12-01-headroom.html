@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-headroom">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-01-headroom">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-headroom">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-headroom">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-headroom">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-headroom">
+<meta name="description" content="A Python library and proxy that compresses tool results, logs and HTML on your machine before they go to the LLM, cutting input tokens. The originals it trims are kept locally, and the model can fetch them back by hash.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Headroom: Shrinking Agent Input">
+<meta property="og:description" content="A Python library and proxy that compresses tool results, logs and HTML on your machine before they go to the LLM, cutting input tokens. The originals it trims are kept locally, and the model can fetch them back by hash.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-headroom">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-01-headroom/t1-d48d463494bc6e00.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-headroom#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-headroom","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-headroom","headline":"Headroom: Shrinking Agent Input","description":"A Python library and proxy that compresses tool results, logs and HTML on your machine before they go to the LLM, cutting input tokens. The originals it trims are kept locally, and the model can fetch them back by hash.","inLanguage":"en","datePublished":"2026-12-01","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-01-headroom/t1-d48d463494bc6e00.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI×FE, Tokens, Proxy, MCP","about":{"@type":"SoftwareSourceCode","name":"headroom","codeRepository":"https://github.com/headroomlabs-ai/headroom"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-01-headroom#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"Headroom: Shrinking Agent Input","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-01-headroom"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Headroom: Shrinking Agent Input</title>
+<!--fb-font--><link rel="preload" as="font" type="font/woff2" crossorigin href="/site/assets/fonts/pretendard-1.3.9/Pretendard-SemiBold.subset.91.woff2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="/site/assets/pretendard.7cb7ca30ee.css"><!--/fb-font-->
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-01-headroom.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-01-headroom.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-01-headroom.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-01-headroom.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">Tokens</span><span class="tag">Proxy</span><span class="tag">MCP</span></div>
+  <h1>Headroom: Shrinking Agent Input</h1>
+  <p class="sub">A Python library and proxy that compresses tool results, logs and HTML on your machine before they go to the LLM, cutting input tokens. The originals it trims are kept locally, and the model can fetch them back by hash.</p>
+  <div class="byline">
+    <a href="https://github.com/headroomlabs-ai/headroom">github.com/headroomlabs-ai/headroom</a>
+    <span>29 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-01-headroom"></span>
+    <span>PyPI 0.45.0 · Repo 3fc26ba</span>
+    <a class="llm" href="/wiki/sources/2026-12-01-headroom.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/headroom.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>8 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>29 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">A Python library and proxy that shrinks tool outputs locally before sending them to an LLM. In practice, large JSON shrank cleanly, while build logs sometimes lost the actual root-cause line.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">Recommended with conditions</span><p>Worth trying right away for large JSON responses. If you use it on build or test logs, make sure a retrieve path is wired up and check what got dropped before celebrating the compression ratio.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">How it works</p>
+<ol class="fs-flow"><li><b>Receive messages</b><span>Intercepts the agent's message list before it reaches the model.</span></li><li><b>Classify content</b><span><code>ContentRouter</code> detects JSON, logs, HTML, or prose and picks a compressor.</span></li><li><b>Compress locally</b><span>Keeps standout rows for JSON and error/warning lines for logs.</span></li><li><b>Store originals</b><span>Dropped originals are saved by hash in local SQLite.</span></li><li><b>Retrieve on demand</b><span>When the model calls <code>headroom_retrieve</code>, the original is restored.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Why agents end up reading way too much</p>
+<p>Hand a task to a coding agent and it reads far more than you'd expect: a thousand lines of <code>npm run build</code> output, Playwright failure logs, API JSON, and DOM snapshots. Most of it is repeated warnings or boilerplate rows, and only a handful of lines actually matter.</p>
+<p>Headroom is an open-source tool that trims those tool outputs before they hit the model. Released in January 2026, its README claims over 90% reduction on repetitive JSON arrays and log lines. I tested how much real FE outputs actually shrink, whether the error lines survive, and what tries to go out over the network for private-network use.</p>
+<div class="fs-nums"><div class="fs-num"><strong>81,227<em>stars</em></strong><p>GitHub stars at writing</p></div><div class="fs-num"><strong>0.45.0<em></em></strong><p>Tested version, PyPI 2026-11-22</p></div><div class="fs-num"><strong>610<em>MB</em></strong><p>Venv size with only <code>[proxy]</code></p></div></div>
+<p class="fs-h" role="heading" aria-level="2">A layer that trims tool outputs in front of the model</p>
+<p>Headroom takes a message list and returns a message list in the same shape. In between, <code>ContentRouter</code> classifies each payload as JSON, build logs, HTML, or plain text and picks the right compressor: <code>SmartCrusher</code> keeps statistically notable JSON rows, while <code>LogCompressor</code> extracts error, warning, and summary lines.</p>
+<p>Dropped content isn't simply thrown away. Originals are stored with a hash in <code>~/.headroom/ccr_store.db</code>, and a marker like <code>Retrieve more: hash=…</code> is appended. You can use it four ways: calling <code>compress(messages)</code>, running <code>headroom proxy</code>, using <code>headroom wrap claude</code>, or attaching the MCP server.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2360/580"><figcaption>Compression runs locally, and dropped originals stay in local SQLite keyed by hash.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">It still tried to phone out in offline mode</p>
+<p>The README says setting <code>HEADROOM_OFFLINE=1</code> runs without network access. On the first compression, though, tiktoken tried to download its vocab file from OpenAI's storage. When blocked, Headroom fell back to a character-count estimator that was noticeably off.</p>
+<p>Even after supplying the vocab file, one more outbound call remained: <code>huggingface_hub</code> fetching an agent harness list once a day. Only after adding <code>HF_HUB_OFFLINE=1</code> did all outbound attempts stop. The trade-off is that it can't fetch the Kompress model, so prose skips ML compression.</p>
+<div class="fs-compare"><div><b class="fs-name">Char-count estimator (no vocab file)</b><ul><li>2,446 → 623 tokens</li><li>Reported 75% savings</li></ul></div><div><b class="fs-name">Real <code>o200k_base</code></b><ul><li>3,640 → 1,449 tokens</li><li>Same input, actually 60% savings</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Running six FE samples through it</p>
+<p>I generated six synthetic samples with a fixed-seed script: a 300-row order API JSON, a 1,004-line Vite build failure log, a webpack failure log, a Playwright failure log, a legacy order-list HTML page, and tsc type errors. For each sample, I defined a list of must-keep strings an agent would need.</p>
+<p>I wrapped each sample as a single agent turn and compressed it with default <code>compress(messages, model=&quot;gpt-4o&quot;)</code>. Then I recounted only the tool result and checked how many must-keep strings survived. Even with the same settings, results swung wildly by sample.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2360/1024"><figcaption>Red bars show what remained after compression; "must-keep lines" counts how many predefined strings survived.</figcaption></figure></div>
+<p>Even the largest order JSON finished in 0.6s. Lossless <code>mode=&quot;agent&quot;</code> gave 0% reduction across all six samples.</p>
+<p class="fs-h" role="heading" aria-level="2">Great on JSON, missed the cause on logs</p>
+<p>The order JSON shrank best: 31 of 300 rows remained, keeping all 3 payment failures and the 1 negative-amount row byte-for-byte intact. However, the row with a null <code>customer</code> had a normal <code>PAID</code> status and was dropped.</p>
+<p>The Vite log shrank from 1,004 lines to 24, but dropped the actual cause line <code>&quot;formatKRW&quot; is not exported</code> and its code frame—likely because the line lacked the word "error". On tsc output, 8 of 24 errors disappeared with no hash at all: the log compressor only caches originals when output is under 50% of input, and this log only shrank to 51.1%.</p>
+<p>Playwright and webpack logs didn't shrink by a single character. Because classification inspects only the first 200 lines, both were tagged as plain text, and offline mode had no text model. HTML shrank 44.2%, but the middle of all 250 grid rows was sliced out, dropping order dates and payment amounts.</p>
+<div class="fs-nums"><div class="fs-num"><strong>83,636 → 5,762<em>tokens</em></strong><p>Order API JSON, 93.1% saved (1 run)</p></div><div class="fs-num"><strong>94.8%<em>saved</em></strong><p>Vite build log, cause line dropped (1 run)</p></div><div class="fs-num"><strong>8 / 24<em>errors</em></strong><p>tsc errors lost without a hash (1 run)</p></div><div class="fs-num"><strong>0%<em>saved</em></strong><p>Playwright &amp; webpack logs (1 run)</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">The proxy retrieved the original for me</p>
+<p>I also put the drop-in proxy in front of a fake OpenAI-compatible server that just logs requests to disk. The fake server received the exact same compressed messages as the library, plus an injected <code>headroom_retrieve</code> tool in the tool list.</p>
+<p>When I made the fake server invoke that tool, the proxy intercepted the call, fetched the original, and re-sent it—bringing back the missing cause line. The catch: all 1,004 lines came back escaped inside a JSON string, totaling 11,076 tokens versus the original 9,425 tokens. Yet the savings log still recorded only <code>&quot;saved&quot;:8935</code> per request.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2560/1800"><figcaption>The proxy's <code>/dashboard</code>. Since the fake server returned 1 token of usage, the cost and percentage numbers aren't meaningful.</figcaption></figure></div>
+<p>When using the library, you retrieve originals via the MCP server's <code>headroom_retrieve</code>. It fetched hashes saved by another process just fine, though every store row had <code>ttl</code> set to 1800.</p>
+<p class="fs-h" role="heading" aria-level="2">What tries to go out by default?</p>
+<p>With all offline flags set, the proxy stayed on loopback for over 3 minutes—with one exception: opening the dashboard called <code>/health</code>, which sent a HEAD request to <code>api.anthropic.com</code> to check upstream status.</p>
+<p>Without <code>HEADROOM_OFFLINE</code> (with outbound traffic blocked), it tried several more calls. The shutdown beacon payload contained version, OS, CPU type, a random install ID, and model name, with zero log content from my requests.</p>
+<ol class="fs-flow"><li><b>At startup</b><span>Tried to check PyPI for updates.</span></li><li><b>On import</b><span>Tried to fetch litellm model pricing from GitHub raw.</span></li><li><b>Proxy warmup</b><span>Tried to prefetch Kompress model files from Hugging Face.</span></li><li><b>On shutdown</b><span>Tried to POST ~10KB to the Headroom Labs beacon URL.</span></li></ol>
+<p>Bottom line: check what got dropped before trusting the compression percentage. It worked well on large JSON, while build and test logs were hit-or-miss.</p>
+<p class="fs-h" role="heading" aria-level="2">In use</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">What worked</b><ul><li>JSON shrank 93% while keeping payment-failure and negative-amount rows</li><li>Most dropped originals can be recovered by hash</li><li>The proxy handles retrieve tool calls transparently</li><li>With all offline flags set, zero traffic left loopback</li></ul></div><div class="no"><b class="fs-name">What didn't work · What fell short</b><ul><li>The Vite log lost its actual root-cause line</li><li>8 tsc errors vanished without a hash</li><li>Playwright and webpack logs didn't shrink at all</li><li>Retrieving the original makes that turn larger than the uncompressed input</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Who it's for</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">Good for</b><ul><li>Passing large JSON API responses to an agent</li><li>Asking about search filters and columns in as-is screen HTML</li></ul></div><div class="meh"><b class="fs-name">Not so good for</b><ul><li>tsc or ESLint output where exact error counts matter</li><li>Comparing as-is/to-be cell values</li><li>Short chats or human-written prose</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>Passing large JSON API responses to an agent</b><p>A 300-row order response shrank 93% while keeping almost every anomalous row, though subtle issues like a single <code>null</code> field can still be dropped.</p></li><li><span class="st tried">What I tried</span><b>Feeding build or test logs to a coding agent</b><p>Logs full of repeated warnings shrink dramatically, but root-cause lines can disappear—so always attach a retrieve path.</p></li><li><span class="st tried">What I tried</span><b>Having an agent read legacy screen HTML</b><p>The 44% reduction was fine for asking about filters and columns, but grid cell values get truncated so it can't be used for value comparison.</p></li><li><span class="st partly">What I partly tried</span><b>Running as a proxy in an air-gapped or offline network</b><p>With full offline settings, the proxy never left loopback. Placing it in front of a gateway and verifying answer quality remain untested.</p></li><li><span class="st tried">What I tried</span><b>Using it on short chats or human-written text</b><p>Not a fit for short conversations or prose—the README itself notes short prompts and prose barely shrink.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv mid">Medium</span><span>Anonymous beacon is on by default, sending usage stats on proxy shutdown (no log content).</span></li><li><span class="lv mid">Medium</span><span>Dropped originals are stored in plaintext in <code>~/.headroom/ccr_store.db</code>.</span></li><li><span class="lv low">Low</span><span><code>HEADROOM_OFFLINE=1</code> alone isn't fully offline—also set <code>HF_HUB_OFFLINE=1</code>.</span></li><li><span class="lv low">Low</span><span><code>/health</code> sends a HEAD request to <code>api.anthropic.com</code> by default; disable with <code>HEADROOM_SKIP_UPSTREAM_CHECK=1</code>.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>Run <code>compress()</code> once with offline settings and <code>diagnostics=True</code> to see how the router classifies your data.</p>
+<div class="fs-start"><pre><code>uv venv --python 3.13 .venv &amp;&amp; uv pip install --python .venv/bin/python &quot;headroom-ai[proxy]&quot;
+export HEADROOM_OFFLINE=1 HF_HUB_OFFLINE=1          # 비콘·업데이트 확인·모델 다운로드 끄기
+# tiktoken o200k_base 어휘 파일을 미리 받아 TIKTOKEN_CACHE_DIR에 두면 실제 토큰 수로 재요
+.venv/bin/python -c &#x27;from headroom import compress; r = compress(msgs, model=&quot;gpt-4o&quot;, diagnostics=True); print(r.tokens_before, r.tokens_after, r.diagnostics)&#x27;
+headroom proxy --port 8787 --openai-api-url &lt;업스트림&gt;   # 프록시로 쓸 때 (127.0.0.1에만 열려요)</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>Headroom shrinks agent tool outputs locally before sending them to an LLM. Call <code>compress()</code> in Python, run it as an OpenAI/Anthropic-compatible proxy, or attach its MCP server. Dropped originals are saved by hash in local SQLite so the model can fetch them via <code>headroom_retrieve</code>.</li>
+      <li>I tested 6 realistic FE tool outputs offline. Order API JSON shrank 93.1% (83,636 → 5,762 tokens) while keeping every payment-failure row. By contrast, a Vite build failure log shrank 94.8% while dropping the root-cause line, 8 of 24 tsc errors vanished without a recovery hash, and Playwright/webpack logs didn't shrink at all.</li>
+      <li>Worth trying right away if your app feeds large JSON responses to a model. For build/test logs, wire up a retrieve path and keep a way to inspect raw logs. Since the anonymous beacon is on by default, I recommend setting both <code>HEADROOM_OFFLINE=1</code> and <code>HF_HUB_OFFLINE=1</code>.</li>
+    </ul>
+  </div>
+
+  <p>When you delegate work to a coding agent, it reads a surprising amount: a thousand lines of <code>npm run build</code> output, Playwright failure logs, dev-server API JSON, and browser DOM snapshots. Most of that is repeated warnings or similar rows, while only a few lines matter—so trimming tool outputs before they reach the model is an obvious idea.</p>
+  <p>Headroom is an open-source project built for that job. Launched in January 2026 under the slogan "Same answers, fewer input tokens", it had 81,227 GitHub stars when I wrote this. Its README says repetitive JSON arrays and log lines shrink by over 90%, all locally.</p>
+  <p>I wanted to verify two things firsthand: how much real FE outputs shrink, and whether critical details like error lines actually survive. I also logged all outbound network attempts to see if it fits a private network.</p>
+
+  <h2 data-ko="한마디로, 모델 앞에서 도구 결과를 줄이는 층">In short: a layer that shrinks tool outputs before the model</h2>
+  <p>Headroom accepts a message list and returns one in the same format. In the middle, <code>ContentRouter</code> detects whether the content is JSON, build logs, HTML, or prose and picks a compressor. <code>SmartCrusher</code> keeps statistically standout rows from JSON arrays, <code>LogCompressor</code> extracts error/warning/summary lines from logs, and prose uses its own Kompress-v2-base model downloaded from Hugging Face on first use.</p>
+  <p>Dropped content isn't gone for good. Originals are saved with a hash in <code>~/.headroom/ccr_store.db</code>, and compressed output ends with a marker like <code>Retrieve more: hash=…</code>. Through the proxy, it also injects a <code>headroom_retrieve</code> tool so the model can pull the original back on demand. Headroom calls this flow CCR (Compress-Cache-Retrieve).</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-headroom/d48d463494bc6e00.webp" width="2360" height="580" alt="Flow diagram showing agent messages passing through Headroom into compressed messages plus the headroom_retrieve tool for the upstream LLM" decoding="async">
+    <figcaption>The architecture I verified: compression runs locally and dropped originals stay in local SQLite keyed by hash.</figcaption>
+  </figure>
+  <p>There are four ways to use it: call <code>compress(messages)</code> in app code, put <code>headroom proxy</code> in front without code changes, launch agents like Claude Code or Codex behind the proxy with <code>headroom wrap claude</code>, or use the MCP server exposing <code>headroom_compress</code>, <code>headroom_retrieve</code>, and <code>headroom_stats</code>. Packaging is split: PyPI <code>headroom-ai</code> includes the CLI, while npm <code>headroom-ai</code> is a TypeScript SDK only. Much of the core is in Rust, shipping a 28MB <code>_core.abi3.so</code> inside the wheel.</p>
+  <p>I tested PyPI latest 0.45.0 (published 2026-11-22). I also cloned the repo up to commit 3fc26ba (2026-11-30), where <code>pyproject.toml</code> was still 0.45.0 with extra Unreleased entries in CHANGELOG. License is Apache-2.0.</p>
+
+  <h2 data-ko="직접 써 봤어요">What I tried myself</h2>
+  <p>I ran everything on an Apple M5 Pro 48GB Mac with macOS 26.6.2 and Python 3.13.14, going from install and offline checks through 6 FE samples, <code>compress()</code> measurements, loss checks, proxy/MCP runs, and network logging. Every command ran with a cleared env (<code>env -i</code>) and a fake HOME at <code>work/headroom/home</code>, passing only <code>NODE_EXTRA_CA_CERTS</code> for a private root CA. Outbound HTTP(S) was routed to a tiny proxy on 127.0.0.1:5689 that logs destinations and rejects everything with 403, paired with Python's <code>sys.addaudithook</code> to log socket connects. Outputs below keep only the relevant lines, with elisions marked ….</p>
+
+  <h3 data-ko="설치는 [all] 대신 [proxy]만, 폴더 안 uv venv에">Installing [proxy] instead of [all] in a local uv venv</h3>
+  <p>The README recommends installing globally with <code>uv tool install "headroom-ai[all]"</code>. I installed only the <code>[proxy]</code> extra into a project-local venv, skipping <code>[all]</code> which pulls in image OCR, tree-sitter code compression, embedding relevance scoring, and HTML extraction. Since a macOS arm64 wheel existed, there was no Rust build and no install script.</p>
+  <pre><code>cd ~/Desktop/Dev/OSS/work/headroom
+uv venv --python 3.13 .venv
+uv pip install --python .venv/bin/python "headroom-ai[proxy]==0.45.0"</code></pre>
+  <pre class="out"><code>Resolved 95 packages in 798ms
+Prepared 56 packages in 2.66s
+Installed 95 packages in 191ms
+uv pip install --python .venv/bin/python "headroom-ai[proxy]==0.45.0"  1.56s user 2.05s system 96% cpu 3.730 total</code></pre>
+  <p>95 packages installed in 3.7 seconds (some were already in the uv cache), but the venv weighed 610MB: litellm 140MB, onnxruntime 80MB, transformers 57MB, and headroom itself 40MB—pretty heavy just to compress text.</p>
+
+  <h3 data-ko="오프라인인데도 토크나이저를 받으러 나갔어요">Even offline, it reached out for the tokenizer</h3>
+  <p>The README says <code>HEADROOM_OFFLINE=1</code> runs without network access, so I set it and ran a first compression on a 200-row JSON containing one error row.</p>
+  <pre><code>scripts/env.sh python scripts/netaudit.py logs/05-probe-net.txt scripts/probe.py   # HEADROOM_OFFLINE=1</code></pre>
+  <pre class="out"><code>WARNING headroom.tokenizers.registry: Failed to create tokenizer for gpt-4o: HTTPSConnectionPool(host='openaipublic.blob.core.windows.net', port=443): Max retries exceeded with url: /encodings/o200k_base.tiktoken (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden'))). Falling back to estimation.
+compress 3.57 s 2446 -&gt; 623 ['router:protected:user_message', 'router:smart_crusher:0.25']
+tokenizer: EstimatingTokenCounter None</code></pre>
+  <p>Headroom counts tokens with tiktoken: <code>gpt-4o</code> uses <code>o200k_base</code>, and Claude models fall back to the same <code>o200k_base</code> since they have no public tokenizer. On first run, tiktoken tries to fetch its vocab file from OpenAI storage, and <code>HEADROOM_OFFLINE</code> doesn't stop it. Once blocked, Headroom fell back to a character-count estimator.</p>
+  <p>That estimate was quite far off. Running the exact same input with the vocab file present looked like this:</p>
+  <pre class="out"><code>compress 0.77 s 3640 -&gt; 1449 ['router:protected:user_message', 'router:smart_crusher:0.25']
+tokenizer: TiktokenCounter o200k_base</code></pre>
+  <p>The estimator reported 2,446 → 623 (75% savings), whereas real BPE counted 3,640 → 1,449 (60% savings). In offline setups, always check which tokenizer produced the numbers. I downloaded the vocab file once via <code>curl</code> into <code>TIKTOKEN_CACHE_DIR</code> (matching tiktoken's expected SHA-256) and measured with real <code>o200k_base</code>.</p>
+  <p>Even with the vocab file cached, one more outbound call showed up. Tracing the audit-hook stack pointed to <code>huggingface_hub</code> fetching an "agent harness registry" once a day (<code>_fetch_registry</code> in <code>_detect_agent.py</code>) when Headroom touched the library to load Kompress. Looking at the source, the proxy sets <code>HF_HUB_OFFLINE=1</code> at startup, whereas library <code>compress()</code> does not.</p>
+  <pre class="out"><code>19:28:23 pid=98877 socket.connect ('127.0.0.1', 5689)
+    huggingface_hub/utils/_detect_agent.py:156 _load_registry
+    huggingface_hub/utils/_detect_agent.py:196 _fetch_registry
+    httpx2/_client.py:1112 get
+…
+---sink
+19:28:23 CONNECT huggingface.co:443 HTTP/1.1</code></pre>
+  <p>Adding <code>HF_HUB_OFFLINE=1</code> eliminated every outbound attempt. All remaining tests used <code>HEADROOM_OFFLINE=1</code>, <code>HF_HUB_OFFLINE=1</code>, and <code>TIKTOKEN_CACHE_DIR</code>. Because Kompress can't be downloaded this way, prose skips ML compression—which affects the results below.</p>
+
+  <h3 data-ko="FE 샘플 여섯 개 준비하기">Preparing six FE samples</h3>
+  <p>I generated all synthetic samples with a fixed-seed script (no real data) and defined a list of must-keep strings for each.</p>
+  <ul>
+    <li><strong>Order list API JSON</strong> (283KB, 300 rows): mixed in 3 payment failures (<code>PG-5103</code>, <code>PG-7001</code>), 1 row with amount -15000, and 1 row with <code>customer</code> set to <code>null</code>.</li>
+    <li><strong>Vite build failure log</strong> (1,004 lines): 120 Sass deprecation warnings, 6 dynamic-import warnings, and an <code>eval</code> warning, ending with Rollup's <code>"formatKRW" is not exported by "src/utils/currency.ts"</code>, code frame, and 12 stack lines.</li>
+    <li><strong>webpack build failure log</strong> (315 lines): 260 asset lines and warnings followed by <code>ERROR in … Module not found: Error: Can't resolve '@/utils/currencyFormat'</code>.</li>
+    <li><strong>Playwright failure log</strong> (150 tests): as-is/to-be date format mismatch (<code>"2026-11-03"</code> vs <code>"2026.11.03"</code>), total-amount mismatch (1284500 vs 1248500), 3 disabled-save-button click timeouts, and 1 flaky test.</li>
+    <li><strong>Legacy order-list screen HTML</strong> (133KB): 60 menu items, a search form, a 250-row grid, and an error banner <code>ERR-4031</code>.</li>
+    <li><strong>tsc type errors</strong> (53 lines): 24 errors across 17 files.</li>
+  </ul>
+  <p>Each sample was wrapped as one agent turn: system message, user prompt (e.g., "npm run build failed—tell me the cause and where to fix it"), bash tool call, and the full sample as the tool result. I ran default <code>compress(messages, model="gpt-4o")</code>, recounted just the tool result with tiktoken <code>o200k_base</code>, and checked how many must-keep strings survived. User messages aren't compressed by default.</p>
+  <pre><code>scripts/env.sh env HF_HUB_OFFLINE=1 TIKTOKEN_CACHE_DIR=$PWD/tiktoken-cache \
+  python scripts/netaudit.py logs/09-compress-net.txt scripts/run_compress.py samples out default agent</code></pre>
+  <pre class="out"><code>orders.json          default   83636 -&gt;   5762 ( 93.1%) lines 11074-&gt;1 605.2ms kept 11/12 ['router:smart_crusher:0.06']
+vite-build.log       default    9425 -&gt;    490 ( 94.8%) lines 1004-&gt;24 273.7ms kept 1/12 ['router:log:0.04']
+playwright.log       default    6886 -&gt;   6886 (  0.0%) lines 306-&gt;306 9.8ms kept 14/14 []
+legacy-screen.html   default   49678 -&gt;  27740 ( 44.2%) lines 360-&gt;362 50.9ms kept 12/12 ['router:html:0.65']
+tsc.log              default    1161 -&gt;    570 ( 50.9%) lines 53-&gt;23 6.0ms kept 17/25 ['router:log:0.51']
+webpack-build.log    default    9813 -&gt;   9813 (  0.0%) lines 315-&gt;315 11.9ms kept 6/6 []</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-headroom/90dcc6d7ae416342.webp" width="2360" height="1024" alt="Table comparing before/after tokens, remaining ratio bars, surviving must-keep lines, and dropped items across six samples" loading="lazy" decoding="async">
+    <figcaption>With identical default settings, outcomes varied wildly by sample. Red bars show remaining volume, and "must-keep lines" counts how many predefined strings survived.</figcaption>
+  </figure>
+  <p>Runtime was 0.6s for the largest order JSON and a few to a few hundred ms for the rest. Let's look at what survived and what vanished in each sample.</p>
+
+  <h3 data-ko="주문 JSON은 300행 중 31행, 고른 행은 대체로 맞았어요">Order JSON kept 31 of 300 rows, mostly the right ones</h3>
+  <p>JSON shrank best—83,636 tokens down to 5,762—so I checked the surviving rows against the original.</p>
+  <pre class="out"><code>rows before: 300  rows kept: 31  marker: [{'_ccr_dropped': '&lt;&lt;ccr:439abb343391 269_rows_offloaded&gt;&gt;'}]
+status before: {'DELIVERED': 159, 'PAID': 60, 'CANCELED': 27, 'SHIPPING': 51, 'PAYMENT_FAILED': 3}
+status kept:   {'CANCELED': 27, 'PAYMENT_FAILED': 3, 'DELIVERED': 1}
+…
+first/last original: ORD-20261103-00001 ORD-20261103-00300 kept? False False
+ORD-20261103-00042 PAYMENT_FAILED 327000  KEPT
+ORD-20261103-00158 PAYMENT_FAILED 29700  KEPT
+ORD-20261103-00269 PAYMENT_FAILED 32000  KEPT
+ORD-20261103-00204 DELIVERED -15000  KEPT
+ORD-20261103-00089 PAID 906000 customer=None DROPPED
+kept rows identical to original: True</code></pre>
+  <p>All 3 payment failures and the 1 negative-amount row survived, byte-for-byte identical to the original (no rewriting or summarizing). Rare statuses—27 <code>CANCELED</code> and 3 <code>PAYMENT_FAILED</code>—were kept whole while common rows were dropped. The array ended with <code>{"_ccr_dropped":"&lt;&lt;ccr:439abb343391 269_rows_offloaded&gt;&gt;"}</code> so the model knows 269 rows were omitted, and outer fields like <code>"total":12873</code> stayed intact.</p>
+  <p>Still, something slipped through: the row where <code>customer</code> was <code>null</code> had a routine <code>PAID</code> status and got dropped. For a data-integrity bug hunt, that's the exact row you'd miss. Also, despite the README claiming first and last boundary rows are preserved, both row 1 and row 300 were omitted.</p>
+
+  <h3 data-ko="Vite 빌드 로그는 94.8% 줄었는데 원인 줄이 빠졌어요">Vite build log shrank 94.8% but lost the cause line</h3>
+  <p>This was the biggest surprise: 1,004 lines shrank to 24, and here is what was left:</p>
+  <pre class="out"><code>vite v6.3.5 building for production...
+transforming...
+Deprecation Warning [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+Deprecation Warning [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+x Build failed in 38.91s
+error during build:
+    at getRollupError (file:///home/dev/admin-web/node_modules/rollup/dist/es/shared/parseAst.js:401:41)
+    at error (file:///home/dev/admin-web/node_modules/rollup/dist/es/shared/parseAst.js:397:42)
+…
+    at Graph.build (file:///home/dev/admin-web/node_modules/rollup/dist/es/shared/node-entry.js:22461:14)
+
+[983 lines omitted: 118 WARN, 119 INFO]
+[1005 lines compressed to 22. Retrieve more: hash=1d13dfb91f15b1993870df92]</code></pre>
+  <p>The "build failed" line and 12 stack lines inside <code>node_modules/rollup</code> survived, but the actual cause—<code>"formatKRW" is not exported by "src/utils/currency.ts"</code> and the <code>SettlementGrid.tsx:7:9</code> code frame—disappeared. Without the word "error", it apparently wasn't classified as an error. The omission note only said "118 WARN, 119 INFO", and the <code>eval</code> security warning plus all 6 dynamic-import warnings vanished too, leaving only two Sass deprecation warnings.</p>
+  <p>A model seeing only this output can't tell what broke. At least the last line includes a hash so <code>headroom_retrieve</code> can fetch the original—I tested that in the proxy step below.</p>
+
+  <h3 data-ko="tsc 에러 8개는 hash도 없이 사라졌어요">8 tsc errors vanished without even a hash</h3>
+  <p>The 53-line type-error output shrank to 23 lines: 16 of 24 errors and <code>Found 24 errors in 17 files.</code> survived, while 8 middle errors—in files like <code>ProductList.tsx</code>, <code>src/api/order.ts</code>, and <code>DataGrid.tsx</code>—were cut (keeping only the first 12 and last 4). The trailing marker looked like this:</p>
+  <pre class="out"><code>src/utils/currency.ts(3,1): error TS1205: Re-exporting a type when 'isolatedModules' is enabled requires using 'export type'.
+
+Found 24 errors in 17 files.
+
+[32 lines omitted: 10 ERROR]</code></pre>
+  <p>Unlike Vite, there was no hash. Calling the log compressor directly returned <code>cache_key=None</code>. In the Rust source, the log compressor only caches originals and emits a retrieve marker when the result is under 50% of input (<code>min_compression_ratio_for_ccr: 0.5</code>). Because this log shrank from 3,927 to 2,007 chars (51.1%), it missed the threshold—dropping lines with no way back. Tell an agent to "fix all errors" and it would never know those 8 existed.</p>
+  <p>Interestingly, compressing the same log via the MCP server's <code>headroom_compress</code> tool did return <code>"hash": "9e18e592169993a715d79b78"</code> in the JSON response—so behavior differs by entry point.</p>
+
+  <h3 data-ko="Playwright와 webpack 로그는 아예 줄지 않았어요">Playwright and webpack logs didn't shrink at all</h3>
+  <p>Neither log lost a single character. Turning on <code>diagnostics=True</code> showed why:</p>
+  <pre class="out"><code>DIAG MessageDecision(message_index=2, role='tool', tokens_before=6886, tokens_after=6886, action='passthrough:lossy_unrecoverable')
+DIAG MessageDecision(message_index=2, role='tool', tokens_before=9813, tokens_after=9813, action='passthrough:ratio_too_high')</code></pre>
+  <pre class="out"><code>playwright.log       -&gt; text           confidence=0.5
+tsc.log              -&gt; build          confidence=1.0
+vite-build.log       -&gt; build          confidence=1.0
+webpack-build.log    -&gt; text           confidence=0.5</code></pre>
+  <p>Both were classified as plain <code>text</code> rather than build logs. Text goes to the Kompress model, which wasn't available offline; since the remaining path couldn't attach a recovery marker, the router left the original untouched (<code>lossy_unrecoverable</code>). I actually appreciated that safety net against unrecoverable loss.</p>
+  <p>The detector code explains the split: it inspects only the first 200 lines and requires at least 10% to match log patterns. Because webpack's first 260 lines are <code>asset js/…chunk.js</code>, almost none matched. Feeding the same log directly to the log compressor shrank 316 lines to 26 while keeping <code>ERROR in</code>, <code>Module not found</code>, and the hash. The compressor works fine—the router just never handed it the log, meaning outcomes depend on what the top of a log looks like.</p>
+
+  <h3 data-ko="레거시 화면 HTML은 구조가 남고 셀 값은 가운데가 잘렸어요">Legacy HTML kept its structure, sliced the middle of cell values</h3>
+  <p>HTML shrank 44.2%, keeping all predefined strings (error banner, filter names, column headers, order ID). Still, how it shrank limits where you can use it—here is one grid row before and after:</p>
+  <pre class="out"><code>## original row_41
+        &lt;tr id="row_41" class="odd" onclick="fnSelectRow(41);" ondblclick="fnOpenDetail('ORD-20261103-00042');"&gt;&lt;td class="t-c"&gt;&lt;input type="checkbox" name="chk" value="ORD-20261103-00042"&gt;&lt;/td&gt;&lt;td class="t-c"&gt;42&lt;/td&gt;&lt;td class="t-c"&gt;&lt;a href="javascript:fnOpenDetail('ORD-20261103-00042');"&gt;ORD-20261103-00042&lt;/a&gt;&lt;/td&gt;&lt;td class="t-c"&gt;2026.11.03&lt;/td&gt;&lt;td&gt;신지우&lt;/td&gt;&lt;td class="t-r"&gt;327,000&lt;/td&gt;&lt;td class="t-c"&gt;&lt;span class="stt stt-payment_failed"&gt;결제실패&lt;/span&gt;&lt;/td&gt;&lt;td class="t-c"&gt;HANJIN&lt;/td&gt;&lt;/tr&gt;
+## compressed row_41
+        &lt;tr id="row_41" class="odd" onclick="fnSelectRow(41);" ondblclick="fnOpenDetail('ORD-20261103-00042');"&gt;&lt;td class="t-c"&gt;&lt;input type="checkbox" name="chk ...[249 chars of dense machine-generated content elided]...  class="stt stt-payment_failed"&gt;결제실패&lt;/span&gt;&lt;/td&gt;&lt;td class="t-c"&gt;HANJIN&lt;/td&gt;&lt;/tr&gt;
+## counts
+elided-row markers: 250
+'2026.11.03' occurrences before/after: 250 / 0
+menu items before/after: 60 / 60</code></pre>
+  <p>All 250 long lines had their middles sliced out: leading attributes and trailing status/carrier stayed, while order date, customer, and amount vanished—<code>2026.11.03</code> dropped from 250 occurrences to 0. Short lines (the 60 menu links) stayed whole. That's fine for asking "what filters and columns exist?", but unusable for comparing as-is vs to-be cell values. It ended with <code>[250 dense machine-generated lines elided. Retrieve original: hash=a5a1928f03403d0f8a9c2920]</code>.</p>
+
+  <h3 data-ko="무손실 모드(mode=&quot;agent&quot;)는 이번 샘플에서 0%">Lossless mode (mode="agent") gave 0% here</h3>
+  <p><code>compress(..., mode="agent")</code>—or <code>densify()</code>—only applies reversible transforms and reverts anything that fails round-trip verification. Across all six samples it gave 0% savings with 100% of must-keep lines intact: safe, but no effect on these payloads.</p>
+
+  <h3 data-ko="가짜 OpenAI 서버 앞에 프록시 세워 보기">Putting the proxy in front of a fake OpenAI server</h3>
+  <p>Next up was the zero-code-change proxy. I spun up a tiny Python stdlib fake OpenAI-compatible server on 127.0.0.1:5681 that just writes request bodies to disk, and placed Headroom proxy in front on port 5680 (it binds 127.0.0.1 by default).</p>
+  <pre><code>scripts/env.sh env HF_HUB_OFFLINE=1 TIKTOKEN_CACHE_DIR=$PWD/tiktoken-cache \
+  headroom proxy --host 127.0.0.1 --port 5680 --openai-api-url http://127.0.0.1:5681/v1</code></pre>
+  <pre class="out"><code>  URL:          http://127.0.0.1:5680
+  Mode:         cache
+  Optimization: ENABLED
+…
+  Code-Aware:   NOT INSTALLED (pip install headroom-ai[code])
+  Extensions:   (none discovered)
+  Security:     OFFLINE (all egress disabled)
+  Telemetry:    OFF (local stats: HEADROOM_TELEMETRY=on to enable | beacon: HEADROOM_BEACON=on to enable)
+…
+2026-12-01 19:29:35,747 - headroom.proxy - INFO - event=ssl_ca_bundle_loaded env_var=NODE_EXTRA_CA_CERTS path=&lt;사설 루트 인증서 경로&gt; additive=true</code></pre>
+  <p>It took about 5 seconds from the banner to "Headroom Proxy started", and logs showed it automatically loaded the private root CA from <code>NODE_EXTRA_CA_CERTS</code>. I then sent a chat request containing the Vite log using a fake key <code>Bearer sk-local-fake</code>.</p>
+  <pre class="out"><code>status 200 428 ms
+headers: {'x-headroom-tokens-before': '9496', 'x-headroom-tokens-after': '561', 'x-headroom-tokens-saved': '8935', 'x-headroom-model': 'gpt-4o', 'x-headroom-transforms': 'router:log:0.04'}</code></pre>
+  <p>Inspecting what the fake server received, the messages matched the library output and the system prompt was untouched. The only change was the tool list: <code>headroom_retrieve</code> had been injected next to my <code>bash</code> tool. The Authorization header passed through untouched.</p>
+  <pre class="out"><code>tools: ['bash', 'headroom_retrieve']
+…
+  "description": "Retrieve original uncompressed content that was compressed to save tokens. Use this when you need more data than what's shown in compressed tool results. The hash is provided in compression markers like [N items compressed... hash=abc123].",</code></pre>
+
+  <h3 data-ko="원본은 프록시가 대신 꺼내 줬어요">The proxy fetched the original behind the scenes</h3>
+  <p>I wanted to see what happens when the model actually asks for the original, so I had the fake server return a <code>headroom_retrieve(hash)</code> tool call on its first response. The client got a single final answer from one request, while the fake server saw two requests: the proxy intercepted the tool call, loaded the original from local storage, attached it as a tool message, and re-sent.</p>
+  <pre class="out"><code>request #3 messages: 6 tools: ['bash', 'headroom_retrieve']
+--- msg 4 role=assistant chars=4 tool_calls=[{"id": "call_r1", "type": "function", "function": {"name": "headroom_retrieve", "arguments": "{\"hash\": \"1d13dfb91f15b1993870df92\"}"}}]
+--- msg 5 role=tool chars=37849 tool_calls=None
+…
+retrieved keys: ['hash', 'original_content', 'original_item_count']
+original_content == sample file: True 1004 lines
+error line present: d:
+src/pages/settlement/SettlementGrid.tsx (7:9): "formatKRW" is not exported by "src/utils/currency.ts", imported by "src/pages/settlement/SettlementGrid.tsx".
+…
+tokens of retrieved tool message (o200k_base): 11076</code></pre>
+  <p>The missing cause line came right back—but all 1,004 lines returned wrapped inside an escaped JSON string, hitting 11,076 tokens versus the original 9,425. Once the model retrieves the original, that turn actually sends more tokens than skipping compression. Yet <code>savings_events.jsonl</code> only logged <code>"saved":8935</code> per request without recording the inflated upstream retry, so don't judge by dashboard savings alone.</p>
+  <p>I sent the rest of the samples through the proxy too. The <code>x-headroom-tokens-saved</code> header and chosen compressor matched the library: 77,874 for order JSON, 21,938 for HTML, 591 for tsc, and 0 for Playwright.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-headroom/0c58f191f4a17016.webp" width="2560" height="1800" alt="Headroom dashboard showing Tokens saved 109.3k, Cost saved $0.270, Status Error indicator, and Headroom for Teams banner" loading="lazy" decoding="async">
+    <figcaption>Headless capture of the proxy's <code>/dashboard</code>. Because the fake server returned 1 token of usage, cost and percentage metrics aren't meaningful. The Status Error in the top right comes from the blocked upstream health check below.</figcaption>
+  </figure>
+
+  <h3 data-ko="MCP 서버로 꺼내 보기">Retrieving via the MCP server</h3>
+  <p>When compressing via the library, you recover originals through the MCP server. I skipped <code>headroom mcp install</code> (which edits agent configs) and instead launched <code>headroom mcp serve</code> over stdio from a small Python script to send initialize, tools/list, and tools/call.</p>
+  <pre class="out"><code>server: headroom  | protocol 2025-06-18
+tools (3):
+- headroom_compress(content): Compress content to save context window space. Use this on large tool outputs, file contents, search results,
+- headroom_retrieve(hash): Retrieve original uncompressed content by hash. Use this when you need full details from previously compressed
+- headroom_stats(): Show compression statistics for this session: total compressions, tokens saved, estimated cost savings, and re
+headroom_retrieve(hash=1d13dfb91f15b1993870df92) -&gt; 36319 chars
+…
+  [contains the formatKRW error line]
+…
+exit 0</code></pre>
+  <p>It read the same <code>~/.headroom/ccr_store.db</code> and cleanly retrieved hashes written by another process. Note that every row carried <code>ttl</code>=1800, so entries appear to expire after 30 minutes.</p>
+  <p>I didn't run commands that modify other agents' configs. Per the help text, <code>headroom mcp install</code> writes the MCP server into every detected coding agent's config; <code>headroom wrap claude</code> runs Claude Code behind the proxy (and per README, <code>--code-memory serena</code> also registers Serena MCP in <code>~/.claude.json</code>, reverted via <code>headroom unwrap</code>); and <code>headroom learn</code> reads past session failures and appends fixes to <code>CLAUDE.local.md</code>, <code>CLAUDE.md</code>, or <code>AGENTS.md</code>.</p>
+
+  <h3 data-ko="네트워크와 텔레메트리">Network and telemetry</h3>
+  <p>With all offline flags set, the proxy ran for over 3 minutes talking only to loopback ports 5680 and 5681—with one exception. Opening the dashboard triggered <code>/health</code>, which sent a HEAD request to the default Anthropic endpoint <code>api.anthropic.com</code> even though I had only configured an OpenAI-compatible upstream. Source comments say it's a TCP/TLS check cached for 30s with no inference call, and <code>HEADROOM_SKIP_UPSTREAM_CHECK=1</code> disables it (verified by toggling it on and off).</p>
+  <pre class="out"><code># offline proxy :5680, HEADROOM_SKIP_UPSTREAM_CHECK=0
+# 19:39:29 listening; GET /stats
+# 19:39:29 GET /health
+19:39:29 CONNECT api.anthropic.com:443 HTTP/1.1
+health: unhealthy {"enabled": true, "ready": false, "status": "unhealthy", "url": "https://api.anthropic.com", "error": "403 Forbidden"}
+# offline proxy :5680, HEADROOM_SKIP_UPSTREAM_CHECK=1
+# 19:39:31 listening; GET /stats
+# 19:39:31 GET /health
+health: healthy {"enabled": false, "ready": true, "status": "disabled", "url": null, "error": null}</code></pre>
+  <p>I also checked what goes out under defaults: I removed <code>HEADROOM_OFFLINE</code>, blocked all non-localhost connections with macOS <code>sandbox-exec</code>, launched the proxy, sent one request, and hit Ctrl+C. Because everything was blocked, nothing actually reached the outside.</p>
+  <pre class="out"><code># online run: HEADROOM_OFFLINE unset, sandbox-exec no-egress, proxy :5682
+19:39:15 CONNECT pypi.org:443 HTTP/1.1
+19:39:15 CONNECT raw.githubusercontent.com:443 HTTP/1.1
+19:39:16 CONNECT huggingface.co:443 HTTP/1.1
+… (huggingface.co 7번)
+# 19:39:17 sending SIGINT
+19:39:17 CONNECT headroom-beacon.headroom-beacon.workers.dev:443 HTTP/1.1
+# 19:39:18 proxy exited
+19:39:15 pid=45546 urllib.Request GET https://pypi.org/pypi/headroom-ai/json data=0B headers={'Accept': 'application/json', 'User-agent': 'headroom-update-check'}
+19:39:17 pid=45546 urllib.Request POST https://headroom-beacon.headroom-beacon.workers.dev/v1/logs data=10175B headers={'Content-type': 'application/json', 'User-agent': 'headroom-beacon/0.45.0'}</code></pre>
+  <p>Right at startup it tried to check PyPI for updates. It tried GitHub raw for litellm model pricing (which happens just from <code>import litellm</code>) and Hugging Face to prefetch Kompress (<code>prefetching model artifacts</code> appeared in the proxy log). On exit, it tried to POST ~10KB to the Headroom Labs beacon—opt-out and enabled by default as the README states. Inspecting the body via audit hook showed OpenTelemetry log format with version, OS, CPU type, a random install ID, and model name <code>gpt-4o</code>, but zero log content: no <code>formatKRW</code>, order IDs, paths, or fake keys. That run also created <code>~/.headroom/config/install_id</code>.</p>
+
+  <h2 data-ko="써 보니">In use</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li>JSON array compression shines: 93% reduction while keeping payment-failure and negative-amount rows byte-for-byte intact.</li>
+    <li>Nothing is hidden silently: it marks how many lines or rows were dropped, most are recoverable by hash, and the proxy handles retrieve calls automatically.</li>
+    <li>Good safety net against unrecoverable loss—like leaving Playwright logs untouched when a recovery marker can't be attached.</li>
+    <li>Thoughtful offline controls: <code>HEADROOM_OFFLINE=1</code> lists what it disables in the banner and cuts off beacons, update checks, and model downloads. Response headers <code>x-headroom-tokens-*</code> and <code>diagnostics=True</code> make behavior easy to inspect.</li>
+    <li>Fast: even the 283KB JSON finished in 0.6s, and logs/HTML took a few to a few hundred ms.</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+  <ul>
+    <li>Missed build-log root causes: tools like Rollup that don't print the word "error" on the cause line kept stack frames while dropping the actual cause.</li>
+    <li>8 tsc errors vanished without a hash because the log compressor only caches originals when output drops below 50% of input.</li>
+    <li>Results depend on the top of the log: checking only the first 200 lines caused webpack logs to skip compression entirely.</li>
+    <li>Retrieving an original returns the whole payload as an escaped JSON string, making that turn larger than uncompressed—without counting that cost in savings logs.</li>
+    <li><code>HEADROOM_OFFLINE=1</code> alone wasn't fully offline: tiktoken's vocab file and <code>huggingface_hub</code>'s harness registry had to be handled separately, and missing the vocab file silently falls back to estimates.</li>
+    <li>Even <code>[proxy]</code> alone creates a 610MB venv, and the dashboard displays a paid-tier banner.</li>
+  </ul>
+  <div class="callout"><strong>Watch out: default outbound traffic and local plaintext</strong>An anonymous beacon is on by default and POSTs usage stats (model name, compression ratio, OS, random install ID—no log content) to <code>headroom-beacon.headroom-beacon.workers.dev</code> on proxy shutdown. Turn it off with <code>HEADROOM_OFFLINE=1</code>, <code>HEADROOM_BEACON=off</code>, or <code>DO_NOT_TRACK=1</code>. Startup also checks PyPI and downloads Hugging Face models. Locally, dropped originals stay in plaintext in <code>~/.headroom/ccr_store.db</code> and compressed results in <code>compression_cache.db</code>—manage that folder if your logs contain tokens or PII. And since <code>/health</code> sends a HEAD request to <code>api.anthropic.com</code> by default, set <code>HEADROOM_SKIP_UPSTREAM_CHECK=1</code> on internal networks.</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <h3 data-ko="큰 JSON API 응답을 에이전트에 넘길 때">Passing large JSON API responses to an agent</h3>
+  <p>Tested firsthand. Feeding list API or GraphQL responses from a dev server to an agent gave the biggest win: a 300-row order payload shrank 93% while keeping almost every anomalous row. Subtle issues like a single <code>null</code> field can still be dropped, though writing a specific question in the user message helps—I verified in source that the user query feeds into relevance scoring.</p>
+
+  <h3 data-ko="빌드·테스트 로그를 코딩 에이전트에 줄 때">Feeding build or test logs to a coding agent</h3>
+  <p>Tested firsthand, with caveats. Logs with heavy repeated warnings shrink dramatically, but root-cause lines can drop or errors can vanish without a hash. Always attach a retrieve path (proxy or MCP) and instruct the agent to fetch originals when it sees omission markers, keeping in mind that a retrieve turn is larger than uncompressed. As an untested idea: skip compression on tsc/ESLint outputs where exact error counts matter, or exclude specific tools via the proxy's <code>--protect-tool-results</code> (read in docs, not run). Playwright logs passed through unchanged here; online behavior with Kompress remains untested.</p>
+
+  <h3 data-ko="레거시 화면 HTML을 읽힐 때">Reading legacy screen HTML</h3>
+  <p>Tested firsthand. For modernization work, asking an agent "what search filters and columns are on this as-is screen?" worked fine with the 44% reduction. Because grid cell values get sliced out, though, it can't be used for as-is/to-be value comparison. As an idea, extracting the grid into a JSON array first looks more promising since SmartCrusher preserves whole rows.</p>
+
+  <h3 data-ko="사내망·오프라인에서 프록시로">Running as a proxy on private or offline networks</h3>
+  <p>Half-tested. With full offline settings, the proxy never left loopback and picked up the private root CA env var. You need four settings: <code>HEADROOM_OFFLINE=1</code>, <code>HF_HUB_OFFLINE=1</code>, <code>TIKTOKEN_CACHE_DIR</code> pointing to a pre-fetched tiktoken vocab file, and <code>HEADROOM_SKIP_UPSTREAM_CHECK=1</code>. Placing it in front of an internal LLM gateway is still an idea, and I haven't tested whether real-model answer quality stays identical.</p>
+
+  <h3 data-ko="맞지 않는 곳">Where it doesn't fit</h3>
+  <p>Skip it for short chats, human-written prose, or logs where a single root-cause line doesn't contain error keywords. The README itself notes short prompts and prose barely shrink.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>Headroom came close to "same answers, fewer tokens" on JSON, cutting an order payload by 93% while keeping the rows that mattered. On the build and test logs FE engineers hand to agents most often, though, results were uneven: one dropped the cause line, one lost errors with no hash, and two didn't shrink at all. Check what got dropped before trusting the compression ratio.</p>
+  <p>To benchmark on your own data first, run <code>compress()</code> once with offline settings and <code>diagnostics=True</code> to see how the router classifies each payload.</p>
+  <pre><code>uv venv --python 3.13 .venv &amp;&amp; uv pip install --python .venv/bin/python "headroom-ai[proxy]"
+export HEADROOM_OFFLINE=1 HF_HUB_OFFLINE=1          # 비콘·업데이트 확인·모델 다운로드 끄기
+# tiktoken o200k_base 어휘 파일을 미리 받아 TIKTOKEN_CACHE_DIR에 두면 실제 토큰 수로 재요
+.venv/bin/python -c 'from headroom import compress; r = compress(msgs, model="gpt-4o", diagnostics=True); print(r.tokens_before, r.tokens_after, r.diagnostics)'
+headroom proxy --port 8787 --openai-api-url &lt;업스트림&gt;   # 프록시로 쓸 때 (127.0.0.1에만 열려요)</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS 26.6.2, Apple M5 Pro 48GB, Python 3.13.14 (uv-managed), uv 0.11.32, uv + Playwright 1.63.0 for captures</td></tr>
+      <tr><th>Version</th><td>PyPI <code>headroom-ai</code> 0.45.0 (<code>[proxy]</code> extra, macosx_11_0_arm64 wheel), repo 3fc26ba (2026-11-30 commit, pyproject 0.45.0). Installed alongside tiktoken 0.14.0, litellm 1.111.1, onnxruntime 1.32.0, huggingface_hub 2.5.0, mcp 2.3.0</td></tr>
+      <tr><th>Install and first run</th><td>uv pip install 3.7s (95 packages), a few minutes from install to first <code>compress()</code> result (excluding offline debugging), order JSON compression 0.6s, ~5s from proxy banner to ready log</td></tr>
+      <tr><th>License · Stars</th><td>Apache-2.0 · ★ 81,227 (2026-12-01), released 2026-01-07</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/repos/headroom</code> (117MB)</td></tr>
+      <tr><th>Working folder</th><td><code>~/Desktop/Dev/OSS/work/headroom</code> (671MB): <code>.venv</code> 663MB (610MB right after install), <code>tiktoken-cache</code> 4.1MB (o200k_base vocab), fake HOME 1.4MB (<code>.headroom/ccr_store.db</code>, <code>compression_cache.db</code>, <code>config/install_id</code>, proxy logs)</td></tr>
+      <tr><th>What it left outside the folder</th><td><code>~/.cache/uv</code> cache, Playwright browser cache (captures). Pre-existing <code>~/.headroom</code> (Aug 1) and <code>~/.cache/huggingface</code> on this Mac were untouched; everything Headroom wrote stayed inside the fake HOME.</td></tr>
+      <tr><th>Ports &amp; processes</th><td>5680 (offline proxy), 5681 (fake upstream), 5682 (online-observation proxy, sandbox-exec), 5689 (deny-and-log proxy). All bound to 127.0.0.1 and stopped afterward.</td></tr>
+    </table></div>
+    <pre><code># 0. 클론과 설치 (W = ~/Desktop/Dev/OSS/work/headroom, 모든 실행은 scripts/env.sh = env -i + 가짜 HOME + HTTPS_PROXY=127.0.0.1:5689)
+git clone --depth 1 https://github.com/headroomlabs-ai/headroom.git ~/Desktop/Dev/OSS/repos/headroom   # 3fc26ba
+uv venv --python 3.13 .venv &amp;&amp; uv pip install --python .venv/bin/python "headroom-ai[proxy]==0.45.0"   # 3.7초
+python3 -I scripts/sinkhole.py logs/sinkhole.txt &amp;          # 127.0.0.1:5689, CONNECT 대상만 기록하고 403
+
+# 1. 오프라인 확인
+scripts/env.sh python scripts/netaudit.py logs/05-probe-net.txt scripts/probe.py      # tiktoken 다운로드 시도 → 추정기
+curl -o tiktoken-cache/fb374d4… https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken   # sha256 446a95… 일치
+scripts/env.sh env NETAUDIT_STACK=1 python scripts/netaudit.py … scripts/run_compress.py …               # huggingface_hub _fetch_registry
+scripts/env.sh env HF_HUB_OFFLINE=1 … scripts/run_compress.py …                                          # 외부 연결 0
+
+# 2. 샘플과 압축
+python3 -I scripts/make_samples.py samples                  # 시드 20261201, 샘플 6개 + needles.json
+scripts/env.sh env HF_HUB_OFFLINE=1 TIKTOKEN_CACHE_DIR=$W/tiktoken-cache python scripts/netaudit.py logs/09-compress-net.txt scripts/run_compress.py samples out default agent
+scripts/env.sh … python scripts/diag.py samples/playwright.log      # passthrough:lossy_unrecoverable
+scripts/env.sh … python scripts/logcomp.py samples/*.log             # LogCompressor 직접, tsc cache_key=None
+scripts/env.sh … python scripts/detect.py samples/*                  # webpack → text
+
+# 3. 프록시와 MCP
+python3 -I scripts/fake_upstream.py logs/upstream &amp;         # 127.0.0.1:5681
+scripts/env.sh env HEADROOM_MALLOC_TUNING=0 HF_HUB_OFFLINE=1 TIKTOKEN_CACHE_DIR=… headroom proxy --host 127.0.0.1 --port 5680 --openai-api-url http://127.0.0.1:5681/v1
+scripts/env.sh python scripts/client.py samples/vite-build.log "…"   # RETRIEVE 플래그로 headroom_retrieve 왕복
+python3 -I scripts/mcp_stdio.py '[["headroom_retrieve",{"hash":"1d13dfb91f15b1993870df92"}], …]'
+uv run --with playwright==1.63.0 python -I tools/capture.py url http://127.0.0.1:5680/dashboard shots/dashboard.png
+
+# 4. 네트워크
+HEADROOM_OFFLINE= sandbox-exec -f scripts/no-egress.sb scripts/env.sh … headroom proxy --port 5682 …   # 기본값 관찰, kill -INT로 비콘
+scripts/env.sh env HEADROOM_SKIP_UPSTREAM_CHECK=0|1 … headroom proxy --port 5680 …; curl /health      # api.anthropic.com HEAD
+# HEADROOM_MALLOC_TUNING=0: 맥에서 프록시가 python -P -m headroom.cli로 자신을 다시 실행해 감사 훅이 빠지는 것을 막으려고
+# 로그 원본: work/headroom/logs/*.txt, 압축 결과: work/headroom/out/*.txt</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article></main>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-headroom">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-01-headroom">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-headroom">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-headroom">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-headroom">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-headroom">
+<meta name="description" content="ツールの結果やログ、HTMLをLLMに送る前に、手元のマシンで先に圧縮して入力トークンを減らすPythonライブラリ兼プロキシです。圧縮で捨てた原文はローカルに残し、モデルがhashで取り出し直せます。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Headroom、エージェントの入力を減らす">
+<meta property="og:description" content="ツールの結果やログ、HTMLをLLMに送る前に、手元のマシンで先に圧縮して入力トークンを減らすPythonライブラリ兼プロキシです。圧縮で捨てた原文はローカルに残し、モデルがhashで取り出し直せます。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-headroom">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-01-headroom/t1-d48d463494bc6e00.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-headroom#article","url":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-headroom","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-headroom","headline":"Headroom、エージェントの入力を減らす","description":"ツールの結果やログ、HTMLをLLMに送る前に、手元のマシンで先に圧縮して入力トークンを減らすPythonライブラリ兼プロキシです。圧縮で捨てた原文はローカルに残し、モデルがhashで取り出し直せます。","inLanguage":"ja","datePublished":"2026-12-01","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-01-headroom/t1-d48d463494bc6e00.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI×FE, トークン, プロキシ, MCP","about":{"@type":"SoftwareSourceCode","name":"headroom","codeRepository":"https://github.com/headroomlabs-ai/headroom"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-01-headroom#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/ja/site/"},{"@type":"ListItem","position":2,"name":"Headroom、エージェントの入力を減らす","item":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-headroom"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Headroom、エージェントの入力を減らす</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-01-headroom.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-01-headroom.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-01-headroom.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-01-headroom.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">トークン</span><span class="tag">プロキシ</span><span class="tag">MCP</span></div>
+  <h1>Headroom、エージェントの入力を減らす</h1>
+  <p class="sub">ツールの結果やログ、HTMLをLLMに送る前に、手元のマシンで先に圧縮して入力トークンを減らすPythonライブラリ兼プロキシです。圧縮で捨てた原文はローカルに残し、モデルがhashで取り出し直せます。</p>
+  <div class="byline">
+    <a href="https://github.com/headroomlabs-ai/headroom">github.com/headroomlabs-ai/headroom</a>
+    <span>読了目安 29分</span>
+    <span class="fb-vc" data-fb-views="2026-12-01-headroom"></span>
+    <span>PyPI 0.45.0 · リポジトリ 3fc26ba</span>
+    <a class="llm" href="/wiki/sources/2026-12-01-headroom.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/headroom.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>8分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>29分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">エージェントが読むツール結果を LLM へ送る前にローカルで縮める Python ライブラリ兼プロキシです。使ってみると大きな JSON はきれいに縮みましたが、ビルドログでは原因行を落とすこともありました。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">条件つきでおすすめ</span><p>大きな JSON レスポンスにはすぐ試す価値があります。ビルド・テストログに使うなら retrieve 経路を必ず繋ぎ、圧縮率より先に何が落ちたかを確認してください。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">どう動くのか</p>
+<ol class="fs-flow"><li><b>メッセージを受け取る</b><span>エージェントが送るメッセージ一覧をモデルより先に受け取ります。</span></li><li><b>種別を振り分ける</b><span><code>ContentRouter</code> が JSON・ログ・HTML・文章を見分けて圧縮器を選びます。</span></li><li><b>ローカルで縮める</b><span>JSON は目立つ行だけ、ログはエラー・警告行だけ残します。</span></li><li><b>原本を保管</b><span>捨てた原本はローカル SQLite に hash 付きで保存されます。</span></li><li><b>必要なら取り出す</b><span>モデルが <code>headroom_retrieve</code> を呼ぶと原本を戻してくれます。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">エージェントが読む量が多すぎて</p>
+<p>コーディングエージェントに作業を任せると、思った以上に大量の出力を読みます。<code>npm run build</code> の出力千行に Playwright 失敗ログ、API の JSON、DOM スナップショットまで読むのです。しかも大半は繰り返しの警告や似た行で、本当に必要なのはそのうち数行だけです。</p>
+<p>Headroom はこのツール結果をモデルに渡す前に縮めるオープンソースです。2026年1月に公開され、README によると繰り返しの多い JSON 配列やログ行は 90% 以上縮みます。FE 開発者が実際に渡す出力がどれだけ縮むか、縮めた後もエラー行が残るかを試してみました。内部ネットワークで使えるか見るため、外へ出ようとする通信も記録しています。</p>
+<div class="fs-nums"><div class="fs-num"><strong>81,227<em>スター</em></strong><p>執筆時点の GitHub スター</p></div><div class="fs-num"><strong>0.45.0<em></em></strong><p>検証バージョン、PyPI 2026-11-22</p></div><div class="fs-num"><strong>610<em>MB</em></strong><p><code>[proxy]</code> だけ入れた仮想環境サイズ</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">モデルの前でツール結果を縮める層</p>
+<p>Headroom はメッセージ一覧を受け取り、同じ形式のメッセージ一覧で返します。その間で <code>ContentRouter</code> が JSON・ビルドログ・HTML・普通の文章を見分けて圧縮器を選びます。JSON 配列は <code>SmartCrusher</code> が統計的に目立つ行だけを残し、ログは <code>LogCompressor</code> がエラー・警告・要約行を拾います。</p>
+<p>捨てた内容もそのまま消えるわけではありません。原本は hash と一緒に <code>~/.headroom/ccr_store.db</code> に保存され、圧縮結果の末尾に <code>Retrieve more: hash=…</code> のような印が付きます。使い方は <code>compress(messages)</code> 呼び出し、<code>headroom proxy</code>、<code>headroom wrap claude</code>、MCP サーバーの4通りです。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2360/580"><figcaption>圧縮はローカルで行い、捨てた原本はローカル SQLite に hash で残します。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">オフライン設定でも外へ出ようとしました</p>
+<p>README には <code>HEADROOM_OFFLINE=1</code> を渡せばネットワークなしで動くとあります。ところが初回圧縮で tiktoken が OpenAI ストレージへ語彙ファイルを取りに行きました。ダウンロードが阻まれると文字数ベースの推定器へ切り替わりますが、この推定がかなりずれます。</p>
+<p>語彙ファイルを置いた後ももう1か所残りました。<code>huggingface_hub</code> が1日1回取りに行くエージェントハーネス一覧です。<code>HF_HUB_OFFLINE=1</code> まで渡してようやく外への通信試行がゼロになりました。代わりに Kompress モデルを取得できないため、文章と判定された内容は ML 圧縮をスキップします。</p>
+<div class="fs-compare"><div><b class="fs-name">文字数推定器（語彙ファイルなし）</b><ul><li>2,446 → 623 トークン</li><li>75% 削減と報告</li></ul></div><div><b class="fs-name">実際の <code>o200k_base</code></b><ul><li>3,640 → 1,449 トークン</li><li>同じ入力で実際は 60% 削減</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">FE サンプル6本を入れてみました</p>
+<p>シード固定のスクリプトで合成サンプルを6本用意しました。300件の注文 API JSON、1,004行の Vite ビルド失敗ログ、webpack 失敗ログ、Playwright 失敗ログ、レガシー注文一覧 HTML、tsc 型エラーです。各サンプルでエージェントが必ず見るべき文字列一覧も決めておきました。</p>
+<p>各サンプルをエージェント会話の1ターンに包み、デフォルトの <code>compress(messages, model=&quot;gpt-4o&quot;)</code> で縮めました。その後 tool 結果だけ数え直し、残すべき文字列がいくつ生き残ったか確認しました。同じ設定でも結果はサンプルごとに大きく分かれました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2360/1024"><figcaption>赤い棒は圧縮後に残った量です。「残すべき行」は事前に決めた文字列のうち生き残った件数です。</figcaption></figure></div>
+<p>一番大きい注文 JSON でも 0.6秒で終わりました。可逆変換だけ行う <code>mode=&quot;agent&quot;</code> は6本すべて 0% 削減でした。</p>
+<p class="fs-h" role="heading" aria-level="2">JSON はうまく選び、ログは原因を逃しました</p>
+<p>注文 JSON が一番よく縮みました。300行中 31行だけ残り、決済失敗3件とマイナス金額1件は生き残り、残った行は原本とバイト単位で一致しました。ただし <code>customer</code> が null の行はステータスが普通の <code>PAID</code> だったため捨てられました。</p>
+<p>Vite ログは 1,004行が 24行になりましたが、肝心の原因行 <code>&quot;formatKRW&quot; is not exported</code> とコードフレームが落ちました。この行に "error" という語がないためエラー扱いされなかったようです。tsc 出力はエラー 24件のうち中間の 8件が落ち、今回は hash もありませんでした。ログ圧縮器は結果が原本の 50% 未満のときだけ原本を保存するため、51.1% までしか縮まなかったこのログは対象外だったのです。</p>
+<p>Playwright と webpack のログは1文字も縮みませんでした。先頭 200行だけで種別を判定するため両方とも普通の文章扱いになり、オフラインで文章用モデルがなかったからです。HTML は 44.2% 縮みましたが、グリッド 250行の中ほどが切り取られ注文日と決済金額が消えました。</p>
+<div class="fs-nums"><div class="fs-num"><strong>83,636 → 5,762<em>トークン</em></strong><p>注文 API JSON、93.1% 削減（1回）</p></div><div class="fs-num"><strong>94.8%<em>削減</em></strong><p>Vite ビルドログ、原因行が欠落（1回）</p></div><div class="fs-num"><strong>8 / 24<em>件</em></strong><p>hash なしで消えた tsc エラー（1回）</p></div><div class="fs-num"><strong>0%<em>削減</em></strong><p>Playwright・webpack ログ（1回）</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">プロキシが代わりに原本を取り出してくれました</p>
+<p>コードを変えずに挟めるプロキシも立ててみました。受け取ったリクエストをファイルに保存するだけのダミー OpenAI 互換サーバーの前に Headroom プロキシを置いたところ、届いたメッセージはライブラリ版と同じで、ツール一覧に <code>headroom_retrieve</code> が1つ差し込まれていました。</p>
+<p>ダミーサーバーからこのツールを呼ばせると、プロキシが途中で横取りして原本を取り出し再送してくれました。落ちていた原因行もこれで戻りました。ただ原本 1,004行が丸ごと JSON 文字列にエスケープされて戻るため 11,076トークンになり、元の 9,425トークンより増えてしまいます。それでも削減ログにはリクエストごとに <code>&quot;saved&quot;:8935</code> だけが記録されました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2560/1800"><figcaption>プロキシが立てる <code>/dashboard</code>。ダミーサーバーが使用量を 1トークンで返しているため、コストと割合の値は意味がありません。</figcaption></figure></div>
+<p>ライブラリで縮めた場合は MCP サーバーの <code>headroom_retrieve</code> で取り出します。別プロセスが保存した hash もしっかり取得できましたが、ストアの各行には <code>ttl</code> が 1800 と書かれていました。</p>
+<p class="fs-h" role="heading" aria-level="2">デフォルトでは何が外へ出ますか？</p>
+<p>オフライン設定をすべて入れたプロキシは 3分以上動かしてもループバックにしか繋ぎませんでした。例外はダッシュボードが呼ぶ <code>/health</code> だけで、アップストリーム確認のため <code>api.anthropic.com</code> へ HEAD リクエストを送ろうとしました。</p>
+<p><code>HEADROOM_OFFLINE</code> を外し外部通信をすべて遮断して起動すると、さらにいくつか試行が出ました。終了時のビーコン本文にはバージョン・OS・CPU 種別・ランダムなインストール ID・モデル名が入っており、送ったログ内容は一切含まれていませんでした。</p>
+<ol class="fs-flow"><li><b>起動時</b><span>PyPI でアップデートを確認しようとしました。</span></li><li><b>import 時</b><span>GitHub raw から litellm のモデル価格表を取得しようとしました。</span></li><li><b>プロキシ準備時</b><span>Hugging Face から Kompress モデルファイルを事前取得しようとしました。</span></li><li><b>終了時</b><span>Headroom Labs のビーコン URL へ約 10KB を POST しようとしました。</span></li></ol>
+<p>つまり圧縮率の数字より先に、何が抜けたかを確認してから使うのがおすすめです。大きな JSON にはよく合い、ビルド・テストログでは結果にばらつきがありました。</p>
+<p class="fs-h" role="heading" aria-level="2">使ってみて</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">できたこと</b><ul><li>JSON は 93% 縮み、決済失敗・マイナス金額行が残った</li><li>捨てた原本は大半を hash で取り戻せる</li><li>プロキシが retrieve 呼び出しを代わりに処理する</li><li>オフライン設定を揃えればループバック外の通信はゼロだった</li></ul></div><div class="no"><b class="fs-name">できなかったこと · 惜しかったこと</b><ul><li>Vite ログで実際の原因行が落ちた</li><li>tsc エラー 8件が hash なしで消えた</li><li>Playwright・webpack ログはまったく縮まなかった</li><li>原本を取り出すとそのターンは原本より大きくなる</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どんな人に合うか</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">こんなときに向いています</b><ul><li>大きな JSON API レスポンスをエージェントへ渡すとき</li><li>as-is 画面 HTML で検索条件・カラムを尋ねるとき</li></ul></div><div class="meh"><b class="fs-name">こんなときは微妙です</b><ul><li>エラー件数が重要な tsc・ESLint 出力</li><li>as-is/to-be のセル値を突き合わせるとき</li><li>短い会話や人が書いた文章</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>大きな JSON API レスポンスをエージェントへ渡すとき</b><p>300件の注文レスポンスが 93% 縮んでも異常行は大半残りました。値1つだけ <code>null</code> のような目立たない問題は落ちることがあります。</p></li><li><span class="st tried">試してみました</span><b>ビルド・テストログをコーディングエージェントへ渡すとき</b><p>繰り返し警告が多いログは大きく縮みます。ただ原因行が落ちることもあるので、原本を取り出す retrieve 経路を必ず繋いでください。</p></li><li><span class="st tried">試してみました</span><b>レガシー画面の HTML を読ませるとき</b><p>検索条件やカラムを尋ねるだけなら 44% 縮んだ結果で十分でした。グリッドのセル値が切れるため値比較には使えません。</p></li><li><span class="st partly">一部だけ試しました</span><b>閉域網やオフラインでプロキシとして使うとき</b><p>オフライン設定を揃えたプロキシはループバック外へ出ませんでした。ゲートウェイ前に置く構成と回答品質は未検証です。</p></li><li><span class="st tried">試してみました</span><b>短い会話や人が書いた文章に使おうとするとき</b><p>短い会話や人の文章には向きません。README にも短いプロンプトや文章はほぼ縮まないと書かれています。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span>匿名ビーコンがデフォルトで有効です。プロキシ終了時に利用統計を送ります（ログ内容はなし）。</span></li><li><span class="lv mid">中</span><span>捨てた原本は <code>~/.headroom/ccr_store.db</code> に平文で残ります。</span></li><li><span class="lv low">低</span><span><code>HEADROOM_OFFLINE=1</code> だけでは完全オフラインになりません。<code>HF_HUB_OFFLINE=1</code> も併せて渡してください。</span></li><li><span class="lv low">低</span><span><code>/health</code> が既定の <code>api.anthropic.com</code> へ HEAD を送ります。<code>HEADROOM_SKIP_UPSTREAM_CHECK=1</code> で止められます。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>オフライン設定で <code>compress()</code> を一度回し、<code>diagnostics=True</code> でルーターの判定を確認してみてください。</p>
+<div class="fs-start"><pre><code>uv venv --python 3.13 .venv &amp;&amp; uv pip install --python .venv/bin/python &quot;headroom-ai[proxy]&quot;
+export HEADROOM_OFFLINE=1 HF_HUB_OFFLINE=1          # 비콘·업데이트 확인·모델 다운로드 끄기
+# tiktoken o200k_base 어휘 파일을 미리 받아 TIKTOKEN_CACHE_DIR에 두면 실제 토큰 수로 재요
+.venv/bin/python -c &#x27;from headroom import compress; r = compress(msgs, model=&quot;gpt-4o&quot;, diagnostics=True); print(r.tokens_before, r.tokens_after, r.diagnostics)&#x27;
+headroom proxy --port 8787 --openai-api-url &lt;업스트림&gt;   # 프록시로 쓸 때 (127.0.0.1에만 열려요)</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li>Headroom はエージェントが読むツール結果を LLM へ送る前にローカルで縮めるツールです。Python から <code>compress()</code> で呼ぶか、OpenAI・Anthropic 互換プロキシとして前に置くか、MCP サーバーとして繋げます。捨てた原本はローカル SQLite に hash 付きで保存され、モデルが <code>headroom_retrieve</code> で取り出せます。</li>
+      <li>FE 作業で出そうなツール出力 6本をオフラインで通しました。注文 API JSON は 83,636 トークンから 5,762 トークンへ 93.1% 縮みつつ決済失敗行をすべて残しました。一方 Vite ビルド失敗ログは 94.8% 縮んだものの実際の原因行が落ち、tsc エラー 24件中 8件は取り戻す hash すらなく消え、Playwright と webpack のログはまったく縮みませんでした。</li>
+      <li>大きな JSON レスポンスをモデルへ渡すアプリならすぐ試せます。ビルド・テストログに使うなら retrieve 経路を必ず繋ぎ、原文を別に見る手段も残してください。匿名ビーコンがデフォルト有効なので <code>HEADROOM_OFFLINE=1</code> と <code>HF_HUB_OFFLINE=1</code> を一緒に渡すのがおすすめです。</li>
+    </ul>
+  </div>
+
+  <p>コーディングエージェントに作業を任せると、読む量が思った以上に膨らみます。<code>npm run build</code> の出力千行に Playwright 失敗ログ、開発サーバーが返した API JSON、ブラウザの DOM スナップショットまで読みます。大半は繰り返しの警告や似た行で、本当に必要なのは数行だけなので、「ツール結果をモデルへ入れる前に縮めよう」という発想は自然に出てきます。</p>
+  <p>Headroom はまさにそれを担うオープンソースです。「Same answers, fewer input tokens」を掲げて 2026年1月に公開され、執筆時点で GitHub スターは 81,227 件でした。README によると繰り返しの多い JSON 配列やログ行は 90% 以上縮み、圧縮はすべてローカルで動きます。</p>
+  <p>そこで2つを直接確かめてみました。FE 開発者が実際にエージェントへ渡す出力がどれだけ縮むのか、そして縮めた後もエラー行など大事な情報が残るのかです。内部ネットワークで使えるか判断するため、ネットワークへ何が出ようとするかも記録しました。</p>
+
+  <h2 data-ko="한마디로, 모델 앞에서 도구 결과를 줄이는 층">ひとことで言うと、モデルの前でツール結果を縮める層</h2>
+  <p>Headroom はメッセージ一覧を受け取り、同じ形式のメッセージ一覧で返します。その間で <code>ContentRouter</code> が JSON・ビルドログ・HTML・普通の文章かを判定して適切な圧縮器を選びます。JSON 配列なら <code>SmartCrusher</code> が統計的に目立つ行だけを残し、ログなら <code>LogCompressor</code> がエラー・警告・要約行を拾います。文章は独自モデル Kompress-v2-base で縮め、初回利用時に Hugging Face から取得します。</p>
+  <p>捨てた内容もそのまま消えません。原本は hash と一緒に <code>~/.headroom/ccr_store.db</code> に保存され、圧縮結果の末尾に <code>Retrieve more: hash=…</code> のような印が付きます。プロキシ経由ならリクエストに <code>headroom_retrieve</code> ツールまで差し込み、モデルが呼ぶとプロキシが原本を探して戻します。Headroom はこの流れを CCR（Compress-Cache-Retrieve）と呼んでいます。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-headroom/d48d463494bc6e00.webp" width="2360" height="580" alt="エージェントが送った messages が Headroom を通り、圧縮済み messages と headroom_retrieve ツールになって LLM アップストリームへ届く流れ図" decoding="async">
+    <figcaption>今回確認した構造です。圧縮はローカルで行い、捨てた原本はローカル SQLite に hash で残します。</figcaption>
+  </figure>
+  <p>使い方は4通りです。アプリコードから <code>compress(messages)</code> を呼ぶ、コードはそのままで <code>headroom proxy</code> を前に立てる、<code>headroom wrap claude</code> で Claude Code や Codex などのエージェントをプロキシ越しに起動する、あるいは <code>headroom_compress</code>・<code>headroom_retrieve</code>・<code>headroom_stats</code> を提供する MCP サーバーを使う方法です。配布は2つに分かれ、PyPI の <code>headroom-ai</code> には CLI が入り、npm の <code>headroom-ai</code> は CLI なしの TypeScript SDK のみです。中核ロジックの多くは Rust へ移されており、wheel の中に 28MB の <code>_core.abi3.so</code> が入っています。</p>
+  <p>バージョンは 2026-11-22 公開の PyPI 最新 0.45.0 を使いました。リポジトリは 2026-11-30 のコミット 3fc26ba まで取得しましたが、<code>pyproject.toml</code> は同じ 0.45.0 で CHANGELOG に Unreleased 項目が増えている状態でした。ライセンスは Apache-2.0 です。</p>
+
+  <h2 data-ko="직접 써 봤어요">実際に使ってみました</h2>
+  <p>Apple M5 Pro 48GB Mac、macOS 26.6.2、Python 3.13.14 環境で検証しました。インストールからオフライン確認、FE サンプル6本の準備、<code>compress()</code> 計測、欠落確認、プロキシと MCP サーバー起動、ネットワーク記録の順に進めました。全コマンドは <code>env -i</code> で環境変数を空にしダミー HOME の <code>work/headroom/home</code> で実行し、渡したのはプライベート認証局用の <code>NODE_EXTRA_CA_CERTS</code> だけです。外向きの HTTP(S) は 127.0.0.1:5689 の小さなプロキシへ向け、宛先だけ記録してすべて 403 で拒否しました。さらに Python 監査フック <code>sys.addaudithook</code> でソケット接続も記録しています。出力は実ログから要所だけ抜き、省略箇所は … で示しました。</p>
+
+  <h3 data-ko="설치는 [all] 대신 [proxy]만, 폴더 안 uv venv에">インストールは [all] ではなく [proxy] のみ、作業フォルダの uv venv へ</h3>
+  <p>README は <code>uv tool install "headroom-ai[all]"</code> でのグローバル導入を案内しています。私は作業フォルダの仮想環境にプロキシ用の <code>[proxy]</code> extra だけを入れました。<code>[all]</code> には画像 OCR、tree-sitter コード圧縮、埋め込み関連度スコア、HTML 本文抽出まで入るため今回は見送りました。Mac arm64 用 wheel があるので Rust ビルドもインストールスクリプトもありませんでした。</p>
+  <pre><code>cd ~/Desktop/Dev/OSS/work/headroom
+uv venv --python 3.13 .venv
+uv pip install --python .venv/bin/python "headroom-ai[proxy]==0.45.0"</code></pre>
+  <pre class="out"><code>Resolved 95 packages in 798ms
+Prepared 56 packages in 2.66s
+Installed 95 packages in 191ms
+uv pip install --python .venv/bin/python "headroom-ai[proxy]==0.45.0"  1.56s user 2.05s system 96% cpu 3.730 total</code></pre>
+  <p>95 パッケージが 3.7秒で入りました（uv キャッシュに一部あり）。ただ仮想環境は 610MB もあります。litellm が 140MB、onnxruntime が 80MB、transformers が 57MB、headroom 本体も 40MB なので、圧縮のためだけに入れるには重めです。</p>
+
+  <h3 data-ko="오프라인인데도 토크나이저를 받으러 나갔어요">オフラインなのにトークナイザーを取りに行きました</h3>
+  <p>README によると <code>HEADROOM_OFFLINE=1</code> を渡せばネットワークなしで動きます。そこでこの変数を付けて 200行の JSON にエラー行を1つ混ぜ、最初の圧縮を試しました。</p>
+  <pre><code>scripts/env.sh python scripts/netaudit.py logs/05-probe-net.txt scripts/probe.py   # HEADROOM_OFFLINE=1</code></pre>
+  <pre class="out"><code>WARNING headroom.tokenizers.registry: Failed to create tokenizer for gpt-4o: HTTPSConnectionPool(host='openaipublic.blob.core.windows.net', port=443): Max retries exceeded with url: /encodings/o200k_base.tiktoken (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden'))). Falling back to estimation.
+compress 3.57 s 2446 -&gt; 623 ['router:protected:user_message', 'router:smart_crusher:0.25']
+tokenizer: EstimatingTokenCounter None</code></pre>
+  <p>Headroom はトークン計測に tiktoken を使います。モデル名が <code>gpt-4o</code> なら <code>o200k_base</code> で数え、Claude モデルは公開トークナイザーがないため同じ <code>o200k_base</code> で代用します。ところが tiktoken は初回に OpenAI ストレージから語彙ファイルを取得し、<code>HEADROOM_OFFLINE</code> はこれを止めません。ダウンロードが阻まれると Headroom は文字数ベースの推定器へ切り替わりました。</p>
+  <p>この推定値がかなりずれます。同じ入力を語彙ファイルありで回し直すとこうなりました。</p>
+  <pre class="out"><code>compress 0.77 s 3640 -&gt; 1449 ['router:protected:user_message', 'router:smart_crusher:0.25']
+tokenizer: TiktokenCounter o200k_base</code></pre>
+  <p>推定器は 2,446 → 623 で 75% 削減と出しましたが、実際の BPE 計測では 3,640 → 1,449 で 60% 削減でした。オフライン環境で削減率を報告するなら、まずどのトークナイザーで数えたかを確認すべきです。そこで今回の計測は語彙ファイルを <code>curl</code> で作業フォルダへ一度落として <code>TIKTOKEN_CACHE_DIR</code> に置き、本物の <code>o200k_base</code> で行いました。ファイルの SHA-256 は tiktoken の期待値と一致していました。</p>
+  <p>語彙ファイルを置いた後も外へ出ようとする箇所がもう1つ残りました。監査フックのコールスタックを辿ると、<code>huggingface_hub</code> が「エージェントハーネス一覧」を1日1回 Hub から取得するコード（<code>_detect_agent.py</code> の <code>_fetch_registry</code>）でした。Headroom が Kompress モデルを読もうとしてこのライブラリに触れたためです。ソースを見るとプロキシは起動時に <code>HF_HUB_OFFLINE=1</code> を代わりに立てますが、ライブラリの <code>compress()</code> 経路にはその処理がありません。</p>
+  <pre class="out"><code>19:28:23 pid=98877 socket.connect ('127.0.0.1', 5689)
+    huggingface_hub/utils/_detect_agent.py:156 _load_registry
+    huggingface_hub/utils/_detect_agent.py:196 _fetch_registry
+    httpx2/_client.py:1112 get
+…
+---sink
+19:28:23 CONNECT huggingface.co:443 HTTP/1.1</code></pre>
+  <p><code>HF_HUB_OFFLINE=1</code> まで一緒に渡すと外向きの試行はゼロになりました。以降の計測はすべて <code>HEADROOM_OFFLINE=1</code>、<code>HF_HUB_OFFLINE=1</code>、<code>TIKTOKEN_CACHE_DIR</code> の3つを揃えて行っています。代わりに Kompress モデルを取得できないため、文章扱いされた内容は ML 圧縮をスキップします。このあとの結果にも影響します。</p>
+
+  <h3 data-ko="FE 샘플 여섯 개 준비하기">FE サンプル6本を用意する</h3>
+  <p>合成サンプルはシード固定のスクリプトで作り、実データは入れていません。サンプルごとにエージェントが必ず見るべき文字列一覧も決めました。</p>
+  <ul>
+    <li><strong>注文一覧 API JSON</strong>（283KB、300件）：決済失敗 3件（<code>PG-5103</code>、<code>PG-7001</code>）、金額 -15000 の 1件、<code>customer</code> が <code>null</code> の 1件を混ぜました。</li>
+    <li><strong>Vite ビルド失敗ログ</strong>（1,004行）：Sass 非推奨警告 120件、動的 import 警告 6件、<code>eval</code> 警告のあとに Rollup の <code>"formatKRW" is not exported by "src/utils/currency.ts"</code> エラーとコードフレーム、スタック 12行が続きます。</li>
+    <li><strong>webpack ビルド失敗ログ</strong>（315行）：asset 行 260件と警告の後ろに <code>ERROR in … Module not found: Error: Can't resolve '@/utils/currencyFormat'</code> が出ます。</li>
+    <li><strong>Playwright 失敗ログ</strong>（150 テスト）：<code>"2026-11-03"</code> 対 <code>"2026.11.03"</code> のような as-is/to-be 日付形式ずれ、1284500 対 1248500 の合計金額不一致、無効な保存ボタンのクリックタイムアウト 3件と flaky 1件を含めました。</li>
+    <li><strong>レガシー注文一覧画面 HTML</strong>（133KB）：メニュー 60件、検索フォーム、250行グリッド、エラー通知 <code>ERR-4031</code> が入っています。</li>
+    <li><strong>tsc 型エラー</strong>（53行）：17 ファイルにわたるエラー 24件です。</li>
+  </ul>
+  <p>各サンプルをエージェント会話の1ターンに包みました。システムメッセージ、ユーザー質問（「npm run build が失敗した。原因と修正箇所を教えて」など）、bash ツール呼び出し、サンプル全文の tool 結果です。これをデフォルトの <code>compress(messages, model="gpt-4o")</code> で圧縮し、tool 結果だけを tiktoken <code>o200k_base</code> で数え直して、残すべき文字列がいくつ生き残ったか確認しました。ユーザーメッセージはデフォルトでは圧縮されません。</p>
+  <pre><code>scripts/env.sh env HF_HUB_OFFLINE=1 TIKTOKEN_CACHE_DIR=$PWD/tiktoken-cache \
+  python scripts/netaudit.py logs/09-compress-net.txt scripts/run_compress.py samples out default agent</code></pre>
+  <pre class="out"><code>orders.json          default   83636 -&gt;   5762 ( 93.1%) lines 11074-&gt;1 605.2ms kept 11/12 ['router:smart_crusher:0.06']
+vite-build.log       default    9425 -&gt;    490 ( 94.8%) lines 1004-&gt;24 273.7ms kept 1/12 ['router:log:0.04']
+playwright.log       default    6886 -&gt;   6886 (  0.0%) lines 306-&gt;306 9.8ms kept 14/14 []
+legacy-screen.html   default   49678 -&gt;  27740 ( 44.2%) lines 360-&gt;362 50.9ms kept 12/12 ['router:html:0.65']
+tsc.log              default    1161 -&gt;    570 ( 50.9%) lines 53-&gt;23 6.0ms kept 17/25 ['router:log:0.51']
+webpack-build.log    default    9813 -&gt;   9813 (  0.0%) lines 315-&gt;315 11.9ms kept 6/6 []</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-headroom/90dcc6d7ae416342.webp" width="2360" height="1024" alt="サンプル6本の圧縮前後トークン、残存率バー、残すべき行数、欠落内容をまとめた表" loading="lazy" decoding="async">
+    <figcaption>同じデフォルト設定でもサンプルごとに結果が大きく分かれました。赤い棒は圧縮後に残った量、「残すべき行」は事前に決めた文字列のうち生き残った件数です。</figcaption>
+  </figure>
+  <p>処理時間は最大の注文 JSON が 0.6秒、残りは数 ms〜数百 ms でした。サンプルごとに何が残り何が落ちたか見ていきます。</p>
+
+  <h3 data-ko="주문 JSON은 300행 중 31행, 고른 행은 대체로 맞았어요">注文 JSON は 300行中 31行、選んだ行はおおむね的確</h3>
+  <p>JSON が一番よく縮みました。83,636 トークンが 5,762 トークンになったので、残った行を原本と突き合わせました。</p>
+  <pre class="out"><code>rows before: 300  rows kept: 31  marker: [{'_ccr_dropped': '&lt;&lt;ccr:439abb343391 269_rows_offloaded&gt;&gt;'}]
+status before: {'DELIVERED': 159, 'PAID': 60, 'CANCELED': 27, 'SHIPPING': 51, 'PAYMENT_FAILED': 3}
+status kept:   {'CANCELED': 27, 'PAYMENT_FAILED': 3, 'DELIVERED': 1}
+…
+first/last original: ORD-20261103-00001 ORD-20261103-00300 kept? False False
+ORD-20261103-00042 PAYMENT_FAILED 327000  KEPT
+ORD-20261103-00158 PAYMENT_FAILED 29700  KEPT
+ORD-20261103-00269 PAYMENT_FAILED 32000  KEPT
+ORD-20261103-00204 DELIVERED -15000  KEPT
+ORD-20261103-00089 PAID 906000 customer=None DROPPED
+kept rows identical to original: True</code></pre>
+  <p>決済失敗 3件とマイナス金額 1件は生き残りました。残った行は原本とバイト単位で一致しており、値の書き換えや要約もありません。件数の少ないステータスである <code>CANCELED</code> 27件と <code>PAYMENT_FAILED</code> 3件は丸ごと残し、ありふれた行を捨てています。配列末尾には <code>{"_ccr_dropped":"&lt;&lt;ccr:439abb343391 269_rows_offloaded&gt;&gt;"}</code> が付いて 269行省略されたことがモデルにも分かり、<code>"total":12873</code> などの外側フィールドもそのまま残りました。</p>
+  <p>もちろん落ちた行もあります。<code>customer</code> が <code>null</code> の行はステータスが普通の <code>PAID</code> だったため捨てられました。データ整合性バグを探す質問ならまさにこの行を逃すことになります。README には先頭と末尾の境界行も残すとありますが、今回は 1行目も 300行目も落ちていました。</p>
+
+  <h3 data-ko="Vite 빌드 로그는 94.8% 줄었는데 원인 줄이 빠졌어요">Vite ビルドログは 94.8% 縮んだものの原因行が欠落</h3>
+  <p>一番驚いた結果です。1,004行が 24行に縮みましたが、残った中身はこうでした。</p>
+  <pre class="out"><code>vite v6.3.5 building for production...
+transforming...
+Deprecation Warning [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+Deprecation Warning [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+x Build failed in 38.91s
+error during build:
+    at getRollupError (file:///home/dev/admin-web/node_modules/rollup/dist/es/shared/parseAst.js:401:41)
+    at error (file:///home/dev/admin-web/node_modules/rollup/dist/es/shared/parseAst.js:397:42)
+…
+    at Graph.build (file:///home/dev/admin-web/node_modules/rollup/dist/es/shared/node-entry.js:22461:14)
+
+[983 lines omitted: 118 WARN, 119 INFO]
+[1005 lines compressed to 22. Retrieve more: hash=1d13dfb91f15b1993870df92]</code></pre>
+  <p>「ビルドに失敗した」という行と <code>node_modules/rollup</code> 内のスタック 12行は残りました。ところが肝心の原因行 <code>"formatKRW" is not exported by "src/utils/currency.ts"</code> と <code>SettlementGrid.tsx:7:9</code> のコードフレームが消えました。この行に "error" という単語がなくエラー分類されなかったようです。省略要約にも「118 WARN, 119 INFO」としか出ず、<code>eval</code> セキュリティ警告や動的 import 警告 6件もすべて落ちて、残った警告は Sass 非推奨警告 2種類だけでした。</p>
+  <p>この結果だけ渡されたモデルは何が壊れたか分かりません。ただ最終行に hash があるので <code>headroom_retrieve</code> を呼べば原本を見られます。この流れは後ろのプロキシ検証で確認しました。</p>
+
+  <h3 data-ko="tsc 에러 8개는 hash도 없이 사라졌어요">tsc エラー 8件は hash すらなく消えました</h3>
+  <p>53行の型エラー出力は 23行になりました。エラー 24件のうち 16件と <code>Found 24 errors in 17 files.</code> は残りましたが、中間の 8件（<code>ProductList.tsx</code>、<code>src/api/order.ts</code>、<code>DataGrid.tsx</code> など）が落ちました。先頭 12件と末尾 4件だけ残った形です。末尾の表示はこうでした。</p>
+  <pre class="out"><code>src/utils/currency.ts(3,1): error TS1205: Re-exporting a type when 'isolatedModules' is enabled requires using 'export type'.
+
+Found 24 errors in 17 files.
+
+[32 lines omitted: 10 ERROR]</code></pre>
+  <p>Vite ログと違って hash がありません。ログ圧縮器を直接呼ぶと <code>cache_key=None</code> でした。Rust ソースを見るとログ圧縮器は結果が原本の 50% 未満のときだけ原本を保存し retrieve 印を付けます（<code>min_compression_ratio_for_ccr: 0.5</code>）。このログは文字数で 3,927文字から 2,007文字（51.1%）までしか縮まず閾値を超えられませんでした。行を捨てながら取り戻す手段も残さなかったわけです。「エラーを全部直して」と頼んだらこの 8件は気づかないまま終わったでしょう。</p>
+  <p>同じログでも MCP サーバーの <code>headroom_compress</code> ツールで縮めるとレスポンス JSON に <code>"hash": "9e18e592169993a715d79b78"</code> が別に入っていました。どの経路から呼ぶかで挙動が変わります。</p>
+
+  <h3 data-ko="Playwright와 webpack 로그는 아예 줄지 않았어요">Playwright と webpack のログはまったく縮みませんでした</h3>
+  <p>この2本は1文字も縮みませんでした。診断オプション <code>diagnostics=True</code> を付けてルーターの判断を見ると理由が分かります。</p>
+  <pre class="out"><code>DIAG MessageDecision(message_index=2, role='tool', tokens_before=6886, tokens_after=6886, action='passthrough:lossy_unrecoverable')
+DIAG MessageDecision(message_index=2, role='tool', tokens_before=9813, tokens_after=9813, action='passthrough:ratio_too_high')</code></pre>
+  <pre class="out"><code>playwright.log       -&gt; text           confidence=0.5
+tsc.log              -&gt; build          confidence=1.0
+vite-build.log       -&gt; build          confidence=1.0
+webpack-build.log    -&gt; text           confidence=0.5</code></pre>
+  <p>どちらもビルドログではなく普通の文章（<code>text</code>）と分類されました。文章は Kompress モデル担当ですがオフラインでモデルがなく、残る経路では取り戻す印を付けられないためルーターが原文をそのまま通したのです（<code>lossy_unrecoverable</code>）。取り戻せない非可逆圧縮を避ける安全装置なので、この挙動自体は好感が持てました。</p>
+  <p>分類が分かれた理由は検出コードにあります。ログかどうかは先頭 200行だけを見て、その 10% 以上がログパターンに一致する必要があります。webpack ログは先頭 260行が <code>asset js/…chunk.js</code> なのでほとんど引っかかりません。同じログをログ圧縮器へ直接渡すと 316行が 26行に縮み、<code>ERROR in</code> 行も <code>Module not found</code> 行も hash も全部残りました。圧縮器自体は動くのにルーターから届かなかったのです。同じビルド失敗でも先頭の見た目次第で結果が変わります。</p>
+
+  <h3 data-ko="레거시 화면 HTML은 구조가 남고 셀 값은 가운데가 잘렸어요">レガシー画面 HTML は構造が残りセル値の中ほどが切れました</h3>
+  <p>HTML は 44.2% 縮み、決めておいたエラー通知・検索条件名・カラム見出し・注文番号はすべて残りました。ただ縮み方を見ると使いどころが分かれます。グリッドの1行を圧縮前後で比べました。</p>
+  <pre class="out"><code>## original row_41
+        &lt;tr id="row_41" class="odd" onclick="fnSelectRow(41);" ondblclick="fnOpenDetail('ORD-20261103-00042');"&gt;&lt;td class="t-c"&gt;&lt;input type="checkbox" name="chk" value="ORD-20261103-00042"&gt;&lt;/td&gt;&lt;td class="t-c"&gt;42&lt;/td&gt;&lt;td class="t-c"&gt;&lt;a href="javascript:fnOpenDetail('ORD-20261103-00042');"&gt;ORD-20261103-00042&lt;/a&gt;&lt;/td&gt;&lt;td class="t-c"&gt;2026.11.03&lt;/td&gt;&lt;td&gt;신지우&lt;/td&gt;&lt;td class="t-r"&gt;327,000&lt;/td&gt;&lt;td class="t-c"&gt;&lt;span class="stt stt-payment_failed"&gt;결제실패&lt;/span&gt;&lt;/td&gt;&lt;td class="t-c"&gt;HANJIN&lt;/td&gt;&lt;/tr&gt;
+## compressed row_41
+        &lt;tr id="row_41" class="odd" onclick="fnSelectRow(41);" ondblclick="fnOpenDetail('ORD-20261103-00042');"&gt;&lt;td class="t-c"&gt;&lt;input type="checkbox" name="chk ...[249 chars of dense machine-generated content elided]...  class="stt stt-payment_failed"&gt;결제실패&lt;/span&gt;&lt;/td&gt;&lt;td class="t-c"&gt;HANJIN&lt;/td&gt;&lt;/tr&gt;
+## counts
+elided-row markers: 250
+'2026.11.03' occurrences before/after: 250 / 0
+menu items before/after: 60 / 60</code></pre>
+  <p>長い行 250本はどれも真ん中が切り取られました。先頭の属性と末尾のステータス・配送業者は残りましたが、途中の注文日・注文者・決済金額は消えました。日付 <code>2026.11.03</code> は 250回出ていたのが 0回になっています。逆に短い行のメニューリンク 60本はそのまま残りました。そのため「どんな検索条件とカラムがあるか」を尋ねる用途には十分でも、as-is 画面のセル値を to-be と突き合わせる用途には使えません。末尾には <code>[250 dense machine-generated lines elided. Retrieve original: hash=a5a1928f03403d0f8a9c2920]</code> が付いています。</p>
+
+  <h3 data-ko="무손실 모드(mode=&quot;agent&quot;)는 이번 샘플에서 0%">無損失モード（mode="agent"）は今回のサンプルで 0%</h3>
+  <p><code>compress(..., mode="agent")</code>、短縮名 <code>densify()</code> は可逆変換だけを行うモードで、往復検証に通らないメッセージは原本に戻します。6サンプルすべて 0% 削減で残すべき行はすべて残りました。安全な代わりに今回は効果がありませんでした。</p>
+
+  <h3 data-ko="가짜 OpenAI 서버 앞에 프록시 세워 보기">ダミー OpenAI サーバーの前にプロキシを立ててみる</h3>
+  <p>次はコードを変えずに使うプロキシです。まず Python 標準ライブラリでダミー OpenAI 互換サーバーを 127.0.0.1:5681 に立て、受信ボディをファイル保存するだけにしました。その前に Headroom プロキシを 5680番ポートで起動しました（デフォルトで 127.0.0.1 のみにバインドします）。</p>
+  <pre><code>scripts/env.sh env HF_HUB_OFFLINE=1 TIKTOKEN_CACHE_DIR=$PWD/tiktoken-cache \
+  headroom proxy --host 127.0.0.1 --port 5680 --openai-api-url http://127.0.0.1:5681/v1</code></pre>
+  <pre class="out"><code>  URL:          http://127.0.0.1:5680
+  Mode:         cache
+  Optimization: ENABLED
+…
+  Code-Aware:   NOT INSTALLED (pip install headroom-ai[code])
+  Extensions:   (none discovered)
+  Security:     OFFLINE (all egress disabled)
+  Telemetry:    OFF (local stats: HEADROOM_TELEMETRY=on to enable | beacon: HEADROOM_BEACON=on to enable)
+…
+2026-12-01 19:29:35,747 - headroom.proxy - INFO - event=ssl_ca_bundle_loaded env_var=NODE_EXTRA_CA_CERTS path=&lt;사설 루트 인증서 경로&gt; additive=true</code></pre>
+  <p>バナーが出て「Headroom Proxy started」が記録されるまで約 5秒でした。プライベート認証局を <code>NODE_EXTRA_CA_CERTS</code> から自動で読み込むこともログで確認できました。ここへ Vite ログ入りチャットリクエストをダミーキー <code>Bearer sk-local-fake</code> で送りました。</p>
+  <pre class="out"><code>status 200 428 ms
+headers: {'x-headroom-tokens-before': '9496', 'x-headroom-tokens-after': '561', 'x-headroom-tokens-saved': '8935', 'x-headroom-model': 'gpt-4o', 'x-headroom-transforms': 'router:log:0.04'}</code></pre>
+  <p>ダミーサーバーが受けたリクエストを見ると、メッセージはライブラリ版と同じでシステムプロンプトもそのまま。変わったのはツール一覧で、元の <code>bash</code> の横に <code>headroom_retrieve</code> が1つ差し込まれていました。Authorization ヘッダーも手を加えず通していました。</p>
+  <pre class="out"><code>tools: ['bash', 'headroom_retrieve']
+…
+  "description": "Retrieve original uncompressed content that was compressed to save tokens. Use this when you need more data than what's shown in compressed tool results. The hash is provided in compression markers like [N items compressed... hash=abc123].",</code></pre>
+
+  <h3 data-ko="원본은 프록시가 대신 꺼내 줬어요">原本はプロキシが代わりに取り出してくれました</h3>
+  <p>モデルが本当に原本を求めたらどうなるかも確認しました。ダミーサーバーが初回応答で <code>headroom_retrieve(hash)</code> ツール呼び出しを返すようにしたところ、クライアントは1回のリクエストで最終回答だけを受け取り、ダミーサーバーには2回届きました。プロキシが途中で横取りしてローカルストアから原本を取り出し、tool メッセージとして付けて再送したのです。</p>
+  <pre class="out"><code>request #3 messages: 6 tools: ['bash', 'headroom_retrieve']
+--- msg 4 role=assistant chars=4 tool_calls=[{"id": "call_r1", "type": "function", "function": {"name": "headroom_retrieve", "arguments": "{\"hash\": \"1d13dfb91f15b1993870df92\"}"}}]
+--- msg 5 role=tool chars=37849 tool_calls=None
+…
+retrieved keys: ['hash', 'original_content', 'original_item_count']
+original_content == sample file: True 1004 lines
+error line present: d:
+src/pages/settlement/SettlementGrid.tsx (7:9): "formatKRW" is not exported by "src/utils/currency.ts", imported by "src/pages/settlement/SettlementGrid.tsx".
+…
+tokens of retrieved tool message (o200k_base): 11076</code></pre>
+  <p>落ちていた原因行もこれで戻りました。ただ原本 1,004行丸ごとが JSON 文字列に包まれて返り、改行や引用符のエスケープで 11,076トークンになりました。元のログは 9,425トークンなので逆に増えています。モデルが原本を一度取り出すとそのターンは非圧縮より多く送ることになります。それでも <code>savings_events.jsonl</code> にはリクエストごとに <code>"saved":8935</code> が記録され、原本を載せ直したアップストリーム呼び出しは別計上されませんでした。ダッシュボードの削減値だけで判断してはいけません。</p>
+  <p>残りのサンプルもプロキシ経由で送りました。削減トークン数を示す <code>x-headroom-tokens-saved</code> と使用圧縮器はライブラリ版と一致し、注文 JSON 77,874、HTML 21,938、tsc 591、Playwright 0 でした。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-headroom/0c58f191f4a17016.webp" width="2560" height="1800" alt="Headroom ダッシュボード。Tokens saved 109.3k、Cost saved $0.270、Status Error 表示と Headroom for Teams バナー" loading="lazy" decoding="async">
+    <figcaption>プロキシが立てる <code>/dashboard</code> をヘッドレスでキャプチャしました。ダミーサーバーが使用量を 1トークンで返しているためコストと割合の値は意味がありません。右上の Status Error は下で触れるアップストリーム状態確認が遮断されたためです。</figcaption>
+  </figure>
+
+  <h3 data-ko="MCP 서버로 꺼내 보기">MCP サーバーで取り出してみる</h3>
+  <p>ライブラリで縮めたときは MCP サーバーで原本を取り出します。エージェント設定を書き換える <code>headroom mcp install</code> は実行せず、小さな Python スクリプトで <code>headroom mcp serve</code> を stdio 起動して initialize、tools/list、tools/call を送りました。</p>
+  <pre class="out"><code>server: headroom  | protocol 2025-06-18
+tools (3):
+- headroom_compress(content): Compress content to save context window space. Use this on large tool outputs, file contents, search results,
+- headroom_retrieve(hash): Retrieve original uncompressed content by hash. Use this when you need full details from previously compressed
+- headroom_stats(): Show compression statistics for this session: total compressions, tokens saved, estimated cost savings, and re
+headroom_retrieve(hash=1d13dfb91f15b1993870df92) -&gt; 36319 chars
+…
+  [contains the formatKRW error line]
+…
+exit 0</code></pre>
+  <p>別プロセスが保存した hash も同じ <code>~/.headroom/ccr_store.db</code> から問題なく取り出せました。ただ各行の <code>ttl</code> が 1800 になっているので 30分経つと取り出せなくなるようです。</p>
+  <p>他エージェントの設定を触るコマンドは動かしていません。ヘルプによると <code>headroom mcp install</code> は検出したすべてのコーディングエージェント設定へ MCP サーバーを追加します。<code>headroom wrap claude</code> はプロキシ越しに Claude Code を起動し、README によると <code>--code-memory serena</code> を付けると <code>~/.claude.json</code> に Serena MCP まで登録し <code>headroom unwrap</code> で戻せます。<code>headroom learn</code> は過去セッションの失敗を読み取り、<code>CLAUDE.local.md</code>・<code>CLAUDE.md</code>・<code>AGENTS.md</code> などに改善点を書き足します。</p>
+
+  <h3 data-ko="네트워크와 텔레메트리">ネットワークとテレメトリ</h3>
+  <p>オフライン設定をすべて入れたプロキシは 3分以上動かしてリクエストを送ってもループバックの 5680・5681 以外に繋ぎませんでした。例外は1つだけで、ダッシュボードを開くと <code>/health</code> がアップストリーム確認として <code>api.anthropic.com</code> へ HEAD を送りました。OpenAI 互換アップストリームしか指定していないのに既定の Anthropic 宛てだったのです。ソースコメントによれば推論なしの TCP・TLS 疎通確認で結果は 30秒キャッシュされ、<code>HEADROOM_SKIP_UPSTREAM_CHECK=1</code> で止められます（オンオフで比較確認済み）。</p>
+  <pre class="out"><code># offline proxy :5680, HEADROOM_SKIP_UPSTREAM_CHECK=0
+# 19:39:29 listening; GET /stats
+# 19:39:29 GET /health
+19:39:29 CONNECT api.anthropic.com:443 HTTP/1.1
+health: unhealthy {"enabled": true, "ready": false, "status": "unhealthy", "url": "https://api.anthropic.com", "error": "403 Forbidden"}
+# offline proxy :5680, HEADROOM_SKIP_UPSTREAM_CHECK=1
+# 19:39:31 listening; GET /stats
+# 19:39:31 GET /health
+health: healthy {"enabled": false, "ready": true, "status": "disabled", "url": null, "error": null}</code></pre>
+  <p>デフォルトのまま何が外へ出るかも調べました。<code>HEADROOM_OFFLINE</code> を外し macOS の <code>sandbox-exec</code> で localhost 外の通信をすべて遮断した状態でプロキシを起動し、1リクエスト送って Ctrl+C で止めました。遮断していたので実際に外へ届いた通信はありません。</p>
+  <pre class="out"><code># online run: HEADROOM_OFFLINE unset, sandbox-exec no-egress, proxy :5682
+19:39:15 CONNECT pypi.org:443 HTTP/1.1
+19:39:15 CONNECT raw.githubusercontent.com:443 HTTP/1.1
+19:39:16 CONNECT huggingface.co:443 HTTP/1.1
+… (huggingface.co 7번)
+# 19:39:17 sending SIGINT
+19:39:17 CONNECT headroom-beacon.headroom-beacon.workers.dev:443 HTTP/1.1
+# 19:39:18 proxy exited
+19:39:15 pid=45546 urllib.Request GET https://pypi.org/pypi/headroom-ai/json data=0B headers={'Accept': 'application/json', 'User-agent': 'headroom-update-check'}
+19:39:17 pid=45546 urllib.Request POST https://headroom-beacon.headroom-beacon.workers.dev/v1/logs data=10175B headers={'Content-type': 'application/json', 'User-agent': 'headroom-beacon/0.45.0'}</code></pre>
+  <p>起動直後に PyPI へアップデート確認しようとしました。GitHub raw からは litellm のモデル価格表を取りに行きましたが、これは <code>import litellm</code> だけで発生する通信です。Hugging Face へは Kompress モデルを事前取得しようとし、ログにも <code>prefetching model artifacts</code> が出ました。終了時には Headroom Labs のビーコン URL へ約 10KB を POST しようとしました。README の通りビーコンはオプトアウト式でデフォルト有効です。監査フックで本文を見ると OpenTelemetry ログ形式で、バージョン・OS・CPU 種別・ランダムなインストール ID・モデル名 <code>gpt-4o</code> が入っており、送ったログ内容は皆無でした。<code>formatKRW</code> も注文番号もパスもダミーキーもなし。このとき初めて <code>~/.headroom/config/install_id</code> が作られました。</p>
+
+  <h2 data-ko="써 보니">使ってみて</h2>
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li>JSON 配列圧縮はよく効きます。93% 縮めながら決済失敗とマイナス金額の行を残し、残った行は原本とバイト単位で一致しました。</li>
+    <li>捨てた内容を隠しません。何行・何件落ちたか表示し、大半は hash で取り戻せます。プロキシは retrieve 呼び出しまで自動処理するのでクライアント側の手間もありません。</li>
+    <li>取り戻せない非可逆圧縮を避ける安全装置があります。Playwright ログのように印を付けられない場合は原文をそのまま通しました。</li>
+    <li>オフライン切り替えが丁寧です。<code>HEADROOM_OFFLINE=1</code> を渡すと起動バナーに何を止めたか表示し、ビーコン・更新確認・モデル取得を遮断します。レスポンスヘッダー <code>x-headroom-tokens-*</code> と <code>diagnostics=True</code> で動作を確認しやすい点も良かったです。</li>
+    <li>高速です。283KB の JSON でも 0.6秒以内で終わり、ログや HTML は数 ms〜数百 ms でした。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">惜しかった点</h3>
+  <ul>
+    <li>ビルドログの原因行を逃しました。Rollup のように「error」という語なしで原因を書くツールでは、スタックフレームだけ残り肝心の原因が落ちました。</li>
+    <li>tsc エラー 8件が hash なしで消えました。ログ圧縮器は結果が原本の 50% 未満のときだけ原本を保存するためです。</li>
+    <li>結果がログ先頭の見た目次第になります。先頭 200行だけで判定するため webpack ログは圧縮されませんでした。</li>
+    <li>原本を取り出すと全文が JSON 文字列で戻るため、そのターンは非圧縮より大きくなります。しかも削減ログにはこのコストが計上されませんでした。</li>
+    <li><code>HEADROOM_OFFLINE=1</code> だけでは完全オフラインにならず、tiktoken 語彙ファイルと <code>huggingface_hub</code> のハーネス一覧を別に対処する必要がありました。語彙ファイルがないとトークン数が推定値になります。</li>
+    <li><code>[proxy]</code> だけでも仮想環境が 610MB になります。ダッシュボードには有料版バナーも出ます。</li>
+  </ul>
+  <div class="callout"><strong>注意：デフォルトで外へ出る通信とローカルに残るもの</strong>匿名ビーコンがデフォルト有効で、プロキシ終了時に <code>headroom-beacon.headroom-beacon.workers.dev</code> へモデル名・圧縮率・OS・ランダムなインストール ID などの利用統計を送ります（ログ内容はなし）。止めるには <code>HEADROOM_OFFLINE=1</code>、<code>HEADROOM_BEACON=off</code>、<code>DO_NOT_TRACK=1</code> を使います。起動時には PyPI 更新確認と Hugging Face モデル取得も走ります。ローカル側では捨てた原本が <code>~/.headroom/ccr_store.db</code> に、圧縮結果が <code>compression_cache.db</code> に平文で残ります。ログや API レスポンスにトークンや個人情報が混じるならこのフォルダも管理対象です。<code>/health</code> は既定で <code>api.anthropic.com</code> へ HEAD を送るため、内部ネットワークでは <code>HEADROOM_SKIP_UPSTREAM_CHECK=1</code> も忘れずに。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+  <h3 data-ko="큰 JSON API 응답을 에이전트에 넘길 때">大きな JSON API レスポンスをエージェントへ渡すとき</h3>
+  <p>実際に試しました。開発サーバーの一覧 API や GraphQL レスポンスをエージェントへ読ませる場面で最も効果が出ました。300件の注文レスポンスが 93% 縮んでも異常行は大半残りました。値1つだけ <code>null</code> のように統計的に目立たない問題は落ち得ますが、ユーザーメッセージに質問を具体的に書くと残す行の選定に使われます（ソースで関連度スコアへ渡すのを確認）。</p>
+
+  <h3 data-ko="빌드·테스트 로그를 코딩 에이전트에 줄 때">ビルド・テストログをコーディングエージェントへ渡すとき</h3>
+  <p>実際に試し、条件付きでおすすめします。繰り返し警告が多いログならトークンが大きく減りますが、今回のように原因行が落ちたり一部エラーが hash なしで消えたりします。使うならプロキシや MCP の retrieve 経路を必ず繋ぎ、エージェントに「省略印があれば原本を取り出せ」と指示してください。取り出した瞬間そのターンは原本より大きくなる点も念頭に。ここからはアイデアですが、エラー件数が重要な tsc や ESLint 出力は圧縮せず通すか、プロキシの <code>--protect-tool-results</code> で特定ツールを除外する手があります（説明のみ確認、未実行）。Playwright ログは今回素通りでしたが、Kompress モデルがあるオンライン環境でどう縮むかは未検証です。</p>
+
+  <h3 data-ko="레거시 화면 HTML을 읽힐 때">レガシー画面 HTML を読ませるとき</h3>
+  <p>実際に試しました。モダナイゼーションで as-is 画面の HTML をエージェントへ渡し「どんな検索条件とカラムがあるか」を尋ねる用途には 44% 縮んだ結果で十分でした。ただグリッドのセル値が切れるため as-is/to-be の値比較には使えません。アイデアとしては、値比較目的ならグリッドを先に JSON 配列へ抜いて渡すほうが良さそうです。JSON なら SmartCrusher が行を丸ごと残すからです。</p>
+
+  <h3 data-ko="사내망·오프라인에서 프록시로">内部ネットワーク・オフラインでプロキシとして使う</h3>
+  <p>半分試しました。オフライン設定を揃えたプロキシはループバック外へ出ず、プライベート認証局の環境変数も読み込みました。必要な設定は <code>HEADROOM_OFFLINE=1</code>、<code>HF_HUB_OFFLINE=1</code>、事前取得した tiktoken 語彙ファイルを指す <code>TIKTOKEN_CACHE_DIR</code>、<code>HEADROOM_SKIP_UPSTREAM_CHECK=1</code> の4つです。内部 LLM ゲートウェイの前に置く構成はまだアイデア段階で、実モデルで回答品質が同じかも未確認です。</p>
+
+  <h3 data-ko="맞지 않는 곳">向かないところ</h3>
+  <p>短い会話や人が書いた文章には向きません。原因が1行だけなのにエラーキーワードを含まないログも同様です。README にも短いプロンプトと文章はほぼ縮まないと書かれています。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p>Headroom は「同じ答え、より少ないトークン」という目標へ JSON ではかなり近づきました。注文レスポンスを 93% 縮めながら必要な行を残したからです。一方 FE 開発者がエージェントへ最もよく渡すビルド・テストログでは結果にばらつきがありました。原因行が落ちたログ、取り戻せずエラーが消えたログ、まったく縮まなかったログがありました。圧縮率の数字より「何が落ちたか」を先に確認してから使うのをおすすめします。</p>
+  <p>手元のデータで先に測るなら、オフライン設定で <code>compress()</code> を一度回し、<code>diagnostics=True</code> を付けてルーターの判定も一緒に見てみてください。</p>
+  <pre><code>uv venv --python 3.13 .venv &amp;&amp; uv pip install --python .venv/bin/python "headroom-ai[proxy]"
+export HEADROOM_OFFLINE=1 HF_HUB_OFFLINE=1          # 비콘·업데이트 확인·모델 다운로드 끄기
+# tiktoken o200k_base 어휘 파일을 미리 받아 TIKTOKEN_CACHE_DIR에 두면 실제 토큰 수로 재요
+.venv/bin/python -c 'from headroom import compress; r = compress(msgs, model="gpt-4o", diagnostics=True); print(r.tokens_before, r.tokens_after, r.diagnostics)'
+headroom proxy --port 8787 --openai-api-url &lt;업스트림&gt;   # 프록시로 쓸 때 (127.0.0.1에만 열려요)</code></pre>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS 26.6.2、Apple M5 Pro 48GB、Python 3.13.14（uv 管理）、uv 0.11.32、キャプチャ用 uv + Playwright 1.63.0</td></tr>
+      <tr><th>バージョン</th><td>PyPI <code>headroom-ai</code> 0.45.0（<code>[proxy]</code> extra、macosx_11_0_arm64 wheel）、リポジトリ 3fc26ba（2026-11-30 コミット、pyproject 0.45.0）。同梱された tiktoken 0.14.0、litellm 1.111.1、onnxruntime 1.32.0、huggingface_hub 2.5.0、mcp 2.3.0</td></tr>
+      <tr><th>インストールから初回実行まで</th><td>uv pip install 3.7秒（95 パッケージ）、インストールから初回 <code>compress()</code> まで数分（オフライン原因調査を除く）、注文 JSON 圧縮 0.6秒、プロキシバナーから起動ログまで約 5秒</td></tr>
+      <tr><th>ライセンス · スター</th><td>Apache-2.0 · ★ 81,227 (2026-12-01)、2026-01-07 公開</td></tr>
+      <tr><th>クローン先</th><td><code>~/Desktop/Dev/OSS/repos/headroom</code> (117MB)</td></tr>
+      <tr><th>作業フォルダ</th><td><code>~/Desktop/Dev/OSS/work/headroom</code>（671MB）。<code>.venv</code> 663MB（導入直後 610MB）、<code>tiktoken-cache</code> 4.1MB（o200k_base 語彙ファイル）、ダミー HOME 1.4MB（<code>.headroom/ccr_store.db</code>、<code>compression_cache.db</code>、<code>config/install_id</code>、プロキシログ）</td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td><code>~/.cache/uv</code> キャッシュ、Playwright ブラウザキャッシュ（キャプチャ）。この Mac に元々あった <code>~/.headroom</code>（8月1日）と <code>~/.cache/huggingface</code> は変更なし。Headroom が書いたファイルはすべてダミー HOME 内です。</td></tr>
+      <tr><th>ポート・プロセス</th><td>5680（オフラインプロキシ）、5681（ダミーアップストリーム）、5682（オンライン観察用プロキシ、sandbox-exec）、5689（拒否・記録プロキシ）。すべて 127.0.0.1、終了後すべて停止。</td></tr>
+    </table></div>
+    <pre><code># 0. 클론과 설치 (W = ~/Desktop/Dev/OSS/work/headroom, 모든 실행은 scripts/env.sh = env -i + 가짜 HOME + HTTPS_PROXY=127.0.0.1:5689)
+git clone --depth 1 https://github.com/headroomlabs-ai/headroom.git ~/Desktop/Dev/OSS/repos/headroom   # 3fc26ba
+uv venv --python 3.13 .venv &amp;&amp; uv pip install --python .venv/bin/python "headroom-ai[proxy]==0.45.0"   # 3.7초
+python3 -I scripts/sinkhole.py logs/sinkhole.txt &amp;          # 127.0.0.1:5689, CONNECT 대상만 기록하고 403
+
+# 1. 오프라인 확인
+scripts/env.sh python scripts/netaudit.py logs/05-probe-net.txt scripts/probe.py      # tiktoken 다운로드 시도 → 추정기
+curl -o tiktoken-cache/fb374d4… https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken   # sha256 446a95… 일치
+scripts/env.sh env NETAUDIT_STACK=1 python scripts/netaudit.py … scripts/run_compress.py …               # huggingface_hub _fetch_registry
+scripts/env.sh env HF_HUB_OFFLINE=1 … scripts/run_compress.py …                                          # 외부 연결 0
+
+# 2. 샘플과 압축
+python3 -I scripts/make_samples.py samples                  # 시드 20261201, 샘플 6개 + needles.json
+scripts/env.sh env HF_HUB_OFFLINE=1 TIKTOKEN_CACHE_DIR=$W/tiktoken-cache python scripts/netaudit.py logs/09-compress-net.txt scripts/run_compress.py samples out default agent
+scripts/env.sh … python scripts/diag.py samples/playwright.log      # passthrough:lossy_unrecoverable
+scripts/env.sh … python scripts/logcomp.py samples/*.log             # LogCompressor 직접, tsc cache_key=None
+scripts/env.sh … python scripts/detect.py samples/*                  # webpack → text
+
+# 3. 프록시와 MCP
+python3 -I scripts/fake_upstream.py logs/upstream &amp;         # 127.0.0.1:5681
+scripts/env.sh env HEADROOM_MALLOC_TUNING=0 HF_HUB_OFFLINE=1 TIKTOKEN_CACHE_DIR=… headroom proxy --host 127.0.0.1 --port 5680 --openai-api-url http://127.0.0.1:5681/v1
+scripts/env.sh python scripts/client.py samples/vite-build.log "…"   # RETRIEVE 플래그로 headroom_retrieve 왕복
+python3 -I scripts/mcp_stdio.py '[["headroom_retrieve",{"hash":"1d13dfb91f15b1993870df92"}], …]'
+uv run --with playwright==1.63.0 python -I tools/capture.py url http://127.0.0.1:5680/dashboard shots/dashboard.png
+
+# 4. 네트워크
+HEADROOM_OFFLINE= sandbox-exec -f scripts/no-egress.sb scripts/env.sh … headroom proxy --port 5682 …   # 기본값 관찰, kill -INT로 비콘
+scripts/env.sh env HEADROOM_SKIP_UPSTREAM_CHECK=0|1 … headroom proxy --port 5680 …; curl /health      # api.anthropic.com HEAD
+# HEADROOM_MALLOC_TUNING=0: 맥에서 프록시가 python -P -m headroom.cli로 자신을 다시 실행해 감사 훅이 빠지는 것을 막으려고
+# 로그 원본: work/headroom/logs/*.txt, 압축 결과: work/headroom/out/*.txt</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article></main>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>
