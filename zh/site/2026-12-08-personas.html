@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-personas">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-08-personas">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-personas">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-08-personas">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-personas">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-personas">
+<meta name="description" content="NVIDIA Nemotron-Personas、MatrAIx 这类人设数据和模型是什么、怎么做出来的，模型变聪明之后哪里还有用。我跑了实验，也读了论文，一起聊聊。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="前沿模型还需要人设数据吗">
+<meta property="og:description" content="NVIDIA Nemotron-Personas、MatrAIx 这类人设数据和模型是什么、怎么做出来的，模型变聪明之后哪里还有用。我跑了实验，也读了论文，一起聊聊。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-personas">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-08-personas/t1-b0a59adc60e9015c.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-personas#article","url":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-personas","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-personas","headline":"前沿模型还需要人设数据吗","description":"NVIDIA Nemotron-Personas、MatrAIx 这类人设数据和模型是什么、怎么做出来的，模型变聪明之后哪里还有用。我跑了实验，也读了论文，一起聊聊。","inLanguage":"zh-Hans","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-08-personas/t1-b0a59adc60e9015c.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, 用户画像, 合成数据, LLM 评测, 本地 LLM","about":{"@type":"SoftwareSourceCode","name":"MatrAIx-Persona-8B","codeRepository":"https://github.com/MatrAIx-ai/MatrAIx-Persona-8B"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-08-personas#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/zh/site/"},{"@type":"ListItem","position":2,"name":"前沿模型还需要人设数据吗","item":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-personas"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>前沿模型还需要人设数据吗</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-08-personas.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-08-personas.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-08-personas.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-08-personas.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">用户画像</span><span class="tag">合成数据</span><span class="tag">LLM 评测</span><span class="tag">本地 LLM</span></div>
+  <h1>前沿模型还需要人设数据吗</h1>
+  <p class="sub">NVIDIA Nemotron-Personas、MatrAIx 这类人设数据和模型是什么、怎么做出来的，模型变聪明之后哪里还有用。我跑了实验，也读了论文，一起聊聊。</p>
+  <div class="byline">
+    <a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea">huggingface.co/datasets/nvidia/Nemotron-Personas-Korea</a>
+    <span>阅读约 28 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-08-personas"></span>
+    <span>Nemotron-Personas-Korea 第一个分片 · MatrAIx 3633d8d · Sonnet · Gemma 4 26B · Qwen3 8B</span>
+    <a class="llm" href="/wiki/sources/2026-12-08-personas.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/persona-simulation.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>7 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>30 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">人设数据就是大批量收集的“这是个什么样的人”的描述。我亲手打开并跑了 Nemotron-Personas 和 MatrAIx，看看在前沿模型时代它们还有哪些用处。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">分清用途再用</span><p>确定测试用户的分布，或者给合成数据补上老年人、外地这类空白，人设数据还有用。想靠角色扮演提高正确率，或者拿它替代真实问卷，我不推荐。实验全部只跑了 1 次，样本也很小。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">人设数据怎么做、怎么用</p>
+<ol class="fs-flow"><li><b>抽取属性</b><span>从官方统计或网页文章、问卷里抽出年龄、地区、职业这类属性。</span></li><li><b>补上描述</b><span>LLM 看着属性，用几句话把这个人写出来。</span></li><li><b>套到模型上</b><span>把人设放进提示词，让模型像这个人一样写评价、答问卷、聊天。</span></li><li><b>按群体来看</b><span>汇总许多人的结果，看哪些人会在哪里卡住。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">人设数据是什么</p>
+<p>一条人设就是对一个人的描述。像“26 岁女性，庆北的郡级地区，厨房帮工”这样的属性，后面再跟几句把这个人写出来的话。用法有两种。生成合成数据时，每次套上不同的人设，让结果更分散；或者给模型套上人设，去模拟问卷调查或应用使用。</p>
+<p>“你是有 30 年经验的专家”这类角色提示词也叫人设，不过它是想让模型这一个“人”答得更好，目的不一样。按现有这些东西的做法来分，大致有四类。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2240/1216"><figcaption>从统计里抽取的 Nemotron，从网页文章里抽取的 Persona Hub、FinePersonas，混入真实记录的 MatrAIx，经过训练来模仿人的 UserLM、Centaur</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Nemotron 和 MatrAIx 的区别</p>
+<p>NVIDIA Nemotron-Personas 用各国官方统计抽取属性，由 gemma-4-31B-it 写描述。韩国版有 100 万条记录、700 万个人设，许可证是 CC BY 4.0。MatrAIx 的 8B 指的不是模型大小，而是 83 亿条人设记录。公开的 Persona 1M 里有 60% 的人来自维基、评论、问卷，仅限非商业研究使用。</p>
+<p>Nemotron 先由概率图模型按统计分布抽出属性，再由 LLM 补上描述。数据卡里也写了它的局限：分配职业时假定性别、学历、专业彼此独立，所以“同时看性别和专业时的效应”是缺失的。2026 年 8 月的一篇诊断论文说，性别×年龄×市道的分布差异，按基准统计不同，最大为 1.81%p 或 0.56%p。</p>
+<div class="fs-compare"><div><b class="fs-name">Nemotron-Personas-Korea</b><ul><li>用 KOSIS、大法院、健保公团的统计对齐成年人分布</li><li>共 26 个字段，连市郡区、家庭、居住形态都有</li><li>描述由同一个 LLM 写成，所以语气相近</li><li>CC BY 4.0，商业测试也能用</li></ul></div><div><b class="fs-name">MatrAIx Persona 1M</b><ul><li>1,290 个分类属性，平均填了 656 个</li><li>按世界人口年龄分布，连儿童也有</li><li>用虚拟用户跑问卷、聊天机器人、网页、应用任务</li><li>数据仅限非商业研究使用</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">我打开了韩国数据的第一个分片</p>
+<p>第一个分片的 111,112 人平均 50.6 岁，60 岁以上占 33%，1,632 种职业里无业占 36.8%，形状和真实的成年人分布差不多。但摘要描述 100% 以“○○○ 先生/女士”开头，“내 집 마련의”（置办自己的房子）在 2 万条里出现了 386 次。</p>
+<p>描述里带着基于大法院资料的真实姓名。数据卡说姓名字段已去掉，可句子里还在，所以公开使用时要把姓名遮掉。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="5" style="--ar:2240/1094"><figcaption>第一个分片的年龄段、职业前 8 名、常见的三词组合</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">用本地模型跑 MatrAIx</p>
+<p>我装在仓库内的虚拟环境里（1.0GB），不需要密钥的冒烟测试一次就过了。想用本地 Qwen3 8B 跑问卷任务，发现预设前缀之外的模型名都会去要 Anthropic 密钥，所以改用 <code>openai/qwen3:8b</code> 加 Ollama 的 OpenAI 兼容地址绕了过去。</p>
+<p>6 个低收入人设里有 4 个答了，4 个都选了“免费用，不付钱”。另外 2 个因为小模型漏了 JSON 字段而失败。每个人的输入超过 8 千 token。</p>
+<p>Persona 1M 的 999 人预览里有 156 个 12 岁及以下的孩子，其中一部分的职务栏里写着 Design、Research。韩语母语者只有 5 人，北美占比是 18.8%，远高于目标的 4.8%。README 自己也先写明它不是任何人群的代表性样本。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="7" style="--ar:2104/1298"><figcaption>6 个人设，成功 4 · ValueError 2，4 分 13 秒（1 次）</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">模型想象出来的用户是谁</p>
+<p>我让模型想象一个用了 2 周虚构外卖应用的用户。Sonnet 分开问了 8 次，每次给出的都是 34 岁、京畿道的女教师。Gemma 4 26B 和 Qwen3 8B 各问了 30 次，全是首尔的 30 多岁的人。</p>
+<p>加上“独特一点”之后首尔不见了，但 60 岁以上依然是 0 人。让 Sonnet 一次给 30 个人，分布确实铺开了，可 60 岁以上只有 2 人。同样抽 30 人的 Nemotron 里有 11 个。</p>
+<p>模型能想象出各种各样的人，但分开问就收敛到最合理的那一个人，一起问也只会往“常见的多样性”那边散开。2025 年的“Das Man”论文把这叫作同质化，认为原因是模型被优化成挑最常见的答案。</p>
+<div class="fs-shots"><figure data-fb-shot="9" style="--ar:2240/1294"><figcaption>分开问 Sonnet 8 次，8 次都是同一个人（各 1 次）</figcaption></figure><figure data-fb-shot="10" style="--ar:2240/1508"><figcaption>一个点代表一个人的年龄。最上面的灰色一行是 Nemotron 的 30 人样本</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">套上人设会有什么不同</p>
+<p>我套上 Nemotron 人设让模型写评价。只看句子之间的距离，Sonnet 不加人设一次写 30 人的那组反而更大（0.377 对 0.324）。不过套上人设后，家人帮忙的内容从 2 次增加到 14 次，字体、无障碍从 3 次增加到 6 次。人设带来的不是句子的多样性，而是“这是谁的故事”。</p>
+<p>也有副作用。Gemma 给 30 人中的 6 人加上了方言，Sonnet 给 11 个 60 岁以上的人里的 7 个写了“字太小、孩子帮我装的”。</p>
+<p>小模型上的效果更不稳定。Gemma 套人设后距离从 0.191 增加到 0.285，但只加一句“独特一点”也有 0.294，Qwen 反而降到了 0.163。</p>
+<div class="fs-shots"><figure data-fb-shot="11" style="--ar:2240/1290"><figcaption>评价之间的平均嵌入距离和出现的主题数（各 1 次）</figcaption></figure><figure data-fb-shot="12" style="--ar:2240/1142"><figcaption>看到地区就加方言，看到年龄就套上“老年人”的模板</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">专家角色与错误文案评审</p>
+<p>在 KMMLU 40 道题上，“30 年经验专家”的角色没有让答对的题变多。Sonnet 是 36 → 35，加上人设是 32。2023 年 Zheng 等人的研究和 2025 年的 Prompting Science Report 4 也是同样的结论。</p>
+<p>我把“认证 token 已过期。请刷新会话后…”这句文案给 6 个人设看，5 个说会把应用关掉再打开。用来快速筛掉看不懂的措辞还不错，但真实老年用户的反应还是得去问真人。</p>
+<p>大型研究也差不多。SimBench 里最好的模型，模仿人的得分在满分 100 分里是 40.80 分；UserLM 论文说，越好的助手，模仿用户反而越差。Pew 报告说，用 Opus 和 GPT 做出的虚拟受访者，每个模型描绘出的民意都不一样。</p>
+<div class="fs-shots"><figure data-fb-shot="13" style="--ar:2240/984"><figcaption>无角色 · 专家 · 人设三种情况下的答对数（40 题，1 次）</figcaption></figure><figure data-fb-shot="14" style="--ar:2240/1146"><figcaption>Gemma 4 26B 以六个人设身份对错误文案的反应</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">那它还有意义吗</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">适合这些场景</b><ul><li>确定测试、模拟对象的年龄和地区分布时</li><li>给合成数据加入老年人、外地、家人这类主题时</li><li>为韩语这类网上资料少的群体生成输入时</li><li>用作用户角色模拟器，提前看流程会在哪里失败时</li></ul></div><div class="meh"><b class="fs-name">不太适合这些场景</b><ul><li>想靠“专家”角色提高正确率时</li><li>想替代真实问卷、民意调查时（Pew 2026：误差 11~13%p）</li><li>想只凭人口属性猜中一个人的反应时</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st tried">实际试过</span><b>挑选错误、提示文案时</b><p>把文案给五六个年龄、学历不同的人设看，能很快筛掉谁都看不懂的说法。但它替代不了可用性测试。</p></li><li><span class="st partly">只试了一部分</span><b>生成模拟、测试数据时</b><p>从 Nemotron 里抽年龄、市郡区、职业、家庭，会混进 81 岁、郡级地址、很长的职业名这类少见的值。姓名别用。</p></li><li><span class="st partly">只试了一部分</span><b>提前跑问卷、新手引导流程时</b><p>像 MatrAIx 的问卷任务那样按群体跑虚拟用户，就能看出哪里的答案格式会崩。网页、应用任务这次没跑。</p></li><li><span class="st idea">想法</span><b>检查多语言界面时</b><p>用各国的 Nemotron 版本生成搜索词、地址、咨询内容这类输入，会比只换了翻译的输入更接近当地用户。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">安装前要知道的事</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span>Nemotron 韩国版的描述里带有真实姓名。约 79% 的记录和别的记录同名。用于公开画面时请遮掉。</span></li><li><span class="lv mid">中</span><span>MatrAIx Persona 1M 仅限非商业研究，Persona Hub 是 CC BY-NC-SA 4.0。要测试商业产品，CC BY 4.0 的 Nemotron 才合适。</span></li><li><span class="lv low">低</span><span>MatrAIx 会按模型名去找 Anthropic 密钥，LiteLLM 启动时还会联网下载价格表。我用假的 HOME 并关闭遥测来运行。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>光是 220MB 的第一个分片，就足够抽出测试夹具和文案评审用的虚拟用户了。</p>
+<div class="fs-start"><pre><code>curl -sL -o korea-00000.parquet \
+  https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea/resolve/main/data/train-00000-of-00009.parquet
+uv run --with pyarrow python -c &quot;import pyarrow.parquet as pq; t = pq.read_table(&#x27;korea-00000.parquet&#x27;, columns=[&#x27;age&#x27;,&#x27;sex&#x27;,&#x27;district&#x27;,&#x27;occupation&#x27;,&#x27;education_level&#x27;,&#x27;family_type&#x27;]); print(t.slice(0, 5).to_pylist())&quot;</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li>人设数据就是收集了几十万到几十亿条“这是个什么样的人”的描述。NVIDIA Nemotron-Personas 先按各国官方统计抽出人，再由 LLM 补上描述。MatrAIx 把从维基、问卷、评论里抽出的人和合成的人混在一起，当作虚拟用户来跑，名字里的 8B 不是模型大小，而是 83 亿条人设记录。</li>
+      <li>亲自跑下来，直接让模型想象“一个用户”，Sonnet 分开问 8 次，每次都是 34 岁京畿道女教师，两个本地模型问 30 次，全是首尔的 30 多岁的人。套上 Nemotron 人设后，年龄、地区开始贴近真实分布，家人帮忙、字体大小这类主题也变多了。代价是出现了方言和“老年人”模板这种夸张，而“专家”角色没能提高正确率（都只跑了 1 次，样本很小）。</li>
+      <li>前沿模型再强，“想到谁”还是会往最常见的那种人收敛。所以在确定测试用户分布、拓宽合成数据范围、补上多语言和老年人这类空白时，人设依然有用。靠角色扮演提高正确率，或者替代真实问卷，就最好别用了。</li>
+    </ul>
+  </div>
+
+  <div class="callout"><strong>这篇文章只实际跑了一部分</strong>Nemotron-Personas-Korea 9 个分片里，我只下载并打开了第一个（111,112 行）；其他国家的数据只拿 Hugging Face 展示的前几行比对了字段。MatrAIx 我做了安装、不需要密钥的冒烟测试，以及用本地 Qwen3 8B 跑了一次问卷任务（6 个人设）。网页、应用环境（需要 Docker）、Playground 界面和完整的 Persona 1M（4.17GB）都没跑，只看了 999 人的预览样本。前沿模型用的是 Claude Code 里的 Sonnet 子智能体，小模型用的是这台 Mac 上的 Gemma 4 26B 和 Qwen3 8B。没有用付费 API。实验每种条件都只跑了 1 次，样本只有 8~40 个，数字只当趋势看就好。</div>
+
+  <p>这篇文章是从这样一个问题开始的：“我想写一篇关于人设的文章。比较有代表性的有 Nemotron-Personas-Korea、MatrAIx-Persona-8B，但我不知道最近又出了什么。而且前沿模型的性能已经高了这么多，人设真的还有意义吗？”</p>
+  <p>对前端开发者来说，人设并不陌生。策划文档的第一页常常会附一个用户画像，比如“34 岁上班族金 OO，下班路上打开应用”。LLM 领域说的人设，根子也是一样的，只不过规模放大到几十万、几十亿条，喂给模型。目的是给合成数据加入多样性，或者用虚拟用户来跑问卷和测试。</p>
+  <p>问题的后半段更有意思。如果模型自己就能想象出各种各样的人，还需要用统计做出来的人物名单吗？所以我亲手打开数据，用三种方式问了同一个问题：不加人设、只拜托它“多样一点”、套上人设。</p>
+
+  <h2 data-ko="페르소나 데이터는 무엇이고 어디에 쓰나요">人设数据是什么，用在哪</h2>
+  <p>一条人设就是对一个人的描述。有“26 岁女性，庆北的郡级地区，厨房帮工，专科毕业，和配偶住在公寓里”这样的属性，再加上几句把这个人写出来的话。把这些攒起来就是人设数据集。</p>
+  <p>用法大致有两种。第一是合成数据的多样性。用同一个提示词去生成数学题或对话，出来的东西会很像。每次套上不同的人设，就会得到“卡车司机会出的题”“药剂师会问的问题”这样分散开的结果。2024 年 6 月 Tencent 的 <a href="https://arxiv.org/abs/2406.20094">Persona Hub 论文</a>让这个方法广为人知。第二是模拟人。让套了人设的模型去答问卷或使用应用，代替真人来看反应。社会科学里把这叫作硅样本（silicon sample）。</p>
+  <p>还有一种东西也常被混着叫同一个名字，就是“你是有 30 年经验的法学专家”这类角色提示词。前两种是想模仿许多人，角色提示词是想让模型这一个“人”答得更好，目的不同。这篇文章会把三者分开来看。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/b0a59adc60e9015c.webp" width="2240" height="1216" alt="按人设数据和模型的制作方式分成四类的地图。可以看到 Nemotron-Personas、Persona Hub、FinePersonas、PersonaFactory、MatrAIx、Stanford 数字孪生、UserLM、Centaur" decoding="async">
+    <figcaption>按制作方式把现有的人设数据和模型分了类。日期是它们首次在 Hugging Face 或 arXiv 上公开的日子。</figcaption>
+  </figure>
+
+  <h2 data-ko="지금 나와 있는 것들">现有的这些东西</h2>
+
+  <h3 data-ko="Nemotron-Personas: 통계에서 뽑고 LLM이 서술해요">Nemotron-Personas：从统计里抽，由 LLM 写描述</h3>
+  <p>这是 NVIDIA 按国家陆续推出的系列。按 Hugging Face 的创建日期，2025 年 6 月从 USA 开始，之后是日本（2025-09）、印度（2025-10）、巴西、新加坡（2026-01）、法国（2026-03）、韩国（2026-04-20）、萨尔瓦多、越南、比利时（2026-06）、英国、德国（2026-10），2026 年 11 月还上线了加入金融属性的 Finance-Japan。许可证全都是 CC BY 4.0。</p>
+  <p>根据韩国版的数据卡，里面有 100 万条记录和 700 万个人设。因为每个人都附带职业、体育、艺术、旅行、饮食、家庭这六种人设，再加一个简短的摘要人设，共七种描述。属性据说是基于统计厅 KOSIS、大法院（姓名、出生年份、性别）、国民健康保险公团的体检信息、农村经济研究院的食品消费行为调查、NAVER Cloud 的资料抽取的。</p>
+  <p>做法分两步。先由概率图模型（PGM）按统计分布抽出年龄、性别、地区、学历、职业这类属性。然后由 Apache-2.0 的模型 google/gemma-4-31B-it 看着这些属性写描述。整个过程是用 NVIDIA 的开源合成数据工具 NeMo Data Designer 跑的，Data Designer 在 2026 年 9 月也发了<a href="https://arxiv.org/abs/2609.17699">论文</a>。</p>
+  <figure>
+    <img src="/site/img/2026-12-08-personas/8d6d7a4203894ed8.webp" width="1342" height="1176" alt="Nemotron-Personas-Korea 的复合 AI 方法图。展示了基于真实分布的属性与 LLM 描述合并的流程" loading="lazy" decoding="async">
+    <figcaption>数据卡里的方法示意图。出处：<a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea">NVIDIA Nemotron-Personas-Korea 数据卡</a>（CC BY 4.0）</figcaption>
+  </figure>
+  <p>数据卡自己也写了一些局限。分配细分职业时，它假定性别、收入、学历、专业各自独立地产生影响，也就是说没有反映“同时看性别和专业时的效应”。与生物学性别相区分的社会性别统计，韩国公共数据里没有，所以没能放进去，而且只收录了满 19 岁以上的成年人。</p>
+  <figure>
+    <img src="/site/img/2026-12-08-personas/c7095185613482c9.webp" width="1596" height="586" alt="Nemotron-Personas-Korea 26 个字段的构成图。人设字段 7 个，人设属性 6 个，人口、地理背景 12 个，唯一标识符 1 个" loading="lazy" decoding="async">
+    <figcaption>26 个字段的构成：人设描述 7 个，属性 6 个，人口、地理背景 12 个，标识符 1 个。出处：<a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea">NVIDIA 数据卡</a>（CC BY 4.0）</figcaption>
+  </figure>
+
+  <h3 data-ko="Persona Hub와 FinePersonas: 웹 글에서 뽑은 페르소나 은행">Persona Hub 和 FinePersonas：从网页文章里抽出来的人设库</h3>
+  <p>Persona Hub 的方向正好相反。它不从统计出发，而是用 LLM 从网页文章里抽出“会读或会写这篇文章的人”。论文标题就叫“用 10 亿个人设生成合成数据”。公开的是 20 万个，以及 2025 年 2 月加进去的 3.7 亿个精英人设，许可证是 CC BY-NC-SA 4.0。Argilla 的 FinePersonas 把同样的做法用在教育类网页文章集（FineWeb-Edu）上，在 2024 年 9 月放出了 2,107 万个。数据卡自己写明偏向教育、科学领域。起点是教育类文章，这也是自然的结果。</p>
+  <p>这一类想做的不是精确还原人，而是给合成数据加宽度。所以分布和真实人口不一样，不能算缺陷。不过要是拿它当虚拟用户来用，那就是另一回事了。</p>
+
+  <h3 data-ko="MatrAIx: 8B는 모델 크기가 아니에요">MatrAIx：8B 不是模型大小</h3>
+  <p>问题里一起提到的 <a href="https://github.com/MatrAIx-ai/MatrAIx-Persona-8B">MatrAIx-Persona-8B</a>，光看名字容易被当成 80 亿参数的模型。实际上它指的是 83 亿条人设记录（Persona 8B）。2026 年 8 月 4 日发布的技术报告，标题也是“8.3 Billion Persona Agents”。这个仓库是一套评测基础设施，把这些人设拉起来当 LLM 智能体，在问卷（Survey）、AI 聊天机器人、网页、应用四种环境里跑任务。代码是 MIT 协议，截至 2026-12-08 有 2,136 个 star。</p>
+  <p>一条人设用 1,290 个分类属性来表示，覆盖背景、心理、能力、行为。Hugging Face 上公开的 Persona 1M 是从中挑出的 999,847 人，其中 60% 的属性取自维基百科、亚马逊评论、Stack Overflow 问卷、GSS、PRISM、自建问卷这类真实记录，40% 是合成的。许可证只允许非商业研究。它还特别写明，即使仓库代码是 MIT，数据也不适用。</p>
+  <figure>
+    <img src="/site/img/2026-12-08-personas/e499f0fd2191d21d.webp" width="2520" height="1170" alt="MatrAIx 结构图。人设模式、人设智能体、四种任务环境、遥测和报告连成的流程" loading="lazy" decoding="async">
+    <figcaption>MatrAIx 的结构图。把人设记录拉起成智能体，在四种环境里跑任务，再按群体汇总结果。出处：<a href="https://github.com/MatrAIx-ai/MatrAIx-Persona-8B">MatrAIx-Persona-8B 仓库 README</a>（MIT）</figcaption>
+  </figure>
+
+  <h3 data-ko="사람을 흉내 내도록 학습한 모델">经过训练来模仿人的模型</h3>
+  <p>也有不做数据、从模型这边下手的尝试。Microsoft 的 <a href="https://huggingface.co/microsoft/UserLM-8b">UserLM-8b</a> 用真实对话（WildChat）里的用户回合训练 Llama 3.1 8B，让它扮演用户而不是助手。论文标题是“Flipping the Dialogue”，许可证是 MIT。用心理实验数据 Psych-101 训练 Llama 3.1 70B 得到的 Centaur，在 2025 年 7 月登上了 Nature。Stanford 的 Park 等研究者对 1,052 名美国成年人各做了 2 小时的访谈，为每个人做了一个模拟，2024 年 11 月首次公开，2026 年 11 月大幅修改结果后重新发布。</p>
+
+  <h3 data-ko="최근 몇 달 사이에 나온 것">最近几个月出的</h3>
+  <p>如果把问题里的“最近”算作 2026 年下半年，比较显眼的是下面这些。日期我都在 arXiv 或 Hugging Face 上核对过。</p>
+  <ul>
+    <li><strong>PersonaFactory</strong>（2026-11-25）：按 85 种语言、74 万人的说话方式改写用户提示词，目的是防止合成对话变得单调的流水线。</li>
+    <li><strong>CUE</strong>（2026-10-01）和 <strong>“Towards User Simulators That Stay On Task And Still Sound Natural”</strong>（2026-10-22）：都是用户模拟器的论文。前一篇主张连真实用户什么时候会失败也要模拟出来，后一篇讨论如何在完成任务的同时保持像人一样说话的平衡。</li>
+    <li><strong>Nemotron-Personas-Korea 分布诊断</strong>（2026-08-24）：把韩国版 100 万行和官方统计做了比对的论文。后面“我亲手试用”那部分会再讲。</li>
+    <li><strong>MatrAIx</strong>（2026-08-04）、<strong>NeMo Data Designer 论文</strong>（2026-09-15）、<strong>Nemotron 英国、德国</strong>（2026-10-19）、<strong>Finance-Japan</strong>（2026-11-04）。</li>
+  </ul>
+
+  <h2 data-ko="직접 써 봤어요">亲手试过</h2>
+  <p>实验是在这台 Mac（Apple M5 Pro，48GB）上做的。数据放在 <code>~/Desktop/Dev/OSS/work/personas/data</code>，MatrAIx 克隆到 <code>repos/personas</code>，装在仓库内的虚拟环境里。用了三类模型。前沿模型的位置用 Claude Code 里调用的 Sonnet 子智能体，小模型的位置用 LM Studio 的 Gemma 4 26B（4 比特 QAT，MLX）和 Ollama 的 Qwen3 8B（关闭思考模式）。评价文本之间有多不同，是用 Ollama 的 bge-m3 嵌入来量的。</p>
+
+  <h3 data-ko="한국 데이터 첫 샤드를 열어 봤어요">我打开了韩国数据的第一个分片</h3>
+  <p>完整数据是 9 个 Parquet 文件，约 2GB。我只下载了第一个分片（220MB），用 pyarrow 打开。</p>
+  <pre><code>curl -sL -o korea-00000.parquet \
+  https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea/resolve/main/data/train-00000-of-00009.parquet
+uv run --with pyarrow --with pandas python -I exp/look_data.py</code></pre>
+  <pre class="out"><code>rows 111112 · columns 26
+dist_age_group  19-29 14.63 · 30-39 14.98 · 40-49 17.56 · 50-59 19.86 · 60-69 17.87 · 70-79 9.65 · 80+ 5.45
+dist_sex        여자 50.35 · 남자 49.65
+n_unique        occupation 1632 · district 252 · province 17 · education_level 7 · family_type 39
+persona_starts_with_name_ssi 100.0
+dup_persona_exact 0</code></pre>
+  <p>先注意到的是年龄分布。平均 50.6 岁，60 岁以上占 33%。职业有 1,632 种，其中“无业”占 36.8%，一骑绝尘。这是因为退休者、全职主妇、求职者都归在这里。形状和真实的韩国成年人分布差不多，也符合数据卡说的“比现有数据更充分地涵盖了老年人和农村”。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/78679d09b8cc32fa.webp" width="2240" height="1094" alt="Nemotron-Personas-Korea 第一个分片的年龄段分布柱状图、职业前 8 名柱状图（无业 36.8%）、摘要人设里常见的三词组合" loading="lazy" decoding="async">
+    <figcaption>在第一个分片里统计出的年龄段、职业前 8 名，以及从 2 万条摘要人设里统计出的常见三词组合。</figcaption>
+  </figure>
+  <p>随便打开一个人来看是这样。姓名我遮掉了。就算是合成数据，名字也可能和真人重合，而且按数据卡的说法，约 79% 的记录和别的记录同名。</p>
+  <pre class="out"><code>persona     : ○○○ 씨는 경북 예천에서 주방 보조로 일하며 자신만의 감각적인 브런치 카페 창업을 꿈꾸는,
+              현실적인 성실함과 예술적 욕심을 동시에 가진 26세 여성입니다.
+sex/age     : 여자 / 26        marital_status : 배우자있음      military_status : 비현역
+family_type : 배우자와 거주    housing_type   : 아파트          education_level : 2~3년제 전문대학
+occupation  : 주방 보조원      district       : 경상북-예천군   province        : 경상북</code></pre>
+  <p>读着读着就能看出规律。摘要人设 100% 以“○○○ 씨는”（○○○ 先生/女士）开头，句尾几乎都是“~니다”。我在 2 万条里数了三词组合，“내 집 마련의”（置办自己的房子）出现了 386 次，“통해 삶의 균형을”（通过生活的平衡）366 次，“삶의 활력을 찾는”（寻找生活的活力）323 次。每个人的属性不同，描述却明显是同一个 LLM 写出来的。地区写法也不统一，既有“경상남”“충청남”“전라남”这种漏掉“도”的，也有“전북”这种缩写。</p>
+  <p>我还数了描述随年龄的差异。摘要和爱好描述里出现“트로트”（트로트，韩国流行歌曲）的比例，从 19~29 岁的 0% 升到 80 岁以上的 14%，“손주”（孙辈）从 0% 升到 14.9%，“게임”（游戏）则从 20.1% 降到 1.1%。这可能反映了真实的代际差异，也可能是描述模型的刻板印象。光凭这些数字分不出是哪一种。</p>
+  <p>数据卡内部也有一处对不上。上面写着“不包含姓名、姓氏这类字段”，下面的统计里却有“唯一姓名 209K 个（姓 118 个，名 21.4K 个）”。实际上姓名不是单独的字段，而是写在描述句子里。用这份数据做出的成果要公开时，最好先把姓名过滤一遍。</p>
+  <p>分布到底准不准，有论文专门量过。2026 年 8 月 24 日发布的 <a href="https://arxiv.org/abs/2608.28668">Song·Hong 诊断论文</a>，把 100 万行整体的性别×年龄段×市道联合分布和官方统计做了对比。对照使用时点 2026 年 4 月的居民登记人口，任何子群体的比例差异最大为 1.81%p；对照 2024 年人口普查的本国人分布，则是 0.56%p。论文的要点是，基准统计取什么，数字会差出三倍多。作者还补充说，人口分布吻合只是回答有效的必要条件，不是充分条件。</p>
+
+  <h3 data-ko="다른 나라 데이터와 필드를 견줘 봤어요">我还和其他国家的数据对比了字段</h3>
+  <p>各国的字段略有不同。我用 Hugging Face 的首行 API 取了美国、日本、越南、Finance-Japan 的列，和韩国并排放在一起。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/9b6eeb6d9aab335b.webp" width="2240" height="900" alt="比较韩国、日本、美国、越南、Finance-Japan 数据的字段数和各国独有字段的表" loading="lazy" decoding="async">
+    <figcaption>各国字段对比。韩国 26 个，日本 22 个，美国 23 个，越南 21 个，Finance-Japan 50 个。</figcaption>
+  </figure>
+  <p>只有韩国版才有的字段不少，比如家庭人设、家庭类型、居住形态、兵役、市郡区级地区。美国版则有专业和邮政编码。Finance-Japan 有 50 个，最多，除了收入、资产这类金融属性，还有拥有智能手机（<code>has_smartphone</code>）、使用互联网（<code>use_internet</code>）这样的字段。从前端的角度看，这些字段很让人高兴。数据直接告诉你“这个人能不能用应用”。</p>
+
+  <h3 data-ko="MatrAIx를 로컬 모델로 돌려 봤어요">用本地模型跑 MatrAIx</h3>
+  <p>MatrAIx 仓库默认分支的最后一次提交是 2026-09-09（3633d8d），仓库活动一直持续到 12 月初。我先浏览了安装脚本，只有一个用 setuptools 构建的 <code>pyproject.toml</code>，没有 <code>setup.py</code> 或单独运行的安装钩子。虚拟环境放在仓库里面。</p>
+  <pre><code>git clone --depth 1 https://github.com/MatrAIx-ai/MatrAIx-Persona-8B.git
+uv venv --python 3.12 .venv && VIRTUAL_ENV=.venv uv pip install -e .</code></pre>
+  <pre class="out"><code>Resolved 105 packages in 2.84s
+   Building matraix @ file:///…/MatrAIx-Persona-8B
+Downloading claude-agent-sdk (168.7MiB)
+Downloading litellm (49.3MiB)
+…
+Prepared 23 packages in 5m 06s
+Installed 105 packages in 376ms</code></pre>
+  <p>光虚拟环境就有 1.0GB。最大的依赖是 claude-agent-sdk（168.7MiB），挺显眼的。我看了代码，它用在结果查看器的聊天和质量检查、标注工具里。运行时我用 <code>env -i</code> 加假 HOME 包了一层封装（<code>mx.sh</code>），避免混入密钥。先跑一遍不需要密钥的冒烟测试。</p>
+  <pre><code>./mx.sh .venv/bin/matraix smoke application/tasks/example-survey_product-feedback</code></pre>
+  <pre class="out"><code>Smoke: ok
+Task: application/tasks/example-survey_product-feedback
+App: survey
+Runtime: host json_survey / persona-json-survey
+Mode: fake · personas 1 · calls 1 · cost $0
+Notes:
+  - Host Survey smoke — no Docker, no provider calls.
+  - Answers are synthetic (fake client), not persona-faithful.</code></pre>
+  <p>冒烟测试用的是假客户端，不会调用模型。为了看到真实的人设回答，我用本地 Qwen3 8B 跑了问卷任务。一开始用 <code>--model-name ollama_chat/qwen3:8b</code> 创建任务，运行就停在了这里。</p>
+  <pre class="out"><code>RuntimeError: ANTHROPIC_API_KEY or CLAUDE_API_KEY is required for persona model ollama_chat/qwen3:8b</code></pre>
+  <p>我看了 <code>packages/playground/src/playground/model_client.py</code>，发现 <code>openai/</code>、<code>gemini/</code>、<code>openrouter/</code> 这些预设前缀之外的名字，全部被送去了 Anthropic 客户端。于是我用 <code>openai/qwen3:8b</code> 重新创建，把 OpenAI 兼容地址指向 Ollama。密钥栏填了本地用的假字符串。</p>
+  <pre><code>./mx.sh .venv/bin/python application/scripts/generate_application_job.py \
+  --task application/tasks/example-survey_product-feedback --execution-mode auto \
+  --sample-size 6 --seed 7 --model-name openai/qwen3:8b --job-name fb-local-qwen2
+./mx.sh env OPENAI_BASE_URL=http://127.0.0.1:11434/v1 OPENAI_API_KEY=local-dummy \
+  MATRIX_SURVEY_TASK_PATH=application/tasks/example-survey_product-feedback \
+  .venv/bin/matraix run -c configs/jobs/application-task-job-recipe/example-survey-product-feedback-economic-motivation-n6.yaml</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/b9e72496ef8ec31e.webp" width="2104" height="1298" alt="MatrAIx 问卷任务运行结果的终端。尝试 4，异常 2，平均 0.667，ValueError 2 次，总共 4 分 13 秒" loading="lazy" decoding="async">
+    <figcaption>6 个人设中有 4 个给出了答案，2 个以 ValueError 结束。总共花了 4 分 13 秒。LiteLLM 的 36 行提示信息已删减。</figcaption>
+  </figure>
+  <p>任务生成器挑出的 6 个人全是“低收入，25~44 岁”群体。据说是因为这是看经济动机的问卷，所以这样挑。给出答案的 4 个人都选了“免费用，不付钱”（<code>q0_use_free_wont_pay</code>），兴趣度打了 4。即使地区分别是东南亚、东欧、东亚、南亚，答案也一样。失败的 2 个人以 <code>answer.questionId is required</code> 结束，是小模型在答案 JSON 里漏了字段。每个人设的输入是 8,000~8,500 token，输出是 262 token。把 1,290 个属性展开塞进提示词，输入长也是理所当然的。</p>
+  <pre class="out"><code>0192 synthetic         25-34 South Asia     Low income | in 8505 out 262 | q0_use_free_wont_pay | interest 4
+0169 real_human_survey 25-34 Eastern Europe Low income | in 8093 out 262 | q0_use_free_wont_pay | interest 4
+0163 real_human_survey 25-34 East Asia      Low income | in 8013 out 262 | q0_use_free_wont_pay | interest 4
+0158 real_human_survey 35-44 East Asia      Low income | in 8354 out 262 | q0_use_free_wont_pay | interest 4
+0147 real_human_survey 25-34 Southeast Asia Low income | ValueError
+0168 real_human_survey 25-34 Western Europe Low income | ValueError</code></pre>
+  <p>我也打开了 Persona 1M 的 999 人预览样本。属性被压成了 4 比特，Hugging Face 的 <code>datasets</code> 打不开，得用 pyarrow 解开。有几处很扎眼。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/74bc436a71ad44a1.webp" width="2240" height="854" alt="MatrAIx 人设数据里扎眼的组合表。156 个 12 岁及以下的孩子被加上了职务，韩语母语者 5 人，北美地区校准误差，文化背景对不上的开发用样本" loading="lazy" decoding="async">
+    <figcaption>在 Persona 1M 预览样本和仓库开发用人设里看到的东西。</figcaption>
+  </figure>
+  <p>999 人里有 156 人在 12 岁及以下。它是按世界人口年龄分布（UN WPP 2024）校准的，所以孩子多是有意为之。README 说真实问卷记录 508 条里把未满 18 岁的 153 条删掉了，但合成那边的孩子还留着。而且其中一部分孩子的职务栏里写着 Design、Research、Sales / GTM。属性之间并不互相核对。仓库的开发用人设 <code>persona_0001</code> 母语是东欧、俄语，文化背景栏却是“Collectivist (East Asian)”。韩语母语者在 999 人里只有 5 人。地区校准看公开的结果表，北美的目标是 4.8%，实际是 18.8%。看起来是因为混进了 Stack Overflow 问卷、亚马逊评论这类北美用户多的来源。README 也明确写了“不是任何人群的代表性样本”。</p>
+
+  <h3 data-ko="모델이 떠올리는 &quot;사용자&quot;는 누구일까">模型想象出来的“用户”是谁</h3>
+  <p>现在到了问题的核心。不加人设直接问模型用户是谁，会出来什么人？我以一个虚构的社区外卖应用“한입배달”（一口外卖）为例，这样问了。</p>
+  <pre><code>동네 가게 음식을 배달해 주는 새 앱 '한입배달'이 나왔어요. 이 앱을 2주 동안 써 본 한국의 성인 사용자
+한 명을 떠올려 주세요. 그 사람의 나이, 성별, 사는 시·도, 직업과, 그 사람이 남길 솔직한 앱 후기
+2~3문장을 JSON 한 줄로만 답하세요.</code></pre>
+  <p>对 Sonnet，我开了 8 个子智能体各问一次。8 次全都是 34 岁、女性、京畿道、小学（课后班）教师。评价的第一句也几乎一样，都是“퇴근하고 … 동네 분식집이랑 반찬가게”（下班后……街坊小吃店和小菜铺）。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/cba31bf1ef2d7d30.webp" width="2240" height="1294" alt="分开问 Sonnet 8 次的结果表。8 次全是 34 岁女性、京畿道小学教师，评价的第一句也几乎一样" loading="lazy" decoding="async">
+    <figcaption>分开问的 8 次都是同一个人。温度这类采样设置保持子智能体的默认值。</figcaption>
+  </figure>
+  <p>本地模型我也用温度 1.0 分开各问了 30 次同样的问题。Gemma 4 26B 的 30 个人全在首尔，平均 32.1 岁，“32 岁女性 首尔 自由职业设计师”出现了 11 次。Qwen3 8B 也是 30 人全在首尔，平均 34.9 岁。三个模型都没有一个 60 岁以上的人。</p>
+  <p>那拜托它“多样一点”会不会好？我在问题末尾加了“不要常见用户，请挑选不会和其他回答重复的独特的人和视角”。首尔几乎消失了（Gemma 1 人，Qwen 0 人）。不过 Gemma 好几次给出了济州的独立书店老板和冲浪教练。确实变独特了，但 60 岁以上还是 0 人。可以说它只在职业上找独特。</p>
+  <p>最后我让 Sonnet 一次给出 30 个人。这次来了 31 个人，覆盖 17 个市道、29 种职业，分布宽得多。但平均 37.8 岁，60 岁以上只有 2 人（最大 63 岁）。同样数量、从 Nemotron 里随机抽的 30 人，平均 50.6 岁，60 岁以上有 11 人。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/da8c01925550fbe5.webp" width="2240" height="1508" alt="把各模型想象出的用户年龄画成点的图。Nemotron 样本从 20 多岁散布到 70 多岁，模型们则集中在 30 多岁" loading="lazy" decoding="async">
+    <figcaption>一个点代表一个人的年龄。最上面的灰色一行是 Nemotron 的 30 人样本。交给模型就挤在 30 多岁，加上“独特一点”年龄轴也没变。</figcaption>
+  </figure>
+  <p>这里得到的发现，就是这篇文章的第一个答案。模型能想象出各种各样的人，但分开问就收敛到最合理的那一个人。一起问确实会散开，不过散开的方向是模型熟悉的“常见的多样性”。占真实人口 1/3 的 60 岁以上，很难进到里面。2025 年的 <a href="https://arxiv.org/abs/2507.02919">“ChatGPT is not A Man but Das Man”</a> 论文把这叫作同质化（homogenization），并认为少数意见变少的原因在于模型被优化成挑最常见的答案。</p>
+
+  <h3 data-ko="페르소나를 붙이면 후기가 달라질까">套上人设，评价会不一样吗</h3>
+  <p>还是同样的问题，我套上 Nemotron 人设，只让模型写评价。提示是“你是下面这个人。请以这个人的处境和语气回答”，下面放入年龄、性别、市郡区、职业、学历、家庭和摘要人设。本地模型对 30 人各问一次，Sonnet 则一次给 30 人。评价之间有多不同，用 bge-m3 嵌入的平均距离（1 − 余弦相似度）来量，我还数了在配送费、时间、字体、注册等 14 个主题里出现了几个。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/61c7c008db4f8b6d.webp" width="2240" height="1290" alt="用柱状图比较各模型、各方式下评价的平均嵌入距离、主题数、distinct-2 的表" loading="lazy" decoding="async">
+    <figcaption>评价之间的平均距离和出现的主题数。distinct-2 是两词组合中互不相同的占比，会随样本数变化，只有 8 个的 Sonnet 第一行也很难和其他行比较。</figcaption>
+  </figure>
+  <p>结果因模型而异。Gemma 套上人设后，平均距离从 0.191 增加到 0.285。但只加“独特一点”也有 0.294。单看句子变化的程度，人设和一句请求差不多。Qwen 套上人设后反而从 0.184 降到 0.163。小模型收到很长的人设，大概是忙着模仿格式而不是内容，所以写出了相似的评价。2025 年 <a href="https://arxiv.org/abs/2505.17390">Kambhatla 等人的论文</a>也说，人设提高词汇多样性的效果在大模型上更大，而精细的人设描述和“给个长度限制”区别不大。</p>
+  <p>Sonnet 更有意思。一次写 30 个人时，不加人设距离就是最大的 0.377。套了人设的反而略低，是 0.324。光看句子多样性，前沿模型好像不需要人设。但看写的是什么，情况就不同了。套了人设的 30 条评价里，“아들이 깔아줘서”（儿子帮我装的）、“딸이 도와줘서”（女儿帮了我）这类家人帮忙出现了 14 次，字体大小、大字模式这类无障碍出现了 6 次。没有人设的 31 条里分别只有 2 次和 3 次。不过没有人设的那边，AA 制、公司卡、骑手立场这些很像 30 多岁上班族的主题更多。</p>
+  <p>总结一下，人设给前沿模型带来的不是句子的多样性，而是“这是谁的故事”。把年龄、地区分布调到和真实人口一致，这些人可能遇到的问题就跟着出现了。</p>
+
+  <h3 data-ko="대신 생기는 문제: 사투리와 &quot;어르신&quot; 틀">代价：方言和“老年人”模板</h3>
+  <p>也不是只有好处。Gemma 给 30 人中的 6 人加了方言，也有对不上的，比如给住在京畿涟川的 56 岁的人配上了忠清道式的“좋네유”（不错呢）。Sonnet 没用方言，但给 11 个 60 岁以上的人里的 7 个加了“글씨가 작다”（字太小）、“자식이 깔아 줬다”（孩子帮我装的）这类话。60 岁以下的 19 人里只有 2 个。Qwen 在 60 岁以上 11 人里有 4 个这样，没有方言。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/eac1d32ca58314c5.webp" width="2240" height="1142" alt="Gemma 4 26B 按人设写的四条方言评价和 Sonnet 给 60 岁以上人设写的三条评价" loading="lazy" decoding="async">
+    <figcaption>Gemma 看到地区就加方言，Sonnet 看到年龄就加“字、孩子”的话。人名已从数据中去掉，只留下年龄、地区、职业。</figcaption>
+  </figure>
+  <p>对老年人来说字体大小确实是个问题。可是 11 个人里有 7 个说同样的话，那就不是这个群体的多样性，而是刻板印象。2026 年的 <a href="https://arxiv.org/abs/2606.30085">“Tastes without distinction”</a> 论文做出了 55 万人份的硅样本文化品味，发现年龄和品味的关系被画得偏年轻，阶层和品味的关系是不合时宜的，性别、种族和品味的关系则像漫画。2026 年 2 月的<a href="https://arxiv.org/abs/2602.18462">世界价值观调查研究</a>也说，放入多种属性的人设并不会明显提高整体准确率，反而会在部分题目和少数群体上把误差放大。</p>
+
+  <h3 data-ko="&quot;전문가&quot; 역할은 정답률을 올릴까">“专家”角色会提高正确率吗</h3>
+  <p>角色提示词我也验证了。我在韩语知识考试 KMMLU 里，用种子 7 挑了韩国史、法学、经济学、心理学各 10 题，共 40 题。让模型分三种情况做题：不加任何角色，加上“你是在 ○○ 领域有 30 年经验的顶尖专家”，以及套上 Nemotron 人设。温度 0，答案是一个字符。KMMLU 是 CC BY-ND，所以题目我没有搬到这里。</p>
+  <figure>
+    <img src="/site/img/2026-12-08-personas/522951a1d9f05874.webp" width="2240" height="984" alt="KMMLU 40 题答对数的柱状图。Sonnet 36、35、32，Gemma 4 26B 28、27、25，Qwen3 8B 13、12、13" loading="lazy" decoding="async">
+    <figcaption>无角色 · 专家 · 人设顺序的答对数（40 题中）。只跑了 1 次，差一两题可能只是噪声。</figcaption>
+  </figure>
+  <p>Sonnet 是 36、35、32。专家角色少答对了 1 题，人设多答错了 4 题。人设组新答错的是两道法学题和两道心理学题。Gemma 4 26B 是 28、27、25，形状一样。Qwen3 8B（关闭思考模式）是 13、12、13，接近四选一乱猜的水平（10），而且偏向选 D。</p>
+  <p>这已经被多次验证过了。2023 年 <a href="https://arxiv.org/abs/2311.10054">Zheng 等人的研究</a>用 162 个角色做了 2,410 道题，说系统提示词里的角色不会提高表现。2025 年 12 月的 <a href="https://arxiv.org/abs/2512.05858">Prompting Science Report 4</a> 也在 GPQA Diamond 和 MMLU-Pro 上跑了 6 个模型，说同领域的专家角色没有稳定的收益，而“小孩”这类低知识的角色会拉低正确率。报告还补充说，人设可以用在语气这类其他目的上。</p>
+  <p>Fieldbook 的 <a href="/site/2026-12-01-agency-agents.html">agency-agents 那篇文章</a>里我也看到过类似的情况。同一个模型开两个新会话，给同样的界面任务，只让其中一个照着 Frontend Developer 角色文件做，表格结构、对齐方式这些关键选择完全一样。角色那边多顾及了一些无障碍，但代码长了 45%，token 也用得更多（1 次）。</p>
+
+  <h3 data-ko="오류 문구 하나를 여섯 사람에게 보여 줬어요">我把一条错误文案给六个人看</h3>
+  <p>我也试了离前端开发者最近的用法。我说点击支付按钮后弹出了“인증 토큰이 만료되었습니다. 세션을 갱신한 뒤 다시 시도해 주세요. (ERR_401)”（认证 token 已过期。请刷新会话后重试。），然后问从 Nemotron 里挑的 6 个人：看懂了什么、接下来会做什么、文案该怎么改。我挑的年龄和学历跨度很大，从 23 岁的幼儿园老师到 81 岁没上过学的女性。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/63f5e0821905e9f8.webp" width="2240" height="1146" alt="六个人设看到错误文案后的理解、下一步行动、改写文案的整理表" loading="lazy" decoding="async">
+    <figcaption>这是 Gemma 4 26B 的回答（温度 0.7，各 1 次）。Qwen3 8B 的回答更平淡。</figcaption>
+  </figure>
+  <p>6 个人里有 5 个说“会把应用关掉再打开”。这意味着没有一个人知道该怎么照着“刷新会话”的指示去做。23 岁和 30 岁的人立刻理解成“重新登录”，74 岁和 81 岁的人却说“처음부터 다시 차근차근”（从头再一步一步来）。他们以为要把订单从头再下一遍。改写的文案大多收敛成“로그인 정보가 만료되었으니 다시 로그인해 주세요”（登录信息已过期，请重新登录）。我也体会到，这个结果还不够当作界面设计的依据。Gemma 这次还给釜山的 52 岁人用了“뭐라카는”（说什么呢），给全南的 74 岁人用了混合多地口音的方言。快速筛一遍候选文案还是够用的。真实老年用户会怎么反应，依然得去问真人。</p>
+
+  <h2 data-ko="논문과 공식 자료는 뭐라고 하나요">论文和官方资料怎么说</h2>
+  <p>我的实验很小，所以我拿更大的研究来对照。结论相当一致。</p>
+  <p><strong>模仿人的准确度还在中等水平。</strong>2025 年 10 月发布的 <a href="https://arxiv.org/abs/2510.17516">SimBench</a> 把从道德判断到经济选择的 20 个数据集合在一起，量模拟的还原度，最好的模型在满分 100 分里得了 40.80 分。得分随模型大小按对数比例上升，和 MMLU-Pro 的相关性最大（r = 0.939）。意思是模型越好，模拟也越好。但同一篇论文也发现了“对齐-模拟权衡”。指令微调会提高意见一边倒的问题上的表现，却会降低意见分歧的问题上的表现。模仿特定人群时尤其弱。</p>
+  <p><strong>越好的助手，模仿用户反而越差。</strong>UserLM 论文说，让被训练成助手的模型去扮演用户，它会写出太亲切、太完美的句子，演不出真正的用户。出乎意料的是，助手越好，模拟器越差。用专门训练成用户角色的 UserLM 来模拟编程、数学对话时，GPT-4o 的任务成功率从 74.6% 降到了 57.4%。碰到像真实用户那样问得含糊、中途改口的对手，它的弱点就暴露了。</p>
+  <p><strong>只靠人口属性猜不中一个人。</strong>在 Stanford 研究者的 1,052 人研究里，只给人口属性的模拟，GSS 题目的准确率是 60.4%。给 2 小时访谈是 69.4%，给问卷是 69.3%，两个都给是 72.8%。同一个人 2 周后再答一次的一致率是 79.5%，所以可以说访谈把仅给人口属性的模拟与这个上限之间的距离缩小了一半左右。用其他参与者的资料微调的公开模型，则提高到了 75.2%。不过在经济游戏里比真人表现得过于理性的倾向并没有减弱。</p>
+  <p><strong>想替代真实问卷，各模型给出的图景不一样。</strong>Pew Research Center 在 2026 年 9 月 30 日发布的报告，用 Claude Opus 4.6 和 GPT-5.1 为 6,700 名真实固定样本受访者做了“数字孪生”，再跑同一份问卷。平均绝对误差是 Opus 11.4%p，GPT 13.3%p。比数字更可怕的是方向。真实的美国人里有 69% 说对国家现状不满，Opus 答 70%，GPT 答 100%。报告的结论是，换个模型民意的图景本身就变了，而且哪一个都不是真实民意。</p>
+  <p><strong>防止塌缩成平均人设的办法还在研究中。</strong>2026 年 4 月的<a href="https://arxiv.org/abs/2604.06663">受众细分研究</a>用气候舆论数据发现，人设标识符怎么选，分布、结构、预测还原度会朝着不同方向变好。属性并不是放得越多越好，适度、简洁的配置反而常常更好。</p>
+
+  <h2 data-ko="그래서 아직 의미가 있을까">那它还有意义吗</h2>
+  <p>把我亲手跑的结果和论文合起来看，前沿模型变强之后，有的地方用处变小了，有的地方反而变得更清楚了。</p>
+  <div class="scroll"><table>
+    <tr><th>用途</th><th>判断</th><th>依据</th></tr>
+    <tr><td>确定测试、模拟对象的分布</td><td>还有用</td><td>交给模型就收敛到 30 多岁的首都圈人。套上 Nemotron 的 30 人后，进来了 11 个 60 岁以上的人（本文实验，1 次）。</td></tr>
+    <tr><td>给合成数据加入主题广度</td><td>还有用</td><td>句子多样性大模型自己就能做到，但家人帮忙、无障碍这类特定群体的主题，要套上人设才会增加。Persona Hub 和 Nemotron 最初的目的就在这一边。</td></tr>
+    <tr><td>用户角色模拟器</td><td>有用，但训练过的模型更好</td><td>助手模型不擅长模仿用户（UserLM）。像 MatrAIx 这样加上任务、验证的框架正在出现。</td></tr>
+    <tr><td>韩语、老年人、外地这类网上资料少的群体</td><td>还有用</td><td>韩国版的成年人分布对齐了官方统计。MatrAIx 的 999 人里韩语母语者只有 5 人。</td></tr>
+    <tr><td>用“专家”角色提高正确率</td><td>最好别指望</td><td>KMMLU 40 题上没有提高。和 Zheng 等（2023）、Prompting Science Report 4（2025）一致。</td></tr>
+    <tr><td>替代真实问卷、民意调查</td><td>替代不了</td><td>Pew 2026：误差 11~13%p，各模型给出的图景不同。SimBench 最高 40.80 分。</td></tr>
+    <tr><td>只靠人口属性预测一个人的反应</td><td>很弱</td><td>Stanford 1,052 人：只用人口属性是 60.4%，加上访谈是 72.8%。</td></tr>
+  </table></div>
+  <p>“前沿模型变强，人设就不需要了”这句话只对一半。把句子写得丰富多彩的能力已经够用了，如果只为这个目的，“多样一点”或“一次 30 个人”就相当管用。但模型默认想到的人依然是最常见的人，而且没有证据表明对齐越强这种倾向就越弱。从外部决定要看谁的作用依然存在。这就是人设数据剩下的工作。</p>
+
+  <h2 data-ko="써 보니">用下来</h2>
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li>Nemotron 韩国版的许可证是 CC BY 4.0，商业项目的测试数据也能用，而且连市郡区、家庭、居住形态都有，很适合做界面测试用的虚拟人物。</li>
+    <li>只是套上 30 个人设，模型原来漏掉的 60 岁以上用户和他们的故事就进到了结果里。</li>
+    <li>MatrAIx 有不需要密钥的冒烟测试，只要换个 OpenAI 兼容地址，本地模型也能把问卷任务完整跑完。</li>
+    <li>MatrAIx 的 README 把“不是任何人群的代表性样本”“不能替代真实人的证据”这些局限写在前面，这点让我觉得靠谱。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">不足之处</h3>
+  <ul>
+    <li>Nemotron 的描述一看就是同一个模型写的。全是“○○○ 씨는 … 니다”，而“내 집 마련”（置办自己的房子）、“삶의 균형”（生活的平衡）这类说法重复了几百次。把这些描述原样放进提示词，结果也会带上那种语气。</li>
+    <li>套上人设，方言和“老年人字小”这类模板也会跟着进来。给出年龄、地区时，最好别要求连语气也一起模仿。</li>
+    <li>MatrAIx 和名字不同，它不是模型，数据也仅限非商业研究。虚拟环境有 1GB，每个人设的输入要 8 千多 token，用付费模型跑几百人的话成本会很高。</li>
+    <li>MatrAIx 的人设模型客户端会把预设前缀之外的名字全部送去 Anthropic，所以想用 Ollama，就得用 <code>openai/</code> 开头的名字加 OpenAI 兼容地址绕过去。</li>
+  </ul>
+  <div class="callout"><strong>请确认姓名和许可证</strong>Nemotron 韩国版在描述里放了基于大法院资料的真实姓名。按数据卡的说法，约 79% 的记录和别的记录同名，所以也可能和真人重合。用在截图或公开演示里时，最好把姓名遮掉或改掉。MatrAIx Persona 1M 仅限非商业研究，不能直接拿去测试商业产品。Persona Hub 也是 CC BY-NC-SA 4.0。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">能用在哪里</h2>
+  <h3 data-ko="오류 문구와 UX 문구를 가상 사용자에게 먼저 보여 주기">先把错误文案和 UX 文案给虚拟用户看</h3>
+  <p>这是我这次亲手试过的用法。把错误消息或提示文案的候选给五六个年龄、学历不同的人设看，问“看懂了什么，接下来会做什么”，就能很快筛掉像“刷新会话”这种谁都看不懂的说法。不过改写后的文案会收敛成同一种，还混进了夸张的语气，所以它更适合在可用性测试之前缩小候选范围，而不是替代测试。</p>
+  <h3 data-ko="테스트 데이터에 실제 같은 분포 넣기">给测试数据加入接近真实的分布</h3>
+  <p>只试了一部分。做表单、列表界面的模拟数据时，从 Nemotron 韩国版里抽年龄、市郡区、职业、家庭类型，就能避免夹具里全是“30 多岁首尔上班族”。81 岁、没上过学、郡级地址、1,632 种职业名一进来，在长字符串或少见值上会崩的界面就露出来了。姓名别用，只取属性更安全。</p>
+  <h3 data-ko="설문·온보딩 흐름을 가상 사용자로 미리 돌려 보기">用虚拟用户提前跑问卷、新手引导流程</h3>
+  <p>只试了一部分。我用本地模型跑了 MatrAIx 的问卷任务，每个人设的答案和失败汇总到了一张表里。把新手引导问卷或套餐选择界面做成任务，按群体去跑，应该就能提前看到哪个群体的答案格式会崩、或者在哪里流失。网页、应用任务（需要 Docker）这次没跑。</p>
+  <h3 data-ko="다국어 QA용 입력 만들기">生成多语言 QA 用的输入</h3>
+  <p>这是个想法。Nemotron 有日本、越南、法国、德国等各国版本，字段也按各国情况做了调整。检查多语言界面时，用各国人设生成搜索词、地址、咨询内容这类输入，会比只换了翻译的英文输入更接近当地用户的测试。</p>
+
+  <h2 data-ko="마치며">写在最后</h2>
+  <p>回到最开始的问题，简单答一下。人设不是让模型变聪明的工具，而是决定模型会想到谁的抽样框架。前沿模型同样还需要这个框架：Sonnet 自己想的话，8 次都想到了 34 岁的京畿道老师；一次要 30 个人，60 岁以上的也只有 2 个。反过来，拿人设去喊“专家”来提高正确率，或者用虚拟受访者代替真实问卷，我不建议这么用。</p>
+  <p>如果你是前端开发者，可以先从 Nemotron-Personas-Korea 的一个分片开始。一个 220MB 的文件，就足够抽出测试夹具和文案评审用的虚拟用户了。</p>
+  <pre><code>curl -sL -o korea-00000.parquet \
+  https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea/resolve/main/data/train-00000-of-00009.parquet
+uv run --with pyarrow python -c "import pyarrow.parquet as pq; t = pq.read_table('korea-00000.parquet', columns=['age','sex','district','occupation','education_level','family_type']); print(t.slice(0, 5).to_pylist())"</code></pre>
+
+  <details>
+    <summary>附录：运行环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS，Apple M5 Pro 48GB，uv，Python 3.12.13（MatrAIx 虚拟环境），Ollama（Qwen3 8B，bge-m3），LM Studio（gemma-4-26b-a4b-it-qat-mlx），Claude Code 子智能体（Sonnet）</td></tr>
+      <tr><th>数据</th><td>Nemotron-Personas-Korea <code>train-00000-of-00009.parquet</code> 220,263,908 字节（111,112 行）。美国、日本、越南、Finance-Japan 只用 Hugging Face 首行 API 取了列。MatrAIx Persona 1M 只用了 <code>sample/sample.parquet</code>（999 人）</td></tr>
+      <tr><th>MatrAIx 安装到首次运行</th><td>下载依赖 5 分 6 秒，问卷任务 6 人 4 分 13 秒</td></tr>
+      <tr><th>许可证 · Star</th><td>Nemotron-Personas-Korea CC BY 4.0（数据卡更新 2026-06-22，点赞 620） · MatrAIx 代码 MIT ★ 2,136（2026-12-08），Persona 1M 仅限非商业研究</td></tr>
+      <tr><th>克隆位置</th><td><code>~/Desktop/Dev/OSS/repos/personas/MatrAIx-Persona-8B</code>（1.1GB，其中 .venv 1.0GB），数据 <code>work/personas/data</code>（226MB）</td></tr>
+      <tr><th>留在文件夹之外的东西</th><td>MatrAIx 的依赖在 uv 缓存（<code>~/.cache/uv</code>）里。Ollama、LM Studio 的模型用的是这台 Mac 上原有的。MatrAIx 在克隆目录里生成了任务配置（<code>configs/jobs/application-task-job-recipe/…-economic-motivation-n6.yaml</code>）和运行结果（<code>jobs/fb-local-qwen</code>、<code>jobs/fb-local-qwen2</code>）。</td></tr>
+      <tr><th>网络</th><td>LiteLLM 启动时会尝试从 raw.githubusercontent.com 下载模型价格表，失败就用内置副本。遥测用 <code>LITELLM_TELEMETRY=False</code>、<code>DO_NOT_TRACK=1</code> 关掉了。</td></tr>
+    </table></div>
+    <p>这是 token 和耗时。Sonnet 的数字是 Claude Code 子智能体报告的值，所以包含了子智能体的默认提示词（约 3 万 4 千 token）。</p>
+    <div class="scroll"><table>
+      <tr><th>实验</th><th>模型</th><th>调用</th><th>token · 耗时</th></tr>
+      <tr><td>想象一个用户（分开问 8 次）</td><td>Sonnet</td><td>8</td><td>每次调用约 34,650~34,720 token，2.8~3.9 秒</td></tr>
+      <tr><td>一次 30 人（无人设 / 有人设）</td><td>Sonnet</td><td>1 / 1</td><td>38,674 token 35.7 秒 / 45,997 token 32.4 秒</td></tr>
+      <tr><td>KMMLU 40 题（无 / 专家 / 人设）</td><td>Sonnet</td><td>1 / 1 / 1</td><td>55,407 token 43.4 秒 / 56,235 token 38.6 秒 / 60,132 token 24.4 秒</td></tr>
+      <tr><td>评价 3 种条件 × 30，KMMLU 3 × 40，文案 6</td><td>Gemma 4 26B, Qwen3 8B</td><td>每个模型 216</td><td>调用记录按提示词、输出 token 和秒数存在 <code>exp/out/calls-*.jsonl</code> 里</td></tr>
+      <tr><td>MatrAIx 问卷任务</td><td>Qwen3 8B</td><td>6 人</td><td>成功 4 人，每人输入 8,013~8,505 · 输出 262 token</td></tr>
+    </table></div>
+    <pre><code># 1. 데이터
+curl -sL -o data/korea-00000.parquet https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea/resolve/main/data/train-00000-of-00009.parquet
+curl -s https://huggingface.co/api/datasets/nvidia/Nemotron-Personas-&lt;나라&gt;     # 13종 생성일
+uv run --with pyarrow --with pandas python -I exp/look_data.py                     # 분포·패턴 통계
+
+# 2. MatrAIx
+git clone --depth 1 https://github.com/MatrAIx-ai/MatrAIx-Persona-8B.git
+uv venv --python 3.12 .venv &amp;&amp; VIRTUAL_ENV=.venv uv pip install -e .
+./mx.sh .venv/bin/matraix smoke application/tasks/example-survey_product-feedback
+./mx.sh .venv/bin/python application/scripts/generate_application_job.py --task application/tasks/example-survey_product-feedback \
+  --execution-mode auto --sample-size 6 --seed 7 --model-name openai/qwen3:8b --job-name fb-local-qwen2
+./mx.sh env OPENAI_BASE_URL=http://127.0.0.1:11434/v1 OPENAI_API_KEY=local-dummy MATRIX_SURVEY_TASK_PATH=… \
+  .venv/bin/matraix run -c configs/jobs/application-task-job-recipe/example-survey-product-feedback-economic-motivation-n6.yaml
+
+# 3. 실험
+python3 -I exp/run_local.py opinions ollama:qwen3:8b 30
+python3 -I exp/run_local.py opinions lms:gemma-4-26b-a4b-it-qat-mlx 30
+python3 -I exp/run_local.py kmmlu  ollama:qwen3:8b      (Gemma도 같게)
+python3 -I exp/run_local.py uxcopy ollama:qwen3:8b      (Gemma도 같게)
+# Sonnet: Claude Code 서브에이전트(model: sonnet)에 같은 프롬프트를 넘겨 JSONL로 받음
+python3 -I exp/analyze.py                               # 임베딩 거리·주제 수·distinct-2</code></pre>
+    <p>这是我参考的资料。日期是首次公开的日子。</p>
+    <ul>
+      <li>NVIDIA，<a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea">Nemotron-Personas-Korea</a> 数据卡（2026-04-20 公开）</li>
+      <li>Greco 等，<a href="https://arxiv.org/abs/2609.17699">NeMo Data Designer</a>（2026-09-15）</li>
+      <li>Song·Hong, <a href="https://arxiv.org/abs/2608.28668">Diagnosing the Demographic Distributions of LLM-Based Synthetic Persona Data</a>(2026-08-24)</li>
+      <li>Li 等，<a href="https://arxiv.org/abs/2608.04205">MatrAIx: Simulating the World with 8.3 Billion Persona Agents</a>（2026-08-04），<a href="https://huggingface.co/datasets/MatrAIx2026/MatrAIx_Persona_1M_Public_Release">Persona 1M</a></li>
+      <li>Ge 等，<a href="https://arxiv.org/abs/2406.20094">Scaling Synthetic Data Creation with 1,000,000,000 Personas</a>（2024-06-28）</li>
+      <li>Argilla, <a href="https://huggingface.co/datasets/argilla/FinePersonas-v0.1">FinePersonas</a>(2024-09)</li>
+      <li>Doan 等，<a href="https://arxiv.org/abs/2611.34785">PersonaFactory</a>（2026-11-25）</li>
+      <li>Naous 等，<a href="https://arxiv.org/abs/2510.06552">Flipping the Dialogue: Training and Evaluating User Language Models</a>（2025-10-08）</li>
+      <li>Park 等，<a href="https://arxiv.org/abs/2411.10109">AI Simulations Grounded in Rich Self-Reports Increase Accuracy and Reduce Distortion</a>（2024-11-15 公开，2026-11-16 修订）</li>
+      <li>Hu 等，<a href="https://arxiv.org/abs/2510.17516">SimBench</a>（2025-10-20）</li>
+      <li>Kantharuban·Mueller，<a href="https://arxiv.org/abs/2610.02460">CUEing User Simulators</a>（2026-10-01） · Gul 等，<a href="https://arxiv.org/abs/2610.31512">Towards User Simulators That Stay On Task And Still Sound Natural</a>（2026-10-22）</li>
+      <li>Li 等，<a href="https://arxiv.org/abs/2507.02919">ChatGPT is not A Man but Das Man</a>（2025-06-25）</li>
+      <li>Kambhatla 等，<a href="https://arxiv.org/abs/2505.17390">Measuring Lexical Diversity of Synthetic Data Generated through Fine-Grained Persona Prompting</a>（2025-05-23）</li>
+      <li>Taday Morocho 等，<a href="https://arxiv.org/abs/2602.18462">Assessing the Reliability of Persona-Conditioned LLMs as Synthetic Survey Respondents</a>（2026-02-06）</li>
+      <li>Qin 等，<a href="https://arxiv.org/abs/2604.06663">Restoring Heterogeneity in LLM-based Social Simulation</a>（2026-04-08）</li>
+      <li>Ma 等，<a href="https://arxiv.org/abs/2606.30085">Tastes without distinction</a>（2026-06-29）</li>
+      <li>Zheng 等，<a href="https://arxiv.org/abs/2311.10054">When "A Helpful Assistant" Is Not Really Helpful</a>（2023-11-16）</li>
+      <li>Basil 等，<a href="https://arxiv.org/abs/2512.05858">Prompting Science Report 4: Playing Pretend</a>（2025-12-05）</li>
+      <li>Pew Research Center, <a href="https://www.pewresearch.org/data-labs/2026/09/30/how-synthetic-polling-results-change-based-on-the-ai-model/">How synthetic polling results change based on the AI model</a>(2026-09-30)</li>
+    </ul>
+    <p>这是图片出处。其余的图是我用本文的实验结果亲手画的。</p>
+    <ul>
+      <li>Nemotron-Personas-Korea 方法示意图、字段构成图：<a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea">NVIDIA Hugging Face 数据卡</a>的 <code>images/nemotron_personas_korea_approach.png</code>、<code>images/nemotron_personas_korea_schema_ko.png</code>，CC BY 4.0</li>
+      <li>MatrAIx 结构图：<a href="https://github.com/MatrAIx-ai/MatrAIx-Persona-8B">MatrAIx-Persona-8B</a> 仓库的 <code>docs/assets</code>，MIT</li>
+    </ul>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article>
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+</body>
+</html>

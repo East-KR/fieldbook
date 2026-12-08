@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-personas">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-08-personas">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-personas">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-08-personas">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-08-personas">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-personas">
+<meta name="description" content="What persona datasets and models like NVIDIA Nemotron-Personas and MatrAIx are, how they&#x27;re made, and where they still help now that models are smarter. I ran small experiments and read the papers.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Do Frontier Models Still Need Persona Data?">
+<meta property="og:description" content="What persona datasets and models like NVIDIA Nemotron-Personas and MatrAIx are, how they&#x27;re made, and where they still help now that models are smarter. I ran small experiments and read the papers.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-08-personas">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-08-personas/t1-b0a59adc60e9015c.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-08-personas#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-08-personas","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-08-personas","headline":"Do Frontier Models Still Need Persona Data?","description":"What persona datasets and models like NVIDIA Nemotron-Personas and MatrAIx are, how they're made, and where they still help now that models are smarter. I ran small experiments and read the papers.","inLanguage":"en","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-08-personas/t1-b0a59adc60e9015c.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, Personas, Synthetic data, LLM evaluation, Local LLM","about":{"@type":"SoftwareSourceCode","name":"MatrAIx-Persona-8B","codeRepository":"https://github.com/MatrAIx-ai/MatrAIx-Persona-8B"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-08-personas#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"Do Frontier Models Still Need Persona Data?","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-08-personas"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Do Frontier Models Still Need Persona Data?</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-08-personas.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-08-personas.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-08-personas.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-08-personas.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">Personas</span><span class="tag">Synthetic data</span><span class="tag">LLM evaluation</span><span class="tag">Local LLM</span></div>
+  <h1>Do Frontier Models Still Need Persona Data?</h1>
+  <p class="sub">What persona datasets and models like NVIDIA Nemotron-Personas and MatrAIx are, how they're made, and where they still help now that models are smarter. I ran small experiments and read the papers.</p>
+  <div class="byline">
+    <a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea">huggingface.co/datasets/nvidia/Nemotron-Personas-Korea</a>
+    <span>28 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-08-personas"></span>
+    <span>Nemotron-Personas-Korea first shard · MatrAIx 3633d8d · Sonnet · Gemma 4 26B · Qwen3 8B</span>
+    <a class="llm" href="/wiki/sources/2026-12-08-personas.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/persona-simulation.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>7 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>30 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">Persona data is a big pile of short descriptions of "who this person is." I opened and ran Nemotron-Personas and MatrAIx myself to see where they still help in the age of frontier models.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">Worth using, for the right jobs</span><p>They still help when you set the distribution of test users, or fill gaps like older and rural people in synthetic data. I wouldn't use them for role-play meant to raise accuracy, or as a stand-in for a real survey. Every experiment was 1 run on a small sample.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">How persona data is made and used</p>
+<ol class="fs-flow"><li><b>Pull attributes</b><span>Take attributes like age, region and job from official statistics, web text or surveys.</span></li><li><b>Add a description</b><span>An LLM reads the attributes and sketches that person in a few sentences.</span></li><li><b>Put it on a model</b><span>Put the persona in the prompt so the model writes reviews, survey answers or chats as that person.</span></li><li><b>Look at the group</b><span>Collect the results from many people and see who gets stuck where.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">What is persona data?</p>
+<p>One persona is a description of one person. It has attributes like "26-year-old woman, a county-level area in Gyeongbuk, kitchen assistant," plus a few sentences that sketch her. There are two uses. When you generate synthetic data, you attach a different persona each time to spread the outputs out. Or you put the persona on a model and simulate a survey or app usage.</p>
+<p>Role prompts like "You are an expert with 30 years of experience" go by the same name, but they aim to make a single model answer better, so the purpose is different. Split by how they're made, today's options fall into four groups.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2240/1216"><figcaption>Nemotron (drawn from statistics), Persona Hub and FinePersonas (drawn from web text), MatrAIx (mixes in real records), and UserLM and Centaur (trained to imitate people)</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">How Nemotron and MatrAIx differ</p>
+<p>NVIDIA Nemotron-Personas draws attributes from each country's official statistics, and gemma-4-31B-it wrote the descriptions. The Korean one has 1 million records with 7 million personas, under CC BY 4.0. The 8B in MatrAIx doesn't mean model size. It means 8.3 billion persona records. The released Persona 1M is 60% people drawn from wikis, reviews and surveys, and it's for non-commercial research only.</p>
+<p>In Nemotron, a probabilistic graphical model draws attributes following the statistical distributions, then an LLM adds the description. The card admits some limits. When it assigns occupations, it assumes gender, education and major are independent, so the "effect of gender and major together" is missing. An August 2026 diagnostic paper said the gender × age × province distribution differs by up to 1.81%p or 0.56%p, depending on the reference statistics.</p>
+<div class="fs-compare"><div><b class="fs-name">Nemotron-Personas-Korea</b><ul><li>Adult distribution matched to KOSIS, Supreme Court and National Health Insurance Service statistics</li><li>26 fields, down to city/county/district, household and housing type</li><li>One LLM wrote the descriptions, so the tone is similar</li><li>CC BY 4.0, so you can use it for commercial testing too</li></ul></div><div><b class="fs-name">MatrAIx Persona 1M</b><ul><li>1,290 categorical attributes, 656 filled in on average</li><li>Follows the world population's age distribution, so children are included</li><li>Runs virtual users on survey, chatbot, web and app tasks</li><li>The data is for non-commercial research</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">I opened the first shard of the Korean data</p>
+<p>The first shard has 111,112 people, with an average age of 50.6, 33% aged 60 or over, and 1,632 occupations, of which "unemployed" was 36.8%. The shape is close to the real adult distribution. But 100% of the summary descriptions start with "○○○ 씨는" ("Mr./Ms. ○○○ is…"), and "내 집 마련의" ("of buying a home of one's own") showed up 386 times in 20,000.</p>
+<p>The descriptions contain real names based on Supreme Court data. The card says the name field was removed, but names remain inside the sentences, so you need to mask them before using the data publicly.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="5" style="--ar:2240/1094"><figcaption>Age groups in the first shard, the top 8 occupations, and frequent three-word sequences</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">I ran MatrAIx with a local model</p>
+<p>I installed it in a virtual environment inside the repo (1.0GB), and the keyless smoke test passed right away. When I tried to run the survey task with a local Qwen3 8B, any model name outside the set prefixes demanded an Anthropic key, so I went around it with <code>openai/qwen3:8b</code> and Ollama's OpenAI-compatible address.</p>
+<p>4 of the 6 low-income personas answered, and all four picked "use it free, won't pay." The other 2 failed because the small model left out JSON fields. Each persona costs more than 8,000 input tokens.</p>
+<p>The 999-person Persona 1M preview had 156 people aged 12 or under, and some of them had Design or Research in their job field. Only 5 had Korean as a native language, and North America was 18.8%, well above the 4.8% target. The README also says up front that it isn't a representative sample of any population.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="7" style="--ar:2104/1298"><figcaption>6 personas, 4 succeeded · 2 ValueError, 4 min 13 s (1 run)</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Who does a model picture as the user?</p>
+<p>I asked for one user who had used a made-up delivery app for 2 weeks. Sonnet gave me a 34-year-old woman teacher from Gyeonggi-do all 8 times I asked separately. Gemma 4 26B and Qwen3 8B, asked 30 times each, gave Seoul people in their 30s every time.</p>
+<p>Adding "unique" removed Seoul, but there were still 0 people aged 60 or over. When I asked Sonnet for 30 people at once, they spread out more, but only 2 were 60 or over. The same number of Nemotron draws, 30, includes 11.</p>
+<p>Models can imagine all kinds of people, but asked separately they collapse into the single most plausible person, and asked all at once they spread only toward "common diversity." A 2025 paper, "Das Man," calls this homogenization and blames models being optimized to pick the most common answer.</p>
+<div class="fs-shots"><figure data-fb-shot="9" style="--ar:2240/1294"><figcaption>Asked Sonnet separately 8 times, got the same person 8 times (1 run each)</figcaption></figure><figure data-fb-shot="10" style="--ar:2240/1508"><figcaption>Each dot is one person's age. The gray row on top is the 30-person Nemotron sample.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">What changes when you attach a persona?</p>
+<p>I attached Nemotron personas and had the models write reviews. Looking only at the distance between sentences, Sonnet's 30 people at once without personas were more spread out (0.377 vs 0.324). But with personas, mentions of family help went from 2 to 14 and font size and accessibility from 3 to 6. What personas gave was not sentence variety but "whose story is this."</p>
+<p>There were side effects too. Gemma put dialect on 6 of 30 people, and Sonnet added "the text is small, my kids installed it for me" to 7 of 11 people aged 60 or over.</p>
+<p>On small models the effect was more uneven. Gemma's distance went from 0.191 to 0.285 with personas, but a single "be unique" line got 0.294, and Qwen actually dropped to 0.163.</p>
+<div class="fs-shots"><figure data-fb-shot="11" style="--ar:2240/1290"><figcaption>Average embedding distance between reviews and number of topics that appeared (1 run each)</figcaption></figure><figure data-fb-shot="12" style="--ar:2240/1142"><figcaption>Dialect from the region, an "elderly person" template from the age</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Expert roles and an error message check</p>
+<p>On 40 KMMLU questions, the "30-year expert" role didn't raise correct answers. Sonnet went 36 → 35, and with a persona it was 32. Zheng et al. (2023) and Prompting Science Report 4 (2025) reached the same conclusion.</p>
+<p>I showed the message "The authentication token has expired. After refreshing the session…" to six people, and 5 said they'd close and reopen the app. It was useful for quickly catching words nobody understands, but how real older users react still has to be asked of real people.</p>
+<p>The big studies are similar. On SimBench, the best model scored 40.80 out of 100 at imitating people, and the UserLM paper says a better assistant imitates users worse. Pew reported that virtual respondents built with Opus and GPT paint different public opinion for each model.</p>
+<div class="fs-shots"><figure data-fb-shot="13" style="--ar:2240/984"><figcaption>Correct answers in the order no role · expert · persona (40 questions, 1 run)</figcaption></figure><figure data-fb-shot="14" style="--ar:2240/1146"><figcaption>Gemma 4 26B's reactions to the error message, answered as six personas</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">So does it still matter?</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">Good for</b><ul><li>Setting the age and region distribution of test and simulation targets</li><li>Putting topics like older people, rural areas and family into synthetic data</li><li>Generating input for groups with little web text, like Korean speakers</li><li>Previewing where a flow fails, using a user-role simulator</li></ul></div><div class="meh"><b class="fs-name">Not so good for</b><ul><li>Trying to raise accuracy with an "expert" role</li><li>Trying to replace a real survey or opinion poll (Pew 2026: 11 to 13%p error)</li><li>Trying to predict one person's reaction from demographic attributes alone</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>When picking error and help messages</b><p>Show the message to five or six personas of different ages and education levels, and you quickly filter out wording nobody understands. It doesn't replace usability testing.</p></li><li><span class="st partly">What I partly tried</span><b>When making mockup and test data</b><p>If you draw age, city/county/district, occupation and household from Nemotron, rare values come in: an 81-year-old, a county-level address, a long job title. Leave the names out.</p></li><li><span class="st partly">What I partly tried</span><b>When dry-running survey and onboarding flows</b><p>If you run virtual users by group like the MatrAIx survey task, you can see where the answer format breaks. I didn't run the web and app tasks this time.</p></li><li><span class="st idea">Ideas</span><b>When reviewing multilingual screens</b><p>If you generate input like search terms, addresses and inquiry text from each country's Nemotron edition, it should come closer to local users than input that only swaps the translation.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv mid">Medium</span><span>The Nemotron Korean descriptions contain real names. About 79% of records share a name with another record. Mask them before using them on a public screen.</span></li><li><span class="lv mid">Medium</span><span>MatrAIx Persona 1M is for non-commercial research, and Persona Hub is CC BY-NC-SA 4.0. For testing a commercial product, Nemotron under CC BY 4.0 is the fit.</span></li><li><span class="lv low">Low</span><span>MatrAIx looks for an Anthropic key depending on the model name, and LiteLLM goes out for a price table at startup. I ran it with a fake HOME and telemetry turned off.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>Even the one 220MB first shard is enough to draw test fixtures and virtual users for message review.</p>
+<div class="fs-start"><pre><code>curl -sL -o korea-00000.parquet \
+  https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea/resolve/main/data/train-00000-of-00009.parquet
+uv run --with pyarrow python -c &quot;import pyarrow.parquet as pq; t = pq.read_table(&#x27;korea-00000.parquet&#x27;, columns=[&#x27;age&#x27;,&#x27;sex&#x27;,&#x27;district&#x27;,&#x27;occupation&#x27;,&#x27;education_level&#x27;,&#x27;family_type&#x27;]); print(t.slice(0, 5).to_pylist())&quot;</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>Persona data is a collection of hundreds of thousands to billions of descriptions of "who this person is." NVIDIA Nemotron-Personas draws people from each country's official statistics, then an LLM adds the description. MatrAIx mixes people drawn from wikis, surveys and reviews with synthetic ones and runs them as virtual users, and the 8B in its name means 8.3 billion persona records, not model size.</li>
+      <li>When I ran it myself and just asked a model for "one user," Sonnet gave a 34-year-old woman teacher from Gyeonggi-do all 8 times I asked separately, and the two local models gave a Seoul person in their 30s all 30 times. With Nemotron personas attached, age and region followed the real distribution, and topics like family help and font size went up. In exchange, exaggerations like dialect and an "elderly person" template appeared, and an "expert" role didn't raise accuracy (all 1 run, small samples).</li>
+      <li>Even as frontier models get better, "who they picture" still clusters toward the most common person. So personas still help with setting the distribution of test users, the breadth of synthetic data, and filling gaps like multilingual and older users. I wouldn't use them for role-play meant to raise accuracy or as a stand-in for a real survey.</li>
+    </ul>
+  </div>
+
+  <div class="callout"><strong>I only ran part of this myself</strong>For Nemotron-Personas-Korea, I downloaded and opened only the first of 9 shards (111,112 rows), and for other countries I only compared fields using the first rows Hugging Face shows. For MatrAIx, I did the install, the keyless smoke test, and one survey task (6 personas) with a local Qwen3 8B. I didn't run the web and app environments (they need Docker), the Playground screen, or the full Persona 1M (4.17GB), and only looked at the 999-person preview sample. The frontier model was a Sonnet subagent in Claude Code, and the small models were Gemma 4 26B and Qwen3 8B on this Mac. I didn't use any paid API. Every experiment was 1 run per condition with samples of 8 to 40, so please read the numbers only as a trend.</div>
+
+  <p>This post started from this question: "I want to write about personas. The usual examples are Nemotron-Personas-Korea and MatrAIx-Persona-8B, but I don't know what else has come out lately. And with frontier models getting so much better, do personas still mean anything?"</p>
+  <p>Personas aren't a strange word to a front-end developer. The first page of a planning doc often has a user sketch like "Kim OO, 34, office worker, opens the app on the way home." The persona in LLM work has the same root. The difference is that you scale it to hundreds of thousands or billions and feed it to a model, either to add diversity to synthetic data or to run surveys and tests with virtual users.</p>
+  <p>The second half of the question was more interesting. If a model can imagine all kinds of people on its own, do we still need a list of people built from statistics? So I opened the data myself and asked the same question three ways: with no persona, asking only for "diverse," and with a persona attached.</p>
+
+  <h2 data-ko="페르소나 데이터는 무엇이고 어디에 쓰나요">What is persona data, and what is it for?</h2>
+  <p>One persona is a description of one person. It has attributes like "26-year-old woman, a county-level area in Gyeongbuk, kitchen assistant, junior college graduate, lives in an apartment with her spouse," plus a few sentences that sketch her. A collection of these is a persona dataset.</p>
+  <p>There are two main uses. The first is diversity in synthetic data. If you pull math problems or conversations with the same prompt, you get similar ones. If you attach a different persona each time, the results spread out, like "a problem a truck driver might write" or "a question a pharmacist might ask." The June 2024 <a href="https://arxiv.org/abs/2406.20094">Persona Hub paper</a> from Tencent made this method widely known. The second is simulating people. You have a model wearing a persona answer a survey or use an app, and watch the reactions in place of real people. In the social sciences this is called a silicon sample.</p>
+  <p>There's one more thing that gets mixed in under the same name: role prompts like "You are a legal expert with 30 years of experience." The first two try to imitate many people, while a role prompt tries to make a single model answer better, so the purpose is different. In this post I'll look at the three separately.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/b0a59adc60e9015c.webp" width="2240" height="1216" alt="A map of persona datasets and models split into four ways of making them. It shows Nemotron-Personas, Persona Hub, FinePersonas, PersonaFactory, MatrAIx, Stanford digital twins, UserLM and Centaur" decoding="async">
+    <figcaption>I sorted the persona datasets and models out there by how they're made. Dates are when each first appeared on Hugging Face or arXiv.</figcaption>
+  </figure>
+
+  <h2 data-ko="지금 나와 있는 것들">What's out there now</h2>
+
+  <h3 data-ko="Nemotron-Personas: 통계에서 뽑고 LLM이 서술해요">Nemotron-Personas: drawn from statistics, described by an LLM</h3>
+  <p>This is a series NVIDIA releases country by country. By Hugging Face creation date, it started with the USA in June 2025, followed by Japan (2025-09), India (2025-10), Brazil and Singapore (2026-01), France (2026-03), Korea (2026-04-20), El Salvador, Vietnam and Belgium (2026-06), and the UK and Germany (2026-10). In November 2026, Finance-Japan, which adds financial attributes, was uploaded. All are under CC BY 4.0.</p>
+  <p>According to the Korean data card, it holds 1 million records with 7 million personas. Each person gets seven descriptions: occupation, sports, arts, travel, food and family personas, plus a short summary persona. The attributes are said to be drawn from Statistics Korea's KOSIS, the Supreme Court (name, birth year, sex), National Health Insurance Service health screening data, the Korea Rural Economic Institute's food consumption survey, and NAVER Cloud data.</p>
+  <p>It's made in two steps. First, a probabilistic graphical model (PGM) draws attributes like age, sex, region, education and occupation following the statistical distributions. Then google/gemma-4-31B-it, an Apache-2.0 model, reads those attributes and writes the description. The whole process ran on NeMo Data Designer, NVIDIA's open-source synthetic data tool, and Data Designer got a <a href="https://arxiv.org/abs/2609.17699">paper</a> in September 2026.</p>
+  <figure>
+    <img src="/site/img/2026-12-08-personas/8d6d7a4203894ed8.webp" width="1342" height="1176" alt="Diagram of the compound AI approach of Nemotron-Personas-Korea. Attributes grounded in real distributions are combined with LLM descriptions" loading="lazy" decoding="async">
+    <figcaption>This is the approach diagram from the data card. Source: <a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea">NVIDIA Nemotron-Personas-Korea data card</a> (CC BY 4.0)</figcaption>
+  </figure>
+  <p>The card also states its own limits. When assigning detailed occupations, it assumed that sex, income, education and major each influence the result independently. That means the "effect of sex and major together" isn't reflected. It couldn't include gender statistics distinct from biological sex because Korean public data doesn't have them, and it covers only adults aged 19 and over.</p>
+  <figure>
+    <img src="/site/img/2026-12-08-personas/c7095185613482c9.webp" width="1596" height="586" alt="Diagram of the 26 fields of Nemotron-Personas-Korea: 7 persona fields, 6 persona attributes, 12 demographic and geographic context fields, 1 unique identifier" loading="lazy" decoding="async">
+    <figcaption>The 26-field layout: 7 persona descriptions, 6 attributes, 12 demographic and geographic context fields, 1 identifier. Source: <a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea">NVIDIA data card</a> (CC BY 4.0)</figcaption>
+  </figure>
+
+  <h3 data-ko="Persona Hub와 FinePersonas: 웹 글에서 뽑은 페르소나 은행">Persona Hub and FinePersonas: persona banks drawn from web text</h3>
+  <p>Persona Hub goes the other way. It doesn't start from statistics. It used an LLM to pull out "the person who would read or write this text" from web text. The paper's title is "Scaling Synthetic Data Creation with 1,000,000,000 Personas." What's released is 200,000 personas, plus 370 million elite personas added in February 2025, under CC BY-NC-SA 4.0. Argilla's FinePersonas applied the same method to an educational web text collection (FineWeb-Edu) and released 21.07 million in September 2024. The data card itself says it leans toward education and science. That's a natural result, since it started from educational text.</p>
+  <p>What this family is after isn't reproducing people accurately but giving synthetic data breadth. So you can't call it a flaw that the distribution differs from the real population. It's a different story if you take it and use it as virtual users, though.</p>
+
+  <h3 data-ko="MatrAIx: 8B는 모델 크기가 아니에요">MatrAIx: the 8B isn't the model size</h3>
+  <p><a href="https://github.com/MatrAIx-ai/MatrAIx-Persona-8B">MatrAIx-Persona-8B</a>, which came with the question, is easy to read as an 8-billion-parameter model because of its name. It actually means 8.3 billion persona records (Persona 8B). The technical report from August 4, 2026 is also titled "8.3 Billion Persona Agents." The repo is evaluation infrastructure that spins these personas up as LLM agents and runs tasks in four environments: survey, AI chatbot, web and app. The code is MIT, and it had 2,136 stars as of 2026-12-08.</p>
+  <p>One persona is expressed with 1,290 categorical attributes, covering background, psychology, abilities and behavior. The Persona 1M published on Hugging Face is 999,847 people picked from that set. 60% have attributes drawn from real records such as Wikipedia, Amazon reviews, the Stack Overflow survey, GSS, PRISM and their own survey, and 40% are synthetic. The license allows non-commercial research only. They state separately that even though the repo code is MIT, that doesn't apply to the data.</p>
+  <figure>
+    <img src="/site/img/2026-12-08-personas/e499f0fd2191d21d.webp" width="2520" height="1170" alt="MatrAIx architecture diagram. A flow from persona schema to persona agents, four task environments, and telemetry and reports" loading="lazy" decoding="async">
+    <figcaption>The MatrAIx architecture diagram. Persona records are spun up as agents, run tasks in four environments, and the results are gathered by group. Source: <a href="https://github.com/MatrAIx-ai/MatrAIx-Persona-8B">MatrAIx-Persona-8B repo README</a> (MIT)</figcaption>
+  </figure>
+
+  <h3 data-ko="사람을 흉내 내도록 학습한 모델">Models trained to imitate people</h3>
+  <p>There are attempts on the model side too, not just data. Microsoft's <a href="https://huggingface.co/microsoft/UserLM-8b">UserLM-8b</a> is a model that trained Llama 3.1 8B on the user turns of real conversations (WildChat) so it plays the user instead of the assistant. The paper is titled "Flipping the Dialogue," and it's MIT. Centaur, which trained Llama 3.1 70B on the psychology experiment data Psych-101, was published in Nature in July 2025. Park et al. at Stanford interviewed 1,052 American adults for 2 hours each and built a simulation of each individual. It was first released in November 2024 and was substantially revised and reissued in November 2026.</p>
+
+  <h3 data-ko="최근 몇 달 사이에 나온 것">What came out in the last few months</h3>
+  <p>If I take the "lately" in the question to mean the second half of 2026, these are the ones that stood out. I checked every date on arXiv or Hugging Face.</p>
+  <ul>
+    <li><strong>PersonaFactory</strong> (2026-11-25): a pipeline that rewrites user prompts in the speech of 740,000 people across 85 languages, to keep synthetic conversations from going monotonous.</li>
+    <li><strong>CUE</strong> (2026-10-01) and <strong>"Towards User Simulators That Stay On Task And Still Sound Natural"</strong> (2026-10-22): both are user simulator papers. The first argues for even matching when real users fail, and the second deals with balancing following the task and still talking like a person.</li>
+    <li><strong>Nemotron-Personas-Korea distribution diagnosis</strong> (2026-08-24): a paper that compares the 1 million Korean rows against official statistics. I'll come back to it in the hands-on part below.</li>
+    <li><strong>MatrAIx</strong> (2026-08-04), <strong>NeMo Data Designer paper</strong> (2026-09-15), <strong>Nemotron UK and Germany</strong> (2026-10-19), <strong>Finance-Japan</strong> (2026-11-04).</li>
+  </ul>
+
+  <h2 data-ko="직접 써 봤어요">What I tried myself</h2>
+  <p>I ran the experiments on this Mac (Apple M5 Pro, 48GB). I put the data in <code>~/Desktop/Dev/OSS/work/personas/data</code> and cloned MatrAIx into <code>repos/personas</code>, installing it into a virtual environment inside the repo. I used three kinds of model. For the frontier model I used a Sonnet subagent called from Claude Code, and for small models Gemma 4 26B in LM Studio (4-bit QAT, MLX) and Qwen3 8B in Ollama (thinking mode off). I measured how different the review sentences were from each other with bge-m3 embeddings in Ollama.</p>
+
+  <h3 data-ko="한국 데이터 첫 샤드를 열어 봤어요">I opened the first shard of the Korean data</h3>
+  <p>The full set is 9 Parquet files, about 2GB. I downloaded only the first shard (220MB) and opened it with pyarrow.</p>
+  <pre><code>curl -sL -o korea-00000.parquet \
+  https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea/resolve/main/data/train-00000-of-00009.parquet
+uv run --with pyarrow --with pandas python -I exp/look_data.py</code></pre>
+  <pre class="out"><code>rows 111112 · columns 26
+dist_age_group  19-29 14.63 · 30-39 14.98 · 40-49 17.56 · 50-59 19.86 · 60-69 17.87 · 70-79 9.65 · 80+ 5.45
+dist_sex        여자 50.35 · 남자 49.65
+n_unique        occupation 1632 · district 252 · province 17 · education_level 7 · family_type 39
+persona_starts_with_name_ssi 100.0
+dup_persona_exact 0</code></pre>
+  <p>The age distribution caught my eye first. The average age is 50.6, and 33% are 60 or over. There are 1,632 occupations, and "unemployed" (무직) dominates at 36.8%, because retirees, homemakers and job seekers all fall in there. The shape is close to the real Korean adult distribution, and it matches what the data card says: that it covers older people and rural areas more fully than existing data.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/78679d09b8cc32fa.webp" width="2240" height="1094" alt="Bars for the age groups in the first shard of Nemotron-Personas-Korea, bars for the top 8 occupations (unemployed 36.8%), and frequent three-word sequences in the summary personas" loading="lazy" decoding="async">
+    <figcaption>Age groups counted in the first shard, the top 8 occupations, and the three-word sequences that appeared often in the 20,000 summary personas.</figcaption>
+  </figure>
+  <p>Here's what opening one person looks like. I masked the name. Even in synthetic data a name can overlap with a real person, and according to the card about 79% of records share a name with another record.</p>
+  <pre class="out"><code>persona     : ○○○ 씨는 경북 예천에서 주방 보조로 일하며 자신만의 감각적인 브런치 카페 창업을 꿈꾸는,
+              현실적인 성실함과 예술적 욕심을 동시에 가진 26세 여성입니다.
+sex/age     : 여자 / 26        marital_status : 배우자있음      military_status : 비현역
+family_type : 배우자와 거주    housing_type   : 아파트          education_level : 2~3년제 전문대학
+occupation  : 주방 보조원      district       : 경상북-예천군   province        : 경상북</code></pre>
+  <p>As you read, patterns show up. The summary persona starts with "○○○ 씨는" ("Mr./Ms. ○○○ is…") 100% of the time, and nearly every sentence ends in "~니다" (a formal ending). Counting three-word sequences across 20,000, "내 집 마련의" ("of buying a home of one's own") appeared 386 times, "통해 삶의 균형을" ("a balance in life through") 366 times, and "삶의 활력을 찾는" ("finding vitality in life") 323 times. The attributes differ from person to person, but you can tell one LLM wrote all the descriptions. Region names were also inconsistent: some without "도" like "경상남", "충청남" and "전라남", and some shortened like "전북".</p>
+  <p>I also counted how the descriptions change with age. In the summary and hobby descriptions, the share mentioning "트로트" (trot music) rises from 0% for ages 19 to 29 to 14% for 80 and over, and "손주" (grandchildren) from 0% to 14.9%. "게임" (games) falls from 20.1% to 1.1%. It could reflect a real generational difference, or it could be the description model's stereotype. These numbers alone can't tell the two apart.</p>
+  <p>There was one inconsistency inside the card. It says it doesn't include fields like name and surname, yet the statistics further down list "209K unique names (118 surnames, 21.4K given names)." The names are actually inside the description sentences, not in a separate field. If you publish anything made from this data, it's a good idea to filter the names first.</p>
+  <p>A separate paper measured how well the distribution matches. The <a href="https://arxiv.org/abs/2608.28668">diagnostic paper by Song and Hong</a>, released on August 24, 2026, compared the joint sex × age group × province distribution across all 1 million rows with official statistics. Against the resident population in April 2026, the time of use, the share difference was up to 1.81%p in any subgroup, and against the 2024 census distribution of nationals it was 0.56%p. The paper's point is that the number changes by more than a factor of three depending on which reference statistics you pick. The authors add that matching the population distribution is a necessary condition for valid answers, not a sufficient one.</p>
+
+  <h3 data-ko="다른 나라 데이터와 필드를 견줘 봤어요">I compared fields with other countries' data</h3>
+  <p>Fields differ a bit by country. I pulled the columns for the USA, Japan, Vietnam and Finance-Japan with Hugging Face's first-rows API and set them next to Korea's.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/9b6eeb6d9aab335b.webp" width="2240" height="900" alt="A table comparing the number of fields in the Korea, Japan, USA, Vietnam and Finance-Japan data, and the fields unique to each country" loading="lazy" decoding="async">
+    <figcaption>A comparison of fields by country. Korea had 26, Japan 22, the USA 23, Vietnam 21 and Finance-Japan 50.</figcaption>
+  </figure>
+  <p>Quite a few fields exist only in the Korean edition: the family persona, household type, housing type, military service, and city/county/district level region. The US edition has major and ZIP code. Finance-Japan has the most at 50, and besides financial attributes like income and assets it has fields like smartphone ownership (<code>has_smartphone</code>) and internet use (<code>use_internet</code>). From a front-end view, these are welcome fields, because the data itself tells you "can this person use the app?"</p>
+
+  <h3 data-ko="MatrAIx를 로컬 모델로 돌려 봤어요">I ran MatrAIx with a local model</h3>
+  <p>The last commit on the MatrAIx repo's default branch was 2026-09-09 (3633d8d), and repo activity continued into early December. I skimmed the install script first, and there was only a single <code>pyproject.toml</code> built with setuptools. There was no <code>setup.py</code> or separately running install hook. I kept the virtual environment inside the repo.</p>
+  <pre><code>git clone --depth 1 https://github.com/MatrAIx-ai/MatrAIx-Persona-8B.git
+uv venv --python 3.12 .venv && VIRTUAL_ENV=.venv uv pip install -e .</code></pre>
+  <pre class="out"><code>Resolved 105 packages in 2.84s
+   Building matraix @ file:///…/MatrAIx-Persona-8B
+Downloading claude-agent-sdk (168.7MiB)
+Downloading litellm (49.3MiB)
+…
+Prepared 23 packages in 5m 06s
+Installed 105 packages in 376ms</code></pre>
+  <p>The virtual environment alone came to 1.0GB. The largest dependency, claude-agent-sdk (168.7MiB), stood out. Looking through the code, it's used by the results viewer's chat and the quality check and annotation tools. I ran it through a wrapper (<code>mx.sh</code>) with <code>env -i</code> and a fake HOME so no keys get mixed in. First, the smoke test that runs without a key.</p>
+  <pre><code>./mx.sh .venv/bin/matraix smoke application/tasks/example-survey_product-feedback</code></pre>
+  <pre class="out"><code>Smoke: ok
+Task: application/tasks/example-survey_product-feedback
+App: survey
+Runtime: host json_survey / persona-json-survey
+Mode: fake · personas 1 · calls 1 · cost $0
+Notes:
+  - Host Survey smoke — no Docker, no provider calls.
+  - Answers are synthetic (fake client), not persona-faithful.</code></pre>
+  <p>The smoke test uses a fake client, so it doesn't call a model. To see real persona answers, I ran the survey task with a local Qwen3 8B. When I first created the task with <code>--model-name ollama_chat/qwen3:8b</code>, the run stopped like this.</p>
+  <pre class="out"><code>RuntimeError: ANTHROPIC_API_KEY or CLAUDE_API_KEY is required for persona model ollama_chat/qwen3:8b</code></pre>
+  <p>Looking at <code>packages/playground/src/playground/model_client.py</code>, any name outside the set prefixes like <code>openai/</code>, <code>gemini/</code> and <code>openrouter/</code> goes to the Anthropic client. So I recreated it with <code>openai/qwen3:8b</code> and pointed the OpenAI-compatible address at Ollama. In the key field I put a fake string for local use.</p>
+  <pre><code>./mx.sh .venv/bin/python application/scripts/generate_application_job.py \
+  --task application/tasks/example-survey_product-feedback --execution-mode auto \
+  --sample-size 6 --seed 7 --model-name openai/qwen3:8b --job-name fb-local-qwen2
+./mx.sh env OPENAI_BASE_URL=http://127.0.0.1:11434/v1 OPENAI_API_KEY=local-dummy \
+  MATRIX_SURVEY_TASK_PATH=application/tasks/example-survey_product-feedback \
+  .venv/bin/matraix run -c configs/jobs/application-task-job-recipe/example-survey-product-feedback-economic-motivation-n6.yaml</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/b9e72496ef8ec31e.webp" width="2104" height="1298" alt="Terminal showing the MatrAIx survey task result. 4 attempts, 2 exceptions, mean 0.667, 2 ValueErrors, 4 min 13 s total" loading="lazy" decoding="async">
+    <figcaption>4 of 6 personas gave an answer and 2 ended with a ValueError. It took 4 min 13 s in total. I trimmed 36 lines of LiteLLM notices.</figcaption>
+  </figure>
+  <p>The 6 people the task generator picked were all in the "low income, ages 25 to 44" group. They said it was picked that way because the survey looks at economic motivation. The 4 who answered all chose "use it free, won't pay" (<code>q0_use_free_wont_pay</code>) and gave an interest of 4. The regions differed, Southeast Asia, Eastern Europe, East Asia and South Asia, but the answers were the same. The 2 that failed ended with <code>answer.questionId is required</code>, a case where the small model left fields out of its answer JSON. Each persona took 8,000 to 8,500 input tokens and 262 output tokens. Spelling out 1,290 attributes in the prompt makes the input long.</p>
+  <pre class="out"><code>0192 synthetic         25-34 South Asia     Low income | in 8505 out 262 | q0_use_free_wont_pay | interest 4
+0169 real_human_survey 25-34 Eastern Europe Low income | in 8093 out 262 | q0_use_free_wont_pay | interest 4
+0163 real_human_survey 25-34 East Asia      Low income | in 8013 out 262 | q0_use_free_wont_pay | interest 4
+0158 real_human_survey 35-44 East Asia      Low income | in 8354 out 262 | q0_use_free_wont_pay | interest 4
+0147 real_human_survey 25-34 Southeast Asia Low income | ValueError
+0168 real_human_survey 25-34 Western Europe Low income | ValueError</code></pre>
+  <p>I also opened the 999-person preview sample of Persona 1M. The attributes are packed into 4 bits, so you can't open it with Hugging Face's <code>datasets</code>, and you have to unpack it with pyarrow. A few things stood out.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/74bc436a71ad44a1.webp" width="2240" height="854" alt="A table of combinations that stood out in the MatrAIx persona data. 156 people aged 12 or under with job fields, 5 Korean native speakers, the North America regional calibration error, and a development sample with a mismatched cultural background" loading="lazy" decoding="async">
+    <figcaption>What I saw in the Persona 1M preview sample and the repo's development personas.</figcaption>
+  </figure>
+  <p>156 of the 999 were 12 or under. It was calibrated to the world population's age distribution (UN WPP 2024), so having many children is the intended result. The README says it removed 153 under-18 records out of 508 real survey records, but the children on the synthetic side remain. And some of those children had Design, Research and Sales / GTM in their job field. The attributes don't check each other. The repo's development persona <code>persona_0001</code> is also an Eastern European, Russian-speaking native, but its cultural background field said "Collectivist (East Asian)." Only 5 of the 999 had Korean as a native language. On regional calibration, the published results table shows North America at 18.8% against a 4.8% target. It looks like the cause is mixing in sources with many North American users, like the Stack Overflow survey and Amazon reviews. The README also states plainly that it's "not a representative sample of any population."</p>
+
+  <h3 data-ko="모델이 떠올리는 &quot;사용자&quot;는 누구일까">Who does a model picture as the "user"?</h3>
+  <p>Now the core of the question. If you ask a model for a user without a persona, who comes out? I asked like this about a made-up neighborhood delivery app, "한입배달" ("One Bite Delivery").</p>
+  <pre><code>동네 가게 음식을 배달해 주는 새 앱 '한입배달'이 나왔어요. 이 앱을 2주 동안 써 본 한국의 성인 사용자
+한 명을 떠올려 주세요. 그 사람의 나이, 성별, 사는 시·도, 직업과, 그 사람이 남길 솔직한 앱 후기
+2~3문장을 JSON 한 줄로만 답하세요.</code></pre>
+  <p>For Sonnet, I asked once each, separately, with 8 subagents. All 8 times came out as a 34-year-old woman from Gyeonggi-do who teaches elementary school (after-school). The first sentence of the review was nearly the same too: "퇴근하고 … 동네 분식집이랑 반찬가게" ("after work … the neighborhood snack bar and side dish shop").</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/cba31bf1ef2d7d30.webp" width="2240" height="1294" alt="A table of the results of asking Sonnet separately 8 times. All 8 times are a 34-year-old woman elementary school teacher from Gyeonggi-do, and the first sentence of the review is nearly the same" loading="lazy" decoding="async">
+    <figcaption>The 8 separate asks gave the same person. Sampling settings like temperature are the subagent defaults.</figcaption>
+  </figure>
+  <p>I asked the local models the same question 30 times separately at temperature 1.0. Gemma 4 26B gave Seoul for all 30, with an average age of 32.1, and "a 32-year-old woman freelance designer in Seoul" came up 11 times. Qwen3 8B was also Seoul for all 30, with an average age of 34.9. In all three, there was not a single person aged 60 or over.</p>
+  <p>So what if I ask for "diverse"? I added to the end of the question, "Not a common user, pick a unique person and viewpoint that won't overlap with the other answers." Seoul nearly disappeared (1 for Gemma, 0 for Qwen). Instead, Gemma gave an independent bookstore owner and a surfing instructor in Jeju several times. It got unique, but there were still 0 people aged 60 or over. It only looked for uniqueness in the job.</p>
+  <p>Finally, I asked Sonnet for 30 people at once. This time 31 came back, spread much wider, across 17 provinces and cities and 29 occupations. Still, the average age was 37.8 and only 2 were 60 or over (the oldest was 63). A random draw of the same number from Nemotron, 30 people, has an average age of 50.6 and 11 aged 60 or over.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/da8c01925550fbe5.webp" width="2240" height="1508" alt="A chart with dots for the ages of users each model pictured. The Nemotron sample spreads from the 20s to the 70s, and the models cluster in the 30s" loading="lazy" decoding="async">
+    <figcaption>Each dot is one person's age. The gray row on top is the 30-person Nemotron sample. Left to the models, they crowd into the 30s, and even with "unique" attached the age axis stayed the same.</figcaption>
+  </figure>
+  <p>What I learned here is the first answer of this post. A model can imagine all kinds of people, but asked separately, it collapses into the single most plausible person. Asked all at once, it does spread, but the spread goes toward the "common diversity" the model knows. People aged 60 or over, who are 1/3 of the real population, rarely make it in. A 2025 paper, <a href="https://arxiv.org/abs/2507.02919">"ChatGPT is not A Man but Das Man,"</a> called this homogenization, and traced the lack of minority views to models being optimized to pick the most common answer.</p>
+
+  <h3 data-ko="페르소나를 붙이면 후기가 달라질까">Do reviews change when you attach a persona?</h3>
+  <p>I attached Nemotron personas to the same question and had them write only reviews. The prompt was "You are the person below. Answer in this person's situation and voice," followed by age, sex, city/county/district, occupation, education, household and the summary persona. For the local models I asked once for each of 30 people, and for Sonnet I asked for 30 people at once. I measured how different the reviews are from each other by the average distance of bge-m3 embeddings (1 − cosine similarity), and I also counted how many of 14 topics, like delivery fee, time, font size and sign-up, came up.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/61c7c008db4f8b6d.webp" width="2240" height="1290" alt="A table comparing, as bars, the average embedding distance, topic count and distinct-2 of reviews by model and method" loading="lazy" decoding="async">
+    <figcaption>The average distance between reviews and the number of topics that appeared. distinct-2 is the share of distinct two-word sequences, so it changes with sample size, and Sonnet's first row, with only 8, is hard to compare with the other rows.</figcaption>
+  </figure>
+  <p>The results differed by model. With a persona, Gemma's average distance rose from 0.191 to 0.285. But just adding "be unique" got 0.294. Looking only at how different the sentences get, a persona and a one-line request are about the same. For Qwen, a persona actually lowered it from 0.184 to 0.163. I think a small model that gets a long persona follows the form instead of the content and writes similar reviews. A 2025 <a href="https://arxiv.org/abs/2505.17390">paper by Kambhatla et al.</a> also said persona's effect of increasing lexical diversity is larger on bigger models, and that fine-grained persona descriptions are not much different from "giving a length limit."</p>
+  <p>Sonnet was more interesting. Asked for 30 people at once, even without personas the distance was the largest at 0.377. With personas it was a bit lower at 0.324. Looking only at sentence variety, personas seem unnecessary for a frontier model. But it looks different when you look at what they wrote about. The 30 reviews with personas had family help like "아들이 깔아줘서" ("because my son installed it for me") and "딸이 도와줘서" ("because my daughter helped") 14 times, and accessibility like font size and large-text mode 6 times. In the 31 without personas, those were 2 and 3. In exchange, the reviews without personas had many topics typical of 30-something office workers, like splitting the bill, company cards and the rider's side.</p>
+  <p>To sum up, what a persona gives a frontier model isn't sentence variety but "whose story it is." Once I fit the age and region distribution to the real population, the problems those people would run into came along with it.</p>
+
+  <h3 data-ko="대신 생기는 문제: 사투리와 &quot;어르신&quot; 틀">The cost: dialect and the "elderly person" template</h3>
+  <p>It wasn't all good. Gemma put dialect on 6 of 30 people, and sometimes it didn't fit, like giving a 56-year-old living in Yeoncheon, Gyeonggi a Chungcheong-style "좋네유" ("it's nice"). Sonnet didn't use dialect, but it added things like "글씨가 작다" ("the text is small") and "자식이 깔아 줬다" ("my kids installed it for me") to 7 of 11 people aged 60 or over. Among the 19 people under 60, it was 2. Qwen did it for 4 of 11 people aged 60 or over, with no dialect.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/eac1d32ca58314c5.webp" width="2240" height="1142" alt="Four dialect reviews Gemma 4 26B wrote to fit personas, and three reviews Sonnet wrote for personas aged 60 or over" loading="lazy" decoding="async">
+    <figcaption>Gemma added dialect from the region, and Sonnet added "text size, kids" talk from the age. I left the names out of the data and kept only age, region and occupation.</figcaption>
+  </figure>
+  <p>It's true that text size is a real problem for older people. Still, if 7 of 11 say the same thing, that's not the group's diversity, it's a stereotype. The 2026 paper <a href="https://arxiv.org/abs/2606.30085">"Tastes without distinction"</a> generated cultural tastes for 550,000 silicon samples and said they portray the relation between age and taste as young, class and taste anachronistically, and sex, race and taste as caricature. The February 2026 <a href="https://arxiv.org/abs/2602.18462">World Values Survey study</a> also said personas with many attributes don't clearly raise overall accuracy, and greatly increase error on some questions and minority groups.</p>
+
+  <h3 data-ko="&quot;전문가&quot; 역할은 정답률을 올릴까">Does an "expert" role raise accuracy?</h3>
+  <p>I checked role prompts too. From KMMLU, a Korean knowledge exam, I picked 10 questions each from Korean history, law, economics and psychology, 40 in all, with seed 7. I had each model solve them three ways: with no role, with "You are the best expert with 30 years of experience in the ○○ field" attached, and with a Nemotron persona attached. Temperature 0, and the answer is a single character. KMMLU is CC BY-ND, so I didn't copy the questions here.</p>
+  <figure>
+    <img src="/site/img/2026-12-08-personas/522951a1d9f05874.webp" width="2240" height="984" alt="Bars of correct answers out of 40 KMMLU questions. Sonnet 36, 35, 32; Gemma 4 26B 28, 27, 25; Qwen3 8B 13, 12, 13" loading="lazy" decoding="async">
+    <figcaption>Correct answers in the order no role · expert · persona (out of 40). It's 1 run, so a difference of one or two questions may be noise.</figcaption>
+  </figure>
+  <p>Sonnet got 36, 35 and 32. The expert role got one fewer right, and the persona got four more wrong. The newly wrong ones with the persona were two law questions and two psychology questions. Gemma 4 26B was 28, 27, 25, the same shape. Qwen3 8B (thinking mode off) was 13, 12, 13, close to guessing one of four (10), and it leaned toward picking D.</p>
+  <p>This has already been confirmed several times. The 2023 <a href="https://arxiv.org/abs/2311.10054">study by Zheng et al.</a> had models solve 2,410 questions with 162 roles and said a role in the system prompt doesn't raise performance. The December 2025 <a href="https://arxiv.org/abs/2512.05858">Prompting Science Report 4</a> also ran 6 models on GPQA Diamond and MMLU-Pro and said an expert role in the same field gives no consistent gain, and low-knowledge roles like "a young child" lower accuracy. The report adds that personas can be used for other purposes, like tone.</p>
+  <p>I saw something similar in Fieldbook's <a href="/site/2026-12-01-agency-agents.html">agency-agents post</a>. I gave two fresh sessions of the same model the same screen task and had only one follow a Frontend Developer role file. The key choices, like table structure and how to align things, were identical. The role side took care of a few more accessibility points, but the code was 45% longer and it used more tokens too (1 run).</p>
+
+  <h3 data-ko="오류 문구 하나를 여섯 사람에게 보여 줬어요">I showed one error message to six people</h3>
+  <p>I also tried the use closest to a front-end developer. I said that pressing the pay button showed "인증 토큰이 만료되었습니다. 세션을 갱신한 뒤 다시 시도해 주세요. (ERR_401)" ("The authentication token has expired. Please refresh the session and try again. (ERR_401)"), and asked 6 people picked from Nemotron what they understood, what they'd do next, and how they'd fix the message. I chose a wide range of ages and education, from a 23-year-old kindergarten teacher to an 81-year-old woman with no schooling.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-08-personas/63f5e0821905e9f8.webp" width="2240" height="1146" alt="A table of what six personas who saw the error message understood, what they'd do next, and their rewritten messages" loading="lazy" decoding="async">
+    <figcaption>Gemma 4 26B's answers (temperature 0.7, 1 run each). Qwen3 8B's answers were flatter.</figcaption>
+  </figure>
+  <p>5 of 6 said they'd "close and reopen the app." That means nobody knew how to follow the instruction to "refresh the session." The 23-year-old and the 30-year-old understood it right away as "log in again," but the 74-year-old and the 81-year-old said "start over step by step from the beginning." They seemed to think they had to place the order again from scratch. The rewritten messages mostly converged on "로그인 정보가 만료되었으니 다시 로그인해 주세요" ("Your login info has expired, so please log in again"). I also learned that this result isn't enough to base a screen design on. Here too, Gemma gave a 52-year-old in Busan "뭐라카는" ("what's it saying"), and a 74-year-old in Jeonnam a dialect that mixed several regions' speech. It was useful for quickly filtering message candidates. How real older users react still has to be asked of real people.</p>
+
+  <h2 data-ko="논문과 공식 자료는 뭐라고 하나요">What do the papers and official sources say?</h2>
+  <p>My experiments are small, so I checked them against bigger studies. The conclusions are quite consistent.</p>
+  <p><strong>Accuracy at imitating people is still middling.</strong> <a href="https://arxiv.org/abs/2510.17516">SimBench</a>, released in October 2025, bundled 20 datasets, from moral judgments to economic choices, to measure simulation fidelity, and the best model scored 40.80 out of 100. The score rises log-linearly with model size and correlates most with MMLU-Pro (r = 0.939). That means simulation gets better as models get better. But the same paper also found an "alignment-simulation tradeoff." Instruction tuning raises performance on questions where opinion converges, and lowers it on questions where opinion splits. It was especially weak at imitating specific demographic groups.</p>
+  <p><strong>A better assistant imitates users worse.</strong> The UserLM paper says that when you have a model trained as an assistant play the user, it writes too-polite, too-perfect sentences and can't act like a real user. Surprisingly, the better the assistant, the worse the simulator. When coding and math conversations were simulated with UserLM, which was trained separately for the user role, GPT-4o's task success rate dropped from 74.6% to 57.4%. Meeting a counterpart who asks vaguely and changes their mind midway like a real user exposed its weakness.</p>
+  <p><strong>Demographic attributes alone can't pin down one person.</strong> In the Stanford study of 1,052 people, a simulation given only demographic attributes had 60.4% accuracy on GSS questions. With the 2-hour interview it was 69.4%, with the survey 69.3%, and with both 72.8%. The same person answering again 2 weeks later matched 79.5% of the time, so the interview closed about half the gap between that and the demographics-only simulation. An open model fine-tuned on other participants' data went up to 75.2%. Still, the tendency to act more rational than people in economic games didn't shrink, they said.</p>
+  <p><strong>As a stand-in for a real survey, each model paints a different picture.</strong> A report Pew Research Center published on September 30, 2026 built "digital twins" of 6,700 real panel respondents with Claude Opus 4.6 and GPT-5.1 and ran the same survey. The mean absolute error was 11.4%p for Opus and 13.3%p for GPT. The direction is scarier than the number. 69% of real Americans said they were dissatisfied with the way things are going in the country, while Opus answered 70% and GPT 100%. The report concluded that changing the model changes the picture of public opinion itself, and neither is the real public opinion.</p>
+  <p><strong>Ways to prevent collapse into the average persona are still being researched.</strong> An April 2026 <a href="https://arxiv.org/abs/2604.06663">audience segmentation study</a> used climate opinion data and said that depending on how you pick persona identifiers, distribution, structure and predictive fidelity improve in different directions. Putting in more attributes doesn't automatically help, and a compact setup with a moderate number often did better.</p>
+
+  <h2 data-ko="그래서 아직 의미가 있을까">So does it still matter?</h2>
+  <p>Putting my own runs and the papers together, there are places where frontier models getting better has lowered the usefulness, and places where it has become clearer.</p>
+  <div class="scroll"><table>
+    <tr><th>Use</th><th>Verdict</th><th>Evidence</th></tr>
+    <tr><td>Setting the distribution of test and simulation targets</td><td>Still useful</td><td>Left to the model, people clustered in their 30s in the Seoul area. Attaching 30 Nemotron people brought in 11 aged 60 or over (this post's experiment, 1 run).</td></tr>
+    <tr><td>Adding topic breadth to synthetic data</td><td>Still useful</td><td>A large model can produce sentence variety on its own, but topics specific to a group, like family help and accessibility, only increased when I attached personas. This is what Persona Hub and Nemotron were originally for.</td></tr>
+    <tr><td>User-role simulators</td><td>Useful, but a trained model is better</td><td>Assistant models don't imitate users well (UserLM). Frameworks that add tasks and verification, like MatrAIx, are appearing.</td></tr>
+    <tr><td>Groups with little web text, like Korean speakers, older people and rural areas</td><td>Still useful</td><td>The Korean edition matched the adult distribution to official statistics. Only 5 of the 999 MatrAIx people had Korean as a native language.</td></tr>
+    <tr><td>Raising accuracy with an "expert" role</td><td>Better not to expect it</td><td>It didn't go up on 40 KMMLU questions. Same as Zheng et al. (2023) and Prompting Science Report 4 (2025).</td></tr>
+    <tr><td>Replacing a real survey or opinion poll</td><td>Can't replace it</td><td>Pew 2026: 11 to 13%p error, a different picture per model. SimBench best 40.80.</td></tr>
+    <tr><td>Predicting one person's reaction from demographic attributes alone</td><td>Weak</td><td>Stanford 1,052 people: demographics only 60.4%, 72.8% with the interview added.</td></tr>
+  </table></div>
+  <p>"Once frontier models get better, personas won't be needed" is only half right. The ability to write varied sentences is already enough, so for that purpose, "be diverse" or "30 people at once" gets you quite far. But the person a model pictures by default is still the most common person, and there's no evidence yet that this tendency weakens as alignment gets stronger. The job of deciding from the outside who to look at remains. That's what's left for persona data to do.</p>
+
+  <h2 data-ko="써 보니">In use</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li>The Nemotron Korean edition is CC BY 4.0, so you can use it for test data in commercial projects, and it goes down to city/county/district, household and housing type, which makes it good for building virtual people for screen tests.</li>
+    <li>Just attaching 30 personas brought in the users aged 60 or over, and their stories, that the model had been missing.</li>
+    <li>MatrAIx has a keyless smoke test, and if you only swap the OpenAI-compatible address, the survey task runs to the end with a local model too.</li>
+    <li>I found it trustworthy that the MatrAIx README puts its limits up front: "not a representative sample of any population" and "does not replace evidence from real people."</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+  <ul>
+    <li>You can tell one model wrote the Nemotron descriptions. They're all "○○○ 씨는 … 니다" ("Mr./Ms. ○○○ is … [formal ending]"), and phrases like "내 집 마련" (buying a home) and "삶의 균형" (balance in life) repeat hundreds of times. If you put these descriptions into a prompt as they are, the results come out in the same tone.</li>
+    <li>When you attach a persona, templates like dialect or "older people have small text" come along with it. When you give age and region, it's better not to ask the model to imitate the speech too.</li>
+    <li>Unlike its name, MatrAIx isn't a model, and the data is for non-commercial research. The virtual environment is 1GB and each persona takes more than 8,000 input tokens, so running hundreds of people on a paid model gets expensive.</li>
+    <li>MatrAIx's persona model client sends any name outside the set prefixes to Anthropic, so to use Ollama I had to go around it with an <code>openai/</code> name and an OpenAI-compatible address.</li>
+  </ul>
+  <div class="callout"><strong>Check names and licenses</strong>The Nemotron Korean edition puts real names, based on Supreme Court data, inside the descriptions. According to the card, about 79% of records share a name with another record, so they can overlap with real people. When you use it in screenshots or public demos, it's best to mask or change the names. MatrAIx Persona 1M is for non-commercial research, so you can't take it as is for testing a commercial product. Persona Hub is also CC BY-NC-SA 4.0.</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <h3 data-ko="오류 문구와 UX 문구를 가상 사용자에게 먼저 보여 주기">Showing error and UX messages to virtual users first</h3>
+  <p>This is the use I actually tried this time. If you show candidate error and help messages to five or six personas of different ages and education levels and ask "what did you understand and what would you do next," you can quickly filter out wording nobody understands, like "refresh the session." But the rewritten messages converged on one version and picked up exaggerated speech, so it's right to use it to narrow candidates beforehand, not as a replacement for usability testing.</p>
+  <h3 data-ko="테스트 데이터에 실제 같은 분포 넣기">Putting a realistic distribution into test data</h3>
+  <p>I only tried part of this. When you make mockup data for form and list screens, drawing age, city/county/district, occupation and household type from the Nemotron Korean edition lets you avoid a fixture full of "30-something Seoul office workers." Once an 81-year-old, someone with no schooling, a county-level address and 1,632 kinds of job titles come in, screens that break on long strings or rare values show up. It's safer to take only the attributes and not use the names.</p>
+  <h3 data-ko="설문·온보딩 흐름을 가상 사용자로 미리 돌려 보기">Dry-running survey and onboarding flows with virtual users</h3>
+  <p>I only tried part of this. When I ran MatrAIx's survey task with a local model, the answers and failures per persona came together in one table. If you turn an onboarding survey or a plan selection screen into a task and run it by group, you should be able to see ahead of time in which group the answer format breaks or people drop off. I didn't run the web and app tasks (they need Docker) this time.</p>
+  <h3 data-ko="다국어 QA용 입력 만들기">Generating input for multilingual QA</h3>
+  <p>This is an idea. Nemotron has country editions like Japan, Vietnam, France and Germany, and the fields are fitted to each country's situation. When you review multilingual screens, generating input like search terms, addresses and inquiry text from each country's personas should make a test closer to local users than English input with only the translation swapped.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>Here's a short answer to the opening question. A persona isn't a tool that makes a model smarter. It's a sampling frame that decides who the model pictures. Frontier models still needed that frame: left alone, Sonnet pictured a 34-year-old teacher from Gyeonggi-do eight times, and even when I asked for 30 people at once, only two were 60 or older. On the other hand, I wouldn't use personas to call a model an "expert" and raise its accuracy, or to replace a real survey with imaginary respondents.</p>
+  <p>If you're a front-end developer, try starting with one shard of Nemotron-Personas-Korea. A single 220MB file is enough to draw test fixtures and virtual users for message review.</p>
+  <pre><code>curl -sL -o korea-00000.parquet \
+  https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea/resolve/main/data/train-00000-of-00009.parquet
+uv run --with pyarrow python -c "import pyarrow.parquet as pq; t = pq.read_table('korea-00000.parquet', columns=['age','sex','district','occupation','education_level','family_type']); print(t.slice(0, 5).to_pylist())"</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS, Apple M5 Pro 48GB, uv, Python 3.12.13 (MatrAIx virtual environment), Ollama (Qwen3 8B, bge-m3), LM Studio (gemma-4-26b-a4b-it-qat-mlx), Claude Code subagent (Sonnet)</td></tr>
+      <tr><th>Data</th><td>Nemotron-Personas-Korea <code>train-00000-of-00009.parquet</code> 220,263,908 bytes (111,112 rows). For the USA, Japan, Vietnam and Finance-Japan, only the columns via Hugging Face's first-rows API. For MatrAIx Persona 1M, only <code>sample/sample.parquet</code> (999 people)</td></tr>
+      <tr><th>MatrAIx install through first run</th><td>Downloading dependencies 5 min 6 s, survey task with 6 personas 4 min 13 s</td></tr>
+      <tr><th>License · Stars</th><td>Nemotron-Personas-Korea CC BY 4.0 (card updated 2026-06-22, 620 likes) · MatrAIx code MIT ★ 2,136 (2026-12-08), Persona 1M non-commercial research only</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/repos/personas/MatrAIx-Persona-8B</code> (1.1GB, of which .venv is 1.0GB), data <code>work/personas/data</code> (226MB)</td></tr>
+      <tr><th>What it left outside the folder</th><td>MatrAIx dependencies in the uv cache (<code>~/.cache/uv</code>). I used the Ollama and LM Studio models that were already on this Mac. MatrAIx created the task config (<code>configs/jobs/application-task-job-recipe/…-economic-motivation-n6.yaml</code>) and the run results (<code>jobs/fb-local-qwen</code>, <code>jobs/fb-local-qwen2</code>) inside the clone.</td></tr>
+      <tr><th>Network</th><td>LiteLLM tries to download the model price table from raw.githubusercontent.com at startup, and uses a built-in copy if that fails. I turned telemetry off with <code>LITELLM_TELEMETRY=False</code> and <code>DO_NOT_TRACK=1</code>.</td></tr>
+    </table></div>
+    <p>Tokens and time. The Sonnet numbers are values reported by the Claude Code subagent, so they include the subagent's default prompt (about 34,000 tokens).</p>
+    <div class="scroll"><table>
+      <tr><th>Experiment</th><th>Model</th><th>Calls</th><th>Tokens · time</th></tr>
+      <tr><td>Picturing one user (asked separately 8 times)</td><td>Sonnet</td><td>8</td><td>About 34,650 to 34,720 tokens per call, 2.8 to 3.9 s</td></tr>
+      <tr><td>30 people at once (no persona / persona)</td><td>Sonnet</td><td>1 / 1</td><td>38,674 tokens 35.7 s / 45,997 tokens 32.4 s</td></tr>
+      <tr><td>KMMLU 40 questions (none / expert / persona)</td><td>Sonnet</td><td>1 / 1 / 1</td><td>55,407 tokens 43.4 s / 56,235 tokens 38.6 s / 60,132 tokens 24.4 s</td></tr>
+      <tr><td>Reviews 3 conditions × 30, KMMLU 3 × 40, messages 6</td><td>Gemma 4 26B, Qwen3 8B</td><td>216 per model</td><td>I logged the calls in <code>exp/out/calls-*.jsonl</code> with prompt and output tokens and seconds</td></tr>
+      <tr><td>MatrAIx survey task</td><td>Qwen3 8B</td><td>6 people</td><td>4 succeeded, each with input 8,013 to 8,505 · output 262 tokens</td></tr>
+    </table></div>
+    <pre><code># 1. 데이터
+curl -sL -o data/korea-00000.parquet https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea/resolve/main/data/train-00000-of-00009.parquet
+curl -s https://huggingface.co/api/datasets/nvidia/Nemotron-Personas-&lt;나라&gt;     # 13종 생성일
+uv run --with pyarrow --with pandas python -I exp/look_data.py                     # 분포·패턴 통계
+
+# 2. MatrAIx
+git clone --depth 1 https://github.com/MatrAIx-ai/MatrAIx-Persona-8B.git
+uv venv --python 3.12 .venv &amp;&amp; VIRTUAL_ENV=.venv uv pip install -e .
+./mx.sh .venv/bin/matraix smoke application/tasks/example-survey_product-feedback
+./mx.sh .venv/bin/python application/scripts/generate_application_job.py --task application/tasks/example-survey_product-feedback \
+  --execution-mode auto --sample-size 6 --seed 7 --model-name openai/qwen3:8b --job-name fb-local-qwen2
+./mx.sh env OPENAI_BASE_URL=http://127.0.0.1:11434/v1 OPENAI_API_KEY=local-dummy MATRIX_SURVEY_TASK_PATH=… \
+  .venv/bin/matraix run -c configs/jobs/application-task-job-recipe/example-survey-product-feedback-economic-motivation-n6.yaml
+
+# 3. 실험
+python3 -I exp/run_local.py opinions ollama:qwen3:8b 30
+python3 -I exp/run_local.py opinions lms:gemma-4-26b-a4b-it-qat-mlx 30
+python3 -I exp/run_local.py kmmlu  ollama:qwen3:8b      (Gemma도 같게)
+python3 -I exp/run_local.py uxcopy ollama:qwen3:8b      (Gemma도 같게)
+# Sonnet: Claude Code 서브에이전트(model: sonnet)에 같은 프롬프트를 넘겨 JSONL로 받음
+python3 -I exp/analyze.py                               # 임베딩 거리·주제 수·distinct-2</code></pre>
+    <p>These are the sources I referred to. Dates are when each first appeared.</p>
+    <ul>
+      <li>NVIDIA, <a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea">Nemotron-Personas-Korea</a> data card (released 2026-04-20)</li>
+      <li>Greco et al., <a href="https://arxiv.org/abs/2609.17699">NeMo Data Designer</a> (2026-09-15)</li>
+      <li>Song·Hong, <a href="https://arxiv.org/abs/2608.28668">Diagnosing the Demographic Distributions of LLM-Based Synthetic Persona Data</a>(2026-08-24)</li>
+      <li>Li et al., <a href="https://arxiv.org/abs/2608.04205">MatrAIx: Simulating the World with 8.3 Billion Persona Agents</a> (2026-08-04), <a href="https://huggingface.co/datasets/MatrAIx2026/MatrAIx_Persona_1M_Public_Release">Persona 1M</a></li>
+      <li>Ge et al., <a href="https://arxiv.org/abs/2406.20094">Scaling Synthetic Data Creation with 1,000,000,000 Personas</a> (2024-06-28)</li>
+      <li>Argilla, <a href="https://huggingface.co/datasets/argilla/FinePersonas-v0.1">FinePersonas</a>(2024-09)</li>
+      <li>Doan et al., <a href="https://arxiv.org/abs/2611.34785">PersonaFactory</a> (2026-11-25)</li>
+      <li>Naous et al., <a href="https://arxiv.org/abs/2510.06552">Flipping the Dialogue: Training and Evaluating User Language Models</a> (2025-10-08)</li>
+      <li>Park et al., <a href="https://arxiv.org/abs/2411.10109">AI Simulations Grounded in Rich Self-Reports Increase Accuracy and Reduce Distortion</a> (released 2024-11-15, revised 2026-11-16)</li>
+      <li>Hu et al., <a href="https://arxiv.org/abs/2510.17516">SimBench</a> (2025-10-20)</li>
+      <li>Kantharuban and Mueller, <a href="https://arxiv.org/abs/2610.02460">CUEing User Simulators</a> (2026-10-01) · Gul et al., <a href="https://arxiv.org/abs/2610.31512">Towards User Simulators That Stay On Task And Still Sound Natural</a> (2026-10-22)</li>
+      <li>Li et al., <a href="https://arxiv.org/abs/2507.02919">ChatGPT is not A Man but Das Man</a> (2025-06-25)</li>
+      <li>Kambhatla et al., <a href="https://arxiv.org/abs/2505.17390">Measuring Lexical Diversity of Synthetic Data Generated through Fine-Grained Persona Prompting</a> (2025-05-23)</li>
+      <li>Taday Morocho et al., <a href="https://arxiv.org/abs/2602.18462">Assessing the Reliability of Persona-Conditioned LLMs as Synthetic Survey Respondents</a> (2026-02-06)</li>
+      <li>Qin et al., <a href="https://arxiv.org/abs/2604.06663">Restoring Heterogeneity in LLM-based Social Simulation</a> (2026-04-08)</li>
+      <li>Ma et al., <a href="https://arxiv.org/abs/2606.30085">Tastes without distinction</a> (2026-06-29)</li>
+      <li>Zheng et al., <a href="https://arxiv.org/abs/2311.10054">When "A Helpful Assistant" Is Not Really Helpful</a> (2023-11-16)</li>
+      <li>Basil et al., <a href="https://arxiv.org/abs/2512.05858">Prompting Science Report 4: Playing Pretend</a> (2025-12-05)</li>
+      <li>Pew Research Center, <a href="https://www.pewresearch.org/data-labs/2026/09/30/how-synthetic-polling-results-change-based-on-the-ai-model/">How synthetic polling results change based on the AI model</a>(2026-09-30)</li>
+    </ul>
+    <p>Figure sources. I drew the other figures myself from this post's experiment results.</p>
+    <ul>
+      <li>Nemotron-Personas-Korea approach and field layout figures: <code>images/nemotron_personas_korea_approach.png</code> and <code>images/nemotron_personas_korea_schema_ko.png</code> from the <a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea">NVIDIA Hugging Face data card</a>, CC BY 4.0</li>
+      <li>MatrAIx architecture figure: <code>docs/assets</code> in the <a href="https://github.com/MatrAIx-ai/MatrAIx-Persona-8B">MatrAIx-Persona-8B</a> repo, MIT</li>
+    </ul>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+</body>
+</html>
