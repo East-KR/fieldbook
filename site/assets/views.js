@@ -65,8 +65,12 @@
   sum.querySelectorAll("figure[data-fb-shot]").forEach((f, i) => {
     const src = figs[Number(f.dataset.fbShot) - 1];
     if (!src) { f.remove(); return; }
-    const img = src.querySelector("img").cloneNode(true);
-    if (i === 0) img.removeAttribute("loading"); else img.loading = "lazy";
+    // cloneNode는 src가 loading보다 먼저 들어가 화면 밖 사진도 바로 받는다. 새 img에 loading을 먼저, src를 마지막에 넣는다.
+    const orig = src.querySelector("img"), img = document.createElement("img");
+    if (i > 0) img.loading = "lazy";
+    for (const a of orig.attributes) if (a.name !== "src" && a.name !== "srcset" && a.name !== "loading") img.setAttribute(a.name, a.value);
+    if (orig.srcset) img.srcset = orig.srcset;
+    img.src = orig.getAttribute("src");
     f.insertBefore(img, f.firstChild);
     f.classList.add("ready");
   });
