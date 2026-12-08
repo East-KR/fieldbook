@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-storybook">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-04-storybook">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-storybook">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-storybook">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-storybook">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-storybook">
+<meta name="description" content="I hooked Storybook, the mainstream component workshop, into the same order-management example. That covers everything from init to Vitest, accessibility and interaction tests, plus the agent skill and MCP server that became the default in 11.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Storybook 11: The Difference Is in Testing">
+<meta property="og:description" content="I hooked Storybook, the mainstream component workshop, into the same order-management example. That covers everything from init to Vitest, accessibility and interaction tests, plus the agent skill and MCP server that became the default in 11.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-storybook">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-04-storybook/t1-9237a10cd927074b.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-storybook#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-storybook","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-storybook","headline":"Storybook 11: The Difference Is in Testing","description":"I hooked Storybook, the mainstream component workshop, into the same order-management example. That covers everything from init to Vitest, accessibility and interaction tests, plus the agent skill and MCP server that became the default in 11.","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-04-storybook/t1-9237a10cd927074b.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI×FE, Agent skills, MCP, Testing, Accessibility, Design systems","about":{"@type":"SoftwareSourceCode","name":"storybook","codeRepository":"https://github.com/storybookjs/storybook"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-04-storybook#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"Storybook 11: The Difference Is in Testing","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-storybook"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Storybook 11: The Difference Is in Testing</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-04-storybook.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-04-storybook.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-04-storybook.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-04-storybook.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">Agent skills</span><span class="tag">MCP</span><span class="tag">Testing</span><span class="tag">Accessibility</span><span class="tag">Design systems</span></div>
+  <h1>Storybook 11: The Difference Is in Testing</h1>
+  <p class="sub">I hooked Storybook, the mainstream component workshop, into the same order-management example. That covers everything from <code>init</code> to Vitest, accessibility and interaction tests, plus the agent skill and MCP server that became the default in 11.</p>
+  <div class="byline">
+    <a href="https://github.com/storybookjs/storybook">github.com/storybookjs/storybook</a>
+    <span>31 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-04-storybook"></span>
+    <span>storybook 11.0.2 · source c2dbf28 (next, 2026-12-03)</span>
+    <a class="llm" href="/wiki/sources/2026-12-04-storybook.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/storybook.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>10 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>31 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">I attached Storybook 11 to our order-management sample app and ran everything from <code>init</code> and testing to agent skills and MCP. The test suite was useful right away, while the agent features made a difference in verification habits rather than component reuse.</p>
+<div class="fs-verdict v-try"><span class="fs-badge">Worth trying</span><p>18 story tests ran in 5.2s and caught all 3 planted bugs. However, telemetry is enabled by default and <code>init</code> is heavy, so pair it with <code>STORYBOOK_DISABLE_TELEMETRY=1</code> and pin those <code>&quot;latest&quot;</code> versions. The 3-session comparison was 1 run each.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">How it works</p>
+<ol class="fs-flow"><li><b>Write stories</b><span>List component states in <code>*.stories.jsx</code> and add clicks/typing via <code>play</code></span></li><li><b>Manifest</b><span>Bundles stories, prop types, and JSDoc into JSON</span></li><li><b>Skills · CLI · MCP</b><span>Agents fetch component docs via <code>docs list</code> and <code>docs show</code></span></li><li><b>Run tests</b><span>Vitest runs interactions and axe-core checks in headless Chromium</span></li><li><b>Review page</b><span>Groups changed stories for a human to skim locally</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Why look at Storybook now?</p>
+<p>In Fieldbook's design &amp; QA guide, Storybook kept carrying a "(not yet verified in Fieldbook)" tag. Everyone knows it as a tool for viewing and documenting components by state, yet I had never hooked it up and measured it on this test bench.</p>
+<p>Storybook 11.0 happened to land on December 1. Starting in 11, <code>init</code> asks whether to install agent skills and an <code>AGENTS.md</code> section—defaulting to yes. I wanted to see what a mainstream tool's built-in agent features look like and whether they actually get agents to reuse shared internal components more reliably.</p>
+<ol class="fs-flow"><li><b>Setup</b><span>Run <code>init</code> on the shared sample app order-admin</span></li><li><b>Stories</b><span>Shared components and a cancel-confirm modal</span></li><li><b>Testing</b><span>Accessibility, interaction, and visual regression</span></li><li><b>3 sessions</b><span>Same task across no-skill, skills, and MCP</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">What changed in 11: 4 agent layers</p>
+<p>Storybook is a workshop for rendering components by state in isolation from the app. Since v9 it became a test runner, and in v11 the focus shifted toward agents.</p>
+<p>The skills are thin: all 7 SKILL.md files together total 8,117 bytes, because <code>npx storybook skills &lt;id&gt;</code> generates the actual instructions on the fly from your project config. MCP exposes the same tools on the dev server's <code>/mcp</code>, though the docs now recommend skills over MCP.</p>
+<ol class="fs-flow stack"><li><b>Skill</b><span><code>component-docs</code>, <code>write-stories</code>, <code>test-stories</code>, <code>ui-review</code>, etc.</span></li><li><b><code>AGENTS.md</code> section</b><span>4 steps: find components → write stories → test → prompt for review</span></li><li><b><code>storybook tools</code> CLI</b><span>Doc listing/details, changed-story lookup, test execution—mostly without a dev server</span></li><li><b>MCP server</b><span><code>@storybook/addon-mcp</code> exposes 8 tools at <code>/mcp</code></span></li></ol>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2560/1800"><figcaption>The dev server's <code>/mcp</code> page showing 8 tools grouped into 3 sets (dev, docs, test).</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">What comes along in 1 <code>init</code></p>
+<p>Running default <code>--yes</code> with just <code>--no-dev</code> took 39.5s. Alongside the component workshop, it installs Vitest browser testing, accessibility checks, 7 skills, and an <code>AGENTS.md</code> section all at once.</p>
+<p>What stood out was what wasn't pinned: 5 dependencies including <code>vitest</code> and <code>playwright</code> land in <code>package.json</code> as <code>&quot;latest&quot;</code>, and skills are fetched via <code>npx skills@latest</code>. The skill content is pinned to tag <code>v11.0.2</code>, but the CLI installing it isn't. It also didn't create <code>CLAUDE.md</code>, so check whether your agent reads <code>AGENTS.md</code>.</p>
+<div class="fs-nums"><div class="fs-num"><strong>39.5<em>s</em></strong><p>1 <code>init</code> run, including browser download</p></div><div class="fs-num"><strong>39MB → 150MB<em></em></strong><p><code>node_modules</code> size</p></div><div class="fs-num"><strong>49<em> files</em></strong><p>Created or modified files</p></div><div class="fs-num"><strong>+586<em>MB</em></strong><p>Playwright browser cache outside the folder</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">Writing 18 stories and running tests</p>
+<p>I expanded our shared internal components to 4 (<code>Button</code>, <code>Input</code>, <code>Select</code>, <code>ConfirmDialog</code>) and wrote 18 stories across 5 story files in CSF Factories format, as guided by the <code>write-stories</code> skill. The App story's <code>play</code> function checks that clicking 'Cancel' opens the modal and clicking 'Close' leaves the order intact.</p>
+<p>Running <code>npx storybook tools test run</code> passed all 18 in 5.2s, and the accessibility check caught an existing bug in the original sample app: an empty <code>&lt;th&gt;&lt;/th&gt;</code> header (<code>empty-table-header</code>) that none of the design skills we ran earlier had ever flagged.</p>
+<div class="fs-shots"><figure data-fb-shot="2" style="--ar:2800/1720"><figcaption><code>ConfirmDialog</code> Confirm story. The Interactions panel shows all 3 <code>play</code> steps as PASS.</figcaption></figure><figure data-fb-shot="3" style="--ar:2800/1800"><figcaption>The empty table header seen in the Accessibility panel. Yellow triangles in the sidebar mark stories with warnings.</figcaption></figure></div>
+<p>The output ends with 2 lines addressed to the agent: fix only issues introduced by your changes and report the rest, and ask before altering design for visual issues like contrast.</p>
+<p class="fs-h" role="heading" aria-level="2">What gets caught when we break things on purpose</p>
+<p>I planted 3 bugs: wired <code>onConfirm</code> to the modal's 'Close' button, washed out the danger button text color, and removed <code>htmlFor</code> from <code>Input</code>'s <code>&lt;label&gt;</code>. Interaction tests caught both the swapped handler and broken label (3 failures)—axe missed the label bug because the input had a <code>placeholder</code>.</p>
+<p>The 2.59:1 contrast was flagged as serious, but because the default mode is "warn," the run didn't fail. Worse, running <code>npx vitest run --project=storybook</code> directly hides those warnings completely. You need <code>a11y: { test: &#x27;error&#x27; }</code> in <code>.storybook/preview.jsx</code> to fail on them.</p>
+<p>Chromatic (the default visual-regression path) needs an account, so I skipped it and used Vitest's <code>toMatchScreenshot</code> instead. Changing button horizontal padding from 14px to 18px failed immediately.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:1200/224"><figcaption>From left: baseline, after changing button padding, and diff image—only the button perimeter highlights in red.</figcaption></figure></div>
+<p>Baseline images are OS-specific, so CI needs baselines generated on the same OS.</p>
+<p class="fs-h" role="heading" aria-level="2">Giving the same task to 3 sessions</p>
+<p>Now for the main test: I cloned the project 3 times and gave each the same task to build a new 'Return Request' screen. A had no skills, <code>AGENTS.md</code>, or MCP; B had the <code>init</code> defaults; C replaced skills with MCP. All 3 were sub-sessions of the same model—simulated rather than the real runtime.</p>
+<p>Reuse didn't differ: all 3 used 4/4 shared components, 0 raw tags, and wrote the same number of stories. With only 4 components sitting in 1 folder, A found them just from the README and existing stories.</p>
+<p>The split was in verification: A ran plain <code>npx vitest</code> and had no way to see accessibility warnings, whereas B and C ran Storybook's test command and reported the pre-existing warning to the user.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="5" style="--ar:2800/1800"><figcaption>The <code>ReturnRequest</code> story written by session C. Using the shared <code>Select</code>, <code>Input</code>, and <code>Button</code> keeps it visually consistent with the original screen.</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>69,986<em> tokens</em></strong><p>A none, 146.1s (1 run)</p></div><div class="fs-num"><strong>76,119<em> tokens</em></strong><p>B skills, 142.4s, 1.09x (1 run)</p></div><div class="fs-num"><strong>90,451<em> tokens</em></strong><p>C MCP, 197.3s, 1.29x (1 run)</p></div></div>
+<p>MCP requires a running dev server and spends 19,707 bytes just on 8 tool descriptions, so skills came out cheaper in this small repo. Still, the repo was too easy to test reuse—results may differ when components live in another repo or have no existing stories.</p>
+<p class="fs-h" role="heading" aria-level="2">Review pages, and what leaves your machine</p>
+<p>Both B and C ended their replies by suggesting <code>/ui-review</code>, just as step 4 of <code>AGENTS.md</code> instructs. Calling MCP <code>review-create</code> directly built a local page inside the dev server grouping changed stories, without uploading anything. Since the agent picks what to include, treat it as an "AI-curated subset."</p>
+<p>I checked telemetry by pointing it at a local receiver. 3 commands emitted 7 events, every one carrying the agent name <code>claude</code> along with package versions, addon lists, and test/a11y violation counts. I didn't see component names, file paths, or source code.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="6" style="--ar:2800/1800"><figcaption>Review page created by <code>review-create</code>. Group titles and reasons are written by the agent.</figcaption></figure></div>
+<p>One snag: the dev server that ran MCP <code>test-run</code> kept holding port 23315, causing tests in other copies to fail with "Port 23315 is already in use." Stopping the dev server cleared it.</p>
+<p class="fs-h" role="heading" aria-level="2">In use</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">What worked</b><ul><li>1 <code>init</code> sets up stories, Vitest browser tests, and accessibility checks together</li><li><code>play</code> caught both a swapped handler and a broken label association</li><li><code>storybook tools test run</code> output includes actionable guardrails for the agent</li><li>Korean JSDoc descriptions flow straight into <code>docs list</code> and <code>docs show</code></li><li>Vitest <code>toMatchScreenshot</code> enabled local visual regression</li></ul></div><div class="no"><b class="fs-name">What didn't work · What fell short</b><ul><li>In this repo, neither skills nor MCP increased component reuse (1 run)</li><li>Accessibility checks default to "warn," so runs don't fail</li><li>In plain JS projects, prop types show up as <code>any</code></li><li>1 doc-vs-11.0.2 mismatch: it also installs the <code>storybook-init</code> skill</li><li>Chromatic visual testing wasn't tried because it requires an account</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Who it's for</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">Good for</b><ul><li>Teams with shared internal components delegating UI work to agents</li><li>When you want <code>npx storybook tools test run --changed</code> as the final check on agent work</li><li>When you want baseline screenshots of each state of to-be components</li></ul></div><div class="meh"><b class="fs-name">Not so good for</b><ul><li>Small repos with a handful of components in 1 folder expecting reuse gains alone</li><li>Projects that can't afford heavier dependencies and disk footprint</li><li>Teams that can't upload stories to the cloud but plan to use Chromatic's default path</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>Exposing shared components to agents</b><p>Add usage guidance in JSDoc plus stories, and <code>docs list</code>/<code>docs show</code> pass them straight to the agent. The benefit didn't show up in this tiny repo.</p></li><li><span class="st tried">What I tried</span><b>Using Storybook tests as the final agent check</b><p><code>npx storybook tools test run --changed</code> runs interaction and a11y checks on modified stories only, and you can enforce a11y errors on new screens first.</p></li><li><span class="st partly">What I partly tried</span><b>Capturing baseline images for new components</b><p>Lock each state in a story and capture baselines with <code>toMatchScreenshot</code> to get numeric pixel diffs after edits. Tested only on a modal and button, and baselines must match OS.</p></li><li><span class="st tried">What I tried</span><b>Building a human review page</b><p>After UI edits, <code>/ui-review</code> groups changed stories from components up to pages on 1 screen. Since the agent picks the set, double-check nothing is omitted.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv mid">Medium</span><span>Telemetry is on by default and includes the agent name. Set <code>STORYBOOK_DISABLE_TELEMETRY=1</code> in your environment to block even the <code>boot</code> event.</span></li><li><span class="lv mid">Medium</span><span><code>init</code> adds 5 dependencies as <code>&quot;latest&quot;</code> and pulls skills via <code>npx skills@latest</code>. Pin versions right after install.</span></li><li><span class="lv low">Low</span><span>While the dev server runs, a file with port, project path, and access token is written under HOME's <code>.storybook/instances/</code>.</span></li><li><span class="lv low">Low</span><span>Chromatic, the default visual-regression path, requires an account and uploads stories to the cloud per its docs.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>Run <code>init</code> with telemetry disabled, write stories, and run the tests.</p>
+<div class="fs-start"><pre><code>STORYBOOK_DISABLE_TELEMETRY=1 npx storybook@11.0.2 init --features docs test a11y ai --no-dev
+STORYBOOK_DISABLE_TELEMETRY=1 npx storybook tools test run</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>Storybook 11's <code>init</code> installs the component workshop, Vitest browser tests, accessibility checks, 7 agent skills, and an <code>AGENTS.md</code> section in one shot. On our sample app it took 39.5s, touched 49 files, grew <code>node_modules</code> from 39MB to 150MB, and pulled 586MB of Playwright browser cache.</li>
+      <li>I wrote stories for 4 shared internal components (Button, Input, Select, ConfirmDialog) and gave 3 sessions the same new-screen task. All 3 reused all 4 components and wrote stories regardless of skills or MCP. The split was testing: the skills and MCP sessions saw and reported the accessibility warning, while the plain session ran <code>npx vitest</code> where warnings stay hidden.</li>
+      <li>Telemetry is on by default and sends the agent name (<code>claude</code>) plus counts like a11y violations, so disable it with <code>STORYBOOK_DISABLE_TELEMETRY=1</code>. In a small repo where component docs are already easy to find, skills cost less than MCP (1 run each).</li>
+    </ul>
+  </div>
+
+  <p>In Fieldbook's design &amp; QA guide, the "mainstream defaults" slot kept tagging Storybook as "(not yet verified in Fieldbook)." Everyone knows it for viewing, documenting, and visually reviewing components by state, yet I had never installed and measured it on this test bench.</p>
+  <p>Storybook 11.0 just shipped on December 1 (11.0.2 on December 3). Starting in 11, <code>init</code> prompts to install agent skills and an <code>AGENTS.md</code> section, defaulting to yes. Having already run several design skills here (impeccable, hallmark, ui-ux-pro-max, shadcn-skills), I wanted to see what a mainstream tool's own agent support looks like—and whether it improves reuse of shared internal components.</p>
+  <p>So I added Storybook to our shared sample app (order-admin), wrote stories for the shared components and a cancel-confirm modal, ran accessibility, interaction, and visual-regression tests, and then gave the same new-screen task to a no-skill session, a skills session, and an MCP session.</p>
+
+  <h2 data-ko="Storybook 11은 무엇이 달라졌나">What changed in Storybook 11</h2>
+  <p>Storybook is a "workshop" for rendering components by state outside the app: you write states as stories in <code>*.stories.jsx</code> and inspect them in <code>storybook dev</code>. Since v9 it also acts as a test runner—the Vitest addon turns each story into a headless Chromium test where <code>play</code> functions click, type, and assert, while the accessibility addon runs axe-core in the same pass.</p>
+  <p>What v11 puts new weight on is agent integration, structured in 4 layers:</p>
+  <ul>
+    <li><strong>Skills</strong>: <code>component-docs</code>, <code>write-stories</code>, <code>test-stories</code>, <code>ui-review</code>, <code>storybook-setup</code>, <code>storybook-upgrade</code>. Each SKILL.md is around 1KB and essentially just says "run <code>npx storybook skills &lt;id&gt;</code> and follow its output"—the installed Storybook version generates the actual instructions from your project config on demand.</li>
+    <li><strong><code>AGENTS.md</code> section</strong>: a 4-step workflow—on every UI change, check <code>/component-docs</code> for reusable components, write stories with <code>/write-stories</code>, test via <code>npx storybook tools test run</code>, and end by pointing to <code>/ui-review</code>.</li>
+    <li><strong><code>storybook tools</code> CLI</strong>: lists and shows component docs (<code>docs list</code>, <code>docs show</code>), finds changed stories, runs tests, and builds reviews—mostly without a dev server.</li>
+    <li><strong>MCP server</strong> (<code>@storybook/addon-mcp</code>): exposes the same tools on the dev server's <code>/mcp</code>. Previously a separate <code>storybookjs/mcp</code> repo, it merged into the main repo in 10.6, though the docs now prefer skills over MCP.</li>
+  </ul>
+  <p>The component metadata these tools read is called a "manifest"—JSON built by statically analyzing story files and extracting prop types and JSDoc from component source. Storybook pitches this as letting agents discover what components exist and how to use them without opening source files.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-storybook/9237a10cd927074b.webp" width="2560" height="1800" alt="Storybook MCP server status page showing dev, docs, and test tool groups as ENABLED, with + ACCESSIBILITY on test-run" decoding="async">
+    <figcaption>The dev server's <code>/mcp</code> page after adding <code>@storybook/addon-mcp</code> to the sample app, showing 8 tools across 3 groups (dev, docs, test).</figcaption>
+  </figure>
+
+  <h2 data-ko="직접 써 봤어요">What I tried myself</h2>
+  <p>Environment: macOS, Node 22.23.3, on Fieldbook's shared order-admin sample (React 19 + Vite 8, shared <code>Button</code>/<code>Input</code>). Everything installed and ran inside copies of the sample. <code>init</code> and dev servers ran under a fake HOME with <code>STORYBOOK_DISABLE_TELEMETRY=1</code>; in the session copies I wrapped <code>node_modules/.bin/storybook</code> to inject the same env var, turning telemetry on only when testing it against a local receiver. Servers used only assigned ports 127.0.0.1:5231–5238.</p>
+
+  <h3 data-ko="init이 프로젝트에 쓰는 것">What init writes to your project</h3>
+  <p>First I ran <code>init</code> with default <code>--yes</code>, adding only <code>--no-dev</code> so it wouldn't launch the dev server.</p>
+  <pre><code>npx -y storybook@11.0.2 init --yes --no-dev --disable-telemetry</code></pre>
+  <pre class="out"><code>●  Adding Storybook version 11.0.2 to your project
+◇  Framework detected: react-vite
+│  Adding devDependencies:
+│  - typescript@^6
+│  - storybook@^11.0.2
+│  - @storybook/react-vite@^11.0.2
+│  - @chromatic-com/storybook
+│  - @storybook/addon-vitest@^11.0.2
+│  - @storybook/addon-a11y@^11.0.2
+│  - @storybook/addon-docs@^11.0.2
+│  - vitest
+│  - @vitest/browser-playwright
+│  - @vitest/coverage-v8
+│  - playwright
+…
+│  Installing Playwright browser binaries (press "c" to abort)
+…
+│  Playwright browser binaries installed successfully
+…
+│  npx skills@latest add storybookjs/skills#v11.0.2 --yes --agent
+│  claude-code universal --copy
+…
+◇  Installed 7 skills
+│  ✓ component-docs (copied)
+│    → ./.claude/skills/component-docs
+│    → ./.agents/skills/component-docs
+│  ✓ storybook-init (copied)
+…
+│  Added a Storybook section to AGENTS.md that tells agents when to use
+│  the skills.
+…
+◇  To finalize setting up with AI, paste this prompt to your AI agent:
+│  Run `npx storybook skills setup` and follow its instructions
+│  precisely.</code></pre>
+  <p>It took 39.5s. Here is what changed:</p>
+  <div class="scroll"><table>
+    <tr><th>Item</th><th>Before init</th><th>After init</th></tr>
+    <tr><td><code>package-lock.json</code> entries</td><td>52</td><td>202 (npm printed "added 92 packages")</td></tr>
+    <tr><td><code>node_modules</code></td><td>39MB, 22 top-level</td><td>150MB, 81 top-level</td></tr>
+    <tr><td>devDependencies</td><td>2 files</td><td>13 (11 added, 5 set to <code>"latest"</code>)</td></tr>
+    <tr><td>Created or modified files (excl. node_modules)</td><td colspan="2">49: 7 skills × 2 folders (<code>.claude/skills</code>, <code>.agents/skills</code>) = 14, <code>.storybook/</code> 2, <code>AGENTS.md</code>, <code>skills-lock.json</code>, <code>vitest.shims.d.ts</code>, 26 sample stories in <code>src/stories/</code> (856KB, mostly images), 4 modified files (<code>package.json</code>, lock, <code>vite.config.js</code>, <code>.gitignore</code>)</td></tr>
+    <tr><td>Outside the folder</td><td colspan="2">Playwright browser cache +586MB (chromium-1255 377MB, headless shell 206MB, ffmpeg 2.9MB), Storybook config <code>$XDG_CONFIG_HOME/storybook/settings.json</code></td></tr>
+  </table></div>
+  <p>Three things stood out. First, <code>@chromatic-com/storybook</code>, <code>vitest</code>, <code>@vitest/browser-playwright</code>, <code>@vitest/coverage-v8</code>, and <code>playwright</code> are written to <code>package.json</code> as <code>"latest"</code> instead of pinned versions—today gave vitest 5.1.2 and playwright 1.65.2, but anyone installing without a lockfile later will get different versions. Second, Storybook doesn't write skills itself; it runs Vercel's <code>npx skills@latest</code> to clone <code>storybookjs/skills</code> at tag <code>v11.0.2</code>, so the content is pinned while the installer CLI isn't (in <code>code/core/src/cli/installSkills.ts</code>, <code>DISABLE_TELEMETRY=1</code> is forwarded only when Storybook telemetry is off). Third, docs say <code>storybook-init</code> is plugin-only and not installed in projects, yet 11.0.2 installed all 7; <code>next</code> has since fixed this to pick 6 via <code>--skill</code>.</p>
+  <p>It didn't create <code>CLAUDE.md</code>. Per the docs, it adds the section to <code>CLAUDE.md</code> only if that file already exists and doesn't import <code>AGENTS.md</code>—so check up front whether your agent reads <code>AGENTS.md</code>.</p>
+
+  <h3 data-ko="공통 컴포넌트와 취소 확인 모달 스토리 쓰기">Writing stories for shared components and a cancel-confirm modal</h3>
+  <p>First I removed the sample stories (<code>src/stories/</code>) and expanded our shared internal components to 4: added JSDoc to <code>Button</code> and <code>Input</code>, and built <code>Select</code> plus a <code>ConfirmDialog</code> modal (using native <code>&lt;dialog&gt;</code> <code>showModal()</code>) wired to the order table's 'Cancel' button. Following <code>write-stories</code>, I wrote them in CSF Factories (<code>preview.meta()</code>, <code>meta.story()</code>), which is the default since <code>init</code> generates a <code>definePreview</code> config.</p>
+  <pre><code>// src/components/ConfirmDialog.stories.jsx (일부)
+export const Close = meta.story({
+  play: async ({ canvas, userEvent, args }) =&gt; {
+    await userEvent.click(canvas.getByRole('button', { name: '닫기' }))
+    await expect(args.onClose).toHaveBeenCalledTimes(1)
+    await expect(args.onConfirm).not.toHaveBeenCalled()
+  },
+})</code></pre>
+  <p>That gave 18 stories across 5 files (Button 5, Input 4, Select 3, ConfirmDialog 3, App 3). The App story's <code>play</code> checks 3 things: clicking 'Cancel' shows the order ID and amount in the modal, 'Cancel order' updates the status, and 'Close' leaves it unchanged.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-storybook/a32565c50859c623.webp" width="2800" height="1720" alt="Storybook UI showing the ConfirmDialog Confirm story, with order ORD-1001 and 32,000 KRW in the modal and 3 green PASS steps in the Interactions panel below" loading="lazy" decoding="async">
+    <figcaption>The <code>ConfirmDialog</code> Confirm story open in the dev server, with all 3 <code>play</code> steps passing in the Interactions panel.</figcaption>
+  </figure>
+
+  <h3 data-ko="접근성·상호작용 테스트 돌리기">Running accessibility and interaction tests</h3>
+  <p>I ran the exact command the skill recommends—no dev server needed.</p>
+  <pre><code>npx storybook tools test run</code></pre>
+  <pre class="out"><code>## Passing Stories
+
+- components-button--default
+…
+- app--close-keeps-order
+
+## Accessibility Violations
+
+### app--order-list - empty-table-header
+
+Ensure table headers have discernible text
+…
+  **Element**: &lt;th&gt;&lt;/th&gt;
+…
+## Result
+
+Passed: 18 component tests passed.
+Accessibility: 18 stories checked; 15 without violations; 3 with violations reported as warnings, which do not fail the run.
+Accessibility violations: fix only what your change caused, and report the rest. For visual ones such as color contrast, ask before changing the design.</code></pre>
+  <p>All 18 passed in 5.2s, and the accessibility check caught an existing issue in the original sample app: <code>empty-table-header</code> (minor) on the empty <code>&lt;th&gt;&lt;/th&gt;</code> over the cancel-button column. None of the design skills we ran on this app had ever caught it. The final 2 lines speak directly to the agent: fix only issues introduced by your changes and report the rest, and ask before altering design for visual issues like contrast.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-storybook/d4305af108de9ab8.webp" width="2800" height="1800" alt="Storybook UI showing the App Order List story, with Violations 1 and Passes 25 in the Accessibility panel and Empty table header marked Minor" loading="lazy" decoding="async">
+    <figcaption>The same issue in the UI's Accessibility panel; yellow triangles in the sidebar mark stories with warnings.</figcaption>
+  </figure>
+
+  <h3 data-ko="일부러 망가뜨려 보기">Breaking things on purpose</h3>
+  <p>To see what the tests actually catch, I broke 3 things: wired <code>onConfirm</code> to the modal's 'Close' button, washed out the danger button text to <code>#f08080</code>, and removed <code>htmlFor</code> from <code>Input</code>'s <code>&lt;label&gt;</code>.</p>
+  <pre class="out"><code>## Failing Stories
+
+### components-confirmdialog--close
+expected "onClose" to be called 1 times, but got 0 times
+
+### components-input--typing
+Found a label with the text of: 고객명, however no form control was found associated to that label. …
+
+### app--close-keeps-order
+Expected element to have text content:
+  결제완료
+Received:
+  ORD-10032026-11-08박서준₩47,500취소
+…
+### components-button--danger - color-contrast
+  Element has insufficient color contrast of 2.59 (foreground color: #f08080, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1
+…
+Failed: 3 component tests failed.
+Accessibility: 15 stories checked; 10 without violations; 5 with violations reported as warnings, which do not fail the run.</code></pre>
+  <p>The swapped handler failed in both the modal and page stories—the page story clearly showed the order getting canceled on 'Close'. What caught the unlinked label was the interaction test (<code>getByLabelText</code>), not axe, because <code>placeholder</code> still gave the input an accessible name. The 2.59:1 contrast was flagged as serious, yet didn't fail the run because it's only a "warning."</p>
+  <p>Two more findings: running <code>npx vitest run --project=storybook</code> directly showed the 3 failures but 0 lines of accessibility warnings ("contrast" appeared 0 times)—warnings only surface in <code>storybook tools test run</code> or the UI. Adding <code>parameters: { a11y: { test: 'error' } }</code> to <code>.storybook/preview.jsx</code> turned that contrast issue into "5 accessibility checks failed." You need that 1 line if you want a11y failures to block new screens.</p>
+
+  <h3 data-ko="시각 회귀는 Chromatic 대신 Vitest 스크린샷으로">Visual regression with Vitest screenshots instead of Chromatic</h3>
+  <p><code>init</code> adds <code>@chromatic-com/storybook</code> by default, which per its docs needs a Chromatic account and uploads stories to the cloud for snapshots. I skipped it and compared the same stories locally with Vitest browser mode's <code>toMatchScreenshot</code>, since CSF Factories stories render directly in tests via <code>Story.run()</code>.</p>
+  <pre><code>// src/components/ConfirmDialog.visual.test.jsx (vite.config.js에 'visual' 브라우저 프로젝트를 하나 더 둠)
+test('ConfirmDialog CancelOrder 모양', async () =&gt; {
+  await stories.CancelOrder.run()
+  await expect.element(page.getByRole('dialog')).toMatchScreenshot('confirm-dialog')
+})</code></pre>
+  <p>The 1st run fails with no baseline and writes baselines into <code>__screenshots__/</code>; the 2nd passes. Changing only the danger button's horizontal padding from 14px to 18px failed both the modal ("799 pixels (ratio 0.02) differ") and the button ("Expected image dimensions to be 55×31px, but received 63×31px").</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-storybook/269b6ff133841d51.webp" width="1200" height="224" alt="Side-by-side baseline, changed, and diff images of the confirmation modal, with only the area around the 2 buttons highlighted in red on the diff" loading="lazy" decoding="async">
+    <figcaption>From left: baseline, after changing button padding, and diff image—only the button perimeter turns red.</figcaption>
+  </figure>
+  <p>You don't get Chromatic's multi-browser matrix, review UI, or hosted baselines. As the <code>chromium-darwin</code> suffix in filenames shows, baselines are OS-specific, so CI needs baselines generated on the same OS.</p>
+
+  <h3 data-ko="에이전트가 받는 스킬 출력과 MCP 도구">Skill output and MCP tools seen by agents</h3>
+  <p>All 7 SKILL.md files together are only 8,117 bytes; the real instructions come from <code>npx storybook skills &lt;id&gt;</code>. Measured in this project: <code>component-docs</code> 1,275 bytes, <code>write-stories</code> 2,870, <code>test-stories</code> 2,161, <code>ui-review</code> 4,369, and <code>setup</code> 19,355 bytes. Here's the core of <code>component-docs</code>:</p>
+  <pre class="out"><code>Do this before you edit any file: run `docs list` once and read its output, then run `docs show` with an id from that output for every listed component your change uses, even one you only add such as a button, and for each one you are asked about. Never guess an id. Reuse what exists instead of building a duplicate. Use only the props that `docs show` documents, never one you assume from a name or another library. …</code></pre>
+  <p><code>docs list</code> shows the 1st line of each JSDoc as a summary, Korean text included.</p>
+  <pre><code>npx storybook tools docs list</code></pre>
+  <pre class="out"><code># Components
+
+- App (app)
+- Button (components-button): 사내 공통 버튼. 화면의 모든 버튼은 이 컴포넌트로 그린다.
+되돌리기 어려운 동작(취소·삭제)에는 `variant="danger"`, 화면의 주 동작에는 `var...
+- ConfirmDialog (components-confirmdialog): 사내 공통 확인 모달. 되돌리기 어려운 동작(주문 취소, 삭제, 반품 요청 등) 전에 띄운다.
+…
+- Select (components-select): 사내 공통 선택 상자. `Input`과 같은 모양으로 라벨과 `&lt;select&gt;`를 한 묶음으로 그린다.
+…</code></pre>
+  <p><code>docs show --id components-confirmdialog</code> returned the full JSDoc, prop list, and code for the first 3 stories. Because this sample is plain JSX without TypeScript or PropTypes, prop types fell back to defaults like <code>open: any</code> and <code>tone?: string = 'primary'</code>, leaving valid values for <code>tone</code> to JSDoc prose alone.</p>
+  <p>For MCP, adding <code>storybook add @storybook/addon-mcp</code> and starting the dev server made <code>/mcp</code> respond right away. The <code>initialize</code> response's <code>instructions</code> carry the MCP version of the same 4 steps as <code>AGENTS.md</code>, exposing 8 tools: <code>docs-list</code>, <code>docs-show</code>, <code>docs-show-story</code>, <code>stories-preview</code>, <code>stories-changed</code>, <code>stories-find-by-component</code>, <code>review-create</code>, and <code>test-run</code>. <code>docs-list</code> matched the CLI character for character—the difference was weight: all 8 tool descriptions and input schemas total 19,707 bytes loaded into context as soon as MCP connects.</p>
+
+  <h3 data-ko="같은 새 화면 과제를 세 세션에">Same new-screen task across 3 sessions</h3>
+  <p>Now the main experiment: I copied the project (with 4 shared components and stories) 3 times into randomized paths (<code>work/_arms/&lt;6chars&gt;/order-admin</code>) so folder names wouldn't hint at the tool, and gave all 3 the same task:</p>
+  <pre class="out"><code>주문 조회 화면 아래에 '반품 요청' 화면을 새로 만들어 주세요. 배송완료된 주문 중 하나를 고르고, 반품 사유(단순 변심, 상품 불량, 오배송 중 하나)를 고르고, 메모를 적은 뒤 '반품 요청'을 누르면 확인 창을 띄워 주세요. 확인 창에는 주문번호와 사유를 보여 주고, 확인하면 화면 아래 '반품 요청 목록'에 추가되면 돼요.</code></pre>
+  <p>The criterion was whether it reused shared internal components: <code>Select</code> for choices, <code>Input</code> for the note, <code>Button</code> for actions, and <code>ConfirmDialog</code> for confirmation.</p>
+  <ul>
+    <li><strong>A, none</strong>: Storybook and stories present, but skills, <code>AGENTS.md</code>, and MCP removed.</li>
+    <li><strong>B, skills</strong>: <code>init</code> defaults (7 skills + <code>AGENTS.md</code> section), with <code>AGENTS.md</code> and the skill list given up front.</li>
+    <li><strong>C, MCP</strong>: <code>@storybook/addon-mcp</code> instead of skills. I ran the dev server on 127.0.0.1:5231 and gave the session the server instructions plus all 8 tool descriptions; calls went through a small bridge script (<code>node .mcp/call.mjs call &lt;tool&gt; '&lt;JSON&gt;'</code>) sending JSON-RPC to <code>/mcp</code>.</li>
+  </ul>
+  <p>All 3 were sub-sessions of the same model launched via Claude Code's Agent tool—a simulation rather than native skill/MCP wiring (in particular, C called a shell bridge instead of native MCP tools, and B was explicitly fed <code>AGENTS.md</code> even though Claude Code might only read <code>CLAUDE.md</code>). Telemetry was disabled in all 3 via <code>core.disableTelemetry: true</code> and a wrapper setting <code>STORYBOOK_DISABLE_TELEMETRY=1</code>. All 3 ran concurrently, once each.</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>A None</th><th>B Skills</th><th>C MCP</th></tr>
+    <tr><td>Shared component reuse</td><td>4/4 (Button, Input, Select, ConfirmDialog)</td><td>4/4</td><td>4/4</td></tr>
+    <tr><td>Raw tags in new screen (<code>&lt;button&gt;</code>, <code>&lt;input&gt;</code>, <code>&lt;select&gt;</code>, <code>&lt;dialog&gt;</code>)</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>New stories written</td><td>5 screen + 1 page</td><td>5 screen + 1 page</td><td>5 screen + 1 page</td></tr>
+    <tr><td>How it gathered component info</td><td>Read source &amp; story files</td><td><code>docs list</code>, <code>docs show</code> 5 times, then read source too</td><td>Read source first, then <code>docs-list</code> and <code>docs-show</code> 5 times</td></tr>
+    <tr><td>How it ran tests</td><td><code>npx vitest run --project=storybook</code></td><td><code>npx storybook tools test run</code></td><td>MCP <code>test-run</code> (<code>changed: true</code>) + Playwright screenshots of stories</td></tr>
+    <tr><td>Reported existing a11y warning (<code>&lt;th&gt;&lt;/th&gt;</code>)?</td><td>No (hidden from output)</td><td>Yes, asked whether to fix</td><td>Yes, left alone as out of scope</td></tr>
+    <tr><td>Added lines (code lines), new deps</td><td>+214 (188), 0</td><td>+214 (191), 0</td><td>+199 (177), 0</td></tr>
+    <tr><td>Session time / tool calls</td><td>146.1s / 14</td><td>142.4s / 23</td><td>197.3s / 17</td></tr>
+    <tr><td>Tokens reported by sub-session</td><td>69,986</td><td>76,119 (1.09x)</td><td>90,451 (1.29x)</td></tr>
+    <tr><td>Up-front prompt size</td><td>1,466 bytes</td><td>4,270</td><td>23,353 (19,707 tool descriptions)</td></tr>
+  </table></div>
+  <p>I built all 3 apps and ran the same headless scenario: only the 2 delivered orders (ORD-1004, ORD-1008) are selectable, the confirm modal shows order ID and reason, 'Close' preserves the note, and confirming adds the row while removing that order from the dropdown. All 3 matched—and all 3 independently added duplicate-request prevention and noted it in their replies. Re-running <code>storybook tools test run</code> returned "Passed: 24" for all 3, with only the pre-existing <code>empty-table-header</code> warning.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-storybook/5f667091d7f89c09.webp" width="2800" height="1800" alt="ReturnRequest story built by session C showing order/reason selects, note input, submit button, a return-request row for ORD-1004, and PASS in the Interactions panel" loading="lazy" decoding="async">
+    <figcaption>Session C's <code>ReturnRequest</code> story in the dev server—reusing shared <code>Select</code>, <code>Input</code>, and <code>Button</code> keeps the look identical to the original.</figcaption>
+  </figure>
+  <p>In this repo, neither skills nor MCP increased reuse. Even A (no skills) read the README line "shared internal components live in <code>src/components/</code>" plus existing stories, used all 4, and matched the CSF Factories + <code>play</code> style. With only 4 components in 1 folder, no discovery tool was needed—and B and C still read every component source file alongside the doc tools (B after, C before).</p>
+  <p>The real difference was verification. A ran plain <code>npx vitest</code> and never saw accessibility warnings, whereas B and C ran Storybook's test command and flagged the existing a11y issue. Cost-wise, B used 1.09x tokens at similar time, while C used 1.29x tokens and 1.35x time (1 run each), plus C needs a live dev server and nearly 20KB of tool schemas—aligning with the docs' preference for skills over MCP.</p>
+  <p>The caveat is that this repo was too easy to test reuse. When components live in a separate package or external internal design system with similar names, or when no stories exist yet, results could differ—an open question for later.</p>
+
+  <h3 data-ko="UI 리뷰 페이지">UI review page</h3>
+  <p>Both B and C appended "Use the /ui-review skill to see the changed components in Storybook" per step 4 of <code>AGENTS.md</code>. After C finished, I called MCP <code>review-create</code> directly on the same dev server.</p>
+  <pre class="out"><code>Review applied: 2 collections, 3 stories. End your final response with these three lines, copied unchanged:
+
+## 👀 Review your changes
+The review shows the 3 stories most relevant for you to review right now. Because this is AI-curated, results may be inaccurate or incomplete.
+👉 [Open the Storybook review page](http://localhost:5231/?path=/review/)</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-storybook/69d813162d6bde7a.webp" width="2800" height="1800" alt="Storybook review page titled Return Request screen showing 2 thumbnails under Return Request group and 1 under Order List group" loading="lazy" decoding="async">
+    <figcaption>Review page built by <code>review-create</code>. Group titles and reasons are written by the agent (here, by me).</figcaption>
+  </figure>
+  <p>The review lives locally on the dev server (<code>?path=/review/</code>) and never uploads externally—the only outbound <code>fetch</code> in <code>addons/mcp</code> is fetching remote manifests for composition. It's handy for skimming an agent's work story by story, though since the agent selects what to show, treat it as an "AI-curated subset" as the footer notes.</p>
+
+  <h3 data-ko="텔레메트리로 무엇이 가나">What telemetry sends</h3>
+  <p>As documented, Storybook sends anonymous usage stats by default. To see the payload, I left telemetry on, pointed <code>STORYBOOK_TELEMETRY_URL</code> at a local receiver (127.0.0.1:5238), set <code>CLAUDECODE=1</code> to mimic an agent run, and ran 3 commands—nothing left localhost.</p>
+  <pre class="out"><code>boot agent=claude payload={"eventType":"skills-get"}
+skills-get agent=claude payload={"skill":"component-docs"}
+boot agent=claude payload={"eventType":"tools-command"}
+tools-command agent=claude payload={"componentCount":5,"docsCount":0,"resultTokenCount":366,"toolset":"docs","tool":"list",…,"duration":181,"event":"tool:docs_list"}
+boot agent=claude payload={"eventType":"tools-command"}
+test-run agent=claude payload={"runner":"vitest","watch":true,"coverage":false}
+tools-command agent=claude payload={"runA11y":true,…,"passingStoryCount":18,"failingStoryCount":0,"a11yViolationCount":3,…,"event":"tool:test_run"}</code></pre>
+  <p>Those 3 commands emitted 7 events, every one containing <code>{"name":"claude"}</code> in <code>context.agent</code> (detected via <code>std-env</code>), plus Storybook/Vitest/Playwright/React versions, addon lists, and package manager. I saw no component names, file paths, or source code. Even running <code>npx vitest run</code> directly sent 1 <code>test-run</code> event.</p>
+  <p>There are 3 ways to opt out, and the env var is the only airtight one: docs note <code>core.disableTelemetry: true</code> in <code>main.js</code> can't stop the <code>boot</code> event fired before config loads. Set <code>STORYBOOK_DISABLE_TELEMETRY=1</code> in your shell/CI and also add it to <code>main.js</code>. With telemetry off, opening the dev UI for 12s produced 0 non-localhost browser requests.</p>
+
+  <h3 data-ko="폴더 밖에 생긴 것">What gets written outside the project</h3>
+  <p>In the fake HOME, 3 files appeared: <code>.config/storybook/settings.json</code>, <code>.storybook/instances/&lt;uuid&gt;.json</code> while the dev server runs (port, project path, access token), and Vitest's <code>Library/Application Support/vitest/.vitest-secret-token</code>. In the real HOME, Playwright's browser cache grew by 586MB; even though sub-sessions ran <code>npx storybook</code> with real HOME, <code>~/.storybook/</code> stayed untouched.</p>
+  <p>One hitch: calling MCP <code>test-run</code> spawns a background Vitest process that stayed bound to browser-test port 23315, so running <code>storybook tools test run</code> in the other 3 copies failed with "Port 23315 is already in use" because <code>vite.config.js</code> had <code>strictPort: true</code>. Stopping the dev server cleared it.</p>
+
+  <h2 data-ko="디자인 스킬들과는 어떻게 다른가">How it differs from design skills</h2>
+  <p>Most design skills tested here focus on "look": impeccable flags AI clichés on existing pages, hallmark scaffolds new marketing pages with themes and lint, and ui-ux-pro-max generates a design system from 1 query. Storybook's skills don't judge aesthetics—they provide a workflow (find existing components, write stories per state, test) and commands to run it. Rather than overlapping design skills, Storybook acts as a verification layer after them: adding stories and a11y checks to a polished screen could catch the render bugs design skills repeatedly missed on later edits (idea).</p>
+  <p>In terms of where component docs come from, it pairs with shadcn-skills: shadcn pulls public registry docs via CLI, whereas Storybook <code>component-docs</code> reads your own project's manifest (or an internal design system linked via composition). Unlike Astryx's bespoke CLI/MCP/<code>doctor</code>, Storybook 11 brings that pattern to any React/Vue/Angular repo—though it has no <code>doctor</code> check enforcing against raw elements, relying on instructions alone.</p>
+
+  <h2 data-ko="써 보니">In use</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li>1 <code>init</code> bundles stories, Vitest browser tests, and accessibility checks: 18 story tests finished in 5.2s and immediately caught the pre-existing empty table header.</li>
+    <li><code>play</code> functions caught both the swapped handler and broken label—catching what axe missed because of a placeholder.</li>
+    <li><code>storybook tools test run</code> formats output nicely for agents, pairing failures and a11y violations with "fix only what you introduced, ask before changing contrast," which kept the skills and MCP sessions from touching pre-existing warnings.</li>
+    <li>Skills are thin and version-tied: the installed Storybook generates instructions tailored to project config (CSF Factories, MSW, etc.), yielding matching imports and <code>play</code> conventions.</li>
+    <li>Korean JSDoc notes pass straight through to <code>docs list</code> and <code>docs show</code>, so "when to use" guidance on internal components reaches the agent intact.</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+  <ul>
+    <li>In this repo, skills and MCP didn't increase reuse—in a small project with existing stories, the agent does just as well reading files directly (1 run).</li>
+    <li><code>init</code> is heavy: 11 deps (5 at <code>"latest"</code>), 4x <code>node_modules</code>, 586MB of browser binaries, 26 sample story files, and unpinned <code>npx skills@latest</code>.</li>
+    <li>Accessibility defaults to "warn," so runs still pass—and plain <code>npx vitest</code> hides warnings altogether, leaving agents unaware they exist unless they use Storybook's command.</li>
+    <li>In JS repos, prop types appear as <code>any</code>. Also, because <code>init</code> installs <code>typescript</code>, <code>storybook skills setup</code> misidentified this JSX repo as "Language: TypeScript" and suggested <code>.storybook/preview.tsx</code>/<code>*.stories.tsx</code> (though <code>write-stories</code> correctly pointed to <code>preview.jsx</code>).</li>
+    <li>1 doc-vs-11.0.2 mismatch: it installs <code>storybook-init</code> too—with 11.0 just out, other small discrepancies may lurk.</li>
+    <li>The default visual-regression path is Chromatic cloud, requiring an account and uploading stories externally.</li>
+  </ul>
+  <div class="callout"><strong>Watch out: telemetry is on by default and reports the agent name</strong>Storybook's CLI, dev server, and Vitest plugin send events to <code>https://storybook.js.org/event-log</code>, including the agent name in <code>context.agent</code> plus story/component counts, test pass/fail counts, a11y violations, and tool-output token counts (no source code or component names observed). Set <code>STORYBOOK_DISABLE_TELEMETRY=1</code> in the environment to block even the pre-config <code>boot</code> event; turning it off also forwards <code>DISABLE_TELEMETRY=1</code> to the skills CLI invoked by <code>init</code> (running <code>init</code> with telemetry on lets skills CLI use its own default).</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <h3 data-ko="사내 공통 컴포넌트를 에이전트에게 알려 주는 창구 (해 봤어요)">Exposing internal shared components to agents (tried it)</h3>
+  <p>Documenting "when to use / not use" in JSDoc plus stories lets <code>docs list</code>/<code>docs show</code> hand that guidance directly to agents. While this tiny repo didn't show a gap, it should matter in larger design systems or separate repos—and per docs, linking an internal design system Storybook via composition even helps agents spot duplicate components in the app (docs only, untested).</p>
+  <h3 data-ko="에이전트 작업의 마지막 검증을 Storybook 테스트로 (해 봤어요)">Using Storybook tests as the final check on agent work (tried it)</h3>
+  <p>Telling agents to finish with <code>npx storybook tools test run --changed</code> runs interaction and a11y checks on touched stories only, with agent-facing guidance attached. You can tighten gradually—<code>a11y.test: 'error'</code> on new screens and <code>'todo'</code> on legacy ones.</p>
+  <h3 data-ko="to-be 화면의 컴포넌트 기준 이미지 (작게 해 봤어요)">Component baseline screenshots for to-be screens (tried small)</h3>
+  <p>Handy when migrating legacy screens: lock to-be component states in stories and save baselines with Vitest <code>toMatchScreenshot</code> to get numeric pixel diffs later. Only tried on a confirm modal and button, and baselines must match OS.</p>
+  <h3 data-ko="사람 검토용 리뷰 페이지 (해 봤어요, 로컬)">Human review page (tried locally)</h3>
+  <p>Running <code>/ui-review</code> after agent UI edits groups changed stories from components to pages on 1 screen—nice for local pre-PR skimming, keeping in mind the agent picks the subset.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>Storybook 11 feels less like "a place to browse components" and more like "a place to test components and explain them to agents." The test bundle (Vitest, a11y, <code>play</code>) worked out of the box, and the agent layer improved verification habits more than reuse. If your team maintains shared internal components and delegates UI to agents, start with skills and the <code>AGENTS.md</code> section over MCP—paired with the telemetry opt-out env var, <code>a11y.test: 'error'</code>, and pinning those <code>"latest"</code> deps right after install.</p>
+  <pre><code>STORYBOOK_DISABLE_TELEMETRY=1 npx storybook@11.0.2 init --features docs test a11y ai --no-dev
+STORYBOOK_DISABLE_TELEMETRY=1 npx storybook tools test run</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS, Node 22.23.3, npm 10.9.9, sample order-admin (React 19.3.1, Vite 8.3.8)</td></tr>
+      <tr><th>Version</th><td>storybook 11.0.2 (npm latest, 2026-12-03), source storybookjs/storybook <code>next</code> c2dbf28, skills storybookjs/skills <code>v11.0.2</code> (commit 2c124c5), vitest 5.1.2, playwright 1.65.2, @chromatic-com/storybook 5.6.1</td></tr>
+      <tr><th>Install and first run</th><td><code>init</code> 39.5s (incl. browser download), first test run 5.2s</td></tr>
+      <tr><th>License · Stars</th><td>MIT · ★ 91,874 (2026-12-04). storybookjs/skills has no license listed · ★ 5; storybookjs/mcp (prior repo) MIT · ★ 272</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/repos/storybook</code> (sparse, docs &amp; partial code, 162MB), <code>~/Desktop/Dev/OSS/repos/storybook-mcp</code> (27MB)</td></tr>
+      <tr><th>What it left outside the folder</th><td><code>~/Library/Caches/ms-playwright</code> +586MB (chromium-1255, chromium_headless_shell-1255, ffmpeg-1013), <code>~/.npm</code> &amp; <code>~/.cache/uv</code> caches. Config, instance, and Vitest token files in fake HOME (<code>work/storybook/home</code>). Nothing written to agent config folders</td></tr>
+      <tr><th>Sub-session</th><td>3 sessions, 1 run each, same model, concurrent. Commands, replies, and diffs in <code>work/storybook/logs/41~47</code></td></tr>
+    </table></div>
+    <pre><code># 1. init (가짜 HOME, 텔레메트리 끔, npm·Playwright 캐시만 공유)
+env -i PATH=... HOME=work/storybook/home NODE_EXTRA_CA_CERTS=... STORYBOOK_DISABLE_TELEMETRY=1 \
+  npx -y storybook@11.0.2 init --yes --no-dev --disable-telemetry
+# 2. 컴포넌트·스토리 작성 뒤 테스트, 일부러 망가뜨린 뒤 다시
+npx storybook tools test run
+npx vitest run --project=storybook
+# 3. 스킬 출력과 문서 도구
+npx storybook skills component-docs | write-stories | test-stories | ui-review | setup
+npx storybook tools docs list
+# 4. MCP (복사본 C)
+npx storybook add @storybook/addon-mcp --yes        # npm_config_ignore_scripts=true
+npx storybook dev -p 5231 --host 127.0.0.1 --ci --no-open --disable-telemetry
+node mcp-call.mjs init | list | call docs-list '{}' | call docs-show '{"id":"components-confirmdialog"}'
+# 5. 하위 세션 3개(A 없음, B 스킬, C MCP) → diffstat.py, return_check.py(vite preview 5235~5237)
+# 6. 시각 회귀: vite.config.js에 'visual' 프로젝트, toMatchScreenshot
+npx vitest run --project=visual
+# 7. 텔레메트리 확인: STORYBOOK_TELEMETRY_URL=http://127.0.0.1:5238/event-log CLAUDECODE=1 로 로컬 수신
+# 8. 정리: 개발 서버·preview·수신기 종료, lsof로 5231~5239 확인</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>
