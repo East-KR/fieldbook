@@ -174,7 +174,7 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
   fab.setAttribute("aria-controls", "fb-chat");
   fab.setAttribute("aria-expanded", "false");
   fab.innerHTML = ICON_CHAT + ICON_X + "<span></span>";
-  fab.querySelector("span").textContent = T.fab;
+  fab.setAttribute("aria-label", fab.querySelector("span").textContent = T.fab); // 좁은 화면은 글자를 숨기므로 이름도 같이(2026-12-08)
   document.body.append(panel, fab);
 
   const head = panel.querySelector(".fb-chat-head");
@@ -190,13 +190,13 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
     panel.classList.remove("closing");
     panel.style.transform = "";
     fab.setAttribute("aria-expanded", "true");
-    fab.querySelector("span").textContent = L("ask.close");
+    fab.setAttribute("aria-label", fab.querySelector("span").textContent = L("ask.close")); // 좁은 화면은 글자를 숨기므로 이름도 같이(2026-12-08)
     if (!log.childElementCount) restore();
     ta.focus({ preventScroll: true });
   }
   function close() {
     fab.setAttribute("aria-expanded", "false");
-    fab.querySelector("span").textContent = T.fab;
+    fab.setAttribute("aria-label", fab.querySelector("span").textContent = T.fab); // 좁은 화면은 글자를 숨기므로 이름도 같이(2026-12-08)
     panel.classList.add("closing");
     setTimeout(() => { panel.hidden = true; panel.classList.remove("closing"); panel.style.transform = ""; }, 180);
   }
