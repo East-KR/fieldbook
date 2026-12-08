@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-open-code-review">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-01-open-code-review">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-open-code-review">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-open-code-review">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-open-code-review">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-open-code-review">
+<meta name="description" content="アリババのオープンソースのコードレビューCLIです。レビュー対象のファイルと言語ごとのルールはコードが決め、行単位の指摘はLLMが担当します。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Open Code Review、レビューは自分のエージェントで">
+<meta property="og:description" content="アリババのオープンソースのコードレビューCLIです。レビュー対象のファイルと言語ごとのルールはコードが決め、行単位の指摘はLLMが担当します。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-open-code-review">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-01-open-code-review/t1-af224141ea09346b.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-open-code-review#article","url":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-open-code-review","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-open-code-review","headline":"Open Code Review、レビューは自分のエージェントで","description":"アリババのオープンソースのコードレビューCLIです。レビュー対象のファイルと言語ごとのルールはコードが決め、行単位の指摘はLLMが担当します。","inLanguage":"ja","datePublished":"2026-12-01","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-01-open-code-review/t1-af224141ea09346b.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, コードレビュー, エージェントスキル","about":{"@type":"SoftwareSourceCode","name":"open-code-review","codeRepository":"https://github.com/alibaba/open-code-review"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-01-open-code-review#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/ja/site/"},{"@type":"ListItem","position":2,"name":"Open Code Review、レビューは自分のエージェントで","item":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-open-code-review"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Open Code Review、レビューは自分のエージェントで</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-01-open-code-review.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-01-open-code-review.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-01-open-code-review.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-01-open-code-review.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">コードレビュー</span><span class="tag">エージェントスキル</span></div>
+  <h1>Open Code Review、レビューは自分のエージェントで</h1>
+  <p class="sub">アリババのオープンソースのコードレビューCLIです。レビュー対象のファイルと言語ごとのルールはコードが決め、行単位の指摘はLLMが担当します。</p>
+  <div class="byline">
+    <a href="https://github.com/alibaba/open-code-review">github.com/alibaba/open-code-review</a>
+    <span>読了目安 21分</span>
+    <span class="fb-vc" data-fb-views="2026-12-01-open-code-review"></span>
+    <span>v1.14.6 (9791d18)</span>
+    <a class="llm" href="/wiki/sources/2026-12-01-open-code-review.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/open-code-review.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>9分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>21分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">アリババのオープンソースコードレビューCLIです。バグを仕込んだブランチをキー不要の委譲モードで回したところ、OCRが対象ファイルとルールを決め、Claude Codeが仕込んだ問題6種をすべて捕まえました。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">委譲モードでおすすめ</span><p>すでにコーディングエージェントを使っていて、チームルールでレビュー基準を揃えたいチームに合っています。ただし指摘の質はOCRではなくホストモデル次第です。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">委譲モードでのレビューの流れ</p>
+<ol class="fs-flow"><li><b>チームルールを入れる</b><span><code>.opencodereview/rule.json</code>に書いたFEセキュリティルールがパスごとに紐付きます。</span></li><li><b>レビュー対象を選ぶ</b><span><code>ocr delegate preview</code>がLLMなしで13件中8件を選び、残りには除外理由を付けます。</span></li><li><b>ルールを束ねる</b><span><code>ocr delegate rule</code>が同じルールを使うファイル同士を4グループにまとめて返します。</span></li><li><b>エージェントがレビュー</b><span>Claude Codeがファイルごとのdiffとルールを読み、<code>result.json</code>に指摘を書き出します。</span></li><li><b>抜け漏れを確認</b><span>CLIに検証コマンドがないため、自作スクリプトで8/8を確認しました。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">何をレビューし、何を飛ばすのか</p>
+<p>AIコードレビューツールを見るときにまず確かめたいのは2点です。何をレビューして何を飛ばすのか、そしてREADMEの言う「内蔵ルール」の中身は何かです。レビューボットがlockファイルにコメントしたり肝心の変更コンポーネントを飛ばしたりすれば信頼できませんよね。</p>
+<p>Open Code Reviewはアリババが社内で使っていて2026年5月に公開したツールで、執筆時点でGitHubスターは57,555件でした。<code>innerHTML</code>や<code>dangerouslySetInnerHTML</code>のようなXSS箇所をチームルールで拾えるか、JSPも対象に入れられるかが気になりました。</p>
+<p>そこでわざとバグを仕込んだ小さなサンプルリポジトリを作り、APIキーなしでできる範囲を実際に動かしてみました。</p>
+<div class="fs-nums"><div class="fs-num"><strong>57,555<em>件</em></strong><p>記事執筆時点のGitHubスター</p></div><div class="fs-num"><strong>70<em>件</em></strong><p>言語別の内蔵ルールドキュメント</p></div><div class="fs-num"><strong>144<em>種</em></strong><p>対応拡張子、<code>.jsp</code>は含まれていません</p></div><div class="fs-num"><strong>30<em>本</em></strong><p>内蔵LLMプロバイダー</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">ファイル選別はコードが、指摘はLLMが担当</p>
+<p>本体はGo製の単一バイナリ<code>ocr</code>です。このバイナリがGit diffを読んで対象ファイルを選び、残ったファイルへパスに合うルールドキュメントを紐付けます。行単位のコメントはその後にLLMが付けます。</p>
+<p>1点知っておくべきことがあります。内蔵ルールは静的解析器ではなくLLMへ渡すMarkdownチェックリストです。何度回しても同じ結果になるのはファイル選別・除外理由・ルール紐付けまでで、何が問題かの判断はモデル次第です。</p>
+<p>モードは2種類あり、今回試したのはキー不要の委譲モードです。</p>
+<div class="fs-compare"><div><b class="fs-name">フル（ネイティブ）モード</b><ul><li>OCRが直接LLMを呼んでレビューします</li><li>コメント位置補正とリフレクションモジュールまで動きます</li><li>LLMキーが必要なため今回は回せませんでした</li></ul></div><div><b class="fs-name">委譲モード</b><ul><li>OCRはファイル一覧とルールだけを渡します</li><li>レビューはClaude CodeやCodexが自前モデルで行います</li><li>キー不要で、今回実際に試した側です</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">バグを仕込んだブランチでプレビュー</p>
+<p>Goを入れる必要はありませんでした。GitHubリリースから61MBのdarwin-arm64バイナリを取得し、同梱の<code>sha256sum.txt</code>とハッシュを照合しました。ダウンロード8秒、導入から初回実行まで約1分です。</p>
+<p>サンプルはExpressとReactの<code>sample-shop</code>リポジトリです。<code>feature/user-search</code>ブランチに13ファイル・178行を追加し、SQLインジェクション、XSS、null参照、TSとJava両方の在庫引き落としレースを仕込みました。フィルタ検証用にlockファイル、<code>dist/*.min.js</code>、テスト、<code>.npmrc</code>、PNGも混ぜています。</p>
+<p><code>--preview</code>はLLMなしで動きます。ノイズとして入れたファイルは1つも残りませんでした。ただし<code>*.test.ts</code>などのテストファイルもデフォルトで外れる点は覚えておいてください。</p>
+<div class="fs-nums"><div class="fs-num"><strong>13 → 8<em>ファイル</em></strong><p>追加13件のうちレビュー対象に選ばれた数（1回）</p></div><div class="fs-num"><strong>5<em>個</em></strong><p>除外ファイル、<code>secret_exclude</code>・<code>default_path</code>・<code>binary</code>の理由が付きます</p></div><div class="fs-num"><strong>0.25<em>秒</em></strong><p>キーなしでフルモードを回してエラー終了するまで（1回）</p></div></div>
+<p>フルモードは空環境ですぐエラー終了しましたが、そのエラー文にキー探索順がそのまま出ていました。OCR環境変数、<code>~/.opencodereview/config.json</code>、<code>ANTHROPIC_*</code>の順です。</p>
+<p class="fs-h" role="heading" aria-level="2">チームルールをリポジトリに入れる</p>
+<p>実HOMEのエージェント設定を触らないよう、委譲スキルはサンプルリポジトリ内のプロジェクト範囲にだけ入れました。導入後も<code>~/.claude</code>と<code>~/.agents</code>は無傷です。</p>
+<p>レビュー前にチームルールを入れました。リポジトリに<code>.opencodereview/rule.json</code>を置いてパスパターンとルール文を書けばそのパスのファイルに紐付きます。<code>innerHTML</code>には<code>DOMPurify.sanitize()</code>を通した値のみ入れること、URL値は<code>encodeURIComponent</code>でエンコードすること、<code>useEffect</code>の依存配列を落とさないこと、というFEセキュリティルールを書きました。</p>
+<p><code>merge_system_rule: true</code>を付けると内蔵TSルールの後ろにチームルールが連結されます。<code>ocr rules check</code>で確認すると<code>Source: System built-in</code>だった表示が<code>Project</code>に変わりました。</p>
+<ol class="fs-flow stack"><li><b><code>--rule</code>フラグ</b><span>ルールが重なったとき最優先で適用されます。</span></li><li><b>プロジェクトの<code>.opencodereview/rule.json</code></b><span>リポジトリにコミットしておくチームルールです。</span></li><li><b><code>~/.opencodereview/rule.json</code></b><span>ホームフォルダに置くルールです。</span></li><li><b>内蔵ルール</b><span>言語別のMarkdownチェックリストが最後にきます。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">8ファイルを漏れなくレビューする</p>
+<p>ここからは導入された<code>SKILL.md</code>の手順通りに進めました。<code>ocr delegate preview</code>で対象一覧を受け取り、<code>ocr delegate rule</code>へ8ファイルを渡すと同一ルールを使うファイルごとに束ねて返してくれます。今回は基本ルール、TS/JSルール、チームルール、Javaルールの4グループに分かれました。</p>
+<p>レビューはホストエージェントのClaude Codeがdiffとルール束を読みながら実施しました。カバレッジは8/8でコメントは18件（Critical 2件、High 7件、Medium 6件、Low 3件）。仕込んだ問題6種はすべてCriticalかHighで捕まりました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2104/1700"><figcaption>委譲モードのレビュー結果です。ファイル選別とルールはOCR CLI、指摘とレポート作成はClaude Codeが担いました。</figcaption></figure></div>
+<p>仕込んでいない問題まで拾っていました。Express 4のasync例外未処理、<code>qty</code>バリデーション漏れ、<code>useEffect</code>依存配列漏れなどです。チームルールも実際の根拠として効き、<code>search.ts:14</code>のエンコード漏れ指摘がこのルールから出ました。</p>
+<p>ただしこの結果はOCRではなくClaude Codeの判断です。OCR CLIには委譲結果を検証するコマンドもないため、抜け漏れファイルと行範囲を確認する小さなスクリプトを自作して回しました。</p>
+<p class="fs-h" role="heading" aria-level="2">XSS指摘をブラウザで再現する</p>
+<p>指摘が本物かも確かめました。<code>search.ts</code>を<code>tsc</code>でコンパイルし、<code>127.0.0.1:5461</code>にモックサーバーを立てて<code>bio</code>にHTML入りユーザーを返すようにし、<code>q</code>パラメータに<code>&lt;img onerror&gt;</code>を入れてヘッドレスブラウザで開きました。</p>
+<p>見出しのDOM XSSと一覧<code>bio</code>の格納型XSS、どちらも<code>onerror</code>が発火しました。2件とも実際に再現する問題でした。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1640/480"><figcaption><code>search.ts:11</code>と<code>:17-19</code>の指摘を再現した画面です。表示文言は<code>onerror</code>ハンドラーが書き換えたものです。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">JSPとセッションビューア、そして残る課題</p>
+<p><code>.jsp</code>は対応拡張子にないためデフォルトで<code>unsupported_ext</code>扱いになります。<code>rule.json</code>に<code>&quot;include&quot;: [&quot;**/*.jsp&quot;]</code>を入れると対象に入りました。<code>.vue</code>と<code>.svelte</code>は専用ルールがなく汎用ルールの<code>default.md</code>が当たります。</p>
+<p><code>ocr viewer</code>はレビューセッションをブラウザで見せる内蔵サーバーです。ポート5460で立てましたが画面は空でした。セッションはフルモードでのレビュー時しか作られないためです。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:1400/460"><figcaption>セッションビューア画面です。委譲モードの結果はビューアに出ないため空になっています。</figcaption></figure></div>
+<p>まとめると、何をどの基準で見るかはコードが決め、何が問題かはLLMに任せるツールです。キーなしで試した委譲モードでは前半のファイル選別とルール紐付けが正確に動きました。フルモードの品質とREADMEのベンチマークはキーを入れて別途確認する必要があります。</p>
+<p class="fs-h" role="heading" aria-level="2">使ってみて</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">できたこと</b><ul><li>LLMなしでレビュー対象を選び、外したファイルごとに理由を付けます</li><li>lock・ビルド成果物・テスト・秘密・バイナリが狙い通り除外されました</li><li>チームルールが実際の指摘2件の根拠になりました</li><li><code>include</code> 1行で<code>.jsp</code>もレビュー対象に入りました</li></ul></div><div class="no"><b class="fs-name">できなかったこと · 惜しかったこと</b><ul><li>フルモードはキーがなく試せませんでした</li><li>内蔵ルールはLLMチェックリストなので決定的ではありません</li><li>委譲結果JSONをCLIが検証してくれません</li><li>テストファイルはデフォルトでレビュー対象外です</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どんな人に合うか</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">こんなときに向いています</b><ul><li>すでにClaude CodeやCodexを使っているチーム</li><li>チームのレビュールールをリポジトリへコミットしたいとき</li><li>レビュー対象選別器だけ単独で使いたいとき</li></ul></div><div class="meh"><b class="fs-name">こんなときは微妙です</b><ul><li>静的解析のように決定的な結果が必要なとき</li><li>キーなしでPR自動レビューまで期待するとき</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>フロントエンドコードのセキュリティルールを点検するとき</b><p>DOMPurifyや<code>encodeURIComponent</code>などのチームルールを<code>.opencodereview/rule.json</code>にコミットしておけば同じ基準が付きます。サンプルではXSS 3か所を指摘しました。</p></li><li><span class="st tried">試してみました</span><b>キーなしでコミット前にセルフレビューするとき</b><p>委譲スキルを入れて「mainに対してこのブランチをレビューして」と頼むだけです。指摘の質はホストモデル次第です。</p></li><li><span class="st tried">試してみました</span><b>レビュー対象選別器だけ単独で使うとき</b><p><code>ocr delegate preview --format json</code>はLLMなしでlock・dist・テスト・秘密ファイルを弾き、理由をJSONで返します。</p></li><li><span class="st idea">アイデア</span><b>PRを自動レビューするとき</b><p><code>action.yml</code>でPRに行コメントとサマリーを残し、次回コミットでは新規指摘だけ追記します。キーがないため未検証です。</p></li><li><span class="st partly">一部だけ試しました</span><b>移行した画面のPRをレビューするとき</b><p>旧JSPは<code>include</code>で対象に入れ、新画面パスには入力検証漏れを防ぐルールを付けます。JSP includeまで確認済みです。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv high">高</span><span>設定がないと<code>ANTHROPIC_*</code>環境変数や<code>~/.zshrc</code>などのシェル設定ファイルからまでキーを探して使います。最初は空環境で回すか<code>ocr config</code>でプロバイダーを決めてください。</span></li><li><span class="lv mid">中</span><span><code>install.sh</code>のデフォルト先は<code>/usr/local/bin</code>で必要に応じsudoを使います。今回はリリースバイナリを直接取得しました。</span></li><li><span class="lv mid">中</span><span>スキルはエージェント権限そのまま動きます。委譲スキルはプロジェクト範囲のみに導入しました。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>プレビューはキーなしでどのファイルがなぜ外れるかを見せてくれます。シェルにキーを入れているなら上の注意を先に確認してください。</p>
+<div class="fs-start"><pre><code># 리뷰 대상 미리 보기 (키 필요 없음)
+ocr review --preview --from main
+
+# 위임 스킬을 프로젝트에 등록
+npx skills add alibaba/open-code-review</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li>Git diffからレビュー対象ファイルを選び、ファイルごとにルールドキュメントを付けてLLMへ渡す<code>ocr</code>というCLIです。LLMを直接呼ぶフルモードと、Claude Codeなどのコーディングエージェントへ任せる委譲モードの2つがあります。</li>
+      <li>バグを仕込んだブランチをキーなし委譲モードでレビューしたところ8ファイルすべてを漏れなく確認し、仕込んだSQLインジェクション・XSS・null参照・レースをすべて捕まえました。ただし指摘はホストエージェントClaude CodeのLLMによるもので、キーが必要なフルモードは未実行です。</li>
+      <li>すでにコーディングエージェントを使っており、チームルールをリポジトリに置いてPRレビュー基準を揃えたいチームに向いています。</li>
+    </ul>
+  </div>
+
+  <p>AIコードレビューツールを見るとき真っ先に確かめたいのは2点です。何をレビューして何を飛ばすのか、そして「内蔵ルール」とは実際に何なのかです。レビューボットがlockファイルやビルド成果物にコメントしたり肝心の変更コンポーネントを飛ばしたりすれば信頼しにくいですよね。</p>
+  <p>Open Code Reviewはアリババが社内で使っていたAIコードレビューツールで、2026年5月に公開され執筆時点でGitHubスターは57,555件です。READMEにはNPE・スレッド安全性・XSS・SQLインジェクションを扱う内蔵ルールがあると書かれています。FE開発者としてinnerHTMLやdangerouslySetInnerHTMLのようなXSS箇所をチームルールで拾えるか、レガシーJSP移行作業中にJSPも対象に入れられるかを確かめました。</p>
+  <p>そこでわざとバグを仕込んだ小さなサンプルリポジトリを作り、APIキーなしでできる範囲を実際に回してみました。</p>
+
+  <h2 data-ko="파일 고르기는 코드가, 지적은 LLM이 해요">ファイル選別はコードが、指摘はLLMが担当</h2>
+  <p>本体はGo製の単一バイナリ<code>ocr</code>です。Git diffを読んで対象ファイルを選び、lockファイル・<code>dist/</code>・テスト・<code>.npmrc</code>などの秘密ファイル・バイナリをここで外します。残ったファイルには<code>ts_js_tsx_jsx.md</code>や<code>java.md</code>など70種の言語別ルールからパスに合う文書が付き、その後LLMエージェントがファイルを読んでコード検索しつつ行コメントを付けます。</p>
+  <p>1点押さえておきたいのは、READMEの言う内蔵ルールは静的解析器ではなくLLMへ渡すMarkdownチェックリストだという点です。専用ルールのないHTMLファイルにどんなルールが付くかを見るとすぐ分かります。</p>
+  <pre><code>ocr rules check public/search.html</code></pre>
+  <pre class="out"><code>File: public/search.html
+Source: System built-in
+Pattern: default
+Rule:
+────────────────────────────────────────
+#### Correctness
+Is the logic correct? Are there missing boundary conditions?
+Are exceptions handled properly?
+Is it thread-safe in concurrent scenarios?
+
+#### Security
+Are there security vulnerabilities such as SQL injection or XSS?
+…</code></pre>
+  <p>ご覧の通りモデルへ投げる質問リストです。キーなしでも決定的（毎回同じ結果）に動くのはファイル選別・除外理由・ルール紐付けまでで、何が問題かの判断はモデル次第です。</p>
+  <p>モードは2つあります。<strong>フル（ネイティブ）モード</strong>ではOCRが直接LLMを呼び、コメント位置補正とリフレクション（reflection）モジュールまで回します。<strong>委譲モード</strong>ではOCRはファイル一覧とルールだけ渡し、レビューはClaude CodeやCodexが自前モデルで行います。エージェントスキルも<code>open-code-review</code>と<code>open-code-review-delegate</code>の2種が入っており、今回試したのはキー不要の委譲モードです。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-open-code-review/af224141ea09346b.webp" width="2104" height="1700" alt="委譲モードのレビュー結果。カバレッジ8/8、Critical 2件、High 7件、Medium 6件、Low 3件と挙動変化2件" decoding="async">
+    <figcaption>委譲モードのレビュー結果です。ファイル選別とルールはOCR CLI、指摘とレポート作成はホストエージェントのClaude Codeが行いました。形式はopen-code-review-delegateスキルのSKILL.md Step 5〜6に従っています。</figcaption>
+  </figure>
+
+  <h2 data-ko="직접 써 봤어요">実際に使ってみました</h2>
+  <p>Apple M5 ProのmacOSでリリースバイナリを取得して試しました。キーがないため委譲モードを中心に見て、フルモードはキーなしでどこまで動くかだけ確認しています。あらかじめ言うと、<code>ocr</code>はすべて<code>ocr-sandbox.sh</code>という小さなラッパー経由で実行しました。<code>env -i</code>で環境変数を空にしHOMEとOCR_HOMEを作業フォルダ内の空フォルダへ逃がすスクリプトです。ocrが環境変数やシェル設定ファイルからキーを探して使うためで、詳細は下の「使ってみて」で触れます。</p>
+  <pre><code>#!/bin/sh
+# Run ocr with an empty environment: fake HOME and OCR_HOME inside _work,
+# so it cannot pick up API keys from the real env or shell rc files.
+W="$HOME/Desktop/Dev/OSS/work/open-code-review"
+exec env -i PATH="$W/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin" \
+  HOME="$W/home" OCR_HOME="$W/ocrhome" \
+  TERM=xterm-256color LANG=en_US.UTF-8 "$W/bin/ocr" "$@"</code></pre>
+
+  <h3 data-ko="릴리스 바이너리 받고 명령 둘러보기">リリースバイナリ取得とコマンド一覧の確認</h3>
+  <p>Goは不要です。GitHubリリースからdarwin-arm64バイナリを取得し同梱の<code>sha256sum.txt</code>と照合しました。npmパッケージもpostinstallで同じリリースURLから取得してチェックサムを確認します。インストール経路に不審なホストはありませんでした。</p>
+  <pre><code>curl -fsSL -o opencodereview-darwin-arm64 \
+  https://github.com/alibaba/open-code-review/releases/download/v1.14.6/opencodereview-darwin-arm64
+shasum -a 256 opencodereview-darwin-arm64   # 24d043ee… 일치
+ln -s opencodereview-darwin-arm64 ocr
+ocr --version &amp;&amp; ocr --help</code></pre>
+  <pre class="out"><code>open-code-review v1.14.6 (9791d18) darwin/arm64
+built at: 2026-12-01T06:01:19Z
+https://github.com/alibaba/open-code-review
+…
+Available Commands:
+  auth        Manage Sign in with ChatGPT authentication
+  completion  Generate shell completion scripts
+  config      Manage configuration settings
+  delegate    Output review spec for host-agent delegation (no LLM required)
+  help        Help about any command
+  llm         LLM utility commands
+  review      Start a diff-based code review
+  rules       Inspect and debug review rules
+  scan        Scan entire files (no diff required)
+  session     List and inspect saved review sessions
+  version     Show version information
+  viewer      Start the WebUI session viewer
+…</code></pre>
+  <p>61MBのバイナリ取得に8秒、導入から初回実行まで約1分でした。コマンドは12個で、主にdiffレビューの<code>review</code>、ファイル全体レビューの<code>scan</code>、委譲用の<code>delegate</code>、そして<code>rules</code>・<code>session</code>・<code>viewer</code>です。<code>delegate</code>の説明に「no LLM required」と明記されているのが目を引きます。</p>
+
+  <h3 data-ko="버그를 심은 브랜치에서 리뷰 대상 미리 보기">バグを仕込んだブランチでレビュー対象をプレビュー</h3>
+  <p>作業フォルダにExpressとReactの<code>sample-shop</code>リポジトリを用意しました。mainに骨格だけ置き、<code>feature/user-search</code>ブランチに13ファイル・178行をコミットしています。仕込んだのは<code>users.ts</code>のSQLインジェクション、<code>search.ts</code>と<code>UserCard.tsx</code>のinnerHTML・dangerouslySetInnerHTMLによるXSS、null参照、TSとJava両方の在庫引き落としレースです。フィルタ確認用にlockファイル、<code>dist/*.min.js</code>、テスト、<code>.npmrc</code>、PNGも混ぜました。</p>
+  <pre><code>cd sample-shop
+ocr review --preview --from main</code></pre>
+  <pre class="out"><code>Preview: 13 file(s) changed  |  +178  -0
+
+Will review (8):
+  [A]  public/search.html                                   +9    -0
+  [M]  src/app.ts                                           +8    -0
+  [A]  src/client/UserCard.tsx                              +23   -0
+  [A]  src/client/search.ts                                 +22   -0
+  [M]  src/main/java/com/example/shop/InventoryService.java +24   -0
+  [A]  src/routes/users.ts                                  +25   -0
+  [A]  src/services/stock.ts                                +22   -0
+  [A]  src/services/userRepo.ts                             +30   -0
+
+Excluded from review (5):
+  [A]  .npmrc                    (secret_exclude)
+  [A]  dist/search.min.js        (default_path)
+  [A]  package-lock.json         (default_path)
+  [B]  public/logo.png           (binary)
+  [A]  src/client/search.test.ts (default_path)</code></pre>
+  <p><code>--preview</code>はLLMなしで動き、13件中8件がレビュー対象に選ばれ、残り5件にはsecret_exclude・default_path・binaryの除外理由が付きました。ノイズファイルはゼロでしたが、<code>*.test.ts</code>などのテストもデフォルト除外される点は押さえておいてください。</p>
+
+  <h3 data-ko="키 없이 전체 모드 돌려 보기">キーなしでフルモードを試す</h3>
+  <p>フルモードはLLMエンドポイントが必要で、空環境では0.25秒でエラー終了しました。</p>
+  <pre><code>ocr review --from main --audience agent</code></pre>
+  <pre class="out"><code>Error: resolve LLM endpoint: no valid LLM endpoint configured; one of OCR_LLM_URL/OCR_LLM_TOKEN/OCR_LLM_MODEL, ~/.opencodereview/config.json, or ANTHROPIC_BASE_URL/ANTHROPIC_AUTH_TOKEN/ANTHROPIC_MODEL must be set
+exit=1</code></pre>
+  <p>ただエラー文にキー探索順がそのまま出ていました。OCR環境変数、<code>~/.opencodereview/config.json</code>、<code>ANTHROPIC_*</code>の順で、ソース<code>internal/llm/resolver.go</code>を見るとさらにシェル設定ファイルまで読みます。キーがあれば下のように使います（今回は未実行）。</p>
+  <pre><code>ocr config provider        # 대화형: 제공자·키·모델 선택 후 연결 테스트
+ocr llm test
+ocr review --from main --analysis --format json -o result.json</code></pre>
+  <p>フルモードは実行できていませんが、構造としてはファイルを束ねて（bundling）サブエージェントごとにレビューし、大きいファイルは先にplan段階を踏んだうえで位置補正とリフレクションフィルタを掛け、<code>--analysis</code>で挙動・影響分析も付けます。出力はtext/json/sarif対応でセッション保存され<code>ocr viewer</code>で見直せます。内蔵LLMプロバイダーはAnthropic、OpenAI、Gemini、Bedrock、DeepSeek、Kimi、ローカルLiteLLMなど30種で、一覧を出す<code>ocr llm providers</code>はキーなしで動きます。</p>
+
+  <h3 data-ko="위임 스킬을 예제 프로젝트에만 설치하기">委譲スキルをサンプルプロジェクトだけに入れる</h3>
+  <p>READMEは<code>npx skills add alibaba/open-code-review</code>を案内していますが、実HOMEのエージェント設定を触りたくないのでサンプルリポジトリ内のプロジェクト範囲にだけ入れました。ソースにはローカルクローンを指定しHOMEも作業フォルダ内の空フォルダにしています。</p>
+  <pre><code>npx skills@1.9.0 add ~/Desktop/Dev/OSS/repos/open-code-review \
+  --skill open-code-review-delegate -a claude-code -y --copy</code></pre>
+  <pre class="out"><code>◇  Found 2 skills
+│
+●  Selected 1 skill: open-code-review-delegate
+…
+◇  Installed 1 skill ──────────────────────────────╮
+│                                                  │
+│  ✓ open-code-review-delegate (copied)            │
+│    → ./.claude/skills/open-code-review-delegate  │
+│                                                  │
+├──────────────────────────────────────────────────╯
+│
+└  Done!  Review skills before use; they run with full agent permissions.</code></pre>
+  <p>導入すると<code>sample-shop/.claude/skills/open-code-review-delegate/SKILL.md</code>と<code>skills-lock.json</code>ができ、実HOMEの<code>~/.claude</code>・<code>~/.agents</code>は無傷でした。チームリポジトリへ登録するなら<code>npx skills add alibaba/open-code-review</code>をそのまま使い、Claude Codeプラグインなら<code>/plugin marketplace add alibaba/open-code-review</code>、<code>/plugin install open-code-review@open-code-review</code>で<code>/open-code-review:delegate-review</code>コマンドが入ります（プラグイン側は未実行）。</p>
+
+  <h3 data-ko="팀 FE 보안 규칙을 저장소에 넣기">チームFEセキュリティルールをリポジトリに入れる</h3>
+  <p>レビュー前に<code>.opencodereview/rule.json</code>を置き、パスパターンとFEセキュリティルール（innerHTML・dangerouslySetInnerHTMLには<code>DOMPurify.sanitize()</code>を通した値のみ、URL値は<code>encodeURIComponent</code>でエンコード、useEffect依存配列を省略しない）とレガシーJSP用ルール1件を入れました。</p>
+  <pre><code>{
+  "include": ["**/*.jsp"],
+  "rules": [
+    {
+      "path": "src/client/**/*.{ts,tsx}",
+      "rule": "FE security (team rule):\n- innerHTML / outerHTML / insertAdjacentHTML / dangerouslySetInnerHTML must only receive values passed through DOMPurify.sanitize().\n- Values read from location, URLSearchParams or API responses must be encoded with encodeURIComponent before they go into a URL.\n- useEffect must list every prop it reads in its dependency array.",
+      "merge_system_rule": true
+    },
+    {
+      "path": "**/*.jsp",
+      "rule": "Legacy JSP: flag &lt;%= %&gt; or ${} output of request parameters without fn:escapeXml or &lt;c:out&gt;."
+    }
+  ]
+}</code></pre>
+  <p><code>merge_system_rule: true</code>にすると内蔵TSルールの後ろにチームルールが連結されます。どのファイルに何が当たるかは<code>ocr rules check</code>ですぐ確認でき、<code>Source: System built-in</code>からProjectへ変わりました。</p>
+  <pre><code>ocr rules check src/client/UserCard.tsx</code></pre>
+  <pre class="out"><code>File: src/client/UserCard.tsx
+Source: Project (.opencodereview/rule.json)
+Pattern: src/client/**/*.{ts,tsx}
+Rule:
+────────────────────────────────────────
+## System-Specific Rules (Mandatory)
+
+#### Obvious Typos or Spelling Errors
+…
+#### Code Security Checks
+- **XSS Protection**: Verify that user input is properly escaped
+- **innerHTML Safety**: Using innerHTML to directly insert user input is prohibited; use textContent or apply XSS protection
+…
+---
+
+## User-Specific Rules (Mandatory)
+
+FE security (team rule):
+- innerHTML / outerHTML / insertAdjacentHTML / dangerouslySetInnerHTML must only receive values passed through DOMPurify.sanitize().
+- Values read from location, URLSearchParams or API responses must be encoded with encodeURIComponent before they go into a URL.
+- useEffect must list every prop it reads in its dependency array.
+────────────────────────────────────────</code></pre>
+  <p>ルールが重なる場合の優先順位は、<code>--rule</code>フラグ、プロジェクト<code>.opencodereview/rule.json</code>、<code>~/.opencodereview/rule.json</code>、内蔵ルールの順です。</p>
+
+  <h3 data-ko="위임 모드로 리뷰할 파일과 규칙 받기">委譲モードで対象ファイルとルールを取得する</h3>
+  <p>ここからはSKILL.mdの手順通りに実行しました（実運用ではエージェントが順次実行します）。最初の<code>ocr delegate preview</code>でモード・merge-base・対象一覧を取得し、エージェント向けには<code>--format json</code>を付けます。</p>
+  <pre><code>ocr delegate preview --format json --from main</code></pre>
+  <pre class="out"><code>{
+  "schema_version": "1",
+  "mode": "range",
+  …
+  "merge_base": "9d461e1064257a6967fc16314fb2c86aa8a56564",
+  "total_files": 13,
+  "reviewable_count": 8,
+  "excluded_count": 5,
+  …
+  "reviewable_files": [
+    {
+      "path": "public/search.html",
+      "status": "added",
+      "insertions": 9,
+      "deletions": 0
+    },
+    …
+  ],
+  "excluded_files": [
+    {
+      "path": ".npmrc",
+      "status": "added",
+      "insertions": 1,
+      "deletions": 0,
+      "exclude_reason": "secret_exclude"
+    },
+    …</code></pre>
+  <p>テキスト形式では除外ファイルにMarkdown取り消し線と理由が付きます。次に8ファイルを<code>ocr delegate rule</code>へ渡すと、同じルールを使うファイル同士を束ねて返してくれます。</p>
+  <pre><code>ocr delegate rule --format json --from main &lt;8개 경로&gt;</code></pre>
+  <pre class="out"><code>{
+  "schema_version": "1",
+  "groups": [
+    …
+    {
+      "group_id": 3,
+      "source": "project",
+      "pattern": "src/client/**/*.{ts,tsx}",
+      "files": [
+        "src/client/UserCard.tsx",
+        "src/client/search.ts"
+      ],
+      "rule": "## System-Specific Rules (Mandatory)\n\n#### Obvious Typos or Spelling Errors\n…"
+    },
+    …</code></pre>
+  <p>今回は4グループに分かれました。<code>public/search.html</code>に基本ルール、サーバー側TS 4ファイルにTS/JSルール、<code>src/client</code>配下2ファイルにチームルール、Java 1ファイルにJavaルールです。diffはSKILL.md指定のコマンドでファイルごとにリポジトリ外へ書き出し、レビュー後に削除しました（8件すべてexit 0）。</p>
+  <pre><code>git --no-pager diff --no-ext-diff --no-textconv --no-color \
+  --output=&lt;저장소 밖 경로&gt; &lt;merge_base&gt;..HEAD -- "&lt;path&gt;"</code></pre>
+
+  <h3 data-ko="파일별로 리뷰하고 빠진 파일 확인하기">ファイルごとにレビューして抜け漏れを確認</h3>
+  <p>8ファイルをチェックリストにして1件ずつレビューしました。ホストエージェントのClaude Codeがdiffとルール束を読み、SKILL.mdのpath・content・start_line・end_line・category・severityに沿って<code>delegate-review/result.json</code>へ書き出したうちの1件がこれです。</p>
+  <pre><code>{
+  "path": "src/client/search.ts",
+  "start_line": 11,
+  "end_line": 11,
+  "category": "security",
+  "severity": "critical",
+  "content": "DOM-based XSS: `keyword` comes from `location.search` and is written with `innerHTML`. `/search.html?q=&lt;img src=x onerror=alert(1)&gt;` runs script. Use `textContent` for the title (team rule: innerHTML only through DOMPurify.sanitize())."
+}</code></pre>
+  <p>サマリーにはtotal/reviewed/skipped/coverage_rateと挙動変化2件（検索フォームが404から新検索ページへ変わった点、認証なし公開API 3本が追加された点）も入れました。</p>
+  <p>OCR CLIには委譲結果を検証するコマンドがないため、preview JSONと突き合わせて抜け漏れファイル・行範囲・enum値を確かめる小スクリプト<code>tools/check_delegate_result.py</code>を自作して回しました。</p>
+  <pre><code>python3 -I tools/check_delegate_result.py \
+  logs/21-delegate-preview.json delegate-review/result.json sample-shop HEAD</code></pre>
+  <pre class="out"><code>mode=range merge_base=9d461e1  preview: 8 reviewable / 13 total
+coverage: reviewed 8/8  skipped 0  rate 100%
+comments: 18  critical=2  high=7  medium=6  low=3
+
+[CRITICAL]
+  src/routes/users.ts:11-14  (security)  SQL injection
+  src/client/search.ts:11-11  (security)  DOM-based XSS
+[HIGH]
+  src/routes/users.ts:20-23  (bug)  Null dereference
+  src/services/userRepo.ts:16-25  (bug)  The return type says `Promise&lt;User&gt;`, but when no row mat...
+  src/services/stock.ts:6-12  (bug)  Race condition (check-then-act across awaits)
+  src/app.ts:12-15  (bug)  The reserve handler has no error handling
+  src/client/search.ts:17-19  (security)  Stored XSS
+  src/client/UserCard.tsx:20-20  (security)  Stored XSS
+  src/main/java/com/example/shop/InventoryService.java:33-37  (bug)  Thread safety
+[MEDIUM]
+  src/services/stock.ts:14-16  (bug)  `prev` is read before `await logReservation(...)` and wri...
+  src/services/stock.ts:7-7  (bug)  An unknown productId gives an empty result, so `[0].stock...
+  src/client/search.ts:14-14  (security)  `keyword` is placed in the URL without `encodeURIComponen...
+  src/client/UserCard.tsx:8-12  (bug)  `useEffect` reads `userId` but the dependency array is em...
+  src/main/java/com/example/shop/InventoryService.java:24-24  (bug)  NPE
+  src/main/java/com/example/shop/InventoryService.java:28-28  (bug)  `pool.submit` discards the Future, so the NPE from `sku.g...
+[LOW]
+  src/client/search.ts:13-22  (maintainability)  `renderResults()` is called without handling rejection an...
+  src/client/UserCard.tsx:6-6  (bug)  Contract mismatch
+  public/search.html:7-7  (other)  Uncertain
+
+checks: PASS</code></pre>
+  <p>カバレッジは8/8（100%）、コメントは18件（Critical 2、High 7、Medium 6、Low 3）でした。仕込んだ問題6種（SQLインジェクション、DOM XSS、格納型XSS 2か所、null参照、TS・Javaのレース）はすべてCriticalかHighで捕まり、さらにExpress 4のasync例外未処理、qty検証漏れ、useEffect依存漏れ、profile APIがbioを返さない契約不整合まで見つけました。search.ts:14のエンコード漏れとUserCard.tsx:8-12の依存漏れはチームルールが直接根拠になっています。</p>
+  <p>ただし判断したのはOCRではなくClaude Codeです。OCRは「この8ファイルをこのルールで見よ」と決めるまでで、委譲モードではOCRのレビューエージェント・位置補正・リフレクションは動きません。</p>
+
+  <h3 data-ko="XSS 지적 두 건을 브라우저에서 재현하기">XSS指摘2件をブラウザで再現する</h3>
+  <p>OCRネイティブスキルのStep 3（「再現済み」と「不確実」に分ける）にならい、search.tsのXSS 2件を確かめました。<code>search.ts</code>をtscで変換し、127.0.0.1:5461にモックサーバー<code>tools/mock_server.py</code>を立ててbioにHTML入りユーザーを返すようにし、qパラメータへ<code>&lt;img onerror&gt;</code>を入れてヘッドレスブラウザで開きました。</p>
+  <pre><code>npx -p typescript@5.6.3 tsc --target es2020 --module es2020 \
+  --lib es2020,dom --outDir js search.ts
+python3 -I tools/mock_server.py xss-demo 5461
+capture.py url 'http://localhost:5461/search.html?q=&lt;img src=x onerror=…&gt;'</code></pre>
+  <figure>
+    <img src="/site/img/2026-12-01-open-code-review/4777a9be72486004.webp" width="1640" height="480" alt="見出しとLeeのbio箇所にonerror実行文言が表示された画面" loading="lazy" decoding="async">
+    <figcaption>search.ts:11と:17-19の指摘を再現した画面です。表示文言はonerrorハンドラーが書き換えたものです。</figcaption>
+  </figure>
+  <p>見出しのDOM XSSも一覧bioの格納型XSSも両方onerrorが発火し、どちらも実在する再現可能な問題でした。確認後サーバーを停止しました。</p>
+
+  <h3 data-ko="레거시 JSP를 리뷰 대상에 넣기">レガシーJSPをレビュー対象に入れる</h3>
+  <p>対応拡張子は144種で、<code>.vue</code>・<code>.svelte</code>・<code>.html</code>・<code>.css</code>はありますが<code>.jsp</code>がなくデフォルト<code>unsupported_ext</code>になります。そこで先ほどのrule.jsonに<code>"include": ["**/*.jsp"]</code>を入れ、テストJSPを作ってinclude前後をワークスペースモードで比べました。</p>
+  <pre><code>ocr delegate preview</code></pre>
+  <pre class="out"><code># [1] .opencodereview/rule.json 을 잠시 치운 상태
+$ ocr delegate preview
+# Files (0 reviewable / 1 total)
+
+- mode: workspace
+- total_insertions: 2
+- total_deletions: 0
+
+~~- `legacy/userList.jsp` [added] +2/-0 (excluded: unsupported_ext)~~
+
+# [2] rule.json 에 "include": ["**/*.jsp"] 를 둔 상태
+$ ocr delegate preview
+# Files (2 reviewable / 2 total)
+
+- mode: workspace
+- total_insertions: 16
+- total_deletions: 0
+
+  - `.opencodereview/rule.json` [added] +14/-0
+  - `legacy/userList.jsp` [added] +2/-0</code></pre>
+  <p>includeを入れるとJSPがレビュー対象に入り、JSP向けルールはrule.jsonの2番目のように別記できます。<code>.vue</code>と<code>.svelte</code>は専用ルールがなくdefault.mdが当たります。確認後JSPファイルは消しました。</p>
+
+  <h3 data-ko="세션 뷰어 띄워 보기">セッションビューアを起動してみる</h3>
+  <p><code>ocr viewer</code>はJSONLで残ったレビューセッションをブラウザ表示する内蔵サーバーです。指摘ごとに修正済み・無視を付けたり2セッションを比較したり、<code>ocr session export</code>でオフラインHTML 1枚に書き出せます。割り当てポート5460で起動しました。</p>
+  <pre><code>ocr viewer --addr localhost:5460 --open=never</code></pre>
+  <pre class="out"><code>Viewer ready: http://localhost:5460</code></pre>
+  <figure>
+    <img src="/site/img/2026-12-01-open-code-review/b730dce57697878c.webp" width="1400" height="460" alt="Open Code Review Viewer, No session data found" loading="lazy" decoding="async">
+    <figcaption>セッションはフルモードでのレビュー時しか作られないため空画面です。委譲モードの結果はビューアに出ません。</figcaption>
+  </figure>
+
+  <h2 data-ko="써 보니">使ってみて</h2>
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li>レビュー対象選別が決定的でLLMなしで動き、外したファイルごとに理由が付きます。サンプルのlock・ビルド成果物・テスト・秘密・バイナリも期待通り除外されました。</li>
+    <li>委譲モードはキー不要で、対象一覧が事前に決まるためエージェントがファイルを飛ばせばカバレッジにすぐ表れます。</li>
+    <li>パスごとのチームルールをリポジトリへコミットすれば誰が回しても同じ基準が当たり、<code>ocr rules check</code>で確認できます。今回も実際の指摘根拠になりました。</li>
+    <li>単一バイナリにチェックサムも揃っていて導入が簡単です。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">惜しかった点</h3>
+  <ul>
+    <li>フル（ネイティブ）モードはキーがなく回せなかったため、READMEのベンチマーク（精度・F1、Claude Code比トークン約1/9）と位置補正・リフレクションの効果は未確認です。</li>
+    <li>「内蔵ルール」の実体はLLMプロンプト（NPE・スレッド安全性・XSS・SQLインジェクションの言語別Markdownチェックリスト）なので静的解析ほど決定的ではなく、質はモデル次第です。</li>
+    <li>委譲結果をOCRが取り込みません。result.jsonはSKILL.mdの規約にすぎず、CLIによる検証・PR投稿・ビューア表示がないため自作スクリプトでカバレッジ確認しました。</li>
+    <li>対応範囲に隙間があります。<code>.jsp</code>は<code>include</code>が別途必要で、<code>.vue</code>・<code>.svelte</code>は専用ルールなし、テスト（<code>*.test.ts</code>、<code>__tests__/</code>、<code>__snapshots__/</code>）もデフォルト対象外です。</li>
+    <li><code>install.sh</code>はデフォルト先が<code>/usr/local/bin</code>で必要に応じsudoを使い、npmパッケージはpostinstallで61MBバイナリを取得します（チェックサム検証あり）。今回はどちらも使わずバイナリを直接落としました。</li>
+    <li>変化が速いです。2026年5月公開で1週間にv1.14.4〜v1.14.6のパッチが3回出ました。スキルとCLIのバージョンも別々に動くため、SKILL.mdに<code>--format</code>非対応CLIへの回避手順まで載っています。</li>
+  </ul>
+  <div class="callout"><strong>設定がないと環境変数と~/.zshrcからキーを探して使います</strong>OCR設定がない場合、まず<code>ANTHROPIC_BASE_URL</code>・<code>ANTHROPIC_AUTH_TOKEN</code>・<code>ANTHROPIC_MODEL</code>環境変数を見て、次に<code>~/.zshrc</code>・<code>~/.bashrc</code>・<code>~/.bash_profile</code>・<code>~/.profile</code>の<code>export ANTHROPIC_*</code>まで読んで使います（<code>internal/llm/resolver.go</code>）。仕事用PCではシェルに置いた個人キーが知らぬ間に使われかねません。今回は<code>env -i</code>と偽HOMEの<code>ocr-sandbox.sh</code>で防ぎました。OCR設定が最優先なので、最初は空環境で回すか<code>ocr config</code>でプロバイダーを決めておくのが安全です。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+  <h3 data-ko="FE 코드의 보안 규칙 점검 (해 봤어요)">FEコードのセキュリティルール点検（試しました）</h3>
+  <p>innerHTML・dangerouslySetInnerHTMLにはDOMPurify必須、URL値にはencodeURIComponent必須といったチームルールを<code>.opencodereview/rule.json</code>でコミットしておけば全員同じ基準が当たります。サンプルではXSS 3か所とエンコード漏れ1か所が指摘され、うち2件はブラウザ再現も確認しました。</p>
+  <h3 data-ko="키 없이 커밋 전 셀프 리뷰 (해 봤어요)">キーなしでコミット前セルフレビュー（試しました）</h3>
+  <p>Claude CodeやCodexに委譲スキルをプロジェクト範囲で入れ、「mainに対してこのブランチをレビューして」と頼むだけです。対象ファイル一覧はOCRが固定するため飛ばすとカバレッジに出ます。指摘の質はホストモデル次第です。</p>
+  <h3 data-ko="리뷰 대상 선별기만 따로 쓰기 (해 봤어요)">レビュー対象選別器だけ単独で使う（試しました）</h3>
+  <p><code>ocr delegate preview --format json</code>はLLMなしでlock・dist・テスト・秘密・バイナリを弾き、理由ごとJSONで返すので、別のレビューボットや社内スクリプトへそのまま渡せます。</p>
+  <h3 data-ko="PR 자동 리뷰 (아이디어, 키 필요)">PR自動レビュー（アイデア、キー必要）</h3>
+  <p>リポジトリ同梱のGitHub Actions用<code>action.yml</code>を使えばPR作成時に行インラインコメントと固定サマリーを残し、以降のコミットは新規指摘だけ追記します。<code>examples/</code>にはGitLab CI・Gerrit・Bitbucket・Codeup向け投稿スクリプトもあり社内Gitプラットフォーム連携の参考になります。<code>--format sarif</code>や社内LLMゲートウェイのcustom provider指定も可能ですが、キーがないため未検証です。</p>
+  <h3 data-ko="현대화(as-is → to-be) 화면의 PR 검토 (아이디어)">モダナイゼーション（as-is → to-be）画面のPRレビュー（アイデア）</h3>
+  <p>レガシーJSPを<code>include</code>で対象に入れ、to-be画面パスには「as-isの入力検証・権限チェックを落とすな」というルールを付け、要件書を<code>--background-file</code>で渡せます。diffのないレガシーフォルダは<code>ocr scan --path</code>で全体走査できます（キー必要）。確認したのはJSP includeまでです。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p>Open Code Reviewは、何をどの基準で見るかをコードで決め、何が問題かをLLMへ任せるツールです。キーなしの委譲モードでは前半のファイル選別とルール紐付けが正確に動き、後半の指摘は手元のコーディングエージェント次第です。すでにコーディングエージェントを使っていてチームルールで基準を揃えたいなら気軽に始められます。フルモードの品質はキーを入れて別途確認が必要です。</p>
+  <p>まずプレビューから試してみてください。キー不要でどのファイルがなぜ外れるか一目で分かります。そのあと委譲スキルをプロジェクトへ入れてエージェントへ任せれば大丈夫です。シェル設定ファイルにキーを入れている場合は上の注意点を先に読んでください。</p>
+  <pre><code># 리뷰 대상 미리 보기 (키 필요 없음)
+ocr review --preview --from main
+
+# 위임 스킬을 프로젝트에 등록
+npx skills add alibaba/open-code-review</code></pre>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS 26.6.2、Apple M5 Pro 48GB、Git 2.54.0 (Apple)、Node 22.23.3、ocr v1.14.6 darwin/arm64（リリースバイナリ）、skills CLI 1.9.0、TypeScript 5.6.3、Playwright 1.63.0（uv）</td></tr>
+      <tr><th>必要なもの</th><td>Git 2.41+、ocrバイナリ。委譲モードはキー不要、フルモードはLLMキー</td></tr>
+      <tr><th>実行結果</th><td>部分成功。委譲モードとキー不要機能はすべて実行、フルモードはキーがなくスキップ</td></tr>
+      <tr><th>インストールから初回実行まで</th><td>約1分（61MBバイナリダウンロード8秒）</td></tr>
+      <tr><th>ライセンス · スター</th><td>Apache-2.0 · ★ 57,555 (2026-12-01)</td></tr>
+      <tr><th>クローン先</th><td><code>~/Desktop/Dev/OSS/repos/open-code-review</code>（28MB）。作業フォルダ<code>~/Desktop/Dev/OSS/work/open-code-review</code>（61MB、大半はocrバイナリ）</td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td>キャッシュのみ。<code>~/.npm/_npx</code>（skills@1.9.0、typescript@5.6.3）、uvキャッシュ（playwright）。<code>~/.opencodereview</code>は作られていません（OCR_HOMEを作業フォルダwork/open-code-reviewへ指定）。起動サーバー（5460ビューア、5461モックサーバー）はすべて停止済み。</td></tr>
+      <tr><th>委譲モードの成果物</th><td><code>work/open-code-review/delegate-review/result.json</code>, <code>report.txt</code>, <code>logs/40-delegate-session.txt</code></td></tr>
+    </table></div>
+    <pre><code># 0. 준비
+git clone --depth 1 https://github.com/alibaba/open-code-review ~/Desktop/Dev/OSS/repos/open-code-review
+W=~/Desktop/Dev/OSS/work/open-code-review
+curl -fsSL -o $W/bin/opencodereview-darwin-arm64 .../releases/download/v1.14.6/opencodereview-darwin-arm64
+curl -fsSL -o $W/bin/sha256sum.txt .../releases/download/v1.14.6/sha256sum.txt
+shasum -a 256 $W/bin/opencodereview-darwin-arm64        # 체크섬 일치
+# ocr-sandbox.sh = env -i PATH=$W/bin:/usr/bin:/bin HOME=$W/home OCR_HOME=$W/ocrhome ocr "$@"
+
+# 1. CLI 확인
+ocr --version; ocr --help; ocr &lt;sub&gt; --help
+ocr llm providers
+
+# 2. 예제 저장소 (main: 골격 커밋 / feature/user-search: 버그 심은 커밋, 13 files +178)
+cd $W/sample-shop
+ocr review --preview --from main
+ocr review --from main --audience agent                 # 키 없음 → exit 1
+
+# 3. 위임 모드 (SKILL.md 순서)
+env -i PATH=... HOME=$W/home npx -y skills@1.9.0 add ~/Desktop/Dev/OSS/repos/open-code-review --list
+env -i PATH=... HOME=$W/home npx -y skills@1.9.0 add ~/Desktop/Dev/OSS/repos/open-code-review \
+    --skill open-code-review-delegate -a claude-code -y --copy
+ocr delegate preview --from main
+ocr delegate preview --format json --from main
+ocr delegate rule --format json --from main &lt;8 paths&gt;
+git --no-pager diff --no-ext-diff --no-textconv --no-color --output=$W/diffs/&lt;f&gt;.diff 9d461e1..HEAD -- "&lt;f&gt;"   # ×8
+#   → 파일별 리뷰 → delegate-review/result.json, report.txt → rm -rf $W/diffs
+python3 -I tools/check_delegate_result.py logs/21-delegate-preview.json delegate-review/result.json sample-shop HEAD
+
+# 4. 규칙
+ocr rules check src/client/UserCard.tsx                 # 내장 규칙
+# .opencodereview/rule.json 추가(include **/*.jsp, src/client 팀 규칙)
+ocr rules check src/client/UserCard.tsx                 # Project 규칙 병합
+ocr delegate preview                                    # legacy/userList.jsp: include 전 unsupported_ext / 후 리뷰 대상
+
+# 5. 재현과 뷰어
+npx -y -p typescript@5.6.3 tsc --target es2020 --module es2020 --lib es2020,dom --outDir js search.ts
+python3 -I tools/mock_server.py $W/xss-demo 5461 &amp;     # 캡처 후 kill
+ocr viewer --addr localhost:5460 --open=never &amp;          # 캡처 후 kill
+lsof -i :5460; lsof -i :5461                            # 둘 다 비어 있음</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article></main>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

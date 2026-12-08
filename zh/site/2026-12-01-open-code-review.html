@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-open-code-review">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-01-open-code-review">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-open-code-review">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-open-code-review">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-open-code-review">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-open-code-review">
+<meta name="description" content="阿里巴巴开源的代码评审 CLI。要评审哪些文件、各语言用什么规则由代码决定，逐行指出问题则交给 LLM。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Open Code Review：评审交给我自己的智能体">
+<meta property="og:description" content="阿里巴巴开源的代码评审 CLI。要评审哪些文件、各语言用什么规则由代码决定，逐行指出问题则交给 LLM。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-open-code-review">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-01-open-code-review/t1-af224141ea09346b.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-open-code-review#article","url":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-open-code-review","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-open-code-review","headline":"Open Code Review：评审交给我自己的智能体","description":"阿里巴巴开源的代码评审 CLI。要评审哪些文件、各语言用什么规则由代码决定，逐行指出问题则交给 LLM。","inLanguage":"zh-Hans","datePublished":"2026-12-01","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-01-open-code-review/t1-af224141ea09346b.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, 代码评审, 智能体技能","about":{"@type":"SoftwareSourceCode","name":"open-code-review","codeRepository":"https://github.com/alibaba/open-code-review"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-01-open-code-review#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/zh/site/"},{"@type":"ListItem","position":2,"name":"Open Code Review：评审交给我自己的智能体","item":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-open-code-review"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Open Code Review：评审交给我自己的智能体</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-01-open-code-review.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-01-open-code-review.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-01-open-code-review.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-01-open-code-review.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">代码评审</span><span class="tag">智能体技能</span></div>
+  <h1>Open Code Review：评审交给我自己的智能体</h1>
+  <p class="sub">阿里巴巴开源的代码评审 CLI。要评审哪些文件、各语言用什么规则由代码决定，逐行指出问题则交给 LLM。</p>
+  <div class="byline">
+    <a href="https://github.com/alibaba/open-code-review">github.com/alibaba/open-code-review</a>
+    <span>阅读约 21 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-01-open-code-review"></span>
+    <span>v1.14.6 (9791d18)</span>
+    <a class="llm" href="/wiki/sources/2026-12-01-open-code-review.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/open-code-review.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>9 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>21 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">阿里巴巴开源的代码评审 CLI。我用免密钥的委托模式跑了一遍埋了 Bug 的分支：OCR 负责圈定待审文件和规则，Claude Code 把埋进去的 6 类问题全抓了出来。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">推荐用委托模式</span><p>适合已经在用编程 Agent、想靠团队规则拉齐评审标准的团队。不过评论质量取决于宿主模型，而不是 OCR 本身。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">委托模式的评审流程</p>
+<ol class="fs-flow"><li><b>写入团队规则</b><span>写在 <code>.opencodereview/rule.json</code> 里的前端安全规则按路径挂上去。</span></li><li><b>筛选待审文件</b><span><code>ocr delegate preview</code> 不调 LLM 就从 13 个文件里挑出 8 个，其余均标注排除原因。</span></li><li><b>合并规则分组</b><span><code>ocr delegate rule</code> 把共用同一套规则的文件分成四组返回。</span></li><li><b>Agent 执行评审</b><span>Claude Code 逐个读取 diff 和规则，把问题写进 <code>result.json</code>。</span></li><li><b>核对是否漏审</b><span>CLI 没有校验命令，我自己写了个小脚本核对 8/8 覆盖。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">审什么、跳过什么</p>
+<p>看 AI 代码评审工具时，我最先想确认两件事：到底审哪些文件、跳过哪些文件，以及 README 说的“内置规则”到底是什么。要是评审机器人给 lock 文件写评论，或者漏掉真正改过的组件，那就很难信得过。</p>
+<p>Open Code Review 是阿里巴巴内部自用、2026 年 5 月开源的工具，写稿当天 GitHub 星标已有 57,555 个。我想测测能不能用团队规则挡住 <code>innerHTML</code> 或 <code>dangerouslySetInnerHTML</code> 这类 XSS 风险点，以及 JSP 能不能纳进评审范围。</p>
+<p>于是我自己建了个故意埋 Bug 的示例仓库，把不用 API 密钥能测的部分全跑了一遍。</p>
+<div class="fs-nums"><div class="fs-num"><strong>57,555<em> 个</em></strong><p>写稿当天的 GitHub 星标</p></div><div class="fs-num"><strong>70<em> 份</em></strong><p>按语言划分的内置规则文档</p></div><div class="fs-num"><strong>144<em> 种</em></strong><p>支持的扩展名，不含 <code>.jsp</code></p></div><div class="fs-num"><strong>30<em>个</em></strong><p>内置 LLM 提供商</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">挑文件靠代码，找问题靠 LLM</p>
+<p>本体是一个 Go 写的单一二进制 <code>ocr</code>。它先读 Git diff 挑出待审文件，再按路径给留下的文件挂上规则文档，之后才交由 LLM 写行级评论。</p>
+<p>有一点得先说清：内置规则不是静态分析器，而是递给 LLM 的 Markdown 检查清单。每次跑都结果一致的确定性部分只到文件筛选、排除原因和规则匹配为止，到底算不算问题由模型拍板。</p>
+<p>它有两种模式，我这次用的是不需要密钥的委托模式。</p>
+<div class="fs-compare"><div><b class="fs-name">完整（原生）模式</b><ul><li>OCR 直接调用 LLM 评审</li><li>会跑评论行号校准和反思模块</li><li>需要 LLM 密钥，这次没跑</li></ul></div><div><b class="fs-name">委托模式</b><ul><li>OCR 只输出文件清单和规则</li><li>评审交给 Claude Code 或 Codex 用自有模型完成</li><li>无需密钥，正是我这次实测的模式</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">在埋了 Bug 的分支上先预览</p>
+<p>不用装 Go。我直接从 GitHub Releases 下了 61MB 的 darwin-arm64 二进制，对照 <code>sha256sum.txt</code> 验了哈希：下载 8 秒，从安装到首次跑通大约 1 分钟。</p>
+<p>示例仓库是用 Express 和 React 搭的 <code>sample-shop</code>。在 <code>feature/user-search</code> 分支加了 13 个文件、178 行代码，故意埋进 SQL 注入、XSS、空指针解引用，以及 TS 和 Java 两边的库存扣减竞态；为测过滤效果，还顺手塞了 lock 文件、<code>dist/*.min.js</code>、测试、<code>.npmrc</code> 和 PNG。</p>
+<p><code>--preview</code> 不用 LLM 就能跑。塞进去的噪声文件一个都没漏网；不过注意像 <code>*.test.ts</code> 这类测试文件默认也会被跳过。</p>
+<div class="fs-nums"><div class="fs-num"><strong>13 → 8<em> 个文件</em></strong><p>新增 13 个中选入评审的数量（1 次）</p></div><div class="fs-num"><strong>5<em>个</em></strong><p>被排除的文件，分别标有 <code>secret_exclude</code>、<code>default_path</code>、<code>binary</code></p></div><div class="fs-num"><strong>0.25<em> 秒</em></strong><p>无密钥跑完整模式报错退出耗时（1 次）</p></div></div>
+<p>完整模式在空环境里立刻报错退出，不过报错信息直接把密钥查找顺序亮了出来：先看 OCR 环境变量，再看 <code>~/.opencodereview/config.json</code>，再看 <code>ANTHROPIC_*</code>。</p>
+<p class="fs-h" role="heading" aria-level="2">把团队规则写进仓库</p>
+<p>为了不动真实 HOME 下的 Agent 配置，我把委托技能只装在了示例仓库的项目范围里。装完后 <code>~/.claude</code> 和 <code>~/.agents</code> 原封未动。</p>
+<p>开审前先加了团队规则：在仓库里放 <code>.opencodereview/rule.json</code> 写明路径模式和规则语句，就会自动挂到对应文件上。我写了前端安全规则：<code>innerHTML</code> 只能填经 <code>DOMPurify.sanitize()</code> 清洗的值，拼进 URL 的值必须用 <code>encodeURIComponent</code>，不要遗漏 <code>useEffect</code> 依赖数组。</p>
+<p>加上 <code>merge_system_rule: true</code> 后，团队规则会接在内置 TS 规则后面。用 <code>ocr rules check</code> 一看，原本的 <code>Source: System built-in</code> 变成了 <code>Project</code>。</p>
+<ol class="fs-flow stack"><li><b><code>--rule</code> 参数</b><span>规则重叠时优先级最高。</span></li><li><b>项目 <code>.opencodereview/rule.json</code></b><span>提交进仓库的团队规则。</span></li><li><b><code>~/.opencodereview/rule.json</code></b><span>放在主目录里的个人规则。</span></li><li><b>内置规则</b><span>按语言整理的 Markdown 检查清单排在最后。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">不漏审任何一份地过完 8 个文件</p>
+<p>接下来完全按装好的 <code>SKILL.md</code> 步骤走：先用 <code>ocr delegate preview</code> 拿待审列表，再把 8 个文件喂给 <code>ocr delegate rule</code>，它会把共用规则的文件打包返回——这次分成默认规则、TS/JS 规则、团队规则、Java 规则四组。</p>
+<p>评审由宿主 Agent Claude Code 读着 diff 和规则包完成，覆盖率 8/8，共出 18 条评论：Critical 2 条、High 7 条、Medium 6 条、Low 3 条。埋进去的 6 类问题全按 Critical 或 High 抓出来了。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2104/1700"><figcaption>委托模式跑出的评审结果。文件筛选和规则归 OCR CLI，评论和报告由 Claude Code 写出。</figcaption></figure></div>
+<p>连我没故意埋的坑也顺手揪出来了，比如 Express 4 未捕获的 async 异常、缺少 <code>qty</code> 校验、遗漏 <code>useEffect</code> 依赖。团队规则也真派上了用场，<code>search.ts:14</code> 漏编码就是按它报的。</p>
+<p>但要注意，这些判断是 Claude Code 做的，不是 OCR。OCR CLI 也没提供校验委托结果的命令，所以我自己写了个小脚本核对漏审文件和行号范围。</p>
+<p class="fs-h" role="heading" aria-level="2">在浏览器里复现 XSS 告警</p>
+<p>我还核实了问题是不是真的：用 <code>tsc</code> 编译 <code>search.ts</code>，在 <code>127.0.0.1:5461</code> 起假服务器，让搜索接口返回 <code>bio</code> 带 HTML 的用户，再把 <code>&lt;img onerror&gt;</code> 塞进 <code>q</code> 参数用无头浏览器打开。</p>
+<p>标题的 DOM XSS 和列表 <code>bio</code> 的存储型 XSS 两边都触发了 <code>onerror</code>，两条告警全都真实可复现。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1640/480"><figcaption>复现 <code>search.ts:11</code> 与 <code>:17-19</code> 告警的页面。显示的文字就是 <code>onerror</code> 处理器改出来的。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">JSP、会话查看器以及未测部分</p>
+<p><code>.jsp</code> 不在支持列表里，默认标成 <code>unsupported_ext</code>。往 <code>rule.json</code> 加上 <code>&quot;include&quot;: [&quot;**/*.jsp&quot;]</code> 后就进待审列表了。<code>.vue</code> 和 <code>.svelte</code> 没有专用规则，会回落到通用规则 <code>default.md</code>。</p>
+<p><code>ocr viewer</code> 是用来在浏览器里看评审会话的内置服务。我在 5460 端口拉起来一看是空的，因为只有完整模式才会落盘会话。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:1400/460"><figcaption>会话查看器界面。委托模式的结果不会进查看器，所以是空的。</figcaption></figure></div>
+<p>总之，这是一个“代码定审什么和按什么标准审，LLM 定哪里有问题”的工具。免密钥的委托模式里，前半段的文件筛选和规则匹配非常准；完整模式的评审质量和 README 基准测试，需要配密钥另行验证。</p>
+<p class="fs-h" role="heading" aria-level="2">用下来</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">能做到的</b><ul><li>不调 LLM 就能挑出待审文件，并给每个排除文件标原因</li><li>lock、构建产物、测试、密钥、二进制全按预期滤掉</li><li>团队规则直接成了两条真实告警的依据</li><li>一行 <code>include</code> 就把 <code>.jsp</code> 纳进了评审范围</li></ul></div><div class="no"><b class="fs-name">做不到的 · 不足之处</b><ul><li>完整模式因为没有密钥没能运行</li><li>内置规则本质是 LLM 清单，不具确定性</li><li>CLI 不校验委托输出的 JSON</li><li>测试文件默认不审</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">适合谁</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">适合这些场景</b><ul><li>已经在用 Claude Code 或 Codex 的团队</li><li>想把团队评审规则提交进仓库统一标准时</li><li>只想单独借用它的待审文件筛选器时</li></ul></div><div class="meh"><b class="fs-name">不太适合这些场景</b><ul><li>需要像静态分析那样完全确定结果时</li><li>想不配密钥就实现 PR 自动评审时</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st tried">实际试过</span><b>检查前端代码的安全规则</b><p>把 DOMPurify、<code>encodeURIComponent</code> 等规则提交进 <code>.opencodereview/rule.json</code> 就能统一口径。示例里揪出了 3 处 XSS。</p></li><li><span class="st tried">实际试过</span><b>无密钥在提交前自审</b><p>装好委托技能，直接让 Agent“对照 main 审一下当前分支”就行，质量看宿主模型。</p></li><li><span class="st tried">实际试过</span><b>单独使用待审文件筛选器</b><p><code>ocr delegate preview --format json</code> 不调 LLM 就能滤掉 lock、dist、测试、密钥文件，并以 JSON 返回原因。</p></li><li><span class="st idea">想法</span><b>PR 自动评审</b><p>用 <code>action.yml</code> 在 PR 上留行级评论和总结，后续提交只追新问题。没密钥没测。</p></li><li><span class="st partly">只试了一部分</span><b>评审迁移页面的 PR</b><p>老 JSP 用 <code>include</code> 纳进来，新页面路径挂上“别漏输入校验”的规则。只验到了 JSP include。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">安装前要知道的事</p>
+<ul class="fs-cautions"><li><span class="lv high">高</span><span>没配文件时会去翻 <code>ANTHROPIC_*</code> 环境变量，甚至读 <code>~/.zshrc</code> 等 Shell 配置里的密钥。初次先放空环境跑，或先用 <code>ocr config</code> 定好提供商。</span></li><li><span class="lv mid">中</span><span><code>install.sh</code> 默认装到 <code>/usr/local/bin</code>，需要时会用 sudo。我这次直接下了发布版二进制。</span></li><li><span class="lv mid">中</span><span>技能直接继承 Agent 权限，所以我只在项目范围装了委托技能。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>预览无需密钥就能看清哪些文件为何被排掉。如果 Shell 配置里放了密钥，先看上面的注意点。</p>
+<div class="fs-start"><pre><code># 리뷰 대상 미리 보기 (키 필요 없음)
+ocr review --preview --from main
+
+# 위임 스킬을 프로젝트에 등록
+npx skills add alibaba/open-code-review</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li>一个叫 <code>ocr</code> 的 CLI，先从 Git diff 挑出待审文件、按文件挂好规则文档，再交给 LLM。分完整模式（OCR 直连 LLM）和委托模式（交给 Claude Code 等编程 Agent）两种。</li>
+      <li>用免密钥委托模式审完埋 Bug 分支：8 个文件全覆盖，埋进去的 SQL 注入、XSS、空指针和竞态全抓到了。不过这些评论来自宿主 Agent Claude Code，需要密钥的完整模式没跑。</li>
+      <li>适合已经在用编程 Agent、想把团队规则放进仓库统一 PR 评审标准的团队。</li>
+    </ul>
+  </div>
+
+  <p>看 AI 代码评审工具时，我最先查两件事：审什么、跳过什么，以及“内置规则”到底是什么。要是机器人给 lock 文件或构建产物写评论，却跳过真正改过的组件，这种评审很难放心。</p>
+  <p>Open Code Review 是阿里巴巴内部自用的 AI 代码评审工具，2026 年 5 月开源，写稿当天 GitHub 星标 57,555。README 写着内置规则覆盖 NPE、线程安全、XSS、SQL 注入。作为正在把老 JSP 页面迁到新技术栈的前端开发，我想看看团队规则能不能挡住 innerHTML、dangerouslySetInnerHTML 这类 XSS 坑，以及 JSP 能不能纳进评审。</p>
+  <p>于是我自己建了个埋了 Bug 的示例仓库，把不用 API 密钥能测的都跑了一遍。</p>
+
+  <h2 data-ko="파일 고르기는 코드가, 지적은 LLM이 해요">挑文件靠代码，找问题靠 LLM</h2>
+  <p>本体是一个 Go 单一二进制 <code>ocr</code>。它先读 Git diff 挑待审文件，把 lock 文件、<code>dist/</code>、测试、<code>.npmrc</code> 等密钥文件和二进制直接滤掉；再从 <code>ts_js_tsx_jsx.md</code>、<code>java.md</code> 等 70 份分语言规则里按路径挂规则；最后才轮到 LLM Agent 读文件、搜代码并写行级评论。</p>
+  <p>有一点要分清：README 说的内置规则不是静态分析器，而是递给 LLM 的 Markdown 检查清单。看看没有专用规则的 HTML 文件挂了什么规则就一目了然。</p>
+  <pre><code>ocr rules check public/search.html</code></pre>
+  <pre class="out"><code>File: public/search.html
+Source: System built-in
+Pattern: default
+Rule:
+────────────────────────────────────────
+#### Correctness
+Is the logic correct? Are there missing boundary conditions?
+Are exceptions handled properly?
+Is it thread-safe in concurrent scenarios?
+
+#### Security
+Are there security vulnerabilities such as SQL injection or XSS?
+…</code></pre>
+  <p>可以看到这就是一张抛给模型的问题清单。不用密钥也能每次稳定复现的确定性部分，止步于文件筛选、排除原因和规则匹配；算不算问题由模型决定。</p>
+  <p>模式分两种。<strong>完整（原生）模式</strong>下 OCR 直接调 LLM 评审，并跑评论位置校准和反思（reflection）模块；<strong>委托模式</strong>下 OCR 只输出文件清单和规则，评审交给 Claude Code 或 Codex 用自己的模型跑。仓库里也配套了 <code>open-code-review</code> 和 <code>open-code-review-delegate</code> 两个技能，我这次测的是免密钥的委托模式。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-open-code-review/af224141ea09346b.webp" width="2104" height="1700" alt="委托模式评审结果：覆盖率 8/8，Critical 2 条、High 7 条、Medium 6 条、Low 3 条，另有 2 处行为变化" decoding="async">
+    <figcaption>委托模式评审结果。文件筛选和规则归 OCR CLI，评论和报告由宿主 Agent Claude Code 按 open-code-review-delegate 技能的 SKILL.md Step 5~6 写出。</figcaption>
+  </figure>
+
+  <h2 data-ko="직접 써 봤어요">亲手试过</h2>
+  <p>测试在 Apple M5 Pro 的 macOS 上用发布版二进制完成。因为没配密钥，重点测委托模式，完整模式只测到报错为止。先说明一句：所有 <code>ocr</code> 命令我都套了 <code>ocr-sandbox.sh</code> 包装脚本，用 <code>env -i</code> 清空环境变量并把 HOME 和 OCR_HOME 指到工作目录里的空目录——因为 ocr 会去环境变量和 Shell 配置里翻密钥，下面“用下来感觉”会细说。</p>
+  <pre><code>#!/bin/sh
+# Run ocr with an empty environment: fake HOME and OCR_HOME inside _work,
+# so it cannot pick up API keys from the real env or shell rc files.
+W="$HOME/Desktop/Dev/OSS/work/open-code-review"
+exec env -i PATH="$W/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin" \
+  HOME="$W/home" OCR_HOME="$W/ocrhome" \
+  TERM=xterm-256color LANG=en_US.UTF-8 "$W/bin/ocr" "$@"</code></pre>
+
+  <h3 data-ko="릴리스 바이너리 받고 명령 둘러보기">下载发布版二进制并浏览命令</h3>
+  <p>不用装 Go。从 GitHub Releases 下了 darwin-arm64 二进制并对照 <code>sha256sum.txt</code> 验了哈希。npm 包的 postinstall 也是从同一个发布地址拉二进制并验校验和，全程没有可疑域名。</p>
+  <pre><code>curl -fsSL -o opencodereview-darwin-arm64 \
+  https://github.com/alibaba/open-code-review/releases/download/v1.14.6/opencodereview-darwin-arm64
+shasum -a 256 opencodereview-darwin-arm64   # 24d043ee… 일치
+ln -s opencodereview-darwin-arm64 ocr
+ocr --version &amp;&amp; ocr --help</code></pre>
+  <pre class="out"><code>open-code-review v1.14.6 (9791d18) darwin/arm64
+built at: 2026-12-01T06:01:19Z
+https://github.com/alibaba/open-code-review
+…
+Available Commands:
+  auth        Manage Sign in with ChatGPT authentication
+  completion  Generate shell completion scripts
+  config      Manage configuration settings
+  delegate    Output review spec for host-agent delegation (no LLM required)
+  help        Help about any command
+  llm         LLM utility commands
+  review      Start a diff-based code review
+  rules       Inspect and debug review rules
+  scan        Scan entire files (no diff required)
+  session     List and inspect saved review sessions
+  version     Show version information
+  viewer      Start the WebUI session viewer
+…</code></pre>
+  <p>61MB 二进制下载花 8 秒，安装到首跑约 1 分钟。共有 12 条命令，常用的是审 diff 的 <code>review</code>、审整文件的 <code>scan</code>、委托用 <code>delegate</code>，以及 <code>rules</code>、<code>session</code>、<code>viewer</code>。<code>delegate</code> 简介里明写着“no LLM required”，很醒目。</p>
+
+  <h3 data-ko="버그를 심은 브랜치에서 리뷰 대상 미리 보기">在埋了 Bug 的分支上预览待审目标</h3>
+  <p>我在工作目录搭了 Express + React 的 <code>sample-shop</code> 仓库：main 只放骨架，<code>feature/user-search</code> 提交了 13 个文件、178 行代码，埋进 <code>users.ts</code> 的 SQL 注入、<code>search.ts</code> 与 <code>UserCard.tsx</code> 里 innerHTML 和 dangerouslySetInnerHTML 引起的 XSS、空指针解引用、TS 和 Java 两边的库存扣减竞态；为测过滤还顺带放了 lock 文件、<code>dist/*.min.js</code>、测试、<code>.npmrc</code> 和 PNG。</p>
+  <pre><code>cd sample-shop
+ocr review --preview --from main</code></pre>
+  <pre class="out"><code>Preview: 13 file(s) changed  |  +178  -0
+
+Will review (8):
+  [A]  public/search.html                                   +9    -0
+  [M]  src/app.ts                                           +8    -0
+  [A]  src/client/UserCard.tsx                              +23   -0
+  [A]  src/client/search.ts                                 +22   -0
+  [M]  src/main/java/com/example/shop/InventoryService.java +24   -0
+  [A]  src/routes/users.ts                                  +25   -0
+  [A]  src/services/stock.ts                                +22   -0
+  [A]  src/services/userRepo.ts                             +30   -0
+
+Excluded from review (5):
+  [A]  .npmrc                    (secret_exclude)
+  [A]  dist/search.min.js        (default_path)
+  [A]  package-lock.json         (default_path)
+  [B]  public/logo.png           (binary)
+  [A]  src/client/search.test.ts (default_path)</code></pre>
+  <p><code>--preview</code> 不调 LLM 就跑完了，13 个里挑出 8 个待审，其余 5 个标了 secret_exclude、default_path、binary。噪声文件一个没漏，不过像 <code>*.test.ts</code> 这种测试文件默认也被排除。</p>
+
+  <h3 data-ko="키 없이 전체 모드 돌려 보기">无密钥试跑完整模式</h3>
+  <p>完整模式需要 LLM 端点，在空环境里 0.25 秒就报错退出。</p>
+  <pre><code>ocr review --from main --audience agent</code></pre>
+  <pre class="out"><code>Error: resolve LLM endpoint: no valid LLM endpoint configured; one of OCR_LLM_URL/OCR_LLM_TOKEN/OCR_LLM_MODEL, ~/.opencodereview/config.json, or ANTHROPIC_BASE_URL/ANTHROPIC_AUTH_TOKEN/ANTHROPIC_MODEL must be set
+exit=1</code></pre>
+  <p>但报错信息把密钥查找顺序全打印出来了：先 OCR 环境变量、再 <code>~/.opencodereview/config.json</code>、再 <code>ANTHROPIC_*</code>；看源码 <code>internal/llm/resolver.go</code> 后面还会继续读 Shell 配置文件。有密钥的话按下面跑（这次没执行）。</p>
+  <pre><code>ocr config provider        # 대화형: 제공자·키·모델 선택 후 연결 테스트
+ocr llm test
+ocr review --from main --analysis --format json -o result.json</code></pre>
+  <p>完整模式没实跑。看结构是先把文件打包（bundling）分给子 Agent 审，大文件先走 plan 阶段，后面再跑行号校准和反思过滤；加 <code>--analysis</code> 还会附带行为与影响分析。输出支持 text/json/sarif，会话落盘后可用 <code>ocr viewer</code> 回看。内置 LLM 提供商有 Anthropic、OpenAI、Gemini、Bedrock、DeepSeek、Kimi、本地 LiteLLM 等 30 家，列清单的 <code>ocr llm providers</code> 不用密钥就能跑。</p>
+
+  <h3 data-ko="위임 스킬을 예제 프로젝트에만 설치하기">只在示例项目里安装委托技能</h3>
+  <p>README 推荐 <code>npx skills add alibaba/open-code-review</code>。我不想动真实 HOME 的 Agent 配置，于是用本地克隆作源、把 HOME 指到工作目录空目录，只在示例仓库项目范围里装。</p>
+  <pre><code>npx skills@1.9.0 add ~/Desktop/Dev/OSS/repos/open-code-review \
+  --skill open-code-review-delegate -a claude-code -y --copy</code></pre>
+  <pre class="out"><code>◇  Found 2 skills
+│
+●  Selected 1 skill: open-code-review-delegate
+…
+◇  Installed 1 skill ──────────────────────────────╮
+│                                                  │
+│  ✓ open-code-review-delegate (copied)            │
+│    → ./.claude/skills/open-code-review-delegate  │
+│                                                  │
+├──────────────────────────────────────────────────╯
+│
+└  Done!  Review skills before use; they run with full agent permissions.</code></pre>
+  <p>装完生成了 <code>sample-shop/.claude/skills/open-code-review-delegate/SKILL.md</code> 和 <code>skills-lock.json</code>，真实 HOME 的 <code>~/.claude</code> 和 <code>~/.agents</code> 一点没动。往团队仓库装直接用 <code>npx skills add alibaba/open-code-review</code> 就行；想装成 Claude Code 插件则依次跑 <code>/plugin marketplace add alibaba/open-code-review</code> 和 <code>/plugin install open-code-review@open-code-review</code>（会多出 <code>/open-code-review:delegate-review</code> 命令，插件路径这次没跑）。</p>
+
+  <h3 data-ko="팀 FE 보안 규칙을 저장소에 넣기">把团队前端安全规则放进仓库</h3>
+  <p>开审前我加了 <code>.opencodereview/rule.json</code>，按路径挂前端安全规则——innerHTML 和 dangerouslySetInnerHTML 只能接 <code>DOMPurify.sanitize()</code> 的结果，URL 值必须用 <code>encodeURIComponent</code>，不能漏 useEffect 依赖数组——再顺手加一条老 JSP 规则。</p>
+  <pre><code>{
+  "include": ["**/*.jsp"],
+  "rules": [
+    {
+      "path": "src/client/**/*.{ts,tsx}",
+      "rule": "FE security (team rule):\n- innerHTML / outerHTML / insertAdjacentHTML / dangerouslySetInnerHTML must only receive values passed through DOMPurify.sanitize().\n- Values read from location, URLSearchParams or API responses must be encoded with encodeURIComponent before they go into a URL.\n- useEffect must list every prop it reads in its dependency array.",
+      "merge_system_rule": true
+    },
+    {
+      "path": "**/*.jsp",
+      "rule": "Legacy JSP: flag &lt;%= %&gt; or ${} output of request parameters without fn:escapeXml or &lt;c:out&gt;."
+    }
+  ]
+}</code></pre>
+  <p>加上 <code>merge_system_rule: true</code> 后团队规则拼在内置 TS 规则后面。用 <code>ocr rules check</code> 一看，原本的 <code>Source: System built-in</code> 变成了 Project。</p>
+  <pre><code>ocr rules check src/client/UserCard.tsx</code></pre>
+  <pre class="out"><code>File: src/client/UserCard.tsx
+Source: Project (.opencodereview/rule.json)
+Pattern: src/client/**/*.{ts,tsx}
+Rule:
+────────────────────────────────────────
+## System-Specific Rules (Mandatory)
+
+#### Obvious Typos or Spelling Errors
+…
+#### Code Security Checks
+- **XSS Protection**: Verify that user input is properly escaped
+- **innerHTML Safety**: Using innerHTML to directly insert user input is prohibited; use textContent or apply XSS protection
+…
+---
+
+## User-Specific Rules (Mandatory)
+
+FE security (team rule):
+- innerHTML / outerHTML / insertAdjacentHTML / dangerouslySetInnerHTML must only receive values passed through DOMPurify.sanitize().
+- Values read from location, URLSearchParams or API responses must be encoded with encodeURIComponent before they go into a URL.
+- useEffect must list every prop it reads in its dependency array.
+────────────────────────────────────────</code></pre>
+  <p>规则重叠时的优先级依次是：<code>--rule</code> 参数、项目 <code>.opencodereview/rule.json</code>、<code>~/.opencodereview/rule.json</code>、内置规则。</p>
+
+  <h3 data-ko="위임 모드로 리뷰할 파일과 규칙 받기">在委托模式里拿待审文件和规则</h3>
+  <p>接下来照着 SKILL.md 一步步执行（实际用时由 Agent 依次跑）。先用 <code>ocr delegate preview</code> 拿模式、merge-base 和待审列表，给 Agent 读就加 <code>--format json</code>。</p>
+  <pre><code>ocr delegate preview --format json --from main</code></pre>
+  <pre class="out"><code>{
+  "schema_version": "1",
+  "mode": "range",
+  …
+  "merge_base": "9d461e1064257a6967fc16314fb2c86aa8a56564",
+  "total_files": 13,
+  "reviewable_count": 8,
+  "excluded_count": 5,
+  …
+  "reviewable_files": [
+    {
+      "path": "public/search.html",
+      "status": "added",
+      "insertions": 9,
+      "deletions": 0
+    },
+    …
+  ],
+  "excluded_files": [
+    {
+      "path": ".npmrc",
+      "status": "added",
+      "insertions": 1,
+      "deletions": 0,
+      "exclude_reason": "secret_exclude"
+    },
+    …</code></pre>
+  <p>文本格式会给排除文件画上 Markdown 删除线并写明原因。接着把 8 个文件传给 <code>ocr delegate rule</code>，就会按共用规则打包返回。</p>
+  <pre><code>ocr delegate rule --format json --from main &lt;8개 경로&gt;</code></pre>
+  <pre class="out"><code>{
+  "schema_version": "1",
+  "groups": [
+    …
+    {
+      "group_id": 3,
+      "source": "project",
+      "pattern": "src/client/**/*.{ts,tsx}",
+      "files": [
+        "src/client/UserCard.tsx",
+        "src/client/search.ts"
+      ],
+      "rule": "## System-Specific Rules (Mandatory)\n\n#### Obvious Typos or Spelling Errors\n…"
+    },
+    …</code></pre>
+  <p>这次分成四组：<code>public/search.html</code> 用默认规则，4 个服务端 TS 用 TS/JS 规则，<code>src/client</code> 下 2 个用刚加的团队规则，1 个 Java 用 Java 规则。diff 按 SKILL.md 指定的命令逐个导到仓库外，审完删掉（8 个全 exit 0）。</p>
+  <pre><code>git --no-pager diff --no-ext-diff --no-textconv --no-color \
+  --output=&lt;저장소 밖 경로&gt; &lt;merge_base&gt;..HEAD -- "&lt;path&gt;"</code></pre>
+
+  <h3 data-ko="파일별로 리뷰하고 빠진 파일 확인하기">逐文件评审并核对覆盖率</h3>
+  <p>按 8 个文件的清单逐个审完。宿主 Agent Claude Code 读 diff 和规则包，按 SKILL.md 规定的 path、content、start_line、end_line、category、severity 字段写进 <code>delegate-review/result.json</code>，其中一条长这样。</p>
+  <pre><code>{
+  "path": "src/client/search.ts",
+  "start_line": 11,
+  "end_line": 11,
+  "category": "security",
+  "severity": "critical",
+  "content": "DOM-based XSS: `keyword` comes from `location.search` and is written with `innerHTML`. `/search.html?q=&lt;img src=x onerror=alert(1)&gt;` runs script. Use `textContent` for the title (team rule: innerHTML only through DOMPurify.sanitize())."
+}</code></pre>
+  <p>总结里写了 total/reviewed/skipped/coverage_rate，还单列了两条行为变化：搜索表单从 404 改成新搜索页，以及新增 3 个免鉴权公开 API。</p>
+  <p>因为 OCR CLI 没提供校验委托结果的命令，我自己写了个小脚本 <code>tools/check_delegate_result.py</code>，对照 preview JSON 核对漏审文件、行号范围和枚举值。</p>
+  <pre><code>python3 -I tools/check_delegate_result.py \
+  logs/21-delegate-preview.json delegate-review/result.json sample-shop HEAD</code></pre>
+  <pre class="out"><code>mode=range merge_base=9d461e1  preview: 8 reviewable / 13 total
+coverage: reviewed 8/8  skipped 0  rate 100%
+comments: 18  critical=2  high=7  medium=6  low=3
+
+[CRITICAL]
+  src/routes/users.ts:11-14  (security)  SQL injection
+  src/client/search.ts:11-11  (security)  DOM-based XSS
+[HIGH]
+  src/routes/users.ts:20-23  (bug)  Null dereference
+  src/services/userRepo.ts:16-25  (bug)  The return type says `Promise&lt;User&gt;`, but when no row mat...
+  src/services/stock.ts:6-12  (bug)  Race condition (check-then-act across awaits)
+  src/app.ts:12-15  (bug)  The reserve handler has no error handling
+  src/client/search.ts:17-19  (security)  Stored XSS
+  src/client/UserCard.tsx:20-20  (security)  Stored XSS
+  src/main/java/com/example/shop/InventoryService.java:33-37  (bug)  Thread safety
+[MEDIUM]
+  src/services/stock.ts:14-16  (bug)  `prev` is read before `await logReservation(...)` and wri...
+  src/services/stock.ts:7-7  (bug)  An unknown productId gives an empty result, so `[0].stock...
+  src/client/search.ts:14-14  (security)  `keyword` is placed in the URL without `encodeURIComponen...
+  src/client/UserCard.tsx:8-12  (bug)  `useEffect` reads `userId` but the dependency array is em...
+  src/main/java/com/example/shop/InventoryService.java:24-24  (bug)  NPE
+  src/main/java/com/example/shop/InventoryService.java:28-28  (bug)  `pool.submit` discards the Future, so the NPE from `sku.g...
+[LOW]
+  src/client/search.ts:13-22  (maintainability)  `renderResults()` is called without handling rejection an...
+  src/client/UserCard.tsx:6-6  (bug)  Contract mismatch
+  public/search.html:7-7  (other)  Uncertain
+
+checks: PASS</code></pre>
+  <p>覆盖率 8/8（100%），共 18 条评论：Critical 2、High 7、Medium 6、Low 3。埋进去的 6 类问题——SQL 注入、DOM XSS、2 处存储型 XSS、空指针解引用、TS 与 Java 竞态——全按 Critical 或 High 抓住；连没故意埋的 Express 4 未捕获 async 异常、缺 qty 校验、漏 useEffect 依赖、profile API 不返 bio 的契约不一致都揪了出来。search.ts:14 漏编码和 UserCard.tsx:8-12 漏依赖正是按团队规则报的。</p>
+  <p>不过这些判断全是 Claude Code 做的，不是 OCR。OCR 只做到“定好这 8 个文件按这些规则看”就止步了，委托模式不会跑 OCR 的评审 Agent、位置校准和反思模块。</p>
+
+  <h3 data-ko="XSS 지적 두 건을 브라우저에서 재현하기">在浏览器里复现两条 XSS 告警</h3>
+  <p>借用 OCR 原生技能 Step 3 把告警分成“已复现”和“不确定”的做法，我亲手验了 search.ts 的两条 XSS：用 tsc 编译 <code>search.ts</code>，在 127.0.0.1:5461 起假服务器 <code>tools/mock_server.py</code> 让 bio 返回 HTML，再用无头浏览器带 <code>&lt;img onerror&gt;</code> 的 q 参数打开。</p>
+  <pre><code>npx -p typescript@5.6.3 tsc --target es2020 --module es2020 \
+  --lib es2020,dom --outDir js search.ts
+python3 -I tools/mock_server.py xss-demo 5461
+capture.py url 'http://localhost:5461/search.html?q=&lt;img src=x onerror=…&gt;'</code></pre>
+  <figure>
+    <img src="/site/img/2026-12-01-open-code-review/4777a9be72486004.webp" width="1640" height="480" alt="标题和 Lee 的 bio 位置都显示出 onerror 执行文本的页面" loading="lazy" decoding="async">
+    <figcaption>复现 search.ts:11 与 :17-19 告警的界面。显示的文字就是 onerror 处理器替换进去的。</figcaption>
+  </figure>
+  <p>标题的 DOM XSS 和列表 bio 的存储型 XSS 全都触发了 onerror，两条告警都是真问题。验完就关掉了服务器。</p>
+
+  <h3 data-ko="레거시 JSP를 리뷰 대상에 넣기">把老 JSP 纳进评审目标</h3>
+  <p>支持 144 种扩展名，有 <code>.vue</code>、<code>.svelte</code>、<code>.html</code>、<code>.css</code> 却没有 <code>.jsp</code>，默认走 <code>unsupported_ext</code>。所以我往 rule.json 加了 <code>"include": ["**/*.jsp"]</code>，建了个测试 JSP 用工作区模式对比了前后效果。</p>
+  <pre><code>ocr delegate preview</code></pre>
+  <pre class="out"><code># [1] .opencodereview/rule.json 을 잠시 치운 상태
+$ ocr delegate preview
+# Files (0 reviewable / 1 total)
+
+- mode: workspace
+- total_insertions: 2
+- total_deletions: 0
+
+~~- `legacy/userList.jsp` [added] +2/-0 (excluded: unsupported_ext)~~
+
+# [2] rule.json 에 "include": ["**/*.jsp"] 를 둔 상태
+$ ocr delegate preview
+# Files (2 reviewable / 2 total)
+
+- mode: workspace
+- total_insertions: 16
+- total_deletions: 0
+
+  - `.opencodereview/rule.json` [added] +14/-0
+  - `legacy/userList.jsp` [added] +2/-0</code></pre>
+  <p>加上 include 后 JSP 进了待审列表，JSP 专用规则照 rule.json 第二条单独写就行。<code>.vue</code> 和 <code>.svelte</code> 没有专用规则，会套用 default.md。验完删掉了测试 JSP。</p>
+
+  <h3 data-ko="세션 뷰어 띄워 보기">拉起会话查看器看看</h3>
+  <p><code>ocr viewer</code> 是内置服务，能在浏览器里看 JSONL 评审会话，逐条标“已修复”或“忽略”，对比两次会话，或用 <code>ocr session export</code> 导出单页离线 HTML。我用分配到的 5460 端口拉了起来。</p>
+  <pre><code>ocr viewer --addr localhost:5460 --open=never</code></pre>
+  <pre class="out"><code>Viewer ready: http://localhost:5460</code></pre>
+  <figure>
+    <img src="/site/img/2026-12-01-open-code-review/b730dce57697878c.webp" width="1400" height="460" alt="Open Code Review Viewer, No session data found" loading="lazy" decoding="async">
+    <figcaption>只有完整模式才会落盘会话，所以这里是空的；委托模式结果不会进查看器。</figcaption>
+  </figure>
+
+  <h2 data-ko="써 보니">用下来</h2>
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li>待审目标筛选完全确定，不调 LLM，且每个排除文件都标原因；示例里的 lock、构建产物、测试、密钥、二进制全按预期滤掉。</li>
+    <li>委托模式免密钥，且待审清单提前定死，Agent 一旦跳过文件在覆盖率里立刻露馅。</li>
+    <li>按路径把团队规则提交进仓库，谁来跑都是同一套标准，还能用 <code>ocr rules check</code> 核对；这次也成了真实告警依据。</li>
+    <li>单一二进制配校验和一起发布，装起来很省事。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">不足之处</h3>
+  <ul>
+    <li>完整（原生）模式因无密钥没能跑，README 的精度/F1、比 Claude Code 省约 1/9 token 的基准以及位置校准/反思效果都未验证。</li>
+    <li>“内置规则”本质是 LLM 提示词——按语言写的 NPE、线程安全、XSS、SQL 注入 Markdown 清单，不像静态分析那样确定，质量取决于模型。</li>
+    <li>OCR 不接管委托输出：result.json 只是 SKILL.md 约定，CLI 既不校验也不发 PR 也不进查看器，覆盖率检查得自己写脚本。</li>
+    <li>文件支持有空档：<code>.jsp</code> 要手动 <code>include</code>，<code>.vue</code>/<code>.svelte</code> 缺专用规则，测试（<code>*.test.ts</code>、<code>__tests__/</code>、<code>__snapshots__/</code>）默认也不审。</li>
+    <li>安装脚本 <code>install.sh</code> 默认装到 <code>/usr/local/bin</code> 且可能用 sudo；npm 包会在 postinstall 拉 61MB 二进制（有校验和）。我避开两者直接下了二进制。</li>
+    <li>迭代还很快：2026 年 5 月发布，一周内就发了 v1.14.4 到 v1.14.6 三个补丁。技能和 CLI 版本各走各的，SKILL.md 里甚至留着兼容不支持 <code>--format</code> 旧版 CLI 的步骤。</li>
+  </ul>
+  <div class="callout"><strong>没配置时会从环境变量和 ~/.zshrc 翻密钥</strong>没有 OCR 配置时，会先找 <code>ANTHROPIC_BASE_URL</code>、<code>ANTHROPIC_AUTH_TOKEN</code>、<code>ANTHROPIC_MODEL</code> 环境变量，接着还会读 <code>~/.zshrc</code>、<code>~/.bashrc</code>、<code>~/.bash_profile</code>、<code>~/.profile</code> 里的 <code>export ANTHROPIC_*</code>（写在 <code>internal/llm/resolver.go</code>）。在工作电脑上，Shell 里的个人密钥可能不知不觉就被拿去跑评审了。我这次用 <code>env -i</code> 加假 HOME 的 <code>ocr-sandbox.sh</code> 挡住了。既然 OCR 配置优先级最高，初次试用放空环境或先跑 <code>ocr config</code> 定好提供商最稳妥。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">能用在哪里</h2>
+  <h3 data-ko="FE 코드의 보안 규칙 점검 (해 봤어요)">检查前端安全规则（试过）</h3>
+  <p>把 innerHTML/dangerouslySetInnerHTML 必过 DOMPurify、URL 值必过 encodeURIComponent 等规则提交进 <code>.opencodereview/rule.json</code>，谁跑都是同一把尺子。示例里揪出 3 处 XSS 和 1 处漏编码，其中 2 条已在浏览器复现。</p>
+  <h3 data-ko="키 없이 커밋 전 셀프 리뷰 (해 봤어요)">无密钥提交前自审（试过）</h3>
+  <p>给 Claude Code 或 Codex 在项目范围装好委托技能，直接说“对照 main 审这个分支”。待审清单由 OCR 定死，漏文件立刻显形；评论质量看宿主模型。</p>
+  <h3 data-ko="리뷰 대상 선별기만 따로 쓰기 (해 봤어요)">单独使用待审文件筛选器（试过）</h3>
+  <p><code>ocr delegate preview --format json</code> 不调 LLM 就能过滤 lock、dist、测试、密钥和二进制并把原因打成 JSON，直接接给别的评审机器人或内部脚本都顺手。</p>
+  <h3 data-ko="PR 자동 리뷰 (아이디어, 키 필요)">PR 自动评审（想法，需密钥）</h3>
+  <p>仓库自带 GitHub Actions 的 <code>action.yml</code>，开 PR 时发内联行评论和固定总结，后续提交只补新告警。<code>examples/</code> 里还有 GitLab CI、Gerrit、Bitbucket、Codeup 的发布脚本方便接内部 Git 平台，也支持 <code>--format sarif</code> 和 custom provider 接内部 LLM 网关。没密钥没测。</p>
+  <h3 data-ko="현대화(as-is → to-be) 화면의 PR 검토 (아이디어)">现代化改造（as-is → to-be）页面 PR 评审（想法）</h3>
+  <p>老 JSP 用 <code>include</code> 纳进目标，to-be 页面路径挂上“别漏 as-is 的输入校验和权限检查”规则，需求文档可用 <code>--background-file</code> 传入；没有 diff 的老目录可用 <code>ocr scan --path</code> 全量扫（需密钥）。只验到了 JSP include。</p>
+
+  <h2 data-ko="마치며">写在最后</h2>
+  <p>Open Code Review 让确定性代码定好审什么和按什么标准审，把判断交给 LLM。免密钥委托模式下，前半段的文件筛选和规则匹配很准，后半段靠你自己的编程 Agent。已经在用编程 Agent、想用仓库里的团队规则统一标准的话，很适合轻松起步；完整模式的质量得配密钥另测。</p>
+  <p>想立刻上手先跑一次预览：免密钥，哪些文件为何被排除一目了然。接着把委托技能装进项目交给 Agent 审就行。如果 Shell 配置文件里存着密钥，先看上面的注意点。</p>
+  <pre><code># 리뷰 대상 미리 보기 (키 필요 없음)
+ocr review --preview --from main
+
+# 위임 스킬을 프로젝트에 등록
+npx skills add alibaba/open-code-review</code></pre>
+
+  <details>
+    <summary>附录：运行环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS 26.6.2、Apple M5 Pro 48GB、Git 2.54.0 (Apple)、Node 22.23.3、ocr v1.14.6 darwin/arm64（发布版二进制）、skills CLI 1.9.0、TypeScript 5.6.3、Playwright 1.63.0（uv）</td></tr>
+      <tr><th>需要什么</th><td>Git 2.41+、ocr 二进制。委托模式免密钥，完整模式需 LLM 密钥</td></tr>
+      <tr><th>运行结果</th><td>部分成功。跑通了委托模式及所有免密钥功能，完整模式因无密钥跳过</td></tr>
+      <tr><th>从安装到首次运行</th><td>约 1 分钟（下载 61MB 二进制 8 秒）</td></tr>
+      <tr><th>许可证 · Star</th><td>Apache-2.0 · ★ 57,555 (2026-12-01)</td></tr>
+      <tr><th>克隆位置</th><td><code>~/Desktop/Dev/OSS/repos/open-code-review</code>（28MB）。工作目录 <code>~/Desktop/Dev/OSS/work/open-code-review</code>（61MB，主要是 ocr 二进制）</td></tr>
+      <tr><th>留在文件夹之外的东西</th><td>仅缓存：<code>~/.npm/_npx</code>（skills@1.9.0、typescript@5.6.3）、uv 缓存（playwright）。未生成 <code>~/.opencodereview</code>（OCR_HOME 指到工作目录 work/open-code-review）。启动的服务（5460 查看器、5461 假服务器）已全停。</td></tr>
+      <tr><th>委托模式产物</th><td><code>work/open-code-review/delegate-review/result.json</code>, <code>report.txt</code>, <code>logs/40-delegate-session.txt</code></td></tr>
+    </table></div>
+    <pre><code># 0. 준비
+git clone --depth 1 https://github.com/alibaba/open-code-review ~/Desktop/Dev/OSS/repos/open-code-review
+W=~/Desktop/Dev/OSS/work/open-code-review
+curl -fsSL -o $W/bin/opencodereview-darwin-arm64 .../releases/download/v1.14.6/opencodereview-darwin-arm64
+curl -fsSL -o $W/bin/sha256sum.txt .../releases/download/v1.14.6/sha256sum.txt
+shasum -a 256 $W/bin/opencodereview-darwin-arm64        # 체크섬 일치
+# ocr-sandbox.sh = env -i PATH=$W/bin:/usr/bin:/bin HOME=$W/home OCR_HOME=$W/ocrhome ocr "$@"
+
+# 1. CLI 확인
+ocr --version; ocr --help; ocr &lt;sub&gt; --help
+ocr llm providers
+
+# 2. 예제 저장소 (main: 골격 커밋 / feature/user-search: 버그 심은 커밋, 13 files +178)
+cd $W/sample-shop
+ocr review --preview --from main
+ocr review --from main --audience agent                 # 키 없음 → exit 1
+
+# 3. 위임 모드 (SKILL.md 순서)
+env -i PATH=... HOME=$W/home npx -y skills@1.9.0 add ~/Desktop/Dev/OSS/repos/open-code-review --list
+env -i PATH=... HOME=$W/home npx -y skills@1.9.0 add ~/Desktop/Dev/OSS/repos/open-code-review \
+    --skill open-code-review-delegate -a claude-code -y --copy
+ocr delegate preview --from main
+ocr delegate preview --format json --from main
+ocr delegate rule --format json --from main &lt;8 paths&gt;
+git --no-pager diff --no-ext-diff --no-textconv --no-color --output=$W/diffs/&lt;f&gt;.diff 9d461e1..HEAD -- "&lt;f&gt;"   # ×8
+#   → 파일별 리뷰 → delegate-review/result.json, report.txt → rm -rf $W/diffs
+python3 -I tools/check_delegate_result.py logs/21-delegate-preview.json delegate-review/result.json sample-shop HEAD
+
+# 4. 규칙
+ocr rules check src/client/UserCard.tsx                 # 내장 규칙
+# .opencodereview/rule.json 추가(include **/*.jsp, src/client 팀 규칙)
+ocr rules check src/client/UserCard.tsx                 # Project 규칙 병합
+ocr delegate preview                                    # legacy/userList.jsp: include 전 unsupported_ext / 후 리뷰 대상
+
+# 5. 재현과 뷰어
+npx -y -p typescript@5.6.3 tsc --target es2020 --module es2020 --lib es2020,dom --outDir js search.ts
+python3 -I tools/mock_server.py $W/xss-demo 5461 &amp;     # 캡처 후 kill
+ocr viewer --addr localhost:5460 --open=never &amp;          # 캡처 후 kill
+lsof -i :5460; lsof -i :5461                            # 둘 다 비어 있음</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article></main>
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>
