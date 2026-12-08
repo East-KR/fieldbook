@@ -50,16 +50,18 @@ functions/api/     주제 요청 받기(/api/request): Turnstile 확인 뒤 Clou
 migrations/        D1 표 구조(0001_views.sql)
 wrangler.toml      Cloudflare Pages 설정(KV·D1 바인딩). 비밀값은 대시보드에만
 site/connect.html  MCP 연결 안내 페이지, site/assets/request.js는 메뉴·주제 요청 팝업
-_headers           Cloudflare Pages 응답 헤더(.md는 text/markdown, site/img/는 1년 immutable 캐시)
+_headers           Cloudflare Pages 응답 헤더(.md는 text/markdown, site/img/와 CSS·JS 버전 이름 파일은 1년 immutable 캐시)
 plugins/fieldbook  Claude Code 플러그인: 스킬(skills/fieldbook) + MCP(.mcp.json)
 mcp/               Fieldbook 전용 MCP 서버 코어(의존성 없는 JS, Pages Function·Workers·Vercel·stdio 어댑터). 인덱스는 tools/build_mcp_index.py
 .claude-plugin/    플러그인 마켓 정보
 llms.txt           LLM 입구. 위키의 노드와 글 목록 (tools/build_llms.py가 생성)
 sitemap.xml        모든 언어 페이지와 hreflang·lastmod (tools/build_index.py → i18n.py build → tools/seo.py가 생성)
-robots.txt         검색엔진·AI 검색 허용(Content-Signal search=yes, ai-input=yes), /api/ 제외, Sitemap 줄
-<키>.txt           IndexNow 키 파일(tools/indexnow.py가 쓴다, 보내기는 오너가 정할 때만)
+robots.txt         검색엔진·AI 검색 허용, AI 학습은 금지(Content-Signal search=yes, ai-input=yes, ai-train=no), /api/ 제외, Sitemap 줄
+<키>.txt           IndexNow 키 파일(tools/indexnow.py용). 보내지 않기로 했어요(2026-12-08), 새 글 절차에도 없어요
+404.html           없는 주소 안내(한국어). en/ja/zh 아래에도 같은 이름으로 하나씩, 글자는 HTML에 바로 (tools/i18n.py build가 생성)
 llms-full.txt      위키 전체를 한 파일로 (생성)
 site/              사람용 글. index.html이 목록(검색, 태그 필터)
+site/assets/       공통 CSS·JS. <이름>.<해시 10자>.css|js는 빌드가 만든 버전 이름 사본(tools/assets.py), 고칠 때는 원래 이름 파일을
 site/img/<글>/      글 그림과 목록 썸네일 파일. 이름은 내용 해시(<해시 16자>.webp|png|jpg|svg, 썸네일은 t1-<해시>.webp)
 wiki/              LLM용 위키
   SKILL.md         위키를 읽는 법. 에이전트는 여기서 시작

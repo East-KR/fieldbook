@@ -289,9 +289,11 @@ def lead_warnings(d: dict, page: str) -> list[str]:
 
 
 def apply(page: str, sec: str, bar: str = "") -> str:
-    if HEAD_CSS not in page:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import assets  # noqa: E402  (CSS·JS가 버전 이름(views.<해시>.js)으로 바뀌어 있어도 있는 것으로 본다)
+    if not assets.has_ref(page, "views.css"):
         page = page.replace("</head>", f"{HEAD_CSS}\n{HEAD_JS}\n</head>", 1)
-    if TAIL_JS not in page:
+    if not assets.has_ref(page, "views.js"):
         i = page.rindex("</body>")
         page = page[:i] + TAIL_JS + "\n" + page[i:]
     if '<section class="fb-summary"' in page:

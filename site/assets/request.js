@@ -25,7 +25,7 @@
 .fb-dlg .fb-lead{margin:0 0 18px;color:#4a4a4f;font-size:14.5px}
 .fb-dlg label,.fb-dlg legend{display:block;font-size:14px;font-weight:700;margin:0 0 6px}
 .fb-dlg .fb-field{margin:0 0 16px;border:0;padding:0;min-width:0}
-.fb-dlg .fb-hint{font-weight:400;color:#8a8a90;font-size:13px;margin-left:4px}
+.fb-dlg .fb-hint{font-weight:400;color:#6b6b72;font-size:13px;margin-left:4px}
 .fb-dlg input[type=url],.fb-dlg input[type=text],.fb-dlg textarea{width:100%;font:inherit;font-size:15px;color:#1d1d1f;background:#f4f4f6;border:1px solid transparent;border-radius:10px;padding:10px 12px}
 .fb-dlg textarea{min-height:110px;resize:vertical}
 .fb-dlg input:focus,.fb-dlg textarea:focus{outline:0;background:#fff;border-color:#d6002a;box-shadow:0 0 0 3px rgba(214,0,42,.12)}
@@ -41,7 +41,7 @@
 .fb-dlg .fb-actions button{font:inherit;font-size:15px;font-weight:700;border-radius:10px;padding:10px 16px;cursor:pointer;border:1px solid #ebebef;background:#fff;color:#1d1d1f}
 .fb-dlg .fb-actions .fb-primary{background:#1d1d1f;border-color:#1d1d1f;color:#fff}
 .fb-dlg .fb-actions button:focus-visible{outline:2px solid #d6002a;outline-offset:2px}
-.fb-dlg .fb-note{margin:14px 0 0;font-size:13px;color:#8a8a90}
+.fb-dlg .fb-note{margin:14px 0 0;font-size:13px;color:#6b6b72}
 .fb-dlg .fb-done{padding:26px}
 .fb-dlg .fb-done p{margin:0 0 14px;color:#4a4a4f}
 @media(max-width:480px){.fb-dlg form,.fb-dlg .fb-done{padding:20px 18px 18px}.fb-dlg .fb-actions button{flex:1 1 auto}}

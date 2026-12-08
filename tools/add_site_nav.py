@@ -16,11 +16,13 @@ MARK = '<img class="fb-logo" src="assets/logo.svg" alt="" width="22" height="22"
 
 
 def fix(s):
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import assets  # noqa: E402  (버전 이름 site.<해시>.css, request.<해시>.js도 있는 것으로 본다)
     if OLD in s:
         s = s.replace(OLD, NEW)
-    if "assets/site.css" not in s and "</head>" in s:
+    if not assets.has_ref(s, "site.css") and "</head>" in s:
         s = s.replace("</head>", '<link rel="stylesheet" href="assets/site.css">\n</head>', 1)
-    if 'rel="preconnect"' not in s:
+    if 'rel="preconnect"' not in s and "<!--fb-font-->" not in s:
         s = s.replace('<link rel="stylesheet" href="https://cdn.jsdelivr.net', '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>\n<link rel="stylesheet" href="https://cdn.jsdelivr.net', 1)
     if 'rel="icon"' not in s and "</head>" in s:
         s = s.replace("</head>", ICON + "\n</head>", 1)
@@ -28,7 +30,7 @@ def fix(s):
         s = s.replace('<a href="index.html">← Fieldbook</a>', '<a href="index.html" class="fb-home">' + MARK + 'Fieldbook</a>', 1)
     if '<span class="fb-navlinks"><a href="connect.html">' in s:
         s = s.replace('<span class="fb-navlinks"><a href="connect.html">', '<span class="fb-navlinks"><a href="index.html">글 목록</a><a href="connect.html">', 1)
-    if 'src="assets/request.js"' not in s and "</body>" in s:
+    if not assets.has_ref(s, "request.js") and "</body>" in s:
         i = s.rindex("</body>")
         s = s[:i] + SCRIPT + s[i + len("</body>"):]
     return s

@@ -21,7 +21,7 @@
 .fb-find *{box-sizing:border-box}
 .fb-find-head{flex:none;padding:16px 16px 12px;border-bottom:1px solid #ebebef}
 .fb-find-head strong{display:block;font-size:16px;font-weight:800;margin-bottom:10px}
-.fb-find-head strong span{font-weight:600;color:#8a8a90;font-size:13px;margin-left:6px}
+.fb-find-head strong span{font-weight:600;color:#6b6b72;font-size:13px;margin-left:6px}
 .fb-find-head input{width:100%;font:inherit;font-size:15px;color:#1d1d1f;background:#f5f6f8;border:1.5px solid transparent;border-radius:10px;padding:9px 12px}
 .fb-find-head input:focus{outline:0;background:#fff;border-color:#d6002a}
 .fb-find-body{flex:1 1 auto;display:flex;min-height:0}
@@ -31,10 +31,10 @@
 .fb-find-list a:hover,.fb-find-list a:focus-visible{background:#f5f6f8;outline:0}
 .fb-find-list a[aria-current=page]{background:#fff3f5}
 .fb-find-list b{display:block;font-size:15px;font-weight:700}
-.fb-find-list small{display:block;font-size:12.5px;color:#8a8a90;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fb-find-empty{padding:24px 12px;color:#8a8a90;font-size:14px}
+.fb-find-list small{display:block;font-size:12.5px;color:#6b6b72;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb-find-empty{padding:24px 12px;color:#6b6b72;font-size:14px}
 .fb-find-jump{flex:none;width:30px;overflow-y:auto;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:1px;border-left:1px solid #f0f0f3;scrollbar-width:none}
-.fb-find-jump button{font:700 11px/1 var(--fb-font,"Pretendard",system-ui,sans-serif);color:#8a8a90;background:none;border:0;border-radius:6px;width:22px;height:17px;cursor:pointer;padding:0}
+.fb-find-jump button{font:700 11px/1 var(--fb-font,"Pretendard",system-ui,sans-serif);color:#6b6b72;background:none;border:0;border-radius:6px;width:22px;height:17px;cursor:pointer;padding:0}
 .fb-find-jump button:hover{color:#d6002a;background:#fff3f5}
 @media(max-width:600px){.fb-findfab{left:16px;bottom:16px;width:52px;padding:0;justify-content:center}.fb-findfab span{display:none}.fb-find{left:0;right:0;bottom:0;width:100%;height:86dvh;border-radius:20px 20px 0 0}}
 `;

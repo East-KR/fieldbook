@@ -39,6 +39,7 @@ sys.path.insert(0, str(TOOLS))
 from i18n_html import (HANGUL, Renderer, code_spans, esc_attr, esc_text, parse,  # noqa: E402
                        ph_tree, seg_hash, serialize, strip_ph)
 import seo  # noqa: E402  (메타 설명·OG·JSON-LD·sitemap.xml, 2026-12-08)
+import assets  # noqa: E402  (글꼴 머리·흐린 글자색·<main>·CSS·JS 버전 이름·연결 페이지 숫자, 2026-12-08 2차)
 
 ROOT = TOOLS.parent
 SITE = ROOT / "site"
@@ -58,8 +59,7 @@ CJK_STACK = {
     "zh": '"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif',
 }
 FONT_STACKS = ('"Pretendard","Apple SD Gothic Neo",system-ui,sans-serif', '"Pretendard",system-ui,sans-serif')
-PRETENDARD = ('<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>\n'
-              '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">')
+# 한국어·영어 페이지의 글꼴 머리는 assets.font_head()(Pretendard 동적 부분 집합). 일본어·중국어는 fonts()가 시스템 글꼴로 바꾼다
 # 검색엔진·AI 크롤러는 옮기지 않는다(서버 functions/_middleware.js와 같은 뜻, 브라우저 쪽은 짧게)
 BOOT = ('(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,'
         'a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}'
@@ -586,7 +586,7 @@ def add_switch(s, sw):
 def add_dict_script(s, lang):
     s = re.sub(r'<script src="(?:/site/)?assets/i18n/\w+\.js" defer></script>\n?', "", s)
     pre = "assets/" if lang == "ko" else "/site/assets/"
-    m = re.search(r'<script src="%s(?!i18n/)[\w-]+\.js" defer></script>' % re.escape(pre), s)
+    m = re.search(r'<script src="%s(?!i18n/)[\w-]+(?:\.[0-9a-f]{10})?\.js" defer></script>' % re.escape(pre), s)  # 버전 이름(assets.py)도
     if not m:
         return s
     return s[:m.start()] + f'<script src="{pre}i18n/{lang}.js" defer></script>\n' + s[m.start():]
@@ -682,7 +682,9 @@ def viewbar(s, ui, tr=None):
 def fonts(s, lang):
     if lang not in CJK_STACK:
         return s
-    s = s.replace(PRETENDARD, cjk_style(lang))
+    for head in assets.OLD_FONT_HEADS:
+        s = s.replace(head, cjk_style(lang))
+    s = assets.FONT_BLOCK.sub(lambda m: cjk_style(lang), s)
     for st in FONT_STACKS:
         s = s.replace(st, "var(--fb-font)")
     return s
@@ -691,7 +693,9 @@ def fonts(s, lang):
 def build_translated(key, lang, ctx):
     """한국어 페이지(글 또는 connect) 하나를 번역 페이지로. (HTML, 빠진 조각, 남은 한국어 스크립트 글자)."""
     src = (SITE / f"{key}.html").read_text(encoding="utf-8")
-    src = strip_blocks(src)
+    src = assets.upgrade(strip_blocks(src))
+    if ctx.get("stats"):
+        src = assets.fill_stats(src, ctx["stats"])
     pool, match, ui = ctx["pool"][lang], ctx["match"][lang], ctx["ui"][lang]
     missing = []
 
@@ -717,6 +721,8 @@ def build_translated(key, lang, ctx):
     out = add_head(out, head_block(key, lang, ctx["avail"], out, ctx.get("dates")))
     out = add_switch(out, lang_switch(key, lang, ctx["avail"], ctx["ui"]))
     out = add_dict_script(out, lang)
+    if ctx.get("vmap"):
+        out = assets.version_refs(out, ctx["vmap"])
     return out, missing, left
 
 
@@ -776,6 +782,9 @@ def cmd_build(args):
     for k, v in ko.items():
         ctx["rev"].setdefault(v, k)
     dates = ctx["dates"] = seo.git_dates()
+    # CSS·JS 버전 이름 파일(내용 해시)과 연결 페이지 숫자. 아래 모든 페이지가 이 이름과 숫자를 쓴다
+    ctx["vmap"], vwritten = assets.write_versions()
+    ctx["stats"] = assets.stats()
     keys = ["connect"] + sorted(p.stem for p in SITE.glob("[0-9][0-9][0-9][0-9]-*.html"))
     # 1) 언어마다 다 번역된 페이지를 고른다(사전이 다 있어야 그 언어를 연다)
     status = {}
@@ -811,6 +820,13 @@ def cmd_build(args):
         want = set()
         for key in sorted(ctx["avail"][lang] - {"index"}):
             if key in ctx["stale"][lang]:
+                # 낡은 번역 페이지는 글은 그대로 두고 글꼴 머리·색·<main>·CSS·JS 이름만 지금 것으로
+                p = d / f"{key}.html"
+                old = p.read_text(encoding="utf-8")
+                new = assets.version_refs(fonts(assets.upgrade(old, "/site/assets/"), lang), ctx["vmap"])
+                if new != old:
+                    p.write_text(new, encoding="utf-8")
+                    written.append(p)
                 want.add(f"{key}.html")
                 continue
             out, missing, left = build_translated(key, lang, ctx)
@@ -834,6 +850,7 @@ def cmd_build(args):
     ko_list = SITE / "index.html"
     s = ko_list.read_text(encoding="utf-8")
     s2 = add_dict_script(add_switch(add_head(s, head_block("index", "ko", ctx["avail"], s, dates)), lang_switch("index", "ko", ctx["avail"], uis)), "ko")
+    s2 = assets.version_refs(s2, ctx["vmap"])
     if s2 != s:
         ko_list.write_text(s2, encoding="utf-8")
         written.append(ko_list)
@@ -845,6 +862,7 @@ def cmd_build(args):
         page = build_index.render_list(cards, cats, uis[lang], lang, head=head_block("index", lang, ctx["avail"]),
                                        langsw=lang_switch("index", lang, ctx["avail"], uis), search=search)
         page = add_head(page, head_block("index", lang, ctx["avail"], page, dates))
+        page = assets.version_refs(page, ctx["vmap"])
         p = ROOT / lang / "site" / "index.html"
         p.parent.mkdir(parents=True, exist_ok=True)
         if not p.exists() or p.read_text(encoding="utf-8") != page:
@@ -863,14 +881,17 @@ def cmd_build(args):
     for key in keys:
         f = SITE / f"{key}.html"
         s = f.read_text(encoding="utf-8")
-        s2 = add_dict_script(add_switch(add_head(s, head_block(key, "ko", ctx["avail"], s, dates)), lang_switch(key, "ko", ctx["avail"], uis)), "ko")
+        s2 = assets.upgrade(s)
+        s2 = add_dict_script(add_switch(add_head(s2, head_block(key, "ko", ctx["avail"], s2, dates)), lang_switch(key, "ko", ctx["avail"], uis)), "ko")
+        s2 = assets.version_refs(assets.fill_stats(s2, ctx["stats"]), ctx["vmap"])
         if s2 != s:
             f.write_text(s2, encoding="utf-8")
             written.append(f)
     tpl = TOOLS / "template.html"
     if tpl.exists():
         s = tpl.read_text(encoding="utf-8")
-        s2 = add_dict_script(add_switch(add_head(s, head_block("template", "ko", {})), lang_switch("template", "ko", {}, uis)), "ko")
+        s2 = assets.upgrade(s)  # 글 틀은 원래 CSS·JS 이름 그대로 둔다(새 글은 빌드가 버전 이름으로 바꾼다)
+        s2 = add_dict_script(add_switch(add_head(s2, head_block("template", "ko", {})), lang_switch("template", "ko", {}, uis)), "ko")
         s2 = s2.replace(f'<link rel="canonical" href="{ORIGIN}/site/template">', f'<link rel="canonical" href="{ORIGIN}/site/__POST__">')
         if s2 != s:
             tpl.write_text(s2, encoding="utf-8")
@@ -914,11 +935,19 @@ def cmd_build(args):
     # 6) sitemap.xml(모든 언어 페이지, hreflang, lastmod). robots.txt가 이 주소를 알린다
     if seo.write_sitemap(keys, ctx["avail"], dates):
         written.append(ROOT / "sitemap.xml")
-    nf = not_found_page(uis)
-    p = ROOT / "404.html"
-    if not p.exists() or p.read_text(encoding="utf-8") != nf:
-        p.write_text(nf, encoding="utf-8")
-        written.append(p)
+    # 404: 루트(한국어)와 /en/·/ja/·/zh/ 아래에 하나씩. Pages는 가장 가까운 404.html을 준다
+    for lang in ALL:
+        nf = not_found_page(uis, lang)
+        p = ROOT / "404.html" if lang == "ko" else ROOT / lang / "404.html"
+        if not p.exists() or p.read_text(encoding="utf-8") != nf:
+            p.write_text(nf, encoding="utf-8")
+            written.append(p)
+    # 어느 페이지도 쓰지 않는 옛 CSS·JS 버전 이름 파일
+    written += vwritten
+    for old in assets.prune_versions(ctx["vmap"]):
+        print(f"지움(옛 버전 이름): {old.relative_to(ROOT)}")
+    for name in assets.headers_missing():
+        problems.append(f"_headers에 {name}의 1년 캐시 규칙(/site/assets/{name.rsplit('.', 1)[0]}.*.{name.rsplit('.', 1)[1]})이 없음")
     # 보고
     for lang in LANGS:
         print(f"{lang}: 번역된 페이지 {len(ctx['avail'][lang])}개 ({', '.join(sorted(ctx['avail'][lang]))})")
@@ -963,45 +992,55 @@ p{{margin:0 0 10px;color:#4a4a4f}}
 """
 
 
-def not_found_page(uis):
+def not_found_page(uis, lang="ko"):
+    """없는 주소에 주는 404 페이지(언어마다 하나). 글자는 그 언어로 HTML에 바로 써 둬서 스크립트 없이도 보인다.
+    스크립트는 두 가지만 더한다: 주소의 언어가 이 페이지와 다르면(가까운 404가 루트 것일 때) 그 언어 글자로 바꾸고,
+    번역 글 주소(/en/site/<글>)면 "아직 번역되지 않았어요"와 한국어 원문 링크를 보인다."""
     t = {l: {k: uis[l][k] for k in ("nf.title", "nf.body", "nf.notTranslated", "nf.readKo", "nf.toList")} for l in ALL}
-    return """<!doctype html>
-<html lang="ko">
+    u = t[lang]
+    home = "/site/index.html" if lang == "ko" else f"/{lang}/site/index.html"
+    font = "system-ui,\"Apple SD Gothic Neo\",sans-serif" if lang not in CJK_STACK else CJK_STACK[lang]
+    return rf"""<!doctype html>
+<html lang="{HTML_LANG[lang]}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex">
-<title>Fieldbook</title>
+<title>{H.escape(u["nf.title"])} · Fieldbook</title>
 <style>
-body{margin:0;font:17px/1.7 system-ui,"Apple SD Gothic Neo",sans-serif;color:#1d1d1f;background:#fff}
-main{max-width:640px;margin:15vh auto;padding:0 24px}
-h1{font-size:28px;line-height:1.3;margin:0 0 12px}
-a{color:#d6002a}
-p{margin:0 0 10px;color:#4a4a4f}
+body{{margin:0;font:17px/1.7 {font};color:#1d1d1f;background:#fff}}
+main{{max-width:640px;margin:15vh auto;padding:0 24px}}
+h1{{font-size:28px;line-height:1.3;margin:0 0 12px}}
+a{{color:#d6002a}}
+p{{margin:0 0 10px;color:#4a4a4f}}
 </style>
 <link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
 </head>
 <body>
 <main>
-<h1 id="t"></h1>
-<p id="b"></p>
-<p id="l"></p>
+<h1 id="t">{H.escape(u["nf.title"])}</h1>
+<p id="b">{H.escape(u["nf.body"])}</p>
+<p id="l"><a href="{home}">{H.escape(u["nf.toList"])}</a></p>
 </main>
 <script>
-(function(){
-var T=""" + json.dumps(t, ensure_ascii=False) + """;
-var m=location.pathname.match(/^\\/(en|ja|zh)\\//),L=m?m[1]:"ko",u=T[L];
-document.documentElement.lang={zh:"zh-Hans"}[L]||L;
-var p=location.pathname.match(/\\/site\\/(\\d{4}-\\d{2}-\\d{2}-[a-z0-9-]+)(?:\\.html)?$/);
+(function(){{
+var T={json.dumps(t, ensure_ascii=False)};
+var m=location.pathname.match(/^\/(en|ja|zh)\//),L=m?m[1]:"ko",u=T[L];
+var p=location.pathname.match(/\/site\/(\d{{4}}-\d{{2}}-\d{{2}}-[a-z0-9-]+)(?:\.html)?$/);
+if(L==="{lang}"&&!(p&&L!=="ko"))return;
+document.documentElement.lang={{zh:"zh-Hans"}}[L]||L;
 var t=document.getElementById("t"),b=document.getElementById("b"),l=document.getElementById("l");
 t.textContent=p&&L!=="ko"?u["nf.notTranslated"]:u["nf.title"];
+document.title=t.textContent+" · Fieldbook";
 b.textContent=p&&L!=="ko"?"":u["nf.body"];
-function a(h,x){var e=document.createElement("a");e.href=h;e.textContent=x;l.appendChild(e);l.appendChild(document.createTextNode(" · "));}
+b.hidden=!b.textContent;
+l.textContent="";
+function a(h,x){{var e=document.createElement("a");e.href=h;e.textContent=x;l.appendChild(e);l.appendChild(document.createTextNode(" · "));}}
 if(p&&L!=="ko")a("/site/"+p[1]+".html",u["nf.readKo"]);
 a((L==="ko"?"":"/"+L)+"/site/index.html",u["nf.toList"]);
 if(l.lastChild)l.removeChild(l.lastChild);
-})();
+}})();
 </script>
 </body>
 </html>

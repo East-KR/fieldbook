@@ -40,7 +40,9 @@ def fix(html, slug=None):
     elif slot:
         body = body.rstrip() + "\n    " + slot + "\n  "
     html = html[:m.start(2)] + body + html[m.end(2):]
-    if slug and SCRIPT not in html and "</body>" in html:
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import assets  # noqa: E402  (버전 이름 counter.<해시>.js도 있는 것으로 본다)
+    if slug and not assets.has_ref(html, "counter.js") and "</body>" in html:
         i = html.rindex("</body>")
         html = html[:i] + SCRIPT + "\n" + html[i:]
     return html

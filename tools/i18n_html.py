@@ -8,6 +8,7 @@ tools/i18n.py가 쓴다. 혼자서는 돌리지 않는다.
   tr(src, kind)가 번역을 돌려주면 그걸로 바꾸고, None이면 원문 그대로 둔다(추출할 때는 tr이 조각을 모으기만 한다).
 - 속성(alt, title, aria-label, placeholder, meta content)은 값에 한글이 있으면 따로 조각이 된다.
 - 번역하지 않는 곳: <pre>, <script>, <style>, <svg>, <textarea>, 인라인 <code>의 내용, 그리고 skip(el)이 True인 요소.
+- 빌드가 채우는 숫자(<span data-fb-stat="…">, MCP 연결 페이지의 글·노드·주의점 수)는 빈 자리표시 <xN/>가 되고 내용은 조각에 들지 않는다.
 """
 import hashlib
 import html as H
@@ -116,6 +117,11 @@ def has_hangul_text(node):
     if node.tag == "code":
         return False
     return any(has_hangul_text(c) for c in node.children)
+
+
+def is_stat(n):
+    """빌드가 채우는 숫자 자리(<span data-fb-stat="…">). 번역 조각에서는 빈 자리표시 <xN/>로, 페이지에는 그대로 둔다."""
+    return isinstance(n, El) and n.tag == "span" and "data-fb-stat=" in n.start
 
 
 def is_inline(n):
@@ -238,6 +244,8 @@ class Renderer:
             table[i] = n
             if n.tag == "code":
                 return f"<c{i}>" + plain(re.sub(r"<[^>]+>", "", "".join(serialize(c) for c in n.children))) + f"</c{i}>"
+            if is_stat(n):
+                return f"<x{i}/>"  # 빌드가 채우는 숫자(data-fb-stat): 내용은 조각에 넣지 않아 숫자가 바뀌어도 번역이 그대로 맞는다
             if n.tag in VOID or not n.end:
                 return f"<x{i}/>"
             return f"<x{i}>" + "".join(enc(c) for c in n.children) + f"</x{i}>"
@@ -267,6 +275,9 @@ class Renderer:
                         out.append(el.end)
                 continue
             if selfclose:
+                if is_stat(el):
+                    out.append(serialize(el))
+                    continue
                 out.append(self.start_tag(el) if el.tag in VOID or not el.end else self.start_tag(el) + el.end)
             elif not close:
                 out.append(self.start_tag(el))

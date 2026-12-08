@@ -177,8 +177,8 @@ def render_list(posts, cats, ui, lang="ko", head="", langsw="", search=""):
     """목록 페이지 HTML. ui는 그 언어의 화면 글자 사전, posts의 file이 /site/로 시작하면 한국어 원문으로 가는 카드."""
     assets = "assets/" if lang == "ko" else "/site/assets/"
     font = '"Pretendard","Apple SD Gothic Neo",system-ui,sans-serif'
-    fonts = ('<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>\n'
-             '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">')
+    import assets as fb_assets  # noqa: E402  (글꼴 머리. 목록은 전체 글꼴 그대로: tools/assets.py LIST_FONT_HEAD)
+    fonts = fb_assets.LIST_FONT_HEAD
     if lang in CJK_FONT_LANGS:
         import i18n  # noqa: E402  (글꼴 묶음은 한 곳에서)
         fonts = i18n.cjk_style(lang)
@@ -218,7 +218,7 @@ __HEAD__<title>Fieldbook</title>
 <meta name="description" content="__U_list.description__">
 __FONTS__
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 __FONT__;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
