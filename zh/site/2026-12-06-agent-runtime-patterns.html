@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-agent-runtime-patterns">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-06-agent-runtime-patterns">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-agent-runtime-patterns">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-agent-runtime-patterns">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-agent-runtime-patterns">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-agent-runtime-patterns">
+<meta name="description" content="这篇论文（arXiv:2605.20173）把生产环境里 LLM 智能体的故障看作运行时设计问题而不是模型缺陷，提出了 6 种运行时模式。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="智能体运行时模式 6 种：设计 LLM 与系统的边界（SDB）">
+<meta property="og:description" content="这篇论文（arXiv:2605.20173）把生产环境里 LLM 智能体的故障看作运行时设计问题而不是模型缺陷，提出了 6 种运行时模式。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-agent-runtime-patterns">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-06-agent-runtime-patterns/t1-f936743dbf7c5daa.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-agent-runtime-patterns#article","url":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-agent-runtime-patterns","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-agent-runtime-patterns","headline":"智能体运行时模式 6 种：设计 LLM 与系统的边界（SDB）","description":"这篇论文（arXiv:2605.20173）把生产环境里 LLM 智能体的故障看作运行时设计问题而不是模型缺陷，提出了 6 种运行时模式。","inLanguage":"zh-Hans","datePublished":"2026-12-06","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-06-agent-runtime-patterns/t1-f936743dbf7c5daa.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, 智能体, 编排, 工作流, 智能体框架","about":{"@type":"SoftwareSourceCode","name":"agent-runtime-patterns","codeRepository":"https://github.com/vasundras/agent-runtime-patterns"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-06-agent-runtime-patterns#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/zh/site/"},{"@type":"ListItem","position":2,"name":"智能体运行时模式 6 种：设计 LLM 与系统的边界（SDB）","item":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-agent-runtime-patterns"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>智能体运行时模式 6 种：设计 LLM 与系统的边界（SDB）</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-06-agent-runtime-patterns.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-06-agent-runtime-patterns.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-06-agent-runtime-patterns.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-06-agent-runtime-patterns.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">智能体</span><span class="tag">编排</span><span class="tag">工作流</span><span class="tag">智能体框架</span></div>
+  <h1>智能体运行时模式 6 种：设计 LLM 与系统的边界（SDB）</h1>
+  <p class="sub">这篇论文（arXiv:2605.20173）把生产环境里 LLM 智能体的故障看作运行时设计问题而不是模型缺陷，提出了 6 种运行时模式。</p>
+  <div class="byline">
+    <a href="https://arxiv.org/abs/2605.20173">arxiv.org/abs/2605.20173</a>
+    <a href="https://github.com/vasundras/agent-runtime-patterns">github.com/vasundras/agent-runtime-patterns</a>
+    <span>阅读约 19 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-06-agent-runtime-patterns"></span>
+    <span>v2 (2026-08-11) · commit 2719f07 · 2026-12-06</span>
+    <a class="llm" href="/wiki/sources/2026-12-06-agent-runtime-patterns.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/agent-runtime-patterns.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>10 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>19 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">这篇论文把概率性模型输出落地为数据库、支付等真实状态的位置称为“概率-确定性边界（SDB）”，并提出了设计它的 3 个关注点、6 种运行时模式和 5 步选型方法论。</p>
+<div class="fs-verdict v-try"><span class="fs-badge">强烈推荐作为设计指南</span><p>这是一套把线上智能体故障从提示词问题重新定义为架构边界（SDB）与主干（State）问题的框架。虽然缺少实跑 τ-bench 定量分数，但它的 5 步选型谓词、12 种故障特征以及 Temporal、DBOS、PydanticAI、LangGraph、OPA 组合指南今天就能直接拿进设计评审。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">论文提出的 5 步运行时设计流程</p>
+<ol class="fs-flow"><li><b>1. 运行时分类</b><span>在交互式（秒级）、自主式（分钟级）和长周期（小时到数月）中确定主导类型。</span></li><li><b>2. 锁定主干（Spine）</b><span>等待超 1 小时、无法仅靠输入重建、等待期间外部世界会变化——3 个谓词全为真选 P5（CAS），否则选 P3（日志）或无状态。</span></li><li><b>3. 包裹协调层（Coord）</b><span>单一所有权且确定性合并选 P1（分层委派），涉及外部写入且允许部分失败则叠 P2（Scatter-Gather + Saga）。</span></li><li><b>4. 划定控制边界（Control）</b><span>外部副作用加 P4（监督者+高速规则门禁），涉及法务与资金责任加 P6（Kill Switch、Escalation、Approval、Throttling）。</span></li><li><b>5. 控制台先行</b><span>先于智能体建好状态模式、3 个观测视图、P4 门禁与审计日志（The trace is the contract）。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">概率-确定边界（SDB）——支撑生产智能体负载的 4 段契约</p>
+<p>论文的核心观点很直接：LLM 输出只是概率分布里抽出来的建议，必须把建议变成现实世界状态（数据库、支付、CRM）的接缝明确写成 4 段契约：<code>Proposer(LLM) → Verifier(确定性校验) → Commit(持久写入) / Reject Signal(带类型拒绝)</code>。</p>
+<p>作者审计了 5 个开源框架（<code>openai/swarm</code>、AutoGPT、LangChain、CrewAI、AutoGen）的 21 处调用点，发现 19 处已经藏着隐式校验-提交；在 21 起公开智能体事故复盘里，15 起（71.4%）源于边界薄弱，17 份修复方案（81.0%）都是在补强 4 要素之一。</p>
+<div class="fs-shots"><figure data-fb-shot="1" style="--ar:2240/1588"><figcaption>提示词直连型智能体与 SDB 4 段契约的结构对比，以及论文实证审计数据（自绘）。</figcaption></figure><figure data-fb-shot="2" style="--ar:2240/1634"><figcaption>3 类运行时与 Coordination、State、Control 3×6 模式目录及后续候选 P7~P9（自绘）。</figcaption></figure></div>
+<p>Promptfoo 报告 GPT-4o 升到 4.1 时注入防御率从 94% 骤降到 71%（靠强化 Verifier 解决），以及 <code>openai-agents-js</code> #1104 把拒绝状态错标成 <code>completed</code>（修 Reject Signal），都直观印证了 SDB 的分量。</p>
+<p class="fs-h" role="heading" aria-level="2">架构动量（μ）与 Replay Divergence — 为什么换更强模型依然会出事故</p>
+<p>论文用 <code>y(t) = μ·t + σ·ξ(t)</code> 这个比喻来拆解长期可靠性：新模型会让单次调用方差（<code>σ</code>）变小，但那只是有界噪声；随着运行时间 <code>t</code> 拉长，由模式选择和 SDB 强度决定的斜率（<code>μ</code>，架构动量）才是主导。</p>
+<p>尤其在仅追加事件日志（P3）里，哪怕日志本身完全确定，读日志的 LLM 消费者在模型升级后也会吐出不同事件，即 <code>Replay Divergence</code>。论文把这定义为从 P3 迁移到带版本号行的 <code>P5 Shared State Machine</code>（CAS + 绑定版本的定时器）的信号。</p>
+<div class="fs-shots"><figure data-fb-shot="3" style="--ar:2240/1464"><figcaption>可靠性分解图 y(t) = μt + σξ(t)，以及 P3 Replay Divergence 对比 P5 CAS 拦截结构（自绘）。</figcaption></figure><figure data-fb-shot="4" style="--ar:2240/1472"><figcaption>5 步选型方法论与 5 个工作负载应用对比表：同属 Long-Horizon 的携号转网（P5）与线索培育（P3）在此分道扬镳（自绘）。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>19/21<em> 处调用点</em></strong><p>5 个框架中确认存在隐式 SDB</p></div><div class="fs-num"><strong>71.4<em>%</em></strong><p>21 起公开事故中 SDB 边界薄弱占比</p></div><div class="fs-num"><strong>81.0<em>%</em></strong><p>有记录的修复方案中补强 SDB 4 要素占比</p></div><div class="fs-num"><strong>-33<em>%</em></strong><p>模拟评测 P5（80 次）对比 P3（120 次）调用数</p></div></div>
+<p>Step 2 的 3 个主干谓词（等待超 1 小时、无法仅靠输入重建、等待期间外部变化）全为真的携号转网和合同续签落入 P5，可从日志重建的线索培育落入 P3，交互式账单助手则是无状态，划分非常干脆。</p>
+<p class="fs-h" role="heading" aria-level="2">90 天合同续签参考实现、12 种诊断特征与官方仓库实跑</p>
+<p>我把官方仓库 <code>vasundras/agent-runtime-patterns</code>（MIT，commit <code>2719f07</code>）装进 Python 3.12 虚拟环境，零 API 密钥跑通了全部 6 种模式、90 天合同续签集成示例、IBM Telco 7,043 条数据投影以及 τ-bench 模拟评测（N=10, k=4）。</p>
+<p>90% 幻觉折扣被 P4 门禁（<code>max 30%</code>）拦下，转入 P5 <code>human_required</code>（v=3）与 P6 升级；P2 节点 B 超时触发 C→A 逆序 Saga 回滚；P5 人工介入后旧定时器（<code>scheduled_at_v=2</code> vs <code>now_v=3</code>）自动跳过，跑得非常利落。</p>
+<div class="fs-shots"><figure data-fb-shot="5" style="--ar:2240/1268"><figcaption>90 天合同续签时间线上 P1~P6 的协同流程，以及由 renewal_id 贯通的 3 个观测视图（自绘）。</figcaption></figure><figure data-fb-shot="6" style="--ar:2240/1368"><figcaption>旧模型重放 5 步诊断法与按追踪症状对照的 12 种故障特征速查表（自绘）。</figcaption></figure></div>
+<p>不过仓库里实跑 LLM 基准分数是空的，而且 <code>contract-renewal/run.py</code> 为了可读性把 P1+P2 写成顺序模拟，门禁拒单时也不会自动回滚 CRM 记录，而是暂停等人工复核。</p>
+<p class="fs-h" role="heading" aria-level="2">同理念 12 款开源项目对比 &amp; PydanticAI、DBOS 本地验证</p>
+<p>论文这种“概率核心 + 确定性运行时”的思路在工程界已经分成 3 个阵营落地：持久执行引擎（<code>Temporal</code>、<code>Restate</code>、<code>DBOS</code>、<code>Inngest</code>）、智能体图与类型安全运行时（<code>LangGraph</code>、<code>PydanticAI</code>、<code>OpenAI Agents SDK</code>、<code>Google ADK</code>、<code>Mastra</code>）、确定性策略门禁（<code>OPA</code>、<code>Cedar</code>、<code>NeMo Guardrails</code>、<code>Pipelock</code>）。</p>
+<p>我离线实跑了其中 2 个代表工具：<code>PydanticAI 2.79.0</code> 用 <code>@output_validator</code> 里的 <code>ModelRetry</code> 拦住 90% 折扣提案，通过 <code>ToolReturnPart</code> 拒绝信号纠偏后再提交；<code>DBOS 3.7.0</code>（SQLite）在模型升级后用 <code>fork_workflow(start_step=2)</code> 恢复时直接复用 Step #1 检查点，以 0 次重复 LLM 调用彻底挡住 Replay Divergence。</p>
+<div class="fs-shots"><figure data-fb-shot="7" style="--ar:2240/1920"><figcaption>官方配套仓库 6 种模式、90 天续签与模拟评测（P3 120 次 vs P5 80 次）的本地原始运行日志（实测运行）。</figcaption></figure><figure data-fb-shot="8" style="--ar:2240/1738"><figcaption>Temporal、Restate、DBOS、Inngest、LangGraph、PydanticAI、OPA 等 12 款开源项目的 P1~P6 映射图谱（自绘）。</figcaption></figure></div>
+<p>Temporal、Restate、DBOS 这类持久执行引擎虽然也用事件日志，但会把 LLM 调用隔离进 Activity/Step 并做结果记忆，从结构上解决了重放分叉。</p>
+<p class="fs-h" role="heading" aria-level="2">今天就能落进自己项目的开源组合与搭建顺序</p>
+<p>如果是实时对话助手，不必上沉重的 P5/P6，用 <code>PydanticAI</code>（或 TS 的 <code>Mastra</code>+Zod）配代码/OPA 门禁把 SDB 扎紧即可；要是横跨几天到数月的长流程，就把 <code>DBOS</code>（复用现有 Postgres）、<code>Restate</code> 或 <code>Temporal</code> 接成主干。</p>
+<p>不管选哪套技术栈，关键是守住论文 §4.5 的 v1 搭建顺序：① 状态模式+3 个观测视图 → ② P4 门禁+审计日志 → ③ 编排器+1 个工作者 → ④ 其余工作者 → ⑤ P6 四平面（Kill Switch → Escalation → Approval → Throttling）。</p>
+<div class="fs-shots"><figure data-fb-shot="9" style="--ar:2240/1664"><figcaption>PydanticAI 2.79.0 SDB 拒绝循环与 DBOS 3.7.0 SQLite 检查点恢复的原始运行截图（实测运行）。</figcaption></figure><figure data-fb-shot="10" style="--ar:2240/1430"><figcaption>4 种线上场景的开源组合建议与控制台先行 v1 5 步搭建顺序（自绘）。</figcaption></figure></div>
+<p>对安全与合规要求严格的团队，可以在代码内层用 <code>OPA</code>/<code>Cedar</code>、外层网络与 MCP 边界用 <code>Pipelock</code>、发布前模型回归测试用 <code>Promptfoo</code> 搭起 3 道防线。</p>
+<p class="fs-h" role="heading" aria-level="2">论文精读 + 官方仓库与同类 OSS 实测小结</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">优势 · 实测确认项</b><ul><li>SDB 4 段契约与 3 关注点 × 6 模式：把零散的智能体运维经验收拢成共同语言和防过度设计谓词。</li><li>官方仓库 100% 本地跑通：MIT 代码无需 API 密钥即可运行 P1~P6、90 天续签、Telco 7,043 条投影和模拟评测（P3 120 次 vs P5 80 次）。</li><li>2 款同类 OSS 实证：用 PydanticAI 2.79.0（<code>ModelRetry</code>→<code>ToolReturnPart</code>）和 DBOS 3.7.0（<code>fork_workflow</code> 0 次重调）在代码层面验证了核心论点。</li><li>12 种故障特征与 5 步对比诊断：靠旧模型重放区分功能 Bug、漂移与方差的实战速查表很实用。</li></ul></div><div class="no"><b class="fs-name">局限 · 注意事项</b><ul><li>缺少实跑 LLM 基准数据：只开源了 τ-bench 适配器与评测框架，论文和仓库里都没有真实模型对比得分。</li><li>单作者构建的案例与分类：5 个工作负载均为未部署的假设性演示，21 起故障分类也是作者 1 人判定。</li><li>依赖旧模型检查点：一旦托管厂商下线旧版模型，5 步诊断里的第 4 步（重放）就跑不起来。</li><li>协议需留意：arXiv 元数据（CC BY-NC-ND 4.0）与论文正文（CC-BY 4.0）不一致；同类 OSS 中的 Restate（BSL-1.1）和 Inngest（SSPL-1.0）属于源码开放协议。</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st tried">实际试过</span><b>给实时客服或内部助手快速立起 SDB 策略门禁</b><p>我实跑验证了 PydanticAI（<code>@output_validator</code> + <code>ModelRetry</code>）配合确定性代码/OPA 门禁，在提交前拦住 90% 折扣这类幻觉提案的闭环。</p></li><li><span class="st tried">实际试过</span><b>设计会暂停数天到数月的合同、支付、审批长流程</b><p>我用官方仓库的 P5 CAS 状态机与版本定时器，加上 DBOS 3.7.0 SQLite <code>fork_workflow</code>，实测验证模型升级时 Replay Divergence 为 0。</p></li><li><span class="st partly">只试了一部分</span><b>在团队架构评审里拍板智能体运行时技术栈</b><p>用 Step 1~5 判定谓词写一份 6 行 ADR，把交互式（无主干）、线索培育（P3）、合同续签（P5）清清楚楚分开，避免过度设计。</p></li><li><span class="st idea">想法</span><b>在强监管或多租户环境里布多层防线与 CI 回归门禁</b><p>可以把内部策略引擎（OPA/Cedar）+ 外部出网/MCP 代理（Pipelock）+ 模型升级回归测试（Promptfoo）组进架构。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">安装前要知道的事</p>
+<ul class="fs-cautions"><li><span class="lv low">低</span><span>论文正文末尾写着 <code>CC-BY 4.0</code>，但 arXiv 摘要页元数据登记的是 <code>CC BY-NC-ND 4.0</code>（配套代码 <code>vasundras/agent-runtime-patterns</code> 为 MIT）。二次分发论文原文前请先确认。</span></li><li><span class="lv low">低</span><span>同理念开源项目里，Temporal、DBOS、LangGraph、PydanticAI、OpenAI Agents SDK 是 MIT，OPA、Cedar、Google ADK、NeMo、Mastra 是 Apache-2.0，但 Restate（BSL-1.1）和 Inngest（SSPL-1.0）属于源码开放协议。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>配套代码采用 MIT 协议且内置 StubLLM，无需 API 密钥即可立刻运行 6 种模式和 90 天续签示例。</p>
+<div class="fs-start"><pre><code>git clone --depth 1 https://github.com/vasundras/agent-runtime-patterns
+cd agent-runtime-patterns &amp;&amp; uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python pydantic langgraph langchain-core anyio tenacity
+.venv/bin/python examples/contract-renewal/run.py
+uv pip install pydantic-ai-slim dbos</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li><strong>这篇论文讲什么：</strong><code>arXiv:2605.20173</code> 把线上 LLM 智能体故障的根因归结为缺乏<strong>概率-确定性边界（SDB：Proposer、Verifier、Commit、Reject）</strong>设计而非模型本身缺陷，并提出 3 个关注点（Coordination、State、Control）、6 种运行时模式（P1~P6）与 5 步选型方法论。</li>
+      <li><strong>亲手跑完怎么样：</strong>我在本地零密钥跑通了 MIT 官方配套仓库（6 种模式、90 天合同续签、Telco 7,043 条投影、模拟评测）以及 2 款同理念开源工具——<strong>PydanticAI 2.79.0</strong>（<code>ModelRetry</code> 拒绝循环）与 <strong>DBOS 3.7.0</strong>（SQLite 检查点在模型升级时阻断 Replay Divergence）。但论文没有实跑 τ-bench 分数，5 个工作负载也都是作者构造的案例。</li>
+      <li><strong>适合谁看：</strong>已经发现光调提示词挡不住线上智能体事故的后端与 AI 工程师——今天就能拿它决定如何组合 Temporal、Restate、DBOS、LangGraph、PydanticAI 和 OPA。</li>
+    </ul>
+  </div>
+
+  <p>在线上养 LLM 智能体久了，迟早会遇到“模型又胡说八道了”的瞬间：90% 折扣券直接发给了客户，休眠几天恢复的工作流还在推已经下线的套餐，或者升级模型后昨天跑得好好的事件流水线突然吐出完全不同的结果。</p>
+
+  <p>Vasundra Srinivasan 在 2026 年 5 月发布、8 月修订（v2）的论文 <a href="https://arxiv.org/abs/2605.20173"><em>A Methodology for Selecting and Composing Runtime Architecture Patterns for Production LLM Agents</em> (arXiv:2605.20173)</a> 一句话就把这类事故翻了过来：<strong>“表面上看是模型失误，实际上是模型还没开始推理前，团队就已经做错的架构决定。”</strong></p>
+
+  <p>这篇文章用 10 张示意图和实跑截图拆解这本 26 页论文和配套仓库（<a href="https://github.com/vasundras/agent-runtime-patterns">vasundras/agent-runtime-patterns</a>）。不只讲理论，我还梳理了把同样理念落到生产环境的开源项目（<strong>Temporal、Restate、DBOS、Inngest、LangGraph、PydanticAI、OpenAI Agents SDK、Google ADK、Mastra、OPA、Cedar、NeMo Guardrails、Pipelock</strong>），并本地实跑其中两款代表工具，看论文的核心论点在真实代码里怎么运转。</p>
+
+  <h2 data-ko="한눈에 보는 논문 메타데이터와 문제의식">一眼看清论文元数据与问题意识</h2>
+  <p>先整理从论文原文（v2，基于 LaTeX 源码）与官方 GitHub 仓库核实到的基本信息。</p>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>项目</th><th>核实事实</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>标题</strong></td><td>A Methodology for Selecting and Composing Runtime Architecture Patterns for Production LLM Agents</td></tr>
+      <tr><td><strong>作者 · 单位</strong></td><td>Vasundra Srinivasan（AI Architect, Independent Researcher；O'Reilly《<em>Data Engineering for Multimodal AI</em>》作者；Stanford School of Engineering。配套仓库 README 亦注明曾任 Salesforce AI Architect Director，论文署名独立研究）</td></tr>
+      <tr><td><strong>发布日期 · 版本</strong></td><td>v1 2026-05-19 · v2 2026-08-11 · 26 页，2 张图，6 张表（cs.AI, cs.SE）</td></tr>
+      <tr><td><strong>官方代码 · 数据</strong></td><td><a href="https://github.com/vasundras/agent-runtime-patterns">vasundras/agent-runtime-patterns</a>（commit <code>2719f07</code>，★ 20，截至 2026-12-06）· LangGraph + Google ADK 6 种模式、90 天合同续签示例、IBM Telco 7,043 条数据、τ-bench 评测框架</td></tr>
+      <tr><td><strong>许可证</strong></td><td>配套代码 <strong>MIT</strong> · 论文末尾（Companion artifacts）标为 <code>CC-BY 4.0</code>，但 arXiv 摘要元数据登记为 <code>CC BY-NC-ND 4.0</code>，二次分发前需核实</td></tr>
+      <tr><td><strong>不涉及范围</strong></td><td>RAG 索引、模型选型、提示词管理与评测框架本身归为运行时上游（upstream），不在本文讨论范围</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>这篇论文和其他智能体论文分道扬镳的地方非常清楚：它不问“怎么让智能体思考得更聪明（CoT、Reflexion、Multi-agent Debate）”，而是死磕纯运行时工程问题：<strong>“怎么把概率波动的模型输出安全地变成现实世界的状态（数据库、支付、CRM、邮件）？”</strong></p>
+
+  <h2 data-ko="핵심 원시 개념 — 확률-결정 경계(SDB) 4단 계약">核心原语 — 概率-确定性边界（SDB）4 段契约</h2>
+  <p>论文最大的贡献，是给那条大家一直在糊弄实现却没起过名字的接缝起了个名：<strong>概率-确定性边界（Stochastic-Deterministic Boundary, SDB）</strong>。</p>
+
+  <p>拿餐厅后厨打比方一下子就懂了：LLM 是富有创意的<strong>主厨（Proposer）</strong>，每天端出的菜可能略有不同。如果菜不经检验直接端上餐桌，迟早有一天会端出亏本 90% 或含过敏原的菜。所以在后厨和前厅之间必须站一位<strong>质检员（Verifier）</strong>，过检的菜才<strong>上桌（Commit）</strong>，不合格的贴上写明原因的<strong>退菜单（Reject Signal）</strong>——“太咸，降到 30% 以下重做”——退回后厨。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/f936743dbf7c5daa.webp" width="2240" height="1588" alt="概率-确定性边界（SDB）4 段契约与提示词直连型智能体对比及实证审计数据" decoding="async">
+    <figcaption>图 1. 边界模糊的传统智能体与 SDB 4 段契约（Proposer → Verifier → Commit / Reject Signal）结构对比及论文实证审计数据（基于论文 §1、§2.3 自绘）。</figcaption>
+  </figure>
+
+  <p>论文没有把 SDB 停留在概念上，而是拿两项实证调研打底：</p>
+  <ul>
+    <li><strong>5 个开源框架代码审计：</strong>翻查 <code>openai/swarm</code>、AutoGPT、LangChain Agents、CrewAI、Microsoft AutoGen 的 21 处 LLM→动作调用点，发现 <strong>19 处（90.5%）</strong>其实已经内置了某种校验或提交逻辑——从 <code>openai/swarm</code> 的 <code>core.py</code> 里没有 schema 校验的 1 行 JSON 解析，到 MetaGPT <code>ActionNode</code> 的 Pydantic + 自动评审循环，只是强度千差万别，大家都在隐式地重新发明同一条边界。</li>
+    <li><strong>21 起公开智能体事故复盘分类：</strong>21 起中有 <strong>15 起（71.4%）</strong>源于 SDB 边界薄弱而非模型智力问题，而有记录的修复方案里 <strong>17 起（81.0%）</strong>是在补强 4 要素之一。</li>
+  </ul>
+
+  <p>论文挑出的两个典型案例尤其扎心。第一个是 Fieldbook 也单独写过的 <a href="/site/2026-12-01-promptfoo.html">Promptfoo</a> 报告：某客户在同一套评测框架里只把模型从 GPT-4o 升到 GPT-4.1，提示词注入防御率就<strong>从 94% 暴跌到 71%，掉了 23 个百分点</strong>。解法不是重写提示词，而是加上输出分类器和严格的工具门禁，也就是<strong>强化 Verifier</strong>。</p>
+
+  <p>第二个是 <code>openai/openai-agents-js</code> 的 Issue #1104：被拒绝的工具调用返回给模型时状态标成了 <code>status: 'completed'</code>，导致模型幻觉成“执行成功了”继续往下走。维护者的修复就是把拒绝信号改成 <code>status: 'incomplete'</code>——铁证如山地说明 <strong>Reject Signal 的类型设计</strong>是契约核心而非边角料。</p>
+
+  <h2 data-ko="3가지 런타임 클래스, 3개 관심사, 6개 패턴(P1~P6)">3 类运行时、3 个关注点与 6 种模式（P1~P6）</h2>
+  <p>手里有了 SDB 这块砖，还需要盖房子的蓝图。论文按执行时长和“飞行中外部世界是否变化”把智能体工作负载分成 <strong>3 类运行时</strong>，再在其上整理出所有运行时都必须回答的 <strong>3 个正交关注点（Coordination、State、Control）</strong>与 <strong>6 种模式（P1~P6）</strong>。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/c08974bc1fc6ad4b.webp" width="2240" height="1634" alt="3 类运行时、3 个关注点（Coordination、State、Control）对应的 6 种模式（P1~P6）及未来候选模式（P7~P9）" loading="lazy" decoding="async">
+    <figcaption>图 2. 3 类运行时与 3×6 模式目录，汇总了各模式继承的分布式系统原理、换成 LLM 工作者后的关键变化以及下一批候选模式（P7~P9）（基于论文 §2、§3、§7.1 自绘）。</figcaption>
+  </figure>
+
+  <p>论文里有一句几何比喻贯穿全局：</p>
+  <blockquote>State 是主干（State is the spine），Coordination 包裹主干，Control 划定整体边界。不是多选一，而是在三个关注点的交集上搭建运行时。</blockquote>
+
+  <h3 data-ko="6개 패턴이 고전 분산 시스템에서 달라지는 지점">6 种模式与经典分布式系统的分歧点</h3>
+  <p>P1~P6 其实是几十年分布式系统经典（Hewitt Actor、Garcia-Molina Saga、Kreps The Log、Spanner/Petri Net、Erlang OTP）的直系后代。精彩之处在于，它逐个模式指出了<strong>“当工作者从确定性函数变成概率性 LLM 时，究竟哪一环会碎”</strong>。</p>
+
+  <ol>
+    <li><strong>P1. Hierarchical Delegation（分层委派 · Coordination）：</strong>1 个编排器把任务派给 N 个专职子智能体再合并。坑有两个：让 LLM 做合并会偏向某个子智能体，因此<strong>合并必须用确定性代码</strong>；子智能体各自搞重试会击穿父级超时，因此<strong>重试预算必须由父级独占</strong>。</li>
+    <li><strong>P2. Scatter-Gather + Saga（并行扇出+补偿 · Coordination）：</strong>并行调用多个外部系统，途中节点 B 失败时对已经写入支付或 CRM 的节点 C、A 执行<strong>逆序、幂等补偿事务</strong>。一旦补偿代码开始比正向业务代码还长，别继续堆 Saga，而要<strong>把原始动作切得更细</strong>。</li>
+    <li><strong>P3. Event-Driven Sequencing（事件日志 · State）：</strong>以仅追加（append-only）事件日志为单一事实来源，消费者订阅并发布新事件。它在审计、分支和时间旅行调试上很强，但<strong>如果读日志的消费者是 LLM，换模型版本后重放结果会分叉，酿成致命缺陷（Replay Divergence）</strong>。</li>
+    <li><strong>P5. Shared State Machine（共享状态机 · State）：</strong>带版本号的持久化行（Durable Row）就是唯一事实来源。无状态 worker 只看当前状态和允许的转换列表（<code>ALLOWED_TRANSITIONS</code>）来提议下一状态，存储层用 <strong>CAS（Compare-and-Swap）</strong>拒绝旧版本写入。把 <code>human_required</code> 当作 <strong>1 级状态</strong>而非“漏掉的事件”，并把定时器绑定到调度时的版本号，防止人工介入后被旧定时器覆盖。</li>
+    <li><strong>P4. Supervisor + Gate（监督者+策略门禁 · Control）：</strong>像 Erlang OTP 的 1:1 监督一样，挂掉的工作者按指数退避独立重启，超过 <code>max_restarts</code> 就升级给人工而非死循环。并排站着的策略门禁在外部写入前拦截违规动作，而<strong>门禁里塞 LLM 会比主任务还慢，所以必须是代码或高速规则引擎</strong>。</li>
+    <li><strong>P6. Human in the Loop（人工介入 4 平面 · Control）：</strong>不再笼统说“人工审批”，而是拆成 4 个平面：① <strong>Kill Switch</strong>（约 1 秒内收回取消令牌——不是只在入口检查，而是每个工具调用边界都查），② <strong>Escalation</strong>（用 <code>suspend(reason)</code> 持久挂起并入队），③ <strong>Approval</strong>（SLA 内同步等待，超时保守拒绝），④ <strong>Throttling</strong>（按分钟/按天限制爆炸半径）。v1 不必四个全上，但<strong>必须写明把哪几个推迟到 v2 及原因</strong>。</li>
+  </ol>
+
+  <p>编号整齐排到 P1~P6，是因为目录本身是开放的。论文 §7.1 按同一套发现流程（归属哪个关注点、现有模式挡不住哪种失效模式、类型契约是什么）预告了 3 个后续候选：<strong>P7. Shared Memory Store</strong>（跨会话、跨租户的版本化记忆——正是 Fieldbook 里 <a href="/site/2026-12-04-letta.html">Letta</a>、<a href="/site/2026-12-04-graphiti.html">Graphiti</a> 攻关的领域）、<strong>P8. Tenant Isolation</strong>（工具调用、门禁、限流、审计日志的彻底租户隔离）、<strong>P9. Cross-Runtime Handoff</strong>（长周期进程与实时对话智能体之间的双向交接）。</p>
+
+  <h2 data-ko="왜 좋은 모델로 바꿔도 실패할까 — 아키텍처 모멘텀과 Replay Divergence">为什么换更强的模型还会出事故 — 架构动量与 Replay Divergence</h2>
+  <p>这篇论文里最可能被开发者反复引用的两个概念，就是<strong>架构动量（Architectural Momentum, μ）</strong>和<strong>重放分叉（Replay Divergence）</strong>。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/de75f727b79a7937.webp" width="2240" height="1464" alt="长期可靠性分解图 y(t) = μt + σξ(t) 以及 P3 事件日志 Replay Divergence 对比 P5 CAS 结构" loading="lazy" decoding="async">
+    <figcaption>图 3. 左侧展示随运行时间 t 增长，架构动量（μ）如何压过单次方差（σ）主导可靠性；右侧展示 P5 状态机如何拦截 P3 事件日志里的 Replay Divergence（基于论文 §1、§5.1 自绘）。</figcaption>
+  </figure>
+
+  <p>论文把线上智能体随时间演变的可靠性拆成一条极简表达式 <code>y(t) = μ·t + σ·ξ(t)</code>。作者自己也明确划清界线：<strong>“这不是严格推导的物理公式，而是帮助建立结构直觉的概念隐喻（stylized framing）”</strong>。意思非常清晰：</p>
+  <ul>
+    <li><strong>σ（单次调用方差）：</strong>相同输入和提示词下 LLM 的随机波动。换新模型、降 temperature、用提示词缓存都会让它变小，但噪声 <code>σ·ξ(t)</code> 再大也是有界的（bounded）。</li>
+    <li><strong>μ（架构动量）：</strong>由运行时模式选择与 SDB 强度决定的长期斜率。它会乘以运行时间 <code>t</code> 复利累积，因此在跑几天到几个月的长周期智能体里，不管模型多强、σ 多小，<strong>只要 μ 为负，可靠性就会一路下滑</strong>。</li>
+  </ul>
+
+  <p>叠加其上、总在模型换代时突然冒头的离散故障就是 <strong>Replay Divergence</strong>。在 P3（事件溯源）里，事件日志本身 100% 确定，问题出在订阅日志并产出下一事件的消费者是 LLM。拿 <code>usage_drop → plan_eol</code> 这条一模一样的日志去重放，<code>Sonnet 4.5</code> 提议打 20% 折扣，<code>Sonnet 4.6</code> 却提议打 35% 触发策略违规。一旦<strong>成为事实来源的不是日志，而是“LLM 消费者算出来的投影（projection）”，系统就锁死在了模型版本上</strong>。</p>
+
+  <h2 data-ko="5단계 패턴 선택 방법론과 5개 워크로드 적용">5 步模式选型方法论与 5 个工作负载实演</h2>
+  <p>光背下 6 种模式还不够。工程里最常见的坑是“看着都挺高级，全装上吧”，给交互式聊天机器人硬塞沉重的状态机和审批队列，把延迟彻底拖垮。论文 §4 用按序判定谓词替代拍脑袋，走完 5 步直接产出一份 <strong>6 行架构决策记录（ADR）</strong>。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/0b0686800f91cf0c.webp" width="2240" height="1472" alt="5 步模式选型流程图与 5 个工作负载（账单助手、订单扫描器、携号转网、线索培育、90 天合同续签）对比表" loading="lazy" decoding="async">
+    <figcaption>图 4. 5 步选型方法论的门禁条件及 5 个工作负载落地结果。同属 Long-Horizon 的携号转网（P5）和线索培育（P3）仅靠 Step 2 第 2 条谓词就分道扬镳（基于论文 §4、§6 自绘）。</figcaption>
+  </figure>
+
+  <p>五步里代价最高、最难回头的是 <strong>Step 2（锁定主干）</strong>。论文甚至要求没有资深工程师书面签字就别往下走：下面三个问题<strong>全部答“是”才选 P5（共享状态机）</strong>：</p>
+  <ol>
+    <li>工作流是否会暂停超过 1 小时，或等待外部响应？</li>
+    <li>暂停时的状态是否无法仅靠最初输入完全重建？</li>
+    <li>暂停期间外部世界（价格、策略、商品状态、法规）是否可能变化？</li>
+  </ol>
+
+  <p>图 4 下方的对比表证明这套方法不是走过场的清单。<strong>携号转网（Number Port-in）</strong>与<strong>销售线索培育（Lead Warming）</strong>都是横跨几天到几周的 <code>Long-Horizon</code> 流程，但携号转网牵扯运营商回执、号码池预留与监管倒计时，无法从原始请求重建，必须上 <strong>P5 + P2（Saga）+ P6 Full</strong>；而线索培育单靠邮件/短信触达日志和最新线索分就能重建状态，发失败的短信只是另一条事件无需回滚事务，用 <strong>P3 + P1 + P6 Light</strong> 轻装上阵就够了。</p>
+
+  <p>Step 5 则是论文推得最用力的工程原则：<strong>“先做运维控制台，再做智能体（Build the dashboard before the agent. The trace is the contract）。”</strong> 把状态模式和观测视图（第 1 步）、P4 策略门禁和审计日志（第 2 步）推到 v1 之后，等将来迁移主干时面对一片空白的审计记录，就是最昂贵的技术债。</p>
+
+  <h2 data-ko="90일 계약 갱신 레퍼런스와 운영 진단 5단계">90 天合同续签参考实现与 5 步运维诊断</h2>
+  <p>论文 §5~6 选了<strong>电信 90 天合同续签</strong>当代表参考，演示 6 种模式如何在同一流程里咬合：合同到期前 90 天开启窗口，途中会冒出套餐下线（<code>product_eol</code>）、客户并购、监管变动等事件，最终收口为续签、重组或流失。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/45251e6c949c8c81.webp" width="2240" height="1268" alt="90 天合同续签时间线上 P1~P6 协同流程与单一 renewal_id 贯通的 3 个观测视图" loading="lazy" decoding="async">
+    <figcaption>图 5. 官方参考实现（examples/contract-renewal/run.py）的 90 天续约时间线。90% 幻觉折扣被 P4 闸门拦下，停在 P5 的 human_required 1 级状态并触发 P6 升级，Operational、Business、Compliance 这 3 个可观测性视角通过同一个 renewal_id 贯穿全程（自制）。</figcaption>
+  </figure>
+
+  <p>按这套搭好上线后，某天端到端成功率突然下滑，该先查哪？论文 §5.4 给出一套<strong>面向失败批次的 5 步对比诊断</strong>外加<strong>按模式整理的 12 种故障特征</strong>。核心招数很朴素：把失败的输入批次<strong>拿回上一版模型重放一遍</strong>。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/64ff9b432c666491.webp" width="2240" height="1368" alt="线上故障 5 步对比诊断流程与 P1~P6 12 种故障特征速查表" loading="lazy" decoding="async">
+    <figcaption>图 6. 用旧模型重放一次就能分出“功能 Bug vs Replay Divergence vs 调用方差”，再按追踪症状套用 12 条结构处方（基于论文 §5.2、§5.4 自绘）。</figcaption>
+  </figure>
+
+  <ul>
+    <li><strong>旧模型上同样失败：</strong>不是模型的锅，而是<strong>功能缺陷（Functional）</strong>。拿追踪日志对照图 6 下方的 12 种故障特征（如 P1 子重试超限、P2 非幂等补偿、P4 门禁拖慢、P5 p99 CAS 重试超 3 次、P6 工具边界漏查取消令牌）改结构。</li>
+    <li><strong>旧模型上顺利通过：</strong>典型的 <strong>Replay Divergence</strong>。说明主干已经暴露给模型版本，该从 P3 迁往 P5 了。</li>
+    <li><strong>两版模型都不复现：</strong>单次调用的随机<strong>方差（Variance）</strong>。提高 <code>pass^k</code> 的试验次数 <code>k</code> 重测一致性，再收紧温度、提示词和校验器。</li>
+  </ul>
+
+  <h2 data-ko="공식 동반 저장소 직접 실행해 보니 (코드 감사와 실측)">亲手实跑官方配套仓库（代码审计与实测）</h2>
+  <p>光看不跑容易觉得抽象，所以我克隆了官方配套仓库 <a href="https://github.com/vasundras/agent-runtime-patterns">vasundras/agent-runtime-patterns</a>（MIT，commit <code>2719f07</code>），在 Python 3.12 虚拟环境里把<strong>全部 6 种模式、90 天合同续签集成示例、IBM Telco 数据投影脚本和 τ-bench 模拟评测框架</strong>全跑了一遍。所有示例都自带离线 <code>StubLLM</code>，3 秒装完依赖、零 API 密钥就能跑通。</p>
+
+  <pre><code>git clone --depth 1 https://github.com/vasundras/agent-runtime-patterns
+cd agent-runtime-patterns
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python pydantic typing-extensions langgraph langchain-core anyio tenacity
+.venv/bin/python examples/contract-renewal/run.py
+.venv/bin/python patterns/p2-scatter-gather-saga/langgraph_example.py
+.venv/bin/python patterns/p5-shared-state-machine/langgraph_example.py
+.venv/bin/python patterns/p6-human-in-the-loop/adk_example.py
+.venv/bin/python evals/run_eval.py --spine p5 --mock --limit 10 --k 4 --results-dir /tmp/eval_out
+.venv/bin/python evals/run_eval.py --spine p3 --mock --limit 10 --k 4 --results-dir /tmp/eval_out
+.venv/bin/python evals/analyze.py --results-dir /tmp/eval_out</code></pre>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/8d7adc2d33a70712.webp" width="2240" height="1920" alt="vasundras/agent-runtime-patterns 官方仓库的 90 天合同续签、P2 Saga 逆序回滚、P5 版本定时器拦截与模拟评测原始运行截图" loading="lazy" decoding="async">
+    <figcaption>图 7. 官方仓库（commit 2719f07）本地实跑原始日志：90% 折扣门禁拦截（左上）、P2 节点 B 超时后 C→A 逆序回滚（右上）、P5 版本不匹配定时器跳过（右中）、模拟评测 P3 120 次 vs P5 80 次（左下）一目了然（实测运行）。</figcaption>
+  </figure>
+
+  <pre class="out"><code>$ python patterns/p6-human-in-the-loop/adk_example.py
+[           ---] scenario B · approval (SLA elapses → deny)
+[        worker] did step  id='wf-B' step=0
+[      approval] requested  action={'action': 'publish_offer', 'discount_pct': 50} sla_s=0.2
+[      approval] SLA elapsed — falling back to deny (conservative)
+[        worker] approval denied, halting  id='wf-B' step=1
+…
+[           ---] scenario D · kill switch
+[        worker] did step  id='wf-D' step=2
+[   kill_switch] REVOKED — agent will halt at next checkpoint
+[          main] halted by kill switch  err='CancellationToken revoked'</code></pre>
+
+  <p>拆开代码实跑一遍，发现四个只看论文正文看不出的工程细节：</p>
+  <ul>
+    <li><strong>IBM Telco 真实数据投影：</strong><code>data/load_telco.py</code> 直接把公开的 IBM Telco Customer Churn 7,043 条数据（续签 2,858 · 报价后续签 2,053 · 流失 1,655 · 重组 263 · 升级 214）映射成状态机场景，并导出固定 100 条子集（续签 71 · 流失 23 · 重组 4 · 升级 2）为 τ-bench JSON。</li>
+    <li><strong>模拟评测暴露 P3 与 P5 的调用差距：</strong>以 N=10、k=4（各 40 次试验）运行 <code>evals/run_eval.py --mock</code>，两者模拟 <code>pass^4</code> 同为 <code>0.700</code>，但宽事件提案的 P3 每次试验需 3 步（共 <strong>120 次调用</strong>，估算 $0.04），窄状态迁移的 P5 只需 2 步（共 <strong>80 次调用</strong>，$0.02），调用数<strong>少了 33%</strong>。</li>
+    <li><strong>教学示例与生产落地的差距：</strong><code>examples/contract-renewal/run.py</code> 为了方便从上往下读，把 P1+P2 扇出模拟成了顺序执行；Phase 2 由 <code>sub:contract</code> 写入 CRM 的记录（<code>crm-r-8f3a-0</code>）在 Phase 4 遭 90% 折扣门禁拒绝时也不会自动回滚，而是停在人工复核态（<code>human_required</code>）。真上线还得补齐挂起 CRM 草稿的过期清理策略。</li>
+    <li><strong>实跑模型基准数据为空：</strong>正如 <code>evals/README.md</code> 所言，该仓库定位是“发布单元测试运行器（评测框架），而非公布实测分数”；提交在 <code>evals/results/</code> 里的 <code>p3/p5_claude-sonnet-4-6_n5_k1.jsonl</code> 也只是 5 条小规模冒烟测试记录。</li>
+  </ul>
+
+  <h2 data-ko="비슷한 사상을 구현한 오픈소스·소프트웨어 비교">实现同款理念的开源项目与软件对比</h2>
+  <p>配套仓库 README 结尾有句很实在的话：<em>“这个仓库不是框架。LangGraph 和 ADK 只是工具，同样的 6 种模式在 Temporal、Restate、Inngest、Durable Objects 和 BPMN 引擎里一再出现。”</em></p>
+
+  <p>放眼 2026 年的线上智能体生态，“概率 LLM 核心 + 确定性运行时外壳”这套思路已经由<strong>三大阵营的开源软件</strong>落了地。我按 2026-12-06 的 GitHub API 与官方 LICENSE 原文逐一核实，整理成 P1~P6 映射表。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/aecf6121208a51e2.webp" width="2240" height="1738" alt="Temporal、Restate、DBOS、Inngest、LangGraph、PydanticAI、OpenAI Agents SDK、Google ADK、Mastra、OPA、Cedar、NeMo Guardrails、Pipelock 的 P1~P6 映射矩阵" loading="lazy" decoding="async">
+    <figcaption>图 8. 实现与论文同理念的 12 款开源软件 P1~P6 映射图谱，Star 数与协议（MIT/Apache-2.0 vs BSL-1.1/SSPL-1.0）均于 2026-12-06 核对 GitHub API 与官方 LICENSE 原文（自绘）。</figcaption>
+  </figure>
+
+  <h3 data-ko="A. 내구 실행 엔진 — Temporal · Restate · DBOS · Inngest">A. 持久执行引擎 — Temporal · Restate · DBOS · Inngest</h3>
+  <p>长周期（Long-Horizon）智能体最强解法就在这个阵营里，尤其值得看<strong>它们如何拆解论文警告的 Replay Divergence</strong>。</p>
+  <ul>
+    <li><strong><a href="https://github.com/temporalio/temporal">Temporal</a>（★ 24,899 · MIT · Go）：</strong>持久化执行（Durable Execution）的事实标准。表面上是事件历史回放（P3），但它<strong>把所有非确定性 LLM 调用隔离在 Activity 里，并把返回值永久写入事件历史</strong>。worker 挂掉并在新模型上线后重启，工作流回放也不会重新调 LLM，而是直接重放记录好的结果。Saga 补偿（P2）、基于 Signal/Update 的人工审批（P6）、跨月持久化定时器全都是 1 级功能，还提供与 OpenAI Agents SDK、PydanticAI 的官方集成。代价是需要单独运维 Temporal 服务端集群。</li>
+    <li><strong><a href="https://github.com/restatedev/restate">Restate</a>（★ 4,788 · BSL-1.1 · Rust）：</strong>单二进制 Rust 轻量持久执行引擎。按 key 保证单写入序列化和持久状态的 <strong>Virtual Object</strong> 最接近论文的 <strong>P5（共享状态机）</strong>，用 <code>ctx.run()</code> 记录 LLM 输出，用 <strong>Awakeable</strong> 原语优雅等待人工审批（P6）。需要注意它的协议是源码开放的 <strong>BSL 1.1</strong>，而非 Apache/MIT。</li>
+    <li><strong><a href="https://github.com/dbos-inc/dbos-transact-py">DBOS</a>（★ 1,727 · MIT · Python/TS）：</strong>不需要单独的编排服务器，<strong>直接把工作流和 <code>@DBOS.step()</code> 检查点存进现有的 PostgreSQL（开发时用 SQLite）表里</strong>。如果团队不想新增任何基础设施又想拿到 P5 级持久化和步骤记忆化，这是最轻量的路径。</li>
+    <li><strong><a href="https://github.com/inngest/inngest">Inngest</a>（★ 6,103 · SSPL-1.0 · Go）：</strong>基于事件流（<strong>P3</strong>）的持久函数平台。<code>step.run</code>、<code>step.waitForEvent</code> 和按租户并发/限流（<strong>P6 Throttling + P8</strong>）非常出色，正合论文里“漏单扫描器”或“线索培育”这类事件驱动流程。自托管前需确认 <strong>SSPL 1.0</strong> 协议。</li>
+  </ul>
+
+  <h3 data-ko="B. 에이전트 그래프·타입 안전 런타임 — LangGraph · PydanticAI · OpenAI Agents SDK · Google ADK · Mastra">B. 智能体图与类型安全运行时 — LangGraph · PydanticAI · OpenAI Agents SDK · Google ADK · Mastra</h3>
+  <p>最容易用代码把 LLM 调用边界（SDB）、多智能体协调（P1）和人工中断（P6）写出来的框架阵营。</p>
+  <ul>
+    <li><strong><a href="https://github.com/langchain-ai/langgraph">LangGraph</a>（★ 45,895 · MIT · Python/TS）：</strong>论文配套仓库的主力栈。用带类型的状态对象（<code>TypedDict</code>）和条件边表达状态机（P5），靠 Postgres/SQLite Checkpointer 和 <code>interrupt()</code> / <code>Command(resume=...)</code> 支持人工审批（P6）与时间旅行调试。</li>
+    <li><strong><a href="https://github.com/pydantic/pydantic-ai">PydanticAI</a>（★ 21,551 · MIT · Python）：</strong>把论文 <strong>SDB 4 段契约实现得最教科书化的库</strong>。输出 schema 和 <code>@agent.output_validator</code> 担任确定性 Verifier，违规抛出 <code>ModelRetry</code> 就会自动以带类型拒绝信号回传模型；而且它不自己重造持久引擎，而是官方适配 Temporal、DBOS、Prefect。</li>
+    <li><strong><a href="https://github.com/openai/openai-agents-python">OpenAI Agents SDK</a>（★ 31,061 · MIT · Python/TS）：</strong>论文审计的 <code>openai/swarm</code> 继任者，也是 Issue #1104 的主角，自带 <code>Handoffs</code>（P1）、并行/同步 <code>Input/Output Guardrails</code>（P4）、工具审批（P6）及 Temporal 官方集成。</li>
+    <li><strong><a href="https://github.com/google/adk-python">Google ADK</a>（★ 22,565 · Apache-2.0 · Python）：</strong>论文仓库的 P1/P6 参考实现，用 <code>ParallelAgent</code>、<code>SequentialAgent</code>、<code>LoopAgent</code> 确定性锁死编排，并在 <code>before_tool_callback</code> 挂入 P4 门禁。</li>
+    <li><strong><a href="/site/2026-12-01-mastra.html">Mastra</a>（Fieldbook 已分析 · TypeScript · Apache-2.0）：</strong>TypeScript 团队最值得关注的选项，用 <code>.then()</code>、<code>.parallel()</code>、<code>.suspend()</code>、<code>.resume()</code> 写有状态流程和人工挂起，还自带论文强调的“运维控制台（Studio）”。</li>
+  </ul>
+
+  <h3 data-ko="C. 결정론적 정책 게이트 &amp; 학술 선행 시스템">C. 确定性策略门禁 &amp; 学术先行系统</h3>
+  <ul>
+    <li><strong><a href="https://github.com/open-policy-agent/opa">OPA</a>（★ 12,568 · Apache-2.0 · Go）&amp; <a href="https://github.com/cedar-policy/cedar">Cedar</a>（★ 1,924 · Apache-2.0 · Rust）：</strong>正是论文 P4 所说“别把 LLM 塞进门禁，用高速规则引擎”的标准答案。用 Rego（OPA）或 Cedar 策略以 0 次 LLM 调用、微秒到亚毫秒级判定工具权限、折扣上限和租户隔离。</li>
+    <li><strong><a href="https://github.com/NVIDIA-NeMo/Guardrails">NVIDIA NeMo Guardrails</a>（★ 7,645 · Apache-2.0 · Python）：</strong>论文 P4 的直接引用对象。用 Colang 语言声明输入输出与执行护栏，但若混入 LLM 护栏容易踩中 P4 故障特征（“门禁比主任务还慢”），需和确定性护栏区分开用。</li>
+    <li><strong><a href="/site/2026-12-01-pipelock.html">Pipelock</a> &amp; <a href="/site/2026-12-01-promptfoo.html">Promptfoo</a>（Fieldbook 已分析）：</strong>Pipelock 是架在智能体代码之外、网络与 MCP 关口上的外部 P4 门禁，确定性阻断密钥泄露和禁用工具；Promptfoo 则充当上线前 CI 回归门禁，抓住模型升级时 94%→71% 的策略退化。</li>
+    <li><strong>学术先行研究 — SagaLLM &amp; ALAS：</strong>论文 §7 把 Chang 等人（2025）的 <strong>SagaLLM</strong>（独立校验智能体 + 检查点 + 自动 Saga 补偿）和 <strong>ALAS</strong>（执行历史追踪 + 局部补偿重规划）列为最接近的前置工作；区别在于 SagaLLM 的校验器仍是 LLM 而非确定性 Verifier，且两者都未讨论 Replay Divergence 或架构动量分解。</li>
+  </ul>
+
+  <h3 data-ko="유사 오픈소스 2종 직접 검증 — PydanticAI SDB + DBOS 재실행 분기 차단">2 款同类开源实测 — PydanticAI SDB + DBOS 阻断重放分叉</h3>
+  <p>光看对比表不够直观，我在本地用两款生产级开源工具（<strong>PydanticAI 2.79.0</strong>、<strong>DBOS 3.7.0</strong>）实跑验证了论文的两大核心主张，全程无需 API 密钥或 Docker。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/5b6ccffc7ad8d3bc.webp" width="2240" height="1664" alt="PydanticAI 2.79.0 的 SDB 拒绝信号循环实跑截图与 DBOS 3.7.0 SQLite 检查点在模型升级时阻断 Replay Divergence 截图" loading="lazy" decoding="async">
+    <figcaption>图 9. 左为 PydanticAI 2.79.0 中 90% 折扣提案被 @output_validator（ModelRetry）拦下、经 ToolReturnPart 拒绝信号纠偏后再提交的过程；右为 DBOS 3.7.0 在模型升级后用 fork_workflow(start_step=2) 恢复，以 0 次重复 LLM 调用挡住 Replay Divergence 的原始日志（实测运行）。</figcaption>
+  </figure>
+
+  <p>亲手跑完，两件事看得清清楚楚：</p>
+  <ol>
+    <li><strong>PydanticAI 的 SDB 拒绝循环：</strong>第 1 轮 <code>FunctionModel</code> 提案器输出 <code>discount_pct=90, route='auto_send'</code>，<code>@agent.output_validator</code> 立刻按确定性规则（<code>&gt; 30%</code>）抛出 <code>ModelRetry</code>。PydanticAI 把消息包成 <code>ToolReturnPart</code> 传进第 2 轮输入，直到模型改成 <code>discount_pct=25, route='human_required'</code> 并通过校验，<code>[commit]</code> 才真正执行。</li>
+    <li><strong>DBOS 阻断 Replay Divergence：</strong>第 1 次运行用 <code>claude-sonnet-4-5</code> 跑完 Step #1（20% 折扣提案），在 Step #2 提交前模拟 OOM 崩溃。恢复前把全局模型升到 <code>claude-sonnet-4-6</code>（若重跑会吐出违规 35%），再用 <code>DBOS.fork_workflow(wf_id, start_step=2)</code> 恢复，它直接复用 SQLite <code>operation_outputs</code> 表里存好的 Step #1 结果，<strong>全程仅调用 1 次 LLM、原样保住 20% 结果</strong>并干净提交。<em>（注：实测还确认在 DBOS 里直接抛出步骤异常会把异常本身也记进检查点，进程崩溃恢复应配合 <code>retries_allowed=True</code> 或 <code>fork_workflow</code>。）</em></li>
+  </ol>
+
+  <h2 data-ko="논문의 강점과 솔직한 한계·주의할 점">论文的优势、坦诚局限与注意事项</h2>
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li><strong>把散落的隐性经验沉淀成一套语言：</strong>把“护栏”“检查点”“人工审批”“补偿事务”这些各自漂浮的概念严丝合缝装进 <strong>SDB 4 段契约</strong>和 <strong>3 关注点 × 6 模式</strong>的小网格，非常适合当团队架构评审的共同语言。</li>
+    <li><strong>防止过度设计的判定谓词：</strong>不鼓吹所有项目都上 P5、P6，通过携号转网（P5）、线索培育（P3）、账单助手（无主干）的对照，把<em>“条件不满足就别加模式”</em>讲得明明白白。</li>
+    <li><strong>开箱即跑的 MIT 代码与 12 种诊断特征：</strong>不止于纸面理论，还附带 3 秒本地跑通的 LangGraph/ADK 示例和基于追踪日志的 12 条症状→处方表。</li>
+  </ul>
+
+  <h3 data-ko="아쉬웠던 점과 한계">不足与局限</h3>
+  <ul>
+    <li><strong>缺少实跑模型基准数据：</strong>论文和仓库虽给出了检验核心假设（“模型升级时 P5 的 <code>Δpass^k</code> 漂移小于 P3”）的 τ-bench 评测代码，但<strong>并未发布真实在线 LLM 的定量实验表</strong>。现阶段更适合把它当作架构方法论/立场论文来读。</li>
+    <li><strong>5 个工作负载全是未上线的作者构造案例：</strong>论文 §7.2 也坦承，5 个案例是作者为对比方法论构造的，而非独立第三方团队上线验证的记录；21 起事故分类同样出自作者一人。</li>
+    <li><strong>诊断流程的前置条件：</strong>5 步诊断里最关键的“上一版模型重放”，前提是托管 LLM 厂商还保留旧检查点；一旦厂商下线旧模型，第 4 步直接卡住。</li>
+    <li><strong>架构动量公式的性质：</strong><code>y(t) = μt + σξ(t)</code> 是阐明方向的好比喻，但并未给出实际度量或统计估计 μ 的可操作定义。</li>
+  </ul>
+
+  <div class="callout">
+    <strong>引入与二次分发前务必核实的两点协议</strong> ① 论文末尾（Companion artifacts）标为 <code>CC-BY 4.0</code>，但 arXiv 摘要页协议登记为 <code>CC BY-NC-ND 4.0</code>（配套代码为 <code>MIT</code>），二次加工或分发论文原文前请以 arXiv 元数据为准核实。<br> ② 同理念开源中，<strong>Temporal、DBOS、LangGraph、PydanticAI、OpenAI Agents SDK</strong> 为 MIT，<strong>OPA、Cedar、Google ADK、NeMo、Mastra</strong> 为 Apache-2.0，但 <strong>Restate（BSL-1.1）</strong>与 <strong>Inngest（SSPL-1.0）</strong> 属源码开放协议，搭建内部托管服务前需要法务评估。
+  </div>
+
+  <h2 data-ko="오늘 당장 내 프로젝트에 써먹으려면">今天怎么用到自己的项目里</h2>
+  <p>读完论文最实在的问题只有一个：<strong>“那我们团队今天到底该装哪套开源组合？”</strong> 我按运行时类别与技术栈整理了 4 套实战配方，连同论文推荐的 v1 搭建顺序（控制台先行 5 步）画在一张图里。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/0dcb5d3d8660a349.webp" width="2240" height="1430" alt="4 种线上场景的开源组合推荐指南与控制台先行 v1 5 步搭建顺序" loading="lazy" decoding="async">
+    <figcaption>图 10. 4 种生产场景的实战开源技术栈组合，以及论文 §4.5 强调的“运维控制台先行”v1 5 步搭建顺序（自绘）。</figcaption>
+  </figure>
+
+  <p>没必要第一天就把 Temporal 集群、OPA 和 LangGraph 全堆上去。先拿自己的业务把 <strong>6 行 ADR 表</strong>填完，再按语言挑下面的最小组合起步最务实：</p>
+  <ul>
+    <li><strong>Python 团队最小起点：</strong>短期实时流程用 <code>PydanticAI</code>（<code>@output_validator</code> + <code>ModelRetry</code>）+ 代码策略门禁扎紧 SDB；一旦出现超 1 小时挂起或外部写入，再加 <code>DBOS</code>（复用现有 Postgres/SQLite）或 <code>LangGraph</code> Checkpointer，规模大了再升 <code>Temporal</code>。</li>
+    <li><strong>TypeScript 团队最小起点：</strong>从 <a href="/site/2026-12-01-mastra.html">Mastra</a>（工作流 + 内置 Studio 控制台）+ Zod 校验器起步；偏事件流和限流加 <code>Inngest</code>，需要按 key 状态机（P5）则接 <code>Restate</code> 或 <code>DBOS TS</code>。</li>
+    <li><strong>安全与合规优先：</strong>代码内层用 <code>OPA</code>/<code>Cedar</code>，外层网络与 MCP 边界用 <a href="/site/2026-12-01-pipelock.html">Pipelock</a> 筑双重门禁，每次模型升级 PR 都跑一遍 <a href="/site/2026-12-01-promptfoo.html">Promptfoo</a> 回归套件。</li>
+  </ul>
+
+  <pre><code># 1) 논문 공식 6개 패턴 + 90일 갱신 예제 바로 체험 (API 키 불필요)
+git clone --depth 1 https://github.com/vasundras/agent-runtime-patterns
+cd agent-runtime-patterns && uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python pydantic langgraph langchain-core anyio tenacity
+.venv/bin/python examples/contract-renewal/run.py
+
+# 2) 프로덕션 SDB + 경량 내구 실행 최소 조합 설치 (Python)
+uv pip install pydantic-ai-slim dbos</code></pre>
+
+  <h2 data-ko="마치며">写在最后</h2>
+  <p><code>arXiv:2605.20173</code> 传递的洞见，越是模型竞争白热化越耐看。哪怕下季度新模型把单次方差（σ）砍掉一半，<strong>在提案（Proposer）与提交（Commit）之间不立确定性校验（Verifier）和带类型拒绝信号（Reject Signal）的系统</strong>，照样会反复踩进同一类事故。</p>
+
+  <p>如果你正在运维或设计智能体，在多改一行提示词之前，先在白板上写下 <strong>Step 1~5 的 6 行 ADR</strong>。只要能答出“主干是什么、拒绝信号是什么类型、换模型后状态会不会抖”，线上可靠性就已经握住了一半。</p>
+
+  <details>
+    <summary>附录：运行环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS (Apple Silicon), Python 3.12.13 (uv 0.11.26), Node v24.16.0</td></tr>
+      <tr><th>论文原文</th><td><a href="https://arxiv.org/abs/2605.20173">arXiv:2605.20173v2</a>（2026-08-11，精读 783 行 TeX 源码 <code>main.tex</code>）</td></tr>
+      <tr><th>配套仓库</th><td><code>vasundras/agent-runtime-patterns</code> (commit <code>2719f07</code>, MIT, ★ 20, 2026-12-06)</td></tr>
+      <tr><th>实测验证版本</th><td><code>langgraph 1.2.25</code>、<code>pydantic 2.14.4</code>、<code>pydantic-ai-slim 2.79.0</code>、<code>dbos 3.7.0</code>（SQLite 本地模式）</td></tr>
+      <tr><th>外部 API · 网络</th><td>所有示例与验证脚本均 100% 离线运行，无需 API 密钥或 Docker（仅 GitHub 元数据与协议核对调用了 API）</td></tr>
+      <tr><th>图片来源</th><td>图 1~6、8、10 为基于论文原文与 GitHub API 实测自绘（CC BY 4.0）；图 7、9 为本地运行原始 stdout 截图</td></tr>
+    </table></div>
+    <pre><code># 실행한 검증 명령 요약
+uv pip install pydantic typing-extensions langgraph langchain-core anyio tenacity
+python patterns/p1-hierarchical-delegation/langgraph_example.py
+python patterns/p2-scatter-gather-saga/langgraph_example.py
+python patterns/p3-event-driven-sequencing/langgraph_example.py
+python patterns/p4-supervisor-gate/langgraph_example.py
+python patterns/p5-shared-state-machine/langgraph_example.py
+python patterns/p6-human-in-the-loop/langgraph_example.py
+python patterns/p6-human-in-the-loop/adk_example.py
+python examples/contract-renewal/run.py
+python data/load_telco.py && python evals/scenarios_telco.py
+python evals/run_eval.py --spine p5 --mock --limit 10 --k 4 --results-dir scratch/eval_out
+python evals/run_eval.py --spine p3 --mock --limit 10 --k 4 --results-dir scratch/eval_out
+python evals/analyze.py --results-dir scratch/eval_out
+# 유사 오픈소스 2종 검증 (PydanticAI 2.79.0 + DBOS 3.7.0)
+PYDANTIC_AI_NO_BANNER=1 python demo_pydantic_sdb.py
+python demo_dbos_durable.py</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article>
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>

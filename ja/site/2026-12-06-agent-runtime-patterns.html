@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-agent-runtime-patterns">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-06-agent-runtime-patterns">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-agent-runtime-patterns">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-agent-runtime-patterns">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-agent-runtime-patterns">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-agent-runtime-patterns">
+<meta name="description" content="本番のLLMエージェントの障害を、モデルの欠陥ではなくランタイム設計の問題としてとらえ、ランタイムパターン6つを示した論文(arXiv:2605.20173)です。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="エージェントランタイムパターン6選、LLMとシステムの境界(SDB)の設計法">
+<meta property="og:description" content="本番のLLMエージェントの障害を、モデルの欠陥ではなくランタイム設計の問題としてとらえ、ランタイムパターン6つを示した論文(arXiv:2605.20173)です。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-agent-runtime-patterns">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-06-agent-runtime-patterns/t1-f936743dbf7c5daa.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-agent-runtime-patterns#article","url":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-agent-runtime-patterns","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-agent-runtime-patterns","headline":"エージェントランタイムパターン6選、LLMとシステムの境界(SDB)の設計法","description":"本番のLLMエージェントの障害を、モデルの欠陥ではなくランタイム設計の問題としてとらえ、ランタイムパターン6つを示した論文(arXiv:2605.20173)です。","inLanguage":"ja","datePublished":"2026-12-06","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-06-agent-runtime-patterns/t1-f936743dbf7c5daa.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, エージェント, オーケストレーション, ワークフロー, エージェントフレームワーク","about":{"@type":"SoftwareSourceCode","name":"agent-runtime-patterns","codeRepository":"https://github.com/vasundras/agent-runtime-patterns"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-06-agent-runtime-patterns#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/ja/site/"},{"@type":"ListItem","position":2,"name":"エージェントランタイムパターン6選、LLMとシステムの境界(SDB)の設計法","item":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-agent-runtime-patterns"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>エージェントランタイムパターン6選、LLMとシステムの境界(SDB)の設計法</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-06-agent-runtime-patterns.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-06-agent-runtime-patterns.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-06-agent-runtime-patterns.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-06-agent-runtime-patterns.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">エージェント</span><span class="tag">オーケストレーション</span><span class="tag">ワークフロー</span><span class="tag">エージェントフレームワーク</span></div>
+  <h1>エージェントランタイムパターン6選、LLMとシステムの境界(SDB)の設計法</h1>
+  <p class="sub">本番のLLMエージェントの障害を、モデルの欠陥ではなくランタイム設計の問題としてとらえ、ランタイムパターン6つを示した論文(arXiv:2605.20173)です。</p>
+  <div class="byline">
+    <a href="https://arxiv.org/abs/2605.20173">arxiv.org/abs/2605.20173</a>
+    <a href="https://github.com/vasundras/agent-runtime-patterns">github.com/vasundras/agent-runtime-patterns</a>
+    <span>読了目安 19分</span>
+    <span class="fb-vc" data-fb-views="2026-12-06-agent-runtime-patterns"></span>
+    <span>v2 (2026-08-11) · commit 2719f07 · 2026-12-06</span>
+    <a class="llm" href="/wiki/sources/2026-12-06-agent-runtime-patterns.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/agent-runtime-patterns.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>10分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>19分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">この論文は、確率的なモデル出力がDBや決済など実世界の状態として確定する地点を確率-決定境界（SDB）と呼び、それを設計する3つの関心事、6つのランタイムパターン、5段階の選択手法を提示しています。</p>
+<div class="fs-verdict v-try"><span class="fs-badge">設計指針として強くおすすめ</span><p>本番エージェント障害をプロンプトではなくアーキテクチャ境界（SDB）と背骨（State）の問題として捉え直すフレームワークです。ライブのτ-bench定量数値はありませんが、5段階の選択述語、12の失敗シグネチャ、そしてTemporal・DBOS・PydanticAI・LangGraph・OPAの組み合わせガイドは今すぐ設計レビューで使えます。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">論文が提案する5段階のランタイム設計手順</p>
+<ol class="fs-flow"><li><b>1. ランタイム分類</b><span>対話型（秒）・自律型（分）・長期実行（時間〜月）から支配的なクラスを確定します。</span></li><li><b>2. 背骨（Spine）の確定</b><span>1時間超の待機・入力のみでの復元不可・待機中の世界変化の3述語がすべて真ならP5（CAS）、そうでなければP3（ログ）かステートレスを選びます。</span></li><li><b>3. 協調（Coord）で包む</b><span>単一所有・決定論的マージならP1（階層委譲）、外部書き込み・部分失敗許容ならP2（Scatter-Gather + Saga）を重ねます。</span></li><li><b>4. 制御（Control）境界</b><span>外部副作用にはP4（スーパーバイザ+高速ルールゲート）、法的・金銭的責任にはP6（Kill Switch・Escalation・Approval・Throttling）を置きます。</span></li><li><b>5. コンソール優先構築</b><span>エージェント本体より先に状態スキーマ・観測3ビュー・P4ゲート・監査ログを作ります（The trace is the contract）。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">確率-決定境界（SDB）— 本番エージェントの負荷を支える4段契約</p>
+<p>論文の核心は明快です。LLM出力は確率分布から引かれた提案にすぎず、それが実世界の状態（DB・決済・CRM）になる継ぎ目を<code>Proposer(LLM) → Verifier(決定論的検査) → Commit(永続書き込み) / Reject Signal(型付き拒否)</code>という4段契約として明示すべきだという主張です。</p>
+<p>著者が5つのオープンソースフレームワーク（<code>openai/swarm</code>、AutoGPT、LangChain、CrewAI、AutoGen）の呼び出し21か所を監査すると19か所に暗黙の検証-コミットが存在し、公開エージェント障害ポストモーテム21件中15件（71.4%）が境界の弱点から発生、修正案17件（81.0%）が4要素のいずれかを補強していました。</p>
+<div class="fs-shots"><figure data-fb-shot="1" style="--ar:2240/1588"><figcaption>プロンプト直結型エージェントとSDB 4段契約の構造差、および論文の実証監査数値です（自作図）。</figcaption></figure><figure data-fb-shot="2" style="--ar:2240/1634"><figcaption>3つのランタイムクラスとCoordination・State・Controlの3×6パターンカタログ、次期候補P7〜P9です（自作図）。</figcaption></figure></div>
+<p>PromptfooのGPT-4o→4.1でインジェクション防御率が94%→71%へ急落した事例（Verifier強化で解決）と、<code>openai-agents-js</code> #1104の拒否状態<code>completed</code>誤記バグ（Reject Signal修正）がSDBの重要性を端的に示しています。</p>
+<p class="fs-h" role="heading" aria-level="2">アーキテクチャ・モメンタム（μ）とReplay Divergence — モデルが賢くなっても障害が起きる理由</p>
+<p>論文は長期信頼性を<code>y(t) = μ·t + σ·ξ(t)</code>のメタファーで説明します。新モデルほど呼び出し当たりの分散（<code>σ</code>）は減りますが有界ノイズにすぎず、運用時間<code>t</code>が延びるほどパターンとSDB強度が決める傾き（<code>μ</code>、アーキテクチャ・モメンタム）が信頼性を支配します。</p>
+<p>特に追記専用イベントログ（P3）では、ログ自体が決定論的でもログを読むLLMコンシューマがモデル更新後に別イベントを吐く<code>Replay Divergence</code>が起きます。論文はこれをP3からバージョン付き行ベースの<code>P5 Shared State Machine</code>（CAS + バージョン紐付けタイマー）へ移行すべきシグナルと定義します。</p>
+<div class="fs-shots"><figure data-fb-shot="3" style="--ar:2240/1464"><figcaption>信頼性分解グラフy(t) = μt + σξ(t)と、P3 Replay Divergence対P5 CAS防御構造です（自作図）。</figcaption></figure><figure data-fb-shot="4" style="--ar:2240/1472"><figcaption>5段階選択手法と5ワークロード適用比較表です。同じLong-Horizonでも番号移行（P5）とリード育成（P3）が分かれます（自作図）。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>19/21<em>呼び出し地点</em></strong><p>5フレームワークで暗黙のSDBを確認</p></div><div class="fs-num"><strong>71.4<em>%</em></strong><p>公開障害21件中のSDB境界弱点比率</p></div><div class="fs-num"><strong>81.0<em>%</em></strong><p>文書化された修正案のうちSDB 4要素補強</p></div><div class="fs-num"><strong>-33<em>%</em></strong><p>模擬評価P5（80回）対P3（120回）呼び出し数</p></div></div>
+<p>Step 2の3つの背骨述語（1時間超の待機・入力のみでの復元不可・待機中の世界変化）がすべて真となる番号移行・契約更新はP5、ログで復元できるリード育成はP3、対話型請求補助はステートレスへきれいに分かれます。</p>
+<p class="fs-h" role="heading" aria-level="2">90日契約更新リファレンス、12の診断シグネチャ、公式リポジトリの実機実行</p>
+<p>公式リポジトリ<code>vasundras/agent-runtime-patterns</code>（MIT、commit <code>2719f07</code>）をPython 3.12仮想環境に入れ、6パターン、90日契約更新統合例、IBM Telco 7,043件投影、τ-bench模擬評価（N=10, k=4）をAPIキーなしですべて実行しました。</p>
+<p>90%の幻覚割引がP4ゲート（<code>max 30%</code>）で止められP5 <code>human_required</code>（v=3）とP6エスカレーションへ遷移し、P2ピアBタイムアウト時のC→A逆順Sagaロールバック、P5手動介入後の旧タイマー（<code>scheduled_at_v=2</code> vs <code>now_v=3</code>）自動スキップまできれいに動きました。</p>
+<div class="fs-shots"><figure data-fb-shot="5" style="--ar:2240/1268"><figcaption>90日契約更新タイムライン上でP1〜P6が噛み合う流れと、renewal_idで繋がる3つの観測レンズです（自作図）。</figcaption></figure><figure data-fb-shot="6" style="--ar:2240/1368"><figcaption>直前モデルリプレイの5段階切り分け診断と、トレース症状別の12失敗シグネチャチートシートです（自作図）。</figcaption></figure></div>
+<p>ただしリポジトリ内のライブLLMベンチマークスコアは空で、<code>contract-renewal/run.py</code>は読みやすさのためP1+P2を逐次シミュレートし、ゲート拒否時もCRMレコードを自動ロールバックせず人手レビュー待ちで保留します。</p>
+<p class="fs-h" role="heading" aria-level="2">同じ思想のオープンソース12種比較 &amp; PydanticAI・DBOSローカル検証</p>
+<p>論文と同じ「確率コア + 決定ランタイム」の思想は実務で3陣営に実装されています。耐久実行エンジン（<code>Temporal</code>・<code>Restate</code>・<code>DBOS</code>・<code>Inngest</code>）、エージェントグラフ・型安全ランタイム（<code>LangGraph</code>・<code>PydanticAI</code>・<code>OpenAI Agents SDK</code>・<code>Google ADK</code>・<code>Mastra</code>）、決定論的ポリシーゲート（<code>OPA</code>・<code>Cedar</code>・<code>NeMo Guardrails</code>・<code>Pipelock</code>）です。</p>
+<p>代表2ツールをオフライン実機実行したところ、<code>PydanticAI 2.79.0</code>は90%割引提案を<code>@output_validator</code>の<code>ModelRetry</code>で止めて<code>ToolReturnPart</code>拒否信号で是正後にコミットし、<code>DBOS 3.7.0</code>（SQLite）はモデル更新後の<code>fork_workflow(start_step=2)</code>復旧でStep #1チェックポイントを再利用してLLM再呼び出し0回でReplay Divergenceを根絶しました。</p>
+<div class="fs-shots"><figure data-fb-shot="7" style="--ar:2240/1920"><figcaption>公式同梱リポジトリの6パターン・90日更新・模擬評価（P3 120回 vs P5 80回）のローカル実行ログ原本です（実機実行）。</figcaption></figure><figure data-fb-shot="8" style="--ar:2240/1738"><figcaption>Temporal・Restate・DBOS・Inngest・LangGraph・PydanticAI・OPAなど12オープンソースのP1〜P6対応マップです（自作図）。</figcaption></figure></div>
+<p>Temporal・Restate・DBOSのような耐久実行エンジンはイベントログを使いつつもLLM呼び出しをActivity/Stepへ隔離・メモ化し、リプレイ分岐を構造的に解消します。</p>
+<p class="fs-h" role="heading" aria-level="2">今すぐ自分のプロジェクトに活かせるOSS組み合わせと構築順</p>
+<p>リアルタイム対話アシスタントなら重いP5/P6の代わりに<code>PydanticAI</code>（またはTSの<code>Mastra</code>+Zod）とコード/OPAゲートでSDBを固め、数日〜数か月の長期ワークフローなら<code>DBOS</code>（既存Postgres）・<code>Restate</code>・<code>Temporal</code>を背骨に据えます。</p>
+<p>どのスタックを選んでも論文§4.5のv1手順を守るのが肝心です。①状態スキーマ+観測3ビュー → ②P4ゲート+監査ログ → ③オーケストレーター+ワーカー1体 → ④残りワーカー → ⑤P6 4平面（Kill Switch → Escalation → Approval → Throttling）。</p>
+<div class="fs-shots"><figure data-fb-shot="9" style="--ar:2240/1664"><figcaption>PydanticAI 2.79.0のSDB拒否ループとDBOS 3.7.0 SQLiteチェックポイント復旧の実行ログ原本キャプチャです（実機実行）。</figcaption></figure><figure data-fb-shot="10" style="--ar:2240/1430"><figcaption>4つの本番シナリオ別OSS組み合わせガイドとコンソール優先v1の5段階構築順です（自作図）。</figcaption></figure></div>
+<p>セキュリティ・コンプライアンス要件が厳しいチームなら、コード内側の<code>OPA</code>/<code>Cedar</code>、外側ネットワーク・MCP境界の<code>Pipelock</code>、デプロイ前モデル回帰検査の<code>Promptfoo</code>で3重防衛線を組めます。</p>
+<p class="fs-h" role="heading" aria-level="2">論文精読 + 公式リポジトリ・類似OSS実機検証のまとめ</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">強み · 実機確認できた点</b><ul><li>SDB 4段契約と3関心事 × 6パターン: 散在していたエージェント運用パターンを共通語彙と過剰設計防止述語で明快に整理しています。</li><li>公式リポジトリ100%ローカル実行確認: MITコードでP1〜P6、90日更新、Telco 7,043件投影、模擬評価（P3 120回 vs P5 80回）がAPIキーなしで動きます。</li><li>類似OSS 2種で実証: PydanticAI 2.79.0（<code>ModelRetry</code>→<code>ToolReturnPart</code>）とDBOS 3.7.0（<code>fork_workflow</code>再呼び出し0回）で核心的主張をコード実証しました。</li><li>12の失敗シグネチャと5段階切り分け診断: 直前モデルリプレイで機能バグ・ドリフト・分散を分ける実務チートシートが便利です。</li></ul></div><div class="no"><b class="fs-name">限界 · 注意点</b><ul><li>ライブLLMベンチマーク数値なし: τ-benchアダプタとハーネスだけ配布しており、実モデル比較スコアは論文にもリポジトリにもありません。</li><li>著者単独の構成事例・分類: 5ワークロードは未デプロイの仮想適用で、21件の障害分類も著者1人の判定です。</li><li>旧モデルチェックポイント依存: ホスト型モデル提供者が旧バージョンを引退させると、5段階診断のステップ4（リプレイ）を回せません。</li><li>ライセンス注意: arXivメタデータ（CC BY-NC-ND 4.0）と論文本文（CC-BY 4.0）の表記が異なり、類似OSSのRestate（BSL-1.1）・Inngest（SSPL-1.0）はソース公開型です。</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>リアルタイム相談・社内アシスタントにSDBポリシーゲートだけ素早く立てるとき</b><p>PydanticAI（<code>@output_validator</code> + <code>ModelRetry</code>）と決定論的コード/OPAゲートの組み合わせで、90%割引のような幻覚提案をコミット前に止める流れを実機確認しました。</p></li><li><span class="st tried">試してみました</span><b>数日〜数か月停止して再開する契約・決済・承認ワークフローを設計するとき</b><p>公式リポジトリのP5 CASステートマシン・バージョンタイマーとDBOS 3.7.0 SQLite <code>fork_workflow</code>で、モデル更新時のReplay Divergence 0件を実機確認しました。</p></li><li><span class="st partly">一部だけ試しました</span><b>チームのアーキテクチャレビューでエージェントランタイムスタックを決めるとき</b><p>Step 1〜5の決定述語で6行のADRを書けば、対話型（背骨なし）・リード育成（P3）・契約更新（P5）のように過剰設計を減らせます。</p></li><li><span class="st idea">アイデア</span><b>高規制・マルチテナント環境で多層防御とCI回帰ゲートを置くとき</b><p>内部ポリシーエンジン（OPA/Cedar）+ 外部イグレス/MCPプロキシ（Pipelock）+ モデル更新回帰検査（Promptfoo）の組み合わせを設計へ適用できます。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv low">低</span><span>論文末尾には<code>CC-BY 4.0</code>とありますが、arXiv抄録ページのメタデータは<code>CC BY-NC-ND 4.0</code>で登録されています（同梱コード<code>vasundras/agent-runtime-patterns</code>はMIT）。論文原文を再配布する際は確認が必要です。</span></li><li><span class="lv low">低</span><span>類似思想のOSSのうちTemporal・DBOS・LangGraph・PydanticAI・OpenAI Agents SDKはMIT、OPA・Cedar・Google ADK・NeMo・MastraはApache-2.0ですが、Restate（BSL-1.1）とInngest（SSPL-1.0）はソース公開ライセンスです。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>同梱コードはMITライセンスでStubLLM内蔵のため、APIキーなしで6パターンと90日更新例をすぐ実行できます。</p>
+<div class="fs-start"><pre><code>git clone --depth 1 https://github.com/vasundras/agent-runtime-patterns
+cd agent-runtime-patterns &amp;&amp; uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python pydantic langgraph langchain-core anyio tenacity
+.venv/bin/python examples/contract-renewal/run.py
+uv pip install pydantic-ai-slim dbos</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li><strong>何の論文か:</strong> <code>arXiv:2605.20173</code>は本番LLMエージェント障害の本質をモデル欠陥ではなく<strong>確率-決定境界（SDB: Proposer・Verifier・Commit・Reject）</strong>の設計不在と捉え、3関心事（Coordination・State・Control）、6ランタイムパターン（P1〜P6）、5段階選択手法を示します。</li>
+      <li><strong>実際に動かしてどうだったか:</strong> MIT公式同梱リポジトリ（6パターン・90日契約更新・Telco 7,043件投影・模擬評価）と同思想のOSS 2種——<strong>PydanticAI 2.79.0</strong>（<code>ModelRetry</code>拒否ループ）と<strong>DBOS 3.7.0</strong>（SQLiteチェックポイントでモデル更新時のReplay Divergence遮断）——をローカルでAPIキーなし実行・検証しました。ただし論文自体にライブτ-bench実測スコアはなく、5ワークロードも著者構成事例です。</li>
+      <li><strong>誰に向くか:</strong> プロンプト調整だけでは本番エージェント事故を防ぎきれないと感じているバックエンド・AIエンジニアにとって、Temporal・Restate・DBOS・LangGraph・PydanticAI・OPAのどれを組み合わせるか決める設計指針にぴったりです。</li>
+    </ul>
+  </div>
+
+  <p>本番でLLMエージェントを運用していると「またモデルが変なことをした」という瞬間に必ず出会います。顧客へ90%割引クーポンがそのまま送られたり、数日休止して再開したワークフローがすでに廃止された料金プランを勧めたり、新モデルへ上げた途端に昨日まで動いていたイベントパイプラインが別結果を吐いたりするケースです。</p>
+
+  <p>Vasundra Srinivasanが2026年5月に公開し8月に改訂版（v2）を出した論文<a href="https://arxiv.org/abs/2605.20173"><em>A Methodology for Selecting and Composing Runtime Architecture Patterns for Production LLM Agents</em> (arXiv:2605.20173)</a>は、こうした事故を一言でひっくり返します。<strong>「一見モデル失敗に見えても、実際はモデルが推論を始める前にチームが下したアーキテクチャ決定の失敗だ」</strong>という指摘です。</p>
+
+  <p>この記事では26ページの論文原文と公式同梱リポジトリ（<a href="https://github.com/vasundras/agent-runtime-patterns">vasundras/agent-runtime-patterns</a>）を10枚の図と実行キャプチャで噛み砕いて解説します。さらに論文の思想を本番実装したOSS群（<strong>Temporal・Restate・DBOS・Inngest・LangGraph・PydanticAI・OpenAI Agents SDK・Google ADK・Mastra・OPA・Cedar・NeMo Guardrails・Pipelock</strong>）を一覧比較し、代表2ツールをローカル実行して主張がコードレベルでどう動くか確かめました。</p>
+
+  <h2 data-ko="한눈에 보는 논문 메타데이터와 문제의식">ひと目で見る論文メタデータと問題意識</h2>
+  <p>まず論文原文（v2、LaTeXソース基準）と公式GitHubリポジトリで確認した事実を整理します。</p>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>項目</th><th>確認した事実</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>タイトル</strong></td><td>A Methodology for Selecting and Composing Runtime Architecture Patterns for Production LLM Agents</td></tr>
+      <tr><td><strong>著者 · 所属</strong></td><td>Vasundra Srinivasan（AI Architect, Independent Researcher; O'Reilly <em>Data Engineering for Multimodal AI</em> 著者; Stanford School of Engineering。同梱リポジトリREADMEにはAI Architect Director, Salesforce歴も併記、論文は独立研究と明記）</td></tr>
+      <tr><td><strong>公開日 · 版</strong></td><td>v1 2026-05-19 · v2 2026-08-11 · 26ページ、図2枚、表6個（cs.AI, cs.SE）</td></tr>
+      <tr><td><strong>公式コード · データ</strong></td><td><a href="https://github.com/vasundras/agent-runtime-patterns">vasundras/agent-runtime-patterns</a>（commit <code>2719f07</code>、★ 20、2026-12-06時点）· LangGraph + Google ADK 6パターン、90日契約更新例、IBM Telco 7,043件データ、τ-bench評価ハーネス</td></tr>
+      <tr><td><strong>ライセンス</strong></td><td>同梱コード <strong>MIT</strong> · 論文末尾（Companion artifacts）は<code>CC-BY 4.0</code>表記だが、arXiv抄録メタデータは<code>CC BY-NC-ND 4.0</code>登録のため再配布時は要確認</td></tr>
+      <tr><td><strong>対象外の範囲</strong></td><td>RAGインデックス、モデル選定、プロンプト管理、評価ハーネス自体はランタイム前段（upstream）として範囲外に分離</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>この論文が他のエージェント論文と一線を画す点は明白です。「エージェントをどう賢く考えさせるか（CoT、Reflexion、Multi-agent Debate）」は問いません。代わりに<strong>「確率的に揺らぐモデル出力をどう安全に実世界の状態（DB・決済・CRM・メール）へ変えるか」</strong>という純粋なランタイム設計に焦点を絞ります。</p>
+
+  <h2 data-ko="핵심 원시 개념 — 확률-결정 경계(SDB) 4단 계약">核となる概念 — 確率-決定境界（SDB）の4段契約</h2>
+  <p>論文最大の貢献は、これまで誰もが曖昧に実装しつつ名前がなかった継ぎ目に名前を付けたことです。それが<strong>確率-決定境界（Stochastic-Deterministic Boundary, SDB）</strong>です。</p>
+
+  <p>飲食店の厨房に例えるとすぐ腑に落ちます。LLMは創造的な<strong>シェフ（Proposer）</strong>で、毎日少しずつ違う皿を提案します。皿が検品なしで客席へ直行すれば、ある日原価90%赤字の料理やアレルゲン入り料理が出てしまいます。そこで厨房とホールの間に<strong>検品役（Verifier）</strong>を置き、合格した皿だけ<strong>提供（Commit）</strong>し、不合格なら「塩分過多、30%以下で作り直し」と理由を書いた<strong>差し戻し伝票（Reject Signal）</strong>を付けて戻す仕組みです。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/f936743dbf7c5daa.webp" width="2240" height="1588" alt="確率-決定境界（SDB）4段契約とプロンプト直結型エージェントの比較および実証監査数値" decoding="async">
+    <figcaption>図1. 境界が曖昧な従来エージェントとSDB 4段契約（Proposer → Verifier → Commit / Reject Signal）の構造差、および論文の実証監査数値です（論文§1, §2.3に基づき自作）。</figcaption>
+  </figure>
+
+  <p>論文はSDBを机上の空論にとどめず、2つの実証調査を根拠に置いています。</p>
+  <ul>
+    <li><strong>5つのOSSフレームワークのコード監査:</strong> <code>openai/swarm</code>、AutoGPT、LangChain Agents、CrewAI、Microsoft AutoGenのLLM→アクション呼び出し21か所を調べると、<strong>19か所（90.5%）</strong>に何らかの検証・コミット処理が入っていました。<code>openai/swarm</code>の<code>core.py</code>のようなスキーマ検査なし1行JSONパースから、MetaGPT <code>ActionNode</code>のPydantic+自動レビューループまで強度は様々でも、全員が暗黙に同じ境界を再発明していたのです。</li>
+    <li><strong>公開エージェント障害ポストモーテム21件の分類:</strong> 21件中<strong>15件（71.4%）</strong>がモデル知能ではなくSDB境界の弱点で起き、文書化された修正案の<strong>17件（81.0%）</strong>が4要素のいずれかを補強していました。</li>
+  </ul>
+
+  <p>論文が挙げる2つの代表事例が痛烈です。1つ目はFieldbookでも取り上げた<a href="/site/2026-12-01-promptfoo.html">Promptfoo</a>の報告です。同じ評価ハーネスでモデルだけGPT-4oからGPT-4.1へ上げたところ、プロンプトインジェクション防御率が<strong>94%から71%へ23%p急落</strong>しました。解決策はプロンプト書き直しではなく、出力分類器と厳格なツール制御、すなわち<strong>Verifierの強化</strong>でした。</p>
+
+  <p>2つ目は<code>openai/openai-agents-js</code>のIssue #1104です。拒否されたツール呼び出し結果をモデルへ返す際、ステータスが<code>status: 'completed'</code>になっていたせいで、モデルが「実行成功した」と幻覚して次工程へ進んでしまいました。メンテナーの修正は拒否信号を<code>status: 'incomplete'</code>へ変えることでした。<strong>Reject Signalの型設計</strong>が周辺要素ではなく契約の中核である証拠です。</p>
+
+  <h2 data-ko="3가지 런타임 클래스, 3개 관심사, 6개 패턴(P1~P6)">3つのランタイムクラス、3つの関心事、6つのパターン（P1〜P6）</h2>
+  <p>SDBというレンガを手に入れたら、次は家を建てる設計図が要ります。論文はエージェントワークロードを実行期間と「実行中に外部世界が変わるか」で<strong>3つのランタイムクラス</strong>に分け、その上で全ランタイムが答えるべき<strong>3つの直交関心事（Coordination・State・Control）</strong>と<strong>6つのパターン（P1〜P6）</strong>を整理します。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/c08974bc1fc6ad4b.webp" width="2240" height="1634" alt="3つのランタイムクラスと3関心事（Coordination, State, Control）別の6パターン（P1〜P6）および将来候補（P7〜P9）" loading="lazy" decoding="async">
+    <figcaption>図2. 3つのランタイムクラスと3×6パターンカタログです。各パターンが受け継ぐ分散システム原理とLLMワーカーで変わる決定的な地点、次期候補（P7〜P9）までまとめました（論文§2, §3, §7.1に基づき自作）。</figcaption>
+  </figure>
+
+  <p>論文の幾何学的な要約1行が全体を貫きます。</p>
+  <blockquote>Stateが背骨だ（State is the spine）。Coordinationがその背骨を包み、Controlが全体の境界を定める。1つだけ選ぶのではなく、3関心事の交点の上にランタイムを築く。</blockquote>
+
+  <h3 data-ko="6개 패턴이 고전 분산 시스템에서 달라지는 지점">6つのパターンが古典分散システムと変わる地点</h3>
+  <p>P1〜P6は実は数十年前の分散システム古典（Hewitt Actor、Garcia-Molina Saga、Kreps The Log、Spanner・Petri Net、Erlang OTP）の直系です。面白いのは、<strong>「ワーカーが決定論的関数から確率的LLMに変わるとき何が壊れるか」</strong>をパターンごとに的確に突いている点です。</p>
+
+  <ol>
+    <li><strong>P1. Hierarchical Delegation（階層委譲 · Coordination）:</strong> オーケストレーター1体が専門サブエージェントN体へ仕事を分けて統合します。罠は2つ。マージをLLMに任せると特定サブエージェントへの偏りが出るため<strong>マージは必ず決定論的コード</strong>で行い、サブエージェントが独自リトライすると親のデッドラインを破るため<strong>リトライ予算は親だけが握る</strong>必要があります。</li>
+    <li><strong>P2. Scatter-Gather + Saga（並列分散+補償 · Coordination）:</strong> 複数の外部システムへ並列呼び出しし、途中でピアBが失敗したらすでに決済・CRMへ書き込んだピアC・Aを<strong>逆順・冪等な補償トランザクション</strong>で戻します。補償コードが本処理より長くなり始めたらSagaを肥大化させず、<strong>元のアクションをより細かく分割</strong>すべきです。</li>
+    <li><strong>P3. Event-Driven Sequencing（イベントログ · State）:</strong> 追記専用（append-only）イベントログを真実の源泉とし、コンシューマが購読して新イベントを発行します。監査・分岐・タイムトラベルデバッグに強い反面、<strong>ログを読むコンシューマがLLMだとモデル更新時にリプレイ結果が変わる致命的欠陥（Replay Divergence）</strong>が生じます。</li>
+    <li><strong>P5. Shared State Machine（共有ステートマシン · State）:</strong> バージョン番号付きの永続行（Durable Row）が真実の情報源です。ステートレスワーカーは現在状態と許可遷移一覧（<code>ALLOWED_TRANSITIONS</code>）だけを見て次の状態を提案し、ストレージは<strong>CAS（Compare-and-Swap）</strong>で旧バージョンの書き込みを拒否します。<code>human_required</code>を「欠落イベント」ではなく<strong>1級状態</strong>として扱い、タイマーにも予約時点のバージョンを紐づけることで手動介入後に古いタイマーが上書きする事故を防ぎます。</li>
+    <li><strong>P4. Supervisor + Gate（スーパーバイザ+ポリシーゲート · Control）:</strong> Erlang OTPの1:1監督のように落ちたワーカーを指数バックオフで独立再起動しつつ、<code>max_restarts</code>を超えたら無限ループせず人へエスカレーションします。並走するポリシーゲートは外部書き込み直前に違反を止めますが、<strong>ゲート内にLLMを入れると本処理より遅くなるため必ずコードか高速ルールエンジン</strong>でなければなりません。</li>
+    <li><strong>P6. Human in the Loop（人間介入4平面 · Control）:</strong> 漠然と「人が承認する」ではなく4平面に分けます。①<strong>Kill Switch</strong>（約1秒以内のキャンセル・トークン回収——入口だけでなく全ツール呼び出し境界で検査）、②<strong>Escalation</strong>（<code>suspend(reason)</code>で永続停止しキュー積載）、③<strong>Approval</strong>（SLA内同期待機、期限切れ時は保守的拒否）、④<strong>Throttling</strong>（分・日当たりの被害半径上限）。v1で4つ全部入れられなくても、<strong>何をなぜv2へ回したか文書化</strong>すべきです。</li>
+  </ol>
+
+  <p>番号がP1〜P6と整っているのはカタログが閉じていないからです。論文§7.1は同じ発見手順（どの関心事か・既存パターンが防げない失敗モードは何か・型契約は何か）で次の候補3つを予告しています。<strong>P7. Shared Memory Store</strong>（セッション・テナント横断のバージョン管理記憶——Fieldbookの<a href="/site/2026-12-04-letta.html">Letta</a>・<a href="/site/2026-12-04-graphiti.html">Graphiti</a>が挑む領域）、<strong>P8. Tenant Isolation</strong>（ツール呼び出し・ゲート・スロットル・監査ログの完全テナント隔離）、<strong>P9. Cross-Runtime Handoff</strong>（長期実行プロセスとリアルタイム対話エージェント間の往復引き継ぎ）です。</p>
+
+  <h2 data-ko="왜 좋은 모델로 바꿔도 실패할까 — 아키텍처 모멘텀과 Replay Divergence">より良いモデルに変えても失敗する理由 — アーキテクチャ・モメンタムとReplay Divergence</h2>
+  <p>この論文で開発者が最も多く引用するであろう2つの概念が、<strong>アーキテクチャ・モメンタム（Architectural Momentum, μ）</strong>と<strong>リプレイ分岐（Replay Divergence）</strong>です。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/de75f727b79a7937.webp" width="2240" height="1464" alt="長期信頼性分解グラフy(t) = μt + σξ(t)と、P3イベントログのReplay Divergence対P5 CAS構造の比較" loading="lazy" decoding="async">
+    <figcaption>図3. 左は運用時間tに応じて呼び出し分散（σ）よりアーキテクチャ・モメンタム（μ）が信頼性を支配する構造、右はP3イベントログで起きるReplay DivergenceをP5ステートマシンがどう遮断するかを示しています（論文§1, §5.1に基づき自作）。</figcaption>
+  </figure>
+
+  <p>論文は本番エージェントの時間に対する信頼性をシンプルな式<code>y(t) = μ·t + σ·ξ(t)</code>へ分解します。著者自身が<strong>「厳密に導出された物理公式ではなく構造的直感のための概念メタファー（stylized framing）」</strong>と明言しており、意味は明快です。</p>
+  <ul>
+    <li><strong>σ（呼び出し当たり分散）:</strong> 同じ入力・プロンプトでもLLMが出す確率的な揺らぎです。モデル世代が進みtemperatureを下げプロンプトキャッシュを使えば小さくなりますが、ノイズ<code>σ·ξ(t)</code>はあくまで一定範囲内に収まります（bounded）。</li>
+    <li><strong>μ（アーキテクチャ・モメンタム）:</strong> ランタイムパターン選択とSDB強度が作る長期的な傾きです。運用時間<code>t</code>に掛けられて複利で効くため、数日〜数か月動く長期実行エージェントではモデルがどれだけ良くなりσが減っても<strong>μが負なら信頼性は下がり続けます</strong>。</li>
+  </ul>
+
+  <p>さらにモデル世代交代の瞬間に飛び出す離散障害が<strong>Replay Divergence</strong>です。P3（イベントソーシング）ではイベントログ自体は100%決定論的ですが、ログを購読して次イベントを吐くコンシューマがLLMであることが問題です。<code>usage_drop → plan_eol</code>という同じログを<code>Sonnet 4.5</code>でリプレイすると20%割引を提案するのに、<code>Sonnet 4.6</code>だと35%割引を提案してポリシー違反を起こします。<strong>ログではなく「LLMコンシューマが作った投影（projection）」が実質的な真実の源泉になった瞬間、システムはモデルバージョンへ従属</strong>します。</p>
+
+  <h2 data-ko="5단계 패턴 선택 방법론과 5개 워크로드 적용">5段階パターン選択手法と5ワークロードへの適用</h2>
+  <p>パターン6個を知っているだけでは足りません。現場で一番多い失敗は「良さそうだから全部載せよう」と対話チャットボットに重いステートマシンと承認キューを積んで遅延を悪化させることです。論文§4は勘の代わりに決定述語（Predicate）を順に通し、<strong>6行のアーキテクチャ決定記録（ADR）</strong>を作る5段階手順を示します。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/0b0686800f91cf0c.webp" width="2240" height="1472" alt="5段階パターン選択手法のフローチャートと5ワークロード（請求補助・注文スキャナ・番号移行・リード育成・90日契約更新）適用比較表" loading="lazy" decoding="async">
+    <figcaption>図4. 5段階選択手法のゲート条件と5ワークロード適用結果です。同じLong-Horizonの番号移行（P5）とリード育成（P3）がStep 2の述語2一つで分かれる対比が核心です（論文§4, §6に基づき自作）。</figcaption>
+  </figure>
+
+  <p>5段階の中で最も高価で引き返しにくい決定が<strong>Step 2（背骨の確定）</strong>です。論文はシニアエンジニアの書面承認なしに次へ進むなと釘を刺します。3つの質問が<strong>すべて「はい」のときだけP5（共有ステートマシン）</strong>を選びます。</p>
+  <ol>
+    <li>ワークフローが1時間以上停止するか外部応答を待つか？</li>
+    <li>停止時点の状態を最初の入力だけでは完全復元できないか？</li>
+    <li>停止している間に外部世界（価格・ポリシー・商品状態・規制）が変わり得るか？</li>
+  </ol>
+
+  <p>図4下の表が、この手法が単なるチェックリストでない証拠です。<strong>番号移行（Number Port-in）</strong>と<strong>営業リード育成（Lead Warming）</strong>はどちらも数日〜数週間の<code>Long-Horizon</code>ワークロードですが、番号移行はキャリア応答・番号プール予約・規制タイマーが絡み元リクエストから復元できないため<strong>P5 + P2（Saga）+ P6 Full</strong>となる一方、リード育成はメール・SMS接触ログと最新スコアだけで復元でき失敗SMSも補償対象ではなく単なる1イベントなので<strong>P3 + P1 + P6 Light</strong>で軽く収まります。</p>
+
+  <p>そしてStep 5が論文の最も強い実務原則です。<strong>「エージェントより運用コンソールを先に作れ（Build the dashboard before the agent. The trace is the contract）。」</strong>状態スキーマと観測レンズ（段階1）、P4ゲートと監査ログ（段階2）をv1の後に回すと、後から背骨を移行するとき監査履歴が空っぽになる最悪の技術的負債を背負うことになります。</p>
+
+  <h2 data-ko="90일 계약 갱신 레퍼런스와 운영 진단 5단계">90日契約更新リファレンスと運用診断5段階</h2>
+  <p>論文§5〜6は6パターンが1つのワークフローでどう噛み合うかを示すため、<strong>通信会社の90日契約更新</strong>を代表リファレンスにしています。契約満了90日前にウィンドウが開き、途中でプラン廃止（<code>product_eol</code>）・顧客合併・規制変更などの事象が入り、最終的に更新・再構成・解約のいずれかで閉じる流れです。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/45251e6c949c8c81.webp" width="2240" height="1268" alt="90日契約更新タイムラインでP1〜P6が噛み合う流れと単一renewal_idで結ばれる3つの観測レンズ" loading="lazy" decoding="async">
+    <figcaption>図5. 公式リファレンス（examples/contract-renewal/run.py）の90日更新タイムラインです。90%幻覚割引がP4ゲートで止まりP5の第一級状態human_requiredとP6エスカレーションへ遷移し、Operational・Business・Complianceの3観測レンズが1つのrenewal_idで貫通します（自作図）。</figcaption>
+  </figure>
+
+  <p>こうして本番稼働させたあと、ある日エンドツーエンド成功率が落ちたらどこから調べるべきでしょうか。論文§5.4は<strong>失敗バッチの5段階切り分け診断</strong>と<strong>パターン別12の失敗シグネチャ</strong>を対にしています。要点は単純で、失敗入力バッチを<strong>直前モデルバージョンでリプレイ</strong>してみることです。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/64ff9b432c666491.webp" width="2240" height="1368" alt="本番障害5段階切り分け診断手順とP1〜P6別12失敗シグネチャチートシート" loading="lazy" decoding="async">
+    <figcaption>図6. 直前モデルリプレイ1回で「機能バグ vs Replay Divergence vs 呼び出し分散」を切り分け、トレース症状に応じて12の構造処方を適用する診断チートシートです（論文§5.2, §5.4に基づき自作）。</figcaption>
+  </figure>
+
+  <ul>
+    <li><strong>直前モデルでも同じ失敗をするなら:</strong> モデルのせいではなく<strong>機能欠陥（Functional）</strong>です。図6下の12シグネチャ（例: P1子リトライ超過、P2非冪等補償、P4ゲート遅延、P5 p99 CAS 3回超、P6ツール境界キャンセル未検査）とトレースを突き合わせて構造を直します。</li>
+    <li><strong>直前モデルでは問題なく通るなら:</strong> 典型的な<strong>Replay Divergence</strong>です。背骨がモデルバージョンへ露出している合図なのでP3からP5へ移るタイミングです。</li>
+    <li><strong>どちらのモデルでも再現しないなら:</strong> 呼び出し当たりの確率的<strong>分散（Variance）</strong>です。<code>pass^k</code>の試行回数<code>k</code>を増やして一貫性を測り直し、温度・プロンプト・検証器を締めます。</li>
+  </ul>
+
+  <h2 data-ko="공식 동반 저장소 직접 실행해 보니 (코드 감사와 실측)">公式同梱リポジトリを直接動かしてみた（コード監査と実測）</h2>
+  <p>読むだけでは抽象的になりがちなので、公式同梱リポジトリ<a href="https://github.com/vasundras/agent-runtime-patterns">vasundras/agent-runtime-patterns</a>（MIT、commit <code>2719f07</code>）をクローンしPython 3.12仮想環境で<strong>全6パターン、90日契約更新統合例、IBM Telcoデータ投影スクリプト、τ-bench模擬評価ハーネス</strong>を実行しました。すべての例にオフライン<code>StubLLM</code>が入っており、APIキーなし・依存導入3秒ですべて動きました。</p>
+
+  <pre><code>git clone --depth 1 https://github.com/vasundras/agent-runtime-patterns
+cd agent-runtime-patterns
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python pydantic typing-extensions langgraph langchain-core anyio tenacity
+.venv/bin/python examples/contract-renewal/run.py
+.venv/bin/python patterns/p2-scatter-gather-saga/langgraph_example.py
+.venv/bin/python patterns/p5-shared-state-machine/langgraph_example.py
+.venv/bin/python patterns/p6-human-in-the-loop/adk_example.py
+.venv/bin/python evals/run_eval.py --spine p5 --mock --limit 10 --k 4 --results-dir /tmp/eval_out
+.venv/bin/python evals/run_eval.py --spine p3 --mock --limit 10 --k 4 --results-dir /tmp/eval_out
+.venv/bin/python evals/analyze.py --results-dir /tmp/eval_out</code></pre>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/8d7adc2d33a70712.webp" width="2240" height="1920" alt="vasundras/agent-runtime-patterns公式リポジトリの90日契約更新、P2 Saga逆順ロールバック、P5バージョンタイマー遮断、模擬評価分析の実行ログ原本" loading="lazy" decoding="async">
+    <figcaption>図7. 公式リポジトリ（commit 2719f07）のローカル実行ログ原本です。90%割引ゲート遮断（左上）、P2ピアBタイムアウト後のC→A逆順ロールバック（右上）、P5バージョン不一致タイマースキップ（右中）、模擬評価P3 120回対P5 80回（左下）がはっきり確認できます（実機実行）。</figcaption>
+  </figure>
+
+  <pre class="out"><code>$ python patterns/p6-human-in-the-loop/adk_example.py
+[           ---] scenario B · approval (SLA elapses → deny)
+[        worker] did step  id='wf-B' step=0
+[      approval] requested  action={'action': 'publish_offer', 'discount_pct': 50} sla_s=0.2
+[      approval] SLA elapsed — falling back to deny (conservative)
+[        worker] approval denied, halting  id='wf-B' step=1
+…
+[           ---] scenario D · kill switch
+[        worker] did step  id='wf-D' step=2
+[   kill_switch] REVOKED — agent will halt at next checkpoint
+[          main] halted by kill switch  err='CancellationToken revoked'</code></pre>
+
+  <p>コードを読んで実行すると、論文本文だけでは見えない実務ディテールが4つ分かりました。</p>
+  <ul>
+    <li><strong>IBM Telco実データ投影の確認:</strong> <code>data/load_telco.py</code>は公開IBM Telco Customer Churn 7,043件（更新2,858・提案後更新2,053・解約1,655・再構成263・エスカレーション214）をそのままステートマシンシナリオへ投影し、100件固定サブセット（更新71・解約23・再構成4・エスカレーション2）をτ-bench形式JSONへ書き出します。</li>
+    <li><strong>模擬評価で見えたP3対P5の呼び出し構造差:</strong> <code>evals/run_eval.py --mock</code>をN=10, k=4（各40試行）で回すとどちらも模擬<code>pass^4</code>は<code>0.700</code>で同じでしたが、広いイベント提案方式のP3は1試行3ステップ（計<strong>120回呼び出し</strong>、模擬推定$0.04）要したのに対し、狭い状態遷移方式のP5は2ステップ（計<strong>80回呼び出し</strong>、$0.02）と呼び出し数が<strong>33%少なく</strong>済みました。</li>
+    <li><strong>教育用サンプルと本番実装の差:</strong> <code>examples/contract-renewal/run.py</code>は読みやすさのためP1+P2ファンアウトを並列ではなく逐次実行で模擬しており、Phase 2で<code>sub:contract</code>がCRMへ書いたレコード（<code>crm-r-8f3a-0</code>）はPhase 4の90%割引ゲート拒否時に自動ロールバックせず人手レビュー状態（<code>human_required</code>）のまま止まります。実サービスでは保留CRMドラフトの期限・整理ポリシーまで要ります。</li>
+    <li><strong>ライブモデルベンチマーク数値は空:</strong> <code>evals/README.md</code>にもある通り「ユニットテストランナー（ハーネス）を配るのであり実測スコア発表ではない」という立場で、<code>evals/results/</code>にある<code>p3/p5_claude-sonnet-4-6_n5_k1.jsonl</code>も5件の小規模スモークテスト跡だけです。</li>
+  </ul>
+
+  <h2 data-ko="비슷한 사상을 구현한 오픈소스·소프트웨어 비교">同じ思想を実装したオープンソース・ソフトウェア比較</h2>
+  <p>同梱リポジトリREADME末尾に誠実な1行があります。<em>「このリポジトリはフレームワークではない。LangGraphとADKは道具にすぎず、同じ6パターンはTemporal、Restate、Inngest、Durable Objects、BPMNエンジンに繰り返し現れる。」</em></p>
+
+  <p>実際2026年現在の本番エージェント生態系を見ると、「確率的LLMコア + 決定論的ランタイム外殻」という論文の思想は大きく<strong>3陣営のオープンソース・ソフトウェア</strong>としてすでに実装されています。2026-12-06時点のGitHub APIと公式LICENSEファイルまで確認しP1〜P6対応表にまとめました。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/aecf6121208a51e2.webp" width="2240" height="1738" alt="Temporal・Restate・DBOS・Inngest・LangGraph・PydanticAI・OpenAI Agents SDK・Google ADK・Mastra・OPA・Cedar・NeMo Guardrails・PipelockのP1〜P6対応マトリクス" loading="lazy" decoding="async">
+    <figcaption>図8. 論文と同じ思想を実装した12のOSS・ソフトウェアのP1〜P6マップです。スター数とライセンス（MIT・Apache-2.0 vs BSL-1.1・SSPL-1.0）は2026-12-06のGitHub APIと公式LICENSE原文で直接確認しました（自作図）。</figcaption>
+  </figure>
+
+  <h3 data-ko="A. 내구 실행 엔진 — Temporal · Restate · DBOS · Inngest">A. 耐久実行エンジン — Temporal · Restate · DBOS · Inngest</h3>
+  <p>長期実行（Long-Horizon）エージェントで最強の解を握る陣営です。特に注目すべきは<strong>これらが論文の警告するReplay Divergenceをどう解くか</strong>です。</p>
+  <ul>
+    <li><strong><a href="https://github.com/temporalio/temporal">Temporal</a>（★ 24,899 · MIT · Go）:</strong> 永続実行（Durable Execution）のデファクト標準です。表面上はイベント履歴リプレイ（P3）方式ですが、<strong>すべての非決定的LLM呼び出しをActivity内に隔離し、その戻り値をイベント履歴へ永続記録</strong>します。ワーカーが落ちて新モデル配備後に再起動しても、ワークフローのリプレイはLLMを再呼び出しせず記録済みの結果をそのまま再生します。Saga補償（P2）、Signal/Updateベースの人間承認（P6）、数か月単位の永続タイマーまで1級機能であり、OpenAI Agents SDK・PydanticAIとの公式統合も提供しています。ただし別途Temporalサーバークラスターの運用負担があります。</li>
+    <li><strong><a href="https://github.com/restatedev/restate">Restate</a>（★ 4,788 · BSL-1.1 · Rust）:</strong> Rust単一バイナリで動く軽量耐久実行エンジンです。キー単位で単一書き込み直列化と耐久状態を保証する<strong>Virtual Object</strong>が論文の<strong>P5（共有ステートマシン）</strong>に最も近く、<code>ctx.run()</code>でLLM出力をジャーナリングし、<strong>Awakeable</strong>プリミティブで人手承認（P6）待ちをすっきり書けます。ただしライセンスはApache/MITではなくソース公開型の<strong>BSL 1.1</strong>です。</li>
+    <li><strong><a href="https://github.com/dbos-inc/dbos-transact-py">DBOS</a>（★ 1,727 · MIT · Python/TS）:</strong> 専用のオーケストレーションサーバーなしで<strong>既存のPostgreSQL（開発時はSQLite）テーブルへワークフローと<code>@DBOS.step()</code>チェックポイントを直接保存</strong>します。インフラを増やしたくないチームがP5級の耐久性とステップメモ化を得る最軽量ルートです。</li>
+    <li><strong><a href="https://github.com/inngest/inngest">Inngest</a>（★ 6,103 · SSPL-1.0 · Go）:</strong> イベントストリーム基盤（<strong>P3</strong>）の耐久関数プラットフォームです。<code>step.run</code>・<code>step.waitForEvent</code>・テナント別並列/レート制限（<strong>P6 Throttling + P8</strong>）が強力で、論文の「注文漏れスキャナ」や「リード育成」などイベント中心ワークフローにぴったりです。セルフホスト時は<strong>SSPL 1.0</strong>の確認が必要です。</li>
+  </ul>
+
+  <h3 data-ko="B. 에이전트 그래프·타입 안전 런타임 — LangGraph · PydanticAI · OpenAI Agents SDK · Google ADK · Mastra">B. エージェントグラフ・型安全ランタイム — LangGraph · PydanticAI · OpenAI Agents SDK · Google ADK · Mastra</h3>
+  <p>LLM呼び出し境界（SDB）、マルチエージェント協調（P1）、人間割り込み（P6）をコードで最も手軽に組めるフレームワーク群です。</p>
+  <ul>
+    <li><strong><a href="https://github.com/langchain-ai/langgraph">LangGraph</a>（★ 45,895 · MIT · Python/TS）:</strong> 論文同梱リポジトリの主力スタックです。型付き状態（<code>TypedDict</code>）と条件付きエッジでステートマシン（P5）を表現し、Postgres/SQLite Checkpointerと<code>interrupt()</code> / <code>Command(resume=...)</code>で人手承認（P6）とタイムトラベルデバッグを支えます。</li>
+    <li><strong><a href="https://github.com/pydantic/pydantic-ai">PydanticAI</a>（★ 21,551 · MIT · Python）:</strong> 論文の<strong>SDB 4段契約を最も教科書通りに実装したライブラリ</strong>です。出力スキーマと<code>@agent.output_validator</code>が決定論的Verifierとなり、違反時に<code>ModelRetry</code>を投げると型付き拒否信号としてモデルへ自動返信されます。独自耐久エンジンを作らずTemporal・DBOS・Prefectの公式アダプタで結合します。</li>
+    <li><strong><a href="https://github.com/openai/openai-agents-python">OpenAI Agents SDK</a>（★ 31,061 · MIT · Python/TS）:</strong> 論文が引用した<code>openai/swarm</code>の後継でありIssue #1104の当事者です。<code>Handoffs</code>（P1）、並列/同期<code>Input/Output Guardrails</code>（P4）、ツール承認（P6）、Temporal公式統合を備えます。</li>
+    <li><strong><a href="https://github.com/google/adk-python">Google ADK</a>（★ 22,565 · Apache-2.0 · Python）:</strong> 論文リポジトリのP1/P6リファレンスです。<code>ParallelAgent</code>・<code>SequentialAgent</code>・<code>LoopAgent</code>で協調を決定論的に固定し、<code>before_tool_callback</code>にP4ゲートを差し込みます。</li>
+    <li><strong><a href="/site/2026-12-01-mastra.html">Mastra</a>（Fieldbook分析済み · TypeScript · Apache-2.0）:</strong> TypeScriptチーム最注目候補です。<code>.then()</code>・<code>.parallel()</code>・<code>.suspend()</code>・<code>.resume()</code>で状態付きワークフローと人手待機を組み、論文が強調する「運用コンソール（Studio）」が標準で付いてきます。</li>
+  </ul>
+
+  <h3 data-ko="C. 결정론적 정책 게이트 &amp; 학술 선행 시스템">C. 決定論的ポリシーゲート &amp; 学術先行システム</h3>
+  <ul>
+    <li><strong><a href="https://github.com/open-policy-agent/opa">OPA</a>（★ 12,568 · Apache-2.0 · Go）&amp; <a href="https://github.com/cedar-policy/cedar">Cedar</a>（★ 1,924 · Apache-2.0 · Rust）:</strong> 論文P4が「ゲート内にLLMを入れず高速ルールエンジンを使え」と言うときの定石です。Rego（OPA）やCedarポリシーでツール権限・割引上限・テナント隔離をLLM呼び出し0回、マイクロ秒〜サブミリ秒で判定します。</li>
+    <li><strong><a href="https://github.com/NVIDIA-NeMo/Guardrails">NVIDIA NeMo Guardrails</a>（★ 7,645 · Apache-2.0 · Python）:</strong> 論文P4の直接引用対象です。Colang言語で入出力・実行レールを宣言できますが、LLMベースのレールを混ぜるとP4失敗シグネチャ（「ゲートが本処理より遅い」）に掛かるため決定論的レールと分けて使う必要があります。</li>
+    <li><strong><a href="/site/2026-12-01-pipelock.html">Pipelock</a> &amp; <a href="/site/2026-12-01-promptfoo.html">Promptfoo</a>（Fieldbook分析済み）:</strong> Pipelockはエージェントコード外側のネットワーク・MCP経路でシークレット流出や禁止ツールを決定論的に止める外部P4ゲートです。Promptfooはモデル更新時の94%→71%のようなポリシー回帰をデプロイ前CIで捉える回帰ゲートとして噛み合います。</li>
+    <li><strong>学術先行研究 — SagaLLM &amp; ALAS:</strong> 論文§7はChangら（2025）の<strong>SagaLLM</strong>（独立検証エージェント+チェックポイント+自動Saga補償）と<strong>ALAS</strong>（実行履歴追跡+局所補償再計画）を最も近い先行研究に挙げます。ただしSagaLLMの検証器は依然LLMベースで決定論的Verifierとは異なり、両研究ともReplay Divergenceやアーキテクチャ・モメンタム分解は扱いません。</li>
+  </ul>
+
+  <h3 data-ko="유사 오픈소스 2종 직접 검증 — PydanticAI SDB + DBOS 재실행 분기 차단">類似OSS 2種を実機検証 — PydanticAI SDB + DBOS リプレイ分岐遮断</h3>
+  <p>表比較だけでは実感が薄いので、論文の2つの核心主張を実際の本番OSS 2種（<strong>PydanticAI 2.79.0</strong>、<strong>DBOS 3.7.0</strong>）でローカル実機検証しました。どちらもAPIキー・Dockerなしでオフライン動作します。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/5b6ccffc7ad8d3bc.webp" width="2240" height="1664" alt="PydanticAI 2.79.0のSDB拒否信号ループ実行キャプチャと、DBOS 3.7.0 SQLiteチェックポイントによるモデル更新時Replay Divergence遮断キャプチャ" loading="lazy" decoding="async">
+    <figcaption>図9. 左はPydanticAI 2.79.0で90%割引提案が@output_validator（ModelRetry）に阻まれToolReturnPart拒否信号で是正後にコミットされる過程、右はDBOS 3.7.0でモデル更新後にfork_workflow(start_step=2)で復旧してもLLM再呼び出し0回でReplay Divergenceを防ぐ実行ログ原本です（実機実行）。</figcaption>
+  </figure>
+
+  <p>実際に動かして2点がくっきり確認できました。</p>
+  <ol>
+    <li><strong>PydanticAIのSDB拒否ループ:</strong> 1ターン目に<code>FunctionModel</code>提案器が<code>discount_pct=90, route='auto_send'</code>を出すと、<code>@agent.output_validator</code>が決定論的ポリシー検査（<code>&gt; 30%</code>）で即<code>ModelRetry</code>を発生させました。PydanticAIはこのメッセージを<code>ToolReturnPart</code>に包んで2ターン目のモデル入力へ正確に渡し、モデルが<code>discount_pct=25, route='human_required'</code>へ直して検証通過したあと初めて<code>[commit]</code>が走りました。</li>
+    <li><strong>DBOSのReplay Divergence遮断:</strong> 1回目で<code>claude-sonnet-4-5</code>によりStep #1（20%割引提案）を終えStep #2コミット直前にOOMクラッシュを起こしました。復旧直前にグローバルモデルを<code>claude-sonnet-4-6</code>（再実行すると35%違反を出す設定）へ上げ<code>DBOS.fork_workflow(wf_id, start_step=2)</code>で復旧すると、SQLite <code>operation_outputs</code>に保存済みのStep #1結果をそのまま再利用し<strong>総LLM呼び出し1回、元の20%結果維持</strong>できれいにコミットされました。<em>（補足: DBOSでステップ例外をそのまま投げると例外自体もチェックポイントされるため、プロセスクラッシュ再開は<code>retries_allowed=True</code>か<code>fork_workflow</code>で扱う点も実測で確認しました。）</em></li>
+  </ol>
+
+  <h2 data-ko="논문의 강점과 솔직한 한계·주의할 점">論文の強みと率直な限界・注意点</h2>
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li><strong>散在していた暗黙知を1つの言語に固定:</strong> 「ガードレール」「チェックポイント」「人手承認」「補償トランザクション」とバラバラだった概念を<strong>SDB 4段契約</strong>と<strong>3関心事 × 6パターン</strong>という小さな格子へ隙間なく収めています。チームのアーキテクチャレビューの共通言語に最適です。</li>
+    <li><strong>過剰設計を防ぐ決定述語:</strong> すべての案件にP5やP6を入れよとは言いません。番号移行（P5）・リード育成（P3）・請求補助（背骨なし）の対比で<em>「条件に合わなければパターンを外せ」</em>という原則を鮮明に示します。</li>
+    <li><strong>すぐ動くMITコードと12の診断シグネチャ:</strong> 抽象論で終わらず、3秒でローカル動作するLangGraph・ADK例と運用トレース起点の12症状→処方表を併せて出しています。</li>
+  </ul>
+
+  <h3 data-ko="아쉬웠던 점과 한계">惜しかった点と限界</h3>
+  <ul>
+    <li><strong>ライブモデルベンチマーク数値の不在:</strong> 核心仮説（「P5はモデル更新時にP3より<code>Δpass^k</code>ドリフトが小さい」）を測るτ-benchハーネスコードは載せていますが、<strong>実ライブLLMで回した定量実験表は未公開</strong>です。現時点では実証実験論文よりアーキテクチャ方法論・ポジションペーパーとして読むのが正確です。</li>
+    <li><strong>5ワークロードすべてが未デプロイの著者構成事例:</strong> 論文§7.2の妥当性への脅威でも認める通り、5事例は第三者チームの本番検証ではなく著者が対比のため組んだケースで、21件の障害分類も著者単独判定です。</li>
+    <li><strong>診断手順の前提条件:</strong> 5段階診断の要である「直前モデルリプレイ」はホスト型LLM提供者が旧チェックポイントを残している間しか使えません。旧モデルが引退するとステップ4自体が止まります。</li>
+    <li><strong>アーキテクチャ・モメンタム式の性格:</strong> <code>y(t) = μt + σξ(t)</code>は方向性を語る良い比喩ですが、μをどう実測・推定するかの操作的定義や統計推定法は示されていません。</li>
+  </ul>
+
+  <div class="callout">
+    <strong>導入・再配布前に確認したい2つの注意点</strong> ①論文末尾（Companion artifacts）は<code>CC-BY 4.0</code>表記ですがarXiv抄録ライセンスは<code>CC BY-NC-ND 4.0</code>登録です（同梱コードは<code>MIT</code>）。論文原文を2次加工・配布する際はarXivメタデータを先に確認してください。<br> ②類似OSSのうち<strong>Temporal・DBOS・LangGraph・PydanticAI・OpenAI Agents SDK</strong>はMIT、<strong>OPA・Cedar・Google ADK・NeMo・Mastra</strong>はApache-2.0ですが、<strong>Restate（BSL-1.1）</strong>と<strong>Inngest（SSPL-1.0）</strong>はソース公開型のため社内マネージドサービス提供時は法務確認が必要です。
+  </div>
+
+  <h2 data-ko="오늘 당장 내 프로젝트에 써먹으려면">今すぐ自分のプロジェクトで活かすには</h2>
+  <p>読み終えたあと一番気になる疑問は1つです。<strong>「結局うちのサービスには今日どのOSS組み合わせを入れればいいの？」</strong>ランタイムクラスと技術スタック別の4つの実戦レシピと、論文推奨のv1構築順（コンソール優先5段階）を1枚にまとめました。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/0dcb5d3d8660a349.webp" width="2240" height="1430" alt="4つの本番状況別OSS組み合わせ推奨ガイドとコンソール優先v1構築5段階" loading="lazy" decoding="async">
+    <figcaption>図10. 4つの本番シナリオ別OSSスタック組み合わせと、論文§4.5が強調する「運用コンソール優先」v1 5段階構築順です（自作図）。</figcaption>
+  </figure>
+
+  <p>最初からTemporalクラスタとOPAとLangGraphを全部載せる必要はありません。まず自分のワークロードで<strong>6行のADR表</strong>を埋め、言語に合う最小構成から始めるのが現実的です。</p>
+  <ul>
+    <li><strong>Pythonチームの最小出発点:</strong> 短期・リアルタイムなら<code>PydanticAI</code>（<code>@output_validator</code> + <code>ModelRetry</code>）+ コードポリシーゲートでSDBを固め、1時間超の停止や外部書き込みが出たら<code>DBOS</code>（既存Postgres/SQLite）や<code>LangGraph</code> Checkpointerを足し、規模拡大時に<code>Temporal</code>へ上げます。</li>
+    <li><strong>TypeScriptチームの最小出発点:</strong> <a href="/site/2026-12-01-mastra.html">Mastra</a>（ワークフロー+内蔵Studioコンソール）+ Zod検証器から始め、イベントストリーム・スロットリング中心なら<code>Inngest</code>、キー単位ステートマシン（P5）が要るなら<code>Restate</code>か<code>DBOS TS</code>を付けます。</li>
+    <li><strong>セキュリティ・コンプライアンス最優先なら:</strong> コード内側は<code>OPA</code>/<code>Cedar</code>、外側ネットワーク・MCP境界は<a href="/site/2026-12-01-pipelock.html">Pipelock</a>の二重ゲートを組み、モデル更新PRごとに<a href="/site/2026-12-01-promptfoo.html">Promptfoo</a>回帰スイートを回します。</li>
+  </ul>
+
+  <pre><code># 1) 논문 공식 6개 패턴 + 90일 갱신 예제 바로 체험 (API 키 불필요)
+git clone --depth 1 https://github.com/vasundras/agent-runtime-patterns
+cd agent-runtime-patterns && uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python pydantic langgraph langchain-core anyio tenacity
+.venv/bin/python examples/contract-renewal/run.py
+
+# 2) 프로덕션 SDB + 경량 내구 실행 최소 조합 설치 (Python)
+uv pip install pydantic-ai-slim dbos</code></pre>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p><code>arXiv:2605.20173</code>のメッセージはモデル競争が激しくなるほど色褪せない洞察です。次の四半期に賢いモデルが出て呼び出し分散（σ）が半減しても、<strong>提案（Proposer）と実行（Commit）の間に決定論的検証（Verifier）と型付き拒否信号（Reject Signal）を立てないシステム</strong>は同じ事故を繰り返します。</p>
+
+  <p>いま運用中・設計中のエージェントがあるなら、プロンプトを1行直す前にホワイトボードへ<strong>Step 1〜5の6行ADR</strong>を書いてみてください。「背骨は何か、拒否信号はどの型で戻るか、モデル更新で状態が揺れないか」に答えられれば、本番信頼性の半分はすでに手中にあります。</p>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS (Apple Silicon), Python 3.12.13 (uv 0.11.26), Node v24.16.0</td></tr>
+      <tr><th>論文原文</th><td><a href="https://arxiv.org/abs/2605.20173">arXiv:2605.20173v2</a>（2026-08-11、TeXソース<code>main.tex</code> 783行精読）</td></tr>
+      <tr><th>同梱リポジトリ</th><td><code>vasundras/agent-runtime-patterns</code> (commit <code>2719f07</code>, MIT, ★ 20, 2026-12-06)</td></tr>
+      <tr><th>実行検証バージョン</th><td><code>langgraph 1.2.25</code>、<code>pydantic 2.14.4</code>、<code>pydantic-ai-slim 2.79.0</code>、<code>dbos 3.7.0</code>（SQLiteローカルモード）</td></tr>
+      <tr><th>外部API・ネットワーク</th><td>すべての例および検証スクリプトはAPIキー・Dockerなしで100%オフライン実行（GitHubメタデータ・ライセンス確認のみAPI照会）</td></tr>
+      <tr><th>画像の出典</th><td>図1〜6・8・10は論文原文とGitHub API実測に基づく自作図（CC BY 4.0）、図7・9はローカル実行のstdout原本をキャプチャして作成</td></tr>
+    </table></div>
+    <pre><code># 실행한 검증 명령 요약
+uv pip install pydantic typing-extensions langgraph langchain-core anyio tenacity
+python patterns/p1-hierarchical-delegation/langgraph_example.py
+python patterns/p2-scatter-gather-saga/langgraph_example.py
+python patterns/p3-event-driven-sequencing/langgraph_example.py
+python patterns/p4-supervisor-gate/langgraph_example.py
+python patterns/p5-shared-state-machine/langgraph_example.py
+python patterns/p6-human-in-the-loop/langgraph_example.py
+python patterns/p6-human-in-the-loop/adk_example.py
+python examples/contract-renewal/run.py
+python data/load_telco.py && python evals/scenarios_telco.py
+python evals/run_eval.py --spine p5 --mock --limit 10 --k 4 --results-dir scratch/eval_out
+python evals/run_eval.py --spine p3 --mock --limit 10 --k 4 --results-dir scratch/eval_out
+python evals/analyze.py --results-dir scratch/eval_out
+# 유사 오픈소스 2종 검증 (PydanticAI 2.79.0 + DBOS 3.7.0)
+PYDANTIC_AI_NO_BANNER=1 python demo_pydantic_sdb.py
+python demo_dbos_durable.py</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>

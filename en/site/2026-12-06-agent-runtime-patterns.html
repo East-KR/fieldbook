@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-agent-runtime-patterns">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-06-agent-runtime-patterns">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-agent-runtime-patterns">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-06-agent-runtime-patterns">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-06-agent-runtime-patterns">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-agent-runtime-patterns">
+<meta name="description" content="A paper (arXiv:2605.20173) that treats production LLM agent failures as runtime design problems, not model defects, and presents 6 runtime patterns.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="6 Agent Runtime Patterns: Designing the LLM-System Boundary (SDB)">
+<meta property="og:description" content="A paper (arXiv:2605.20173) that treats production LLM agent failures as runtime design problems, not model defects, and presents 6 runtime patterns.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-06-agent-runtime-patterns">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-06-agent-runtime-patterns/t1-f936743dbf7c5daa.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-06-agent-runtime-patterns#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-06-agent-runtime-patterns","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-06-agent-runtime-patterns","headline":"6 Agent Runtime Patterns: Designing the LLM-System Boundary (SDB)","description":"A paper (arXiv:2605.20173) that treats production LLM agent failures as runtime design problems, not model defects, and presents 6 runtime patterns.","inLanguage":"en","datePublished":"2026-12-06","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-06-agent-runtime-patterns/t1-f936743dbf7c5daa.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, Agents, Orchestration, Workflow, Agent frameworks","about":{"@type":"SoftwareSourceCode","name":"agent-runtime-patterns","codeRepository":"https://github.com/vasundras/agent-runtime-patterns"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-06-agent-runtime-patterns#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"6 Agent Runtime Patterns: Designing the LLM-System Boundary (SDB)","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-06-agent-runtime-patterns"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>6 Agent Runtime Patterns: Designing the LLM-System Boundary (SDB)</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-06-agent-runtime-patterns.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-06-agent-runtime-patterns.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-06-agent-runtime-patterns.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-06-agent-runtime-patterns.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">Agents</span><span class="tag">Orchestration</span><span class="tag">Workflow</span><span class="tag">Agent frameworks</span></div>
+  <h1>6 Agent Runtime Patterns: Designing the LLM-System Boundary (SDB)</h1>
+  <p class="sub">A paper (arXiv:2605.20173) that treats production LLM agent failures as runtime design problems, not model defects, and presents 6 runtime patterns.</p>
+  <div class="byline">
+    <a href="https://arxiv.org/abs/2605.20173">arxiv.org/abs/2605.20173</a>
+    <a href="https://github.com/vasundras/agent-runtime-patterns">github.com/vasundras/agent-runtime-patterns</a>
+    <span>19 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-06-agent-runtime-patterns"></span>
+    <span>v2 (2026-08-11) · commit 2719f07 · 2026-12-06</span>
+    <a class="llm" href="/wiki/sources/2026-12-06-agent-runtime-patterns.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/agent-runtime-patterns.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>10 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>19 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">The paper calls the point where stochastic model output commits to real-world state (DBs, payments, etc.) the Stochastic-Deterministic Boundary (SDB), and lays out 3 concerns, 6 runtime patterns, and a 5-step selection methodology to design it.</p>
+<div class="fs-verdict v-try"><span class="fs-badge">Strongly recommended design guide</span><p>This framework reframes production agent failures as architectural boundary (SDB) and spine (State) problems rather than prompt issues. While it lacks live τ-bench scores, its 5-step selection predicates, 12 failure signatures, and Temporal/DBOS/PydanticAI/LangGraph/OPA stack recipes are immediately useful in design reviews today.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">The paper's 5-step runtime design methodology</p>
+<ol class="fs-flow"><li><b>1. Classify the runtime</b><span>Identify the dominant class: Interactive (seconds), Autonomous (minutes), or Long-Horizon (hours to months).</span></li><li><b>2. Lock in the Spine</b><span>If all 3 predicates hold—waits over 1 hour, state can't be rebuilt from inputs, world changes while waiting—pick P5 (CAS); otherwise pick P3 (log) or stateless.</span></li><li><b>3. Wrap Coordination</b><span>Use P1 (hierarchical delegation) for single-owner deterministic merges, or P2 (Scatter-Gather + Saga) for external writes with partial-failure tolerance.</span></li><li><b>4. Bound with Control</b><span>Wrap external side effects with P4 (supervisor + fast rule gate) and legal/financial liability with P6 (Kill Switch, Escalation, Approval, Throttling).</span></li><li><b>5. Build the console first</b><span>Build the state schema, 3 observability views, P4 gate, and audit log before the agent itself ("The trace is the contract").</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Stochastic-Deterministic Boundary (SDB) — the 4-part contract carrying production agents</p>
+<p>The paper's core thesis is simple: LLM output is just a proposal drawn from a probability distribution, and the seam where it becomes real-world state (DB, payments, CRM) must be an explicit 4-part contract: <code>Proposer(LLM) → Verifier(deterministic check) → Commit(durable write) / Reject Signal(typed rejection)</code>.</p>
+<p>Auditing 21 call sites across 5 open-source frameworks (<code>openai/swarm</code>, AutoGPT, LangChain, CrewAI, AutoGen), the author found implicit verify-commit logic in 19 of them; across 21 public agent post-mortems, 15 (71.4%) stemmed from boundary weaknesses and 17 documented fixes (81.0%) strengthened 1 of the 4 elements.</p>
+<div class="fs-shots"><figure data-fb-shot="1" style="--ar:2240/1588"><figcaption>Structural difference between prompt-direct agents and the 4-part SDB contract, plus the paper's empirical audit figures (my own diagram).</figcaption></figure><figure data-fb-shot="2" style="--ar:2240/1634"><figcaption>3 runtime classes, the 3×6 Coordination/State/Control pattern catalog, and future candidates P7–P9 (my own diagram).</figcaption></figure></div>
+<p>Promptfoo's drop in injection defense from 94% to 71% on GPT-4o→4.1 (fixed by strengthening the Verifier) and <code>openai-agents-js</code> #1104 mislabeling rejections as <code>completed</code> (fixed in the Reject Signal) clearly show why SDB matters.</p>
+<p class="fs-h" role="heading" aria-level="2">Architectural Momentum (μ) and Replay Divergence — why better models still fail</p>
+<p>The paper frames long-term reliability with the metaphor <code>y(t) = μ·t + σ·ξ(t)</code>. Newer models shrink per-call variance (<code>σ</code>), which is bounded noise, while over longer runtime <code>t</code> the slope (<code>μ</code>, architectural momentum) set by pattern choices and SDB strength dominates reliability.</p>
+<p>In an append-only event log (P3), even though the log itself is deterministic, an LLM consumer reading it can emit different events after a model upgrade—<code>Replay Divergence</code>. The paper defines this as the migration signal to move from P3 to a versioned-row <code>P5 Shared State Machine</code> (CAS + version-bound timers).</p>
+<div class="fs-shots"><figure data-fb-shot="3" style="--ar:2240/1464"><figcaption>Reliability decomposition graph y(t) = μt + σξ(t) and P3 Replay Divergence vs. P5 CAS protection (my own diagram).</figcaption></figure><figure data-fb-shot="4" style="--ar:2240/1472"><figcaption>5-step selection methodology and comparison across 5 workloads—showing Long-Horizon Number Port-in (P5) splitting from Lead Warming (P3) (my own diagram).</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>19/21<em> call sites</em></strong><p>Implicit SDB found across 5 frameworks</p></div><div class="fs-num"><strong>71.4<em>%</em></strong><p>Share of 21 public incidents caused by SDB weaknesses</p></div><div class="fs-num"><strong>81.0<em>%</em></strong><p>Documented fixes reinforcing the 4 SDB elements</p></div><div class="fs-num"><strong>-33<em>%</em></strong><p>Mock eval call count: P5 (80 calls) vs. P3 (120 calls)</p></div></div>
+<p>Step 2's 3 spine predicates (wait &gt;1 hour, unrecoverable from input alone, world changes while waiting) cleanly separate Number Port-in and Contract Renewal (P5) from log-reconstructable Lead Warming (P3) and stateless interactive billing assistance.</p>
+<p class="fs-h" role="heading" aria-level="2">90-day contract renewal reference, 12 diagnostic signatures, and running the official repo</p>
+<p>I installed the official repo <code>vasundras/agent-runtime-patterns</code> (MIT, commit <code>2719f07</code>) in a Python 3.12 virtualenv and ran all 6 patterns, the 90-day contract renewal integration example, the 7,043-row IBM Telco projection, and the mock τ-bench eval (N=10, k=4) with no API keys.</p>
+<p>A hallucinated 90% discount was blocked by the P4 gate (<code>max 30%</code>) into P5 <code>human_required</code> (v=3) and P6 escalation; peer B timeout in P2 triggered reverse C→A Saga rollback; and stale timers (<code>scheduled_at_v=2</code> vs <code>now_v=3</code>) auto-skipped cleanly after manual intervention.</p>
+<div class="fs-shots"><figure data-fb-shot="5" style="--ar:2240/1268"><figcaption>How P1–P6 interlock across the 90-day contract renewal timeline and 3 observability lenses linked by renewal_id (my own diagram).</figcaption></figure><figure data-fb-shot="6" style="--ar:2240/1368"><figcaption>5-step prior-model replay diagnosis and 12 trace-symptom failure signatures cheat sheet (my own diagram).</figcaption></figure></div>
+<p>However, live LLM benchmark scores are empty in the repo, and <code>contract-renewal/run.py</code> simulates P1+P2 sequentially for readability while leaving the CRM record paused for human review rather than auto-rolling it back on gate rejection.</p>
+<p class="fs-h" role="heading" aria-level="2">Comparing 12 OSS tools with the same philosophy &amp; local PydanticAI/DBOS verification</p>
+<p>This 'stochastic core + deterministic runtime' idea already exists in production across 3 OSS camps: durable execution engines (<code>Temporal</code>, <code>Restate</code>, <code>DBOS</code>, <code>Inngest</code>), agent graphs &amp; type-safe runtimes (<code>LangGraph</code>, <code>PydanticAI</code>, <code>OpenAI Agents SDK</code>, <code>Google ADK</code>, <code>Mastra</code>), and deterministic policy gates (<code>OPA</code>, <code>Cedar</code>, <code>NeMo Guardrails</code>, <code>Pipelock</code>).</p>
+<p>Running 2 representative tools offline: <code>PydanticAI 2.79.0</code> caught a 90% discount via <code>ModelRetry</code> in <code>@output_validator</code>, sent a typed <code>ToolReturnPart</code> rejection to correct it before commit, and <code>DBOS 3.7.0</code> (SQLite) reused the Step #1 checkpoint during <code>fork_workflow(start_step=2)</code> after a model upgrade—blocking Replay Divergence with 0 extra LLM calls.</p>
+<div class="fs-shots"><figure data-fb-shot="7" style="--ar:2240/1920"><figcaption>Raw local execution log of the companion repo's 6 patterns, 90-day renewal, and mock eval (P3 120 calls vs. P5 80 calls) (my own run).</figcaption></figure><figure data-fb-shot="8" style="--ar:2240/1738"><figcaption>P1–P6 mapping landscape across 12 OSS projects including Temporal, Restate, DBOS, Inngest, LangGraph, PydanticAI, and OPA (my own diagram).</figcaption></figure></div>
+<p>Durable execution engines like Temporal, Restate, and DBOS still use event logs, but isolate and memoize LLM calls inside Activities/Steps to solve replay divergence structurally.</p>
+<p class="fs-h" role="heading" aria-level="2">OSS stack recipes and build order you can use in your project today</p>
+<p>For real-time interactive assistants, skip heavy P5/P6 and tighten SDB with <code>PydanticAI</code> (or TS <code>Mastra</code> + Zod) plus code/OPA gates; for multi-day or multi-month workflows, adopt <code>DBOS</code> (on existing Postgres), <code>Restate</code>, or <code>Temporal</code> as your spine.</p>
+<p>Whichever stack you pick, follow the paper's §4.5 v1 build order: ① state schema + 3 observability views → ② P4 gate + audit log → ③ orchestrator + 1 worker → ④ remaining workers → ⑤ P6 4 planes (Kill Switch → Escalation → Approval → Throttling).</p>
+<div class="fs-shots"><figure data-fb-shot="9" style="--ar:2240/1664"><figcaption>Raw local execution capture of PydanticAI 2.79.0 SDB rejection loop and DBOS 3.7.0 SQLite checkpoint recovery (my own run).</figcaption></figure><figure data-fb-shot="10" style="--ar:2240/1430"><figcaption>OSS stack guide for 4 production scenarios and the 5-step console-first v1 build order (my own diagram).</figcaption></figure></div>
+<p>Teams with strict security or compliance needs can layer 3 lines of defense: <code>OPA</code>/<code>Cedar</code> inside code, <code>Pipelock</code> on the outbound network/MCP boundary, and <code>Promptfoo</code> for pre-deploy model regression checks.</p>
+<p class="fs-h" role="heading" aria-level="2">Summary of paper deep-dive + companion repo &amp; OSS verification</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">Strengths · Verified hands-on</b><ul><li>4-part SDB contract and 3 concerns × 6 patterns: organizes scattered agent ops practices into shared vocabulary and anti-overengineering predicates.</li><li>100% local companion repo execution: MIT code runs P1–P6, 90-day renewal, 7,043 Telco rows, and mock eval (P3 120 vs. P5 80 calls) with no API keys.</li><li>Verified on 2 production OSS tools: PydanticAI 2.79.0 (<code>ModelRetry</code> → <code>ToolReturnPart</code>) and DBOS 3.7.0 (<code>fork_workflow</code> with 0 re-calls) proved the core thesis in code.</li><li>12 failure signatures and 5-step differential diagnosis: a practical cheat sheet using prior-model replay to separate functional bugs, drift, and variance.</li></ul></div><div class="no"><b class="fs-name">Limits · Watch out for</b><ul><li>No live LLM benchmark numbers: ships only the τ-bench adapter and harness, with no real model comparison scores in the paper or repo.</li><li>Single-author case studies and taxonomy: all 5 workloads are non-deployed illustrations, and the 21 post-mortem classifications are 1 author's judgment.</li><li>Relies on prior model checkpoints: if a hosted provider retires the previous model version, step 4 (replay) of the 5-step diagnosis breaks down.</li><li>License mismatch: arXiv metadata lists CC BY-NC-ND 4.0 while the paper body states CC-BY 4.0, and among related OSS, Restate (BSL-1.1) and Inngest (SSPL-1.0) are source-available.</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>Setting up an SDB policy gate quickly for live support or internal assistants</b><p>I ran PydanticAI (<code>@output_validator</code> + <code>ModelRetry</code>) with a deterministic code/OPA gate directly, blocking hallucinated proposals like a 90% discount before commit.</p></li><li><span class="st tried">What I tried</span><b>Designing contract, payment, or approval workflows that pause for days to months</b><p>I verified 0 Replay Divergence across model upgrades using the companion repo's P5 CAS state machine + versioned timers and DBOS 3.7.0 SQLite <code>fork_workflow</code>.</p></li><li><span class="st partly">What I partly tried</span><b>Choosing an agent runtime stack during a team architecture review</b><p>You can write a 6-line ADR with Step 1–5 predicates to avoid overengineering—splitting interactive (no spine), Lead Warming (P3), and Contract Renewal (P5).</p></li><li><span class="st idea">Ideas</span><b>Layering defense-in-depth and CI regression gates in regulated or multi-tenant setups</b><p>Combine an internal policy engine (OPA/Cedar), an external egress/MCP proxy (Pipelock), and pre-deploy model regression checks (Promptfoo).</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv low">Low</span><span>The end of the paper states <code>CC-BY 4.0</code>, but arXiv abstract metadata lists <code>CC BY-NC-ND 4.0</code> (companion code <code>vasundras/agent-runtime-patterns</code> is MIT). Double-check before redistributing the paper text.</span></li><li><span class="lv low">Low</span><span>Among related OSS, Temporal, DBOS, LangGraph, PydanticAI, and OpenAI Agents SDK are MIT, and OPA, Cedar, Google ADK, NeMo, and Mastra are Apache-2.0, while Restate (BSL-1.1) and Inngest (SSPL-1.0) are source-available.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>The companion code is MIT-licensed and bundles a StubLLM so you can run all 6 patterns and the 90-day renewal example immediately with no API keys.</p>
+<div class="fs-start"><pre><code>git clone --depth 1 https://github.com/vasundras/agent-runtime-patterns
+cd agent-runtime-patterns &amp;&amp; uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python pydantic langgraph langchain-core anyio tenacity
+.venv/bin/python examples/contract-renewal/run.py
+uv pip install pydantic-ai-slim dbos</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li><strong>What the paper argues:</strong> <code>arXiv:2605.20173</code> treats production LLM agent failures not as model flaws but as missing design at the <strong>Stochastic-Deterministic Boundary (SDB: Proposer, Verifier, Commit, Reject)</strong>, offering 3 concerns (Coordination, State, Control), 6 runtime patterns (P1–P6), and a 5-step selection methodology.</li>
+      <li><strong>What happened when I ran it:</strong> I ran the MIT companion repo (6 patterns, 90-day contract renewal, 7,043 Telco rows, mock eval) plus 2 production OSS tools sharing the same philosophy—<strong>PydanticAI 2.79.0</strong> (<code>ModelRetry</code> rejection loop) and <strong>DBOS 3.7.0</strong> (SQLite checkpoint blocking Replay Divergence on model upgrade)—locally with no keys. Note that the paper itself omits live τ-bench scores and all 5 workloads are author-constructed.</li>
+      <li><strong>Who it's for:</strong> Backend and AI engineers who have hit the ceiling of prompt tuning for production reliability and want a concrete design guide for combining Temporal, Restate, DBOS, LangGraph, PydanticAI, and OPA today.</li>
+    </ul>
+  </div>
+
+  <p>Run LLM agents in production long enough and you'll hit a "the model did something crazy again" moment: sending a 90% discount coupon straight to a customer, resuming a multi-day workflow that pitches a discontinued plan, or upgrading the model only to watch yesterday's working event pipeline emit completely different results.</p>
+
+  <p>Published in May 2026 and revised (v2) in August by Vasundra Srinivasan, <a href="https://arxiv.org/abs/2605.20173"><em>A Methodology for Selecting and Composing Runtime Architecture Patterns for Production LLM Agents</em> (arXiv:2605.20173)</a> flips those incidents in one sentence: <strong>"What looks like a model failure is actually a failure of architectural decisions the team made before the model ever ran."</strong></p>
+
+  <p>In this post, I break down the 26-page paper and its companion repo (<a href="https://github.com/vasundras/agent-runtime-patterns">vasundras/agent-runtime-patterns</a>) with 10 diagrams and execution captures. Beyond the paper, I map the production OSS tools built on the same philosophy (<strong>Temporal, Restate, DBOS, Inngest, LangGraph, PydanticAI, OpenAI Agents SDK, Google ADK, Mastra, OPA, Cedar, NeMo Guardrails, Pipelock</strong>) and run 2 of them locally to see the paper's core claims work in real code.</p>
+
+  <h2 data-ko="한눈에 보는 논문 메타데이터와 문제의식">Paper metadata and framing at a glance</h2>
+  <p>First, let's summarize the facts verified directly from the paper (v2 LaTeX source) and official GitHub repo.</p>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>Item</th><th>Verified details</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Title</strong></td><td>A Methodology for Selecting and Composing Runtime Architecture Patterns for Production LLM Agents</td></tr>
+      <tr><td><strong>Author · Affiliation</strong></td><td>Vasundra Srinivasan (AI Architect, Independent Researcher; author of O'Reilly's <em>Data Engineering for Multimodal AI</em>; Stanford School of Engineering. Companion repo README also notes AI Architect Director, Salesforce, while the paper is listed as independent research)</td></tr>
+      <tr><td><strong>Dates · Version</strong></td><td>v1 2026-05-19 · v2 2026-08-11 · 26 pages, 2 figures, 6 tables (cs.AI, cs.SE)</td></tr>
+      <tr><td><strong>Official code · Data</strong></td><td><a href="https://github.com/vasundras/agent-runtime-patterns">vasundras/agent-runtime-patterns</a> (commit <code>2719f07</code>, ★ 20 as of 2026-12-06) · 6 patterns in LangGraph + Google ADK, 90-day contract renewal example, 7,043-row IBM Telco data, τ-bench eval harness</td></tr>
+      <tr><td><strong>License</strong></td><td>Companion code <strong>MIT</strong> · Paper body (Companion artifacts) states <code>CC-BY 4.0</code>, while arXiv abstract metadata lists <code>CC BY-NC-ND 4.0</code>—verify before redistributing</td></tr>
+      <tr><td><strong>Out of scope</strong></td><td>RAG indexing, model selection, prompt management, and eval harnesses themselves are treated as upstream of the runtime and excluded</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>Where this paper departs from most agent papers is crystal clear. It doesn't ask "how do we make agents think smarter (CoT, Reflexion, Multi-agent Debate)?" Instead it focuses on pure runtime engineering: <strong>"How do we safely turn probabilistic, fluctuating model output into durable real-world state (DB, payments, CRM, email)?"</strong></p>
+
+  <h2 data-ko="핵심 원시 개념 — 확률-결정 경계(SDB) 4단 계약">Core primitive — the 4-part Stochastic-Deterministic Boundary (SDB)</h2>
+  <p>The paper's biggest contribution is naming a seam everyone has been hacking together without a shared name: the <strong>Stochastic-Deterministic Boundary (SDB)</strong>.</p>
+
+  <p>A restaurant kitchen makes it click immediately. The LLM is a creative <strong>chef (Proposer)</strong> who may plate something slightly different each day. If dishes go straight to guests unchecked, sooner or later a 90%-loss dish or an allergen slips out. So you put an <strong>inspector (Verifier)</strong> between kitchen and dining room: only passing dishes get <strong>served (Commit)</strong>, while rejects go back with a typed <strong>return slip (Reject Signal)</strong> like "too salty, redo under 30%."</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/f936743dbf7c5daa.webp" width="2240" height="1588" alt="Comparison of the 4-part Stochastic-Deterministic Boundary (SDB) contract vs. prompt-direct agents and empirical audit metrics" decoding="async">
+    <figcaption>Figure 1. Structural difference between boundary-less agents and the 4-part SDB contract (Proposer → Verifier → Commit / Reject Signal), plus the paper's empirical audit figures (my own diagram based on §1, §2.3).</figcaption>
+  </figure>
+
+  <p>Rather than presenting SDB as pure theory, the paper backs it with two empirical surveys:</p>
+  <ul>
+    <li><strong>Code audit of 5 open-source frameworks:</strong> Inspecting 21 LLM→action call sites across <code>openai/swarm</code>, AutoGPT, LangChain Agents, CrewAI, and Microsoft AutoGen found implicit verify-and-commit logic in <strong>19 of 21 (90.5%)</strong>. Strengths ranged from a 1-line unvalidated JSON parse in <code>openai/swarm</code>'s <code>core.py</code> to Pydantic + auto-review loops in MetaGPT <code>ActionNode</code>, meaning everyone was implicitly reinventing the same boundary.</li>
+    <li><strong>Classification of 21 public agent post-mortems:</strong> <strong>15 of 21 (71.4%)</strong> stemmed from SDB weaknesses rather than model intelligence, and <strong>17 of 21 documented fixes (81.0%)</strong> reinforced 1 of the 4 contract elements.</li>
+  </ul>
+
+  <p>Two concrete cases cited in the paper sting. First is a report from <a href="/site/2026-12-01-promptfoo.html">Promptfoo</a> (also covered on Fieldbook): upgrading only the model from GPT-4o to GPT-4.1 on the same harness caused prompt-injection defense to plunge <strong>23 percentage points, from 94% to 71%</strong>. The fix wasn't rewriting prompts—it was adding output classifiers and strict tool gating, i.e., <strong>hardening the Verifier</strong>.</p>
+
+  <p>Second is <code>openai/openai-agents-js</code> issue #1104: returning a rejected tool call to the model with <code>status: 'completed'</code> caused the model to hallucinate "that succeeded" and march on to the next step. Maintainers fixed it by changing rejection status to <code>status: 'incomplete'</code>—proof that <strong>typing the Reject Signal</strong> is central to the contract, not an afterthought.</p>
+
+  <h2 data-ko="3가지 런타임 클래스, 3개 관심사, 6개 패턴(P1~P6)">3 runtime classes, 3 concerns, and 6 patterns (P1–P6)</h2>
+  <p>Once you have the SDB brick, you need a blueprint to build the house. The paper divides agent workloads into <strong>3 runtime classes</strong> by duration and whether the world changes in flight, then lays out <strong>3 orthogonal concerns (Coordination, State, Control)</strong> and <strong>6 patterns (P1–P6)</strong> every runtime must answer.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/c08974bc1fc6ad4b.webp" width="2240" height="1634" alt="3 runtime classes, 6 patterns (P1–P6) across 3 concerns (Coordination, State, Control), and future candidates (P7–P9)" loading="lazy" decoding="async">
+    <figcaption>Figure 2. The 3 runtime classes and 3×6 pattern catalog, mapping each pattern's distributed-systems lineage, what changes with LLM workers, and next candidates (P7–P9) (my own diagram based on §2, §3, §7.1).</figcaption>
+  </figure>
+
+  <p>One geometric sentence in the paper ties the whole catalog together:</p>
+  <blockquote>State is the spine. Coordination wraps the spine, and Control bounds the whole. You don't pick just one—you build the runtime at the intersection of all three concerns.</blockquote>
+
+  <h3 data-ko="6개 패턴이 고전 분산 시스템에서 달라지는 지점">Where the 6 patterns diverge from classic distributed systems</h3>
+  <p>P1–P6 are direct descendants of decades-old distributed systems classics (Hewitt Actor, Garcia-Molina Saga, Kreps The Log, Spanner/Petri Nets, Erlang OTP). What makes the paper stand out is pinpointing <strong>"what breaks in each pattern when workers change from deterministic functions to stochastic LLMs."</strong></p>
+
+  <ol>
+    <li><strong>P1. Hierarchical Delegation (Coordination):</strong> 1 orchestrator fans out work to N specialist sub-agents and merges results. Two traps: letting an LLM merge introduces bias toward specific sub-agents, so <strong>merges must be deterministic code</strong>; and if sub-agents run their own retry loops they blow past parent deadlines, so <strong>only the parent should hold the retry budget</strong>.</li>
+    <li><strong>P2. Scatter-Gather + Saga (Coordination):</strong> Fan out calls to multiple external systems; if peer B fails mid-way, roll back peers C and A (which already wrote to payments/CRM) via <strong>reverse-order, idempotent compensating transactions</strong>. If compensation code grows longer than the forward action code, don't grow the Saga—<strong>split the original action into smaller steps</strong>.</li>
+    <li><strong>P3. Event-Driven Sequencing (State):</strong> An append-only event log serves as the source of truth while consumers subscribe and emit new events. Great for auditing, branching, and time-travel debugging, but <strong>if a consumer reading the log is an LLM, upgrading the model produces different replay results (Replay Divergence)</strong>.</li>
+    <li><strong>P5. Shared State Machine (State):</strong> A versioned durable row is the source of truth. Stateless workers see only the current state and allowed transitions (<code>ALLOWED_TRANSITIONS</code>) to propose the next state, and the store rejects stale writes via <strong>CAS (Compare-and-Swap)</strong>. Treating <code>human_required</code> as a <strong>1st-class state</strong> rather than a "missing event" and binding timers to the version at scheduling time prevents old timers from overwriting manual intervention.</li>
+    <li><strong>P4. Supervisor + Gate (Control):</strong> Like Erlang OTP 1:1 supervision, dead workers restart independently with exponential backoff, escalating to a human past <code>max_restarts</code> instead of looping forever. Alongside sits a policy gate blocking violations right before external writes—and <strong>putting an LLM inside the gate makes it slower than the main task, so it must be code or a fast rule engine</strong>.</li>
+    <li><strong>P6. Human in the Loop (4 Control Planes):</strong> Rather than a vague "a human approves," it splits into 4 planes: ① <strong>Kill Switch</strong> (cancel-token revocation within ~1 s—checked at every tool boundary, not just at entry), ② <strong>Escalation</strong> (durable <code>suspend(reason)</code> into a queue), ③ <strong>Approval</strong> (synchronous wait within SLA, fail-closed on expiry), ④ <strong>Throttling</strong> (per-minute/per-day blast-radius caps). You don't need all four in v1, but <strong>document what was deferred to v2 and why</strong>.</li>
+  </ol>
+
+  <p>The numbering P1–P6 is clean because the catalog is open-ended. Section 7.1 previews 3 next candidates using the same discovery criteria (which concern, which unaddressed failure mode, what typed contract): <strong>P7. Shared Memory Store</strong> (versioned cross-session/tenant memory—what Fieldbook's <a href="/site/2026-12-04-letta.html">Letta</a> and <a href="/site/2026-12-04-graphiti.html">Graphiti</a> tackle), <strong>P8. Tenant Isolation</strong> (full per-tenant isolation of tool calls, gates, throttles, and audit logs), and <strong>P9. Cross-Runtime Handoff</strong> (round-trip handoffs between long-horizon processes and live interactive agents).</p>
+
+  <h2 data-ko="왜 좋은 모델로 바꿔도 실패할까 — 아키텍처 모멘텀과 Replay Divergence">Why upgrading to a better model still fails — Architectural Momentum &amp; Replay Divergence</h2>
+  <p>The two concepts developers will quote most from this paper are <strong>Architectural Momentum (μ)</strong> and <strong>Replay Divergence</strong>.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/de75f727b79a7937.webp" width="2240" height="1464" alt="Long-term reliability decomposition graph y(t) = μt + σξ(t) and P3 event-log Replay Divergence vs. P5 CAS comparison" loading="lazy" decoding="async">
+    <figcaption>Figure 3. Left: over runtime t, architectural momentum (μ) overtakes per-call variance (σ); right: how a P5 state machine blocks Replay Divergence that breaks P3 event logs (my own diagram based on §1, §5.1).</figcaption>
+  </figure>
+
+  <p>The paper decomposes production agent reliability over time into the simple expression <code>y(t) = μ·t + σ·ξ(t)</code>, explicitly noting it is <strong>"a stylized framing for structural intuition, not a strictly derived physical formula."</strong> The meaning is sharp:</p>
+  <ul>
+    <li><strong>σ (per-call variance):</strong> Stochastic jitter from the LLM on identical inputs and prompts. Newer model generations, lower temperature, and prompt caching shrink it—but <code>σ·ξ(t)</code> stays bounded.</li>
+    <li><strong>μ (architectural momentum):</strong> The long-term slope set by runtime patterns and SDB strength. Because it multiplies by operating time <code>t</code> and compounds, in multi-day or multi-month agents <strong>if μ is negative, reliability keeps sliding no matter how small σ gets</strong>.</li>
+  </ul>
+
+  <p>On top of that comes a discrete failure that hits right at model upgrades: <strong>Replay Divergence</strong>. In P3 (event sourcing), the log itself is 100% deterministic—the problem is that the consumer subscribing to it and emitting the next event is an LLM. Replaying the exact same <code>usage_drop → plan_eol</code> log on <code>Sonnet 4.5</code> proposes a 20% discount, while <code>Sonnet 4.6</code> proposes 35% and violates policy. The moment <strong>the LLM consumer's projection—not the log—becomes the de facto source of truth, the system is coupled to the model version</strong>.</p>
+
+  <h2 data-ko="5단계 패턴 선택 방법론과 5개 워크로드 적용">5-step pattern selection methodology across 5 workloads</h2>
+  <p>Knowing 6 patterns isn't enough. The most common production mistake is bolting a heavy state machine and approval queue onto an interactive chatbot just because they look cool, wrecking latency. Section 4 proposes a 5-step procedure that replaces gut feel with ordered decision predicates yielding a <strong>6-line Architecture Decision Record (ADR)</strong>.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/0b0686800f91cf0c.webp" width="2240" height="1472" alt="5-step pattern selection flowchart and comparison across 5 workloads (billing assistant, order scanner, number port-in, lead warming, 90-day contract renewal)" loading="lazy" decoding="async">
+    <figcaption>Figure 4. Gate conditions of the 5-step methodology and results across 5 workloads—highlighting how two Long-Horizon workloads, Number Port-in (P5) and Lead Warming (P3), diverge on Step 2 predicate 2 (my own diagram based on §4, §6).</figcaption>
+  </figure>
+
+  <p>The most expensive and hardest-to-reverse choice among the five steps is <strong>Step 2 (locking in the Spine)</strong>. The paper insists on written senior-engineer sign-off before moving on: pick <strong>P5 (Shared State Machine) only if all three questions answer 'Yes'</strong>:</p>
+  <ol>
+    <li>Does the workflow pause for more than 1 hour or wait on external responses?</li>
+    <li>Can the paused state NOT be fully reconstructed from the original input alone?</li>
+    <li>Can the external world (prices, policies, product status, regulations) change while paused?</li>
+  </ol>
+
+  <p>The table at the bottom of Figure 4 proves this isn't just a rubber-stamp checklist. <strong>Number Port-in</strong> and <strong>Lead Warming</strong> are both multi-day/week <code>Long-Horizon</code> workloads. Yet Number Port-in entangles carrier replies, number-pool reservations, and regulatory timers that can't be rebuilt from the initial request—requiring <strong>P5 + P2 (Saga) + P6 Full</strong>—whereas Lead Warming reconstructs state from email/SMS logs and the latest lead score, and a failed SMS is just another event rather than a transaction to roll back, so <strong>P3 + P1 + P6 Light</strong> is plenty.</p>
+
+  <p>Step 5 is the practical rule the paper pushes hardest: <strong>"Build the dashboard before the agent. The trace is the contract."</strong> Deferring the state schema and observability lenses (stage 1) or the P4 gate and audit log (stage 2) past v1 creates the costliest technical debt—empty audit trails right when you later need to migrate your spine.</p>
+
+  <h2 data-ko="90일 계약 갱신 레퍼런스와 운영 진단 5단계">90-day contract renewal reference and 5-step ops diagnosis</h2>
+  <p>Sections 5–6 use a <strong>telco 90-day contract renewal</strong> to show all 6 patterns interlocking in one workflow: a window opens 90 days before expiry, mid-flight events like plan deprecation (<code>product_eol</code>), customer mergers, or policy shifts arrive, and it closes as renewed, restructured, or churned.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/45251e6c949c8c81.webp" width="2240" height="1268" alt="P1–P6 flow across the 90-day contract renewal timeline and 3 observability lenses linked by a single renewal_id" loading="lazy" decoding="async">
+    <figcaption>Figure 5. The 90-day renewal timeline from the official reference (examples/contract-renewal/run.py). A hallucinated 90% discount hits the P4 gate, pauses in P5 1st-class state human_required with P6 escalation, and 3 observability lenses (Operational, Business, Compliance) all trace through a single renewal_id (my own diagram).</figcaption>
+  </figure>
+
+  <p>Once in production, if end-to-end success drops one day, where do you look first? Section 5.4 pairs a <strong>5-step differential diagnosis on failing batches</strong> with <strong>12 per-pattern failure signatures</strong>. The core move is simple: <strong>replay the failing input batch on the previous model version</strong>.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/64ff9b432c666491.webp" width="2240" height="1368" alt="5-step production incident diagnosis procedure and 12 failure signatures cheat sheet across P1–P6" loading="lazy" decoding="async">
+    <figcaption>Figure 6. One replay on the prior model separates functional bugs, Replay Divergence, and per-call variance, mapping trace symptoms to 12 structural fixes (my own diagram based on §5.2, §5.4).</figcaption>
+  </figure>
+
+  <ul>
+    <li><strong>If it fails the same way on the prior model:</strong> It's a <strong>functional defect</strong>, not the model. Match the trace against the 12 failure signatures in Figure 6 (e.g. P1 child retry overflow, P2 non-idempotent compensation, P4 gate latency, P5 p99 &gt;3 CAS retries, P6 missing cancel-token check at tool boundaries) and fix the architecture.</li>
+    <li><strong>If it passes cleanly on the prior model:</strong> Classic <strong>Replay Divergence</strong>. Your spine is exposed to model versions—time to migrate from P3 to P5.</li>
+    <li><strong>If neither model reproduces it:</strong> Per-call stochastic <strong>variance</strong>. Increase trials <code>k</code> in <code>pass^k</code> to re-measure consistency, then tighten temperature, prompts, and verifiers.</li>
+  </ul>
+
+  <h2 data-ko="공식 동반 저장소 직접 실행해 보니 (코드 감사와 실측)">Running the official companion repo hands-on (code audit &amp; measurements)</h2>
+  <p>Reading alone can feel abstract, so I cloned <a href="https://github.com/vasundras/agent-runtime-patterns">vasundras/agent-runtime-patterns</a> (MIT, commit <code>2719f07</code>) into a Python 3.12 virtualenv and ran <strong>all 6 patterns, the 90-day contract renewal integration, the IBM Telco projection script, and the mock τ-bench harness</strong>. Every example includes an offline <code>StubLLM</code>, so dependencies installed in 3 seconds and everything ran with no API keys.</p>
+
+  <pre><code>git clone --depth 1 https://github.com/vasundras/agent-runtime-patterns
+cd agent-runtime-patterns
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python pydantic typing-extensions langgraph langchain-core anyio tenacity
+.venv/bin/python examples/contract-renewal/run.py
+.venv/bin/python patterns/p2-scatter-gather-saga/langgraph_example.py
+.venv/bin/python patterns/p5-shared-state-machine/langgraph_example.py
+.venv/bin/python patterns/p6-human-in-the-loop/adk_example.py
+.venv/bin/python evals/run_eval.py --spine p5 --mock --limit 10 --k 4 --results-dir /tmp/eval_out
+.venv/bin/python evals/run_eval.py --spine p3 --mock --limit 10 --k 4 --results-dir /tmp/eval_out
+.venv/bin/python evals/analyze.py --results-dir /tmp/eval_out</code></pre>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/8d7adc2d33a70712.webp" width="2240" height="1920" alt="Raw execution capture of vasundras/agent-runtime-patterns: 90-day contract renewal, P2 Saga reverse rollback, P5 versioned timer skip, and mock eval analysis" loading="lazy" decoding="async">
+    <figcaption>Figure 7. Raw local execution log of the companion repo (commit 2719f07): 90% discount gate block (top left), P2 reverse C→A rollback after peer B timeout (top right), P5 version-mismatch timer skip (middle right), and mock eval P3 120 calls vs. P5 80 calls (bottom left) (my own run).</figcaption>
+  </figure>
+
+  <pre class="out"><code>$ python patterns/p6-human-in-the-loop/adk_example.py
+[           ---] scenario B · approval (SLA elapses → deny)
+[        worker] did step  id='wf-B' step=0
+[      approval] requested  action={'action': 'publish_offer', 'discount_pct': 50} sla_s=0.2
+[      approval] SLA elapsed — falling back to deny (conservative)
+[        worker] approval denied, halting  id='wf-B' step=1
+…
+[           ---] scenario D · kill switch
+[        worker] did step  id='wf-D' step=2
+[   kill_switch] REVOKED — agent will halt at next checkpoint
+[          main] halted by kill switch  err='CancellationToken revoked'</code></pre>
+
+  <p>Reading the code and running it surfaced four practical details you won't see from the paper alone:</p>
+  <ul>
+    <li><strong>Real IBM Telco data projection:</strong> <code>data/load_telco.py</code> projects all 7,043 rows of the public IBM Telco Customer Churn dataset (2,858 renew, 2,053 offer-then-renew, 1,655 churn, 263 restructure, 214 escalate) into state-machine scenarios and exports a fixed 100-row subset (71 renew, 23 churn, 4 restructure, 2 escalate) as τ-bench JSON.</li>
+    <li><strong>P3 vs. P5 call-count gap in mock eval:</strong> Running <code>evals/run_eval.py --mock</code> at N=10, k=4 (40 trials each) gave the same mock <code>pass^4</code> of <code>0.700</code>, but wide-proposal P3 needed 3 steps per trial (<strong>120 calls</strong>, est. $0.04) whereas constrained-transition P5 needed 2 steps (<strong>80 calls</strong>, $0.02)—<strong>33% fewer calls</strong>.</li>
+    <li><strong>Gap between teaching sample and production:</strong> <code>examples/contract-renewal/run.py</code> simulates P1+P2 fan-out sequentially for top-to-bottom readability, and when the Phase 4 gate rejects the 90% discount, the CRM record (<code>crm-r-8f3a-0</code>) written by <code>sub:contract</code> in Phase 2 isn't auto-rolled back—it pauses in <code>human_required</code>. Production needs expiry and cleanup policies for parked CRM drafts.</li>
+    <li><strong>No live model benchmark numbers:</strong> As <code>evals/README.md</code> states, the repo distributes "a unit-test runner (harness), not published scores," and the committed <code>p3/p5_claude-sonnet-4-6_n5_k1.jsonl</code> files under <code>evals/results/</code> are just 5-case smoke tests.</li>
+  </ul>
+
+  <h2 data-ko="비슷한 사상을 구현한 오픈소스·소프트웨어 비교">Comparing open-source tools built on the same philosophy</h2>
+  <p>The companion README ends with an honest line: <em>"This repo is not a framework. LangGraph and ADK are just tools—the same 6 patterns keep reappearing in Temporal, Restate, Inngest, Durable Objects, and BPMN engines."</em></p>
+
+  <p>Looking across the 2026 production agent ecosystem, the "stochastic LLM core + deterministic runtime shell" philosophy already lives in <strong>three camps of open-source software</strong>. I verified GitHub API stats and official LICENSE files as of 2026-12-06 and mapped them across P1–P6.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/aecf6121208a51e2.webp" width="2240" height="1738" alt="P1–P6 mapping matrix for Temporal, Restate, DBOS, Inngest, LangGraph, PydanticAI, OpenAI Agents SDK, Google ADK, Mastra, OPA, Cedar, NeMo Guardrails, and Pipelock" loading="lazy" decoding="async">
+    <figcaption>Figure 8. P1–P6 landscape across 12 OSS projects sharing the paper's philosophy. Star counts and licenses (MIT/Apache-2.0 vs. BSL-1.1/SSPL-1.0) were verified via GitHub API and LICENSE texts on 2026-12-06 (my own diagram).</figcaption>
+  </figure>
+
+  <h3 data-ko="A. 내구 실행 엔진 — Temporal · Restate · DBOS · Inngest">A. Durable execution engines — Temporal · Restate · DBOS · Inngest</h3>
+  <p>This camp holds the strongest answers for Long-Horizon agents—especially <strong>how each engine solves the Replay Divergence the paper warns about</strong>.</p>
+  <ul>
+    <li><strong><a href="https://github.com/temporalio/temporal">Temporal</a> (★ 24,899 · MIT · Go):</strong> The de facto standard for durable execution. Although it replays an event history (P3) on the surface, it <strong>isolates every non-deterministic LLM call inside an Activity and records its return value durably in history</strong>. If a worker dies and restarts after a new model deploy, replay feeds the recorded result without calling the LLM again. Saga compensation (P2), Signal/Update human approvals (P6), and multi-month durable timers are 1st-class features, with official OpenAI Agents SDK and PydanticAI integrations. The trade-off is operating a separate Temporal cluster.</li>
+    <li><strong><a href="https://github.com/restatedev/restate">Restate</a> (★ 4,788 · BSL-1.1 · Rust):</strong> A lightweight durable execution engine shipped as a single Rust binary. Its <strong>Virtual Object</strong>—guaranteeing single-writer serialization and durable state per key—maps closest to the paper's <strong>P5 (Shared State Machine)</strong>; <code>ctx.run()</code> journals LLM output and <strong>Awakeable</strong> cleanly waits on human approval (P6). Note that its license is source-available <strong>BSL 1.1</strong>, not MIT/Apache.</li>
+    <li><strong><a href="https://github.com/dbos-inc/dbos-transact-py">DBOS</a> (★ 1,727 · MIT · Python/TS):</strong> With no separate orchestration server, it <strong>stores workflows and <code>@DBOS.step()</code> checkpoints directly in existing PostgreSQL (SQLite in dev) tables</strong>. The lightest way for a team adding zero new infrastructure to get P5-grade durability and step memoization.</li>
+    <li><strong><a href="https://github.com/inngest/inngest">Inngest</a> (★ 6,103 · SSPL-1.0 · Go):</strong> Event-stream-driven (<strong>P3</strong>) durable functions platform. <code>step.run</code>, <code>step.waitForEvent</code>, and per-tenant concurrency/rate limits (<strong>P6 Throttling + P8</strong>) fit event-centric workloads like the paper's Order Gap Scanner or Lead Warming. Check its <strong>SSPL 1.0</strong> license before self-hosting.</li>
+  </ul>
+
+  <h3 data-ko="B. 에이전트 그래프·타입 안전 런타임 — LangGraph · PydanticAI · OpenAI Agents SDK · Google ADK · Mastra">B. Agent graphs &amp; type-safe runtimes — LangGraph · PydanticAI · OpenAI Agents SDK · Google ADK · Mastra</h3>
+  <p>Frameworks that make coding the LLM call boundary (SDB), multi-agent coordination (P1), and human interrupts (P6) straightforward.</p>
+  <ul>
+    <li><strong><a href="https://github.com/langchain-ai/langgraph">LangGraph</a> (★ 45,895 · MIT · Python/TS):</strong> The primary stack of the companion repo. Expresses state machines (P5) via typed state (<code>TypedDict</code>) and conditional edges, supporting human approval (P6) and time-travel debugging via Postgres/SQLite Checkpointers and <code>interrupt()</code> / <code>Command(resume=...)</code>.</li>
+    <li><strong><a href="https://github.com/pydantic/pydantic-ai">PydanticAI</a> (★ 21,551 · MIT · Python):</strong> The <strong>most textbook implementation of the paper's 4-part SDB contract</strong>. Output schemas and <code>@agent.output_validator</code> act as deterministic Verifiers; raising <code>ModelRetry</code> automatically sends a typed rejection signal back to the model. Instead of reinventing durability, it ships official adapters for Temporal, DBOS, and Prefect.</li>
+    <li><strong><a href="https://github.com/openai/openai-agents-python">OpenAI Agents SDK</a> (★ 31,061 · MIT · Python/TS):</strong> Successor to <code>openai/swarm</code> (audited in the paper) and the subject of issue #1104. Offers <code>Handoffs</code> (P1), parallel/sync <code>Input/Output Guardrails</code> (P4), tool approvals (P6), and official Temporal integration.</li>
+    <li><strong><a href="https://github.com/google/adk-python">Google ADK</a> (★ 22,565 · Apache-2.0 · Python):</strong> The companion repo's P1/P6 reference. Locks coordination deterministically via <code>ParallelAgent</code>, <code>SequentialAgent</code>, and <code>LoopAgent</code>, and plugs P4 gates into <code>before_tool_callback</code>.</li>
+    <li><strong><a href="/site/2026-12-01-mastra.html">Mastra</a> (covered on Fieldbook · TypeScript · Apache-2.0):</strong> Top contender for TypeScript teams. Builds stateful workflows and human pauses with <code>.then()</code>, <code>.parallel()</code>, <code>.suspend()</code>, and <code>.resume()</code>, and bundles the exact 'ops console (Studio)' the paper emphasizes.</li>
+  </ul>
+
+  <h3 data-ko="C. 결정론적 정책 게이트 &amp; 학술 선행 시스템">C. Deterministic policy gates &amp; academic predecessors</h3>
+  <ul>
+    <li><strong><a href="https://github.com/open-policy-agent/opa">OPA</a> (★ 12,568 · Apache-2.0 · Go) &amp; <a href="https://github.com/cedar-policy/cedar">Cedar</a> (★ 1,924 · Apache-2.0 · Rust):</strong> The textbook answer when P4 says "use a fast rule engine, not an LLM, inside the gate." Rego (OPA) or Cedar policies evaluate tool permissions, discount caps, and tenant isolation in microseconds to sub-milliseconds with 0 LLM calls.</li>
+    <li><strong><a href="https://github.com/NVIDIA-NeMo/Guardrails">NVIDIA NeMo Guardrails</a> (★ 7,645 · Apache-2.0 · Python):</strong> Directly cited in P4. Declares input/output/execution rails in Colang—just separate deterministic rails from LLM-based rails so you don't trip P4's failure signature ("gate slower than main work").</li>
+    <li><strong><a href="/site/2026-12-01-pipelock.html">Pipelock</a> &amp; <a href="/site/2026-12-01-promptfoo.html">Promptfoo</a> (covered on Fieldbook):</strong> Pipelock acts as an external P4 gate on the network/MCP boundary outside agent code, deterministically blocking secret leaks and forbidden tools. Promptfoo pairs with it as a pre-deploy CI regression gate catching 94%→71% drops on model upgrades.</li>
+    <li><strong>Academic predecessors — SagaLLM &amp; ALAS:</strong> Section 7 cites Chang et al. (2025) <strong>SagaLLM</strong> (independent validator agent + checkpoints + auto Saga compensation) and <strong>ALAS</strong> (execution history tracking + local compensatory replanning) as closest prior work—noting that SagaLLM's validator is still LLM-based rather than deterministic, and neither covers Replay Divergence or architectural momentum.</li>
+  </ul>
+
+  <h3 data-ko="유사 오픈소스 2종 직접 검증 — PydanticAI SDB + DBOS 재실행 분기 차단">Hands-on verification of 2 OSS tools — PydanticAI SDB + DBOS replay-divergence protection</h3>
+  <p>Tables only go so far, so I ran 2 production OSS tools (<strong>PydanticAI 2.79.0</strong>, <strong>DBOS 3.7.0</strong>) locally to verify the paper's two core claims—both completely offline with no API keys or Docker.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/5b6ccffc7ad8d3bc.webp" width="2240" height="1664" alt="Execution capture of PydanticAI 2.79.0 SDB rejection signal loop and DBOS 3.7.0 SQLite checkpoint blocking Replay Divergence on model upgrade" loading="lazy" decoding="async">
+    <figcaption>Figure 9. Left: PydanticAI 2.79.0 blocking a 90% discount via @output_validator (ModelRetry), correcting it via a ToolReturnPart rejection before commit. Right: DBOS 3.7.0 recovering via fork_workflow(start_step=2) after a model upgrade with 0 LLM re-calls, preventing Replay Divergence (my own run).</figcaption>
+  </figure>
+
+  <p>Running them directly made two behaviors crystal clear:</p>
+  <ol>
+    <li><strong>PydanticAI's SDB rejection loop:</strong> On turn 1, the <code>FunctionModel</code> proposer emitted <code>discount_pct=90, route='auto_send'</code>, and <code>@agent.output_validator</code> immediately raised <code>ModelRetry</code> on the deterministic <code>&gt; 30%</code> check. PydanticAI wrapped that message in a <code>ToolReturnPart</code> for turn 2, and <code>[commit]</code> fired only after the model revised to <code>discount_pct=25, route='human_required'</code> and passed validation.</li>
+    <li><strong>DBOS blocking Replay Divergence:</strong> Run 1 finished Step #1 (20% discount proposal) on <code>claude-sonnet-4-5</code>, then simulated an OOM crash right before Step #2 commit. Before recovery, I upgraded the global model to <code>claude-sonnet-4-6</code> (configured to emit a policy-violating 35% if rerun) and resumed via <code>DBOS.fork_workflow(wf_id, start_step=2)</code>. Reusing Step #1 from SQLite's <code>operation_outputs</code> table committed cleanly with <strong>1 total LLM call and the original 20% result intact</strong>. <em>(Note: throwing a step exception directly in DBOS checkpoints the exception itself, so crash recovery uses <code>retries_allowed=True</code> or <code>fork_workflow</code>.)</em></li>
+  </ol>
+
+  <h2 data-ko="논문의 강점과 솔직한 한계·주의할 점">Strengths, honest limits, and caveats</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li><strong>Locks scattered tacit knowledge into one vocabulary:</strong> Fits "guardrails," "checkpoints," "human approval," and "compensating transactions" neatly into the <strong>4-part SDB contract</strong> and <strong>3 concerns × 6 patterns</strong> grid—great shared language for architecture reviews.</li>
+    <li><strong>Predicates that stop overengineering:</strong> It doesn't tell every team to adopt P5 and P6; contrasting Number Port-in (P5), Lead Warming (P3), and Billing Assistant (no spine) shows <em>"leave patterns out when predicates don't fire."</em></li>
+    <li><strong>Runnable MIT code and 12 diagnostic signatures:</strong> Goes beyond theory with LangGraph/ADK examples that run locally in 3 seconds plus a 12-symptom trace-to-fix table.</li>
+  </ul>
+
+  <h3 data-ko="아쉬웠던 점과 한계">Downsides and limits</h3>
+  <ul>
+    <li><strong>No live model benchmark scores:</strong> While the paper and repo ship the τ-bench harness to test the core hypothesis ("P5 has lower <code>Δpass^k</code> drift than P3 on model upgrades"), <strong>no quantitative live-LLM table is published</strong>. Read it today as an architecture methodology / position paper rather than an empirical benchmark study.</li>
+    <li><strong>All 5 workloads are non-deployed author illustrations:</strong> As §7.2 acknowledges, the 5 workloads were constructed by the author to contrast the methodology rather than verified in production by third-party teams, and the 21 post-mortem classifications are single-author as well.</li>
+    <li><strong>Prerequisite for differential diagnosis:</strong> The core of the 5-step diagnosis—"replay on the prior model version"—only works while hosted LLM providers keep older checkpoints accessible; once a provider retires an old model, step 4 is blocked.</li>
+    <li><strong>Nature of the architectural momentum equation:</strong> <code>y(t) = μt + σξ(t)</code> is a helpful directional metaphor, but offers no operational definition or statistical estimator for measuring μ.</li>
+  </ul>
+
+  <div class="callout">
+    <strong>Two license caveats before adopting or redistributing</strong> ① The end of the paper (Companion artifacts) says <code>CC-BY 4.0</code>, while arXiv abstract metadata registers <code>CC BY-NC-ND 4.0</code> (companion code is <code>MIT</code>)—check arXiv metadata before redistributing paper derivatives.<br> ② Among related OSS, <strong>Temporal, DBOS, LangGraph, PydanticAI, and OpenAI Agents SDK</strong> are MIT and <strong>OPA, Cedar, Google ADK, NeMo, and Mastra</strong> are Apache-2.0, while <strong>Restate (BSL-1.1)</strong> and <strong>Inngest (SSPL-1.0)</strong> are source-available and need legal review for internal managed services.
+  </div>
+
+  <h2 data-ko="오늘 당장 내 프로젝트에 써먹으려면">Putting it to work in your project today</h2>
+  <p>After finishing the paper, one question remains: <strong>"Which OSS combo should our team install today?"</strong> Here are 4 practical recipes by runtime class and stack alongside the paper's console-first 5-step v1 build order.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-06-agent-runtime-patterns/0dcb5d3d8660a349.webp" width="2240" height="1430" alt="Recommended OSS combinations for 4 production scenarios and the 5-step console-first v1 build order" loading="lazy" decoding="async">
+    <figcaption>Figure 10. Production OSS stack combinations for 4 scenarios and the console-first 5-step v1 build order emphasized in §4.5 (my own diagram).</figcaption>
+  </figure>
+
+  <p>You don't need Temporal, OPA, and LangGraph all on day one. Fill out the <strong>6-line ADR table</strong> for your workload first, then start with the minimal stack for your language:</p>
+  <ul>
+    <li><strong>Minimal Python starting point:</strong> For short real-time flows, lock down SDB with <code>PydanticAI</code> (<code>@output_validator</code> + <code>ModelRetry</code>) + code policy gates; once you pause over 1 hour or make external writes, add <code>DBOS</code> (existing Postgres/SQLite) or a <code>LangGraph</code> Checkpointer, scaling up to <code>Temporal</code> later.</li>
+    <li><strong>Minimal TypeScript starting point:</strong> Start with <a href="/site/2026-12-01-mastra.html">Mastra</a> (workflows + built-in Studio console) + Zod validators; add <code>Inngest</code> for event streams and throttling, or <code>Restate</code> / <code>DBOS TS</code> if you need per-key state machines (P5).</li>
+    <li><strong>When security and compliance come first:</strong> Put <code>OPA</code>/<code>Cedar</code> inside code and <a href="/site/2026-12-01-pipelock.html">Pipelock</a> on the outbound network/MCP boundary for dual gates, and run a <a href="/site/2026-12-01-promptfoo.html">Promptfoo</a> regression suite on every model-upgrade PR.</li>
+  </ul>
+
+  <pre><code># 1) 논문 공식 6개 패턴 + 90일 갱신 예제 바로 체험 (API 키 불필요)
+git clone --depth 1 https://github.com/vasundras/agent-runtime-patterns
+cd agent-runtime-patterns && uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python pydantic langgraph langchain-core anyio tenacity
+.venv/bin/python examples/contract-renewal/run.py
+
+# 2) 프로덕션 SDB + 경량 내구 실행 최소 조합 설치 (Python)
+uv pip install pydantic-ai-slim dbos</code></pre>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>The message of <code>arXiv:2605.20173</code> ages better as model competition heats up. Even if next quarter's model cuts per-call variance (σ) in half, <strong>a system without a deterministic Verifier and typed Reject Signal between Proposer and Commit</strong> will keep hitting the same incidents.</p>
+
+  <p>If you are running or designing an agent today, before tweaking one more prompt line, write out the <strong>6-line ADR from Steps 1–5</strong> on a whiteboard. If you can answer "what is our spine, what type is our reject signal, and does our state survive a model upgrade?", you're already halfway to production reliability.</p>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS (Apple Silicon), Python 3.12.13 (uv 0.11.26), Node v24.16.0</td></tr>
+      <tr><th>Paper source</th><td><a href="https://arxiv.org/abs/2605.20173">arXiv:2605.20173v2</a> (2026-08-11, read full 783-line TeX source <code>main.tex</code>)</td></tr>
+      <tr><th>Companion repo</th><td><code>vasundras/agent-runtime-patterns</code> (commit <code>2719f07</code>, MIT, ★ 20, 2026-12-06)</td></tr>
+      <tr><th>Verified versions</th><td><code>langgraph 1.2.25</code>, <code>pydantic 2.14.4</code>, <code>pydantic-ai-slim 2.79.0</code>, <code>dbos 3.7.0</code> (SQLite local mode)</td></tr>
+      <tr><th>External APIs · Network</th><td>All examples and verification scripts ran 100% offline with no API keys or Docker (API used only for GitHub metadata and license checks)</td></tr>
+      <tr><th>Image source</th><td>Figures 1–6, 8, 10 are original diagrams from the paper and GitHub API checks (CC BY 4.0); Figures 7, 9 are captures of raw local stdout</td></tr>
+    </table></div>
+    <pre><code># 실행한 검증 명령 요약
+uv pip install pydantic typing-extensions langgraph langchain-core anyio tenacity
+python patterns/p1-hierarchical-delegation/langgraph_example.py
+python patterns/p2-scatter-gather-saga/langgraph_example.py
+python patterns/p3-event-driven-sequencing/langgraph_example.py
+python patterns/p4-supervisor-gate/langgraph_example.py
+python patterns/p5-shared-state-machine/langgraph_example.py
+python patterns/p6-human-in-the-loop/langgraph_example.py
+python patterns/p6-human-in-the-loop/adk_example.py
+python examples/contract-renewal/run.py
+python data/load_telco.py && python evals/scenarios_telco.py
+python evals/run_eval.py --spine p5 --mock --limit 10 --k 4 --results-dir scratch/eval_out
+python evals/run_eval.py --spine p3 --mock --limit 10 --k 4 --results-dir scratch/eval_out
+python evals/analyze.py --results-dir scratch/eval_out
+# 유사 오픈소스 2종 검증 (PydanticAI 2.79.0 + DBOS 3.7.0)
+PYDANTIC_AI_NO_BANNER=1 python demo_pydantic_sdb.py
+python demo_dbos_durable.py</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>
