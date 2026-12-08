@@ -181,7 +181,7 @@ npx playwright-cli open http://localhost:5173/ &amp;&amp; npx playwright-cli sna
   </div>
 
   <p>让代理检查页面主要有两条路：像 Playwright MCP 或 Chrome DevTools MCP 那样通过 MCP 挂浏览器工具，或者让代理直接写 Playwright 脚本跑。Playwright 团队又加了第三条路：用常驻浏览器的 CLI，再配一份技能文件教代理怎么用。</p>
-  <p>README 开头就直接解释了这个选择：「编程代理越来越倾向于用技能暴露的 CLI 流程，而不是 MCP，因为不用把庞大的工具 schema 和冗长的无障碍树塞进模型上下文，token 消耗更少。」Fieldbook 之前试过 <a href="/site/2026-12-01-chrome-devtools-mcp.html">Chrome DevTools MCP</a>，在 <a href="2026-12-02-code-mode.html">Code Mode</a> 那篇里也测过让模型写代码替代逐个调用工具能省多少上下文。这次我想拿数字验证一下这个说法。</p>
+  <p>README 开头就直接解释了这个选择：「编程代理越来越倾向于用技能暴露的 CLI 流程，而不是 MCP，因为不用把庞大的工具 schema 和冗长的无障碍树塞进模型上下文，token 消耗更少。」Fieldbook 之前试过 <a href="2026-12-01-chrome-devtools-mcp.html">Chrome DevTools MCP</a>，在 <a href="2026-12-02-code-mode.html">Code Mode</a> 那篇里也测过让模型写代码替代逐个调用工具能省多少上下文。这次我想拿数字验证一下这个说法。</p>
   <p>这批技能（验证与浏览器）放在同一个 QA 实验台上对比，基线（不装技能、只用 Playwright 脚本）的结果也一起放在这篇文章里。先说结论：找 bug 的能力和会话成本都和基线持平，差别出在干活的方式上。</p>
 
   <h2 data-ko="브라우저를 띄워 두고 명령으로 조작하는 CLI">常驻浏览器、用命令操控的 CLI</h2>
@@ -301,7 +301,7 @@ P click "getByRole('row', { name: /ORD-1003/ }).getByRole('button', { name: '취
   <p>实验条件里漏了一处细节。虽然给会话看的都是中性路径，但 Vite 下发的 JSX 里 <code>_jsxFileName</code> 仍带着真实路径（<code>work/playwright-cli/arms/a/…</code>），基线会话看到了四次。即便如此，基线也一次都没调用过 playwright-cli。下一个实验台得把这个路径也藏起来。</p>
 
   <h3 data-ko="네트워크와 남는 파일 확인하기">检查网络请求与残留文件</h3>
-  <p>我从打包代码 <code>coreBundle.js</code> 里提取了全部外部地址，只有浏览器和 FFmpeg 下载地址（<code>cdn.playwright.dev</code>、<code>playwright.download.prss.microsoft.com</code>）以及安装 Edge 用的 <code>edgeupdates.microsoft.com</code>，没有使用统计或遥测地址。这与默认开启 Google 使用统计和 CrUX 上报的 <a href="/site/2026-12-01-chrome-devtools-mcp.html">Chrome DevTools MCP</a> 形成鲜明对比。</p>
+  <p>我从打包代码 <code>coreBundle.js</code> 里提取了全部外部地址，只有浏览器和 FFmpeg 下载地址（<code>cdn.playwright.dev</code>、<code>playwright.download.prss.microsoft.com</code>）以及安装 Edge 用的 <code>edgeupdates.microsoft.com</code>，没有使用统计或遥测地址。这与默认开启 Google 使用统计和 CrUX 上报的 <a href="2026-12-01-chrome-devtools-mcp.html">Chrome DevTools MCP</a> 形成鲜明对比。</p>
   <p>外发请求只有更新检查这一项。执行 <code>open</code>、<code>attach</code>、<code>list</code>、<code>install</code>、<code>install-browser</code> 时，每天会以 1.5 秒超时跑一次 <code>npm view @playwright/cli version</code>，如果已安装的 <code>SKILL.md</code> 与当前版本不一致还会发出警告。要关闭它，设 <code>NO_UPDATE_NOTIFIER</code> 或 <code>CI</code> 环境变量就行。技能会话跑完后，我真实缓存里多出了 <code>~/Library/Caches/ms-playwright/cli-update-check.json</code>，创建时间正好对上技能会话首次 <code>open</code>。</p>
   <p>残留文件分布在三处：会话信息留在 <code>~/Library/Caches/ms-playwright/daemon/&lt;工作区哈希&gt;/</code>（Linux 为 <code>~/.cache</code>）；快照、控制台日志和截图堆在执行命令所在目录的 <code>.playwright-cli/</code>；FFmpeg 以及没装 Chrome 时下载的 Chromium 会进 <code>ms-playwright</code> 缓存。headless 会话一小时无命令就会自动关闭。两个子会话结束时都关掉了浏览器，没留下守护进程。</p>
 
@@ -323,7 +323,7 @@ P click "getByRole('row', { name: /ORD-1003/ }).getByRole('button', { name: '취
   <div class="callout"><strong>用前须知的默认设置与命令</strong><code>playwright-cli kill-all</code> 会在 <code>ps auxww</code> 里把包含 <code>run-mcp-server</code>、<code>cli-daemon</code>、<code>cliDaemon.js</code>、<code>dashboardApp.js</code> 的进程全部 <code>SIGKILL</code>，不仅限于当前工作区，连别的项目或别的代理的 Playwright MCP 服务器都可能一起杀掉（代码确认，未运行）。<code>show --port=… --host=0.0.0.0</code> 会把可远程操控浏览器的面板对所有网络开放（文档）。<code>attach --extension=chrome</code> 和 <code>attach --cdp=chrome</code> 会连上你已登录的真实浏览器（文档，未运行）。页面内容和 WebMCP 工具说明会通过快照进入代理上下文，照技能提醒的，要当作数据而非指令对待。<code>.playwright-cli/</code> 的输出会原样保留页面内容。</div>
 
   <h2 data-ko="같은 계열 도구와 비교하면">与同类工具对比</h2>
-  <p><a href="/site/2026-12-01-chrome-devtools-mcp.html">Chrome DevTools MCP</a> 在同一个 npm 包里也带了基于守护进程的 <code>chrome-devtools</code> CLI。那边强在控制台堆栈、响应体、性能追踪这类深挖根因的诊断工具，代价是得传参数关掉使用统计和 CrUX 上报；playwright-cli 没有遥测，重心偏向把操作转成测试代码。至于反复比对固定场景还是直接写 Playwright 脚本更好，这一点两边都一样。</p>
+  <p><a href="2026-12-01-chrome-devtools-mcp.html">Chrome DevTools MCP</a> 在同一个 npm 包里也带了基于守护进程的 <code>chrome-devtools</code> CLI。那边强在控制台堆栈、响应体、性能追踪这类深挖根因的诊断工具，代价是得传参数关掉使用统计和 CrUX 上报；playwright-cli 没有遥测，重心偏向把操作转成测试代码。至于反复比对固定场景还是直接写 Playwright 脚本更好，这一点两边都一样。</p>
   <p><a href="2026-12-02-code-mode.html">Code Mode</a> 是不逐个调工具，而是写段代码一次跑完。这次实测里 304 token 的单次脚本远小于耗掉 3,395 token 的十次 CLI，道理相同。playwright-cli 处在两者之间：命令简短、一步步看结果，需要时又能用 <code>run-code</code> 一次跑一整块 Playwright 代码——技能会话用 <code>run-code</code> 跑 axe 检查就是例子。</p>
   <p>Fieldbook 之前看过的 <a href="2026-12-04-anthropic-skills.html">anthropic-skills</a> 里的 <code>webapp-testing</code> 是帮着起 dev 服务器、写 Playwright 脚本的助手；<a href="2026-12-04-gstack.html">gstack</a> 的 <code>/qa</code> 则用自带浏览器一路查、改、复验。playwright-cli 技能不规定 QA 流程，只递给代理一双操作浏览器的手。在这套实验台上，光靠这双手就找出了和基线一样多的问题。</p>
 

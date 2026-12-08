@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-bifrost">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-01-bifrost">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-bifrost">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-bifrost">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-bifrost">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-bifrost">
+<meta name="description" content="把多家 LLM 供应商统一成一个 OpenAI 兼容 API 的 Go 单文件二进制 AI 网关，自带虚拟 key、预算、请求日志和 MCP 网关。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Bifrost：不用 key 体验 LLM 网关">
+<meta property="og:description" content="把多家 LLM 供应商统一成一个 OpenAI 兼容 API 的 Go 单文件二进制 AI 网关，自带虚拟 key、预算、请求日志和 MCP 网关。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-bifrost">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-01-bifrost/t1-6be8bfb57c625d38.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-bifrost#article","url":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-bifrost","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-bifrost","headline":"Bifrost：不用 key 体验 LLM 网关","description":"把多家 LLM 供应商统一成一个 OpenAI 兼容 API 的 Go 单文件二进制 AI 网关，自带虚拟 key、预算、请求日志和 MCP 网关。","inLanguage":"zh-Hans","datePublished":"2026-12-01","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-01-bifrost/t1-6be8bfb57c625d38.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI×FE, LLM 网关, MCP, 成本管理","about":{"@type":"SoftwareSourceCode","name":"bifrost","codeRepository":"https://github.com/maximhq/bifrost"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-01-bifrost#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/zh/site/"},{"@type":"ListItem","position":2,"name":"Bifrost：不用 key 体验 LLM 网关","item":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-bifrost"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Bifrost：不用 key 体验 LLM 网关</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-01-bifrost.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-01-bifrost.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-01-bifrost.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-01-bifrost.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">LLM 网关</span><span class="tag">MCP</span><span class="tag">成本管理</span></div>
+  <h1>Bifrost：不用 key 体验 LLM 网关</h1>
+  <p class="sub">把多家 LLM 供应商统一成一个 OpenAI 兼容 API 的 Go 单文件二进制 AI 网关，自带虚拟 key、预算、请求日志和 MCP 网关。</p>
+  <div class="byline">
+    <a href="https://github.com/maximhq/bifrost">github.com/maximhq/bifrost</a>
+    <span>阅读约 28 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-01-bifrost"></span>
+    <span>bifrost-http v2.7.0 · npx 启动器 1.6.3 · 克隆提交 dbea386</span>
+    <a class="llm" href="/wiki/sources/2026-12-01-bifrost.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/bifrost.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>8 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>28 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">Bifrost 是一个 Go 单二进制 AI 网关，能把多个 LLM 提供商统一成一个 OpenAI 兼容 API，还自带虚拟密钥、预算、请求日志和 MCP 网关。我没用真实模型密钥，只接了两个模拟上游，结果负载均衡、故障转移、预算、缓存和 MCP 工具执行全都跑通了。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">有条件推荐</span><p>它很适合拿来当团队共用 LLM 网关或内部 MCP 工具入口。不过默认配置偏向开箱即用，请求原文留存、明文密钥和 localhost 放行这几项，上线前得自己定好规则。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">一条请求走过的路径</p>
+<ol class="fs-flow"><li><b>应用只需要改地址</b><span>把 OpenAI SDK 的 <code>baseURL</code> 指向 Bifrost，在 <code>apiKey</code> 处填入虚拟密钥。</span></li><li><b>虚拟密钥校验</b><span>未放行的提供商或模型直接返回 403，超出预算则返回 402 截断。</span></li><li><b>路由与缓存</b><span>按权重挑选提供商，如果带有 <code>x-bf-cache-key</code> 则优先查缓存。</span></li><li><b>调用与故障转移</b><span>提供商返回 500 时，按 <code>max_retries</code> 重试后再切到下一个提供商。MCP 工具也在这里代为执行。</span></li><li><b>日志与指标</b><span>按虚拟密钥分别记录在 <code>logs.db</code> 和 <code>/metrics</code> 中。提问原文默认也会保存。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">我想弄清密钥到底该放哪儿</p>
+<p>往前端页面里加 LLM 功能时，头一个卡住的问题就是密钥放哪里。上一篇 page-agent 文章里我写过，真正的密钥应该藏在服务端代理或网关后面——所以我就想亲手搭一个这样的网关，看看它能做到什么、又有哪些坑要注意。</p>
+<p>Bifrost 是用 Go 写的 HTTP 服务器。应用只需调用 <code>/v1/chat/completions</code> 这样的 OpenAI 格式接口，虚拟密钥校验、提供商选择和日志记录全由 Bifrost 接手。我没有用真实模型密钥，而是起了两个模拟的 OpenAI 兼容服务 A 和 B 注册成提供商，并让它们在回复里打上自己的标记，这样路由效果一眼就能看清。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2880/1800"><figcaption>向两个模拟上游发送 302 条请求后的仪表盘。费用是按我给模拟模型设定的单价算出来的。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">首次启动默认是锁住的</p>
+<p>npm 包 <code>@maximhq/bifrost</code> 1.6.3 只有一个 13,140 字节的启动器，没有安装脚本。运行后会从开发方域名下载 162.7MB 的二进制文件，校验哈希后再启动，下载花了 12.5 秒。</p>
+<p>文档里的 30 秒快速上手说可以不设密码直接跑，但 v2.7.0 实际上锁得更严。在配置初始化令牌之前，管理 API 是锁死的，推理接口没有虚拟密钥也会返回 401。直到我把 <code>BIFROST_SETUP_TOKEN</code> 设为随机值并重启后，设置页面才打开。</p>
+<div class="fs-shots"><figure data-fb-shot="2" style="--ar:2880/1800"><figcaption>首次启动界面。提示先在服务端设置初始化令牌后再重启。</figcaption></figure><figure data-fb-shot="3" style="--ar:2880/1800"><figcaption>输入令牌后的界面。检查清单里还剩 CORS 限制和仪表盘认证两项。</figcaption></figure></div>
+<p>管理员账号建好后，初始化令牌就会返回 401 被拒。这种设计能防止暴露在外的端口被随便抢注第一个管理员，我很喜欢。不过如果只照着快速上手文档走，第一屏就会被拦住。</p>
+<p class="fs-h" role="heading" aria-level="2">一把虚拟密钥捆绑权重和预算</p>
+<p>虚拟密钥是 Bifrost 签发的 <code>sk-bf-…</code> 格式密钥。可以按应用或团队分别发放，并给每把密钥挂上允许的提供商、模型、权重、预算和请求限额。查了上游日志，确认这把虚拟密钥不会透传给提供商。</p>
+<p>用 A 权重 0.7、B 权重 0.3 的密钥连续调用同一模型 200 次，分流比例是 67:33。预算测试时，我给模拟模型设了单价，给密钥配了每天 $0.01 上限，第 23 次之后就开始返回 402。因为预算是在发请求前检查的，最后那一条可能会稍微超出上限。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:2880/1800"><figcaption>预算用完的 <code>fe-app</code> 密钥进度条已经变红拉满。密钥值只显示前几个字符。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>67:33<em></em></strong><p>权重 0.7/0.3 的密钥发送 200 次的分流比例（1 次测试）</p></div><div class="fs-num"><strong>23<em>次</em></strong><p>每天 $0.01 预算下触发 402 前的请求数，共花 $0.01012（1 次测试）</p></div><div class="fs-num"><strong>169~257<em>µs</em></strong><p>单次请求的 Bifrost 自身平均耗时，按提供商（1 次测试）</p></div><div class="fs-num"><strong>162.7 · 497<em>MB</em></strong><p>二进制体积 · 运行内存（RSS）（1 次测试）</p></div></div>
+<p>缓存也是用同一把密钥测的。只有带 <code>x-bf-cache-key</code> 请求头的调用才会走缓存：一模一样的问题直接命中返回，根本不碰上游；只去掉问号的问题以 0.983 的相似度直接复用了上次的回答。不过每次精确匹配未命中时，都会先发一次向量嵌入调用。</p>
+<p class="fs-h" role="heading" aria-level="2">A 挂了确实会切到 B，但有个小遗憾</p>
+<p>我把上游 A 改成一律返回 500 来测故障转移。请求最终都在 B 上成功了，而且光看响应头就能分辨是不是走过故障转移。</p>
+<p>美中不足的是它不会记住挂掉的提供商。A 挂着的时候我发了 10 次请求，虽然全成功了，但分到 A 的那 8 次每次都要先撞 A 两次才切去 B。把故障提供商暂时踢出的熔断器在文档里属于企业版功能，所以开源版里不如手动把它的权重改成 0。</p>
+<ol class="fs-flow"><li><b>发往 A</b><span>返回 500。</span></li><li><b>等待约 0.23 秒</b><span>按 <code>max_retries: 1</code> 配置再向 A 发一次。</span></li><li><b>故障转移到 B</b><span>成功。每条多花 0.17~0.22 秒。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">自动注入并代为执行 MCP 工具</p>
+<p>我自己写了一个免密钥的订单查询 MCP 服务接上去。里面有 <code>get_order_status</code> 和 <code>list_recent_orders</code> 两个工具，数据都是合成的。应用只发了一次请求，Bifrost 就把工具列表挂上去调用模型，拿到工具调用指令后自己执行，再把结果拼回去调了第二次模型。</p>
+<p>反方向也行。向 <code>/mcp</code> 发送 JSON-RPC，它会只把当前虚拟密钥允许的工具过滤出来再暴露出去。</p>
+<div class="fs-shots"><figure data-fb-shot="5" style="--ar:2880/1800"><figcaption>MCP 日志。被虚拟密钥拦截的 <code>list_recent_orders</code> 记录为 Failed。</figcaption></figure><figure data-fb-shot="6" style="--ar:2880/1800"><figcaption>LLM 日志页面。Message 列直接显示提问和工具结果原文。</figcaption></figure></div>
+<p>这里有两点得留意。开了 MCP 工具的虚拟密钥不管提问内容是什么，每次都会附上工具定义和 MCP 服务说明——用这把密钥发出的 240 条负载均衡请求全带上了。另外，日志默认会原样保留提问内容。</p>
+<p class="fs-h" role="heading" aria-level="2">从浏览器直接调用时会发生什么</p>
+<p>应用这边非常简单。在 OpenAI 官方 SDK 里只把 <code>baseURL</code> 改成 Bifrost、把虚拟密钥填进 <code>apiKey</code>，普通调用和流式输出就都能直接跑通。</p>
+<p>问题出在浏览器里。在已经用管理员登录过仪表盘的浏览器中，localhost 另一个端口上的页面带 <code>credentials: &#x27;include&#x27;</code> 调管理 API，管理员 Cookie 就跟着一起发出去了。虚拟密钥列表返回 200，而且 42 位密钥值原封不动全露了出来。</p>
+<p>把 <code>allowed_origins</code> 收紧后，外部来源确实被 403 拦住了。但 localhost 和 127.0.0.1 哪怕端口不在名单里也依然放行。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="7" style="--ar:2200/1520"><figcaption>FE 演示页面。流式回答由 A 和 B 轮流返回。底下那行红字就是借管理员 Cookie 读出管理 API 的结果。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">对外连接是可以关掉的</p>
+<p>我把 Bifrost 放到代理后面记录它的外连。默认配置下每次启动都会向 <code>getbifrost.ai</code> 发起 3 条连接，拉取价格表、模型参数和 MCP 服务目录。二进制字符串里没搜到统计分析服务的地址。</p>
+<p>提前把价格表下好改成 <code>file://</code>，再关掉目录同步和新闻后，服务端对外连接就降到了 0。浏览器这边不一样：仪表盘每次打开页面都会请求 <code>latest-release</code>，我没找到关掉它的开关。</p>
+<div class="fs-compare"><div><b class="fs-name">默认配置</b><ul><li>启动时连 <code>getbifrost.ai</code> 3 次</li><li>打开仪表盘还会拉公告 RSS</li><li>请求原文进 <code>logs.db</code>，提供商密钥明文存</li></ul></div><div><b class="fs-name">离线隔离配置（第 4 轮）</b><ul><li>价格表走 <code>file://</code>，目录同步设 0，关闭新闻</li><li>服务端对外连接 0</li><li>浏览器的 <code>latest-release</code> 请求仍在</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">用下来</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">能做到的</b><ul><li>权重分流、故障转移、预算、缓存不用真密钥也全跑通了</li><li>应用只改了 SDK 的 <code>baseURL</code> 和密钥</li><li>一个 <code>/mcp</code> 入口按虚拟密钥过滤并暴露允许的工具</li><li>离线隔离配置后，服务端对外连接降为 0</li></ul></div><div class="no"><b class="fs-name">做不到的 · 不足之处</b><ul><li>和快速上手文档不同，首次启动是锁住的</li><li>每次故障转移都要在挂掉的提供商上多耗 0.17~0.22 秒</li><li>开了 MCP 的密钥在 240 条请求里全都附带了工具</li><li>预算在发请求前校验，可能会超出一条的费用</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">适合谁</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">适合这些场景</b><ul><li>需要按团队拆分管理多个模型时</li><li>想把多个 FE 应用的 LLM 调用收拢到一处时</li><li>想把内部 MCP 工具统一通过 <code>/mcp</code> 提供时</li><li>开发与 E2E 测试里需要复现错误响应时（构想）</li></ul></div><div class="meh"><b class="fs-name">不太适合这些场景</b><ul><li>面向普通用户的页面里直接放虚拟密钥</li><li>必须自动剔除故障提供商的场景（企业版）</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st tried">实际试过</span><b>用一个团队共用网关管多个模型</b><p>按虚拟密钥设置模型、月预算和每分钟限额，在 <code>/metrics</code> 里直接看用量。本次只用两个模拟上游验证过。</p></li><li><span class="st tried">实际试过</span><b>把前端应用的 LLM 调用收拢到一处</b><p>只要改 SDK 的 <code>baseURL</code>，分散的调用就能汇总到同一网关。如果是面向普通用户的服务，还是由自家后端拿虚拟密钥去调更合适。</p></li><li><span class="st tried">实际试过</span><b>把 MCP 工具统一到一个地址</b><p>给代理或 IDE 只配一个 <code>/mcp</code> 地址，再按虚拟密钥控制可用工具。这里只测过一个 stdio 服务，没测 OAuth。</p></li><li><span class="st idea">想法</span><b>当浏览器 AI 工具的后端端点</b><p>把 page-agent 的 <code>baseURL</code> 指向 Bifrost，就能纳入同一套预算和日志。两者还没实际联调过，而且虚拟密钥会暴露在浏览器里。</p></li><li><span class="st idea">想法</span><b>开发和测试时固定 LLM 响应</b><p>用模拟上游可以稳定返回预设回答或 500、429、慢响应。这是不用真实密钥就能复现故障转移或超预算界面的构想。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">安装前要知道的事</p>
+<ul class="fs-cautions"><li><span class="lv high">高</span><span>管理员登录过的浏览器中，localhost 其他端口页面能通过管理 API 读出全部 42 位虚拟密钥。就算收紧 <code>allowed_origins</code>，localhost 仍会被放行。</span></li><li><span class="lv mid">中</span><span>请求原文会在 <code>logs.db</code> 里保留 365 天。不设 <code>encryption_key</code> 的话，提供商密钥在 <code>config.db</code> 里也是明文。</span></li><li><span class="lv mid">中</span><span>允许 MCP 的虚拟密钥不管问题是否相关，每次都会把工具定义和 MCP 服务说明一并发给模型提供商。</span></li><li><span class="lv low">低</span><span>每次启动都会从 <code>getbifrost.ai</code> 拉价格表，打开仪表盘时浏览器还会请求 <code>latest-release</code>。npx 启动器会在运行时下载最新二进制。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>得先设好初始化令牌，第一屏才会打开。</p>
+<div class="fs-start"><pre><code># 1) 설정 토큰을 정하고 데이터 폴더와 주소를 지정해 띄운다 (기본 바인딩 localhost:8080)
+export BIFROST_SETUP_TOKEN=$(openssl rand -hex 32)
+npx -y @maximhq/bifrost -app-dir ./bifrost-data -host 127.0.0.1 -port 8080
+
+# 2) 대시보드에서 토큰을 넣고 관리자 계정을 만든 뒤, 공급자와 가상 키(sk-bf-…)를 만든다
+
+# 3) 앱은 baseURL과 가상 키만 바꾼다
+const client = new OpenAI({ baseURL: &#x27;http://127.0.0.1:8080/v1&#x27;, apiKey: process.env.BIFROST_VK })
+
+# 4) 운영 전에: encryption_key, disable_content_logging / log_retention_days, allowed_origins, file:// 가격표</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li>应用只需用 OpenAI 格式调 Bifrost 一个入口，校验虚拟密钥、选提供商和代发请求都归 Bifrost。请求日志、Prometheus 指标和 Web UI 全打包在一个 162.7MB 的二进制里，还能挡在 MCP 服务前面充当 MCP 网关。</li>
+      <li>我没用真密钥，只挂了两个模拟 OpenAI 兼容服务当提供商。200 次分流 67:33 的权重均衡、500 报错后的故障转移、超出 $0.01 预算的 402 拦截、精确与语义缓存、MCP 工具自动执行全都能跑。首次启动在设好初始化令牌前管理 API 是锁死的，没有虚拟密钥调推理也会报 401。</li>
+      <li>默认配置每次启动会从 getbifrost.ai 拉价格表，请求正文进日志库，提供商密钥明文存。localhost 其他端口的页面也不受 CORS 限制。了解这些前提后，它很适合要按团队管多个模型，或者想把 FE 应用的 LLM 调用归口管理的人。</li>
+    </ul>
+  </div>
+
+  <p>往 FE 页面里加 LLM 功能时，头一个碰到的难题就是密钥放哪里。上一篇<a href="2026-12-01-page-agent.html">page-agent 文章</a>里看到 <code>apiKey</code> 直接写在浏览器代码里时，我就写过“真正的密钥应该放在服务端代理或网关后面”。那真把网关搭起来之后到底能干什么、要注意什么，我很想亲自试一试。</p>
+  <p>放大到团队层面，麻烦事更多。模型越接越多，却得搞清楚谁花了多少钱；某个提供商挂了得切到别家；现在还要同时接好几个 MCP 工具服务。Bifrost 瞄准的就是这个位置，它的仓库简介里写着“LLM 网关、MCP 网关、代理网关”。</p>
+  <p>我没用真实模型密钥，而是把 page-agent 文章里那个模拟 OpenAI 兼容服务扩充了一下，起成 A 和 B 两个实例注册为 Bifrost 的提供商。让回复里带上是哪家接的，路由和故障转移就能肉眼看见。顺手还写了个免密钥的小型 MCP 服务接了上去。</p>
+
+  <h2 data-ko="앱과 모델 사이에 서는 게이트웨이">立在应用与模型之间的网关</h2>
+  <p>Bifrost 是 Go 写的 HTTP 服务器，应用只需知道 <code>/v1/chat/completions</code> 这一个 OpenAI 格式地址。发给哪家提供商，由模型名前缀 <code>提供商/</code> 或虚拟密钥里的规则决定。一条请求依次经过虚拟密钥校验（治理）、路由、缓存、提供商调用、日志与指标记录。我这次启动时默认开启的插件有 <code>prompts</code>、<code>logging</code>、<code>governance</code>、<code>routing</code>、<code>semantic_cache</code>、<code>compat</code>、<code>model-catalog-resolver</code> 和 <code>telemetry</code>。</p>
+  <p>MCP 这边支持双向。Bifrost 既可以当 MCP 客户端去连工具服务、再把工具注入到 LLM 请求里，也可以反过来通过 <code>/mcp</code> 把这些工具重新暴露给其他 MCP 客户端。配置入口有 Web UI、管理 API <code>/api/*</code> 和 <code>config.json</code> 三个。默认存储是应用目录下的两个 SQLite 文件 <code>config.db</code> 和 <code>logs.db</code>，Web UI 也一起嵌在二进制里。</p>
+  <p>它采用 Apache-2.0 协议，截至 2026-12-01 在 GitHub 有 10,135 个星标。UI 侧边栏里还能看到 Guardrails、Cluster、Adaptive Routing 等菜单，但文档标明属于企业版功能，这次就没测。另外还有个单独的 CLI <code>@maximhq/bifrost-cli</code>，用来通过 Bifrost 启动 Claude Code 或 Codex CLI 这类编程代理，因为它会拉起代理并改配置，我也没有运行。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-bifrost/6be8bfb57c625d38.webp" width="2880" height="1800" alt="Bifrost 仪表盘。费用 $0.12、请求 302 次、Token 8.74K 的图表" decoding="async">
+    <figcaption>向两个模拟上游发送 302 次请求后的仪表盘。费用是按我给模拟模型设定的单价算出来的。（headless Chromium 截图）</figcaption>
+  </figure>
+
+  <h2 data-ko="직접 써 봤어요">亲手试过</h2>
+  <p>环境是 Apple M5 Pro 48GB Mac、macOS 26.6.2、Node 22.23.3。分到的端口 5640~5649 里，5640 给 Bifrost，5641 和 5642 给模拟上游 A 和 B，5643 跑一个记录外连的小代理，5644 跑 FE 演示页面。Bifrost 用模拟 HOME <code>work/bifrost/home</code> 和 <code>env -i</code> 隔离运行，数据目录设在 <code>work/bifrost/data</code>。下面的输出摘自保存在 <code>logs/</code> 里的日志，省略处和长路径用 <code>…</code> 表示。</p>
+
+  <h3 data-ko="13KB 런처가 npx로 163MB 바이너리를 받아요">13KB 启动器通过 npx 拉取 163MB 二进制</h3>
+  <p>安装前我先拆开看了 npm 包。<code>@maximhq/bifrost</code> 1.6.3 里只有一个 13,140 字节的 <code>bin.js</code>，没有安装脚本。运行后会向 <code>https://getbifrost.ai/latest-release</code> 查询最新版，再下载 <code>https://downloads.getmaxim.ai/bifrost/v2.7.0/darwin/arm64/bifrost-http</code> 并与同地址的 <code>.sha256</code> 校验，随后放到 <code>$HOME/Library/Caches/bifrost/v2.7.0/bin/</code> 里启动。GitHub Release 页面里没附带二进制文件。既然下载源是开发方 Maxim 的域名且有哈希校验，我就继续了；多亏设了模拟 HOME，缓存也乖乖落在工作目录里。</p>
+  <pre><code>env -i HOME=work/bifrost/home PATH=… NODE_EXTRA_CA_CERTS=… npx -y @maximhq/bifrost -help</code></pre>
+  <pre class="out"><code>⏱️ Downloading Binary: 100.0% (162.7 MB/162.7 MB)
+✅ Downloaded binary to …/work/bifrost/home/Library/Caches/bifrost/v2.7.0/bin/bifrost-http-0
+Usage of …/bifrost-http-0:
+  -app-dir string
+    	Application data directory (contains config.json and logs)
+  -host string
+    	Host to bind the server to (default: localhost, override with BIFROST_HOST env var) (default "localhost")
+  -port string
+    	Port to run the server on (default "8080")
+…
+… npx -  0.82s user 0.57s system 11% cpu 12.541 total</code></pre>
+  <p>下载耗时 12.5 秒。二进制校验和 <code>68e74bd0…</code> 与服务端 <code>.sha256</code> 一致，签名是 ad-hoc。默认绑定 <code>localhost</code> 让人放心，不过我这次还是显式传了 <code>-host 127.0.0.1 -port 5640</code>。</p>
+
+  <h3 data-ko="첫 실행은 잠겨 있어요">首次启动默认是锁住的</h3>
+  <p>我在数据目录放好写了模拟上游和 MCP 服务的 <code>config.json</code> 后启动。首次启动等到 <code>/health</code> 返回 200 花了 7.77 秒，期间拉取了 16,638 条模型参数和 132 条 MCP 库条目。重启只要 0.59~0.84 秒。可一打开仪表盘，弹出的是下面这个画面。</p>
+  <figure>
+    <img src="/site/img/2026-12-01-bifrost/7f9604cb05ec46ab.webp" width="2880" height="1800" alt="Finish setting up Bifrost 界面。红色提示称缺少初始化令牌，无法继续设置" loading="lazy" decoding="async">
+    <figcaption>首次启动界面。提示因为还没配仪表盘认证，API 已锁定，要求先在服务端设置初始化令牌后重启。</figcaption>
+  </figure>
+  <p>用 curl 试着调管理 API 和推理 API，两边确实都被挡住了。</p>
+  <pre class="out"><code>GET /api/providers
+{"status_code":403,"error":{"message":"dashboard auth is not configured and no setup token is set; set setup_token in config.json (or the BIFROST_SETUP_TOKEN env var) and restart Bifrost"}}
+
+POST /v1/chat/completions  {"model":"fake-a/fake-chat",…}
+HTTP/1.1 401 Unauthorized
+{"type":"virtual_key_required","status_code":401,"error":{"message":"virtual key is required. Provide a virtual key via the x-bf-vk header."}}</code></pre>
+  <p>文档里的 30 秒快速上手写着“可以不设密码直接跑”，还给了免密钥的 curl 示例，但 v2.7.0 二进制锁得更严。配置文档表格里写着 <code>enforce_auth_on_inference</code> 默认是 <code>false</code>，可我读新起实例的配置发现其实是 <code>true</code>；虚拟密钥文档里倒是有一句“新部署默认开启”。我实际测到的默认值如下。</p>
+  <pre class="out"><code>"client_config": {
+  "allow_direct_keys": false,
+  "allowed_origins": ["*"],
+  "disable_content_logging": false,
+  "enable_logging": true,
+  "enforce_auth_on_inference": true,
+  "log_retention_days": 365,
+  "mcp_disable_auto_tool_inject": false
+}</code></pre>
+  <p>于是我把 <code>BIFROST_SETUP_TOKEN</code> 设成随机值后重启。在仪表盘填入令牌后，安全设置页和设置清单就出来了。管理员账号是用同一个令牌放进 <code>X-Bifrost-Setup-Token</code> 请求头、调 <code>PUT /api/config</code> 注册的。密码要求至少 12 位，且同时包含大小写字母、数字和特殊字符。</p>
+  <figure>
+    <img src="/site/img/2026-12-01-bifrost/62ef0a4c1daa5795.webp" width="2880" height="1800" alt="Security Settings 页面上的 Setup checklist 弹窗，还剩 Restrict CORS origins 和 Set up dashboard auth 两项" loading="lazy" decoding="async">
+    <figcaption>填入初始化令牌后的画面。“Enforce Virtual Keys on Inference” 已经开着，清单里还剩 CORS 限制和仪表盘认证。</figcaption>
+  </figure>
+  <pre class="out"><code>{"auth_type":"password","inference_auth_enforced":true,"is_auth_enabled":true,"setup_required":false,"setup_token_configured":true}
+none -> 401
+setup -> 401
+basic -> 200</code></pre>
+  <p>管理员建好之后，初始化令牌就会被 401 拒绝，只有管理员 Basic 认证能返回 200。这能防止暴露端口被路人抢先注册成管理员，设计挺靠谱。只是光看快速上手文档照着做的话，第一屏就会卡壳。</p>
+
+  <h3 data-ko="가짜 업스트림 두 개를 공급자로 붙이기">把两个模拟上游接成提供商</h3>
+  <p>模拟上游 <code>fake/upstream.mjs</code> 是个零依赖 Node 服务，模拟了 <code>/v1/models</code>、<code>/v1/embeddings</code> 以及支持流式输出和单次工具调用的 <code>/v1/chat/completions</code>，收到的请求连同请求头都记进 <code>logs/upstream-A.jsonl</code>。发个 <code>POST /__mode</code> 还能切到返回 500 或 429。我在 Bifrost 里以 OpenAI 为基础提供商注册了这两个自定义提供商。</p>
+  <pre><code>"providers": {
+  "fake-a": {
+    "keys": [{ "name": "fake-a-key", "value": "sk-fake-A-0000", "models": ["*"], "weight": 1.0 }],
+    "network_config": { "base_url": "http://127.0.0.1:5641", "max_retries": 1, "retry_backoff_initial": 200, "retry_backoff_max": 1000 },
+    "custom_provider_config": { "base_provider_type": "openai" }
+  },
+  "fake-b": { … "base_url": "http://127.0.0.1:5642" … }
+}</code></pre>
+  <p>一启动，Bifrost 就向两个上游发了 <code>GET /v1/models</code> 拉齐模型列表。接着我签发了一把虚拟密钥发出第一条请求，再去看上游实际收到了什么。</p>
+  <pre class="out"><code>HTTP/1.1 200 OK
+X-Bifrost-Provider: fake-a
+X-Bifrost-Routing-Info-Key: fake-a-key
+X-Bifrost-Upstream-Latency-Ms: 1.423
+{"id":"chatcmpl-A-10","choices":[{…"content":"[upstream A] 안녕하세요, 게이트웨이를 거쳐 왔어요 에 대한 가짜 답이에요. (tools=0)"}}],"usage":{"prompt_tokens":20,"completion_tokens":12,"total_tokens":32},"extra_fields":{…}}
+
+# 업스트림 A가 받은 요청
+A POST /v1/chat/completions
+  headers: {"user-agent": "fasthttp", "host": "127.0.0.1:5641", "content-type": "application/json", "content-length": "115", "authorization": "Bearer sk-fake-A-0000"}
+  body keys: ['model', 'messages'] model= fake-chat</code></pre>
+  <p>传到上游的只有登记在 Bifrost 里的提供商密钥，应用发来的虚拟密钥 <code>sk-bf-…</code> 没有透传，请求体里也只有 <code>model</code> 和 <code>messages</code>。响应里则会带上 <code>X-Bifrost-*</code> 响应头和 <code>extra_fields</code>，写明是哪家提供商、哪把密钥处理的。</p>
+  <p>提供商密钥在管理 API 里会打码显示成 <code>sk-f****…0000</code>，但在 <code>config.db</code> 里是明文存的。不配 <code>encryption_key</code> 就会存明文，这点文档里也写明了。</p>
+  <pre class="out"><code>$ sqlite3 data/config.db "select name, substr(value,1,6)||'…', encryption_status from config_keys"
+fake-a-key|sk-fak…|plain_text
+fake-b-key|sk-fak…|plain_text
+embed-on-fake-a|sk-fak…|plain_text</code></pre>
+
+  <h3 data-ko="가상 키로 두 공급자에 나눠 보내기">用虚拟密钥把流量分给两家提供商</h3>
+  <p>虚拟密钥是 Bifrost 签发的 <code>sk-bf-…</code> 密钥，按应用或团队发放，可绑定允许的提供商、模型、权重、预算和频率限制。没配提供商的虚拟密钥默认拦截所有提供商。我用 A 权重 0.7、B 权重 0.3 的 <code>team-dev</code> 密钥跑 <code>lb_test.py</code>，连续调了同一模型 200 次。</p>
+  <pre><code>./bf.sh POST /api/governance/virtual-keys '{"name":"team-dev",
+  "provider_configs":[{"provider":"fake-a","weight":0.7,"allowed_models":["fake-chat"],"key_ids":["*"]},
+                      {"provider":"fake-b","weight":0.3,"allowed_models":["fake-chat"],"key_ids":["*"]}],
+  "mcp_configs":[{"mcp_client_name":"orders","tools_to_execute":["get_order_status"]}], "is_active":true}'</code></pre>
+  <pre class="out"><code>requests: 200, elapsed 0.10s
+  fake-a: 134 (67.0%)
+  fake-b: 66 (33.0%)
+client wall ms: median 0.40, p95 0.60
+x-bifrost-upstream-latency-ms median 0.106</code></pre>
+  <p>200 次只用了 0.1 秒，分流比 67:33。上游是跑在同一台 Mac 上的模拟服务，耗时基本都是 Bifrost 自己的开销。后来重启又补测 20 次看 Prometheus 指标 <code>bifrost_overhead_latency_microseconds</code>，Bifrost 自身处理均值为 B 169µs、A 257µs；走缓存的请求每条 0.8~1.9ms。未授权的提供商或模型在碰到上游前就会被 403 拦下。</p>
+  <pre class="out"><code>{"type":"provider_blocked","status_code":403,"error":{"message":"Provider 'openai' is not allowed for virtual key 'team-dev'"}}
+{"type":"model_blocked","status_code":403,"error":{"message":"Model 'other-model' is not allowed for virtual key 'team-dev'"}}</code></pre>
+
+  <h3 data-ko="예산을 넘기면 402">超出预算就返回 402</h3>
+  <p>预算按美元算。模拟模型不在价格表里，我用价格覆盖（pricing override）给 <code>fake-chat</code> 设了输入 $0.00001/token、输出 $0.00002/token。模拟服务每次固定返回 20 个输入 token 和 12 个输出 token，单次成本 $0.00044。接着我给 <code>fe-app</code> 密钥配了每天 $0.01 预算和每分钟 60 次限额，连续发了 30 次。</p>
+  <pre class="out"><code>req 1 -> 200 fake-b
+req 2 -> 200 fake-a
+…
+req 22 -> 200 fake-b
+req 23 -> 402 fake-a Budget exceeded: vk_model_config * budget exceeded: 0.0101 >= 0.0100 dollars
+…
+req 30 -> 402 fake-b Budget exceeded: vk_model_config * budget exceeded: 0.0101 >= 0.0100 dollars</code></pre>
+  <p>加上之前发过的一条，一共 23 次、花掉 $0.01012 之后就开始返回 402。因为预算在发出请求前校验，最后一条可能会多出一次的费用。这 30 次里 A 和 B 也按 14:8 分流了。要提额时不用改基础限额，单独加一条覆盖就行——塞入 <code>{"amount":1.0,"mode":"forever"}</code> 后，生效上限变成 1.01，下一条请求立刻返回 200。</p>
+  <figure>
+    <img src="/site/img/2026-12-01-bifrost/822634d13582ece8.webp" width="2880" height="1800" alt="Virtual Keys 列表。fe-app 的 Budget $0.01 进度条已变红拉满，team-dev 无预算限制" loading="lazy" decoding="async">
+    <figcaption>预算用完的 <code>fe-app</code> 进度条已经变红拉满。密钥值只显示前几个字符。</figcaption>
+  </figure>
+
+  <h3 data-ko="A가 죽으면 B로">A 挂了就切到 B</h3>
+  <p>把上游 A 改成一律返回 500 后，我直接指定 <code>fake-a/fake-chat</code>，并在 <code>fallbacks</code> 里填了 B。</p>
+  <pre><code>curl -s -D - …/v1/chat/completions -H "Authorization: Bearer sk-bf-…" \
+  -d '{"model":"fake-a/fake-chat","fallbacks":["fake-b/fake-chat"],"messages":[{"role":"user","content":"A가 죽어도 답이 오나요?"}]}'</code></pre>
+  <pre class="out"><code>HTTP/1.1 200 OK
+X-Bifrost-Provider: fake-b
+X-Bifrost-Routing-Info-Is-Fallback: true
+X-Bifrost-Routing-Info-Primary-Provider: fake-a
+X-Bifrost-Fallback-Index: 1
+{"id":"chatcmpl-B-80",…"content":"[upstream B] A가 죽어도 답이 오나요? 에 대한 가짜 답이에요. (tools=1)"…}
+wall 262 ms
+---
+A 10:33:22.465 POST /v1/chat/completions fail500
+A 10:33:22.691 POST /v1/chat/completions fail500
+B 10:33:22.692 POST /v1/chat/completions ok</code></pre>
+  <p>请求先发给 A 一次，按 <code>max_retries: 1</code> 等了约 0.23 秒后再试一次 A，然后才切到 B。光看响应头就能知道走了故障转移。如果虚拟密钥下有两个以上提供商，哪怕不写 <code>fallbacks</code> 也会按权重顺序自动故障转移。接下来 A 继续保持故障，我只传模型名发了 10 次。</p>
+  <pre class="out"><code>req 1 200 served_by=fake-b primary=fake-a is_fallback=true time_total=0.190967
+req 2 200 served_by=fake-b primary=fake-a is_fallback=true time_total=0.197938
+req 3 200 served_by=fake-b primary= is_fallback=false time_total=0.001179
+…
+req 10 200 served_by=fake-b primary=fake-a is_fallback=true time_total=0.220302</code></pre>
+  <p>10 次全都成功了。但翻看上游日志发现，分给 A 的那 8 次每次都要先撞 A 两次才切去 B，每条多花 0.17~0.22 秒。暂时踢出故障提供商的熔断器和自适应路由在文档里都属于企业版功能。在开源版里，要是某家提供商长时间故障，直接手动把权重调成 0 更省事。</p>
+
+  <h3 data-ko="같은 질문, 비슷한 질문은 캐시에서">相同和相似的提问走缓存</h3>
+  <p>缓存由 <code>semantic_cache</code> 插件负责，需要向量存储。文档介绍了 Redis、Weaviate、Qdrant 和 Pinecone，不过翻配置 Schema 时发现还有进程内运行的 <code>chromem</code>，我就省掉 Docker 直接用了它。语义相似度所需的向量由模拟上游 A 返回，是用字符二元组算出来的 64 维向量。由于缓存插件的嵌入提供商 Schema 只认内置提供商，我就把内置 <code>openai</code> 提供商的 <code>base_url</code> 指向了 A。</p>
+  <pre><code>"vector_store": { "enabled": true, "type": "chromem", "config": { "path": "…/work/bifrost/data/chromem" } },
+"plugins": [{ "enabled": true, "name": "semantic_cache",
+  "config": { "provider": "openai", "embedding_model": "fake-embed", "dimension": 64, "ttl": "10m", "threshold": 0.9 } }]</code></pre>
+  <p>缓存只在请求带了 <code>x-bf-cache-key</code> 请求头时生效。我用同一个键问了四次。</p>
+  <pre class="out"><code>Q: 주문 취소는 어떻게 하나요?
+  X-Bifrost-Cache-Hit: false
+Q: 주문 취소는 어떻게 하나요?
+  X-Bifrost-Cache-Hit: true
+  X-Bifrost-Cache-Hit-Type: direct
+Q: 주문 취소는 어떻게 하나요
+  X-Bifrost-Cache-Hit: true
+  X-Bifrost-Cache-Hit-Type: semantic
+  X-Bifrost-Cache-Similarity: 0.9831920862197876
+  X-Bifrost-Cache-Threshold: 0.9
+Q: 반품 배송비는 누가 내나요?
+  X-Bifrost-Cache-Hit: false
+---
+A 10:35:01.447 POST /v1/embeddings user: 주문 취소는 어떻게 하나요?
+A 10:35:01.448 POST /v1/chat/completions 주문 취소는 어떻게 하나요?
+A 10:35:03.091 POST /v1/embeddings user: 주문 취소는 어떻게 하나요
+A 10:35:03.160 POST /v1/embeddings user: 반품 배송비는 누가 내나요?
+A 10:35:03.160 POST /v1/chat/completions 반품 배송비는 누가 내나요?</code></pre>
+  <p>完全一样的提问不碰上游直接返回；只去掉问号的提问以 0.983 相似度直接复用了之前的答案。不过看上游日志，每次精确匹配未命中都会先发一次嵌入调用，放到真实业务里每次未命中都要多付一次嵌入费用和延迟。文档还说带工具的请求只做精确匹配，所以这项测试我是用没挂 MCP 工具的 <code>fe-app</code> 密钥跑的。</p>
+
+  <h3 data-ko="MCP 도구를 끼워 넣고 대신 실행하기">注入 MCP 工具并代为执行</h3>
+  <p>MCP 服务是我自己写的免密钥订单查询服务 <code>fake/orders-mcp.mjs</code>，零依赖、走 stdio JSON-RPC，提供 <code>get_order_status</code> 和 <code>list_recent_orders</code> 两个工具，数据全是合成的。文档写着没开仪表盘认证时通过 API 注册 stdio 服务会被拒，所以我直接写进了 <code>config.json</code>，并且只给 <code>get_order_status</code> 开了自动执行。</p>
+  <pre><code>"mcp": { "client_configs": [{
+  "name": "orders", "connection_type": "stdio",
+  "stdio_config": { "command": "…/node", "args": ["…/fake/orders-mcp.mjs"], "envs": [] },
+  "auth_type": "none", "tools_to_execute": ["*"], "tools_to_auto_execute": ["get_order_status"] }] }</code></pre>
+  <p>模拟上游配成只要请求里带了工具、提问里含“주문”（订单）就返回一次工具调用。接着我用只放行 <code>get_order_status</code> 的 <code>team-dev</code> 密钥发了提问。</p>
+  <pre class="out"><code>finish_reason: stop
+content: [upstream A] 도구 결과를 받았어요: {"order_id":"ORD-1001","status":"배송중","item":"샘플 키보드","eta":"2026-12-03"}
+--- upstream 요청 순서
+A 10:35:16.200 /v1/chat/completions tools= ['orders-get_order_status']
+     system "&lt;mcp_server name=\"orders\"&gt;\n주문 조회는 get_order_status를 쓰세요. 데이터는 모두 합성입니다.\n&lt;/mcp_server&gt;"
+     user "주문 ORD-1001 배송 상태 알려줘"
+A 10:35:16.202 /v1/chat/completions tools= ['orders-get_order_status']
+     system …
+     user "주문 ORD-1001 배송 상태 알려줘"
+     assistant null [{"type": "function", "id": "call_185", "function": {"name": "orders-get_order_status", "arguments": "{\"order_id\":\"ORD-1001\"}"}}]
+     tool "{\"order_id\":\"ORD-1001\",\"status\":\"배송중\",\"item\":\"샘플 키보드\",\"eta\":\"2026-12-03\"}"  call_185
+--- MCP 서버가 받은 것
+{"method":"tools/call","id":4,"params":{"name":"get_order_status","arguments":{"order_id":"ORD-1001"}}}</code></pre>
+  <p>应用只发了一次请求。Bifrost 自动把工具列表和 MCP 服务的说明 <code>instructions</code> 拼成系统消息去调模型，拿到工具调用后亲自执行，再把结果附上去调第二次模型。虚拟密钥未放行的 <code>list_recent_orders</code> 已经被从工具列表里剔掉了。</p>
+  <p>这里有个细节得注意：凡是用开了 MCP 工具的虚拟密钥发出的请求，不管提问是什么，每次都会附上工具和说明。前面那 200 次负载均衡测试从上游看也全带着 <code>tools=1</code> 和系统消息。我重新数了上游日志，这把密钥发出的 240 条负载均衡请求一条不落全带了工具和系统消息。这不仅白增 token，MCP 服务的说明和工具结果也会原样发给模型提供商。文档说可以用 <code>mcp_disable_auto_tool_inject</code> 关掉自动注入，这项我没测。</p>
+  <p>反方向的 MCP 网关我也试了：假装成另一个 MCP 客户端向 <code>/mcp</code> 发 JSON-RPC。</p>
+  <pre class="out"><code>$ POST /mcp initialize
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18",…"serverInfo":{"name":"bifrost","version":"v2.7.0"},"instructions":"&lt;mcp_server name=\"orders\"&gt;\n주문 조회는 …"}}
+$ POST /mcp tools/list
+{"jsonrpc":"2.0","id":2,"result":{"tools":[{…"name":"orders-get_order_status"}]}}
+$ POST /mcp tools/call orders-get_order_status {"order_id":"ORD-1002"}
+{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"{\"order_id\":\"ORD-1002\",\"status\":\"결제완료\",…}"}]}}
+$ POST /mcp tools/call orders-list_recent_orders  (가상 키에 허용하지 않은 도구)
+{"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"Tool execution failed: MCP tool 'orders-list_recent_orders' is not allowed for virtual key 'team-dev'"}],"isError":true}}
+$ POST /mcp tools/list  (가상 키 없이)
+{"status_code":401,"error":{"message":"virtual key required to access mcp server; set one of x-bf-vk, Authorization: Bearer &lt;vk&gt;, x-api-key, or x-goog-api-key in your MCP client config"}}</code></pre>
+  <p>挂在 Bifrost 上的工具会按虚拟密钥过滤后再暴露出来，工具执行记录也会单独汇总到 MCP 日志页面。</p>
+  <figure>
+    <img src="/site/img/2026-12-01-bifrost/add67f10b5bd34db.webp" width="2880" height="1800" alt="MCP Logs 页面。get_order_status 成功 2 次，list_recent_orders 失败 1 次" loading="lazy" decoding="async">
+    <figcaption>MCP 日志。被虚拟密钥拦截的 <code>list_recent_orders</code> 记录为 Failed。</figcaption>
+  </figure>
+
+  <h3 data-ko="로그와 메트릭">日志与指标</h3>
+  <p>请求日志存在 <code>logs.db</code> 里，可通过 UI 或 <code>GET /api/logs</code> 查看。每条记录包含提供商、模型、所用密钥、虚拟密钥、故障转移序号、延迟、费用、token 数，还有输入内容 <code>input_history</code>。因为默认是 <code>disable_content_logging: false</code>，提问原文会原样留存。</p>
+  <pre class="out"><code>pagination: {'limit': 200, 'offset': 0, 'sort_by': 'timestamp', 'order': 'desc', 'total_count': 276}
+  ('fake-a', 'success', 0) 121
+  ('fake-b', 'success', 0) 59
+  ('fake-b', 'success', 1) 9
+  ('fake-a', 'error', 0) 9
+fallback example: {'provider': 'fake-b', 'model': 'fake-chat', 'status': 'success', 'fallback_index': 1, 'latency': 0.82, 'cost': 0.00044000000000000007}
+stored content example (input_history): [{"role": "user", "content": "주문 취소는 어떻게 하나요?"}]</code></pre>
+  <figure>
+    <img src="/site/img/2026-12-01-bifrost/04a33a32b75036da.webp" width="2880" height="1800" alt="LLM Logs 页面。共 302 条请求，成功率 90.40%，平均延迟 11ms，费用 $0.12，下方是请求列表" loading="lazy" decoding="async">
+    <figcaption>LLM 日志页面。列表的 Message 列直接展示提问和工具结果原文。</figcaption>
+  </figure>
+  <p><code>/metrics</code> 采用 Prometheus 格式。开启仪表盘认证后不带认证访问会报 401，重启后会从 0 重新计数。指标带有提供商、虚拟密钥名、所用密钥、故障转移序号、缓存类型和 MCP 工具名标签，按团队或密钥拆分查看很方便。</p>
+  <pre class="out"><code>bifrost_cache_hits_total{provider="fake-a",model="fake-chat",method="chat_completion",virtual_key_name="fe-app",fallback_index="0",cache_type="direct"} 1
+bifrost_cost_total{provider="fake-a",…,virtual_key_name="team-dev",selected_key_name="fake-a-key",fallback_index="0",routing_engine_used="governance"} 0.006160000000000003
+bifrost_error_requests_total{provider="fake-a",…,routing_engine_used="core",status_code="500",error_type="provider_server_error"} 1
+bifrost_mcp_client_operation_duration_seconds_count{virtual_key_name="team-dev",mcp_client="orders",mcp_tool_name="get_order_status"} 1
+bifrost_success_requests_total{provider="fake-b",…,fallback_index="1",routing_engine_used="core"} 1</code></pre>
+
+  <h3 data-ko="FE 앱에서 부를 땐 SDK 주소만 바꾸면 돼요">在 FE 应用里调用，只改 SDK 地址就行</h3>
+  <p>我先在工作目录里用 <code>--ignore-scripts</code> 装了 OpenAI 官方 SDK <code>openai@7.66.0</code>，只把 <code>baseURL</code> 改成 Bifrost，再把虚拟密钥填进 <code>apiKey</code>。</p>
+  <pre><code>const client = new OpenAI({ baseURL: 'http://127.0.0.1:5640/v1', apiKey: vk })
+await client.chat.completions.create({ model: 'fake-chat', messages: [...] })</code></pre>
+  <pre class="out"><code>non-stream: [upstream B] SDK 코드는 그대로, 주소만 바꿨어요 에 대한 가짜 답이에요. (tools=1)
+  usage: {"prompt_tokens":20,"completion_tokens":12,"total_tokens":32}
+stream x-bifrost-provider: fake-a
+stream text: [upstream A] 스트림으로도요 에 대한 가짜 답이에요. (tools=1)</code></pre>
+  <p>不用改 SDK 代码，普通调用和流式输出都直接跑通了。不过每个流式分片都会带上 <code>extra_fields.routing_info</code>，导致单个分片比原来多出几百字节。</p>
+  <p>接下来测浏览器。我在 <code>localhost:5644</code> 起了个 FE 演示页，让页面用 <code>fetch</code> 直连 Bifrost 渲染流式回答。同一浏览器里保持管理员登录仪表盘的状态，再用 <code>fe_browser.py</code> 在 headless Chromium 里打开页面，结果第一次被拦住了。</p>
+  <pre class="out"><code>Access to fetch at 'http://localhost:5640/v1/chat/completions' from origin 'http://localhost:5644' has been blocked by CORS policy: Request header field x-bf-cache-key is not allowed by Access-Control-Allow-Headers in preflight response.
+…
+GET http://localhost:5640/api/governance/virtual-keys -> 200</code></pre>
+  <p>原因是缓存请求头 <code>x-bf-cache-key</code> 不在默认的 CORS 允许请求头列表里，浏览器要用缓存得把它加进 <code>allowed_headers</code>。更扎眼的是最后一行：页面带着 <code>credentials: 'include'</code> 调管理 API 时，管理员 Cookie 顺带被发了过去，虚拟密钥列表直接返回 200。登录 Cookie 叫 <code>token</code>，属性是 <code>HttpOnly</code>、<code>SameSite=Lax</code>、有效期 30 天；但不同端口的 localhost 算同站，Lax Cookie 照样会发出去，而且这个列表接口还不打码，直接返回全部 42 位密钥。</p>
+  <pre class="out"><code>$ ./bf.sh GET /api/governance/virtual-keys   # 관리자 인증으로 목록 조회 (값은 앞 8자만 옮김)
+fe-app value 길이 42 가리지 않음 sk-bf-51…
+team-dev value 길이 42 가리지 않음 sk-bf-7a…</code></pre>
+  <p>于是我按检查清单的建议把 <code>allowed_origins</code> 收紧成 <code>["http://localhost:5644"]</code>，把 <code>x-bf-cache-key</code> 加进 <code>allowed_headers</code>，重启后再发了一次预检请求。</p>
+  <pre class="out"><code>http://localhost:5644      200 ACAO=http://localhost:5644 ACAC=true x-bf-cache-key 허용
+http://localhost:5645      200 ACAO=http://localhost:5645 ACAC=true x-bf-cache-key 허용
+http://127.0.0.1:3000      200 ACAO=http://127.0.0.1:3000 ACAC=true x-bf-cache-key 허용
+https://app.example.com    403 ACAO=(없음) ACAC=(없음)</code></pre>
+  <p>外部来源被 403 拦住了，但 localhost 和 127.0.0.1 哪怕端口不在白名单里依然照常放行。改配置重启前我在白名单外的 5645 端口起了同一页面用浏览器打开，推理和读管理 API 也全都通了，重启后的预检结果也和上面一致。MCP 网关认证文档里有一句 “Localhost origins are always allowed”，管理 API 和推理 API 表现一模一样。生产环境没测，不过像 <code>app.example.com</code> 和 <code>bifrost.example.com</code> 这样同一主域下的子域名也属于同站、会携带 Lax Cookie，如果把 <code>allowed_origins</code> 留成 <code>"*"</code>，这类页面就有机会借管理员 Cookie 调管理 API。</p>
+  <figure>
+    <img src="/site/img/2026-12-01-bifrost/2e4e76a878eb6a29.webp" width="2200" height="1520" alt="内部 FAQ 助手演示页。两条提问分别由 upstream A、B 流式回答，下方红字显示从管理 API 读出了 2 把虚拟密钥" loading="lazy" decoding="async">
+    <figcaption>FE 演示页面。流式回答按权重由 A 和 B 轮流承接，底部红字是用同一浏览器的管理员 Cookie 读取管理 API 的结果。</figcaption>
+  </figure>
+
+  <h3 data-ko="무엇이 밖으로 나가나요">有哪些流量会发到外部</h3>
+  <p>我用 <code>HTTPS_PROXY=http://127.0.0.1:5643</code> 启动 Bifrost，让代理记录连过的主机和字节数，没有解 TLS。为了抓绕过代理的直连，我还每隔 0.5 秒用 <code>lsof</code> 扫一次 Bifrost 及子进程的 TCP 连接，除了 127.0.0.1 之外什么都没有。</p>
+  <pre class="out"><code>[1회차(첫 실행, 기본값)]
+  10:29:17 getbifrost.ai:443 UA=Go-http-client/1.1 보냄 1759B 받음 635340B
+  10:29:17 getbifrost.ai:443 UA=Go-http-client/1.1 보냄 1742B 받음 333081B
+  10:29:22 getbifrost.ai:443 UA=Go-http-client/1.1 보냄 1744B 받음 17722B
+
+[2~3회차(기본값, 대시보드 사용)]
+  연결 시작: {'getbifrost.ai': 6, 'www.getbifrost.ai': 4}
+  10:32:46 www.getbifrost.ai:443 UA=Go-http-client/1.1 보냄 1885B 받음 6965B
+  …
+
+[4회차(datasheet file://, mcp_library_sync_interval=0, 뉴스 끔)]
+  바깥 연결 없음
+
+# 같은 시간 lsof 폴링(0.5초): bifrost-http 와 orders-mcp 의 ESTABLISHED 상대 주소
+  127.0.0.1: 4609회 관측</code></pre>
+  <p>Bifrost 每次启动都会向 <code>getbifrost.ai</code> 开 3 条连接。按文档的离线隔离指南，分别是价格表 <code>/datasheet</code>、模型参数 <code>/datasheet/model-parameters</code> 和 MCP 服务目录 <code>/mcp-library</code>，下行各约 635KB、333KB、18KB，上行每条约 1.7KB。文档注明拿不到价格表 Bifrost 无法启动。打开仪表盘时服务端还会从 <code>www.getbifrost.ai</code> 拉一份约 7KB 的公告 RSS <code>/announcements/rss.xml</code>，离线文档的外连表里没写这一条，不过可以在通知栏的 News 设置里关掉（<code>PUT /api/rss/settings</code> 传 <code>{"enabled":false}</code>）。</p>
+  <p>第 4 轮测试里，我提前下好 5,112,500 字节和 27,813,974 字节两份价格表并用 <code>file://</code> 指定，把 MCP 目录同步设为 0 并关掉新闻再启动。结果从启动到跑完 20 次负载均衡、MCP 调用和打开两个仪表盘页面，Bifrost 服务端一条外连都没有。</p>
+  <pre><code>"framework": { "pricing": {
+  "pricing_url": "file://…/work/bifrost/airgap/pricing.json",
+  "model_parameters_url": "file://…/work/bifrost/airgap/model-parameters.json",
+  "pricing_sync_interval": 86400,
+  "mcp_library_sync_interval": 0 } }</code></pre>
+  <p>浏览器这边是另一回事。仪表盘每打开一个页面，浏览器就会请求 <code>https://getbifrost.ai/latest-release</code> 检查新版本。第 4 轮登录后打开两个页面，含预检一共发了 5 次，没找到关闭选项。MCP 库页面还会从 <code>www.bargo.ai</code>、<code>avatars.githubusercontent.com</code> 这类外部地址拉目录图标。至于埋点分析，翻遍二进制字符串也没发现 posthog、segment、mixpanel、amplitude、sentry、google-analytics 之类地址，名叫 “telemetry” 的插件只是往自家 <code>/metrics</code> 记数的 Prometheus 模块。</p>
+
+  <h2 data-ko="써 보니">用下来</h2>
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li>不用真实密钥也能验证网关几乎全部功能。只挂模拟 OpenAI 兼容服务当自定义提供商，权重分流、重试、故障转移、预算、缓存和 MCP 工具执行就全都跑通了。</li>
+    <li>应用代码只要改 OpenAI SDK 的 <code>baseURL</code> 和密钥，靠 <code>X-Bifrost-Provider</code>、<code>Is-Fallback</code>、<code>Cache-Hit</code> 这些响应头在应用端也能清楚看到发生了什么。</li>
+    <li>一把虚拟密钥把提供商、模型、权重、预算、频率限制和 MCP 工具全绑在一起，按团队或应用分发很顺手。拦截时也会给出 <code>provider_blocked</code>、<code>model_blocked</code>、<code>Budget exceeded</code> 这样原因明确的报错。</li>
+    <li>首次启动默认锁死：没有初始化令牌就锁管理 API，推理也必须带虚拟密钥。按文档在未开仪表盘认证时禁止通过 API 注册 stdio MCP 服务，这点也让人放心。</li>
+    <li>很快。在同一台 Mac 的模拟上游基准下，负载均衡请求中 Bifrost 自身耗时平均 169~257µs，重启也在 1 秒内完成。</li>
+    <li>按离线隔离文档配置后，服务端对外连接成功降到 0。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">不足之处</h3>
+  <ul>
+    <li>文档和二进制有几处对不上：快速上手写的是免密流程，v2.7.0 却在没有初始化令牌时锁死了；<code>enforce_auth_on_inference</code> 默认值也和文档表格不符；离线文档的外连清单还漏掉了新闻 RSS 和浏览器版本检查。</li>
+    <li>默认值偏方便：请求原文保留 365 天，提供商密钥在 <code>config.db</code> 里存明文，每次启动还会联网拉价格表。</li>
+    <li>不管 <code>allowed_origins</code> 怎么配，localhost 来源都会放行。管理员登录过的浏览器里，其他端口的本地页面就能读管理 API 和完整虚拟密钥。</li>
+    <li>用允许 MCP 工具的虚拟密钥发请求时，所有请求都会自动挂上工具和说明，连无关提问也会白增 token。</li>
+    <li>开源版没有暂时剔除故障提供商的能力，每次故障转移都要先在失败那头耗掉重试时间。</li>
+    <li>体量偏重：二进制 162.7MB，运行内存（RSS）497MB，首次启动后 <code>config.db</code> 就有 36MB，库里大头看起来都是价格表和模型参数。</li>
+    <li>UI 菜单里相当一部分是企业版功能，开源版到底支持哪些得对照文档看。</li>
+  </ul>
+  <div class="callout"><strong>注意：已登录浏览器、请求原文、明文密钥</strong>在登录过仪表盘的浏览器里，localhost 其他端口页面能带 <code>credentials: 'include'</code> 读管理 API。收紧 <code>allowed_origins</code> 后 localhost 依然放行，而且虚拟密钥列表接口会返回完整密钥值。在开发机上请用独立浏览器配置文件打开仪表盘，用完立刻登出。默认配置会把请求和响应内容留在 <code>logs.db</code> 里 365 天，涉及个人信息的业务请先设好 <code>disable_content_logging</code> 和留存期限。不配 <code>encryption_key</code> 或 <code>BIFROST_ENCRYPTION_KEY</code> 时，提供商密钥会在 <code>config.db</code> 里以明文保存。放进浏览器的虚拟密钥人人可见；若必须直连，请给应用专用密钥加上模型限制、预算和频率上限，尽量还是走自家后端。此外，默认每次启动都会从 <code>getbifrost.ai</code> 拉价格表，打开仪表盘还会拉公告 RSS。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">能用在哪里</h2>
+  <h3 data-ko="팀 공용 게이트웨이 하나에 여러 모델 (가짜 업스트림으로 해 봤어요)">一个团队共用网关管多个模型（用模拟上游试过）</h3>
+  <p>提供商密钥只留在 Bifrost 里，按团队或服务发虚拟密钥。给每把密钥设好模型、权重、月预算和每分钟限额后，谁用了多少在仪表盘和 <code>/metrics</code> 里按虚拟密钥名一目了然；某家提供商挂了也会按权重顺序自动故障转移。不过这次只用两个模拟上游验证过，没测真实提供商之间的协议转换。</p>
+  <h3 data-ko="FE 앱의 LLM 호출을 한곳으로 (해 봤어요)">把 FE 应用的 LLM 调用收拢到一处（亲测过）</h3>
+  <p>只需改 SDK 的 <code>baseURL</code>，把分散在多个 FE 应用里的 LLM 调用汇总到同一网关很容易。像内部工具这种受众固定的页面，直接从浏览器拿应用专用虚拟密钥调用也跑通了——记得配好 <code>allowed_origins</code> 和 <code>allowed_headers</code>，并给密钥加上模型限制和小额预算。面向公众的服务还是让自家后端持虚拟密钥去调 Bifrost 更妥当。</p>
+  <h3 data-ko="page-agent 같은 브라우저 AI 도구의 엔드포인트로 (아이디어)">给 page-agent 这类浏览器 AI 工具当端点（构想）</h3>
+  <p>page-agent 的 <code>baseURL</code> 接受 OpenAI 兼容地址，指到 Bifrost 就能把页面助手的调用也纳入同一套预算和日志。两者还没实际接在一起试过，而且同样要考虑虚拟密钥暴露在浏览器、页面文字原文落进请求日志的问题。</p>
+  <h3 data-ko="사내 MCP 도구를 한 주소로 (해 봤어요)">把内部 MCP 工具统一到一个地址（亲测过）</h3>
+  <p>内部 MCP 服务全挂在 Bifrost 上，只给代理或 IDE 一个 <code>/mcp</code> 地址。可以按虚拟密钥勾选可用工具，执行记录会进 MCP 日志和指标。这次只用单个 stdio 服务试过，没测需要 OAuth 或按用户鉴权的服务。</p>
+  <h3 data-ko="FE 개발과 테스트에서 LLM 응답 고정하기 (아이디어)">FE 开发与测试时固定 LLM 响应（构想）</h3>
+  <p>像这次一样挂个模拟上游，开发或 E2E 测试时就能稳定返回固定内容，或者 500、429、慢响应等故障。上线时只需把虚拟密钥指向真实模型，应用代码一行不用改，拿来免密钥复现故障转移或超预算页面也很顺手。</p>
+
+  <h2 data-ko="마치며">写在最后</h2>
+  <p>Bifrost 把多模型网关所需的组件相当紧凑地塞进了一个二进制里。不用真密钥、只挂模拟上游就能跑通路由、故障转移、预算、缓存和 MCP 工具执行，上线前验证非常省心，首次启动默认锁死也让人踏实。相应地，请求原文留存、明文密钥、启动外连这几项默认值以及 localhost CORS 得在正式用前自己定好。如果你是想按团队管多模型，或者把多个 FE 应用的 LLM 调用收拢到一处的前端开发者，不妨先接一个模拟上游，按下面的步骤跑一遍。</p>
+  <pre><code># 1) 설정 토큰을 정하고 데이터 폴더와 주소를 지정해 띄운다 (기본 바인딩 localhost:8080)
+export BIFROST_SETUP_TOKEN=$(openssl rand -hex 32)
+npx -y @maximhq/bifrost -app-dir ./bifrost-data -host 127.0.0.1 -port 8080
+
+# 2) 대시보드에서 토큰을 넣고 관리자 계정을 만든 뒤, 공급자와 가상 키(sk-bf-…)를 만든다
+
+# 3) 앱은 baseURL과 가상 키만 바꾼다
+const client = new OpenAI({ baseURL: 'http://127.0.0.1:8080/v1', apiKey: process.env.BIFROST_VK })
+
+# 4) 운영 전에: encryption_key, disable_content_logging / log_retention_days, allowed_origins, file:// 가격표</code></pre>
+
+  <details>
+    <summary>附录：运行环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS 26.6.2, Apple M5 Pro 48GB, Node 22.23.3, npm 10.9.9, uv 0.11.32, Playwright 1.63.0 headless Chromium</td></tr>
+      <tr><th>分析的版本</th><td>bifrost-http v2.7.0（transports/v2.7.0，2026-11-27 发布）、npx 启动器 <code>@maximhq/bifrost@1.6.3</code>、克隆 HEAD dbea386（2026-12-01，dev 分支）、<code>openai@7.66.0</code>（SDK 测试）</td></tr>
+      <tr><th>从安装到首次运行</th><td>npx 下载 12.5 秒（二进制 162.7MB），首次启动到 <code>/health</code> 200 耗时 7.77 秒（服务日志 bootstrap 7168ms），重启 0.59~0.84 秒，离线隔离配置首次启动 3.22 秒</td></tr>
+      <tr><th>LLM 调用</th><td>无真实模型调用。模拟 OpenAI 兼容服务 A（5641）与 B（5642）共收到 346 次请求（A 235、B 111，含模型列表查询）。数据全部为合成数据</td></tr>
+      <tr><th>许可证 · Star</th><td>Apache-2.0 · ★ 10,135 (2026-12-01)</td></tr>
+      <tr><th>克隆位置</th><td><code>~/Desktop/Dev/OSS/repos/bifrost</code>（26MB。1.3GB 仓库中仅 sparse 检出 <code>docs/</code>（不含 media、openapi）、<code>npx/</code>、<code>examples/</code>、<code>transports/config.schema.json</code>）</td></tr>
+      <tr><th>工作目录</th><td><code>~/Desktop/Dev/OSS/work/bifrost</code>（312MB）：<code>home/</code>（模拟 HOME，176MB 二进制缓存与 18MB npx 缓存）、<code>data/</code>（config.json、config.db 36MB、logs.db 3.1MB、chromem）、<code>airgap/</code>（价格表 31MB）、<code>fake/</code>（模拟上游、MCP 服务、记录代理）、<code>fe/</code>（演示页、SDK 测试、node_modules 34MB）、<code>logs/</code>、<code>shots/</code></td></tr>
+      <tr><th>端口</th><td>5640（Bifrost）、5641·5642（模拟上游）、5643（外连记录代理）、5644·5645（FE 演示页）。测完后已全部关闭</td></tr>
+      <tr><th>留在文件夹之外的东西</th><td>仅留缓存：<code>~/.npm/_logs</code>（npm view 记录）、<code>~/.cache/uv</code>。得益于模拟 HOME 和 <code>-app-dir</code>，Bifrost 二进制、数据和 npx 缓存全留在工作目录内，未生成 <code>~/.config/bifrost</code> 或 <code>~/Library/Caches/bifrost</code></td></tr>
+    </table></div>
+    <pre><code>git clone --depth 1 --filter=blob:none --no-checkout https://github.com/maximhq/bifrost repos/bifrost
+git -C repos/bifrost sparse-checkout set --no-cone '/*' '!/*/' '/docs/' '!/docs/media/' '!/docs/openapi/' '/npx/' '/examples/' '/transports/config.schema.json'
+gh api repos/maximhq/bifrost; npm view @maximhq/bifrost version scripts bin     # 설치 스크립트 없음
+node fake/upstream.mjs A 5641 &amp; node fake/upstream.mjs B 5642 &amp; node fake/egress-proxy.mjs 5643 &amp;
+env -i HOME=work/bifrost/home PATH=… NODE_EXTRA_CA_CERTS=… npx -y @maximhq/bifrost -help
+./run-bifrost.sh     # env -i, 가짜 HOME, BIFROST_SETUP_TOKEN, HTTPS_PROXY=127.0.0.1:5643, -app-dir data -host 127.0.0.1 -port 5640
+curl … PUT /api/config -H "X-Bifrost-Setup-Token: …"     # 첫 관리자
+./bf.sh POST /api/governance/pricing-overrides '…'; ./bf.sh POST /api/governance/virtual-keys '…'
+python3 -I lb_test.py . 200                                  # 부하 분산
+curl … /__mode '{"mode":"fail500"}'                          # 폴백
+curl … -H 'x-bf-cache-key: faq-demo'                         # 캐시
+curl … /mcp  (initialize, tools/list, tools/call)            # MCP 게이트웨이
+node fe/sdk.mjs .secrets/vk-team-dev                         # OpenAI SDK
+uv run --with playwright==1.63.0 python -I fe_browser.py . 06-fe-cors-allowed 5644
+uv run --with playwright==1.63.0 python -I ui_shots.py . 10-dashboard=/workspace/dashboard …
+curl -o airgap/pricing.json https://getbifrost.ai/datasheet  # 망 분리 실행
+kill &lt;pids&gt;; lsof -nP -iTCP:5640-5649                        # 정리 확인</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article></main>
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

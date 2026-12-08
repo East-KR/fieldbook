@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-chrome-devtools-mcp">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-01-chrome-devtools-mcp">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-chrome-devtools-mcp">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-01-chrome-devtools-mcp">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-chrome-devtools-mcp">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-01-chrome-devtools-mcp">
+<meta name="description" content="Chrome DevTools 团队做的 MCP 服务器，让编码智能体启动 Chrome，以文本形式读取控制台、网络和性能 trace。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="用 chrome-devtools-mcp 诊断坏掉的页面">
+<meta property="og:description" content="Chrome DevTools 团队做的 MCP 服务器，让编码智能体启动 Chrome，以文本形式读取控制台、网络和性能 trace。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-chrome-devtools-mcp">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-01-chrome-devtools-mcp/t1-3c5b3cdf1f8c99f9.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-chrome-devtools-mcp#article","url":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-chrome-devtools-mcp","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-chrome-devtools-mcp","headline":"用 chrome-devtools-mcp 诊断坏掉的页面","description":"Chrome DevTools 团队做的 MCP 服务器，让编码智能体启动 Chrome，以文本形式读取控制台、网络和性能 trace。","inLanguage":"zh-Hans","datePublished":"2026-12-01","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-01-chrome-devtools-mcp/t1-3c5b3cdf1f8c99f9.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI×FE, MCP, Chrome DevTools","about":{"@type":"SoftwareSourceCode","name":"chrome-devtools-mcp","codeRepository":"https://github.com/ChromeDevTools/chrome-devtools-mcp"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-01-chrome-devtools-mcp#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/zh/site/"},{"@type":"ListItem","position":2,"name":"用 chrome-devtools-mcp 诊断坏掉的页面","item":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-01-chrome-devtools-mcp"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>用 chrome-devtools-mcp 诊断坏掉的页面</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-01-chrome-devtools-mcp.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-01-chrome-devtools-mcp.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-01-chrome-devtools-mcp.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-01-chrome-devtools-mcp.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">MCP</span><span class="tag">Chrome DevTools</span></div>
+  <h1>用 chrome-devtools-mcp 诊断坏掉的页面</h1>
+  <p class="sub">Chrome DevTools 团队做的 MCP 服务器，让编码智能体启动 Chrome，以文本形式读取控制台、网络和性能 trace。</p>
+  <div class="byline">
+    <a href="https://github.com/ChromeDevTools/chrome-devtools-mcp">github.com/ChromeDevTools/chrome-devtools-mcp</a>
+    <span>阅读约 18 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-01-chrome-devtools-mcp"></span>
+    <span>npm 1.14.0 · 克隆 b4a7e6b</span>
+    <a class="llm" href="/wiki/sources/2026-12-01-chrome-devtools-mcp.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/chrome-devtools-mcp.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>8 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>18 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">Chrome DevTools 团队出品的 MCP 服务器，让智能体拉起 Chrome，把控制台、网络和性能 Trace 读成文本。演示里埋的 404、500、TypeError 和阻塞渲染脚本全抓出来了，但漏掉了慢 API 和主线程死循环。</p>
+<div class="fs-verdict v-try"><span class="fs-badge">值得一试</span><p>适合想把前端 Bug 排障或 as-is/to-be 核对交给智能体的前端开发者，但切记先改默认参数再上。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">单凭工具返回一路追到根因的步骤</p>
+<ol class="fs-flow"><li><b>打开页面</b><span><code>navigate_page</code> 返回末尾会自动附带 404、500 与 TypeError。</span></li><li><b>读调用栈</b><span>点开单条控制台报错，连行列号 <code>renderRows ((index):56:28)</code> 都给全。</span></li><li><b>看响应正文</b><span><code>/api/orders</code> 的 500 响应体 <code>{&quot;error&quot;:&quot;DB connection timeout&quot;}</code> 原样呈现。</span></li><li><b>性能 Trace</b><span>刷新录制即可定位 LCP 与阻塞渲染的 <code>/slow.js</code>。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">智能体总卡在浏览器门外</p>
+<p>把页面 Bug 交给编码智能体，它总停在浏览器前：代码看得懂，但控制台报什么错、哪个请求挂了，自己看不到。</p>
+<p>chrome-devtools-mcp 正是补这一环的 MCP 服务器：用 Puppeteer 拉起 Chrome 并通过 DevTools 协议接入，把跳转、点击输入、截图、控制台、网络、性能 Trace 做成 Markdown 文本工具。我正做老页面迁移的 as-is/to-be 对比，顺便测它能不能派上用场。</p>
+<ol class="fs-flow"><li><b>智能体</b><span>Claude Code、Cursor、Codex 等 MCP 客户端按需挑工具调用。</span></li><li><b>MCP 服务器</b><span>默认暴露 33 个工具，结果整理成文本返回。</span></li><li><b>Chrome</b><span>由 Puppeteer 启动并走 DevTools 协议连接。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">先埋几个有标准答案的坑</p>
+<p>为看清它能查出什么，我在本地起了“订单管理”演示页并预先埋雷——肉眼只能看到一行报错条和卡在“加载中…”的表格。</p>
+<p>我没动日常智能体配置，用 MCP SDK 写了个小脚本代调，仅装在工作目录且不到 1 秒装完；启动加了 <code>--headless</code>、<code>--isolated</code>，并关掉统计和 CrUX。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2560/1600"><figcaption>待诊断演示页：表面只能看到报错横幅和卡在“加载中…”的表格。</figcaption></figure></div>
+<ul class="fs-points"><li>耗时 1.8 秒的渲染阻塞脚本 <code>/slow.js</code></li><li>404 横幅图和返回 500 的 <code>/api/orders</code></li><li>对失败响应直接调 <code>items.map</code> 抛出的 TypeError</li><li>耗时 2.2 秒的 <code>/api/summary</code> 与卡住主线程 450ms 的循环</li></ul>
+<p>服务名 <code>chrome_devtools</code> 1.14.0，默认给 33 个工具（文档列 60+，堆快照、网络 Mock 等需开标志，另可用 <code>--slim</code> 缩到 3 个）。</p>
+<p class="fs-h" role="heading" aria-level="2">一开页面报错就跟着来了</p>
+<p>调 <code>navigate_page</code> 打开演示页，返回末尾自动带着 “Console errors during this call”，不用追问就把 404、500、TypeError 全抖了出来。</p>
+<p>顺藤摸瓜逐条点开：控制台报错给到行列号，失败请求给到头和正文——<code>/api/orders</code> 返 500 缺 <code>items</code>，导致 <code>renderRows</code> 第 56 行 <code>map</code> 抛 TypeError，整条因果单凭工具返回就闭环了。</p>
+<ol class="fs-flow"><li><b><code>/api/orders</code> 500</b><span>正文是 <code>DB connection timeout</code>。</span></li><li><b><code>data.items</code> 为 undefined</b><span>响应里没有 <code>items</code>。</span></li><li><b><code>renderRows</code> 抛 TypeError</b><span>第 56 行的 <code>map</code>。</span></li></ol>
+<p><code>take_snapshot</code> 把无障碍树转成文本，报错条和卡住的表格一目了然。但网络列表不含单条耗时，看不出 2.2 秒的 <code>/api/summary</code> 慢。</p>
+<p class="fs-h" role="heading" aria-level="2">性能 Trace 直接指认阻塞请求</p>
+<p><code>performance_start_trace</code> 带 <code>reload</code> 和 <code>autoStop</code> 用 7.6 秒返回含 RenderBlocking、LCPBreakdown 在内的 6 条洞察。</p>
+<p>深挖 RenderBlocking 直接点名 <code>/slow.js</code>，但预计节省仅 137ms，远小于实际阻塞 1.8 秒，当定位线索看更合适；450ms 主线程循环未入洞察，多半因无交互加载 Trace 所致。</p>
+<div class="fs-nums"><div class="fs-num"><strong>2,302<em>ms</em></strong><p>LCP，其中 Render delay 2,300ms（1 次）</p></div><div class="fs-num"><strong>1,803 对比 137<em>ms</em></strong><p>实际阻塞耗时 vs 预计节省（1 次）</p></div><div class="fs-num"><strong>122<em>行</em></strong><p>性能 Trace 返回，仅说明文本就占 56 行（1 次）</p></div><div class="fs-num"><strong>9<em>秒</em></strong><p>as-is/to-be 双页对比（1 次）</p></div></div>
+<p>返回篇幅也要留意：122 行里有 56 行是教智能体看格式的说明，挺吃上下文。</p>
+<p class="fs-h" role="heading" aria-level="2">把 as-is 和 to-be 并排打开</p>
+<p>我在同服务加了个老旧风格页：标签 1 开 as-is，用 <code>new_page</code> 开 to-be，再用 <code>evaluate_script</code> 读按钮、列、行数，并汇总控制台报错和失败请求。</p>
+<div class="fs-shots"><figure data-fb-shot="2" style="--ar:1100/620"><figcaption>as-is 页面：3 个按钮、5 列、3 条数据。</figcaption></figure><figure data-fb-shot="3" style="--ar:1100/620"><figcaption>to-be 页面：1 个按钮、4 列、0 条数据（均由 <code>take_screenshot</code> 保存）。</figcaption></figure></div>
+<p>一次就抓出 to-be 少了导出 Excel/打印按钮、少下单日期列、行数 3 对 0，外加 4 条独有控制台报错和 2 条失败请求。</p>
+<p>不过比对逻辑是我短脚本写的，MCP 只负责采数。固定场景反复比对还是 Playwright 更快更稳，这个更适合发现差异后深挖根因。</p>
+<p class="fs-h" role="heading" aria-level="2">先把默认项关掉再用</p>
+<p>上手最该先改的是标志：默认会弹 Chrome 窗口、持久化配置、开 Google 统计，还会把 Trace URL 发往 CrUX API。</p>
+<p>同包自带的 <code>chrome-devtools</code> CLI 反倒默认 headless 和 isolated，跑完一轮 5.7 秒、输出同 MCP 一致，适合发布前扫一眼冒烟检查。</p>
+<div class="fs-compare"><div><b class="fs-name">无标志（MCP 服务器默认）</b><ul><li>会弹出 Chrome 窗口</li><li>配置留在 <code>~/.cache/chrome-devtools-mcp/chrome-profile</code></li><li>默认开启统计与 CrUX 上报</li></ul></div><div><b class="fs-name">本次实测配置</b><ul><li><code>--headless</code> 无窗口</li><li><code>--isolated</code> 临时配置</li><li><code>--no-usage-statistics</code>, <code>--no-performance-crux</code></li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">用下来</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">能做到的</b><ul><li>光打开页面就会把控制台报错附在响应里</li><li>单靠工具返回就串起 500 响应到 TypeError</li><li>一次抓出 to-be 缺失按钮、列与失败请求</li></ul></div><div class="no"><b class="fs-name">做不到的 · 不足之处</b><ul><li>网络列表缺耗时，漏掉 2.2 秒慢 API</li><li>没抓出 450ms 主线程循环</li><li>每次会话都要塞进 33 个默认工具定义</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">适合谁</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">适合这些场景</b><ul><li>把前端 Bug 排障交给智能体时</li><li>发现 as-is/to-be 差异后深挖原因时</li></ul></div><div class="meh"><b class="fs-name">不太适合这些场景</b><ul><li>固定场景反复回归比对（Playwright 更快）</li><li>需要揪出慢请求或主线程卡顿循环时</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st tried">实际试过</span><b>对比迁移前后页面时</b><p>同浏览器开两页一次抓出少 2 按钮、少 1 列、500 API 与 TypeError（需登录的真实页未测）。</p></li><li><span class="st partly">只试了一部分</span><b>让智能体排查前端 Bug 时</b><p>脚本复放同调用串起 500 → <code>renderRows</code> TypeError（修完自复检为构想）。</p></li><li><span class="st tried">实际试过</span><b>排查页面加载性能时</b><p>一次 Trace 定位 LCP 与阻塞脚本（用 <code>emulate</code> 模拟弱网慢机为构想）。</p></li><li><span class="st idea">想法</span><b>查样式错乱原因时</b><p><code>get_css_styles</code> 可看计算样式与被覆盖声明（本次未调）。</p></li><li><span class="st partly">只试了一部分</span><b>发布前冒烟检查</b><p>用 <code>chrome-devtools</code> CLI 把开页、查失败请求和截图写进一段脚本（接 CI 为构想）。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">安装前要知道的事</p>
+<ul class="fs-cautions"><li><span class="lv high">高</span><span>Cookie 和页面数据会传给 MCP 客户端，且 <code>evaluate_script</code> 可跑任意 JS；内部页面请加 <code>--no-javascript-evaluation</code> 与 <code>--allowedUrlPattern</code> 限域。</span></li><li><span class="lv mid">中</span><span>默认开启 Google 统计与 CrUX URL 上报，用 <code>--no-usage-statistics</code>、<code>--no-performance-crux</code> 关掉。</span></li><li><span class="lv mid">中</span><span>不加标志启动会弹出 Chrome 窗口，且配置文件会留在 <code>~/.cache/chrome-devtools-mcp/chrome-profile</code>。请加上 <code>--headless --isolated</code>。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>Claude Code 项目级注册命令（在官方文档上补了上述安全标志，本次未执行）。</p>
+<div class="fs-start"><pre><code>claude mcp add chrome-devtools --scope project -- \
+  npx -y chrome-devtools-mcp@latest --headless --isolated \
+  --no-usage-statistics --no-performance-crux</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li>Chrome DevTools 团队做的 MCP 服务器，让智能体无头启 Chrome，把控制台、网络和性能 Trace 读成 Markdown 文本，免 API Key。</li>
+      <li>几步调用就抓出演示页埋的 404、500、TypeError 和阻塞脚本，但漏掉 2.2 秒 API 和 450ms 主线程循环；弹窗、统计与 CrUX 默认开启，用前必关。</li>
+      <li>适合把前端 Bug 排障或迁移页 as-is/to-be 核对交给智能体的前端工程师。</li>
+    </ul>
+  </div>
+
+  <p>把页面 Bug 交给编码智能体，它总停在浏览器前：代码看得懂，但控制台报什么错、哪个请求挂了，自己看不到。</p>
+  <p>chrome-devtools-mcp 是 Chrome DevTools 团队做的 MCP 服务器，让智能体自己开 Chrome 把 DevTools 信息读成文本。我正做老页面迁移对比，顺手测它合不合适。</p>
+  <p>我在本地起了埋雷的订单管理页，用小 MCP 客户端脚本复放智能体调用，没动日常智能体配置（注册命令附文末）。</p>
+
+  <h2 data-ko="에이전트와 Chrome을 잇는 MCP 서버">连接智能体与 Chrome 的 MCP 服务器</h2>
+  <p>它夹在 Claude Code、Cursor、Codex 等智能体与 Chrome 之间，用 Puppeteer 拉起 Chrome 并走 DevTools 协议，把跳转、点击输入、截图、无障碍快照、控制台、网络、性能 Trace 暴露成工具。</p>
+  <p>返回结果大多是方便代理阅读的 Markdown 文本：控制台报错形如 <code>msgid=4 [error] ...</code>，请求形如 <code>reqid=5 GET ... [500]</code>。性能 Trace 会把 DevTools 性能面板的 Insights（如 RenderBlocking、LCPBreakdown）总结成文字。同一个 npm 包里还自带无需 MCP、可在 Shell 直接运行的 <code>chrome-devtools</code> CLI。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-01-chrome-devtools-mcp/3c5b3cdf1f8c99f9.webp" width="2560" height="1600" alt="演示“订单管理”页：3 张汇总卡、破损横幅图、红底报错“无法加载订单列表”、卡在“加载中…”的订单表" decoding="async">
+    <figcaption>待诊断演示页：表面只有报错条和卡在“加载中…”的表格（Playwright 截取）。</figcaption>
+  </figure>
+
+  <h2 data-ko="직접 써 봤어요">亲手试过</h2>
+  <p>我在装有 Node 22.23.3 的 Apple M5 Pro Mac 上以无头模式启动了本机已安装的 Chrome 158。运行需要 Node 20.19+ 或 22.12+ 与 Chrome，不需要 API 密钥。工具调用是由基于 MCP SDK 编写的客户端 <code>client/demo-client.mjs</code> 代劳的。以下输出均节选自当时保存的日志，长路径与省略行以 <code>…</code> 标出。</p>
+
+  <h3 data-ko="작업 폴더에만 설치하기">只装在工作文件夹里</h3>
+  <p>没全局装，只装进工作目录 <code>client</code>：发布包已打包依赖且无安装脚本，96 个包大半来自 MCP SDK。</p>
+  <pre><code>npm install --ignore-scripts --no-audit --no-fund \
+  chrome-devtools-mcp@1.14.0 @modelcontextprotocol/sdk</code></pre>
+  <pre class="out"><code>added 96 packages in 709ms
+npm install --ignore-scripts --no-audit --no-fund chrome-devtools-mcp@1.14.0   0.76s user 0.99s system 230% cpu 0.763 total
+cdm-demo-client@ …/_work/chrome-devtools-mcp/client
+├── @modelcontextprotocol/sdk@1.32.2
+└── chrome-devtools-mcp@1.14.0</code></pre>
+  <p>安装不到 1 秒。从源码编译需 GN、ninja 和 <code>npm run sync</code> 同步 devtools-frontend，因此直接用 npm 1.14.0。</p>
+
+  <h3 data-ko="문제를 심은 데모 페이지 띄우기">起一个埋了雷的演示页</h3>
+  <p>在 5410 端口用 Node 起了“订单管理”页并预先埋入以下问题。</p>
+  <ul>
+    <li>耗时 1.8 秒的渲染阻塞脚本 <code>/slow.js</code></li>
+    <li>404 横幅图和返回 500 的 <code>/api/orders</code></li>
+    <li>对失败响应直接调 <code>items.map</code> 抛出的 TypeError</li>
+    <li>耗时 2.2 秒的 <code>/api/summary</code> 与卡住主线程 450ms 的循环</li>
+  </ul>
+  <pre><code>node demo/server.mjs</code></pre>
+  <pre class="out"><code>demo server on http://localhost:5410 (pid 97837)</code></pre>
+  <p>浏览器里只看得到报错横幅，下面完全靠工具返回追原因。</p>
+
+  <h3 data-ko="에이전트처럼 서버를 띄우고 도구 목록 받기">像智能体一样拉起服务并列工具</h3>
+  <p>stdio 拉起服务、通过 MCP roots 告知工作目录，加上 <code>--headless</code> 与 <code>--isolated</code> 并关掉统计和 CrUX。</p>
+  <pre><code>const transport = new StdioClientTransport({
+  command: 'npx',
+  args: ['chrome-devtools-mcp',
+    '--headless=true', '--isolated=true',
+    '--viewport=1280x800',
+    '--no-usage-statistics', '--no-performance-crux'],
+});
+client.setRequestHandler(ListRootsRequestSchema, async () => ({
+  roots: [{uri: pathToFileURL(WORK).href, name: 'work'}],
+}));
+await client.connect(transport);
+const {tools} = await client.listTools();</code></pre>
+  <pre class="out"><code>server: chrome_devtools 1.14.0
+tools: 33
+
+click                        Clicks on the provided element
+close_page                   Closes the page by its index. The last open page cannot be closed.
+drag                         Drag an element onto another element
+emulate                      Emulates various features on the target page. Each call replaces all emulation settin…
+evaluate_script              Evaluate JavaScript inside the target page. The source can be provided inline or load…
+fill                         Type text into an input, text area or select an option from a &lt;select&gt; element.
+fill_form                    Fill out multiple form elements (inputs, selects, checkboxes, radios) at once. ALWAYS…
+get_console_message          Gets a console message by its ID. You can get all messages by calling list_console_me…
+get_css_styles               Retrieve computed styles, matched CSS rules, inline styles (element.style), inherited…
+get_network_request          Gets a network request by an optional reqid, if omitted returns the currently selecte…
+handle_dialog                If a browser dialog was opened, use this command to handle it
+hover                        Hover over the provided element
+lighthouse_audit             Get Lighthouse scores, failing audits, and the DOM nodes they flag for accessibility,…
+list_console_messages        List all console messages for the target page since the last navigation.
+list_network_requests        Lists the most recent requests for the target page since the last navigation.
+list_pages                   Get a list of pages open in the browser.
+navigate_page                Go to a URL, or back, forward, or reload. Use project URL if not specified otherwise.
+new_page                     Open a new tab and load a URL. Use project URL if not specified otherwise.
+performance_analyze_insight  Provides more detailed information on a specific Performance Insight of an insight se…
+performance_start_trace      Start a performance trace on the target webpage. Use to find frontend performance iss…
+performance_stop_trace       Stop the active performance trace recording on the target webpage.
+press_key                    Press a key or key combination. Use this when other input methods like fill() cannot …
+resize_page                  Requests the specified page dimensions. Chrome may enforce a minimum window size, so …
+screencast_start             Starts recording a screencast (video) of the target page.
+screencast_stop              Stops the active screencast recording on the target page.
+select_page                  Select a page as a context for future tool calls.
+set_logpoints                Set the complete set of logpoints of the selected page: logpoints not in the list are…
+take_heapsnapshot            Capture a heap snapshot of the target page. Use to analyze the memory distribution of…
+take_screenshot              Take a screenshot of the page or element.
+take_snapshot                Take a text snapshot of the target page based on the a11y tree. The snapshot lists pa…
+type_text                    Type text using keyboard into a previously focused input
+upload_file                  Upload a file through a provided element.
+wait_for                     Wait for the specified text to appear on the selected page. By default, hidden text i…</code></pre>
+  <p>服务名 chrome_devtools 1.14.0，默认 33 工具（文档列 60+，堆快照/扩展/PWA/Mock/WebAuthn 需开标志）。</p>
+
+  <h3 data-ko="페이지를 열자마자 콘솔 에러 받기">开页瞬间拿到控制台报错</h3>
+  <p>首次调用才拉起浏览器：<code>list_pages</code> 拿页 ID 1，<code>navigate_page</code> 打开演示页，<code>wait_for</code> 等摘要卡出现 “128”。</p>
+  <pre><code>callTool list_pages {}
+callTool navigate_page {pageId: 1, type: 'url',
+  url: 'http://localhost:5410/'}
+callTool wait_for {pageId: 1, text: ['128']}</code></pre>
+  <pre class="out"><code>→ callTool list_pages {}  (455 ms)
+
+## Pages
+1: about:blank [selected]
+
+→ callTool navigate_page {"pageId":1,"type":"url","url":"http://localhost:5410/","timeout":20000}  (2387 ms)
+
+Successfully navigated to http://localhost:5410/.
+## Pages
+1: 주문 관리 (to-be) (http://localhost:5410/) [selected]
+## Console errors during this call
+msgid=1 [error] Failed to load resource: the server responded with a status of 404 (Not Found) (0 args)
+msgid=2 [error] Failed to load resource: the server responded with a status of 500 (Internal Server Error) (0 args)
+msgid=3 [error] [orders] 주문 목록 API 실패: 500 Internal Server Error (3 args)
+msgid=4 [error] Uncaught (in promise) TypeError: Cannot read properties of undefined (reading 'map') (0 args)
+
+→ callTool wait_for {"pageId":1,"text":["128"],"timeout":10000}  (1639 ms)
+
+Element matching one of ["128"] found.
+## Latest page snapshot
+…</code></pre>
+  <p><code>navigate_page</code> 末尾自带 “Console errors during this call”，2.4 秒就把 404、500、TypeError 一起报出来。</p>
+
+  <h3 data-ko="화면을 이미지와 텍스트로 받기">同时拿到页面图片与文本</h3>
+  <p><code>take_screenshot</code> 给 <code>filePath</code> 存 1280×800 PNG，不给 <code>filePath</code> 则直接内联返回；若客户端没报 MCP roots 只许写系统临时目录（或配 <code>--filesystemRoot</code>）。</p>
+  <p><code>take_snapshot</code> 返回带 <code>uid</code> 的无障碍树文本，供 <code>click</code>、<code>fill</code> 定位（说明建议优先快照而非截图）。</p>
+  <pre><code>callTool take_screenshot {pageId: 1, fullPage: true,
+  filePath: '…/shots/tool-screenshot.png'}
+callTool take_snapshot {pageId: 1}</code></pre>
+  <pre class="out"><code>→ callTool take_screenshot {"pageId":1,"fullPage":true,"filePath":"…/_work/chrome-devtools-mcp/shots/tool-screenshot.png"}  (31 ms)
+
+Took a screenshot of the full current page.
+Saved screenshot to …/_work/chrome-devtools-mcp/shots/tool-screenshot.png.
+
+→ callTool take_snapshot {"pageId":1}  (2 ms)
+
+## Latest page snapshot
+uid=1_0 RootWebArea "주문 관리 (to-be)" url="http://localhost:5410/"
+  uid=1_1 banner
+    uid=1_2 "ACME 백오피스"
+  uid=1_3 main
+    uid=1_4 heading "주문 관리" level="1"
+    uid=1_5 image "프로모션 배너" url="http://localhost:5410/img/promo-banner.png"
+    uid=1_6 "전체 주문"
+    uid=1_7 "128"
+    uid=1_8 "결제대기"
+    uid=1_9 "7"
+    uid=1_10 "배송완료"
+    uid=1_11 "121"
+    uid=1_12 textbox "주문번호 또는 고객명"
+    uid=1_13 button "조회"
+    uid=1_14 "주문 목록을 불러오지 못했습니다."
+    uid=1_15 "주문번호"
+    uid=1_16 "고객명"
+    uid=1_17 "금액"
+    uid=1_18 "상태"
+    uid=1_19 "불러오는 중…"</code></pre>
+  <p>报错横幅和“加载中…”表格全成文字，不开图也清楚现状。</p>
+
+  <h3 data-ko="콘솔 에러에서 고칠 줄 찾기">从控制台报错定位出错行</h3>
+  <p>按 msgid 点开单条即出调用栈。</p>
+  <pre><code>callTool list_console_messages {pageId: 1}
+callTool get_console_message {pageId: 1, msgid: 4}</code></pre>
+  <pre class="out"><code>→ callTool list_console_messages {"pageId":1}  (1 ms)
+
+## Console messages
+Showing 1-4 of 4 (Page 1 of 1).
+msgid=1 [error] Failed to load resource: the server responded with a status of 404 (Not Found) (0 args)
+msgid=2 [error] Failed to load resource: the server responded with a status of 500 (Internal Server Error) (0 args)
+msgid=3 [error] [orders] 주문 목록 API 실패: 500 Internal Server Error (3 args)
+msgid=4 [error] Uncaught (in promise) TypeError: Cannot read properties of undefined (reading 'map') (0 args)
+
+→ callTool get_console_message {"pageId":1,"msgid":4}  (3 ms)
+
+ID: 4
+Message: error&gt; Uncaught (in promise) TypeError: Cannot read properties of undefined (reading 'map')
+### Stack trace
+at renderRows ((index):56:28)
+at  ((index):67:19)
+--- Promise.then -----------------------
+at  ((index):67:6)
+Note: line and column numbers use 1-based indexing</code></pre>
+  <p>精确到 <code>renderRows ((index):56:28)</code> 行列号（文档称有 source map 可还原源码位，演示无 map 未测）。</p>
+
+  <h3 data-ko="실패한 요청의 응답 본문 열어 보기">查看失败请求的响应正文</h3>
+  <p>请求列表带状态码，点开可见请求/响应头与正文。</p>
+  <pre><code>callTool list_network_requests {pageId: 1}
+callTool get_network_request {pageId: 1, reqid: 5}</code></pre>
+  <pre class="out"><code>→ callTool list_network_requests {"pageId":1}  (1 ms)
+
+## Network requests
+Showing 1-6 of 6 (Page 1 of 1).
+reqid=1 GET http://localhost:5410/ [200]
+reqid=2 GET http://localhost:5410/slow.js [200]
+reqid=3 GET http://localhost:5410/img/promo-banner.png [404]
+reqid=4 GET http://localhost:5410/api/summary [200]
+reqid=5 GET http://localhost:5410/api/orders [500]
+reqid=6 GET http://localhost:5410/favicon.ico [204]
+
+→ callTool get_network_request {"pageId":1,"reqid":5}  (1 ms)
+
+## Request http://localhost:5410/api/orders
+Status: 500
+### Request Headers
+…
+### Response Headers
+- connection:keep-alive
+- date:Tue, 01 Dec 2026 07:14:59 GMT
+- keep-alive:timeout=5
+- transfer-encoding:chunked
+- content-type:application/json
+### Response Body
+{"error":"DB connection timeout","code":"ORD-500"}</code></pre>
+  <p>500 正文 <code>{"error":"DB connection timeout"}</code> 原样出现，因果一目了然：<code>/api/orders</code> 500 缺 <code>items</code> → <code>data.items</code> undefined → <code>renderRows</code> 第 56 行 <code>map</code> 抛 TypeError。</p>
+  <p>但列表不含耗时，看不出 2.2 秒的 <code>/api/summary</code> 慢。</p>
+
+  <h3 data-ko="새로고침하며 성능 트레이스 기록하기">刷新录制性能 Trace</h3>
+  <p><code>performance_start_trace</code> 带 <code>reload</code> 和 <code>autoStop</code> 用 7.6 秒返回摘要。</p>
+  <pre><code>callTool performance_start_trace {pageId: 1,
+  reload: true, autoStop: true, ignoreCache: true}</code></pre>
+  <pre class="out"><code>→ callTool performance_start_trace {"pageId":1,"reload":true,"autoStop":true,"ignoreCache":true}  (7593 ms)
+
+The performance trace has been stopped.
+## Summary of Performance trace findings:
+URL: http://localhost:5410/
+Trace bounds: {min: 110793682503µs, max: 110800962725µs}
+CPU throttling: 1x
+Network throttling: none
+
+…
+
+## insight set id: NAVIGATION_0
+
+URL: http://localhost:5410/
+Bounds: {min: 110793683980µs, max: 110800962725µs}
+Metrics (lab / observed):
+  - LCP: 2302 ms, event: (eventKey: r-6377, ts: 110795985859), nodeId: 25
+  - LCP breakdown:
+    - TTFB: 1 ms, bounds: {min: 110793683980µs, max: 110793685389µs}
+    - Render delay: 2,300 ms, bounds: {min: 110793685389µs, max: 110795985859µs}
+  - CLS: 0.01, event: (eventKey: c-5864, ts: 110795957187)
+Metrics (field / real users): n/a – no data for this page in CrUX
+Available insights:
+  - insight name: RenderBlocking
+    …
+    estimated metric savings: FCP 137 ms, LCP 137 ms
+    …
+  - insight name: LCPBreakdown
+    …
+  - insight name: CLSCulprits
+    …
+  - insight name: NetworkDependencyTree
+    …
+  - insight name: DocumentLatency
+    …
+  - insight name: Cache
+    …
+
+## Details on call tree &amp; network request formats:
+…
+
+## Console errors during this call
+msgid=5 [error] Failed to load resource: the server responded with a status of 404 (Not Found) (0 args)
+msgid=6 [error] Failed to load resource: the server responded with a status of 500 (Internal Server Error) (0 args)
+msgid=7 [error] [orders] 주문 목록 API 실패: 500 Internal Server Error (3 args)
+msgid=8 [error] Uncaught (in promise) TypeError: Cannot read properties of undefined (reading 'map') (0 args)</code></pre>
+  <p>LCP 2,302ms 中 Render delay 占 2,300ms，出 RenderBlocking、LCPBreakdown、CLSCulprits、NetworkDependencyTree、DocumentLatency、Cache 六条洞察。</p>
+  <p>返回足有 122 行（56 行是给智能体看的格式说明，占上下文）；450ms 主线程循环未入洞察，可能因无交互加载 Trace。</p>
+
+  <h3 data-ko="렌더 차단 원인 파고들기">深挖渲染阻塞原因</h3>
+  <p>传入 insight set id <code>NAVIGATION_0</code> 与洞察名即得详析。</p>
+  <pre><code>callTool performance_analyze_insight {pageId: 1,
+  insightSetId: 'NAVIGATION_0', insightName: 'RenderBlocking'}</code></pre>
+  <pre class="out"><code>→ callTool performance_analyze_insight {"pageId":1,"insightSetId":"NAVIGATION_0","insightName":"RenderBlocking"}  (2 ms)
+
+## Insight Title: Render-blocking requests
+
+…
+
+## Detailed analysis:
+Here is a list of the network requests that were render-blocking on this page and their duration:
+
+## Network request: http://localhost:5410/slow.js
+…
+Timings:
+- Queued at: 3 ms
+- Request sent at: 4 ms
+- Download complete at: 1,806 ms
+- Main thread processing completed at: 1,806 ms
+Durations:
+- Download time: 0.2 ms
+- Main thread processing time: 0.5 ms
+- Total duration: 1,803 ms
+…
+Render-blocking: Yes
+…
+
+## Estimated savings: FCP 137 ms, LCP 137 ms</code></pre>
+  <p>RenderBlocking 指认 <code>/slow.js</code>（共 1,803ms），但预计 FCP/LCP 仅省 137ms，与 1.8 秒实测相差悬殊，拿来找元凶更靠谱。</p>
+
+  <h3 data-ko="셸에서 CLI로 같은 일 해 보기">在 Shell 里用 CLI 做同样的事</h3>
+  <p>同包 <code>chrome-devtools</code> CLI 首条命令起常驻守护进程（<code>stop</code> 关闭），默认 headless + isolated；不用 README 的 <code>npm -g</code>，从本地 <code>node_modules</code> 跑 <code>npx</code> 也能用。</p>
+  <p>守护进程套接字默认在 <code>/tmp/chrome-devtools-mcp-&lt;uid&gt;</code>，本次把 <code>XDG_RUNTIME_DIR</code> 指到工作区 <code>rt/</code>。</p>
+  <pre><code>export XDG_RUNTIME_DIR="$WORK/rt"
+npx chrome-devtools start --headless --isolated \
+  --no-usage-statistics --no-performance-crux --workspace="$WORK"
+npx chrome-devtools status
+npx chrome-devtools navigate_page 1 --url http://localhost:5410/
+npx chrome-devtools list_network_requests 1
+npx chrome-devtools evaluate_script \
+  "() => document.querySelector('#msg').innerText" --pageId 1
+npx chrome-devtools take_screenshot 1 \
+  --filePath "$WORK/shots/cli-screenshot.png"
+npx chrome-devtools stop</code></pre>
+  <pre class="out"><code>$ npx chrome-devtools start --headless --isolated --no-usage-statistics --no-performance-crux --workspace=…/_work/chrome-devtools-mcp
+turning off usage statistics. process.env['CI'] || process.env['CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS'] is set.
+chrome-devtools-mcp exposes content of the browser instance to the MCP clients allowing them to inspect,
+debug, and modify any data in the browser or DevTools.
+Avoid sharing sensitive or personal information that you do not want to share with MCP clients.
+
+$ npx chrome-devtools status
+chrome-devtools-mcp daemon is running.
+pid=99626 socket=…/_work/chrome-devtools-mcp/rt/chrome-devtools-mcp/server.sock start-date=2026-12-01T07:15:39.400Z version=1.14.0
+args=["--viaCli","--headless","--isolated","--no-performance-crux","--no-usage-statistics","--filesystem-root=…/_work/chrome-devtools-mcp"]
+
+$ npx chrome-devtools navigate_page 1 --url http://localhost:5410/
+Successfully navigated to http://localhost:5410/.
+## Pages
+1: 주문 관리 (to-be) (http://localhost:5410/) [selected]
+## Third-party developer tools
+No third-party developer tools available.
+## WebMCP tools
+No WebMCP tools available.
+## Console errors during this call
+msgid=1 [error] Failed to load resource: the server responded with a status of 404 (Not Found) (0 args)
+msgid=2 [error] Failed to load resource: the server responded with a status of 500 (Internal Server Error) (0 args)
+msgid=3 [error] [orders] 주문 목록 API 실패: 500 Internal Server Error (3 args)
+msgid=4 [error] Uncaught (in promise) TypeError: Cannot read properties of undefined (reading 'map') (0 args)
+
+$ npx chrome-devtools list_network_requests 1
+## Network requests
+Showing 1-6 of 6 (Page 1 of 1).
+reqid=1 GET http://localhost:5410/ [200]
+reqid=2 GET http://localhost:5410/slow.js [200]
+reqid=3 GET http://localhost:5410/img/promo-banner.png [404]
+reqid=4 GET http://localhost:5410/api/summary [pending]
+reqid=5 GET http://localhost:5410/api/orders [500]
+reqid=6 GET http://localhost:5410/favicon.ico [204]
+
+$ npx chrome-devtools evaluate_script () =&gt; document.querySelector('#msg').innerText --pageId 1
+Script ran on page and returned:
+```json
+"주문 목록을 불러오지 못했습니다."
+```
+
+$ npx chrome-devtools take_screenshot 1 --filePath …/_work/chrome-devtools-mcp/shots/cli-screenshot.png
+Took a screenshot of the current page's viewport.
+Saved screenshot to …/_work/chrome-devtools-mcp/shots/cli-screenshot.png.
+
+$ npx chrome-devtools stop
+
+./cli-demo.sh  1.43s user 0.70s system 37% cpu 5.689 total</code></pre>
+  <p>整轮 5.7 秒，输出同 MCP（2.2 秒未完的 <code>/api/summary</code> 显 <code>[pending]</code>）；<code>start</code> 时还会警告浏览器内容将暴露给 MCP 客户端。</p>
+
+  <h3 data-ko="as-is와 to-be 화면 차이 뽑기">抽取 as-is 与 to-be 页面差异</h3>
+  <p>同服务挂老旧页 <code>asis.html</code> 并写 <code>compare-client.mjs</code>：标签 1 开 as-is，标签 2（<code>new_page</code>、pageId 2）开 to-be，两图均由 <code>take_screenshot</code> 保存。</p>
+  <figure>
+    <img src="/site/img/2026-12-01-chrome-devtools-mcp/be7048bcc73da946.webp" width="1100" height="620" alt="as-is 页面“ACME 业务系统”，含查询/导出 Excel/打印按钮与带下单日期列的 3 行订单表" loading="lazy" decoding="async">
+    <figcaption>as-is 页面：3 个按钮、5 列、3 条数据。</figcaption>
+  </figure>
+  <figure>
+    <img src="/site/img/2026-12-01-chrome-devtools-mcp/8f94197f0d0ef7ba.webp" width="1100" height="620" alt="to-be 页面“ACME 后台”，仅查询按钮、报错横幅和卡在“加载中…”的 4 列表" loading="lazy" decoding="async">
+    <figcaption>to-be 页面：1 按钮、4 列、0 条数据。</figcaption>
+  </figure>
+  <p>两页各用 <code>evaluate_script</code> 读按钮、列、行数，再汇总控制台报错与失败请求比对。</p>
+  <pre><code>() => ({
+  title: document.title,
+  buttons: [...document.querySelectorAll('button')]
+    .map(b => b.textContent.trim()),
+  columns: [...document.querySelectorAll('thead th')]
+    .map(t => t.textContent.trim()),
+  dataRows: [...document.querySelectorAll('table:has(thead) tbody tr')]
+    .filter(tr => !tr.querySelector('td[colspan]')).length,
+})</code></pre>
+  <pre><code>node compare-client.mjs</code></pre>
+  <pre class="out"><code>→ list_pages {}
+→ navigate_page {"pageId":1,"type":"url","url":"http://localhost:5410/asis.html"}
+→ take_screenshot {"pageId":1,"filePath":"…/_work/chrome-devtools-mcp/shots/as-is-tool.png"}
+→ evaluate_script {"pageId":1,"function":"() =&gt; ({…
+→ list_console_messages {"pageId":1,"types":["error"]}
+→ list_network_requests {"pageId":1}
+→ new_page {"url":"http://localhost:5410/"}
+→ take_screenshot {"pageId":2,"filePath":"…/_work/chrome-devtools-mcp/shots/to-be-tool.png"}
+→ evaluate_script {"pageId":2,"function":"() =&gt; ({…
+→ list_console_messages {"pageId":2,"types":["error"]}
+→ list_network_requests {"pageId":2}
+
+## as-is vs to-be (collected through MCP tools)
+title          : 주문 관리 (as-is)  |  주문 관리 (to-be)
+buttons        : 조회, 엑셀 다운로드, 인쇄  |  조회
+  missing in to-be: 엑셀 다운로드, 인쇄
+columns        : 주문번호, 고객명, 금액, 상태, 주문일자  |  주문번호, 고객명, 금액, 상태
+  missing in to-be: 주문일자
+data rows      : 3  |  0
+console errors : 0  |  4
+  to-be: Failed to load resource: the server responded with a status of 404 (Not Found)
+  to-be: Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+  to-be: [orders] 주문 목록 API 실패: 500 Internal Server Error
+  to-be: Uncaught (in promise) TypeError: Cannot read properties of undefined (reading 'map')
+failed requests: 0  |  2
+  to-be: 404 /img/promo-banner.png
+  to-be: 500 /api/orders
+node compare-client.mjs  1.89s user 0.84s system 30% cpu 9.028 total</code></pre>
+  <p>9 秒查出少导出/打印按钮、少下单日期列、行数 3 对 0、to-be 独有 4 报错 2 失败请求（比对靠短脚本，MCP 负责采数）。</p>
+
+  <h2 data-ko="써 보니">用下来</h2>
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li>开页即自动附带控制台报错，出问题一眼就能发现。</li>
+    <li>带行列号的调用栈和失败响应体全转文本，能一路追到根因。</li>
+    <li>按 DevTools Insights 总结性能 Trace，LCP 和阻塞请求立刻浮现。</li>
+    <li>1 秒内装完、免 Key 免账号，同包 CLI 还能在脚本里复现同样输出。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">不足之处</h3>
+  <ul>
+    <li>网络列表无耗时，漏掉了 2.2 秒慢 API。</li>
+    <li>无交互加载 Trace 没抓出 450ms 主线程循环，RenderBlocking 预计省 137ms 也远低于 1.8 秒实际阻塞。</li>
+    <li>输出偏长（122 行）且每轮加载 33 个默认工具定义；轻量活可用 <code>--slim</code>（3 工具）或关分类。</li>
+    <li>未报 MCP roots 时截图和 Trace 只许存系统临时目录（报 roots 即解）。</li>
+    <li>直接编译克隆源码需要 GN、ninja 和通过 gclient 同步 devtools-frontend，因此本次没有自行编译。克隆 HEAD（b4a7e6b，11-30）晚于 1.14.0，与我实际运行的 npm 发行版略有差异。</li>
+    <li>官方只支持 Chrome 与 Chrome for Testing（本次无头跑本机 Chrome 158）。</li>
+  </ul>
+  <div class="callout"><strong>默认配置并不偏安全</strong>不加标志启动时 <code>--headless</code> 为 false，会直接弹出 Chrome 窗口。配置文件会持续留在 <code>~/.cache/chrome-devtools-mcp/chrome-profile</code>，加上 <code>--isolated</code> 才会改用临时配置。Google 使用统计默认开启（用 <code>--no-usage-statistics</code> 关闭），性能工具会把 Trace URL 发往 CrUX API（用 <code>--no-performance-crux</code> 关闭），还会定期去 npm 源查更新（用 <code>CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS</code> 禁用）。浏览器内容也会全部流向代理：正如 README 警告的那样，Cookie 和页面数据会暴露给 MCP 客户端，<code>evaluate_script</code> 还能执行任意 JS。处理内部页面时请关掉以上全部选项，并用 <code>--no-javascript-evaluation</code> 和 <code>--allowedUrlPattern</code> 收窄范围。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">能用在哪里</h2>
+  <h3 data-ko="현대화 화면의 as-is/to-be 확인 (데모로 해 봤어요)">迁移页面 as-is/to-be 核对（演示已测）</h3>
+  <p>同浏览器开两页一次揪出少 2 按钮、少 1 列、500 API 与 TypeError。固定回归还是 Playwright 更快，它更适合查出差异后深挖根因；需登录的真实页还需 <code>--userDataDir</code> 或 <code>--browserUrl</code>（未测）。</p>
+  <h3 data-ko="에이전트에게 FE 버그 원인 찾기 맡기기 (스크립트로 같은 호출을 해 봤어요)">把前端 Bug 排障交给智能体（脚本复放同调用）</h3>
+  <p>只说“订单列表出不来”也能自查控制台、调用栈与失败正文，串起 500 → <code>renderRows</code> TypeError（改完代码自动复检尚为构想）。</p>
+  <h3 data-ko="화면 로딩 성능 점검 (해 봤어요)">页面加载性能排查（已测）</h3>
+  <p>一次 Trace 找到 LCP 与阻塞脚本（<code>emulate</code> 模拟弱网慢机及前后对比为构想）；务必加 <code>--no-performance-crux</code> 防内部 URL 泄给 CrUX。</p>
+  <h3 data-ko="스타일이 깨진 원인 찾기 (아이디어)">排查样式错乱原因（构想）</h3>
+  <p><code>get_css_styles</code> 凭快照 uid 返回计算样式、命中规则、被覆盖声明与 CSS 变量，方便查迁移后间距字体漂移（本次未调）。</p>
+  <h3 data-ko="배포 전 스모크 체크 (CLI는 해 봤고, CI 연동은 아이디어)">发布前冒烟检查（CLI 已测，接 CI 为构想）</h3>
+  <p>用 <code>chrome-devtools</code> CLI 把开页、失败列表和截图写进一段脚本，还可加 <code>--output-format=json</code> 供程序解析。</p>
+
+  <h2 data-ko="마치며">写在最后</h2>
+  <p>接上 chrome-devtools-mcp，智能体就能把人在 DevTools 里看的信息读成文本。演示埋的 404、500、TypeError 和阻塞脚本几步就抓齐，但漏了慢 API 和主线程循环。适合前端排障和迁移核对，切记先改标志再上。</p>
+  <p>Claude Code 项目级注册命令（无头、隔离、关统计与 CrUX，在 <code>docs/client-configurations.md</code> 上追加上述标志，未实跑；带选项时服务器命令放 <code>--</code> 后）。</p>
+  <pre><code>claude mcp add chrome-devtools --scope project -- \
+  npx -y chrome-devtools-mcp@latest --headless --isolated \
+  --no-usage-statistics --no-performance-crux</code></pre>
+  <p>官方默认命令是 <code>claude mcp add chrome-devtools --scope user npx chrome-devtools-mcp@latest</code>；要连技能一起装，可在 Claude Code 里装插件。</p>
+  <pre><code>/plugin marketplace add ChromeDevTools/chrome-devtools-mcp
+/plugin install chrome-devtools-mcp@chrome-devtools-plugins</code></pre>
+  <p>Cursor 在 <code>Cursor Settings → MCP → New MCP Server</code> 添加，或写入项目 <code>.cursor/mcp.json</code>（全局写 <code>~/.cursor/mcp.json</code>）。</p>
+  <pre><code>{
+  "mcpServers": {
+    "chrome-devtools": {
+      "command": "npx",
+      "args": ["-y", "chrome-devtools-mcp@latest",
+               "--headless", "--isolated",
+               "--no-usage-statistics", "--no-performance-crux"]
+    }
+  }
+}</code></pre>
+  <p>注册后可试 README 首条提示 “Check the performance of https://developers.chrome.com”。要看已登录页面，把 <code>--isolated</code> 换成 <code>--userDataDir</code> 或用 <code>--browserUrl</code> 接已有 Chrome（未测）。</p>
+
+  <details>
+    <summary>附录：运行环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS 26.6.2、Apple M5 Pro 48GB、Node 22.23.3、npm 10.9.9、Google Chrome 158.0.8127.37、chrome-devtools-mcp 1.14.0、@modelcontextprotocol/sdk 1.32.2、截图用 uv + playwright 1.63.0</td></tr>
+      <tr><th>从安装到首次运行</th><td>约 2 分钟（安装 709ms，客户端 1 次运行 13~14 秒）</td></tr>
+      <tr><th>许可证 · Star</th><td>Apache-2.0 · ★ 60,023 (2026-12-01)</td></tr>
+      <tr><th>克隆位置</th><td><code>~/Desktop/Dev/OSS/<wbr>repos/<wbr>chrome-devtools-mcp</code>（19MB）；工作目录 <code>~/Desktop/Dev/OSS/<wbr>work/<wbr>chrome-devtools-mcp</code> 42MB（node_modules 39MB）</td></tr>
+      <tr><th>留在文件夹之外的东西</th><td><code>~/.npm</code> 缓存。首次 <code>--help</code> 生成了 <code>~/.cache/<wbr>chrome-devtools-mcp/<wbr>latest.json</code>（20B，更新检查）已清理；<code>--isolated</code> 临时配置随浏览器关闭自动删除。16:15 出现的空 <code>$TMPDIR/<wbr>com.google.Chrome.<wbr>chrome_chrome_url_fetcher_.<wbr>KRfn19</code> 因并行分析未定归属而保留。</td></tr>
+    </table></div>
+    <pre><code># 클론 (확인용, 빌드는 안 함)
+git clone --depth 1 https://github.com/ChromeDevTools/chrome-devtools-mcp.git ~/Desktop/Dev/OSS/repos/chrome-devtools-mcp
+
+# 작업 폴더에 설치
+cd ~/Desktop/Dev/OSS/work/chrome-devtools-mcp/client
+npm install --ignore-scripts --no-audit --no-fund chrome-devtools-mcp@1.14.0 @modelcontextprotocol/sdk
+npx chrome-devtools-mcp --help
+
+# 데모 서버 (포트 5410)
+node ../demo/server.mjs &amp;
+
+# MCP 클라이언트: listTools → list_pages → navigate_page → wait_for → take_screenshot
+#   → take_snapshot → list_console_messages → get_console_message
+#   → list_network_requests → get_network_request
+#   → performance_start_trace → performance_analyze_insight
+node demo-client.mjs
+
+# as-is / to-be 비교: navigate_page, new_page, take_screenshot, evaluate_script,
+#   list_console_messages, list_network_requests
+node compare-client.mjs
+
+# CLI (XDG_RUNTIME_DIR=../rt 로 데몬 소켓을 작업 폴더 안에)
+./cli-demo.sh    # start → status → navigate_page → list_network_requests
+                 # → evaluate_script → take_screenshot → stop
+
+# 캡처
+uv run --quiet --with playwright==1.63.0 python -I capture.py url|term ...
+
+# 정리
+kill &lt;데모 서버 PID&gt;; lsof -i :5410</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article></main>
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>
