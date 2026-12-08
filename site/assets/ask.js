@@ -14,28 +14,37 @@
   const slug = SITE ? "site" : file;
   if ((!SITE && (!art || !/^\d{4}-\d{2}-\d{2}-/.test(slug))) || document.querySelector(".fb-chat")) return;
   const SITEKEY = window.FB_TURNSTILE_SITEKEY || "0x4AAAAAAGfWyksdM8qpbHki";
-  const STORE = "fb-ask:" + slug;
+  // 화면 글자는 언어별 사전(assets/i18n/<언어>.js)에서. 답도 페이지 언어로 받는다(lang을 /api/ask로 보낸다).
+  const I = window.FB_I18N || {};
+  const L = (k, v) => String(I[k] ?? k).replace(/\{(\w+)\}/g, (m, n) => (v && n in v ? v[n] : m));
+  const LANG = (document.documentElement.lang || "ko").slice(0, 2);
+  const TS_LANG = { ko: "ko", en: "en", ja: "ja", zh: "zh-cn" }[LANG] || "auto";
+  const BASE = new URL(".", document.currentScript?.src || location.href).href;
+  // 번역 페이지에서 글 링크: 이 언어로 번역된 글이면 같은 언어 글로, 아니면 한국어 원문(/site/)으로.
+  const PAGES = new Set(window.FB_I18N_PAGES || []);
+  const postHref = (s) => (LANG === "ko" || PAGES.has(s) ? s + ".html" : "/site/" + s + ".html");
+  const STORE = "fb-ask:" + (LANG === "ko" ? "" : LANG + ":") + slug;
   const T = SITE
-    ? { title: "Fieldbook에 질문하기", fab: "질문하기", hello: "안녕하세요. 어떤 도구를 찾는지, 무엇이 궁금한지 물어보세요. Fieldbook 글들을 근거로 답하고 읽을 글도 골라 드려요.",
-        chips: ["화면 테스트엔 뭘 쓰면 좋아요?", "에이전트 메모리 도구를 비교해 줘요", "토큰 비용을 줄이는 방법은요?", "설치할 때 조심할 도구는요?"] }
-    : { title: "이 글에 질문하기", fab: "질문하기", hello: "안녕하세요. 이 글에서 궁금한 걸 물어보세요. 그림으로 먼저 보여 드리고 마지막에 정리해 드려요.",
-        chips: ["한눈에 정리해 줘요", "어떻게 동작해요?", "설치 전에 조심할 점은요?", "숫자로 보면 어때요?"] };
+    ? { title: L("ask.siteTitle"), fab: L("ask.fab"), hello: L("ask.siteHello"),
+        chips: [L("ask.siteChip1"), L("ask.siteChip2"), L("ask.siteChip3"), L("ask.siteChip4")] }
+    : { title: L("ask.postTitle"), fab: L("ask.fab"), hello: L("ask.postHello"),
+        chips: [L("ask.postChip1"), L("ask.postChip2"), L("ask.postChip3"), L("ask.postChip4")] };
   const ERR = {
-    "rate-limited": "한 시간에 물을 수 있는 횟수를 다 썼어요. 조금 뒤에 다시 물어봐 주세요.",
-    "daily-cap": "오늘 받을 수 있는 질문이 모두 찼어요. 내일 다시 물어봐 주세요.",
-    captcha: "자동 입력 방지 확인이 실패했어요. 다시 확인해 주세요.",
-    "not-configured": "질문 기능을 준비하고 있어요.",
-    "captcha-not-configured": "질문 기능을 준비하고 있어요.",
-    busy: "지금은 답하는 쪽이 바빠요. 잠시 뒤 다시 시도해 주세요.",
+    "rate-limited": L("ask.err.rate"),
+    "daily-cap": L("ask.err.daily"),
+    captcha: L("ask.err.captcha"),
+    "not-configured": L("ask.err.notReady"),
+    "captcha-not-configured": L("ask.err.notReady"),
+    busy: L("ask.err.busy"),
   };
 
   const css = `
-.fb-fab{position:fixed;right:24px;bottom:24px;z-index:60;display:flex;align-items:center;gap:8px;height:52px;padding:0 20px 0 16px;border:0;border-radius:999px;background:#1d1d1f;color:#fff;font:700 15px/1 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.fb-fab{position:fixed;right:24px;bottom:24px;z-index:60;display:flex;align-items:center;gap:8px;height:52px;padding:0 20px 0 16px;border:0;border-radius:999px;background:#1d1d1f;color:#fff;font:700 15px/1 var(--fb-font,"Pretendard","Apple SD Gothic Neo",system-ui,sans-serif);cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.22)}
 .fb-fab svg{width:22px;height:22px;flex:none}
 .fb-fab:hover{background:#000}
 .fb-fab:focus-visible{outline:3px solid #d6002a;outline-offset:3px}
 .fb-fab[aria-expanded=true] .fb-fab-open,.fb-fab[aria-expanded=false] .fb-fab-close{display:none}
-.fb-chat{position:fixed;right:24px;bottom:88px;z-index:59;width:min(760px,calc(100vw - 48px));height:min(920px,calc(100dvh - 112px));display:flex;flex-direction:column;background:#fff;border:1px solid #e3e3e8;border-radius:20px;box-shadow:0 24px 64px rgba(0,0,0,.2);overflow:hidden;font:16.5px/1.7 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;color:#1d1d1f;transform-origin:bottom right;transition:transform .2s ease,opacity .2s ease}
+.fb-chat{position:fixed;right:24px;bottom:88px;z-index:59;width:min(760px,calc(100vw - 48px));height:min(920px,calc(100dvh - 112px));display:flex;flex-direction:column;background:#fff;border:1px solid #e3e3e8;border-radius:20px;box-shadow:0 24px 64px rgba(0,0,0,.2);overflow:hidden;font:16.5px/1.7 var(--fb-font,"Pretendard","Apple SD Gothic Neo",system-ui,sans-serif);color:#1d1d1f;transform-origin:bottom right;transition:transform .2s ease,opacity .2s ease}
 .fb-chat[hidden]{display:none}
 .fb-chat.closing{opacity:0;transform:translateY(24px) scale(.98)}
 .fb-chat *{box-sizing:border-box}
@@ -123,9 +132,9 @@
 .fb-chat-head .fb-clear{position:absolute;right:16px;top:22px;font:inherit;font-size:12.5px;font-weight:600;color:#8a8a90;background:none;border:0;cursor:pointer;padding:4px 6px;border-radius:8px}
 .fb-chat-head .fb-clear:hover{color:#1d1d1f;background:#f0f0f3}
 .fb-chat-head{position:relative}
-.fb-sel{position:absolute;z-index:58;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:0;border-radius:999px;background:#1d1d1f;color:#fff;font:700 13.5px/1 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+.fb-sel{position:absolute;z-index:58;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:0;border-radius:999px;background:#1d1d1f;color:#fff;font:700 13.5px/1 var(--fb-font,"Pretendard","Apple SD Gothic Neo",system-ui,sans-serif);cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.22)}
 .fb-sel[hidden]{display:none}
-.fb-hask{margin-left:10px;vertical-align:middle;font:600 12.5px/1 "Pretendard",system-ui,sans-serif;color:#8a8a90;background:#f5f6f8;border:0;border-radius:999px;padding:6px 10px;cursor:pointer;opacity:0;transition:opacity .15s}
+.fb-hask{margin-left:10px;vertical-align:middle;font:600 12.5px/1 var(--fb-font,"Pretendard",system-ui,sans-serif);color:#8a8a90;background:#f5f6f8;border:0;border-radius:999px;padding:6px 10px;cursor:pointer;opacity:0;transition:opacity .15s}
 h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
 .fb-hask:hover{color:#d6002a;background:#fff3f5}
 @media(hover:none){.fb-hask{opacity:.9}}
@@ -154,11 +163,11 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
   panel.id = "fb-chat";
   panel.setAttribute("aria-label", T.title);
   panel.innerHTML = `
-<i class="fb-resize" title="끌어서 크기 조절" aria-hidden="true"></i>
-<div class="fb-chat-head" title="아래로 끌면 닫혀요"><i class="fb-chat-grip"></i><strong></strong><button type="button" class="fb-clear">새 대화</button></div>
+<i class="fb-resize" title="${L("ask.resize")}" aria-hidden="true"></i>
+<div class="fb-chat-head" title="${L("ask.dragClose")}"><i class="fb-chat-grip"></i><strong></strong><button type="button" class="fb-clear">${L("ask.new")}</button></div>
 <div class="fb-chat-log" aria-live="polite"></div>
-<div class="fb-chat-cap" aria-label="자동 입력 방지"></div>
-<form><textarea maxlength="500" rows="1" aria-label="질문" placeholder="궁금한 걸 물어보세요"></textarea><button type="submit" aria-label="보내기">${ICON_SEND}</button></form>`;
+<div class="fb-chat-cap" aria-label="${L("ask.captcha")}"></div>
+<form><textarea maxlength="500" rows="1" aria-label="${L("ask.input")}" placeholder="${L("ask.placeholder")}"></textarea><button type="submit" aria-label="${L("ask.send")}">${ICON_SEND}</button></form>`;
   panel.querySelector(".fb-chat-head strong").textContent = T.title;
   const fab = el("button", "fb-fab");
   fab.type = "button";
@@ -181,7 +190,7 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
     panel.classList.remove("closing");
     panel.style.transform = "";
     fab.setAttribute("aria-expanded", "true");
-    fab.querySelector("span").textContent = "닫기";
+    fab.querySelector("span").textContent = L("ask.close");
     if (!log.childElementCount) restore();
     ta.focus({ preventScroll: true });
   }
@@ -243,7 +252,7 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
 
   // ── A2UI 그리기 (Fieldbook 카탈로그) ──
   const figs = () => (art ? [...(art.querySelector(".fb-detail") || art).querySelectorAll("figure")].filter((f) => f.querySelector("img")) : []);
-  const VERDICT = { try: "써 볼 만해요", cond: "조건부로 추천해요", watch: "지켜볼 만해요", skip: "지금은 권하지 않아요" };
+  const VERDICT = { try: L("ask.verdict.try"), cond: L("ask.verdict.cond"), watch: L("ask.verdict.watch"), skip: L("ask.verdict.skip") };
   const R = {
     Column: (c, kid) => { const n = el("div", "u-col"); (c.children || []).forEach((id) => kid(id, n)); return n; },
     Row: (c, kid) => { const n = el("div", "u-row"); (c.children || []).forEach((id) => kid(id, n)); return n; },
@@ -253,11 +262,11 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
     Stat: (c) => { const n = el("div", "u-stat"); const s = el("strong", "", String(c.value ?? "")); if (c.unit) s.append(el("em", "", String(c.unit))); n.append(s); if (c.label) n.append(el("span", "", String(c.label))); return n; },
     Compare: (c) => { const n = el("div", "u-cmp"); [[c.leftName, c.left], [c.rightName, c.right]].forEach(([name, items]) => { const d = el("div"); d.append(el("b", "", String(name ?? ""))); const ul = el("ul"); (items || []).slice(0, 8).forEach((t) => ul.append(el("li", "", String(t)))); d.append(ul); n.append(d); }); return n; },
     Table: (c) => { const w = el("div", "u-table"), t = el("table"); if ((c.headers || []).length) { const tr = el("tr"); c.headers.slice(0, 6).forEach((h) => tr.append(el("th", "", String(h)))); t.append(tr); } (c.rows || []).slice(0, 12).forEach((r) => { const tr = el("tr"); (r || []).slice(0, 6).forEach((v) => tr.append(el("td", "", String(v)))); t.append(tr); }); w.append(t); return w; },
-    Callout: (c) => { const lv = ["high", "mid", "low"].includes(c.level) ? c.level : "low"; const n = el("div", "u-call " + lv); n.append(el("b", "", { high: "주의", mid: "참고", low: "알아 두기" }[lv]), el("span", "", String(c.text ?? ""))); return n; },
+    Callout: (c) => { const lv = ["high", "mid", "low"].includes(c.level) ? c.level : "low"; const n = el("div", "u-call " + lv); n.append(el("b", "", { high: L("ask.call.high"), mid: L("ask.call.mid"), low: L("ask.call.low") }[lv]), el("span", "", String(c.text ?? ""))); return n; },
     Code: (c) => el("pre", "u-code", String(c.text ?? "")),
     Figure: (c) => { const src = figs()[Number(c.figure) - 1]; if (!src) return null; const n = el("figure", "u-fig"); const img = src.querySelector("img").cloneNode(true); img.loading = "lazy"; n.append(img, el("figcaption", "", String(c.text || src.querySelector("figcaption")?.textContent || ""))); return n; },
     Verdict: (c) => { const k = VERDICT[c.kind] ? c.kind : "cond"; const n = el("div", "u-verdict " + k); n.append(el("b", "", VERDICT[k]), el("span", "", String(c.text ?? ""))); return n; },
-    Posts: (c) => { const n = el("div", "u-posts"); (c.items || []).slice(0, 4).forEach((p) => { if (!p || !/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(p.slug || "")) return; const a = el("a"); a.href = p.slug + ".html"; a.append(el("b", "", String(p.title || p.slug)), el("span", "", String(p.note || ""))); n.append(a); }); return n.childElementCount ? n : null; },
+    Posts: (c) => { const n = el("div", "u-posts"); (c.items || []).slice(0, 4).forEach((p) => { if (!p || !/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(p.slug || "")) return; const a = el("a"); a.href = postHref(p.slug); a.append(el("b", "", String(p.title || p.slug)), el("span", "", String(p.note || ""))); n.append(a); }); return n.childElementCount ? n : null; },
   };
   // 지금까지 받은 컴포넌트로 surface를 다시 그린다(아직 안 온 자식은 건너뛰고, 오면 채워진다).
   function paint(comps, wrap) {
@@ -276,7 +285,7 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
   log.addEventListener("click", (e) => { const img = e.target.closest(".u-fig img"); if (img) zoom(img.currentSrc || img.src); });
   function zoom(src) {
     let d = document.querySelector("dialog.fb-zoom");
-    if (!d) { d = document.createElement("dialog"); d.className = "fb-zoom"; d.innerHTML = '<button type="button" aria-label="닫기">×</button><img alt=""><p></p>'; document.body.appendChild(d); d.addEventListener("click", () => d.close()); }
+    if (!d) { d = document.createElement("dialog"); d.className = "fb-zoom"; d.innerHTML = '<button type="button" aria-label="' + L("ui.close") + '">×</button><img alt=""><p></p>'; document.body.appendChild(d); d.addEventListener("click", () => d.close()); }
     d.querySelector("img").src = src;
     d.querySelector("p").textContent = "";
     d.showModal();
@@ -289,7 +298,7 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
   let turns = [];
   try { turns = JSON.parse(sessionStorage.getItem(STORE) || "[]"); if (!Array.isArray(turns)) turns = []; } catch { turns = []; }
   const save = () => { try { sessionStorage.setItem(STORE, JSON.stringify(turns.slice(-12))); } catch {} };
-  const historyFor = () => turns.filter((t) => t.answer || (t.comps || []).length).slice(-3).map((t) => ({ q: t.q, a: t.answer || "(그림으로 답했어요)" }));
+  const historyFor = () => turns.filter((t) => t.answer || (t.comps || []).length).slice(-3).map((t) => ({ q: t.q, a: t.answer || L("ask.figOnly") }));
 
   function loadTurnstile() {
     if (window.turnstile) return Promise.resolve(window.turnstile);
@@ -331,14 +340,14 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
       pending = res;
       showCap();
       if (widget !== null) { ts.reset(widget); return; }
-      widget = ts.render(cap, { sitekey: SITEKEY, theme: "light", language: "ko",
+      widget = ts.render(cap, { sitekey: SITEKEY, theme: "light", language: TS_LANG,
         callback: (t) => { token = t; hideCap(); if (pending) { const p = pending; pending = null; p(t); } },
         "expired-callback": () => { token = ""; }, "error-callback": () => { token = ""; showCap(); },
         "before-interactive-callback": showCap, "timeout-callback": showCap, "unsupported-callback": showCap });
     }));
   }
   const add = (node) => { log.append(node); log.scrollTop = log.scrollHeight; return node; };
-  const typing = (n) => { n.className = "fb-a wait fb-typing"; n.innerHTML = "<i></i><i></i><i></i>"; n.setAttribute("aria-label", "답을 쓰고 있어요"); return n; };
+  const typing = (n) => { n.className = "fb-a wait fb-typing"; n.innerHTML = "<i></i><i></i><i></i>"; n.setAttribute("aria-label", L("ask.typing")); return n; };
   // 처음 보여 줄 질문: 글마다 준비한 질문(assets/ask-questions.json)이 있으면 그걸, 없으면 공통 질문을 쓴다.
   let starters = null;
   function greet() {
@@ -347,7 +356,7 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
     fill(starters || T.chips);
     log.prepend(chips);
     if (!SITE && !starters) {
-      fetch("assets/ask-questions.json").then((r) => (r.ok ? r.json() : {})).then((all) => {
+      fetch(BASE + (LANG === "ko" ? "ask-questions.json" : `i18n/ask-questions.${LANG}.json`)).then((r) => (r.ok ? r.json() : {})).then((all) => {
         const mine = (all && all[slug]) || [];
         if (Array.isArray(mine) && mine.length) { starters = mine.slice(0, 4).map(String); if (chips.isConnected) fill(starters); }
       }).catch(() => {});
@@ -358,16 +367,18 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
   const norm = (s) => String(s || "").replace(/\s+/g, " ").trim().toLowerCase();
   // 소제목 글자(옆에 붙인 "물어보기" 버튼은 뺀다).
   const headText = (h) => { const c = h.cloneNode(true); c.querySelectorAll(".fb-hask").forEach((n) => n.remove()); return c.textContent.trim(); };
+  // 서버는 한국어 원문 절 제목으로 근거를 준다. 번역 페이지의 제목에는 원문이 data-ko로 붙어 있다.
+  const headKey = (h) => h.dataset.ko || headText(h);
   function sourceLinks(list) {
     const wrap = el("div", "fb-src");
-    wrap.append(el("span", "fb-next-label", SITE ? "근거가 된 글" : "본문에서 보기"));
+    wrap.append(el("span", "fb-next-label", SITE ? L("ask.srcSite") : L("ask.srcPost")));
     let n = 0;
     if (SITE) {
       for (const s of Array.isArray(list) ? list : []) {
         const m = String(s?.url || "").match(/\/site\/(\d{4}-\d{2}-\d{2}-[a-z0-9-]+)$/);
         if (!m) continue;
-        const link = el("a", "", String(s.title || m[1]));
-        link.href = m[1] + ".html";
+        const link = el("a", "", String((LANG !== "ko" && s.titleT) || s.title || m[1]));
+        link.href = postHref(m[1]);
         wrap.append(link); n++;
       }
       return n ? wrap : null;
@@ -378,7 +389,7 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
     for (const title of Array.isArray(list) ? list : []) {
       const want = norm(title);
       if (!want) continue;
-      const h = heads.find((x) => norm(headText(x)) === want) || heads.find((x) => norm(headText(x)).includes(want) || want.includes(norm(headText(x))));
+      const h = heads.find((x) => norm(headKey(x)) === want || norm(headText(x)) === want) || heads.find((x) => norm(headKey(x)).includes(want) || want.includes(norm(headKey(x))));
       if (!h || used.has(h)) continue;
       used.add(h);
       if (!h.id) h.id = "sec-" + (heads.indexOf(h) + 1);
@@ -395,7 +406,7 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
     if (links) add(links);
     if (last && (turn.suggestions || []).length) {
       const chips = el("div", "fb-chips fb-next");
-      chips.append(el("span", "fb-next-label", "이어서 물어보기"));
+      chips.append(el("span", "fb-next-label", L("ask.next")));
       turn.suggestions.forEach((q) => { const b = el("button", "", q); b.type = "button"; b.addEventListener("click", () => ask(q)); chips.append(b); });
       add(chips);
     }
@@ -406,7 +417,7 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
       add(el("div", "fb-q", t.q));
       if ((t.comps || []).length) { const ui = el("div", "fb-ui"); paint(new Map(t.comps.map((c) => [c.id, c])), ui); add(ui); }
       if (t.answer) add(el("div", "fb-a", t.answer));
-      if (t.stopped) add(el("div", "u-text caption", "여기서 멈췄어요."));
+      if (t.stopped) add(el("div", "u-text caption", L("ask.stopped")));
       tail(t, i === turns.length - 1);
     });
   }
@@ -435,9 +446,9 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
     const box = a.isConnected ? a : add(el("div"));
     box.className = "fb-a err";
     box.removeAttribute("aria-label");
-    box.textContent = (ERR[code] || "답을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.") + (detail ? "\n(" + detail + ")" : "");
+    box.textContent = (ERR[code] || L("ask.err.generic")) + (detail ? "\n(" + detail + ")" : "");
     if (!["rate-limited", "daily-cap", "not-configured", "captcha-not-configured"].includes(code)) {
-      const again = el("button", "fb-retry", "다시 시도");
+      const again = el("button", "fb-retry", L("ask.retry"));
       again.type = "button";
       again.addEventListener("click", () => { const q = box.previousElementSibling; if (q?.classList.contains("fb-q")) q.remove(); box.remove(); ask(question); });
       box.append(document.createElement("br"), again);
@@ -445,7 +456,7 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
   }
   async function send(question, a, turn) {
     const r = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, signal: ctrl.signal,
-      body: JSON.stringify(SITE ? { scope: "site", question, pass, token, history: historyFor() } : { slug, question, pass, token, history: historyFor() }) });
+      body: JSON.stringify(SITE ? { scope: "site", question, pass, token, lang: LANG, history: historyFor() } : { slug, question, pass, token, lang: LANG, history: historyFor() }) });
     const savePass = (p) => { if (p) { pass = p; try { sessionStorage.setItem("fb-ask-pass", pass); } catch {} } };
     if (!(r.headers.get("content-type") || "").includes("text/event-stream")) {
       const j = await r.json().catch(() => ({}));
@@ -453,7 +464,7 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
       if (j.error === "captcha" && !a.dataset.retried) {
         a.dataset.retried = "1";
         a.className = "fb-a wait";
-        a.textContent = "사람인지 한 번만 확인할게요. 아래 확인이 끝나면 바로 답해 드려요.";
+        a.textContent = L("ask.human");
         token = await needCaptcha();
         typing(a);
         return send(question, a, turn);
@@ -506,10 +517,11 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
           } else if (ev.done) {
             finished = true;
             skel?.remove();
-            if (ev.answer) text(ev.answer); else if (a.isConnected) a.remove();
+            const ans = ev.answer || (ev.refusal ? L("ask.refusal") : "");
+            if (ans) text(ans); else if (a.isConnected) a.remove();
             turn.sources = ev.sources || [];
             turn.suggestions = ev.suggestions || [];
-            if (note) add(el("div", "u-text caption", "그림 없이 답했어요: " + note));
+            if (note) add(el("div", "u-text caption", L("ask.noFig", { note })));
             tail(turn, true);
           } else if (ev.error) { finished = true; turn.failed = true; errorBox(a, question, ev.error, ev.detail); }
         }
@@ -520,7 +532,7 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
       finished = true;
       skel?.remove();
       if (a.isConnected) a.remove();
-      if (turn.answer || (turn.comps || []).length) { turn.stopped = true; add(el("div", "u-text caption", "여기서 멈췄어요.")); tail(turn, true); } else turn.failed = true;
+      if (turn.answer || (turn.comps || []).length) { turn.stopped = true; add(el("div", "u-text caption", L("ask.stopped"))); tail(turn, true); } else turn.failed = true;
     }
     if (!finished) { turn.failed = true; errorBox(a, question, "upstream", "stream ended early"); }
   }
@@ -532,7 +544,7 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
     ctrl = new AbortController();
     btn.classList.add("stop");
     btn.innerHTML = ICON_STOP;
-    btn.setAttribute("aria-label", "멈추기");
+    btn.setAttribute("aria-label", L("ask.stop"));
     log.querySelectorAll(".fb-next").forEach((n) => n.remove());
     add(el("div", "fb-q", question));
     const a = typing(add(el("div")));
@@ -540,7 +552,7 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
     try {
       if (!pass && !token) {
         a.className = "fb-a wait";
-        a.textContent = "사람인지 한 번만 확인할게요. 아래 확인이 끝나면 바로 답해 드려요.";
+        a.textContent = L("ask.human");
         token = await needCaptcha();
         typing(a);
       }
@@ -555,7 +567,7 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
       ctrl = null;
       btn.classList.remove("stop");
       btn.innerHTML = ICON_SEND;
-      btn.setAttribute("aria-label", "보내기");
+      btn.setAttribute("aria-label", L("ask.send"));
       log.scrollTop = log.scrollHeight;
     }
   }
@@ -571,7 +583,7 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
   // ── 글에서 바로 묻기: 드래그한 문장, 소제목 옆 버튼 ──
   // 글 페이지에서만 붙인다. 목록 페이지의 article은 글 카드라서(querySelector가 첫 카드를 잡는다) 붙이지 않는다.
   if (art && !SITE) {
-    const selBtn = el("button", "fb-sel", "이 부분 물어보기");
+    const selBtn = el("button", "fb-sel", L("ask.selBtn"));
     selBtn.type = "button";
     selBtn.hidden = true;
     document.body.append(selBtn);
@@ -590,15 +602,15 @@ h2:hover .fb-hask,h3:hover .fb-hask,.fb-hask:focus-visible{opacity:1}
       selBtn.style.left = Math.max(12, Math.min(scrollX + r.left, scrollX + innerWidth - 170)) + "px";
     }, 10));
     selBtn.addEventListener("pointerdown", (e) => e.preventDefault());
-    selBtn.addEventListener("click", () => { hide(); getSelection().removeAllRanges(); ask(`"${picked}" 이 부분을 쉽게 설명해 줘요`); });
+    selBtn.addEventListener("click", () => { hide(); getSelection().removeAllRanges(); ask(L("ask.selQ", { text: picked })); });
 
     const scope = art.querySelector(".fb-detail") || art;
     [...scope.querySelectorAll("h2,h3")].filter((h) => !h.closest("details,.tldr")).forEach((h) => {
       const title = h.textContent.trim();
-      const b = el("button", "fb-hask", "물어보기");
+      const b = el("button", "fb-hask", L("ask.hask"));
       b.type = "button";
-      b.setAttribute("aria-label", `"${title}" 절에 대해 물어보기`);
-      b.addEventListener("click", (e) => { e.stopPropagation(); ask(`"${title}" 절을 정리해 줘요`); });
+      b.setAttribute("aria-label", L("ask.haskAria", { title }));
+      b.addEventListener("click", (e) => { e.stopPropagation(); ask(L("ask.haskQ", { title })); });
       h.append(b);
     });
   }

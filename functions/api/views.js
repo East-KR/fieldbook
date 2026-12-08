@@ -8,12 +8,10 @@
 //   솔트는 날마다 새로 만들고 지난 날짜의 솔트와 해시는 지운다. 브라우저 쪽(localStorage)에서 한 번, 여기서 한 번 더 거른다.
 // - 실제 site/ 글(site/assets/post-names.json)만 받고, 흔한 봇·스크립트 User-Agent와 다른 사이트에서 온 요청은 세지 않는다.
 import names from "../../site/assets/post-names.json";
+import { BOT } from "../_lib/bots.js";
 
 const POSTS = new Set(names.map((n) => n.slug));
 const MAX_BODY = 300;
-// 검색엔진·링크 미리보기·모니터링·헤드리스 브라우저·스크립트. 사람이 쓰는 앱 안 브라우저(카카오톡, 인스타그램 등)는 세게 둔다.
-const BOT =
-  /bot\b|bot\/|crawl|spider|slurp|scrap|preview|monitor|uptime|lighthouse|pagespeed|headless|phantom|puppeteer|playwright|selenium|webdriver|curl\/|wget|httpie|python|aiohttp|go-http|java\/|okhttp|axios|node-fetch|undici|libwww|perl|ruby|php\/|facebookexternalhit|embedly|yeti|\bdaum\/|baidu|yandex|petal|semrush|ahrefs|bytespider|ccbot|gptbot|chatgpt|claude|anthropic|perplexity|\+https?:/i;
 
 const json = (status, body, cache = "no-store") =>
   new Response(JSON.stringify(body), {

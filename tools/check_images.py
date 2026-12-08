@@ -31,7 +31,14 @@ def no_scripts(s):
     return re.sub(r"(<script\b[^>]*>)(.*?)(</script>)", lambda m: m.group(1) + re.sub(r"[^\n]", " ", m.group(2)) + m.group(3), s, flags=re.S | re.I)
 
 errors, notes, refs = [], [], set()
-pages = sorted(SITE.rglob("*.html"))
+# 한국어 site/와 번역 페이지(/en/, /ja/, /zh/: tools/i18n.py build). 번역 페이지는 그림을 /site/img/로 같이 쓴다.
+pages = sorted(SITE.rglob("*.html")) + sorted(p for lang in ("en", "ja", "zh") for p in (ROOT / lang).rglob("*.html"))
+
+
+def resolve(f, src):
+    return (ROOT / src.lstrip("/")).resolve() if src.startswith("/") else (f.parent / src).resolve()
+
+
 for f in pages:
     rel = f.relative_to(ROOT).as_posix()
     raw = f.read_text(encoding="utf-8")
@@ -45,23 +52,23 @@ for f in pages:
     for m in fbimg.IMG_TAG.finditer(s):
         attrs = fbimg.parse_attrs(m.group(0))
         src = fbimg.get(attrs, "src") or ""
-        if not fbimg.local_ref(src) or "${" in src:
+        if not (fbimg.local_ref(src) or src.startswith("/site/")) or "${" in src:
             continue
-        p = (f.parent / src).resolve()
+        p = resolve(f, src)
         line = s.count("\n", 0, m.start()) + 1
         if not p.is_file():
             errors.append(f"{rel}:{line}: 그림 파일이 없어요: {src}")
             continue
         refs.add(p)
-        if src.startswith("img/") and (fbimg.get(attrs, "width") is None or fbimg.get(attrs, "height") is None):
+        if src.startswith(("img/", "/site/img/")) and (fbimg.get(attrs, "width") is None or fbimg.get(attrs, "height") is None):
             errors.append(f"{rel}:{line}: width/height가 없어요: {src}")
-    if f.name == "index.html" and f.parent == SITE:
+    if f.name == "index.html" and f.parent.name == "site":
         m = re.search(r'<script id="posts" type="application/json">(.*?)</script>', raw, re.S)
         for post in json.loads(m.group(1).replace("<\\/", "</")) if m else []:
             if post.get("thumb"):
-                p = (SITE / post["thumb"]).resolve()
+                p = resolve(f, post["thumb"]) if post["thumb"].startswith("/") else (SITE / post["thumb"]).resolve()
                 if not p.is_file():
-                    errors.append(f"site/index.html: 썸네일 파일이 없어요: {post['thumb']}")
+                    errors.append(f"{rel}: 썸네일 파일이 없어요: {post['thumb']}")
                 refs.add(p)
 
 count = size = 0

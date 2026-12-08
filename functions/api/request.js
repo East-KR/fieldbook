@@ -2,7 +2,9 @@
 // - Cloudflare Turnstile 토큰을 서버에서 확인한다(비밀값 env.TURNSTILE_SECRET, 대시보드에 둠).
 // - 요청은 KV(env.REQUESTS)에 req:<시각>:<무작위> 키로 쌓는다. IP는 저장하지 않고, 속도 제한에만
 //   하루 단위 소금을 넣은 해시로 쓴다(키는 1시간 뒤 사라짐).
+// 종류 값은 화면 언어와 관계없이 이 한국어 이름으로 온다(site/assets/request.js가 보이는 글자만 번역한다).
 const KINDS = ["오픈소스 레포", "MCP 서버", "에이전트 스킬", "개념·아키텍처", "기타"];
+const LANGS = ["ko", "en", "ja", "zh"];
 const LIMIT_PER_HOUR = 5;
 
 const json = (status, body) =>
@@ -55,8 +57,10 @@ export async function onRequestPost({ request, env }) {
 
   const at = new Date().toISOString();
   const id = `req:${at}:${crypto.randomUUID().slice(0, 8)}`;
-  const record = { kind, link, title, details, at, page: clean(body.page, 200), country: request.cf?.country || "" };
-  await env.REQUESTS.put(id, JSON.stringify(record), { metadata: { kind, title: title || link } });
+  // 언어: 요청을 쓴 화면 언어(어느 언어 독자가 원하는지 보려고). 이름·연락처·IP는 여전히 저장하지 않는다.
+  const lang = LANGS.includes(body.lang) ? body.lang : "ko";
+  const record = { kind, link, title, details, at, lang, page: clean(body.page, 200), country: request.cf?.country || "" };
+  await env.REQUESTS.put(id, JSON.stringify(record), { metadata: { kind, lang, title: title || link } });
   return json(200, { ok: true, id });
 }
 

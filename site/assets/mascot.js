@@ -7,6 +7,9 @@
  * #q와 #empty를 읽기만 한다. 움직임 줄이기면 책 읽는 한 장, 탭이 안 보이면 멈춘다. 좁은 화면에서는 CSS가 숨긴다.
  */
 (() => {
+  // 번역 목록(/en/site/ 등)에서도 그림은 /site/assets/에서 읽는다. 말풍선 글자는 언어별 사전에서.
+  const BASE = new URL(".", document.currentScript?.src || location.href).href;
+  const TL = (k) => String((window.FB_I18N || {})[k] ?? k);
   const el = document.getElementById("mascot"), stage = el && el.parentElement;
   const q = document.getElementById("q"), empty = document.getElementById("empty");
   if (!el || !stage || !q) return;
@@ -179,7 +182,7 @@
   still.addEventListener("change", run);
 
   const img = new Image();
-  img.src = "assets/mascot.png";
+  img.src = BASE + "mascot.png";
   (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => {
     const [, b] = world.span();
     me.x = me.goal = 2 * Math.round((b * 0.3) / 2); place();
@@ -205,7 +208,7 @@
     const O = "#3a2416", W1 = "#ac8458", W2 = "#86603a";
     const css = document.createElement("style");
     css.textContent = `.fb-rl{position:absolute;left:0;top:0;pointer-events:none;z-index:4}.bar>.fb-rl{z-index:3}
-.fb-rme{position:absolute;left:0;top:0;z-index:1;width:40px;height:60px;background:url(assets/mascot.png) 0 0/480px 300px no-repeat;image-rendering:pixelated}
+.fb-rme{position:absolute;left:0;top:0;z-index:1;width:40px;height:60px;background:url(${BASE}mascot.png) 0 0/480px 300px no-repeat;image-rendering:pixelated}
 .fb-rme::after{content:"";position:absolute;left:10px;top:8px;width:20px;height:46px;pointer-events:auto;cursor:pointer}
 .fb-lad,.fb-plk{position:absolute;left:0;top:0;transition:transform .35s steps(7),opacity .45s}
 .fb-lad{width:14px;background:linear-gradient(90deg,${O} 1px,${W1} 1px 2px,${W2} 2px 3px,${O} 3px 4px,#0000 4px 10px,${O} 10px 11px,${W1} 11px 12px,${W2} 12px 13px,${O} 13px),repeating-linear-gradient(#0000 0 7px,${O} 7px 8px,${W1} 8px 9px,${W2} 9px 10px,${O} 10px 11px)}
@@ -216,7 +219,7 @@
     const mk = (t, c, p) => { const e = document.createElement(t); e.className = c; p.append(e); return e; };
     const docL = mk("div", "fb-rl", document.body), barL = mk("div", "fb-rl", bar), ex = mk("i", "fb-rme", barL);
     docL.ariaHidden = barL.ariaHidden = "true"; ex.hidden = true; ex.dataset.n = ex.dataset.f = 0;
-    const tip = () => { el.title = ex.title = "두 번 누르면 따라다니기를 " + (roamOn ? "꺼요" : "켜요"); };
+    const tip = () => { el.title = ex.title = TL(roamOn ? "mascot.tipOff" : "mascot.tipOn"); };
     tip();
 
     /* 발판: 시작과 배치가 바뀔 때만 잰다 */

@@ -2,15 +2,22 @@
  * 페이지 어디서든 [data-fb-request] 요소를 누르면 열린다. 종류·링크·제목·궁금한 점을 받아
  * 같은 사이트의 /api/request(functions/api/request.js)로 보낸다. 봇은 Cloudflare Turnstile로 막고,
  * 요청은 Cloudflare KV에 비공개로 쌓인다. 계정이나 연락처는 받지 않는다.
+ * 화면 글자는 언어별 사전(assets/i18n/<언어>.js)에서 읽고, 보낼 때 페이지 언어(lang)도 함께 보낸다.
  */
 (() => {
+  const I = window.FB_I18N || {};
+  const T = (k, v) => String(I[k] ?? k).replace(/\{(\w+)\}/g, (m, n) => (v && n in v ? v[n] : m));
+  const LANG = (document.documentElement.lang || "ko").slice(0, 2);
+  const TS_LANG = { ko: "ko", en: "en", ja: "ja", zh: "zh-cn" }[LANG] || "auto";
+  const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ENDPOINT = "/api/request";
   // Turnstile 사이트 키는 공개 값이다(비밀 키는 서버 환경 변수에만 있다).
   const SITEKEY = window.FB_TURNSTILE_SITEKEY || "0x4AAAAAAGfWyksdM8qpbHki";
-  const KINDS = ["오픈소스 레포", "MCP 서버", "에이전트 스킬", "개념·아키텍처", "기타"];
+  // 값은 서버가 아는 한국어 이름 그대로 보내고(functions/api/request.js), 보이는 글자만 번역한다.
+  const KINDS = [["오픈소스 레포", "req.kind.repo"], ["MCP 서버", "req.kind.mcp"], ["에이전트 스킬", "req.kind.skill"], ["개념·아키텍처", "req.kind.concept"], ["기타", "req.kind.other"]];
 
   const css = `
-.fb-dlg{box-sizing:border-box;width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:0;border:0;border-radius:18px;background:#fff;color:#1d1d1f;box-shadow:0 24px 64px rgba(0,0,0,.18);font:16px/1.6 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif}
+.fb-dlg{box-sizing:border-box;width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:0;border:0;border-radius:18px;background:#fff;color:#1d1d1f;box-shadow:0 24px 64px rgba(0,0,0,.18);font:16px/1.6 var(--fb-font,"Pretendard","Apple SD Gothic Neo",system-ui,sans-serif)}
 .fb-dlg::backdrop{background:rgba(20,20,24,.38)}
 .fb-dlg *{box-sizing:border-box}
 .fb-dlg form{padding:26px 26px 22px}
@@ -66,9 +73,9 @@
     const box = dlg.querySelector(".fb-captcha");
     loadTurnstile().then((ts) => {
       if (widget !== null) return;
-      widget = ts.render(box, { sitekey: SITEKEY, theme: "light", language: "ko",
+      widget = ts.render(box, { sitekey: SITEKEY, theme: "light", language: TS_LANG,
         callback: (t) => { token = t; }, "expired-callback": () => { token = ""; }, "error-callback": () => { token = ""; } });
-    }).catch(() => { box.textContent = "자동 입력 방지 도구를 불러오지 못했어요. 새로 고침 뒤 다시 시도해 주세요."; });
+    }).catch(() => { box.textContent = T("req.captchaLoad"); });
   }
 
   function resetCaptcha() {
@@ -85,31 +92,31 @@
     dlg = el(`
 <dialog class="fb-dlg" aria-labelledby="fb-req-title">
   <form method="dialog" novalidate>
-    <h2 id="fb-req-title">블로그 주제 요청</h2>
-    <p class="fb-lead">써 보고 정리했으면 하는 오픈소스, MCP 서버, 에이전트 스킬, 개념을 알려 주세요. 계정은 필요 없고, 요청은 공개되지 않아요.</p>
+    <h2 id="fb-req-title">${esc(T("req.title"))}</h2>
+    <p class="fb-lead">${esc(T("req.lead"))}</p>
     <fieldset class="fb-field">
-      <legend>종류</legend>
-      <div class="fb-kinds">${KINDS.map((k, i) => `<label><input type="radio" name="kind" value="${k}"${i === 0 ? " checked" : ""}><span>${k}</span></label>`).join("")}</div>
+      <legend>${esc(T("req.kindLegend"))}</legend>
+      <div class="fb-kinds">${KINDS.map(([k, key], i) => `<label><input type="radio" name="kind" value="${k}"${i === 0 ? " checked" : ""}><span>${esc(T(key))}</span></label>`).join("")}</div>
     </fieldset>
     <div class="fb-field">
-      <label for="fb-req-link">링크<span class="fb-hint">GitHub 저장소나 공식 문서, 없으면 비워 두세요</span></label>
+      <label for="fb-req-link">${esc(T("req.link"))}<span class="fb-hint">${esc(T("req.linkHint"))}</span></label>
       <input id="fb-req-link" name="link" type="url" inputmode="url" autocomplete="off" placeholder="https://github.com/owner/repo">
     </div>
     <div class="fb-field">
-      <label for="fb-req-title-in">제목</label>
-      <input id="fb-req-title-in" name="title" type="text" autocomplete="off" maxlength="120" placeholder="예: Storybook MCP를 에이전트와 써 보기">
+      <label for="fb-req-title-in">${esc(T("req.titleLabel"))}</label>
+      <input id="fb-req-title-in" name="title" type="text" autocomplete="off" maxlength="120" placeholder="${esc(T("req.titlePh"))}">
     </div>
     <div class="fb-field">
-      <label for="fb-req-details">무엇이 궁금한가요?</label>
-      <textarea id="fb-req-details" name="details" placeholder="어디에 쓰려는지, 특히 확인해 줬으면 하는 것(설치 위험, 토큰 비용, 다른 도구와 비교 등)"></textarea>
+      <label for="fb-req-details">${esc(T("req.details"))}</label>
+      <textarea id="fb-req-details" name="details" placeholder="${esc(T("req.detailsPh"))}"></textarea>
     </div>
-    <div class="fb-captcha" aria-label="자동 입력 방지"></div>
+    <div class="fb-captcha" aria-label="${esc(T("req.captcha"))}"></div>
     <p class="fb-err" role="alert" hidden></p>
     <div class="fb-actions">
-      <button type="button" value="cancel" data-fb-close>닫기</button>
-      <button type="submit" class="fb-primary">요청 보내기</button>
+      <button type="button" value="cancel" data-fb-close>${esc(T("req.close"))}</button>
+      <button type="submit" class="fb-primary">${esc(T("req.send"))}</button>
     </div>
-    <p class="fb-note">이름·연락처는 받지 않아요. 보낸 내용(종류, 링크, 제목, 궁금한 점)만 저장돼요.</p>
+    <p class="fb-note">${esc(T("req.note"))}</p>
   </form>
 </dialog>`);
     document.body.appendChild(dlg);
@@ -130,34 +137,33 @@
       const details = form.details.value.trim();
       const fail = (m, f) => { err.textContent = m; err.hidden = false; f?.focus(); };
       err.hidden = true;
-      if (link && !/^https?:\/\/\S+\.\S+/.test(link)) return fail("링크는 https://로 시작하는 주소로 적어 주세요.", form.link);
-      if (!link && !title) return fail("링크나 제목 중 하나는 적어 주세요.", form.link);
-      if (!details) return fail("무엇이 궁금한지 한두 줄 적어 주세요.", form.details);
-      if (!token) return fail("아래 자동 입력 방지 확인이 끝난 뒤 다시 눌러 주세요.");
+      if (link && !/^https?:\/\/\S+\.\S+/.test(link)) return fail(T("req.err.link"), form.link);
+      if (!link && !title) return fail(T("req.err.need"), form.link);
+      if (!details) return fail(T("req.err.details"), form.details);
+      if (!token) return fail(T("req.err.wait"));
       const sendBtn = form.querySelector(".fb-primary");
       sendBtn.disabled = true;
       try {
         const r = await fetch(ENDPOINT, { method: "POST", headers: { "content-type": "application/json" },
-          body: JSON.stringify({ kind, link, title, details, token, page: location.pathname }) });
+          body: JSON.stringify({ kind, link, title, details, token, page: location.pathname, lang: LANG }) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok || !j.ok) {
-          const why = { "rate-limited": "짧은 시간에 너무 많이 보냈어요. 한 시간 뒤 다시 시도해 주세요.",
-            captcha: "자동 입력 방지 확인이 실패했어요. 다시 확인해 주세요." }[j.error];
+          const why = { "rate-limited": T("req.err.rate"), captcha: T("req.err.captcha") }[j.error];
           resetCaptcha();
-          return fail(why || "보내지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+          return fail(why || T("req.err.generic"));
         }
         form.reset();
         resetCaptcha();
-        showDone("요청을 받았어요. 고마워요! 글로 정리하게 되면 목록에 올라와요.");
+        showDone(T("req.done"));
       } catch (x) {
-        fail("보내지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.");
+        fail(T("req.err.network"));
       } finally {
         sendBtn.disabled = false;
       }
     });
     function showDone(msg) {
       form.hidden = true;
-      const done = el(`<div class="fb-done"><h2 tabindex="-1">고마워요</h2><p></p><div class="fb-actions"><button type="button" class="fb-primary">닫기</button></div></div>`);
+      const done = el(`<div class="fb-done"><h2 tabindex="-1">${esc(T("req.doneTitle"))}</h2><p></p><div class="fb-actions"><button type="button" class="fb-primary">${esc(T("req.close"))}</button></div></div>`);
       done.querySelector("p").textContent = msg;
       done.querySelector("button").addEventListener("click", () => { form.reset(); dlg.close(); });
       dlg.appendChild(done);

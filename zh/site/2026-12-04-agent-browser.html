@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-agent-browser">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-04-agent-browser">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-agent-browser">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-agent-browser">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-agent-browser">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-agent-browser">
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>用 agent-browser 把 QA 交给智能体</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-04-agent-browser.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-04-agent-browser.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-04-agent-browser.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-04-agent-browser.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">智能体技能</span><span class="tag">E2E 测试</span><span class="tag">无障碍</span><span class="tag">智能体安全</span></div>
+  <h1>用 agent-browser 把 QA 交给智能体</h1>
+  <p class="sub">Vercel Labs 推出的智能体用浏览器 CLI。作为技能只会装一个引导存根，core、dogfood 这类实际用法由已安装的 CLI 按版本给出。</p>
+  <div class="byline">
+    <a href="https://github.com/vercel-labs/agent-browser">github.com/vercel-labs/agent-browser</a>
+    <span>阅读约 18 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-04-agent-browser"></span>
+    <span>npm 0.45.0 · 提交 9026633</span>
+    <a class="llm" href="/wiki/sources/2026-12-04-agent-browser.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/agent-browser.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>8 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>18 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">Vercel Labs 出的浏览器 CLI：智能体用一行行 shell 命令操作 Chrome，页面则读成带 ref 的无障碍树文本。我实际跑了一遍，只拿到存根的子会话自己调出了 dogfood 指南，把埋好的 5 个问题全找了出来，不过它是先读源码、后开浏览器的（1次）。</p>
+<div class="fs-verdict v-try"><span class="fs-badge">值得一试</span><p>适合想让智能体自己确认本地 dev 服务器页面的FE 开发者。在项目里固定版本安装使用即可，但要用在登录页面或多人共用的机器上，请先改掉状态文件、stream 端口和 CVE 检查请求的默认值。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">智能体操作浏览器的流程</p>
+<ol class="fs-flow"><li><b>只装存根</b><span>用 skills CLI 只会装上一个 3.3KB 的 <code>SKILL.md</code> 存根。</span></li><li><b>取出指南</b><span>智能体通过 <code>skills get dogfood</code> 这类命令，从 CLI 里取出与版本匹配的指南。</span></li><li><b>读快照</b><span><code>snapshot -i</code> 会给每个可点击的元素标上 <code>@e1</code> 这样的 ref，并以文本形式返回。</span></li><li><b>用 ref 操作</b><span>像 <code>click @e3</code> 这样一条命令就能点击，页面变了就重新取一次快照。</span></li><li><b>留下证据</b><span>按 dogfood 的要求，每个问题都留下复现视频和分步截图。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Next.js 技能要求的“浏览器那双眼睛”</p>
+<p>之前看 Next.js 官方技能时，next-dev-loop 要求装 agent-browser，当时我只扫了一眼安装路径和默认值就过去了。可单独看它，星标超过 5 万，在 skills.sh 的安装排行榜上也名列前茅。让智能体“用真实浏览器打开确认一下”时，它算是最常被挂上的工具。</p>
+<p>作为FE 开发者，我好奇两件事。所以我把子会话接到埋了 5 个 bug 的通用 QA 测试台应用上跑了一遍，状态文件和网络请求也亲手打开看了。</p>
+<div class="fs-compare"><div><b class="fs-name">问题一</b><ul><li>给它自带的 QA 技能 dogfood，智能体能找出多少页面 bug？</li><li>我用了一个埋着 5 个功能、无障碍、响应式问题的应用来测</li></ul></div><div><b class="fs-name">问题二</b><ul><li>Cookie 和登录状态会存在哪里、怎么存？</li><li>想把需要登录的老旧管理后台交给智能体，就得先搞清楚这个</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">一行 shell 命令驱动的浏览器</p>
+<p>agent-browser 是用 Rust 写的 CLI。智能体像 <code>open</code>、<code>snapshot</code>、<code>click @e3</code> 这样一条条敲 shell 命令，第一条命令会为每个会话拉起一个后台守护进程，通过 CDP 一直连着 Chrome。每条命令都只是一次很短的 shell 调用，浏览器状态却一直保留着。</p>
+<p>核心是快照。<code>snapshot -i</code> 把页面读成无障碍树，给每个可点击元素标上 <code>@e1</code> 这样的 ref，再以文本返回。它比读截图图片省 token，所以 core 指南也要求优先用快照。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:1280/633"><figcaption><code>screenshot --annotate</code> 的画面。编号 [N] 就是快照里的 <code>@eN</code>，按 '김' 筛选后却显示 '10건'（10 条），这就是埋下的 bug。</figcaption></figure></div>
+<p>实际跑下来，第一次 <code>open</code> 要拉起守护进程和 Chrome，花了 5.2 秒，之后的快照只要 0.015 秒。每个按钮都会带上 <code>hint=&quot;in:ORD-1001 …&quot;</code> 这样的所在行信息，所以就算有十个 '취소'（取消）按钮也能区分。不过 ref 以最近一次快照为准：打开模态框再取快照后，原来的 <code>@e4</code> 就变成了 <code>Unknown ref</code>。</p>
+<p class="fs-h" role="heading" aria-level="2">技能只有一个存根，指南由 CLI 提供</p>
+<p>不管用 skills CLI 还是插件安装，装进来的技能都只有一个 SKILL.md。正文自己也说是“discovery stub”，只让你先去读 <code>agent-browser skills get core</code>。真正的指南放在 npm 包里，所以始终和已安装的 CLI 版本一致。</p>
+<p>我只在项目内安装，没有做全局安装，也没有跑 <code>agent-browser install</code>，用的是机器上原本就装好的 Chrome 158，headless 模式。有一点要知道：即使用 <code>--ignore-scripts</code> 拦住脚本，启动器在第一次运行时还是会把 bin 链接改到原生二进制上。项目内安装的话改动只在文件夹里，全局安装的话改的就是全局 bin。</p>
+<div class="fs-nums"><div class="fs-num"><strong>3,306<em>B</em></strong><p>安装的存根 <code>SKILL.md</code> 一个</p></div><div class="fs-num"><strong>10<em>个</em></strong><p>CLI 通过 <code>skills get</code> 提供的指南（core、dogfood、electron 等）</p></div><div class="fs-num"><strong>33 个 · 29,399<em>B</em></strong><p><code>agent-browser mcp</code> 默认配置下的工具数和定义大小</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">只给存根，它自己调出了 dogfood</p>
+<p>我在 5221 端口起了一个订单查询页面，里面埋了 5 个问题，然后给 Claude Opus 5.5 的全新子会话发了一句“用浏览器打开用用看，帮我找问题”。给它的只有会话规则、存根的一行描述和包装脚本的路径，没告诉它 dogfood 这个名字。这是子会话，不是真正的 Claude Code 运行环境，也只跑了一次。</p>
+<p>会话启动 5 秒就读了存根，随后一口气调用了 <code>skills get core</code> 和 <code>skills get dogfood</code>。之后就照 dogfood 的指示，每个问题都开 webm 复现视频、拍分步截图。它还用键盘追踪焦点，并跑了两次内置的 axe 检查。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1280/633"><figcaption>子会话留下的证据。用 '조현우' 筛选后点击 ORD-1007 的 '취소'（取消），模态框里弹出的却是 ORD-1001。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>5/5<em>个</em></strong><p>埋下的问题全部找到，并定位到原因所在位置，误报 0（1次）</p></div><div class="fs-num"><strong>334.2<em>秒</em></strong><p>整个 QA 任务，工具调用 44 次，112,383 token（1次）</p></div><div class="fs-num"><strong>5<em>条</em></strong><p>标准答案之外的指出，重新确认后全是真问题（1次）</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">不过它是先读源码，再开的浏览器</p>
+<p>这个结果不能理解成“只看浏览器就找出来了”。dogfood 指南写的是“Never read the target app's source code”，但会话在打开浏览器之前就把整个 <code>src/</code> 读了一遍。因为请求里要求给出原因代码的位置，它算是听了请求这边的。顺序其实是先从代码里起疑，再用浏览器去证明。</p>
+<p>最耗时间的是日期输入。Chrome 的 <code>type=&quot;date&quot;</code> 输入框不吃一次性输入的内容，为了写出逐个按数字键的函数，花了 6 次工具调用、大约 30 秒。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:390/844"><figcaption>子会话在 390px 宽度下拍的画面。金额、状态、取消这几列被挤出了屏幕，会话还量出文档宽度是 784px 一并汇报了。</figcaption></figure></div>
+<p>响应式方面，它在 390、360、320px 下量出溢出的元素来确认。汇报时不光有截图，还给出文档宽度、对比度这样的数字，人再确认起来也方便。至于没有源码、只按 dogfood 走的话能找出几个，我没能测。</p>
+<p class="fs-h" role="heading" aria-level="2">Cookie 和登录状态会存在哪里？</p>
+<p>我放了以 <code>FAKE</code> 开头的假 Cookie 和 localStorage 值，把几种保存方式依次试了一遍。状态文件权限是 0600，其他用户读不了，但同一用户下运行的程序或智能体能读。给它一个 64 位 hex 密钥，就会用 AES-256-GCM 加密，不过默认是明文。</p>
+<p>翻看状态目录时，我发现守护进程还会在 127.0.0.1 上开一个 stream 服务器端口。浏览器里其他网站页面去敲它是会被挡住的，但本地程序的情况就不一样了。</p>
+<div class="fs-compare"><div><b class="fs-name">留在文件里的东西</b><ul><li><code>state save</code> 和 <code>--restore</code> 会把 <code>HttpOnly</code> 和会话 Cookie 也以明文 JSON 写进去</li><li><code>auth save</code> 的保管库是加密的，但密钥就生成在同一目录的 <code>.encryption-key</code> 里</li><li>Chrome 配置文件在临时目录里新建，<code>close</code> 时删除</li></ul></div><div><b class="fs-name">通过网络能打开的东西</b><ul><li>只要 stream 端口的 Origin 头对得上，就能读取 Cookie 并执行 JavaScript</li><li>每次启动浏览器都会向 <code>chromereleases.googleblog.com</code> 发一次 CVE 检查请求</li><li>遥测在源码里和代理记录里都没找到</li></ul></div></div>
+<p>如果只是在自己一个人用的开发机上看本地页面，问题不大。光靠一个存根加 CLI 就出了带复现视频和原因行号的报告，操作上也是最省事的。只有接到登录页面或多人共用的机器上时，才需要先改这些默认值。</p>
+<p class="fs-h" role="heading" aria-level="2">用下来</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">能做到的</b><ul><li>只看存根描述，就自己找到并调出了 dogfood 指南</li><li>标准答案之外的 5 条指出也全是真问题</li><li>每个按钮都带 <code>hint</code> 标明所在行，同名按钮也能区分</li></ul></div><div class="no"><b class="fs-name">做不到的 · 不足之处</b><ul><li>不顾 dogfood“不要读源码”的指示，先读了源码</li><li>在日期输入框上折腾了 6 次工具调用、约 30 秒</li><li>和没有技能的基线对比，还没做</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">和 chrome-devtools-mcp 对照</p>
+<div class="fs-compare"><div><b class="fs-name">agent-browser</b><ul><li>shell CLI 优先，MCP 是附赠</li><li>上下文里只有 3.3KB 的存根，以及需要时才读的 18KB 指南</li><li>headless、临时配置文件、无遥测</li></ul></div><div><b class="fs-name">chrome-devtools-mcp</b><ul><li>MCP 服务器优先，每个会话都要加载默认的 33 个工具</li><li>把性能 trace 总结成文字这一块更强</li><li>会弹出窗口，使用统计和 CrUX 上报是开着的</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st tried">实际试过</span><b>想让智能体自己确认改好的页面时</b><p>只要告诉它 CLI 路径，它就能打开 dev 服务器页面复现症状并留下证据。在 QA 测试台上，埋下的 5 个问题全找到了。</p></li><li><span class="st partly">只试了一部分</span><b>提 PR 之前快速检查响应式和无障碍时</b><p><code>set viewport 390 844</code>、检查 Tab 顺序、<code>a11y</code> 检查，几行命令就能跑完。子会话抓到了焦点问题和对比度不足。</p></li><li><span class="st idea">想法</span><b>迁移前后的页面并排对照时</b><p>用 <code>--session</code> 开两个浏览器，按同样的步骤操作，再对比快照文本。要反复跑的场景还是 Playwright 更合适。</p></li><li><span class="st idea">想法</span><b>检查登录后的内部页面时</b><p>用 <code>auth save</code> 和 <code>--restore</code> 延续登录状态。先定好状态文件的位置和加密密钥，并且只用测试账号。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">安装前要知道的事</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span><code>state save</code> 和 <code>--restore</code> 会把 <code>HttpOnly</code> 和会话 Cookie 也以明文 JSON 留下，保管库的密钥也生成在同一目录里。</span></li><li><span class="lv mid">中</span><span>每个守护进程都会一直开着本地 stream 端口。公用机器和 CI 上请用 <code>agent-browser stream disable</code> 关掉。</span></li><li><span class="lv mid">中</span><span>全局安装的话，即使用 <code>--ignore-scripts</code> 拦住，第一次运行时也会改全局 bin 链接。</span></li><li><span class="lv low">低</span><span>每次启动浏览器都会发出 CVE 检查请求。用 <code>AGENT_BROWSER_NO_VERSION_CHECK=1</code> 关掉。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>建议只在项目内固定版本安装，并关掉 CVE 检查请求后再打开使用。</p>
+<div class="fs-start"><pre><code># 프로젝트 안에만, 버전 고정
+npm install --save-dev --ignore-scripts agent-browser@0.45.0
+npx skills add vercel-labs/agent-browser --agent claude-code --skill agent-browser
+# 쓸 때
+export AGENT_BROWSER_NO_VERSION_CHECK=1
+./node_modules/.bin/agent-browser --session qa --allowed-domains 127.0.0.1 open http://127.0.0.1:5173/
+./node_modules/.bin/agent-browser skills get dogfood
+./node_modules/.bin/agent-browser --session qa close</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li>agent-browser 用 Rust CLI 加每个会话一个的守护进程来操作 Chrome，页面以带 ref 的无障碍树文本返回。通过 skills.sh 装进来的只有一个 3.3KB 的引导存根。core、dogfood、electron 等 10 个指南，由已安装的 CLI 通过 <code>skills get</code> 按版本提供。</li>
+      <li>我把只拿到存根的子会话接到埋了 5 个问题的通用 QA 应用上，它自己调出了 dogfood 指南，5 个问题全部找到，还附上了复现视频和原因行号。标准答案之外指出的 5 条也都是真问题（1次，334 秒，工具调用 44 次，11 万 token）。不过它没有遵守 dogfood“不要读应用源码”的指示，打开浏览器之前就先读了源码。</li>
+      <li>状态文件默认是权限 0600 的明文 JSON，里面连 HttpOnly 和会话 Cookie 都有，保管库的加密密钥还会自动生成在同一目录。每个守护进程开的本地端口，只要 Origin 头对得上就能读取 Cookie 并执行 JS。每次启动浏览器还会发出 Chrome CVE 检查请求。它适合想把本地页面确认交给智能体的FE 开发者，但要用在登录页面上，请先改掉这些默认值。</li>
+    </ul>
+  </div>
+
+  <p>之前看 Next.js 官方技能时，<code>next-dev-loop</code> 把 agent-browser 当作“浏览器那双眼睛”来要求。当时主角是 Next.js 技能，agent-browser 只扫了一眼安装路径和默认值就过去了。但这个工具单独看，星标也超过 5 万，在 skills.sh 的安装排行榜上同样名列前茅。让智能体“用真实浏览器打开确认一下”时，它算是最常被挂上的工具。</p>
+  <p>作为FE 开发者，我好奇两件事。一是给它自带的 QA 技能 dogfood，智能体实际能找出多少页面 bug。二是这种替智能体操作浏览器的工具，会把 Cookie 和登录状态存在哪里、怎么存。想把老旧管理后台这类需要登录的页面交给智能体，就得先搞清楚这个。所以我把子会话接到埋了 5 个 bug 的通用 QA 测试台应用上跑了一遍，状态文件和网络请求也亲手打开看了。</p>
+
+  <h2 data-ko="셸 명령 한 줄씩 움직이는 브라우저">一行 shell 命令驱动的浏览器</h2>
+  <p>agent-browser 是用 Rust 写的 CLI。智能体像 <code>agent-browser open</code>、<code>snapshot</code>、<code>click @e3</code> 这样一条条敲 shell 命令来操作浏览器。第一条命令进来时，每个会话都会拉起一个后台守护进程，它通过 Chrome DevTools Protocol（CDP）一直连着 Chrome。CLI 经由 Unix 套接字 <code>~/.agent-browser/&lt;会话&gt;.sock</code> 把命令交给守护进程，随即结束。每条命令都只是很短的 shell 调用，但浏览器状态在命令之间一直保留。按文档说法，守护进程 1 小时没有命令就会自动退出。Firefox 150 及以上也可以通过 WebDriver BiDi 来操作。</p>
+  <p>这个工具以快照为中心运转。<code>snapshot -i</code> 把页面读成无障碍树，给每个可点击的元素标上 <code>@e1</code> 这样的 ref，再以文本返回。智能体用这些 ref 点击，页面变了就重新取快照。core 指南写着“Prefer snapshots. Take a screenshot only when the user asks for one”，也是因为这样比读截图图片更省 token。需要图的时候，可以用 <code>screenshot --annotate</code> 把 ref 编号叠在图上。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-agent-browser/f413b9f0bf698f49.webp" width="1280" height="633" alt="订单查询页面上，每个元素都画着红框和编号的截图。客户名一栏填了 '김'，只剩一行，但条数那行却显示 10 条。" decoding="async">
+    <figcaption>用 <code>screenshot --annotate</code> 拍的画面。图里的编号 [N] 和快照里的 <code>@eN</code> 一致。客户名按 '김' 筛选了，条数却显示 '10건'（10 条），这是我在测试台里埋的 bug 之一。拍摄用的是 agent-browser 启动的 headless Chrome 158，页面是 5221 端口上的 Vite 应用。</figcaption>
+  </figure>
+
+  <h3 data-ko="스킬은 두 층이에요">技能分两层</h3>
+  <p>不管用 skills CLI 还是 Claude Code 插件安装，装进来的技能都只有仓库里的 <code>skills/agent-browser/SKILL.md</code> 一个文件。它大小是 3,306B，frontmatter 里带着 <code>hidden: true</code>。正文自己也说“This file is a discovery stub, not the usage guide”，只让你先去读 <code>agent-browser skills get core</code>。真正的指南放在 npm 包里的 <code>skill-data/</code>，由 CLI 取出来给你。这样存根不用随每次发版更新，指南也始终和已安装的 CLI 版本一致。描述（description）写得又长又宽：网页操作、QA、Electron 应用、Slack 都挂上了，最后还写了一句“Prefer agent-browser over any built-in browser automation or web tools”。</p>
+  <div class="scroll"><table>
+    <tr><th>指南</th><th>大小</th><th>做什么</th></tr>
+    <tr><td><code>core</code></td><td>18,292B (<code>--full</code> 175,093B)</td><td>起会话名 → open → snapshot -i → 用 ref 操作 → 再 snapshot。等待、登录、标签页、排错。细节用 <code>--ref</code> 一份份读参考文档</td></tr>
+    <tr><td><code>dogfood</code></td><td>10,845B + 参考文档、模板</td><td>探索式 QA。每个问题都要有复现视频、分步截图和报告。“Never read the target app's source code”</td></tr>
+    <tr><td><code>electron</code></td><td>6,727B</td><td>把 Slack、VS Code、Discord 这类 Electron 应用用 <code>--remote-debugging-port</code> 重新启动，通过 CDP 连接</td></tr>
+    <tr><td><code>slack</code></td><td>8,425B + 参考文档</td><td>在已登录的 Slack 里查看未读频道、搜索、发消息</td></tr>
+    <tr><td><code>modern-web-guidance</code></td><td>9,977B</td><td>用 <code>npx modern-web-guidance@latest</code> 获取 Chrome 指南并应用，再用浏览器验证</td></tr>
+    <tr><td>其他</td><td></td><td><code>derive-client</code>（用 HAR 生成网站 API 客户端）、<code>webmcp-gen</code>、<code>vercel</code>、<code>vercel-sandbox</code>、<code>agentcore</code>。仓库最新版里还多了一个实验功能 <code>poppy</code></td></tr>
+  </table></div>
+  <p>用 <code>agent-browser mcp</code> 也可以当作 stdio MCP 服务器来跑。默认的 core 配置有 33 个工具，定义 JSON 为 29,399B，用 <code>--tools all</code> 全部打开后增加到 64 个、46,469B。没有会去改 hook 或智能体配置的安装脚本。</p>
+
+  <h2 data-ko="직접 써 봤어요">亲手试过</h2>
+  <p>实验是在 Apple M5 Pro 48GB 的 Mac（macOS 26.6.2，Node 22.23.3）上做的。25MB 的克隆放在 <code>repos/agent-browser</code>，其余东西全都收在 <code>work/agent-browser/</code> 里。没有做全局安装，也没跑 <code>agent-browser install</code>。CLI 下载到工作目录，通过套了假 HOME 的包装脚本调用，浏览器用的是原本就装好的 Chrome 158，headless 模式。</p>
+
+  <h3 data-ko="postinstall과 첫 실행이 하는 일">postinstall 和首次运行做了什么</h3>
+  <p>README 推荐的安装方式是先 <code>npm install -g agent-browser</code>，再执行 <code>agent-browser install</code>。我先读了 <code>scripts/postinstall.js</code>，它做四件事。首先从平台包 <code>@agent-browser/cli-darwin-arm64</code> 里找原生二进制，找不到就去 GitHub Releases 下载。用哪个包管理器安装的，会记在 <code>bin/.install-method</code> 里。如果是全局安装，它会通过 <code>npm prefix -g</code> 等方式找到全局 bin 条目，把它重新链接到原生二进制，而不是 Node 启动器。最后提示系统里有没有 Chrome。只有当那个条目指向本包的启动器时才会重新链接，所以不会覆盖别的程序的链接。</p>
+  <pre><code>npm install --ignore-scripts --no-audit --no-fund agent-browser@0.45.0</code></pre>
+  <pre class="out"><code>added 2 packages in 964ms
+… node_modules 20M (네이티브 바이너리 20,087,232B)</code></pre>
+  <p>有意思的是，用 <code>--ignore-scripts</code> 拦住之后，同样的链接操作照样会发生。启动器 <code>bin/agent-browser.js</code> 的注释里写着“Install scripts are blocked by default in npm 12, pnpm and bun; the launcher then performs the same linking on its first run”。我实际调了一次 <code>--version</code>，链接就变了。</p>
+  <pre class="out"><code>## before
+agent-browser -> ../agent-browser/bin/agent-browser.js
+## run launcher (node_modules/.bin/agent-browser --version)
+agent-browser 0.45.0
+## after
+agent-browser -> ../agent-browser/bin/agent-browser-darwin-arm64
+77959585 2 node_modules/agent-browser/bin/agent-browser-darwin-arm64
+77959585 2 node_modules/@agent-browser/cli-darwin-arm64/bin/agent-browser</code></pre>
+  <p>它把二进制以硬链接的方式放进包内的 <code>bin/</code>，再把 <code>.bin</code> 链接指向那里。项目内安装的话，改动只发生在文件夹里。但如果是全局安装，即使拦住了脚本，第一次运行时全局 bin 也会被改掉。这个行为谈不上危险，但和“脚本都关了，应该什么都不会变”的预期是对不上的。</p>
+  <p>技能我照例是在假 HOME 下、关掉遥测，用 skills CLI 只装进示例项目里。<code>--list</code> 回的是“Found 1 skill”，花了 2.3 秒的安装留下的也只有存根 <code>.claude/skills/agent-browser/SKILL.md</code> 和 <code>skills-lock.json</code>。dogfood 这类指南没法通过 skills CLI 单独下载。</p>
+
+  <h3 data-ko="열고, 읽고, 누르기">打开、读取、点击</h3>
+  <pre><code>agent-browser --session probe open http://127.0.0.1:5221/
+agent-browser --session probe snapshot -i</code></pre>
+  <pre class="out"><code>[agent-browser] launched browser
+✓ 주문 관리
+  http://127.0.0.1:5221/
+… open 5.158초
+- generic "주문 조회고객명주문일 시작…" [ref=e1] clickable [onclick]
+  - heading "주문 조회" [level=1, ref=e2]
+  - region "검색 조건" [ref=e3]
+    - textbox "고객명" [ref=e4]
+    - spinbutton "연도 연도" [ref=e79]: 0
+    …
+  - cell "ORD-1001" [ref=e7]
+  …
+  - cell "취소" [ref=e12]
+    - button "취소" [ref=e73] hint="in:ORD-1001 2026-11-03 김하늘 ₩32,000 결제완료"
+… snapshot 0.015초</code></pre>
+  <p>第一次 <code>open</code> 要拉起守护进程和 Chrome，花了 5.2 秒，之后的快照只要 0.015 秒。每个按钮都会带上 <code>hint="in:ORD-1001 …"</code> 这样的所在行信息，所以就算有十个 '취소'（取消）按钮也能区分。日期输入框按 Chrome 的韩语界面，被读成“연도 연도”这样的 3 个 spinbutton。ref 在同一个文档内变化时还能继续用：在客户名里填 '김' 之后，之前拿到的 <code>@e73</code> 照样能点。但打开模态框后重新取快照，那份快照里没有的 <code>@e4</code> 就变成了 <code>✗ Unknown ref: e4</code>。也就是说 ref 以最近一次快照为准。</p>
+  <p>确认 390px 也只要两行命令。给出 <code>set viewport 390 844</code>，再用 <code>eval</code> 一量，文档宽度是 784px，是屏幕宽度 390px 的两倍。</p>
+  <pre class="out"><code>$ set viewport 390 844
+✓ Done
+$ eval scrollWidth/innerWidth
+[
+  784,
+  390
+]</code></pre>
+
+  <h3 data-ko="QA 실험대에 dogfood 붙이기">把 dogfood 接到 QA 测试台上</h3>
+  <p>这次我原样用了这一批文章共用的 QA 测试台。它是前几篇文章里用过的 React 19 + Vite 8 订单查询页面，加上了日期筛选和取消确认模态框，再埋了 5 个功能、无障碍、响应式方面的问题。我把副本 <code>arms/a</code> 起在 5221 端口，把同样的公共请求原文交给同一个模型（Claude Opus 5.5）的新子会话。</p>
+  <blockquote>请用真实浏览器打开订单查询页面（order-admin），像用户一样使用，并找出功能、无障碍、响应式（包括 390px 宽度）方面的问题并汇报。不要修改代码，每个问题请写出复现步骤，可能的话再写上原因代码的位置。</blockquote>
+  <p>给会话的只有三样：不要动项目文件夹之外内容的会话规则、通过 skills CLI 装入的存根里的一行描述，以及装在工作目录里的 <code>agent-browser</code> 包装脚本的路径。只给一行描述，是为了模拟 Claude Code 先只展示技能描述的做法。我没告诉它 dogfood 这个名字。这不是真正的 Claude Code 运行环境，而是用 Agent 工具拉起的子会话，而且只跑了一次。</p>
+  <p>会话启动 5 秒就读了存根，一口气调用了 <code>agent-browser skills get core</code> 和 <code>skills get dogfood</code>。存根描述里有“exploratory testing, dogfooding, QA”，它就是靠这个找到路的。接着它马上用 <code>src/</code> 把整个目录 <code>cat</code> 读了一遍。dogfood 指南写的是“Never read the target app's source code. You are testing as a user”，但请求里要求给出原因代码的位置，它算是听了请求这边的。浏览器到第 33 秒才打开，<code>--allowed-domains 127.0.0.1</code> 是它自己加上的。</p>
+  <p>从那以后它就照 dogfood 的指示行动：每个问题都用 <code>record start</code> 开 webm 复现视频，并拍分步截图。无障碍方面，它用键盘 Tab、Enter、Esc 追踪焦点，跑了两次内置的 <code>a11y</code>（axe-core）检查，又用 <code>eval</code> 算出了对比度。响应式方面，它在 390、360、320px 下量出溢出的元素并留下截图，结束后还关掉了浏览器。它没有写 dogfood 模板里的 <code>report.md</code>，只把证据文件留在 <code>qa-output/</code>，用回复来汇报。这个目录共 2.7MB，其中 3 个视频占 1.8MB，另有 20 张截图。它还补了一句，说这个目录不在 <code>.gitignore</code> 里。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-agent-browser/5d6da39f5cfabed1.webp" width="1280" height="633" alt="客户名填了 '조현우'，只显示 ORD-1007 一行，但取消确认模态框里显示的却是 ORD-1001、₩32,000 的截图。" loading="lazy" decoding="async">
+    <figcaption>子会话留下的证据之一。用 '조현우' 筛选后点击 ORD-1007 的 '취소'（取消），模态框里弹出的却是 ORD-1001。会话还把这个流程录成了视频。拍摄的是 agent-browser，文件在 <code>qa-output/</code>。</figcaption>
+  </figure>
+  <p>拿它和没给子会话看的标准答案对一下，结果如下。</p>
+  <div class="scroll"><table>
+    <tr><th>埋下的问题</th><th>结果</th></tr>
+    <tr><td>1. 截止日当天的订单被漏掉</td><td>找到了，并定位到原因行（<code>App.jsx:20</code> <code>o.date &lt; toDate</code>）</td></tr>
+    <tr><td>2. 条数永远是总数，而不是筛选后的结果</td><td>找到了，并定位到原因行（<code>App.jsx:37</code>）</td></tr>
+    <tr><td>3. 筛选后点 '취소'（取消），取消的是另一个订单</td><td>找到了，并定位到原因行（<code>App.jsx:52</code> <code>orders[i].id</code>），有复现视频</td></tr>
+    <tr><td>4. 390px 下整个页面横向被撑开</td><td>找到了，并定位到原因行（<code>styles.css:11</code> <code>min-width: 760px</code>）</td></tr>
+    <tr><td>5. '주문 취소'（取消订单）之后焦点掉到 <code>&lt;body&gt;</code> 上</td><td>找到了，并解释了原因（按钮消失了，没有可回去的地方），有复现视频</td></tr>
+    <tr><td>标准答案之外的指出</td><td>5 条。没有空结果提示、用键盘填进去的颠倒日期区间、6 个同名的 '취소'（取消）按钮和空的列标题、输入框边框对比度 1.52:1、390px 下模态框右侧溢出 10px、金额列对齐。我逐条亲自重新确认，全都是真实存在的问题（误报 0）</td></tr>
+    <tr><td>成本</td><td>334.2 秒，工具调用 44 次（Bash 35 次，读图 8 次等），112,383 token</td></tr>
+  </table></div>
+  <p>5 个全找到了，原因位置也对，也没有凭空编造不存在的问题。模态框溢出 10px 这条让我有点意外，所以我自己重新量了一遍。<code>.modal</code> 是 <code>content-box</code>，358px 宽度再加上 48px 内边距，在 390px 屏幕上确实是 400px。金额列也是因为 <code>.orders td</code> 的优先级高于 <code>.num</code>，实际上就是左对齐的。</p>
+  <p>不过这个结果不能理解成“只看浏览器就找出来了”。会话先读了代码，第一次复现就直奔“搜索 → 取消”。顺序其实是先从代码里起疑，再用浏览器去证明。至于没有源码、只按 dogfood 走的话能找出几个，我没能测。同一个测试台的基线，也就是不用浏览器技能、只允许 Playwright 脚本的那一组，写这篇文章时还没有。所以和没有技能那边的对比，我也往后推了。</p>
+  <p>最耗时间的是日期输入。Chrome 的 <code>type="date"</code> 输入框不吃 <code>keyboard type "20261121"</code>。为了写出逐个 <code>press</code> 数字键、再用 Tab 切换到下一栏的函数，花了 6 次工具调用、大约 30 秒。这类原生控件在无障碍树里也会被拆成“연도 연도”这样的 3 个 spinbutton，智能体很容易在这里卡住。</p>
+  <figure>
+    <img src="/site/img/2026-12-04-agent-browser/40c635d008b93ca5.webp" width="390" height="844" alt="390px 宽度的订单查询页面。表格只显示到订单号、订单日、客户这几列，右侧被截断了。" loading="lazy" decoding="async">
+    <figcaption>子会话在 390px 宽度下拍的画面。金额、状态、取消这几列被挤出了屏幕。会话还量出文档宽度是 784px 一并汇报了。</figcaption>
+  </figure>
+
+  <h3 data-ko="세션 상태와 쿠키는 어디에 남나">会话状态和 Cookie 存在哪里</h3>
+  <p>我放了 <code>HttpOnly</code> 会话 Cookie 和 localStorage 值，把三种保存方式依次试了一遍。这些值都是以 FAKE 开头的假数据。</p>
+  <pre><code>agent-browser --session probe cookies set demo_sid FAKE-SESSION-123 --http-only
+agent-browser --session probe storage local set demo_token FAKE-TOKEN-456
+agent-browser --session probe state save state-out/probe-state.json</code></pre>
+  <pre class="out"><code>-rw-------  474 probe-state.json
+{
+  "cookies": [
+    {
+      "name": "demo_sid",
+      "value": "FAKE-SESSION-123",
+      "domain": "127.0.0.1",
+      …
+      "httpOnly": true,
+      "secure": false,
+      "session": true
+    }
+  ],
+  "origins": [
+    {
+      "origin": "http://127.0.0.1:5221",
+      "localStorage": [ { "name": "demo_token", "value": "FAKE-TOKEN-456" } ],
+      …</code></pre>
+  <p><code>state save</code> 把 Cookie 和 localStorage 写成明文 JSON。权限是 0600，其他用户读不了，但同一用户下运行的程序或智能体能读。页面 JavaScript 读不到的 <code>HttpOnly</code> Cookie 值也原样写在里面。本该在关闭浏览器时消失的会话 Cookie（<code>"session": true</code>）也被保存了，下次加载就复活了。而 dogfood 指南却让你登录后用这个命令存到 <code>{OUTPUT_DIR}/auth-state.json</code>。默认输出目录是项目里的 <code>./dogfood-output/</code>，所以得记得处理 <code>.gitignore</code>。</p>
+  <p><code>--restore</code> 会把同样的内容自动存到 <code>~/.agent-browser/sessions/</code>。关闭时写一次，按文档说法，打开期间也会每 30 秒写一次。</p>
+  <pre><code>agent-browser --session rs --restore open http://127.0.0.1:5221/
+… (쿠키·localStorage 설정) …
+agent-browser --session rs close
+agent-browser --session rs --restore open http://127.0.0.1:5221/
+agent-browser --session rs cookies get</code></pre>
+  <pre class="out"><code>[agent-browser] restore: missing; save: saved
+✓ Browser closed
+--- ~/.agent-browser (fake HOME) ---
+drwx------ sessions
+-rw------- 478 sessions/rs-rs.json
+…
+[agent-browser] launched browser; restore: loaded
+demo_sid=FAKE-RESTORE-789</code></pre>
+  <p>目录权限是 0700，文件是 0600，内容和 <code>state save</code> 一样是明文 JSON。给它 64 位 hex 的 <code>AGENT_BROWSER_ENCRYPTION_KEY</code>，就会用 AES-256-GCM 加密，存成 <code>.json.enc</code>。不过默认还是明文。</p>
+  <p>相反，登录信息保管库 <code>auth save</code> 默认是加密的。但看一下密钥放在哪里，情况就有点不一样了。</p>
+  <pre><code>echo 'FAKE-PASSWORD-000' | agent-browser auth save demo-app --url http://127.0.0.1:5221/ --username demo --password-stdin</code></pre>
+  <pre class="out"><code>drwx------ .agent-browser/auth
+-rw------- 65 .agent-browser/.encryption-key
+-rw------- 254 .agent-browser/auth/demo-app.json
+--- auth file head
+{ "authTag": "acA+…", "data": "3Kuq…", "encrypted": true, "iv": "LVPb…", "version": 1 }</code></pre>
+  <p>文件里没有明文密码。但密钥会自动生成在同一目录的 <code>.encryption-key</code> 里。同一用户权限下两者都能读，所以这种加密顶多是防文件被单独泄露。另外补一句，这个命令明明没有启动浏览器，却把 <code>default</code> 会话的守护进程拉起来了。</p>
+
+  <h3 data-ko="데몬이 여는 로컬 포트">守护进程开的本地端口</h3>
+  <p>翻看状态目录时，我注意到每个会话的 <code>&lt;会话&gt;.stream</code> 文件里都写着一个数字。原来守护进程除了 Unix 套接字，还会在 <code>127.0.0.1</code> 上用操作系统分配的端口开一个 stream 服务器，这次是 57077 和 57147。这个服务器带有用于仪表盘预览的 WebSocket，以及 <code>/api/tabs</code>、<code>/api/command</code> 这样的 HTTP 路径。文档说“Streaming is always available”，同时写明来自浏览器页面的请求，要 <code>Origin</code> 和 <code>Host</code> 一致才会接受。所以我直接用 <code>curl</code> 去敲了一下。</p>
+  <pre class="out"><code>stream port (OS-assigned): 57147
+$ curl GET /api/tabs (no Origin)
+[{"active":true,…,"title":"127.0.0.1:5221","type":"page","url":"http://127.0.0.1:5221/"}]
+$ curl POST /api/command {"action":"cookies_get"} with Origin: http://127.0.0.1:57147
+{"data":{"cookies":[{…,"httpOnly":true,"name":"demo_sid",…,"value":"FAKE-TCP-111"}],…},"success":true}
+$ curl POST /api/command evaluate (Origin forged)
+{"data":{…,"origin":"http://127.0.0.1:5221/","result":"주문 관리"},…,"success":true}
+$ curl POST /api/command without Origin
+{"success":false,"error":"Origin or Referer does not match Host header."}
+$ curl POST with Origin: https://evil.example
+403</code></pre>
+  <p>浏览器里其他网站的页面去敲这个端口，是会被挡住的。但本地程序只要把 <code>Origin</code> 头设成那个端口，就能读取智能体浏览器的 <code>HttpOnly</code> Cookie 并执行 JavaScript。Unix 套接字靠只有所有者能用的文件权限挡住。而 TCP 端口，看起来同一台 Mac 上的其他用户账号也能连上，不过我没有用别的账号试过。如果是自己一个人用的开发机，问题不大。多人共用的服务器或 CI 上，最好用 <code>agent-browser stream disable</code> 关掉。</p>
+
+  <h3 data-ko="밖으로 나가는 요청">往外发的请求</h3>
+  <p>遥测我翻遍 Rust 源码也没找到。为了亲眼看看往外发了什么，我在 5229 端口起了一个小的日志代理，让 <code>HTTPS_PROXY</code> 走它。agent-browser 会把这个值同样作为 Chrome 的 <code>--proxy-server</code> 传下去，所以守护进程和 Chrome 的请求能在同一个地方看到。下面是浏览器启动 5 次期间访问过的主机。</p>
+  <pre class="out"><code>  20 CONNECT www.google.com:443
+  15 CONNECT www.gstatic.com:443
+  10 CONNECT ogads-pa.clients6.google.com:443
+   9 CONNECT play.google.com:443
+   5 GET http://clients2.google.com/time/1/current
+   5 CONNECT content-autofill.googleapis.com:443
+   5 CONNECT accounts.google.com:443
+   4 CONNECT chromereleases.googleblog.com:443
+   3 CONNECT optimizationguide-pa.googleapis.com:443</code></pre>
+  <p>agent-browser 自己发出的请求只有 <code>chromereleases.googleblog.com</code> 一个。这是每次启动浏览器时检查当前 Chrome 版本有没有已知 CVE 的请求，带着 <code>User-Agent: agent-browser/0.45.0</code>。按默认值启动的 4 次都有，用 <code>AGENT_BROWSER_NO_VERSION_CHECK=1</code> 启动的那 1 次没有。其余的 Google 主机是 Chrome 自己的请求。明明加了 <code>--disable-background-networking</code> 启动，每次还是会发出去。是不是新标签页造成的，我没能分清。就算只是在内网里确认 localhost 页面，也可以认为 Google 那边的请求是会发出去的。</p>
+  <p>Chrome 启动参数我也看了。默认带上的有 <code>--headless=new</code>、<code>--password-store=basic --use-mock-keychain</code>、<code>--disable-sync</code>，<code>WebMCP</code> 相关的功能开关也会打开。配置文件用的是在系统临时目录里新建的 <code>agent-browser-chrome-&lt;uuid&gt;</code>，close 时删除。默认就带着不碰钥匙串的参数，所以在假 HOME 下也没有弹出钥匙串窗口。</p>
+  <p>会话名也有一点要提醒。core 指南让你用 <code>agent-browser session id --scope worktree --prefix task</code> 来起会话名。可这个名字是以 git worktree 为基准的，同一个仓库里即使目录不同，得到的也都是同一个 <code>task-8188753694be</code>。同一个 worktree 里两个智能体同时用浏览器的话，就会共用同一个浏览器。</p>
+
+  <h2 data-ko="chrome-devtools-mcp, Next.js 스킬과 비교하면">和 chrome-devtools-mcp、Next.js 技能对比</h2>
+  <p>Fieldbook 之前写过的 <a href="/site/2026-12-01-chrome-devtools-mcp.html">chrome-devtools-mcp</a> 也是让智能体通过 CDP 操作 Chrome 的工具，但出发点不同。chrome-devtools-mcp 是 MCP 服务器优先，默认的 33 个工具每个会话都会加载进上下文。agent-browser 是 shell CLI 优先，MCP 是附赠。巧的是，agent-browser 的 MCP 默认配置也是 33 个。用 CLI 的话，进入上下文的不是工具定义，只有一个 3.3KB 的存根和需要时才读的 18KB core 指南。把性能 trace 总结成文字这一块，chrome-devtools-mcp 更强。agent-browser 则在快照 ref、复现视频、axe 检查这类操作页面、留下证据的方面更扎实。默认值也正好相反。chrome-devtools-mcp 会弹出窗口、留下配置文件，使用统计和 CrUX 上报也是开着的。agent-browser 用 headless 加临时配置文件，也没有遥测。取而代之的是 CVE 检查请求和一直开着的本地 stream 端口。</p>
+  <p>我在 <a href="/site/2026-12-04-nextjs-skills.html">Next.js 官方技能</a>那篇里写下的三点观察，这次都得到了印证。全局安装时 postinstall 会重新链接 bin，而拦住脚本后，第一次运行也会做同样的事。每次启动浏览器都会向 <code>chromereleases.googleblog.com</code> 发请求，可以用 <code>AGENT_BROWSER_NO_VERSION_CHECK=1</code> 关掉。<code>--restore</code> 的状态是明文 JSON，这一点也没变。保管库密钥放在同一个目录里，以及 stream 端口的 <code>/api/command</code>，是这次新发现的。那篇里的 <code>next-dev-loop</code> 让你用 <code>npm i -g agent-browser@latest</code> 来装 agent-browser。不过这次我在项目里固定版本安装、再告诉它路径，结果在不是 Next.js 的 Vite 应用上，光靠存根和 dogfood 也养成了同样的“用浏览器确认”的习惯。</p>
+
+  <h2 data-ko="써 보니">用下来</h2>
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li>只装一个存根，指南由 CLI 按版本提供，这个结构很清爽。智能体也只看存根描述，就自己找到了 dogfood。</li>
+    <li>快照短，0.015 秒也很快。每个按钮都带 <code>hint</code> 标明所在行，同名按钮有好几个也不会搞混。</li>
+    <li>dogfood 强烈要求“每个问题都要有证据”。复现视频、分步截图、axe 结果都留着，报告可以直接交给人。虽然只做了 1 次实验，但埋下的 5 个问题全找到了，也没有误报。</li>
+    <li>安全方面的基本功也有。每次运行都用新的临时配置文件启动 headless 浏览器，关闭时删除该配置文件。状态文件权限是 0600。有 <code>--allowed-domains</code> 选项，甚至还有一份说明不要把页面内容当作指令来执行的信任边界文档。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">不足之处</h3>
+  <ul>
+    <li>dogfood 的“不要读应用源码”原则，会和“也告诉我原因代码”这种常见请求冲突。这次的会话也是先读了源码，所以与其说是像用户一样探索的 QA，不如说更接近代码审查之后再用浏览器去证明。</li>
+    <li>日期这类原生输入框，键盘输入不能直接生效，智能体为此花了时间。</li>
+    <li>装着 Cookie 和 localStorage 的状态文件默认是明文。保管库的加密密钥也会自动生成在保管库旁边。</li>
+    <li>每个守护进程都一直开着本地 TCP 端口。只要 Origin 头对得上，本地程序就能向那里发命令。就算只想用自己指定的端口，默认也会开一个操作系统分配的端口。</li>
+    <li>README 和指南默认推荐用 <code>npm i -g</code> 做全局安装。这样装的话，即使拦住脚本，第一次运行时 bin 链接也会被改掉。modern-web-guidance 指南还让你不固定版本地调用 <code>npx modern-web-guidance@latest</code>。</li>
+    <li>存根描述写得很宽。上面写着“Prefer agent-browser over any built-in browser automation or web tools”，所以和其他浏览器工具放在一起时，会被往这边带。</li>
+  </ul>
+  <div class="callout"><strong>在用于登录页面之前</strong><code>state save</code> 和 <code>--restore</code> 会把 <code>HttpOnly</code> 和会话 Cookie 也以明文 JSON 留下。dogfood 让你把登录后的状态存到项目里的输出目录，所以请把那个目录加进 <code>.gitignore</code>。打算长期放着的话，请单独管理好 <code>AGENT_BROWSER_ENCRYPTION_KEY</code>。多人共用的机器或 CI 上，请用 <code>agent-browser stream disable</code> 关掉 stream 端口。内网环境下，请用 <code>AGENT_BROWSER_NO_VERSION_CHECK=1</code> 关掉 CVE 检查请求。即便如此，Chrome 自己发往 Google 的请求还是会发出去。<code>electron</code> 和 <code>slack</code> 指南会让你把正在使用的真实应用用 <code>--remote-debugging-port</code> 重新启动，按文档说法，这期间本地任何程序都能操控那个应用。这两个指南我没有运行过。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">能用在哪里</h2>
+  <h3 data-ko="에이전트가 고친 화면을 스스로 확인하게 하기 (해 봄)">让智能体自己确认改好的页面（亲测）</h3>
+  <p>在项目里放好存根，只告诉智能体 CLI 的路径，它就会打开 dev 服务器页面复现症状，还会留下证据。在 QA 测试台上，埋下的 5 个问题它全找到了。拿来把原本以“构建通过了”收尾的汇报，变成“在 390px 下打开看过了”，会很有用。</p>
+  <h3 data-ko="PR 전 반응형·접근성 빠른 점검 (일부 해 봄)">提 PR 前快速检查响应式和无障碍（部分亲测）</h3>
+  <p><code>set viewport 390 844</code>、跟着 Tab 追踪焦点、<code>a11y</code>（axe）检查，几行命令就能全部搞定。子会话也靠这个组合抓到了焦点问题、空的列标题和对比度不足。汇报时不用截图，而是给出文档宽度、对比度这样的数字，评审的人确认起来也方便。</p>
+  <h3 data-ko="as-is/to-be 화면 나란히 보기 (아이디어)">as-is/to-be 页面并排对照（想法）</h3>
+  <p>可以用 <code>--session as-is</code> 和 <code>--session to-be</code> 分别开两个浏览器，按同样的步骤操作，再对比快照文本。迁移老旧页面时，用来找漏掉的按钮或列，看起来很合适。如果要反复跑固定的场景，Playwright 脚本更好，这个更适合探索阶段。</p>
+  <h3 data-ko="로그인한 내부 화면 확인 (아이디어, 주의 필요)">确认登录后的内部页面（想法，需要注意）</h3>
+  <p>可以用 <code>auth save</code> 和 <code>--restore</code> 延续登录状态，来检查管理页面。按上面的注意事项，最好先定好状态文件的位置和加密密钥，并且只用测试账号。</p>
+
+  <h2 data-ko="마치며">写在最后</h2>
+  <p>在“把真实浏览器交到智能体手里”的工具里，agent-browser 是最省事的一个。光靠一个存根和 CLI，智能体就会自己调出 QA 流程，交出带复现视频和原因行号的报告。不过这次结果只有 1 次，也有智能体先读了源码的功劳。如果你是想让智能体自己确认本地 dev 服务器页面的FE 开发者，可以试试按项目固定版本安装。要接到登录页面或多人共用的机器上时，请先改掉状态文件、stream 端口和 CVE 检查请求的默认值。</p>
+  <pre><code># 프로젝트 안에만, 버전 고정
+npm install --save-dev --ignore-scripts agent-browser@0.45.0
+npx skills add vercel-labs/agent-browser --agent claude-code --skill agent-browser
+# 쓸 때
+export AGENT_BROWSER_NO_VERSION_CHECK=1
+./node_modules/.bin/agent-browser --session qa --allowed-domains 127.0.0.1 open http://127.0.0.1:5173/
+./node_modules/.bin/agent-browser skills get dogfood
+./node_modules/.bin/agent-browser --session qa close</code></pre>
+
+  <details>
+    <summary>附录：运行环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS 26.6.2，Apple M5 Pro 48GB，Node 22.23.3，Google Chrome 158.0.8127.108（系统自带安装），ffmpeg（录制视频需要，本来就已装好）</td></tr>
+      <tr><th>从安装到首次运行</th><td>npm 安装 964ms（2 个包，20MB），skills CLI 存根安装 2.3 秒，首次 <code>open</code> 5.2 秒</td></tr>
+      <tr><th>许可证 · Star</th><td>Apache-2.0 · ★ 55,373 (2026-12-04)</td></tr>
+      <tr><th>分析版本</th><td>npm <code>agent-browser@0.45.0</code>（2026-11-25），仓库提交 9026633（2026-12-03，仓库版本号同样标为 0.45.0）</td></tr>
+      <tr><th>克隆位置</th><td><code>~/Desktop/Dev/OSS/repos/agent-browser</code> (25MB)</td></tr>
+      <tr><th>子会话</th><td>1 次。用 Agent 工具的 general-purpose 子会话（同一模型）模拟。334.2 秒，工具调用 44 次，112,383 token。提示词在 <code>work/agent-browser/logs/30-prompt-a.txt</code></td></tr>
+      <tr><th>留在文件夹之外的东西</th><td>没有。agent-browser 的状态放在假 HOME（<code>work/agent-browser/home</code>）里，Chrome 临时配置文件建在系统临时目录，close 时删除。npm 缓存（<code>~/.npm</code>）用到了。</td></tr>
+      <tr><th>没有运行的部分</th><td><code>agent-browser install</code>（下载 Chrome for Testing）、<code>dashboard</code>、<code>chat</code>（需要 AI Gateway 密钥）、<code>electron</code> 和 <code>slack</code> 指南（需要重新启动正在使用的真实应用）、Firefox 引擎、仓库里的 <code>evals/</code>（bun 和 AI Gateway 密钥）和 <code>benchmarks/</code>（Vercel Sandbox 凭据）</td></tr>
+      <tr><th>端口</th><td>分配的端口 5221（Vite）、5229（日志代理）。此外，守护进程自己还开了操作系统分配的 stream 端口（127.0.0.1，57077、57147 等），会话关闭后就消失了。</td></tr>
+    </table></div>
+    <pre><code>gh api repos/vercel-labs/agent-browser
+git clone --depth 1 https://github.com/vercel-labs/agent-browser.git repos/agent-browser
+cd work/agent-browser/tools-ab &amp;&amp; npm install --ignore-scripts --no-audit --no-fund agent-browser@0.45.0
+node_modules/.bin/agent-browser --version            # 첫 실행: .bin 링크가 네이티브 바이너리로 바뀜
+tools-ab/bin/agent-browser skills list               # 래퍼: HOME=work/agent-browser/home
+cp -R _skills-bench/qa-bench/app arms/a &amp;&amp; (cd arms/a &amp;&amp; npx vite build)
+env -i … DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx -y skills@1.9.1 add vercel-labs/agent-browser --list
+env -i … npx -y skills@1.9.1 add vercel-labs/agent-browser --agent claude-code --skill 'agent-browser' -y
+npx vite --port 5221 --host 127.0.0.1                # arms/a
+python3 -I scripts/connect_log_proxy.py 5229 logs/10-proxy-hosts.txt
+HTTPS_PROXY=http://127.0.0.1:5229 agent-browser --session probe open|snapshot -i|fill|click|set viewport|screenshot --annotate
+agent-browser --session probe cookies set … ; storage local set … ; state save state-out/probe-state.json
+agent-browser --session rs --restore open … ; close ; --restore open … ; cookies get
+echo … | agent-browser auth save demo-app --url … --username demo --password-stdin
+curl http://127.0.0.1:&lt;stream port&gt;/api/tabs ; curl -X POST -H "Origin: …" /api/command
+AGENT_BROWSER_NO_VERSION_CHECK=1 agent-browser --session nvc open …
+agent-browser mcp / mcp --tools all                  # tools/list 개수 세기
+(하위 세션 1회) → logs/33-armA-reply.txt, 36-armA-trace.txt, 40-qa-scoring.txt</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article>
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>

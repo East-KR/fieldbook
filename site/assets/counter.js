@@ -9,9 +9,13 @@
  *   서버도 하루 단위 해시로 한 번 더 거른다. localStorage가 막혀 있어도 페이지는 그대로 돌고, 거르기는 서버가 맡는다.
  * - 주소에 ?nocount를 붙여 한 번 열면 이 브라우저는 앞으로 세지 않는다(바닥 줄에 "이 브라우저는 세지 않아요").
  *   ?count를 붙여 열면 다시 센다. 둘 다 주소에서는 바로 지운다.
+ * - 글자는 언어별 사전(assets/i18n/<언어>.js)에서 읽는다. 번역 페이지(/en/site/ 등)도 같은 글이면 같은 숫자로 센다(글 이름이 같다).
  */
 (() => {
   if (window.fbCount) return;
+  const I = window.FB_I18N || {};
+  const T = (k, v) => String(I[k] ?? k).replace(/\{(\w+)\}/g, (m, n) => (v && n in v ? v[n] : m));
+  const LANG = (document.documentElement.lang || "ko").slice(0, 2);
   const API = "/api/views";
   const KEY = "fb-count";
   const OFF = "fb-nocount";
@@ -42,12 +46,16 @@
   const list = !!document.querySelector(".fb-vc[data-v]") || !!document.getElementById("grid");
 
   const short = (x) => String(x).replace(/\.0$/, "");
+  // 한국어는 천·만·억(내림), 다른 언어는 그 언어의 짧은 표기(1.2K, 1.2万 등, 내림)
+  let compact = null;
+  try { compact = new Intl.NumberFormat(LANG, { notation: "compact", maximumFractionDigits: 1, roundingMode: "trunc" }); } catch {}
   const nf = (n) =>
-    n < 1000 ? String(n)
+    LANG !== "ko" ? (n < 1000 || !compact ? String(n) : compact.format(n))
+      : n < 1000 ? String(n)
       : n < 10000 ? short(Math.floor(n / 100) / 10) + "천"
       : n < 1e8 ? short(Math.floor(n / 1000) / 10) + "만"
       : short(Math.floor(n / 1e7) / 10) + "억";
-  const full = (n) => n.toLocaleString("ko-KR");
+  const full = (n) => n.toLocaleString(LANG === "ko" ? "ko-KR" : LANG === "zh" ? "zh-CN" : LANG);
   const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
 
   let data = null;
@@ -61,8 +69,9 @@
       if (el.dataset.n === String(n)) return;
       el.dataset.n = String(n);
       if (n > 0) {
-        el.innerHTML = EYE + '<span class="fb-sr">조회 </span>' + nf(n);
-        el.title = "조회 " + full(n);
+        el.innerHTML = EYE + '<span class="fb-sr"></span>' + nf(n);
+        el.querySelector(".fb-sr").textContent = T("count.viewsSr");
+        el.title = T("count.views", { n: full(n) });
         el.classList.toggle("fade", fade);
       } else {
         el.textContent = "";
@@ -72,8 +81,8 @@
     if (slot && fade) {
       const n = Number(data.views) || 0;
       if (n > 0) {
-        slot.textContent = "조회 " + nf(n);
-        slot.title = "조회 " + full(n) + "회";
+        slot.textContent = T("count.views", { n: nf(n) });
+        slot.title = T("count.viewsTitle", { n: full(n) });
         slot.classList.add("fade");
       }
     }
@@ -82,10 +91,10 @@
 
   function foot() {
     const parts = [];
-    if (data && data.today > 0) parts.push("오늘 " + full(data.today) + "명");
-    if (data && data.total > 0) parts.push("전체 " + full(data.total) + "명");
-    let text = parts.length ? "방문자 " + parts.join(" · ") : "";
-    if (off) text += (text ? " · " : "") + "이 브라우저는 세지 않아요";
+    if (data && data.today > 0) parts.push(T("count.today", { n: full(data.today) }));
+    if (data && data.total > 0) parts.push(T("count.total", { n: full(data.total) }));
+    let text = parts.length ? T("count.visitors", { parts: parts.join(" · ") }) : "";
+    if (off) text += (text ? " · " : "") + T("count.off");
     if (!text) return;
     let el = document.querySelector(".fb-visits");
     if (!el) {

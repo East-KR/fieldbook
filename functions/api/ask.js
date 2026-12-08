@@ -11,6 +11,7 @@
 import index from "../../mcp/index.json";
 import names from "../../site/assets/post-names.json";
 import { buildArticles, makePicker } from "../_lib/pick.js";
+import manifest from "../../site/assets/i18n/manifest.json";
 
 const MODEL = "claude-haiku-5-5";
 const BASE = "https://fieldbook-wiki.pages.dev/site/";
@@ -23,6 +24,15 @@ const PER_HOUR = 10;
 const DEFAULT_DAILY_CAP = 200;
 const MAX_QUESTION = 500;
 const CATALOG = "https://fieldbook-wiki.pages.dev/site/assets/fieldbook-a2ui-catalog.json";
+// 다국어: 질문한 페이지 언어로 답한다. 근거(위키·글 전문)는 한국어 그대로 두고, 답만 그 언어로 쓰게 한다.
+// 글 제목은 tools/i18n.py build가 만든 manifest.json의 번역 제목을 쓰고, 번역된 글이면 그 언어 주소로 잇는다.
+const LANGS = ["ko", "en", "ja", "zh"];
+const LANG_NAME = { en: "영어(친근하고 쉬운 개발 블로그 말투)", ja: "일본어(です・ます체)", zh: "중국어 간체(자연스러운 개발 블로그 말투)" };
+const langNote = (lang, site) => lang === "ko" ? "" : `
+
+답하는 언어: 질문한 사람은 ${LANG_NAME[lang]} 페이지를 보고 있어. 위 규칙의 "한국어 해요체"는 이 언어로 바꿔 지켜. answer, ui 안의 모든 글자, suggestions를 ${LANG_NAME[lang]}로 써. 근거 글은 한국어지만 숫자, 버전, 명령, 코드, 제품과 저장소 이름은 그대로 옮겨. 한국어 화면 예시 글자를 인용할 때만 한국어를 그대로 두고 뜻을 괄호로 덧붙여.${site ? "" : ` "sources"에는 절 제목을 <article>에 적힌 한국어 원문 그대로 적어(화면이 번역된 제목으로 바꿔 보여 줘).`} "글에 그 내용이 없다"는 말도 이 언어로 해.`;
+const titleIn = (lang, a) => (lang !== "ko" && manifest?.titles?.[lang]?.[a.slug]) || a.title;
+const urlIn = (lang, slug) => (lang !== "ko" && (manifest?.pages?.[lang] || []).includes(slug) ? `https://fieldbook-wiki.pages.dev/${lang}/site/` : BASE) + slug;
 
 const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -115,7 +125,7 @@ const SCHEMA = {
 };
 
 // 모델이 낸 납작한 조각 하나를 Fieldbook 카탈로그의 컴포넌트 속성으로 푼다.
-function normalize(c) {
+function normalize(c, lang = "ko") {
   if (!c || typeof c.id !== "string" || typeof c.component !== "string") return null;
   const cells = (v) => String(v ?? "").split("|").map((x) => x.trim());
   const t = clean(c.text, 2000), label = clean(c.label, 300), items = Array.isArray(c.items) ? c.items.slice(0, 12) : [];
@@ -132,7 +142,7 @@ function normalize(c) {
     case "Figure": return { ...base, figure: parseInt(label, 10) || 0, text: t };
     case "Verdict": return { ...base, kind: ["try", "cond", "watch", "skip"].includes(label) ? label : "cond", text: t };
     case "Posts": {
-      const posts = items.map((i) => { const a = BY_SLUG.get(clean(i?.title, 120)); return a ? { slug: a.slug, title: a.title, url: BASE + a.slug, note: clean(i?.detail, 200) || a.summary.slice(0, 90) } : null; }).filter(Boolean).slice(0, 4);
+      const posts = items.map((i) => { const a = BY_SLUG.get(clean(i?.title, 120)); return a ? { slug: a.slug, title: titleIn(lang, a), url: urlIn(lang, a.slug), note: clean(i?.detail, 200) || (lang === "ko" ? a.summary.slice(0, 90) : "") } : null; }).filter(Boolean).slice(0, 4);
       return posts.length ? { ...base, items: posts } : null;
     }
     default: return null;
@@ -186,6 +196,7 @@ export async function onRequestPost({ request, env }) {
   const site = body.scope === "site";
   const slug = site ? "" : clean(body.slug, 120);
   const question = clean(body.question, MAX_QUESTION);
+  const lang = LANGS.includes(body.lang) ? body.lang : "ko";
   if (!site && !/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(slug)) return json(400, { ok: false, error: "bad-slug" });
   if (question.length < 2) return json(400, { ok: false, error: "need-question" });
 
@@ -266,7 +277,7 @@ export async function onRequestPost({ request, env }) {
         // 2) 규칙은 질문 종류에 따라 다르다 → 그 뒤. 3) 글 전문은 글마다 같다 → 5분 캐시(이어지는 질문용).
         system: [
           { type: "text", text: `<posts>\n${POST_LIST}\n</posts>`, cache_control: { type: "ephemeral", ttl: "1h" } },
-          { type: "text", text: (site ? SITE_RULES : BASE_RULES) + (structured ? UI_RULES + (site ? SITE_UI_NOTE : "") : PLAIN_RULES) },
+          { type: "text", text: (site ? SITE_RULES : BASE_RULES) + (structured ? UI_RULES + (site ? SITE_UI_NOTE : "") : PLAIN_RULES) + langNote(lang, site) },
           { type: "text", text: context, ...(site ? {} : { cache_control: { type: "ephemeral" } }) },
         ],
         messages: [...history, { role: "user", content: question }],
@@ -322,7 +333,7 @@ export async function onRequestPost({ request, env }) {
               raw += ev.delta.text;
               if (structured) {
                 for (const c of scan(raw)) {
-                  const n = count < 40 ? normalize(c) : null;
+                  const n = count < 40 ? normalize(c, lang) : null;
                   if (!n) continue;
                   count++;
                   if (!surface) { surface = true; send({ a2ui: { version: "1.0", createSurface: { surfaceId, catalogId: CATALOG } } }); }
@@ -340,7 +351,8 @@ export async function onRequestPost({ request, env }) {
             else if (ev.type === "error") send({ error: "upstream", detail: clean(ev.error?.type, 60) });
           }
         }
-        if (stop === "refusal") send({ done: true, answer: "이 질문에는 답하기 어려워요. 글 내용에 대한 다른 질문을 해 주세요.", suggestions: [], left });
+        // 거절 문구는 화면 사전(ask.refusal)에 있다: 한국어는 그대로 보내고, 다른 언어는 화면이 사전에서 꺼낸다.
+        if (stop === "refusal") send({ done: true, refusal: true, answer: lang === "ko" ? "이 질문에는 답하기 어려워요. 글 내용에 대한 다른 질문을 해 주세요." : "", suggestions: [], left });
         else {
           let out = { answer: raw, suggestions: [] };
           if (structured) { try { out = JSON.parse(raw); } catch { out = { answer: "", suggestions: [] }; } }
@@ -348,7 +360,7 @@ export async function onRequestPost({ request, env }) {
           const suggestions = (Array.isArray(out.suggestions) ? out.suggestions : []).map((q) => clean(q, 120)).filter((q) => q.length > 1).slice(0, 3);
           let sources = (Array.isArray(out.sources) ? out.sources : []).map((q) => clean(q, 160).replace(/^#+\s*/, "")).filter(Boolean).slice(0, 4);
           // 전체 글 질문의 근거는 글이다: slug를 제목과 주소로 바꿔 보낸다.
-          if (site) sources = sources.map((q) => BY_SLUG.get(q)).filter(Boolean).map((a) => ({ title: a.title, url: BASE + a.slug }));
+          if (site) sources = sources.map((q) => BY_SLUG.get(q)).filter(Boolean).map((a) => ({ title: titleIn(lang, a), url: urlIn(lang, a.slug) }));
           if (answer || count) send({ done: true, answer, sources, suggestions, left });
           else send({ error: "empty", detail: `stop ${stop}` });
         }
