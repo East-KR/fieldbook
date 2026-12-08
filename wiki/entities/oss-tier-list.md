@@ -8,7 +8,7 @@ metadata:
   tags: [에이전트, 에이전트 스킬, 에이전트 메모리, 디자인 시스템, 코드 리뷰, 에이전트 보안]
   status: tried
   last_verified: 2026-12-08
-  sources: [2026-12-08-oss-tier-list]
+  sources: [2026-12-08-oss-tier-list, 2026-12-08-supermemory]
   evidence: repeated
 ---
 
@@ -36,6 +36,7 @@ metadata:
 - 디자인 QA·다이어그램(Cat 5), 프레임워크 스킬(Cat 6), 코드 이해·리뷰(Cat 8) 3개 카테고리는 Fieldbook 소개 도구 중 범용 S 충족자가 없어 공석으로 두고, A티어 상위권과 미소개 S급 강자(`Excalidraw`·`Mermaid`·`Penpot`, `Agent Skills Spec`·`AGENTS.md`, `Serena`·`ast-grep`)를 병치했다. [source: 2026-12-08-oss-tier-list | as-of: 2026-12-08]
 - `Transitions.dev`는 0-의존 CSS 모션 토큰·42→100점 정적 스캐너 품질이 S급이지만 Refine `0.0.0.0:7331`+`CORS: *`+전권 스폰·홈 변조·비경쟁 커스텀 라이선스로 A티어에 배치됐다. [source: 2026-12-08-oss-tier-list | as-of: 2026-12-08]
 
+- 미소개 강자 S급으로 올린 Supermemory를 2026-12-08에 써 봤다([[supermemory]]): 표의 "TypeScript 기반 초고속 메모리·컨텍스트 엔진"과 달리 기억 서버는 저장소에 없고 비공개 Bun 바이너리로 나온다(무료 문서 1만 개). 검색·프로필은 수십 ms로 빨랐고, 기억 품질은 붙인 LLM에 달렸다(1회). [source: 2026-12-08-supermemory | as-of: 2026-12-08]
 ## Related
 
 - [[cautions-patterns]]: 116편에서 반복 적발된 6대 보안·기본값 함정의 개별 주의점 목록. [source: 2026-12-08-oss-tier-list | as-of: 2026-12-08]

@@ -10,7 +10,7 @@ metadata:
   tags: [AI, 에이전트 메모리, 로컬 LLM, 로컬 검색]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-mem0]
+  sources: [2026-12-04-mem0, 2026-12-08-supermemory]
   goals: [context-cost, llm-app]
   use_when: "앱 안 챗봇·에이전트에 사용자별 기억을 붙일 때, 영어 대화 중심이거나 추출은 직접 하고 `infer=False`로 저장소만 쓸 때. 로컬 qwen3:8b로 영어 질의 7개가 모두 1위였다(기억 24개, 1회)."
   avoid_when: "한국어 대화를 그대로 맡길 때(기억이 영어로 저장되고 nomic-embed-text로 한국어 질의 7개 중 1위 0개), 비밀값이 섞이는 대화, 틀리면 안 되는 사실을 원문 없이 맡길 때, 키 없이 코딩 에이전트 세션을 기억시키려 할 때(플러그인은 플랫폼 키 필요)."
@@ -141,3 +141,4 @@ metadata:
 ## Related
 
 - [[agent-memory]], [[mempalace]], [[claude-mem]], [[engram]], [[deja-vu]], [[hybrid-search]], [[korean-search]], [[embeddings]]. [source: 2026-12-04-mem0 | as-of: 2026-12-04]
+- [[supermemory]] 같은 합성 대화 8개와 질의 14개로 1회씩 견준 메모리 API. 한국어 1위는 bge-m3끼리 비슷했고(mem0 6/7, supermemory Haiku 6/7), supermemory는 Haiku를 붙였을 때만 바뀐 사실에 `updates` 관계를 달았다. [source: 2026-12-08-supermemory | as-of: 2026-12-08]

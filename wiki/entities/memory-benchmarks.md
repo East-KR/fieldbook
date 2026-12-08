@@ -10,7 +10,7 @@ metadata:
   tags: [AI, 에이전트 메모리, LLM 평가, 문서 정리]
   status: reference-only
   last_verified: 2026-12-04
-  sources: [2026-12-04-memory-benchmarks, 2026-12-04-mempalace]
+  sources: [2026-12-04-memory-benchmarks, 2026-12-04-mempalace, 2026-12-08-supermemory]
 ---
 
 ## Current picture
@@ -55,6 +55,8 @@ metadata:
 - 질문당 세션 평균 47.7개라 무작위 5개의 적중률이 18.9%이고, 정답 세션을 전부 찾은 비율(recall_all@5)로 다시 세면 0.850이다. [source: 2026-12-04-mempalace | as-of: 2026-12-04]
 - 그 밖의 모든 숫자(QA 정확도 전부, deja-vu·ai-memory 재현율, LLM 재정렬)는 재현하지 않았다. 이 글을 쓰면서 새로 돌린 실행은 없다. [source: 2026-12-04-memory-benchmarks | as-of: 2026-12-04]
 
+- [[supermemory]]의 LongMemEval·LoCoMo·ConvoMem "#1"은 재현하지 않았다. 대신 셀프 호스팅 서버 0.0.9에 [[mem0]] 글의 합성 대화 8개와 질의 14개를 넣어 1위 적중을 쟀다: qwen3:8b+기본 영어 임베딩 영어 6/7·한국어 2/7, qwen3:8b+bge-m3 5/7·5/7, Haiku+bge-m3 5/7·6/7(각 1회). 벤치마크와 같은 과제가 아니다. [source: 2026-12-08-supermemory | as-of: 2026-12-08]
+- supermemory 셀프 호스팅 서버의 소스는 비공개다(릴리스 `manifest.json`의 `"source": {"visibility": "private"}`). README 점수가 이 바이너리로도 나오는지는 확인할 수 없다. [source: 2026-12-08-supermemory | as-of: 2026-12-08]
 ## Cross-citation conflicts
 
 - CONFLICT: Hindsight 블로그(2026-05-12 글)는 Mem0의 LongMemEval을 49.0%, 다른 글(2026-05-21)은 67.6%로 적는다; Mem0 README(2026-12-04 확인)는 94.4를 내걸고 옛 알고리즘 점수를 67.8로 적는다. [source: 2026-12-04-memory-benchmarks | as-of: 2026-12-04]

@@ -10,7 +10,7 @@ metadata:
   tags: [AI, 에이전트 메모리, Claude Code, Codex, 로컬 검색]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-qmd, 2026-12-01-headroom, 2026-12-01-thinkrail, 2026-12-02-knowledge-wiki, 2026-12-04-planning-with-files, 2026-12-04-context-engineering-skills, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-deja-vu, 2026-12-04-ai-memory, 2026-12-04-beads, 2026-12-04-engram, 2026-12-04-mem0, 2026-12-04-hindsight, 2026-12-04-cognee, 2026-12-04-graphiti, 2026-12-04-openviking, 2026-12-04-letta, 2026-12-04-memory-benchmarks, 2026-12-04-lightrag, 2026-12-04-vectorless-search, 2026-12-04-pageindex]
+  sources: [2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-qmd, 2026-12-01-headroom, 2026-12-01-thinkrail, 2026-12-02-knowledge-wiki, 2026-12-04-planning-with-files, 2026-12-04-context-engineering-skills, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-deja-vu, 2026-12-04-ai-memory, 2026-12-04-beads, 2026-12-04-engram, 2026-12-04-mem0, 2026-12-04-hindsight, 2026-12-04-cognee, 2026-12-04-graphiti, 2026-12-04-openviking, 2026-12-04-letta, 2026-12-04-memory-benchmarks, 2026-12-04-lightrag, 2026-12-04-vectorless-search, 2026-12-04-pageindex, 2026-12-08-supermemory]
 ---
 
 ## Current picture
@@ -90,6 +90,7 @@ metadata:
 - 키 없는 모드에서는 세션 내용이 밖으로 나가지 않았다(워커 로그 "no session content leaves this machine for an LLM"). LLM 제공자·원격 임베딩·`AGENTMEMORY_ALLOW_AGENT_SDK=true`를 켜야 나간다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
 - `import-jsonl`은 `~/.claude/projects`의 지난 Claude Code 대화 기록을 가져와 리플레이한다(README). 실제 기록을 읽게 되므로 실행하지 않았다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01]
 - README가 비교 대상으로 든 Mem0, Supermemory, Zep/Graphiti, Letta, Cognee 가운데 Supermemory는 써 보지 않았다. Mem0·Zep/Graphiti·Letta·Cognee는 was 미실행 until 2026-12-04, per 2026-12-04-mem0, 2026-12-04-graphiti, 2026-12-04-letta, 2026-12-04-cognee; 2026-12-04에 로컬 qwen3:8b로 1회씩 돌렸다([[mem0]], [[graphiti]], [[letta]], [[cognee]]). claude-mem은 was 미실행 until 2026-12-04, per 2026-12-04-claude-mem; 2026-12-04에 워커만 부분 실행했다. [source: 2026-12-01-agentmemory | as-of: 2026-12-01] [source: 2026-12-04-claude-mem | as-of: 2026-12-04] [source: 2026-12-04-mem0 | as-of: 2026-12-04] [source: 2026-12-04-graphiti | as-of: 2026-12-04] [source: 2026-12-04-letta | as-of: 2026-12-04] [source: 2026-12-04-cognee | as-of: 2026-12-04]
+- Supermemory는 was 미실행 until 2026-12-08, per 2026-12-08-supermemory: 셀프 호스팅 서버 0.0.9를 Ollama와 Haiku로 돌렸다([[supermemory]]). [source: 2026-12-08-supermemory | as-of: 2026-12-08]
 - [[claude-mem]]의 세션 시작 주입은 관찰 번호·제목 한 줄씩과 최근 요약 하나였고 801자였다(관찰 3건·요약 2건, 1회). 본문은 MCP `search` → `timeline` → `get_observations`로 고른 것만 꺼낸다. [source: 2026-12-04-claude-mem | as-of: 2026-12-04]
 - claude-mem은 도구 호출마다 관찰자 요청이 1번 나가고 세션 안에서 대화가 누적된다: 도구 호출 5건 + 요약 세션에서 6번, 본문 합 84,636자(대역 모델, 1회). LLM 없는 [[agentmemory]]·[[agentsview]]에는 없는 비용이다. 같은 과제로 나란히 잰 적은 없다. [source: 2026-12-04-claude-mem | as-of: 2026-12-04]
 - 저장 범위 차이: [[agentmemory]]는 도구 입력·출력을 담아 고친 파일과 명령이 검색됐고, [[ai-memory]] 기본값은 프롬프트 원문·도구 종류·도구 출력만 담고 도구 입력(파일 경로, 명령, 편집 내용)은 담지 않는다(`[ingest] index_file_paths`는 opt-in, 켜지 않음). [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
@@ -132,6 +133,8 @@ metadata:
 - 로컬 qwen3:8b를 생각 없이 부른 다른 예: [[pageindex]]는 LiteLLM 이름 `openai/qwen3:8b`와 `backend`의 `reasoning_effort: "none"`으로 Ollama OpenAI 호환 주소에 붙었고, 146회 호출 모두 생각 토큰 0·실패 0이었다. [source: 2026-12-04-pageindex | as-of: 2026-12-04]
 - 여러 작업이 같이 쓰는 Ollama(11434)에서 호출 하나가 520초까지 걸려 [[pageindex]] 실행은 전용 인스턴스(`OLLAMA_HOST=127.0.0.1:<포트> ollama serve`)로 옮겼다. [source: 2026-12-04-pageindex | as-of: 2026-12-04]
 
+- [[supermemory]]는 LLM 기억 에이전트가 도구 7개로 기억을 만들고 `updates`·`extends`·`derives` 관계와 버전을 붙인다. 같은 [[mem0]] 대화 8개로 qwen3:8b는 관계 0개·재입력 중복 11개·화요일→월요일, Haiku는 재입력 0개·pnpm 기억에 `updates`로 옛 판 처리(각 1회). 관계형 기억도 추출기(LLM) 품질만큼만 돈다. [source: 2026-12-08-supermemory | as-of: 2026-12-08]
+- [[supermemory]] 셀프 호스팅 서버는 비공개 Bun 바이너리(무료 문서 1만 개)이고, 인터넷을 막은 샌드박스에서 Ollama만으로 텍스트 기억 전체가 돌았다(1회). MCP 서버는 클라우드 전용이다. [source: 2026-12-08-supermemory | as-of: 2026-12-08]
 ## Notes and instruction files
 
 - (아이디어) [[qmd]]: 에이전트가 남긴 작업 메모를 `qmd update && qmd embed`로 다시 색인하면 세션을 넘는 기억 저장소가 된다. 에이전트는 검색어를 lex/vec로 나눠 쓸 수 있다. [source: 2026-12-01-qmd | as-of: 2026-12-01]

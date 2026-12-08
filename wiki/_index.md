@@ -112,6 +112,7 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[claude-seo]] — AgriciDaniel의 SEO 점검 플러그인(스킬 29·에이전트 20·스크립트 70)을 전역 설치 없이 `--plugin-dir`로 붙여 Fieldbook을 점검하고(58점), 지적을 확인해 화면·주소를 바꾸지 않는 것만 빌드 도구에 넣은 뒤 다시 쟀다(80점, Lighthouse 모바일 SEO 92 → 100, 에이전트 브라우징 67 → 100, JS 끈 목록 글 링크 0 → 118). 점검 폴더는 저장소 밖에, 렌더러가 Web Analytics 비콘은 막지 않는다.
 - [[mattpocock-skills]] — Matt Pocock의 스킬 40개(user-invoked 16 / model-invoked 11 플러그인)로, 같은 과제 1에서는 스킬을 읽지 않았고, 시간대 버그 진단·grill-me → to-spec → to-tickets·git 가드 훅을 돌려 봤다. 가드는 다른 철자를 통과시키고 `jq`가 없으면 열리며, GitHub 트래커는 실제 저장소에 이슈를 올린다(partly-tried).
 - [[mem0]] — 대화에서 LLM이 사실만 뽑아 쌓는 메모리 라이브러리. Ollama로 돌린 결과, add당 LLM 1회·약 9천 토큰, 한국어 대화가 영어로 저장되는 문제, 텔레메트리와 클라우드 키 주의점.
+- [[supermemory]] — 기억에 버전과 updates 관계를 붙이는 메모리 API supermemory: 비공개 셀프 호스팅 바이너리 0.0.9를 Ollama·인터넷 차단으로 돌린 결과, "fully offline"의 범위, qwen3:8b와 Haiku의 기억 품질 차이, mem0와 같은 대화·질의로 견준 검색, 텔레메트리와 SDK baseUrl 함정.
 - [[mermaid]] — 텍스트로 쓰고 자동 배치하는 다이어그램 도구로, diagram-design과 같은 시퀀스를 그려 크기·모양을 비교했고 자주 고치는 문서 그림에 쓰자는 결론이 두 글에서 나왔다.
 - [[mempalace]] — 대화를 요약 없이 800자 조각으로 ChromaDB에 넣고 로컬 임베딩 + BM25로 찾는 메모리 도구. 한국어는 embeddinggemma에서 통함, LongMemEval 96.6%는 재현되지만 ChromaDB 기준선.
 - [[modern-web-guidance]] — Chrome 팀의 에이전트용 웹 가이드 213개와 `legacy-scan` CLI로, 2015년식 샘플과 React 샘플에 돌려 봤다.

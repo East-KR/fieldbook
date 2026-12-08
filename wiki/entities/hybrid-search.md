@@ -10,7 +10,7 @@ metadata:
   tags: [로컬 검색, AI]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-ai-memory, 2026-12-04-mem0, 2026-12-04-hindsight, 2026-12-04-cognee, 2026-12-04-graphiti, 2026-12-04-orama, 2026-12-04-leann, 2026-12-04-lightrag, 2026-12-04-vectorless-search]
+  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-ai-memory, 2026-12-04-mem0, 2026-12-04-hindsight, 2026-12-04-cognee, 2026-12-04-graphiti, 2026-12-04-orama, 2026-12-04-leann, 2026-12-04-lightrag, 2026-12-04-vectorless-search, 2026-12-08-supermemory]
 ---
 
 ## Current picture
@@ -69,6 +69,7 @@ metadata:
 - [[cognee]]의 `recall`은 검색 방식을 LLM 없이 규칙으로 고르고 기본이 `HYBRID_COMPLETION`이다: 관련 구절, 관련 엔티티, 관련 사실을 구역으로 묶은 맥락을 만들고 LLM이 있으면 답을, 없으면 그 프롬프트를 돌려준다. `cognee-cli demo`는 그래프·벡터를 쓰지 않는 `CHUNKS_LEXICAL`(BM25)이다. [source: 2026-12-04-cognee | as-of: 2026-12-04]
 - [[graphiti]]의 기본 검색 `EDGE_HYBRID_SEARCH_RRF`는 사실(간선)에 대해 BM25와 코사인 유사도를 RRF로 섞고 LLM을 거치지 않는다. 사실 7개 그래프에서 21~56ms였다(1회). 유효 기간으로 거르는 것은 순위가 아니라 `SearchFilters`의 몫이다. [source: 2026-12-04-graphiti | as-of: 2026-12-04]
 
+- [[supermemory]]의 기본 검색 hybrid는 LLM이 만든 기억과 원문 조각을 섞어 돌려준다(`searchMode`로 기억만·조각만). 기억이 영어로 저장돼도 한국어 원문 조각이 1~2위로 올라와 한국어 질의를 받쳤다(1회). 검색 11~31ms(서버 안 임베딩), 108~177ms(Ollama bge-m3). [source: 2026-12-08-supermemory | as-of: 2026-12-08]
 ## RAG and document search tools
 
 - [[orama]]는 브라우저 안에서 BM25와 벡터를 섞는 `mode: 'hybrid'`를 준다. 임베딩은 직접 넣거나 `@orama/plugin-embeddings`(TensorFlow.js + Universal Sentence Encoder, 512차원, 키 없음)로 만든다. [source: 2026-12-04-orama | as-of: 2026-12-04]

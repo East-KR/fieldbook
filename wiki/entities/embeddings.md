@@ -10,7 +10,7 @@ metadata:
   tags: [로컬 검색, AI]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-04-mempalace, 2026-12-04-ai-memory, 2026-12-04-mem0, 2026-12-04-openviking, 2026-12-04-hindsight, 2026-12-04-leann, 2026-12-04-vectorless-search]
+  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-04-mempalace, 2026-12-04-ai-memory, 2026-12-04-mem0, 2026-12-04-openviking, 2026-12-04-hindsight, 2026-12-04-leann, 2026-12-04-vectorless-search, 2026-12-08-supermemory]
 ---
 
 ## Current picture
@@ -47,6 +47,7 @@ metadata:
 - [[ai-memory]]: 임베딩은 서버 프로세스 안에서 돈다(문서: candle, 384차원). 기본 all-MiniLM-L6-v2는 87MB, multilingual-e5-small은 465MB이고, 모델을 바꾸면 저장된 벡터가 무시되고 시작 때 backfill이 다시 임베딩했다(15페이지 830ms). 바꿔 말한 한국어 질의 12개의 1위 적중은 FTS만 5, MiniLM 5, e5 7이었다(1회). [source: 2026-12-04-ai-memory | as-of: 2026-12-04]
 - Ollama `nomic-embed-text`(274MB, 768차원)는 한국어 질의에서 뜻보다 글자를 따랐다: [[mem0]]의 영어 기억 23개와 한국어 문장 1개 가운데 한국어 문장이 한국어 질의 7개 모두에서 3위 안이었다(벡터만, 1회). `bge-m3`(1.2GB, 1024차원)는 같은 질의 7개 중 6개를 1위로 맞혔다. [source: 2026-12-04-mem0 | as-of: 2026-12-04]
 
+- [[supermemory]] 셀프 호스팅 서버의 기본 임베딩은 서버 안 ONNX `Xenova/bge-base-en-v1.5`(768차원, 영어 전용)이고 첫 사용 때 Hugging Face에서 106MB를 137초에 받았다. 인터넷 없는 빈 저장소에서는 모델을 못 받아 문서가 `queued`에 멈추고 검색이 500이었다. `SUPERMEMORY_EMBEDDING_PROVIDER=openai-compatible`로 Ollama `bge-m3`(1024차원)를 붙이니 한국어 1위가 2개에서 5~6개(7개 중)로 올랐다(1회). [source: 2026-12-08-supermemory | as-of: 2026-12-08]
 ## RAG and vector index tools
 
 - [[leann]]은 임베딩을 저장하지 않고 검색 때 다시 계산한다. 절감률은 차원에 비례한다: 384차원에서 벡터 색인 −84.9%, 1024차원(bge-m3)에서 −93.8%(1회). [source: 2026-12-04-leann | as-of: 2026-12-04]

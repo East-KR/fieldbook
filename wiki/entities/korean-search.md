@@ -1,6 +1,6 @@
 ---
 name: korean-search
-description: 한국어 검색. 조사가 붙는 한국어 질의나 문서를 키워드·벡터·하이브리드로 찾을 때 생기는 문제와 우회법. qmd, modern-web-guidance, agentmemory, agentsview와 2026-12-04 메모리 묶음(claude-mem, mempalace, deja-vu, ai-memory, engram), 메모리 플랫폼 묶음(mem0, hindsight, cognee, graphiti, openviking)에 한국어로 넣고 물었을 때의 결과(조사, 띄어쓰기 토큰, 앞부분 일치, 부분 문자열), 질의 확장 오역, 임베딩 교체 효과를 볼 때 읽는다. 2026-12-04 RAG·문서 검색 묶음의 orama(한글을 버리는 기본 토크나이저와 두 글자 토크나이저), leann·lightrag(임베딩과 엔티티 이름), PDF 파서(줄바꿈 공백, 스캔본 OCR), 같은 코퍼스의 FTS5 trigram·unicode61·bge-m3 비교(vectorless-search)도 있다.
+description: 한국어 검색. 조사가 붙는 한국어 질의나 문서를 키워드·벡터·하이브리드로 찾을 때 생기는 문제와 우회법. qmd, modern-web-guidance, agentmemory, agentsview와 2026-12-04 메모리 묶음(claude-mem, mempalace, deja-vu, ai-memory, engram), 메모리 플랫폼 묶음(mem0, supermemory, hindsight, cognee, graphiti, openviking)에 한국어로 넣고 물었을 때의 결과(조사, 띄어쓰기 토큰, 앞부분 일치, 부분 문자열), 질의 확장 오역, 임베딩 교체 효과를 볼 때 읽는다. 2026-12-04 RAG·문서 검색 묶음의 orama(한글을 버리는 기본 토크나이저와 두 글자 토크나이저), leann·lightrag(임베딩과 엔티티 이름), PDF 파서(줄바꿈 공백, 스캔본 OCR), 같은 코퍼스의 FTS5 trigram·unicode61·bge-m3 비교(vectorless-search)도 있다.
 aliases: ["한국어 검색", "Korean search", "한글 검색", "한국어 질의", "CJK 검색", "조사", "한국어 임베딩", "띄어쓰기 토큰", "앞부분 일치", "prefix match", "부분 문자열 검색", "형태소 분석", "cppjieba", "make install-cjk-fts"]
 metadata:
   type: concept
@@ -10,7 +10,7 @@ metadata:
   tags: [로컬 검색, AI]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-thinkrail, 2026-12-04-ui-ux-pro-max, 2026-12-04-taste-skill, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-deja-vu, 2026-12-04-ai-memory, 2026-12-04-engram, 2026-12-04-mem0, 2026-12-04-hindsight, 2026-12-04-cognee, 2026-12-04-graphiti, 2026-12-04-openviking, 2026-12-04-orama, 2026-12-04-leann, 2026-12-04-lightrag, 2026-12-04-pdf-parsers, 2026-12-04-vectorless-search]
+  sources: [2026-12-01-qmd, 2026-12-01-modern-web-guidance-src, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-01-thinkrail, 2026-12-04-ui-ux-pro-max, 2026-12-04-taste-skill, 2026-12-04-claude-mem, 2026-12-04-mempalace, 2026-12-04-deja-vu, 2026-12-04-ai-memory, 2026-12-04-engram, 2026-12-04-mem0, 2026-12-04-hindsight, 2026-12-04-cognee, 2026-12-04-graphiti, 2026-12-04-openviking, 2026-12-04-orama, 2026-12-04-leann, 2026-12-04-lightrag, 2026-12-04-pdf-parsers, 2026-12-04-vectorless-search, 2026-12-08-supermemory]
 ---
 
 ## Current picture
@@ -159,6 +159,12 @@ metadata:
 - 이 측정에서는 FTS5 trigram(6/12)이 unicode61(7/12)보다 하나 적었다. (추정) 질문을 문장째 넣어 흔한 말끝 토막이 순위를 흐린 것으로 보이며, 조사 뗀 명사 질의로는 재지 않았다. trigram 색인은 48.5MB로 unicode61 23.5MB의 두 배였다. [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
 - 영어로 한국어 문서를 묻는 3문항은 `bge-m3` 2개, `rg` 1개, FTS5 둘 다 0개였다(1회). [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
 - 에이전트 검색(`claude -p`, Grep·Glob·Read)은 한국어 바꿔 말하기를 `(다운로드|내려받|download).{0,40}(분|min)` 같은 패턴으로 풀어 5문항 모두 1위로 찾았다(1회). [source: 2026-12-04-vectorless-search | as-of: 2026-12-04]
+
+## supermemory
+
+- [[supermemory]]도 한국어 대화를 영어 기억으로 저장했다(qwen3:8b, Haiku 모두. Haiku는 사람 이름 "준호"만 한글 유지, 각 1회). [source: 2026-12-08-supermemory | as-of: 2026-12-08]
+- 기본 임베딩 `Xenova/bge-base-en-v1.5`는 영어 전용이라 한국어 질의 7개 중 1위 2개(원문 조각이 우연히 걸림), Ollama `bge-m3`로 바꾸면 5개(qwen3:8b)·6개(Haiku), 3위 안 7개. 문서는 로컬 `Xenova/bge-m3`도 권한다. [source: 2026-12-08-supermemory | as-of: 2026-12-08]
+- hybrid 검색이 한국어 원문 조각을 함께 돌려줘서, 기억이 영어여도 조각이 답을 품었다. [source: 2026-12-08-supermemory | as-of: 2026-12-08]
 
 ## Workarounds
 
