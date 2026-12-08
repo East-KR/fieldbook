@@ -181,7 +181,7 @@ npx playwright install chromium</code></pre></div>
   </div>
 
   <p>Fieldbook 的前端 QA 汇总页里写着“组件测试：Vitest + Testing Library（或 Vitest 浏览器模式）”是主流默认方案，但旁边挂着“（Fieldbook 未验证）”。这次就是轮到实际测一测那一栏。在同一个 QA 测试台上，用浏览器直接操作页面的会话把 5 个问题全找出来了。那不看页面、只说“帮我写测试”能抓到几个？这就是我的第一个疑问。</p>
-  <p>第二个疑问是 Vitest 为智能体做的改动。从 Vitest 4.1 起，多了能识别智能体环境并精简输出的 reporter；5.1 又加入了只重跑改动文件相关测试的实验功能 <code>--since-last-run</code>。之前在 <a href="/site/2026-12-04-antfu-skills.html">antfu/skills 那篇文章</a>里，有没有 vitest 技能，智能体写出来的测试都一样，所以我就在想，比起技能，测试运行器本身的默认行为是不是更关键。</p>
+  <p>第二个疑问是 Vitest 为智能体做的改动。从 Vitest 4.1 起，多了能识别智能体环境并精简输出的 reporter；5.1 又加入了只重跑改动文件相关测试的实验功能 <code>--since-last-run</code>。之前在 <a href="2026-12-04-antfu-skills.html">antfu/skills 那篇文章</a>里，有没有 vitest 技能，智能体写出来的测试都一样，所以我就在想，比起技能，测试运行器本身的默认行为是不是更关键。</p>
 
   <h2 data-ko="Vitest와 Browser Mode, 그리고 에이전트용 기본값">Vitest、Browser Mode 以及面向智能体的默认设置</h2>
   <p>Vitest 直接复用 Vite 的配置和插件，所以只要是 Vite 项目，在 <code>vite.config.js</code> 里加一个 <code>test</code> 字段就行。测试环境可以自选：默认是 Node，需要 DOM 就用 <code>jsdom</code> 或 <code>happy-dom</code>。这两个库都是在 Node 里模拟 DOM，跑得很快，但不算布局，也缺一些浏览器 API。而 Browser Mode 会把测试文件放进真实浏览器标签页里跑。拉起浏览器交给 provider 处理，可以在 <code>playwright</code>、<code>webdriverio</code>、<code>preview</code> 里选，官方文档建议从 Playwright 开始。</p>
@@ -380,7 +380,7 @@ $ touch src/data/orders.js &amp;&amp; vitest run --since-last-run
   <div class="callout"><strong>Browser Mode 请务必手动开启 headless</strong>Browser Mode 的 <code>headless</code> 默认值是“是否在 CI 中”，跟智能体检测无关。所以在本地让智能体跑 <code>vitest run</code> 时，会在用户屏幕上弹出 Chromium 窗口和 Vitest UI（这点是从源码确认的，为了不弹窗没有实际去跑），而那个 UI 还会加载 Google Fonts。请在配置里写上 <code>headless: true</code>，并用 <code>test.api</code> 把 API 端口绑到 127.0.0.1。浏览器二进制文件会下到用户缓存里，这台 Mac 上 Chromium 1243 占 359MB，headless shell 占 195MB。</div>
 
   <h3 data-ko="앞선 글들과 이어 보면">结合前面几篇文章来看</h3>
-  <p>在 <a href="/site/2026-12-04-antfu-skills.html">antfu/skills 那篇文章</a>的 vitest 技能 A/B 测试里，不管有没有技能，两个会话都选了 jsdom + Testing Library 并用 <code>vi.mock</code> 替换数据。这次三个会话在没装技能的情况下也选了完全一样的组合。模型本来就很熟这套，技能能补充的空间很小。真正改变这次结果的是提示语和运行环境：一句“边界情况”拉高了测试条数，而选 jsdom 还是 Browser Mode 决定了能抓到哪类问题。</p>
+  <p>在 <a href="2026-12-04-antfu-skills.html">antfu/skills 那篇文章</a>的 vitest 技能 A/B 测试里，不管有没有技能，两个会话都选了 jsdom + Testing Library 并用 <code>vi.mock</code> 替换数据。这次三个会话在没装技能的情况下也选了完全一样的组合。模型本来就很熟这套，技能能补充的空间很小。真正改变这次结果的是提示语和运行环境：一句“边界情况”拉高了测试条数，而选 jsdom 还是 Browser Mode 决定了能抓到哪类问题。</p>
   <p>在 <a href="2026-12-04-superpowers.html">Superpowers 那篇文章</a>里，修 bug 的会话同样用 <code>vitest@5.1.2</code> 和 <code>jsdom@31.0.1</code> 留下了回归测试。<a href="/site/2026-12-04-addyosmani-agent-skills.html">addyosmani 那篇文章</a>则不一样，TDD 技能和另一条“不要安装测试运行器”的技能打架，导致一条测试都没写出来。像这次这样在提示里写明“用 Vitest”，就不会犹豫，直接装好开写。如果想让智能体一直用测试运行器，比起写技能，直接在 AGENTS.md 里写一句 <code>npx vitest run</code> 可能更简单（这点还没实测）。</p>
   <p>在同一个 QA 测试台上，直接用浏览器操作页面的会话找出了全部 5 个问题（<a href="2026-12-04-playwright-cli.html">playwright-cli 那篇文章</a>的基线是 386.6 秒、103,420 token）。写测试的会话找出了 3 个，但 jsdom 耗时更短（186~232 秒），而且把发现沉淀成了可重复运行的测试。两者不是替代关系，而是互补关系：先用页面 QA 找问题，再用 Vitest 测试把问题钉死，这个顺序最自然。</p>
 
