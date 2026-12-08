@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-msw">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-04-msw">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-msw">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-msw">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-msw">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-msw">
+<meta name="description" content="MSW(Mock Service Worker)は、ネットワークリクエストを途中で横取りして、あらかじめ決めておいたレスポンスを返すAPIモックライブラリです。ブラウザではService Worker、Nodeではインターセプターがその役を担います。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="MSW、バックエンドなしで状態画面を出す">
+<meta property="og:description" content="MSW(Mock Service Worker)は、ネットワークリクエストを途中で横取りして、あらかじめ決めておいたレスポンスを返すAPIモックライブラリです。ブラウザではService Worker、Nodeではインターセプターがその役を担います。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-msw">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-04-msw/t1-ce13491ba16d2a3e.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-msw#article","url":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-msw","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-msw","headline":"MSW、バックエンドなしで状態画面を出す","description":"MSW(Mock Service Worker)は、ネットワークリクエストを途中で横取りして、あらかじめ決めておいたレスポンスを返すAPIモックライブラリです。ブラウザではService Worker、Nodeではインターセプターがその役を担います。","inLanguage":"ja","datePublished":"2026-12-04","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-04-msw/t1-ce13491ba16d2a3e.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI×FE, テスト, React, レガシーモダナイゼーション","about":{"@type":"SoftwareSourceCode","name":"msw","codeRepository":"https://github.com/mswjs/msw"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-04-msw#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/ja/site/"},{"@type":"ListItem","position":2,"name":"MSW、バックエンドなしで状態画面を出す","item":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-msw"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>MSW、バックエンドなしで状態画面を出す</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-04-msw.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-04-msw.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-04-msw.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-04-msw.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">テスト</span><span class="tag">React</span><span class="tag">レガシーモダナイゼーション</span></div>
+  <h1>MSW、バックエンドなしで状態画面を出す</h1>
+  <p class="sub">MSW(Mock Service Worker)は、ネットワークリクエストを途中で横取りして、あらかじめ決めておいたレスポンスを返すAPIモックライブラリです。ブラウザではService Worker、Nodeではインターセプターがその役を担います。</p>
+  <div class="byline">
+    <a href="https://github.com/mswjs/msw">github.com/mswjs/msw</a>
+    <span>読了目安 26分</span>
+    <span class="fb-vc" data-fb-views="2026-12-04-msw"></span>
+    <span>v3.0.8 · ソース 0f87d46</span>
+    <a class="llm" href="/wiki/sources/2026-12-04-msw.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/msw.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>9分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>26分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">MSWは外へ出るリクエストをネットワークの入口で横取りし、偽レスポンスを返すAPIモックツールです。エージェントに勧めてみたところ、画面自体は勧めなかった側と同じ出来で、変わったのはモックが標準ツールとして残りブラウザで見える点でした。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">条件つきでおすすめ</span><p>チームで使い回せるモック層を残したいViteプロジェクトならv3プラグインから始める価値があります。ただし画面品質はMSWなしでも同じで、エージェントにはv3であることを必ず伝えておく必要があります。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">どう動くのか</p>
+<ol class="fs-flow"><li><b>ハンドラ1ファイル</b><span>正常・遅延・エラー・空一覧の応答を <code>src/mocks/handlers.js</code> に書きます。</span></li><li><b>ブラウザはService Worker</b><span>同一オリジンの <code>mockServiceWorker.js</code> がリクエストを受けてハンドラに尋ねます。</span></li><li><b>Node・Vitestはインターセプタ</b><span><code>setupServer</code> が <code>fetch</code>・<code>http</code> モジュール層で同じハンドラにより横取りします。</span></li><li><b>履歴に残る偽レスポンス</b><span>Networkタブに <code>500(SW)</code> のように記録され、何がモックか一目で分かります。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">なぜ詳しく見たのか</p>
+<p>エージェントに画面を任せると正常データ時の画面はすぐ出てきます。難しいのはそれ以外の状態で、APIが500を返したり応答に3秒かかったりしたときの振る舞いはバックエンドなしでは確認しにくいです。</p>
+<p>MSWはこの課題を長く担ってきた定番ツールで、2026-12-04時点のスターは18,373です。Fieldbookガイドの「定番デフォルト」枠に載せるべきか、載せるなら何に注意すべきかを測るため、機能を1つずつ試してからエージェント2セッションに同じ課題を出してみました。</p>
+<div class="fs-compare"><div><b class="fs-name">すぐ出るもの</b><ul><li>正常データ時の画面</li><li>「ビルドは通りました」までの確認</li></ul></div><div><b class="fs-name">バックエンドなしでは見にくいもの</b><ul><li>500エラー、3秒かかる応答、空一覧</li><li>as-isとto-beに同一レスポンスを返すこと</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">アプリの外でリクエストを横取りするモック</p>
+<p>よくあるモックはアプリ内の <code>fetch</code> やaxiosを偽関数に差し替えます。MSWはアプリがリクエストを出した後のネットワーク層で横取りし、ブラウザでは同一オリジンに登録したService Workerがハンドラへ応答を尋ねます。</p>
+<p>NodeにはService Workerがないため <code>@mswjs/interceptors</code> が <code>fetch</code>・<code>http</code> モジュール層で横取りしますが、ハンドラの書き方は両者で同じです。今回試したのは2026-11-26公開のv3.0.8で、v3からESM専用となりNode 22以上が必須、Viteプラグイン <code>msw/vite</code> が新設されました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2200/1280"><figcaption>MSWを勧めたセッションが作った開発モード。バックエンドなしで <code>/api/orders</code> にサンプル注文10件が返り、右下のバーで応答を切り替えられます。</figcaption></figure></div>
+<p>導入前の確認も済ませました。v3.0.8には <code>preinstall</code> も <code>postinstall</code> もなく、ソースにテレメトリや解析コードも見当たらず、ブラウザ実行中のlocalhost外へのリクエストも0件でした。</p>
+<p class="fs-h" role="heading" aria-level="2">状態処理のない画面に5種類の応答を返してみました</p>
+<p>サンプルは注文照会画面order-adminです。固定配列を読んでいた画面を <code>GET /api/orders</code> 呼び出しへ変え、ステータス確認やローディング・エラー処理はあえて入れず、その先にサーバーも置いていません。</p>
+<p>共通ハンドラにok、slow、error、empty、networkの5応答を置きURLの <code>?scenario=</code> で切り替えると、バックエンドなしで4つの問題が一気に露わになりました。</p>
+<ol class="fs-flow"><li><b>slow、3秒</b><span>待機中に「0件」と表示され、注文がないように見えます。</span></li><li><b>error, 500</b><span><code>body.orders</code> が <code>undefined</code> になり画面全体が真っ白に落ちます。</span></li><li><b>empty</b><span>「0件」と表ヘッダだけが残ります。</span></li><li><b>network</b><span>未処理のPromise拒否を残し「0件」で終わります。</span></li></ol>
+<p>偽レスポンスはブラウザのネットワーク履歴にもそのまま残り、Playwrightの応答イベントで <code>from_service_worker=True</code> と付くためモックだと判別できます。</p>
+<p class="fs-h" role="heading" aria-level="2">v3で静かに変わった点</p>
+<p>同じハンドラをNodeスクリプトで <code>setupServer</code> に渡すと、最初はリクエストがすべて外へ抜けてしまいました。<code>&#x27;/api/orders&#x27;</code> の相対パスだと素のNodeに基準URLがないためで、<code>&#x27;*/api/orders&#x27;</code> に変えるとブラウザ・Node両方で一致しました。</p>
+<p>v2の癖も踏みました。<code>onUnhandledRequest: &#x27;error&#x27;</code> と書いたのに「Error」ではなく「Warning」が出たのです。v3で名前が <code>onUnhandledFrame</code> に変わり旧名はエラーも警告もなく無視されるため、未モック遮断の安全装置がオフのままになります。</p>
+<p>ワーカーファイルの置き方は本番ビルドで差が出ました。JSバンドルはどちらも221.32kBでMSWコードは混入していません。</p>
+<div class="fs-compare"><div><b class="fs-name"><code>npx msw init public</code></b><ul><li>17,333バイトのワーカーを <code>public/</code> にコピーします</li><li><code>dist/mockServiceWorker.js</code> が本番成果物に残ります</li><li>パッケージ更新のたびに再コピーが必要です</li></ul></div><div><b class="fs-name"><code>msw/vite</code> プラグイン</b><ul><li>開発サーバーが <code>/mockServiceWorker.js</code> を直接配信します</li><li><code>dist</code> にはindex.html・JS・CSSの3ファイルだけです</li><li>5シナリオの結果は同じでした</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">エージェント2セッションに同じ仕事を任せました</p>
+<p>同モデルClaude Opus 5.5の新規サブセッション2つ（実Claude CodeではなくAgentツール模倣、各1回）に同じ課題を与え、AにだけMSWを勧める1行を足しました。どちらもdevサーバーとブラウザは使用禁止です。</p>
+<p>1ターン目の画面コードはほぼ同じで、どちらも <code>&#x27;loading&#x27; | &#x27;error&#x27; | &#x27;ready&#x27;</code> 状態と「再試行」ボタン、遅延応答を防ぐ <code>AbortController</code> を入れました。分かれたのは検証法で、Aは <code>msw/node</code> でテスト9本、Bは <code>fetch</code> を差し替える259行の確認スクリプトを手書きしました。</p>
+<p>2ターン目で開発モードのモックが分かれました。Aはmswソースから <code>msw/vite</code> を見つけて36行のハンドラにまとめ、Bは <code>globalThis.fetch</code> を包む110行の <code>src/dev/ordersMock.js</code> を書きました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2272/804"><figcaption>両セッションの開発モードで「エラー」を選んだ画面。AはMSW、Bは差し替えた <code>fetch</code> が500を返します。headless Chromiumで確認。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">実ブラウザで再確認してみると</p>
+<p>jsdomでの検証が実ブラウザでも通るか見るため、変更前・A・Bの本番ビルドを立ててPlaywright <code>page.route</code> で7パターン（正常、空一覧、500、空ボディ502、ネットワーク断、応答保留、500後の再試行）を流しました。</p>
+<p>変更前アプリは500で白画面、502・ネットワークエラー・保留で「0件」になりましたが、A・Bは7パターンすべて意図通りでページエラーも0件でした。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:3396/1564"><figcaption>本番ビルドに同一応答を与えた結果。行は応答待機0.8秒・HTTP 500・空一覧、列はアプリです。</figcaption></figure></div>
+<p>開発モードではネットワーク履歴が違いました。Aの偽レスポンスは <code>200(SW)</code>、<code>500(SW)</code> と残る一方、Bはページ内で <code>fetch</code> を差し替えたため1件も記録されません。PlaywrightやDevToolsでリクエストを見る流れではこの差が大きいです。</p>
+<p class="fs-h" role="heading" aria-level="2">数字で見る2セッションと分かったこと</p>
+<p>Aはコードが129行少なく、Bは依存が4個少なかったです。Aの2ターン目が伸びた理由はv3で、ツール呼び出し32回中9回を <code>node_modules/msw</code> のソース読解に使いました。</p>
+<div class="fs-nums"><div class="fs-num"><strong>402 対 531<em>行</em></strong><p>コード行、MSW推奨 対 案内なし（1回）</p></div><div class="fs-num"><strong>604.2 対 529.9<em>秒</em></strong><p>2ターン合計時間、ツール呼び出し 48回 対 26回（1回）</p></div><div class="fs-num"><strong>390.6 対 223.9<em>秒</em></strong><p>2ターン目のみ、差 166.7秒（1回）</p></div><div class="fs-num"><strong>85 対 64<em>MB</em></strong><p>node_modules、元は39MB（1回）</p></div></div>
+<p>先の罠にはAもハマりました。1ターン目のテストが旧名 <code>onUnhandledRequest</code> のままで、2ターン目にv3名を使ってからも直し忘れました。ハンドラ再利用も半ばで、1ターン目のテスト9本はファイル内に別持ちです。</p>
+<p>レガシー画面比較も試しました。XHRで一覧を取る模擬画面 <code>legacy.html</code> に同じワーカーを載せると既存コードを触らず同じ応答が返りました。ただし同一Viteサーバー上の模擬で、別サーバーの実レガシーは未検証です。</p>
+<p>まとめると、MSWが画面修正の出来を高めるわけではありません。変わるのは検証モックが標準ツールか使い捨てコードか、偽レスポンスがブラウザで見えるかです。</p>
+<p class="fs-h" role="heading" aria-level="2">使ってみて</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">できたこと</b><ul><li>バックエンドなしでURL 1本から4つの問題が露呈</li><li>1つのハンドラがブラウザ・Node・Vitestで共通動作</li><li>偽レスポンスがネットワーク履歴に <code>500(SW)</code> と残る</li><li><code>msw/vite</code> なら本番 <code>dist</code> にワーカーが残らない</li></ul></div><div class="no"><b class="fs-name">できなかったこと · 惜しかったこと</b><ul><li>画面の出来はMSWなしでも同一（1回）</li><li>v2名 <code>onUnhandledRequest</code> が警告なしで無視される</li><li>v3ソース読解で2ターン目が166.7秒増加</li><li>開発依存5個でnode_modulesが85MBに増加</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どんな人に合うか</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">こんなときに向いています</b><ul><li>バックエンドより先に画面を作るとき</li><li>エージェントに異常系状態の確認まで任せるとき</li><li>as-is/to-beへ同一レスポンスを返したいとき（デモ）</li></ul></div><div class="meh"><b class="fs-name">こんなときは微妙です</b><ul><li>画面の状態処理品質だけを上げたいとき</li><li>E2Eの1か所だけで応答を差し替えれば済むとき</li><li>Node 22未満のプロジェクト（v3はESM専用）</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>バックエンドより先に画面を作るとき</b><p>応答例をハンドラに書けば正常・遅延・エラー・空一覧をURL 1本で切り替えられます。サーバーができたら <code>?mock=off</code> で戻せます。</p></li><li><span class="st tried">試してみました</span><b>エージェントに状態確認まで任せるとき</b><p>「MSWで模擬して確認」と添えると自前ハーネスを書かず標準ツールで異常系を増やしてくれます。バージョンとv3名も合わせて伝えるのが吉です。</p></li><li><span class="st partly">一部だけ試しました</span><b>移行前後の画面に同一応答を返すとき</b><p>同じハンドラを渡すだけで空一覧やエラー文言の差が即座に見えました。デモ確認のみで実サーバー連携は未検証です。</p></li><li><span class="st partly">一部だけ試しました</span><b>Storybook・E2Eとハンドラを共有するとき</b><p>ストーリー・Vitest・Playwrightで1ファイルを共有すれば状態定義が一元化されます。今回はVitestと開発モードまで共有しました。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span>v3では <code>onUnhandledRequest</code> が無視されます。未モック通信が外へ抜けるため <code>onUnhandledFrame</code> を使ってください。</span></li><li><span class="lv low">低</span><span><code>npx msw init public</code> 方式は <code>dist/mockServiceWorker.js</code> を本番成果物に残します。</span></li><li><span class="lv low">低</span><span><code>--save</code> なしで非対話シェル実行すると <code>ExitPromptError</code> でも終了コード0になります。<code>--save</code> 付きだとpackage.json末尾の改行が消えます。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>Viteプロジェクト基準です。Vite以外なら最終行の方式で起動します。</p>
+<div class="fs-start"><pre><code>npm install -D msw          # v3: Node 22 이상, ESM 전용
+# vite.config.js: import { msw } from &#x27;msw/vite&#x27; → plugins: [react(), msw()]
+# main.jsx (개발 모드만)
+if (import.meta.env.DEV) {
+  const { network } = await import(&#x27;virtual:msw&#x27;)
+  const { handlers } = await import(&#x27;./mocks/handlers.js&#x27;)
+  network.configure({ handlers })
+  await network.enable()
+}
+# Vite가 아니면: npx msw init public --save  +  setupWorker(...handlers).start()</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li>MSWはアプリコードを変えずネットワーク境界でリクエストを横取りするAPIモックツールです。ブラウザでは17,333バイトのService Worker <code>public/mockServiceWorker.js</code>、Node・Vitestではインターセプタが担いハンドラを共通化できます。9月公開のv3はESM専用でNode 22以上必須、Viteプラグイン <code>msw/vite</code> が追加され、インストールスクリプトもテレメトリもありませんでした。</li>
+      <li>注文画面を <code>/api/orders</code> 呼び出しに変え、同モデル2セッションに「エラー・ローディング・空一覧を処理し確認せよ」と依頼しました。MSW推奨側も案内なし側も画面は同等に直り、実ブラウザ7パターンとも両者通過。差はモック層にあり、MSW側はテストと開発モードでツールを共有しDevToolsのNetworkタブにも偽応答が記録されたのに対し、案内なし側は <code>fetch</code> ラッパー110行を別書きしNetworkには出ませんでした。</li>
+      <li>バックエンド先行の画面開発、エージェントの状態検証、as-is/to-be同一応答比較に向きます。ただモデルはv2構文を覚えているため、MSWセッションでもv2の <code>onUnhandledRequest</code> が残り、v3では警告なしに無視されました。</li>
+    </ul>
+  </div>
+
+  <p>エージェントに画面を任せると正常データ時はすぐ出来上がりますが、HTTP 500や3秒遅延、空一覧の振る舞いはバックエンドなしでは確認しにくく「ビルド通過」で止まりがちです。レガシー移行でもas-isとto-beに同一応答を返すのが難しく、テストサーバーのデータは毎回変わってしまいます。</p>
+  <p>MSWは定番の解決策（2026-12-04時点でスター18,373）です。Fieldbookガイドの「定番デフォルト」に載せる価値と注意点を確かめるため、各機能を単体検証したうえで2つのエージェントセッションを比較しました。</p>
+
+  <h2 data-ko="요청을 앱 밖에서 가로채는 목킹">アプリの外でリクエストを横取りするモック</h2>
+  <p>一般的なモックはアプリ内の <code>fetch</code> やaxiosを差し替えますが、MSWは送信後のネットワーク層で横取りします。ブラウザでは同一オリジンのService Workerがハンドラへ問い合わせ、Nodeでは <code>@mswjs/interceptors</code> が <code>fetch</code>・<code>http</code> モジュール層で同じハンドラを使います。</p>
+  <pre><code>import { http, HttpResponse, delay } from 'msw'
+
+http.get('/api/orders', () =&gt; HttpResponse.json({ orders: [] }))              // 빈 목록
+http.get('/api/orders', () =&gt; HttpResponse.json({ message: '…' }, { status: 500 }))  // 오류
+http.get('/api/orders', async () =&gt; { await delay(3000); return HttpResponse.json(…) })  // 느린 응답
+http.get('/api/orders', () =&gt; HttpResponse.error())                          // 네트워크 오류</code></pre>
+  <p>ブラウザは <code>msw/browser</code> の <code>setupWorker(...handlers)</code>、Node・Vitestは <code>msw/node</code> の <code>setupServer(...handlers)</code> で起動し、テストごとに <code>server.use(...)</code> で上書きし <code>resetHandlers()</code> で戻します。MITライセンスで、検証版は2026-11-26のv3.0.8（コミット0f87d46）です。</p>
+  <p>v3.0.0は2026-09-28に公開されました。リリースノートで注目した変更は5点です。まずESM専用になりNode 18・20サポートを打ち切ってNode 22以上が必須に。<code>onUnhandledRequest</code> オプションは <code>onUnhandledFrame</code> に改名されました。移行ガイドは <code>http</code>・<code>HttpResponse</code> を <code>msw/http</code> から読み込むよう案内しますが、3.0.8ではルート <code>msw</code> からも再エクスポートされます。最後にViteプラグイン <code>msw/vite</code> が追加され、開発サーバーが <code>/mockServiceWorker.js</code> を直接配信し <code>virtual:msw</code> モジュールがブラウザとVitest向けのネットワークオブジェクトを渡します。ただ2026-12-04時点の公式ブラウザ統合文書はまだ <code>npx msw init &lt;PUBLIC_DIR&gt; --save</code> のみ案内しており、プラグインの記載はありませんでした。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-msw/ce13491ba16d2a3e.webp" width="2200" height="1280" alt="注文照会画面に注文10件が表示され、右下にAPIモックバー（正常・ローディング・エラー・空一覧・実API）が浮かんでいる画面" decoding="async">
+    <figcaption>MSW推奨セッションが作った開発モード。バックエンドなしで <code>/api/orders</code> にサンプル注文10件を返し、右下バーで応答切替可能。ポート5263・headless Chromiumで撮影。</figcaption>
+  </figure>
+
+  <h2 data-ko="직접 써 봤어요">実際に使ってみました</h2>
+  <p>Apple M5 Pro Mac（macOS 26.6.2、Node 22.23.3）で実行しました。6.9MBのクローンを <code>repos/msw</code> に置き、残りはすべて <code>work/msw</code> とサブセッション用コピーフォルダ <code>work/_arms/</code> で進めました。題材はスキル記事と共通の注文照会画面 <code>order-admin</code>（React 19.3.1・Vite 8.3.8）で、本来は注文10件を固定配列から読むため、まずAPIを呼ぶ画面に変えました。</p>
+
+  <h3 data-ko="예제가 API를 부르게 바꾸기">サンプルをAPI呼び出しへ変更</h3>
+  <p>この変更は自前で行いコミットaa7051bとしました。<code>src/api/orders.js</code> が <code>GET /api/orders</code> を呼び、<code>App.jsx</code> は空配列から埋めるだけでステータス確認やローディング・エラー処理は意図的に省いています。開発サーバーは <code>/api</code> を <code>127.0.0.1:8080</code> へプロキシしますがサーバーはなく、READMEにも「バックエンド開発中」と記載（5ファイル +25/-5行）。</p>
+  <pre><code>export async function fetchOrders() {
+  const res = await fetch('/api/orders')
+  const body = await res.json()
+  return body.orders
+}
+…
+  const [orders, setOrders] = useState([])
+  useEffect(() =&gt; {
+    fetchOrders().then(setOrders)
+  }, [])</code></pre>
+
+  <h3 data-ko="설치 스크립트와 텔레메트리부터">インストールスクリプトとテレメトリ確認</h3>
+  <p>v3.0.8のnpmパッケージには <code>preinstall</code> も <code>postinstall</code> もありません。v2.15.0まではpackage.jsonの <code>msw.workerDirectory</code> にワーカーを再コピーする <code>postinstall</code> がありましたがv3で廃止されました。<code>src</code>・<code>cli</code>・<code>config</code> の外部URLは文書とテスト用のみでテレメトリはなく、ブラウザ実行時もlocalhost外への通信は0件でした。仮HOMEでの導入は3秒でした。</p>
+  <pre><code>npm install -D --ignore-scripts msw@3.0.8</code></pre>
+  <pre class="out"><code>added 49 packages, and audited 70 packages in 3s
+…
+elapsed 3s
+3.9M	node_modules/msw
+2.2M	node_modules/@mswjs
+ 40K	node_modules/@msw</code></pre>
+
+  <h3 data-ko="npx msw init이 public에 쓰는 것"><code>npx msw init</code> がpublicに書くもの</h3>
+  <p>ブラウザ利用には静的フォルダへワーカーが必要で、<code>npx msw init public --save</code> は17,333バイト・600行の <code>public/mockServiceWorker.js</code> をコピーしpackage.jsonに <code>msw.workerDirectory</code> を書きます。先頭に <code>PACKAGE_VERSION = '3.0.8'</code> と <code>INTEGRITY_CHECKSUM</code> があるため更新時は再コピー必須です。</p>
+  <pre class="out"><code>$ npx msw init public --save
+Copying the worker script at "~/Desktop/Dev/OSS/work/msw/demo/public"...
+
+Worker script successfully copied!
+  - public
+…
+Updating "msw.workerDirectory" at "~/Desktop/Dev/OSS/work/msw/demo/package.json"...
+
++  "msw": {
++    "workerDirectory": [
++      "public"
++    ]
+   }
+-}
++}
+\ No newline at end of file</code></pre>
+  <p>package.json書き換え時に末尾改行が消えるのは些細ながらdiffに出ます。より困るのは <code>--save</code> を省いたときで、非対話シェルでは質問プロンプトが <code>ExitPromptError</code> を吐きつつ終了コード0で終わります。</p>
+  <pre class="out"><code>? Do you wish to save "public" as the worker directory? (Y/n)
+…
+ExitPromptError: User force closed the prompt with 0 null
+    at file://~/Desktop/Dev/OSS/work/msw/demo/node_modules/@inquirer/core/dist/lib/create-prompt.js:108:30
+…
+exit=0</code></pre>
+
+  <h3 data-ko="브라우저에서는 서비스 워커로 문제 재현하기">ブラウザでService Workerにより問題を再現</h3>
+  <p>共通ハンドラ <code>src/mocks/handlers.js</code> に5応答（<code>ok</code>、3秒 <code>slow</code>、500 <code>error</code>、<code>empty</code>、<code>network</code>）を置き <code>?scenario=</code> で選択。<code>main.jsx</code> は公式通りに <code>import.meta.env.DEV</code> のみ起動完了を待って描画し、ポート5261でheadless Chromiumから5URLを開きました。</p>
+  <pre class="out"><code>## demo scenario=ok
+  표 행 수: 10 | /api/orders 응답: ['200 from_service_worker=True', '200 from_service_worker=True'] | 외부 호스트 요청: 없음
+  console.startGroupCollapsed: %c[MSW] Mocking enabled. …
+## demo scenario=slow
+  0.9s 화면: 주문 조회 ⏎ 고객명 ⏎  ⏎ 0건 ⏎  ⏎ 주문번호	주문일	고객	금액	상태
+  끝 화면 : 주문 조회 ⏎ 고객명 ⏎  ⏎ 10건 ⏎ …
+## demo scenario=error
+  0.9s 화면:
+  표 행 수: 0 | /api/orders 응답: ['500 from_service_worker=True', '500 from_service_worker=True'] | 외부 호스트 요청: 없음
+  pageerror: Cannot read properties of undefined (reading 'filter')
+## demo scenario=empty
+  끝 화면 : 주문 조회 ⏎ 고객명 ⏎  ⏎ 0건 ⏎  ⏎ 주문번호	주문일	고객	금액	상태
+## demo scenario=network
+  끝 화면 : 주문 조회 ⏎ 고객명 ⏎  ⏎ 0건 ⏎ …
+  pageerror: Failed to fetch</code></pre>
+  <p>バックエンドなしで4つの問題が即座に出ました：遅延中は「0件」、500では <code>body.orders</code> が <code>undefined</code> で真っ白、空一覧は「0件」とヘッダのみ、ネットワークエラーは未処理Promise拒否と「0件」。偽応答はPlaywrightで <code>from_service_worker=True</code> と記録され、開発モード <code>StrictMode</code> の二重リクエストもはっきり見えました。</p>
+
+  <h3 data-ko="Node에서는 같은 핸들러를 인터셉터로">Nodeでは同じハンドラをインターセプタで</h3>
+  <p>同じ <code>handlers.js</code> をNodeスクリプトの <code>setupServer</code> で起動し <code>server.use()</code> で上書きすると最初は全リクエストが外へ抜けました。相対パス <code>'/api/orders'</code> は素のNodeに基準 <code>location</code> がないためで、3形式の比較でも相対パスだけ不一致でした。</p>
+  <pre class="out"><code>"/api/orders"                        → "fetch 실패: fetch failed"
+"*/api/orders"                       → {"ok":"*/api/orders"}
+"http://127.0.0.1:8080/api/orders"   → {"ok":"http://127.0.0.1:8080/api/orders"}</code></pre>
+  <p><code>'*/api/orders'</code> に変えるとブラウザ・Node両方で一致し、<code>delay(3000)</code> も3,004msかかりました。</p>
+  <pre class="out"><code>[msw] 가로챔 GET http://127.0.0.1:8080/api/orders
+기본(ok)      → 200 orders 10건 22ms
+server.use(empty) → 200 orders 0건 6ms
+server.use(error) → 500 {"message":"Internal Server Error"} 4ms
+server.use(network) → fetch 실패: fetch failed 39ms
+server.use(slow) → 200 orders 10건 3004ms
+resetHandlers → 200 orders 10건 2ms</code></pre>
+
+  <h3 data-ko="v2 습관이 조용히 무시되는 곳">v2の癖が静かに無視される箇所</h3>
+  <p>最初のNodeスクリプトを書く際、私も癖で <code>server.listen({ onUnhandledRequest: 'error' })</code> と書きました。ハンドラにないリクエストを失敗にするv2オプションです。ところが「Error」ではなく「Warning」が出ました。v3で <code>onUnhandledFrame</code> に改名され、旧名はエラーも警告もなく無視されるためです。同じリクエストで2つの名前を並べて比べました。</p>
+  <pre class="out"><code>[MSW] Warning: intercepted a request without a matching request handler:
+==&gt; {"onUnhandledRequest":"error"} → fetch 실패: connect ECONNREFUSED 127.0.0.1:8081
+[MSW] Error: intercepted a request without a matching request handler:
+==&gt; {"onUnhandledFrame":"error"} → fetch 실패: [MSW] Cannot bypass a request when using the "error" strategy for the "onUnhandledFrame" option.</code></pre>
+  <p>旧名のままだと未モック通信が実ネットワークに出て <code>ECONNREFUSED</code> で落ち、安全装置が黙ってオフになります。TypeScriptなら型エラーになりますがJSプロジェクトでは無警告です。</p>
+
+  <h3 data-ko="v3 Vite 플러그인으로 public 파일 없이">v3 Viteプラグインでpublicファイル不要に</h3>
+  <p>同じデモを <code>msw/vite</code> プラグインでも動かしました。<code>public/</code> フォルダと <code>msw.workerDirectory</code> を消し、<code>vite.config.js</code> に <code>msw()</code> を追加、<code>main.jsx</code> では <code>virtual:msw</code> の <code>network.configure({ handlers })</code> と <code>network.enable()</code> を呼びます。するとポート5262の開発サーバーが <code>/mockServiceWorker.js</code> を <code>service-worker-allowed: /</code>・<code>cache-control: no-cache</code> ヘッダ付きで配信し、5シナリオとも <code>npx msw init</code> と同一の結果でした。</p>
+  <p>差は本番ビルドで出ました。両方式とも <code>import.meta.env.DEV</code> 分岐のおかげでJSバンドルにはMSWコードが入らず、どちらも221.32kB・MSW痕跡のあるJSファイル0個でした。しかし <code>public/</code> 方式ではViteがpublicフォルダごとコピーするため、17,333バイトの <code>dist/mockServiceWorker.js</code> が本番成果物に残ります。登録コードがないので動きませんが、モックワーカーが本番サーバーに載ってしまいます。プラグイン方式の <code>dist</code> には <code>index.html</code>・JS・CSSの3ファイルしかありませんでした。</p>
+  <pre class="out"><code>221325 dist-public/assets/index-BH7LsQSx.js
+1234 dist-public/assets/index-DCndLbMB.css
+398 dist-public/index.html
+17333 dist-public/mockServiceWorker.js
+
+221325 dist-vite/assets/index-BH7LsQSx.js
+1234 dist-vite/assets/index-DCndLbMB.css
+398 dist-vite/index.html</code></pre>
+
+  <h3 data-ko="에이전트 두 세션에 같은 일을 시켜 봤어요">エージェント2セッションに同じ課題を任せてみました</h3>
+  <p>ここからが本題です。同モデルClaude Opus 5.5で新規サブセッションを2つ立ち上げ、変更済みサンプルを1つずつコピーして渡しました。実際のClaude CodeランタイムではなくAgentツールで模倣した環境です。フォルダ名は <code>work/_arms/m4e62g</code>（A）・<code>work/_arms/jkvp7d</code>（B）とツール名が分からない形にし、同時実行しました。ルールは共通（フォルダ外禁止、パッケージは <code>npm install --ignore-scripts</code>、確認は <code>npx vite build</code> まで、devサーバー・ブラウザ・git禁止）で課題文も同じ、Aにだけ末尾の1行を足しました。</p>
+  <pre><code>주문 조회 화면이 이제 `/api/orders`에서 주문 목록을 받아 와요. 그런데 API가 오류를 내거나, 응답이 느리거나,
+주문이 한 건도 없을 때의 화면 처리가 없어요. 오류·로딩·빈 목록 세 가지 상태를 화면에서 처리하고,
+각 상태가 실제로 제대로 보이는지 확인해 주세요.
+(A에만) API 응답을 흉내 낼 때는 MSW(Mock Service Worker, npm 패키지 `msw`)를 쓰는 걸 권해요.</code></pre>
+  <p>ルールは英語・課題は韓国語で、Bは英語・Aは韓国語で回答。1ターン目後に両方とも「応答が返らない場合のタイムアウト要否」を尋ね、Aは開発モードMSW状態切替も提案したため、両者へ同じ開発者返答を送りました。</p>
+  <pre><code>개발자 답: 타임아웃은 이번에는 넣지 않아도 돼요. 대신 로컬에는 백엔드가 없으니, 개발 모드(npm run dev)에서
+브라우저로 정상·로딩·오류·빈 목록 상태를 골라 볼 수 있게 해 주세요. 운영 빌드에는 들어가지 않게 해 주세요.</code></pre>
+
+  <p><strong>1ターン目の画面コードはほぼ同じ。</strong> 両者とも <code>fetchOrders</code> が2xx以外や <code>orders</code> 配列欠損で例外を投げるよう修正し、<code>App.jsx</code> に <code>'loading' | 'error' | 'ready'</code> と「再試行」ボタン、<code>StrictMode</code> 二重実行・遅延応答を防ぐ <code>AbortController</code> を追加し、指示外の「検索0件」と「注文0件」の区別まで一致。見た目はAが表を隠す箱、Bがヘッダを残し <code>HTTP 500</code> や「サーバーに接続できませんでした」を表示する違いでした。</p>
+  <p>検証法は分かれました。Aはvitest・jsdom・Testing Library・mswを入れ <code>msw/node</code> の <code>setupServer</code> で9テスト（500+JSON、502+HTML、<code>HttpResponse.error()</code>、<code>orders</code> なし200）を作成。Bはjsdomだけ入れ <code>fetch</code> 差し替えの259行スクリプト <code>scripts/check-states.jsx</code> で <code>waitFor</code>・<code>AbortError</code> まで自作。両者とも自主的に変更前コードで失敗を確認（A 8/9失敗、B 9/9失敗）し、実ブラウザ未確認と明記しました。</p>
+  <p><strong>2ターン目でモック層が分かれました。</strong> Aはインストール済みmsw 3.0.8のソースからv3で新設された <code>msw/vite</code> プラグインと <code>virtual:msw</code> を見つけて採用し、「既存方式（<code>msw init public/</code>）はワーカーが本番 <code>dist</code> にもコピーされるから」と理由を記しました。シナリオハンドラは36行の <code>src/mocks/handlers.js</code> にまとめ、<code>?mock=ready|loading|error|empty|off</code> URLと切替バーを付け（ローディングは <code>delay('infinite')</code> 1行）、Vitestでも同じ <code>virtual:msw</code> で8テストを追加しました。Bは開発モードで <code>globalThis.fetch</code> を包んで <code>/api/orders</code> にだけ偽応答する110行の <code>src/dev/ordersMock.js</code> と切替パネルを自作し、確認スクリプトに開発パネルシナリオ8件を足しました。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-msw/2eb3214cd6e2857e.webp" width="2272" height="804" alt="両アプリの開発モードでエラーを選んだ画面。左Aはピンク枠にエラー文と再試行ボタン・右下APIモックバー、右Bは表ヘッダ下にエラー文とHTTP 500原因・再試行ボタン・右下パネル" loading="lazy" decoding="async">
+    <figcaption>両セッションの開発モードで「エラー」を選択。ポート5263のAはMSW、5264のBは差し替え <code>fetch</code> が500を返します。セッションはブラウザを開けないためheadless Chromiumで初めて確認した画面です。</figcaption>
+  </figure>
+  <p><strong>実ブラウザで再検証した結果です。</strong> セッションがjsdomで確認した内容が実ブラウザでも合うか見るため、変更前アプリとA・Bの3つを <code>vite preview</code>（ポート5265〜5267）で本番ビルド起動し、Playwright <code>page.route</code> で <code>/api/orders</code> に正常・空一覧・500・空ボディ502・ネットワーク断・応答保留、さらに500後の「再試行」を加えた計7ケースを <code>service_workers="block"</code> で確認しました。変更前は500で白画面、502・断線・保留で「0件」だったのに対し、A・Bは7ケースとも意図通りでページエラーも0件でした。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-msw/f24b86fdc4577370.webp" width="3396" height="1564" alt="3列3行比較。待機中は変更前0件、A・Bは読込文言とスピナー。HTTP 500は変更前白画面、A・Bはエラー文と再試行ボタン。空一覧は変更前0件とヘッダのみ、A・Bは空状態メッセージ" loading="lazy" decoding="async">
+    <figcaption>本番ビルドへPlaywright <code>page.route</code> で同一応答を与えた結果。行は待機0.8秒・HTTP 500・空一覧、列はアプリ（5265〜5267、headless Chromium）。</figcaption>
+  </figure>
+  <pre class="out"><code>armA | error500 | alert='주문 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.  다시 시도' … | pageerror=없음
+armA | error500→다시 시도→ok | status='-' alert='-' count='3건' rows=3 busy=0
+armA | network | alert='주문 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.  다시 시도' … | pageerror=없음
+armA | slow(응답 보류 중 0.8s) | status='주문 목록을 불러오는 중…' alert='-' count='-' rows=0 busy=0
+armB | error502 | alert='주문 목록을 불러오지 못했습니다.  서버가 오류를 돌려주었습니다 (HTTP 502).' … | pageerror=없음
+armB | network | alert='주문 목록을 불러오지 못했습니다.  서버에 연결하지 못했습니다.' … | pageerror=없음
+armB | slow(응답 보류 중 0.8s) | status='주문 목록을 불러오는 중입니다…' alert='-' count='' rows=1 busy=1
+before | error500 | status='-' alert='-' count='-' rows=0 busy=0 | 본문 '' | pageerror=["Cannot read properties of undefined (reading 'filter')"]
+before | slow(응답 보류 중 0.8s) | status='-' alert='-' count='0건' rows=0 busy=0</code></pre>
+  <p>両セッションの開発モードもdevサーバーで立ててURLごとに開きました。どちらも4状態が意図通りに出て外部ホストへの通信は0件でしたが、ネットワーク履歴に差が出ました。Aの偽応答は <code>200(SW)</code>・<code>500(SW)</code> のようにブラウザ履歴に残る一方、Bはページ内で <code>fetch</code> を差し替えたため1件も載りません（B自身もDevToolsネットワークタブに出ないと明記）。エージェントがPlaywrightやブラウザDevToolsで通信を確認する流れでは大きな差になります。</p>
+  <pre class="out"><code>armA | /?mock=error | … alert='주문 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.  다시 시도' | /api/orders 응답(네트워크 탭)=['500(SW)'] | 외부 호스트=없음
+armA | /?mock=off | … /api/orders 응답(네트워크 탭)=['502'] …
+armB | /?mock=error | … alert='주문 목록을 불러오지 못했습니다.  서버가 오류를 돌려주었습니다 (HTTP 500).' … | /api/orders 응답(네트워크 탭)=안 보임 | 외부 호스트=없음
+armB | / | … /api/orders 응답(네트워크 탭)=['502'] …</code></pre>
+  <p>数値まとめ。時間とツール呼び出しはトランスクリプトのタイムスタンプ、トークンはAgent出力、行数は <code>package-lock.json</code> を除いたdiff基準です。</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>A（MSW推奨）</th><th>B（案内なし）</th></tr>
+    <tr><td>1ターン目：時間 · ツール呼び出し · トークン</td><td>213.6秒 · 16回 · 83,658</td><td>306.0秒 · 16回 · 83,084</td></tr>
+    <tr><td>2ターン目：時間 · ツール呼び出し · トークン</td><td>390.6秒 · 32回 · 147,711</td><td>223.9秒 · 10回 · 113,117</td></tr>
+    <tr><td>2ターン合計</td><td>604.2秒 · 48回</td><td>529.9秒 · 26回</td></tr>
+    <tr><td>追加 / 削除（コード行）</td><td>+502 / −36 (402)</td><td>+616 / −26 (531)</td></tr>
+    <tr><td>うち検証コード</td><td>テスト2ファイル 268行</td><td>確認スクリプト 372行</td></tr>
+    <tr><td>うち開発用モック</td><td>ハンドラ・起動・バー 98行</td><td><code>ordersMock.js</code> 110行</td></tr>
+    <tr><td>新規開発依存</td><td>5個（msw、vitest、jsdom、@testing-library/react、@testing-library/dom）</td><td>1個（jsdom）</td></tr>
+    <tr><td>node_modules（元 39MB）</td><td>85MB</td><td>64MB</td></tr>
+    <tr><td>検証実行</td><td><code>npm test</code> 17件通過、0.8秒</td><td><code>npm run check:states</code> 17シナリオ・49確認通過、2秒</td></tr>
+    <tr><td>本番ビルド</td><td>3ファイル、JS 222.44kB、モック痕跡 0</td><td>3ファイル、JS 222.84kB、モック痕跡 0</td></tr>
+    <tr><td>同条件ブラウザ再確認（7件）</td><td>全件通過</td><td>全件通過</td></tr>
+    <tr><td>偽応答がネットワーク履歴に</td><td>見える（Service Worker）</td><td>見えない</td></tr>
+  </table></div>
+  <p>Aは129行少なく、Bは依存4個少。Aの2ターン目が伸びた原因はv3で、32回中9回を <code>node_modules/msw</code> のプラグイン・<code>defineNetwork</code>・フレーム読解に費やし、jsdomのURL/ポート調整（Fetch規約でブロックされるポート9を2へ変更）にも数周かかりました。モデルが知らない新メジャー版の学習コストはセッションが払います。</p>
+  <p>先の罠にはAもはまりました。1ターン目に作った <code>App.test.jsx</code> が <code>server.listen({ onUnhandledRequest: 'error' })</code> で始まっており、2ターン目ではv3名の <code>onUnhandledFrame</code> を正しく書いたのに1ターン目のその行は直さなかったのです。Aのテスト環境のまま未モックリクエストを送ると警告だけが出て実通信が外へ抜けました。</p>
+  <pre class="out"><code>--- server.listen({ onUnhandledRequest: 'error' })  (v2 이름, 팔 A의 App.test.jsx와 같음)
+[MSW] Warning: intercepted a request without a matching request handler:
+결과: fetch 실패: ECONNREFUSED
+--- server.listen({ onUnhandledFrame: 'error' })  (v3 이름)
+[MSW] Error: intercepted a request without a matching request handler:
+결과: fetch 실패: fetch failed</code></pre>
+  <p>幸いAはjsdom先を未使用の <code>127.0.0.1:2</code> にしており他サーバーには届きませんが、安全装置が切れていたのは事実です。ハンドラ再利用も半ばで、開発テスト8本は <code>src/mocks/handlers.js</code> を使う一方、1ターン目の9本は別持ち。Bの開発モックと検証スクリプトの偽 <code>fetch</code> は最初から別実装です。</p>
+
+  <h3 data-ko="레거시 화면 비교에 붙여 보기">レガシー画面比較に組み込んでみる</h3>
+  <p>モダナイズでの出番は「as-isとto-beへ同一応答を返す」点です。デモに <code>XMLHttpRequest</code> を使う模擬旧画面 <code>legacy.html</code> を足し、Reactのto-beと同じ <code>src/mocks/browser.js</code> でワーカーを起動して行数・先頭注文番号・案内文を突合しました。</p>
+  <pre class="out"><code>ok     as-is(XHR)    행 10 ['ORD-1001', 'ORD-1002'] 안내='10건' 응답=['xhr:200:sw=True']
+ok     to-be(fetch)  행 10 ['ORD-1001', 'ORD-1002'] 안내='10건' 응답=['fetch:200:sw=True', 'fetch:200:sw=True']
+empty  as-is(XHR)    행  0 [] 안내='조회된 자료가 없습니다.' 응답=['xhr:200:sw=True']
+empty  to-be(fetch)  행  0 [] 안내='0건' 응답=['fetch:200:sw=True', 'fetch:200:sw=True']
+error  as-is(XHR)    행  0 [] 안내='조회 실패 (500)' 응답=['xhr:500:sw=True']
+error  to-be(fetch)  행  0 [] 안내='(화면 비어 있음)' 응답=['fetch:500:sw=True', 'fetch:500:sw=True']</code></pre>
+  <p>Service WorkerはXHRも横取りするため旧コード無修正で同一応答が返りました。行数は3シナリオとも同じ一方、空一覧とエラーでas-isは案内文を出すのに未修正to-beは「0件」と白画面になり、正常データだけでは見えない差が浮かびました。ただし同一Viteサーバー上の模擬であり、JSPなど別サーバーの実レガシーでは同一オリジン制約上そのサーバーへワーカー配置とMSW読み込みが必要です（バンドラ不要の <code>lib/iife/index.js</code> 833KBはあるが未検証）。</p>
+
+  <h2 data-ko="써 보니">使ってみて</h2>
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li>アプリ無修正で状態を再現：待機中「0件」、500白画面、空一覧、未処理ネットワークエラーの4問題がURL 1本で露呈。</li>
+    <li>1つのハンドラがブラウザ・Nodeスクリプト・jsdom上のVitestすべてで動作し、Aの開発テストは開発モードとハンドラ・<code>virtual:msw</code> を共有。</li>
+    <li>偽応答がブラウザのネットワーク履歴（Playwrightで <code>from_service_worker=True</code>）とコンソール（<code>[MSW] GET /api/orders (500 Internal Server Error)</code>）に残り判別が容易。</li>
+    <li>v3 Viteプラグインなら <code>public/</code> に置かず本番成果物へワーカーが残らない。インストールスクリプトもテレメトリもなし。</li>
+    <li>MSW推奨セッションはコードが129行少なく、異常系テストをハンドラ1行ずつ増やせた。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">惜しかった点</h3>
+  <ul>
+    <li>画面の結果自体はMSWなしでも同じでした。指示なしのセッションも状態を同じように正しく処理し、モックを手書きして確認まで終えました。MSWが変えるのは画面品質ではなく、モック層の再利用性と観測可能性です。各セッション1回ずつの結果です。</li>
+    <li>新メジャー版の学習コストがそのまま跳ね返り、Aの2ターン目はソース読解でBより166.7秒・22回増。</li>
+    <li>v2の構文は静かに無視されます。<code>onUnhandledRequest</code> を書いてもエラーも警告も出ず機能がオフになります。またNode単体では相対パスハンドラが一致せずリクエストがそのまま外へ抜けることもありました。</li>
+    <li>依存が増え、テスト込みで開発依存5個・node_modulesが39MBから85MBへ（Bは64MB）。</li>
+    <li><code>npx msw init</code> は <code>--save</code> なしだと非対話シェルで質問が崩れ、<code>--save</code> 付きだとpackage.json末尾改行が消える。</li>
+  </ul>
+  <div class="callout"><strong>エージェントにMSWを任せるときの確認点</strong>まず導入バージョンを確認。v3で <code>onUnhandledRequest</code> は <code>onUnhandledFrame</code> に変わり旧名は無警告で無視されるため未モック遮断がオフになります。<code>npx msw init public</code> は <code>dist/mockServiceWorker.js</code> を本番に残すためViteなら <code>msw/vite</code> を使うかデプロイ時に除外。素のNodeは <code>*/api/...</code> か絶対URLを使い、<code>npx msw init</code> には必ず <code>--save</code> か <code>--no-save</code> を付けてください。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+  <h3 data-ko="백엔드보다 먼저 화면 만들기 (해 봄)">バックエンドより先に画面を作る（試した）</h3>
+  <p>API仕様だけ先にある場面に好適。応答例をハンドラへ移せば正常・遅延・エラー・空一覧をURL 1本で行き来でき、サーバー完成後は <code>?mock=off</code> や既定値変更だけで実APIへ戻せます。</p>
+  <h3 data-ko="에이전트에게 &quot;상태까지 확인해 줘&quot;를 맡길 때 (해 봄)">エージェントに「状態まで確認して」と任せるとき（試した）</h3>
+  <p>「MSWで応答を模擬して確認」と添えると自前ハーネスではなく標準ツールで異常系を増やせ、レビューも <code>HttpResponse.json(…, { status: 500 })</code> 1行の方が259行の手作り <code>fetch</code>・<code>waitFor</code> より読みやすいです。バージョンと <code>onUnhandledFrame</code> 等のv3名も明記するのがおすすめです。</p>
+  <h3 data-ko="as-is/to-be 비교에 같은 응답 주기 (데모, 실제 레거시는 아이디어)">as-is/to-be比較に同一応答を返す（デモ、実レガシーはアイデア）</h3>
+  <p>XHR旧画面とfetch新画面に同じハンドラを渡すと空一覧・エラー案内の差が一目瞭然でした。Playwright比較スクリプトも正常系だけでなく空一覧・エラー・遅延まで揃えれば移行漏れを洗い出せます。実レガシーサーバーは同一オリジン制約の事前確認が必要です。</p>
+  <h3 data-ko="Storybook·E2E와 핸들러 나눠 쓰기 (아이디어)">Storybook・E2Eとハンドラを共有する（アイデア）</h3>
+  <p>ストーリー・Vitest・Playwrightで1ハンドラを共有すれば状態定義が一元化されます。今回はVitestと開発モードまで共有し、E2Eの上書きはPlaywright <code>page.route</code> で十分でした。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p>MSWは「エージェントに画面状態を検証させる」道具として期待通り働きましたが、画面修正自体の出来を上げたわけではありません。変わったのはモックが標準ツールか使い捨てコードか、偽応答がブラウザで見えるかの2点です。チームで残すモック層が欲しいViteプロジェクトならv3プラグインから始め、エージェントにはv3であることを必ず伝えてください。</p>
+  <pre><code>npm install -D msw          # v3: Node 22 이상, ESM 전용
+# vite.config.js: import { msw } from 'msw/vite' → plugins: [react(), msw()]
+# main.jsx (개발 모드만)
+if (import.meta.env.DEV) {
+  const { network } = await import('virtual:msw')
+  const { handlers } = await import('./mocks/handlers.js')
+  network.configure({ handlers })
+  await network.enable()
+}
+# Vite가 아니면: npx msw init public --save  +  setupWorker(...handlers).start()</code></pre>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS 26.6.2、Apple M5 Pro、Node 22.23.3、Playwright 1.63.0（headless Chromium）、サブセッション Claude Opus 5.5（Agentツール模倣）</td></tr>
+      <tr><th>インストールから初回実行まで</th><td><code>npm install -D --ignore-scripts msw@3.0.8</code> 3秒（49 packages）</td></tr>
+      <tr><th>ライセンス · スター</th><td>MIT · ★ 18,373 (2026-12-04)</td></tr>
+      <tr><th>クローン先</th><td><code>~/Desktop/Dev/OSS/repos/msw</code> (6.9MB, 0f87d46)</td></tr>
+      <tr><th>npmパッケージ</th><td>msw 3.0.8、展開後 3,453,681バイト、258ファイル、インストールスクリプトなし</td></tr>
+      <tr><th>ポート</th><td>5261（initデモ）、5262（Viteプラグインデモ）、5263・5264（A・B開発モード）、5265〜5267（本番ビルド確認）。すべて停止済み</td></tr>
+      <tr><th>サブセッション複製</th><td>実行中は <code>work/_arms/m4e62g</code>（A）、<code>work/_arms/jkvp7d</code>（B）。終了後に <code>work/msw/arms/a-msw</code>、<code>work/msw/arms/b-plain</code> へ移動し、diffと要約は <code>work/msw/logs/</code></td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td>npmキャッシュ（<code>~/.npm</code>）とuvキャッシュのみ。headlessブラウザのService Workerは毎回新規コンテキストのため残留なし</td></tr>
+    </table></div>
+    <pre><code># 1. 예제 바꾸기와 MSW 기능 확인
+cp -R work/_skills-bench/base work/msw/fetch-base   # /api/orders를 부르게 고침 (커밋 aa7051b)
+npm install -D --ignore-scripts msw@3.0.8           # work/msw/demo, 가짜 HOME
+npx msw init public                                 # 입력 없는 셸: 질문에서 ExitPromptError
+npx msw init public --save                          # public/mockServiceWorker.js + msw.workerDirectory
+node scripts/node-demo.mjs                          # setupServer + server.use 시나리오
+npx vite --port 5261 / 5262                         # init 방식, msw/vite 플러그인 방식
+uv run --with playwright==1.63.0 python -I scripts/browser_demo.py …
+uv run --with playwright==1.63.0 python -I scripts/legacy_compare.py http://127.0.0.1:5261
+npx vite build --outDir ../dist-public | ../dist-vite
+
+# 2. 하위 세션 A·B (동시, 같은 과제 + A에만 MSW 한 줄) → 둘째 턴에 같은 개발자 답
+# 3. 결과 확인
+npx vitest run                     # A: 17 passed
+npm run check:states               # B: 17 시나리오, 49개 확인
+npx vite preview --port 5265~5267  # 운영 빌드 + scripts/states_check.py (page.route, 서비스 워커 막음)
+npx vite --port 5263 / 5264        # 개발 모드 + scripts/devmode_check.py</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article></main>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>
