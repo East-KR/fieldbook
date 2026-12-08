@@ -1,0 +1,7 @@
+[[claude-seo]] | made-by | Agrici Daniel (`AgriciDaniel/claude-seo`, v2.7.1, commit `b209a09`, MIT) | valid_from=2026-12-01 | valid_to=open | [source: 2026-12-08-claude-seo]
+[[claude-seo]] | extends | Claude Code (플러그인: 스킬 29개, 서브 에이전트 20개, hooks, `--plugin-dir`로 세션에만 붙일 수 있음) | valid_from=2026-12-01 | valid_to=open | [source: 2026-12-08-claude-seo]
+[[claude-seo]] | implements | [[agent-skills]] (스킬 = 절차서, 에이전트 = 전문가, 파이썬 스크립트 = 결정적 점검) | valid_from=2026-12-01 | valid_to=open | [source: 2026-12-08-claude-seo]
+[[claude-seo]] | integrates-with | [[lighthouse-ci]] (Lighthouse 13.5.0, agentic-browsing 카테고리, 같은 버전으로 전후 측정) | valid_from=2026-12-08 | valid_to=open | [source: 2026-12-08-claude-seo]
+[[claude-seo]] | integrates-with | Google Search Console·GA4·CrUX·PageSpeed Insights·Bing Webmaster·DataForSEO·Moz (키·계정 필요, 이번에는 쓰지 않음) | valid_from=2026-12-01 | valid_to=open | [source: 2026-12-08-claude-seo]
+[[claude-seo]] | complements | [[agent-browser]] (에이전트가 쓸 수 있는 사이트인지: 접근성 트리, 버튼 이름) | valid_from=2026-12-08 | valid_to=open | [source: 2026-12-08-claude-seo]
+[[claude-seo]] | used-by | Fieldbook (fieldbook-wiki.pages.dev 점검과 수정: tools/seo.py, sitemap.xml, robots.txt, 정적 목록 카드) | valid_from=2026-12-08 | valid_to=open | [source: 2026-12-08-claude-seo]

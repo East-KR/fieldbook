@@ -1,0 +1,5 @@
+고친 뒤 실제 색인·노출이 늘었는지: Search Console·Bing 웹마스터에 등록하지 않아 모른다. 등록 뒤 몇 주 지나 노출·색인 수를 봐야 한다(보고서의 30일 재점검 기준: 2027-01-07). [source: 2026-12-08-claude-seo]
+AI 검색 대리 질의 6개에서 0번 나온 것이 신생 사이트라서인지, 이름(Fieldbook)이 다른 제품과 겹쳐서인지: 미국 기준 WebSearch 1회. 같은 질의를 시간을 두고 다시 돌려야 한다. [source: 2026-12-08-claude-seo]
+점검 렌더가 Cloudflare Web Analytics 비콘으로 방문 통계에 섞였는지: 조회수 API는 UA로 걸렀지만 비콘은 확인하지 않음. [source: 2026-12-08-claude-seo]
+키를 넣은 확장(DataForSEO, Search Console 등)과 Unlighthouse의 결과: 쓰지 않음. [source: 2026-12-08-claude-seo]
+같은 점검을 여러 번 돌렸을 때 점수 흔들림: 전후 1회씩만. 에이전트 판단 점수라 몇 점 차이는 잡음일 수 있다. [source: 2026-12-08-claude-seo]
