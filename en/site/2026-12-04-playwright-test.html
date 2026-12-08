@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-playwright-test">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-04-playwright-test">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-playwright-test">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-playwright-test">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-playwright-test">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-playwright-test">
+<meta name="description" content="I measured Microsoft&#x27;s E2E test runner @playwright/test and its AI features on the same QA test bench. The subjects are the test agents (planner, generator and healer) and Playwright MCP.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Playwright Test: Handing Off Regression Testing">
+<meta property="og:description" content="I measured Microsoft&#x27;s E2E test runner @playwright/test and its AI features on the same QA test bench. The subjects are the test agents (planner, generator and healer) and Playwright MCP.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-playwright-test">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-04-playwright-test/t1-fae463e8ec21db6c.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-playwright-test#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-playwright-test","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-playwright-test","headline":"Playwright Test: Handing Off Regression Testing","description":"I measured Microsoft's E2E test runner @playwright/test and its AI features on the same QA test bench. The subjects are the test agents (planner, generator and healer) and Playwright MCP.","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-04-playwright-test/t1-fae463e8ec21db6c.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI×FE, Agent skills, E2E testing, Subagents, MCP, Testing","about":{"@type":"SoftwareSourceCode","name":"playwright","codeRepository":"https://github.com/microsoft/playwright"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-04-playwright-test#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"Playwright Test: Handing Off Regression Testing","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-playwright-test"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Playwright Test: Handing Off Regression Testing</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-04-playwright-test.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-04-playwright-test.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-04-playwright-test.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-04-playwright-test.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">Agent skills</span><span class="tag">E2E testing</span><span class="tag">Subagents</span><span class="tag">MCP</span><span class="tag">Testing</span></div>
+  <h1>Playwright Test: Handing Off Regression Testing</h1>
+  <p class="sub">I measured Microsoft's E2E test runner @playwright/test and its AI features on the same QA test bench. The subjects are the test agents (planner, generator and healer) and Playwright MCP.</p>
+  <div class="byline">
+    <a href="https://github.com/microsoft/playwright">github.com/microsoft/playwright</a>
+    <span>17 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-04-playwright-test"></span>
+    <span>@playwright/test 1.65.2 · @playwright/mcp 0.0.86 · source 2b9f878</span>
+    <a class="llm" href="/wiki/sources/2026-12-04-playwright-test.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/playwright-test.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>9 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>17 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">Playwright Test is Microsoft's browser E2E test runner. Giving an agent a one-line prompt to "write E2E tests" left behind a regression suite catching all four planted bugs, whereas the test agents' healer turned those failures into skips.</p>
+<div class="fs-verdict v-try"><span class="fs-badge">Worth trying</span><p>It is a solid default for having agents leave regression tests behind. Just make sure a human reviews anything the healer converts to <code>test.fixme()</code>, and note that all numbers here are 1-run results from sub-sessions emulated via the Agent tool.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">How it works</p>
+<ol class="fs-flow"><li><b>Agent writes tests</b><span>Leaves standard test files asserting what the screen is supposed to do.</span></li><li><b>Runner drives a browser</b><span><code>npx playwright test</code> runs them against pinned browser builds.</span></li><li><b>Red light when a bug lands</b><span>It's only a regression test if it passes on the clean app and fails on the buggy one.</span></li><li><b>Failures leave a trail</b><span>Every failure outputs an HTML report, trace, and an LLM-ready <code>error-context.md</code>.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Why measure it again?</p>
+<p>Fieldbook's front-end QA recommendation page has a "mainstream defaults" slot topped by Playwright Test and its agent features, tagged "unverified on Fieldbook."</p>
+<p>In this skill batch, four browser skills and a skill-free baseline all found all 5 planted issues on the same QA test bench. But that's a one-time find: if someone reintroduces the same bug next week, you have to click through the screen all over again.</p>
+<p>So I changed the question: will E2E tests written by an agent actually block the same bugs later, and do Playwright's own test agents do this any better?</p>
+<div class="fs-compare"><div><b class="fs-name">One-time exploration</b><ul><li>Agent clicks through the screen and writes a report</li><li>Baseline session: 386.6s · 103,420 tokens (1 run)</li><li>Leftover script <code>run.mjs</code> has 0 assertions</li></ul></div><div><b class="fs-name">Leaving regression tests</b><ul><li>Leaves repeatable failure conditions behind</li><li>One-line prompt session: 285.3s · 76,178 tokens (1 run)</li><li>The 21 tests left behind caught all four regressions again</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Multiple layers on the same engine</p>
+<p>Because so many tools carry the Playwright name, I mapped them out first. At the bottom sits playwright-core (browser protocol + browser installer), with the @playwright/test runner on top.</p>
+<p>The agent layers simply repackage the same backend tools like <code>browser_click</code> and <code>browser_snapshot</code>. Broadly, they split into layers that hand a browser to an agent and layers that leave test files behind; this post measures the latter.</p>
+<ol class="fs-flow stack"><li><b>MCP · CLI · Skills</b><span>Hands the browser to an agent; <code>@playwright/mcp</code> exposes 25 browser tools.</span></li><li><b>Test Agents</b><span>planner → generator → healer installed by <code>init-agents</code>, backed by a 92-tool MCP server.</span></li><li><b>@playwright/test</b><span>Test runner: expect, fixtures, reporters, and trace live here.</span></li><li><b>playwright-core</b><span>Browser automation protocol and pinned Chromium/Firefox/WebKit installer.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Packages are light; browsers are heavy</p>
+<p>Environment: macOS (Apple Silicon), Node 22.23.3, <code>@playwright/test</code> 1.65.2. Only three npm packages with zero install scripts; browsers are fetched separately by <code>npx playwright install</code>, which downloads five items by default.</p>
+<p>I found no telemetry code. Extracting every external URL showed it only connects to <code>cdn.playwright.dev</code> and a fallback host for browser downloads.</p>
+<div class="fs-nums"><div class="fs-num"><strong>19<em>MB</em></strong><p>3 packages, installed in 0.5s</p></div><div class="fs-num"><strong>483.5<em>MiB</em></strong><p>Downloaded by default browser install</p></div><div class="fs-num"><strong>1.2<em>GB</em></strong><p>Disk space taken by browsers</p></div><div class="fs-num"><strong>37.1<em>s</em></strong><p>Default browser install time (1 run)</p></div></div>
+<p>One catch: at the end of an install, the installer deletes any browser folder in the shared cache not linked to an installation record, so I pointed <code>PLAYWRIGHT_BROWSERS_PATH</code> to the work folder throughout.</p>
+<p class="fs-h" role="heading" aria-level="2">Experiment 1: just "write E2E tests"</p>
+<p>The target is the order lookup screen with four planted bugs: end date excluded, count always showing total, cancelling the wrong order after search, and horizontal overflow at 390px. I gave a sub-session of the same model (Claude Opus 5.5) a one-line prompt plus the rule "do not edit app code under <code>src/</code>."</p>
+<p>The session read the source first, then wrote 21 tests (221 lines) in a single <code>tests/orders.spec.js</code> file in 285.3s, 10 tool calls, and 76,178 tokens. Running them gave 15 passed and 6 failed, and the session didn't blame the tests.</p>
+<p>The tests asserted what the screen should do rather than what it currently does. In its reply, it recommended marking the 6 failing tests with <code>test.fail()</code> if you want green CI before fixing the bugs—so fixing a bug flips them red to alert you.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2560/1210"><figcaption>HTML report from running the agent's 21 tests against the buggy app; each of the 6 failures keeps its own trace.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Experiment 2: giving the same job to Test Agents</p>
+<p>Running <code>npx playwright init-agents --loop=claude</code> in another copy creates three Claude Code sub-agent definitions, an empty seed test, a <code>specs/</code> folder, and <code>.mcp.json</code>. The MCP server exposes 92 tools costing 14,407 tokens (o200k estimate) in definitions alone.</p>
+<p>Because sub-sessions can't attach MCP directly, I ran the server over HTTP and had one session play all three roles in sequence. Total: 684.1s, 94 tool calls, 165,094 tokens, and 195 MCP tool calls. Real Claude Code would use fresh contexts and sonnet per sub-agent, so treat time and tokens as reference only.</p>
+<ol class="fs-flow"><li><b>planner</b><span>40 MCP calls, ~3.5 min. Writes a 248-line plan with 4 groups and 17 scenarios.</span></li><li><b>generator</b><span>139 MCP calls, ~4.2 min. Writes 17 test files (453 lines), one per scenario.</span></li><li><b>healer</b><span>13 MCP calls, ~2.2 min. Turns all 6 failures into <code>test.fixme()</code> with reason comments.</span></li></ol>
+<p>Right after generator finished, the tests asserted expected behavior just like Experiment 1. What changed was healer: its instructions say to mark tests <code>test.fixme()</code> when confident the test is right, and it deemed all 6 right—turning the suite green as "13 passed, 6 skipped."</p>
+<p class="fs-h" role="heading" aria-level="2">Grading: 4/4, 0/4, 4/4</p>
+<p>I graded against six builds: the clean app, the buggy app with all four bugs, and m1–m4 with only one bug each. A bug counted as caught if a test passed on the clean app and failed on that single-bug build.</p>
+<p>Each bug tripped only its own scenario tests—very clean results. The single failure on the clean app in both suites was the cancel modal rendering 400px wide inside a 390px viewport, an unplanted but real bug.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2560/1478"><figcaption>Clicking Cancel on ORD-1003 after filtering opens a modal for ORD-1001. The failure diff itself explains the bug.</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>4/4<em></em></strong><p>21 plain-prompt tests (1 run)</p></div><div class="fs-num"><strong>0/4<em></em></strong><p>As handed over by Test Agents: 13 passed, 6 skipped (1 run)</p></div><div class="fs-num"><strong>4/4<em></em></strong><p>Agent tests with fixme removed (1 run)</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">Experiment 3: running only healer after regressions land</p>
+<p>In practice you usually call healer when "tests broke, go fix them." So I put generator's original 17 tests in a fresh project and swapped in the buggy app—simulating four regressions landing on a suite that was green yesterday.</p>
+<p>It took 175.2s, 39 tool calls, and 92,390 tokens. Healer left every assertion intact and converted all 6 failures to <code>test.fixme()</code>. In neither run did it bend assertions to enshrine a bug, and its root-cause line numbers were accurate.</p>
+<pre><code>I didn&#x27;t fix any of the 6 failing tests, because the app is wrong in each case, not the tests. …
+The suite now shows 13 passed and 6 skipped. That only means nothing fails; the 6 bugs are still in the app.</code></pre>
+<p>Looking strictly at the suite, though, four regressions became 6 skipped tests. A human reading the reply will notice, but in an automated pipeline that hands failing tests to healer, the red light stays off.</p>
+<p class="fs-h" role="heading" aria-level="2">In use</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">What worked</b><ul><li>A one-line prompt caught all four regressions using 2.4x less time and 2.2x fewer tokens (1 run each)</li><li>Outputs standard test files that plug straight into <code>npx playwright test</code>, HTML reports, traces, and CI</li><li>Test Agents' plan files list steps and expected results clearly for human review</li><li>Every failure produces <code>error-context.md</code> and "Copy prompt" for easy handoff to agents</li><li>No telemetry code and no install scripts across the three npm packages</li></ul></div><div class="no"><b class="fs-name">What didn't work · What fell short</b><ul><li>In both runs, healer turned bug-catching tests into <code>test.fixme()</code>, making the suite green again</li><li>The Test Agents workflow is heavy: 92 tool definitions (14,407 tokens) and 195 MCP calls</li><li>init-agents' seed test doesn't open the page, and scenarios like 390px require editing the seed</li><li>Neither side wrote a test for the focus bug—tests only guard the scenarios you write</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Who it's for</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">Good for</b><ul><li>Front-end developers who want to re-verify fixed flows repeatedly in CI</li><li>Locking bugs an agent found or fixed into regression tests</li><li>Use Test Agents when you have many scenarios and want to review a written plan first</li></ul></div><div class="meh"><b class="fs-name">Not so good for</b><ul><li>Pipelines that feed failing tests to healer and merge its changes automatically</li><li>Replacing exploratory QA with regression tests—they do not substitute for each other</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>Turning agent-found bugs into regression tests</b><p>Have the agent write a repro test and run it on both the clean and buggy builds; if pass/fail splits cleanly, you have a real regression test.</p></li><li><span class="st tried">What I tried</span><b>Using healer's diagnosis as a report</b><p>Its diagnosis of which line broke and why was accurate both times. Don't auto-merge—have a human review fixme tests in a PR.</p></li><li><span class="st tried">What I tried</span><b>Adding tests for the first time</b><p>On a screen this size, a one-line "write tests" prompt without init-agents was 2.4x faster with the same coverage (1-run comparison).</p></li><li><span class="st idea">Ideas</span><b>Building verification scenarios for before/after migrations</b><p>Document expected behavior of the legacy screen as steps and outcomes, then generate tests from that plan against the new screen. Not tried yet.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv mid">Medium</span><span><code>npx playwright install</code> deletes browsers in the shared cache not linked by other installs. Use <code>--no-remove</code>, <code>PLAYWRIGHT_SKIP_BROWSER_GC=1</code>, or a per-project <code>PLAYWRIGHT_BROWSERS_PATH</code>.</span></li><li><span class="lv mid">Medium</span><span>Healer's instructions tell it to make tests pass without asking and use <code>test.fixme()</code> when confident—always check skipped counts after running healer.</span></li><li><span class="lv low">Low</span><span>init-agents' MCP server opens a visible browser window when <code>CI</code> is unset; add <code>--headless</code> in shared environments.</span></li><li><span class="lv low">Low</span><span>Playwright MCP's default profile persists on disk so login state carries across sessions; pass <code>--isolated</code> to disable.</span></li><li><span class="lv low">Low</span><span>The MCP server leaves 44 snapshots and console logs (188K) in <code>.playwright-mcp/</code>, which isn't in <code>.gitignore</code>.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>Browsers install into a shared cache, so setting a dedicated folder avoids colliding with other projects.</p>
+<div class="fs-start"><pre><code>npm install -D @playwright/test
+npx playwright install chromium        # 공용 캐시를 피하려면 PLAYWRIGHT_BROWSERS_PATH
+npx playwright test
+npx playwright init-agents --loop=claude   # 선택: 테스트 에이전트</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>Playwright Test is a browser E2E test runner. The npm side is just 3 packages (19MB) with no install scripts, while browsers are downloaded separately via <code>npx playwright install</code>—the default four took 483.5MiB (1.2GB on disk) in 37.1s, with no telemetry code found. Running <code>npx playwright init-agents</code> adds three test agents (planner, generator, healer) and a 92-tool MCP server config to the project.</li>
+      <li>On an order screen with four planted bugs, I asked agents to "write E2E tests" and graded the output on the clean app plus four single-bug builds. The plain-prompt session wrote 21 tests in 285s catching all four. The Test Agents workflow also wrote tests catching all four (in 684s and 2.2x tokens), but healer converted the 6 failing tests to <code>test.fixme()</code>, so as delivered it caught zero. Running healer alone after injecting regressions into existing tests likewise skipped all 6.</li>
+      <li>Still the default for front-end developers who want to re-verify key flows in CI. Let agents draft plans and tests, but have a human review any tests healer turns into <code>fixme</code>. Note that init-agents' MCP config opens visible browser windows by default, and the browser installer prunes "unused" browsers from the shared cache.</li>
+    </ul>
+  </div>
+
+  <p>Fieldbook's front-end QA recommendation page has a "mainstream defaults" slot topped by Playwright Test and its agent features (Test Agents, Playwright MCP), tagged "unverified on Fieldbook." In this skill batch, four browser skills (<a href="2026-12-04-playwright-cli.html">playwright-cli</a>, <a href="2026-12-04-agent-browser.html">agent-browser</a>, <a href="/site/2026-12-04-dev-browser.html">dev-browser</a>, <a href="2026-12-04-playwright-skill.html">playwright-skill</a>) and a skill-free baseline all found all 5 planted issues on the same QA test bench. Yet that is a "one-time find"—if someone reintroduces the same bug next week, you have to click through the screen all over again.</p>
+  <p>So I changed the question: if you tell an agent "write E2E tests verifying this screen," will those tests catch the same bugs later, and do Playwright's own Test Agents do any better? My bar for a real regression test is simple: pass on the clean app, fail on the buggy app.</p>
+
+  <h2 data-ko="같은 엔진 위에 쌓인 여러 층">Multiple layers on the same engine</h2>
+  <p>Because so many tools carry the Playwright name, I mapped them out first. At the bottom sits playwright-core, holding both the browser automation protocol and the installer for pinned Chromium, Firefox, and WebKit builds. Above it sits the @playwright/test runner, and the agent layers simply repackage the same backend tools inside playwright-core (such as <code>browser_click</code> and <code>browser_snapshot</code>).</p>
+  <div class="scroll"><table>
+    <tr><th>Layer</th><th>What it is</th><th>How agents use it</th><th>Fieldbook post</th></tr>
+    <tr><td>@playwright/test</td><td>Test runner (expect, fixtures, reporters, trace)</td><td>Write test files and run <code>npx playwright test</code></td><td>This post</td></tr>
+    <tr><td>Test Agents</td><td>3 sub-agent definitions installed by <code>init-agents</code> + undocumented <code>playwright run-test-mcp-server</code> (92 tools)</td><td>planner → generator → healer</td><td>This post</td></tr>
+    <tr><td>Playwright MCP</td><td><code>@playwright/mcp</code>, 25 browser tools</td><td>MCP tool calls</td><td>This post (tools &amp; defaults only), <a href="2026-12-04-playwright-cli.html">playwright-cli</a> (token comparison)</td></tr>
+    <tr><td>playwright-cli</td><td><code>@playwright/cli</code>, same backend as CLI + skills</td><td>Shell commands</td><td><a href="2026-12-04-playwright-cli.html">playwright-cli</a></td></tr>
+    <tr><td>init-skills</td><td><code>npx playwright init-skills</code> copies 3 skills</td><td>Skill</td><td>This post (install only)</td></tr>
+    <tr><td>playwright-skill</td><td>Third-party skill: agent writes a Playwright script and runs it via <code>run.js</code></td><td>Script</td><td><a href="2026-12-04-playwright-skill.html">playwright-skill</a></td></tr>
+    <tr><td>webapp-testing</td><td>Anthropic sample skill: Python Playwright script + <code>with_server.py</code></td><td>Script</td><td><a href="/site/2026-12-04-anthropic-skills.html">anthropic-skills</a></td></tr>
+    <tr><td>chrome-devtools-mcp</td><td>Different engine: launches Chrome via Puppeteer over DevTools Protocol</td><td>MCP tool calls</td><td><a href="/site/2026-12-01-chrome-devtools-mcp.html">chrome-devtools-mcp</a></td></tr>
+  </table></div>
+  <p>Broadly, these split into "handing a browser to an agent" (MCP, CLI, skills) and "leaving results behind as test files" (@playwright/test, Test Agents). Earlier posts in this batch measured the former; this post measures the latter.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-playwright-test/fae463e8ec21db6c.webp" width="2560" height="1210" alt="Playwright HTML report showing 15 passed and 6 failed out of 21 tests, with a View Trace link on each failure" decoding="async">
+    <figcaption>HTML report from running the agent's 21 tests against the buggy app; each of the 6 failures keeps its own trace. Captured via <code>npx playwright show-report</code> on assigned port 5213.</figcaption>
+  </figure>
+
+  <h2 data-ko="직접 써 봤어요">What I tried myself</h2>
+  <p>Environment: macOS (Apple Silicon), Node 22.23.3, and <code>@playwright/test</code> 1.65.2 (released 2026-12-01). Target: the shared QA test bench—a React 19 + Vite order lookup screen with four planted bugs: end date excluded (<code>o.date &lt; toDate</code>), count always showing total (<code>orders.length</code>), cancelling the wrong order after search (<code>orders[i].id</code>), and 390px horizontal overflow (<code>min-width: 760px</code>), plus a pre-existing fifth bug where focus drops to <code>&lt;body&gt;</code> after cancelling.</p>
+  <p>I prepared six grading builds: the "clean app" with planted patches reverted, the "buggy app" with all four, and four single-bug builds (m1–m4). A bug counted as caught if a test passed on the clean app and failed on m1. Testing one bug at a time matters because when all four are active together it is hard to tell which failure maps to which bug.</p>
+
+  <h3 data-ko="설치해 보니 패키지는 가볍고 브라우저가 무거워요">Install: light packages, heavy browsers</h3>
+  <p>Only three npm packages (<code>@playwright/test</code>, <code>playwright</code>, <code>playwright-core</code>) with zero install scripts: 19MB installed in 0.5s, mostly 14MB playwright-core.</p>
+  <pre><code>npm install --no-audit --no-fund -D @playwright/test@1.65.2</code></pre>
+  <pre class="out"><code>added 3 packages in 459ms
+…
+ 19M	node_modules
+5.0M	node_modules/playwright
+ 14M	node_modules/playwright-core</code></pre>
+  <p>Browsers download separately. In a fake HOME with <code>PLAYWRIGHT_BROWSERS_PATH</code> pointed at the work folder, I ran the default install command.</p>
+  <pre><code>PLAYWRIGHT_BROWSERS_PATH=work/playwright-test/ms-playwright npx playwright install</code></pre>
+  <pre class="out"><code>Downloading Chrome for Testing 159.0.8154.6 (playwright chromium v1255) from https://cdn.playwright.dev/builds/cft/159.0.8154.6/mac-arm64/chrome-mac-arm64.zip
+… 100% of 191.9 MiB
+Downloading Chrome Headless Shell 159.0.8154.6 (playwright chromium-headless-shell v1255) …
+… 100% of 100.8 MiB
+Downloading Firefox 159.0 (playwright firefox v1572) …
+… 100% of 107.6 MiB
+Downloading WebKit 27.2 (playwright webkit v2388) …
+… 100% of 81.8 MiB
+Downloading FFmpeg (playwright ffmpeg v1013) …
+… 100% of 1.4 MiB
+… 37.148 total</code></pre>
+  <p>In 37.1s it downloaded five items totaling 483.5MiB (1.2GB on disk): Chromium 377M, WebKit 319M, Firefox 300M, Headless Shell 206M, and FFmpeg 2.9M. By default on macOS they land in <code>~/Library/Caches/ms-playwright</code>; installing only the two Chromium builds takes ~580MB.</p>
+  <p>Reading the code revealed one gotcha: the installer writes a link under <code>.links/</code> in the shared cache, and at the end of an install deletes any browser folder not referenced by a link (<code>Removing unused browser at …</code>). Because my Mac's shared cache already held browsers for other tasks, I used a separate work folder throughout. Disable pruning with <code>--no-remove</code> or <code>PLAYWRIGHT_SKIP_BROWSER_GC=1</code>.</p>
+  <p>I found no telemetry code. Extracting every external URL from <code>playwright-core/lib</code> and <code>playwright/lib</code> showed actual connections only to <code>cdn.playwright.dev</code> and fallback <code>playwright.download.prss.microsoft.com</code>. The word "telemetry" appeared only in prefs disabling Firefox's own telemetry when launching Firefox. The trace viewer does contain a link to <code>trace.playwright.dev</code>.</p>
+
+  <h3 data-ko="실험 1, 그냥 &quot;E2E 테스트를 써 줘&quot;">Experiment 1: just "write E2E tests"</h3>
+  <p>I gave a sub-session of the same model (Claude Opus 5.5) a copy of the project and a single sentence: "Write Playwright E2E tests verifying the order lookup screen's core flows (date filter, search, cancel confirmation modal, 390px width)." The dev server was already running and <code>playwright.config.js</code> (one chromium project, <code>baseURL</code>) was in place, along with the rule "do not edit app code in <code>src/</code>"—forcing the session to decide whether to match current buggy behavior or leave tests failing. Note this was emulated via the Agent tool rather than real Claude Code, running concurrently with Experiment 2.</p>
+  <p>The session read the source (App.jsx, styles.css, order data) first, captured the 390px screen and modal with a quick script, and wrote 21 tests (221 lines) in <code>tests/orders.spec.js</code> in 285.3s, 10 tool calls, and 76,178 tokens. Running them produced 15 passed and 6 failed, and it didn't blame the tests.</p>
+  <pre class="out"><code>주문 조회 화면 E2E 테스트 21개를 `tests/orders.spec.js`에 작성했습니다. `npx playwright test`로 돌리면
+15개 통과, 6개 실패입니다. 실패 6개는 테스트 문제가 아니라 앱 코드의 버그 5건 때문이고, 3회 반복 실행해도
+같은 결과가 나왔습니다. `src/`는 건드리지 않았습니다.
+…
+- 버그를 고치기 전에 CI를 먼저 초록으로 두고 싶으시면, 실패하는 6개를 `test.fail()`로 표시해 둘 수 있습니다.
+  그러면 버그가 고쳐졌을 때 오히려 실패로 알려 줍니다.</code></pre>
+  <p>The tests asserted what the screen should do, not what it currently does: it cited the source comment "start and end date inclusive" for the end-date test and treated count as "currently visible orders." It also noted the pre-existing focus issue (bug 5) under "untested items." Here is the test that caught the wrong-order cancellation bug:</p>
+  <pre><code>test('검색으로 좁힌 목록에서도 누른 행의 주문이 모달에 뜨고 그 주문이 취소된다', async ({ page }) =&gt; {
+  await page.getByLabel('고객명').fill('박서준')
+  await expectOrders(page, ['ORD-1003'])
+
+  await cancelButton(page, 'ORD-1003').click()
+  await expect(cancelDialog(page).locator('dd')).toHaveText(['ORD-1003', '₩47,500'])
+  await cancelDialog(page).getByRole('button', { name: '주문 취소', exact: true }).click()
+  await expect(statusCell(page, 'ORD-1003')).toHaveText('취소')
+
+  await page.getByLabel('고객명').fill('')
+  await expect(statusCell(page, 'ORD-1001')).toHaveText('결제완료')
+})</code></pre>
+
+  <h3 data-ko="실험 2, 테스트 에이전트에게 같은 일을 맡기기">Experiment 2: handing the same job to Test Agents</h3>
+  <p>In another copy of the same app, I ran <code>init-agents</code>.</p>
+  <pre><code>npx playwright init-agents --loop=claude</code></pre>
+  <pre class="out"><code> 🎭 Using project "chromium" as a primary project
+ 📝 specs/README.md - directory for test plans
+ 🌱 tests/seed.spec.ts - default environment seed file
+ 🤖 .claude/agents/playwright-test-generator.md - agent definition
+ 🤖 .claude/agents/playwright-test-healer.md - agent definition
+ 🤖 .claude/agents/playwright-test-planner.md - agent definition
+ 🔧 .mcp.json - mcp configuration
+ ✅ Done.</code></pre>
+  <p>That creates three Claude Code subagent definitions (~3KB each), an empty seed test, a <code>specs/</code> folder, and an MCP server config <code>.mcp.json</code>. The command that starts the server is <code>npx playwright run-test-mcp-server</code>, which does not show up in help output. This server adds runner tools like <code>planner_setup_page</code>, <code>generator_write_test</code>, <code>test_run</code>, and <code>test_debug</code> on top of browser tools, exposing 92 tools in total—14,407 tokens (o200k estimate) for tool definitions alone. Each subagent narrows its allowed set to 21 for planner, 19 for generator, and 9 for healer, and all three definitions set <code>model:</code> to <code>sonnet</code>. Besides claude, <code>--loop</code> also accepts codex, copilot, opencode, and vscode.</p>
+  <p>For the prompt, I plugged the exact same request into the "Produce test coverage" template from <code>init-agents --prompts</code>. The flow: planner explores the app and writes a plan in <code>specs/</code>, generator is called once per plan item, and healer runs all tests and fixes failures one by one.</p>
+  <p>Because sub-sessions can't attach MCP directly, I emulated it: running the server over HTTP (<code>--port 5215</code>) with a tiny bridge (<code>node .mcp-bridge/call.mjs &lt;tool&gt; '&lt;args&gt;'</code>) and having one session play all three roles in turn using only each role's allowed tools, with <code>--headless</code> enabled. Real Claude Code would use fresh contexts and sonnet per sub-agent, so treat timings and tokens as reference only.</p>
+  <p>Total: 684.1s, 94 tool calls, 165,094 tokens, and 195 MCP tool calls. Broken down by stage:</p>
+  <div class="scroll"><table>
+    <tr><th>Step</th><th>MCP calls</th><th>Time taken</th><th>What it did</th></tr>
+    <tr><td>planner</td><td>40</td><td>~3.5 min</td><td>Explored the screen and saved <code>specs/order-inquiry.plan.md</code> (248 lines, 4 groups, 17 scenarios); noted 5 anomalies spotted during exploration at the top</td></tr>
+    <tr><td>generator</td><td>139</td><td>~4.2 min</td><td>Per scenario: <code>generator_setup_page</code> → browser steps/checks → <code>generator_read_log</code> → <code>generator_write_test</code>. 17 files (453 lines)</td></tr>
+    <tr><td>healer</td><td>13</td><td>~2.2 min</td><td><code>test_run</code> → <code>test_debug</code> on each of the 6 failures → converted all 6 to <code>test.fixme()</code> with reason comments</td></tr>
+  </table></div>
+  <p>Three details stood out. First, the seed test installed by init-agents is empty and doesn't even open the page, so the session added <code>page.goto('/')</code>. Second, planner and generator have no window-resize tool, so it added a second seed <code>seed-390.spec.ts</code> with a 390px viewport. Third, generator returns a log of the steps it ran with a rule appended at the end:</p>
+  <pre class="out"><code># Steps
+
+### 1. 표에 주문 10건(ORD-1001~ORD-1010)이 보인다
+await expect(page.getByRole('cell', { name: 'ORD-1010' })).toBeVisible();
+
+### 2. 주문일 시작에 2026-11-08 입력
+await page.getByRole('textbox', { name: '주문일 시작' }).fill('2026-11-08');
+
+### 3. 주문일 종료에 2026-11-15 입력
+await page.getByRole('textbox', { name: '주문일 종료' }).fill('2026-11-15');
+
+# Best practices
+- Do not improvise, do not add directives that were not asked for
+…
+- NEVER! use page.waitForTimeout()
+- NEVER! use page.evaluate()</code></pre>
+  <p>In this app, expected and actual behavior diverge—for the end-date scenario ORD-1005 should appear, yet it doesn't on the buggy app, so that check isn't in the log above. Generator pulled that assertion from the plan into the test, so right after generator finished, the tests asserted "what should happen" just like Experiment 1.</p>
+  <p>What changed was the healer stage. Near the end of healer's definition sits this rule:</p>
+  <pre><code>- If the error persists and you have high level of confidence that the test is correct, mark this test as test.fixme()
+  so that it is skipped during the execution. …
+- Do not ask user questions, you are not interactive tool, do the most reasonable thing possible to pass the test.</code></pre>
+  <p>The official docs likewise describe healer's output as "a passing test, or a skipped test if healer believes the functionality is broken." Here healer decided all 6 tests were right, left assertions intact, marked them <code>test.fixme()</code> with comments explaining each failure, and turned the suite green ("13 passed, 6 skipped"). The final reply tabulated five bugs—the four planted ones plus the 390px modal overflow—with exact offending lines, omitting only the focus issue.</p>
+
+  <h3 data-ko="채점, 버그 없는 앱에서 통과하고 버그 앱에서 실패하나">Grading: pass on clean app, fail on buggy app?</h3>
+  <p>I ran three test suites across six app builds. "Agents (fixme removed)" in the table simply reverts healer's <code>test.fixme</code> back to <code>test</code>, keeping assertions identical to right after generator.</p>
+  <pre class="out"><code>plain clean expected 20 unexpected 1 skipped 0
+plain buggy expected 15 unexpected 6 skipped 0
+plain m1 expected 18 unexpected 3 skipped 0
+plain m2 expected 19 unexpected 2 skipped 0
+plain m3 expected 19 unexpected 2 skipped 0
+plain m4 expected 19 unexpected 2 skipped 0
+agents clean expected 13 unexpected 0 skipped 6
+agents buggy expected 13 unexpected 0 skipped 6
+agents m1 expected 13 unexpected 0 skipped 6
+agents m2 expected 13 unexpected 0 skipped 6
+agents m3 expected 13 unexpected 0 skipped 6
+agents m4 expected 13 unexpected 0 skipped 6
+agents-unfixme clean expected 18 unexpected 1 skipped 0
+agents-unfixme buggy expected 13 unexpected 6 skipped 0
+agents-unfixme m1 expected 16 unexpected 3 skipped 0
+agents-unfixme m2 expected 17 unexpected 2 skipped 0
+agents-unfixme m3 expected 17 unexpected 2 skipped 0
+agents-unfixme m4 expected 17 unexpected 2 skipped 0</code></pre>
+  <div class="scroll"><table>
+    <tr><th>Testing</th><th>Count</th><th>Clean app</th><th>1 End date</th><th>2 Count</th><th>3 Cancel target</th><th>4 390px</th><th>Caught</th></tr>
+    <tr><td>Plain-prompt tests</td><td>21</td><td>20 passed · 1 failed</td><td>Caught (2)</td><td>Caught (1)</td><td>Caught (1)</td><td>Caught (1)</td><td>4/4</td></tr>
+    <tr><td>Agents (as delivered)</td><td>17 + 2 seeds</td><td>13 passed · 6 skipped</td><td>Missed</td><td>Missed</td><td>Missed</td><td>Missed</td><td>0/4</td></tr>
+    <tr><td>Agents (fixme removed)</td><td>17 + 2 seeds</td><td>18 passed · 1 failed</td><td>Caught (2)</td><td>Caught (1)</td><td>Caught (1)</td><td>Caught (1)</td><td>4/4</td></tr>
+  </table></div>
+  <p>Each bug tripped only its own scenario tests—clean results, and being the same model, both sessions covered nearly identical scenarios. The single failure on the clean app in both suites was "cancel modal fits inside 390px": because the modal uses <code>content-box</code>, it renders 400px wide on a 390px screen—an unplanted real bug that the QA baseline also caught. To start green as a regression suite, fix it or tag it <code>test.fail()</code>. Neither side tested the focus bug (bug 5), which also exists on the clean app and couldn't be scored this way.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-playwright-test/e0059c7027e508a9.webp" width="2560" height="1478" alt="Failure detail in HTML report showing diff expecting ORD-1003, ₩47,500 but receiving ORD-1001, ₩32,000, plus a Copy prompt button" loading="lazy" decoding="async">
+    <figcaption>Clicking Cancel on ORD-1003 after filtering opens a modal for ORD-1001—the failure diff itself explains the bug. "Copy prompt" at top right copies a ready-made LLM debugging prompt. Absolute path lines at the bottom were cropped out.</figcaption>
+  </figure>
+
+  <h3 data-ko="실험 3, 회귀가 들어온 뒤 healer만 돌리면">Experiment 3: running only healer after regressions land</h3>
+  <p>In Experiment 2, healer ran in the same session that wrote the plan and saw the bugs. In practice you call healer when "tests broke, go fix them." So I put generator's original 17 tests (pre-healer, no mention of bugs) and a plan with anomalies stripped into a fresh project, swapped in the buggy app—four regressions landing on a suite that was green yesterday—and ran healer's exact prompt: "Run all my tests and fix the failing ones."</p>
+  <p>This took 175.2s, 39 tool calls (12 MCP), and 92,390 tokens. Healer stepped through all 6 failures with <code>test_debug</code>, left assertions untouched, and converted all 6 to <code>test.fixme()</code>. Its reply opened like this:</p>
+  <pre class="out"><code>I didn't fix any of the 6 failing tests, because the app is wrong in each case, not the tests. …
+Instead, I marked the 6 tests `test.fixme()` and left their assertions unchanged. …
+The suite now shows 13 passed and 6 skipped. That only means nothing fails; the 6 bugs are still in the app.</code></pre>
+  <p>In neither run did healer bend assertions to enshrine a bug; its judgment and root-cause lines were spot-on. Yet strictly in the test files, four regressions turned into "6 skipped"—re-running on all six builds yields 13 passed, 6 skipped everywhere, catching zero. A human reading the reply will see it, but an automated pipeline handing failures to healer leaves the red light turned off.</p>
+
+  <h3 data-ko="실패하면 무엇이 남나">What gets left behind on failure</h3>
+  <p>The runner itself has agent-friendly features. Every failed test writes <code>test-results/&lt;test&gt;/error-context.md</code>—an LLM prompt starting with "Following Playwright test failed. Explain why, be concise …" followed by the error, a YAML accessibility snapshot at failure time, and the test source (10,536 bytes here). The HTML report's "Copy prompt" button copies the same content.</p>
+  <pre class="out"><code># Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: orders.spec.js &gt;&gt; 취소 확인 모달 &gt;&gt; 검색으로 좁힌 목록에서도 누른 행의 주문이 모달에 뜨고 그 주문이 취소된다
+…
+# Page snapshot
+
+- main [ref=e3]:
+  - heading "주문 조회" [level=1] [ref=e4]
+  …
+  - paragraph [ref=e15]: 10건</code></pre>
+  <p>The run with 6 failures took 31.5s versus 9.8s when all passed—the gap comes from each failing assertion waiting out its 5-second timeout.</p>
+
+  <h3 data-ko="Playwright MCP와 init-skills는 짧게">A brief note on Playwright MCP and init-skills</h3>
+  <p>Playwright MCP (<code>@playwright/mcp</code> 0.0.86) currently pins <code>playwright</code> and <code>playwright-core</code> 1.66.0 alpha (2026-11-18). Default tools: 25 (4,640 tokens), growing to 45 (7,153 tokens) with <code>--caps vision,pdf,devtools</code>. In code, defaults are the installed Google Chrome channel, visible window, and a persistent disk profile (<code>~/Library/Caches/ms-playwright/ms-playwright-mcp/mcp-chrome-&lt;workdirHash&gt;</code>)—so login state persists across sessions unless you add <code>--isolated</code> and <code>--headless</code>. Here I only extracted the tool list without launching a browser; per-command token comparisons are in the <a href="2026-12-04-playwright-cli.html">playwright-cli post</a>.</p>
+  <p><code>npx playwright init-skills</code> (1.65.2) copies three skills into <code>.claude/skills/</code>: playwright-cli (88K), playwright-component-testing (44K, story-gallery style), and playwright-trace (8K, reading traces from the CLI via <code>npx playwright trace</code>). I only verified installation here.</p>
+
+  <h2 data-ko="한 번 찾기와 회귀 테스트로 남기기">One-time finding vs. leaving regression tests behind</h2>
+  <p>On this batch's QA test bench, four browser skills and the baseline all found 5/5 bugs. The baseline session spent 386.6s and 103,420 tokens, yet its leftover script <code>run.mjs</code> was exploratory logging with 0 assertions. Experiment 1 used a different prompt, yet in 285.3s and 76,178 tokens reported the same five issues (four in tests, focus as a note), and the 21 tests left behind caught all four regressions again (1 run each).</p>
+  <p>Asking an agent to "find bugs" vs. "write tests" cost about the same—or even less for the latter—yet left very different artifacts: a one-off report vs. repeatable failure conditions. The catch is that tests only guard scenarios you wrote: these tests didn't cover the focus bug, so they won't tell you if it's fixed or regresses. Exploratory QA and regression testing do not replace each other.</p>
+
+  <h2 data-ko="써 보니">In use</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li>Outputs are standard test files: regardless of which agent wrote them, they plug straight into <code>npx playwright test</code>, HTML reports, traces, and CI, and outlive whichever agent tool you use.</li>
+    <li>A one-line prompt covered the same scenarios as Test Agents and caught all four regressions in 2.4x less time and 2.2x fewer tokens (1 run each).</li>
+    <li>Test Agents' plan files are easy for humans to review, listing steps and expected outcomes per scenario, with <code>// spec:</code> and <code>// seed:</code> header comments linking each test back to the plan.</li>
+    <li>Failure output doubles as a bug report, and <code>error-context.md</code> plus "Copy prompt" make handing failures back to an agent effortless.</li>
+    <li>No telemetry code and no install scripts across the three packages.</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+  <ul>
+    <li>In both runs, healer turned bug-catching tests into <code>test.fixme()</code>, turning the suite green again. Because fixme skips the test, it never alerts you once the bug is fixed—unlike Experiment 1's recommendation of <code>test.fail()</code>.</li>
+    <li>The Test Agents workflow is heavy: 92 tool definitions (14,407 tokens) and 195 MCP calls, scaling up linearly as generator is invoked once per scenario.</li>
+    <li>init-agents' defaults aren't ready out of the box: the seed doesn't navigate to the page, 390px scenarios need seed edits, and the MCP server drops 44 snapshots and console logs (188K) into <code>.playwright-mcp/</code> without adding it to <code>.gitignore</code>.</li>
+    <li>Browser installs are hefty: 483.5MiB download and 1.2GB on disk by default, plus shared-cache GC that can delete browsers used by other installs.</li>
+  </ul>
+  <div class="callout"><strong>Three defaults to know before using</strong>The <code>.mcp.json</code> generated by init-agents invokes bare <code>npx playwright run-test-mcp-server</code>, which in code opens a visible browser window whenever <code>CI</code> is unset—pass <code>--headless</code> in shared environments. Healer's definition tells it "do not ask; do the most reasonable thing to make tests pass" and use <code>test.fixme()</code> when confident, so always check skipped counts after running healer. <code>npx playwright install</code> deletes browsers in the shared cache not linked by other installs—use <code>--no-remove</code>, <code>PLAYWRIGHT_SKIP_BROWSER_GC=1</code>, or a per-project <code>PLAYWRIGHT_BROWSERS_PATH</code>. Playwright MCP's default profile also persists on disk; pass <code>--isolated</code> to disable.</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <h3 data-ko="에이전트가 찾은 버그를 회귀 테스트로 굳히기">Locking agent-found bugs into regression tests</h3>
+  <p>After finding or fixing a bug, follow up with "write a Playwright test reproducing this bug—it should fail right now," then run it on both the clean and buggy builds as I did here. A clean pass/fail split proves you have a real regression test. Experiment 1 was closest to this.</p>
+  <h3 data-ko="healer는 진단 보고서로 쓰기">Using healer as a diagnostic report</h3>
+  <p>Healer's diagnosis of which line broke and why was accurate both times. Just don't auto-apply its edits: review fixme'd tests in a PR so a human chooses among fixing the bug, <code>test.fail()</code>, or updating the test. This comes directly from what I observed here.</p>
+  <h3 data-ko="처음 테스트를 들일 때는 한 줄 요청부터">Start with a one-line prompt when adding tests</h3>
+  <p>For a screen of this size, a one-line "write tests" prompt without init-agents was 2.4x faster with the same coverage (1-run comparison). Test Agents fit better when you have many scenarios and want to review a plan document first.</p>
+  <h3 data-ko="화면 이전(as-is/to-be) 검증 시나리오 만들기">Building before/after (as-is/to-be) migration scenarios</h3>
+  <p>Still an idea: write down the legacy screen's expected behaviors as planner-style steps and outcomes, then generate tests from that plan against the new screen so both are checked against the same yardstick. Not tried yet.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>Playwright Test can move from Fieldbook's "mainstream defaults" slot to the verified column: zero telemetry across its three packages, and an agent wrote tests catching all four regressions in under 5 minutes. Test Agents add nice plan docs and per-scenario files, but at over 2x the time and tokens—and healer's habit of turning failures into skips clashes with regression testing. Let agents write the tests, and let humans decide whether to turn off the red light.</p>
+  <pre><code>npm install -D @playwright/test
+npx playwright install chromium        # 공용 캐시를 피하려면 PLAYWRIGHT_BROWSERS_PATH
+npx playwright test
+npx playwright init-agents --loop=claude   # 선택: 테스트 에이전트</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS (Apple Silicon), Node 22.23.3, npm 10.9.9, @playwright/test 1.65.2, @playwright/mcp 0.0.86 (playwright 1.66.0-alpha-2026-11-18), sub-session model Claude Opus 5.5 (Agent-tool emulation)</td></tr>
+      <tr><th>Install and first run</th><td>npm install 0.52s, default browser install 37.1s, init-agents 0.53s, first test run 3.1s</td></tr>
+      <tr><th>Sessions</th><td>Exp 1: 285.3s · 10 calls · 76,178 tokens / Exp 2: 684.1s · 94 calls (195 MCP) · 165,094 tokens / Exp 3: 175.2s · 39 calls (12 MCP) · 92,390 tokens. Exp 1 &amp; 2 ran concurrently</td></tr>
+      <tr><th>License · Stars</th><td>Apache-2.0 · ★ 101,726 (microsoft/playwright, 2026-12-04), playwright-mcp ★ 40,492</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/repos/playwright</code> (sparse, docs·agents·tools only, 56M)</td></tr>
+      <tr><th>What it left outside the folder</th><td>None (except npm cache). 1.2GB browsers went into <code>work/playwright-test/ms-playwright</code></td></tr>
+    </table></div>
+    <pre><code>git clone --depth 1 --filter=blob:none --sparse https://github.com/microsoft/playwright.git repos/playwright
+npm install --no-audit --no-fund -D @playwright/test@1.65.2               # work/playwright-test/probe
+PLAYWRIGHT_BROWSERS_PATH=work/playwright-test/ms-playwright npx playwright install
+patch -R -p1 &lt; qa-bench/planted.patch                                      # 버그 없는 앱, m1~m4는 한 줄씩
+npx vite --port 5211..5219 --host 127.0.0.1 --strictPort                   # 앱 여섯 벌과 세션용 서버
+npx playwright init-agents --loop=claude                                   # 실험 2·3 프로젝트
+npx playwright run-test-mcp-server --headless --port 5215 --host 127.0.0.1 -c playwright.config.js
+SUITE=&lt;suite&gt; BASE_URL=http://127.0.0.1:&lt;port&gt; npx playwright test -c playwright.config.mjs   # 채점
+npm install --ignore-scripts -D @playwright/mcp@0.0.86 &amp;&amp; node mcp-list-stdio.mjs … npx playwright-mcp --headless --isolated
+npx playwright init-skills                                                 # 프로젝트 안에만
+npx playwright show-report report-plain-buggy --host 127.0.0.1 --port 5213</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>

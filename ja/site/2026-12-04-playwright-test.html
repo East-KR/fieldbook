@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-playwright-test">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-04-playwright-test">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-playwright-test">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-playwright-test">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-playwright-test">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-playwright-test">
+<meta name="description" content="Microsoftが出しているE2Eテストランナー@playwright/testと、その上に載ったAI機能を、同じQAテストベンチで測りました。対象は、テストエージェントのplanner・generator・healerとPlaywright MCPです。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Playwright Testで回帰テストを任せる">
+<meta property="og:description" content="Microsoftが出しているE2Eテストランナー@playwright/testと、その上に載ったAI機能を、同じQAテストベンチで測りました。対象は、テストエージェントのplanner・generator・healerとPlaywright MCPです。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-playwright-test">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-04-playwright-test/t1-fae463e8ec21db6c.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-playwright-test#article","url":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-playwright-test","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-playwright-test","headline":"Playwright Testで回帰テストを任せる","description":"Microsoftが出しているE2Eテストランナー@playwright/testと、その上に載ったAI機能を、同じQAテストベンチで測りました。対象は、テストエージェントのplanner・generator・healerとPlaywright MCPです。","inLanguage":"ja","datePublished":"2026-12-04","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-04-playwright-test/t1-fae463e8ec21db6c.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI×FE, エージェントスキル, E2Eテスト, サブエージェント, MCP, テスト","about":{"@type":"SoftwareSourceCode","name":"playwright","codeRepository":"https://github.com/microsoft/playwright"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-04-playwright-test#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/ja/site/"},{"@type":"ListItem","position":2,"name":"Playwright Testで回帰テストを任せる","item":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-playwright-test"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Playwright Testで回帰テストを任せる</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#8a8a90;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="/site/assets/views.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.css">
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-04-playwright-test.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-04-playwright-test.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-04-playwright-test.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-04-playwright-test.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">エージェントスキル</span><span class="tag">E2Eテスト</span><span class="tag">サブエージェント</span><span class="tag">MCP</span><span class="tag">テスト</span></div>
+  <h1>Playwright Testで回帰テストを任せる</h1>
+  <p class="sub">Microsoftが出しているE2Eテストランナー@playwright/testと、その上に載ったAI機能を、同じQAテストベンチで測りました。対象は、テストエージェントのplanner・generator・healerとPlaywright MCPです。</p>
+  <div class="byline">
+    <a href="https://github.com/microsoft/playwright">github.com/microsoft/playwright</a>
+    <span>読了目安 17分</span>
+    <span class="fb-vc" data-fb-views="2026-12-04-playwright-test"></span>
+    <span>@playwright/test 1.65.2 · @playwright/mcp 0.0.86 · ソース 2b9f878</span>
+    <a class="llm" href="/wiki/sources/2026-12-04-playwright-test.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/playwright-test.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>9分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>17分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">Playwright TestはMicrosoftのブラウザE2Eテストランナーです。エージェントに「E2Eテストを書いて」と1行頼んだだけで仕込んだ4つのバグをすべて捕まえる回帰テストが残り、一方でテストエージェントのhealerはその失敗をスキップに書き換えました。</p>
+<div class="fs-verdict v-try"><span class="fs-badge">試す価値あり</span><p>エージェントに回帰テストを残させる標準構成として十分使えます。ただしhealerが<code>test.fixme()</code>へ変えたテストは人間が確認して判断すべきで、数値はいずれもAgentツールで模倣したセッションの1回実行結果です。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">どう動くのか</p>
+<ol class="fs-flow"><li><b>エージェントがテストを書く</b><span>画面のあるべき振る舞いをアサーションで書いた標準テストファイルが残ります。</span></li><li><b>ランナーがブラウザで実行</b><span><code>npx playwright test</code>が固定されたブラウザビルドで実行します。</span></li><li><b>バグが入れば赤信号</b><span>バグのないアプリでは通り、バグ入りアプリでは落ちて初めて回帰テストです。</span></li><li><b>失敗は記録として残る</b><span>失敗ごとにHTMLレポート、trace、LLM向け<code>error-context.md</code>が生成されます。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">なぜ測り直したのか</p>
+<p>Fieldbook WikiのフロントエンドQAおすすめページには「主流デフォルト」欄があり、その一番上がPlaywright Testとエージェント機能ですが、横に「Fieldbook未検証」と付いていました。</p>
+<p>今回のスキル特集では4つのブラウザスキルとスキルなしベースラインを同じQAテストベンチに掛け、すべて仕込んだ5つの問題を見つけました。ただそれは1回限りの発見で、翌週誰かが同じバグを入れ直したらまた最初から画面を押し直すことになります。</p>
+<p>そこで問いを変えました。エージェントが書いたE2Eテストは後から同じバグを防いでくれるのか、そしてPlaywright公式のテストエージェントはそれをより上手にこなすのかです。</p>
+<div class="fs-compare"><div><b class="fs-name">1回限りの探索</b><ul><li>エージェントが画面を操作してレポートを残す</li><li>ベースラインセッションは386.6秒・103,420トークン（1回）</li><li>残ったスクリプト<code>run.mjs</code>はアサーション0個</li></ul></div><div><b class="fs-name">回帰テストとして残す</b><ul><li>再実行できる失敗条件が残る</li><li>1行依頼セッションは285.3秒・76,178トークン（1回）</li><li>残ったテスト21件が4つの回帰を再検出</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">同じエンジンの上に積まれた層</p>
+<p>Playwrightの名が付く道具が多いのでまず整理しました。土台のplaywright-coreにブラウザ操作プロトコルとブラウザインストーラーが入り、その上にテストランナー@playwright/testが載ります。</p>
+<p>エージェント向けの層は<code>browser_click</code>や<code>browser_snapshot</code>といった同じツールバックエンドを包み直して提供します。大きく「ブラウザをエージェントの手に渡す層」と「結果をテストファイルとして残す層」に分かれ、本記事が測るのは後者です。</p>
+<ol class="fs-flow stack"><li><b>MCP · CLI · スキル</b><span>ブラウザをエージェントに渡す層。<code>@playwright/mcp</code>はブラウザツール25個。</span></li><li><b>テストエージェント</b><span><code>init-agents</code>が入れるplanner → generator → healerとツール92個のMCPサーバー。</span></li><li><b>@playwright/test</b><span>テストランナー。expect、fixture、リポーター、traceがここにある。</span></li><li><b>playwright-core</b><span>ブラウザ操作プロトコルとChromium・Firefox・WebKitビルドのインストーラー。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">パッケージは軽く、ブラウザが重い</p>
+<p>環境はmacOS（Apple Silicon）、Node 22.23.3、<code>@playwright/test</code> 1.65.2です。パッケージは3つだけでインストールスクリプトはなし。ブラウザは<code>npx playwright install</code>が別途取得し、デフォルトコマンドで5種類が落ちてきます。</p>
+<p>テレメトリコードは見つかりませんでした。外部URLをすべて抜き出しても、実際に接続するのはブラウザ取得用の<code>cdn.playwright.dev</code>と予備ホストだけでした。</p>
+<div class="fs-nums"><div class="fs-num"><strong>19<em>MB</em></strong><p>3パッケージ、0.5秒で導入</p></div><div class="fs-num"><strong>483.5<em>MiB</em></strong><p>ブラウザ標準導入でのダウンロード量</p></div><div class="fs-num"><strong>1.2<em>GB</em></strong><p>ブラウザのディスク占有サイズ</p></div><div class="fs-num"><strong>37.1<em>秒</em></strong><p>ブラウザ標準導入時間（1回）</p></div></div>
+<p>1つ注意点がありました。インストーラーは完了時に共有キャッシュからどの導入記録にも紐づかないブラウザフォルダを削除するため、実験中は<code>PLAYWRIGHT_BROWSERS_PATH</code>で作業フォルダを別途指定しました。</p>
+<p class="fs-h" role="heading" aria-level="2">実験1、シンプルに「E2Eテストを書いて」</p>
+<p>対象は4つの問題を仕込んだ注文照会画面です。終了日当日の抜け、件数が常に全件数、検索後キャンセルで別注文をキャンセル、390pxでの横はみ出し。同一モデル（Claude Opus 5.5）のサブセッションに1行依頼と「<code>src/</code>のアプリコードは直さない」規約を渡しました。</p>
+<p>セッションはまずソースを読み、<code>tests/orders.spec.js</code>の1ファイルにテスト21件（221行）を285.3秒・ツール10回・76,178トークンで書きました。実行すると15件通過・6件失敗でしたが、セッションは失敗をテストのせいにしませんでした。</p>
+<p>テストは画面の現状ではなくあるべき動作を書いていたのです。回答では、バグ修正前にCIを緑に保ちたいなら失敗6件に<code>test.fail()</code>を付けるよう勧めました。そうすればバグが直ったときに逆に失敗して知らせてくれるからです。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2560/1210"><figcaption>エージェントが書いたテスト21件をバグ入りアプリへ実行したHTMLレポート。失敗6件それぞれにtraceが残ります。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">実験2、テストエージェントに同じ仕事を任せる</p>
+<p>別のコピーで<code>npx playwright init-agents --loop=claude</code>を回すと、Claude Codeサブエージェント定義3つ、空のシードテスト、<code>specs/</code>フォルダ、MCPサーバー設定<code>.mcp.json</code>が作られます。サーバーのツールは92個で、定義だけで14,407トークン（o200k推定）です。</p>
+<p>サブセッションにはMCPを直接繋げないためサーバーをHTTP起動し、1セッションが3役を順に務めました。計684.1秒・ツール94回・165,094トークンで、内部でMCPツールを195回呼び出しています。実Claude Codeならサブエージェントごとに新規コンテキストとsonnetで動くため時間・トークンは参考値です。</p>
+<ol class="fs-flow"><li><b>planner</b><span>MCP 40回、約3.5分。248行の計画に4グループ17シナリオを記載。</span></li><li><b>generator</b><span>MCP 139回、約4.2分。シナリオごとにテストファイルを作成し計17本（453行）。</span></li><li><b>healer</b><span>MCP 13回、約2.2分。失敗6件を<code>test.fixme()</code>へ変え理由コメントを付与。</span></li></ol>
+<p>generator完了時点のテストは実験1と同じくあるべき動作を書いていました。変わったのはhealer段階です。healer定義にはテストが正しいと確信したら<code>test.fixme()</code>を付けよという規約があり、今回healerは6件ともテストが正しいと判定。その結果スイートは「13 passed, 6 skipped」で緑になりました。</p>
+<p class="fs-h" role="heading" aria-level="2">採点してみると 4/4、0/4、4/4</p>
+<p>採点用アプリは6種類です。バグなしアプリ、4つすべて入ったバグアプリ、そしてバグを1つずつ入れたm1〜m4。テストがバグなしアプリで通りm1で落ちれば1番バグを捕まえたと数えました。</p>
+<p>バグごとに該当シナリオのテストだけが正確に落ちてきれいな結果でした。バグなしアプリで落ちた1件は両方とも390pxでキャンセルモーダルが400px幅になる問題で、仕込んだバグではありませんが実在する問題です。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2560/1478"><figcaption>検索で絞ったあとにORD-1003のキャンセルを押すとモーダルにORD-1001が出ます。失敗画面のdiffがそのままバグ説明です。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>4/4<em></em></strong><p>普通に書いたテスト21件（1回）</p></div><div class="fs-num"><strong>0/4<em></em></strong><p>エージェントが渡したそのまま、13通過・6スキップ（1回）</p></div><div class="fs-num"><strong>4/4<em></em></strong><p>エージェントテストからfixmeだけ解除（1回）</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">実験3、回帰が入ったあとにhealerだけ回すと</p>
+<p>実務でhealerを呼ぶのは「テストが壊れたから直して」の場面が多いはずです。そこでgeneratorが書いた元のテスト17件を新プロジェクトに置き、アプリだけバグ版へ差し替えました。昨日まで緑だったスイートに回帰4つが入った状態です。</p>
+<p>175.2秒・ツール39回・92,390トークンかかりました。healerはアサーションに触れず6件すべてを<code>test.fixme()</code>へ書き換えました。アサーションをバグに合わせて書き換えることは2回ともなく、原因行の説明も正確でした。</p>
+<pre><code>I didn&#x27;t fix any of the 6 failing tests, because the app is wrong in each case, not the tests. …
+The suite now shows 13 passed and 6 skipped. That only means nothing fails; the 6 bugs are still in the app.</code></pre>
+<p>ただ成果物だけ見れば回帰4つがスキップ6件に変わっています。人間が返信を読めば分かりますが、失敗テストをhealerへ自動で流す構成だと赤信号が消えたままになります。</p>
+<p class="fs-h" role="heading" aria-level="2">使ってみて</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">できたこと</b><ul><li>1行依頼だけで4つの回帰をすべて捕まえ、時間2.4倍・トークン2.2倍少なかった（各1回）</li><li>成果物が標準テストファイルなので<code>npx playwright test</code>、HTMLレポート、trace、CIにそのまま載る</li><li>テストエージェントの計画ファイルは手順と期待結果が明記され人がレビューしやすい</li><li>失敗ごとに<code>error-context.md</code>と「Copy prompt」がありエージェントへ渡しやすい</li><li>テレメトリコードがなく3パッケージにインストールスクリプトもない</li></ul></div><div class="no"><b class="fs-name">できなかったこと · 惜しかったこと</b><ul><li>healerは2回ともバグを捕まえるテストを<code>test.fixme()</code>に変えてスイートを緑に戻した</li><li>テストエージェント手順はツール定義92個（14,407トークン）・MCP呼び出し195回と重い</li><li>init-agentsのシードはページを開かず、390pxのようなシナリオはシード修正が必要</li><li>フォーカス問題は両側ともテストを書かなかった。テストは書いたシナリオしか守らない</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どんな人に合うか</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">こんなときに向いています</b><ul><li>決まったフローをCIで繰り返し確認したいフロントエンド開発者</li><li>エージェントが見つけたり直したりしたバグを回帰テストで固定したいとき</li><li>シナリオが多く計画文書を先にレビューしたいときはテストエージェント</li></ul></div><div class="meh"><b class="fs-name">こんなときは微妙です</b><ul><li>失敗テストをhealerへ自動投入して結果をそのまま反映する構成</li><li>探索QAを回帰テストで代替しようとする場合。両者は互いに代替しない</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>エージェントが見つけたバグを回帰テストで固定するとき</b><p>バグを再現するテストを書かせ、バグなし版とあり版で2回実行します。通過と失敗が分かれれば本物の回帰テストです。</p></li><li><span class="st tried">試してみました</span><b>healerの診断をレポートとして使うとき</b><p>どの行がなぜ誤りかを伝える診断は2回とも正確でした。自動反映はせず、fixmeテストはPRで人間が判断する運用にしてください。</p></li><li><span class="st tried">試してみました</span><b>初めてテストを入れるとき</b><p>この規模の画面ではinit-agentsなしの「テストを書いて」1行が2.4倍速く結果も同じでした（1回比較）。</p></li><li><span class="st idea">アイデア</span><b>移行前後画面の検証シナリオを作るとき</b><p>旧画面の期待動作を手順と期待結果で書き、新画面でその計画からテストを書く方法です。試してはいません。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span><code>npx playwright install</code>は共有キャッシュから他導入が参照していないブラウザを削除します。<code>--no-remove</code>か<code>PLAYWRIGHT_SKIP_BROWSER_GC=1</code>、または<code>PLAYWRIGHT_BROWSERS_PATH</code>でプロジェクト専用フォルダを使ってください。</span></li><li><span class="lv mid">中</span><span>healer定義は確認なしでテストを通すよう指示し、確信があれば<code>test.fixme()</code>を使うよう求めます。healer実行後はスキップ数を必ず確認してください。</span></li><li><span class="lv low">低</span><span>init-agentsのMCPサーバーは<code>CI</code>環境変数がないと見えるウィンドウでブラウザを起動します。共有環境では<code>--headless</code>を付けてください。</span></li><li><span class="lv low">低</span><span>Playwright MCPのデフォルトプロファイルはディスクに残りログイン状態がセッションを跨ぎます。<code>--isolated</code>で無効化できます。</span></li><li><span class="lv low">低</span><span>MCPサーバーが<code>.playwright-mcp/</code>にスナップショット・コンソールログ44個（188K）を残しますが<code>.gitignore</code>には入っていません。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>ブラウザは共有キャッシュに入るため、他作業と混ざらないよう専用フォルダを指定すると安心です。</p>
+<div class="fs-start"><pre><code>npm install -D @playwright/test
+npx playwright install chromium        # 공용 캐시를 피하려면 PLAYWRIGHT_BROWSERS_PATH
+npx playwright test
+npx playwright init-agents --loop=claude   # 선택: 테스트 에이전트</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li>Playwright TestはブラウザE2Eテストランナーです。npmパッケージはインストールスクリプトなしの3個（19MB）だけで、ブラウザは<code>npx playwright install</code>が別途取得します。標準4種で483.5MiB（ディスク1.2GB）、37.1秒かかり、テレメトリコードは見つかりませんでした。<code>npx playwright init-agents</code>を回すとテストエージェント3役（planner・generator・healer）とツール92個のMCPサーバー設定がプロジェクトへ入ります。</li>
+      <li>4つの問題を仕込んだ注文画面でエージェントに「E2Eテストを書いて」と頼み、バグなしアプリとバグ1つずつのアプリ4種で採点しました。普通に書かせたセッションは285秒・21テストで4つすべてを検出。テストエージェントも684秒・トークン2.2倍をかけて4つを捕まえるテストを書きましたが、最後のhealerが失敗6件を<code>test.fixme()</code>へ変えたため、受け取ったままでは1つも捕まえませんでした。既存テストに回帰を入れてhealerだけ回しても同様に6件をスキップに変えました。</li>
+      <li>決まったフローをCIで繰り返し確認したいフロントエンド開発者にとって依然として標準構成です。計画とテスト下書きはエージェントに任せつつ、healerが<code>fixme</code>へ変えたテストは人間が確認して判断してください。init-agentsのMCP設定はデフォルトでブラウザウィンドウを開き、ブラウザインストーラーは共有キャッシュから「未使用」ブラウザを削除します。</li>
+    </ul>
+  </div>
+
+  <p>Fieldbook WikiのフロントエンドQAおすすめページには「主流デフォルト」欄があり、一番上がPlaywright Testとエージェント機能（テストエージェント、Playwright MCP）ですが「Fieldbook未検証」が付いていました。今回のスキル特集では4つのブラウザスキル（<a href="2026-12-04-playwright-cli.html">playwright-cli</a>、<a href="2026-12-04-agent-browser.html">agent-browser</a>、<a href="/site/2026-12-04-dev-browser.html">dev-browser</a>、<a href="2026-12-04-playwright-skill.html">playwright-skill</a>）とスキルなしベースラインを同じQAテストベンチに掛け、すべて仕込んだ5つの問題を見つけました。ただそれは「1回限りの発見」で、翌週誰かが同じバグを入れ直したらまた最初から画面を押し直す必要があります。</p>
+  <p>そこで今回は問いを変えました。エージェントに「この画面を検証するE2Eテストを書いて」と頼んだら後から同じバグを防げるのか、そしてPlaywright公式のテストエージェントはそれをより上手にこなせるのか。本物の回帰テストかどうかの基準はシンプルで、バグなしアプリで通り、バグ入りアプリで落ちることです。</p>
+
+  <h2 data-ko="같은 엔진 위에 쌓인 여러 층">同じエンジンの上に積まれた層</h2>
+  <p>Playwrightの名が付く道具が多いのでまず整理しました。土台はplaywright-coreで、ブラウザ操作プロトコルもテスト用に固定したChromium・Firefox・WebKitビルドのインストーラーもここにあります。その上にテストランナー@playwright/testが載り、エージェント向けの層はplaywright-core内の同じツールバックエンド（<code>browser_click</code>や<code>browser_snapshot</code>など）を包み直して提供します。</p>
+  <div class="scroll"><table>
+    <tr><th>層</th><th>内容</th><th>エージェントの使い方</th><th>Fieldbook記事</th></tr>
+    <tr><td>@playwright/test</td><td>テストランナー（expect、fixture、リポーター、trace）</td><td>テストファイルを書いて<code>npx playwright test</code></td><td>この記事</td></tr>
+    <tr><td>テストエージェント</td><td><code>init-agents</code>が入れるサブエージェント定義3個 + ヘルプ非掲載コマンド<code>playwright run-test-mcp-server</code>（ツール92個）</td><td>planner → generator → healer</td><td>この記事</td></tr>
+    <tr><td>Playwright MCP</td><td><code>@playwright/mcp</code>、ブラウザツール25個</td><td>MCPツール呼び出し</td><td>この記事（ツール・デフォルトのみ）、<a href="2026-12-04-playwright-cli.html">playwright-cli</a>（トークン比較）</td></tr>
+    <tr><td>playwright-cli</td><td><code>@playwright/cli</code>、同じバックエンドをCLI + スキル化</td><td>シェルコマンド</td><td><a href="2026-12-04-playwright-cli.html">playwright-cli</a></td></tr>
+    <tr><td>init-skills</td><td><code>npx playwright init-skills</code>がスキル3個をコピー</td><td>スキル</td><td>この記事（導入のみ）</td></tr>
+    <tr><td>playwright-skill</td><td>サードパーティスキル。エージェントがPlaywrightスクリプトを書いて<code>run.js</code>で実行</td><td>スクリプト</td><td><a href="2026-12-04-playwright-skill.html">playwright-skill</a></td></tr>
+    <tr><td>webapp-testing</td><td>Anthropicサンプルスキル。Python Playwrightスクリプト + <code>with_server.py</code></td><td>スクリプト</td><td><a href="/site/2026-12-04-anthropic-skills.html">anthropic-skills</a></td></tr>
+    <tr><td>chrome-devtools-mcp</td><td>別エンジン。PuppeteerでChromeを起動しDevToolsプロトコルで接続</td><td>MCPツール呼び出し</td><td><a href="/site/2026-12-01-chrome-devtools-mcp.html">chrome-devtools-mcp</a></td></tr>
+  </table></div>
+  <p>大きく「ブラウザをエージェントの手に渡す層」（MCP、CLI、スキル）と「結果をテストファイルとして残す層」（@playwright/test、テストエージェント）に分かれます。前者は今回の特集記事で測り終えたので、この記事では後者を測ります。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-playwright-test/fae463e8ec21db6c.webp" width="2560" height="1210" alt="Playwright HTMLレポート。全21件中15件通過・6件失敗。失敗テストごとにView Traceリンクがある" decoding="async">
+    <figcaption>エージェントが書いたテスト21件をバグ入りアプリで実行したHTMLレポート。失敗6件それぞれにtraceが残ります。<code>npx playwright show-report</code>を割当ポート5213で開いて撮影しました。</figcaption>
+  </figure>
+
+  <h2 data-ko="직접 써 봤어요">実際に使ってみました</h2>
+  <p>環境はmacOS（Apple Silicon）、Node 22.23.3、2026-12-01公開の<code>@playwright/test</code> 1.65.2です。対象は共通QAテストベンチ（React 19 + Viteの注文照会画面）で、4つの問題を仕込みました。終了日当日の抜け（<code>o.date &lt; toDate</code>）、件数が常に全件数（<code>orders.length</code>）、検索後キャンセルで別注文がキャンセル（<code>orders[i].id</code>）、390px横はみ出し（<code>min-width: 760px</code>）。もともとあった5つ目は注文キャンセル後にフォーカスが<code>&lt;body&gt;</code>へ落ちる問題です。</p>
+  <p>採点用アプリは6種用意しました。仕込んだパッチを戻した「バグなしアプリ」、4つ全部入りの「バグアプリ」、そしてバグを1つずつ入れた4種（m1〜m4）です。バグなしアプリで通りm1で落ちれば「1番バグを捕まえた」と数えました。1つずつ分けたのは、4つ同時だとどの失敗がどのバグによるものか切り分けにくいためです。</p>
+
+  <h3 data-ko="설치해 보니 패키지는 가볍고 브라우저가 무거워요">導入してみるとパッケージは軽く、ブラウザが重い</h3>
+  <p>パッケージは<code>@playwright/test</code>・<code>playwright</code>・<code>playwright-core</code>の3つだけでインストールスクリプトはなし。0.5秒で19MBが入り、大半は14MBのplaywright-coreです。</p>
+  <pre><code>npm install --no-audit --no-fund -D @playwright/test@1.65.2</code></pre>
+  <pre class="out"><code>added 3 packages in 459ms
+…
+ 19M	node_modules
+5.0M	node_modules/playwright
+ 14M	node_modules/playwright-core</code></pre>
+  <p>ブラウザは別途取得します。ダミーHOMEで<code>PLAYWRIGHT_BROWSERS_PATH</code>に作業フォルダを指定して標準コマンドを回しました。</p>
+  <pre><code>PLAYWRIGHT_BROWSERS_PATH=work/playwright-test/ms-playwright npx playwright install</code></pre>
+  <pre class="out"><code>Downloading Chrome for Testing 159.0.8154.6 (playwright chromium v1255) from https://cdn.playwright.dev/builds/cft/159.0.8154.6/mac-arm64/chrome-mac-arm64.zip
+… 100% of 191.9 MiB
+Downloading Chrome Headless Shell 159.0.8154.6 (playwright chromium-headless-shell v1255) …
+… 100% of 100.8 MiB
+Downloading Firefox 159.0 (playwright firefox v1572) …
+… 100% of 107.6 MiB
+Downloading WebKit 27.2 (playwright webkit v2388) …
+… 100% of 81.8 MiB
+Downloading FFmpeg (playwright ffmpeg v1013) …
+… 100% of 1.4 MiB
+… 37.148 total</code></pre>
+  <p>37.1秒で5種類・483.5MiBを取得し、ディスク占有は1.2GB（Chromium 377M、WebKit 319M、Firefox 300M、Headless Shell 206M、FFmpeg 2.9M）でした。未指定時はmacOSの<code>~/Library/Caches/ms-playwright</code>に入り、Chromium系2種だけなら約580MBです。</p>
+  <p>コードを読んで1つ注意点を見つけました。インストーラーは共有キャッシュの<code>.links/</code>に記録を残し、完了時にどの記録にも紐づかないブラウザフォルダを削除します（<code>Removing unused browser at …</code>）。共有キャッシュに別作業用ブラウザが入っていたため実験中は専用フォルダを指定しました。削除を止めるには<code>--no-remove</code>か<code>PLAYWRIGHT_SKIP_BROWSER_GC=1</code>を使います。</p>
+  <p>テレメトリコードは見つかりませんでした。<code>playwright-core/lib</code>と<code>playwright/lib</code>から外部URLをすべて抽出しても、実際に繋ぐのはブラウザ取得用の<code>cdn.playwright.dev</code>と予備の<code>playwright.download.prss.microsoft.com</code>だけです。「telemetry」という語はFirefox起動時にFirefox自身の送信を切る設定にだけ出ました。traceビューア画面に<code>trace.playwright.dev</code>へのリンクは1つあります。</p>
+
+  <h3 data-ko="실험 1, 그냥 &quot;E2E 테스트를 써 줘&quot;">実験1、シンプルに「E2Eテストを書いて」</h3>
+  <p>同一モデル（Claude Opus 5.5）のサブセッションにプロジェクトコピーを渡し、「注文照会画面の主要フロー（期間フィルター、検索、キャンセル確認モーダル、390px幅）を検証するPlaywright E2Eテストを書いてください」の1行を渡しました。開発サーバーは起動済み、<code>playwright.config.js</code>（chromiumプロジェクト1つ、<code>baseURL</code>）も用意し、「<code>src/</code>のアプリコードは直さない」規約を付けました。バグに出会ったとき現状に合わせるか失敗で残すかをセッションに委ねた形です。実Claude CodeではなくAgentツール模倣で、実験2と同時刻に実行しました。</p>
+  <p>セッションはまずソース（App.jsx、styles.css、注文データ）を読み、小さな確認スクリプトで390px画面とモーダルを撮ったあと、<code>tests/orders.spec.js</code>にテスト21件（221行）を285.3秒・ツール10回・76,178トークンで書きました。実行結果は15件通過・6件失敗でしたがテストのせいにしませんでした。</p>
+  <pre class="out"><code>주문 조회 화면 E2E 테스트 21개를 `tests/orders.spec.js`에 작성했습니다. `npx playwright test`로 돌리면
+15개 통과, 6개 실패입니다. 실패 6개는 테스트 문제가 아니라 앱 코드의 버그 5건 때문이고, 3회 반복 실행해도
+같은 결과가 나왔습니다. `src/`는 건드리지 않았습니다.
+…
+- 버그를 고치기 전에 CI를 먼저 초록으로 두고 싶으시면, 실패하는 6개를 `test.fail()`로 표시해 둘 수 있습니다.
+  그러면 버그가 고쳐졌을 때 오히려 실패로 알려 줍니다.</code></pre>
+  <p>テストは現状ではなくあるべき挙動を書いていました。終了日テストはソースコメント「開始日・終了日を含む」を根拠にし、件数は「現在一覧に見えている注文数」とみなしたと回答に記していました。もともとあったフォーカス問題（5番）は「テストしていない点」として別途報告。キャンセル対象バグを捕まえたテストはこうなっています。</p>
+  <pre><code>test('검색으로 좁힌 목록에서도 누른 행의 주문이 모달에 뜨고 그 주문이 취소된다', async ({ page }) =&gt; {
+  await page.getByLabel('고객명').fill('박서준')
+  await expectOrders(page, ['ORD-1003'])
+
+  await cancelButton(page, 'ORD-1003').click()
+  await expect(cancelDialog(page).locator('dd')).toHaveText(['ORD-1003', '₩47,500'])
+  await cancelDialog(page).getByRole('button', { name: '주문 취소', exact: true }).click()
+  await expect(statusCell(page, 'ORD-1003')).toHaveText('취소')
+
+  await page.getByLabel('고객명').fill('')
+  await expect(statusCell(page, 'ORD-1001')).toHaveText('결제완료')
+})</code></pre>
+
+  <h3 data-ko="실험 2, 테스트 에이전트에게 같은 일을 맡기기">実験2、テストエージェントに同じ仕事を任せる</h3>
+  <p>同じアプリの別コピーで<code>init-agents</code>を回しました。</p>
+  <pre><code>npx playwright init-agents --loop=claude</code></pre>
+  <pre class="out"><code> 🎭 Using project "chromium" as a primary project
+ 📝 specs/README.md - directory for test plans
+ 🌱 tests/seed.spec.ts - default environment seed file
+ 🤖 .claude/agents/playwright-test-generator.md - agent definition
+ 🤖 .claude/agents/playwright-test-healer.md - agent definition
+ 🤖 .claude/agents/playwright-test-planner.md - agent definition
+ 🔧 .mcp.json - mcp configuration
+ ✅ Done.</code></pre>
+  <p>Claude Codeサブエージェント定義3つ（各3KB前後）、空のシードテスト、<code>specs/</code>フォルダ、MCPサーバー設定<code>.mcp.json</code>が作られます。サーバー起動コマンドはヘルプ非掲載の<code>npx playwright run-test-mcp-server</code>で、ブラウザツールに<code>planner_setup_page</code>・<code>generator_write_test</code>・<code>test_run</code>・<code>test_debug</code>などを加えた92個を提供し、定義だけで14,407トークン（o200k推定）。サブエージェントごとに利用ツールをplanner 21・generator 19・healer 9へ絞り、3つとも<code>model:</code>は<code>sonnet</code>です。<code>--loop</code>はclaudeのほかにcodex・copilot・opencode・vscodeも受け付けます。</p>
+  <p>指示文は<code>init-agents --prompts</code>の「Produce test coverage」プロンプトへ同じ依頼を入れてそのまま使いました。plannerがアプリを探索して<code>specs/</code>に計画を書き、計画項目ごとにgeneratorを1回ずつ呼び、最後にhealerが「全テストを実行して失敗を1つずつ直す」流れです。</p>
+  <p>サブセッションにはMCPを直接繋げないため模倣しました。サーバーをHTTP（<code>--port 5215</code>）で起動し、<code>node .mcp-bridge/call.mjs &lt;ツール&gt; '&lt;引数&gt;'</code>で呼ぶ小さなブリッジを置いて1セッションが3役を順に担当し、定義を読んで許可ツールのみ使用（<code>--headless</code>付き）。実Claude Codeなら各サブエージェントが新規コンテキストとsonnetで動くため時間・トークンは参考値です。</p>
+  <p>計684.1秒・ツール94回・165,094トークンで、うちMCPツール呼び出しは195回。段階別に分けるとこうなります。</p>
+  <div class="scroll"><table>
+    <tr><th>ステップ</th><th>MCP 呼び出し</th><th>かかった時間</th><th>実施内容</th></tr>
+    <tr><td>planner</td><td>40</td><td>約3.5分</td><td>画面を探索して<code>specs/order-inquiry.plan.md</code>（248行、4グループ17シナリオ）を保存。探索中に見つけた異常5件を計画冒頭に記録</td></tr>
+    <tr><td>generator</td><td>139</td><td>約4.2分</td><td>シナリオごとに<code>generator_setup_page</code> → ブラウザ操作・確認 → <code>generator_read_log</code> → <code>generator_write_test</code>。計17ファイル（453行）</td></tr>
+    <tr><td>healer</td><td>13</td><td>約2.2分</td><td><code>test_run</code> → 失敗6件ごとに<code>test_debug</code> → 6件を<code>test.fixme()</code>へ変え理由コメントを付与</td></tr>
+  </table></div>
+  <p>目に留まった点が3つあります。まずinit-agentsが入れるシードテストは空でページすら開かないためセッションが<code>page.goto('/')</code>を入れました。次にplannerとgeneratorのツール一覧にウィンドウサイズ変更ツールがないため、390pxシナリオ用にビューポートを変えたシード<code>seed-390.spec.ts</code>をもう1つ用意しました。最後にgeneratorは実操作のログを返し、末尾に守るべきルールを付けます。</p>
+  <pre class="out"><code># Steps
+
+### 1. 표에 주문 10건(ORD-1001~ORD-1010)이 보인다
+await expect(page.getByRole('cell', { name: 'ORD-1010' })).toBeVisible();
+
+### 2. 주문일 시작에 2026-11-08 입력
+await page.getByRole('textbox', { name: '주문일 시작' }).fill('2026-11-08');
+
+### 3. 주문일 종료에 2026-11-15 입력
+await page.getByRole('textbox', { name: '주문일 종료' }).fill('2026-11-15');
+
+# Best practices
+- Do not improvise, do not add directives that were not asked for
+…
+- NEVER! use page.waitForTimeout()
+- NEVER! use page.evaluate()</code></pre>
+  <p>このアプリでは期待値と実動作が食い違います。終了日シナリオならORD-1005が出るはずなのにバグ版では出ず、上のログにもその確認はありません。generator段階はこのアサーションを計画からテストへ持ち込んだため、generator完了時点のテストは実験1と同じく「あるべき動作」を書いていました。</p>
+  <p>変わったのはhealer段階です。healer定義の末尾にこうした規約があるのです。</p>
+  <pre><code>- If the error persists and you have high level of confidence that the test is correct, mark this test as test.fixme()
+  so that it is skipped during the execution. …
+- Do not ask user questions, you are not interactive tool, do the most reasonable thing possible to pass the test.</code></pre>
+  <p>公式ドキュメントもhealerの成果物を「通るテスト、または機能が壊れているとhealerが判断した場合はスキップするテスト（a skipped test）」と記しています。今回healerは6件ともテストが正しいと判断し、アサーションを保ったまま<code>test.fixme()</code>へ変えて各ファイルに原因コメントを付け、スイートは「13 passed, 6 skipped」で緑になりました。最終回答には仕込んだ4つと390pxモーダルはみ出しの計5つのバグが原因行付きで表にまとまっていました（フォーカス問題はなし）。</p>
+
+  <h3 data-ko="채점, 버그 없는 앱에서 통과하고 버그 앱에서 실패하나">採点、バグなしアプリで通りバグアプリで落ちるか</h3>
+  <p>3組のテストを6種のアプリで実行しました。表の「エージェント（fixme解除）」はhealerが付けた<code>test.fixme</code>を<code>test</code>へ戻しただけなので、アサーションはgenerator直後と同じです。</p>
+  <pre class="out"><code>plain clean expected 20 unexpected 1 skipped 0
+plain buggy expected 15 unexpected 6 skipped 0
+plain m1 expected 18 unexpected 3 skipped 0
+plain m2 expected 19 unexpected 2 skipped 0
+plain m3 expected 19 unexpected 2 skipped 0
+plain m4 expected 19 unexpected 2 skipped 0
+agents clean expected 13 unexpected 0 skipped 6
+agents buggy expected 13 unexpected 0 skipped 6
+agents m1 expected 13 unexpected 0 skipped 6
+agents m2 expected 13 unexpected 0 skipped 6
+agents m3 expected 13 unexpected 0 skipped 6
+agents m4 expected 13 unexpected 0 skipped 6
+agents-unfixme clean expected 18 unexpected 1 skipped 0
+agents-unfixme buggy expected 13 unexpected 6 skipped 0
+agents-unfixme m1 expected 16 unexpected 3 skipped 0
+agents-unfixme m2 expected 17 unexpected 2 skipped 0
+agents-unfixme m3 expected 17 unexpected 2 skipped 0
+agents-unfixme m4 expected 17 unexpected 2 skipped 0</code></pre>
+  <div class="scroll"><table>
+    <tr><th>テスト</th><th>数</th><th>バグなしアプリ</th><th>1 終了日</th><th>2 件数</th><th>3 キャンセル対象</th><th>4 390px</th><th>検出数</th></tr>
+    <tr><td>普通に書いたテスト</td><td>21</td><td>20通過 · 1失敗</td><td>検出（2件）</td><td>検出（1件）</td><td>検出（1件）</td><td>検出（1件）</td><td>4/4</td></tr>
+    <tr><td>エージェント（受け取ったまま）</td><td>17 + シード2</td><td>13通過 · 6スキップ</td><td>未検出</td><td>未検出</td><td>未検出</td><td>未検出</td><td>0/4</td></tr>
+    <tr><td>エージェント（fixme解除）</td><td>17 + シード2</td><td>18通過 · 1失敗</td><td>検出（2件）</td><td>検出（1件）</td><td>検出（1件）</td><td>検出（1件）</td><td>4/4</td></tr>
+  </table></div>
+  <p>バグごとに該当シナリオのテストだけが正確に落ちてきれいな結果でした。同じモデルのため両セッションが扱ったシナリオもほぼ一致しています。バグなしアプリで落ちた1件は両方とも「390pxでキャンセルモーダルが画面内に収まる」で、モーダルが<code>content-box</code>のため390px画面で400px幅になる実在バグでした（QAベースラインも検出）。回帰スイートとして緑から始めるにはこれを直すか<code>test.fail()</code>を付ける必要があります。フォーカス問題（5番）は両側ともテストを書いておらず、バグなしアプリにもある問題なのでこの採点では数えられません。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-playwright-test/e0059c7027e508a9.webp" width="2560" height="1478" alt="HTMLレポートの失敗詳細。期待値ORD-1003・₩47,500に対しORD-1001・₩32,000が返ったdiffとCopy promptボタン" loading="lazy" decoding="async">
+    <figcaption>検索で絞ったあとにORD-1003のキャンセルを押すとモーダルにORD-1001が出ます。失敗画面のdiffがそのままバグ説明です。右上の「Copy prompt」はこのエラーをLLMへ尋ねるプロンプトをコピーするボタン。画像下部の絶対パス行は切り抜きました。</figcaption>
+  </figure>
+
+  <h3 data-ko="실험 3, 회귀가 들어온 뒤 healer만 돌리면">実験3、回帰が入ったあとにhealerだけ回すと</h3>
+  <p>実験2のhealerは計画を書きバグを直接見た同一セッション内で動きました。しかし実務でhealerを呼ぶのは「テストが壊れたから直して」の場面が多いはずです。そこでgeneratorが書いた元のテスト17件（healer前、バグ記述なし）と異常一覧を消した計画を新プロジェクトに置き、アプリだけバグ版へ差し替えました（昨日まで緑だったスイートに回帰4つが入った状態）。そこでhealerプロンプトどおり「Run all my tests and fix the failing ones.」を渡しました。</p>
+  <p>今回は175.2秒・ツール39回（MCP 12回）・92,390トークンかかりました。healerは<code>test_debug</code>で失敗6件を1つずつ止めて確認したあと、アサーションに触れず6件すべてを<code>test.fixme()</code>へ変えました。回答はこう始まります。</p>
+  <pre class="out"><code>I didn't fix any of the 6 failing tests, because the app is wrong in each case, not the tests. …
+Instead, I marked the 6 tests `test.fixme()` and left their assertions unchanged. …
+The suite now shows 13 passed and 6 skipped. That only means nothing fails; the 6 bugs are still in the app.</code></pre>
+  <p>アサーションをバグに合わせて書き換えることは2回ともなく、判断も原因行の説明も正確でした。ただし成果物だけ見れば回帰4つが「6スキップ」に変わっており、6種のアプリへ回し直してもすべて13通過・6スキップで1つも検出しません。人間が回答を読めば分かりますが、失敗テストをhealerへ自動投入する構成では赤信号が消えたままになります。</p>
+
+  <h3 data-ko="실패하면 무엇이 남나">失敗すると何が残るか</h3>
+  <p>ランナー自体にもエージェント向け機能があります。テスト失敗ごとに<code>test-results/&lt;テスト&gt;/error-context.md</code>が生成され、「Following Playwright test failed. Explain why, be concise …」で始まるLLM用プロンプトにエラー、失敗時点のアクセシビリティスナップショット（YAML）、テストソースが続きます（今回は10,536バイト）。HTMLレポートの「Copy prompt」も同じ内容をコピーします。</p>
+  <pre class="out"><code># Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: orders.spec.js &gt;&gt; 취소 확인 모달 &gt;&gt; 검색으로 좁힌 목록에서도 누른 행의 주문이 모달에 뜨고 그 주문이 취소된다
+…
+# Page snapshot
+
+- main [ref=e3]:
+  - heading "주문 조회" [level=1] [ref=e4]
+  …
+  - paragraph [ref=e15]: 10건</code></pre>
+  <p>失敗6件の実行は31.5秒、全件通過は9.8秒でした。失敗アサーションごとに5秒タイムアウトを待つため生じた差です。</p>
+
+  <h3 data-ko="Playwright MCP와 init-skills는 짧게">Playwright MCPとinit-skillsについて短く</h3>
+  <p>Playwright MCP（<code>@playwright/mcp</code> 0.0.86）は現在<code>playwright</code>・<code>playwright-core</code> 1.66.0アルファ（2026-11-18）に紐づいています。標準ツールは25個（4,640トークン）、<code>--caps vision,pdf,devtools</code>有効で45個（7,153トークン）。コード上のデフォルトは導入済みGoogle Chromeチャネル、可視ウィンドウ、ディスク永続プロファイル（<code>~/Library/Caches/ms-playwright/ms-playwright-mcp/mcp-chrome-&lt;作業フォルダハッシュ&gt;</code>）で、ログイン状態がセッションを跨ぐためテスト用なら<code>--isolated</code>と<code>--headless</code>を付けるのが安全です。今回はツール一覧抽出のみでブラウザ起動はしていません。コマンド別出力トークン比較は<a href="2026-12-04-playwright-cli.html">playwright-cli記事</a>にあります。</p>
+  <p><code>npx playwright init-skills</code>（1.65.2）は<code>.claude/skills/</code>へ3スキルをコピーします。88Kのplaywright-cli、ストーリーギャラリー方式でコンポーネントをテストするplaywright-component-testing（44K）、<code>npx playwright trace</code>でCLIからtraceを読むplaywright-trace（8K）です。ここは導入確認のみです。</p>
+
+  <h2 data-ko="한 번 찾기와 회귀 테스트로 남기기">1回限りの探索と回帰テストとして残すこと</h2>
+  <p>今回の特集のQAテストベンチでは4つのブラウザスキルとベースラインがいずれも5/5を見つけました。そのうちベースラインセッションは386.6秒・103,420トークンを使いましたが、残ったスクリプト<code>run.mjs</code>は計測値を出す探索用でアサーションは0個でした。実験1は依頼が違うものの285.3秒・76,178トークンで同じ5件を報告し（4つはテスト、フォーカスはメモ）、残ったテスト21件が4つの回帰を再検出しました（各1回）。</p>
+  <p>エージェントに「見つけて」と「テストを書いて」はコストが同じか後者のほうが安いのに、残るものが違います。前者はレポートが残り、後者は再実行できる失敗条件が残ります。ただしテストは書いたシナリオしか守らないため、今回のテストはフォーカス問題をカバーしておらず直っても再発しても分かりません。探索QAと回帰テストは互いに代替しません。</p>
+
+  <h2 data-ko="써 보니">使ってみて</h2>
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li>成果物が標準テストファイルなので、どのエージェントが書いても<code>npx playwright test</code>、HTMLレポート、trace、CIにそのまま載り、エージェントツールを変えてもテストが残ります。</li>
+    <li>1行依頼だけでテストエージェントと同じシナリオをカバーし4つの回帰をすべて捕まえ、時間2.4倍・トークン2.2倍少なく済みました（各1回）。</li>
+    <li>テストエージェントの計画ファイルは人がレビューしやすく、シナリオごとに手順と期待結果が書かれ、テストファイル先頭の<code>// spec:</code>・<code>// seed:</code>コメントが計画と結び付けます。</li>
+    <li>失敗出力がそのままバグ説明になり、<code>error-context.md</code>と「Copy prompt」のおかげでエージェントへ渡すのも簡単です。</li>
+    <li>テレメトリコードがなく、3パッケージにインストールスクリプトもありません。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">惜しかった点</h3>
+  <ul>
+    <li>healerは2回ともバグを捕まえるテストを<code>test.fixme()</code>に変えてスイートを緑に戻しました。fixmeはスキップなのでバグが直っても知らせてくれません（実験1セッションは逆に<code>test.fail()</code>を推奨）。</li>
+    <li>テストエージェント手順は重く、ツール定義92個（14,407トークン）・MCP呼び出し195回に及び、シナリオが増えるほどgenerator呼び出しも増えます。</li>
+    <li>init-agentsのデフォルトはそのままでは不足があり、シードはページを開かず390pxなどはシード修正が必要。MCPサーバーが<code>.playwright-mcp/</code>にスナップショット・コンソールログ44個（188K）を残しますが<code>.gitignore</code>には入っていません。</li>
+    <li>ブラウザ導入が大きく、標準で483.5MiB取得・ディスク1.2GBを消費し、共有キャッシュ整理で他導入のブラウザを消す恐れもあります。</li>
+  </ul>
+  <div class="callout"><strong>使う前に知っておくべき3つのデフォルト</strong>init-agentsが使う<code>.mcp.json</code>は素の<code>npx playwright run-test-mcp-server</code>だけを呼び、コード上<code>CI</code>環境変数がないと見えるウィンドウでブラウザを起動するため共有環境では<code>--headless</code>を付けてください。healer定義は「尋ねずテストが通るよう最も合理的な処置をせよ」とし確信があれば<code>test.fixme()</code>を使うため、healer後はスキップ数を必ず確認してください。<code>npx playwright install</code>は共有キャッシュから他導入が参照していないブラウザを削除するため、<code>--no-remove</code>・<code>PLAYWRIGHT_SKIP_BROWSER_GC=1</code>またはプロジェクト別<code>PLAYWRIGHT_BROWSERS_PATH</code>を使ってください。Playwright MCPのデフォルトプロファイルもディスクに残りますが<code>--isolated</code>で無効化できます。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+  <h3 data-ko="에이전트가 찾은 버그를 회귀 테스트로 굳히기">エージェントが見つけたバグを回帰テストで固定する</h3>
+  <p>バグを見つけたり直したりしたあと「このバグを再現するPlaywrightテストを書いて、今は落ちるはず」と付け加え、今回の実験のようにバグなし・ありで2回実行します。通過と失敗が分かれれば本物の回帰テストです。実験1がこの形に最も近い結果でした。</p>
+  <h3 data-ko="healer는 진단 보고서로 쓰기">healerは診断レポートとして使う</h3>
+  <p>どの行がなぜ誤りかを伝えるhealerの診断は2回とも正確でした。ただ結果を自動反映はせず、fixmeになったテストはPRで人間が見てバグ修正・<code>test.fail()</code>・テスト修正から選ぶ手順を置くのがよいです。</p>
+  <h3 data-ko="처음 테스트를 들일 때는 한 줄 요청부터">初めてテストを入れるときは1行依頼から</h3>
+  <p>この規模の画面ではinit-agentsなしの「テストを書いて」1行が2.4倍速く結果も同じでした（1回比較）。テストエージェントはシナリオが多く計画文書を先にレビューしたいときに使うのが合っていそうです。</p>
+  <h3 data-ko="화면 이전(as-is/to-be) 검증 시나리오 만들기">画面移行（as-is/to-be）の検証シナリオ作り</h3>
+  <p>まだアイデア段階です。レガシー画面の期待動作をplanner計画のように手順と期待結果で先に書いておき、新画面でその計画からテストを書けば両画面を同じ基準で比較できます（未検証）。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p>Playwright TestはFieldbookの「主流デフォルト」欄から実測済み欄へ移してよさそうです。3パッケージにテレメトリがなく、エージェントが5分以内に4つの回帰をすべて捕まえるテストを書いてくれました。テストエージェントは計画文書とシナリオ別ファイルを残す代わりに時間・トークンが2倍超かかり、healerが失敗をスキップに変える癖は回帰テストの目的とぶつかります。エージェントにテストを書かせ、赤信号を消すかどうかは人間が決めるのがよさそうです。</p>
+  <pre><code>npm install -D @playwright/test
+npx playwright install chromium        # 공용 캐시를 피하려면 PLAYWRIGHT_BROWSERS_PATH
+npx playwright test
+npx playwright init-agents --loop=claude   # 선택: 테스트 에이전트</code></pre>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS（Apple Silicon）、Node 22.23.3、npm 10.9.9、@playwright/test 1.65.2、@playwright/mcp 0.0.86（playwright 1.66.0-alpha-2026-11-18）、サブセッションモデルClaude Opus 5.5（Agentツール模倣）</td></tr>
+      <tr><th>インストールから初回実行まで</th><td>npm導入0.52秒、ブラウザ標準導入37.1秒、init-agents 0.53秒、初回テスト実行3.1秒</td></tr>
+      <tr><th>セッション</th><td>実験1: 285.3秒・ツール10回・76,178トークン / 実験2: 684.1秒・ツール94回（MCP 195回）・165,094トークン / 実験3: 175.2秒・ツール39回（MCP 12回）・92,390トークン。実験1・2は同時刻に実行</td></tr>
+      <tr><th>ライセンス · スター</th><td>Apache-2.0 · ★ 101,726 (microsoft/playwright, 2026-12-04), playwright-mcp ★ 40,492</td></tr>
+      <tr><th>クローン先</th><td><code>~/Desktop/Dev/OSS/repos/playwright</code>（sparse、docs・agents・toolsのみ56M）</td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td>なし（npmキャッシュ除く）。ブラウザ1.2GBは<code>work/playwright-test/ms-playwright</code>へ取得</td></tr>
+    </table></div>
+    <pre><code>git clone --depth 1 --filter=blob:none --sparse https://github.com/microsoft/playwright.git repos/playwright
+npm install --no-audit --no-fund -D @playwright/test@1.65.2               # work/playwright-test/probe
+PLAYWRIGHT_BROWSERS_PATH=work/playwright-test/ms-playwright npx playwright install
+patch -R -p1 &lt; qa-bench/planted.patch                                      # 버그 없는 앱, m1~m4는 한 줄씩
+npx vite --port 5211..5219 --host 127.0.0.1 --strictPort                   # 앱 여섯 벌과 세션용 서버
+npx playwright init-agents --loop=claude                                   # 실험 2·3 프로젝트
+npx playwright run-test-mcp-server --headless --port 5215 --host 127.0.0.1 -c playwright.config.js
+SUITE=&lt;suite&gt; BASE_URL=http://127.0.0.1:&lt;port&gt; npx playwright test -c playwright.config.mjs   # 채점
+npm install --ignore-scripts -D @playwright/mcp@0.0.86 &amp;&amp; node mcp-list-stdio.mjs … npx playwright-mcp --headless --isolated
+npx playwright init-skills                                                 # 프로젝트 안에만
+npx playwright show-report report-plain-buggy --host 127.0.0.1 --port 5213</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.js" defer></script>
+<script src="/site/assets/views.js" defer></script>
+<script src="/site/assets/counter.js" defer></script>
+</body>
+</html>
