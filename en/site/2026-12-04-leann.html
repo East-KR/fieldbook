@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-leann">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-04-leann">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-leann">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-leann">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-leann">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-leann">
+<meta name="description" content="A local vector index that keeps only the neighbor graph, not the embeddings, and re-embeds just the pieces it needs at search time">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="LEANN: A Vector Index That Throws Away Embeddings">
+<meta property="og:description" content="A local vector index that keeps only the neighbor graph, not the embeddings, and re-embeds just the pieces it needs at search time">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-leann">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-04-leann/t1-ba3087d2788d0588.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-leann#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-leann","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-leann","headline":"LEANN: A Vector Index That Throws Away Embeddings","description":"A local vector index that keeps only the neighbor graph, not the embeddings, and re-embeds just the pieces it needs at search time","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-04-leann/t1-ba3087d2788d0588.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, Local search, RAG, MCP, Local LLM","about":{"@type":"SoftwareSourceCode","name":"LEANN","codeRepository":"https://github.com/StarTrail-org/LEANN"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-04-leann#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"LEANN: A Vector Index That Throws Away Embeddings","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-04-leann"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>LEANN: A Vector Index That Throws Away Embeddings</title>
+<!--fb-font--><link rel="preload" as="font" type="font/woff2" crossorigin href="/site/assets/fonts/pretendard-1.3.9/Pretendard-SemiBold.subset.91.woff2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="/site/assets/pretendard.7cb7ca30ee.css"><!--/fb-font-->
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-04-leann.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-04-leann.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-04-leann.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-04-leann.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">Local search</span><span class="tag">RAG</span><span class="tag">MCP</span><span class="tag">Local LLM</span></div>
+  <h1>LEANN: A Vector Index That Throws Away Embeddings</h1>
+  <p class="sub">A local vector index that keeps only the neighbor graph, not the embeddings, and re-embeds just the pieces it needs at search time</p>
+  <div class="byline">
+    <a href="https://github.com/StarTrail-org/LEANN">github.com/StarTrail-org/LEANN</a>
+    <span>16 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-04-leann"></span>
+    <span>leann 0.3.9 (PyPI) · clone 74823cd</span>
+    <a class="llm" href="/wiki/sources/2026-12-04-leann.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/leann.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>7 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>16 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">A local vector index that drops embeddings and keeps only the neighbor graph. Measured on the Fieldbook wiki, the vector index file shrank by 85% to 93%, yet the whole folder shrank by only 46% and default search took 20 seconds.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">Recommended with conditions</span><p>A tool to pull out when you have hundreds of thousands of chunks and tight disk space. For a few thousand docs, just storing embeddings is faster. If you use it, pair <code>HF_HUB_OFFLINE=1</code> with a multilingual embedding model. Every number here is from 1 run each on a single Mac.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">How it works</p>
+<ol class="fs-flow"><li><b>Chunk and embed</b><span><code>leann build</code> splits documents into chunks and computes embeddings for all of them.</span></li><li><b>Keep only the graph</b><span>After building the neighbor graph, embeddings are deleted; raw chunk text and the BM25 index stay.</span></li><li><b>Recompute along the walk</b><span>At search time, it reads raw text for chunks visited in the graph and recomputes embeddings on the fly.</span></li><li><b>Return chunks or an answer</b><span><code>search</code> returns chunks; <code>ask</code> passes 20 chunks to a local LLM to write an answer.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Why I looked</p>
+<p>In local search tools, embeddings eat the most disk: 1.5KB per chunk at 384 dims, 4KB at 1024 dims. Throw in mail or years of chat logs and it quickly hits gigabytes.</p>
+<p>LEANN refuses to store embeddings at all. Its README touts "97% savings"—fitting 60 million chunks into 6GB instead of 201GB. I wondered whether that holds for a personal docs folder and what you pay in return, so I built a same-model stored-embedding baseline and measured both side by side.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2480/978"><figcaption>Diagram drawn from the README and CLI behavior: trading storage space for compute time.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">What and how I measured</p>
+<p>I installed <code>leann</code> 0.3.9 from PyPI into a virtualenv inside my working folder under a fake HOME: 137 packages, 1.4GB, no install scripts.</p>
+<p>Two corpora: 526 Fieldbook wiki Markdown files (9.7MB) and 300 synthetic FE team docs with 10 planted facts like "checkout timeout is 8s". I did not run real personal-data connectors like mail or chat logs.</p>
+<div class="fs-nums"><div class="fs-num"><strong>526 → 67,223<em> chunks</em></strong><p>9.7MB of wiki Markdown chunked with defaults</p></div><div class="fs-num"><strong>215<em>s</em></strong><p>First index (incl. 87MB model download, 1 run)</p></div><div class="fs-num"><strong>134<em>s</em></strong><p>Baseline embedding &amp; saving the same chunks (1 run)</p></div></div>
+<p>The defaults differed from the README: the default embedding model was 384-dim <code>all-MiniLM-L6-v2</code> instead of <code>facebook/contriever</code>, and compact storage was off by default.</p>
+<p class="fs-h" role="heading" aria-level="2">The vector index file really does shrink</p>
+<p>With <code>--no-recompute</code> (keeping embeddings), the index was 121.5MB—within 1 byte of the FAISS HNSW baseline. Dropping embeddings cut it to 18.3MB (84.9% smaller), and <code>--compact</code> cut it to 8.1MB (93.4% smaller).</p>
+<p>The gap to 97% comes down to dimensionality: graph size depends only on chunk count, while embeddings scale with dimensions. Indexing the synthetic docs with 1024-dim <code>bge-m3</code> shrank it 93.8% even without compact mode.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2376/844"><figcaption>Vector index file sizes on the same chunks and model (1 run).</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Across the whole folder, only half</p>
+<p>The index folder holds more than vectors: heavily overlapping raw chunk text took 40.4MB (4× the source), and the always-built BM25 index took 61.6MB—over 3× larger than the vector index.</p>
+<p>So the full folder only dropped 46%, from 225.0MB to 121.7MB. The 0.3.9 CLI exposed no flag to turn off the BM25 index.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2376/712"><figcaption>Total folder size—over 12× the original 9.7MB of Markdown.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">20s search, 2s once fixed</p>
+<p>Under defaults, one query took 20.4s—and 18s even on the 3,708-chunk synthetic corpus. Enabling logs showed 66 embedding calls per query, each spending 0.25s checking Hugging Face Hub for model config.</p>
+<p>Setting <code>HF_HUB_OFFLINE=1</code> brought the same index down to 2.0s. Still a far cry from 4.7ms brute-force over stored embeddings or 0.13ms for FAISS HNSW—at this scale, you trade 2s per search to save 100MB.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:2376/844"><figcaption>Median latency on the wiki index (1 run; top bar varies with network).</figcaption></figure></div>
+<p>An index using Ollama's <code>bge-m3</code> took 27s to 72s per query. Also note that searching leaves a 650MB–700MB embedding daemon running per index for 15 minutes.</p>
+<p class="fs-h" role="heading" aria-level="2">Korean requires swapping the model</p>
+<p>Dropping embeddings did not hurt accuracy: on 9 of 10 wiki queries, top 5 matched brute-force exactly. The issue was the English-only default model—only 3 of 6 Korean queries landed in top 5, and none at #1.</p>
+<p>Re-indexing with multilingual <code>intfloat/multilingual-e5-small</code> got 4 of 6 Korean queries into top 5, at the cost of a 470MB download and two prefix flags.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="5" style="--ar:2496/1284"><figcaption>Whether the target tool's wiki node or post appeared in the top 5.</figcaption></figure></div>
+<p>Exact identifiers like <code>LadybugAdapter</code> were missed by vector search and ranked #1 by BM25. Even at weight 0.5, unnormalized scores made hybrid results identical to BM25.</p>
+<p class="fs-h" role="heading" aria-level="2">When many documents look alike</p>
+<p>On the synthetic docs, <code>bge-m3</code> brute-force found 8 while LEANN graph search found 4. Stored-embedding FAISS HNSW also found 4 at the same search width of 64, so dropping embeddings wasn't to blame.</p>
+<p>Widening search to 512 lifted both to 7. In LEANN, though, wider search means recomputing more chunks—raising the MiniLM median from 0.7s to 2.6s.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="6" style="--ar:2496/1284"><figcaption>Finding 1 planted fact among 300 template-generated docs.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">ask and MCP</p>
+<p><code>leann ask</code> defaults to Ollama's <code>qwen3:8b</code> and ran with no flags. Three local qwen3:8b queries took 15s–25s: it nailed the planted ADR answer, added one hallucinated reason, and included no source file citations.</p>
+<p>I drove <code>leann_mcp</code> from a script without registering it in an agent: 4 tools with 2,644 bytes of schema (lightweight) and 1.5s–4.5s search responses.</p>
+<div class="fs-compare"><div><b class="fs-name">CLI <code>leann build</code></b><ul><li>Default backend: HNSW</li><li>Drops embeddings to keep the index small</li><li>Re-indexes only changed files (12s)</li></ul></div><div><b class="fs-name">MCP <code>leann_build</code></b><ul><li>Default backend: IVF</li><li>211-chunk index larger than raw embeddings</li><li>Missing-index errors return as normal responses</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">In use</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">What worked</b><ul><li>Folder indexing, search, and incremental updates</li><li>Size, speed, and recall vs. stored-embedding baseline</li><li>3 <code>ask</code> runs on local qwen3:8b</li><li><code>leann_mcp</code> stdio calls and <code>leann serve</code></li></ul></div><div class="no"><b class="fs-name">What didn't work · What fell short</b><ul><li>20s default search (2s with env var)</li><li>Korean queries on the default model</li><li>Weighted hybrid search</li><li>Mail/chat connectors not run</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Who it's for</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">Good for</b><ul><li>Indexing hundreds of thousands of chunks on a tight disk</li><li>Personal search where multi-second latency is fine</li><li>Using large 1024-dim embedding models</li></ul></div><div class="meh"><b class="fs-name">Not so good for</b><ul><li>A few thousand docs (qmd or stored embeddings are faster)</li><li>Running embeddings through Ollama</li><li>Mostly searching identifiers or error codes</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st partly">What I partly tried</span><b>Searching a large doc pile on a disk-constrained laptop</b><p>Beyond hundreds of thousands of chunks, 93% savings make a real difference. I only measured up to 67,000 chunks so I haven't verified larger scales.</p></li><li><span class="st partly">What I partly tried</span><b>Exposing project docs to an agent</b><p>The MCP server is light—4 tools, 2.6KB schema—though for a few hundred docs, qmd fits better.</p></li><li><span class="st idea">Ideas</span><b>Digging through legacy specs and meeting notes</b><p>Once indexed, it handles questions like "what did this button originally do?" Exact strings like screen IDs still need BM25.</p></li><li><span class="st tried">What I tried</span><b>Comparing embedding models</b><p>Raw chunks live one per line in <code>passages.jsonl</code>, making it easy to build and compare other models' baselines on the exact same chunks.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv mid">Medium</span><span>On every search, the embedding server checks Hugging Face Hub for model config. Queries aren't sent, but set <code>HF_HUB_OFFLINE=1</code> to stop it.</span></li><li><span class="lv mid">Medium</span><span>Chunk text stays in plaintext inside <code>passages.jsonl</code>. If you use mail/chat connectors, never commit <code>.leann/</code>.</span></li><li><span class="lv mid">Medium</span><span>The README's Claude Code setup does a global install and user-scoped MCP registration.</span></li><li><span class="lv low">Low</span><span>Each index spawns a 650MB–700MB daemon holding ports from 127.0.0.1:5557 for 15 minutes; stop them with <code>leann daemon stop --all</code>.</span></li><li><span class="lv low">Low</span><span><code>leann serve</code> has no authentication—keep it bound to the default 127.0.0.1.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>Starting point for Korean docs—downloads the 470MB multilingual model on first run.</p>
+<div class="fs-start"><pre><code>uv venv --python 3.12 .venv &amp;&amp; uv pip install --python .venv/bin/python leann
+.venv/bin/leann build docs --docs ./docs --compact \
+  --embedding-model intfloat/multilingual-e5-small \
+  --embedding-prompt-template &quot;passage: &quot; --query-prompt-template &quot;query: &quot;
+HF_HUB_OFFLINE=1 .venv/bin/leann search docs &quot;찾고 싶은 내용&quot;</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>LEANN is a local vector index that deletes per-chunk embeddings and keeps only the neighbor graph, claiming "97% storage savings." On 526 Fieldbook wiki Markdown files, the vector index shrank from 121.5MB to 18.3MB (84.9%) and to 8.1MB (93.4%) with <code>--compact</code>.</li>
+      <li>There is a trade-off: raw chunks and the BM25 index stay, so the whole folder shrank only 46%, and default search took 20s per query because it checked Hugging Face Hub on every recompute—setting <code>HF_HUB_OFFLINE=1</code> dropped it to 2s. The default model also barely found Korean queries.</li>
+      <li>Conditionally recommended if you have hundreds of thousands of chunks on a cramped laptop disk. For a few thousand docs, slower searches hurt more than the saved space; for Korean docs, always specify a multilingual embedding model.</li>
+    </ul>
+  </div>
+
+  <p>In local search tools, embeddings eat the most disk: 1.5KB per chunk at 384 dims, 4KB at 1024 dims. One docs folder is fine, but mail or years of chat logs quickly balloon into gigabytes.</p>
+  <p>LEANN makes a bold call: don't store embeddings at all. Its README leads with "the smallest vector index in the world," showing 60 million chunks in 6GB instead of 201GB, backed by a paper and nearly 14k stars. Still, headline numbers often come from huge corpora and large models—so I built a same-model stored-embedding baseline to see how much it saves on a normal docs folder and what it costs.</p>
+
+  <h2 data-ko="임베딩 대신 그래프만 남겨요">Keeping the graph instead of embeddings</h2>
+  <p>Normal vector indexes chunk docs, compute and store embeddings, and compare a query embedding against them. Graph indexes like HNSW add a neighbor list per chunk so search walks neighbors instead of scanning everything.</p>
+  <p>LEANN still computes every chunk's embedding at index time to build the graph, then deletes the embeddings and keeps only the neighbor lists on disk. At query time, it reads raw text for visited chunks and recomputes embeddings on the fly—trading disk space for compute time.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-leann/ba3087d2788d0588.webp" width="2480" height="978" alt="Side-by-side diagram of a normal vector index vs. LEANN: a normal index stores raw chunks, all embeddings, and the neighbor graph and calls the model once per query, while LEANN stores only raw chunks and a pruned neighbor graph and re-embeds hundreds of chunks on search" decoding="async">
+    <figcaption>Diagram drawn from the README description and CLI behavior.</figcaption>
+  </figure>
+  <p>According to the README, it adds two more tricks: pruning edges while keeping high-degree hubs, and compact CSR array storage. HNSW is the default backend, with DiskANN and IVF also available.</p>
+  <p>The repo ships more than an index: CLI connectors for Apple Mail, iMessage, Chrome history, WeChat, and ChatGPT/Claude exports, plus the <code>leann_mcp</code> server for Claude Code and an HTTP server. Here I only ran folder indexing, search, answer generation, and MCP—no real personal data.</p>
+
+  <h2 data-ko="직접 써 봤어요">What I tried myself</h2>
+  <p>On a Mac (Apple M5 Pro, 48GB, macOS 26.6), I installed PyPI <code>leann</code> 0.3.9 in a virtualenv inside the working folder, wrapping every command in a fake HOME so model caches and <code>~/.leann/projects.json</code> stayed local. All numbers below are 1 run each on this Mac.</p>
+  <p>I indexed two corpora: this site's LLM wiki (526 Markdown files, 9.7MB, mostly Korean) and 300 synthetic FE team docs (templated meeting notes, ADRs, runbooks, incident reports, release notes) with 10 planted facts like "checkout request timeout is 8s"—a needle-in-a-haystack test amid repetitive text.</p>
+
+  <h3 data-ko="설치하고 색인 만들기">Installing and building an index</h3>
+  <p>Install takes two commands: 137 packages and a 1.4GB virtualenv (pulling in torch, transformers, llama-index, and mlx), with no install scripts.</p>
+  <pre><code>uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python leann
+
+leann build wiki --docs ./corpus/wiki</code></pre>
+  <pre class="out"><code>📏 sentence-transformers/all-MiniLM-L6-v2 reads 256 tokens: chunk size doc 256 → 179, code 512 → 179
+Changes: +526 added
+Loaded 526 documents, 67223 chunks
+Building index 'wiki' with hnsw backend...
+…
+[0.03s] Pruned embeddings from …/.leann/indexes/wiki/documents.index
+Index built at …/.leann/indexes/wiki/documents.leann
+      215.32 real        55.66 user         3.59 sys</code></pre>
+  <p>Divergence from the README starts on line 1: the README lists <code>facebook/contriever</code> as default, yet 0.3.9 actually defaults to 384-dim <code>all-MiniLM-L6-v2</code>. Compact mode is described as on by default, yet <code>--help</code> shows it off (likely because compact indexes aren't updatable), and the flag is <code>--backend-name</code> rather than <code>--backend</code>.</p>
+  <p>9.7MB of Markdown became 67,223 chunks because the model caps at 256 tokens, shrinking chunk size to 179 tokens while keeping 128-token overlap. Indexing took 215s including the 87MB model download (135s–169s on rebuilds); the 300 synthetic docs produced 3,708 chunks in 12s.</p>
+  <p>Indexes live in <code>.leann/indexes/wiki/</code>, and there's more inside than just the vector index.</p>
+  <pre class="out"><code>    18295245 documents.index                  ← 그래프 (임베딩은 지워짐)
+    61571072 documents.leann.bm25.sqlite      ← BM25 낱말 색인
+    40390115 documents.leann.passages.jsonl   ← 조각 원문
+      862827 documents.leann.passages.idx
+      392228 documents.ids.txt</code></pre>
+
+  <h3 data-ko="정말 97% 줄어드나요">Does it really shrink by 97%?</h3>
+  <p>For the baseline, I read LEANN's exact 67,223 chunks, embedded them with the same model into a float32 array, and built a FAISS HNSW index with M=32 and efConstruction=64 (matching LEANN's defaults). Embedding took 134s and graph build 1.1s—so index time is essentially identical because embedding dominates both.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-leann/cd744d4f58e268fb.webp" width="2376" height="844" alt="Bar chart of vector index file sizes: embeddings only 103.3MB, FAISS HNSW Flat 121.5MB, LEANN --no-recompute 121.5MB, LEANN default 18.3MB (84.9% smaller), LEANN --compact 8.1MB (93.4% smaller)" loading="lazy" decoding="async">
+    <figcaption>Vector index file sizes on the same chunks and model (1 run).</figcaption>
+  </figure>
+  <p>LEANN with <code>--no-recompute</code> was 121,549,815 bytes—within 1 byte of the FAISS baseline, confirming the same structure. Dropping embeddings left 18.3MB (84.9% smaller), and <code>--compact</code> left 8.1MB (93.4% smaller).</p>
+  <p>It fell short of 97% due to dimensionality: graph size scales with chunk count, embeddings with dimensions. With a 384-dim default, there's less to drop. Indexing the synthetic docs with 1024-dim <code>bge-m3</code> shrank 11.6MB to 0.72MB (93.8%) even without compact mode. The README's 97% likely reflects a 768-dim compact index on a huge corpus—the direction is real, and your model's dimension sets the exact percentage.</p>
+  <p>Looking only at the vector file is half the story, though—the whole folder tells a different one.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-leann/7e4609d3601e7b07.webp" width="2376" height="712" alt="Stacked bar chart of total index folder size: stored embeddings 225.0MB, LEANN default 121.7MB, LEANN --compact 111.5MB; raw chunks (40.4MB) and BM25 index (61.6MB) are identical in all three" loading="lazy" decoding="async">
+    <figcaption>The full folder shrinks by 46%—still over 12× the original 9.7MB of Markdown.</figcaption>
+  </figure>
+  <p>Raw chunks took 40.4MB (4× the source due to &gt;50% overlap), and the unasked-for BM25 index took 61.6MB—more than 3× the vector index. Dropping embeddings saved 103MB while a 62MB lexical index sat right next to it, with no CLI flag in 0.3.9 to disable it.</p>
+
+  <h3 data-ko="검색은 20초, 고치면 2초">20s search, 2s once fixed</h3>
+  <p>Now for the price of that saved space.</p>
+  <pre><code>leann search wiki "qmd에서 한국어 질문이 엉뚱한 말로 바뀌는 문제" --top-k 5</code></pre>
+  <p>A query took 26s even with the warm embedding daemon—and 18s on the 3,708-chunk synthetic corpus. Running 10 queries 3 times in a persistent Python process gave a 20.4s median. Lowering search width helps: 14s at <code>--complexity 32</code>, 9.5s at 16.</p>
+  <p>Suspicious that latency barely depended on chunk count, I turned up logging. One query made 66 embedding calls across 522 recomputed chunks, yet model inference took only ~0.01s per call—the other 0.25s per call (16.7s total) was setup overhead. Tracing the code, every call ran <code>AutoConfig.from_pretrained()</code> to check trust-remote-code safety, hitting Hugging Face Hub over port 443 every time.</p>
+  <p>So I set one environment variable to stay off the Hub.</p>
+  <pre><code>HF_HUB_OFFLINE=1 leann search wiki "qmd에서 한국어 질문이 엉뚱한 말로 바뀌는 문제" --top-k 5</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-leann/ea4d7eb0add79e5e.webp" width="2376" height="844" alt="Bar chart of single-query latency: LEANN default 20.4s, LEANN with HF_HUB_OFFLINE=1 2.0s, numpy brute-force 4.7ms, LEANN BM25 4.8ms, FAISS HNSW Flat 0.13ms" loading="lazy" decoding="async">
+    <figcaption>Median latency on the wiki index (1 run; the top bar depends on network conditions).</figcaption>
+  </figure>
+  <p>Median dropped to 2.0s on the same index (3.4s–4.9s via CLI including startup). Query text isn't sent out, yet nowhere does the README warn that a "never leaves your laptop" tool makes dozens of outbound calls per query and runs 10× slower because of it. Always keep this variable on after downloading your model.</p>
+  <p>Even 2s is huge next to baselines: numpy brute-force over all 67,223 stored embeddings took 4.7ms, and FAISS HNSW took 0.13ms—at this scale you don't even need a graph. LEANN's trade-off pays off at millions of chunks when embeddings don't fit on disk; at tens of thousands, you're paying 2s per query to save 100MB.</p>
+  <p>With Ollama embeddings, latency explodes: indexing 2,664 synthetic chunks with <code>--embedding-mode ollama --embedding-model bge-m3</code> took 27s–72s per query because hundreds of chunks are re-embedded over HTTP. Recompute indexes belong with in-process sentence-transformers models.</p>
+  <p>One more caveat: searching leaves an embedding daemon running per index in the background, taking ports from 127.0.0.1:5557 and 650MB–700MB of RAM each for 15 minutes (searching 5 indexes left 5 daemons). There's no CLI port flag; inspect with <code>leann daemon status</code> and stop with <code>leann daemon stop --all</code>.</p>
+
+  <h3 data-ko="한국어 질문은 모델을 바꿔야 해요">Korean queries need a different model</h3>
+  <p>I checked accuracy on two axes: whether dropping embeddings hurts results, and whether it actually finds the right doc.</p>
+  <p>On the first, the README holds: on 9 of 10 wiki queries, LEANN's top 5 matched brute-force over stored embeddings identically—unsurprising since recomputed vectors match stored ones.</p>
+  <p>The second axis is a different story.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-leann/cb6467cb0f5d0bc9.webp" width="2496" height="1284" alt="Recall table for 10 Fieldbook wiki queries: hits in top 5 were MiniLM vector 4, MiniLM brute-force 5, e5-small vector 6, e5-small brute-force 7, BM25 5" loading="lazy" decoding="async">
+    <figcaption>Whether the target tool's wiki node or post appeared in the top 5.</figcaption>
+  </figure>
+  <p>The default <code>all-MiniLM-L6-v2</code> is English-only: only 3 of 6 Korean queries hit top 5 and none hit #1 (asking how to reproduce error and empty states without a backend missed MSW). Re-indexing with multilingual <code>intfloat/multilingual-e5-small</code> lifted Korean to 4 of 6 and put MSW at #1, requiring a 470MB download and prefix flags.</p>
+  <pre><code>leann build wiki-e5 --docs ./corpus/wiki \
+  --embedding-model intfloat/multilingual-e5-small \
+  --embedding-prompt-template "passage: " --query-prompt-template "query: "</code></pre>
+  <p>The gap was even sharper on the synthetic docs.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-leann/05f2ca9dbfd3f7b8.webp" width="2496" height="1284" alt="Recall table for 10 synthetic-doc queries: hits in top 5 were MiniLM vector 2, MiniLM brute-force 3, bge-m3 vector 4, bge-m3 brute-force 8, BM25 7" loading="lazy" decoding="async">
+    <figcaption>Needle-in-a-haystack test finding 1 fact among 300 similar templated docs.</figcaption>
+  </figure>
+  <p>The default model missed all 7 queries containing Korean. Switching to <code>bge-m3</code> lifted brute-force to 8, yet LEANN graph search stopped at 4. That wasn't due to dropping embeddings—stored-embedding FAISS HNSW also got 4 at width 64 and jumped to 7 at width 512, just as LEANN jumped to 7 with <code>--complexity 512</code>. Amid repetitive chunks, narrow graph walks miss isolated answers; the catch in LEANN is that wider walks recompute more chunks, pushing MiniLM median from 0.7s to 2.6s.</p>
+  <p>Don't use vectors for exact identifiers: vector search missed both <code>ERR_GRID_4012</code> and <code>LadybugAdapter</code>, while BM25 ranked both #1. In Python you can pass <code>vector_weight=0.0</code> for ~4ms BM25-only search, yet blending at 0.5 gave the exact same hits as BM25 because 0–1 vector scores are added straight to &gt;10 BM25 scores without normalization. CLI <code>search</code> in 0.3.9 has no weight flag anyway.</p>
+
+  <h3 data-ko="로컬 qwen3:8b에게 물어보기">Asking local qwen3:8b</h3>
+  <p><code>leann ask</code> feeds 20 retrieved chunks to an LLM. With Ollama and <code>qwen3:8b</code> as defaults, it ran with zero flags once Ollama was up, automatically appending <code>/no_think</code> for Qwen. I ran 3 queries once each on local qwen3:8b.</p>
+  <pre><code>leann ask synth "Which library replaced moment.js and why?"</code></pre>
+  <pre class="out"><code>LEANN: The library that replaced **moment.js** is **date-fns**.
+
+### **Reasons for the Replacement:**
+1. **Bundle Size:**
+   `moment.js` added **67 kB gzipped** to the checkout bundle, … `date-fns` is **tree-shakable** …
+2. **Maintenance Status:**
+   `moment.js` is in **maintenance mode** …
+3. **Modern Features:**
+   `date-fns` provides a more modular and lightweight approach to date manipulation …
+The query took 18.750 seconds to finish</code></pre>
+  <p>The answer was right—67 kB and maintenance mode came straight from the planted ADR—yet the model invented a third reason not in the doc, and answers include no source file citations so you must run <code>leann search</code> again to verify.</p>
+  <p>Asking the default-model index in Korean "what is the checkout timeout?" returned "not specified in the provided context" in 15s—honest since retrieval missed the chunk. Asking the multilingual wiki index about MSW returned a Korean answer pointing to MSW in 25s. Answer quality lives or dies by retrieval.</p>
+
+  <h3 data-ko="MCP 서버를 스크립트로 몰아 보기">Driving the MCP server from a script</h3>
+  <p><code>leann_mcp</code> is a 429-line Python stdio JSON-RPC server. Without registering it in an agent, I piped requests line by line from a script, pointing <code>--base-dir</code> at the index folder.</p>
+  <pre class="out"><code>&gt;&gt;&gt; initialize
+{"capabilities": {"tools": {}}, "protocolVersion": "2024-11-05", "serverInfo": {"name": "leann-mcp", "version": "2.0.0"}}
+&gt;&gt;&gt; tools/list
+['leann_search', 'leann_list', 'leann_build', 'leann_status'] schema bytes: 2644
+
+&gt;&gt;&gt; tools/call leann_search {"index_name": "synth", "query": "Which library replaced moment.js and why?", "top_k": 3}
+&lt;&lt;&lt; (1.48s, 1947 bytes)
+Found 3 results for 'Which library replaced moment.js and why?':
+### Result 1 — …/corpus/synth/adr/0012.md (score: 0.483)
+We replace moment.js with date-fns. moment.js added 67 kB gzipped to the checkout bundle …</code></pre>
+  <p>Four tools with 2,644 bytes of schema keep context overhead low; search responses took 1.5s–4.5s and 1.5KB–2KB. Because the server spawns a fresh <code>leann</code> CLI process per request, pass <code>HF_HUB_OFFLINE=1</code> when launching MCP too.</p>
+  <p>Three rough edges: querying a missing index returns "Search failed: …" as a normal response without <code>isError</code>; results leak full absolute file paths; and <code>leann_build</code> defaults to IVF instead of HNSW. Indexing 60 ADRs via MCP produced a 483,707-byte index for 211 chunks—larger than the 324,096 bytes of raw embeddings—so build indexes via CLI if you want space savings.</p>
+  <p>I also spun up the HTTP server briefly: after installing <code>fastapi</code> and <code>uvicorn</code>, <code>leann serve --port 37927</code> exposed <code>/health</code>, <code>/indexes</code>, and <code>/indexes/{name}/search</code>. Binding to 127.0.0.1 by default is good; there is no auth, so don't expose it with <code>--host</code>.</p>
+
+  <h3 data-ko="파일이 바뀌면">When files change</h3>
+  <p>I added one new meeting note and re-ran the same <code>build</code> command.</p>
+  <pre class="out"><code>Changes: +1 added
+Loaded 1 documents, 2 chunks
+Incremental update: adding 2 chunks from 1 new file(s)...
+real 11.81</code></pre>
+  <p>It indexed only the changed file (adding 2 chunks) and found it immediately; most of the 12s was loading the model. Incremental updates only work on non-compact indexes—a <code>--compact</code> 8MB index is read-only and must be rebuilt. Also, despite the README making <code>leann watch</code> sound one-shot, it stays resident polling every 30s unless you pass <code>--once</code>.</p>
+
+  <h2 data-ko="써 보니">In use</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li>Dropping embeddings did not degrade recall: on 9 of 10 wiki queries, top 5 matched brute-force identically.</li>
+    <li>The vector index file really shrinks as claimed: 84.9% at 384 dims, and ~93% with compact mode or 1024 dims.</li>
+    <li>Indexes stay inside the project's <code>.leann/</code> folder, and I found no telemetry code in the package.</li>
+    <li>Ollama + qwen3:8b are the defaults for <code>ask</code>, giving keyless local answer generation out of the box.</li>
+    <li>Adding files incrementally re-indexes only what changed.</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+  <ul>
+    <li>Default search takes 20s because of an undocumented Hugging Face check on every embedding call.</li>
+    <li>The whole folder shrinks only 46%: an always-on 61.6MB BM25 index outweighs the vector index.</li>
+    <li>The default English model misses Korean queries, and the actual defaults don't match the README.</li>
+    <li>MCP's <code>leann_build</code> builds an IVF index that does not drop embeddings.</li>
+    <li>Hybrid weighting does not normalize scores, collapsing results to BM25.</li>
+    <li><code>ask</code> answers include no source file citations.</li>
+  </ul>
+  <div class="callout"><strong>Check permissions before using personal-data connectors</strong>According to the README, <code>leann index-email</code>, <code>index-imessage</code>, and <code>index-browser</code> (which I did not run) require Full Disk Access for your terminal, and store raw mail/chat text in plaintext inside <code>passages.jsonl</code>. Embeddings are deleted, not the text—put <code>.leann/</code> in <code>.gitignore</code> so you never commit or share it.</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <h3 data-ko="디스크가 빠듯한 노트북에서 큰 문서 더미 찾기">Searching a huge doc pile on a disk-constrained laptop</h3>
+  <p>This is LEANN's sweet spot. Past hundreds of thousands of chunks with a 1024-dim model, embeddings alone hit gigabytes and 93% savings truly matter. I only measured up to 67,000 chunks, so I haven't tested query speed at that scale. Start with <code>--compact</code>, a multilingual sentence-transformers model, and <code>HF_HUB_OFFLINE=1</code>.</p>
+  <h3 data-ko="프로젝트 문서를 에이전트에 물리기">Connecting project docs to an agent</h3>
+  <p>I tested up to driving the MCP server by script: 4 tools, 2.6KB schema, ~2KB responses. For a few hundred docs, though, <a href="/site/2026-12-01-qmd.html">qmd</a> (reviewed earlier on Fieldbook) is a better fit—it blends BM25 and vectors properly in ~3s. Reach for LEANN when index size is the bottleneck.</p>
+  <h3 data-ko="레거시 화면 명세 뒤지기">Digging through legacy screen specs</h3>
+  <p>An idea: indexing old screen specs and meeting notes during a modernization lets you ask "what did this button originally do?" You'll need a multilingual model for Korean docs, and BM25 for exact screen IDs or error codes.</p>
+  <h3 data-ko="임베딩 모델 비교 실험대">An embedding-model comparison bench</h3>
+  <p>Exactly what I did here: because raw chunks sit one per line in <code>passages.jsonl</code>, it was easy to build and compare baselines for other models on the same chunks. I left the script in <code>scripts/eval.py</code>.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>"97% savings" wasn't false—looking at the vector file alone, even this small corpus shrank 85% to 93%. It's just what the number leaves out: raw text and lexical indexes stay, searches take seconds, and defaults carry a 10× slowdown trap. For a few thousand docs, just store the embeddings; keep LEANN for truly large piles on small disks. If you try it, start with these three lines.</p>
+  <pre><code>uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python leann
+.venv/bin/leann build docs --docs ./docs --compact \
+  --embedding-model intfloat/multilingual-e5-small \
+  --embedding-prompt-template "passage: " --query-prompt-template "query: "
+HF_HUB_OFFLINE=1 .venv/bin/leann search docs "찾고 싶은 내용"</code></pre>
+  <p>Here is the Claude Code command from the README (I did not run it). Note that it does a global install and user-scoped registration.</p>
+  <pre><code>uv tool install leann-core --with leann
+claude mcp add --scope user leann-server -- leann_mcp</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS 26.6, Apple M5 Pro 48GB, Python 3.12, uv 0.11, Ollama(qwen3:8b, bge-m3)</td></tr>
+      <tr><th>Version</th><td>leann 0.3.9, leann-core 0.3.9, leann-backend-hnsw 0.3.9, torch 2.15.0, sentence-transformers 5.7.0, faiss-cpu 1.16.0 (for baseline)</td></tr>
+      <tr><th>Install and first run</th><td>Install 5.35s (with torch etc. cached in uv; 137 packages, 1.4GB venv), first index 215s (incl. 87MB model download)</td></tr>
+      <tr><th>License · Stars</th><td>MIT · ★ 13,856 (2026-12-04)</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/repos/leann</code> (43MB)</td></tr>
+      <tr><th>Working folder</th><td><code>~/Desktop/Dev/OSS/work/leann</code>: venv 1.5GB, model cache 565MB (all-MiniLM-L6-v2 87MB, multilingual-e5-small 470MB), indexes 590MB, baselines 620MB</td></tr>
+      <tr><th>What it left outside the folder</th><td>None (used fake HOME). Without a fake HOME it creates <code>~/.leann/projects.json</code>, <code>~/.leann/servers/</code>, and <code>~/.cache/huggingface</code></td></tr>
+      <tr><th>Ports used</th><td>Embedding daemons 127.0.0.1:5557–5561 (chosen by CLI, not configurable), HTTP server 127.0.0.1:37927; all stopped</td></tr>
+      <tr><th>LLM calls</th><td>3 <code>ask</code> runs on local qwen3:8b (19.9s, 15.3s, 25.4s); no external API calls</td></tr>
+      <tr><th>What I didn't run</th><td>Apple Mail, iMessage, browser history, WeChat, ChatGPT/Claude export, and Slack connectors (personal data); DiskANN backend; <code>leann react</code>; <code>claude mcp add</code> registration</td></tr>
+    </table></div>
+    <div class="scroll"><table>
+      <tr><th>Index</th><th>Model (dims)</th><th>Chunks</th><th>Index time</th><th>Vector index file</th><th>Stored-embedding baseline</th></tr>
+      <tr><td>wiki</td><td>all-MiniLM-L6-v2 (384)</td><td>67,223</td><td>215.3s</td><td>18,295,245</td><td>121,549,814 (FAISS HNSW Flat)</td></tr>
+      <tr><td>wiki-compact</td><td>Same</td><td>67,223</td><td>169.4s</td><td>8,058,810</td><td>Same</td></tr>
+      <tr><td>wiki-stored</td><td>Same, <code>--no-recompute</code></td><td>67,223</td><td>134.5s</td><td>121,549,815</td><td>Same</td></tr>
+      <tr><td>wiki-e5</td><td>multilingual-e5-small (384)</td><td>41,224</td><td>232.4s (incl. 470MB download)</td><td>11,220,761</td><td>74,540,866</td></tr>
+      <tr><td>synth</td><td>all-MiniLM-L6-v2 (384)</td><td>3,708</td><td>12.2s</td><td>1,006,601</td><td>6,702,130</td></tr>
+      <tr><td>synth-bge</td><td>bge-m3, Ollama (1024)</td><td>2,664</td><td>118.7s</td><td>723,353</td><td>11,635,138</td></tr>
+    </table></div>
+    <pre><code>export HOME=$PWD/home HF_HUB_DISABLE_TELEMETRY=1
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python leann
+python3 scripts/gen_synth.py proj/corpus/synth          # 합성 문서 300개
+cd proj
+leann build wiki --docs ./corpus/wiki
+leann build wiki-compact --docs ./corpus/wiki --compact
+leann build wiki-stored --docs ./corpus/wiki --no-recompute
+leann build synth --docs ./corpus/synth
+leann build synth-bge --docs ./corpus/synth --embedding-mode ollama --embedding-model bge-m3
+leann build wiki-e5 --docs ./corpus/wiki --embedding-model intfloat/multilingual-e5-small \
+  --embedding-prompt-template "passage: " --query-prompt-template "query: "
+python ../scripts/eval.py wiki wiki ../results/eval-wiki.json              # 기준선 + 질문 10개
+HF_HUB_OFFLINE=1 python ../scripts/eval.py wiki wiki ../results/eval-wiki-offline.json
+HF_HUB_OFFLINE=1 leann ask synth "Which library replaced moment.js and why?"
+HF_HUB_OFFLINE=1 python ../scripts/mcp_drive.py                            # leann_mcp를 stdio로
+HF_HUB_OFFLINE=1 leann serve --host 127.0.0.1 --port 37927
+leann daemon stop --all</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article></main>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-leann">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-04-leann">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-leann">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-04-leann">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-leann">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-04-leann">
+<meta name="description" content="不存 embedding，只保留邻居图，检索时再对需要的片段重新做 embedding 的本地向量索引">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="LEANN：丢掉 embedding 的向量索引">
+<meta property="og:description" content="不存 embedding，只保留邻居图，检索时再对需要的片段重新做 embedding 的本地向量索引">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-leann">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-04-leann/t1-ba3087d2788d0588.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-leann#article","url":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-leann","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-leann","headline":"LEANN：丢掉 embedding 的向量索引","description":"不存 embedding，只保留邻居图，检索时再对需要的片段重新做 embedding 的本地向量索引","inLanguage":"zh-Hans","datePublished":"2026-12-04","dateModified":"2026-12-08","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-04-leann/t1-ba3087d2788d0588.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, 本地搜索, RAG, MCP, 本地 LLM","about":{"@type":"SoftwareSourceCode","name":"LEANN","codeRepository":"https://github.com/StarTrail-org/LEANN"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-04-leann#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/zh/site/"},{"@type":"ListItem","position":2,"name":"LEANN：丢掉 embedding 的向量索引","item":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-04-leann"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>LEANN：丢掉 embedding 的向量索引</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-04-leann.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-04-leann.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-04-leann.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-04-leann.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">本地搜索</span><span class="tag">RAG</span><span class="tag">MCP</span><span class="tag">本地 LLM</span></div>
+  <h1>LEANN：丢掉 embedding 的向量索引</h1>
+  <p class="sub">不存 embedding，只保留邻居图，检索时再对需要的片段重新做 embedding 的本地向量索引</p>
+  <div class="byline">
+    <a href="https://github.com/StarTrail-org/LEANN">github.com/StarTrail-org/LEANN</a>
+    <span>阅读约 16 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-04-leann"></span>
+    <span>leann 0.3.9 (PyPI) · 克隆 74823cd</span>
+    <a class="llm" href="/wiki/sources/2026-12-04-leann.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/leann.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>7 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>16 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">这是一款不保存嵌入向量、只保留近邻图的本地向量索引。拿 Fieldbook 维基实测后，向量索引文件确实缩小了 85% 到 93%，但整个目录只缩小了 46%，默认配置下搜一次要花 20 秒。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">有条件推荐</span><p>它适合切块超过几十万、磁盘又紧张的时候拿出来用。只有几千篇文档的话，直接存嵌入会快得多。如果决定要用，记得配上 <code>HF_HUB_OFFLINE=1</code> 和多语言嵌入模型。文里的数字全是在一台 Mac 上各测 1 次的结果。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">它是怎么工作的</p>
+<ol class="fs-flow"><li><b>切块并计算嵌入</b><span><code>leann build</code> 把文档切成片段，为所有片段算出嵌入向量。</span></li><li><b>只留下近邻图</b><span>建完近邻图后删掉嵌入，只保留片段原文和 BM25 索引。</span></li><li><b>顺着图实时重算</b><span>检索时读取图上访问到的片段原文，当场重新计算嵌入。</span></li><li><b>返回片段或回答</b><span><code>search</code> 返回片段，<code>ask</code> 则把 20 个片段交给本地 LLM 生成回答。</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">为什么看它</p>
+<p>本地搜索工具里最吃硬盘的就是嵌入向量：384 维每个片段占 1.5KB，1024 维要 4KB。把邮箱或几年的聊天记录塞进去，很快就会涨到 GB 级别。</p>
+<p>LEANN 干脆选择不存嵌入。README 主打“节省 97% 空间”，号称 6,000 万个片段不用 201GB、6GB 就能装下。我想知道个人文档目录这么大的规模下是不是也能省这么多，又得付出什么代价，于是自己用同一模型做了份正常存嵌入的基线，并排测了一遍。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2480/978"><figcaption>根据 README 说明和 CLI 行为画的示意图：本质是用计算时间换存储空间。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">测了什么、怎么测的</p>
+<p>我把 PyPI 的 <code>leann</code> 0.3.9 装进工作目录里的虚拟环境，并套了假 HOME：共 137 个包、1.4GB，没有安装脚本。</p>
+<p>语料有两份：一份是本站的 526 篇维基 Markdown（9.7MB），另一份是虚构的前端团队 300 篇文档，里面埋了“结账页超时 8 秒”等 10 条事实。邮件、聊天记录这类真实个人数据连接器没有跑。</p>
+<div class="fs-nums"><div class="fs-num"><strong>526 → 67,223<em> 片段</em></strong><p>9.7MB 维基 Markdown 按默认配置切分的结果</p></div><div class="fs-num"><strong>215<em> 秒</em></strong><p>首次建索引（含下载 87MB 模型，1 次）</p></div><div class="fs-num"><strong>134<em> 秒</em></strong><p>同样片段直接算嵌入并落盘的基线（1 次）</p></div></div>
+<p>实际行为和 README 有出入：默认嵌入模型不是 <code>facebook/contriever</code>，而是 384 维的 <code>all-MiniLM-L6-v2</code>；压缩存储默认也是关着的。</p>
+<p class="fs-h" role="heading" aria-level="2">向量索引文件确实变小了</p>
+<p>保留嵌入的 <code>--no-recompute</code> 索引是 121.5MB，和 FAISS HNSW 基线只差 1 字节。删掉嵌入的默认索引降到 18.3MB（缩小 84.9%），加上 <code>--compact</code> 更是降到 8.1MB（缩小 93.4%）。</p>
+<p>没到 97% 是因为维度。图的大小只跟片段数有关，而嵌入大小与维度成正比。拿 1024 维的 <code>bge-m3</code> 给合成文档建索引时，不开压缩也缩小了 93.8%。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:2376/844"><figcaption>同样片段、同一模型测出的向量索引文件大小（测 1 次）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">看整个目录只省了一半</p>
+<p>索引目录里不只有向量索引。重叠超过一半的片段原文占了 40.4MB（是原文档的 4 倍），不问就自动生成的 BM25 索引占了 61.6MB，比向量索引大出 3 倍多。</p>
+<p>所以整个目录只是从 225.0MB 降到 121.7MB，省了 46%。0.3.9 的 CLI 里没有看到关闭 BM25 索引的选项。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:2376/712"><figcaption>索引目录总大小，超过原始 9.7MB Markdown 的 12 倍。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">搜索要 20 秒，改一下降到 2 秒</p>
+<p>默认配置下搜一次要 20.4 秒，连只有 3,708 个片段的合成文档也要 18 秒。打开日志一看，单次查询会发 66 次嵌入请求，每次都要去 Hugging Face Hub 查一遍模型配置，白白耗掉 0.25 秒。</p>
+<p>加上 <code>HF_HUB_OFFLINE=1</code> 后，同一份索引降到了 2.0 秒。可这跟直接全量比对已存嵌入的 4.7ms、或 FAISS HNSW 的 0.13ms 依然差得远。在这个体量下，等于是为了省 100MB 硬盘，每次搜索都多等 2 秒。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:2376/844"><figcaption>维基索引上的中位数耗时（测 1 次，最上面那条会随网络波动）。</figcaption></figure></div>
+<p>改用 Ollama 的 <code>bge-m3</code> 做嵌入时，单次查询要 27 到 72 秒。还要注意，搜完后每个索引都会在后台留一个占 650MB 到 700MB 内存的嵌入守护进程，常驻 15 分钟。</p>
+<p class="fs-h" role="heading" aria-level="2">韩语查询必须换模型</p>
+<p>删掉嵌入本身没拉低精度：10 条维基问题里有 9 条的前 5 名和全量比对完全一致。问题出在默认模型只面向英语——6 条韩语问题只有 3 条进了前 5，排第 1 的一条也没有。</p>
+<p>换多语言模型 <code>intfloat/multilingual-e5-small</code> 重建索引后，6 条韩语问题进了 4 条，但要额外下 470MB 模型并传两个前缀参数。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="5" style="--ar:2496/1284"><figcaption>统计目标工具的维基节点或原文是否进入前 5 的表格。</figcaption></figure></div>
+<p>像 <code>LadybugAdapter</code> 这样的精确标识符，向量检索直接漏掉，BM25 排到了第 1。即使按 0.5 权重混合，因为两种分数没做归一化，结果表还是和 BM25 一模一样。</p>
+<p class="fs-h" role="heading" aria-level="2">相似文档太多的时候</p>
+<p>在合成文档上，<code>bge-m3</code> 全量比对能命中 8 条，LEANN 图搜索只命中 4 条。但存了嵌入的 FAISS HNSW 在同样 64 的搜索宽度下也只命中 4 条，所以锅不在删嵌入。</p>
+<p>把搜索宽度拉到 512 后，两边都升到了 7 条。不过在 LEANN 里，放宽搜索意味着要重算更多片段，MiniLM 索引的中位数耗时也从 0.7 秒涨到了 2.6 秒。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="6" style="--ar:2496/1284"><figcaption>在 300 篇模板批量生成的文档里捞 1 条事实的测试。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">ask 与 MCP</p>
+<p><code>leann ask</code> 默认走 Ollama 的 <code>qwen3:8b</code>，不用加参数就能跑。本地 qwen3:8b 问了 3 次，耗时 15 到 25 秒：埋进去的 ADR 答案答对了，但多编了一条文档里没有的理由，而且回答不附带来源文件。</p>
+<p>我没有把 <code>leann_mcp</code> 注册进代理，而是写脚本直接调了一轮：4 个工具、说明共 2,644 字节很轻量，搜索响应在 1.5 到 4.5 秒。</p>
+<div class="fs-compare"><div><b class="fs-name">CLI <code>leann build</code></b><ul><li>默认后端为 HNSW</li><li>删掉嵌入让索引更小</li><li>仅增量重索引变动文件（12 秒）</li></ul></div><div><b class="fs-name">MCP <code>leann_build</code></b><ul><li>默认后端为 IVF</li><li>211 个片段的索引比原始嵌入还大</li><li>查不到索引的报错按正常响应返回</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">用下来</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">能做到的</b><ul><li>文档目录索引、搜索与增量更新</li><li>与存嵌入基线的体积、耗时、命中率对比</li><li>本地 qwen3:8b 跑 <code>ask</code> 3 次</li><li><code>leann_mcp</code> stdio 调用与 <code>leann serve</code></li></ul></div><div class="no"><b class="fs-name">做不到的 · 不足之处</b><ul><li>默认搜索 20 秒（配环境变量后 2 秒）</li><li>默认模型下的韩语查询</li><li>按权重混合的检索</li><li>未运行邮件/聊天记录连接器</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">适合谁</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">适合这些场景</b><ul><li>要在小硬盘上索引几十万片段的场景</li><li>能接受秒级延迟的个人资料搜索</li><li>使用 1024 维这类大嵌入模型的场景</li></ul></div><div class="meh"><b class="fs-name">不太适合这些场景</b><ul><li>几千篇文档规模（qmd 或直接存嵌入更快）</li><li>打算用 Ollama 跑嵌入的场景</li><li>以查标识符或错误码为主的场景</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st partly">只试了一部分</span><b>在磁盘紧张的笔记本上翻找海量文档</b><p>切块超过几十万时，93% 的缩减才会带来真实差别。这次只测到 6.7 万个片段，更大规模还没验证。</p></li><li><span class="st partly">只试了一部分</span><b>把项目文档接给代理</b><p>MCP 服务器很轻（4 个工具、2.6KB 说明），不过只有几百篇文档的话 qmd 更趁手。</p></li><li><span class="st idea">想法</span><b>翻查旧页面规格和会议纪要</b><p>建好索引后可以问“这个按钮原本做什么”，但查页面 ID 这类字面内容还得靠 BM25。</p></li><li><span class="st tried">实际试过</span><b>对比不同嵌入模型</b><p>片段原文按行存在 <code>passages.jsonl</code> 里，拿同一批片段给其他模型建基线对比非常顺手。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">安装前要知道的事</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span>每次搜索嵌入服务器都会连 Hugging Face Hub 查模型配置。虽不会发查询内容，但请用 <code>HF_HUB_OFFLINE=1</code> 关掉。</span></li><li><span class="lv mid">中</span><span>索引里的 <code>passages.jsonl</code> 明文存着片段原文。如果用了邮件或聊天连接器，千万别把 <code>.leann/</code> 提交到仓库。</span></li><li><span class="lv mid">中</span><span>README 里的 Claude Code 接入命令是全局安装加用户级 MCP 注册。</span></li><li><span class="lv low">低</span><span>每个索引会留一个占 650MB 到 700MB 的守护进程，从 127.0.0.1:5557 起占端口 15 分钟，用 <code>leann daemon stop --all</code> 关闭。</span></li><li><span class="lv low">低</span><span><code>leann serve</code> 没有任何鉴权，别改掉默认的 127.0.0.1 绑定。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>韩语文档的起步命令，首次会下载 470MB 的多语言模型。</p>
+<div class="fs-start"><pre><code>uv venv --python 3.12 .venv &amp;&amp; uv pip install --python .venv/bin/python leann
+.venv/bin/leann build docs --docs ./docs --compact \
+  --embedding-model intfloat/multilingual-e5-small \
+  --embedding-prompt-template &quot;passage: &quot; --query-prompt-template &quot;query: &quot;
+HF_HUB_OFFLINE=1 .venv/bin/leann search docs &quot;찾고 싶은 내용&quot;</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li>LEANN 是一款建完近邻图后删掉所有片段嵌入、只留图结构的本地向量索引，README 号称“节省 97% 空间”。拿 526 篇 Fieldbook 维基 Markdown 实测，向量索引文件从 121.5MB 降到 18.3MB（缩小 84.9%），加上 <code>--compact</code> 进一步降到 8.1MB（缩小 93.4%）。</li>
+      <li>但代价也明显：片段原文和 BM25 索引都在，整个目录只缩小 46%；默认搜一次要 20 秒，原因是每次重算嵌入都要去 Hugging Face 查配置，加上 <code>HF_HUB_OFFLINE=1</code> 才降到 2 秒；默认模型也几乎搜不到韩语问题。</li>
+      <li>如果笔记本硬盘紧巴巴又要索引几十万片段，可以附条件试试。要是只有几千篇文档，变慢的体感远比省下的空间明显；处理韩语文档时一定要指定多语言嵌入模型。</li>
+    </ul>
+  </div>
+
+  <p>用本地搜索工具时，最占硬盘的往往是嵌入向量：384 维每块 1.5KB，1024 维 4KB。单个文档目录还好，一旦把邮箱或几年聊天记录塞进去，动辄就上 GB。</p>
+  <p>LEANN 在这里做了个激进的决定：干脆不存嵌入。README 第一行就写着“世界上最小的向量索引”，附表说 6,000 万片段只要 6GB 而不是 201GB，还发了论文、拿了近 1.4 万星。不过这类数字大多出自超大语料和大模型——我就想看看个人文档目录这么大时能省多少、又要交出什么代价，于是拿同一模型手搭了存嵌入的基线并排实测。</p>
+
+  <h2 data-ko="임베딩 대신 그래프만 남겨요">不存嵌入，只留近邻图</h2>
+  <p>常规向量索引会把文档切块、算出并保存嵌入，检索时只算问题的嵌入去比对。HNSW 这类图索引还会记下“每个片段离谁最近”的邻居表，省得全量扫描。</p>
+  <p>LEANN 建索引时同样要算出全部片段的嵌入来构图，差别在后面：图建好就把嵌入删掉，磁盘只留邻居表；检索时顺着图走到哪块，就现读原文现算嵌入——本质是拿计算时间换存储空间。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-leann/ba3087d2788d0588.webp" width="2480" height="978" alt="常规向量索引与 LEANN 并排对比图：常规索引在磁盘保存片段原文、全部嵌入和近邻图，检索时只调 1 次模型；LEANN 只存片段原文和剪枝后的近邻图，检索时重新嵌入数百个片段" decoding="async">
+    <figcaption>根据 README 说明和 CLI 行为绘制的示意图。</figcaption>
+  </figure>
+  <p>按 README 介绍，它还加了两招：保留高连接度核心节点、剪掉多余边的剪枝，以及把图压成紧凑 CSR 数组的压缩存储。后端默认是 HNSW，也可选 DiskANN 和 IVF。</p>
+  <p>仓库里除了索引还塞了不少功能：Apple Mail、iMessage、Chrome 浏览记录、WeChat、ChatGPT/Claude 导出记录的 CLI 连接器，以及给 Claude Code 用的 <code>leann_mcp</code> 和 HTTP 服务器。本文只测了文档目录索引、搜索、问答和 MCP，没有碰真实个人数据。</p>
+
+  <h2 data-ko="직접 써 봤어요">亲手试过</h2>
+  <p>我在 Mac（Apple M5 Pro、48GB、macOS 26.6）的工作目录里建了虚拟环境装上 PyPI 的 <code>leann</code> 0.3.9，所有命令都套假 HOME，让模型缓存和 <code>~/.leann/projects.json</code> 只落在工作目录里。下文数字全是在这台 Mac 上各测 1 次的结果。</p>
+  <p>我索引了两份语料：一份是本站的 LLM 维基（526 篇 Markdown，9.7MB，以韩语为主）；另一份是虚构前端团队的 300 篇文档，用模板生成会议纪要、ADR、运维手册、故障报告和发布说明，并在其中 10 篇里各埋入一条事实（如“结账页请求超时定为 8 秒”），专门考验在大量雷同句子里捞针的能力。</p>
+
+  <h3 data-ko="설치하고 색인 만들기">安装并建立索引</h3>
+  <p>安装只要两行命令，拉下 137 个包，虚拟环境占了 1.4GB（带上了 torch、transformers、llama-index、mlx），没有安装脚本。</p>
+  <pre><code>uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python leann
+
+leann build wiki --docs ./corpus/wiki</code></pre>
+  <pre class="out"><code>📏 sentence-transformers/all-MiniLM-L6-v2 reads 256 tokens: chunk size doc 256 → 179, code 512 → 179
+Changes: +526 added
+Loaded 526 documents, 67223 chunks
+Building index 'wiki' with hnsw backend...
+…
+[0.03s] Pruned embeddings from …/.leann/indexes/wiki/documents.index
+Index built at …/.leann/indexes/wiki/documents.leann
+      215.32 real        55.66 user         3.59 sys</code></pre>
+  <p>第一行就和 README 对不上：README 写默认模型是 <code>facebook/contriever</code>，0.3.9 实际默认是 384 维的 <code>all-MiniLM-L6-v2</code>；压缩存储 README 说默认开启，但 <code>--help</code> 里显示默认关闭（大概因为开启后不能增量更新）；参数名也不是 <code>--backend</code> 而是 <code>--backend-name</code>。</p>
+  <p>9.7MB Markdown 切出了 67,223 个片段——因为这个模型上限只有 256 token，片段长度被压到 179 token，重叠却仍保持 128 token。首次耗时 215 秒（含下 87MB 模型），同语料改参数重建要 135 到 169 秒；300 篇合成文档切出 3,708 个片段，耗时 12 秒。</p>
+  <p>索引生成在项目目录的 <code>.leann/indexes/wiki/</code> 下，里面可不只有向量索引。</p>
+  <pre class="out"><code>    18295245 documents.index                  ← 그래프 (임베딩은 지워짐)
+    61571072 documents.leann.bm25.sqlite      ← BM25 낱말 색인
+    40390115 documents.leann.passages.jsonl   ← 조각 원문
+      862827 documents.leann.passages.idx
+      392228 documents.ids.txt</code></pre>
+
+  <h3 data-ko="정말 97% 줄어드나요">真的能省 97% 吗</h3>
+  <p>基线是这样做的：直接读 LEANN 切好的 67,223 个片段，用同一模型算出 float32 嵌入落盘，再用相同默认参数（邻居数 32、构建宽度 64）建了一份 FAISS HNSW 索引。算嵌入花 134 秒，建图 1.1 秒——建索引耗时和 LEANN 没差别，两边大头都是算嵌入。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-leann/cd744d4f58e268fb.webp" width="2376" height="844" alt="向量索引文件大小柱状图：仅存嵌入 103.3MB，FAISS HNSW Flat 121.5MB，LEANN --no-recompute 121.5MB，LEANN 默认 18.3MB（缩小 84.9%），LEANN --compact 8.1MB（缩小 93.4%）" loading="lazy" decoding="async">
+    <figcaption>同样片段、同一模型测出的向量索引文件大小（测 1 次）。</figcaption>
+  </figure>
+  <p>保留嵌入的 <code>--no-recompute</code> 索引是 121,549,815 字节，与 FAISS 基线只差 1 字节，说明底层结构一致。删掉嵌入的默认索引为 18.3MB（缩小 84.9%），再加 <code>--compact</code> 降到 8.1MB（缩小 93.4%）。</p>
+  <p>没到 97% 是因为维度：图大小只看片段数，嵌入大小跟维度成正比，384 维默认模型本来能删的就少。拿 1024 维 <code>bge-m3</code> 索引合成文档时，不开压缩也从 11.6MB 降到 0.72MB（缩小 93.8%）。README 的 97% 应该是 768 维加压缩的大语料结果——方向没错，具体省多少取决于模型维度。</p>
+  <p>不过只看向量文件只算看了一半，看整个目录就是另一回事了。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-leann/7e4609d3601e7b07.webp" width="2376" height="712" alt="索引目录总大小堆叠柱状图：存嵌入 225.0MB，LEANN 默认 121.7MB，LEANN --compact 111.5MB；三种情况下片段原文 40.4MB 和 BM25 索引 61.6MB 完全相同" loading="lazy" decoding="async">
+    <figcaption>整个目录只缩小 46%，依然是原始 9.7MB Markdown 的 12 倍多。</figcaption>
+  </figure>
+  <p>片段原文占 40.4MB（因重叠超一半涨成原文 4 倍），不请自来的 BM25 索引占 61.6MB，比向量索引大出 3 倍多。删嵌入省了 103MB，旁边又长出 62MB 词法索引，而且 0.3.9 的 CLI 里没见能关掉它的选项。</p>
+
+  <h3 data-ko="검색은 20초, 고치면 2초">搜索要 20 秒，改一下降到 2 秒</h3>
+  <p>接下来看看省下空间的代价。</p>
+  <pre><code>leann search wiki "qmd에서 한국어 질문이 엉뚱한 말로 바뀌는 문제" --top-k 5</code></pre>
+  <p>搜一次要等 26 秒，就算嵌入服务热着也一样；连只有 3,708 个片段的合成文档也要 18 秒。用 Python API 常驻进程把 10 个问题各跑 3 遍，中位数是 20.4 秒。收窄搜索宽度能快点：<code>--complexity 32</code> 是 14 秒，16 是 9.5 秒。</p>
+  <p>耗时居然跟片段数无关，我觉得蹊跷就开了详细日志。单次查询发了 66 次嵌入请求、重算 522 个片段，模型推理每次只要 0.01 秒，其余 0.25 秒（合计 16.7 秒）全耗在准备阶段。顺着代码一查，每次调用都在跑 <code>AutoConfig.from_pretrained()</code> 检查自定义代码安全，每回都去连 Hugging Face Hub 的 443 端口。</p>
+  <p>于是我加了一个禁止访问 Hub 的环境变量。</p>
+  <pre><code>HF_HUB_OFFLINE=1 leann search wiki "qmd에서 한국어 질문이 엉뚱한 말로 바뀌는 문제" --top-k 5</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-leann/ea4d7eb0add79e5e.webp" width="2376" height="844" alt="单次查询耗时柱状图：LEANN 默认 20.4 秒，加 HF_HUB_OFFLINE=1 的 LEANN 2.0 秒，numpy 全量比对 4.7ms，LEANN BM25 4.8ms，FAISS HNSW Flat 0.13ms" loading="lazy" decoding="async">
+    <figcaption>维基索引上的中位数耗时（测 1 次，最上面那条随网络情况变化）。</figcaption>
+  </figure>
+  <p>同一索引的中位数降到了 2.0 秒（CLI 含启动时间是 3.4 到 4.9 秒）。查询内容虽然没外传，但一个号称“数据不离开笔记本”的工具每次查询悄悄外连几十次、把自己拖慢 10 倍，README 里却只字未提。模型下完后请一直开着这个变量。</p>
+  <p>哪怕 2 秒，跟基线比也算慢的。拿 numpy 把存好的 67,223 个嵌入全量算一遍才 4.7ms，FAISS HNSW 只要 0.13ms——这体量连图都用不着。LEANN 的取舍要到几百万片段、硬盘塞不下嵌入时才划算；几万片段的规模下，等于是为了省 100MB 每次搜索多花 2 秒。</p>
+  <p>如果用 Ollama 跑嵌入，耗时会更夸张。拿 <code>--embedding-mode ollama --embedding-model bge-m3</code> 索引 2,664 个合成片段后，单次搜索要 27 到 72 秒，因为得通过 HTTP 把几百个片段一个个重算。重算型索引还是得配进程内的 sentence-transformers 模型。</p>
+  <p>还有一点要注意：搜完后每个索引都会在后台留一个嵌入服务，从 127.0.0.1:5557 起依次占端口，每个吃 650MB 到 700MB 内存并留 15 分钟（轮流搜 5 个索引就起了 5 个）。CLI 没法指定端口，用 <code>leann daemon status</code> 查看、<code>leann daemon stop --all</code> 关闭。</p>
+
+  <h3 data-ko="한국어 질문은 모델을 바꿔야 해요">韩语查询必须换模型</h3>
+  <p>准确度我分两面看：删掉嵌入会不会拉低结果，以及到底能不能搜出正确文档。</p>
+  <p>第一点跟 README 说的一致：10 条维基问题里有 9 条，LEANN 的前 5 名和存嵌入全量比对的前 5 名完全一样——重算的向量本来就和存的一样，这很自然。</p>
+  <p>第二点就没那么乐观了。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-leann/cb6467cb0f5d0bc9.webp" width="2496" height="1284" alt="10 条 Fieldbook 维基问题的命中表：进前 5 的题数为 MiniLM 向量 4、MiniLM 全量比对 5、e5-small 向量 6、e5-small 全量比对 7、BM25 5" loading="lazy" decoding="async">
+    <figcaption>统计目标工具的维基节点或原文是否进入前 5 的表格。</figcaption>
+  </figure>
+  <p>默认的 <code>all-MiniLM-L6-v2</code> 是英语模型，6 条韩语问题只有 3 条进前 5、0 条排第 1（问“没后端怎么复现报错页和空列表”根本没搜出 MSW）。换成多语言 <code>intfloat/multilingual-e5-small</code> 重建索引后，韩语进了 4 条，MSW 排到第 1，但要多下 470MB 模型并传前缀参数。</p>
+  <pre><code>leann build wiki-e5 --docs ./corpus/wiki \
+  --embedding-model intfloat/multilingual-e5-small \
+  --embedding-prompt-template "passage: " --query-prompt-template "query: "</code></pre>
+  <p>在合成文档上差距更大。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-04-leann/05f2ca9dbfd3f7b8.webp" width="2496" height="1284" alt="10 条合成文档问题的命中表：进前 5 的题数为 MiniLM 向量 2、MiniLM 全量比对 3、bge-m3 向量 4、bge-m3 全量比对 8、BM25 7" loading="lazy" decoding="async">
+    <figcaption>在 300 篇模板批量生成的相似文档里找 1 条事实的测试。</figcaption>
+  </figure>
+  <p>默认模型把带韩语的 7 条问题全漏掉了。换成 <code>bge-m3</code> 后全量比对能中 8 条，LEANN 图搜索却停在 4 条。这不是删嵌入的锅：存嵌入的 FAISS HNSW 在宽度 64 时也是 4 条、拉到 512 升到 7 条，LEANN 加 <code>--complexity 512</code> 同样升到 7 条。相似片段扎堆时，窄图搜索摸不到孤立的正确答案；麻烦的是 LEANN 拉宽搜索就会多算片段，MiniLM 索引从 64 调到 512 后中位数从 0.7 秒涨到了 2.6 秒。</p>
+  <p>精确标识符别靠向量搜。<code>ERR_GRID_4012</code> 和 <code>LadybugAdapter</code> 向量全漏，BM25 全排第 1。Python API 可用 <code>vector_weight=0.0</code> 只走 BM25（约 4ms），但传 0.5 混合时，0~1 的向量分和大于 10 的 BM25 分直接相加不做归一化，结果还是跟 BM25 一样。0.3.9 的 CLI <code>search</code> 甚至没有权重参数。</p>
+
+  <h3 data-ko="로컬 qwen3:8b에게 물어보기">问问本地 qwen3:8b</h3>
+  <p><code>leann ask</code> 会把搜出的 20 个片段喂给 LLM 生成答案。默认后端是 Ollama、默认模型是 <code>qwen3:8b</code>，Ollama 跑着的话不加参数就能用，还会给 Qwen 自动在提示词末尾加上 <code>/no_think</code>。我用本地 qwen3:8b 各问了 3 个问题。</p>
+  <pre><code>leann ask synth "Which library replaced moment.js and why?"</code></pre>
+  <pre class="out"><code>LEANN: The library that replaced **moment.js** is **date-fns**.
+
+### **Reasons for the Replacement:**
+1. **Bundle Size:**
+   `moment.js` added **67 kB gzipped** to the checkout bundle, … `date-fns` is **tree-shakable** …
+2. **Maintenance Status:**
+   `moment.js` is in **maintenance mode** …
+3. **Modern Features:**
+   `date-fns` provides a more modular and lightweight approach to date manipulation …
+The query took 18.750 seconds to finish</code></pre>
+  <p>答案本身对得上，67 kB 和维护模式都出自埋好的 ADR；只是第 3 条理由是模型自己编的，而且回答不带来源文件，要核实还得拿同一问题再跑一遍 <code>leann search</code>。</p>
+  <p>拿韩语问默认索引“结账页超时定为几秒”，15 秒后回“提供的上下文未说明”——因为检索没捞到，没胡编算好事。问多语言维基索引 MSW 相关问题，25 秒后给出了点名 MSW 的韩语回答。回答质量完全取决于检索捞回什么。</p>
+
+  <h3 data-ko="MCP 서버를 스크립트로 몰아 보기">用脚本调 MCP 服务器</h3>
+  <p><code>leann_mcp</code> 是个 429 行的 Python stdio JSON-RPC 服务。我没注册进代理，而是用脚本逐行喂请求，拿 <code>--base-dir</code> 指到索引目录。</p>
+  <pre class="out"><code>&gt;&gt;&gt; initialize
+{"capabilities": {"tools": {}}, "protocolVersion": "2024-11-05", "serverInfo": {"name": "leann-mcp", "version": "2.0.0"}}
+&gt;&gt;&gt; tools/list
+['leann_search', 'leann_list', 'leann_build', 'leann_status'] schema bytes: 2644
+
+&gt;&gt;&gt; tools/call leann_search {"index_name": "synth", "query": "Which library replaced moment.js and why?", "top_k": 3}
+&lt;&lt;&lt; (1.48s, 1947 bytes)
+Found 3 results for 'Which library replaced moment.js and why?':
+### Result 1 — …/corpus/synth/adr/0012.md (score: 0.483)
+We replace moment.js with date-fns. moment.js added 67 kB gzipped to the checkout bundle …</code></pre>
+  <p>4 个工具、说明共 2,644 字节，上下文负担很轻；单次搜索 1.5 到 4.5 秒、返回 1.5KB 到 2KB。因为每次请求都会新起一个 <code>leann</code> CLI 进程并整理输出，启动 MCP 时同样要传 <code>HF_HUB_OFFLINE=1</code>。</p>
+  <p>有三处别扭的地方：查不存在的索引时，“Search failed: …” 会当正常响应返回、不带 <code>isError</code>；结果里直接暴露文件绝对路径；而且 <code>leann_build</code> 默认后端不像 CLI 而是 IVF，我用它索引 60 篇 ADR（211 个片段）生成了 483,707 字节，比直接存嵌入的 324,096 字节还大。想省空间还是老实用 CLI 建索引。</p>
+  <p>HTTP 服务器也顺手拉起看了一眼：另装 <code>fastapi</code> 和 <code>uvicorn</code> 后跑 <code>leann serve --port 37927</code>，会暴露 <code>/health</code>、<code>/indexes</code> 和 <code>/indexes/{名称}/search</code>。默认只绑 127.0.0.1 挺好，但没有鉴权，别用 <code>--host</code> 暴露出去。</p>
+
+  <h3 data-ko="파일이 바뀌면">文件有变动时</h3>
+  <p>我新加了一篇会议纪要，再跑了一次相同的 <code>build</code> 命令。</p>
+  <pre class="out"><code>Changes: +1 added
+Loaded 1 documents, 2 chunks
+Incremental update: adding 2 chunks from 1 new file(s)...
+real 11.81</code></pre>
+  <p>它只挑出新增文件补了 2 个片段，立刻就能搜到；12 秒大多花在加载模型。这种增量更新只支持未压缩索引——用 <code>--compact</code> 压到 8MB 的索引是只读的，只能全量重建。另外 <code>leann watch</code> 在 README 里写得像只检查一次，实际会每 30 秒常驻轮询，想只跑一次得加 <code>--once</code>。</p>
+
+  <h2 data-ko="써 보니">用下来</h2>
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li>删掉嵌入并没有拉低召回：10 条维基问题里有 9 条的前 5 名与全量比对完全一致。</li>
+    <li>向量索引文件确实按宣称方向缩小：384 维缩 84.9%，开压缩或用 1024 维能到 93% 左右。</li>
+    <li>索引只生成在项目的 <code>.leann/</code> 里，包里也没找到遥测代码。</li>
+    <li><code>ask</code> 默认走 Ollama 和 qwen3:8b，不用密钥就能本地生成回答。</li>
+    <li>新增文件时只增量重索引变动部分。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">不足之处</h3>
+  <ul>
+    <li>默认搜索要 20 秒，原因是每次嵌入调用都去连 Hugging Face 查配置，且文档没写。</li>
+    <li>整个目录只缩小 46%：关不掉的 61.6MB BM25 索引比向量索引还大。</li>
+    <li>默认英语模型搜不到韩语问题，而且实际默认配置和 README 不符。</li>
+    <li>MCP 的 <code>leann_build</code> 建的是不删嵌入的 IVF 索引。</li>
+    <li>混合权重没有统一分数尺度，结果直接退化成 BM25。</li>
+    <li><code>ask</code> 的回答不附带来源文件。</li>
+  </ul>
+  <div class="callout"><strong>个人数据连接器先看清权限</strong>这次没跑的 <code>leann index-email</code>、<code>index-imessage</code>、<code>index-browser</code> 按 README 要求得给终端开完全磁盘访问权限，建好的 <code>passages.jsonl</code> 会明文存下邮件和聊天原文。删掉的只有嵌入，原文不会删——记得把 <code>.leann/</code> 写进 <code>.gitignore</code>。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">能用在哪里</h2>
+  <h3 data-ko="디스크가 빠듯한 노트북에서 큰 문서 더미 찾기">在硬盘紧张的笔记本上翻找海量文档</h3>
+  <p>这才是 LEANN 的主场。切块超过几十万、又用 1024 维模型时，光嵌入就上 GB，93% 的缩减才有实际意义。这次只测到 6.7 万片段，更大规模的搜索耗时没测过。起步建议同时配齐 <code>--compact</code>、多语言 sentence-transformers 模型和 <code>HF_HUB_OFFLINE=1</code>。</p>
+  <h3 data-ko="프로젝트 문서를 에이전트에 물리기">把项目文档接给代理</h3>
+  <p>我测到用脚本调 MCP 服务器为止：4 个工具、2.6KB 说明、返回约 2KB。不过几百篇文档的话，Fieldbook 之前测过的 <a href="/site/2026-12-01-qmd.html">qmd</a> 更合适——BM25 和向量混得稳，3 秒左右出结果。LEANN 留到索引体积真成瓶颈时再选。</p>
+  <h3 data-ko="레거시 화면 명세 뒤지기">翻查旧系统页面规格</h3>
+  <p>一个想法：重构迁移时把旧页面规格和会议纪要索引进去，就能问“这个按钮原本做什么”。韩语文档必须换多语言模型，页面 ID 和错误码这类精确字符还得走 BM25。</p>
+  <h3 data-ko="임베딩 모델 비교 실험대">嵌入模型对比实验台</h3>
+  <p>就是我这次的做法：片段原文按行躺在 <code>passages.jsonl</code> 里，拿同一批片段给别的模型建基线对比非常方便，脚本留在工作目录的 <code>scripts/eval.py</code>。</p>
+
+  <h2 data-ko="마치며">写在最后</h2>
+  <p>“省 97%”不是假话——只看向量索引文件，这么小的语料也缩小了 85% 到 93%。只是这个数字没提另外几面：原文和词法索引都在，搜索变成秒级，默认配置还藏着慢 10 倍的坑。几千篇文档还是老实存嵌入更痛快，真要把海量资料塞进小硬盘时再请 LEANN 出马。要试的话从下面三行开始就行。</p>
+  <pre><code>uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python leann
+.venv/bin/leann build docs --docs ./docs --compact \
+  --embedding-model intfloat/multilingual-e5-small \
+  --embedding-prompt-template "passage: " --query-prompt-template "query: "
+HF_HUB_OFFLINE=1 .venv/bin/leann search docs "찾고 싶은 내용"</code></pre>
+  <p>README 里接 Claude Code 的命令长这样，本文没跑过；注意它是全局安装加用户级注册。</p>
+  <pre><code>uv tool install leann-core --with leann
+claude mcp add --scope user leann-server -- leann_mcp</code></pre>
+
+  <details>
+    <summary>附录：运行环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS 26.6, Apple M5 Pro 48GB, Python 3.12, uv 0.11, Ollama(qwen3:8b, bge-m3)</td></tr>
+      <tr><th>版本</th><td>leann 0.3.9、leann-core 0.3.9、leann-backend-hnsw 0.3.9、torch 2.15.0、sentence-transformers 5.7.0、faiss-cpu 1.16.0（基线用）</td></tr>
+      <tr><th>从安装到首次运行</th><td>安装 5.35 秒（uv 缓存已有 torch 等，137 个包、虚拟环境 1.4GB），首次索引 215 秒（含下 87MB 模型）</td></tr>
+      <tr><th>许可证 · Star</th><td>MIT · ★ 13,856 (2026-12-04)</td></tr>
+      <tr><th>克隆位置</th><td><code>~/Desktop/Dev/OSS/repos/leann</code> (43MB)</td></tr>
+      <tr><th>工作目录</th><td><code>~/Desktop/Dev/OSS/work/leann</code>：虚拟环境 1.5GB、模型缓存 565MB（all-MiniLM-L6-v2 87MB、multilingual-e5-small 470MB）、索引 590MB、基线 620MB</td></tr>
+      <tr><th>留在文件夹之外的东西</th><td>无（用了假 HOME）。不用假 HOME 会生成 <code>~/.leann/projects.json</code>、<code>~/.leann/servers/</code> 和 <code>~/.cache/huggingface</code></td></tr>
+      <tr><th>所用端口</th><td>嵌入守护进程 127.0.0.1:5557~5561（CLI 自动分配，不可改），HTTP 服务器 127.0.0.1:37927；均已关闭</td></tr>
+      <tr><th>LLM 调用</th><td>本地 qwen3:8b 跑 <code>ask</code> 3 次（19.9 秒、15.3 秒、25.4 秒），无外部 API 调用</td></tr>
+      <tr><th>没有运行的部分</th><td>Apple Mail/iMessage/浏览器记录/WeChat/ChatGPT/Claude 导出/Slack 连接器（个人数据）、DiskANN 后端、<code>leann react</code>、<code>claude mcp add</code> 注册</td></tr>
+    </table></div>
+    <div class="scroll"><table>
+      <tr><th>索引</th><th>模型（维度）</th><th>片段</th><th>索引耗时</th><th>向量索引文件</th><th>存嵌入基线</th></tr>
+      <tr><td>wiki</td><td>all-MiniLM-L6-v2 (384)</td><td>67,223</td><td>215.3 秒</td><td>18,295,245</td><td>121,549,814 (FAISS HNSW Flat)</td></tr>
+      <tr><td>wiki-compact</td><td>相同</td><td>67,223</td><td>169.4 秒</td><td>8,058,810</td><td>相同</td></tr>
+      <tr><td>wiki-stored</td><td>同上，<code>--no-recompute</code></td><td>67,223</td><td>134.5 秒</td><td>121,549,815</td><td>相同</td></tr>
+      <tr><td>wiki-e5</td><td>multilingual-e5-small (384)</td><td>41,224</td><td>232.4 秒（含下 470MB）</td><td>11,220,761</td><td>74,540,866</td></tr>
+      <tr><td>synth</td><td>all-MiniLM-L6-v2 (384)</td><td>3,708</td><td>12.2 秒</td><td>1,006,601</td><td>6,702,130</td></tr>
+      <tr><td>synth-bge</td><td>bge-m3, Ollama (1024)</td><td>2,664</td><td>118.7 秒</td><td>723,353</td><td>11,635,138</td></tr>
+    </table></div>
+    <pre><code>export HOME=$PWD/home HF_HUB_DISABLE_TELEMETRY=1
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python leann
+python3 scripts/gen_synth.py proj/corpus/synth          # 합성 문서 300개
+cd proj
+leann build wiki --docs ./corpus/wiki
+leann build wiki-compact --docs ./corpus/wiki --compact
+leann build wiki-stored --docs ./corpus/wiki --no-recompute
+leann build synth --docs ./corpus/synth
+leann build synth-bge --docs ./corpus/synth --embedding-mode ollama --embedding-model bge-m3
+leann build wiki-e5 --docs ./corpus/wiki --embedding-model intfloat/multilingual-e5-small \
+  --embedding-prompt-template "passage: " --query-prompt-template "query: "
+python ../scripts/eval.py wiki wiki ../results/eval-wiki.json              # 기준선 + 질문 10개
+HF_HUB_OFFLINE=1 python ../scripts/eval.py wiki wiki ../results/eval-wiki-offline.json
+HF_HUB_OFFLINE=1 leann ask synth "Which library replaced moment.js and why?"
+HF_HUB_OFFLINE=1 python ../scripts/mcp_drive.py                            # leann_mcp를 stdio로
+HF_HUB_OFFLINE=1 leann serve --host 127.0.0.1 --port 37927
+leann daemon stop --all</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article></main>
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+</body>
+</html>
