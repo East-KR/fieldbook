@@ -212,7 +212,7 @@ uv pip install pydantic-ai-slim dbos</code></pre></div>
     <li><strong>21 起公开智能体事故复盘分类：</strong>21 起中有 <strong>15 起（71.4%）</strong>源于 SDB 边界薄弱而非模型智力问题，而有记录的修复方案里 <strong>17 起（81.0%）</strong>是在补强 4 要素之一。</li>
   </ul>
 
-  <p>论文挑出的两个典型案例尤其扎心。第一个是 Fieldbook 也单独写过的 <a href="/site/2026-12-01-promptfoo.html">Promptfoo</a> 报告：某客户在同一套评测框架里只把模型从 GPT-4o 升到 GPT-4.1，提示词注入防御率就<strong>从 94% 暴跌到 71%，掉了 23 个百分点</strong>。解法不是重写提示词，而是加上输出分类器和严格的工具门禁，也就是<strong>强化 Verifier</strong>。</p>
+  <p>论文挑出的两个典型案例尤其扎心。第一个是 Fieldbook 也单独写过的 <a href="2026-12-01-promptfoo.html">Promptfoo</a> 报告：某客户在同一套评测框架里只把模型从 GPT-4o 升到 GPT-4.1，提示词注入防御率就<strong>从 94% 暴跌到 71%，掉了 23 个百分点</strong>。解法不是重写提示词，而是加上输出分类器和严格的工具门禁，也就是<strong>强化 Verifier</strong>。</p>
 
   <p>第二个是 <code>openai/openai-agents-js</code> 的 Issue #1104：被拒绝的工具调用返回给模型时状态标成了 <code>status: 'completed'</code>，导致模型幻觉成“执行成功了”继续往下走。维护者的修复就是把拒绝信号改成 <code>status: 'incomplete'</code>——铁证如山地说明 <strong>Reject Signal 的类型设计</strong>是契约核心而非边角料。</p>
 
@@ -370,7 +370,7 @@ uv pip install --python .venv/bin/python pydantic typing-extensions langgraph la
   <ul>
     <li><strong><a href="https://github.com/open-policy-agent/opa">OPA</a>（★ 12,568 · Apache-2.0 · Go）&amp; <a href="https://github.com/cedar-policy/cedar">Cedar</a>（★ 1,924 · Apache-2.0 · Rust）：</strong>正是论文 P4 所说“别把 LLM 塞进门禁，用高速规则引擎”的标准答案。用 Rego（OPA）或 Cedar 策略以 0 次 LLM 调用、微秒到亚毫秒级判定工具权限、折扣上限和租户隔离。</li>
     <li><strong><a href="https://github.com/NVIDIA-NeMo/Guardrails">NVIDIA NeMo Guardrails</a>（★ 7,645 · Apache-2.0 · Python）：</strong>论文 P4 的直接引用对象。用 Colang 语言声明输入输出与执行护栏，但若混入 LLM 护栏容易踩中 P4 故障特征（“门禁比主任务还慢”），需和确定性护栏区分开用。</li>
-    <li><strong><a href="/site/2026-12-01-pipelock.html">Pipelock</a> &amp; <a href="/site/2026-12-01-promptfoo.html">Promptfoo</a>（Fieldbook 已分析）：</strong>Pipelock 是架在智能体代码之外、网络与 MCP 关口上的外部 P4 门禁，确定性阻断密钥泄露和禁用工具；Promptfoo 则充当上线前 CI 回归门禁，抓住模型升级时 94%→71% 的策略退化。</li>
+    <li><strong><a href="/site/2026-12-01-pipelock.html">Pipelock</a> &amp; <a href="2026-12-01-promptfoo.html">Promptfoo</a>（Fieldbook 已分析）：</strong>Pipelock 是架在智能体代码之外、网络与 MCP 关口上的外部 P4 门禁，确定性阻断密钥泄露和禁用工具；Promptfoo 则充当上线前 CI 回归门禁，抓住模型升级时 94%→71% 的策略退化。</li>
     <li><strong>学术先行研究 — SagaLLM &amp; ALAS：</strong>论文 §7 把 Chang 等人（2025）的 <strong>SagaLLM</strong>（独立校验智能体 + 检查点 + 自动 Saga 补偿）和 <strong>ALAS</strong>（执行历史追踪 + 局部补偿重规划）列为最接近的前置工作；区别在于 SagaLLM 的校验器仍是 LLM 而非确定性 Verifier，且两者都未讨论 Replay Divergence 或架构动量分解。</li>
   </ul>
 
@@ -420,7 +420,7 @@ uv pip install --python .venv/bin/python pydantic typing-extensions langgraph la
   <ul>
     <li><strong>Python 团队最小起点：</strong>短期实时流程用 <code>PydanticAI</code>（<code>@output_validator</code> + <code>ModelRetry</code>）+ 代码策略门禁扎紧 SDB；一旦出现超 1 小时挂起或外部写入，再加 <code>DBOS</code>（复用现有 Postgres/SQLite）或 <code>LangGraph</code> Checkpointer，规模大了再升 <code>Temporal</code>。</li>
     <li><strong>TypeScript 团队最小起点：</strong>从 <a href="/site/2026-12-01-mastra.html">Mastra</a>（工作流 + 内置 Studio 控制台）+ Zod 校验器起步；偏事件流和限流加 <code>Inngest</code>，需要按 key 状态机（P5）则接 <code>Restate</code> 或 <code>DBOS TS</code>。</li>
-    <li><strong>安全与合规优先：</strong>代码内层用 <code>OPA</code>/<code>Cedar</code>，外层网络与 MCP 边界用 <a href="/site/2026-12-01-pipelock.html">Pipelock</a> 筑双重门禁，每次模型升级 PR 都跑一遍 <a href="/site/2026-12-01-promptfoo.html">Promptfoo</a> 回归套件。</li>
+    <li><strong>安全与合规优先：</strong>代码内层用 <code>OPA</code>/<code>Cedar</code>，外层网络与 MCP 边界用 <a href="/site/2026-12-01-pipelock.html">Pipelock</a> 筑双重门禁，每次模型升级 PR 都跑一遍 <a href="2026-12-01-promptfoo.html">Promptfoo</a> 回归套件。</li>
   </ul>
 
   <pre><code># 1) 논문 공식 6개 패턴 + 90일 갱신 예제 바로 체험 (API 키 불필요)
