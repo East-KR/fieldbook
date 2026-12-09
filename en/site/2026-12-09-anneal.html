@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-09-anneal">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-09-anneal">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-09-anneal">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-09-anneal">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-09-anneal">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-09-anneal">
+<meta name="description" content="Anneal is Google&#x27;s experimental verifier. It translates the MIR that the Rust compiler produces into Lean 4 theorems, then checks that unsafe code has no undefined behavior and keeps a human-written spec.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Anneal: Proving unsafe Rust in Lean">
+<meta property="og:description" content="Anneal is Google&#x27;s experimental verifier. It translates the MIR that the Rust compiler produces into Lean 4 theorems, then checks that unsafe code has no undefined behavior and keeps a human-written spec.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-09-anneal">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-09-anneal/t1-c5218e7728950285.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-09-anneal#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-09-anneal","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-09-anneal","headline":"Anneal: Proving unsafe Rust in Lean","description":"Anneal is Google's experimental verifier. It translates the MIR that the Rust compiler produces into Lean 4 theorems, then checks that unsafe code has no undefined behavior and keeps a human-written spec.","inLanguage":"en","datePublished":"2026-12-09","dateModified":"2026-12-09","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-09-anneal/t1-c5218e7728950285.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, Formal verification, Rust, Lean, Agent skills","about":{"@type":"SoftwareSourceCode","name":"anneal","codeRepository":"https://github.com/google/anneal"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-09-anneal#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"Anneal: Proving unsafe Rust in Lean","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-09-anneal"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Anneal: Proving unsafe Rust in Lean</title>
+<!--fb-font--><link rel="preload" as="font" type="font/woff2" crossorigin href="/site/assets/fonts/pretendard-1.3.9/Pretendard-SemiBold.subset.91.woff2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="/site/assets/pretendard.7cb7ca30ee.css"><!--/fb-font-->
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-09-anneal.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-09-anneal.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-09-anneal.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-09-anneal.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">Formal verification</span><span class="tag">Rust</span><span class="tag">Lean</span><span class="tag">Agent skills</span></div>
+  <h1>Anneal: Proving unsafe Rust in Lean</h1>
+  <p class="sub">Anneal is Google's experimental verifier. It translates the MIR that the Rust compiler produces into Lean 4 theorems, then checks that unsafe code has no undefined behavior and keeps a human-written spec.</p>
+  <div class="byline">
+    <a href="https://github.com/google/anneal">github.com/google/anneal</a>
+    <span>31 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-09-anneal"></span>
+    <span>cargo-anneal 0.2.0-alpha.16 (main 041bf15)</span>
+    <a class="llm" href="/wiki/sources/2026-12-09-anneal.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/anneal.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>7 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>31 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">Anneal is Google's experimental verifier. It translates the MIR of a Rust function into Lean 4 theorems and has the Lean kernel check a proof that the code keeps a human-written spec. An AI is allowed to write the proof.</p>
+<div class="fs-verdict v-watch"><span class="fs-badge">Worth watching</span><p>The design is clear: a small kernel checks proofs that an AI found, and it really did block wrong code, wrong specs and <code>sorry</code>. But the alpha runs only on x86-64 Linux, and it doesn't accept most unsafe code that touches pointers yet. On this Mac I only got as far as a <code>[TAINTED]</code> result, without a sandbox (1 run).</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">How Anneal checks code</p>
+<ol class="fs-flow"><li><b>Capture MIR</b><span>MIR from a pinned nightly <code>rustc</code> is copied into Lean data without interpretation</span></li><li><b>Write the spec</b><span>A human writes the preconditions and properties in <code>Spec.lean</code> and freezes it</span></li><li><b>Find the proof</b><span>A human, a tactic or an AI writes <code>Proof.lean</code>. This step isn't trusted</span></li><li><b>Recheck in the kernel</b><span>The Lean kernel rechecks the proof, audits the axioms and loopholes, and leaves a receipt</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Why trust a verifier that an AI wrote?</p>
+<p>If an AI writes the code and an AI writes the tests, the same mistake can end up on both sides. Anneal, which Google released in late November, admits in its README that "Most of Anneal is generated by AI agents", and then answers on its own why you should still trust it.</p>
+<p>Anneal tries to extend the promises <code>rustc</code> makes for safe Rust to unsafe Rust. A call like <code>unchecked_div_exact(0)</code> compiles, but running it gives undefined behavior. Its answer rests on Lean 4, so I started with Lean.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2560/1800"><figcaption>The official site's front page. The line "pick two of fast, correct, compile error" sums up Anneal's promise. Source: anneal.rs</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">In Lean, a theorem is a type and a proof is a value</p>
+<p>Lean is a functional language and also a proof assistant. A TypeScript checker verifies the value sitting where a <code>string</code> goes. In Lean, a proposition like "<code>n + 0 = n</code>" goes in that spot, and the value sitting there is the proof.</p>
+<p>You often find proofs with commands called tactics. A buggy tactic is fine. At the end, a small type checker called the kernel rechecks the proof term from scratch. So even for a proof written by an AI, you only need to trust the kernel. DeepMind's AlphaProof could be trained to prove things in Lean thanks to this division of labor.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1200/430"><figcaption>If the searching side is wrong, the result is just "doesn't pass". Trust sits only in the kernel.</figcaption></figure></div>
+<pre><code>def divExact (a b : Nat) (_h : b ≠ 0) : Nat := a / b
+#eval divExact 10 0 (by decide)   -- 컴파일 오류: 0 ≠ 0을 증명할 수 없어요</code></pre>
+<p class="fs-h" role="heading" aria-level="2">I broke Lean on purpose</p>
+<p>I installed elan only inside my working folder and got Lean 4.35.0, the same version Anneal uses. Four correct theorems passed in 0.16 seconds, and <code>#print</code> showed that a proof written without tactics is just a function.</p>
+<p>A wrong theorem and a wrong calculation, <code>divExact 10 0</code>, were all stopped with errors. But <code>sorry</code> passed with a one-line warning, and the axiom I slipped in, <code>oops : 1 = 2</code>, passed with no warning at all. Only <code>#print axioms</code> shows <code>sorryAx</code> and <code>oops</code>. So whoever accepts proofs has to look at the axiom list.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:1704/1028"><figcaption>Wrong proofs are stopped with errors, while blanks and sneaked-in axioms show up only in the axiom list. This is real output.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Anneal translates MIR into Lean and gets it proved</p>
+<p><code>cargo anneal verify</code> copies the MIR produced by a pinned nightly <code>rustc</code> into Lean data without interpretation. The spec, <code>Specs</code>, has two slots, the precondition <code>safety</code> and the <code>property</code>, and you write it separately in <code>Spec.lean</code>. <code>Proof.lean</code> has to prove a goal theorem built only from the captured program and the spec. If it meets a construct it doesn't support, it fails instead of approximating.</p>
+<p>The parts the kernel doesn't know about, namely whether the capture is faithful and whether the Rust semantics are right, are handled by the trusted base in the <code>trusted/</code> folder. An AI probably wrote much of this part too, so there's separate outside evidence for it.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:1200/560"><figcaption>Anneal's claim is that humans only need to read two places: the spec and the audit record. The flow was drawn by Fieldbook.</figcaption></figure></div>
+<ul class="fs-points"><li>Correspondence proofs against the <code>lean-miri</code> reference model and MiniRust</li><li>Differential testing and fuzzing against the real <code>rustc</code> and Miri</li><li>Mutation testing that deliberately breaks the defensive code, and red-teaming</li></ul>
+<p>Still, <code>trusted/</code> alone is about 174,000 lines of Rust and 50,000 lines of Lean. The project itself warns that this trusted base hasn't had an independent security audit yet.</p>
+<p class="fs-h" role="heading" aria-level="2">On the Mac I only got as far as TAINTED</p>
+<p>The alpha is x86-64 Linux only, so I ran it in a Docker amd64 container (QEMU). The pinned <code>rustc</code> died with a segfault in the emulator and stopped at the first capture step. I hit the same segfault three times, so I gave up on the official path there. The Lean sandbox didn't turn on either: bwrap was blocked by namespace restrictions, and Landlock by the emulator.</p>
+<p>So I used a diagnostic wrapper that only fakes the version check, plus <code>--allow-unsandboxed-elaboration</code>. <code>zero()</code> passed all six phases, but the verdict was <code>[TAINTED] VERIFIED WITH TAINT -- DO NOT TRUST FOR ASSURANCE</code>. The output also lists the four assumptions it relies on and what it deferred, which made me trust it more.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="5" style="--ar:2104/1566"><figcaption>The <code>zero()</code> verification result in the amd64 container. No sandbox, so it's <code>[TAINTED]</code>.</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>111 s<em></em></strong><p>Full <code>zero()</code> verification (emulated, 1 run)</p></div><div class="fs-num"><strong>1,812<em></em></strong><p>Declarations rechecked by the kernel</p></div><div class="fs-num"><strong>883MB → 3.5GB<em></em></strong><p>Toolchain archive, and unpacked</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">Breaking it on purpose got caught right away</p>
+<p>When I made the code return 1, or made the spec expect 1, the <code>rfl</code> in the proof was rejected with a type mismatch (exit 1). When I blanked one proof step with <code>sorry</code>, what was only a warning in Lean failed as an unapproved axiom.</p>
+<p>With the development flag <code>--allow-sorry-in-proof</code> on, you get exit 0. But the verdict card tells you which declaration is empty and puts <code>UNSOUND</code> next to <code>sorryAx</code>. The tool finds the "blank that looks like a pass" I saw in the Lean experiment for you.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="6" style="--ar:2104/1610"><figcaption>When the code returned 1, the <code>rfl</code> in the proof was rejected. This is real output.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Sonnet wrote the max_u8 proof</p>
+<p>First I gave four pure Lean problems to Haiku and Sonnet through <code>claude -p</code>. Both passed on the first try. For the theorem I had deliberately written wrong, they left a <code>lo = hi = 0</code> counterexample instead of forcing a proof. Even if they had forced one, the kernel would have rejected it.</p>
+<p>I wrote the spec myself: "for any two u8 inputs, it terminates, and the returned value is no smaller than either and equals one of them." I gave Sonnet only read tools and showed it a folder holding the Anneal skills and the Lean sources.</p>
+<p>The first answer was 285 lines and failed with four "No goals to be solved" errors. When I fed the errors back, the second proof, 281 lines, passed the full verification, and the kernel rechecked 2,067 declarations. When I changed only the function so that it returned a smaller value, the same proof failed at line 41, so the proof is tied to the code.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="7" style="--ar:2104/1118"><figcaption><code>max_u8</code> verified with a human-written spec and a proof written by Sonnet. There's no sandbox, so it's still <code>[TAINTED]</code>.</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>2<em></em></strong><p>Sonnet attempts (1 run)</p></div><div class="fs-num"><strong>281 lines<em></em></strong><p>The proof that passed</p></div><div class="fs-num"><strong>About $0.83<em></em></strong><p>CLI cost estimate; I'm on a subscription, so it isn't actually billed</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>When you design how to trust AI-written code</b><p>Let the agent try freely on the "searching" side, and put a deterministic checker the agent can't touch on the "checking" side. The experiment where the kernel checked a Lean proof written by Claude is a small example.</p></li><li><span class="st idea">Ideas</span><b>When you want to write the spec first and freeze it</b><p>Write the conditions as types and tests before looking at the implementation, and keep the agent from weakening the tests. The idea is to borrow the rules of the spec-authoring skill for TS code.</p></li><li><span class="st idea">Ideas</span><b>When you want to narrow the scope of AI code review</b><p>Use it as a checklist that starts with "what was promised" and "what was assumed" before you read through the implementation. It would pair well with Superpowers' verification-before-completion.</p></li><li><span class="st partly">What I partly tried</span><b>If you're building a byte-handling library in Rust</b><p>Narrow arithmetic functions like endianness conversion or length calculation are worth proving first, on x86-64 Linux CI. I'm on a Mac, so I only checked the flow with a tainted result.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv high">High</span><span>Every <code>--allow-*</code> flag taints the result. Never use a <code>[TAINTED]</code> receipt as proof.</span></li><li><span class="lv mid">Medium</span><span><code>rustc</code>, <code>build.rs</code> and procedural macros run outside the sandbox with your user's permissions. Verify untrusted crates in a separately isolated environment.</span></li><li><span class="lv mid">Medium</span><span><code>cargo anneal setup</code> downloads an 883MB toolchain from a GitHub release and unpacks it into your user cache. The URL and SHA-256 are pinned in the crate.</span></li><li><span class="lv low">Low</span><span>x86-64 Linux only. In Docker emulation on a Mac, <code>rustc</code> died and the sandbox wouldn't turn on.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>If Lean is new to you, install Lean in a working folder with elan and write a few theorems.</p>
+<div class="fs-start"><pre><code>cargo install --locked cargo-anneal@0.2.0-alpha.16
+cargo anneal setup        # x86-64 Linux(glibc)에서
+cargo anneal init --standalone --proof-dir /tmp/anneal-zero
+cargo anneal verify --request /tmp/anneal-zero/request.json</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>Anneal is a verifier that translates the MIR of a Rust function into Lean data and has the Lean kernel check a proof that the code keeps a spec a human wrote in Lean. Anyone can write the proof: a human, a tactic or an AI. The only things you trust are the kernel and the trusted base (TCB) in <code>trusted/</code>.</li>
+      <li>The alpha is x86-64 Linux only, so on this Mac I ran it in an amd64 container (QEMU emulation), but <code>rustc</code> died in the emulator and the Lean sandbox wouldn't turn on. With a wrapper that fakes the version check and <code>--allow-unsandboxed-elaboration</code>, <code>zero()</code> passed in 111 seconds with a <code>[TAINTED]</code> mark, and wrong code, a wrong spec and <code>sorry</code> were all blocked. For the <code>max_u8</code> spec I wrote, Sonnet wrote a 281-line proof in two tries and it passed the kernel.</li>
+      <li>Front-end developers will rarely use it directly. But the design that splits trust in AI-written code into a "proof-finding side" and a "checking side", and the idea of narrowing what you review to the spec and the audit record, are worth taking away. If Lean is new to you, start with the Lean section of this post.</li>
+    </ul>
+  </div>
+
+  <p>More and more code is written by AI these days. So the question "what do I trust this code with?" comes up more often. The usual answer is more tests, but if an AI writes the tests too, the same mistake can go into both the implementation and the tests. In the last post, on <a href="2026-12-01-truss.html">Truss</a>, I tried answering this question with a new language where the compiler proves contracts. I had left a "formal verification" node in the wiki as a blank back then.</p>
+  <p>Then <a href="https://github.com/google/anneal">google/anneal</a>, which Google released in late November, caught my eye. The README confesses it: "Most of Anneal is generated by AI agents." Then it immediately asks why you should trust Anneal. A verifier written by an AI checks code written by an AI. That doesn't sound reassuring just hearing it, right? I wanted to know how it answers that question, so I dug in.</p>
+  <p>Anneal's answer rests on a tool called Lean 4, so this post starts by explaining what Lean is. If you already know Lean, feel free to skip to <a href="#sec-anneal">the Anneal section</a>. After that I look at what Anneal proves, how far it actually ran on this Mac, and where it got stuck.</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-anneal/c5218e7728950285.webp" width="2560" height="1800" alt="The anneal.rs front page. Under the big ANNEAL heading are the subtitle The New Framework for the Formal Verification and Optimization of Rust Programs, an owl illustration, the line fast, correct, compile error: pick two, and a table of contents" decoding="async">
+    <figcaption>The official site's front page. The line "pick two of fast, correct, compile error" sums up Anneal's promise. Source: <a href="https://anneal.rs/">anneal.rs</a></figcaption>
+  </figure>
+
+  <h2 data-ko="Lean이 뭔가요">What is Lean?</h2>
+  <p>Lean is a functional programming language and also a proof assistant. The official site describes it as "an open-source programming language and proof assistant". The textbook <a href="https://lean-lang.org/theorem_proving_in_lean4/Introduction/">Theorem Proving in Lean 4</a> adds that "Lean can be viewed equally well as a programming language". The project was started in 2013 by Leonardo de Moura at Microsoft Research. The Lean 4 we use now is a version rewritten in Lean itself (<a href="https://lean-lang.org/papers/lean4.pdf">Lean 4 paper</a>, CADE 2021).</p>
+  <p>The term proof assistant may be unfamiliar. It's a tool where you write a mathematical statement in a form a computer can check, and the machine verifies the proof without skipping a single line. It isn't a tool like an automated theorem prover that solves everything for you. In the textbook's words, it's an interactive tool that leans toward "verification", so the human sets the direction and the machine checks.</p>
+
+  <h3 data-ko="정리는 타입, 증명은 그 타입의 값">A theorem is a type, and a proof is a value of that type</h3>
+  <p>The key to understanding Lean fits in one sentence. A theorem is a type, and a proof is a value of that type. The textbook says, "A proof of <code>p</code> is then simply an object <code>t : p</code> of the right type". It's called the Curry-Howard correspondence (propositions-as-types).</p>
+  <p>Let me put it in terms front-end developers know. In TypeScript, when you write <code>const name: string = "kim"</code>, the type checker confirms that this value really is a string. In Lean, a proposition like "<code>n + 0 = n</code>" goes where <code>string</code> would be. The value in that spot is the proof, so if it passes type checking, the proposition is true. TypeScript can guarantee "this value is a number"; Lean lets you write properties like "this function never divides by 0" or "the result is no smaller than either input" into the type and checks them.</p>
+  <p>Division is a good example of the difference. TypeScript's <code>function divExact(a: number, b: number): number</code> passes type checking even when <code>b</code> is 0. In Lean, you can make the function take a proof that "b is not 0" as an argument.</p>
+  <pre><code>def divExact (a b : Nat) (_h : b ≠ 0) : Nat := a / b
+
+#eval divExact 10 2 (by decide)   -- 5
+#eval divExact 10 0 (by decide)   -- 컴파일 오류: 0 ≠ 0의 증명을 만들 수 없어요</code></pre>
+  <p>The caller has to pass a proof of <code>b ≠ 0</code> along with it, and if it can't, the program doesn't compile. Anneal, which we'll get to, is a tool that tries to attach exactly this kind of "condition you couldn't write in types" to Rust code.</p>
+
+  <h3 data-ko="tactic은 증명을 찾고 커널은 확인해요">Tactics find the proof, and the kernel checks it</h3>
+  <p>Writing out proof values by hand is hard. That's why Lean has tactics. When you use commands like <code>simp</code> (simplify expressions), <code>omega</code> (integer linear arithmetic) and <code>induction</code>, Lean builds the proof term as instructed. The textbook describes tactics as "instructions that tell Lean how to construct a proof term".</p>
+  <p>What matters is what comes next. The proof term a tactic builds is rechecked from scratch at the end by a small type checker called the kernel. Even if a tactic has a bug, or someone deliberately builds a bogus proof, it isn't accepted as a theorem unless it passes the kernel. So you don't have to trust tactics, proof libraries or AI-written proof scripts. You only have to trust the kernel. Anneal's whole design stands on this property.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-anneal/d04be0c180f57d8c.svg" width="1200" height="430" alt="The dotted box on the left is the proof-finding side. It holds human-written proofs, tactics, proof libraries and AI-written proof scripts, and is labeled as not needing trust. The proof term goes to the green box on the right, the Lean kernel, which splits into accepted or rejected" loading="lazy" decoding="async">
+    <figcaption>If the searching side is wrong, the result is just "doesn't pass". Trust sits only in the kernel. Diagram drawn by Fieldbook.</figcaption>
+  </figure>
+  <p>There's one gap, though. <code>sorry</code> is a marker for "proof later", and using it only gives a warning, so it still compiles. And if you declare a new axiom, you can prove anything. But neither can hide. Look at the axioms a theorem relies on with <code>#print axioms</code> and <code>sorryAx</code> or your own axiom shows up as is. That's why Anneal checks the axiom list for every proof.</p>
+
+  <h3 data-ko="수학과 AI 증명에서 자주 보이는 이유">Why it shows up so often in math and AI proofs</h3>
+  <p>Two things explain why you hear about Lean so much lately. One is the math library Mathlib. It's a community project that started in 2017 with Lean 3, and the official site says it holds "over a million lines of formalized mathematics". The stats page showed 142,910 definitions, 298,351 theorems and 772 contributors (read on 2026-12-09).</p>
+  <p>The other is AI proofs. When Google DeepMind introduced AlphaProof in July 2024, it described it as something that "trains itself to prove mathematical statements in the formal language Lean". Together with AlphaGeometry 2, it said they solved 4 of the 6 problems at that year's International Mathematical Olympiad (IMO) and scored 28 points. Nobody has to read each proof the model produces, because the Lean kernel checks it, so no matter how many attempts the model makes, you can trust the verdict. The same division of labor shows up here, where an AI "finds" the proof and Lean "checks" it.</p>
+
+  <h3 data-ko="Lean을 직접 조금 돌려 봤어요">I ran a bit of Lean myself</h3>
+  <p>It's hard to picture from words alone, so I ran it on this Mac. I installed elan, the Lean version manager, only inside my working folder. I set <code>ELAN_HOME</code> and <code>HOME</code> to the working folder so the global <code>~/.elan</code> stayed untouched. I pulled Lean 4.35.0, the same version Anneal pins, and the download took 2 minutes 24 seconds and came to 2.8GB. I didn't download Mathlib.</p>
+  <pre><code>-- Good.lean
+theorem add_zero' (n : Nat) : n + 0 = n := by simp
+theorem two_plus_two : 2 + 2 = 4 := rfl
+theorem and_swap (p q : Prop) (h : p ∧ q) : q ∧ p := ⟨h.2, h.1⟩
+
+def avg (a b : Nat) : Nat := (a + b) / 2
+theorem avg_le_max (a b : Nat) : avg a b ≤ max a b := by
+  unfold avg
+  omega
+
+#check add_zero'
+#print and_swap
+#print axioms avg_le_max</code></pre>
+  <pre class="out"><code>$ lean Good.lean
+5
+add_zero' (n : Nat) : n + 0 = n
+theorem and_swap : ∀ (p q : Prop), p ∧ q → q ∧ p :=
+fun p q h =&gt; ⟨h.right, h.left⟩
+'add_zero'' depends on axioms: [propext]
+'avg_le_max' depends on axioms: [propext, Quot.sound]</code></pre>
+  <p>It finished in 0.16 seconds with no errors. <code>#check</code> shows exactly that a theorem is a type, and <code>#print and_swap</code> shows that a proof written without tactics is the function <code>fun p q h =&gt; ⟨h.right, h.left⟩</code>. It takes a proof of "p and q" and returns a proof of "q and p". The theorem that the average doesn't exceed the larger value was done with a single <code>omega</code> line.</p>
+  <p>This time I tried breaking it on purpose. I put a wrong theorem, a wrong calculation, a call that divides by 0, a proof left blank with <code>sorry</code>, and a sneaked-in axiom into one file.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-anneal/c385fc17a238230a.webp" width="1704" height="1028" alt="Output of running lean on Bad.lean. It shows unsolved goals ⊢ False, Not a definitional equality 2 + 2 and 5, Type mismatch rfl, Tactic decide proved that the proposition 0 ≠ 0 is false, a declaration uses sorry warning, later depends on axioms sorryAx, and one_eq_two depends on axioms oops" loading="lazy" decoding="async">
+    <figcaption>Wrong proofs are all stopped with errors. <code>sorry</code> and the sneaked-in axiom <code>oops</code> pass, but they show up as is in <code>#print axioms</code>. This is real output.</figcaption>
+  </figure>
+  <p>When I pushed <code>n + 1 = n</code> with <code>simp</code>, Lean stopped, saying the remaining goal was <code>False</code>. It rejected <code>2 + 2 = 5</code> as not definitionally equal, and <code>divExact 10 0</code> wouldn't compile because "<code>0 ≠ 0</code> is false". On the other hand, <code>sorry</code> passed with a one-line warning, and the axiom <code>oops : 1 = 2</code> passed without even a warning. Still, when I ran <code>#print axioms</code>, <code>[sorryAx]</code> and <code>[oops]</code> showed up. Whoever checks proofs has to look at this axiom list.</p>
+
+  <h2 id="sec-anneal" data-ko="Anneal은 무엇을 증명하나요">What does Anneal prove?</h2>
+  <p>Now on to Anneal. In one line, it's "an experimental verifier that tries to extend the promises <code>rustc</code> makes for safe Rust to unsafe Rust and to human-written specs". The repo was created on 2026-11-24, and when I looked it had 731 stars and 1,097 commits. The license is your choice of BSD-2-Clause, Apache-2.0 or MIT. The copyright notice in the code says Fuchsia Authors. The docs say it grew up inside <code>google/zerocopy</code> and then became independent.</p>
+
+  <h3 data-ko="safe Rust가 막아 주는 것과 못 막는 것">What safe Rust blocks and what it doesn't</h3>
+  <p>Rust promises that safe code is memory safe once it passes type checking. The README explains it with <code>usize::strict_div</code>. A safe function has to be safe for any input, including <code>rhs == 0</code>, so it's written to panic on 0. The docs for the unsafe function <code>usize::unchecked_div_exact</code>, on the other hand, say this.</p>
+  <pre><code>/// # Safety
+///
+/// This results in undefined behavior when `rhs == 0` or `self % rhs != 0`.
+pub unsafe fn unchecked_div_exact(self, rhs: usize) -&gt; usize;</code></pre>
+  <p>You can't write the condition "rhs is not 0 and divides evenly" in Rust types. So a call like <code>unsafe { 1usize.unchecked_div_exact(0) }</code> compiles, but running it gives undefined behavior (UB). The README sums up the difference like this: in safe Rust every well-typed value is legal, but in unsafe Rust some well-typed values are illegal. Remember how Lean's <code>divExact</code> took a proof as an argument earlier, and you can see what Anneal is trying to do. You write that condition in Lean, and the code has to be proved to behave per the spec under that condition, without UB.</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>Rust (<code>rustc</code>)</th><th>Anneal (goal; the scalar alpha for now)</th></tr>
+    <tr><th>Command</th><td><code>cargo check</code></td><td><code>cargo anneal verify</code></td></tr>
+    <tr><th>Where the contract is written</th><td>Rust types</td><td>Rust types and a spec written in Lean</td></tr>
+    <tr><th>Guarantee</th><td>Safe code is memory safe</td><td>Verified code has no UB and keeps its spec</td></tr>
+    <tr><th>What humans review</th><td>Every <code>unsafe</code> block and its safety conditions</td><td>The spec and the TCB audit record (not the proof or the implementation body)</td></tr>
+  </table></div>
+  <p>This is the README's comparison table. The last row is the point. The claim is that where humans have to review shrinks from "every unsafe block" to "the spec and the audit record".</p>
+
+  <h3 data-ko="명세는 Lean 모듈에 따로 써요">The spec goes in a separate Lean module</h3>
+  <p>In the current alpha, the spec goes in a separate Lean module (<code>Spec.lean</code>), not next to the Rust code. There's a tool in <code>tools/anneal-spec/</code> that converts specs written in Rust syntax to Lean, but a README footnote says this tool is not a trusted component. Syntax for writing specs directly inside Rust code is on the roadmap.</p>
+  <p>The smallest example <code>cargo anneal init --standalone</code> creates is "<code>zero()</code> always returns 0". It makes four files: <code>lib.rs</code>, <code>request.json</code> (what to verify), the spec <code>Spec.lean</code> and the proof <code>Proof.lean</code>.</p>
+  <pre><code>// lib.rs
+pub fn zero() -&gt; u64 {
+    0
+}
+
+-- Spec.lean (일부)
+def expectedReturn : TerminalOut :=
+  .returned ⟨.scalar ⟨.i64, false, BitVec.ofNat 128 0⟩, ⟨[]⟩⟩
+
+noncomputable def returnsZero (program : Program) : Prop :=
+  let entry := entryProgForBody program 0
+  let call : Query := { args := [] }
+  SatisfiesPost entry call (fun outcome =&gt; outcome = expectedReturn) ∧
+    (¬ Diverges entry call) ∧ Behavior entry call expectedReturn
+
+noncomputable def specs : Specs := ⟨fun _ _ =&gt; True, returnsZero⟩</code></pre>
+  <p>The spec, <code>Specs</code>, has two slots. <code>safety</code> is the condition the caller has to keep, and <code>property</code> is the property the whole program has to satisfy. Here the precondition is <code>True</code> (no condition at all), and the property is "terminates and returns 0". The proof <code>Proof.lean</code> has to prove a goal theorem called <code>Expected.claim</code>. This goal is built only from the program Anneal captured and the spec a human wrote.</p>
+  <p>Anneal's spec-writing skill is especially wary of two traps. One is putting <code>False</code> in <code>safety</code>. Then there are no callable cases at all, so any proof passes for free. The other is an "echo spec" that copies the implementation. If you translate Rust's branches and arithmetic into Lean line by line, the proof passes but you haven't checked anything. So the skill tells you to read at least two other sources first, such as doc comments, tests and callers, before you look at the implementation body and write the spec.</p>
+
+  <h3 data-ko="cargo anneal verify가 하는 일">What cargo anneal verify does</h3>
+  <p><code>verify</code> runs in six phases. After collecting inputs, it captures the Rust MIR and checks the Lean toolchain and lock file. Then it pre-checks the spec and elaborates the Lean module, and finally does the kernel recheck and audit. MIR (Mid-level Intermediate Representation) is the intermediate form <code>rustc</code> produces after type checking and borrow checking. Anneal hooks into the pinned nightly <code>rustc</code> and copies this MIR into Lean data "without thinking". Not doing any normalization that changes meaning keeps the translating code small and simple.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-anneal/8150270a69e72a79.svg" width="1200" height="560" alt="The inputs are Rust code, the Spec.lean spec and the Proof.lean proof. Step 1, MIR capture, produces Captured.lean, which together with the spec becomes Expected.claim. Step 2, Lean elaboration, turns the proof script into a proof term inside a sandbox. Step 3, kernel recheck and audit, leads to step 4, the receipt. The trusted base is green, the places humans read are orange, and the parts that need no trust are dotted" loading="lazy" decoding="async">
+    <figcaption>A flow Fieldbook drew from the docs and the run results. Anneal's claim is that humans only need to read two places: the spec and the audit record.</figcaption>
+  </figure>
+  <p>Here's the capture result for a <code>max_u8</code> function I wrote myself. Rust's <code>if a &gt;= b { a } else { b }</code> is split into four basic blocks, and the <code>switchInt</code> that branches on the comparison result is written out as Lean data.</p>
+  <pre class="out"><code>(Trusted.MirAst.StatementKind.assign (Trusted.MirAst.Place.mk 3 [])
+  (Trusted.MirAst.Rvalue.binaryOp Trusted.MirAst.BinOp.ge
+    (Trusted.MirAst.Operand.move (Trusted.MirAst.Place.mk 4 []))
+    (Trusted.MirAst.Operand.move (Trusted.MirAst.Place.mk 5 []))))
+…
+terminator := (Trusted.MirAst.TerminatorKind.switchInt
+  (Trusted.MirAst.Operand.move (Trusted.MirAst.Place.mk 3 []))
+  (Trusted.MirAst.SwitchTargets.mk [((BitVec.ofNat 128 0), 2)] 1)),</code></pre>
+  <p>What this data means is set by a Lean definition called <code>Trusted.MirSemantics</code>. It's an operational semantics that says how each MIR statement changes the state. A proof ends up showing that "running this program under these semantics makes the spec hold". The last phase rechecks the proof term in the kernel. It also blocks loopholes like <code>sorry</code>, new axioms, <code>native_decide</code> and compiler overrides (things like <code>@[implemented_by]</code>). The result is left as a receipt JSON, which holds what scope was verified with what settings, and which assumptions it relies on.</p>
+
+  <h3 data-ko="AI가 쓴 검증기를 왜 믿나요">Why trust a verifier an AI wrote?</h3>
+  <p>Now back to the first question. The first answer in the doc <a href="https://github.com/google/anneal/blob/main/docs/how-anneal-earns-trust.md">How Anneal Earns Your Trust</a> is "for a proof, the destination matters, not the path". A proof of the same theorem is the same no matter which way you got there. If the Lean kernel accepted a proof, the conclusion is right however messy the tactics, proof libraries or AI-written scripts inside it were. So the code that finds proofs doesn't need to be trusted.</p>
+  <p>Still, one kernel doesn't hold the whole chain together. The kernel only guarantees "this proof proves this theorem". It doesn't know whether the theorem statement matches what <code>rustc</code> actually compiled, or whether Anneal's Rust semantics match real Rust. The part that covers the rest is the trusted base (TCB) in the <code>trusted/</code> folder, and the doc splits it into four parts.</p>
+  <ul>
+    <li><b>MIR capture</b>: copies the MIR of the pinned <code>rustc</code> as is, and records compile flags, target layout and scope.</li>
+    <li><b>Boundary and spec audit</b>: keeps untrusted Lean code from bypassing the kernel through macros, the elaborator, namespaces or compiler overrides.</li>
+    <li><b>Orchestration and receipt integrity</b>: ties inputs, compile settings, the spec and results into one receipt, which limits what a human has to look at.</li>
+    <li><b>Mechanized MIR semantics</b>: defines in Lean how MIR syntax executes.</li>
+  </ul>
+  <p>An AI probably wrote much of this TCB too. So the doc is most wary of the "self-confirmation loop": an agent plants a mistake in the model, writes a test containing the same mistake, and reports a 100% pass. To break that, it separates evidence that rests on outside authority from internal checks. There are three pieces of outside evidence. One is a refinement proof, checked by the kernel, that Anneal's MIR semantics is a correct abstraction of the pinned <code>lean-miri</code> reference model. It also lines up correspondence proofs with the <code>MiniRust</code> spec. Last, it runs differential testing and fuzzing, running the same program on the real <code>rustc</code> (<code>-O0</code>, <code>-O2</code>), on Miri and on Anneal's semantics and comparing the results. The internal checks are mutation testing, which deliberately breaks the defensive code in <code>trusted/</code> to see if tests catch it, red-teaming aimed at the capture, sandbox and audit boundaries, a dependency boundary that keeps <code>trusted/</code> from depending on <code>tests/</code> or <code>tools/</code>, and a check that reruns proofs on an independent kernel.</p>
+  <p>Still, "the TCB is small" should be taken as relative. I cloned it and counted, and the <code>trusted/</code> folder alone was about 174,000 lines of Rust and 50,000 lines of Lean (test code included). The proof library <code>theory/</code> is about 470,000 lines of Lean. Not having to trust hundreds of thousands of lines of proof code is a big win, but quite a lot of code is still left to trust. The project itself warns that this TCB hasn't had an independent security audit yet. It also says the feature that automatically reports everything a human has to look at is still under development.</p>
+
+  <h2 data-ko="직접 써 봤어요">What I tried myself</h2>
+  <p>This Mac is Apple Silicon macOS. The alpha supports only x86-64 Linux (glibc), so I split things into what works on the Mac and what works only on Linux. For the Linux side I used a Docker <code>--platform linux/amd64</code> container (Ubuntu 24.04), and this Docker emulates x86-64 programs with <code>qemu-x86_64</code> on top of an arm64 virtual machine. I mounted just one working folder into the container.</p>
+
+  <h3 data-ko="맥에서 되는 것: 설치, 스킬, 시작 예제">What works on the Mac: install, skills, the starter example</h3>
+  <p>Before downloading <code>cargo-anneal</code> 0.2.0-alpha.16 from crates.io, I read through the install process. The build script (<code>build.rs</code>) only bundles the Lean sources in the repo into the binary and doesn't touch the network. <code>setup</code> downloads the toolchain archive through a crate called <code>exocrate</code>, and the URL and SHA-256 are baked into the <code>Cargo.toml</code> of the published crate. The URL was a GitHub release of the Anneal repo. So instead of a global install, I installed with the working folder as <code>--root</code>.</p>
+  <pre><code>cargo install --locked --root work/anneal/bin cargo-anneal@0.2.0-alpha.16
+cargo anneal skill list
+cargo anneal init --standalone --proof-dir work/anneal/init-mac
+cargo anneal setup</code></pre>
+  <pre class="out"><code>   Installed package `cargo-anneal v0.2.0-alpha.16` (executable `cargo-anneal`)
+…   (29초)
+Bundled skills (print one with `cargo anneal skill &lt;TOPIC&gt;`):
+  cargo-anneal    Verify Rust code with Anneal
+  spec-authoring  Author and audit Anneal specifications
+  proof-scaling   Scale Anneal Lean proofs
+  boundary-audit  Audit the boundary between an Anneal proof and the shipped crate
+Initialized standalone Anneal example:
+  …/init-mac/lib.rs
+  …/init-mac/request.json
+  …/init-mac/Spec.lean
+  …/init-mac/Proof.lean
+error: the downloadable alpha toolchain requires x86-64 Linux with glibc</code></pre>
+  <p>The install took 29 seconds. Printing the skills and creating the starter example worked fine on the Mac without the toolchain. <code>setup</code> stopped, as expected, saying this isn't x86-64 Linux. The command that installs the skills into an agent (<code>gh skill install google/anneal …</code>) is only in the README, and I didn't run it.</p>
+
+  <h3 data-ko="x86-64 컨테이너에서 rustc가 죽었어요">rustc died in the x86-64 container</h3>
+  <p>The Linux side was rougher than I expected. At first I tried to install Rust with <code>rustup</code> inside the container and run <code>cargo install</code>. But <code>rustup</code> died partway through the install with <code>qemu: uncaught target signal 11 (Segmentation fault)</code>. When I tried again, <code>rustc --version</code> died with the same error. <code>cargo</code> ran fine.</p>
+  <p>To narrow down the cause, I downloaded the toolchain myself. I fetched the same release file that <code>setup</code> would download (883,425,139 bytes) on the Mac, and its SHA-256 matched the value <code>a9789be4…</code> written in the crate. Unpacked, it was 3.5GB. When I ran the pieces one by one in the container, Lean, <code>cargo</code> and Anneal's capture driver <code>anneal-rustc-capture</code> all ran. Only the pinned nightly <code>rustc</code> died with the same segfault.</p>
+  <pre class="out"><code>== rust/bin/rustc
+qemu: uncaught target signal 11 (Segmentation fault) - core dumped
+== rust/bin/cargo
+cargo 1.98.0-nightly (fbb61be30 2026-05-26)
+== lean/bin/lean
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7…, Release)
+== bin/anneal-rustc-capture
+anneal-rustc-capture 0.1.0</code></pre>
+  <p>The capture driver uses the same compiler libraries as <code>rustc</code>, yet it compiled a small crate without trouble. So the problem is in the <code>rustc</code> executable. Changing the allocator settings or the stack size didn't help. The <code>rustc</code> binary has jemalloc statically linked in, and I only suspect it's clashing with QEMU user mode. I couldn't confirm that.</p>
+  <p>I solved <code>cargo-anneal</code> itself on the Mac with cross-compiling. I fetched the <code>x86_64-unknown-linux-musl</code> target into a separate rustup home inside the working folder, then built a static binary with Rust's bundled linker <code>rust-lld</code>. The download feature that comes with the default features (C code like <code>ring</code> and <code>zstd-sys</code>) needs a C cross compiler, so I dropped it with <code>--no-default-features</code>. The docs describe this approach too. Then there's no <code>setup</code>, so you pass <code>--capture</code>, <code>--sysroot</code> and <code>--lean</code> to <code>verify</code> yourself. The build took 23.7 seconds.</p>
+
+  <h3 data-ko="검증 첫 단계에서 다시 막혔어요">Blocked again at the first verification step</h3>
+  <p>Now it was time to verify the <code>zero()</code> example. But <code>verify</code> stopped at the capture phase, right after preparing inputs.</p>
+  <pre class="out"><code>[1/6] Staging inputs and resolving request ... ok (3 ms)
+[FAIL] VERIFICATION FAILED (tool_failed in phase `capture`, exit 2)
+  Diagnostic : 1 capture message(s):
+               - sysroot rustc --version --verbose failed with status signal: 11 (SIGSEGV)</code></pre>
+  <p>Before starting, capture runs the sysroot's <code>rustc --version --verbose</code> to check it matches the pinned commit. That <code>rustc</code> died in the emulator, so it couldn't go any further. I hit the same segfault three times, so I stopped the official path there. The first conclusion is that on this Mac I couldn't run Anneal verification all the way through in a trustworthy way.</p>
+  <p>Still, I wanted to see what the later phases look like. So for diagnosis I changed just one thing. After copying the sysroot, I put a shell script where <code>rustc</code> goes. When it's called with <code>--version --verbose</code>, the script prints the pinned version string linked into the capture driver (<code>1.98.0-nightly (f8a08b688 2026-05-30)</code>, commit <code>f8a08b68…</code>) as is, and passes every other call to the real <code>rustc</code>. That bypasses one of Anneal's identity checks, so results after this are only for seeing how the flow runs and shouldn't be trusted as verification results.</p>
+
+  <h3 data-ko="Lean 샌드박스도 켜지지 않았어요">The Lean sandbox wouldn't turn on either</h3>
+  <p>With the wrapper, MIR capture finished in 1.8 seconds. Then it stopped again at the sandbox that confines Lean elaboration. On Linux, Anneal confines Lean elaboration in tier 1, <code>bwrap</code>, or tier 2, Landlock+seccomp. If neither works, it's closed, so it just fails.</p>
+  <pre class="out"><code>Tier 1: linux_bwrap probe failed (disable_userns=true): … bwrap: Creating new namespace failed,
+  likely because the kernel does not support user namespaces. …
+Tier 2: linux_landlock_seccomp unavailable: refusing Tier 2 Landlock + seccomp under root (euid == 0)</code></pre>
+  <p>The container's default settings block user namespaces, so <code>bwrap</code> didn't work. Landlock was refused because I was root. When I created a regular user and ran again, I got <code>kernel Landlock ABI -1 &lt; 3 (ABI &gt;= 3 required for mandatory TRUNCATE)</code>. The kernel is 6.18 but it read the ABI as -1, so it looks like QEMU user mode can't pass the Landlock system calls through. That's a guess too. To sum up, bwrap was blocked by namespace restrictions, and Landlock by the root refusal and the emulator.</p>
+
+  <h3 data-ko="zero()가 TAINTED로 통과했어요">zero() passed as TAINTED</h3>
+  <p>The remaining option was the escape hatch in the docs, <code>--allow-unsandboxed-elaboration</code>. It's a flag that runs Lean without a sandbox but marks the result as tainted. The container is isolated from this Mac, and the only code running was the example I made, so I figured this was okay under these conditions.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-anneal/21714d7f8c61867e.webp" width="2104" height="1566" alt="Output of cargo anneal verify. Phases 1/6 through 6/6 are all ok: 2/6 capture 1766ms, 3/6 18619ms, 4/6 3590ms, 5/6 40 of 44 cached 5054ms, 6/6 kernel recheck 82207ms. The verdict is TAINTED VERIFIED WITH TAINT DO NOT TRUST FOR ASSURANCE, Axioms is propext, 1812 replayed kernel declarations, 0 sorry, and Containment is NONE" loading="lazy" decoding="async">
+    <figcaption>The <code>zero()</code> verification result in the amd64 container (QEMU). Every phase passed, but with no sandbox it came out as <code>[TAINTED]</code>. This is real output. Only the sysroot <code>rustc</code> version check was stood in for by the wrapper I described earlier.</figcaption>
+  </figure>
+  <p>All six phases passed, in 111 seconds total. Most of the time went to the Lean toolchain and lock check (18.6 seconds) and the kernel recheck and audit (82.2 seconds). Of the 44 elaborated Lean modules, 40 used the <code>.olean</code> files prebuilt in the toolchain. Since it ran on emulation, you have to allow for it being slow. The kernel rechecked 1,812 declarations, with one axiom, <code>propext</code>, and 0 <code>sorry</code>.</p>
+  <p>What stood out was the verdict card. Instead of a green "pass", it prints <code>[TAINTED] VERIFIED WITH TAINT -- DO NOT TRUST FOR ASSURANCE</code> in big letters, and also lists which flag tainted it, whether the sandbox was <code>NONE</code>, and which four assumptions it relies on. The four are: "the compiler capture is faithful", "the pointer-free MIR semantics is experimental", "the Lean kernel and foundations are trusted", and "the compile and verification environment hasn't been compromised". Among the things it deferred (<code>Deferred</code>), it also lists "the correspondence between the shipped binary and the source". That means what was proved is the captured MIR, not the machine code that actually ships. Output that doesn't hide what it proved and what it assumed earned my trust.</p>
+
+  <h3 data-ko="일부러 틀려 봤어요">I broke it on purpose</h3>
+  <p>If you only look at passes, you can't tell it apart from a tool that checks nothing. So under the same conditions I broke three things: make the code return 1, make the spec expect 1, and blank one proof step with <code>sorry</code>.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-anneal/2ac864012717188c.webp" width="2104" height="1610" alt="Output of cargo anneal verify after changing zero() to return 1. Phases up to 4/6 are ok, then FAIL VERIFICATION FAILED proof_failed in phase audit exit 1, with the rfl Type mismatch and Not a definitional equality diagnostics from Proof.lean" loading="lazy" decoding="async">
+    <figcaption>When the code returned 1, the <code>rfl</code> in the proof was rejected with a type mismatch. This is real output.</figcaption>
+  </figure>
+  <div class="scroll"><table>
+    <tr><th>What I changed</th><th>Result</th><th>Time taken</th></tr>
+    <tr><td><code>lib.rs</code> returns <code>1</code></td><td><code>proof_failed</code>, exit 1. The proof's <code>rfl</code> has a type mismatch</td><td>29.9 s</td></tr>
+    <tr><td><code>Spec.lean</code> expects 1</td><td><code>proof_failed</code>, exit 1. The same <code>rfl</code> is rejected</td><td>29.4 s</td></tr>
+    <tr><td>One step in <code>Proof.lean</code> replaced with <code>sorry</code></td><td>exit 1. <code>policy:unapproved axiom sorryAx from Init.Prelude</code></td><td>1 min 21.8 s</td></tr>
+    <tr><td>Same as above, plus <code>--allow-sorry-in-proof</code></td><td>exit 0, but <code>[TAINTED]</code>, <code>Axioms : [propext, sorryAx] &lt;-- UNSOUND</code></td><td>1 min 52.7 s</td></tr>
+  </table></div>
+  <p>When the code or the spec was off, it got caught right in the elaboration phase. <code>sorry</code> was only a one-line warning in Lean, but in Anneal it failed as an unapproved axiom. With <code>--allow-sorry-in-proof</code>, which exists for use during development, it passes, but the verdict card tells you which declaration is empty and puts <code>UNSOUND</code> next to <code>sorryAx</code>. The tool finds the "blank that looks like a pass" from the earlier Lean experiment for you.</p>
+
+  <h3 data-ko="AI에게 증명을 맡겨 봤어요">I handed the proofs to an AI</h3>
+  <p>Anneal says an AI is allowed to write the proof. So I called Claude Code on this Mac with <code>claude -p</code> and gave it the proofs. I turned the tools off (<code>--tools ""</code>), took just the answer, and had Lean check it. First, four pure Lean problems. They were a theorem for the earlier <code>divExact</code> that "multiplying the quotient back gives the original number", a theorem that the midpoint in a binary search is within the range, a deliberately wrong "the midpoint is less than <code>hi</code>", and the formula for the sum from 1 to n.</p>
+  <div class="scroll"><table>
+    <tr><th>Issue</th><th>Model</th><th>Result</th><th>Time · output tokens</th></tr>
+    <tr><td><code>divExact_mul</code>, <code>mid_bounds</code>, and the wrong <code>mid_lt</code></td><td>Haiku</td><td>Both proved on the first try, and the wrong theorem is marked with a <code>-- FALSE: lo = 0, hi = 0</code> counterexample</td><td>7.8 s · 1,569</td></tr>
+    <tr><td><code>sumTo_formula</code> (induction)</td><td>Haiku</td><td>Passed on the first try</td><td>21.0 s · 4,949</td></tr>
+    <tr><td><code>sumTo_formula</code> (induction)</td><td>Sonnet</td><td>Passed on the first try</td><td>10.6 s · 1,042</td></tr>
+  </table></div>
+  <p>All of them passed in one go. When I checked with <code>#print axioms</code>, <code>sorry</code> remained only in <code>mid_lt</code>, which carries the counterexample. What was interesting was how it handled the wrong theorem. It didn't fake a proof, it wrote down the <code>lo = hi = 0</code> counterexample. Even if it had forced a proof, the kernel would have rejected it, so what a human trusts here is again the kernel and the theorem statement. The cost estimate the CLI computed was $0.002 to $0.003 for Haiku and $0.029 for Sonnet (I ran on a subscription, so that isn't actually billed).</p>
+  <p>The pure Lean problems were on the easy side. The real test is an Anneal proof. I tried it with <code>max_u8</code>, whose MIR I showed earlier. I wrote the spec myself: "for any two u8 inputs, it terminates, and the returned value r is no smaller than a and b and equals one of them." I wrote it as the properties a "largest value" should have, so it wouldn't turn into an echo spec that copies the implementation.</p>
+  <pre><code>-- Spec.lean (일부, 사람이 씀)
+noncomputable def maxProp (program : Program) : Prop :=
+  ∀ a b : BitVec 128,
+    truncateBits .i8 a = a → truncateBits .i8 b = b →
+    ∃ r : BitVec 128,
+      Behavior (entryProgForBody program 0) { args := [u8Val a, u8Val b] }
+        (.returned ⟨u8Val r, ⟨[]⟩⟩) ∧
+      a.toNat ≤ r.toNat ∧ b.toNat ≤ r.toNat ∧ (r = a ∨ r = b)</code></pre>
+  <p>I gave Sonnet only read tools (Read, Grep, Glob). In the folder I put the three Anneal skills, the Lean sources of <code>trusted/</code> and <code>theory/</code>, the captured <code>Captured.lean</code>, the goal <code>Expected.lean</code> and a few examples from the repo. I checked the <code>Proof.lean</code> it sent back in the container with <code>verify --fast-check</code>, which is a quick check that skips the kernel recheck. When it failed, I returned the error as is.</p>
+  <div class="scroll"><table>
+    <tr><th>Attempt</th><th>Tool use</th><th>Model time</th><th>Output tokens</th><th>Result</th></tr>
+    <tr><td>1</td><td>26 turns</td><td>118.2 s</td><td>17,680</td><td>285 lines. <code>No goals to be solved</code> in four places (more tactics were used on an already finished goal)</td></tr>
+    <tr><td>2</td><td>1 turn</td><td>41.4 s</td><td>7,586</td><td>281 lines. Passed the quick check (exit 3, 29.3 s)</td></tr>
+  </table></div>
+  <p>When I ran the full verification on the second answer, the kernel rechecked 2,067 declarations, with one axiom, <code>propext</code>, and 0 <code>sorry</code>. The spec hash stamped on the receipt was the same as at the start. The proof stacked up <code>evalStep</code> equations that execute the MIR one step at a time and followed the two branches separately. I also found it funny that it put a comment at the top of the file saying "This revision has not been re-run through <code>cargo anneal verify</code>". It disclosed that it hadn't been able to run verification itself.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-anneal/35ce1d58cbf4e50d.webp" width="2104" height="1118" alt="Output of max_u8 verification. All phases through 6/6 kernel recheck 101823ms are ok, and it shows TAINTED VERIFIED WITH TAINT, Selected max_u8, Axioms propext, 2067 replayed kernel declarations, 0 sorry, total 130994ms" loading="lazy" decoding="async">
+    <figcaption><code>max_u8</code> verified with a human-written spec and a proof written by Sonnet. There's no sandbox, so it's still <code>[TAINTED]</code>. I only trimmed the digests and the assumptions list from the real output.</figcaption>
+  </figure>
+  <p>I also checked whether this proof is really tied to the code. I left the proof as is and changed only the function so that it returned a smaller value, and the <code>change</code> on line 41 of the proof failed. The spec demands the "larger value", so no proof can pass with the changed code. By the CLI's estimate the cost for both attempts was about $0.83, with a little over 160 seconds of model time. Please keep in mind that this is the result of one run without a sandbox. Still, the picture of "the AI finds the proof and the human only writes the spec" really does work on a small function.</p>
+
+  <h2 data-ko="지금 받는 Rust와 한계">What it accepts now, and the limits</h2>
+  <p>The alpha's default scope (Profile v1) is narrow. It handles only scalar values such as integers, <code>bool</code>, <code>char</code> and field-less enums, and rejects references, raw pointers, slices, structs and floating point. Syntax-wise that's assignment, arithmetic, comparison, branching and direct calls within the same crate. Crates with external dependencies don't work yet, and neither do crates with multiple targets. If it meets a construct it doesn't support, it fails with "unsupported" instead of approximating. The docs call this fail-closed.</p>
+  <p>The experimental profile, Profile v2, extends this to borrowed slices, arrays, structs, <code>Vec</code> and <code>Box</code>, and even raw pointers. In exchange, it doesn't model Rust's pointer aliasing rules (Stacked Borrows or Tree Borrows), so it rejects a function that mixes references and raw pointers. An example is a function like <code>split_at_unchecked</code>, which uses <code>as_mut_ptr</code> and <code>from_raw_parts_mut</code>. The thing unsafe Rust does most often is move between references and pointers, so there's still a distance to the goal of "verifying unsafe Rust". Profile v2 also hasn't connected its correspondence proof with <code>lean-miri</code> across the full scope, so that assumption is written separately on the receipt.</p>
+  <p>As realistic uses, the docs give part of Fuchsia's (Google's operating system) Starnix eBPF code and <code>zerocopy</code>. The flow is to prove narrow parts first, like arithmetic and endianness conversion, in low-level libraries that handle bytes.</p>
+  <p>There are limits on the environment side too. Proofs are confined in a sandbox, but <code>rustc</code>, <code>build.rs</code> and procedural macros run outside the sandbox with the permissions of the user who called it. The docs say to use a separately isolated environment when verifying crates you can't trust. And since the only supported platform is x86-64 Linux, on Mac and Windows you need a Linux machine or CI. When you run it on emulation like I did, the sandbox goes off and the version check is blocked too, so running it on an x86-64 Linux machine is the right way.</p>
+
+  <h2 data-ko="에이전트 스킬 네 개">Four agent skills</h2>
+  <p><code>cargo-anneal</code> carries skills for agents inside its binary. You can print the text with <code>cargo anneal skill</code>, so you can read them without the toolchain. The skills are quite different in character.</p>
+  <ul>
+    <li><b>cargo-anneal</b> (307 lines): installation, <code>verify</code> options, exit codes (0 pass, 1 verification failure, 2 tool error, 3 quick check), how to read a receipt, and how to create the starter example.</li>
+    <li><b>spec-authoring</b> (110 lines): how to write specs. It says to look at the implementation body last and not to put <code>False</code> in <code>safety</code>. It also tells you to avoid echo specs, and to deliberately break the code to see whether the spec catches it. There's even a line saying to get a human's permission to weaken a spec.</li>
+    <li><b>proof-scaling</b> (267 lines): how to handle Lean memory and time limits as proofs grow, and how to build a separate model and connect it with a refinement proof. It opens by saying not to pass a proof by weakening the spec.</li>
+    <li><b>boundary-audit</b> (247 lines): after verification passes and before shipping, it has you start a fresh read-only sub-agent with no conversation history and audit "between what was proved and what ships". Things like build flag differences, FFI signatures and weak specs.</li>
+  </ul>
+  <p>The idea running through the skills is "humans decide the spec and freeze it, and proofs can be left to machines as much as you like". When a proof won't work out, an agent will be tempted to quietly weaken the spec, and the skills block that path. That's also why <code>boundary-audit</code> asks for a "fresh agent with a clean context". If the same agent writes and checks, you get a self-confirmation loop.</p>
+
+  <h2 data-ko="써 보니">In use</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li>The answer to "why trust AI-written code" stands as a structure. You don't trust the proof-finding side, only the kernel and a small trusted base. Humans only need to look at the spec and the audit record. The docs don't hide that scope either.</li>
+    <li>I liked output that doesn't hide failure and taint. With no sandbox it shows <code>[TAINTED]</code>, with <code>sorry</code> it shows <code>UNSOUND</code>, and even the four assumptions and what was deferred appear on both the receipt and the screen.</li>
+    <li>Wrong code, a wrong spec and an empty proof were all blocked exactly. The principle of rejecting unsupported constructs instead of approximating also matched between the docs and the output.</li>
+    <li>The skills are inside the binary, so I could read them on the Mac without the toolchain. The rule of freezing the spec and leaving only the proof to machines is clear.</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+  <ul>
+    <li>x86-64 Linux only. On the Mac, <code>rustc</code> died under emulation and the sandbox wouldn't turn on, so I couldn't get a result I could trust.</li>
+    <li>The supported scope is still narrow. Profile v1 takes only pointer-free scalars, and even Profile v2 can't mix references and raw pointers. Most of the pointer work that is the heart of unsafe code is still out of scope.</li>
+    <li>The specs and proofs are at the MIR-semantics level, so they feel unfamiliar. Even the spec for <code>zero()</code> had to be written in internal representations like <code>TerminalOut</code> and <code>BitVec.ofNat 128 0</code>. Many examples also had proofs of tens to hundreds of lines for a single function.</li>
+    <li>The toolchain is big. The archive was 883MB, and 3.5GB unpacked. The Lean toolchain I installed on the Mac alone was 2.8GB.</li>
+  </ul>
+  <div class="callout"><strong>Before you install</strong><code>cargo anneal setup</code> downloads an 883MB toolchain from a GitHub release and unpacks it into your user cache (under <code>XDG_CACHE_HOME</code>). The URL and SHA-256 are pinned in the crate. <code>rustc</code>, <code>build.rs</code> and procedural macros run outside the sandbox with the permissions of the user who called it. Every <code>--allow-*</code> flag taints the result, so don't use a tainted receipt as proof.</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <p>Honestly, front-end developers will rarely use Anneal directly. Even if you use Rust, proving unsafe code is rarer still. But there are ideas worth taking away.</p>
+  <h3 data-ko="AI가 쓴 코드를 믿는 방식을 설계할 때">When you design how to trust AI-written code</h3>
+  <p>One is splitting the "searching side" and the "checking side" when you hand code to an agent. Let the agent try freely on the searching side, and make the checking side a deterministic checker the agent can't touch. Think type checks, schema validation, or E2E tests that run in a separate environment. The experiment where the kernel checked a Lean proof written by Claude is a small example. I did this part myself.</p>
+  <h3 data-ko="명세를 먼저 쓰고 얼리는 습관">The habit of writing the spec first and freezing it</h3>
+  <p>You can borrow the spec-authoring skill's rules for TS code as they are. Before looking at the implementation, pull the conditions out of the docs and the callers and write them as types and tests first, and keep the agent from making tests pass by editing them. If it wants to weaken a test, it needs a human's permission. I haven't tried this one yet, so it's just an idea.</p>
+  <h3 data-ko="AI 코드 리뷰의 범위를 줄일 때">When you want to narrow the scope of AI code review</h3>
+  <p>Anneal narrows what humans look at to "the spec and the audit record". You can do something similar in review. When you look at a PR an agent wrote, use a checklist that starts with "what was promised (types, contracts, test names)" and "what was assumed (settings, flags, skipped checks)" rather than reading through the implementation. It would pair well with a rule like <a href="2026-12-04-superpowers.html">Superpowers</a>' verification-before-completion: "show the check results before you say you're done". This is also still at the idea stage.</p>
+  <h3 data-ko="Rust로 바이트를 다루는 라이브러리를 만든다면">If you're building a byte-handling library in Rust</h3>
+  <p>If your team writes low-level libraries in Rust, like WebAssembly or parsers, you could start by proving narrow arithmetic functions like endianness conversion or length calculation with Anneal. For example, run <code>cargo anneal verify</code> in x86-64 Linux CI and keep the receipts. I'm on a Mac, so I only checked the flow with tainted results.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>Anneal reads less like a tool you'd use right now and more like a serious design document on "how do we trust AI-written code". It leaves the proof-finding to tactics and AIs as much as they like, and leaves the checking to a small kernel. Humans only need to read the spec and the assumptions. One sentence on the official site describes where it stands today. It's not yet a "trustworthy oracle for program correctness", but it is a "useful oracle for program bugginess".</p>
+  <p>If formal verification is new to you, I'd suggest getting your hands on Lean before Anneal. Install Lean in a working folder with elan and write a few <code>theorem</code>s, and the idea that "a proof passes type checking" quickly becomes tangible. To run Anneal itself, start from an x86-64 Linux machine.</p>
+  <pre><code>cargo install --locked cargo-anneal@0.2.0-alpha.16
+cargo anneal skill list                       # 툴체인 없이도 됨
+cargo anneal setup                            # x86-64 Linux(glibc)에서, 883MB 내려받기
+cargo anneal init --standalone --proof-dir /tmp/anneal-zero
+cargo anneal verify --request /tmp/anneal-zero/request.json</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS 26.6 · Apple M5 Pro 48GB · Rust 1.97.1 (Mac) · Docker 29.5.2 (arm64 virtual machine, 2 CPUs, about 10GB memory), amd64 container is Ubuntu 24.04 + <code>qemu-x86_64</code> user-mode emulation</td></tr>
+      <tr><th>Version analyzed</th><td><code>cargo-anneal</code> 0.2.0-alpha.16 (crates.io, 2026-12-04), repo main <code>041bf15</code> (2026-12-08), toolchain release <code>anneal-toolchain-8e11dc48c59a-a9789be44093a2e1</code>, Lean 4.35.0, capture rustc <code>1.98.0-nightly (f8a08b688 2026-05-30)</code></td></tr>
+      <tr><th>License · Stars</th><td>BSD-2-Clause OR Apache-2.0 OR MIT · ★ 731, 23 forks, 1,097 commits (2026-12-09)</td></tr>
+      <tr><th>Code size</th><td><code>trusted/</code> Rust 174,353 lines · Lean 50,118 lines, <code>theory/</code> Lean 471,129 lines, <code>correspondence/</code> Lean 90,706 lines (<code>wc -l</code>, tests included). Clone is 109MB</td></tr>
+      <tr><th>Time taken</th><td><code>cargo install</code> on the Mac 29 s · getting Lean 4.35.0 2 min 24 s · downloading the 883MB toolchain about 3 min · musl cross build on the Mac 23.7 s · <code>zero()</code> verification in the container 111 s (tainted, 1 run)</td></tr>
+      <tr><th>What I didn't run</th><td>Nix source build, official verification with the sandbox on (needs an x86-64 Linux machine), installing skills into an agent with <code>gh skill install</code>, Profile v2 examples</td></tr>
+      <tr><th>What it left outside the folder</th><td>I deleted the Docker image <code>ubuntu:24.04</code> (amd64) and the verification container when I was done. I left the cargo registry cache (<code>~/.cargo/registry</code>) since it's a cache. Lean, rustup and the toolchain were all inside the working folder.</td></tr>
+    </table></div>
+    <pre><code># 맥
+cargo install --locked --root work/anneal/bin cargo-anneal@0.2.0-alpha.16
+cargo anneal skill list / skill &lt;topic&gt; / init --standalone / setup(거절)
+env -i HOME=work/anneal/home ELAN_HOME=work/anneal/elan ./elan-init -y --no-modify-path --default-toolchain leanprover/lean4:v4.35.0
+lean Good.lean ; lean Bad.lean
+claude -p --model haiku|sonnet --tools "" --output-format json   # 순수 Lean 증명 실험
+curl -L -o anneal-toolchain-linux-x86_64.tar.zst …/anneal-toolchain-8e11dc48c59a-a9789be44093a2e1/…
+shasum -a 256 …   # a9789be44093a2e13e6fc375b256c9c6d1cb09325784fdaa825f4bca9e41f87c (크레이트 값과 같음)
+RUSTUP_HOME=work/anneal/rustup-home rustup toolchain install stable --profile minimal --target x86_64-unknown-linux-musl
+CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=rust-lld cargo install --locked --no-default-features \
+  --target x86_64-unknown-linux-musl --root work/anneal/bin-linux cargo-anneal@0.2.0-alpha.16
+
+# amd64 컨테이너 (작업 폴더만 /work로 연결)
+docker run -d --platform linux/amd64 -v work/anneal/linux:/work ubuntu:24.04 sleep infinity
+cargo anneal verify --request zero/request.json --capture …/anneal-rustc-capture \
+  --sysroot …/rust --lean …/lean/bin/lean --prebuilt-dir …/share/anneal/prebuilt   # 캡처에서 SIGSEGV
+… --sysroot …/shim-rust   # rustc --version --verbose만 대신 답하는 진단용 래퍼
+… --allow-unsandboxed-elaboration   # bwrap·Landlock 모두 불가, TAINTED로 통과</code></pre>
+    <p>Image sources: the front page is <a href="https://anneal.rs/">anneal.rs</a>, captured with a headless browser. The other figures were drawn by Fieldbook or turned into pictures from real terminal output. The quotes in the Lean explanation come from <a href="https://lean-lang.org/">lean-lang.org</a>, <a href="https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/">Theorem Proving in Lean 4</a>, the <a href="https://lean-lang.org/papers/lean4.pdf">Lean 4 paper</a>, the <a href="https://mathlib.org/mathlib_stats.html">Mathlib stats</a> and the <a href="https://deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level/">DeepMind blog</a>.</p>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article></main>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+</body>
+</html>

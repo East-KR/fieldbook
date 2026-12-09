@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-09-anneal">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-09-anneal">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-09-anneal">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-09-anneal">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-09-anneal">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-09-anneal">
+<meta name="description" content="Annealは、RustコンパイラーのMIRをLean 4の定理に変換し、unsafeコードが未定義動作を起こさず、人間が書いた仕様を守ることを証明させるGoogleの実験的な検証器です。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Anneal、unsafe RustをLeanで証明する">
+<meta property="og:description" content="Annealは、RustコンパイラーのMIRをLean 4の定理に変換し、unsafeコードが未定義動作を起こさず、人間が書いた仕様を守ることを証明させるGoogleの実験的な検証器です。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/ja/site/2026-12-09-anneal">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-09-anneal/t1-c5218e7728950285.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-09-anneal#article","url":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-09-anneal","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-09-anneal","headline":"Anneal、unsafe RustをLeanで証明する","description":"Annealは、RustコンパイラーのMIRをLean 4の定理に変換し、unsafeコードが未定義動作を起こさず、人間が書いた仕様を守ることを証明させるGoogleの実験的な検証器です。","inLanguage":"ja","datePublished":"2026-12-09","dateModified":"2026-12-09","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-09-anneal/t1-c5218e7728950285.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, 形式検証, Rust, Lean, エージェントスキル","about":{"@type":"SoftwareSourceCode","name":"anneal","codeRepository":"https://github.com/google/anneal"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-09-anneal#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/ja/site/"},{"@type":"ListItem","position":2,"name":"Anneal、unsafe RustをLeanで証明する","item":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-09-anneal"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Anneal、unsafe RustをLeanで証明する</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-09-anneal.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-09-anneal.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-09-anneal.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-09-anneal.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">形式検証</span><span class="tag">Rust</span><span class="tag">Lean</span><span class="tag">エージェントスキル</span></div>
+  <h1>Anneal、unsafe RustをLeanで証明する</h1>
+  <p class="sub">Annealは、RustコンパイラーのMIRをLean 4の定理に変換し、unsafeコードが未定義動作を起こさず、人間が書いた仕様を守ることを証明させるGoogleの実験的な検証器です。</p>
+  <div class="byline">
+    <a href="https://github.com/google/anneal">github.com/google/anneal</a>
+    <span>読了目安 31分</span>
+    <span class="fb-vc" data-fb-views="2026-12-09-anneal"></span>
+    <span>cargo-anneal 0.2.0-alpha.16 (main 041bf15)</span>
+    <a class="llm" href="/wiki/sources/2026-12-09-anneal.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/anneal.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>7分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>31分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">Annealは、Rust関数のMIRをLean 4の定理に変換し、人間が書いた仕様をそのコードが守るという証明をLeanカーネルに確認させるGoogleの実験的な検証器です。証明はAIが書いても構いません。</p>
+<div class="fs-verdict v-watch"><span class="fs-badge">様子見でよさそう</span><p>AIが見つけた証明を小さなカーネルが確認する設計は明確で、間違ったコード・仕様・<code>sorry</code>を実際に弾いてくれました。ただしアルファ版はx86-64 Linux専用で、ポインタを扱うunsafeコードの大半はまだ受け付けません。このMacではサンドボックスなしで、<code>[TAINTED]</code>の結果までしか確認できませんでした（1回）。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">Annealの検証の流れ</p>
+<ol class="fs-flow"><li><b>MIRのキャプチャ</b><span>バージョンを固定したnightlyの<code>rustc</code>が出力するMIRを、解釈を加えずにLeanのデータへ変換します</span></li><li><b>仕様を書く</b><span>人間が<code>Spec.lean</code>に呼び出し条件と性質を書き、固定します</span></li><li><b>証明を探す</b><span>人間でもtacticでもAIでも、誰が<code>Proof.lean</code>を書いても構いません。この段階は信用しません</span></li><li><b>カーネルで再検査</b><span>Leanカーネルが証明を改めて確認し、公理と抜け道を監査して、レシートを残します</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">AIが書いた検証器をなぜ信じられるのか</p>
+<p>AIが書いたコードをAIが書いたテストで確認すると、同じミスが両方に入り込むことがあります。Googleが11月末に公開したAnnealはREADMEで「Most of Anneal is generated by AI agents」と打ち明け、それでもなぜ信頼できるのかに自ら答えています。</p>
+<p>Annealがやろうとしているのは、<code>rustc</code>がsafe Rustに対して与えてくれる保証を、unsafe Rustまで広げることです。<code>unchecked_div_exact(0)</code>のような呼び出しはコンパイルできるのに、実行すると未定義動作になります。その答えがLean 4の上に成り立っているので、まずLeanから見ました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2560/1800"><figcaption>公式サイトのトップ画面。「fast, correct, compile errorの中から2つ選べ」という文言が、Annealの約束を短く言い表しています。出典: anneal.rs</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Leanでは、定理が型で、証明が値です</p>
+<p>Leanは関数型言語であり、同時に証明支援系でもあります。TypeScriptの型チェッカーが<code>string</code>の位置に置かれた値を確認するように、Leanではその位置に「<code>n + 0 = n</code>」のような命題が入ります。そこに置かれた値がそのまま証明です。</p>
+<p>証明はtacticというコマンドで見つけることが多いです。tacticにバグがあっても問題ありません。最後にカーネルという小さな型チェッカーが、証明項を最初から確認し直すからです。だからAIが書いた証明も、カーネルさえ信じればよくなります。DeepMindのAlphaProofがLeanで証明するよう訓練されたのも、この分業のおかげです。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1200/430"><figcaption>探す側が間違えても、結果は「通らない」だけです。信頼はカーネルにだけ置きます。</figcaption></figure></div>
+<pre><code>def divExact (a b : Nat) (_h : b ≠ 0) : Nat := a / b
+#eval divExact 10 0 (by decide)   -- 컴파일 오류: 0 ≠ 0을 증명할 수 없어요</code></pre>
+<p class="fs-h" role="heading" aria-level="2">Leanをわざと間違えてみました</p>
+<p>elanを作業フォルダの中だけにインストールし、Annealと同じLean 4.35.0を入れました。正しい定理4つは0.16秒で通り、<code>#print</code>で見ると、tacticなしで書いた証明はただの関数でした。</p>
+<p>間違った定理、間違った計算、<code>divExact 10 0</code>は、いずれもエラーで弾かれました。ところが<code>sorry</code>は警告1行だけで、こっそり足した公理<code>oops : 1 = 2</code>は警告もなく通りました。<code>#print axioms</code>を実行して初めて<code>sorryAx</code>と<code>oops</code>が現れます。証明を受け取る側は、必ず公理の一覧を見る必要があるということです。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:1704/1028"><figcaption>間違った証明はエラーで弾かれ、空欄とこっそり入れた公理は公理の一覧にだけ現れます。実際の出力です。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">AnnealはMIRをLeanに変換して証明させます</p>
+<p><code>cargo anneal verify</code>は、固定したnightlyの<code>rustc</code>が出力するMIRを、解釈を加えずにLeanのデータへ変換します。仕様<code>Specs</code>は、呼び出し条件<code>safety</code>と性質<code>property</code>の2つの欄で、<code>Spec.lean</code>に別途書きます。<code>Proof.lean</code>は、キャプチャしたプログラムと仕様だけから作られた目標の定理を証明しなければなりません。未対応の構造に出会うと、適当に近似せず失敗します。</p>
+<p>カーネルが知らない部分、つまりキャプチャが忠実かどうかとRustのセマンティクスが正しいかどうかは、<code>trusted/</code>フォルダにある信頼の基盤が担います。ここもAIがかなり書いたはずなので、外部の根拠を別に用意しています。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:1200/560"><figcaption>人間が読むのは仕様と監査記録の2か所だけ、というのがAnnealの主張です。Fieldbookが描いた流れです。</figcaption></figure></div>
+<ul class="fs-points"><li><code>lean-miri</code>の参照モデルとMiniRustに照らした対応証明</li><li>実際の<code>rustc</code>・Miriと結果を比べる差分テストとファジング</li><li>防御コードをわざと壊してみる変異テストとレッドチーム</li></ul>
+<p>ただし<code>trusted/</code>だけでも、Rustが17万4千行あまり、Leanが5万行あまりあります。プロジェクト自身も、この信頼の基盤がまだ独立したセキュリティ監査を受けていないと警告しています。</p>
+<p class="fs-h" role="heading" aria-level="2">Macでは TAINTED までしか進めませんでした</p>
+<p>アルファ版はx86-64 Linux専用なので、Dockerのamd64コンテナ（QEMU）で動かしました。固定した<code>rustc</code>がエミュレーター上でセグフォルトを起こして落ち、キャプチャの最初の段階で止まりました。同じセグフォルトに3回当たったので、正規のルートはここで諦めました。Leanのサンドボックスも、bwrapは名前空間の制限に、Landlockはエミュレーターに阻まれて有効になりませんでした。</p>
+<p>そこで、バージョン確認だけを肩代わりする診断用のラッパーと<code>--allow-unsandboxed-elaboration</code>を使いました。<code>zero()</code>は6段階をすべて通りましたが、判定は<code>[TAINTED] VERIFIED WITH TAINT -- DO NOT TRUST FOR ASSURANCE</code>でした。頼っている4つの前提と先送りした事項まで書いてある出力なので、かえって信頼できると感じました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="5" style="--ar:2104/1566"><figcaption>amd64コンテナで見た<code>zero()</code>の検証結果。サンドボックスがないので<code>[TAINTED]</code>です。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>111秒<em></em></strong><p><code>zero()</code>の検証全体（エミュレーション、1回）</p></div><div class="fs-num"><strong>1,812個<em></em></strong><p>カーネルが再確認した宣言</p></div><div class="fs-num"><strong>883MB → 3.5GB<em></em></strong><p>ツールチェーンの圧縮ファイルと、展開後</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">わざと間違えたら、すぐ見つかりました</p>
+<p>コードが1を返すように変えるか、仕様が1を期待するように変えると、証明の中の<code>rfl</code>が型の不一致で拒否されました（exit 1）。証明の1ステップを<code>sorry</code>で空にすると、Leanでは警告だったものが、承認されていない公理として失敗になりました。</p>
+<p>開発用の<code>--allow-sorry-in-proof</code>をオンにするとexit 0になります。その代わり、判定カードが空になっている宣言を知らせ、<code>sorryAx</code>の横に<code>UNSOUND</code>を付けます。Leanの実験で見た「通ったように見える空欄」を、ツールが代わりに見つけてくれるわけです。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="6" style="--ar:2104/1610"><figcaption>コードが1を返すようにしたところ、証明の中の<code>rfl</code>が拒否されました。実際の出力です。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Sonnetがmax_u8の証明を書きました</p>
+<p>まず純粋なLeanの問題4つを、<code>claude -p</code>でHaikuとSonnetに任せました。どちらも一発で通りました。わざと間違えて書いた定理には、無理な証明の代わりに<code>lo = hi = 0</code>という反例が書かれていました。仮に無理な証明を書いていても、カーネルが拒否したはずです。</p>
+<p>仕様は私が書きました。「どんな2つのu8を入れても停止し、返した値は2つより小さくなく、どちらかと等しい」というものです。Sonnetには読み取り用のツールだけを渡し、AnnealのスキルとLeanのソースを入れたフォルダを見せました。</p>
+<p>最初の答えは285行で、「No goals to be solved」というエラー4つで失敗しました。エラーを返すと、2回目の281行の証明は正式な検証まで通り、カーネルが2,067個の宣言を再確認しました。関数だけを小さい値を返すように変えると、同じ証明が41行目で失敗したので、証明はコードに結びついています。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="7" style="--ar:2104/1118"><figcaption>人間が書いた仕様とSonnetが書いた証明で、<code>max_u8</code>が検証されました。サンドボックスがないので、やはり<code>[TAINTED]</code>です。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>2回<em></em></strong><p>Sonnetの試行（1回の実験）</p></div><div class="fs-num"><strong>281行<em></em></strong><p>通った証明</p></div><div class="fs-num"><strong>約0.83ドル<em></em></strong><p>CLIによるコスト推定。サブスクなので実際の請求ではありません</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>AIが書いたコードを信頼する仕組みを設計するとき</b><p>「探す側」はエージェントに好きなだけ試させ、「確認する側」はエージェントが手を出せない決定的なチェッカーにします。Claudeが書いたLean証明をカーネルが検査した実験が、その小さな例です。</p></li><li><span class="st idea">アイデア</span><b>仕様を先に書いて固定したいとき</b><p>実装を見る前に条件を型とテストで先に書いておき、エージェントがテストを弱く直せないようにします。spec-authoringスキルのルールをTSのコードに借りる発想です。</p></li><li><span class="st idea">アイデア</span><b>AIのコードレビューの範囲を絞りたいとき</b><p>実装を延々と読む前に、「何を約束したか」と「何を前提にしたか」から見るチェックリストとして使います。Superpowersのverification-before-completionと併用するとよさそうです。</p></li><li><span class="st partly">一部だけ試しました</span><b>Rustでバイト列を扱うライブラリを作るなら</b><p>エンディアン変換や長さ計算のような狭い算術関数から、x86-64 LinuxのCIで証明してみる価値があります。私はMacなので、汚染された結果で流れだけを確認しました。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv high">高</span><span><code>--allow-*</code>フラグはすべて結果を汚染します。<code>[TAINTED]</code>のレシートを証明として使ってはいけません。</span></li><li><span class="lv mid">中</span><span><code>rustc</code>、<code>build.rs</code>、プロシージャルマクロは、サンドボックスの外でユーザー権限で動きます。信頼できないクレートは、別に隔離した環境で検証してください。</span></li><li><span class="lv mid">中</span><span><code>cargo anneal setup</code>はGitHubリリースから883MBのツールチェーンをダウンロードし、ユーザーキャッシュに展開します。URLとSHA-256はクレートに固定されています。</span></li><li><span class="lv low">低</span><span>x86-64 Linux専用です。MacのDockerエミュレーションでは<code>rustc</code>が落ち、サンドボックスも有効になりませんでした。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>Leanが初めてなら、elanで作業フォルダにLeanを入れて、定理をいくつか書いてみてください。</p>
+<div class="fs-start"><pre><code>cargo install --locked cargo-anneal@0.2.0-alpha.16
+cargo anneal setup        # x86-64 Linux(glibc)에서
+cargo anneal init --standalone --proof-dir /tmp/anneal-zero
+cargo anneal verify --request /tmp/anneal-zero/request.json</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li>Annealは、Rust関数のMIRをLeanのデータに変換し、人間がLeanで書いた仕様をそのコードが守るという証明をLeanカーネルに確認させる検証器です。証明は人間でもtacticでもAIでも、誰が書いても構いません。信頼するのはカーネルと、<code>trusted/</code>にある信頼の基盤（TCB）だけです。</li>
+      <li>アルファ版はx86-64 Linux専用なので、このMacではamd64コンテナ（QEMUエミュレーション）で動かしましたが、<code>rustc</code>がエミュレーターで落ち、Leanのサンドボックスも有効になりませんでした。バージョン確認を肩代わりするラッパーと<code>--allow-unsandboxed-elaboration</code>を使うと、<code>zero()</code>は<code>[TAINTED]</code>の表示付きで111秒で通り、間違ったコード・間違った仕様・<code>sorry</code>はすべて弾かれました。私が書いた<code>max_u8</code>の仕様には、Sonnetが2回目で281行の証明を書き、カーネルを通りました。</li>
+      <li>フロントエンド開発者が自分で使う機会は少ないでしょう。ただ、AIが書いたコードを「証明を探す側」と「確認する側」に分けて信頼する設計や、レビューする場所を仕様と監査記録に絞る考え方は、持ち帰る価値があります。Leanが初めてなら、この記事のLeanの節から読んでみてください。</li>
+    </ul>
+  </div>
+
+  <p>最近はAIが書くコードが急速に増えています。それだけ「このコードを何で信じるのか」という問いがよく浮かびます。普通の答えはテストを増やすことですが、テストを書くのもAIなら、同じミスを実装とテストの両方に入れてしまうかもしれません。前回の<a href="2026-12-01-truss.html">Truss</a>の記事では、契約をコンパイラーが証明する新しい言語でこの問いに答えてみました。そのときWikiに「形式検証」のノードを空けたままにしてありました。</p>
+  <p>そんなとき、Googleが11月末に公開した<a href="https://github.com/google/anneal">google/anneal</a>が目に留まりました。READMEは自らこう打ち明けています。「Most of Anneal is generated by AI agents.」そして続けてすぐ問います。それなのに、なぜAnnealを信じるべきなのか、と。AIが書いた検証器がAIが書いたコードを検証するなんて、聞いただけでは頼りない話です。この問いにどう答えているのか気になって、調べてみました。</p>
+  <p>Annealの答えは、Lean 4というツールの上に成り立っています。そのため、この記事ではまずLeanとは何かから説明します。すでにLeanを知っているなら、<a href="#sec-anneal">Annealの節</a>まで飛ばしても大丈夫です。そのあとAnnealが何を証明するのかを見て、このMacで実際にどこまで動いたのか、どこで詰まったのかを順に書きました。</p>
+
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-anneal/c5218e7728950285.webp" width="2560" height="1800" alt="anneal.rsのトップ画面。ANNEALという大きな見出しの下に、The New Framework for the Formal Verification and Optimization of Rust Programsというサブタイトルとフクロウのイラスト、fast, correct, compile error中pick twoという文言、目次が見える" decoding="async">
+    <figcaption>公式サイトのトップ画面。「fast, correct, compile errorの中から2つ選べ」という文言が、Annealの約束を短く言い表しています。出典: <a href="https://anneal.rs/">anneal.rs</a></figcaption>
+  </figure>
+
+  <h2 data-ko="Lean이 뭔가요">Leanとは何か</h2>
+  <p>Leanは、関数型プログラミング言語であり、証明支援系（proof assistant）でもあります。公式サイトは「an open-source programming language and proof assistant」と紹介しています。教科書の<a href="https://lean-lang.org/theorem_proving_in_lean4/Introduction/">Theorem Proving in Lean 4</a>は「Lean can be viewed equally well as a programming language」と付け加えています。プロジェクトは2013年にMicrosoft ResearchのLeonardo de Mouraが始めました。いま使われているLean 4は、Lean自身で書き直したバージョンです（<a href="https://lean-lang.org/papers/lean4.pdf">Lean 4の論文</a>、CADE 2021）。</p>
+  <p>証明支援系という言葉は耳慣れないかもしれません。数学の命題をコンピューターが確認できる形で書き、その証明が本当に正しいかを機械が1行も飛ばさずに検査するツールです。自動定理証明器のように、勝手にすべて解いてくれるツールではありません。教科書の表現を借りれば「verification」に重きを置いた対話型のツールで、人間が方針を立て、機械が確認します。</p>
+
+  <h3 data-ko="정리는 타입, 증명은 그 타입의 값">定理は型、証明はその型の値</h3>
+  <p>Leanを理解する鍵は、一文にまとまります。定理（theorem）は型で、証明はその型を持つ値です。教科書は「A proof of <code>p</code> is then simply an object <code>t : p</code> of the right type」と書いています。カリー＝ハワード対応（propositions-as-types）と呼ばれる考え方です。</p>
+  <p>フロントエンド開発者になじみのある言い方に置き換えてみます。TypeScriptで<code>const name: string = "kim"</code>と書くと、型チェッカーが「この値は確かにstringだ」と確認します。Leanでは、<code>string</code>の位置に「<code>n + 0 = n</code>」のような命題が入ります。そこに置かれた値がそのまま証明なので、型チェックを通れば命題は真だという意味になります。TypeScriptが「この値は数値だ」までを保証するなら、Leanは「この関数は0で割らない」「結果は2つの入力より小さくない」といった性質まで型に書いて検査するわけです。</p>
+  <p>割り算を例にすると違いがよくわかります。TypeScriptの<code>function divExact(a: number, b: number): number</code>は、<code>b</code>が0でも型チェックを通ります。Leanでは「bは0ではない」という証明を引数として受け取るようにできます。</p>
+  <pre><code>def divExact (a b : Nat) (_h : b ≠ 0) : Nat := a / b
+
+#eval divExact 10 2 (by decide)   -- 5
+#eval divExact 10 0 (by decide)   -- 컴파일 오류: 0 ≠ 0의 증명을 만들 수 없어요</code></pre>
+  <p>呼び出す側は<code>b ≠ 0</code>の証明も一緒に渡さなければならず、渡せなければプログラムはコンパイルできません。このあと見るAnnealは、まさにこの「型では書けなかった条件」をRustコードに付けようとするツールです。</p>
+
+  <h3 data-ko="tactic은 증명을 찾고 커널은 확인해요">tacticが証明を探し、カーネルが確認します</h3>
+  <p>証明の値をすべて手で書くのは大変です。そこでLeanにはtacticがあります。<code>simp</code>（式の整理）、<code>omega</code>（整数の線形算術）、<code>induction</code>（帰納法）といったコマンドを使うと、Leanがその指示どおりに証明項を作ってくれます。教科書はtacticを「instructions that tell Lean how to construct a proof term」と説明しています。</p>
+  <p>大事なのはこの先です。tacticが作った証明項は、最後にカーネル（kernel）という小さな型チェッカーが最初から確認し直します。tacticにバグがあっても、誰かがわざとでたらめな証明を作っても、カーネルを通らなければ定理として認められません。だから、tacticも証明ライブラリも、AIが書いた証明スクリプトも信じなくてよく、カーネルだけを信じればいいのです。Annealの設計全体が、この性質の上に成り立っています。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-anneal/d04be0c180f57d8c.svg" width="1200" height="430" alt="左の点線の箱は証明を探す側で、人間が書いた証明、tactic、証明ライブラリ、AIが書いた証明スクリプトが入っており、信頼しなくてよいと書かれている。証明項が右の緑の箱であるLeanカーネルに渡され、受理か拒否かに分かれる" loading="lazy" decoding="async">
+    <figcaption>探す側が間違えても、結果は「通らない」だけです。信頼はカーネルにだけ置きます。Fieldbookが描いた図です。</figcaption>
+  </figure>
+  <p>抜け穴も1つあります。<code>sorry</code>は「証明はあとで」という印ですが、使っても警告が出るだけでコンパイルは通ります。新しい公理（axiom）を宣言すれば、何でも証明できてしまいます。ただし、どちらも隠れることはできません。<code>#print axioms</code>でその定理が頼っている公理を見ると、<code>sorryAx</code>や自作の公理がそのまま現れるからです。Annealが証明ごとに公理の一覧を検査するのは、このためです。</p>
+
+  <h3 data-ko="수학과 AI 증명에서 자주 보이는 이유">数学とAI証明でよく見かける理由</h3>
+  <p>Leanが最近よく話題になるのは、2つの流れがあるからです。1つは数学ライブラリのMathlibです。2017年にLean 3で始まったコミュニティプロジェクトで、公式サイトは「over a million lines of formalized mathematics」を収めていると紹介しています。統計ページを見ると、定義142,910個、定理298,351個、コントリビューター772人でした（2026-12-09に確認）。</p>
+  <p>もう1つはAIによる証明です。Google DeepMindは2024年7月にAlphaProofを紹介した際、「trains itself to prove mathematical statements in the formal language Lean」と説明しました。AlphaGeometry 2と合わせて、その年の国際数学オリンピック（IMO）の6問中4問を解き、28点を取ったとのことです。モデルが出した証明が正しいかどうかを人間が1つずつ読まなくてもLeanカーネルが確認してくれるので、モデルがどれだけ試行を重ねても、正解の判定は信頼できます。AIが証明を「探し」、Leanが「確認する」分業が、ここでも同じように見えます。</p>
+
+  <h3 data-ko="Lean을 직접 조금 돌려 봤어요">Leanを少し動かしてみました</h3>
+  <p>言葉だけではピンと来ないので、このMacで実際に動かしてみました。Leanのバージョン管理ツールelanは、作業フォルダの中だけにインストールしました。<code>ELAN_HOME</code>と<code>HOME</code>を作業フォルダに設定したので、グローバルな<code>~/.elan</code>には触れていません。Annealが固定しているのと同じLean 4.35.0を入れたところ、ダウンロードに2分24秒かかり、サイズは2.8GBでした。Mathlibは入れていません。</p>
+  <pre><code>-- Good.lean
+theorem add_zero' (n : Nat) : n + 0 = n := by simp
+theorem two_plus_two : 2 + 2 = 4 := rfl
+theorem and_swap (p q : Prop) (h : p ∧ q) : q ∧ p := ⟨h.2, h.1⟩
+
+def avg (a b : Nat) : Nat := (a + b) / 2
+theorem avg_le_max (a b : Nat) : avg a b ≤ max a b := by
+  unfold avg
+  omega
+
+#check add_zero'
+#print and_swap
+#print axioms avg_le_max</code></pre>
+  <pre class="out"><code>$ lean Good.lean
+5
+add_zero' (n : Nat) : n + 0 = n
+theorem and_swap : ∀ (p q : Prop), p ∧ q → q ∧ p :=
+fun p q h =&gt; ⟨h.right, h.left⟩
+'add_zero'' depends on axioms: [propext]
+'avg_le_max' depends on axioms: [propext, Quot.sound]</code></pre>
+  <p>エラーなしで0.16秒で終わりました。<code>#check</code>は、定理がそのまま型であることを見せてくれて、<code>#print and_swap</code>は、tacticなしで書いた証明が関数<code>fun p q h =&gt; ⟨h.right, h.left⟩</code>であることを見せてくれます。「pかつq」の証明を受け取り、「qかつp」の証明を返す関数です。平均が大きいほうの値を超えないという定理は、<code>omega</code>1行で終わりました。</p>
+  <p>今度はわざと間違えてみました。間違った定理、間違った計算、0で割る呼び出し、<code>sorry</code>で空にした証明、こっそり足した公理を、1つのファイルに入れました。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-anneal/c385fc17a238230a.webp" width="1704" height="1028" alt="lean Bad.leanの実行結果。unsolved goals ⊢ False、Not a definitional equality 2 + 2 と 5、Type mismatch rfl、Tactic decide proved that the proposition 0 ≠ 0 is false、declaration uses sorryの警告、later depends on axioms sorryAx、one_eq_two depends on axioms oopsが見える" loading="lazy" decoding="async">
+    <figcaption>間違った証明はすべてエラーで弾かれます。<code>sorry</code>とこっそり足した公理<code>oops</code>は通りますが、<code>#print axioms</code>にそのまま現れます。実際の出力です。</figcaption>
+  </figure>
+  <p><code>n + 1 = n</code>を<code>simp</code>で押し切ろうとすると、Leanは残った目標が<code>False</code>だと言って止まりました。<code>2 + 2 = 5</code>は定義上等しくないと拒否され、<code>divExact 10 0</code>は「<code>0 ≠ 0</code>は偽」だとしてコンパイルできませんでした。一方、<code>sorry</code>は警告1行、公理<code>oops : 1 = 2</code>は警告すらなく通りました。それでも<code>#print axioms</code>を実行すると、<code>[sorryAx]</code>、<code>[oops]</code>が現れます。証明を検査する側は、結局この公理の一覧を必ず見なければならない、ということです。</p>
+
+  <h2 id="sec-anneal" data-ko="Anneal은 무엇을 증명하나요">Annealは何を証明するのか</h2>
+  <p>ここからAnnealに移ります。一言でまとめると、「<code>rustc</code>がsafe Rustに与える保証を、unsafe Rustと人間が書いた仕様にまで広げようとする実験的な検証器」です。リポジトリは2026年11月24日に作られ、私が見た時点でスターは731個、コミットは1,097個でした。ライセンスはBSD-2-Clause、Apache-2.0、MITから選べる方式です。コードの著作権表示はFuchsia Authorsになっています。もともと<code>google/zerocopy</code>の中で育ち、独立したとドキュメントに書かれています。</p>
+
+  <h3 data-ko="safe Rust가 막아 주는 것과 못 막는 것">safe Rustが防いでくれるものと、防げないもの</h3>
+  <p>Rustは、safeなコードなら型チェックを通るだけでメモリ安全だと約束します。READMEは<code>usize::strict_div</code>で説明しています。safeな関数は<code>rhs == 0</code>を含めてどんな値が来ても安全でなければならないので、0ならpanicするように作られています。一方、unsafeな関数<code>usize::unchecked_div_exact</code>のドキュメントには、こう書かれています。</p>
+  <pre><code>/// # Safety
+///
+/// This results in undefined behavior when `rhs == 0` or `self % rhs != 0`.
+pub unsafe fn unchecked_div_exact(self, rhs: usize) -&gt; usize;</code></pre>
+  <p>「rhsは0ではなく、割り切れる」という条件は、Rustの型では書けません。そのため<code>unsafe { 1usize.unchecked_div_exact(0) }</code>のような呼び出しもコンパイルは通るのに、実行すると未定義動作（UB）になります。READMEはこの違いをこうまとめています。safe Rustでは型の合う値はすべて合法だが、unsafe Rustでは型が合っていても不正な値がある、と。先ほどLeanの<code>divExact</code>が証明を引数に取っていた場面を思い出すと、Annealがやろうとしていることが見えてきます。その条件をLeanで書き、コードがその条件のもとでUBなく仕様どおりに動くことを証明させるのです。</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>Rust (<code>rustc</code>)</th><th>Anneal（目標、現在はスカラーのアルファ版）</th></tr>
+    <tr><th>コマンド</th><td><code>cargo check</code></td><td><code>cargo anneal verify</code></td></tr>
+    <tr><th>契約を書く場所</th><td>Rustの型</td><td>Rustの型とLeanで書いた仕様</td></tr>
+    <tr><th>保証</th><td>safeなコードはメモリ安全</td><td>検証したコードはUBがなく、仕様を守る</td></tr>
+    <tr><th>人間が見る場所</th><td>すべての<code>unsafe</code>ブロックと安全条件</td><td>仕様とTCBの監査記録（証明と実装の本体は含まない）</td></tr>
+  </table></div>
+  <p>READMEの比較表を写したものです。最後の行が要点です。人間がレビューする場所が「すべてのunsafeブロック」から「仕様と監査記録」に減る、という主張です。</p>
+
+  <h3 data-ko="명세는 Lean 모듈에 따로 써요">仕様はLeanモジュールに別に書きます</h3>
+  <p>現在のアルファ版では、仕様はRustコードの横ではなく、別のLeanモジュール（<code>Spec.lean</code>）に書きます。Rustの文法で書いた仕様をLeanに変換するツールが<code>tools/anneal-spec/</code>にありますが、このツールは信頼の対象ではないと、READMEの脚注に書かれています。Rustコードの中に直接書く文法は、ロードマップにあります。</p>
+  <p><code>cargo anneal init --standalone</code>が作ってくれる最小の例は、「<code>zero()</code>は常に0を返す」です。ファイルが4つできます。<code>lib.rs</code>、何を検証するかを書く<code>request.json</code>、仕様の<code>Spec.lean</code>、証明の<code>Proof.lean</code>です。</p>
+  <pre><code>// lib.rs
+pub fn zero() -&gt; u64 {
+    0
+}
+
+-- Spec.lean (일부)
+def expectedReturn : TerminalOut :=
+  .returned ⟨.scalar ⟨.i64, false, BitVec.ofNat 128 0⟩, ⟨[]⟩⟩
+
+noncomputable def returnsZero (program : Program) : Prop :=
+  let entry := entryProgForBody program 0
+  let call : Query := { args := [] }
+  SatisfiesPost entry call (fun outcome =&gt; outcome = expectedReturn) ∧
+    (¬ Diverges entry call) ∧ Behavior entry call expectedReturn
+
+noncomputable def specs : Specs := ⟨fun _ _ =&gt; True, returnsZero⟩</code></pre>
+  <p>仕様<code>Specs</code>は2つの欄です。<code>safety</code>は呼び出す側が守るべき条件で、<code>property</code>はプログラム全体が満たすべき性質です。ここでは呼び出し条件が<code>True</code>（条件なし）で、性質は「停止して0を返す」です。証明の<code>Proof.lean</code>は、<code>Expected.claim</code>という目標の定理を証明しなければなりません。この目標は、Annealがキャプチャしたプログラムと人間が書いた仕様だけから作られます。</p>
+  <p>Annealの仕様作成スキルは、2つの落とし穴を特に警戒しています。1つは<code>safety</code>に<code>False</code>を入れることです。そうすると呼び出せるケースが1つもなくなるので、どんな証明でもタダで通ってしまいます。もう1つは、実装をそのまま写した「エコー仕様」です。Rustの分岐と算術をLeanに1行ずつ写せば、証明は通っても、何も確認したことにはならないからです。そのためスキルは、実装の本体を見る前に、ドキュメントコメント、テスト、呼び出す側といった別の経路を2つ以上先に読んでから仕様を書くよう指示します。</p>
+
+  <h3 data-ko="cargo anneal verify가 하는 일">cargo anneal verifyがやること</h3>
+  <p><code>verify</code>は6段階で動きます。入力を集めたあと、Rust MIRをキャプチャし、Leanツールチェーンとロックファイルを確認します。続いて仕様を事前検査し、Leanモジュールをエラボレーションしたうえで、最後にカーネルでの再検査と監査を行います。MIR（Mid-level Intermediate Representation）は、<code>rustc</code>が型検査と借用検査を終えたあとに作る中間表現です。Annealは固定したnightlyの<code>rustc</code>に取り付き、このMIRを「何も考えずに」Leanのデータに変換します。意味を変える正規化をしないほうが、変換するコードが小さく単純になるからです。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-anneal/8150270a69e72a79.svg" width="1200" height="560" alt="Rustコード、仕様Spec.lean、証明Proof.leanが入力になる。(1) MIRのキャプチャがCaptured.leanを作り、仕様と合わせてExpected.claimになる。(2) Leanのエラボレーションは、サンドボックスの中で証明スクリプトを証明項にする。(3) カーネルでの再検査と監査を経て、(4) レシートが出る。信頼の基盤は緑、人間が読む場所はオレンジ、信頼しなくてよい場所は点線で示している" loading="lazy" decoding="async">
+    <figcaption>ドキュメントと実行結果をもとにFieldbookが描いた流れです。人間が読むのは仕様と監査記録の2か所だけ、というのがAnnealの主張です。</figcaption>
+  </figure>
+  <p>自作の<code>max_u8</code>関数でキャプチャ結果を見るとこうなります。Rustの<code>if a &gt;= b { a } else { b }</code>が4つの基本ブロックに分かれ、比較結果で分岐する<code>switchInt</code>が、Leanのデータそのままの形で書かれています。</p>
+  <pre class="out"><code>(Trusted.MirAst.StatementKind.assign (Trusted.MirAst.Place.mk 3 [])
+  (Trusted.MirAst.Rvalue.binaryOp Trusted.MirAst.BinOp.ge
+    (Trusted.MirAst.Operand.move (Trusted.MirAst.Place.mk 4 []))
+    (Trusted.MirAst.Operand.move (Trusted.MirAst.Place.mk 5 []))))
+…
+terminator := (Trusted.MirAst.TerminatorKind.switchInt
+  (Trusted.MirAst.Operand.move (Trusted.MirAst.Place.mk 3 []))
+  (Trusted.MirAst.SwitchTargets.mk [((BitVec.ofNat 128 0), 2)] 1)),</code></pre>
+  <p>このデータが何を意味するかは、<code>Trusted.MirSemantics</code>というLeanの定義が決めます。MIRの文1つひとつが状態をどう変えるかを書いた操作的意味論です。証明は結局、「このプログラムをこの意味論で実行すると仕様が成り立つ」ことを示す作業です。最終段階では、証明項をカーネルで再検査します。このとき、<code>sorry</code>・新しい公理・<code>native_decide</code>・コンパイラーの上書き（<code>@[implemented_by]</code>など）のような抜け道も塞ぎます。結果はレシート（receipt）JSONとして残り、どの範囲をどの設定で検証したか、どんな前提に頼っているかが入っています。</p>
+
+  <h3 data-ko="AI가 쓴 검증기를 왜 믿나요">AIが書いた検証器をなぜ信じるのか</h3>
+  <p>では、最初の問いに戻ります。ドキュメント<a href="https://github.com/google/anneal/blob/main/docs/how-anneal-earns-trust.md">How Anneal Earns Your Trust</a>の最初の答えは、「証明は目的地が大事で、道のりは関係ない」です。同じ定理の証明は、どの道を通ってきても同じだということです。Leanカーネルが受理した証明なら、その中のtactic、証明ライブラリ、AIが書いたスクリプトがどれだけ雑でも、結論は正しいのです。だから、証明を探すコードは信頼しなくて構いません。</p>
+  <p>とはいえ、カーネル1つですべての鎖がつながるわけではありません。カーネルが保証するのは「この証明がこの定理を証明する」ことだけです。定理の文が<code>rustc</code>が実際にコンパイルしたものと同じかどうか、AnnealのRustセマンティクスが本物のRustと合っているかどうかは、わかりません。その残りを担うのが<code>trusted/</code>フォルダにある信頼の基盤（TCB）で、ドキュメントはこれを4つの部分に分けています。</p>
+  <ul>
+    <li><b>MIRキャプチャ</b>: 固定した<code>rustc</code>のMIRをそのまま写し、コンパイルフラグ・ターゲットレイアウト・範囲を記録します。</li>
+    <li><b>境界と仕様の監査</b>: 信頼できないLeanコードが、マクロ、エラボレーター、名前空間、コンパイラーの上書きでカーネルを迂回できないようにします。</li>
+    <li><b>調整とレシートの完全性</b>: 入力、コンパイル設定、仕様、結果を1つのレシートにまとめ、人間が見る範囲を限定します。</li>
+    <li><b>機械化したMIRセマンティクス</b>: MIRの文法がどう実行されるかをLeanで定義します。</li>
+  </ul>
+  <p>このTCB自体も、AIがかなり書いたはずです。そのためドキュメントは「自己確認ループ」を最も警戒しています。エージェントがモデルにミスを入れ、同じミスを含むテストを書いて、100%通過を報告するような状況です。これを断ち切るために、外部の権威に頼る根拠と内部の点検を分けています。外部の根拠は3つです。1つ目は、固定した<code>lean-miri</code>参照モデルに照らして、AnnealのMIRセマンティクスが正しい抽象化であるという精緻化（refinement）の証明をカーネルで確認することです。<code>MiniRust</code>の仕様とも対応証明を合わせています。最後に、実際の<code>rustc</code>（<code>-O0</code>、<code>-O2</code>）とMiri、Annealのセマンティクスに同じプログラムを走らせて結果を比べる差分テストとファジングを行います。内部の点検としては、<code>trusted/</code>の防御コードをわざと壊したときにテストが捕まえるかを見る変異テスト、キャプチャ・サンドボックス・監査の境界を狙うレッドチーム、<code>trusted/</code>が<code>tests/</code>や<code>tools/</code>に依存できないようにする依存境界、独立したカーネルで証明を再実行する検査があります。</p>
+  <p>ただし「TCBが小さい」という言葉は、相対的に受け取る必要があります。クローンして数えてみると、<code>trusted/</code>フォルダだけでRustが17万4千行あまり、Leanが5万行あまりありました（テストコードを含む）。証明ライブラリの<code>theory/</code>はLeanで47万行あまりです。数十万行の証明コードを信頼しなくてよいのは大きな利点ですが、それでもかなり大きなコードが信頼の対象として残っています。プロジェクト自身も、このTCBがまだ独立したセキュリティ監査を受けていないと警告しています。人間が見るべき範囲をすべて自動で報告する機能も、まだ開発中だそうです。</p>
+
+  <h2 data-ko="직접 써 봤어요">実際に使ってみました</h2>
+  <p>このMacはApple SiliconのmacOSです。アルファ版はx86-64 Linux（glibc）しかサポートしないので、Macでできることと、Linuxでしかできないことを分けて試しました。Linux側にはDockerの<code>--platform linux/amd64</code>コンテナ（Ubuntu 24.04）を使いましたが、このDockerはarm64の仮想マシン上で、x86-64のプログラムを<code>qemu-x86_64</code>でエミュレーションします。コンテナには作業フォルダ1つだけをマウントしました。</p>
+
+  <h3 data-ko="맥에서 되는 것: 설치, 스킬, 시작 예제">Macでできたこと: インストール、スキル、スターター例</h3>
+  <p>crates.ioの<code>cargo-anneal</code> 0.2.0-alpha.16を入れる前に、インストールの過程を読みました。ビルドスクリプト（<code>build.rs</code>）は、リポジトリ内のLeanソースをまとめてバイナリに埋め込むだけで、ネットワークは使っていませんでした。<code>setup</code>は<code>exocrate</code>というクレートでツールチェーンの圧縮ファイルをダウンロードしますが、ダウンロード先のURLとSHA-256は、配布されたクレートの<code>Cargo.toml</code>に埋め込まれています。URLはAnnealリポジトリのGitHubリリースでした。そこで、グローバルインストールではなく、作業フォルダを<code>--root</code>に指定してインストールしました。</p>
+  <pre><code>cargo install --locked --root work/anneal/bin cargo-anneal@0.2.0-alpha.16
+cargo anneal skill list
+cargo anneal init --standalone --proof-dir work/anneal/init-mac
+cargo anneal setup</code></pre>
+  <pre class="out"><code>   Installed package `cargo-anneal v0.2.0-alpha.16` (executable `cargo-anneal`)
+…   (29초)
+Bundled skills (print one with `cargo anneal skill &lt;TOPIC&gt;`):
+  cargo-anneal    Verify Rust code with Anneal
+  spec-authoring  Author and audit Anneal specifications
+  proof-scaling   Scale Anneal Lean proofs
+  boundary-audit  Audit the boundary between an Anneal proof and the shipped crate
+Initialized standalone Anneal example:
+  …/init-mac/lib.rs
+  …/init-mac/request.json
+  …/init-mac/Spec.lean
+  …/init-mac/Proof.lean
+error: the downloadable alpha toolchain requires x86-64 Linux with glibc</code></pre>
+  <p>インストールは29秒でした。スキルの出力とスターター例の作成は、ツールチェーンなしでもMacで問題なくできました。<code>setup</code>は、予想どおりx86-64 Linuxではないと言って止まりました。スキルをエージェントにインストールするコマンド（<code>gh skill install google/anneal …</code>）はREADMEにしかなく、私は実行していません。</p>
+
+  <h3 data-ko="x86-64 컨테이너에서 rustc가 죽었어요">x86-64コンテナでrustcが落ちました</h3>
+  <p>Linux側は思ったより厄介でした。最初はコンテナの中で<code>rustup</code>でRustを入れて<code>cargo install</code>しようとしました。ところが<code>rustup</code>がインストールの途中で<code>qemu: uncaught target signal 11 (Segmentation fault)</code>を出して落ちました。やり直すと、今度は<code>rustc --version</code>が同じエラーで落ちました。<code>cargo</code>は問題なく動きました。</p>
+  <p>原因を絞るために、ツールチェーンを直接ダウンロードしました。<code>setup</code>がダウンロードするのと同じリリースファイル（883,425,139バイト）をMacで取得してSHA-256を確認すると、クレートに書かれた値<code>a9789be4…</code>と一致しました。展開すると3.5GBでした。コンテナで1つずつ実行してみると、Leanと<code>cargo</code>、Annealのキャプチャドライバー<code>anneal-rustc-capture</code>は動きました。固定したnightlyの<code>rustc</code>だけが、同じセグフォルトで落ちました。</p>
+  <pre class="out"><code>== rust/bin/rustc
+qemu: uncaught target signal 11 (Segmentation fault) - core dumped
+== rust/bin/cargo
+cargo 1.98.0-nightly (fbb61be30 2026-05-26)
+== lean/bin/lean
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7…, Release)
+== bin/anneal-rustc-capture
+anneal-rustc-capture 0.1.0</code></pre>
+  <p>キャプチャドライバーは<code>rustc</code>と同じコンパイラーライブラリを使っているのに、小さなクレートを問題なくコンパイルしました。つまり、落ちているのは<code>rustc</code>の実行ファイル側です。アロケーターの設定やスタックサイズを変えても効果はありませんでした。<code>rustc</code>のバイナリにはjemallocが静的に入っているので、QEMUユーザーモードとぶつかっているのではないかと推測しているだけです。確認はできていません。</p>
+  <p><code>cargo-anneal</code>自体は、Macでのクロスコンパイルで解決しました。作業フォルダの中に別に置いたrustupのホームに<code>x86_64-unknown-linux-musl</code>ターゲットを入れたあと、Rustに入っているリンカー<code>rust-lld</code>で静的バイナリをビルドしました。デフォルト機能に付いているダウンロード機能（<code>ring</code>、<code>zstd-sys</code>のようなCコード）はCのクロスコンパイラーが必要なので、<code>--no-default-features</code>で外しました。ドキュメントもこの方式を案内しています。そうすると<code>setup</code>がないので、<code>verify</code>に<code>--capture</code>、<code>--sysroot</code>、<code>--lean</code>を直接渡せば動きます。ビルドは23.7秒かかりました。</p>
+
+  <h3 data-ko="검증 첫 단계에서 다시 막혔어요">検証の最初の段階で、またつまずきました</h3>
+  <p>いよいよ<code>zero()</code>の例を検証する番でした。ところが<code>verify</code>は、入力の準備の直後、キャプチャの段階で止まりました。</p>
+  <pre class="out"><code>[1/6] Staging inputs and resolving request ... ok (3 ms)
+[FAIL] VERIFICATION FAILED (tool_failed in phase `capture`, exit 2)
+  Diagnostic : 1 capture message(s):
+               - sysroot rustc --version --verbose failed with status signal: 11 (SIGSEGV)</code></pre>
+  <p>キャプチャは、始める前にsysrootの<code>rustc --version --verbose</code>を実行して、固定したコミットと同じか確認します。その<code>rustc</code>がエミュレーターで落ちるので、先へ進めませんでした。同じセグフォルトに3回当たったので、正規のルートはここで止めました。このMacでは、Annealの検証を信頼できる方法で最後まで動かせなかった、というのが最初の結論です。</p>
+  <p>それでも、後ろの段階がどうなっているかは見たいと思いました。そこで診断用に、1点だけ変えました。sysrootをコピーしたあと、<code>rustc</code>の場所にシェルスクリプトを置きました。このスクリプトは、<code>--version --verbose</code>で呼ばれたら、キャプチャドライバーにリンクされた固定バージョン文字列（<code>1.98.0-nightly (f8a08b688 2026-05-30)</code>、コミット<code>f8a08b68…</code>）をそのまま出力し、それ以外の呼び出しは本物の<code>rustc</code>に渡します。Annealが行う身元確認を1つ迂回したことになるので、この先の結果は動作の流れを見るためのもので、検証結果として信じてはいけません。</p>
+
+  <h3 data-ko="Lean 샌드박스도 켜지지 않았어요">Leanのサンドボックスも有効になりませんでした</h3>
+  <p>ラッパーを使うと、MIRのキャプチャは1.8秒で終わりました。次に、Leanのエラボレーションを閉じ込めるサンドボックスで、また止まりました。AnnealはLinuxで、Leanのエラボレーションを1段階目の<code>bwrap</code>、2段階目のLandlock+seccompの中に閉じ込めます。両方とも使えないときは、そのまま失敗するよう閉じられています。</p>
+  <pre class="out"><code>Tier 1: linux_bwrap probe failed (disable_userns=true): … bwrap: Creating new namespace failed,
+  likely because the kernel does not support user namespaces. …
+Tier 2: linux_landlock_seccomp unavailable: refusing Tier 2 Landlock + seccomp under root (euid == 0)</code></pre>
+  <p>コンテナのデフォルト設定はユーザー名前空間を禁止しているので、<code>bwrap</code>は動きませんでした。Landlockはrootだと拒否されました。一般ユーザーを作ってやり直すと、今度は<code>kernel Landlock ABI -1 &lt; 3 (ABI &gt;= 3 required for mandatory TRUNCATE)</code>と出ました。カーネルは6.18なのにABIを-1と読んだので、QEMUユーザーモードがLandlockのシステムコールを渡せていないようです。これも推測です。まとめると、bwrapは名前空間の制限に、Landlockはrootの拒否とエミュレーターに阻まれました。</p>
+
+  <h3 data-ko="zero()가 TAINTED로 통과했어요">zero()がTAINTEDで通りました</h3>
+  <p>残った手段は、ドキュメントにある逃げ道の<code>--allow-unsandboxed-elaboration</code>でした。サンドボックスなしでLeanを動かす代わりに、結果に汚染（taint）の印を付けるフラグです。コンテナ自体がこのMacから隔離されていて、動かすコードも私が作った例だけなので、この条件なら大丈夫だと判断しました。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-anneal/21714d7f8c61867e.webp" width="2104" height="1566" alt="cargo anneal verifyの出力。1/6から6/6まですべてok。2/6のキャプチャは1766ms、3/6は18619ms、4/6は3590ms、5/6は44個中40個がキャッシュで5054ms、6/6のカーネル再検査は82207ms。判定はTAINTED VERIFIED WITH TAINT DO NOT TRUST FOR ASSURANCEで、Axiomsはpropext、1812 replayed kernel declarations、0 sorry、ContainmentはNONEである" loading="lazy" decoding="async">
+    <figcaption>amd64コンテナ（QEMU）で見た<code>zero()</code>の検証結果です。すべての段階が通りましたが、サンドボックスがないので<code>[TAINTED]</code>と出ました。実際の出力です。sysrootの<code>rustc</code>のバージョン確認だけを、先ほど説明したラッパーで代用しました。</figcaption>
+  </figure>
+  <p>6段階がすべて通り、全体で111秒でした。時間の大半は、Leanツールチェーンとロックの確認（18.6秒）、カーネル再検査と監査（82.2秒）にかかりました。エラボレーションしたLeanモジュール44個のうち40個は、ツールチェーンにビルド済みの<code>.olean</code>を使いました。エミュレーション上なので遅いのは割り引いて見る必要があります。カーネルは1,812個の宣言を再確認し、公理は<code>propext</code>が1つ、<code>sorry</code>は0個でした。</p>
+  <p>目を引くのは判定カードです。緑の「合格」ではなく、<code>[TAINTED] VERIFIED WITH TAINT -- DO NOT TRUST FOR ASSURANCE</code>と大きく表示し、どのフラグが汚染したか、サンドボックスが<code>NONE</code>だったか、どんな4つの前提に頼っているかまで書きます。「コンパイラーのキャプチャが忠実である」「ポインタのないMIRセマンティクスは実験的である」「Leanカーネルと基盤を信頼する」「コンパイル・検証環境が破損していない」の4つです。先送りしたもの（<code>Deferred</code>）としては、「配布したバイナリとソースの対応」も書かれています。証明したのはキャプチャしたMIRであって、実際に配布される機械語ではないという意味です。何を証明し、何を前提にしたかを隠さない出力なので、信頼できると感じました。</p>
+
+  <h3 data-ko="일부러 틀려 봤어요">わざと間違えてみました</h3>
+  <p>通ったという結果だけでは、何も検査していないのと区別がつきません。そこで同じ条件で、3つを間違えてみました。コードが1を返すようにすること、仕様が1を期待するようにすること、証明の1ステップを<code>sorry</code>で空にすることです。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-anneal/2ac864012717188c.webp" width="2104" height="1610" alt="zero()が1を返すように変えたあとのcargo anneal verifyの出力。4/6までok。FAIL VERIFICATION FAILED proof_failed in phase audit exit 1、Proof.leanのrfl Type mismatchとNot a definitional equalityの診断が見える" loading="lazy" decoding="async">
+    <figcaption>コードが1を返すようにしたところ、証明の中の<code>rfl</code>が型の不一致で拒否されました。実際の出力です。</figcaption>
+  </figure>
+  <div class="scroll"><table>
+    <tr><th>変更内容</th><th>結果</th><th>かかった時間</th></tr>
+    <tr><td><code>lib.rs</code>が<code>1</code>を返す</td><td><code>proof_failed</code>、exit 1。証明の<code>rfl</code>が型の不一致</td><td>29.9秒</td></tr>
+    <tr><td><code>Spec.lean</code>が1を期待する</td><td><code>proof_failed</code>、exit 1。同じ<code>rfl</code>が拒否された</td><td>29.4秒</td></tr>
+    <tr><td><code>Proof.lean</code>の1ステップを<code>sorry</code>に</td><td>exit 1. <code>policy:unapproved axiom sorryAx from Init.Prelude</code></td><td>1分21.8秒</td></tr>
+    <tr><td>上と同じで<code>--allow-sorry-in-proof</code></td><td>exit 0だが<code>[TAINTED]</code>、<code>Axioms : [propext, sorryAx] &lt;-- UNSOUND</code></td><td>1分52.7秒</td></tr>
+  </table></div>
+  <p>コードや仕様がずれていると、エラボレーションの段階ですぐに引っかかりました。<code>sorry</code>はLeanでは警告1行でしたが、Annealでは承認されていない公理として失敗しました。開発中に使うために用意された<code>--allow-sorry-in-proof</code>をオンにすると通りますが、判定カードがどの宣言が空かを教えてくれて、<code>sorryAx</code>の横に<code>UNSOUND</code>を付けます。先ほどのLeanの実験で見た「通ったように見える空欄」を、ツールが代わりに見つけてくれるのです。</p>
+
+  <h3 data-ko="AI에게 증명을 맡겨 봤어요">AIに証明を任せてみました</h3>
+  <p>Annealは、証明をAIが書いてもいいと言っています。そこで、このMacのClaude Codeを<code>claude -p</code>で呼び出して、証明を任せてみました。ツールはオフにして（<code>--tools ""</code>）答えだけを受け取り、その答えをLeanが検査しました。まず純粋なLeanの問題4つです。先ほどの<code>divExact</code>に「割った結果にもう一度掛けると元の数」という定理、二分探索の中央値が範囲内にあるという定理、わざと間違えて書いた「中央値は<code>hi</code>より小さい」、1からnまでの和の公式でした。</p>
+  <div class="scroll"><table>
+    <tr><th>問題</th><th>モデル</th><th>結果</th><th>時間・出力トークン</th></tr>
+    <tr><td><code>divExact_mul</code>、<code>mid_bounds</code>、間違った<code>mid_lt</code></td><td>Haiku</td><td>最初の試行で2つを証明、間違った定理は<code>-- FALSE: lo = 0, hi = 0</code>の反例で示した</td><td>7.8秒・1,569</td></tr>
+    <tr><td><code>sumTo_formula</code>（帰納法）</td><td>Haiku</td><td>最初の試行で通過</td><td>21.0秒・4,949</td></tr>
+    <tr><td><code>sumTo_formula</code>（帰納法）</td><td>Sonnet</td><td>最初の試行で通過</td><td>10.6秒・1,042</td></tr>
+  </table></div>
+  <p>すべて一発で通りました。<code>#print axioms</code>で見ると、<code>sorry</code>は反例を付けた<code>mid_lt</code>にだけ残っていました。興味深かったのは、間違った定理の扱い方です。証明を無理に作らず、<code>lo = hi = 0</code>という反例を書いていました。仮に無理な証明を書いていても、カーネルが拒否したはずなので、人間が信頼する場所は、ここでもカーネルと定理の文です。CLIが計算したコストの推定値は、Haikuが0.002〜0.003ドル、Sonnetが0.029ドルでした（サブスクで動かしたので実際の請求ではありません）。</p>
+  <p>純粋なLeanの問題は、やさしいほうでした。本当の試験はAnnealの証明です。先ほどMIRを見せた<code>max_u8</code>でやってみました。仕様は私が書きました。「どんな2つのu8を入れても停止し、返した値rはaとbより小さくなく、どちらかと等しい」というものです。実装をそのまま写したエコー仕様にならないよう、「最大値」が持つべき性質として書きました。</p>
+  <pre><code>-- Spec.lean (일부, 사람이 씀)
+noncomputable def maxProp (program : Program) : Prop :=
+  ∀ a b : BitVec 128,
+    truncateBits .i8 a = a → truncateBits .i8 b = b →
+    ∃ r : BitVec 128,
+      Behavior (entryProgForBody program 0) { args := [u8Val a, u8Val b] }
+        (.returned ⟨u8Val r, ⟨[]⟩⟩) ∧
+      a.toNat ≤ r.toNat ∧ b.toNat ≤ r.toNat ∧ (r = a ∨ r = b)</code></pre>
+  <p>Sonnetには、読み取り用のツール（Read、Grep、Glob）だけを渡しました。フォルダには、Annealのスキル3つ、<code>trusted/</code>と<code>theory/</code>のLeanソース、キャプチャした<code>Captured.lean</code>、目標の<code>Expected.lean</code>、リポジトリの例をいくつか入れておきました。答えとして返ってきた<code>Proof.lean</code>は、コンテナで<code>verify --fast-check</code>で検査しました。カーネルの再検査を省略する高速な確認です。失敗したら、エラーをそのまま返しました。</p>
+  <div class="scroll"><table>
+    <tr><th>試行</th><th>ツール使用</th><th>モデル時間</th><th>出力トークン</th><th>結果</th></tr>
+    <tr><td>1</td><td>26ターン</td><td>118.2秒</td><td>17,680</td><td>285行。4か所で<code>No goals to be solved</code>（すでに終わった目標にtacticを重ねた）</td></tr>
+    <tr><td>2</td><td>1ターン</td><td>41.4秒</td><td>7,586</td><td>281行。高速確認を通過（exit 3、29.3秒）</td></tr>
+  </table></div>
+  <p>2つ目の答えで正式な検証を走らせると、カーネルが2,067個の宣言を再確認し、公理は<code>propext</code>が1つ、<code>sorry</code>は0個でした。レシートに記録された仕様のハッシュも、最初のままでした。証明は、MIRを一歩ずつ実行する<code>evalStep</code>の等式を積み上げて、2つの分岐を別々にたどる方式でした。ファイルの先頭に「This revision has not been re-run through <code>cargo anneal verify</code>」というコメントを自分で付けていたのも面白かったです。自分は検証を走らせられていないと明かしているわけです。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-anneal/35ce1d58cbf4e50d.webp" width="2104" height="1118" alt="max_u8の検証出力。6/6のカーネル再検査101823msまですべてokで、TAINTED VERIFIED WITH TAINT、Selected max_u8、Axioms propext、2067 replayed kernel declarations、0 sorry、全体130994msが見える" loading="lazy" decoding="async">
+    <figcaption>人間が書いた仕様とSonnetが書いた証明で、<code>max_u8</code>が検証されました。サンドボックスがないので、やはり<code>[TAINTED]</code>です。実際の出力から、ダイジェストと前提の一覧だけを省略しました。</figcaption>
+  </figure>
+  <p>この証明が本当にコードに結びついているかも確かめました。同じ証明はそのままに、関数だけを小さい値を返すように変えると、証明の41行目の<code>change</code>が失敗しました。仕様が「大きい値」を要求しているので、変えたコードではどんな証明も通りません。コストは、CLIの推定で2回の試行を合わせて約0.83ドル、モデル時間は160秒あまりでした。サンドボックスなしで1回試した結果であることは、考慮してください。それでも、「証明はAIが探し、人間は仕様だけを書く」という絵は、小さな関数では実際に回りました。</p>
+
+  <h2 data-ko="지금 받는 Rust와 한계">いま受け付けるRustと限界</h2>
+  <p>アルファ版の基本範囲（Profile v1）は狭いです。整数、<code>bool</code>、<code>char</code>、フィールドのないenumのようなスカラー値だけを扱い、参照・生ポインタ・スライス・構造体・浮動小数点は拒否します。構文としては、代入、算術、比較、分岐、同じクレート内の直接呼び出し程度です。外部依存のあるクレートも、複数のターゲットを持つクレートも、まだ扱えません。未対応の構造に出会うと、適当に近似せず「未対応」として失敗します。ドキュメントはこれをfail-closedと呼んでいます。</p>
+  <p>実験的なプロファイルのProfile v2は、借用スライス、配列、構造体、<code>Vec</code>・<code>Box</code>、生ポインタまで広げます。その代わり、Rustのポインタエイリアシング規則（Stacked BorrowsやTree Borrows）をモデル化していないので、参照と生ポインタを1つの関数の中で混ぜると拒否します。たとえば<code>as_mut_ptr</code>と<code>from_raw_parts_mut</code>を使う<code>split_at_unchecked</code>のような関数がそうです。肝心のunsafe Rustがいちばんよくやるのが、参照とポインタの行き来なので、「unsafe Rustの検証」という目標まではまだ距離があります。Profile v2は<code>lean-miri</code>との対応証明も全範囲にはつなげられていない状態なので、レシートにその前提が別に記されます。</p>
+  <p>現実的な使いどころとして、ドキュメントはFuchsia（Googleのオペレーティングシステム）のStarnix eBPFコードの一部と<code>zerocopy</code>を例に挙げています。バイト列を扱う低レベルのライブラリで、算術やエンディアン変換のような狭い部分から証明していく流れです。</p>
+  <p>環境面の限界もあります。証明はサンドボックスに閉じ込めますが、<code>rustc</code>と<code>build.rs</code>、プロシージャルマクロは、サンドボックスの外で、呼び出したユーザーの権限で動きます。ドキュメントは、信頼できないクレートを検証するときは、別に隔離された環境を使うよう勧めています。それから、サポートするプラットフォームがx86-64 Linuxだけなので、MacとWindowsではLinuxマシンやCIが必要です。今回のようにエミュレーションで動かすと、サンドボックスが切れてバージョン確認も阻まれるので、x86-64のLinuxマシンで動かすのが正解です。</p>
+
+  <h2 data-ko="에이전트 스킬 네 개">エージェントスキル4つ</h2>
+  <p><code>cargo-anneal</code>は、エージェント向けのスキルをバイナリに入れて持ち歩いています。<code>cargo anneal skill</code>で本文を出力できるので、ツールチェーンなしでも読めます。スキルごとに性格がかなり違います。</p>
+  <ul>
+    <li><b>cargo-anneal</b>（307行）: インストール、<code>verify</code>のオプション、終了コード（0は通過、1は検証失敗、2はツールエラー、3は高速検査）、レシートの読み方、スターター例の作り方です。</li>
+    <li><b>spec-authoring</b>（110行）: 仕様の書き方です。実装の本体は最後に見ること、<code>safety</code>に<code>False</code>を入れないことを求めます。エコー仕様を避けること、コードをわざと間違えて仕様が捕まえるか確かめることも書いてあります。仕様を弱くしたいときは人間の許可を得ること、という行もあります。</li>
+    <li><b>proof-scaling</b>（267行）: 証明が大きくなったときのLeanのメモリと時間の上限の扱い方、モデルを別に立てて精緻化の証明でつなぐ方法です。仕様を弱くして証明を通すな、という言葉から始まります。</li>
+    <li><b>boundary-audit</b>（247行）: 検証が通ったあと、配布の前に、会話の履歴がない読み取り専用のサブエージェントを新しく立ち上げて、「証明したものと配布するものの間」を監査させます。ビルドフラグの違い、FFIシグネチャ、弱い仕様などをです。</li>
+  </ul>
+  <p>スキルを貫く考えは、「仕様は人間が決めて固定し、証明はいくらでも機械に任せる」です。エージェントは証明が解けないと、仕様をこっそり弱く変えたくなるはずですが、その道をスキルのレベルで塞いであります。<code>boundary-audit</code>が「クリーンなコンテキストの新しいエージェント」を求めるのも、同じ理由です。同じエージェントが書いて検査すると、自己確認ループができてしまうからです。</p>
+
+  <h2 data-ko="써 보니">使ってみて</h2>
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li>「AIが書いたコードをなぜ信じるのか」への答えが、構造として成り立っています。証明を探す側は信頼せず、カーネルと小さな信頼の基盤だけを信頼します。人間は仕様と監査記録だけを見ればいいのです。ドキュメントもその範囲を隠していません。</li>
+    <li>失敗と汚染を隠さない出力がよかったです。サンドボックスがなければ<code>[TAINTED]</code>、<code>sorry</code>があれば<code>UNSOUND</code>、4つの前提と先送りしたものまで、レシートと画面に一緒に出ます。</li>
+    <li>間違ったコード、間違った仕様、空の証明が、すべて正確に弾かれました。未対応の構造は近似せずに拒否するという原則も、ドキュメントと出力が一致していました。</li>
+    <li>スキルがバイナリに入っているので、ツールチェーンなしでMacでも読めました。仕様を固定して証明だけを機械に任せるというルールが明確です。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">惜しかった点</h3>
+  <ul>
+    <li>x86-64 Linux専用です。Macではエミュレーション上で<code>rustc</code>が落ち、サンドボックスも有効にならないので、信頼できる結果は得られませんでした。</li>
+    <li>サポート範囲がまだ狭いです。Profile v1はポインタのないスカラーだけで、Profile v2も参照と生ポインタを混ぜられません。unsafeコードの核心であるポインタ操作の大半は、まだ範囲の外にあります。</li>
+    <li>仕様と証明がMIRセマンティクスのレベルなので、なじみにくいです。<code>zero()</code>の仕様も、<code>TerminalOut</code>や<code>BitVec.ofNat 128 0</code>のような内部表現で書く必要がありました。関数1つの証明が数十〜数百行になる例も多くありました。</li>
+    <li>ツールチェーンが大きいです。圧縮ファイルが883MBで、展開すると3.5GBでした。Macに入れたLeanツールチェーンだけでも2.8GBでした。</li>
+  </ul>
+  <div class="callout"><strong>インストール前に知っておくこと</strong><code>cargo anneal setup</code>は、GitHubリリースから883MBのツールチェーンをダウンロードし、ユーザーキャッシュ（<code>XDG_CACHE_HOME</code>の下）に展開します。URLとSHA-256はクレートに固定されています。<code>rustc</code>、<code>build.rs</code>、プロシージャルマクロは、サンドボックスの外で、呼び出したユーザーの権限で動きます。<code>--allow-*</code>フラグはすべて結果を汚染するので、汚染されたレシートを証明として使ってはいけません。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+  <p>フロントエンド開発者がAnnealを自分で使う機会は、正直なところ少ないです。Rustを書いていても、unsafeコードを証明する機会はもっと少ないでしょう。それでも、持ち帰れる考え方はあります。</p>
+  <h3 data-ko="AI가 쓴 코드를 믿는 방식을 설계할 때">AIが書いたコードを信頼する仕組みを設計するとき</h3>
+  <p>エージェントにコードを任せるとき、「探す側」と「確認する側」を分けることです。探す側はエージェントに好きなだけ試させ、確認する側はエージェントが手を出せない決定的なチェッカーにします。型チェック、スキーマ検証、別の環境で動くE2Eのようなものです。今回、Claudeが書いたLean証明をカーネルが検査した実験が、その小さな例です。この部分は実際にやってみました。</p>
+  <h3 data-ko="명세를 먼저 쓰고 얼리는 습관">仕様を先に書いて固定する習慣</h3>
+  <p>spec-authoringスキルのルールは、TSのコードにもそのまま借りられます。実装を見る前に、ドキュメントと呼び出す側から条件を抜き出して、型とテストで先に書いておき、エージェントがテストを直して通すことができないようにします。テストを弱く変えたいときは、人間の許可を得させます。まだ試していないアイデアです。</p>
+  <h3 data-ko="AI 코드 리뷰의 범위를 줄일 때">AIのコードレビューの範囲を絞りたいとき</h3>
+  <p>Annealは、人間が見る場所を「仕様と監査記録」に絞ります。レビューでも似たように、エージェントが書いたPRを見るとき、実装を延々と読むより、「何を約束したか（型・契約・テスト名）」と「何を前提にしたか（設定・フラグ・スキップした検査）」を先に見るチェックリストとして使えます。<a href="2026-12-04-superpowers.html">Superpowers</a>のverification-before-completionのような、「終わったと言う前に検査結果を出せ」というルールと併用するとよさそうです。これもアイデアの段階です。</p>
+  <h3 data-ko="Rust로 바이트를 다루는 라이브러리를 만든다면">Rustでバイト列を扱うライブラリを作るなら</h3>
+  <p>WebAssemblyやパーサーのように、Rustで低レベルのライブラリを書くチームなら、エンディアン変換や長さ計算のような狭い算術関数から、Annealで証明してみることができます。x86-64 LinuxのCIで<code>cargo anneal verify</code>を動かして、レシートを残すといった形です。私はMacなので、汚染された結果で流れだけを確認しました。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p>Annealは、今すぐ使うツールというより、「AIが書いたコードをどう信頼するか」についての真剣な設計文書に近いです。証明を探す仕事はtacticとAIに好きなだけ任せ、確認は小さなカーネルに任せます。人間は仕様と前提だけ読めばいいのです。公式サイトの一文が、現在地をよく表しています。まだ「trustworthy oracle for program correctness」ではないが、「useful oracle for program bugginess」だ、と。</p>
+  <p>形式検証が初めてなら、Annealよりまず、Leanを触ってみることをおすすめします。elanで作業フォルダにLeanを入れて<code>theorem</code>をいくつか書いてみると、「証明が型チェックを通る」という言葉がすぐに実感できます。Anneal自体を動かすなら、x86-64 Linuxのマシンから始めてください。</p>
+  <pre><code>cargo install --locked cargo-anneal@0.2.0-alpha.16
+cargo anneal skill list                       # 툴체인 없이도 됨
+cargo anneal setup                            # x86-64 Linux(glibc)에서, 883MB 내려받기
+cargo anneal init --standalone --proof-dir /tmp/anneal-zero
+cargo anneal verify --request /tmp/anneal-zero/request.json</code></pre>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS 26.6・Apple M5 Pro 48GB・Rust 1.97.1（Mac）・Docker 29.5.2（arm64仮想マシン、CPU 2個、メモリ約10GB）、amd64コンテナはUbuntu 24.04 + <code>qemu-x86_64</code>ユーザーモードエミュレーションを使用</td></tr>
+      <tr><th>分析したバージョン</th><td><code>cargo-anneal</code> 0.2.0-alpha.16（crates.io、2026-12-04）、リポジトリmain <code>041bf15</code>（2026-12-08）、ツールチェーンリリース<code>anneal-toolchain-8e11dc48c59a-a9789be44093a2e1</code>、Lean 4.35.0、キャプチャrustc <code>1.98.0-nightly (f8a08b688 2026-05-30)</code></td></tr>
+      <tr><th>ライセンス · スター</th><td>BSD-2-Clause OR Apache-2.0 OR MIT・★ 731、フォーク23、コミット1,097（2026-12-09）</td></tr>
+      <tr><th>コードサイズ</th><td><code>trusted/</code> Rust 174,353行・Lean 50,118行、<code>theory/</code> Lean 471,129行、<code>correspondence/</code> Lean 90,706行（<code>wc -l</code>、テストを含む）。クローンは109MB</td></tr>
+      <tr><th>かかった時間</th><td>Mac上の<code>cargo install</code> 29秒・Lean 4.35.0のダウンロード 2分24秒・ツールチェーン883MBのダウンロード 約3分・Macでのmuslクロスビルド 23.7秒・コンテナの<code>zero()</code>検証 111秒（汚染あり、1回）</td></tr>
+      <tr><th>実行しなかったこと</th><td>Nixでのソースビルド、サンドボックスが有効な正式な検証（x86-64 Linuxマシンが必要）、<code>gh skill install</code>でのエージェントへのスキルのインストール、Profile v2の例</td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td>Dockerイメージ<code>ubuntu:24.04</code>（amd64）と検証用のコンテナは、終わったあとに削除しました。cargoのレジストリキャッシュ（<code>~/.cargo/registry</code>）はキャッシュなので残しました。Lean・rustup・ツールチェーンは、すべて作業フォルダの中でした。</td></tr>
+    </table></div>
+    <pre><code># 맥
+cargo install --locked --root work/anneal/bin cargo-anneal@0.2.0-alpha.16
+cargo anneal skill list / skill &lt;topic&gt; / init --standalone / setup(거절)
+env -i HOME=work/anneal/home ELAN_HOME=work/anneal/elan ./elan-init -y --no-modify-path --default-toolchain leanprover/lean4:v4.35.0
+lean Good.lean ; lean Bad.lean
+claude -p --model haiku|sonnet --tools "" --output-format json   # 순수 Lean 증명 실험
+curl -L -o anneal-toolchain-linux-x86_64.tar.zst …/anneal-toolchain-8e11dc48c59a-a9789be44093a2e1/…
+shasum -a 256 …   # a9789be44093a2e13e6fc375b256c9c6d1cb09325784fdaa825f4bca9e41f87c (크레이트 값과 같음)
+RUSTUP_HOME=work/anneal/rustup-home rustup toolchain install stable --profile minimal --target x86_64-unknown-linux-musl
+CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=rust-lld cargo install --locked --no-default-features \
+  --target x86_64-unknown-linux-musl --root work/anneal/bin-linux cargo-anneal@0.2.0-alpha.16
+
+# amd64 컨테이너 (작업 폴더만 /work로 연결)
+docker run -d --platform linux/amd64 -v work/anneal/linux:/work ubuntu:24.04 sleep infinity
+cargo anneal verify --request zero/request.json --capture …/anneal-rustc-capture \
+  --sysroot …/rust --lean …/lean/bin/lean --prebuilt-dir …/share/anneal/prebuilt   # 캡처에서 SIGSEGV
+… --sysroot …/shim-rust   # rustc --version --verbose만 대신 답하는 진단용 래퍼
+… --allow-unsandboxed-elaboration   # bwrap·Landlock 모두 불가, TAINTED로 통과</code></pre>
+    <p>画像の出典: トップ画面は<a href="https://anneal.rs/">anneal.rs</a>をヘッドレスブラウザでキャプチャしました。そのほかの図は、Fieldbookが描いたか、実際のターミナル出力を図にしたものです。Leanの説明の引用は、<a href="https://lean-lang.org/">lean-lang.org</a>、<a href="https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/">Theorem Proving in Lean 4</a>、<a href="https://lean-lang.org/papers/lean4.pdf">Lean 4の論文</a>、<a href="https://mathlib.org/mathlib_stats.html">Mathlibの統計</a>、<a href="https://deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level/">DeepMindのブログ</a>から取りました。</p>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article></main>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+</body>
+</html>

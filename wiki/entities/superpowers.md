@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, 플러그인, 서브에이전트, 플랜 리뷰]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-superpowers, 2026-12-01-thinkrail, 2026-12-04-skillspector, 2026-12-04-vitest]
+  sources: [2026-12-04-superpowers, 2026-12-01-thinkrail, 2026-12-04-skillspector, 2026-12-04-vitest, 2026-12-09-anneal]
   goals: [dev-workflow]
   use_when: "요구가 흐린 기능을 코드 전에 질문·설계 문서·계획·실패하는 테스트 순서로 진행시키고 싶을 때(과제 1에서 코드 전에 세 번 멈추고 `node:test` 9개를 먼저 씀). 버그를 고칠 때 실패를 먼저 확인한 회귀 테스트를 남기고 싶을 때."
   avoid_when: "요청이 분명한 작은 수정(같은 날짜 필터에 시간 23.6배인데 동작은 기준선과 같았음, 이때는 karpathy-skills나 ponytail). git·워크트리를 못 쓰거나 테스트 러너 없는 FE에서 의존성을 늘리기 싫을 때(화면 테스트에 vitest·jsdom이 붙음)."
@@ -148,5 +148,6 @@ echo '{"hook_event_name":"SessionStart","source":"startup"}' | env -i PATH="$PAT
 - [[ecc]]: 수백 개 스킬을 까는 묶음과 달리 스킬 15개. [source: 2026-12-04-superpowers | as-of: 2026-12-04]
 - [[thinkrail]]은 색인할 때 `.superpowers` 폴더를 건너뛴다(Superpowers 계획 파일도 비슷한 frontmatter를 달아서). [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 - [[agent-skills]], [[claude-code]], [[codex]], [[code-review]], [[llm-evals]]. [source: 2026-12-04-superpowers | as-of: 2026-12-04]
+- [[anneal]] — verification-before-completion이 "끝났다고 말하기 전에 증거를 보라"를 스킬 문장으로 요구한다면, Anneal은 증명을 찾는 쪽(사람·tactic·AI)을 믿지 않고 Lean 커널 재검사와 영수증으로 확인을 강제한다. Anneal의 `spec-authoring`·`proof-scaling` 스킬은 명세를 약하게 바꿔 통과시키지 말라고 한다. (아이디어) 둘을 묶어 AI 코드 리뷰를 명세·가정부터 보게 하기([[formal-verification]]). [source: 2026-12-09-anneal | as-of: 2026-12-09]
 - [[skillspector]] — 스캐너만 잡은 항목: 시안 서버가 `nohup`·`disown`으로 셸보다 오래 남는다(소유 PID 감시, 기본 4시간 유휴 종료, 문서에 적힌 동작). `writing-skills`는 "Write skill" 문구로 100점 DO_NOT_INSTALL이 나온 오탐이다. [source: 2026-12-04-skillspector | as-of: 2026-12-04]
 - [[vitest]] — 디버깅 비교에서 회귀 테스트에 붙은 테스트 러너. 스킬 없는 세션도 "Vitest로" 요청만으로 정확한 버전을 넣고 빨간 테스트를 버그로 보고했다(1회). [source: 2026-12-04-vitest | as-of: 2026-12-04]

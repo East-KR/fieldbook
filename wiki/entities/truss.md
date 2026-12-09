@@ -10,7 +10,7 @@ metadata:
   tags: [AI, 프로그래밍 언어, 형식 검증, Rust]
   status: partly-tried
   last_verified: 2026-12-01
-  sources: [2026-12-01-truss]
+  sources: [2026-12-01-truss, 2026-12-09-anneal]
   goals: [dev-workflow]
   use_when: "에이전트가 쓴 코드를 테스트가 아니라 계약 증명으로 믿는 방식을 작게 체험하거나, 경계 계산(행 범위·페이지네이션·바이트 파서)의 빠진 조건을 찾고 싶을 때. `window_end`에 넣은 버그 5개를 컴파일러가 모두 빌드 전에 거부했다(1회)."
   avoid_when: "FE·업무 코드에 바로 쓸 언어가 필요할 때(공개 이틀째 프로토타입, 미리 빌드한 바이너리 없음). 진단 위치가 꼭 필요하거나 기계어 검증을 넓게 기대할 때(정수 세 개 받는 함수도 거부)."
@@ -130,6 +130,7 @@ metadata:
 - [[fast-anything]] — 에이전트가 쓴 코드(Rust 포트)를 녹화한 실제 호출로 대조해 믿는 방식. Truss는 계약 증명으로 모든 입력에 대해 확인한다. [source: 2026-12-01-truss | as-of: 2026-12-01]
 - [[agent-skills]] — Truss는 패키지 작성 스킬을 설치본에 함께 넣는다. [source: 2026-12-01-truss | as-of: 2026-12-01]
 - [[agents-md]] — 레포 루트에 `AGENTS.md`가 있다. [source: 2026-12-01-truss | as-of: 2026-12-01]
-- [[formal-verification]] — 아직 없는 노드. 계약·증명 기반 검증 개념. [source: 2026-12-01-truss | as-of: 2026-12-01]
+- [[formal-verification]] — 계약·증명 기반 검증 개념 노드(2026-12-09에 생김). Lean 4의 tactic·커널 분업과 Truss·Anneal 비교표가 있다. [source: 2026-12-09-anneal | as-of: 2026-12-09]
+- [[anneal]] — 기존 Rust 함수의 MIR을 Lean 4로 옮겨 사람이 쓴 명세를 Lean 커널로 증명하게 하는 구글의 실험적 검증기. Truss는 새 언어의 컴파일러가 계약을 증명하고, Anneal은 기존 Rust에 명세를 붙인다. 둘 다 사람이 볼 곳을 구현에서 계약·명세로 옮긴다. [source: 2026-12-09-anneal | as-of: 2026-12-09]
 - [[code-review]], [[legacy-modernization]] [source: 2026-12-01-truss | as-of: 2026-12-01]
 - [[cautions-low]] 242·243번 — 약한 계약은 틀린 구현도 통과, 검증 보고서의 전제(`premises`).

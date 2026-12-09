@@ -10,7 +10,7 @@ metadata:
   tags: [코드 리뷰, AI]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-open-code-review, 2026-12-01-modern-web-guidance-src, 2026-12-01-astryx, 2026-12-01-impeccable, 2026-12-01-understand-anything, 2026-12-01-ponytail, 2026-12-01-plannotator, 2026-12-01-hallmark, 2026-12-01-promptfoo, 2026-12-01-agency-agents, 2026-12-01-knowledge-work-plugins, 2026-12-01-elephant-goldfish-model, 2026-12-01-ecc, 2026-12-01-truss, 2026-12-01-distilly, 2026-12-01-thinkrail, 2026-12-04-gstack, 2026-12-04-superpowers, 2026-12-04-mattpocock-skills, 2026-12-04-addyosmani-agent-skills, 2026-12-04-claude-plugins-official, 2026-12-04-vercel-agent-skills, 2026-12-04-emilkowalski-skills, 2026-12-04-react-doctor, 2026-12-04-trailofbits-skills, 2026-12-04-openai-skills, 2026-12-04-axe-core]
+  sources: [2026-12-01-open-code-review, 2026-12-01-modern-web-guidance-src, 2026-12-01-astryx, 2026-12-01-impeccable, 2026-12-01-understand-anything, 2026-12-01-ponytail, 2026-12-01-plannotator, 2026-12-01-hallmark, 2026-12-01-promptfoo, 2026-12-01-agency-agents, 2026-12-01-knowledge-work-plugins, 2026-12-01-elephant-goldfish-model, 2026-12-01-ecc, 2026-12-01-truss, 2026-12-01-distilly, 2026-12-01-thinkrail, 2026-12-04-gstack, 2026-12-04-superpowers, 2026-12-04-mattpocock-skills, 2026-12-04-addyosmani-agent-skills, 2026-12-04-claude-plugins-official, 2026-12-04-vercel-agent-skills, 2026-12-04-emilkowalski-skills, 2026-12-04-react-doctor, 2026-12-04-trailofbits-skills, 2026-12-04-openai-skills, 2026-12-04-axe-core, 2026-12-09-anneal]
 ---
 
 ## Current picture
@@ -96,6 +96,8 @@ metadata:
 - 1라운드에서 심은 빈틈 3개(엑셀 권한, 서버 기간 검증, 상태 복원)를 모두 짚었고, 리뷰어 토큰은 두 라운드 243,768, 시간은 11분 19초였다. 마지막 라운드의 수정은 아무도 리뷰하지 않은 채 남는다. [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
 - 리뷰를 "검증되지 않은 입력"으로 다루는 장치가 [[plannotator]]와 닮았다(Plannotator의 Confirmed/Partly/Not a bug/Intended 판정 ↔ EGM의 CONTEST 근거 규칙). [source: 2026-12-01-elephant-goldfish-model | as-of: 2026-12-01]
 - (아이디어) [[truss]]처럼 함수마다 requires·ensures·effects·terminates 네 칸을 먼저 쓰게 하면, 에이전트가 쓴 코드를 리뷰할 때 구현보다 짧은 계약부터 볼 수 있다. Truss 문서 9장은 약한 계약("잔액은 늘지 않는다")이 잔액을 0으로 만드는 구현도 통과시킨다고 보여 준다. 리뷰할 곳은 계약이다. [source: 2026-12-01-truss | as-of: 2026-12-01]
+- [[anneal]] README 비교표는 사람이 볼 곳을 "모든 `unsafe` 블록과 안전 조건"에서 "명세와 TCB 감사 기록(증명과 구현 본문은 아님)"으로 줄인다고 주장한다. `boundary-audit` 스킬은 검증 통과 뒤 대화 기록이 없는 읽기 전용 서브에이전트를 새로 띄워 빌드 플래그 차이·FFI 시그니처·약한 명세를 감사한다. [source: 2026-12-09-anneal | as-of: 2026-12-09]
+- (아이디어) AI가 쓴 PR을 볼 때 구현보다 "무엇을 약속했나(타입·계약·테스트 이름)"와 "무엇을 가정했나(설정·플래그·건너뛴 검사)"부터 보는 체크리스트. [[superpowers]] verification-before-completion과 함께 쓴다. 형식 검증 개념은 [[formal-verification]]. [source: 2026-12-09-anneal | as-of: 2026-12-09]
 - 설계 승인 게이트의 위치 비교(훅·리뷰 루프·스킬 문장)는 [[spec-driven-development]]에 모았다. [[thinkrail]]은 brainstorming 스킬 문장으로만 승인을 요구한다(문서). [source: 2026-12-01-thinkrail | as-of: 2026-12-01]
 
 ## Skill-based reviews

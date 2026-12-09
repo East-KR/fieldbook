@@ -90,6 +90,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-08-personas]] — 페르소나 데이터·모델 지도, Nemotron 한국 첫 샤드·MatrAIx 로컬 실행, 모델이 떠올리는 사용자·다양성·과장·역할 프롬프트 실험(모두 1회), 논문 정리(28분).
 - [[2026-12-08-mirofish]] — MiroFish 0.1.0 군집 시뮬레이션·Zep 없이 시뮬레이션·인터뷰까지·Gemma 대 Haiku 단계별 토큰·예측을 얼마나 믿을지·AGPL(26분).
 - [[2026-12-08-graphify]] — Graphify-Labs/graphify 0.9.128 코드 그래프·문서 의미 추출(Haiku)·질의 방식·훅·MCP·Fieldbook 질문 2개 그래프 유무 에이전트 비교(26분).
+- [[2026-12-09-anneal]] — google/anneal(cargo-anneal 0.2.0-alpha.16) Lean 4 입문(직접 실행)·verify 흐름·TCB·맥 Docker amd64 에뮬레이션에서 막힌 곳·TAINTED 검증·일부러 틀리기·Claude 증명 실험(31분).
 
 ### relations
 
@@ -171,6 +172,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-08-personas.md` — 구현·의존·대안(Nemotron·MatrAIx·역할 프롬프트·UserLM) 8줄.
 - `relations/2026-12-08-mirofish.md` — 제작·의존(Zep Cloud, OASIS, LLM, Hugging Face 모델)·graphiti·페르소나 시뮬레이션·Claude Code·라이선스 12줄.
 - `relations/2026-12-08-graphify.md` — 제작·vectorless-search 구현·의존(tree-sitter, networkx·Leiden, LLM 백엔드, vis-network)·MCP·Claude Code 플러그인·understand-anything·lightrag 대안·agentmemory 보완 13줄.
+- `relations/2026-12-09-anneal.md` — 제작·형식 검증 구현·의존(Lean 커널, 고정 nightly rustc, lean-miri·MiniRust·Miri, bwrap·Landlock)·스킬 4개·agent-skills·truss 대안·superpowers 보완 12줄.
 
 ### metrics
 
@@ -252,6 +254,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-08-personas.md` — 데이터 분포·서술 패턴·필드 수·MatrAIx 설치·실행 토큰·사용자 쏠림·임베딩 거리·KMMLU 22줄.
 - `metrics/2026-12-08-mirofish.md` — 설치·모델 내려받기·단계별 시간과 토큰(Gemma·Haiku)·시뮬레이션 행동 수·호출 크기 증가·인터뷰·환각 21줄.
 - `metrics/2026-12-08-graphify.md` — 설치·코드 그래프 추출·update 시간, 그래프 크기·꼬리표 비율·데이터 JSON 비중, 문서 의미 추출 시간·토큰, 공동체 이름, benchmark 배수, 질의 크기, 스킬·MCP 크기, 에이전트 비교(토큰·호출·시간·정답) 30줄.
+- `metrics/2026-12-09-anneal.md` — 스타·버전, 코드·스킬 크기, 설치·툴체인·Lean 크기와 시간, 크로스 빌드, MIR 포착·zero() 검증 시간·커널 선언 수, Sonnet·Haiku 증명 시간·토큰·비용, Mathlib 규모 21줄.
 
 ### open_questions
 
@@ -333,3 +336,4 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-08-personas.md` — MatrAIx 웹·앱·전체 데이터, 반복 실행, 다른 프런티어 모델, UserLM 직접 실행 7줄.
 - `open_questions/2026-12-08-mirofish.md` — Zep·보고서 비용, 다른 모델, 반복 실행 분산, 72라운드·큰 규모, $5/sim 근거, Gemma 시뮬레이션, Docker·대안 백엔드, AGPL 해석 8줄.
 - `open_questions/2026-12-08-graphify.md` — 큰 저장소, README 벤치마크 재현, MCP로 붙인 비교, strict 훅·커밋 훅, 그림·영상, 로컬 모델 추출, 반복 편차 7줄.
+- `open_questions/2026-12-09-anneal.md` — 샌드박스 켠 정식 검증, QEMU rustc 세그폴트 원인, Landlock ABI -1, Profile v2, 스킬을 붙인 에이전트, 큰 증명의 성공률 6줄.

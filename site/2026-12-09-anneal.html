@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/site/2026-12-09-anneal">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-09-anneal">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-09-anneal">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-09-anneal">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-09-anneal">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-09-anneal">
+<meta name="description" content="Anneal은 Rust 컴파일러가 만든 MIR을 Lean 4 정리로 옮겨, unsafe 코드가 정의되지 않은 동작 없이 사람이 적은 명세를 지키는지 증명하게 하는 구글의 실험적 검증기예요.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Anneal, unsafe Rust를 Lean으로 증명하기">
+<meta property="og:description" content="Anneal은 Rust 컴파일러가 만든 MIR을 Lean 4 정리로 옮겨, unsafe 코드가 정의되지 않은 동작 없이 사람이 적은 명세를 지키는지 증명하게 하는 구글의 실험적 검증기예요.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/site/2026-12-09-anneal">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-09-anneal/t1-c5218e7728950285.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/markdown" href="/wiki/sources/2026-12-09-anneal.md" title="Markdown">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/site/2026-12-09-anneal#article","url":"https://fieldbook-wiki.pages.dev/site/2026-12-09-anneal","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/site/2026-12-09-anneal","headline":"Anneal, unsafe Rust를 Lean으로 증명하기","description":"Anneal은 Rust 컴파일러가 만든 MIR을 Lean 4 정리로 옮겨, unsafe 코드가 정의되지 않은 동작 없이 사람이 적은 명세를 지키는지 증명하게 하는 구글의 실험적 검증기예요.","inLanguage":"ko","datePublished":"2026-12-09","dateModified":"2026-12-09","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-09-anneal/t1-c5218e7728950285.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, 형식 검증, Rust, Lean, 에이전트 스킬","about":{"@type":"SoftwareSourceCode","name":"anneal","codeRepository":"https://github.com/google/anneal"},"workTranslation":[{"@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-09-anneal#article","inLanguage":"en"},{"@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-09-anneal#article","inLanguage":"ja"},{"@id":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-09-anneal#article","inLanguage":"zh-Hans"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/site/"},{"@type":"ListItem","position":2,"name":"Anneal, unsafe Rust를 Lean으로 증명하기","item":"https://fieldbook-wiki.pages.dev/site/2026-12-09-anneal"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Anneal, unsafe Rust를 Lean으로 증명하기</title>
+<!--fb-font--><link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/pretendard-1.3.9/Pretendard-SemiBold.subset.91.woff2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="assets/pretendard.7cb7ca30ee.css"><!--/fb-font-->
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"실행 결과";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.a2a6768002.css">
+<link rel="stylesheet" href="assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">글 목록</a><a href="connect.html">MCP 연결</a><button type="button" data-fb-request>주제 요청</button><!--fb-lang--><details class="fb-lang"><summary aria-label="언어 바꾸기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>한국어</span></summary><div class="fb-langmenu"><a href="/site/2026-12-09-anneal.html" lang="ko" hreflang="ko" data-fb-lang="ko" aria-current="true">한국어</a><a href="/en/site/2026-12-09-anneal.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-09-anneal.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-09-anneal.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">형식 검증</span><span class="tag">Rust</span><span class="tag">Lean</span><span class="tag">에이전트 스킬</span></div>
+  <h1>Anneal, unsafe Rust를 Lean으로 증명하기</h1>
+  <p class="sub">Anneal은 Rust 컴파일러가 만든 MIR을 Lean 4 정리로 옮겨, unsafe 코드가 정의되지 않은 동작 없이 사람이 적은 명세를 지키는지 증명하게 하는 구글의 실험적 검증기예요.</p>
+  <div class="byline">
+    <a href="https://github.com/google/anneal">github.com/google/anneal</a>
+    <span>읽는 데 31분</span>
+    <span class="fb-vc" data-fb-views="2026-12-09-anneal"></span>
+    <span>cargo-anneal 0.2.0-alpha.16 (main 041bf15)</span>
+    <a class="llm" href="../wiki/sources/2026-12-09-anneal.md">LLM용 마크다운</a>
+    <a class="llm" href="../wiki/entities/anneal.md">위키 노드</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식"><button type="button" data-v="summary" aria-pressed="true">요약<small>7분</small></button><button type="button" data-v="full" aria-pressed="false">전체 글<small>31분</small></button></div><p class="fb-viewhint">그림과 핵심만 먼저 보여 드려요. 과정과 근거는 전체 글에 있어요.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="요약">
+<div class="fs-hero">
+<p class="fs-one">Anneal은 Rust 함수의 MIR을 Lean 4 정리로 옮기고 사람이 쓴 명세를 그 코드가 지킨다는 증명을 Lean 커널에게 확인받는 구글의 실험적 검증기예요. 증명은 AI가 써도 돼요.</p>
+<div class="fs-verdict v-watch"><span class="fs-badge">지켜볼 만해요</span><p>AI가 찾은 증명을 작은 커널이 확인하는 설계가 분명하고 틀린 코드·명세·<code>sorry</code>를 실제로 막았어요. 다만 알파는 x86-64 리눅스 전용이고 포인터를 다루는 unsafe 코드 대부분을 아직 받지 않아요. 이 맥에서는 샌드박스 없이 <code>[TAINTED]</code> 결과까지만 봤어요(1회).</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">Anneal은 이렇게 확인해요</p>
+<ol class="fs-flow"><li><b>MIR 포착</b><span>고정한 nightly <code>rustc</code>가 만든 MIR을 해석 없이 Lean 데이터로 옮겨요</span></li><li><b>명세 쓰기</b><span>사람이 <code>Spec.lean</code>에 호출 조건과 성질을 적고 얼려요</span></li><li><b>증명 찾기</b><span>사람이든 tactic이든 AI든 <code>Proof.lean</code>을 써요. 이 단계는 믿지 않아요</span></li><li><b>커널 재검사</b><span>Lean 커널이 증명을 다시 확인하고 공리와 우회로를 감사해 영수증을 남겨요</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">AI가 쓴 검증기를 왜 믿어야 할까요</p>
+<p>AI가 쓴 코드를 AI가 쓴 테스트로 확인하면 같은 실수가 양쪽에 들어갈 수 있어요. 구글이 11월 말에 공개한 Anneal은 README에서 &quot;Most of Anneal is generated by AI agents&quot;라고 털어놓고 그런데도 왜 믿어야 하는지 스스로 답해요.</p>
+<p>Anneal이 하려는 일은 <code>rustc</code>가 safe Rust에 해 주는 약속을 unsafe Rust까지 넓히는 거예요. <code>unchecked_div_exact(0)</code> 같은 호출은 컴파일은 되는데 실행하면 정의되지 않은 동작이 나거든요. 그 답이 Lean 4 위에 서 있어서 Lean부터 봤어요.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2560/1800"><figcaption>공식 사이트 첫 화면. &quot;fast, correct, compile error 중 둘을 고르라&quot;는 문구가 Anneal의 약속을 줄여 말해요. 출처: anneal.rs</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Lean에서는 정리가 타입이고 증명이 값이에요</p>
+<p>Lean은 함수형 언어이면서 증명 보조기예요. 타입스크립트 검사기가 <code>string</code> 자리에 놓인 값을 확인하듯, Lean에서는 그 자리에 &quot;<code>n + 0 = n</code>&quot; 같은 명제가 들어가요. 그 자리에 놓인 값이 곧 증명이고요.</p>
+<p>증명은 tactic이라는 명령으로 찾는 경우가 많아요. tactic에 버그가 있어도 괜찮아요. 마지막에 커널이라는 작은 타입 검사기가 증명 항을 처음부터 다시 확인하거든요. 그래서 AI가 쓴 증명도 커널만 믿으면 돼요. 딥마인드의 AlphaProof가 Lean으로 증명하도록 훈련된 것도 이 분업 덕이에요.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1200/430"><figcaption>찾는 쪽은 틀려도 &quot;통과 못 함&quot;으로 끝나요. 신뢰는 커널에만 둬요.</figcaption></figure></div>
+<pre><code>def divExact (a b : Nat) (_h : b ≠ 0) : Nat := a / b
+#eval divExact 10 0 (by decide)   -- 컴파일 오류: 0 ≠ 0을 증명할 수 없어요</code></pre>
+<p class="fs-h" role="heading" aria-level="2">Lean을 직접 틀려 봤어요</p>
+<p>elan을 작업 폴더 안에만 깔고 Anneal과 같은 Lean 4.35.0을 받았어요. 바른 정리 넷은 0.16초 만에 통과했고 <code>#print</code>로 보니 tactic 없이 쓴 증명은 그냥 함수였어요.</p>
+<p>틀린 정리와 틀린 계산, <code>divExact 10 0</code>은 모두 오류로 막혔어요. 그런데 <code>sorry</code>는 경고 한 줄로, 몰래 더한 공리 <code>oops : 1 = 2</code>는 경고도 없이 통과했어요. <code>#print axioms</code>를 찍어야 <code>sorryAx</code>와 <code>oops</code>가 드러나요. 증명을 받는 쪽은 공리 목록을 꼭 봐야 한다는 뜻이죠.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:1704/1028"><figcaption>틀린 증명은 오류로 막히고 빈칸과 몰래 넣은 공리는 공리 목록에만 드러나요. 실제 출력이에요.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Anneal은 MIR을 Lean으로 옮겨 증명하게 해요</p>
+<p><code>cargo anneal verify</code>는 고정한 nightly <code>rustc</code>가 만든 MIR을 해석 없이 Lean 데이터로 옮겨요. 명세 <code>Specs</code>는 호출 조건 <code>safety</code>와 성질 <code>property</code> 두 칸이고 <code>Spec.lean</code>에 따로 써요. <code>Proof.lean</code>은 포착한 프로그램과 명세로만 만든 목표 정리를 증명해야 해요. 지원하지 않는 구조를 만나면 대충 근사하지 않고 실패해요.</p>
+<p>커널이 모르는 부분, 즉 포착이 충실한지와 Rust 의미론이 맞는지는 <code>trusted/</code> 폴더의 신뢰 기반이 맡아요. 이 부분도 AI가 많이 썼을 테니 바깥 근거를 따로 둬요.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:1200/560"><figcaption>사람이 읽을 곳은 명세와 감사 기록 둘뿐이라는 게 Anneal의 주장이에요. Fieldbook이 그린 흐름이에요.</figcaption></figure></div>
+<ul class="fs-points"><li><code>lean-miri</code> 참조 모델과 MiniRust에 비춘 대응 증명</li><li>실제 <code>rustc</code>·Miri와 결과를 견주는 차분 테스트와 퍼징</li><li>방어 코드를 일부러 망가뜨려 보는 변이 테스트와 레드팀</li></ul>
+<p>다만 <code>trusted/</code>만 해도 Rust 17만 4천여 줄, Lean 5만여 줄이에요. 프로젝트도 이 신뢰 기반이 아직 독립 보안 감사를 받지 않았다고 직접 경고해요.</p>
+<p class="fs-h" role="heading" aria-level="2">맥에서는 TAINTED까지만 갔어요</p>
+<p>알파는 x86-64 리눅스 전용이라 Docker의 amd64 컨테이너(QEMU)에서 돌렸어요. 고정한 <code>rustc</code>가 에뮬레이터에서 세그폴트로 죽어서 캡처 첫 단계에서 멈췄어요. 같은 세그폴트를 세 번 만나서 정식 경로는 여기서 접었어요. Lean 샌드박스도 bwrap은 이름공간 제한에, Landlock은 에뮬레이터에 막혀 켜지지 않았고요.</p>
+<p>그래서 버전 확인만 대신하는 진단용 래퍼와 <code>--allow-unsandboxed-elaboration</code>을 썼어요. <code>zero()</code>는 여섯 단계를 모두 통과했지만 판정은 <code>[TAINTED] VERIFIED WITH TAINT -- DO NOT TRUST FOR ASSURANCE</code>였어요. 기대는 가정 넷과 뒤로 미룬 일까지 적어 두는 출력이라 오히려 믿음이 갔어요.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="5" style="--ar:2104/1566"><figcaption>amd64 컨테이너에서 본 <code>zero()</code> 검증 결과. 샌드박스가 없어서 <code>[TAINTED]</code>예요.</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>111초<em></em></strong><p><code>zero()</code> 검증 전체(에뮬레이션, 1회)</p></div><div class="fs-num"><strong>1,812개<em></em></strong><p>커널이 다시 확인한 선언</p></div><div class="fs-num"><strong>883MB → 3.5GB<em></em></strong><p>툴체인 압축 파일과 풀었을 때</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">일부러 틀리면 바로 걸렸어요</p>
+<p>코드가 1을 돌려주게 바꾸거나 명세가 1을 기대하게 바꾸면 증명 속 <code>rfl</code>이 타입 불일치로 거절됐어요(exit 1). 증명 한 단계를 <code>sorry</code>로 비우자 Lean에서는 경고였던 것이 승인되지 않은 공리로 실패했고요.</p>
+<p>개발용 <code>--allow-sorry-in-proof</code>를 켜면 exit 0이 나와요. 대신 판정 카드가 비어 있는 선언을 알려 주고 <code>sorryAx</code> 옆에 <code>UNSOUND</code>를 붙여요. Lean 실험에서 본 &quot;통과처럼 보이는 빈칸&quot;을 도구가 대신 찾아 주는 셈이에요.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="6" style="--ar:2104/1610"><figcaption>코드가 1을 돌려주자 증명 속 <code>rfl</code>이 거절됐어요. 실제 출력이에요.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Sonnet이 max_u8 증명을 썼어요</p>
+<p>먼저 순수 Lean 문제 넷을 <code>claude -p</code>로 Haiku와 Sonnet에게 맡겼어요. 둘 다 한 번에 통과했어요. 일부러 틀리게 쓴 정리에는 억지 증명 대신 <code>lo = hi = 0</code> 반례를 적어 뒀고요. 설령 억지 증명을 썼더라도 커널이 거절했을 거예요.</p>
+<p>명세는 제가 썼어요. &quot;어떤 두 u8을 넣어도 멈추고 돌려준 값은 둘보다 작지 않으며 둘 중 하나와 같다&quot;예요. Sonnet에게는 읽기 도구만 주고 Anneal 스킬과 Lean 소스를 넣은 폴더를 보여 줬어요.</p>
+<p>첫 답은 285줄이었는데 &quot;No goals to be solved&quot; 오류 넷으로 실패했어요. 오류를 돌려주자 두 번째 281줄 증명이 정식 검증까지 통과했고 커널이 선언 2,067개를 다시 확인했어요. 함수만 작은 값을 돌려주게 바꾸자 같은 증명이 41번째 줄에서 실패했으니 증명은 코드에 묶여 있어요.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="7" style="--ar:2104/1118"><figcaption>사람이 쓴 명세와 Sonnet이 쓴 증명으로 <code>max_u8</code>이 검증됐어요. 샌드박스가 없어 여전히 <code>[TAINTED]</code>예요.</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>2번<em></em></strong><p>Sonnet 시도(1회 실험)</p></div><div class="fs-num"><strong>281줄<em></em></strong><p>통과한 증명</p></div><div class="fs-num"><strong>약 0.83달러<em></em></strong><p>CLI 비용 추정, 구독이라 실제 청구는 아님</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">어디에 써먹을 수 있을까</p>
+<ul class="fs-uses"><li><span class="st tried">해 봤어요</span><b>AI가 쓴 코드를 믿는 방식을 설계할 때</b><p>&quot;찾는 쪽&quot;은 에이전트가 마음껏 시도하게 두고 &quot;확인하는 쪽&quot;은 에이전트가 손댈 수 없는 결정적 검사기로 둬요. Claude가 쓴 Lean 증명을 커널이 검사한 실험이 작은 예예요.</p></li><li><span class="st idea">아이디어</span><b>명세를 먼저 쓰고 얼리고 싶을 때</b><p>구현을 보기 전에 조건을 타입과 테스트로 먼저 적고 에이전트가 테스트를 약하게 고치지 못하게 해요. spec-authoring 스킬의 규칙을 TS 코드에 빌리는 아이디어예요.</p></li><li><span class="st idea">아이디어</span><b>AI 코드 리뷰의 범위를 줄일 때</b><p>구현을 줄줄이 읽기 전에 &quot;무엇을 약속했나&quot;와 &quot;무엇을 가정했나&quot;부터 보는 체크리스트로 써요. Superpowers의 verification-before-completion과 같이 쓰면 좋겠어요.</p></li><li><span class="st partly">일부만 해 봤어요</span><b>Rust로 바이트를 다루는 라이브러리를 만든다면</b><p>엔디언 변환이나 길이 계산 같은 좁은 산술 함수부터 x86-64 리눅스 CI에서 증명해 볼 만해요. 저는 맥이라 오염된 결과로 흐름만 확인했어요.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">설치 전에 알아 둘 것</p>
+<ul class="fs-cautions"><li><span class="lv high">높음</span><span><code>--allow-*</code> 플래그는 모두 결과를 오염시켜요. <code>[TAINTED]</code> 영수증은 증명으로 쓰면 안 돼요.</span></li><li><span class="lv mid">중간</span><span><code>rustc</code>, <code>build.rs</code>, 프로시저 매크로는 샌드박스 밖에서 사용자 권한으로 돌아요. 믿지 못할 크레이트는 따로 격리한 환경에서 검증하세요.</span></li><li><span class="lv mid">중간</span><span><code>cargo anneal setup</code>은 GitHub 릴리스에서 883MB 툴체인을 받아 사용자 캐시에 풀어요. 주소와 SHA-256은 크레이트에 고정돼 있어요.</span></li><li><span class="lv low">낮음</span><span>x86-64 리눅스 전용이에요. 맥의 Docker 에뮬레이션에서는 <code>rustc</code>가 죽고 샌드박스도 켜지지 않았어요.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">바로 시작하려면</p>
+<p>Lean이 처음이라면 elan으로 작업 폴더에 Lean부터 깔고 정리 몇 개를 써 보세요.</p>
+<div class="fs-start"><pre><code>cargo install --locked cargo-anneal@0.2.0-alpha.16
+cargo anneal setup        # x86-64 Linux(glibc)에서
+cargo anneal init --standalone --proof-dir /tmp/anneal-zero
+cargo anneal verify --request /tmp/anneal-zero/request.json</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>과정과 근거까지 전체 글 보기 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>세 줄 요약</strong>
+    <ul>
+      <li>Anneal은 Rust 함수의 MIR을 Lean 데이터로 옮기고 사람이 Lean으로 쓴 명세를 그 코드가 지킨다는 증명을 Lean 커널에게 확인받는 검증기예요. 증명은 사람이든 tactic이든 AI든 누가 써도 돼요. 믿는 곳은 커널과 <code>trusted/</code>의 신뢰 기반(TCB)뿐이에요.</li>
+      <li>알파는 x86-64 리눅스 전용이라 이 맥에서는 amd64 컨테이너(QEMU 에뮬레이션)로 돌렸는데, <code>rustc</code>가 에뮬레이터에서 죽고 Lean 샌드박스도 켜지지 않았어요. 버전 확인을 대신하는 래퍼와 <code>--allow-unsandboxed-elaboration</code>을 쓰자 <code>zero()</code>가 <code>[TAINTED]</code> 표시와 함께 111초 만에 통과했고 틀린 코드·틀린 명세·<code>sorry</code>는 모두 막혔어요. 제가 쓴 <code>max_u8</code> 명세에는 Sonnet이 두 번 만에 281줄 증명을 써서 커널을 통과했고요.</li>
+      <li>FE 개발자가 직접 쓸 일은 드물어요. 대신 AI가 쓴 코드를 "증명을 찾는 쪽"과 "확인하는 쪽"으로 나눠 믿는 설계, 리뷰할 곳을 명세와 감사 기록으로 줄이는 생각은 가져갈 만해요. Lean이 처음이라면 이 글의 Lean 절부터 읽어 보세요.</li>
+    </ul>
+  </div>
+
+  <p>요즘 AI가 쓰는 코드가 빠르게 늘고 있어요. 그만큼 "이 코드를 무엇으로 믿을까"가 자주 떠오르죠. 테스트를 늘리는 게 보통의 답인데, 테스트를 쓰는 것도 AI라면 같은 실수를 구현과 테스트에 똑같이 넣을 수 있어요. 지난번 <a href="2026-12-01-truss.html">Truss</a> 글에서는 계약을 컴파일러가 증명하는 새 언어로 이 질문에 답해 보았어요. 그때 위키에 "형식 검증" 노드를 빈자리로 남겨 두었거든요.</p>
+  <p>그러던 중 구글이 11월 말에 공개한 <a href="https://github.com/google/anneal">google/anneal</a>이 눈에 들어왔어요. README는 스스로 이렇게 털어놓아요. "Most of Anneal is generated by AI agents." 그러고는 곧장 묻죠. 그런데 왜 Anneal을 믿어야 하냐고요. AI가 쓴 검증기가 AI가 쓴 코드를 검증한다니, 듣기만 해도 미덥지 않잖아요. 이 질문에 어떻게 답하는지가 궁금해서 들여다봤어요.</p>
+  <p>Anneal의 답은 Lean 4라는 도구 위에 서 있어요. 그래서 이 글은 Lean이 무엇인지부터 풀어요. Lean을 이미 안다면 <a href="#sec-anneal">Anneal 절</a>로 건너뛰어도 괜찮아요. 그다음 Anneal이 무엇을 증명하는지 보고 이 맥에서 실제로 어디까지 돌아갔는지, 막힌 곳은 어디였는지 차례로 적었어요.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-09-anneal/c5218e7728950285.webp" width="2560" height="1800" alt="anneal.rs 첫 화면. ANNEAL이라는 큰 제목 아래 The New Framework for the Formal Verification and Optimization of Rust Programs라는 부제와 부엉이 그림, fast, correct, compile error 중 pick two라는 문구와 목차가 보인다" decoding="async">
+    <figcaption>공식 사이트 첫 화면. "fast, correct, compile error 중 둘을 고르라"는 문구가 Anneal의 약속을 줄여 말해요. 출처: <a href="https://anneal.rs/">anneal.rs</a></figcaption>
+  </figure>
+
+  <h2>Lean이 뭔가요</h2>
+  <p>Lean은 함수형 프로그래밍 언어이면서 증명 보조기(proof assistant)예요. 공식 사이트는 "an open-source programming language and proof assistant"라고 소개해요. 교재 <a href="https://lean-lang.org/theorem_proving_in_lean4/Introduction/">Theorem Proving in Lean 4</a>는 "Lean can be viewed equally well as a programming language"라고 덧붙이고요. 프로젝트는 2013년에 마이크로소프트 리서치의 Leonardo de Moura가 시작했어요. 지금 쓰는 Lean 4는 Lean 자신으로 다시 짠 버전이에요(<a href="https://lean-lang.org/papers/lean4.pdf">Lean 4 논문</a>, CADE 2021).</p>
+  <p>증명 보조기라는 말이 낯설 수 있어요. 수학 명제를 컴퓨터가 확인할 수 있는 형태로 쓰고 그 증명이 정말 맞는지 기계가 한 줄도 빼먹지 않고 검사하는 도구예요. 자동 정리 증명기처럼 알아서 다 풀어 주는 도구는 아니에요. 교재 표현을 빌리면 "verification" 쪽에 무게를 둔 대화형 도구라서, 사람이 방향을 잡고 기계가 확인해요.</p>
+
+  <h3>정리는 타입, 증명은 그 타입의 값</h3>
+  <p>Lean을 이해하는 열쇠는 한 문장이에요. 정리(theorem)는 타입이고 증명은 그 타입을 가진 값이에요. 교재는 "A proof of <code>p</code> is then simply an object <code>t : p</code> of the right type"이라고 적어요. 커리-하워드 대응(propositions-as-types)이라고 부르는 생각이죠.</p>
+  <p>FE 개발자에게 익숙한 말로 옮겨 볼게요. 타입스크립트에서 <code>const name: string = "kim"</code>을 쓰면 타입 검사기가 "이 값은 string이 맞다"를 확인해요. Lean에서는 <code>string</code> 자리에 "<code>n + 0 = n</code>" 같은 명제가 들어가요. 그 자리에 놓인 값이 곧 증명이라서 타입 검사를 통과하면 명제가 참이라는 뜻이 돼요. 타입스크립트가 "이 값은 숫자다"까지 보장한다면, Lean은 "이 함수는 0으로 나누지 않는다", "결과는 두 입력보다 작지 않다" 같은 성질까지 타입에 적고 검사하는 셈이에요.</p>
+  <p>나눗셈을 예로 들면 차이가 잘 보여요. 타입스크립트의 <code>function divExact(a: number, b: number): number</code>는 <code>b</code>가 0이어도 타입 검사를 통과하죠. Lean에서는 "b는 0이 아니다"라는 증명을 인자로 받게 할 수 있어요.</p>
+  <pre><code>def divExact (a b : Nat) (_h : b ≠ 0) : Nat := a / b
+
+#eval divExact 10 2 (by decide)   -- 5
+#eval divExact 10 0 (by decide)   -- 컴파일 오류: 0 ≠ 0의 증명을 만들 수 없어요</code></pre>
+  <p>호출하는 쪽은 <code>b ≠ 0</code>의 증명을 같이 넘겨야 하고 넘기지 못하면 프로그램이 컴파일되지 않아요. 뒤에서 볼 Anneal은 바로 이 "타입으로는 못 적던 조건"을 Rust 코드에 붙이려는 도구예요.</p>
+
+  <h3>tactic은 증명을 찾고 커널은 확인해요</h3>
+  <p>증명 값을 손으로 다 적기는 힘들어요. 그래서 Lean에는 tactic이 있어요. <code>simp</code>(식 정리), <code>omega</code>(정수 선형 산술), <code>induction</code>(귀납법) 같은 명령을 쓰면 Lean이 그 지시대로 증명 항을 만들어 줘요. 교재는 tactic을 "instructions that tell Lean how to construct a proof term"이라고 설명해요.</p>
+  <p>중요한 건 그다음이에요. tactic이 만든 증명 항은 마지막에 커널(kernel)이라는 작은 타입 검사기가 처음부터 다시 확인해요. tactic에 버그가 있어도, 누가 일부러 엉터리 증명을 만들어도, 커널을 통과하지 못하면 정리로 인정되지 않아요. 그래서 tactic과 증명 라이브러리, AI가 쓴 증명 스크립트는 믿지 않아도 되고 커널만 믿으면 돼요. Anneal의 설계 전체가 이 성질 위에 서 있어요.</p>
+  <figure class="wide">
+    <img src="img/2026-12-09-anneal/d04be0c180f57d8c.svg" width="1200" height="430" alt="왼쪽 점선 상자는 증명을 찾는 쪽으로 사람이 쓴 증명, tactic, 증명 라이브러리, AI가 쓴 증명 스크립트가 들어 있고 믿지 않아도 된다고 적혀 있다. 증명 항이 오른쪽 초록 상자인 Lean 커널로 넘어가 받아들임 또는 거절로 나뉜다" loading="lazy" decoding="async">
+    <figcaption>찾는 쪽은 틀려도 "통과 못 함"으로 끝나요. 신뢰는 커널에만 둬요. Fieldbook이 그린 그림이에요.</figcaption>
+  </figure>
+  <p>빈틈도 하나 있어요. <code>sorry</code>는 "증명은 나중에"라는 표시인데, 쓰면 경고만 나고 컴파일은 돼요. 새 공리(axiom)를 선언하면 무엇이든 증명할 수 있고요. 다만 둘 다 숨지는 못해요. <code>#print axioms</code>로 그 정리가 기대는 공리를 보면 <code>sorryAx</code>나 직접 만든 공리가 그대로 드러나거든요. Anneal이 증명마다 공리 목록을 검사하는 이유가 이거예요.</p>
+
+  <h3>수학과 AI 증명에서 자주 보이는 이유</h3>
+  <p>Lean이 요즘 자주 들리는 건 두 갈래 때문이에요. 하나는 수학 라이브러리 Mathlib이에요. 2017년에 Lean 3로 시작한 커뮤니티 프로젝트인데, 공식 사이트는 "over a million lines of formalized mathematics"를 담고 있다고 소개해요. 통계 페이지를 보니 정의 142,910개, 정리 298,351개, 기여자 772명이었어요(2026-12-09에 읽음).</p>
+  <p>다른 하나는 AI 증명이에요. 구글 딥마인드는 2024년 7월에 AlphaProof를 소개하면서 "trains itself to prove mathematical statements in the formal language Lean"이라고 설명했어요. AlphaGeometry 2와 함께 그해 국제수학올림피아드(IMO) 6문제 중 4문제를 풀어 28점을 받았다고 했고요. 모델이 내놓은 증명이 맞는지 사람이 일일이 읽지 않아도 Lean 커널이 확인해 주니, 모델이 아무리 많이 시도해도 정답 판정은 믿을 수 있어요. AI가 증명을 "찾고" Lean이 "확인하는" 분업이 여기서도 똑같이 보여요.</p>
+
+  <h3>Lean을 직접 조금 돌려 봤어요</h3>
+  <p>말로만 보면 감이 잘 안 와서 이 맥에서 직접 돌려 봤어요. Lean 버전 관리 도구 elan을 작업 폴더 안에만 설치했어요. <code>ELAN_HOME</code>과 <code>HOME</code>을 작업 폴더로 잡아서 전역 <code>~/.elan</code>은 건드리지 않았고요. Anneal이 고정해 둔 것과 같은 Lean 4.35.0을 받았더니 받는 데 2분 24초, 크기는 2.8GB였어요. Mathlib은 받지 않았어요.</p>
+  <pre><code>-- Good.lean
+theorem add_zero' (n : Nat) : n + 0 = n := by simp
+theorem two_plus_two : 2 + 2 = 4 := rfl
+theorem and_swap (p q : Prop) (h : p ∧ q) : q ∧ p := ⟨h.2, h.1⟩
+
+def avg (a b : Nat) : Nat := (a + b) / 2
+theorem avg_le_max (a b : Nat) : avg a b ≤ max a b := by
+  unfold avg
+  omega
+
+#check add_zero'
+#print and_swap
+#print axioms avg_le_max</code></pre>
+  <pre class="out"><code>$ lean Good.lean
+5
+add_zero' (n : Nat) : n + 0 = n
+theorem and_swap : ∀ (p q : Prop), p ∧ q → q ∧ p :=
+fun p q h =&gt; ⟨h.right, h.left⟩
+'add_zero'' depends on axioms: [propext]
+'avg_le_max' depends on axioms: [propext, Quot.sound]</code></pre>
+  <p>오류 없이 0.16초 만에 끝났어요. <code>#check</code>는 정리가 곧 타입이라는 걸 그대로 보여 주고 <code>#print and_swap</code>은 tactic 없이 쓴 증명이 함수 <code>fun p q h =&gt; ⟨h.right, h.left⟩</code>라는 걸 보여 줘요. "p 그리고 q"의 증명을 받아 "q 그리고 p"의 증명을 돌려주는 함수죠. 평균이 큰 값을 넘지 않는다는 정리는 <code>omega</code> 한 줄로 끝났고요.</p>
+  <p>이번에는 일부러 틀려 봤어요. 틀린 정리, 틀린 계산, 0으로 나누는 호출, <code>sorry</code>로 비워 둔 증명, 몰래 더한 공리를 한 파일에 넣었어요.</p>
+  <figure class="wide">
+    <img src="img/2026-12-09-anneal/c385fc17a238230a.webp" width="1704" height="1028" alt="lean Bad.lean 실행 결과. unsolved goals ⊢ False, Not a definitional equality 2 + 2 와 5, Type mismatch rfl, Tactic decide proved that the proposition 0 ≠ 0 is false, declaration uses sorry 경고, later depends on axioms sorryAx, one_eq_two depends on axioms oops가 보인다" loading="lazy" decoding="async">
+    <figcaption>틀린 증명은 모두 오류로 막혀요. <code>sorry</code>와 몰래 더한 공리 <code>oops</code>는 통과하지만 <code>#print axioms</code>에 그대로 드러나고요. 실제 출력이에요.</figcaption>
+  </figure>
+  <p><code>n + 1 = n</code>을 <code>simp</code>로 밀어붙이자 Lean은 남은 목표가 <code>False</code>라며 멈췄어요. <code>2 + 2 = 5</code>는 정의상 같지 않다고 거절했고 <code>divExact 10 0</code>은 "<code>0 ≠ 0</code>은 거짓"이라며 컴파일이 안 됐어요. 반면 <code>sorry</code>는 경고 한 줄, 공리 <code>oops : 1 = 2</code>는 경고조차 없이 통과했어요. 그래도 <code>#print axioms</code>를 찍으면 <code>[sorryAx]</code>, <code>[oops]</code>가 드러나요. 증명을 검사하는 쪽은 결국 이 공리 목록을 꼭 봐야 한다는 뜻이에요.</p>
+
+  <h2 id="sec-anneal">Anneal은 무엇을 증명하나요</h2>
+  <p>이제 Anneal로 넘어갈게요. 한 줄로 줄이면 "<code>rustc</code>가 safe Rust에 해 주는 약속을 unsafe Rust와 사람이 적은 명세까지 넓히려는 실험적 검증기"예요. 레포는 2026년 11월 24일에 만들어졌고 제가 본 시점에 별 731개, 커밋 1,097개였어요. 라이선스는 BSD-2-Clause, Apache-2.0, MIT 중 골라 쓰는 방식이에요. 코드의 저작권 표기는 Fuchsia Authors로 되어 있어요. 원래 <code>google/zerocopy</code> 안에서 자라다 독립했다고 문서에 적혀 있고요.</p>
+
+  <h3>safe Rust가 막아 주는 것과 못 막는 것</h3>
+  <p>Rust는 safe 코드라면 타입 검사만 통과해도 메모리 안전하다고 약속해요. README는 <code>usize::strict_div</code>로 설명해요. safe 함수는 <code>rhs == 0</code>을 포함해 어떤 값이 들어와도 안전해야 해서 0이면 panic하도록 짜여 있어요. 반면 unsafe 함수 <code>usize::unchecked_div_exact</code>의 문서는 이렇게 적어요.</p>
+  <pre><code>/// # Safety
+///
+/// This results in undefined behavior when `rhs == 0` or `self % rhs != 0`.
+pub unsafe fn unchecked_div_exact(self, rhs: usize) -&gt; usize;</code></pre>
+  <p>"rhs는 0이 아니고 나누어떨어진다"는 조건을 Rust 타입으로는 적을 수 없어요. 그래서 <code>unsafe { 1usize.unchecked_div_exact(0) }</code> 같은 호출도 컴파일은 되는데 실행하면 정의되지 않은 동작(UB)이 나요. README는 이 차이를 이렇게 정리해요. safe Rust에서는 타입이 맞는 값이 모두 합법인데, unsafe Rust에서는 타입이 맞아도 불법인 값이 있다고요. 앞에서 Lean의 <code>divExact</code>가 증명을 인자로 받던 장면을 떠올리면 Anneal이 하려는 일이 보여요. 그 조건을 Lean으로 적고 코드가 그 조건 아래에서 UB 없이 명세대로 동작한다는 걸 증명하게 하는 거예요.</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>Rust (<code>rustc</code>)</th><th>Anneal (목표, 지금은 스칼라 알파)</th></tr>
+    <tr><th>명령</th><td><code>cargo check</code></td><td><code>cargo anneal verify</code></td></tr>
+    <tr><th>계약을 적는 곳</th><td>Rust 타입</td><td>Rust 타입과 Lean으로 쓴 명세</td></tr>
+    <tr><th>보장</th><td>safe 코드는 메모리 안전</td><td>검증한 코드는 UB가 없고 명세를 지킴</td></tr>
+    <tr><th>사람이 볼 곳</th><td>모든 <code>unsafe</code> 블록과 안전 조건</td><td>명세와 TCB 감사 기록(증명과 구현 본문은 아님)</td></tr>
+  </table></div>
+  <p>README의 비교표를 옮긴 거예요. 마지막 줄이 핵심이에요. 사람이 리뷰할 곳이 "모든 unsafe 블록"에서 "명세와 감사 기록"으로 줄어든다는 주장이죠.</p>
+
+  <h3>명세는 Lean 모듈에 따로 써요</h3>
+  <p>지금 알파에서 명세는 Rust 코드 옆이 아니라 별도 Lean 모듈(<code>Spec.lean</code>)에 써요. Rust 문법으로 쓴 명세를 Lean으로 바꿔 주는 도구가 <code>tools/anneal-spec/</code>에 있지만 이 도구는 신뢰 대상이 아니라고 README 각주에 적혀 있어요. Rust 코드 안에 바로 쓰는 문법은 로드맵에 있고요.</p>
+  <p><code>cargo anneal init --standalone</code>이 만들어 주는 가장 작은 예제는 "<code>zero()</code>는 항상 0을 돌려준다"예요. 파일이 넷 생겨요. <code>lib.rs</code>, 무엇을 검증할지 적는 <code>request.json</code>, 명세 <code>Spec.lean</code>, 증명 <code>Proof.lean</code>이에요.</p>
+  <pre><code>// lib.rs
+pub fn zero() -&gt; u64 {
+    0
+}
+
+-- Spec.lean (일부)
+def expectedReturn : TerminalOut :=
+  .returned ⟨.scalar ⟨.i64, false, BitVec.ofNat 128 0⟩, ⟨[]⟩⟩
+
+noncomputable def returnsZero (program : Program) : Prop :=
+  let entry := entryProgForBody program 0
+  let call : Query := { args := [] }
+  SatisfiesPost entry call (fun outcome =&gt; outcome = expectedReturn) ∧
+    (¬ Diverges entry call) ∧ Behavior entry call expectedReturn
+
+noncomputable def specs : Specs := ⟨fun _ _ =&gt; True, returnsZero⟩</code></pre>
+  <p>명세 <code>Specs</code>는 두 칸이에요. <code>safety</code>는 호출하는 쪽이 지켜야 할 조건이고 <code>property</code>는 프로그램 전체가 만족해야 할 성질이에요. 여기서는 호출 조건이 <code>True</code>(아무 조건 없음)이고 성질은 "멈추고 0을 돌려준다"예요. 증명 <code>Proof.lean</code>은 <code>Expected.claim</code>이라는 목표 정리를 증명해야 해요. 이 목표는 Anneal이 포착한 프로그램과 사람이 쓴 명세로만 만들어져요.</p>
+  <p>Anneal의 명세 작성 스킬은 두 함정을 특히 경계해요. 하나는 <code>safety</code>에 <code>False</code>를 넣는 거예요. 그러면 호출 가능한 경우가 하나도 없어서 어떤 증명이든 공짜로 통과해요. 다른 하나는 구현을 그대로 베낀 "메아리 명세"예요. Rust의 분기와 산술을 Lean으로 한 줄씩 옮기면 증명은 통과해도 아무것도 확인한 게 아니거든요. 그래서 스킬은 구현 본문을 보기 전에 문서 주석, 테스트, 호출하는 쪽 같은 다른 경로를 두 개 이상 먼저 읽고 명세를 쓰라고 시켜요.</p>
+
+  <h3>cargo anneal verify가 하는 일</h3>
+  <p><code>verify</code>는 여섯 단계로 돌아요. 입력을 모은 뒤 Rust MIR을 포착하고 Lean 툴체인과 잠금 파일을 확인해요. 이어서 명세를 사전 검사하고 Lean 모듈을 정교화한 다음, 마지막에 커널 재검사와 감사를 해요. MIR(Mid-level Intermediate Representation)은 <code>rustc</code>가 타입 검사와 빌림 검사를 마친 뒤 만드는 중간 표현이에요. Anneal은 고정한 nightly <code>rustc</code>에 붙어서 이 MIR을 "생각 없이" Lean 데이터로 옮겨요. 의미를 바꾸는 정규화를 하지 않아야 옮기는 코드가 작고 단순해지거든요.</p>
+  <figure class="wide">
+    <img src="img/2026-12-09-anneal/8150270a69e72a79.svg" width="1200" height="560" alt="Rust 코드, 명세 Spec.lean, 증명 Proof.lean이 입력이다. ① MIR 포착이 Captured.lean을 만들고 명세와 함께 Expected.claim이 된다. ② Lean 정교화는 샌드박스 안에서 증명 스크립트를 증명 항으로 만든다. ③ 커널 재검사와 감사를 거쳐 ④ 영수증이 나온다. 신뢰 기반은 초록, 사람이 읽을 곳은 주황, 믿지 않아도 되는 곳은 점선이다" loading="lazy" decoding="async">
+    <figcaption>문서와 실행 결과를 바탕으로 Fieldbook이 그린 흐름이에요. 사람이 읽을 곳은 명세와 감사 기록 둘뿐이라는 게 Anneal의 주장이에요.</figcaption>
+  </figure>
+  <p>직접 만든 <code>max_u8</code> 함수로 포착 결과를 보면 이래요. Rust의 <code>if a &gt;= b { a } else { b }</code>가 기본 블록 넷으로 쪼개지고 비교 결과로 갈라지는 <code>switchInt</code>가 Lean 데이터 그대로 적혀 있어요.</p>
+  <pre class="out"><code>(Trusted.MirAst.StatementKind.assign (Trusted.MirAst.Place.mk 3 [])
+  (Trusted.MirAst.Rvalue.binaryOp Trusted.MirAst.BinOp.ge
+    (Trusted.MirAst.Operand.move (Trusted.MirAst.Place.mk 4 []))
+    (Trusted.MirAst.Operand.move (Trusted.MirAst.Place.mk 5 []))))
+…
+terminator := (Trusted.MirAst.TerminatorKind.switchInt
+  (Trusted.MirAst.Operand.move (Trusted.MirAst.Place.mk 3 []))
+  (Trusted.MirAst.SwitchTargets.mk [((BitVec.ofNat 128 0), 2)] 1)),</code></pre>
+  <p>이 데이터가 무엇을 뜻하는지는 <code>Trusted.MirSemantics</code>라는 Lean 정의가 정해요. MIR 문장 하나하나가 상태를 어떻게 바꾸는지 적은 운영 의미론이죠. 증명은 결국 "이 프로그램을 이 의미론으로 실행하면 명세가 성립한다"를 보이는 일이에요. 마지막 단계는 증명 항을 커널로 다시 검사해요. 이때 <code>sorry</code>·새 공리·<code>native_decide</code>·컴파일러 덮어쓰기(<code>@[implemented_by]</code> 같은 것) 같은 우회로도 막아요. 결과는 영수증(receipt) JSON으로 남는데, 어떤 범위를 어떤 설정으로 검증했는지, 어떤 가정에 기대는지가 담겨요.</p>
+
+  <h3>AI가 쓴 검증기를 왜 믿나요</h3>
+  <p>이제 처음 질문으로 돌아갈게요. 문서 <a href="https://github.com/google/anneal/blob/main/docs/how-anneal-earns-trust.md">How Anneal Earns Your Trust</a>의 첫 답은 "증명은 목적지가 중요하지 길은 상관없다"예요. 같은 정리의 증명은 어느 길로 왔든 같다는 거죠. Lean 커널이 받아들인 증명이면 그 안의 tactic, 증명 라이브러리, AI가 쓴 스크립트가 아무리 엉망이어도 결론은 맞아요. 그래서 증명을 찾는 코드는 믿을 필요가 없어요.</p>
+  <p>그래도 커널 하나로 사슬이 다 이어지지는 않아요. 커널은 "이 증명이 이 정리를 증명한다"만 보장해요. 정리 문장이 <code>rustc</code>가 실제로 컴파일한 것과 같은지, Anneal의 Rust 의미론이 진짜 Rust와 맞는지는 모르거든요. 그 나머지를 맡는 곳이 <code>trusted/</code> 폴더의 신뢰 기반(TCB)인데 문서는 이걸 네 부분으로 나눠요.</p>
+  <ul>
+    <li><b>MIR 포착</b>: 고정한 <code>rustc</code>의 MIR을 그대로 옮기고 컴파일 플래그·타깃 레이아웃·범위를 기록해요.</li>
+    <li><b>경계와 명세 감사</b>: 믿지 않는 Lean 코드가 매크로, 정교화기, 이름공간, 컴파일러 덮어쓰기로 커널을 우회하지 못하게 막아요.</li>
+    <li><b>조율과 영수증 무결성</b>: 입력, 컴파일 설정, 명세, 결과를 영수증 하나에 묶어 사람이 볼 범위를 제한해요.</li>
+    <li><b>기계화한 MIR 의미론</b>: MIR 문법이 어떻게 실행되는지를 Lean으로 정의해요.</li>
+  </ul>
+  <p>이 TCB 자체도 AI가 많이 썼을 거예요. 그래서 문서는 "자기 확인 고리"를 가장 경계해요. 에이전트가 모델에 실수를 넣고 같은 실수를 담은 테스트를 써서 100% 통과를 보고하는 상황이요. 이를 끊으려고 바깥 권위에 기대는 근거와 내부 점검을 나눠 둬요. 바깥 근거는 세 가지예요. 고정한 <code>lean-miri</code> 참조 모델에 비춰 Anneal의 MIR 의미론이 올바른 추상화라는 정제(refinement) 증명을 커널로 확인하는 게 하나예요. <code>MiniRust</code> 명세와도 대응 증명을 맞추고요. 마지막으로 실제 <code>rustc</code>(<code>-O0</code>, <code>-O2</code>)와 Miri, Anneal 의미론에 같은 프로그램을 돌려 결과를 비교하는 차분 테스트와 퍼징을 해요. 내부 점검으로는 <code>trusted/</code>의 방어 코드를 일부러 망가뜨렸을 때 테스트가 잡는지 보는 변이 테스트, 캡처·샌드박스·감사 경계를 노리는 레드팀, <code>trusted/</code>가 <code>tests/</code>나 <code>tools/</code>에 의존하지 못하게 하는 의존성 경계, 독립 커널로 증명을 다시 돌리는 검사가 있어요.</p>
+  <p>다만 "TCB가 작다"는 말은 상대적으로 들어야 해요. 클론해서 세어 보니 <code>trusted/</code> 폴더만 해도 Rust 17만 4천여 줄, Lean 5만여 줄이었어요(테스트 코드 포함). 증명 라이브러리 <code>theory/</code>는 Lean 47만여 줄이고요. 수십만 줄의 증명 코드를 믿지 않아도 된다는 건 큰 이득이지만 여전히 꽤 큰 코드가 신뢰 대상으로 남아 있어요. 프로젝트도 이 TCB가 아직 독립 보안 감사를 받지 않았다고 경고해요. 사람이 봐야 할 범위를 자동으로 다 보고하는 기능도 아직 개발 중이라고 하고요.</p>
+
+  <h2>직접 써 봤어요</h2>
+  <p>이 맥은 Apple Silicon macOS예요. 알파는 x86-64 리눅스(glibc)만 지원하니, 맥에서 되는 것과 리눅스에서만 되는 것을 나눠서 해 봤어요. 리눅스 쪽은 Docker의 <code>--platform linux/amd64</code> 컨테이너(Ubuntu 24.04)를 썼는데, 이 Docker는 arm64 가상 머신 위에서 x86-64 프로그램을 <code>qemu-x86_64</code>로 에뮬레이션해요. 컨테이너에는 작업 폴더 하나만 연결했어요.</p>
+
+  <h3>맥에서 되는 것: 설치, 스킬, 시작 예제</h3>
+  <p>crates.io의 <code>cargo-anneal</code> 0.2.0-alpha.16을 받기 전에 설치 과정부터 읽었어요. 빌드 스크립트(<code>build.rs</code>)는 레포 안의 Lean 소스를 묶어 바이너리에 넣기만 하고 네트워크를 쓰지 않았어요. <code>setup</code>은 <code>exocrate</code>라는 크레이트로 툴체인 압축 파일을 받는데, 받을 주소와 SHA-256이 배포된 크레이트의 <code>Cargo.toml</code>에 박혀 있어요. 주소는 Anneal 레포의 GitHub 릴리스였고요. 그래서 전역 설치 대신 작업 폴더를 <code>--root</code>로 잡아 설치했어요.</p>
+  <pre><code>cargo install --locked --root work/anneal/bin cargo-anneal@0.2.0-alpha.16
+cargo anneal skill list
+cargo anneal init --standalone --proof-dir work/anneal/init-mac
+cargo anneal setup</code></pre>
+  <pre class="out"><code>   Installed package `cargo-anneal v0.2.0-alpha.16` (executable `cargo-anneal`)
+…   (29초)
+Bundled skills (print one with `cargo anneal skill &lt;TOPIC&gt;`):
+  cargo-anneal    Verify Rust code with Anneal
+  spec-authoring  Author and audit Anneal specifications
+  proof-scaling   Scale Anneal Lean proofs
+  boundary-audit  Audit the boundary between an Anneal proof and the shipped crate
+Initialized standalone Anneal example:
+  …/init-mac/lib.rs
+  …/init-mac/request.json
+  …/init-mac/Spec.lean
+  …/init-mac/Proof.lean
+error: the downloadable alpha toolchain requires x86-64 Linux with glibc</code></pre>
+  <p>설치는 29초였어요. 스킬 출력과 시작 예제 만들기는 툴체인 없이 맥에서도 잘 됐어요. <code>setup</code>은 예상대로 x86-64 리눅스가 아니라며 멈췄고요. 스킬을 에이전트에 설치하는 명령(<code>gh skill install google/anneal …</code>)은 README에만 있고 저는 실행하지 않았어요.</p>
+
+  <h3>x86-64 컨테이너에서 rustc가 죽었어요</h3>
+  <p>리눅스 쪽이 생각보다 험했어요. 처음에는 컨테이너 안에서 <code>rustup</code>으로 Rust를 깔고 <code>cargo install</code>을 하려 했어요. 그런데 <code>rustup</code>이 설치 도중 <code>qemu: uncaught target signal 11 (Segmentation fault)</code>로 죽었어요. 다시 해 보니 이번엔 <code>rustc --version</code>이 같은 오류로 죽더라고요. <code>cargo</code>는 멀쩡히 돌았고요.</p>
+  <p>원인을 좁히려고 툴체인을 직접 받았어요. <code>setup</code>이 받을 주소와 같은 릴리스 파일(883,425,139바이트)을 맥에서 받아 SHA-256을 확인하니 크레이트에 적힌 값 <code>a9789be4…</code>와 같았어요. 압축을 풀자 3.5GB였어요. 컨테이너에서 하나씩 실행해 보니 Lean과 <code>cargo</code>, Anneal의 캡처 드라이버 <code>anneal-rustc-capture</code>는 돌았어요. 고정한 nightly <code>rustc</code>만 같은 세그폴트로 죽었고요.</p>
+  <pre class="out"><code>== rust/bin/rustc
+qemu: uncaught target signal 11 (Segmentation fault) - core dumped
+== rust/bin/cargo
+cargo 1.98.0-nightly (fbb61be30 2026-05-26)
+== lean/bin/lean
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7…, Release)
+== bin/anneal-rustc-capture
+anneal-rustc-capture 0.1.0</code></pre>
+  <p>캡처 드라이버는 <code>rustc</code>와 같은 컴파일러 라이브러리를 쓰는데도 작은 크레이트를 문제없이 컴파일했어요. 그러니 죽는 건 <code>rustc</code> 실행 파일 쪽이에요. 할당자 설정이나 스택 크기를 바꿔도 소용없었어요. <code>rustc</code> 바이너리에는 jemalloc이 정적으로 들어 있는데, QEMU 사용자 모드와 부딪히는 게 아닐까 짐작만 하고 있어요. 확인하지는 못했어요.</p>
+  <p><code>cargo-anneal</code> 자체는 맥에서 크로스 컴파일로 해결했어요. 작업 폴더 안에 따로 둔 rustup 홈에 <code>x86_64-unknown-linux-musl</code> 타깃을 받은 뒤 Rust에 들어 있는 링커 <code>rust-lld</code>로 정적 바이너리를 빌드했어요. 기본 기능에 딸린 내려받기 기능(<code>ring</code>, <code>zstd-sys</code> 같은 C 코드)은 C 크로스 컴파일러가 필요해서 <code>--no-default-features</code>로 뺐어요. 문서도 이 방식을 안내해요. 그러면 <code>setup</code>이 없으니 <code>verify</code>에 <code>--capture</code>, <code>--sysroot</code>, <code>--lean</code>을 직접 넘기면 돼요. 빌드는 23.7초 걸렸어요.</p>
+
+  <h3>검증 첫 단계에서 다시 막혔어요</h3>
+  <p>이제 <code>zero()</code> 예제를 검증할 차례였어요. 그런데 <code>verify</code>는 입력 준비 바로 다음, 캡처 단계에서 멈췄어요.</p>
+  <pre class="out"><code>[1/6] Staging inputs and resolving request ... ok (3 ms)
+[FAIL] VERIFICATION FAILED (tool_failed in phase `capture`, exit 2)
+  Diagnostic : 1 capture message(s):
+               - sysroot rustc --version --verbose failed with status signal: 11 (SIGSEGV)</code></pre>
+  <p>캡처는 시작하기 전에 sysroot의 <code>rustc --version --verbose</code>를 실행해 고정한 커밋과 같은지 확인하거든요. 그 <code>rustc</code>가 에뮬레이터에서 죽으니 더 갈 수가 없었어요. 같은 세그폴트를 세 번 만났으니 정식 경로는 여기서 멈췄어요. 이 맥에서는 Anneal 검증을 신뢰할 수 있는 방식으로 끝까지 돌리지 못했다는 게 첫 번째 결론이에요.</p>
+  <p>그래도 뒤 단계가 어떻게 생겼는지는 보고 싶었어요. 그래서 진단용으로 한 가지만 바꿨어요. sysroot를 복사한 뒤 <code>rustc</code> 자리에 셸 스크립트를 뒀어요. 이 스크립트는 <code>--version --verbose</code>로 불리면 캡처 드라이버가 링크된 고정 버전 문자열(<code>1.98.0-nightly (f8a08b688 2026-05-30)</code>, 커밋 <code>f8a08b68…</code>)을 그대로 찍고 나머지 호출은 진짜 <code>rustc</code>로 넘겨요. Anneal이 하는 신원 확인 하나를 우회한 셈이니, 이 뒤의 결과는 동작 흐름을 보는 용도일 뿐 검증 결과로 믿으면 안 돼요.</p>
+
+  <h3>Lean 샌드박스도 켜지지 않았어요</h3>
+  <p>래퍼를 쓰자 MIR 포착은 1.8초 만에 끝났어요. 그다음 Lean 정교화를 가두는 샌드박스에서 다시 멈췄어요. Anneal은 리눅스에서 Lean 정교화를 1단계 <code>bwrap</code>, 2단계 Landlock+seccomp 안에 가둬요. 둘 다 안 되면 그냥 실패하도록 닫혀 있고요.</p>
+  <pre class="out"><code>Tier 1: linux_bwrap probe failed (disable_userns=true): … bwrap: Creating new namespace failed,
+  likely because the kernel does not support user namespaces. …
+Tier 2: linux_landlock_seccomp unavailable: refusing Tier 2 Landlock + seccomp under root (euid == 0)</code></pre>
+  <p>컨테이너 기본 설정은 사용자 이름공간을 막아서 <code>bwrap</code>이 안 됐어요. Landlock 쪽은 root라서 거절됐고요. 일반 사용자를 만들어 다시 돌리니 이번엔 <code>kernel Landlock ABI -1 &lt; 3 (ABI &gt;= 3 required for mandatory TRUNCATE)</code>가 나왔어요. 커널은 6.18인데 ABI를 -1로 읽었으니, QEMU 사용자 모드가 Landlock 시스템 호출을 넘겨주지 못하는 것으로 보여요. 이것도 짐작이고요. 정리하면 bwrap은 이름공간 제한에, Landlock은 root 거절과 에뮬레이터에 막혔어요.</p>
+
+  <h3>zero()가 TAINTED로 통과했어요</h3>
+  <p>남은 방법은 문서에 있는 탈출구 <code>--allow-unsandboxed-elaboration</code>이었어요. 샌드박스 없이 Lean을 돌리되 결과에 오염(taint) 표시를 붙이는 플래그예요. 컨테이너 자체가 이 맥과 떨어져 있고 돌리는 코드도 제가 만든 예제뿐이라 이 조건이면 괜찮다고 봤어요.</p>
+  <figure class="wide">
+    <img src="img/2026-12-09-anneal/21714d7f8c61867e.webp" width="2104" height="1566" alt="cargo anneal verify 출력. 1/6부터 6/6까지 모두 ok이고 2/6 캡처 1766ms, 3/6 18619ms, 4/6 3590ms, 5/6 44개 중 40개 캐시 5054ms, 6/6 커널 재검사 82207ms. 판정은 TAINTED VERIFIED WITH TAINT DO NOT TRUST FOR ASSURANCE이고 Axioms는 propext, 1812 replayed kernel declarations, 0 sorry, Containment는 NONE이다" loading="lazy" decoding="async">
+    <figcaption>amd64 컨테이너(QEMU)에서 본 <code>zero()</code> 검증 결과예요. 모든 단계가 통과했지만 샌드박스가 없어서 <code>[TAINTED]</code>로 나왔어요. 실제 출력이에요. sysroot <code>rustc</code> 버전 확인만 앞에서 말한 래퍼로 대신했어요.</figcaption>
+  </figure>
+  <p>여섯 단계가 모두 통과했고 전체 111초였어요. 시간 대부분은 Lean 툴체인과 잠금 확인(18.6초), 커널 재검사와 감사(82.2초)에 들었어요. 정교화한 Lean 모듈 44개 중 40개는 툴체인에 미리 빌드된 <code>.olean</code>을 썼고요. 에뮬레이션 위라 느린 건 감안해야 해요. 커널은 선언 1,812개를 다시 확인했고 공리는 <code>propext</code> 하나, <code>sorry</code>는 0개였어요.</p>
+  <p>눈에 띄는 건 판정 카드예요. 녹색 "통과"가 아니라 <code>[TAINTED] VERIFIED WITH TAINT -- DO NOT TRUST FOR ASSURANCE</code>라고 큼직하게 찍고 어떤 플래그가 오염시켰는지, 샌드박스가 <code>NONE</code>이었는지, 어떤 가정 넷에 기대는지까지 적어요. "컴파일러 포착이 충실하다", "포인터 없는 MIR 의미론은 실험적이다", "Lean 커널과 기반을 믿는다", "컴파일·검증 환경이 손상되지 않았다"가 그 넷이에요. 뒤로 미룬 것(<code>Deferred</code>)으로는 "배포한 바이너리와 소스의 대응"도 적혀 있어요. 증명한 건 포착한 MIR이지 실제로 배포되는 기계어가 아니라는 뜻이죠. 무엇을 증명했고 무엇을 가정했는지 숨기지 않는 출력이라 믿음이 갔어요.</p>
+
+  <h3>일부러 틀려 봤어요</h3>
+  <p>통과만 보면 아무 검사도 안 하는 것과 구별이 안 되죠. 그래서 같은 조건에서 세 가지를 틀려 봤어요. 코드가 1을 돌려주게 바꾸기, 명세가 1을 기대하게 바꾸기, 증명 한 단계를 <code>sorry</code>로 비우기예요.</p>
+  <figure class="wide">
+    <img src="img/2026-12-09-anneal/2ac864012717188c.webp" width="2104" height="1610" alt="zero()가 1을 돌려주게 바꾼 뒤의 cargo anneal verify 출력. 4/6까지 ok이고 FAIL VERIFICATION FAILED proof_failed in phase audit exit 1, Proof.lean의 rfl Type mismatch와 Not a definitional equality 진단이 보인다" loading="lazy" decoding="async">
+    <figcaption>코드가 1을 돌려주자 증명 속 <code>rfl</code>이 타입 불일치로 거절됐어요. 실제 출력이에요.</figcaption>
+  </figure>
+  <div class="scroll"><table>
+    <tr><th>바꾼 것</th><th>결과</th><th>걸린 시간</th></tr>
+    <tr><td><code>lib.rs</code>가 <code>1</code>을 돌려줌</td><td><code>proof_failed</code>, exit 1. 증명의 <code>rfl</code>이 타입 불일치</td><td>29.9초</td></tr>
+    <tr><td><code>Spec.lean</code>이 1을 기대함</td><td><code>proof_failed</code>, exit 1. 같은 <code>rfl</code>이 거절됨</td><td>29.4초</td></tr>
+    <tr><td><code>Proof.lean</code> 한 단계를 <code>sorry</code>로</td><td>exit 1. <code>policy:unapproved axiom sorryAx from Init.Prelude</code></td><td>1분 21.8초</td></tr>
+    <tr><td>위와 같고 <code>--allow-sorry-in-proof</code></td><td>exit 0이지만 <code>[TAINTED]</code>, <code>Axioms : [propext, sorryAx] &lt;-- UNSOUND</code></td><td>1분 52.7초</td></tr>
+  </table></div>
+  <p>코드나 명세가 어긋나면 정교화 단계에서 바로 걸렸어요. <code>sorry</code>는 Lean에서는 경고 한 줄이었지만 Anneal에서는 승인되지 않은 공리로 실패했어요. 개발 중에 쓰라고 만든 <code>--allow-sorry-in-proof</code>를 켜면 통과는 하는데, 판정 카드가 어느 선언이 비어 있는지 알려 주고 <code>sorryAx</code> 옆에 <code>UNSOUND</code>를 붙여요. 앞의 Lean 실험에서 본 "통과처럼 보이는 빈칸"을 도구가 대신 찾아 주는 거예요.</p>
+
+  <h3>AI에게 증명을 맡겨 봤어요</h3>
+  <p>Anneal은 증명을 AI가 써도 된다고 말해요. 그래서 이 맥의 Claude Code를 <code>claude -p</code>로 불러 증명을 맡겨 봤어요. 도구는 끄고(<code>--tools ""</code>) 답만 받았고 그 답은 Lean이 검사했어요. 먼저 순수 Lean 문제 넷이에요. 앞의 <code>divExact</code>에 "나눈 결과에 다시 곱하면 원래 수"라는 정리, 이진 탐색 가운데 값이 범위 안이라는 정리, 일부러 틀리게 쓴 "가운데 값은 <code>hi</code>보다 작다", 1부터 n까지의 합 공식이었어요.</p>
+  <div class="scroll"><table>
+    <tr><th>문제</th><th>모델</th><th>결과</th><th>시간 · 출력 토큰</th></tr>
+    <tr><td><code>divExact_mul</code>, <code>mid_bounds</code>, 틀린 <code>mid_lt</code></td><td>Haiku</td><td>첫 시도에 둘 증명, 틀린 정리는 <code>-- FALSE: lo = 0, hi = 0</code> 반례로 표시</td><td>7.8초 · 1,569</td></tr>
+    <tr><td><code>sumTo_formula</code>(귀납법)</td><td>Haiku</td><td>첫 시도 통과</td><td>21.0초 · 4,949</td></tr>
+    <tr><td><code>sumTo_formula</code>(귀납법)</td><td>Sonnet</td><td>첫 시도 통과</td><td>10.6초 · 1,042</td></tr>
+  </table></div>
+  <p>모두 한 번에 통과했어요. <code>#print axioms</code>로 보니 <code>sorry</code>는 반례를 단 <code>mid_lt</code>에만 남았고요. 흥미로운 건 틀린 정리를 다루는 방식이었어요. 증명을 억지로 꾸미지 않고 <code>lo = hi = 0</code> 반례를 적어 두더라고요. 설령 억지 증명을 썼더라도 커널이 거절했을 테니, 사람이 믿을 곳은 여기서도 커널과 정리 문장이에요. CLI가 계산한 비용 추정치는 Haiku 0.002~0.003달러, Sonnet 0.029달러였어요(구독으로 돌려서 실제 청구는 아니에요).</p>
+  <p>순수 Lean 문제는 쉬운 편이었죠. 진짜 시험은 Anneal 증명이에요. 앞에서 MIR을 보여 드린 <code>max_u8</code>로 해 봤어요. 명세는 제가 썼어요. "어떤 두 u8을 넣어도 멈추고 돌려준 값 r은 a와 b보다 작지 않으며 둘 중 하나와 같다"예요. 구현을 그대로 옮긴 메아리 명세가 되지 않게 "가장 큰 값"이 가져야 할 성질로 적었어요.</p>
+  <pre><code>-- Spec.lean (일부, 사람이 씀)
+noncomputable def maxProp (program : Program) : Prop :=
+  ∀ a b : BitVec 128,
+    truncateBits .i8 a = a → truncateBits .i8 b = b →
+    ∃ r : BitVec 128,
+      Behavior (entryProgForBody program 0) { args := [u8Val a, u8Val b] }
+        (.returned ⟨u8Val r, ⟨[]⟩⟩) ∧
+      a.toNat ≤ r.toNat ∧ b.toNat ≤ r.toNat ∧ (r = a ∨ r = b)</code></pre>
+  <p>Sonnet에게는 읽기 도구(Read, Grep, Glob)만 줬어요. 폴더에는 Anneal 스킬 셋, <code>trusted/</code>와 <code>theory/</code>의 Lean 소스, 포착한 <code>Captured.lean</code>, 목표 <code>Expected.lean</code>, 레포의 예제 몇 개를 넣어 뒀고요. 답으로 온 <code>Proof.lean</code>은 컨테이너에서 <code>verify --fast-check</code>로 검사했어요. 커널 재검사를 건너뛰는 빠른 확인이에요. 실패하면 오류를 그대로 돌려줬어요.</p>
+  <div class="scroll"><table>
+    <tr><th>시도</th><th>도구 사용</th><th>모델 시간</th><th>출력 토큰</th><th>결과</th></tr>
+    <tr><td>1</td><td>26턴</td><td>118.2초</td><td>17,680</td><td>285줄. 네 군데에서 <code>No goals to be solved</code>(이미 끝난 목표에 tactic을 더 씀)</td></tr>
+    <tr><td>2</td><td>1턴</td><td>41.4초</td><td>7,586</td><td>281줄. 빠른 확인 통과(exit 3, 29.3초)</td></tr>
+  </table></div>
+  <p>두 번째 답으로 정식 검증을 돌렸더니 커널이 선언 2,067개를 다시 확인했고 공리는 <code>propext</code> 하나, <code>sorry</code>는 0개였어요. 영수증에 찍힌 명세 해시도 처음 그대로였고요. 증명은 MIR을 한 걸음씩 실행하는 <code>evalStep</code> 등식을 쌓아 두 분기를 따로 따라가는 방식이었어요. 파일 맨 위에 "This revision has not been re-run through <code>cargo anneal verify</code>"라는 주석을 스스로 달아 둔 것도 재미있었어요. 자기가 검증을 못 돌렸다는 걸 밝혀 둔 거죠.</p>
+  <figure class="wide">
+    <img src="img/2026-12-09-anneal/35ce1d58cbf4e50d.webp" width="2104" height="1118" alt="max_u8 검증 출력. 6/6 커널 재검사 101823ms까지 모두 ok이고 TAINTED VERIFIED WITH TAINT, Selected max_u8, Axioms propext, 2067 replayed kernel declarations, 0 sorry, 전체 130994ms가 보인다" loading="lazy" decoding="async">
+    <figcaption>사람이 쓴 명세와 Sonnet이 쓴 증명으로 <code>max_u8</code>이 검증됐어요. 샌드박스가 없어서 여전히 <code>[TAINTED]</code>예요. 실제 출력에서 다이제스트와 가정 목록만 줄였어요.</figcaption>
+  </figure>
+  <p>이 증명이 정말 코드에 묶여 있는지도 봤어요. 같은 증명은 그대로 두고 함수만 작은 값을 돌려주게 바꾸자, 증명 41번째 줄의 <code>change</code>가 실패했어요. 명세가 "큰 값"을 요구하니 바뀐 코드로는 어떤 증명도 통과할 수 없고요. 비용은 CLI 추정으로 두 시도 합쳐 약 0.83달러, 모델 시간 160초 남짓이었어요. 샌드박스 없이 한 번 해 본 결과라는 점은 감안해 주세요. 그래도 "증명은 AI가 찾고 사람은 명세만 쓴다"는 그림이 작은 함수에서는 실제로 굴러가더라고요.</p>
+
+  <h2>지금 받는 Rust와 한계</h2>
+  <p>알파의 기본 범위(Profile v1)는 좁아요. 정수, <code>bool</code>, <code>char</code>, 필드 없는 열거형 같은 스칼라 값만 다루고 참조·원시 포인터·슬라이스·구조체·부동소수점은 거절해요. 문법으로는 대입, 산술, 비교, 분기, 같은 크레이트 안의 직접 호출 정도예요. 외부 의존성이 있는 크레이트도, 여러 타깃을 가진 크레이트도 아직 안 되고요. 지원하지 않는 구조를 만나면 대충 근사하지 않고 "지원 안 함"으로 실패해요. 문서는 이를 fail-closed라고 불러요.</p>
+  <p>실험 프로필 Profile v2는 빌린 슬라이스, 배열, 구조체, <code>Vec</code>·<code>Box</code>, 원시 포인터까지 넓혀요. 대신 Rust의 포인터 앨리어싱 규칙(Stacked Borrows나 Tree Borrows)을 모델링하지 않아서 참조와 원시 포인터를 한 함수 안에 섞으면 거절해요. 예를 들어 <code>as_mut_ptr</code>와 <code>from_raw_parts_mut</code>를 쓰는 <code>split_at_unchecked</code> 같은 함수가 그래요. 정작 unsafe Rust가 가장 자주 하는 일이 참조와 포인터를 오가는 일이니, "unsafe Rust 검증"이라는 목표까지는 아직 거리가 있어요. Profile v2는 <code>lean-miri</code>와의 대응 증명도 전 범위로 잇지 못한 상태라 영수증에 그 가정이 따로 적혀요.</p>
+  <p>현실적인 쓰임새로 문서는 Fuchsia(구글의 운영체제)의 Starnix eBPF 코드 일부와 <code>zerocopy</code>를 예로 들어요. 바이트를 다루는 저수준 라이브러리에서 산술과 엔디언 변환 같은 좁은 부분부터 증명해 나가는 흐름이에요.</p>
+  <p>환경 쪽 한계도 있어요. 증명은 샌드박스에 가두지만 <code>rustc</code>와 <code>build.rs</code>, 프로시저 매크로는 샌드박스 밖에서 호출한 사용자 권한으로 돌아요. 문서는 믿지 못할 크레이트를 검증할 때는 따로 격리된 환경을 쓰라고 해요. 그리고 지원 플랫폼이 x86-64 리눅스뿐이라 맥과 윈도우에서는 리눅스 기계나 CI가 필요해요. 이번처럼 에뮬레이션으로 돌리면 샌드박스가 꺼지고 버전 확인도 막히니, x86-64 리눅스 기계에서 돌리는 게 맞아요.</p>
+
+  <h2>에이전트 스킬 네 개</h2>
+  <p><code>cargo-anneal</code>은 에이전트용 스킬을 바이너리에 넣어 다녀요. <code>cargo anneal skill</code>로 본문을 찍을 수 있어서 툴체인 없이도 읽을 수 있어요. 스킬마다 성격이 꽤 달라요.</p>
+  <ul>
+    <li><b>cargo-anneal</b>(307줄): 설치, <code>verify</code> 옵션, 종료 코드(0 통과, 1 검증 실패, 2 도구 오류, 3 빠른 검사), 영수증 읽는 법, 시작 예제 만드는 법이에요.</li>
+    <li><b>spec-authoring</b>(110줄): 명세 쓰는 법이에요. 구현 본문은 맨 나중에 보고 <code>safety</code>에 <code>False</code>를 넣지 말라고 해요. 메아리 명세를 피하라는 말, 코드를 일부러 틀리게 바꿔 명세가 잡아내는지 보라는 말도 있어요. 명세를 약하게 바꾸려면 사람의 허락을 받으라는 줄도 있고요.</li>
+    <li><b>proof-scaling</b>(267줄): 증명이 커질 때 Lean 메모리와 시간 한도를 다루는 법, 모델을 따로 세우고 정제 증명으로 잇는 법이에요. 명세를 약하게 바꿔서 증명을 통과시키지 말라는 말로 시작해요.</li>
+    <li><b>boundary-audit</b>(247줄): 검증이 통과한 뒤 배포 전에, 대화 기록이 없는 읽기 전용 서브에이전트를 새로 띄워 "증명한 것과 배포하는 것 사이"를 감사하게 해요. 빌드 플래그 차이, FFI 시그니처, 약한 명세 같은 것을요.</li>
+  </ul>
+  <p>스킬을 관통하는 생각은 "명세는 사람이 정하고 얼린다, 증명은 얼마든지 기계에 맡긴다"예요. 에이전트가 증명이 안 풀리면 명세를 슬쩍 약하게 바꾸고 싶어질 텐데, 그 길을 스킬 차원에서 막아 둔 거죠. <code>boundary-audit</code>가 "깨끗한 맥락의 새 에이전트"를 요구하는 것도 같은 이유예요. 같은 에이전트가 쓰고 검사하면 자기 확인 고리가 생기니까요.</p>
+
+  <h2>써 보니</h2>
+  <h3>좋았던 점</h3>
+  <ul>
+    <li>"AI가 쓴 코드를 왜 믿나"에 대한 답이 구조로 서 있어요. 증명을 찾는 쪽은 믿지 않고 커널과 작은 신뢰 기반만 믿어요. 사람은 명세와 감사 기록만 보면 되고요. 문서도 그 범위를 숨기지 않아요.</li>
+    <li>실패와 오염을 감추지 않는 출력이 좋았어요. 샌드박스가 없으면 <code>[TAINTED]</code>, <code>sorry</code>가 있으면 <code>UNSOUND</code>, 가정 넷과 미룬 것까지 영수증과 화면에 같이 나와요.</li>
+    <li>틀린 코드, 틀린 명세, 빈 증명이 모두 정확히 막혔어요. 지원하지 않는 구조는 근사하지 않고 거절한다는 원칙도 문서와 출력이 같았고요.</li>
+    <li>스킬이 바이너리에 들어 있어서 툴체인 없이 맥에서도 읽을 수 있었어요. 명세를 얼리고 증명만 기계에 맡기라는 규칙이 분명해요.</li>
+  </ul>
+  <h3>아쉬웠던 점</h3>
+  <ul>
+    <li>x86-64 리눅스 전용이에요. 맥에서는 에뮬레이션 위에서 <code>rustc</code>가 죽고 샌드박스도 켜지지 않아서 믿을 수 있는 결과는 얻지 못했어요.</li>
+    <li>지원 범위가 아직 좁아요. Profile v1은 포인터 없는 스칼라만, Profile v2도 참조와 원시 포인터를 섞지 못해요. unsafe 코드의 핵심인 포인터 작업은 대부분 아직 밖에 있어요.</li>
+    <li>명세와 증명이 MIR 의미론 수준이라 낯설어요. <code>zero()</code>의 명세도 <code>TerminalOut</code>, <code>BitVec.ofNat 128 0</code> 같은 내부 표현으로 적어야 했어요. 함수 하나의 증명이 수십~수백 줄인 예제도 많았어요.</li>
+    <li>툴체인이 커요. 압축 파일 883MB, 풀면 3.5GB였어요. 맥에 깐 Lean 툴체인만 해도 2.8GB였고요.</li>
+  </ul>
+  <div class="callout"><strong>설치 전에 알아 둘 것</strong><code>cargo anneal setup</code>은 GitHub 릴리스에서 883MB 툴체인을 받아 사용자 캐시(<code>XDG_CACHE_HOME</code> 아래)에 풀어요. 주소와 SHA-256은 크레이트에 고정돼 있어요. <code>rustc</code>, <code>build.rs</code>, 프로시저 매크로는 샌드박스 밖에서 호출한 사용자 권한으로 돌아요. <code>--allow-*</code> 플래그는 모두 결과를 오염시키니, 오염된 영수증은 증명으로 쓰지 말아야 해요.</div>
+
+  <h2>어디에 써먹을 수 있을까</h2>
+  <p>FE 개발자가 Anneal을 직접 쓸 일은 솔직히 드물어요. Rust를 쓰더라도 unsafe 코드를 증명할 일은 더 드물고요. 그래도 가져갈 생각은 있어요.</p>
+  <h3>AI가 쓴 코드를 믿는 방식을 설계할 때</h3>
+  <p>에이전트에게 코드를 맡길 때 "찾는 쪽"과 "확인하는 쪽"을 나누는 거예요. 찾는 쪽은 에이전트가 마음껏 시도하게 두고 확인하는 쪽은 에이전트가 손댈 수 없는 결정적인 검사기로 둬요. 타입 검사, 스키마 검증, 별도 환경에서 도는 E2E처럼요. 이번에 Claude가 쓴 Lean 증명을 커널이 검사한 실험이 작은 예예요. 이 부분은 직접 해 봤어요.</p>
+  <h3>명세를 먼저 쓰고 얼리는 습관</h3>
+  <p>spec-authoring 스킬의 규칙은 TS 코드에도 그대로 빌릴 수 있어요. 구현을 보기 전에 문서와 호출하는 쪽에서 조건을 뽑아 타입과 테스트로 먼저 적어 두고 에이전트가 테스트를 고쳐서 통과시키지 못하게 하는 거예요. 테스트를 약하게 바꾸려면 사람의 허락을 받게 하고요. 아직 해 보지 않은 아이디어예요.</p>
+  <h3>AI 코드 리뷰의 범위를 줄일 때</h3>
+  <p>Anneal은 사람이 볼 곳을 "명세와 감사 기록"으로 줄여요. 리뷰에서도 비슷하게, 에이전트가 쓴 PR을 볼 때 구현 줄줄이보다 "무엇을 약속했나(타입·계약·테스트 이름)"와 "무엇을 가정했나(설정·플래그·건너뛴 검사)"를 먼저 보는 체크리스트로 쓸 수 있어요. <a href="2026-12-04-superpowers.html">Superpowers</a>의 verification-before-completion처럼 "끝났다고 말하기 전에 검사 결과를 내놓으라"는 규칙과 같이 쓰면 좋겠어요. 이것도 아이디어 단계예요.</p>
+  <h3>Rust로 바이트를 다루는 라이브러리를 만든다면</h3>
+  <p>WebAssembly나 파서처럼 Rust로 저수준 라이브러리를 쓰는 팀이라면, 엔디언 변환이나 길이 계산 같은 좁은 산술 함수부터 Anneal로 증명해 볼 수 있어요. x86-64 리눅스 CI에서 <code>cargo anneal verify</code>를 돌리고 영수증을 남기는 식으로요. 저는 맥이라 오염된 결과로만 흐름을 확인했어요.</p>
+
+  <h2>마치며</h2>
+  <p>Anneal은 지금 당장 쓰는 도구라기보다 "AI가 쓴 코드를 어떻게 믿을까"에 대한 진지한 설계 문서에 가까워요. 증명을 찾는 일은 tactic과 AI에게 마음껏 맡기고 확인은 작은 커널에게 맡겨요. 사람은 명세와 가정만 읽으면 되고요. 공식 사이트의 문장 하나가 현재 위치를 잘 말해 줘요. 아직 "trustworthy oracle for program correctness"는 아니지만 "useful oracle for program bugginess"라고요.</p>
+  <p>형식 검증이 처음이라면 Anneal보다 Lean부터 만져 보길 권해요. elan으로 작업 폴더에 Lean을 깔고 <code>theorem</code> 몇 개를 써 보면, "증명이 타입 검사를 통과한다"는 말이 금방 손에 잡혀요. Anneal 자체를 돌려 보려면 x86-64 리눅스 기계에서 시작하세요.</p>
+  <pre><code>cargo install --locked cargo-anneal@0.2.0-alpha.16
+cargo anneal skill list                       # 툴체인 없이도 됨
+cargo anneal setup                            # x86-64 Linux(glibc)에서, 883MB 내려받기
+cargo anneal init --standalone --proof-dir /tmp/anneal-zero
+cargo anneal verify --request /tmp/anneal-zero/request.json</code></pre>
+
+  <details>
+    <summary>부록: 실행 환경과 기록</summary>
+    <div class="scroll"><table>
+      <tr><th>환경</th><td>macOS 26.6 · Apple M5 Pro 48GB · Rust 1.97.1(맥) · Docker 29.5.2(arm64 가상 머신, CPU 2개, 메모리 약 10GB), amd64 컨테이너는 Ubuntu 24.04 + <code>qemu-x86_64</code> 사용자 모드 에뮬레이션</td></tr>
+      <tr><th>분석한 버전</th><td><code>cargo-anneal</code> 0.2.0-alpha.16(crates.io, 2026-12-04), 레포 main <code>041bf15</code>(2026-12-08), 툴체인 릴리스 <code>anneal-toolchain-8e11dc48c59a-a9789be44093a2e1</code>, Lean 4.35.0, 캡처 rustc <code>1.98.0-nightly (f8a08b688 2026-05-30)</code></td></tr>
+      <tr><th>라이선스 · 스타</th><td>BSD-2-Clause OR Apache-2.0 OR MIT · ★ 731, 포크 23, 커밋 1,097 (2026-12-09)</td></tr>
+      <tr><th>코드 크기</th><td><code>trusted/</code> Rust 174,353줄 · Lean 50,118줄, <code>theory/</code> Lean 471,129줄, <code>correspondence/</code> Lean 90,706줄(<code>wc -l</code>, 테스트 포함). 클론 109MB</td></tr>
+      <tr><th>걸린 시간</th><td>맥 <code>cargo install</code> 29초 · Lean 4.35.0 받기 2분 24초 · 툴체인 883MB 받기 약 3분 · 맥에서 musl 크로스 빌드 23.7초 · 컨테이너 <code>zero()</code> 검증 111초(오염됨, 1회)</td></tr>
+      <tr><th>실행하지 않은 것</th><td>Nix 소스 빌드, 샌드박스가 켜진 정식 검증(x86-64 리눅스 기계 필요), <code>gh skill install</code>로 에이전트에 스킬 설치, Profile v2 예제</td></tr>
+      <tr><th>폴더 밖에 남은 것</th><td>Docker 이미지 <code>ubuntu:24.04</code>(amd64)와 검증용 컨테이너는 끝나고 지웠어요. cargo 레지스트리 캐시(<code>~/.cargo/registry</code>)는 캐시라 두었어요. Lean·rustup·툴체인은 모두 작업 폴더 안이었어요.</td></tr>
+    </table></div>
+    <pre><code># 맥
+cargo install --locked --root work/anneal/bin cargo-anneal@0.2.0-alpha.16
+cargo anneal skill list / skill &lt;topic&gt; / init --standalone / setup(거절)
+env -i HOME=work/anneal/home ELAN_HOME=work/anneal/elan ./elan-init -y --no-modify-path --default-toolchain leanprover/lean4:v4.35.0
+lean Good.lean ; lean Bad.lean
+claude -p --model haiku|sonnet --tools "" --output-format json   # 순수 Lean 증명 실험
+curl -L -o anneal-toolchain-linux-x86_64.tar.zst …/anneal-toolchain-8e11dc48c59a-a9789be44093a2e1/…
+shasum -a 256 …   # a9789be44093a2e13e6fc375b256c9c6d1cb09325784fdaa825f4bca9e41f87c (크레이트 값과 같음)
+RUSTUP_HOME=work/anneal/rustup-home rustup toolchain install stable --profile minimal --target x86_64-unknown-linux-musl
+CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=rust-lld cargo install --locked --no-default-features \
+  --target x86_64-unknown-linux-musl --root work/anneal/bin-linux cargo-anneal@0.2.0-alpha.16
+
+# amd64 컨테이너 (작업 폴더만 /work로 연결)
+docker run -d --platform linux/amd64 -v work/anneal/linux:/work ubuntu:24.04 sleep infinity
+cargo anneal verify --request zero/request.json --capture …/anneal-rustc-capture \
+  --sysroot …/rust --lean …/lean/bin/lean --prebuilt-dir …/share/anneal/prebuilt   # 캡처에서 SIGSEGV
+… --sysroot …/shim-rust   # rustc --version --verbose만 대신 답하는 진단용 래퍼
+… --allow-unsandboxed-elaboration   # bwrap·Landlock 모두 불가, TAINTED로 통과</code></pre>
+    <p>이미지 출처: 첫 화면은 <a href="https://anneal.rs/">anneal.rs</a>를 headless 브라우저로 캡처했어요. 나머지 그림은 Fieldbook이 그렸거나 실제 터미널 출력을 그림으로 옮긴 거예요. Lean 설명의 인용은 <a href="https://lean-lang.org/">lean-lang.org</a>, <a href="https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/">Theorem Proving in Lean 4</a>, <a href="https://lean-lang.org/papers/lean4.pdf">Lean 4 논문</a>, <a href="https://mathlib.org/mathlib_stats.html">Mathlib 통계</a>, <a href="https://deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level/">딥마인드 블로그</a>에서 가져왔어요.</p>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook 목록으로</a></div>
+</article></main>
+<aside class="toc" aria-label="목차"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="목차";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 맨 위로";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="assets/i18n/ko.js" defer></script>
+<script src="assets/request.1e51282a2a.js" defer></script>
+<script src="assets/counter.08ee1629e8.js" defer></script>
+<script src="assets/views.b9430b7222.js" defer></script>
+</body>
+</html>
