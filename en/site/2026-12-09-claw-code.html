@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-09-claw-code">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-09-claw-code">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-09-claw-code">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-09-claw-code">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-09-claw-code">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-09-claw-code">
+<meta name="description" content="A look at claw, a Claude Code-shaped Rust CLI agent, and its parity harness, which tests tool calls and permission flows against a mock server that answers from a script instead of a model.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="claw-code: testing an agent harness with a mock server">
+<meta property="og:description" content="A look at claw, a Claude Code-shaped Rust CLI agent, and its parity harness, which tests tool calls and permission flows against a mock server that answers from a script instead of a model.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-09-claw-code">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-09-claw-code/t1-76190f98b9b07047.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-09-claw-code#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-09-claw-code","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-09-claw-code","headline":"claw-code: testing an agent harness with a mock server","description":"A look at claw, a Claude Code-shaped Rust CLI agent, and its parity harness, which tests tool calls and permission flows against a mock server that answers from a script instead of a model.","inLanguage":"en","datePublished":"2026-12-09","dateModified":"2026-12-09","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-09-claw-code/t1-76190f98b9b07047.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, Agents, Terminal, Testing, E2E testing, Rust","about":{"@type":"SoftwareSourceCode","name":"claw-code","codeRepository":"https://github.com/ultraworkers/claw-code"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-09-claw-code#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"claw-code: testing an agent harness with a mock server","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-09-claw-code"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>claw-code: testing an agent harness with a mock server</title>
+<!--fb-font--><link rel="preload" as="font" type="font/woff2" crossorigin href="/site/assets/fonts/pretendard-1.3.9/Pretendard-SemiBold.subset.91.woff2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="/site/assets/pretendard.7cb7ca30ee.css"><!--/fb-font-->
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-09-claw-code.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-09-claw-code.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-09-claw-code.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-09-claw-code.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">Agents</span><span class="tag">Terminal</span><span class="tag">Testing</span><span class="tag">E2E testing</span><span class="tag">Rust</span></div>
+  <h1>claw-code: testing an agent harness with a mock server</h1>
+  <p class="sub">A look at claw, a Claude Code-shaped Rust CLI agent, and its parity harness, which tests tool calls and permission flows against a mock server that answers from a script instead of a model.</p>
+  <div class="byline">
+    <a href="https://github.com/ultraworkers/claw-code">github.com/ultraworkers/claw-code</a>
+    <span>40 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-09-claw-code"></span>
+    <span>v0.1.17 · main 45e18d3</span>
+    <a class="llm" href="/wiki/sources/2026-12-09-claw-code.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/claw-code.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>7 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>40 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">claw-code is a repo with a Claude Code-shaped Rust CLI agent called claw, plus a parity harness that tests tool calls and permission flows against a mock server that answers from a script instead of a model.</p>
+<div class="fs-verdict v-watch"><span class="fs-badge">Take the harness only</span><p>claw itself has no subscription login, its docs lag behind the code, and the README says outright that it isn't a product. But the 1,308-line mock server and the harness tests are a good model for E2E-testing LLM features. I had no API key, so I ran everything against the mock server instead of a real model.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">How the mock server picks a script</p>
+<ol class="fs-flow"><li><b>Add a marker</b><span>Put a token like <code>PARITY_SCENARIO:read_file_roundtrip</code> in the prompt</span></li><li><b>Pick a script</b><span>The mock server finds that marker in the last user message and chooses the script</span></li><li><b>Decide the step</b><span>If the conversation has no tool result, it sends <code>tool_use</code>. If it has one, it streams the final answer</span></li><li><b>Run for real</b><span>The real claw checks permissions and reads and writes real files</span></li><li><b>Check the results</b><span>The harness checks the JSON output, stdout, the disk, and the request count</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">A fossil with 190,000 stars</p>
+<p>This repo appeared on the same day a source map shipped in Claude Code's npm package and exposed its source. The first commits were a Python port, and a Rust port followed the same day. It's often described as a "clean-room rewrite," but that phrase isn't in the current docs. The README only says it doesn't claim ownership of the original source and isn't affiliated with Anthropic.</p>
+<p>It has more than 190,000 stars, yet the top of the README opens with a warning that this isn't the serious product here. I was curious why, so I opened it up.</p>
+<p>The 100,000+ forks stood out too. They look more like people keeping a copy of that moment than people copying the code to use it. I can't verify from the outside how much the leaked code was consulted, so this post doesn't judge that, and it doesn't quote the leaked source either.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2560/950"><figcaption>The repo's front page. On the day I checked, it had 194,640 stars and 106,807 forks.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">claw is a Rust agent that resembles Claude Code</p>
+<p>It has 12 crates and 133,000 lines. The docs still say "about 20,000 lines." Each request carries 57 tool definitions, 20KB in total, and there are three permission modes: <code>read-only</code>, <code>workspace-write</code> (the default), and <code>danger-full-access</code>.</p>
+<p>Sessions pile up in <code>.claw/sessions</code> inside the project, and it reads all of <code>CLAUDE.md</code>, <code>CLAW.md</code>, and <code>AGENTS.md</code> as instruction files. It can use Anthropic, OpenAI-compatible endpoints, xAI, and DashScope, but auth is only an API key or a token. There's no subscription login.</p>
+<p>Compared with Claude Code, the config folders became <code>~/.claw</code> and <code>.claw/</code>, and hooks in project settings are ignored because there's no trust approval feature. So opening someone else's repo won't immediately run that repo's hooks. There's no editor integration (ACP/Zed) yet, and <code>claw acp serve</code> returned exit code 2, unlike what the docs say.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1200/640"><figcaption>Crate map. runtime, the body of the conversation loop, is the biggest, and the mock server is 1,308 lines.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Its self-description: "an agent-managed exhibit"</p>
+<p><code>PHILOSOPHY.md</code> explains that a human leaves one sentence on Discord and OmX, clawhip, and OmO handle everything from planning to push. The repo does contain <code>.omx/</code> goal and log files, a <code>prd.json</code> with 24 user stories, and early session files.</p>
+<p>Of 1,905 commits, 10.5% carried an agent co-author mark, and PRs took a median of about 23 minutes to merge. But the authors and the accounts that merged are mostly human names, so "no human touched it" is best treated as a claim in the docs. Lately there are a lot of PRs adding gateway setup docs, too.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:1200/620"><figcaption>I drew how the docs say it's run next to the traces that actually remain in the repo.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">I ran it against the mock server, no key</p>
+<p>The build took 48 seconds, and the debug binary was 52MB. I wrapped it in <code>env -i</code> with a fake HOME and started with <code>doctor</code>: 10 passes, 3 warnings. On macOS it says the sandbox is on, but it doesn't actually work.</p>
+<p>I started the mock server on 127.0.0.1 and sent "say hello" with no marker. It failed after 7 minutes 47 seconds. With no script, the mock server closes the connection without a response, and claw treats that as a network error and tries 9 times.</p>
+<p>I also pointed it at a small server that only records requests and caught an ordinary one. It first asks for a token count with <code>count_tokens</code> and then sends the real request, and even a one-line question carries the descriptions of all 57 tools every time. The User-Agent is <code>claude-code/0.1.17</code>, so on the API side it looks like a Claude Code request.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="7" style="--ar:1200/700"><figcaption>One tool round trip. The real claw reads a real file, and only the model's answer is fake.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Tools and permissions followed the script</p>
+<p>In read-only, a script that uses read_file and grep_search together in one turn ended with "3 occurrences," which was actually counted in my test file. So the script only decides the flow, and the tools run for real. The same write script created a file under workspace-write and was refused without even asking under read-only.</p>
+<div class="fs-shots"><figure data-fb-shot="8" style="--ar:1904/1074"><figcaption>Two tools in one turn. The call boxes and results are drawn one after another.</figcaption></figure><figure data-fb-shot="9" style="--ar:1904/940"><figcaption>The bash approval prompt. It shows the current mode, the required mode, and the command to run.</figcaption></figure></div>
+<p>In the default mode, bash opens an approval prompt. <code>y</code> runs it, <code>n</code> refuses it, and with no stdin it falls through to a refusal. The exit code was 0 in all three cases, so don't use the exit code in a script to tell whether the command ran.</p>
+<p>Besides session files, a few other things showed up in HOME. It writes its cache to <code>~/.claude/cache/prompt-cache</code>, and two bundled plugins with hook scripts were installed into <code>~/.claw/plugins</code> without asking. For settings, the later value won in the order user, project, local, flag.</p>
+<p class="fs-h" role="heading" aria-level="2">The harness: 12 scenarios, 1,848 tests</p>
+<p><code>run_mock_parity_harness.sh</code> launched the real claw with <code>env_clear()</code> and a fake HOME and ran 12 scenarios in 2.16 seconds. It also verifies that the request count is exactly 42 (21 messages + 21 token counts). <code>run_mock_parity_diff.py</code> maps each scenario to an entry in <code>PARITY.md</code>.</p>
+<p>One catch: despite its name, <code>auto_compact_triggered</code> only checks that the result JSON has a compaction field. Actual compaction is covered by unit tests.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="10" style="--ar:2104/984"><figcaption>Harness run. 16 seconds including compilation.</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>1,848<em></em></strong><p><code>cargo test --workspace</code> passed, 0 failed, 1 skipped (1 run)</p></div><div class="fs-num"><strong>39 seconds<em></em></strong><p>Full test suite, including compilation</p></div><div class="fs-num"><strong>22.7KB<em></em></strong><p>Size of one request, of which tool definitions take 20KB</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">The thing to take is the "MSW for models" pattern</p>
+<p>Just as MSW looks at a request and picks a response, the mock server picks its response from the marker in the prompt and the tool results in the conversation. The app is real and only the model is fake. For a chat UI, you can point the model URL at a script server and use Playwright to test streaming, tool cards, approval buttons, and error screens with the same result every time.</p>
+<p>This approach can't tell you how good the model's answers are. It would be more usable if it returned a 400 right away when there's no script, instead of dropping the connection.</p>
+<div class="fs-compare"><div><b class="fs-name">MSW</b><ul><li>The UI code is real, only the backend responses are fake</li><li>A handler looks at the request and picks the response</li><li>The same handlers in browser and Node tests</li></ul></div><div><b class="fs-name">Mock parity harness</b><ul><li>The claw executable is real, only the model responses are fake</li><li>Picked by the <code>PARITY_SCENARIO:</code> marker and whether a tool result exists</li><li>Checks output, disk, and request count in a clean environment</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st partly">What I partly tried</span><b>When E2E-testing LLM features</b><p>Point the model URL at a script server and check streaming, tool calls, approvals, and error screens with the same result every time. You can't judge the quality of the model's answers.</p></li><li><span class="st tried">What I tried</span><b>When showing an agent permission flow</b><p>With only the mock server and no key, you can reproduce bash approval, refusal, and no-response exactly. In the harness, 12 scenarios take a little over 2 seconds.</p></li><li><span class="st tried">What I tried</span><b>When you want to see the requests an agent sends</b><p>Redirect the URL to a record-only server and you can see the tool definition size, the system prompt length, and the headers. Useful for estimating cost and for gateway policy.</p></li><li><span class="st partly">What I partly tried</span><b>When studying how agents run a repo</b><p>Read the <code>.omx/</code> goals and logs, <code>prd.json</code>, and co-author marks to see how several agents ran a repo. I didn't run OmX or clawhip.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv mid">Medium</span><span>The default permission is <code>workspace-write</code>, so it writes to the working folder without asking. On macOS the sandbox doesn't actually work.</span></li><li><span class="lv mid">Medium</span><span>It looks for skills in every parent folder of the working folder. Even with a fake HOME, folders like <code>~/.claude/skills</code> in my real home got mixed in.</span></li><li><span class="lv low">Low</span><span>On first run it installs two bundled plugins with hook scripts into <code>~/.claw/plugins</code> and writes its cache to <code>~/.claude/cache</code>. The request User-Agent is <code>claude-code/0.1.17</code>.</span></li><li><span class="lv low">Low</span><span>The <code>claw-code</code> crate on crates.io is not this repo's claw. You have to build from source.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>To use it with a real model, you separately need an Anthropic Console API key or an OpenAI-compatible key.</p>
+<div class="fs-start"><pre><code>git clone --depth 1 https://github.com/ultraworkers/claw-code &amp;&amp; cd claw-code/rust
+./scripts/run_mock_parity_harness.sh   # 키 없이 목 서버 + 12개 시나리오</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>claw-code is a Rust CLI agent harness that started on the day the Claude Code source map leak became known. The current README itself calls it not a product but an "agent-managed museum exhibit."</li>
+      <li>You need an API key to reach a real model, and I didn't want to sign up or use a paid key, so I ran it against the mock server in the repo. The read, grep, write, and bash tools and permission allow/deny followed the script, and the harness's 12 scenarios and 1,848 tests passed.</li>
+      <li>I can't recommend it as a coding agent for daily use. But as a place to learn the "model mock server" pattern for E2E-testing LLM features, it's a great textbook.</li>
+    </ul>
+  </div>
+
+  <div class="callout"><strong>I didn't connect to a real LLM</strong>To call a model, claw needs an Anthropic Console API key or an OpenAI-compatible key. It doesn't support Claude subscription login (<code>claw login</code> has been removed). I decided not to sign up or pay, so I started the repo's own <code>mock-anthropic-service</code> on 127.0.0.1 and told claw to treat it as the model. So this post says nothing about how smart a model is. I only checked, first hand, how the executable calls tools, asks for permission, and leaves sessions behind.</div>
+
+  <p>claw-code is a GitHub repo with more than 190,000 stars. From the name, it sounds like an open-source agent copied from Claude Code, and the executable <code>claw</code> really does behave a lot like it. But the very top of the README opens with a warning that this isn't the serious product here. It has all these stars, and the repo itself tells you not to use it. That made me curious, so I opened it up.</p>
+  <p>Once I did, I found something else worth using: a small crate called <code>rust/crates/mock-anthropic-service</code>. It's a fake server that imitates the Anthropic Messages API, and it looks at one marker in the prompt to choose which script to answer with. The real claw executable treats this server as a real model, reads files, runs grep, and asks for bash permission. It's almost the same structure as intercepting an API with MSW for E2E tests on the front end.</p>
+  <p>Front-end developers now build chat UIs, assistants that call tools, and screens with agents attached. Testing those features against a real model every time is slow, costs money, and gives different answers each run. claw-code's mock parity harness solves that problem rather neatly, so half of this post is about it.</p>
+
+  <h2 data-ko="어디서 나온 저장소인가">Where this repo came from</h2>
+  <p>A short bit of background first. On March 31, 2026, version 2.1.88 of Claude Code's npm package was published with a source map (<code>.map</code>) file, which made the TypeScript source readable as is. Security researcher Chaofan Shou was the first to report it on X (<a href="https://infoq.com/news/2026/04/claude-code-source-leak">InfoQ</a>). Anthropic said it was "a release packaging issue caused by human error, not a security breach, and no sensitive customer data or credentials were exposed" (<a href="https://www.infoworld.com/article/4152856/anthropic-employee-error-exposes-claude-code-source.html">InfoWorld</a>, InfoQ). InfoQ also wrote that the exposed code was archived in several GitHub repos that quickly collected tens of thousands of stars and forks each.</p>
+  <p>The ultraworkers/claw-code repo was created the same day. The GitHub API says it was created at 08:58 UTC on March 31, and the first commits in the git history are all from that day. The first commit messages were "Make the repository's primary source tree genuinely Python" and "Rewriting Project Claw Code - Python port with Rust on the way," followed the same day by a commit called "Rust port of Claude Code CLI." All 152 March commits landed on the 31st.</p>
+  <p>This repo is often introduced as a "clean-room rewrite from scratch without looking at the leaked code," but that's the claim of whoever is introducing it. I couldn't find the word clean-room in the current docs. The Ownership section at the end of the README says only two things: it doesn't claim ownership of the original Claude Code source, and it isn't affiliated with Anthropic and isn't endorsed or maintained by Anthropic. There's no way to verify from the outside how much the leaked code was consulted, so this post doesn't judge that. It doesn't quote the leaked source either.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/76190f98b9b07047.webp" width="2560" height="950" alt="The top of the ultraworkers/claw-code repo's front page on GitHub, showing the repo name, star and fork counts, and the file list" decoding="async">
+    <figcaption>The repo's front page. On the day I checked, it had 194,640 stars and 106,807 forks. The license is MIT (my own capture).</figcaption>
+  </figure>
+  <p>There are stories going around about how fast the stars piled up, but the only thing I checked is today's number. The 100,000+ forks also stand out. Copying a repo this many times looks less like people wanting to use the code and more like people wanting to keep that moment. The README calling itself a "fossil" fits the same idea.</p>
+
+  <h2 data-ko="claw는 어떤 도구인가">What kind of tool claw is</h2>
+  <p>The real implementation is the Rust workspace under <code>rust/</code>. The repo root's <code>src/</code> and <code>tests/</code> still hold 68 Python files and 2,386 lines, which the README describes as companion code for reference. There's a single executable, <code>claw</code>, and you can use it as an interactive REPL in the terminal or ask just once with <code>claw prompt "..."</code>.</p>
+  <p>There are 12 crates in <code>rust/crates</code>, and I counted 133,083 lines across the <code>.rs</code> files. The Stats section of <code>rust/README.md</code> still says "about 20,000 lines, 11 crates." The docs haven't kept up with the code. This kind of mismatch shows up several times in this repo.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/48117a98fff14a96.svg" width="1200" height="640" alt="Map of claw's Rust crates: the roles and line counts of rusty-claude-cli, commands, runtime, tools, plugins, api, and the neighboring mock-anthropic-service, sdk, and others" loading="lazy" decoding="async">
+    <figcaption>Crate map. runtime, the body of the conversation loop, is the biggest at 47,000 lines, and the mock server is 1,308 lines (line counts are my own).</figcaption>
+  </figure>
+  <p>It works like other coding agents. The conversation loop in runtime sends a request to the model, and when the model says it wants to use a tool, the tools crate actually runs it and sends the result back to the model. It repeats this until the model returns text with no tools. I captured the requests claw sent on each round trip: they carried 57 tool definitions, and that JSON alone was 20,253 bytes. They include bash, file read, write and edit, glob and grep search, web fetch and search, a subagent (Agent), the Task, Worker, and Team families, Cron, MCP, LSP, and Git lookup tools.</p>
+  <p>There are three permission modes. <code>read-only</code> allows only reading and searching, <code>workspace-write</code>, the default, adds writing inside the working folder, and <code>danger-full-access</code> allows everything, including bash. Each tool has a required mode, so if you call a tool that needs more than the current mode, it asks right there: "Approve this tool call? [y/N]". According to the config diagnostic output, 25 tools pass straight through in read-only, and 32 are blocked or need approval.</p>
+  <p>Sessions pile up in <code>.claw/sessions/&lt;hash&gt;/session-*.jsonl</code> in the project folder, and you reopen them with <code>claw --resume latest</code>. When a conversation gets long and input tokens pass 100,000, it compacts automatically, and you can change that threshold with the environment variable <code>CLAUDE_CODE_AUTO_COMPACT_INPUT_TOKENS</code>. The system prompt includes <code>CLAUDE.md</code>, <code>CLAW.md</code>, and <code>AGENTS.md</code>, found by walking up to the git root. If you keep all three, it reads all three.</p>
+  <p>There are four model provider families: Anthropic, OpenAI-compatible (including gateways like Ollama, OpenRouter, and vLLM), xAI, and Alibaba DashScope. If the model name starts with a prefix like <code>openai/</code> or <code>qwen/</code>, it goes to that provider, and otherwise it picks based on the keys in the environment. Auth is only an API key (<code>ANTHROPIC_API_KEY</code>) or a bearer token (<code>ANTHROPIC_AUTH_TOKEN</code>). It also supports MCP servers, plugins, and skills, and the plugin format uses <code>.claude-plugin/plugin.json</code> like Claude Code. There's no editor integration (ACP/Zed) yet, and <code>claw acp</code> only tells you it's "not implemented."</p>
+  <p>Side by side with the wiki's <a href="/wiki/entities/claude-code.md">Claude Code node</a>, it looks like this. The Claude Code column is based on the docs collected in the wiki, and the claw column is what I got by actually running it this time.</p>
+  <div class="scroll"><table>
+    <tr><th>Item</th><th>Claude Code (per the wiki)</th><th>claw (checked first hand)</th></tr>
+    <tr><td>Config location</td><td><code>~/.claude</code>, <code>~/.claude.json</code>, project <code>.claude/</code></td><td><code>~/.claw</code> (or <code>CLAW_CONFIG_HOME</code>), project <code>.claw.json</code>, <code>.claw/settings*.json</code></td></tr>
+    <tr><td>Instruction file</td><td><code>CLAUDE.md</code></td><td>All three: <code>CLAUDE.md</code>, <code>CLAW.md</code>, <code>AGENTS.md</code></td></tr>
+    <tr><td>Permission modes</td><td>Default, <code>acceptEdits</code>, plan, <code>bypassPermissions</code>, and so on</td><td><code>read-only</code>, <code>workspace-write</code> (default), <code>danger-full-access</code></td></tr>
+    <tr><td>Login</td><td>Use a subscription account with <code>/login</code></td><td>API key or bearer token only. <code>claw login</code> was removed</td></tr>
+    <tr><td>Session files</td><td><code>~/.claude/projects/…/*.jsonl</code></td><td>In the project: <code>.claw/sessions/…/*.jsonl</code></td></tr>
+    <tr><td>Project hooks</td><td>Uses hooks from project settings</td><td>No trust approval feature, so it ignores them and warns</td></tr>
+    <tr><td>Model</td><td>Anthropic</td><td>Anthropic, OpenAI-compatible, xAI, DashScope</td></tr>
+    <tr><td>Editor integration</td><td>VS Code, JetBrains, and others</td><td>None (ACP/Zed not implemented)</td></tr>
+  </table></div>
+  <p>The look and feel is very close. The slash commands (<code>/status</code>, <code>/cost</code>, <code>/compact</code>), tool names, and plugin folder structure are similar, and even the request headers sent to the API carry Claude Code's name. I'll come back to that later.</p>
+
+  <h2 data-ko="&quot;박물관 전시물&quot;이라는 자기소개">The "museum exhibit" self-description</h2>
+  <p>The warning at the top of the README starts like this: "Claw Code is not the serious production project here." It goes on to say the repo is closer to a museum exhibit than a product pitch, swept and labeled by agents and managed automatically by the harness. If you actually want to get work done, it points you to LazyCodex or Gajae-Code first. Both are other agent harnesses from the same people.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/5a7ed578cbfc56bd.webp" width="1676" height="626" alt="The README's IMPORTANT box. It starts with &quot;Claw Code is not the serious production project here&quot; and uses the phrases museum exhibit and agent-managed exhibit" loading="lazy" decoding="async">
+    <figcaption>The warning box at the top of the README (my own capture of the GitHub page).</figcaption>
+  </figure>
+  <p><code>PHILOSOPHY.md</code> spells this idea out at more length. It says that if you look only at the files, you're looking at the wrong layer. The Python rewrite and the Rust rewrite are both byproducts, and what's really worth seeing is the system that produced them. A human leaves one sentence in a Discord channel from a phone and walks away. Then agents read the instruction, split up the work, write code, test it, argue over failures, and push when it passes. The summary is "humans set the direction and agents do the labor."</p>
+  <p>The system the docs describe has three parts. OmX (oh-my-codex) is a workflow layer that turns one sentence into a plan, execution modes, and verification loops. clawhip is a router that watches commits, tmux sessions, issues and PRs, and agent status, and sends notifications to a channel. The key idea is that it moves notification work out of the agent's context so the agent can focus on implementation. OmO (oh-my-openagent) is a multi-agent coordination layer that gets the Architect, Executor, and Reviewer roles to converge on a conclusion when they disagree. I didn't analyze any of the three separately, and here I only relayed what the docs say.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/95cee7113072aacb.svg" width="1200" height="620" alt="A diagram placing the flow of the human, OmX, OmO, and clawhip described in PHILOSOPHY.md next to the traces that actually remain in the repo, such as .omx, prd.json, and session files" loading="lazy" decoding="async">
+    <figcaption>On the left is how the docs say it's run, and on the right are the traces I opened in the repo myself (my own drawing).</figcaption>
+  </figure>
+  <h3 data-ko="레포에 남은 흔적">Traces left in the repo</h3>
+  <p>It's hard to trust the docs alone, so I opened the files that actually remain in the repo. The root <code>.omx/ultragoal/goals.json</code> has 13 goals, 12 completed and 1 in progress. Each goal also has a line of evidence saying which team task finished it. <code>ledger.jsonl</code> in the same folder is a 25-line record from May 14 to 25. But its first line says "279 goal(s) created," which doesn't match the 13 in goals.json. They may have planned big and then cut it down, but the record alone doesn't tell.</p>
+  <p><code>.omx/cc2/board.md</code> organizes 127 ROADMAP headings and 542 to-dos into a 732-cell board. <code>prd.json</code> has 24 user stories, and <code>progress.txt</code> starts with "Ralph Iteration Summary," a log from a repeat-execution approach that loops the same job until it's done. <code>.claude/sessions/</code> holds 12 early test conversations and <code>.port_sessions/</code> holds 4 sessions from the Python port days. <code>.gitignore</code> says to exclude these folders, but files committed before that rule existed are still there.</p>
+  <h3 data-ko="커밋과 PR이 보여 주는 것">What the commits and PRs show</h3>
+  <p>The main branch has 1,905 commits, and 260 of them are merge commits. Counting by month, April is the busiest with 843, then May has 525 and June 175. From July to September it drops to about 20 a month. It climbs back to 113 in October, then goes quiet from November.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/c7ec9659cec025ac.svg" width="1200" height="520" alt="Bar chart of commits per month on the main branch. March 152, April 843, May 525, June 175, July 12, August 23, September 15, October 113, November 39, December 8" loading="lazy" decoding="async">
+    <figcaption>Commits per month. December runs through the 9th (counted myself with git log).</figcaption>
+  </figure>
+  <p>By author name, it goes YeonGyu-Kim with 564, Yeachan-Heo with 535, bellman with 341 (130 more under capitalized Bellman), Jobdori with 117, and clawdbot with 52. 200 commits (10.5%) had a <code>Co-authored-by</code> line with an agent name at the end of the message. Gajae Code had 100, OmX 37, and clawdbot 11, and several Claude Opus version names show up too. 141 commits had <code>omx(team)</code> or auto-checkpoint in the title or body.</p>
+  <p>For PRs, I pulled the most recent 300, from early May to early December. 183 were merged, and the median time to merge was 0.38 hours, about 23 minutes. The accounts that pressed the merge button were Yeachan-Heo 111 times and code-yeongyu 69 times. 89 outside accounts that aren't core maintainers opened 147 PRs, and 78 of them were merged.</p>
+  <p>So how far is "managed by agents with no human hands" true? Here's what I can say with evidence. Files logging agent work are actually committed, and 10.5% of commits have an agent co-author mark. PRs getting merged within a few dozen minutes is common too. On the other hand, the commit authors and the people who merged are mostly accounts with human names. From the git history alone, you can't tell whether an agent worked through those accounts or a human pressed the buttons. I think "no human was involved" is best left as a claim in the docs.</p>
+  <p>In the recent trend, docs PRs stand out. Of the 43 non-merge commits since November, 15 look like "docs: document ○○ OpenAI-compatible gateway setup." Among the latest 300 PRs there were 20 such gateway setup docs PRs from 19 different authors, and 19 were merged. They look like PRs where each author asks to have their own service listed in the docs. The docs of a repo with this many stars are being used like ad space. The README's community integration list also includes <a href="2026-12-04-deja-vu.html">deja-vu</a>, which I covered earlier.</p>
+
+  <h2 data-ko="직접 써 봤어요">What I tried myself</h2>
+  <p>I built it with Rust 1.97.1 on macOS (Apple M5 Pro, 48GB). claw writes its config and cache under HOME and looks for keys in environment variables, so I wrapped every run in a clean environment. The wrapper empties the environment with <code>env -i</code> and passes only <code>PATH</code>, a fake <code>HOME</code>, <code>CLAW_CONFIG_HOME</code>, and the certificate path <code>NODE_EXTRA_CA_CERTS</code>. Every <code>claw</code> in the commands below is this wrapper. For the test repo, I set up a small new git project called <code>todo-lite</code>. In it I put <code>src/todo.js</code>, a <code>fixture.txt</code> where "parity" appears three times, and <code>CLAUDE.md</code>, <code>CLAW.md</code>, and <code>AGENTS.md</code>.</p>
+  <pre><code># 깨끗한 환경 래퍼 (bin/claw-clean)
+exec env -i PATH=/usr/bin:/bin HOME="$W/home" CLAW_CONFIG_HOME="$W/home/.claw" \
+  NO_COLOR=1 TERM=dumb ${NODE_EXTRA_CA_CERTS:+NODE_EXTRA_CA_CERTS="$NODE_EXTRA_CA_CERTS"} \
+  ${EXTRA_ENV} ~/claw-code/rust/target/debug/claw "$@"</code></pre>
+
+  <h3 data-ko="설치 스크립트부터 읽었어요">I read the install script first</h3>
+  <p>Before installing, I read <code>install.sh</code>, <code>build.rs</code>, <code>Containerfile</code>, and <code>flake.nix</code> first. The root <code>install.sh</code> checks for Rust and git and runs <code>cargo build</code>. It doesn't download and run a remote script, and if something goes wrong it shows the rustup install command and commands like <code>sudo apt-get</code> as hints. The auth hint at the end tells you to use <code>claw login</code>, which has been removed in this version. The script's hints lag behind the code.</p>
+  <p><code>rust/scripts/install.sh</code>, which has the same name, behaves differently. It builds in release and creates a symlink at <code>~/.local/bin/claw</code>. The root script doesn't touch PATH, so what's left in your home folder depends on which one you run. I ran neither. <code>build.rs</code> only puts the git SHA, branch, and commit date into the binary, <code>Containerfile</code> defines a dev environment on <code>rust:bookworm</code>, and <code>flake.nix</code> defines a Nix dev shell and a claw package.</p>
+
+  <h3 data-ko="빌드 48초, 바이너리 52MB">Build: 48 seconds, binary: 52MB</h3>
+  <p>As the README says, I built the whole workspace in <code>rust/</code>. I let the build output pile up in <code>rust/target</code> inside the repo and didn't run <code>cargo install</code>.</p>
+  <pre><code>cd ~/claw-code/rust
+cargo build --workspace</code></pre>
+  <pre class="out"><code>   Compiling runtime v0.1.17 (~/claw-code/rust/crates/runtime)
+   …
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 48.33s</code></pre>
+  <p>From scratch, including downloading dependencies, it took 48 seconds. The debug build of <code>claw</code> is 52,307,080 bytes, about 52MB. After I ran the tests later, <code>rust/target</code> grew to 4.9GB. Downloading crates also added about 150MB to <code>~/.cargo/registry</code>.</p>
+
+  <h3 data-ko="키 없이 열어 본 명령들">Commands I opened without a key</h3>
+  <p>I started with the commands that run without a model. <code>claw --version</code> shows version 0.1.17, git SHA <code>45e18d33340e</code>, and target <code>aarch64-apple-darwin</code>. <code>claw status</code> shows on one screen which model and permission mode is active now, where the working folder sits in git, and which instruction files were read.</p>
+  <pre><code>cd ~/todo-lite &amp;&amp; claw status</code></pre>
+  <pre class="out"><code>Status
+  Model            anthropic/claude-opus-4-7
+  Model source     default
+  Permission mode  workspace-write
+  …
+Workspace
+  Cwd              ~/todo-lite
+  Project root     ~/todo-lite
+  Git branch       main
+  …
+  Memory files     3
+  Loaded memory    claude_md:~/todo-lite/CLAUDE.md, claw_md:~/todo-lite/CLAW.md, agents_md:~/todo-lite/AGENTS.md
+
+Sandbox
+  Enabled           true
+  Active            false
+  Supported         false
+  …
+  Fallback reason   namespace isolation unavailable (requires Linux with `unshare`)</code></pre>
+  <p>The default model is <code>claude-opus-4-7</code> and the permission is <code>workspace-write</code>. All three instruction files were read. The place to look is Sandbox at the bottom. It says the sandbox is on (Enabled true), but it isn't actually working (Active false). It splits namespaces with Linux <code>unshare</code>, which macOS doesn't support. The filesystem mode says workspace-only, but that doesn't mean the process is separately confined.</p>
+  <p><code>claw doctor</code> checks auth, config, MCP, hooks, install source, working folder, instruction files, and sandbox in turn. The result was 10 passes and 3 warnings. The warnings were that there's no auth key, that the branch has no upstream and the working folder isn't in the trust list, and that the sandbox isn't on. I found it funny that the install source item specifically warns "don't use <code>cargo install claw-code</code>." The <code>claw-code</code> crate on crates.io is a deprecated shell that only prints "renamed to agent-code," so installing it never gives you <code>claw</code>. The README carries the same warning in big letters.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/de9c5f7d009b6189.webp" width="1904" height="2148" alt="Terminal screen from running claw doctor. Summary OK 10, Warnings 3, Failures 0, and the Auth, Config, MCP validation, and Install source items" loading="lazy" decoding="async">
+    <figcaption><code>claw doctor</code> result. With no key, Auth shows as a warning (ran it myself, paths blurred).</figcaption>
+  </figure>
+  <p>I also found two behaviors that differ from the docs. The README says <code>claw acp serve</code> shows its status and exits with code 0, but it actually returned a "not implemented" message with exit code 2. If a script uses this command to check for support, it would be treated as a failure. And <code>claw login</code> is reported as a removed command, as shown below.</p>
+  <pre class="out"><code>$ claw login
+[error-kind: removed_subcommand]
+error: `claw login` has been removed.
+Set ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN instead.
+exit 1</code></pre>
+
+  <h3 data-ko="목 서버 띄우기">Starting the mock server</h3>
+  <p>Now I put the mock server in the model's place. <code>mock-anthropic-service</code> takes its address with <code>--bind</code>, and if you give port 0, the operating system picks a free port. I bound it to 127.0.0.1 only so it wouldn't collide with other processes, and I wrote the PID to a file so I could shut it down later.</p>
+  <pre><code>cargo run -q -p mock-anthropic-service -- --bind 127.0.0.1:0 &amp;
+echo $! &gt; mock.pid
+export EXTRA_ENV="ANTHROPIC_API_KEY=mock-key ANTHROPIC_BASE_URL=http://127.0.0.1:60290"</code></pre>
+  <pre class="out"><code>MOCK_ANTHROPIC_BASE_URL=http://127.0.0.1:60290</code></pre>
+  <p>Any value works for the API key. The mock server doesn't check the key, and claw sends the request as long as the key isn't empty. I first sent an ordinary prompt, and it took surprisingly long.</p>
+  <pre><code>claw --model sonnet prompt "say hello"</code></pre>
+  <pre class="out"><code>✘ ❌ Request failed
+[error-kind: api_http_error]
+error: api failed after 9 attempts: http error: error sending request for url (http://127.0.0.1:60290/v1/messages)
+… 7:47.25 total
+exit 1</code></pre>
+  <p>It failed after 7 minutes 47 seconds. Reading the code, the reason was clear. The mock server's <code>handle_connection</code> closes the connection with no response when it can't find a scenario in the request. To claw that looks like a network error, so per its retry policy it tries 8 more times, with waits growing from 1 second to 128 seconds. Counting the first attempt, that's 9. The mock server is an actor who only reads the set script, so when it gets a line that's not in the script, it silently walks off stage.</p>
+
+  <h3 data-ko="목 서버가 대본을 고르는 방법">How the mock server picks a script</h3>
+  <p>The code that picks the script is short. <code>detect_scenario</code> scans the request's messages from the end and looks in the last user text block for a token starting with <code>PARITY_SCENARIO:</code>. If <code>PARITY_SCENARIO:read_file_roundtrip</code> is there, it picks the read_file script. There are 12 scripts, from <code>streaming_text</code> to <code>token_cost_reporting</code>, plus one more, <code>context_window_retry</code>, which a single test uses on its own.</p>
+  <p>What's interesting is that the server doesn't remember state. Within the same script, the server doesn't count which step it's on. It decides from the conversation history in the request. If <code>latest_tool_result</code> can't find a tool result (<code>tool_result</code>) in the conversation, it treats it as the "use a tool" step and streams <code>tool_use</code> over SSE. If there is a tool result, it builds the final answer using that content. Since claw resends the whole conversation with every request, the server can tell the step without remembering anything.</p>
+  <p>The one exception is <code>context_window_retry</code>. This script rejects the first request with HTTP 400 and a "context_window exceeded" message, and only answers the second. The server counts how many times each script has been hit on the same path, and this is the only script that uses that number. The reason for choosing 400 is in a comment too. It has to be a status code the client doesn't retry automatically, so that the path of resending after auto-compaction can be tested. The <code>/v1/messages/count_tokens</code> request, which counts tokens ahead of time, is counted separately so it doesn't eat the first attempt.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/98b6d5466043f966.svg" width="1200" height="700" alt="Seven-step flow chart among the harness, the claw executable, and the mock server in the read_file_roundtrip scenario" loading="lazy" decoding="async">
+    <figcaption>One tool round trip. The real claw reads a real file, and only the model's answer is fake (read the code and drew it myself).</figcaption>
+  </figure>
+
+  <h3 data-ko="대본대로 도구 부르기">Calling tools by the script</h3>
+  <p>Now I send prompts with a scenario marker. First, in read-only mode, I ran file read, grep, and the script that uses both in one turn. I narrowed the tools it could use with <code>--allowedTools</code>.</p>
+  <pre><code>claw --model sonnet --permission-mode read-only --allowedTools read_file,grep_search \
+  prompt "PARITY_SCENARIO:multi_tool_turn_roundtrip ..."</code></pre>
+  <pre class="out"><code>╭─ read_file ─╮
+│ 📄 Reading fixture.txt…
+╰─────────────────╯
+
+╭─ grep_search ─╮
+│ 🔎 Grep parity
+in fixture.txt
+╰───────────────────╯
+✓ 📄 Read ~/todo-lite/fixture.txt (lines 1-3 of 3)
+parity line one
+second line mentions parity twice: parity
+third line
+✓ grep_search 3 matches across 1 files
+~/todo-lite/fixture.txt
+multi-tool roundtrip complete: parity line one
+…
+third line / 3 occurrences
+✔ ✨ Done</code></pre>
+  <p>When the mock server sent the answer "use read_file and grep_search together," claw ran the two tools in order and sent the results back. The mock server took those results and wrapped up with "3 occurrences." That number isn't hard-coded in the script. It's the value claw actually counted in my test file. In the temp folder the harness creates, the same script ends with "2 occurrences." You can see here that the script only decides the flow and the tool execution is real.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/8310184e0e7aef1e.webp" width="1904" height="1074" alt="Terminal screen of claw running the two tools read_file and grep_search in one turn" loading="lazy" decoding="async">
+    <figcaption>Two tools in one turn. The tool call boxes and the results are drawn one after another (ran it myself).</figcaption>
+  </figure>
+
+  <h3 data-ko="쓰기 허용과 거부">Allowing and denying writes</h3>
+  <p>I ran the same write script twice, changing only the permission mode. Under <code>workspace-write</code>, <code>generated/output.txt</code> was actually created.</p>
+  <pre class="out"><code>$ claw --model sonnet --permission-mode workspace-write --allowedTools write_file prompt "PARITY_SCENARIO:write_file_allowed ..."
+╭─ write_file ─╮
+│ ✏️ Writing generated/output.txt (1 lines)
+╰──────────────────╯
+✓ ✏️ Wrote ~/todo-lite/generated/output.txt (1 lines)
+write_file succeeded: ~/todo-lite/generated/output.txt
+
+$ claw --model sonnet --permission-mode read-only --allowedTools write_file prompt "PARITY_SCENARIO:write_file_denied ..."
+╭─ write_file ─╮
+│ ✏️ Writing generated/denied.txt (1 lines)
+╰──────────────────╯
+write_file denied as expected: tool ‘write_file’ requires workspace-write permission; current mode is read-only</code></pre>
+  <p>Under <code>read-only</code>, claw didn't run the tool and returned an error to the model as the tool result, saying "workspace-write permission is required." It refuses right away without asking. Going from read-only up to write isn't something that gets an approval prompt. <code>denied.txt</code> wasn't created on disk either.</p>
+
+  <h3 data-ko="bash 권한 확인창">The bash permission prompt</h3>
+  <p>bash is a tool that needs <code>danger-full-access</code>. In that mode it runs without asking. If you call it in the default mode, <code>workspace-write</code>, an approval prompt appears. It takes the answer from stdin even when the terminal isn't interactive, so I piped in <code>y</code> and <code>n</code> and saw both branches.</p>
+  <pre class="out"><code>$ printf "y\n" | claw --model sonnet --permission-mode workspace-write --allowedTools bash prompt "PARITY_SCENARIO:bash_permission_prompt_approved"
+╭─ bash ─╮
+│  $ printf 'approved via prompt'
+╰────────────╯
+
+Permission approval required
+  Tool             bash
+  Current mode     workspace-write
+  Required mode    danger-full-access
+  Reason           tool 'bash' requires approval to escalate from workspace-write to danger-full-access
+  Input            {"command":"printf 'approved via prompt'","timeout":1000}
+Approve this tool call? [y/N]: ✓ bash
+
+approved via prompt
+bash approved and executed: approved via prompt</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/8b15909d8008bd0e.webp" width="1904" height="940" alt="A Permission approval required box showing the tool name, current mode, required mode, reason, and the input command, and bash running after approving with y" loading="lazy" decoding="async">
+    <figcaption>The bash approval prompt. It shows the current mode, the required mode, and the command to run together (ran it myself).</figcaption>
+  </figure>
+  <p>If you enter <code>n</code>, "denied by user approval prompt" goes back as the tool result and the command doesn't run. I was curious what happens if I block stdin with <code>/dev/null</code> and run the approval script, and with no answer it was treated as a refusal. The mock server was expecting an approval, so it ended with "bash approval unexpectedly failed." In a place with no human, like CI, every tool that needs approval gets refused, so the default fails toward the safe side. The exit code was 0 in all three cases. The conversation ended normally even though the tool was refused, so don't use the exit code in a script to judge whether the command ran.</p>
+
+  <h3 data-ko="실제로 API에 무엇이 가나">What actually goes to the API</h3>
+  <p>The mock server doesn't accept requests that aren't in a script, so to see what an ordinary request looks like, I separately started a small Python server that records a request once and returns 400. I sent "Summarize src/todo.js" from the test repo, and two requests came in. It first asks for a token count in advance at <code>/v1/messages/count_tokens</code> and then sends <code>/v1/messages</code>.</p>
+  <pre class="out"><code>{
+ "requests": ["/v1/messages/count_tokens", "/v1/messages"],
+ "headers": {
+  "anthropic-version": "2023-06-01",
+  "user-agent": "claude-code/0.1.17",
+  "anthropic-beta": "claude-code-20250219,prompt-caching-scope-2026-01-05"
+ },
+ "model": "claude-sonnet-4-6",
+ "max_tokens": 64000,
+ "stream": true,
+ "tools": 57,
+ "tools_json_bytes": 20253,
+ "system_chars": 3470,
+ "body_bytes": 22715
+}</code></pre>
+  <p>One request is 22.7KB, and 20KB of that is tool definitions. Even if you send a one-line "summarize this file," the descriptions of 57 tools go along every time. The system prompt was 3,470 characters. The headers are worth a look too. The User-Agent is <code>claude-code/0.1.17</code> and the beta header includes <code>claude-code-20250219</code>, so on the API side this request would look like it came from Claude Code. If your organization uses proxy or gateway logs to tell which tools are using the API, that could be confusing.</p>
+
+  <h3 data-ko="세션과 설정이 남는 곳">Where sessions and settings end up</h3>
+  <p>After running it a few times, I went looking for which files had been created.</p>
+  <pre class="out"><code>  demo/.claw/sessions/36cd9b0b72ec2517/session-1796796118310-0.jsonl
+  demo/.claw/sessions/36cd9b0b72ec2517/session-1796795651013-0.jsonl
+  home/.claw/plugins/installed.json
+  home/.claude/cache/prompt-cache/session-1796796118310-0/session-state.json
+  home/.claude/cache/prompt-cache/session-1796796118310-0/stats.json
+  home/.claw/plugins/installed/example-bundled-bundled/hooks/pre.sh
+  home/.claw/plugins/installed/example-bundled-bundled/hooks/post.sh
+  home/.claw/plugins/installed/sample-hooks-bundled/hooks/pre.sh
+  home/.claw/plugins/installed/sample-hooks-bundled/hooks/post.sh
+  …</code></pre>
+  <p>Sessions were created in <code>.claw/sessions</code> inside the project, as documented. Session conversations pile up in the project repo, so you need to add it to <code>.gitignore</code>. Two things I didn't expect. One is <code>.claude/cache/prompt-cache</code> in HOME. It's claw, but it writes its cache under Claude Code's config folder name. It was fine here because HOME was fake, but if you run it with your usual HOME, files appear inside your real <code>~/.claude</code>. The other is that two bundled plugins were installed into <code>~/.claw/plugins/installed</code> without asking. Both are example plugins with <code>pre.sh</code> and <code>post.sh</code> hook scripts.</p>
+  <p>Reopening the last session with <code>claw --resume latest /status /cost /history</code> shows the status, cost, and prompt history all at once. In the Lifecycle field of the status output, it also judges the working folder state with things like "dirty worktree · abandoned?", which I found useful.</p>
+  <p>I checked setting precedence by adding one file at a time. I put haiku and read-only in the user settings, then sonnet in the project <code>.claw.json</code>, and opus in the local <code>.claw/settings.local.json</code>. Finally I added the <code>--model</code> flag.</p>
+  <pre class="out"><code># 1) user ~/.claw/settings.json only (model haiku, read-only)
+  Model            anthropic/claude-haiku-4-5-20251213
+  Permission mode  read-only
+# 2) + project .claw.json (model sonnet)
+  Model            anthropic/claude-sonnet-4-6
+# 3) + local .claw/settings.local.json (model opus)
+  Model            anthropic/claude-opus-4-7
+# 4) + --model flag
+  Model source     flag (raw: haiku, alias: anthropic/claude-haiku-4-5-20251213)
+# 5) project .claw/settings.json with hooks
+warning: Ignoring project hooks in ~/todo-lite/.claw/settings.json because project-hook trust approval is not supported.</code></pre>
+  <p>In the order user, project, local, flag, the later value wins. For the permission mode, read-only from the user settings survived to the end, since no other file overrode that key. The fifth step is the interesting one. If you put a hook in project settings, claw ignores it and leaves a warning. It keeps a repo you just opened from running that repo's hook scripts right away. That's a side effect of the feature being missing, but it's on the safe side.</p>
+  <div class="callout"><strong>What a fake HOME doesn't block: finding skills</strong><code>claw skills</code> said there were 56 usable skills. When I counted the 122 entries in the JSON output by source, only 2 were bundled skills from the repo, and the other 120 came from my real <code>~/.agents/skills</code>, <code>~/.claude/skills</code>, and <code>~/.codex/skills</code> on this Mac. To find skills, claw walks up through every parent folder of the working folder looking for folders like <code>.claude/skills</code>. My test repo sits under my home folder, so the search went all the way up to home. A fake HOME only swaps the "user home" spot and doesn't stop the parent folder walk. Skill names are personal information, so I didn't copy them here. Know that skills you installed for other agents can get mixed into the list of skills claw can call.</div>
+
+  <h3 data-ko="패리티 하네스와 전체 테스트">The parity harness and the full tests</h3>
+  <p>Next I ran the harness the repo prepared, as is. <code>run_mock_parity_harness.sh</code> is basically a script that calls a single test.</p>
+  <pre><code>cd ~/claw-code/rust
+MOCK_PARITY_REPORT_PATH=$W/logs/41-parity-report.json ./scripts/run_mock_parity_harness.sh</code></pre>
+  <pre class="out"><code>     Running tests/mock_parity_harness.rs (target/debug/deps/mock_parity_harness-3d03be451282cdd7)
+
+running 1 test
+test clean_env_cli_reaches_mock_anthropic_service_across_scripted_parity_scenarios ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.16s
+… 16.316 total</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/56fb212454d20aca.webp" width="2104" height="984" alt="Output of run_mock_parity_harness.sh. One test passes and a per-scenario results table is shown" loading="lazy" decoding="async">
+    <figcaption>Harness run. 16 seconds including compilation, and the 12 scenarios finished in 2.16 seconds (ran it myself).</figcaption>
+  </figure>
+  <p>The test name says everything it does. It means "the clean-environment CLI reaches the mock server across the whole scripted scenario set." The test starts the mock server inside the process, creates a fresh temp working folder for each scenario and lays down the setup files, then runs the real <code>claw</code> binary with <code>env_clear()</code>, a fake HOME, <code>ANTHROPIC_API_KEY=test-parity-key</code>, and the mock server's address. It takes the result as <code>--output-format json</code> and checks the iteration count, the tools used, whether there was an error, the final text, and the files created on disk. Boiled down to a table, the report JSON looks like this.</p>
+  <div class="scroll"><table>
+    <tr><th>Scenario</th><th>Category</th><th>Iterations and requests</th><th>Tools used</th><th>What it checks</th></tr>
+    <tr><td>streaming_text</td><td>Default</td><td>1 · 2</td><td>None</td><td>Streaming text</td></tr>
+    <tr><td>read_file_roundtrip</td><td>File tools</td><td>2 · 4</td><td>read_file</td><td>File contents appear in the answer</td></tr>
+    <tr><td>grep_chunk_assembly</td><td>File tools</td><td>2 · 4</td><td>grep_search</td><td>Assembling fragmented JSON arguments</td></tr>
+    <tr><td>write_file_allowed</td><td>File tools</td><td>2 · 4</td><td>write_file</td><td>File gets created on disk</td></tr>
+    <tr><td>write_file_denied</td><td>Permissions</td><td>2 · 4</td><td>write_file</td><td>read-only refusal, 1 error</td></tr>
+    <tr><td>multi_tool_turn_roundtrip</td><td>Multiple tools</td><td>2 · 4</td><td>read_file, grep_search</td><td>Two tools in one turn</td></tr>
+    <tr><td>bash_stdout_roundtrip</td><td>bash</td><td>2 · 4</td><td>bash</td><td>Stdin round trip</td></tr>
+    <tr><td>bash_permission_prompt_approved</td><td>Permissions</td><td>2 · 4</td><td>bash</td><td>Approve with y, then run</td></tr>
+    <tr><td>bash_permission_prompt_denied</td><td>Permissions</td><td>2 · 4</td><td>bash</td><td>Refuse with n, 1 error</td></tr>
+    <tr><td>plugin_tool_roundtrip</td><td>Plugins</td><td>2 · 4</td><td>plugin_echo</td><td>Plugin tool execution</td></tr>
+    <tr><td>auto_compact_triggered</td><td>Session compaction</td><td>1 · 2</td><td>None</td><td>JSON has a compaction field</td></tr>
+    <tr><td>token_cost_reporting</td><td>Tokens</td><td>1 · 2</td><td>None</td><td>Usage and cost display</td></tr>
+  </table></div>
+  <p>It even checks the request count. The 12 scenarios call <code>/v1/messages</code> 21 times and the <code>count_tokens</code> before them 21 times, 42 in all. The test picks out only the <code>/v1/messages</code> requests and checks that there are 21, that all are streaming, and even that the scenario names come in the set order. A comment also tells the story of how the number, originally 21, changed once the count_tokens pre-check came in, which is why they now filter.</p>
+  <p>The table shows the limits too. Despite its name, <code>auto_compact_triggered</code> doesn't check whether compaction actually happened. It only checks that the result JSON has an <code>auto_compaction</code> field, and it passes even if the value is null. A comment says the actual compaction behavior is covered by runtime's unit tests. So you shouldn't read the name and believe that compaction was tested with E2E.</p>
+  <p><code>python3 -I scripts/run_mock_parity_diff.py</code> runs the harness once more, then joins the scenario list (<code>mock_parity_scenarios.json</code>) with the entries in <code>PARITY.md</code> and shows a checklist. All 12 were <code>[PASS]</code>, and it shows which line of PARITY.md each scenario is based on. With <code>--no-run</code>, it skips running and only links them as <code>[MAPPED]</code>. It's a device that makes the docs' "we matched this feature" and the real tests point at each other.</p>
+  <p>Finally, I ran the full workspace tests once.</p>
+  <pre><code>cargo test --workspace</code></pre>
+  <pre class="out"><code>running 734 tests
+test result: ok. 734 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.22s
+…
+running 227 tests
+test result: ok. 227 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.30s
+…
+(합계) 1,848 passed · 0 failed · 1 ignored · 39초</code></pre>
+  <p>1,848 passed, 0 failed, 1 skipped, and it took 39 seconds including compilation. The build was already done, so test compilation finished in 13.5 seconds. For an agent of 130,000 lines, the tests are fast and dense.</p>
+
+  <h2 data-ko="목 패리티 하네스, LLM 기능 E2E 테스트의 본보기">The mock parity harness, a model for E2E-testing LLM features</h2>
+  <p>After getting this far, I felt that what to take from claw-code is this harness, not claw itself. In terms front-end developers know, it's "MSW for model APIs." As in the <a href="2026-12-04-msw.html">MSW post</a>, MSW intercepts a request and a handler looks at its contents to pick the response. The UI code is real and only the backend is fake. The mock parity harness is the same. The agent executable is real and only the model is a fake that answers by script.</p>
+  <p>Here's what I'd take from the structure.</p>
+  <ul>
+    <li><strong>Pick a script with one marker.</strong> Put <code>PARITY_SCENARIO:name</code> in the prompt and that script runs. It's like switching scenarios in MSW with a query string or a header. Just reading the test code tells you what response will come.</li>
+    <li><strong>Keep the server stateless.</strong> It judges the current step from the tool results in the conversation history, so running tests in parallel doesn't mix them up. Only scripts that truly need state count calls, as an exception.</li>
+    <li><strong>Real binary, clean environment.</strong> It's not a unit test calling one function. It launches the executable with <code>env_clear()</code> and a fake HOME. A user's keys or settings can't leak in and change the results.</li>
+    <li><strong>Check results, not the screen.</strong> It checks the JSON output, stdout, and files created on disk. For write scripts it checks the file was created, and for refusal scripts it checks that it wasn't.</li>
+    <li><strong>Make request count and order part of the contract.</strong> It checks that 21 requests went out and that the order is right, so when one pre-check request got added, the test noticed right away.</li>
+  </ul>
+  <p>If I moved this to a front-end project, I could do it like this. Build a small server that imitates the <code>/v1/messages</code> or <code>/v1/chat/completions</code> your chat UI calls, look at the marker in the last user message, and send back streaming text, a tool call, or an error (429, 400, dropped connection). In a Playwright E2E, you just switch the app's model URL environment variable to that server. Then you can test "does the tool call card get drawn," "when I click the approval button, does the next request carry the tool result," and "does the retry notice appear when streaming is cut off" with the same result every time. I haven't actually done this in a front-end app myself. It's an idea I got after running claw-code's harness.</p>
+  <p>The limits are clear too. This approach can't tell you whether the model gives good answers, or whether a prompt change improves results. That's the job of evaluations with a real model. Also, the mock server dropping the connection with no response for a request that isn't in a script is a disappointing choice for a test tool. As we saw earlier, the client keeps retrying and sits frozen for nearly 8 minutes. If it were me, I'd make it return a 400 and an "unknown scenario" message right away when there's no script.</p>
+
+  <h2 data-ko="써 보니">In use</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li>The mock parity harness is well put together. Picking a script, stateless step detection, a clean environment, request count checks, and linking docs to tests are all patterns you can take as they are.</li>
+    <li>The permission flow is easy to see. The approval prompt shows the current mode, the required mode, the reason, and the command to run together, and with no stdin it falls through to a refusal.</li>
+    <li><code>status</code> and <code>doctor</code> are thorough. Without a key, you can check which instruction files were read, whether the sandbox actually works, and whether the install source is right.</li>
+    <li>Fast: a 48-second build and 1,848 tests in 39 seconds, with all tests passing.</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+  <ul>
+    <li>You can't log in with a Claude subscription. To use it you have to get an API key separately and pay as you go. The install script still points to the removed <code>claw login</code>.</li>
+    <li>The docs and reality often disagree. Examples are the line count (about 20,000 vs 133,000), the <code>claw acp serve</code> exit code (0 vs 2), and the install hints.</li>
+    <li>On macOS it says the sandbox is on, but it doesn't actually work. You only find out if you look at Enabled and Active together.</li>
+    <li>Recent commits and PRs are mostly gateway setup docs. Docs promotion PRs stand out more than feature work.</li>
+    <li>The <code>claw-code</code> crate on crates.io is not this repo's claw. The README and doctor warn about it, but it's easy for newcomers to get confused.</li>
+    <li>The README itself says it's not a serious product, so it's hard to expect ongoing maintenance.</li>
+  </ul>
+  <div class="callout"><strong>Know this before you use it</strong>The default permission is <code>workspace-write</code>, so it writes files to the working folder without asking. On first run it installs two bundled plugins with hook scripts into <code>~/.claw/plugins</code> without asking, and writes its cache to <code>~/.claude/cache/prompt-cache</code>. It looks for skills in every parent folder of the working folder, so skills you installed for other agents can get mixed into claw's skill list. API requests carry the User-Agent <code>claude-code/0.1.17</code>. To try it, wrap it in a fake HOME and <code>env -i</code>, and keep the test repo outside your home folder.</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <h3 data-ko="LLM 기능 E2E 테스트에 대본 서버 두기">Put a script server in LLM feature E2E tests</h3>
+  <p>When you test a chat UI or an assistant screen that calls tools with Playwright, you point the model URL at a script server. You can check streaming, tool call cards, approval buttons, and error screens with the same result every time, and the tests cost nothing in model fees. I ran claw-code's harness and confirmed the structure, and attaching it to a front-end app is just an idea.</p>
+  <h3 data-ko="에이전트 권한 흐름을 보여 주는 시연">A demo of the agent permission flow</h3>
+  <p>When you explain to your team "how does an agent get blocked when it calls bash," you can reproduce allow, deny, and no response with just the mock server and no key. I did this myself this time, and in the harness, 12 scenarios finish in 2.16 seconds.</p>
+  <h3 data-ko="에이전트가 보내는 요청 들여다보기">Peeking at the requests an agent sends</h3>
+  <p>If you start a small server that only records requests and point <code>ANTHROPIC_BASE_URL</code> at it, you can see how many tool definitions there are and how big they are, how many characters the system prompt has, and which headers are attached. It's useful for estimating cost or setting your team's gateway policy. I did this myself with claw this time.</p>
+  <h3 data-ko="에이전트가 운영하는 저장소 사례 읽기">Reading a case study of an agent-run repo</h3>
+  <p>The goal and log files in <code>.omx/</code>, <code>prd.json</code>, and the co-author marks in commits let you guess how several agents actually ran a real repo. It's a useful reference for a team that wants to run something similar. This time, though, I only opened and read the files, and I didn't run OmX or clawhip myself.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>claw-code is a fossil-like repo left behind by the Claude Code leak. The claw executable ran sturdier than I expected and the tests were dense, but it has no subscription login, its docs lag behind the code, and the repo itself says it isn't a product. If you're looking for a coding agent to use every day, I don't recommend it.</p>
+  <p>If you're thinking about how to test features that include an LLM, though, it's worth opening once. In a 1,308-line mock server and a single harness test file, the idea of "fake only the model and run everything else for real" is neatly laid out. You can run it right away without an API key, so start with the two lines below.</p>
+  <pre><code>git clone --depth 1 https://github.com/ultraworkers/claw-code &amp;&amp; cd claw-code/rust
+./scripts/run_mock_parity_harness.sh   # 키 없이 목 서버 + 12개 시나리오</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS, Apple M5 Pro 48GB, Rust 1.97.1 (cargo 1.97.1), Python 3 (harness comparison script)</td></tr>
+      <tr><th>Version analyzed</th><td>claw 0.1.17, main <code>45e18d3</code> (cloned 2026-12-09)</td></tr>
+      <tr><th>Build</th><td><code>cargo build --workspace</code> 48.33 seconds (first build, including dependencies), debug <code>claw</code> 52,307,080 bytes</td></tr>
+      <tr><th>Testing</th><td><code>cargo test --workspace</code> 39 seconds, 1,848 passed · 0 failed · 1 skipped. Parity harness 16.3 seconds (12 scenarios in 2.16 seconds, 42 requests)</td></tr>
+      <tr><th>Mock server</th><td>A free port on 127.0.0.1 (60290 this time). Shut down afterward. A prompt with no scenario failed after 9 attempts and 7 minutes 47 seconds</td></tr>
+      <tr><th>License · Stars</th><td>MIT · ★ 194,640, forks 106,807 (2026-12-09)</td></tr>
+      <tr><th>Code size</th><td>12 Rust crates, 133,083 lines of <code>.rs</code>, 68 Python files with 2,386 lines</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/repos/claw-code</code> (source about 24MB, <code>rust/target</code> 4.9GB after build and tests)</td></tr>
+      <tr><th>What it left outside the folder</th><td><code>~/.cargo/registry</code> grew by about 150MB (crate downloads). The config, cache, and plugins claw wrote all ended up inside the fake HOME (<code>work/claw-code/home</code>)</td></tr>
+      <tr><th>Image sources</th><td>I captured the two GitHub screenshots from the public repo page myself, and the four terminal screenshots are output from my own runs. I drew the four SVGs (crate map, operating structure, monthly commits, mock server flow) myself from the logs and code</td></tr>
+      <tr><th>Background sources</th><td><a href="https://www.infoworld.com/article/4152856/anthropic-employee-error-exposes-claude-code-source.html">InfoWorld, Anthropic employee error exposes Claude Code source</a> · <a href="https://infoq.com/news/2026/04/claude-code-source-leak">InfoQ, Claude Code source leak</a></td></tr>
+    </table></div>
+    <pre><code># 읽기
+install.sh, rust/scripts/install.sh, rust/crates/rusty-claude-cli/build.rs, Containerfile, flake.nix
+# 빌드 (rust/)
+cargo build --workspace
+# 키 없이 (env -i 래퍼, 가짜 HOME)
+claw --version | help | status | sandbox | doctor | acp | acp serve | config env | skills | login
+# 목 서버
+cargo run -q -p mock-anthropic-service -- --bind 127.0.0.1:0
+EXTRA_ENV="ANTHROPIC_API_KEY=mock-key ANTHROPIC_BASE_URL=http://127.0.0.1:&lt;port&gt;"
+claw prompt "say hello"                                   # 시나리오 없음 → 7분 47초 뒤 실패
+claw ... prompt "PARITY_SCENARIO:streaming_text"
+claw ... --permission-mode read-only  ... read_file_roundtrip | grep_chunk_assembly | multi_tool_turn_roundtrip | write_file_denied
+claw ... --permission-mode workspace-write ... write_file_allowed
+claw ... --permission-mode danger-full-access ... bash_stdout_roundtrip
+printf 'y\n' | claw ... bash_permission_prompt_approved
+printf 'n\n' | claw ... bash_permission_prompt_denied
+claw ... bash_permission_prompt_approved &lt; /dev/null       # 입력 없음 → 거절
+claw --output-format json ... token_cost_reporting
+claw --resume latest /status /cost /history
+# 요청 기록 서버 (직접 만든 capture_server.py, 400으로 답함)
+claw prompt "Summarize src/todo.js"
+# 설정 우선순위: ~/.claw/settings.json → .claw.json → .claw/settings.local.json → --model
+# 하네스와 테스트
+./scripts/run_mock_parity_harness.sh
+python3 -I scripts/run_mock_parity_diff.py  (+ --no-run)
+cargo test --workspace</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+
+</article></main>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+</body>
+</html>

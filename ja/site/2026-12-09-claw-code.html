@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-09-claw-code">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-09-claw-code">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-09-claw-code">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-09-claw-code">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-09-claw-code">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-09-claw-code">
+<meta name="description" content="Claude Code風のRust製CLIエージェント claw と、モデルの代わりに台本どおり答えるモックサーバーでツール呼び出しと権限の流れをテストする、パリティハーネスを見ていきます。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="claw-code、モックサーバーでエージェントハーネスをテストする">
+<meta property="og:description" content="Claude Code風のRust製CLIエージェント claw と、モデルの代わりに台本どおり答えるモックサーバーでツール呼び出しと権限の流れをテストする、パリティハーネスを見ていきます。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/ja/site/2026-12-09-claw-code">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-09-claw-code/t1-76190f98b9b07047.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-09-claw-code#article","url":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-09-claw-code","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-09-claw-code","headline":"claw-code、モックサーバーでエージェントハーネスをテストする","description":"Claude Code風のRust製CLIエージェント claw と、モデルの代わりに台本どおり答えるモックサーバーでツール呼び出しと権限の流れをテストする、パリティハーネスを見ていきます。","inLanguage":"ja","datePublished":"2026-12-09","dateModified":"2026-12-09","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-09-claw-code/t1-76190f98b9b07047.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, エージェント, ターミナル, テスト, E2Eテスト, Rust","about":{"@type":"SoftwareSourceCode","name":"claw-code","codeRepository":"https://github.com/ultraworkers/claw-code"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-09-claw-code#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/ja/site/"},{"@type":"ListItem","position":2,"name":"claw-code、モックサーバーでエージェントハーネスをテストする","item":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-09-claw-code"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>claw-code、モックサーバーでエージェントハーネスをテストする</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-09-claw-code.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-09-claw-code.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-09-claw-code.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-09-claw-code.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">エージェント</span><span class="tag">ターミナル</span><span class="tag">テスト</span><span class="tag">E2Eテスト</span><span class="tag">Rust</span></div>
+  <h1>claw-code、モックサーバーでエージェントハーネスをテストする</h1>
+  <p class="sub">Claude Code風のRust製CLIエージェント claw と、モデルの代わりに台本どおり答えるモックサーバーでツール呼び出しと権限の流れをテストする、パリティハーネスを見ていきます。</p>
+  <div class="byline">
+    <a href="https://github.com/ultraworkers/claw-code">github.com/ultraworkers/claw-code</a>
+    <span>読了目安 40分</span>
+    <span class="fb-vc" data-fb-views="2026-12-09-claw-code"></span>
+    <span>v0.1.17 · main 45e18d3</span>
+    <a class="llm" href="/wiki/sources/2026-12-09-claw-code.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/claw-code.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>7分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>40分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">claw-codeは、Claude Code風のRust製CLIエージェント claw と、モデルの代わりに台本どおり答えるモックサーバーでツール呼び出しと権限の流れをテストする、パリティハーネスが入ったリポジトリです。</p>
+<div class="fs-verdict v-watch"><span class="fs-badge">ハーネスだけ持ち帰ろう</span><p>claw本体にはサブスクリプションのログインがなく、ドキュメントはコードに追いついておらず、READMEも自分から製品ではないと言っています。ただ、1,308行のモックサーバーとハーネスのテストは、LLM機能をE2Eでテストするお手本としてそのまま学べます。APIキーがなかったので、本物のモデルではなくモックサーバーだけで動かしました。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">モックサーバーはこうやってシナリオ台本を選びます</p>
+<ol class="fs-flow"><li><b>目印を入れる</b><span>プロンプトに <code>PARITY_SCENARIO:read_file_roundtrip</code> のような語を入れます</span></li><li><b>台本を選ぶ</b><span>モックサーバーが最後のユーザー発言から目印を探して台本を決めます</span></li><li><b>段階の判断</b><span>会話にツール結果がなければ <code>tool_use</code> を、あれば最終回答をストリーミングします</span></li><li><b>本物の実行</b><span>本物のclawが権限を確認し、本物のファイルを読み書きします</span></li><li><b>結果の検査</b><span>ハーネスがJSON出力、標準出力、ディスク、リクエスト数を確認します</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">スター19万個の化石</p>
+<p>Claude Codeのnpmパッケージにソースマップが同梱されてソースが丸見えになった日、同じ日にこのリポジトリができました。最初のコミットはPython移植で、同じ日にRust移植が続きます。よく「クリーンルーム再実装」と紹介されますが、今のドキュメントにその言葉はありません。READMEは元のソースの所有権を主張しないことと、Anthropicとは無関係だということだけを述べています。</p>
+<p>スターは19万個を超えているのに、READMEの一番上には「ここで真剣なプロダクトはこれではない」という警告が真っ先に出てきます。その理由が気になって開いてみました。</p>
+<p>フォークが10万個を超えているのも目を引きます。コードを使うためにコピーしたというより、あの瞬間を保存しておきたかったように見えます。流出コードをどこまで参考にしたかは外からは確認できないので、この記事では判断しませんし、流出したソースの引用もしません。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2560/950"><figcaption>リポジトリのトップ画面。確認した日はスター194,640個、フォーク106,807個でした。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">clawはClaude Codeに似たRust製エージェントです</p>
+<p>クレートは12個、13万3千行です。ドキュメントはまだ「約2万行」と書いています。1回のリクエストにツール定義が57個、20KB分載って送られ、権限モードは <code>read-only</code>、<code>workspace-write</code>（デフォルト）、<code>danger-full-access</code> の3つです。</p>
+<p>セッションはプロジェクト内の <code>.claw/sessions</code> に溜まり、指示ファイルは <code>CLAUDE.md</code>、<code>CLAW.md</code>、<code>AGENTS.md</code> をすべて読みます。モデルはAnthropic、OpenAI互換、xAI、DashScopeが使えますが、認証はAPIキーかトークンだけです。サブスクリプションのログインはありません。</p>
+<p>Claude Codeと比べると、設定フォルダが <code>~/.claw</code> と <code>.claw/</code> に変わり、プロジェクト設定に入っているフックは信頼承認の機能がないので無視されます。他人が作ったリポジトリを開いた途端にそのフックが走ることはないわけです。エディタ連携（ACP/Zed）はまだなく、<code>claw acp serve</code> はドキュメントと違って終了コード2を返しました。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1200/640"><figcaption>クレートの地図。会話ループの本体であるruntimeが最大で、モックサーバーは1,308行です。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">「エージェントが管理する展示物」という自己紹介</p>
+<p><code>PHILOSOPHY.md</code> によると、人間がDiscordに一文を残すと、OmX、clawhip、OmOが計画からpushまでを担当します。リポジトリには実際に <code>.omx/</code> の目標・記録ファイル、ユーザーストーリー24個入りの <code>prd.json</code>、初期のセッションファイルが残っています。</p>
+<p>コミット1,905個のうち、エージェントの共同作成者表記がついていたのは10.5%で、PRがマージされるまでの中央値は約23分でした。ただ、作成者もマージしたアカウントも大半は人間の名前なので、「人の手が入っていない」というのはドキュメント上の主張として扱うのが妥当です。最近はゲートウェイ設定のドキュメントPRが多いです。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:1200/620"><figcaption>ドキュメントが語る運営方式と、リポジトリに実際に残った痕跡を並べて描きました。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">キーなしでモックサーバーで動かしました</p>
+<p>ビルドは48秒、デバッグバイナリは52MBでした。<code>env -i</code> と偽のHOMEで包んで <code>doctor</code> から見たところ、合格10、警告3でした。macOSではサンドボックスが有効と出ますが、実際には動いていません。</p>
+<p>モックサーバーを127.0.0.1で立てて、目印なしで「say hello」を送ったら、7分47秒後に失敗しました。モックサーバーは台本がないと応答せずに接続を閉じ、clawはそれをネットワークエラーとみなして9回試行するからです。</p>
+<p>リクエストを記録するだけの小さなサーバーで、普通のリクエストも受けてみました。まず <code>count_tokens</code> でトークン数を問い合わせてから本リクエストを送り、1行の質問でもツール57個の説明書が毎回一緒に付いてきます。User-Agentが <code>claude-code/0.1.17</code> なので、API側からはClaude Codeのリクエストに見えます。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="7" style="--ar:1200/700"><figcaption>ツールの1往復。本物のclawが本物のファイルを読み、偽物なのはモデルの答えだけです。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">ツールと権限は台本どおりに動きました</p>
+<p>read-onlyでread_fileとgrep_searchを1ターンで一緒に使う台本は、私のテスト用ファイルで実際に数えた「3 occurrences」で終わりました。台本は流れだけを決め、ツールの実行は本物ということです。同じ書き込み台本は、workspace-writeではファイルを作り、read-onlyでは確認もせずに拒否しました。</p>
+<div class="fs-shots"><figure data-fb-shot="8" style="--ar:1904/1074"><figcaption>1ターンでツール2つ。呼び出しのボックスと結果が順番に描かれます。</figcaption></figure><figure data-fb-shot="9" style="--ar:1904/940"><figcaption>bashの承認ダイアログ。今のモード、必要なモード、実行するコマンドをまとめて表示します。</figcaption></figure></div>
+<p>bashはデフォルトのモードで承認ダイアログを出します。<code>y</code> なら実行、<code>n</code> なら拒否で、標準入力がなければ拒否扱いになります。3つのケースすべてで終了コードは0なので、スクリプトで実行されたかどうかを終了コードで判断してはいけません。</p>
+<p>セッションファイル以外にも、HOMEに作られるものがありました。キャッシュは <code>~/.claude/cache/prompt-cache</code> に書き込み、フックスクリプト入りのバンドルプラグイン2つが確認なしで <code>~/.claw/plugins</code> にインストールされました。設定はユーザー、プロジェクト、ローカル、フラグの順で、後に来る値が勝ちました。</p>
+<p class="fs-h" role="heading" aria-level="2">ハーネスのシナリオ12個、テスト1,848個</p>
+<p><code>run_mock_parity_harness.sh</code> は、本物のclawを <code>env_clear()</code> と偽のHOMEで起動し、シナリオ12個を2.16秒で実行しました。リクエスト42回（メッセージ21 + トークン数カウント21）まで合っているかを確認します。<code>run_mock_parity_diff.py</code> は、各シナリオを <code>PARITY.md</code> の項目に結びつけます。</p>
+<p>ただ、<code>auto_compact_triggered</code> は名前に反して、結果JSONに圧縮の欄があるかどうかしか見ていません。実際の圧縮は単体テストが担当します。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="10" style="--ar:2104/984"><figcaption>ハーネスの実行。コンパイル込みで16秒でした。</figcaption></figure></div>
+<div class="fs-nums"><div class="fs-num"><strong>1,848個<em></em></strong><p><code>cargo test --workspace</code> 合格、失敗0・スキップ1（1回）</p></div><div class="fs-num"><strong>39秒<em></em></strong><p>全テスト、コンパイル込み</p></div><div class="fs-num"><strong>22.7KB<em></em></strong><p>リクエスト1つのサイズ、うちツール定義が20KB</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">持ち帰るべきは「モデル版MSW」パターンです</p>
+<p>MSWがリクエストを見てレスポンスを選ぶように、モックサーバーはプロンプトの目印と会話中のツール結果でレスポンスを選びます。アプリは本物で、モデルだけが偽物です。チャットUIなら、モデルのアドレスだけをシナリオ台本サーバーに差し替えて、Playwrightでストリーミング、ツールカード、承認ボタン、エラー画面を毎回同じ結果でテストできます。</p>
+<p>モデルの回答の質は、この方式では確認できません。台本がないときに接続を切るのではなく、すぐに400を返すようにすれば、もっと使いやすくなると思います。</p>
+<div class="fs-compare"><div><b class="fs-name">MSW</b><ul><li>画面のコードは本物、バックエンドの応答だけが偽物</li><li>ハンドラーがリクエストの中身を見てレスポンスを選ぶ</li><li>ブラウザーとNodeのテストで同じハンドラー</li></ul></div><div><b class="fs-name">モックパリティハーネス</b><ul><li>clawの実行ファイルは本物、モデルの応答だけが偽物</li><li><code>PARITY_SCENARIO:</code> の目印とツール結果の有無で選ぶ</li><li>クリーンな環境で出力・ディスク・リクエスト数を検査</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st partly">一部だけ試しました</span><b>LLM機能をE2Eでテストするとき</b><p>モデルのアドレスをシナリオ台本サーバーに差し替えて、ストリーミング、ツール呼び出し、承認、エラー画面を毎回同じ結果で確認します。モデルの回答の質は見られません。</p></li><li><span class="st tried">試してみました</span><b>エージェントの権限の流れを見せるとき</b><p>キーなしでモックサーバーだけで、bashの承認・拒否・無応答をそのまま再現します。ハーネスでは12シナリオが2秒ちょっとです。</p></li><li><span class="st tried">試してみました</span><b>エージェントが送るリクエストを見たいとき</b><p>記録するだけのサーバーにアドレスを向ければ、ツール定義のサイズ、システムプロンプトの長さ、ヘッダーが見られます。コストの見積もりやゲートウェイのポリシー作りに役立ちます。</p></li><li><span class="st partly">一部だけ試しました</span><b>エージェントの運用記録を調べるとき</b><p><code>.omx/</code> の目標・記録、<code>prd.json</code>、共同作成者表記から、複数のエージェントがリポジトリを回していた痕跡を読み取ります。OmXやclawhipは動かしていません。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span>デフォルトの権限が <code>workspace-write</code> なので、確認なしで作業フォルダに書き込みます。macOSではサンドボックスが実際には動作しません。</span></li><li><span class="lv mid">中</span><span>スキルを作業フォルダのすべての親フォルダから探します。偽のHOMEで動かしても、ホームの <code>~/.claude/skills</code> のようなフォルダが混ざりました。</span></li><li><span class="lv low">低</span><span>初回起動時に、フックスクリプト入りのバンドルプラグイン2つを <code>~/.claw/plugins</code> にインストールし、キャッシュは <code>~/.claude/cache</code> に書きます。リクエストのUser-Agentは <code>claude-code/0.1.17</code> です。</span></li><li><span class="lv low">低</span><span>crates.ioの <code>claw-code</code> クレートは、このリポジトリのclawではありません。ソースからビルドする必要があります。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>本物のモデルで使うには、AnthropicコンソールのAPIキーかOpenAI互換のキーが別途必要です。</p>
+<div class="fs-start"><pre><code>git clone --depth 1 https://github.com/ultraworkers/claw-code &amp;&amp; cd claw-code/rust
+./scripts/run_mock_parity_harness.sh   # 키 없이 목 서버 + 12개 시나리오</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li>claw-codeは、Claude Codeのソースマップ流出が知られた日に始まった、Rust製CLIエージェントのハーネスです。今のREADMEは自分のことを、製品ではなく「エージェントが管理する博物館の展示物」と呼んでいます。</li>
+      <li>本物のモデルにつなぐにはAPIキーが必要ですが、新規登録も有料キーも使いたくなかったので、リポジトリに入っているモックサーバーで代用しました。read・grep・write・bashのツールと権限の許可・拒否が台本どおりに動き、ハーネスの12シナリオとテスト1,848個が通りました。</li>
+      <li>毎日使うコーディングエージェントとしてはおすすめしにくいです。ただ、LLM機能をE2Eでテストする「モデルのモックサーバー」パターンを学ぶ教材としては、とても優れています。</li>
+    </ul>
+  </div>
+
+  <div class="callout"><strong>本物のLLMにはつないでいません</strong>clawがモデルを呼ぶには、AnthropicコンソールのAPIキーかOpenAI互換のキーが必要です。Claudeのサブスクリプションログインには対応していません（<code>claw login</code> は削除されました）。新規登録も課金もしないことにしたので、リポジトリ内の <code>mock-anthropic-service</code> を127.0.0.1で立てて、clawがそちらをモデルだと認識するようにしました。そのため、この記事にはモデルがどれだけ賢いかという話はありません。実行ファイルがツールを呼び、権限を確認し、セッションを残す過程だけを自分で確認しました。</div>
+
+  <p>claw-codeは、GitHubでスターが19万個以上ついているリポジトリです。名前を見るとClaude Codeを真似したオープンソースのエージェントのようですし、実際に実行ファイル <code>claw</code> はClaude Codeに似た動きをします。ところがREADMEの一番上には「ここで真剣なプロダクトはこれではない」という警告が真っ先に出てきます。スターはこんなに多いのに、肝心のリポジトリは自分を使うなと言っているわけです。それが気になって開いてみました。</p>
+  <p>開いてみると、使えそうなものが別にありました。<code>rust/crates/mock-anthropic-service</code> という小さなクレートです。Anthropic Messages APIを真似た偽のサーバーで、プロンプトに入った目印ひとつで、どの台本で答えるかを選んでいました。本物のclaw実行ファイルはこのサーバーを本物のモデルだと思って、ファイルを読み、grepを回し、bashの権限を尋ねてきます。フロントエンドでMSWを使ってAPIを横取りしてE2Eテストを回すのと、ほぼ同じ構造です。</p>
+  <p>フロントエンド開発者も、今ではチャットUIやツールを呼ぶアシスタント、エージェントが付いた画面を作ります。そうした機能を毎回本物のモデルでテストすると、遅くてお金がかかり、答えも毎回変わります。claw-codeのモックパリティハーネスはこの問題をかなりきれいに解いた例なので、この記事の半分はその話です。</p>
+
+  <h2 data-ko="어디서 나온 저장소인가">どこから出てきたリポジトリか</h2>
+  <p>まず背景を手短にまとめます。2026年3月31日、Claude Codeのnpmパッケージ2.1.88に、ソースマップ（<code>.map</code>）ファイルが一緒に公開され、TypeScriptのソースがそのまま見られるようになりました。セキュリティ研究者のChaofan ShouがXで最初に報告しました（<a href="https://infoq.com/news/2026/04/claude-code-source-leak">InfoQ</a>）。Anthropicは「人為的ミスによるリリースパッケージングの問題であり、セキュリティ侵害ではなく、機微な顧客データや認証情報は露出していない」と発表しました（<a href="https://www.infoworld.com/article/4152856/anthropic-employee-error-exposes-claude-code-source.html">InfoWorld</a>、InfoQ）。InfoQは、露出したコードが複数のGitHubリポジトリに保存され、あっという間にそれぞれ数万個のスターとフォークを集めたとも書いています。</p>
+  <p>ultraworkers/claw-codeリポジトリが作られたのも同じ日です。GitHub APIで見ると作成時刻は3月31日08:58（UTC）で、gitの記録上の最初のコミットもすべてその日です。最初のコミットメッセージは「Make the repository's primary source tree genuinely Python」と「Rewriting Project Claw Code - Python port with Rust on the way」で、同じ日に「Rust port of Claude Code CLI」というコミットが続きます。3月のコミット152個は、すべて31日の1日に入っています。</p>
+  <p>このリポジトリはよく「流出コードを見ずにゼロから書き直したクリーンルーム再実装」と紹介されますが、それは紹介する側の主張です。今のリポジトリのドキュメントには、clean-roomという言葉が見つかりませんでした。READMEの終わりにあるOwnershipの節が述べているのは2つだけです。元のClaude Codeのソースの所有権を主張しないこと、そしてAnthropicとは無関係で、Anthropicが保証も管理もしていないことです。流出コードをどこまで参考にしたかは外から確認する方法がないので、この記事はその判断をしません。流出したソース自体も引用しません。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/76190f98b9b07047.webp" width="2560" height="950" alt="GitHubのultraworkers/claw-codeリポジトリのトップ画面の上部。リポジトリ名とスター・フォーク数、ファイル一覧が見える" decoding="async">
+    <figcaption>リポジトリのトップ画面。確認した日のスターは194,640個、フォークは106,807個でした。ライセンスはMITです（自分でキャプチャ）。</figcaption>
+  </figure>
+  <p>スターがどれだけ速く集まったかという話はあちこちに出回っていますが、私が確認したのは今日の数字だけです。フォークが10万個を超えているのも目を引きます。1つのリポジトリをこれだけ多くの人がコピーしたのは、コードを使うためというより、あの瞬間を保存しておきたかったからのように見えます。READMEが自分を「化石」と呼ぶのも同じ文脈でしょう。</p>
+
+  <h2 data-ko="claw는 어떤 도구인가">clawはどんなツールか</h2>
+  <p>正式な実装は <code>rust/</code> の下にあるRustワークスペースです。リポジトリルートの <code>src/</code> と <code>tests/</code> にはPythonコード68ファイル、2,386行が残っていて、READMEはこれを参照用の付属コードだと説明しています。実行ファイルは <code>claw</code> ひとつで、ターミナルで対話型REPLとして使うことも、<code>claw prompt "..."</code> で1回だけ聞いて終わらせることもできます。</p>
+  <p><code>rust/crates</code> にはクレートが12個あり、<code>.rs</code> ファイルを数えてみると133,083行でした。<code>rust/README.md</code> のStatsの節は、まだ「約2万行、クレート11個」と書いています。ドキュメントがコードに追いついていないわけです。このリポジトリでは、こういうズレが何度も出てきます。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/48117a98fff14a96.svg" width="1200" height="640" alt="clawのRustクレートの地図。rusty-claude-cli、commands、runtime、tools、plugins、apiと、脇にあるmock-anthropic-service、sdkなどの役割と行数" loading="lazy" decoding="async">
+    <figcaption>クレートの地図。会話ループの本体であるruntimeが4万7千行で最大、モックサーバーは1,308行です（行数は自分で数えました）。</figcaption>
+  </figure>
+  <p>動きは他のコーディングエージェントと同じです。runtimeの会話ループがモデルにリクエストを送り、モデルがツールを使うと言えばtoolsクレートが実際に実行し、その結果をまたモデルに送ります。モデルがツールなしで文章だけを返すまで、これを繰り返します。1往復ごとにclawが送ったリクエストを自分で受け取ってみたところ、ツール定義が57個載っていて、そのJSONだけで20,253バイトでした。bash、ファイルの読み・書き・編集、globとgrepの検索、Webの取得・検索、サブエージェント（Agent）、Task・Worker・Team系、Cron、MCP、LSP、Git照会のツールが入っています。</p>
+  <p>権限モードは3つです。<code>read-only</code> は読み取りと検索のみ、デフォルトの <code>workspace-write</code> は作業フォルダ内の書き込みまで、<code>danger-full-access</code> はbashを含むすべてです。ツールごとに必要なモードが決まっていて、今のモードより高い権限が必要なツールを呼ぶと、その場で「Approve this tool call? [y/N]」と聞いてきます。設定診断の出力によると、read-onlyでそのまま通るツールが25個、ブロックされるか承認が必要なツールが32個でした。</p>
+  <p>セッションはプロジェクトフォルダの <code>.claw/sessions/&lt;ハッシュ&gt;/session-*.jsonl</code> に溜まり、<code>claw --resume latest</code> で開き直せます。会話が長くなって入力トークンが10万を超えると自動で圧縮し、その基準は環境変数 <code>CLAUDE_CODE_AUTO_COMPACT_INPUT_TOKENS</code> で変えられます。システムプロンプトには、gitルートまで遡って見つけた <code>CLAUDE.md</code>、<code>CLAW.md</code>、<code>AGENTS.md</code> がすべて入ります。3つとも置いてあれば3つとも読みます。</p>
+  <p>モデルのプロバイダーは、Anthropic、OpenAI互換（Ollama、OpenRouter、vLLMのようなゲートウェイを含む）、xAI、Alibaba DashScopeの4系統です。モデル名が <code>openai/</code> や <code>qwen/</code> のようなプレフィックスで始まればそのプロバイダーに送り、そうでなければ環境にあるキーを見て選びます。認証はAPIキー（<code>ANTHROPIC_API_KEY</code>）かbearerトークン（<code>ANTHROPIC_AUTH_TOKEN</code>）だけです。MCPサーバー、プラグイン、スキルにも対応していて、プラグインの形式はClaude Codeと同じく <code>.claude-plugin/plugin.json</code> を使います。エディタ連携（ACP/Zed）はまだなく、<code>claw acp</code> は「実装されていない」という状態を知らせるだけです。</p>
+  <p>Wikiの<a href="/wiki/entities/claude-code.md">Claude Codeノード</a>と並べるとこうなります。Claude Code側はWikiに集めたドキュメントが基準で、claw側は今回自分で動かした結果です。</p>
+  <div class="scroll"><table>
+    <tr><th>項目</th><th>Claude Code（Wiki基準）</th><th>claw（自分で確認）</th></tr>
+    <tr><td>設定の場所</td><td><code>~/.claude</code>、<code>~/.claude.json</code>、プロジェクトの <code>.claude/</code></td><td><code>~/.claw</code>（または <code>CLAW_CONFIG_HOME</code>）、プロジェクトの <code>.claw.json</code>、<code>.claw/settings*.json</code></td></tr>
+    <tr><td>指示ファイル</td><td><code>CLAUDE.md</code></td><td><code>CLAUDE.md</code>、<code>CLAW.md</code>、<code>AGENTS.md</code> の3つすべて</td></tr>
+    <tr><td>権限モード</td><td>デフォルト、<code>acceptEdits</code>、plan、<code>bypassPermissions</code> など</td><td><code>read-only</code>、<code>workspace-write</code>（デフォルト）、<code>danger-full-access</code></td></tr>
+    <tr><td>ログイン</td><td><code>/login</code> でサブスクリプションアカウントを使用</td><td>APIキーかbearerトークンのみ。<code>claw login</code> は削除済み</td></tr>
+    <tr><td>セッションファイル</td><td><code>~/.claude/projects/…/*.jsonl</code></td><td>プロジェクト内の <code>.claw/sessions/…/*.jsonl</code></td></tr>
+    <tr><td>プロジェクトのフック</td><td>プロジェクト設定のフックを使用</td><td>信頼承認の機能がないので、無視して警告</td></tr>
+    <tr><td>モデル</td><td>Anthropic</td><td>Anthropic、OpenAI互換、xAI、DashScope</td></tr>
+    <tr><td>エディタ連携</td><td>VS Code、JetBrainsなど</td><td>なし（ACP/Zed未実装）</td></tr>
+  </table></div>
+  <p>見た目はかなり似ています。スラッシュコマンド（<code>/status</code>、<code>/cost</code>、<code>/compact</code>）、ツール名、プラグインのフォルダ構造が似ていて、APIに送るリクエストヘッダーまでClaude Codeの名前を名乗っています。これは後でもう一度見ます。</p>
+
+  <h2 data-ko="&quot;박물관 전시물&quot;이라는 자기소개">「博物館の展示物」という自己紹介</h2>
+  <p>READMEの一番上の警告文は、こう始まります。「Claw Codeはここで真剣なプロダクションプロジェクトではない」。続けて、このリポジトリは製品紹介というより博物館の展示物に近く、エージェントが掃除して名札を付け、ハーネスによって自動で管理されると述べています。実際に仕事をさせたければ、まずLazyCodexやGajae-Codeを使うようにとも案内しています。どちらも同じ人たちが作った別のエージェントハーネスです。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/5a7ed578cbfc56bd.webp" width="1676" height="626" alt="READMEのIMPORTANTボックス。Claw Code is not the serious production project hereで始まり、museum exhibit、agent-managed exhibitという表現が見える" loading="lazy" decoding="async">
+    <figcaption>READMEの一番上にある警告ボックス（GitHubの画面を自分でキャプチャ）。</figcaption>
+  </figure>
+  <p><code>PHILOSOPHY.md</code> はこの考えをもっと長く説明しています。ファイルだけを見るのは、間違った層を見ているのだそうです。Pythonの書き直しも、Rustの書き直しも副産物で、本当に見るべきなのはそれを生み出した仕組みだ、ということです。人間がDiscordのチャンネルにスマホで一文を残して席を離れると、エージェントたちがその指示を読み、作業を分け、コードを書き、テストし、失敗をめぐって議論し、通ったらpushすると説明しています。要約は「人間は方向を決め、エージェントが労働をする」です。</p>
+  <p>ドキュメントが語る仕組みは3つの部分でできています。OmX（oh-my-codex）は、一文を計画、実行モード、検証の繰り返しに変える作業手順の層です。clawhipは、コミット、tmuxセッション、IssueとPR、エージェントの状態を見守り、チャンネルに通知を送るルーターです。通知の仕事をエージェントのコンテキストの外に出して、エージェントが実装だけに集中できるようにするのが肝だそうです。OmO（oh-my-openagent）は、Architect、Executor、Reviewerの役割が意見の割れたときに結論へまとまるようにする、マルチエージェントの調整層です。3つとも個別には分析しておらず、ここではドキュメントの説明をそのまま写しました。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/95cee7113072aacb.svg" width="1200" height="620" alt="PHILOSOPHY.mdが説明する人間、OmX、OmO、clawhipの流れと、リポジトリに実際に残っている.omx、prd.json、セッションファイルなどの痕跡を並べて描いた図" loading="lazy" decoding="async">
+    <figcaption>左はドキュメントが説明する運営方式で、右はリポジトリで自分で開いて見た痕跡です（自分で作図）。</figcaption>
+  </figure>
+  <h3 data-ko="레포에 남은 흔적">リポジトリに残った痕跡</h3>
+  <p>ドキュメントだけを信じるのは難しいので、リポジトリに実際に残っているファイルを開いてみました。ルートの <code>.omx/ultragoal/goals.json</code> には目標が13個あり、12個が完了、1個が進行中でした。目標ごとに、どのチーム作業で終えたかの証拠の文も付いています。同じフォルダの <code>ledger.jsonl</code> は、5月14日から25日までの25行の記録です。ところが最初の行が「279 goal(s) created」で、goals.jsonの13個と合いません。計画を大きく立ててから縮めたのかもしれませんが、記録だけでは分かりません。</p>
+  <p><code>.omx/cc2/board.md</code> は、ROADMAPの見出し127個とやること542個を、732マスのボードにまとめたファイルです。<code>prd.json</code> にはユーザーストーリーが24個あり、<code>progress.txt</code> は「Ralph Iteration Summary」で始まります。同じ作業を終わるまで繰り返させる反復実行方式の記録です。<code>.claude/sessions/</code> には初期のテスト会話12個、<code>.port_sessions/</code> にはPython移植時代のセッション4個が入っています。<code>.gitignore</code> はこれらのフォルダを除外するよう指定していますが、そのルールができる前にアップロードされたファイルがそのまま残っているのです。</p>
+  <h3 data-ko="커밋과 PR이 보여 주는 것">コミットとPRが見せてくれるもの</h3>
+  <p>mainブランチにはコミットが1,905個あり、そのうち260個がmergeコミットです。月ごとに数えると、4月が843個で最も多く、5月525個、6月175個を経て、7〜9月は月20個前後まで減ります。10月に113個へ再び増え、11月からは静かです。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/c7ec9659cec025ac.svg" width="1200" height="520" alt="mainブランチの月別コミット数の棒グラフ。3月152、4月843、5月525、6月175、7月12、8月23、9月15、10月113、11月39、12月8" loading="lazy" decoding="async">
+    <figcaption>月別コミット数。12月は9日までです（git logで自分で集計）。</figcaption>
+  </figure>
+  <p>作成者名で見ると、YeonGyu-Kimが564個、Yeachan-Heoが535個、bellmanが341個（大文字のBellman 130個は別）、Jobdoriが117個、clawdbotが52個の順です。コミットメッセージの末尾にエージェント名の <code>Co-authored-by</code> が付いたコミットは200個（10.5%）でした。Gajae Codeが100個、OmXが37個、clawdbotが11個で、Claude Opusの複数バージョンの名前も見えます。タイトルや本文に <code>omx(team)</code> やauto-checkpointが入ったコミットは141個でした。</p>
+  <p>PRは5月初めから12月初めまでの直近300個を取得しました。183個がマージされ、マージまでにかかった時間の中央値は0.38時間、つまり約23分でした。マージボタンを押したアカウントは、Yeachan-Heoが111回、code-yeonguが69回でした。中核の管理者アカウントではない外部アカウント89個が開いたPRが147個で、そのうち78個がマージされました。</p>
+  <p>では「人の手なしにエージェントが管理している」という言葉は、どこまで当たっているでしょうか。証拠として言えるのはこのくらいです。エージェントの作業記録ファイルが実際にコミットされていて、コミットの10.5%にエージェントの共同作成者表記があります。PRが数十分でマージされることも珍しくありません。逆に、コミットの作成者とマージした人は、大半が人間の名前のアカウントです。エージェントがそのアカウントで作業したのか、人間が直接押したのかは、gitの記録だけでは区別できません。「人間が介入しなかった」というのは、ドキュメントの主張として扱うのが妥当だと思います。</p>
+  <p>最近の流れでは、ドキュメントのPRが目立ちます。11月以降のmerge以外のコミット43個のうち15個が「docs: document ○○ OpenAI-compatible gateway setup」の形なんです。直近のPR 300個の中で、こうしたゲートウェイ設定ドキュメントのPRが20個あり、作成者は19人ですべて別人で、19個がマージされました。それぞれが自分のサービスをドキュメントに載せてほしいというPRに見えます。スターの多いリポジトリのドキュメント欄が、宣伝スペースのように使われているわけです。READMEのコミュニティ連携リストには、前に取り上げた<a href="2026-12-04-deja-vu.html">deja-vu</a>も載っています。</p>
+
+  <h2 data-ko="직접 써 봤어요">実際に使ってみました</h2>
+  <p>macOS（Apple M5 Pro、48GB）でRust 1.97.1を使ってビルドしました。clawはHOME以下に設定とキャッシュを書き、環境変数からキーを探すので、すべての実行をクリーンな環境で包みました。<code>env -i</code> で環境を空にして、<code>PATH</code>、偽の <code>HOME</code>、<code>CLAW_CONFIG_HOME</code>、証明書のパス <code>NODE_EXTRA_CA_CERTS</code> だけを渡すラッパーを使いました。以下のコマンドの <code>claw</code> は、すべてこのラッパーです。テスト用のリポジトリとしては、<code>todo-lite</code> という小さなgitプロジェクトを新しく用意しました。そこに <code>src/todo.js</code>、「parity」が3回出てくる <code>fixture.txt</code>、そして <code>CLAUDE.md</code>・<code>CLAW.md</code>・<code>AGENTS.md</code> を入れておきました。</p>
+  <pre><code># 깨끗한 환경 래퍼 (bin/claw-clean)
+exec env -i PATH=/usr/bin:/bin HOME="$W/home" CLAW_CONFIG_HOME="$W/home/.claw" \
+  NO_COLOR=1 TERM=dumb ${NODE_EXTRA_CA_CERTS:+NODE_EXTRA_CA_CERTS="$NODE_EXTRA_CA_CERTS"} \
+  ${EXTRA_ENV} ~/claw-code/rust/target/debug/claw "$@"</code></pre>
+
+  <h3 data-ko="설치 스크립트부터 읽었어요">まずインストールスクリプトを読みました</h3>
+  <p>インストールする前に、<code>install.sh</code>、<code>build.rs</code>、<code>Containerfile</code>、<code>flake.nix</code> を先に読みました。ルートの <code>install.sh</code> は、Rustとgitを確認して <code>cargo build</code> を回すスクリプトです。リモートのスクリプトを直接ダウンロードして実行することはなく、問題が起きるとrustupのインストールコマンドや <code>sudo apt-get</code> のようなコマンドを案内文として表示します。最後に出る認証の案内は <code>claw login</code> を使うよう言っていますが、このコマンドは今のバージョンでは削除されています。スクリプトの案内がコードより遅れているのです。</p>
+  <p>同じ名前の <code>rust/scripts/install.sh</code> は動きが違います。releaseでビルドしてから、<code>~/.local/bin/claw</code> にシンボリックリンクを作ります。ルートのスクリプトはPATHに触れないので、どちらを実行するかでホームフォルダに残るものが変わります。私はどちらも実行していません。<code>build.rs</code> はgit SHA、ブランチ、コミット日をバイナリに埋め込むだけで、<code>Containerfile</code> は <code>rust:bookworm</code> の上に開発環境を、<code>flake.nix</code> はNixの開発シェルとclawパッケージを定義しています。</p>
+
+  <h3 data-ko="빌드 48초, 바이너리 52MB">ビルド48秒、バイナリ52MB</h3>
+  <p>READMEのとおり、<code>rust/</code> でワークスペース全体をビルドしました。ビルド成果物はリポジトリ内の <code>rust/target</code> に溜まるようにして、<code>cargo install</code> はしていません。</p>
+  <pre><code>cd ~/claw-code/rust
+cargo build --workspace</code></pre>
+  <pre class="out"><code>   Compiling runtime v0.1.17 (~/claw-code/rust/crates/runtime)
+   …
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 48.33s</code></pre>
+  <p>依存関係のダウンロードを含めて、ゼロから48秒でした。デバッグビルドの <code>claw</code> は52,307,080バイト、約52MBです。あとでテストまで回したら、<code>rust/target</code> が4.9GBに膨らみました。クレートのダウンロードで、<code>~/.cargo/registry</code> も約150MB増えました。</p>
+
+  <h3 data-ko="키 없이 열어 본 명령들">キーなしで開いてみたコマンド</h3>
+  <p>モデルなしで動くコマンドから見ました。<code>claw --version</code> はバージョン0.1.17、git SHA <code>45e18d33340e</code>、ターゲット <code>aarch64-apple-darwin</code> を表示します。<code>claw status</code> は、今どのモデルと権限モードか、作業フォルダがgitのどこにあるか、どの指示ファイルを読んだかを、1画面に表示します。</p>
+  <pre><code>cd ~/todo-lite &amp;&amp; claw status</code></pre>
+  <pre class="out"><code>Status
+  Model            anthropic/claude-opus-4-7
+  Model source     default
+  Permission mode  workspace-write
+  …
+Workspace
+  Cwd              ~/todo-lite
+  Project root     ~/todo-lite
+  Git branch       main
+  …
+  Memory files     3
+  Loaded memory    claude_md:~/todo-lite/CLAUDE.md, claw_md:~/todo-lite/CLAW.md, agents_md:~/todo-lite/AGENTS.md
+
+Sandbox
+  Enabled           true
+  Active            false
+  Supported         false
+  …
+  Fallback reason   namespace isolation unavailable (requires Linux with `unshare`)</code></pre>
+  <p>デフォルトのモデルは <code>claude-opus-4-7</code> で、権限は <code>workspace-write</code> です。指示ファイルは3つとも読まれました。注目したいのは一番下のSandboxです。サンドボックスは有効（Enabled true）と出ますが、実際には動いていません（Active false）。Linuxの <code>unshare</code> で名前空間を分ける方式なので、macOSではサポートされないのです。ファイルシステムモードはworkspace-onlyと出ますが、これはプロセスを別に閉じ込められるわけではないという意味です。</p>
+  <p><code>claw doctor</code> は、認証、設定、MCP、フック、インストール元、作業フォルダ、指示ファイル、サンドボックスを順に点検します。結果は合格10個、警告3個でした。警告は、認証キーがないこと、ブランチにupstreamがなく作業フォルダが信頼リストにないこと、サンドボックスが有効になっていないことでした。インストール元の項目で「<code>cargo install claw-code</code> を使うな」と別に警告しているのが面白かったです。crates.ioの <code>claw-code</code> クレートは「agent-codeに名前が変わった」とだけ出力する、サポート終了の抜け殻で、インストールしても <code>claw</code> はできないからです。READMEも同じ警告を大きく載せています。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/de9c5f7d009b6189.webp" width="1904" height="2148" alt="claw doctorの実行結果のターミナル画面。Summary OK 10、Warnings 3、Failures 0と、Auth、Config、MCP validation、Install sourceの項目" loading="lazy" decoding="async">
+    <figcaption><code>claw doctor</code> の結果。キーがないのでAuthが警告になっています（自分で実行、パスは伏せました）。</figcaption>
+  </figure>
+  <p>ドキュメントと違う動きも2つ見つけました。READMEは <code>claw acp serve</code> が状態を表示して終了コード0で終わると言っていますが、実際には「実装されていない」というメッセージとともに終了コード2を返しました。スクリプトでこのコマンドを使って対応状況を確認すると、失敗として扱われるでしょう。そして <code>claw login</code> は、下のように削除されたコマンドだと表示されます。</p>
+  <pre class="out"><code>$ claw login
+[error-kind: removed_subcommand]
+error: `claw login` has been removed.
+Set ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN instead.
+exit 1</code></pre>
+
+  <h3 data-ko="목 서버 띄우기">モックサーバーを立てる</h3>
+  <p>さて、モデルの場所にモックサーバーを入れます。<code>mock-anthropic-service</code> は <code>--bind</code> でアドレスを受け取り、ポートを0にするとOSが空きポートを選んでくれます。他のプロセスとぶつからないよう127.0.0.1だけにバインドし、あとで止められるようにPIDをファイルに書いておきました。</p>
+  <pre><code>cargo run -q -p mock-anthropic-service -- --bind 127.0.0.1:0 &amp;
+echo $! &gt; mock.pid
+export EXTRA_ENV="ANTHROPIC_API_KEY=mock-key ANTHROPIC_BASE_URL=http://127.0.0.1:60290"</code></pre>
+  <pre class="out"><code>MOCK_ANTHROPIC_BASE_URL=http://127.0.0.1:60290</code></pre>
+  <p>APIキーの値は何でも入れました。モックサーバーはキーを確認せず、clawはキーが空でなければリクエストを送ります。まず普通のプロンプトを送ってみたのですが、これが意外と長くかかりました。</p>
+  <pre><code>claw --model sonnet prompt "say hello"</code></pre>
+  <pre class="out"><code>✘ ❌ Request failed
+[error-kind: api_http_error]
+error: api failed after 9 attempts: http error: error sending request for url (http://127.0.0.1:60290/v1/messages)
+… 7:47.25 total
+exit 1</code></pre>
+  <p>7分47秒後に失敗しました。コードを読むと、理由ははっきりしていました。モックサーバーの <code>handle_connection</code> は、リクエストからシナリオが見つからないと、何も応答せずに接続を閉じるのです。claw側ではこれがネットワークエラーに見えるので、リトライポリシーに従って、待ち時間を1秒から128秒まで延ばしながら8回さらに試します。最初の試行と合わせると9回です。モックサーバーは決められた台本しか読まない俳優なので、台本にないセリフを受け取ると、黙って退場するわけです。</p>
+
+  <h3 data-ko="목 서버가 대본을 고르는 방법">モックサーバーが台本を選ぶ方法</h3>
+  <p>台本を選ぶコードは短いです。<code>detect_scenario</code> は、リクエストのメッセージを後ろから走査して、最後のユーザー発言ブロックから <code>PARITY_SCENARIO:</code> で始まる語を探します。<code>PARITY_SCENARIO:read_file_roundtrip</code> があればread_fileの台本を選ぶ、という具合です。台本は <code>streaming_text</code> から <code>token_cost_reporting</code> までの12個で、テスト1つだけが別に使う <code>context_window_retry</code> がもう1つあります。</p>
+  <p>面白いのは、サーバーが状態を覚えていないことです。同じ台本の中で今何番目の段階かを、サーバーが数えるのではなく、リクエストに入っている会話記録を見て決めます。<code>latest_tool_result</code> が会話の中にツール結果（<code>tool_result</code>）を見つけられなければ「ツールを使え」の段階とみなし、SSEで <code>tool_use</code> を流します。ツール結果があれば、その内容を入れて最終回答を作ります。clawはリクエストのたびに会話全体を送り直すので、サーバーが別に覚えていなくても段階が分かるのです。</p>
+  <p>例外は <code>context_window_retry</code> ひとつです。この台本は、最初のリクエストをHTTP 400と「context_window exceeded」メッセージで拒否し、2回目のリクエストにだけ答えます。サーバーは台本ごとに同じパスで何回受けたかを数えていますが、その数字を使うのはこの台本だけです。400を選んだ理由もコメントにあります。クライアントが自動でリトライするステータスコードではないほうが、自動圧縮のあとに再送する経路をテストできるからです。トークン数を事前に数える <code>/v1/messages/count_tokens</code> のリクエストは別に数えて、そのリクエストが最初の試行を食ってしまわないようにしています。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/98b6d5466043f966.svg" width="1200" height="700" alt="read_file_roundtripシナリオで、ハーネス、claw実行ファイル、モックサーバーの間を行き来する7段階のフロー図" loading="lazy" decoding="async">
+    <figcaption>ツールの1往復。本物のclawが本物のファイルを読み、偽物なのはモデルの答えだけです（コードを読んで自分で作図）。</figcaption>
+  </figure>
+
+  <h3 data-ko="대본대로 도구 부르기">台本どおりにツールを呼ぶ</h3>
+  <p>ここからはプロンプトにシナリオの目印を入れて送ります。まず読み取り専用モードで、ファイル読み取り、grep、そしてその2つを1ターンで一緒に使う台本を回しました。<code>--allowedTools</code> で使えるツールを絞っておきました。</p>
+  <pre><code>claw --model sonnet --permission-mode read-only --allowedTools read_file,grep_search \
+  prompt "PARITY_SCENARIO:multi_tool_turn_roundtrip ..."</code></pre>
+  <pre class="out"><code>╭─ read_file ─╮
+│ 📄 Reading fixture.txt…
+╰─────────────────╯
+
+╭─ grep_search ─╮
+│ 🔎 Grep parity
+in fixture.txt
+╰───────────────────╯
+✓ 📄 Read ~/todo-lite/fixture.txt (lines 1-3 of 3)
+parity line one
+second line mentions parity twice: parity
+third line
+✓ grep_search 3 matches across 1 files
+~/todo-lite/fixture.txt
+multi-tool roundtrip complete: parity line one
+…
+third line / 3 occurrences
+✔ ✨ Done</code></pre>
+  <p>モックサーバーが「read_fileとgrep_searchを一緒に使え」という答えを送ると、clawが2つのツールを順に実行して結果を送り返しました。モックサーバーはその結果を受け取り、「3 occurrences」と締めくくりました。この数字は台本に書き込まれているものではなく、clawが私のテスト用ファイルで実際に数えた値です。ハーネスが作った一時フォルダでは、同じ台本が「2 occurrences」で終わるからです。台本は流れだけを決め、ツールの実行は本物だということが、ここで分かります。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/8310184e0e7aef1e.webp" width="1904" height="1074" alt="clawがread_fileとgrep_searchの2つのツールを1ターンで実行したターミナル画面" loading="lazy" decoding="async">
+    <figcaption>1ターンでツール2つ。ツール呼び出しのボックスと結果が順番に描かれます（自分で実行）。</figcaption>
+  </figure>
+
+  <h3 data-ko="쓰기 허용과 거부">書き込みの許可と拒否</h3>
+  <p>同じ書き込み台本を、権限モードだけ変えて2回回しました。<code>workspace-write</code> では <code>generated/output.txt</code> が実際にできました。</p>
+  <pre class="out"><code>$ claw --model sonnet --permission-mode workspace-write --allowedTools write_file prompt "PARITY_SCENARIO:write_file_allowed ..."
+╭─ write_file ─╮
+│ ✏️ Writing generated/output.txt (1 lines)
+╰──────────────────╯
+✓ ✏️ Wrote ~/todo-lite/generated/output.txt (1 lines)
+write_file succeeded: ~/todo-lite/generated/output.txt
+
+$ claw --model sonnet --permission-mode read-only --allowedTools write_file prompt "PARITY_SCENARIO:write_file_denied ..."
+╭─ write_file ─╮
+│ ✏️ Writing generated/denied.txt (1 lines)
+╰──────────────────╯
+write_file denied as expected: tool ‘write_file’ requires workspace-write permission; current mode is read-only</code></pre>
+  <p><code>read-only</code> では、clawはツールを実行せず、「workspace-write権限が必要だ」というエラーをツール結果としてモデルに返しました。確認もせずにすぐ拒否します。読み取り専用から書き込みへ上げるのは、承認ダイアログを出す対象ではないということです。ディスクにも <code>denied.txt</code> はできませんでした。</p>
+
+  <h3 data-ko="bash 권한 확인창">bashの権限確認ダイアログ</h3>
+  <p>bashは <code>danger-full-access</code> が必要なツールです。そのモードで回すと、確認せずにすぐ実行します。デフォルトモードの <code>workspace-write</code> で呼ぶと、承認ダイアログが出ます。対話型ターミナルでなくても標準入力で答えを受け取るので、<code>y</code> と <code>n</code> を流し込んで、両方の分岐を見ました。</p>
+  <pre class="out"><code>$ printf "y\n" | claw --model sonnet --permission-mode workspace-write --allowedTools bash prompt "PARITY_SCENARIO:bash_permission_prompt_approved"
+╭─ bash ─╮
+│  $ printf 'approved via prompt'
+╰────────────╯
+
+Permission approval required
+  Tool             bash
+  Current mode     workspace-write
+  Required mode    danger-full-access
+  Reason           tool 'bash' requires approval to escalate from workspace-write to danger-full-access
+  Input            {"command":"printf 'approved via prompt'","timeout":1000}
+Approve this tool call? [y/N]: ✓ bash
+
+approved via prompt
+bash approved and executed: approved via prompt</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/8b15909d8008bd0e.webp" width="1904" height="940" alt="Permission approval requiredボックスにツール名、現在のモード、必要なモード、理由、入力コマンドが見え、yで承認したあとbashが実行された画面" loading="lazy" decoding="async">
+    <figcaption>bashの承認ダイアログ。今のモードと必要なモード、実行するコマンドをまとめて表示します（自分で実行）。</figcaption>
+  </figure>
+  <p><code>n</code> を入れると、「denied by user approval prompt」がツール結果として返り、コマンドは実行されません。標準入力を <code>/dev/null</code> で塞いで承認台本を回したらどうなるのか気になって試したところ、返事がないので拒否として処理しました。モックサーバーは承認を期待していたので、「bash approval unexpectedly failed」で終わりました。CIのように人がいない場所で回すと、承認が必要なツールはすべて拒否されるということで、安全側に倒れるデフォルトです。終了コードは3つのケースすべてで0でした。ツールが拒否されても会話は正常に終わったことになるので、スクリプトで「コマンドが実行されたか」を終了コードで判断してはいけません。</p>
+
+  <h3 data-ko="실제로 API에 무엇이 가나">実際にAPIへ何が送られるか</h3>
+  <p>モックサーバーは台本にないリクエストを受け付けないので、普通のリクエストがどんな形か見るために、リクエストを一度記録して400を返す小さなPythonサーバーを別に立てました。テスト用リポジトリで「Summarize src/todo.js」を送ると、リクエストが2回来ました。まず <code>/v1/messages/count_tokens</code> でトークン数を事前に問い合わせ、そのあと <code>/v1/messages</code> を送ります。</p>
+  <pre class="out"><code>{
+ "requests": ["/v1/messages/count_tokens", "/v1/messages"],
+ "headers": {
+  "anthropic-version": "2023-06-01",
+  "user-agent": "claude-code/0.1.17",
+  "anthropic-beta": "claude-code-20250219,prompt-caching-scope-2026-01-05"
+ },
+ "model": "claude-sonnet-4-6",
+ "max_tokens": 64000,
+ "stream": true,
+ "tools": 57,
+ "tools_json_bytes": 20253,
+ "system_chars": 3470,
+ "body_bytes": 22715
+}</code></pre>
+  <p>リクエスト1つが22.7KBで、そのうち20KBがツール定義です。「ファイルを1つ要約して」という1行を送っても、毎回ツール57個の説明書が一緒に送られるわけです。システムプロンプトは3,470文字でした。ヘッダーも見どころです。User-Agentが <code>claude-code/0.1.17</code> で、betaヘッダーに <code>claude-code-20250219</code> が入っているので、API側からはこのリクエストがClaude Codeから来たように見えるでしょう。組織でプロキシやゲートウェイのログから、どのツールがAPIを使っているかを見分けているなら、紛らわしいかもしれません。</p>
+
+  <h3 data-ko="세션과 설정이 남는 곳">セッションと設定が残る場所</h3>
+  <p>何回か回したあと、どんなファイルができたか探してみました。</p>
+  <pre class="out"><code>  demo/.claw/sessions/36cd9b0b72ec2517/session-1796796118310-0.jsonl
+  demo/.claw/sessions/36cd9b0b72ec2517/session-1796795651013-0.jsonl
+  home/.claw/plugins/installed.json
+  home/.claude/cache/prompt-cache/session-1796796118310-0/session-state.json
+  home/.claude/cache/prompt-cache/session-1796796118310-0/stats.json
+  home/.claw/plugins/installed/example-bundled-bundled/hooks/pre.sh
+  home/.claw/plugins/installed/example-bundled-bundled/hooks/post.sh
+  home/.claw/plugins/installed/sample-hooks-bundled/hooks/pre.sh
+  home/.claw/plugins/installed/sample-hooks-bundled/hooks/post.sh
+  …</code></pre>
+  <p>セッションはドキュメントどおり、プロジェクト内の <code>.claw/sessions</code> にできました。プロジェクトのリポジトリにセッションの会話が溜まるので、<code>.gitignore</code> に入れる必要があります。予想外だったのは2つです。1つはHOMEの <code>.claude/cache/prompt-cache</code> です。clawなのに、Claude Codeの設定フォルダ名の下にキャッシュを書いていました。偽のHOMEだったので問題ありませんでしたが、普段のHOMEで回すと、本物の <code>~/.claude</code> の中にファイルができます。もう1つは、バンドルプラグイン2つが確認なしで <code>~/.claw/plugins/installed</code> にインストールされたことです。どちらも <code>pre.sh</code> と <code>post.sh</code> のフックスクリプトが入ったサンプルプラグインです。</p>
+  <p><code>claw --resume latest /status /cost /history</code> で最後のセッションを開き直すと、状態とコスト、プロンプト履歴が一度に出ます。状態出力のLifecycle欄に「dirty worktree · abandoned?」のように、作業フォルダの状態も合わせて判断してくれるのは便利でした。</p>
+  <p>設定の優先順位は、ファイルを1つずつ足しながら確認しました。ユーザー設定にhaikuとread-onlyを置き、プロジェクトの <code>.claw.json</code> にsonnet、ローカルの <code>.claw/settings.local.json</code> にopusを順に入れました。最後に <code>--model</code> フラグを付けました。</p>
+  <pre class="out"><code># 1) user ~/.claw/settings.json only (model haiku, read-only)
+  Model            anthropic/claude-haiku-4-5-20251213
+  Permission mode  read-only
+# 2) + project .claw.json (model sonnet)
+  Model            anthropic/claude-sonnet-4-6
+# 3) + local .claw/settings.local.json (model opus)
+  Model            anthropic/claude-opus-4-7
+# 4) + --model flag
+  Model source     flag (raw: haiku, alias: anthropic/claude-haiku-4-5-20251213)
+# 5) project .claw/settings.json with hooks
+warning: Ignoring project hooks in ~/todo-lite/.claw/settings.json because project-hook trust approval is not supported.</code></pre>
+  <p>ユーザー → プロジェクト → ローカル → フラグの順で、後に来る値が勝ちます。権限モードは、ユーザー設定のread-onlyが最後まで残りました。他のファイルがそのキーを上書きしなかったからです。5つ目が興味深いです。プロジェクト設定にフックを入れると、clawはそのフックを無視して警告を残します。他人が作ったリポジトリを開いた途端にそのリポジトリのフックスクリプトが走るのを防ぐものですが、機能がないために生じた結果とはいえ、安全側です。</p>
+  <div class="callout"><strong>偽のHOMEでも防げないもの：スキル探し</strong><code>claw skills</code> は、使えるスキルが56個あると言いました。JSON出力の項目122個を出どころ別に数えると、リポジトリに入っているバンドルスキルは2個だけで、残りの120個はこのMacの本物の <code>~/.agents/skills</code>、<code>~/.claude/skills</code>、<code>~/.codex/skills</code> から来ていました。clawはスキルを探すとき、作業フォルダのすべての親フォルダを遡って <code>.claude/skills</code> のようなフォルダを探すからです。テスト用リポジトリがホームフォルダの下にあるので、ホームまで上がったのです。偽のHOMEは「ユーザーのホーム」の場所を変えるだけで、親フォルダの探索は防げません。スキル名は個人情報なので、ここには載せませんでした。他のエージェント用に入れておいたスキルが、clawの呼べるスキル一覧に混ざることがあると承知した上で使うのがよいです。</div>
+
+  <h3 data-ko="패리티 하네스와 전체 테스트">パリティハーネスと全体テスト</h3>
+  <p>ここからは、リポジトリが用意しているハーネスをそのまま回しました。<code>run_mock_parity_harness.sh</code> は、事実上テスト1つを呼ぶスクリプトです。</p>
+  <pre><code>cd ~/claw-code/rust
+MOCK_PARITY_REPORT_PATH=$W/logs/41-parity-report.json ./scripts/run_mock_parity_harness.sh</code></pre>
+  <pre class="out"><code>     Running tests/mock_parity_harness.rs (target/debug/deps/mock_parity_harness-3d03be451282cdd7)
+
+running 1 test
+test clean_env_cli_reaches_mock_anthropic_service_across_scripted_parity_scenarios ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.16s
+… 16.316 total</code></pre>
+  <figure class="wide">
+    <img src="/site/img/2026-12-09-claw-code/56fb212454d20aca.webp" width="2104" height="984" alt="run_mock_parity_harness.shの実行結果。テスト1つが合格し、シナリオ別の結果表が見える" loading="lazy" decoding="async">
+    <figcaption>ハーネスの実行。コンパイルを含めて16秒、シナリオ12個は2.16秒で終わりました（自分で実行）。</figcaption>
+  </figure>
+  <p>テスト名がやることをすべて語っています。「クリーンな環境のCLIが、台本シナリオ全体でモックサーバーに到達する」という意味です。テストはモックサーバーをプロセス内で立て、シナリオごとに一時作業フォルダを新しく作って準備ファイルを置き、本物の <code>claw</code> バイナリを <code>env_clear()</code>、偽のHOME、<code>ANTHROPIC_API_KEY=test-parity-key</code>、モックサーバーのアドレスで実行します。結果は <code>--output-format json</code> で受け取り、反復回数、使ったツール、エラーの有無、最後の文章、ディスクにできたファイルを検査します。レポートJSONを表に縮めるとこうなります。</p>
+  <div class="scroll"><table>
+    <tr><th>シナリオ</th><th>分類</th><th>反復・リクエスト</th><th>使ったツール</th><th>確認したこと</th></tr>
+    <tr><td>streaming_text</td><td>既定</td><td>1 · 2</td><td>なし</td><td>ストリーミングの文章</td></tr>
+    <tr><td>read_file_roundtrip</td><td>ファイルツール</td><td>2 · 4</td><td>read_file</td><td>ファイルの内容が答えに入る</td></tr>
+    <tr><td>grep_chunk_assembly</td><td>ファイルツール</td><td>2 · 4</td><td>grep_search</td><td>分割されたJSON引数の組み立て</td></tr>
+    <tr><td>write_file_allowed</td><td>ファイルツール</td><td>2 · 4</td><td>write_file</td><td>ディスクにファイルができる</td></tr>
+    <tr><td>write_file_denied</td><td>権限</td><td>2 · 4</td><td>write_file</td><td>read-onlyで拒否、エラー1</td></tr>
+    <tr><td>multi_tool_turn_roundtrip</td><td>複数ツール</td><td>2 · 4</td><td>read_file, grep_search</td><td>1ターンでツール2つ</td></tr>
+    <tr><td>bash_stdout_roundtrip</td><td>bash</td><td>2 · 4</td><td>bash</td><td>標準出力の往復</td></tr>
+    <tr><td>bash_permission_prompt_approved</td><td>権限</td><td>2 · 4</td><td>bash</td><td>yで承認して実行</td></tr>
+    <tr><td>bash_permission_prompt_denied</td><td>権限</td><td>2 · 4</td><td>bash</td><td>nで拒否、エラー1</td></tr>
+    <tr><td>plugin_tool_roundtrip</td><td>プラグイン</td><td>2 · 4</td><td>plugin_echo</td><td>プラグインツールの実行</td></tr>
+    <tr><td>auto_compact_triggered</td><td>セッション圧縮</td><td>1 · 2</td><td>なし</td><td>JSONに圧縮の欄がある</td></tr>
+    <tr><td>token_cost_reporting</td><td>トークン</td><td>1 · 2</td><td>なし</td><td>使用量・コストの表示</td></tr>
+  </table></div>
+  <p>リクエスト数まで合わせます。シナリオ12個が <code>/v1/messages</code> を21回、その前の <code>count_tokens</code> を21回呼び、合計42回です。テストは <code>/v1/messages</code> のリクエストだけを選んで、21個であること、すべてストリーミングであること、シナリオ名が決まった順序であることまで確認します。コメントには、count_tokensの事前確認が入ったことで、もとは21だった数字が変わってフィルターするようになったという経緯も残っています。</p>
+  <p>表を見ると、限界も見えます。<code>auto_compact_triggered</code> は、名前に反して、圧縮が実際に起きたかどうかを見ていません。結果JSONに <code>auto_compaction</code> の欄があるかどうかだけを確認し、その値がnullでも通ります。コメントは、実際の圧縮動作はruntimeの単体テストが担当すると書いています。名前だけを見て「圧縮までE2Eでテストした」と信じてはいけません。</p>
+  <p><code>python3 -I scripts/run_mock_parity_diff.py</code> は、ハーネスをもう一度回したあと、シナリオ一覧（<code>mock_parity_scenarios.json</code>）と <code>PARITY.md</code> の項目をつなげて、チェックリストとして見せます。12個すべてが <code>[PASS]</code> で、各シナリオがPARITY.mdのどの行を根拠にしているかも出ます。<code>--no-run</code> で回すと、実行せずに <code>[MAPPED]</code> だけでつなぎます。ドキュメントの「この機能は合わせた」という言葉と実際のテストが、互いを指し示すようにした仕掛けです。</p>
+  <p>最後に、ワークスペース全体のテストを一度回しました。</p>
+  <pre><code>cargo test --workspace</code></pre>
+  <pre class="out"><code>running 734 tests
+test result: ok. 734 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.22s
+…
+running 227 tests
+test result: ok. 227 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.30s
+…
+(합계) 1,848 passed · 0 failed · 1 ignored · 39초</code></pre>
+  <p>合格1,848個、失敗0個、スキップ1個で、コンパイルを含めて39秒かかりました。ビルドがすでにできていたので、テストのコンパイルは13.5秒で終わりました。13万行のエージェントにしては、テストが速くて細かい方です。</p>
+
+  <h2 data-ko="목 패리티 하네스, LLM 기능 E2E 테스트의 본보기">モックパリティハーネス、LLM機能のE2Eテストのお手本</h2>
+  <p>ここまでやってみて、claw-codeから持ち帰るべきなのは、claw本体よりこのハーネスだと思いました。フロントエンド開発者に馴染みのある言葉に置き換えると、「モデルAPI用のMSW」です。<a href="2026-12-04-msw.html">MSWの記事</a>で見たように、MSWはリクエストを横取りして、ハンドラーがリクエストの中身を見てレスポンスを選びます。画面のコードは本物で、バックエンドだけが偽物です。モックパリティハーネスもまったく同じです。エージェントの実行ファイルは本物で、モデルだけが台本どおりに答える偽物です。</p>
+  <p>構造から学べる点をまとめるとこうなります。</p>
+  <ul>
+    <li><strong>目印ひとつで台本を選ぶ。</strong>プロンプトに <code>PARITY_SCENARIO:名前</code> を入れると、その台本が動きます。MSWでクエリ文字列やヘッダーでシナリオを切り替えるのと同じです。テストコードだけを見ても、どんな応答が来るか分かります。</li>
+    <li><strong>サーバーは状態を持たない。</strong>今何段階目かを会話記録の中のツール結果で判断するので、テストを並列で回しても互いに混ざりません。状態がどうしても必要な台本だけは、例外として数えます。</li>
+    <li><strong>本物のバイナリ、クリーンな環境。</strong>関数1つを呼ぶ単体テストではなく、実行ファイルを <code>env_clear()</code> と偽のHOMEで起動します。ユーザーのキーや設定が紛れ込んで結果を変えることがありません。</li>
+    <li><strong>画面ではなく結果を検査する。</strong>JSON出力、標準出力、ディスクにできたファイルを確認します。書き込み台本はファイルができたか、拒否台本はできなかったかまで見ます。</li>
+    <li><strong>リクエスト数と順序も契約にする。</strong>リクエストが21回行ったか、順序が合っているかを確認するので、事前確認のリクエストが1つ増えたこともテストがすぐ気づきました。</li>
+  </ul>
+  <p>これをフロントエンドのプロジェクトに移すなら、こうできるでしょう。チャットUIが呼ぶ <code>/v1/messages</code> や <code>/v1/chat/completions</code> を真似する小さなサーバーを作り、最後のユーザーメッセージの目印を見て、ストリーミングの文章、ツール呼び出し、エラー（429、400、接続切断）を選んで送ります。Playwright E2Eでは、アプリのモデルアドレスの環境変数だけをそのサーバーに差し替えます。そうすれば、「ツール呼び出しカードが描かれるか」、「承認ボタンを押すと次のリクエストにツール結果が載るか」、「ストリーミングの途中で切れたらリトライの案内が出るか」を、毎回同じ結果でテストできます。この部分は私がフロントエンドアプリで実際にやってみたわけではなく、claw-codeのハーネスを回してみたあとのアイデアです。</p>
+  <p>限界もはっきりしています。この方式では、モデルがよい答えをするか、プロンプトを変えたときに結果がよくなるかは見られません。それは本物のモデルによる評価の役目です。また、モックサーバーが台本にないリクエストに応答せず接続を切るのは、テストツールとしては惜しい選択です。前に見たとおり、クライアントがリトライを繰り返して8分近く止まってしまいます。私なら、台本がないときは400と「不明なシナリオ」のメッセージをすぐ返すようにします。</p>
+
+  <h2 data-ko="써 보니">使ってみて</h2>
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li>モックパリティハーネスがよくできています。台本選び、状態を持たない段階判断、クリーンな環境、リクエスト数の検査、ドキュメントとテストの連結まで、そのまま持ち帰って使えるパターンがたくさんあります。</li>
+    <li>権限の流れが目に見えやすいです。承認ダイアログが今のモード、必要なモード、理由、実行するコマンドをまとめて見せ、標準入力がなければ拒否扱いになります。</li>
+    <li><code>status</code> と <code>doctor</code> が丁寧です。どの指示ファイルを読んだか、サンドボックスが実際に動いているか、インストール元が正しいかまで、キーなしで確認できます。</li>
+    <li>ビルド48秒、テスト1,848個が39秒と速く、テストはすべて合格しました。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">惜しかった点</h3>
+  <ul>
+    <li>Claudeのサブスクリプションでログインできません。使うにはAPIキーを別に取得して、使った分だけ支払う必要があります。インストールスクリプトは、すでに削除された <code>claw login</code> を案内していますし。</li>
+    <li>ドキュメントと実際が頻繁にズレます。コードの行数（約2万対13万3千）、<code>claw acp serve</code> の終了コード（0対2）、インストール案内がその例です。</li>
+    <li>macOSではサンドボックスが有効と表示されますが、実際には動作しません。EnabledとActiveを一緒に見ないと分かりません。</li>
+    <li>最近のコミットとPRは、ゲートウェイ設定ドキュメントの追加が多いです。機能開発より、ドキュメントでの宣伝PRのほうが目立ちます。</li>
+    <li>crates.ioの <code>claw-code</code> クレートは、このリポジトリのclawではありません。READMEとdoctorが警告していますが、初めて見る人は混乱しやすいです。</li>
+    <li>READMEが自分から真剣な製品ではないと言っているので、今後も管理が続くかは期待しにくいです。</li>
+  </ul>
+  <div class="callout"><strong>使う前に知っておくこと</strong>デフォルトの権限が <code>workspace-write</code> なので、確認なしで作業フォルダにファイルを書き込みます。初回起動時に、フックスクリプト入りのバンドルプラグイン2つを確認なしで <code>~/.claw/plugins</code> にインストールし、キャッシュは <code>~/.claude/cache/prompt-cache</code> に書きます。スキルは作業フォルダのすべての親フォルダから探すので、他のエージェント用に入れておいたスキルがclawのスキル一覧に混ざることがあります。APIリクエストにはUser-Agent <code>claude-code/0.1.17</code> が付きます。試すなら、偽のHOMEと <code>env -i</code> で包み、テスト用リポジトリはホームフォルダの外に置くのがよいです。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+  <h3 data-ko="LLM 기능 E2E 테스트에 대본 서버 두기">LLM機能のE2Eテストにシナリオ台本サーバーを置く</h3>
+  <p>チャットUIやツールを呼ぶアシスタント画面をPlaywrightでテストするとき、モデルのアドレスをシナリオ台本サーバーに差し替える方式です。ストリーミング、ツール呼び出しカード、承認ボタン、エラー画面を毎回同じ結果で確認でき、テストにモデルの費用がかかりません。claw-codeのハーネスを回して構造は確認しましたが、フロントエンドアプリへの適用はアイデアです。</p>
+  <h3 data-ko="에이전트 권한 흐름을 보여 주는 시연">エージェントの権限の流れを見せるデモ</h3>
+  <p>チームに「エージェントがbashを呼ぶとどう止められるか」を説明するとき、キーなしでモックサーバーだけを使って、許可、拒否、無応答をそのまま再現できます。今回実際にやってみましたし、ハーネスでは12シナリオが2.16秒で終わります。</p>
+  <h3 data-ko="에이전트가 보내는 요청 들여다보기">エージェントが送るリクエストを覗いてみる</h3>
+  <p>リクエストを記録するだけの小さなサーバーを立てて、<code>ANTHROPIC_BASE_URL</code> をそちらに向ければ、ツール定義がいくつでどのくらい大きいか、システムプロンプトが何文字か、どんなヘッダーが付くかが見られます。コストを見積もったり、チームのゲートウェイポリシーを決めたりするときに役立ちます。今回clawで実際にやってみました。</p>
+  <h3 data-ko="에이전트가 운영하는 저장소 사례 읽기">エージェントが運営するリポジトリの事例を読む</h3>
+  <p><code>.omx/</code> の目標・記録ファイル、<code>prd.json</code>、コミットの共同作成者表記を見ると、複数のエージェントが実際のリポジトリをどう回したのか見当がつきます。似た運営を試したいチームの参考になります。ただし今回はファイルを開いて読んだだけで、OmXやclawhipを自分で動かしてはいません。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p>claw-codeは、Claude Code流出という出来事が残した化石のようなリポジトリです。実行ファイルclawは思ったよりしっかり動き、テストも細かかったのですが、サブスクリプションのログインがなく、ドキュメントはコードに追いつかず、リポジトリ自身が製品ではないと言っています。毎日使うコーディングエージェントを探しているなら、おすすめしません。</p>
+  <p>代わりに、LLMが入った機能をどうテストするか悩んでいるなら、一度開いてみる価値があります。1,308行のモックサーバーとハーネスのテストファイル1つに、「モデルだけ偽物にして、残りは本物で回す」という考えがすっきり入っています。APIキーなしですぐ回せるので、下の2行から始めればいいです。</p>
+  <pre><code>git clone --depth 1 https://github.com/ultraworkers/claw-code &amp;&amp; cd claw-code/rust
+./scripts/run_mock_parity_harness.sh   # 키 없이 목 서버 + 12개 시나리오</code></pre>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS、Apple M5 Pro 48GB、Rust 1.97.1（cargo 1.97.1）、Python 3（ハーネス比較スクリプト）</td></tr>
+      <tr><th>分析したバージョン</th><td>claw 0.1.17、main <code>45e18d3</code>（2026-12-09クローン）</td></tr>
+      <tr><th>ビルド</th><td><code>cargo build --workspace</code> 48.33秒（初回ビルド、依存関係込み）、デバッグ <code>claw</code> 52,307,080バイト</td></tr>
+      <tr><th>テスト</th><td><code>cargo test --workspace</code> 39秒、合格1,848・失敗0・スキップ1。パリティハーネス16.3秒（シナリオ12個2.16秒、リクエスト42個）</td></tr>
+      <tr><th>モックサーバー</th><td>127.0.0.1の空きポート（今回は60290）。終わったあと止めました。シナリオなしのプロンプトは9回試行の末、7分47秒後に失敗</td></tr>
+      <tr><th>ライセンス · スター</th><td>MIT · ★ 194,640、フォーク106,807（2026-12-09）</td></tr>
+      <tr><th>コードサイズ</th><td>Rustのクレート12個、<code>.rs</code> 133,083行、Pythonファイル68個で2,386行</td></tr>
+      <tr><th>クローン先</th><td><code>~/Desktop/Dev/OSS/repos/claw-code</code>（ソース約24MB、ビルド・テスト後の <code>rust/target</code> は4.9GB）</td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td><code>~/.cargo/registry</code> が約150MB増加（クレートのダウンロード）。clawが書いた設定・キャッシュ・プラグインは、すべて偽のHOME（<code>work/claw-code/home</code>）の中にできました</td></tr>
+      <tr><th>図の出典</th><td>GitHubの画面2枚は公開リポジトリのページを自分でキャプチャし、ターミナル画面4枚は自分で実行した出力です。SVG 4枚（クレートの地図、運営構造、月別コミット、モックサーバーのフロー）は、ログとコードを見て自分で描きました</td></tr>
+      <tr><th>背景の出典</th><td><a href="https://www.infoworld.com/article/4152856/anthropic-employee-error-exposes-claude-code-source.html">InfoWorld, Anthropic employee error exposes Claude Code source</a> · <a href="https://infoq.com/news/2026/04/claude-code-source-leak">InfoQ, Claude Code source leak</a></td></tr>
+    </table></div>
+    <pre><code># 읽기
+install.sh, rust/scripts/install.sh, rust/crates/rusty-claude-cli/build.rs, Containerfile, flake.nix
+# 빌드 (rust/)
+cargo build --workspace
+# 키 없이 (env -i 래퍼, 가짜 HOME)
+claw --version | help | status | sandbox | doctor | acp | acp serve | config env | skills | login
+# 목 서버
+cargo run -q -p mock-anthropic-service -- --bind 127.0.0.1:0
+EXTRA_ENV="ANTHROPIC_API_KEY=mock-key ANTHROPIC_BASE_URL=http://127.0.0.1:&lt;port&gt;"
+claw prompt "say hello"                                   # 시나리오 없음 → 7분 47초 뒤 실패
+claw ... prompt "PARITY_SCENARIO:streaming_text"
+claw ... --permission-mode read-only  ... read_file_roundtrip | grep_chunk_assembly | multi_tool_turn_roundtrip | write_file_denied
+claw ... --permission-mode workspace-write ... write_file_allowed
+claw ... --permission-mode danger-full-access ... bash_stdout_roundtrip
+printf 'y\n' | claw ... bash_permission_prompt_approved
+printf 'n\n' | claw ... bash_permission_prompt_denied
+claw ... bash_permission_prompt_approved &lt; /dev/null       # 입력 없음 → 거절
+claw --output-format json ... token_cost_reporting
+claw --resume latest /status /cost /history
+# 요청 기록 서버 (직접 만든 capture_server.py, 400으로 답함)
+claw prompt "Summarize src/todo.js"
+# 설정 우선순위: ~/.claw/settings.json → .claw.json → .claw/settings.local.json → --model
+# 하네스와 테스트
+./scripts/run_mock_parity_harness.sh
+python3 -I scripts/run_mock_parity_diff.py  (+ --no-run)
+cargo test --workspace</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+
+</article></main>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+</body>
+</html>

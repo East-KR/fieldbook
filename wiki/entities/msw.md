@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 테스트, React, 레거시 현대화]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-msw]
+  sources: [2026-12-04-msw, 2026-12-09-claw-code]
   goals: [fe-qa, dev-workflow, legacy-modernization]
   use_when: "백엔드 없이 화면의 오류·느린 응답·빈 목록 상태를 만들고 확인할 때, 그리고 개발 모드·Vitest가 같은 응답 정의를 쓰게 하고 싶을 때. 가짜 응답이 브라우저 네트워크 기록에 남아(서비스 워커) Playwright·DevTools로 확인하는 에이전트에게 보인다. 에이전트 과제에 MSW를 권하자 목업 층이 표준 도구로 남고 코드가 129줄 적었다(1회). as-is(XHR)·to-be(fetch) 화면에 같은 응답을 줄 때(데모)."
   avoid_when: "화면 상태 처리 품질 자체를 올리려는 목적만일 때(안내 없는 세션도 같은 7가지 브라우저 확인을 통과했다, 1회). 의존성을 늘리기 싫은 작은 프로젝트(테스트까지 갖추면 개발 의존성 5개, node_modules 39MB→85MB). Node 22 미만·CJS 전용 프로젝트(v3는 ESM 전용, Node 22+, 문서 기준). E2E 한 곳에서만 응답을 바꾸면 되는 경우(Playwright `page.route`로 충분했다)."
@@ -107,3 +107,4 @@ metadata:
 - [[playwright-cli]], [[chrome-devtools-mcp]]: 화면을 보는 브라우저 도구. MSW 응답은 서비스 워커 응답으로 네트워크 기록에 보인다. [source: 2026-12-04-msw | as-of: 2026-12-04]
 - [[legacy-modernization]]: as-is/to-be에 같은 응답을 주는 단계. [source: 2026-12-04-msw | as-of: 2026-12-04]
 - [[storybook]], [[playwright-test]]: 같은 묶음(주류 기준 도구)의 다른 글. 핸들러를 나눠 쓰는 건 아이디어 단계. [source: 2026-12-04-msw | as-of: 2026-12-04]
+- [[claw-code]]: 같은 패턴을 모델 API에 쓴 사례. 목 서버가 프롬프트의 `PARITY_SCENARIO:` 표시와 대화 속 `tool_result` 유무로 응답을 고르고, 진짜 `claw` 실행 파일을 깨끗한 환경에서 돌려 출력·디스크·요청 수를 검사한다. LLM 기능 E2E 테스트에 옮기는 건 아이디어. [source: 2026-12-09-claw-code | as-of: 2026-12-09]

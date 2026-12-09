@@ -10,7 +10,7 @@ metadata:
   tags: [AI, 에이전트 메모리, 로컬 검색, MCP, Claude Code, Codex]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-deja-vu]
+  sources: [2026-12-04-deja-vu, 2026-12-09-claw-code]
   goals: [context-cost, agent-ops]
   use_when: "Claude Code·Codex가 이미 남긴 세션에서 지난 수정·결정을 한국어 낱말이나 식별자로 찾고, 모델·서버 없이 에이전트에게 MCP 도구 하나로 건넬 때. 같은 합성 세션 10개·질의 16개에서 전부 찾았고(agentsview FTS는 9개 질의에서 놓침), 비밀값 열 가지 중 아홉 가지가 색인에 들어가지 않았다(1회)."
   avoid_when: "뜻으로 찾아야 할 때(오타·바꿔 말한 질의·영어로 묻는 한국어 기록은 0건, 의미 검색은 임베딩 서버를 따로 붙여야 함), 토큰 비용·세션 헬스 화면이 필요할 때(agentsview), 여러 에이전트 사용자 설정을 한꺼번에 바꾸는 설치가 부담될 때(`install --auto` 대신 바이너리만 또는 대상 지정)."
@@ -128,5 +128,6 @@ metadata:
 - [[korean-search]] — 조사·붙여 쓰기에 걸리지 않는 글자 조각 색인, 의미 검색 부재. [source: 2026-12-04-deja-vu | as-of: 2026-12-04]
 - [[mcp]] — 도구 하나에 `mode`로 여덟 기능을 묶어 스키마를 줄인 사례. [source: 2026-12-04-deja-vu | as-of: 2026-12-04]
 - [[claude-code]], [[codex]] — 세션 파일을 읽는 대상. 훅 이벤트(SessionStart, UserPromptSubmit) JSON을 흉내 내 넣었다. [source: 2026-12-04-deja-vu | as-of: 2026-12-04]
+- [[claw-code]] — README 커뮤니티 연동 목록에 deja-vu가 `~/.claw/sessions/`를 읽는다고 올라 있다. 직접 돌린 claw 0.1.17은 세션을 프로젝트 안 `.claw/sessions/`에 썼다(연동은 실행 안 함). [source: 2026-12-09-claw-code | as-of: 2026-12-09]
 - [[cautions]] — `install --auto` 범위, 평문 색인, view 페이지 절대 경로, 버전 확인.
 - [[2026-12-04-deja-vu]] — 원문 글.
