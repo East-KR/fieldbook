@@ -10,7 +10,7 @@ metadata:
   tags: [AI, 에이전트 스킬, 토큰, 토큰 비용, LLM 게이트웨이]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-caveman, 2026-12-04-skills-cli]
+  sources: [2026-12-04-caveman, 2026-12-04-skills-cli, 2026-12-11-rtk]
   goals: [context-cost]
   use_when: "코드 설명·구조 질문의 답을 짧게 받고 싶을 때(설명 질문 답 961 → 465토큰, 미리 정한 9개 사실 항목 9/9 유지). API 키로 부르는 자체 에이전트 앱이 빌드 로그·큰 JSON을 모델에 넘길 때 프록시(Vite 로그 tool_result −88.8%에 원인 줄 유지, 주문 JSON −72.5%에 필요한 23행 유지, 합성 데이터)(각 1회)."
   avoid_when: "비용 절감이 목적일 때 말투 스킬만으로는 작다(출력 −44%인데 정가 세션 비용 −3%, 규칙·스킬 목록이 호출마다 입력 +3,589토큰). 짧은 질문 위주·요청당 과금 도구, 한국어 답이 꼭 필요한 팀(날짜 필터 과제에서 답이 영어로 바뀜), 표·그림·개선 제안까지 받고 싶은 온보딩 설명. 프록시만 따로 띄워 Claude Code를 줄이려 할 때(claude-cli UA는 MCP 복구 없이는 그대로 통과)."
@@ -130,3 +130,4 @@ metadata:
 - [[ponytail]]: 코드를 덜 짜게 하는 스킬. 같은 task1에서 8줄 대 caveman 11줄. 플러그인 상태줄 안내 형식이 같다.
 - [[i-have-adhd]]: 같은 묶음의 답 형식 스킬("Action first. Steps numbered.").
 - [[agent-skills]], [[claude-code]], [[agentsview]](세션 토큰 사후 집계), [[llm-evals]](A/B 방법).
+- [[rtk]] — caveman은 모델의 답을 줄이고 rtk는 모델이 읽는 셸 출력을 줄인다. rtk의 `rtk:terse` 파이프라인이 "관사·군더더기를 빼고 짧게, 코드·경로·오류·숫자·부정어는 그대로" 지침을 넣어 함께 쓰면 지시가 겹친다. tokenwar 같은 번들은 둘을 함께 깐다. [source: 2026-12-11-rtk | as-of: 2026-12-11]

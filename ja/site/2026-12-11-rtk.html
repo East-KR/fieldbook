@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-11-rtk">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-11-rtk">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-11-rtk">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-11-rtk">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-11-rtk">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-11-rtk">
+<meta name="description" content="コーディングエージェントが打つシェルコマンドをフックで rtk コマンドに書き換え、テスト・ビルド・git の出力を短くして見せる Rust 製 CLI です。FE のコマンドで何が残り、何が消えるのかを測ってみました。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="RTK、エージェントが読むシェル出力を減らす">
+<meta property="og:description" content="コーディングエージェントが打つシェルコマンドをフックで rtk コマンドに書き換え、テスト・ビルド・git の出力を短くして見せる Rust 製 CLI です。FE のコマンドで何が残り、何が消えるのかを測ってみました。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/ja/site/2026-12-11-rtk">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-11-rtk#article","url":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-11-rtk","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-11-rtk","headline":"RTK、エージェントが読むシェル出力を減らす","description":"コーディングエージェントが打つシェルコマンドをフックで rtk コマンドに書き換え、テスト・ビルド・git の出力を短くして見せる Rust 製 CLI です。FE のコマンドで何が残り、何が消えるのかを測ってみました。","inLanguage":"ja","datePublished":"2026-12-11","dateModified":"2026-12-11","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/assets/og.png","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI×FE, トークン, トークンコスト, Claude Code, テスト, Rust","about":{"@type":"SoftwareSourceCode","name":"rtk","codeRepository":"https://github.com/rtk-ai/rtk"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-11-rtk#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/ja/site/"},{"@type":"ListItem","position":2,"name":"RTK、エージェントが読むシェル出力を減らす","item":"https://fieldbook-wiki.pages.dev/ja/site/2026-12-11-rtk"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>RTK、エージェントが読むシェル出力を減らす</title>
+<style>:root{--fb-font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"実行結果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">記事一覧</a><a href="connect.html">MCP接続</a><button type="button" data-fb-request>トピックリクエスト</button><!--fb-lang--><details class="fb-lang"><summary aria-label="言語を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>日本語</span></summary><div class="fb-langmenu"><a href="/site/2026-12-11-rtk.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-11-rtk.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-11-rtk.html" lang="ja" hreflang="ja" data-fb-lang="ja" aria-current="true">日本語</a><a href="/zh/site/2026-12-11-rtk.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">トークン</span><span class="tag">トークンコスト</span><span class="tag">Claude Code</span><span class="tag">テスト</span><span class="tag">Rust</span></div>
+  <h1>RTK、エージェントが読むシェル出力を減らす</h1>
+  <p class="sub">コーディングエージェントが打つシェルコマンドをフックで rtk コマンドに書き換え、テスト・ビルド・git の出力を短くして見せる Rust 製 CLI です。FE のコマンドで何が残り、何が消えるのかを測ってみました。</p>
+  <div class="byline">
+    <a href="https://github.com/rtk-ai/rtk">github.com/rtk-ai/rtk</a>
+    <span>読了目安 39分</span>
+    <span class="fb-vc" data-fb-views="2026-12-11-rtk"></span>
+    <span>v1.3.0 · master b3693b4</span>
+    <a class="llm" href="/wiki/sources/2026-12-11-rtk.md">LLM向けMarkdown</a>
+    <a class="llm" href="/wiki/entities/rtk.md">Wikiノード</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="表示方法"><button type="button" data-v="summary" aria-pressed="true">要約<small>7分</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>39分</small></button></div><p class="fb-viewhint">図と要点を先に見せます。過程や根拠は全文にあります。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="要約">
+<div class="fs-hero">
+<p class="fs-one">コーディングエージェントが打つシェルコマンドをフックで <code>rtk</code> コマンドに書き換え、テスト・ビルド・git の出力を短くして見せる Rust 製 CLI です。FE のコマンドで何が残り、何が消えるのかを測ってみました。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">コマンドを選んで使ってください</span><p>git・ls・Playwright の出力は原因を残したまま 37〜80% 減りましたが、Vitest 5 と <code>npx eslint src</code> では失敗情報が消え、tsc は逆に長くなりました。小さな FE プロジェクトで Haiku を使い、2 回ずつ回したエージェント課題では、入力トークンは減りませんでした。大きなリポジトリなら、<code>exclude_commands</code> で vitest と eslint を外してから有効にしてみてください。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">コマンド 1 つが短くなるまでの流れ</p>
+<ol class="fs-flow"><li><b>エージェントがコマンドを実行</b><span>Bash ツールで <code>npx vitest run</code> を打とうとします</span></li><li><b>フックが書き換え</b><span><code>PreToolUse</code> フック <code>rtk hook claude</code> が規則表を見て <code>rtk vitest</code> に書き換えます。実行を許可するかどうかは Claude Code に任せます</span></li><li><b>rtk が実行</b><span>ツールに応じて JSON レポーターを差し込んで本物のコマンドを実行し、失敗だけを残した要約を作ります</span></li><li><b>ガードと recall</b><span>要約が原文より長ければ原文を出し、切り捨てた原文は <code>rtk recall &lt;hash&gt;</code> で取り戻せるように残します</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">出力を減らせばトークンも減るのか</p>
+<p>エージェントはテストやビルドを回すと、その出力をまるごと読みます。一度読んだ出力は、会話が続く間ずっと毎ターン送り直されます。RTK は、この出力をコマンドが実行された瞬間に短くするツールです。スターは 8 万 9 千個を超えていて、README は一般的な開発コマンドで 60〜90% 減らせると書いています。</p>
+<p>Fieldbook のティアリスト記事は、RTK を Headroom のエラー消失と caveman のオーバーヘッドを乗り越える S 級の最有力候補に挙げました。そこで FE 開発者にとって大事な質問を 1 つ立てて確かめました。Vitest、tsc、ESLint、Vite、Playwright の出力が短くなるとき、失敗の原因は残るのか、です。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:1200/630"><figcaption>フックはコマンドを書き換えるだけで、出力を減らすのは rtk の実行ファイルです（v1.3.0 のコードから図にしました）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">git と Playwright は約束どおりでした</p>
+<p>注文管理画面を模した React + Vite のサンプルにわざと失敗を仕込み、同じコマンドをそのまま 1 回、フックが書き換えるコマンドで 1 回ずつ回しました。<code>git status</code> は 80%、<code>git log</code> は 73.5% 減り、必要な情報はすべて残りました。Playwright も 37.1% 減り、失敗 3 件のロケーターと期待値・実際値がすべて残っていました。</p>
+<p>npm スクリプトはほぼそのままでした。<code>npm test</code> はそもそも書き換えられず、<code>npm run build</code> と <code>typecheck</code> は npm のヘッダーを消すだけで 1.7〜2.9% 減りました。終了コードは、どのケースでも元のコマンドと同じでした。</p>
+<p>フックが書き換えたコマンドには、損をしたものもあります。<code>ls -la src src/pages</code> は 68% 減りましたが、2 つのフォルダが 1 つの一覧に混ざりました。小さなファイルの <code>cat</code> は <code>rtk read</code> に変わっても、1 バイトも減りませんでした。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:1200/794"><figcaption>元の出力（グレー）と rtk の出力（色付き）。緑は原因が残ったもの、赤は消えたもの、オレンジは長くなったものです（各 1 回）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Vitest 5 と ESLint のパス指定では消えました</p>
+<p><code>npx vitest run</code> は <code>rtk vitest</code> に書き換えられ、rtk が <code>--reporter=json</code> を付けます。ところが Vitest 5 は JSON をファイルに書き出すので、エージェントが受け取ったのは <code>[RTK:PASSTHROUGH]</code> の 2 行だけでした。失敗 4 件の名前も場所もなく、recall にも原文は残りません（upstream #4224）。</p>
+<p><code>npx eslint src</code> は <code>rtk lint src</code> に書き換えられますが、rtk は <code>src</code> をリンターの名前と読んで実行してしまいます。実際の問題は 6 件なのに、根拠のない「2 errors」が出ました。tsc はエラー 10 件がすべて残ったものの出力が 12.5% 長くなり、Vitest 4 では 56% 長くなりました。</p>
+<div class="fs-shots"><figure data-fb-shot="4" style="--ar:1904/268"><figcaption>Vitest 5 でエージェントが受け取る出力は、この 2 行がすべてです。</figcaption></figure><figure data-fb-shot="5" style="--ar:1904/312"><figcaption><code>npx eslint src</code> が書き換えられた結果。実際の問題は 6 件なのに「2 errors」と出ます。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Headroom のサンプルを入れてみると</p>
+<p>Headroom の記事にあった 1,004 行の Vite 失敗ログを、そのまま入れてみました。フックの標準経路は 1% しか減らさず、残すべき文字列 12 個はすべて守りました。人が直接 <code>rtk log</code> に渡すと 97.5% 減りましたが、原因の行が消えて残ったのは 1 個だけでした。Headroom が 94.8% 減らして原因を捨てたのと同じ方向です。</p>
+<p>その中間の答えがパイプライン <code>rtk:posthook</code> でした。ANSI の除去、進捗表示の除去、重複の折りたたみという順に整えると、69.7% 減りながら 12 個がすべて残りました。</p>
+<p>caveman とは居場所が違います。caveman はモデルが書く答えを短くし、RTK はモデルが読むシェル出力を短くします。RTK にも答えを短く書かせる <code>rtk:terse</code> パイプラインがあるので、両方使うと同じ指示が 2 回入ります。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="7" style="--ar:1200/542"><figcaption>同じログを 4 通りの方法で。大きく減らした方は原因を失い、パイプラインはその中間でした（各 1 回）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">gain の数字は切り分けて見てください</p>
+<p><code>rtk gain</code> は、コマンドごとに減らしたトークンを集計して見せてくれます。ただ、JSON レポーターを差し込むコマンドでは、その JSON を「元の出力」として数えるため、数字が大きくなります。Playwright は gain 上では 84.2% でしたが、エージェントが本来見る出力と比べると 37.1% でした。実際には出力が増えた Vitest 4 も、54.3% 削減と出ました。</p>
+<p>逆に、tsc が長くなったことは gain にも −8.9% とそのまま記録されました。Vitest 5 の失敗は <code>rtk gain --failures</code> に「Recovery rate 100%」と出ますが、渡した原文が 1 行だけだったことは、この数字からは分かりません。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="9" style="--ar:1200/490"><figcaption>rtk gain の削減率と、標準出力に対して直接測った削減率（各 1 回）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">エージェントのコストは減りませんでした</p>
+<p><code>claude -p</code>（Haiku 5.5）で 4 つの課題を、フックあり・なしで 2 回ずつ回しました。入力トークンの合計は、フックありが 1,924,176、なしが 1,769,118 でした。ツール出力が入力に占める割合は 1〜9% しかなく、減らせる分が最初から小さかったうえ、ターンが 1 つ増えるだけでその差がすぐ埋まりました。</p>
+<p>正確さは、1 回を除いて同じでした。Vitest 5 の課題のフックあり 1 回目では、モデルは PASSTHROUGH を受け取って <code>rtk bypass</code> でやり直しましたが、原因の 1 つは推測でしか書けませんでした。リント課題では、モデルが <code>rtk recall</code> で行番号を取り戻して使う場面もありました。</p>
+<p>フックは 54 回呼ばれ、40 回はコマンドの全体か一部を書き換えました。<code>cat</code>、<code>ls</code>、<code>git diff</code>、<code>npm run lint</code> は書き換えられ、<code>npm test</code> とパイプでつないだ <code>npx vitest run | tail</code>、<code>find</code> はそのままでした。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="10" style="--ar:1200/570"><figcaption>1 回あたりの入力トークン平均（キャッシュ込み）とターン数（2 回ずつ）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">3 つのエディションと Pro</p>
+<p>標準の <code>rtk</code> には、BUSL-1.1 のパイプラインエンジンが一緒に入っています。本番環境では無料で使えますが、製品に組み込んで売ることはできません。Apache-2.0 だけが欲しければ <code>rtk-oss</code> を入れればよく、そのエディションには <code>pipeline</code> コマンドがありません。収益は、チーム向けのコスト管理・ポリシー・監査を売る RTK Pro で上げていて、<code>rtk gain</code> は 7 日目から 1 日 1 回、Pro の案内を 1 行表示します。テレメトリは初期状態でオフで、実験中の外部リクエストは 0 件でした。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1200/466"><figcaption>3 つのダウンロードと有料の Pro（README と LICENSE を基準にしています）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">どこで使えそうか</p>
+<ul class="fs-uses"><li><span class="st tried">試してみました</span><b>git やファイル探索が多いエージェント作業</b><p>フックを有効にするだけで、<code>git status</code>、<code>git log</code>、<code>ls</code> の出力が 70〜80% 減り、原因も残ります。<code>git log</code> は 10 件で切られます。</p></li><li><span class="st tried">試してみました</span><b>Playwright の失敗をエージェントに渡すとき</b><p>出力が 37% 減り、ロケーターと期待値・実際値がすべて残りました。色コードが混ざって出てくるので、そこは別に除く必要があります。</p></li><li><span class="st tried">試してみました</span><b>CI ログを渡す前に効果を確かめたいとき</b><p><code>rtk pipeline bench &lt;log&gt;</code> でチェーンを回し、前後のトークンを見ます。Vite のログは 69.9% でした。残るべき行が残ったかは、別に突き合わせて確かめる必要があります。</p></li><li><span class="st idea">アイデア</span><b>チームのトークン削減の基準線を作るとき</b><p><code>rtk gain</code> のコマンド別記録と、agentsview のセッションコストを並べて見ます。レポーターを差し替えるコマンドは数字が膨らむので、切り分けて見る必要があります。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">インストール前に知っておくこと</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span><code>rtk init -g</code> は <code>~/.claude/settings.json</code>（フック）、<code>CLAUDE.md</code>（<code>@RTK.md</code> の 1 行）、新しい <code>RTK.md</code> を書き換えます。プロキシを選ぶと <code>ANTHROPIC_BASE_URL</code> も変わります。</span></li><li><span class="lv mid">中</span><span>Vitest 5 では <code>npx vitest run</code> の失敗情報が消え、<code>npx eslint &lt;path&gt;</code> は誤った結果を出します。<code>[hooks] exclude_commands</code> で外しておいてください。</span></li><li><span class="lv low">低</span><span>切り捨てた原文は、コマンド・作業フォルダと一緒に平文の <code>recall.db</code> に最大 90 日残り、<code>rtk session</code> と <code>discover</code> は Claude Code の会話履歴フォルダを読みます。</span></li><li><span class="lv low">低</span><span>標準の <code>rtk</code> は BUSL-1.1 のエンジンを含みます。crates.io の <code>rtk</code> は別のプログラムなので、<code>cargo install rtk</code> は使わないでください。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">すぐ始めるには</p>
+<p>自分で試すときは、偽の HOME でリリースバイナリとチェックサムを確認してから動かしました。</p>
+<div class="fs-start"><pre><code>brew install rtk
+rtk gain            # 절감 화면이 나오면 맞는 rtk예요
+rtk init -g         # Claude Code에 훅 달기 (~/.claude를 고쳐요)
+
+# FE 프로젝트라면 config.toml에 먼저
+[hooks]
+exclude_commands = [&quot;vitest&quot;, &quot;eslint&quot;]</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>過程と根拠まで全文を見る →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>3行まとめ</strong>
+    <ul>
+      <li>RTK（Rust Token Killer）は、Claude Code のようなエージェントの <code>PreToolUse</code> フックで <code>git status</code> を <code>rtk git status</code> に書き換え、コマンドの出力を短くして返す、単一の Rust 実行ファイルです。スターは 8 万 9 千個を超えています。</li>
+      <li>FE のサンプルプロジェクトでは、git・ls・Playwright が原因を残したまま 37〜80% 減りました。ところが Vitest 5 の <code>npx vitest run</code> は、失敗 4 件がまるごと消えました。<code>npx eslint src</code> は見当違いのコマンドになり、tsc はむしろ 12% 長くなりました。</li>
+      <li>Haiku で同じ課題をフックあり・なしで 2 回ずつ回したところ、入力トークンは減りませんでした。ツール出力が入力に占める割合が 1〜9% しかなかったからです。大きなリポジトリで git やビルドの出力をたくさん読むチームが、Vitest と ESLint だけ外して使うなら合うと思います。</li>
+    </ul>
+  </div>
+
+  <p>コーディングエージェントに「テストを回して、なぜ壊れたか見て」と頼むと、エージェントはシェルで <code>npm test</code> を打ち、その出力をまるごと読みます。通ったテストの一覧、進捗表示、色コードまで、すべてモデルの入力に入ります。しかも一度読んだ出力は、会話が終わるまで毎ターン送り直されます。だから、出力を減らせばトークンも減るという発想は自然です。</p>
+  <p>RTK は、この発想をもっとも直接的に実装したツールです。エージェントが打ったコマンドを横取りして先頭に <code>rtk</code> を付け、rtk が本物のコマンドを回したあと、失敗だけを残した要約を返します。README は「一般的な開発コマンドで 60〜90% 減らす」と書いています。Fieldbook の <a href="2026-12-08-oss-tier-list.html">OSS ティアリスト記事</a>は、RTK をまだ取り上げていない「S 級の最有力候補」に挙げ、<a href="2026-12-01-headroom.html">Headroom</a> のエラー消失と <a href="2026-12-04-caveman.html">caveman</a> のオーバーヘッドの問題を正面から乗り越えると書きました。その判断が合っているのか、自分で測ってみたくなりました。</p>
+  <p>フロントエンド開発者として気になるのは 1 つだけです。Vitest、tsc、ESLint、Vite、Playwright の出力が短くなるとき、失敗の原因は残るのか。原因が抜けると、エージェントはコマンドを回し直したり、ソースを 1 つずつ開いたりすることになり、節約したトークンより多く使ってしまいます。この記事では、その問いを軸に RTK を開いてみました。</p>
+
+  <h2 data-ko="이런 도구가 왜 생겼나">なぜこういうツールが生まれたのか</h2>
+  <p>エージェントが使うトークンの大半は入力です。システムプロンプト、ツール定義、指示ファイル、ここまでの会話が毎ターン入り直し、その会話の中にシェル出力が積み重なっていきます。テストランナーやビルドツールの出力は、人間がターミナルで見やすいように作られているので、モデルにとっては無駄が多くあります。進捗バー、通ったテストの数百行、同じ警告の繰り返しなどです。</p>
+  <p>そのため、この部分を狙うツールがいくつも出てきました。Fieldbook で取り上げたものだけを見ても、方向性はばらばらです。Headroom は API リクエストをプロキシで受けてツール結果を圧縮し、caveman はモデルの答えを短く書かせる話し方スキルが中心です。agentsview は減らさずに、セッションが使ったトークンとコストを後から数えます。RTK はその中でいちばん手前、シェルコマンドが実行される瞬間に割り込みます。モデルに届く前の出力を作る側を変えるので、プロンプトキャッシュには触れない、というのが README の説明です。</p>
+  <p>ただ、README 自身も線を引いています。「コマンド出力の 90% 削減は、コスト 90% 削減ではない」と。コマンド出力は入力トークンの一部で、入力トークンは請求額の一部だ、という話です。トークン数はバイト数を 4 で割って見積もるので、比率は信頼できても絶対値はおおよそだとも書かれていました。この 2 文が、この記事の実験結果全体を先に要約していたことには、あとで気づきました。</p>
+
+  <h2 data-ko="RTK는 어떤 도구인가">RTK はどんなツールか</h2>
+  <p>RTK は 2026 年 1 月に始まったリポジトリです。この記事を書いた日の時点で、スターは 89,432 個、フォークは 5,788 個で、GitHub のライセンス表示は Apache-2.0 です。デフォルトブランチは <code>develop</code> で、リリースは <code>master</code> から出ます。今回見たのは 11 月 30 日に出た v1.3.0 リリースです。</p>
+  <p>実行ファイル 1 つに、サブコマンドが 90 個以上入っています。<code>rtk git</code>、<code>rtk vitest</code>、<code>rtk tsc</code>、<code>rtk lint</code>、<code>rtk playwright</code> のようにツールごとに専用フィルターがあり、それ以外のコマンドは <code>src/filters/</code> の TOML ルール 63 個が担当します。README によると、100 個以上のコマンドをコマンドあたり 25ms 以内で処理し、フィルターごとに最低 20% は減らさないとマージされないそうです。組み込めるエージェントは Claude Code、Copilot、Cursor、Gemini CLI、Codex など 18 個とのことです。フックがあるエージェントにはフックを、ないエージェントには「rtk コマンドを使え」という指示ファイルを入れます。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/712cedb2103fbb58.svg" width="1200" height="630" alt="エージェントが npx vitest run を打つと PreToolUse フックの rtk hook claude が rtk vitest に書き換え、rtk が JSON レポーターを差し込んで本物のコマンドを実行し、フィルターとガードを通してエージェントに返す流れを示した図" decoding="async">
+    <figcaption>フック 1 回の流れ。書き換えはフックが、出力を減らす作業は rtk の実行ファイルが担当します（v1.3.0 のコードから図にしました）。</figcaption>
+  </figure>
+  <p>流れをコードで追ってみると、こうなります。Claude Code が Bash ツールを呼ぶ直前に <code>rtk hook claude</code> が呼ばれます。このフックは <code>src/discover/rules.rs</code> の正規表現ルール表とコマンドを突き合わせ、一致すれば書き換えたコマンドを <code>updatedInput</code> に入れて返します。許可ルールが別になければ、許可するかどうかは空のままにして Claude Code の権限確認に任せます。フックが権限の判断まで持っていかない点は、いい設計だと思います。実際に <code>npx vitest run</code> を入れてみると、こんな JSON が出ます。</p>
+  <pre class="out"><code>{"hookSpecificOutput":{"hookEventName":"PreToolUse",
+ "permissionDecisionReason":"RTK auto-rewrite",
+ "updatedInput":{"command":"rtk vitest","description":"t"}}}</code></pre>
+  <p>書き換えたコマンドが実行されると、rtk はツールごとに違う処理をします。いくつかのツールには、機械が読みやすい出力形式を差し込みます。Vitest には <code>--reporter=json</code>、ESLint には <code>-f json</code>、Playwright には JSON レポーターを付ける、という具合です（<code>src/cmds/js/vitest_cmd.rs</code> など）。その JSON をパースして失敗だけを選び、短く書き直し、パースに失敗したら <code>[RTK:PASSTHROUGH]</code> の表示と一緒に、受け取った出力をそのまま見せます。</p>
+  <p>最後にガードがあります。<code>src/core/guard.rs</code> の <code>never_worse</code> は、要約が原文より長ければ（バイト数 ÷ 4 で数えたとき）原文を出します。要約のために切り捨てた原文は <code>recall.db</code> という SQLite ファイルに保存され、出力の末尾に <code>[full output: rtk recall &lt;hash&gt;]</code> の 1 行が付きます。エージェントがこのコマンドで原文を取り戻せるようにするためです。README が掲げる 3 つの約束、止めない（Never blocks）、より長く出さない（Never worse）、隠さない（Nothing hidden）が、これらの仕組みです。この約束が FE の出力で本当に守られるかが、実験の骨格になりました。</p>
+
+  <h3 data-ko="설치 스크립트와 init이 하는 일">インストールスクリプトと init がやること</h3>
+  <p>インストールする前に、インストール経路から読みました。<code>install.sh</code>（228 行）は GitHub リリースから最新バージョンを探し、アーカイブと <code>checksums.txt</code> を取得して、SHA-256 が合わなければインストールを拒否します。バイナリは <code>~/.local/bin</code> に置き、シェルの設定ファイルには触れません。PATH になければ追加するよう案内するだけです。Homebrew の公式 formula（<code>Formula/rtk.rb</code>）も同じリリースアーカイブを取得して <code>bin.install</code> をするだけです。<code>build.rs</code> は <code>src/filters/*.toml</code> を 1 つにまとめてバイナリに入れ、Windows 向けのときにスタックサイズを大きくするだけです。ビルドやインストールの最中に外へ出ていく他の動作は、見つかりませんでした。</p>
+  <p>私はこの経路を使いませんでした。リリースから macOS arm64 のアーカイブを 3 つ作業フォルダに直接ダウンロードし、一緒に取得した <code>checksums.txt</code> と SHA-256 がすべて合うのを確認してから、展開だけしました。1 つ注意があって、crates.io に同じ名前の別の rtk パッケージがあるので、<code>cargo install rtk</code> では見当違いのプログラムが入ってしまう可能性があります。README も、<code>rtk gain</code> が削減画面を表示するかどうかで確認するよう警告しています。</p>
+  <p><code>rtk init -g</code> は、偽の HOME の中でだけ実行しました。このコマンドは 4 か所のファイルに手を入れます。<code>~/.claude/settings.json</code> には <code>PreToolUse</code> フックを、<code>~/.claude/RTK.md</code> には案内文を入れます。<code>~/.claude/CLAUDE.md</code> には <code>@RTK.md</code> の 1 行を足し、rtk の設定フォルダにはユーザーフィルターのテンプレートを作ります。一方、プロジェクトの中で <code>-g</code> なしで打つ <code>rtk init</code> は、フックを入れません。プロジェクトの <code>CLAUDE.md</code> に案内文を入れて <code>.rtk/filters.toml</code> を作るだけです。そのため、プロジェクトの範囲だけで試すには、<code>.claude/settings.json</code> にフックを手で入れる必要がありました。</p>
+  <pre class="out"><code>$ rtk init -g --auto-patch   (가짜 HOME)
+RTK hook registered (global).
+  Command:   rtk hook claude
+  RTK.md:    ~/…/home/.claude/RTK.md (awareness: default)
+  CLAUDE.md: @RTK.md reference added
+  ~/…/home/.claude/settings.json: hook added
+  Restart Claude Code. Test with: git status</code></pre>
+  <p><code>RTK.md</code> の案内文は興味深いです。「ここに出てくるコマンドの出力は圧縮されている。完全な結果として扱え。結果が使えないときだけ <code>rtk bypass &lt;cmd&gt;</code> でやり直せ」という内容です。モデルに要約を信じ込ませる文なので、要約が間違っていればモデルも一緒に間違えることになります。この文が実際にどう働いたかは、あとで見ます。</p>
+
+  <h3 data-ko="내려받는 것 셋과 유료 Pro">ダウンロードできる 3 つと有料の Pro</h3>
+  <p>ライセンスは一言では言いにくいです。GitHub の表示は Apache-2.0 ですが、標準でインストールされる <code>rtk</code> バイナリには、BUSL-1.1 ライセンスのパイプラインエンジン（<code>engine/</code>）が一緒にリンクされています。Apache-2.0 だけが欲しければ、<code>RTK_EDITION=oss</code> で取得する <code>rtk-oss</code> を使う必要があり、このエディションには <code>pipeline</code> コマンドがありません。API トラフィックを中継する <code>rtk-proxy</code> は、別にダウンロードする BUSL-1.1 のデーモンです。実際にダウンロードしてみると、サイズはそれぞれ 12.9MB、10.9MB、18.4MB でした。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/b6886c6a2b687e51.svg" width="1200" height="466" alt="rtk（Apache-2.0 と BUSL-1.1）、rtk-oss（Apache-2.0）、rtk-proxy（BUSL-1.1）、RTK Pro（商用）の 4 つを並べたカード" loading="lazy" decoding="async">
+    <figcaption>3 つのダウンロードと有料の Pro。BUSL は 2030-09-09 に Apache-2.0 へ変わります（README と LICENSE ファイルを基準にしています）。</figcaption>
+  </figure>
+  <p>BUSL の追加使用許諾は、本番環境で使うことを無料で認めています。禁じているのは、RTK やその派生物を他人に有料またはホスティングサービスとして提供することです。社内で開発者が使う分には引っかかりませんが、RTK のエンジンを組み込んだ製品を作って売るなら、別途連絡してほしいという構造です。変更日の 2030 年 9 月 9 日を過ぎると Apache-2.0 になります。</p>
+  <p>収益は RTK Pro で上げています。チーム単位のゲートウェイ、チーム・個人・モデル別のコスト、予算、シークレットや個人情報を隠す Shield、危険なコマンドを止めるポリシー、監査記録を売る商用サービスです。CLI の中にも Pro の案内が 1 つあります。<code>rtk gain</code> は、記録が 7 日分たまると、ターミナルに 1 日 1 回「Across a team? Spend by team and person, budgets, audit: pro.rtk-ai.app」という 1 行を付けます（<code>src/analytics/gain.rs</code> の <code>print_pro_hint_if_due</code>）。<code>config.toml</code> の <code>[display] pro_hint = false</code> か <code>RTK_PRO_HINT=0</code> で消せます。今回の実験は 1 日だけだったので、その行は見ていません。</p>
+  <p>テレメトリは初期状態でオフです。送信先のアドレスはリリースバイナリに入っていますが、<code>rtk telemetry enable</code> で明示的に同意しないと送られず、<code>RTK_TELEMETRY_DISABLED=1</code> なら完全にブロックされます。コマンドの内容やファイルの内容は収集しないと README に書かれています。あとでログ用プロキシで確認した結果も同じでした。</p>
+
+  <h2 data-ko="직접 써 봤어요">実際に使ってみました</h2>
+  <p>実験はすべて偽の HOME で行いました。HOME と XDG のパスは作業フォルダの中に向け、<code>RTK_TELEMETRY_DISABLED=1</code> も有効にしました。エージェントの設定フォルダを指す環境変数は消しています。そのうえで FE のサンプルプロジェクトを 1 つ作りました。注文管理画面を模した React 19 + Vite 8.4.2 のアプリで、わざと失敗を仕込んであります。Vitest 5.1.2 のテスト 4 件の失敗、tsc エラー 10 件（5 ファイル）、ESLint の問題 6 件（エラー 4、警告 2）、存在しない export のせいで壊れる Vite ビルド、Playwright 1.65.2 の E2E 3 件の失敗です。git の履歴はコミット 17 個で、変更済み・ステージ済み・未追跡のファイルを 1 つずつ置きました。</p>
+  <p>測り方は単純です。同じコマンドをそのまま 1 回、フックが書き換えてくれるコマンド（<code>rtk rewrite</code> の結果）で 1 回回して、行数、バイト数、終了コードを記録しました。トークンは RTK と同じくバイト数 ÷ 4 で数えました。そして出力に失敗の原因が残っているかは、目で突き合わせました。コマンドごとに 1 回ずつです。</p>
+
+  <h3 data-ko="FE 명령 12개를 나란히 놓으니">FE のコマンド 12 個を並べてみると</h3>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/ea018ac37cc2a99c.svg" width="1200" height="794" alt="FE のコマンド 12 個について、元の出力と rtk の出力のトークン数を並べた棒グラフ。git status、git log、playwright は原因が残ったまま減り、vitest と eslint src は情報が消え、Vitest 4 と tsc はかえって長くなった" loading="lazy" decoding="async">
+    <figcaption>元の出力（グレー）とフックが書き換えたコマンドの出力（色付き）。緑は原因が残ったもの、赤は消えたもの、オレンジは長くなったものです（各 1 回）。</figcaption>
+  </figure>
+  <p>git 側は期待どおりでした。<code>git status</code> は 109 トークンから 21 トークンへ 80% 減りましたが、短い状態形式に変えただけで、3 つのファイルの状態はすべて残っていました。<code>git log</code> は 73.5% 減りました。コミット 17 個のうち 10 個だけを 1 行ずつ見せて、「10 個で切った。もっと見るには -n を付けて」と教えてくれます。コミットメッセージが長いと 80 文字ほどで切られることは、知っておくといいと思います。<code>git diff</code> は 2.4% しか減らなかったのですが、変更行を消さないということなので、むしろ歓迎でした。<code>ls -la</code> は 68% 減りましたが、フォルダを 2 つ渡すと結果が 1 つの一覧に混ざり、どのファイルがどのフォルダにあるのか分かりませんでした。</p>
+  <pre class="out"><code>$ git status                         $ rtk git status
+On branch main                       * main
+Changes to be committed:              M src/pages/OrderList.tsx
+  …                                  M  src/utils/currency.ts
+        modified:   src/utils/…      ?? src/pages/RefundList.tsx
+  … (14줄, 109토큰)                   (4줄, 21토큰)</code></pre>
+  <p>npm スクリプトはほぼそのままでした。まず <code>npm test</code> は規則表にないので、そもそも書き換えられません。upstream には同じ issue がいくつも開いています（#5322、#5137、#1950）。<code>npm run test</code>、<code>npm run typecheck</code>、<code>npm run build</code> は <code>rtk npm run …</code> に書き換わりますが、npm のヘッダーと空行を消すだけなので 1.7〜2.9% の削減でした。中身には手を付けないので、原因はすべて残りました。FE プロジェクトはたいていこのスクリプトでツールを呼ぶので、フックを付けていても、やることはあまりないということです。</p>
+
+  <h3 data-ko="Vitest 5에서는 실패가 통째로 사라졌어요">Vitest 5 では失敗がまるごと消えました</h3>
+  <p>いちばん大きな問題は Vitest でした。エージェントが <code>npx vitest run</code> を打つと、フックが <code>rtk vitest</code> に書き換え、rtk は <code>--reporter=json</code> を付けて実行します。ところが Vitest 5 は、JSON レポーターの結果を標準出力ではなくファイル（<code>.vitest/json/output.json</code>）に書きます。rtk のパーサーは標準出力から JSON を見つけられず、受け取った出力をそのまま渡します。その出力というのが、「JSON レポートをどこに書いた」という 1 行だけです。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/77db25a7eac22758.webp" width="1904" height="268" alt="rtk vitest の実行結果。RTK:PASSTHROUGH vitest parser: All parsing tiers failed の 1 行と、JSON report written to パスの 1 行だけが見える" loading="lazy" decoding="async">
+    <figcaption>エージェントが受け取る出力は、この 2 行がすべてです。失敗した 4 件のテストの名前も、期待値も、場所もありません（Vitest 5.1.2、実際に実行）。</figcaption>
+  </figure>
+  <p>元の出力は 802 トークンで、失敗 4 件のテスト名、<code>Expected</code>/<code>Received</code>、ファイルの位置とコードフレームがすべてありました。rtk の出力は 38 トークンです。数字の上では 95.2% 削減ですが、失敗の情報は 1 つも残っていません。終了コード 1 はそのまま伝わるので、「何かが失敗した」ということだけは分かります。<code>recall.db</code> にもこの 1 行だけが入るので、取り戻せる原文がありません。おまけに、プロジェクトに <code>.vitest/</code> フォルダができて、git の未追跡ファイルとして引っかかります。この問題は upstream の issue #4224 として、9 月 24 日から開いたままです。</p>
+  <p>Vitest 4.1.12 で同じプロジェクトを作り直してみると、結果が違いました。今度はパースができて、失敗 4 件の名前、アサーション、<code>file:line</code> が残りました。代わりに失敗ごとに Vitest 内部のスタックフレームが 9 行付き、コードフレームと <code>Expected</code>/<code>Received</code> の比較は抜けました。そのため 787 トークンだった出力が 1,224 トークンへ、56% 増えました。この場合、出力が原文より長いので <code>never_worse</code> が原文を出すはずですが、そうなりませんでした。ガードが比べる「原文」が、エージェントが本来見る標準レポーターの出力ではなく、rtk が差し込んだ JSON（10.7K 文字）だからです。JSON よりは短いので、ガードを通ります。</p>
+  <pre class="out"><code>$ rtk vitest        # Vitest 4.1.12
+PASS (20) FAIL (4)
+
+1. OrderBadge shows a Korean label for PAYMENT_FAILED
+   AssertionError: expected '&lt;span class="badge badge-payment_fail…' to contain '결제실패'
+       at ~/…/example-v4/tests/OrderBadge.test.tsx:12:60
+       at file:///~/…/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60
+       … (내부 프레임 8줄 더)
+2. formatDate formats an ISO timestamp as the order date
+   …</code></pre>
+
+  <h3 data-ko="ESLint는 경로를 주면 엉뚱한 명령이 돼요">ESLint はパスを渡すと見当違いのコマンドになります</h3>
+  <p>ESLint も 2 つに分かれました。<code>npx eslint src</code> は、フックが <code>rtk lint src</code> に書き換えます。ところが <code>rtk lint</code> は最初の引数をリンターの名前と読むので、<code>src</code> というプログラムを npx で実行しようとします。当然失敗し、画面には根拠のない「Lint: 2 errors, 0 warnings」が出ます。実際の問題 6 件は 1 つも出てきません。終了コードは 1 なので、エージェントはエラーが 2 件あると信じやすいです。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/db3c14c4b57908be.webp" width="1904" height="312" alt="rtk lint src の実行結果。Lint: 2 errors, 0 warnings と、npm error could not determine executable to run の行が見える" loading="lazy" decoding="async">
+    <figcaption><code>npx eslint src</code> が書き換えられた結果。実際の問題は 6 件なのに「2 errors」と出ます（ESLint 10.16.0、実際に実行）。</figcaption>
+  </figure>
+  <p>upstream の issue #3812 では、<code>rtk npx eslint &lt;path&gt;</code> の形は 9 月に直りました。しかし、フックが実際に作り出す <code>rtk lint &lt;path&gt;</code> の形は、v1.3.0 でもそのままでした。<code>npx eslint .</code> のようにドットを渡せば問題ありません。</p>
+  <p><code>npm run lint</code> は <code>rtk lint</code> に書き換わり、71.1% 減りました。ルール別・ファイル別の件数にまとめてくれますが、行番号とメッセージが抜けます。「OrderList.tsx に eqeqeq が 1 件」は分かっても、何行目かは分かりません。また、<code>npm run lint</code> が元々どのパスを検査していても、<code>rtk lint</code> は <code>eslint .</code> で回すので、検査範囲が変わる可能性があります。末尾に <code>rtk recall</code> のハッシュが付いているので、エージェントが原文を取り戻す道はあります。実際、あとのエージェント実験で 1 回そうしていました。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/5ff869fd5340a7da.webp" width="1904" height="984" alt="rtk lint の結果。ESLint 4 errors, 2 warnings in 3 files の下にルール別の件数とファイル別の件数があり、最後の行に rtk recall のハッシュがある" loading="lazy" decoding="async">
+    <figcaption><code>npm run lint</code> が書き換えられた結果。何が何件あるかは見えますが、行番号はありません（実際に実行）。</figcaption>
+  </figure>
+
+  <h3 data-ko="tsc와 Playwright는 원인이 남았어요">tsc と Playwright は原因が残りました</h3>
+  <p><code>npx tsc --noEmit</code> は <code>rtk tsc</code> に書き換わりますが、エラー 10 件は原文のまま残り、末尾に要約 2 行と recall のハッシュが付きます。そのため 303 トークンが 340 トークンへ、12.5% 増えました。tsc のフィルターは行単位で流す方式（<code>run_streamed</code>）なので、<code>never_worse</code> ガードを通らないからです。「より長く出さない」という約束は、ここでは破られます。それでも、原因は 1 つも抜けていませんでした。</p>
+  <pre class="out"><code>$ rtk tsc --noEmit
+src/api/order.ts(7,3): error TS2322: Type 'OrderDto[]' is not assignable to type 'Order[]'.
+…
+src/pages/SettlementMain.tsx(5,27): error TS2345: Argument of type 'string' is not assignable …
+TypeScript: 10 errors in 5 files
+Top codes: TS2339 (3x), TS2322 (2x), TS2304 (1x), TS2741 (1x), TS7006 (1x)
+[full output: rtk recall bb80076b55829371]</code></pre>
+  <p>Playwright は、この実験でいちばん使えました。1,295 トークンが 814 トークンへ 37.1% 減り、失敗 3 件のロケーター、<code>Expected</code>/<code>Received</code>、タイムアウトがすべて残りました。通ったテストの一覧と進捗表示が抜けた分だけ減りました。惜しいのは色コードです。本来ターミナル用の ANSI エスケープ 90 個（3,258 バイト中 413 バイト）がそのまま混ざって出てきました。モデルにとっては意味のないバイトです。Vite のビルドは <code>npm run build</code>、<code>npx vite build</code> のどちらも 0.4〜2.5% 減り、原因の行 <code>[MISSING_EXPORT] "formatKRW"</code> は残りました。</p>
+  <p>どのケースでも、終了コードは元のコマンドと同じでした。「止めない」という約束は守られたことになります。問題は「隠さない」の方でした。Vitest 5 と <code>rtk lint src</code> では、原文が recall にも残らなかったので、エージェントが取り戻す方法は <code>rtk bypass</code> でやり直すことだけでした。</p>
+
+  <h3 data-ko="Headroom 샘플을 그대로 넣어 봤어요">Headroom のサンプルをそのまま入れてみました</h3>
+  <p>Headroom の記事で使った合成ログのサンプルをそのまま持ってきて、同じ質問を投げました。1,004 行の Vite ビルド失敗ログには、必ず残るべき文字列を 12 個（原因の行、ファイルの位置、コードフレームなど）決めておきました。サンプルを出力する偽の <code>vite</code>・<code>tsc</code>・<code>webpack</code> 実行ファイルを作り、エージェントが打ちそうなコマンドを、フック経路そのままで回しました。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/4cc14de4a189ef82.svg" width="1200" height="542" alt="同じ Vite ビルド失敗ログを Headroom、rtk フック標準、rtk log、rtk:posthook パイプラインに入れたときの残存率と、残るべき文字列 12 個のうち残った数" loading="lazy" decoding="async">
+    <figcaption>同じログを 4 通りの方法で。フック標準は原因を守るもののほとんど減らさず、大きく減らした方は原因を失いました。パイプラインはその中間です（各 1 回）。</figcaption>
+  </figure>
+  <p>フック標準の経路では、ほとんど減りませんでした。<code>npm run build</code> が 1.0%、<code>npx vite build</code> が 0.9%、typecheck が 0.7%、webpack と E2E のログが 0.0〜0.2% でした。その代わり、12 個の文字列はすべて残りました。減らさないから失わなかった、というわけです。<code>rtk tsc</code> に書き換わった tsc ログだけが 15.4% 減り、エラー 24 件がすべて残って、「Found 24 errors in 17 files.」が「TypeScript: 24 errors in 17 files」に変わりました。</p>
+  <p>人が直接 <code>rtk log</code> に Vite のログを渡すと、話が変わります。35,608 バイトが 887 バイトへ 97.5% 減りましたが、残ったのは 12 個のうち 1 個でした。原因の行が抜け、繰り返される「use client」警告をエラーとして数えるミスもしました。Headroom が同じログを 94.8% 減らして原因を捨てたのと、同じ方向です。大きく減らす汎用のログフィルターは、ビルド失敗の原因の 1 行を見分けられない、ということが、2 つのツールで同じように確認できました。</p>
+  <p>その中間の答えは、パイプラインでした。標準パイプラインのうち <code>rtk:posthook</code> は、Claude Code の <code>PostToolUse</code> フックでツール結果を受け取り、ANSI の除去、進捗表示の除去、重複の折りたたみ、base64 の省略、長さ制限の順に整えます。実際のフックの代わりに、同じチェーンをサンプルに回してみると、Vite のログが 69.7% 減りながら 12 個がすべて残りました。切り捨てた部分は recall のハッシュとして残りました。webpack は 22.3%（6/6）、Playwright は 24.7%（14/14）で、tsc のログには手を付けませんでした。Headroom と rtk の両方が「減らした分だけ失う」ことを示したのに対して、このチェーンは「減らす量を抑えて守る」に近いものでした。</p>
+  <pre class="out"><code>$ rtk pipeline bench samples/vite-build.log
+rule [term-default] chain [ansi, progress, dedup, base64-elide, cap] (hook.after_tool.shell, format=term)
+before: 8902 tokens   after: 2683 tokens   savings: 69.9%   (472.5µs)</code></pre>
+  <p>caveman とは居場所が違います。caveman はモデルが書く答えを短くする話し方スキルが中心なので、入力はむしろルールファイルの分だけ増えます。RTK は、モデルが読むシェル出力を減らします。ところが RTK にも <code>rtk:terse</code> という標準パイプラインがあります。「冠詞・無駄な言葉・挨拶を除いて短く書け。ただしコード・パス・エラー・数字と否定語はそのまま」という指示を入れるパイプラインです。caveman がやることを、指示の 1 段落として入れたようなものです。両方使うと同じ指示が 2 回入るので、どちらか 1 つを選べば十分です。</p>
+
+  <h3 data-ko="rtk gain이 세는 방식">rtk gain の数え方</h3>
+  <p><code>rtk gain</code> は、RTK が処理したコマンドごとに入力・出力トークンを SQLite（<code>history.db</code>）に記録して、集計して見せてくれます。実験中に 30 個のコマンドを回したあとの画面です。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/d492868f88139e92.webp" width="1904" height="1432" alt="rtk gain の画面。Total commands 30、Input tokens 39.1K、Output tokens 28.8K、Tokens saved 10.3K (26.4%)、コマンド別の削減率の一覧" loading="lazy" decoding="async">
+    <figcaption>コマンド 30 個、入力 39.1K、出力 28.8K、削減 26.4%。30K 文字を超える出力 3 個は計算から除いたと書かれています（実際に実行）。</figcaption>
+  </figure>
+  <p>数字を直接測った値と突き合わせると、食い違うところがありました。Playwright は gain に 84.2% と記録されていましたが、エージェントが本来見る出力と比べると 37.1% でした。ESLint は 94.7% 対 71.1% です。Vitest 4 は gain が 54.3% 削減と言っていましたが、実際には標準出力より 55.5% 長くなっていました。理由は、前に見たガードと同じです。gain が「入力」として数えるのは、rtk が差し込んだ JSON レポーターの出力だからです。ドキュメントには入力が「加工前のコマンド出力」と書かれていますが、レポーターを差し替えるコマンドでは、その出力はエージェントが本来見ていた出力ではありません。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/fb29677a719542ad.svg" width="1200" height="490" alt="playwright、npm run lint、Vitest 4 の 3 つのコマンドについて、rtk gain が記録した削減率と、標準出力に対して直接測った削減率を比べた棒グラフ" loading="lazy" decoding="async">
+    <figcaption>JSON レポーターを差し込むコマンドは、gain の数字が大きく出ます。Vitest 4 は、実際には出力が増えました（各 1 回）。</figcaption>
+  </figure>
+  <p>逆に、正直なところもあります。tsc が長くなったことは、gain にも −8.9% とそのまま記録されました。Vitest 5 の失敗は <code>rtk gain --failures</code> にパース失敗 3 件として記録され、その横に「Recovery rate 100%」と出ます。原文をそのまま渡したので復旧したという意味なのでしょうが、その原文が 1 行だけだったことは、この数字からは分かりません。チームで gain の数字を報告するときは、レポーターを差し替えるコマンドを切り分けて見た方がいいです。</p>
+
+  <h3 data-ko="discover, session, bypass, recall">discover, session, bypass, recall</h3>
+  <p><code>rtk discover</code> と <code>rtk session</code> は、Claude Code の会話履歴フォルダ（<code>~/.claude/projects</code>、<code>CLAUDE_CONFIG_DIR</code> があればそちら）を読みます。その履歴から、rtk を使えたのに使わなかったコマンドと、セッション別の利用率を抜き出して見せてくれます。偽の HOME には履歴がないので、「セッションなし」と出ただけでした。最初の 1 回は、エージェントの設定フォルダを指す環境変数が残っていて本物の履歴フォルダを読んでしまいましたが、その出力は記事には載せていません。読むだけで何も書かないコマンドです。ただ、知らないうちに複数のプロジェクトのコマンド履歴を走査することは、知っておくといいと思います。</p>
+  <p><code>rtk bypass &lt;command&gt;</code> は、フィルターなしで元の出力を見せ、記録だけを残します。<code>rtk recall --list</code> は切り捨てた原文の一覧を見せ、ハッシュを渡すと原文を返します。recall の原文は、コマンド・作業フォルダと一緒に平文の SQLite に保存され、標準で 200 件、1 件あたり 10MB、90 日まで残ります。ファイルのパーミッションは 0600 でした。テスト出力にシークレットが出るプロジェクトなら、このファイルも削除対象に入れる必要があります。</p>
+  <pre class="out"><code>$ rtk recall --list
+HASH               COMMAND      LINES  HIDDEN   ORIG  EXIT
+bb80076b55829371   tsc             12      12   1.2K     2
+f6235933bdf6377c   vitest_run       1       1  10.7K     1
+f5f8445987fe828e   playwright     366     366  20.6K     1
+d4d48a0eb7c7d88b   lint             2       2   9.5K     1
+…</code></pre>
+
+  <h3 data-ko="Claude Code에 붙여서 2번씩">Claude Code につないで 2 回ずつ</h3>
+  <p>出力をいくつか減らすことと、エージェントのコストが減ることは別の問題です。そこで <code>claude -p</code>（Claude Code 2.1.340、Haiku 5.5）で、同じ課題をフックあり・なしで 2 回ずつ回しました。サンプルプロジェクトは実行のたびに新しくコピーしました。フックありの側にだけ、プロジェクトの <code>.claude/settings.json</code> の <code>PreToolUse</code> フックと、<code>CLAUDE.md</code> の <code>@RTK.md</code> を入れています。MCP とスラッシュコマンドはオフにしてプロジェクト設定だけを読ませ、許可するツールは両方同じです。課題は 4 つです。テスト失敗の原因説明（コードは直さない）、同じことを <code>npx vitest run</code> でやる、型エラーを直す、ESLint エラーを直す、です。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/faa590b42d26da5f.svg" width="1200" height="570" alt="4 つの課題について、フックあり・なしの平均入力トークンとターン数を比べた棒グラフ。型の課題は同程度で、テストとリントの課題はフックありの方が多かった" loading="lazy" decoding="async">
+    <figcaption>1 回あたりの入力トークン平均（キャッシュ込み）。フックありの方が少なかった課題は、型エラーを直す 1 つだけで、その差も 0.4% でした（2 回ずつ）。</figcaption>
+  </figure>
+  <p>結果は「減らなかった」です。8 回ずつ、合計 16 回回した入力トークンの合計は、フックありが 1,924,176、なしが 1,769,118 でした。公開単価で見積もったコストは $0.0636 対 $0.0584 です。2 回ずつなので、差の大部分はノイズです。ターンが 1 つ増えると、そのターンにコンテキスト全体（最初の呼び出しだけで約 2 万 4 千トークン）が再び入るので、出力を数百トークン節約したことより、ターン 1 つの方がはるかに大きいです。フックありのテスト課題が 11 ターンに増えたのも rtk のせいではなく、モデルが <code>echo "EXIT=$?"</code> を付けて、権限確認で断られてやり直したためでした。</p>
+  <p>ツール出力が入力に占める割合を数えてみると、理由が見えます。各ツール結果があとのターンで再び読まれる分まで入れても、入力トークンの 0.9〜9.3%（課題別の平均で 2.0〜6.7%）でした。残りは、システムプロンプト、ツール定義、指示ファイル、モデル自身の答えです。この小さなプロジェクトでは、RTK が減らせる分が最初から小さかったわけです。フックありの側は、<code>@RTK.md</code> のせいで、最初の呼び出しのコンテキストが毎回約 380 トークン大きくなりました。</p>
+  <p>正確さは、1 回を除いて同じでした。型の課題は 4 回とも tsc エラー 0 に、リント課題は 4 回とも ESLint 0 に到達しました。テストの原因説明も、4 回とも 4 つの原因を見つけました。例外がまさに Vitest 5 です。フックあり 1 回目で、モデルは <code>[RTK:PASSTHROUGH]</code> の 2 行を受け取ると、<code>RTK.md</code> の指示どおり <code>rtk bypass npx vitest run</code> で回し直しました。原文を受け取ったあとは、ソースを開かずに答えましたが、<code>sumPaid</code> の原因は推測でしか書けませんでした。案内文が決めた復旧経路は機能したものの、ターンが 1 つ余計にかかり、答えは少し浅くなりました。リント課題の 2 回目では、<code>rtk lint</code> のまとめ結果に行番号がなかったので、モデルが <code>rtk recall</code> で原文を取り出して使いました。recall が設計どおりに使われた場面でした。</p>
+  <p>フックが実際に何を書き換えたかも残っています。54 回のフック呼び出しのうち、40 回はコマンドの全体か一部を書き換え、14 回はそのまま通しました。<code>cat</code> は <code>rtk read</code> に、<code>ls</code> は <code>rtk ls</code> に、<code>npm run lint 2&gt;&amp;1 | tail -150</code> は <code>rtk lint 2&gt;&amp;1 | tail -150</code> に書き換わりました。<code>npm test</code>、<code>npx vitest run 2&gt;&amp;1 | tail</code>、かっこでくくった <code>(npx tsc … | head)</code>、<code>find</code> はそのままでした。ところが <code>rtk read</code> は、小さなファイルでは 1 バイトも減らしませんでした。エージェントがいちばんよく打つ <code>cat</code> と <code>grep</code> が、小さなプロジェクトでは 0% だったということです。</p>
+
+  <h3 data-ko="파이프라인과 프록시는 읽기만 했어요">パイプラインとプロキシは読むだけにしました</h3>
+  <p>v1.3.0 の新しい軸はパイプラインです。<code>pipeline.toml</code> 1 つで「どの地点でどの方法を使うか」を決める、ルールファイルです。ファイルが何もないときの <code>rtk:default</code> は、シェルコマンドの書き換えと案内文 1 つだけで、標準パイプラインとして <code>rtk:posthook</code>、<code>rtk:terse</code>、<code>rtk:delegate-reads</code>、<code>rtk:proxy</code>、<code>rtk:verbatim-diffs</code> が入っています。方法は ANSI の除去、重複の折りたたみ、JSON の圧縮、ロックファイルの要約など 18 種類です。<code>rtk pipeline validate</code> は「PostToolUse フックがありません。<code>rtk init -g</code> をもう一度実行してください」と教えてくれるので、posthook を使うにはフックをもう 1 つ付けることになります。プロジェクトの <code>.rtk/pipeline.toml</code> は、<code>rtk trust</code> で信頼すると伝えないと読みません。他人のリポジトリがコマンドを書き換えるルールをこっそり入れられないようにするための仕組みです。</p>
+  <p>実行しなかったものも、はっきり書いておきます。大きなファイルの読み取りをより安いモデルに任せる <code>rtk:delegate-reads</code> は、API キーが必要なので回していません。API トラフィックを 127.0.0.1:8080 で受けて整理する <code>rtk-proxy</code> と、そのプロキシを起動して Claude を実行する <code>rtk claude</code> も同じです。この経路は、<code>settings.json</code> の <code>env.ANTHROPIC_BASE_URL</code> をプロキシに書き換えて、すべての API リクエストがプロキシを通るようにします。他人が共有したパイプラインを取り込む <code>rtk pipeline add</code> と <code>search</code> も実行していません。README も「パイプラインはコマンドを書き換え、宣言したモデルに内容を送ることがあるので、インストール前にファイルを読むように」と書いています。</p>
+
+  <h3 data-ko="네트워크로 나가는 것">外部へのネットワーク通信</h3>
+  <p>外に出ていくリクエストを見るために、すべてのリクエストを記録して拒否する小さなプロキシを 127.0.0.1 に立て、<code>HTTPS_PROXY</code> をそちらに向けたまま、コマンド 16 個とフックを回しました。<code>RTK_TELEMETRY_DISABLED=1</code> を有効にしたときも無効にしたときも、リクエストは 0 件でした。コード上でネットワークを使えるのは、テレメトリ（同意が必要）、パイプラインの共有（<code>add</code>・<code>search</code>・<code>share</code>）、作業の委任、LLM プロキシくらいでした。日常的なフィルター経路は、ローカルで完結します。</p>
+
+  <h2 data-ko="비슷한 도구와 나란히">似たツールと並べて</h2>
+  <p>Fieldbook で取り上げたトークン系ツールと今回の結果を 1 つの表に置くと、こうなります。他のツールの欄は各記事での実測で、同じ課題で同時に測ったのは Vite ログのサンプル 1 つだけです。</p>
+  <div class="scroll"><table>
+    <tr><th>項目</th><th>RTK</th><th>Headroom</th><th>caveman</th><th>agentsview</th></tr>
+    <tr><td>減らす場所</td><td>シェルコマンドの出力（フック）、選べばすべてのツール結果・API トラフィック</td><td>API リクエストのツール結果（プロキシ）</td><td>モデルの答え（話し方スキル）、選べばプロキシ</td><td>減らさず、あとから数える</td></tr>
+    <tr><td>Vite 失敗ログ</td><td>フック 1.0%、原因は残る · posthook 69.7%、12/12</td><td>94.8%、原因は消える（1/12）</td><td>原因の行は残る（別のサンプル）</td><td>該当なし</td></tr>
+    <tr><td>テスト出力</td><td>Vitest 5 は失敗情報が消える、Playwright は 37% で原因は残る</td><td>Playwright ログは 0%（ルーターの判定）</td><td>扱わない</td><td>該当なし</td></tr>
+    <tr><td>取り戻し</td><td><code>rtk recall</code>, <code>rtk bypass</code></td><td><code>headroom_retrieve</code></td><td>プロキシで取り戻し</td><td>セッションの原本をそのまま</td></tr>
+    <tr><td>標準のテレメトリ</td><td>オフ（同意が必要）</td><td>匿名ビーコンがオン</td><td>CLI の統計はオプトアウト</td><td>オフ</td></tr>
+    <tr><td>ライセンス</td><td>Apache-2.0 + BUSL-1.1 エンジン</td><td>Apache-2.0</td><td>Apache-2.0</td><td>MIT</td></tr>
+  </table></div>
+  <p>ツールをいくつか束ねて一度に入れるバンドルも出てきました。たとえば <a href="https://github.com/oratelecom/tokenwar">tokenwar</a> は、caveman、RTK、context-mode、claude-mem、ponytail、pxpipe を Claude Code にまとめて入れてくれるスタックです（スター 76 個、MIT、README だけで見ました）。こうしたバンドルは、ツール 1 つ 1 つがどこに手を入れるのかが分からないまま、フックと指示ファイルを何個も積み上げることになります。今回の実験だけを見ても、RTK 1 つが <code>settings.json</code>、<code>CLAUDE.md</code>、新しい案内文ファイル、設定フォルダの 4 か所に手を入れ、その案内文はモデルに「要約を完全な結果として信じろ」と指示します。caveman の話し方の指示と <code>rtk:terse</code> のように、重なるものもあります。1 つずつ入れて測ってから足していく方法をおすすめします。</p>
+  <p>ティアリスト記事の判断も、直しておきます。「Headroom のエラー消失と caveman のオーバーヘッドを正面突破する」という言葉は、半分しか合っていませんでした。フック標準の経路がビルドログの原因を守れたのは、ほとんど減らさなかったからです。大きく減らす <code>rtk log</code> は Headroom と同じように原因を失い、Vitest 5 では失敗情報がまるごと抜けました。今回の実測では、S 級の最有力候補とは言いにくいです。使うコマンドによって結果が分かれる、条件付きのツールと見るのが正しいと思います。</p>
+
+  <h2 data-ko="FE 개발자 눈으로 보면">FE 開発者の目で見ると</h2>
+  <p>フロントエンドの作業でエージェントがいちばんよく読むのは、テスト、型チェック、リント、ビルドの出力です。ところが RTK がこの 4 つでやることは、一様ではありませんでした。npm スクリプトで呼ぶとヘッダーを消すだけでほぼそのままで、ツールを直接呼ぶと、Vitest 5 と ESLint のパス引数で情報が消え、tsc は長くなります。原因を守りながらはっきり減らしたのは、Playwright と git でした。</p>
+  <p>そのため FE プロジェクトに入れるなら、まず設定を 1 行入れることをおすすめします。<code>config.toml</code> の <code>[hooks] exclude_commands</code> に <code>vitest</code> と <code>eslint</code> を入れると、<code>npx vitest run</code> と <code>npx eslint src</code> は書き換えられません。実際に確認すると、この 2 つのコマンドはそのまま残り、<code>git status</code> は引き続き <code>rtk git status</code> に書き換わりました。ただし <code>npm run lint</code> は相変わらず <code>rtk lint</code> に書き換わったので、行番号が必要なリント作業なら、これも合わせて考える必要があります。</p>
+  <pre class="out"><code># config.toml
+[hooks]
+exclude_commands = ["vitest", "eslint"]
+
+$ rtk rewrite "npx vitest run"     → (바뀌지 않음)
+$ rtk rewrite "npx eslint src"     → (바뀌지 않음)
+$ rtk rewrite "npm run lint"       → rtk lint
+$ rtk rewrite "git status"         → rtk git status</code></pre>
+  <p>レガシー画面を新しいスタックに移す作業のように、リポジトリが大きく、git の履歴やビルドログをよく読む場合は、話が変わるかもしれません。出力が長いほど減らせる分が大きくなり、エージェントが同じ出力を何ターンも読み直すほど、効果が積み上がるからです。今回のサンプルはファイルが 20 個ほどで、ツール出力の比重が小さいものでした。自分のプロジェクトで効果を見るには、1 日ほどフックを有効にしておいて、<code>rtk gain</code> と、レポーターを差し替えるコマンドを除いた数字を一緒に見るのが、いちばん正直な方法です。</p>
+
+  <h2 data-ko="써 보니">使ってみて</h2>
+  <h3 data-ko="좋았던 점">よかった点</h3>
+  <ul>
+    <li>インストールがきれいです。チェックサムを確認するインストールスクリプト、シェル設定に触れないインストール先、初期状態でオフのテレメトリ、実験中の外部リクエスト 0 件まで、デフォルトの衛生状態がよかったです。</li>
+    <li>フックが権限の判断を持っていきません。コマンドを書き換えるだけで、許可するかどうかは Claude Code のルールに任せます。終了コードも、すべてのケースでそのままでした。</li>
+    <li>git、ls、Playwright の出力は原因を守りながら 37〜80% 減り、切り捨てた原文は <code>rtk recall</code> で取り戻せます。エージェントが実際に recall を使って行番号を見つけ出しました。</li>
+    <li><code>rtk:posthook</code> チェーンは、Headroom が原因を失った Vite ログを 69.7% 減らしながら、12 個の文字列をすべて残しました。ログの扱い方としては、今回見た中でいちばんバランスがよかったです。</li>
+    <li>README が削減率の限界（出力の削減 ≠ コストの削減、バイト数 ÷ 4 の見積もり）を先に書いてあった点が、誠実でした。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">惜しかった点</h3>
+  <ul>
+    <li>Vitest 5 では <code>npx vitest run</code> の失敗情報がまるごと消えます。recall にも残りません（#4224、v1.3.0）。</li>
+    <li><code>npx eslint &lt;path&gt;</code> が <code>rtk lint &lt;path&gt;</code> に書き換わると、パスをリンターの名前として実行し、「2 errors」という誤った結果を出します。</li>
+    <li>tsc は 12.5%、Vitest 4 は 56% 長くなりました。流して出すフィルターはガードを通らず、レポーターを差し替えるフィルターはガードが JSON と比較するので、「より長く出さない」が守られません。</li>
+    <li><code>rtk gain</code> は、レポーターを差し替えるコマンドで削減率を大きく記録します。Playwright は 84.2% 対 実際の 37.1% でした。</li>
+    <li><code>npm test</code> は書き換えられず、npm スクリプトは 1〜3% しか減りません。FE プロジェクトでいちばん一般的な呼び出し方で、やることが少ないです。</li>
+    <li>Haiku で 2 回ずつ回したエージェント課題では、入力トークンは減りませんでした。小さなプロジェクトではツール出力の比重が 1〜9% で、減らせる分が小さかったからです。</li>
+  </ul>
+  <div class="callout"><strong>インストール前に知っておくこと</strong><code>rtk init -g</code> は <code>~/.claude/settings.json</code>（フック）、<code>~/.claude/CLAUDE.md</code>（<code>@RTK.md</code> の 1 行）、新しい <code>~/.claude/RTK.md</code>、rtk の設定フォルダに手を入れます。プロキシを選ぶと <code>env.ANTHROPIC_BASE_URL</code> も変わり、すべての API リクエストがローカルのプロキシを通ります。切り捨てた原文は、コマンド・作業フォルダと一緒に平文の <code>recall.db</code> に最大 90 日残り、<code>rtk session</code> と <code>discover</code> は Claude Code の会話履歴フォルダを読みます。標準の <code>rtk</code> バイナリは BUSL-1.1 のエンジンを含むので、製品に組み込んで売る予定なら <code>rtk-oss</code> を見てください。crates.io の <code>rtk</code> は別のプログラムです。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">どこで使えそうか</h2>
+  <h3 data-ko="git과 파일 탐색이 많은 에이전트 작업">git とファイル探索が多いエージェント作業</h3>
+  <p>大きなリポジトリで、エージェントが <code>git status</code>、<code>git log</code>、<code>ls</code> をよく打つ作業なら、フックを有効にしておくだけで、その出力が 70〜80% 減ります。今回実際に試して、原因が抜けたところもありませんでした。ただ、<code>git log</code> は 10 件で切られ、複数のフォルダを一度に <code>ls</code> すると一覧が混ざることは、織り込んでおく必要があります。</p>
+  <h3 data-ko="Playwright 실패를 에이전트에게 넘길 때">Playwright の失敗をエージェントに渡すとき</h3>
+  <p>E2E の失敗をエージェントに直させるとき、<code>npx playwright test</code> の出力が 37% 減りながら、ロケーターと期待値・実際値がすべて残りました。実際に試しました。色コードが混ざって出てくるのはまだ残っている宿題なので、出力が長いなら、<code>NO_COLOR</code> や posthook チェーンの ANSI 除去を一緒に使うのがいいです。</p>
+  <h3 data-ko="빌드·CI 로그를 넘기기 전에 압축 효과 재 보기">ビルド・CI ログを渡す前に圧縮効果を測る</h3>
+  <p><code>rtk pipeline bench &lt;log file&gt;</code> は、フックなしでもログファイル 1 つにチェーンを回して、前後のトークンを見せてくれます。Vite のログで試したところ 69.9% でした。エージェントに CI ログを渡す前に、どれだけ減って何が残るかを事前に確認する用途に使えます。残るべき行が残ったかは、別に突き合わせて確かめる必要があります。</p>
+  <h3 data-ko="팀 단위 토큰 절감 기준선 만들기">チーム単位のトークン削減の基準線を作る</h3>
+  <p>アイデアです。1 日ほどフックを有効にしておいて、<code>rtk gain --all --format json</code> でコマンド別の記録を取り出し、<a href="2026-12-01-agentsview.html">agentsview</a> で同じ期間のセッションコストも一緒に見れば、「出力はどれだけ減り、コストはどれだけ減ったか」を分けて見られます。レポーターを差し替えるコマンド（vitest、eslint、playwright）は gain の数字が膨らむので、切り分けて見る必要があります。</p>
+
+  <h2 data-ko="마치며">おわりに</h2>
+  <p>RTK はよくできたツールです。インストール経路がきれいで、フックはコマンドを書き換えるだけです。終了コードを守り、切り捨てた原文を取り戻す道も開けてあります。git と Playwright では、約束どおりに動きました。しかし、FE 開発者がいちばんよく回す Vitest と ESLint に、情報を失う経路があり、小さなプロジェクトではエージェントのコストが減りませんでした。出力を減らすツールは、結局「何を捨てるのか」を信頼できなければならないのですが、その信頼は、コマンドごとに別々に確認する必要がありました。</p>
+  <p>なので、条件付きでおすすめします。大きなリポジトリで git やビルドの出力をたくさん読むチームなら、<code>exclude_commands</code> で Vitest と ESLint を外して試してみてください。そして <code>rtk gain</code> の数字だけを見ず、エージェントが実際に読んだ出力を何回か開いてみてください。テストランナーが Vitest 5 なら、#4224 が直るまでは vitest を必ず外しておくのがいいです。</p>
+  <pre><code># 설치 (macOS·Linux, Homebrew)
+brew install rtk
+rtk gain                     # 이 화면이 나오면 맞는 rtk예요
+
+# Claude Code에 훅 달기 (~/.claude를 고쳐요)
+rtk init -g
+
+# FE 프로젝트라면 먼저 (config.toml)
+[hooks]
+exclude_commands = ["vitest", "eslint"]</code></pre>
+
+  <details>
+    <summary>付録: 実行環境と記録</summary>
+    <div class="scroll"><table>
+      <tr><th>環境</th><td>macOS、Apple M5 Pro 48GB、Node 22.23.3、rtk 1.3.0 リリースバイナリ（aarch64-apple-darwin、SHA-256 確認済み）、Claude Code 2.1.340 + claude-haiku-5-5</td></tr>
+      <tr><th>サンプルプロジェクト</th><td>React 19.3.1、Vite 8.4.2、Vitest 5.1.2（比較用に 4.1.12）、TypeScript 6.0.3、ESLint 10.16.0、@playwright/test 1.65.2</td></tr>
+      <tr><th>インストールから初回実行まで</th><td>リリースアーカイブ 3 個のダウンロードとチェックサム確認に数秒、展開してすぐ実行（ビルドなし）</td></tr>
+      <tr><th>ライセンス · スター</th><td>Apache-2.0(CLI) + BUSL-1.1(engine, proxy) · ★ 89,432 (2026-12-11)</td></tr>
+      <tr><th>クローン先</th><td><code>~/Desktop/Dev/OSS/repos/rtk</code>（23MB、ビルドしていません）</td></tr>
+      <tr><th>フォルダの外に残ったもの</th><td><code>~/.cargo/registry</code> が約 103MB 増加（依存関係の確認用の <code>cargo tree</code>）。npm キャッシュは偽の HOME の中にたまりました。グローバルインストールと <code>~/.claude</code> の変更はありません</td></tr>
+      <tr><th>エージェント実験</th><td>課題 4 つ × フックあり・なし × 2 回 = 16 回、合計 432.6 秒、公開単価の見積もり $0.122</td></tr>
+    </table></div>
+    <pre><code># 격리 환경
+export HOME=work/rtk/home XDG_*=work/rtk/home/...  RTK_TELEMETRY_DISABLED=1
+# 1. 릴리스 받기와 확인
+gh release download v1.3.0 (rtk, rtk-oss, rtk-proxy aarch64-apple-darwin, checksums.txt)
+shasum -a 256 *.tar.gz  → checksums.txt와 모두 일치
+# 2. 훅 바꾸기 확인
+rtk rewrite "&lt;명령&gt;"; echo '{"tool_input":{"command":"..."}}' | rtk hook claude
+# 3. FE 명령 19개 비교 (원래 명령 vs rtk rewrite 결과, 1회씩)
+python3 scripts/cmp.py cases.json
+# 4. Headroom 샘플 7개를 훅 경로로, rtk log, rtk pipeline bench
+# 5. rtk gain / gain --failures / recall --list / discover / session / bypass
+# 6. rtk init -g --auto-patch (가짜 HOME), rtk init (예제 프로젝트)
+# 7. claude -p --model haiku --setting-sources project --strict-mcp-config ... × 16
+# 8. 로그 프록시(127.0.0.1) + HTTPS_PROXY로 명령 16개와 훅 → 요청 0건
+# 9. config.toml [hooks] exclude_commands 확인
+# 돌리지 않은 것: brew/curl 설치, cargo install, 진짜 ~/.claude에 init -g,
+#   rtk-proxy, rtk claude, rtk:delegate-reads(키 필요), rtk pipeline add/search</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook一覧へ</a></div>
+</article></main>
+<aside class="toc" aria-label="目次"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目次";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 一番上へ";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/ja.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+</body>
+</html>

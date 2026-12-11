@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 토큰]
   status: partly-tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-headroom, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-02-code-mode, 2026-12-04-caveman, 2026-12-04-planning-with-files, 2026-12-04-context-engineering-skills]
+  sources: [2026-12-01-headroom, 2026-12-01-agentmemory, 2026-12-01-agentsview, 2026-12-02-code-mode, 2026-12-04-caveman, 2026-12-04-planning-with-files, 2026-12-04-context-engineering-skills, 2026-12-11-rtk]
 ---
 
 ## Current picture
@@ -91,3 +91,4 @@ metadata:
 - [[litellm]] — Headroom의 핵심 의존성.
 - [[code-mode]] — 중간 결과를 샌드박스에 두고 스크립트 출력만 모델에 보내는 방식.
 - [[cautions]] — 조용한 정보 손실, 평문 원본 저장, 기본 비콘.
+- [[rtk]] — 셸 명령 단계에서 출력을 줄이는 방식. 같은 Vite 로그에서 많이 줄이는 일반 로그 필터 `rtk log`(97.5%)는 [[headroom]](94.8%)처럼 원인 줄을 잃었고, 덜 줄이는 `rtk:posthook` 체인(69.7%)은 꼭 남을 문자열 12개를 다 지켰다(1회). [source: 2026-12-11-rtk | as-of: 2026-12-11]

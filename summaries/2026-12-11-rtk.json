@@ -1,0 +1,155 @@
+{
+  "oneliner": "코딩 에이전트가 치는 셸 명령을 훅으로 `rtk` 명령으로 바꿔, 테스트·빌드·git 출력을 줄여서 보여 주는 Rust CLI예요. FE 명령에서 무엇이 남고 무엇이 빠지는지 재 봤어요.",
+  "verdict": {
+    "kind": "cond",
+    "label": "명령을 골라서 쓰세요",
+    "text": "git·ls·Playwright 출력은 원인을 지키며 37~80% 줄었지만, Vitest 5와 `npx eslint src`에서는 실패 정보가 사라졌고 tsc는 길어졌어요. 작은 FE 프로젝트에서 Haiku로 2번씩 돌린 에이전트 과제는 입력 토큰이 줄지 않았어요. 큰 저장소라면 `exclude_commands`로 vitest와 eslint를 빼고 켜 보세요."
+  },
+  "flow": {
+    "title": "명령 하나가 줄어드는 길",
+    "kind": "line",
+    "steps": [
+      {
+        "t": "에이전트가 명령",
+        "d": "Bash 도구로 `npx vitest run`을 치려고 해요"
+      },
+      {
+        "t": "훅이 바꿈",
+        "d": "`PreToolUse` 훅 `rtk hook claude`가 규칙표를 보고 `rtk vitest`로 바꿔요. 허용 여부는 Claude Code에 맡겨요"
+      },
+      {
+        "t": "rtk가 실행",
+        "d": "도구에 따라 JSON 리포터를 끼워 진짜 명령을 돌리고, 실패만 남긴 요약을 만들어요"
+      },
+      {
+        "t": "가드와 recall",
+        "d": "요약이 원문보다 길면 원문을 내고, 잘린 원문은 `rtk recall <해시>`로 되찾게 남겨요"
+      }
+    ]
+  },
+  "story": [
+    {
+      "h": "출력을 줄이면 토큰이 줄까",
+      "p": [
+        "에이전트는 테스트나 빌드를 돌리면 그 출력을 통째로 읽고, 한 번 읽은 출력은 대화 내내 매 턴 다시 실려 가요. RTK는 이 출력을 명령이 실행되는 순간에 줄이는 도구예요. 별이 8만 9천 개 넘게 붙었고, README는 흔한 개발 명령에서 60~90% 줄인다고 적어요.",
+        "Fieldbook 티어 리스트 글은 RTK를 Headroom의 에러 소실과 caveman의 오버헤드를 넘어설 S급 1순위 후보로 꼽았어요. 그래서 FE 개발자에게 중요한 질문 하나로 확인해 봤어요. Vitest, tsc, ESLint, Vite, Playwright 출력이 줄어들 때 실패 원인이 남는가예요."
+      ],
+      "fig": 1,
+      "caption": "훅은 명령만 바꾸고, 줄이는 일은 rtk 실행 파일이 해요(v1.3.0 코드로 그림)."
+    },
+    {
+      "h": "git과 Playwright는 약속대로",
+      "p": [
+        "주문 관리 화면을 흉내 낸 React + Vite 예제에 실패를 심어 두고, 같은 명령을 그대로 한 번, 훅이 바꿀 명령으로 한 번 돌렸어요. `git status`는 80%, `git log`는 73.5% 줄면서 필요한 정보가 다 남았어요. Playwright도 37.1% 줄었는데 실패 3개의 로케이터와 기대값·실제값이 모두 남았어요.",
+        "npm 스크립트는 거의 그대로였어요. `npm test`는 아예 바뀌지 않고, `npm run build`·`typecheck`는 npm 머리말만 지워 1.7~2.9% 줄었어요. 종료 코드는 모든 경우에 원래 명령과 같았어요.",
+        "훅이 바꾼 명령 중 손해 본 것도 있어요. `ls -la src src/pages`는 68% 줄었지만 두 폴더가 한 목록으로 섞였고, 작은 파일의 `cat`은 `rtk read`로 바뀌어도 한 바이트도 줄지 않았어요."
+      ],
+      "fig": 3,
+      "caption": "원래 출력(회색)과 rtk 출력(색). 초록은 원인이 남은 것, 빨강은 사라진 것, 주황은 길어진 것이에요(각 1회)."
+    },
+    {
+      "h": "Vitest 5와 ESLint 경로에서는 사라졌어요",
+      "p": [
+        "`npx vitest run`은 `rtk vitest`로 바뀌고 rtk가 `--reporter=json`을 붙여요. 그런데 Vitest 5는 JSON을 파일로 써서, 에이전트가 받는 건 `[RTK:PASSTHROUGH]` 두 줄뿐이었어요. 실패 4개의 이름도 위치도 없고 recall에도 원문이 남지 않아요(업스트림 #4224).",
+        "`npx eslint src`는 `rtk lint src`로 바뀌는데, rtk가 `src`를 린터 이름으로 읽어 실행해요. 실제 문제 6개 대신 근거 없는 \"2 errors\"가 나왔어요. tsc는 오류 10개가 다 남았지만 출력이 12.5% 길어졌고, Vitest 4에서는 56% 길어졌어요."
+      ],
+      "fig": [
+        {
+          "fig": 4,
+          "caption": "Vitest 5에서 에이전트가 받는 출력은 이 두 줄이 전부예요."
+        },
+        {
+          "fig": 5,
+          "caption": "`npx eslint src`가 바뀐 결과. 실제 문제는 6개인데 \"2 errors\"라고 나와요."
+        }
+      ]
+    },
+    {
+      "h": "Headroom 샘플을 넣으니",
+      "p": [
+        "Headroom 글의 1,004줄짜리 Vite 실패 로그를 그대로 넣었어요. 훅 기본 경로는 1%만 줄이고 꼭 남아야 할 문자열 12개를 다 지켰어요. 사람이 직접 `rtk log`로 넘기면 97.5% 줄었지만 원인 줄이 빠져 1개만 남았어요. Headroom이 94.8% 줄이며 원인을 버린 것과 같은 방향이에요.",
+        "그 사이 답은 파이프라인 `rtk:posthook`이었어요. ANSI 제거, 진행 표시 제거, 중복 접기 순서로 다듬으니 69.7% 줄면서 12개가 모두 남았어요.",
+        "caveman과는 자리가 달라요. caveman은 모델이 쓰는 답을 줄이고, RTK는 모델이 읽는 셸 출력을 줄여요. RTK에도 답을 짧게 쓰라는 `rtk:terse` 파이프라인이 있어서, 둘을 같이 쓰면 같은 지시가 두 번 들어가요."
+      ],
+      "fig": 7,
+      "caption": "같은 로그, 네 가지 방식. 많이 줄인 쪽은 원인을 잃었고 파이프라인이 그 사이였어요(각 1회)."
+    },
+    {
+      "h": "gain 숫자는 따로 떼어 보세요",
+      "p": [
+        "`rtk gain`은 명령마다 줄인 토큰을 모아 보여 줘요. 그런데 JSON 리포터를 끼워 넣는 명령은 그 JSON을 \"원래 출력\"으로 세서 숫자가 커져요. Playwright는 gain에 84.2%로 적혔지만 에이전트가 원래 볼 출력과 비교하면 37.1%였고, 실제로는 출력이 늘어난 Vitest 4도 54.3% 절감으로 나왔어요.",
+        "반대로 tsc가 길어진 건 gain에도 −8.9%로 그대로 적혔어요. Vitest 5의 실패는 `rtk gain --failures`에 \"Recovery rate 100%\"로 나오는데, 넘긴 원문이 한 줄뿐이었다는 건 이 숫자로는 알 수 없어요."
+      ],
+      "fig": 9,
+      "caption": "rtk gain의 절감률과 기본 출력 대비 직접 잰 절감률(각 1회)."
+    },
+    {
+      "h": "에이전트 비용은 줄지 않았어요",
+      "p": [
+        "`claude -p`(Haiku 5.5)로 네 과제를 훅 있음·없음 2번씩 돌렸어요. 입력 토큰 합은 훅 쪽 1,924,176, 없는 쪽 1,769,118이었어요. 도구 출력이 입력에서 차지하는 몫이 1~9%뿐이라 줄일 몫이 처음부터 작았고, 턴 하나가 늘면 그 차이가 금방 덮였어요.",
+        "정확도는 한 번을 빼면 같았어요. Vitest 5 과제의 훅 쪽 1회차에서 모델은 PASSTHROUGH를 받고 `rtk bypass`로 다시 돌렸는데, 원인 하나는 추측으로만 적었어요. 린트 과제에서는 모델이 `rtk recall`로 줄 번호를 되찾아 쓰기도 했어요.",
+        "훅은 54번 불려 40번 명령의 전체나 일부를 바꿨어요. `cat`, `ls`, `git diff`, `npm run lint`는 바뀌었고 `npm test`와 파이프로 넘긴 `npx vitest run | tail`, `find`는 그대로였어요."
+      ],
+      "fig": 10,
+      "caption": "한 번 돌릴 때의 입력 토큰 평균(캐시 포함)과 턴 수(2회씩)."
+    },
+    {
+      "h": "세 가지 판과 Pro",
+      "p": [
+        "기본 `rtk`에는 BUSL-1.1 파이프라인 엔진이 함께 들어 있어요. 운영 환경에서는 무료로 쓰지만 제품에 넣어 파는 건 막혀요. Apache-2.0만 원하면 `rtk-oss`를 받으면 되는데, 그 판에는 `pipeline` 명령이 없어요. 수익은 팀 비용·정책·감사를 파는 RTK Pro에서 내고, `rtk gain`이 7일 뒤부터 하루 한 번 Pro 안내 한 줄을 띄워요. 텔레메트리는 기본으로 꺼져 있었고 실험 중 바깥 요청은 0건이었어요."
+      ],
+      "fig": 2,
+      "caption": "세 가지 다운로드와 유료 Pro(README와 LICENSE 기준)."
+    }
+  ],
+  "uses": [
+    {
+      "when": "git·파일 탐색이 많은 에이전트 작업",
+      "text": "훅만 켜 두면 `git status`, `git log`, `ls` 출력이 70~80% 줄고 원인도 남아요. `git log`는 10개에서 잘려요.",
+      "status": "tried"
+    },
+    {
+      "when": "Playwright 실패를 에이전트에게 넘길 때",
+      "text": "출력이 37% 줄면서 로케이터와 기대값·실제값이 다 남았어요. 색 코드가 섞여 나오는 건 따로 걸러야 해요.",
+      "status": "tried"
+    },
+    {
+      "when": "CI 로그를 넘기기 전에 효과를 볼 때",
+      "text": "`rtk pipeline bench <로그>`로 체인을 돌려 전후 토큰을 봐요. Vite 로그는 69.9%였고, 남아야 할 줄은 따로 대조해야 해요.",
+      "status": "tried"
+    },
+    {
+      "when": "팀의 토큰 절감 기준선을 만들 때",
+      "text": "`rtk gain`의 명령별 기록과 agentsview의 세션 비용을 함께 봐요. 리포터를 바꾸는 명령은 숫자가 부풀어 떼어 봐야 해요.",
+      "status": "idea"
+    }
+  ],
+  "cautions": [
+    {
+      "level": "mid",
+      "text": "`rtk init -g`는 `~/.claude/settings.json`(훅), `CLAUDE.md`(`@RTK.md` 한 줄), 새 `RTK.md`를 고쳐요. 프록시를 고르면 `ANTHROPIC_BASE_URL`도 바뀌어요."
+    },
+    {
+      "level": "mid",
+      "text": "Vitest 5에서 `npx vitest run`의 실패 정보가 사라지고, `npx eslint <경로>`는 틀린 결과를 내요. `[hooks] exclude_commands`로 빼 두세요."
+    },
+    {
+      "level": "low",
+      "text": "잘린 원문은 명령·작업 폴더와 함께 평문 `recall.db`에 90일까지 남고, `rtk session`·`discover`는 Claude Code 대화 기록 폴더를 읽어요."
+    },
+    {
+      "level": "low",
+      "text": "기본 `rtk`는 BUSL-1.1 엔진을 포함해요. crates.io의 `rtk`는 다른 프로그램이라 `cargo install rtk`는 쓰지 마세요."
+    }
+  ],
+  "start": {
+    "code": "brew install rtk\nrtk gain            # 절감 화면이 나오면 맞는 rtk예요\nrtk init -g         # Claude Code에 훅 달기 (~/.claude를 고쳐요)\n\n# FE 프로젝트라면 config.toml에 먼저\n[hooks]\nexclude_commands = [\"vitest\", \"eslint\"]",
+    "note": "직접 시험할 때는 가짜 HOME에서 릴리스 바이너리와 체크섬을 확인하고 돌렸어요."
+  },
+  "questions": [
+    "훅은 명령을 어떻게 바꿔요?",
+    "Vitest 출력은 왜 사라졌어요?",
+    "Headroom이랑 뭐가 달라요?",
+    "깔기 전에 뭘 조심해요?"
+  ]
+}

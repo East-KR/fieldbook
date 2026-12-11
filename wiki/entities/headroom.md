@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 토큰, 프록시, MCP]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-headroom, 2026-12-04-caveman]
+  sources: [2026-12-01-headroom, 2026-12-04-caveman, 2026-12-11-rtk]
   goals: [context-cost]
   use_when: "큰 JSON API 응답처럼 구조가 뚜렷한 도구 결과를 에이전트에 넘기기 전에 줄일 때. 주문 JSON이 83,636 → 5,762토큰(93.1%)으로 줄었고 이상 행(취소·결제 실패·음수 금액)은 원본 그대로 남았다(합성 데이터, 1회)."
   avoid_when: "빌드·타입 에러 목록처럼 한 줄도 빠지면 안 되는 출력(Vite 원인 줄이 빠지고 tsc 에러 8개가 hash 없이 사라짐), as-is/to-be 셀 값 비교용 HTML(가운데 값 생략), 짧은 대화. 토큰·비용을 사후에 재는 것은 agentsview 쪽이다."
@@ -161,3 +161,4 @@ metadata:
 - [[cautions]] — 기본 비콘, 평문 원본 저장, 완전하지 않은 오프라인, 조용한 정보 손실.
 - [[2026-12-01-headroom]] — 원문 글.
 - [[caveman]] — 같은 자리의 로컬 프록시(빌드 로그 원인 줄 유지, Claude Code UA는 통과).
+- [[rtk]] — 같은 Vite 실패 로그(1,004줄)를 넣어 비교: Headroom 94.8%(1/12) 대 rtk 훅 기본 1.0%(12/12), 사람이 부르는 `rtk log` 97.5%(1/12, 원인 줄 빠짐), `rtk:posthook` 체인 69.7%(12/12). rtk는 셸 명령이 실행될 때 출력을 줄이고 Headroom은 API 요청의 도구 결과를 줄인다(1회). [source: 2026-12-11-rtk | as-of: 2026-12-11]

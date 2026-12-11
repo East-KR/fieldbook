@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-11-rtk">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-11-rtk">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-11-rtk">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-11-rtk">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-11-rtk">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-11-rtk">
+<meta name="description" content="A Rust CLI that uses a hook to rewrite the shell commands a coding agent runs into rtk commands, so test, build, and git output comes back shorter. I measured what survives and what gets dropped on front-end commands.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="RTK: Shrinking the Shell Output Agents Read">
+<meta property="og:description" content="A Rust CLI that uses a hook to rewrite the shell commands a coding agent runs into rtk commands, so test, build, and git output comes back shorter. I measured what survives and what gets dropped on front-end commands.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-11-rtk">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-11-rtk#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-11-rtk","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-11-rtk","headline":"RTK: Shrinking the Shell Output Agents Read","description":"A Rust CLI that uses a hook to rewrite the shell commands a coding agent runs into rtk commands, so test, build, and git output comes back shorter. I measured what survives and what gets dropped on front-end commands.","inLanguage":"en","datePublished":"2026-12-11","dateModified":"2026-12-11","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/assets/og.png","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI×FE, Tokens, Token cost, Claude Code, Testing, Rust","about":{"@type":"SoftwareSourceCode","name":"rtk","codeRepository":"https://github.com/rtk-ai/rtk"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-11-rtk#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"RTK: Shrinking the Shell Output Agents Read","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-11-rtk"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>RTK: Shrinking the Shell Output Agents Read</title>
+<!--fb-font--><link rel="preload" as="font" type="font/woff2" crossorigin href="/site/assets/fonts/pretendard-1.3.9/Pretendard-SemiBold.subset.91.woff2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="/site/assets/pretendard.7cb7ca30ee.css"><!--/fb-font-->
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-11-rtk.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-11-rtk.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-11-rtk.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-11-rtk.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">Tokens</span><span class="tag">Token cost</span><span class="tag">Claude Code</span><span class="tag">Testing</span><span class="tag">Rust</span></div>
+  <h1>RTK: Shrinking the Shell Output Agents Read</h1>
+  <p class="sub">A Rust CLI that uses a hook to rewrite the shell commands a coding agent runs into rtk commands, so test, build, and git output comes back shorter. I measured what survives and what gets dropped on front-end commands.</p>
+  <div class="byline">
+    <a href="https://github.com/rtk-ai/rtk">github.com/rtk-ai/rtk</a>
+    <span>39 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-11-rtk"></span>
+    <span>v1.3.0 · master b3693b4</span>
+    <a class="llm" href="/wiki/sources/2026-12-11-rtk.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/rtk.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>7 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>39 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">A Rust CLI that uses a hook to rewrite the shell commands a coding agent runs into <code>rtk</code> commands, so test, build, and git output comes back shorter. I measured what survives and what gets dropped on front-end commands.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">Pick your commands carefully</span><p>Output from git, ls, and Playwright shrank 37~80% with the cause intact. But with Vitest 5 and <code>npx eslint src</code> the failure details disappeared, and tsc output got longer. In agent tasks on a small front-end project, run 2 times each with Haiku, input tokens didn't go down. On a big repo, turn it on with vitest and eslint left out via <code>exclude_commands</code>.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">How one command gets shorter</p>
+<ol class="fs-flow"><li><b>The agent runs a command</b><span>It tries to type <code>npx vitest run</code> through the Bash tool</span></li><li><b>The hook rewrites it</b><span>The <code>PreToolUse</code> hook <code>rtk hook claude</code> checks a rule table and rewrites it to <code>rtk vitest</code>. Whether it's allowed is left to Claude Code</span></li><li><b>rtk runs it</b><span>Depending on the tool, it adds a JSON reporter, runs the real command, and builds a summary that keeps only the failures</span></li><li><b>Guard and recall</b><span>If the summary is longer than the original, it emits the original. Truncated originals can be recovered with <code>rtk recall &lt;hash&gt;</code></span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Does shrinking output save tokens?</p>
+<p>When an agent runs tests or a build, it reads the whole output, and once read, that output is carried into every later turn of the conversation. RTK shrinks that output the moment the command runs. It has over 89,000 stars, and the README says it cuts 60~90% on common dev commands.</p>
+<p>Fieldbook's tier list post named RTK a top S-tier candidate, one that gets past Headroom's error loss and caveman's overhead. So I checked it with one question that matters to front-end developers: when the output of Vitest, tsc, ESLint, Vite, and Playwright gets shorter, does the cause of the failure survive?</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:1200/630"><figcaption>The hook only rewrites the command. The rtk binary does the shrinking (drawn from v1.3.0 code).</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">git and Playwright worked as promised</p>
+<p>I planted failures in a React + Vite example that mimics an order-management screen, then ran each command twice: once as-is, and once as the command the hook would rewrite it to. <code>git status</code> shrank 80% and <code>git log</code> 73.5%, with all the needed information kept. Playwright shrank 37.1% too, and the locators and expected/actual values of all 3 failures survived.</p>
+<p>npm scripts stayed almost the same. <code>npm test</code> isn't rewritten at all, and <code>npm run build</code> and <code>typecheck</code> only lose the npm header, shrinking 1.7~2.9%. The exit code matched the original command in every case.</p>
+<p>Some rewritten commands made things worse. <code>ls -la src src/pages</code> shrank 68%, but the two folders got mixed into one list. And <code>cat</code> on a small file became <code>rtk read</code> without saving a single byte.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:1200/794"><figcaption>Original output (gray) and rtk output (color). Green means the cause survived, red means it vanished, orange means it got longer (1 run each).</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">With Vitest 5 and the ESLint path, it vanished</p>
+<p><code>npx vitest run</code> becomes <code>rtk vitest</code>, and rtk adds <code>--reporter=json</code>. But Vitest 5 writes its JSON to a file, so the agent got just two lines of <code>[RTK:PASSTHROUGH]</code>. Not a name or a location for the 4 failures, and recall doesn't keep the original either (upstream #4224).</p>
+<p><code>npx eslint src</code> becomes <code>rtk lint src</code>, but rtk reads <code>src</code> as a linter name and tries to run it. Instead of the 6 real problems, it printed an unfounded "2 errors". tsc kept all 10 errors, but its output got 12.5% longer, and with Vitest 4 it got 56% longer.</p>
+<div class="fs-shots"><figure data-fb-shot="4" style="--ar:1904/268"><figcaption>With Vitest 5, these two lines are all the agent gets.</figcaption></figure><figure data-fb-shot="5" style="--ar:1904/312"><figcaption>The result of rewriting <code>npx eslint src</code>. There are 6 real problems, but it says "2 errors".</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Feeding it the Headroom sample</p>
+<p>I fed it the 1,004-line Vite failure log from the Headroom post as-is. The default hook path cut only 1% and kept all 12 strings that must survive. When a person passes it to <code>rtk log</code> by hand, it shrank 97.5%, but the cause line was dropped and only 1 survived. That's the same direction as Headroom, which cut 94.8% and threw away the cause.</p>
+<p>The answer in between turned out to be the <code>rtk:posthook</code> pipeline. Trimmed in the order of ANSI removal, progress-indicator removal, and duplicate folding, it shrank 69.7% and all 12 survived.</p>
+<p>It sits in a different place from caveman. caveman shortens what the model writes, while RTK shortens the shell output the model reads. RTK also has a <code>rtk:terse</code> pipeline that tells the model to write short answers, so using both puts the same instruction in twice.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="7" style="--ar:1200/542"><figcaption>The same log, four ways. The one that shrank the most lost the cause, and the pipeline landed in between (1 run each).</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Look at the gain numbers separately</p>
+<p><code>rtk gain</code> shows the tokens saved per command. But for commands that insert a JSON reporter, it counts that JSON as the "original output," so the numbers inflate. gain listed Playwright at 84.2%, but compared with the output the agent would originally see it was 37.1%, and Vitest 4, whose output actually got longer, still showed as a 54.3% saving.</p>
+<p>On the other hand, tsc getting longer was recorded in gain as-is, at −8.9%. Vitest 5's failures show up in <code>rtk gain --failures</code> as "Recovery rate 100%", but this number can't tell you that the original passed through was only one line.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="9" style="--ar:1200/490"><figcaption>rtk gain's saving rate vs. the saving rate I measured directly against default output (1 run each).</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Agent cost didn't go down</p>
+<p>With <code>claude -p</code> (Haiku 5.5), I ran four tasks with and without the hook, 2 runs each. Total input tokens were 1,924,176 with the hook and 1,769,118 without. Tool output is only 1~9% of the input, so there was little to cut to begin with, and one extra turn quickly wiped out the difference.</p>
+<p>Accuracy was the same except for 1 run. In run 1 of the hook side on the Vitest 5 task, the model got PASSTHROUGH and reran with <code>rtk bypass</code>, but it only guessed at one of the causes. In the lint task, the model also used <code>rtk recall</code> to recover line numbers.</p>
+<p>The hook was called 54 times and rewrote all or part of the command 40 times. <code>cat</code>, <code>ls</code>, <code>git diff</code>, and <code>npm run lint</code> were rewritten, while <code>npm test</code>, the piped <code>npx vitest run | tail</code>, and <code>find</code> were left alone.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="10" style="--ar:1200/570"><figcaption>Average input tokens per run (including cache) and number of turns (2 runs each).</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Three editions and Pro</p>
+<p>The default <code>rtk</code> ships with a BUSL-1.1 pipeline engine. It's free to use in production, but you can't embed it in a product and sell it. If you only want Apache-2.0, get <code>rtk-oss</code>, which has no <code>pipeline</code> command. The revenue comes from RTK Pro, which sells team cost, policy, and audit, and <code>rtk gain</code> shows a one-line Pro notice once a day starting 7 days in. Telemetry was off by default, and there were 0 outbound requests during my experiments.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1200/466"><figcaption>Three downloads and paid Pro (based on the README and LICENSE).</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>Agent work heavy on git and file browsing</b><p>With just the hook on, <code>git status</code>, <code>git log</code>, and <code>ls</code> output shrinks 70~80% and the cause survives. <code>git log</code> is cut off at 10 entries.</p></li><li><span class="st tried">What I tried</span><b>When handing Playwright failures to the agent</b><p>Output shrank 37% and the locators and expected/actual values all survived. The color codes mixed into the output need to be filtered separately.</p></li><li><span class="st tried">What I tried</span><b>When checking the effect before handing over a CI log</b><p>Run the chain with <code>rtk pipeline bench &lt;log&gt;</code> to see tokens before and after. A Vite log came out at 69.9%, and you still have to check separately that the lines that must survive did.</p></li><li><span class="st idea">Ideas</span><b>When building a team's token-saving baseline</b><p>Look at the per-command records in <code>rtk gain</code> together with the session cost in agentsview. Commands that swap the reporter inflate the numbers, so pull them out and look at them separately.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv mid">Medium</span><span><code>rtk init -g</code> edits <code>~/.claude/settings.json</code> (the hook), <code>CLAUDE.md</code> (one <code>@RTK.md</code> line), and a new <code>RTK.md</code>. If you pick the proxy, <code>ANTHROPIC_BASE_URL</code> changes too.</span></li><li><span class="lv mid">Medium</span><span>With Vitest 5, the failure details of <code>npx vitest run</code> disappear, and <code>npx eslint &lt;path&gt;</code> gives a wrong result. Leave them out with <code>[hooks] exclude_commands</code>.</span></li><li><span class="lv low">Low</span><span>Truncated originals are kept for up to 90 days in a plain-text <code>recall.db</code> along with the command and working folder, and <code>rtk session</code> and <code>discover</code> read the Claude Code conversation history folder.</span></li><li><span class="lv low">Low</span><span>The default <code>rtk</code> includes a BUSL-1.1 engine. <code>rtk</code> on crates.io is a different program, so don't use <code>cargo install rtk</code>.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>For my own tests, I verified the release binary and checksums, then ran it under a fake HOME.</p>
+<div class="fs-start"><pre><code>brew install rtk
+rtk gain            # 절감 화면이 나오면 맞는 rtk예요
+rtk init -g         # Claude Code에 훅 달기 (~/.claude를 고쳐요)
+
+# FE 프로젝트라면 config.toml에 먼저
+[hooks]
+exclude_commands = [&quot;vitest&quot;, &quot;eslint&quot;]</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>RTK (Rust Token Killer) is a single Rust binary that, in the <code>PreToolUse</code> hook of an agent like Claude Code, swaps <code>git status</code> for <code>rtk git status</code> and returns shortened command output. It has over 89,000 stars.</li>
+      <li>On a front-end example project, git, ls, and Playwright shrank 37~80% with the cause intact. But with Vitest 5, the 4 failures of <code>npx vitest run</code> vanished completely. <code>npx eslint src</code> turned into the wrong command, and tsc actually got 12% longer.</li>
+      <li>I ran the same tasks with and without the hook on Haiku, 2 runs each, and input tokens didn't go down, because tool output was only 1~9% of the input. It makes sense for a team on a big repo that reads a lot of git and build output, as long as they leave out Vitest and ESLint.</li>
+    </ul>
+  </div>
+
+  <p>When you tell a coding agent "run the tests and see why they broke," it runs <code>npm test</code> in the shell and reads the whole output. The list of passing tests, progress indicators, even color codes all go into the model's input. And once read, that output is carried into every later turn until the conversation ends. So it's natural to think that shrinking the output saves tokens.</p>
+  <p>RTK is the tool that implements this idea most directly. It intercepts the command the agent ran and puts <code>rtk</code> in front, and rtk runs the real command and returns a summary that keeps only the failures. The README says it "cuts 60~90% on common dev commands." Fieldbook's <a href="2026-12-08-oss-tier-list.html">OSS tier list post</a> hadn't covered RTK yet, but named it a "top S-tier candidate" and said it head-on gets past <a href="2026-12-01-headroom.html">Headroom</a>'s error loss and <a href="2026-12-04-caveman.html">caveman</a>'s overhead. I wanted to measure for myself whether that judgment holds.</p>
+  <p>For a front-end developer, there's really one question. When the output of Vitest, tsc, ESLint, Vite, and Playwright gets shorter, does the cause of the failure survive? If the cause is gone, the agent has to rerun the command or open the source files one by one, and ends up spending more than it saved. I opened RTK up around that question.</p>
+
+  <h2 data-ko="이런 도구가 왜 생겼나">Why tools like this exist</h2>
+  <p>Most of the tokens an agent uses are input. The system prompt, tool definitions, instruction files, and the conversation so far go back in every turn, and shell output piles up inside that conversation. Output from test runners and build tools is made to look good to a person in a terminal, so for a model it's full of filler: progress bars, hundreds of lines of passing tests, the same warning repeated.</p>
+  <p>So several tools have appeared that aim at this spot. Even just the ones Fieldbook has covered work differently. Headroom takes API requests through a proxy and compresses the tool results, while caveman is mostly a speaking-style skill that makes the model write short answers. agentsview doesn't shrink anything and just counts the tokens and cost a session used afterward. RTK steps in at the earliest point, the moment the shell command runs. The README explains that because it changes how the output is made before it reaches the model, it doesn't touch the prompt cache.</p>
+  <p>The README also draws its own line, though: "a 90% cut in command output is not a 90% cut in cost." Command output is part of the input tokens, and input tokens are part of the bill. It also says token counts are estimated by dividing bytes by 4, so the ratios are reliable but the absolute values are rough. I only realized later that these two sentences had summarized the whole experiment in advance.</p>
+
+  <h2 data-ko="RTK는 어떤 도구인가">What kind of tool RTK is</h2>
+  <p>The RTK repo started in January 2026. On the day I wrote this it had 89,432 stars and 5,788 forks, and GitHub shows its license as Apache-2.0. The default branch is <code>develop</code>, and releases go out from <code>master</code>. What I looked at is the v1.3.0 release from November 30.</p>
+  <p>One binary holds more than 90 subcommands. Tools like <code>rtk git</code>, <code>rtk vitest</code>, <code>rtk tsc</code>, <code>rtk lint</code>, and <code>rtk playwright</code> each have a dedicated filter, and everything else is handled by 63 TOML rules in <code>src/filters/</code>. The README says it handles over 100 commands in under 25ms each, and a filter is only merged if it shrinks output by at least 20%. It says 18 agents can be hooked up, including Claude Code, Copilot, Cursor, Gemini CLI, and Codex. For agents with hooks it installs a hook, and for agents without, an instruction file saying "use rtk commands."</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/712cedb2103fbb58.svg" width="1200" height="630" alt="Flow diagram: when the agent runs npx vitest run, the PreToolUse hook rtk hook claude rewrites it to rtk vitest, and rtk adds a JSON reporter, runs the real command, and returns the result to the agent through a filter and a guard" decoding="async">
+    <figcaption>The flow of one hook call. The hook does the rewriting, and the rtk binary does the shrinking (drawn from v1.3.0 code).</figcaption>
+  </figure>
+  <p>Following the flow through the code, it goes like this. Right before Claude Code calls the Bash tool, <code>rtk hook claude</code> is called. The hook matches the command against the regex rule table in <code>src/discover/rules.rs</code>, and if one matches, it returns the rewritten command in <code>updatedInput</code>. If there's no allow rule, it leaves the allow decision blank and hands it to Claude Code's permission check. I think that's good design, since the hook doesn't take over the permission decision. Feeding it <code>npx vitest run</code> produces JSON like this.</p>
+  <pre class="out"><code>{"hookSpecificOutput":{"hookEventName":"PreToolUse",
+ "permissionDecisionReason":"RTK auto-rewrite",
+ "updatedInput":{"command":"rtk vitest","description":"t"}}}</code></pre>
+  <p>Once the rewritten command runs, rtk does something different for each tool. For some tools it inserts an output format that's easier for machines to read. That means <code>--reporter=json</code> for Vitest, <code>-f json</code> for ESLint, and the JSON reporter for Playwright (<code>src/cmds/js/vitest_cmd.rs</code> and others). It parses that JSON, picks out just the failures, and rewrites them short. If parsing fails, it shows the output it received as-is, with an <code>[RTK:PASSTHROUGH]</code> marker.</p>
+  <p>At the end there's a guard. <code>src/core/guard.rs</code> has <code>never_worse</code>, which emits the original if the summary is longer than the original (counted as bytes ÷ 4). Originals truncated by summarizing are saved in a SQLite file called <code>recall.db</code>, and one line, <code>[full output: rtk recall &lt;hash&gt;]</code>, is added at the end of the output, so the agent can recover the original with that command. The README's three promises, Never blocks, Never worse, and Nothing hidden, are these mechanisms. Whether those promises really hold on front-end output became the backbone of the experiment.</p>
+
+  <h3 data-ko="설치 스크립트와 init이 하는 일">What the install script and init do</h3>
+  <p>Before installing, I read the install path first. <code>install.sh</code> (228 lines) finds the latest version from GitHub releases, downloads the archive and <code>checksums.txt</code>, and refuses to install if the SHA-256 doesn't match. It puts the binary in <code>~/.local/bin</code> and doesn't touch shell config files. If it isn't on PATH, it only tells you to add it. The official Homebrew formula (<code>Formula/rtk.rb</code>) downloads the same release archive and only does <code>bin.install</code>. <code>build.rs</code> merges <code>src/filters/*.toml</code> into one and embeds it in the binary, and only increases the stack size for Windows targets. I didn't find any other behavior that reaches outside during build or install.</p>
+  <p>I didn't use this path. I downloaded the three macOS arm64 archives from the release straight into a working folder, confirmed the SHA-256 matched in the <code>checksums.txt</code> that came with them, and only then unpacked them. One thing to watch out for: there's a different rtk package with the same name on crates.io, so <code>cargo install rtk</code> can install the wrong program. The README also warns you to check by whether <code>rtk gain</code> shows the savings screen.</p>
+  <p>I ran <code>rtk init -g</code> only inside a fake HOME. This command touches four places. It puts a <code>PreToolUse</code> hook in <code>~/.claude/settings.json</code> and instructions in <code>~/.claude/RTK.md</code>. It adds one <code>@RTK.md</code> line to <code>~/.claude/CLAUDE.md</code>, and creates a user filter template in the rtk config folder. On the other hand, <code>rtk init</code> run inside a project without <code>-g</code> doesn't install a hook. It only puts instructions in the project's <code>CLAUDE.md</code> and creates <code>.rtk/filters.toml</code>. So to test at project scope only, I had to put the hook into <code>.claude/settings.json</code> by hand.</p>
+  <pre class="out"><code>$ rtk init -g --auto-patch   (가짜 HOME)
+RTK hook registered (global).
+  Command:   rtk hook claude
+  RTK.md:    ~/…/home/.claude/RTK.md (awareness: default)
+  CLAUDE.md: @RTK.md reference added
+  ~/…/home/.claude/settings.json: hook added
+  Restart Claude Code. Test with: git status</code></pre>
+  <p>The instructions in <code>RTK.md</code> are interesting. They say: "Command output shown here is compressed. Treat it as the complete result. Only when the result is unusable, rerun with <code>rtk bypass &lt;cmd&gt;</code>." This sentence makes the model trust the summary, so when the summary is wrong, the model ends up wrong too. Later I'll show how this sentence actually played out.</p>
+
+  <h3 data-ko="내려받는 것 셋과 유료 Pro">Three downloads and paid Pro</h3>
+  <p>The license is hard to put in one line. GitHub shows Apache-2.0, but the <code>rtk</code> binary you get by default links in a pipeline engine (<code>engine/</code>) under the BUSL-1.1 license. If you want only Apache-2.0, use <code>rtk-oss</code>, downloaded with <code>RTK_EDITION=oss</code>, and that edition has no <code>pipeline</code> command. <code>rtk-proxy</code>, which relays API traffic, is a separately downloaded BUSL-1.1 daemon. When I downloaded them, the sizes were 12.9MB, 10.9MB, and 18.4MB respectively.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/b6886c6a2b687e51.svg" width="1200" height="466" alt="Four cards side by side: rtk (Apache-2.0 and BUSL-1.1), rtk-oss (Apache-2.0), rtk-proxy (BUSL-1.1), and RTK Pro (commercial)" loading="lazy" decoding="async">
+    <figcaption>Three downloads and paid Pro. BUSL turns into Apache-2.0 on 2030-09-09 (based on the README and LICENSE file).</figcaption>
+  </figure>
+  <p>BUSL's additional use grant allows use in production for free. What it blocks is offering RTK or its derivatives to others as a paid or hosted service. Developers using it inside a company aren't affected, but if you want to build and sell a product with the RTK engine in it, you're told to contact them separately. After the change date, September 9, 2030, it becomes Apache-2.0.</p>
+  <p>The money comes from RTK Pro. It's a commercial service that sells a team-level gateway, cost by team, person, and model, budgets, Shield for masking secrets and personal information, policies that block risky commands, and audit logs. There's one Pro notice inside the CLI too. Once 7 days of records have piled up, <code>rtk gain</code> appends one line to the terminal once a day: "Across a team? Spend by team and person, budgets, audit: pro.rtk-ai.app" (<code>print_pro_hint_if_due</code> in <code>src/analytics/gain.rs</code>). You turn it off with <code>[display] pro_hint = false</code> in <code>config.toml</code> or with <code>RTK_PRO_HINT=0</code>. My experiment only lasted a day, so I never saw that line.</p>
+  <p>Telemetry is off by default. The address to send to is in the release binary, but it only sends if you explicitly consent with <code>rtk telemetry enable</code>, and with <code>RTK_TELEMETRY_DISABLED=1</code> it's blocked outright. The README says it doesn't collect command contents or file contents. The result I checked later with a logging proxy was the same.</p>
+
+  <h2 data-ko="직접 써 봤어요">What I tried myself</h2>
+  <p>I did all the experiments in a fake HOME. I redirected HOME and the XDG paths into the working folder and also set <code>RTK_TELEMETRY_DISABLED=1</code>. I unset the environment variable that points to the agent's config folder. Then I built one front-end example project. It's a React 19 + Vite 8.4.2 app that mimics an order-management screen, with failures planted on purpose: 4 failing Vitest 5.1.2 tests, 10 tsc errors (in 5 files), 6 ESLint problems (4 errors, 2 warnings), a Vite build that breaks on a missing export, and 3 failing Playwright 1.65.2 E2E tests. For git history, I made 17 commits and left one modified, one staged, and one untracked file.</p>
+  <p>The way I measured is simple. I ran the same command once as-is and once as the command the hook would rewrite it to (the result of <code>rtk rewrite</code>), and recorded line count, bytes, and exit code. I counted tokens as bytes ÷ 4, the same as RTK. Whether the failure cause survived in the output, I checked by eye. It's 1 run per command.</p>
+
+  <h3 data-ko="FE 명령 12개를 나란히 놓으니">All 12 front-end commands side by side</h3>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/ea018ac37cc2a99c.svg" width="1200" height="794" alt="Bar chart placing the original output and rtk output tokens of 12 front-end commands side by side. git status, git log, and playwright shrank with the cause intact, vitest and eslint src lost information, and Vitest 4 and tsc got longer" loading="lazy" decoding="async">
+    <figcaption>Original output (gray) and the output of the command the hook rewrote (color). Green means the cause survived, red means it vanished, orange means it got longer (1 run each).</figcaption>
+  </figure>
+  <p>git went as expected. <code>git status</code> shrank 80%, from 109 tokens to 21, and it only switched to the short status format, so the state of all three files survived. <code>git log</code> shrank 73.5%. Of 17 commits it shows 10, one line each, and says "cut at 10, add -n to see more." Worth knowing: long commit messages get cut at about 80 characters. <code>git diff</code> shrank only 2.4%, which I was actually glad about, since it means changed lines aren't deleted. <code>ls -la</code> shrank 68%, but once you pass it two folders the results get mixed into one list, and you can't tell which file is in which folder.</p>
+  <pre class="out"><code>$ git status                         $ rtk git status
+On branch main                       * main
+Changes to be committed:              M src/pages/OrderList.tsx
+  …                                  M  src/utils/currency.ts
+        modified:   src/utils/…      ?? src/pages/RefundList.tsx
+  … (14줄, 109토큰)                   (4줄, 21토큰)</code></pre>
+  <p>npm scripts stayed almost the same. First, <code>npm test</code> isn't in the rule table, so it isn't rewritten at all. Several of the same issue are open upstream (#5322, #5137, #1950). <code>npm run test</code>, <code>npm run typecheck</code>, and <code>npm run build</code> are rewritten to <code>rtk npm run …</code>, but only the npm header and blank lines are removed, so they shrink 1.7~2.9%. The content isn't touched, so the cause survives. Front-end projects usually call their tools through these scripts, which means the hook does little even when it's attached.</p>
+
+  <h3 data-ko="Vitest 5에서는 실패가 통째로 사라졌어요">With Vitest 5, the failures vanished completely</h3>
+  <p>The biggest problem was Vitest. When the agent runs <code>npx vitest run</code>, the hook rewrites it to <code>rtk vitest</code>, and rtk runs it with <code>--reporter=json</code> added. But Vitest 5 writes the JSON reporter's result to a file (<code>.vitest/json/output.json</code>) instead of standard output. rtk's parser can't find JSON in standard output and passes the output through as-is. And that output is just one line saying "JSON report written to" a path.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/77db25a7eac22758.webp" width="1904" height="268" alt="The result of running rtk vitest. Only one RTK:PASSTHROUGH vitest parser: All parsing tiers failed line and one JSON report written to path line are visible" loading="lazy" decoding="async">
+    <figcaption>These two lines are all the agent gets. No names, expected values, or locations for the 4 failed tests (Vitest 5.1.2, run myself).</figcaption>
+  </figure>
+  <p>The original output was 802 tokens and had the names of the 4 failing tests, <code>Expected</code>/<code>Received</code>, the file locations, and the code frames. The rtk output is 38 tokens. By the numbers that's a 95.2% saving, but none of the failure information survived. The exit code 1 is passed through unchanged, so all you can tell is that "something failed." Only this one line goes into <code>recall.db</code> too, so there's no original to recover. As a bonus, a <code>.vitest/</code> folder gets created in the project and shows up as an untracked file in git. This problem has been open as upstream issue #4224 since September 24.</p>
+  <p>When I rebuilt the same project with Vitest 4.1.12, the result was different. This time parsing worked, and the names of the 4 failures, the assertions, and <code>file:line</code> survived. In exchange, 9 lines of Vitest-internal stack frames were attached to each failure, and the code frame and the <code>Expected</code>/<code>Received</code> comparison were dropped. So output that was 787 tokens grew to 1,224 tokens, 56% longer. Here the output is longer than the original, so <code>never_worse</code> should have emitted the original, but it didn't. That's because the "original" the guard compares against isn't the default reporter output the agent would normally see, but the JSON rtk inserted (10.7K characters). It's shorter than the JSON, so it passes the guard.</p>
+  <pre class="out"><code>$ rtk vitest        # Vitest 4.1.12
+PASS (20) FAIL (4)
+
+1. OrderBadge shows a Korean label for PAYMENT_FAILED
+   AssertionError: expected '&lt;span class="badge badge-payment_fail…' to contain '결제실패'
+       at ~/…/example-v4/tests/OrderBadge.test.tsx:12:60
+       at file:///~/…/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60
+       … (내부 프레임 8줄 더)
+2. formatDate formats an ISO timestamp as the order date
+   …</code></pre>
+
+  <h3 data-ko="ESLint는 경로를 주면 엉뚱한 명령이 돼요">ESLint turns into the wrong command when you give it a path</h3>
+  <p>ESLint split two ways as well. The hook rewrites <code>npx eslint src</code> to <code>rtk lint src</code>. But <code>rtk lint</code> reads the first argument as a linter name, and tries to run a program called <code>src</code> through npx. Naturally it fails, and the screen prints an unfounded "Lint: 2 errors, 0 warnings". None of the 6 real problems show up. The exit code is 1, so it's easy for an agent to believe there are 2 errors.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/db3c14c4b57908be.webp" width="1904" height="312" alt="The result of running rtk lint src. It shows Lint: 2 errors, 0 warnings and an npm error could not determine executable to run line" loading="lazy" decoding="async">
+    <figcaption>The result of rewriting <code>npx eslint src</code>. There are 6 real problems, but it says "2 errors" (ESLint 10.16.0, run myself).</figcaption>
+  </figure>
+  <p>In upstream issue #3812, the <code>rtk npx eslint &lt;path&gt;</code> form was fixed in September. But the <code>rtk lint &lt;path&gt;</code> form the hook actually produces was unchanged in v1.3.0. Giving it a dot, like <code>npx eslint .</code>, works fine.</p>
+  <p><code>npm run lint</code> is rewritten to <code>rtk lint</code> and shrinks 71.1%. It groups results by rule and by file counts, but drops line numbers and messages. You know there's "1 eqeqeq in OrderList.tsx" but not which line. Also, whatever path <code>npm run lint</code> originally checked, <code>rtk lint</code> runs it as <code>eslint .</code>, so the scope of the check can change. There's an <code>rtk recall</code> hash at the end, so the agent does have a way to recover the original. In the agent experiment later, it did exactly that once.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/5ff869fd5340a7da.webp" width="1904" height="984" alt="The rtk lint result. Under ESLint 4 errors, 2 warnings in 3 files there are per-rule counts and per-file counts, with an rtk recall hash on the last line" loading="lazy" decoding="async">
+    <figcaption>The result of rewriting <code>npm run lint</code>. You can see what there is and how many, but there are no line numbers (run myself).</figcaption>
+  </figure>
+
+  <h3 data-ko="tsc와 Playwright는 원인이 남았어요">With tsc and Playwright, the cause survived</h3>
+  <p><code>npx tsc --noEmit</code> is rewritten to <code>rtk tsc</code>, and all 10 errors survive verbatim, with two summary lines and a recall hash added at the end. So 303 tokens became 340 tokens, 12.5% longer. The tsc filter streams line by line (<code>run_streamed</code>), so it doesn't go through the <code>never_worse</code> guard. The promise "Never worse" breaks here. Still, not a single cause went missing.</p>
+  <pre class="out"><code>$ rtk tsc --noEmit
+src/api/order.ts(7,3): error TS2322: Type 'OrderDto[]' is not assignable to type 'Order[]'.
+…
+src/pages/SettlementMain.tsx(5,27): error TS2345: Argument of type 'string' is not assignable …
+TypeScript: 10 errors in 5 files
+Top codes: TS2339 (3x), TS2322 (2x), TS2304 (1x), TS2741 (1x), TS7006 (1x)
+[full output: rtk recall bb80076b55829371]</code></pre>
+  <p>Playwright was the most useful in this experiment. 1,295 tokens became 814, a 37.1% reduction, and the locators, <code>Expected</code>/<code>Received</code>, and timeouts of all 3 failures survived. The saving came from dropping the list of passing tests and the progress indicators. What I didn't like was the color codes. 90 ANSI escapes meant for the terminal (413 of 3,258 bytes) came through mixed in. They're meaningless bytes to the model. Vite builds shrank 0.4~2.5% for both <code>npm run build</code> and <code>npx vite build</code>, and the cause line <code>[MISSING_EXPORT] "formatKRW"</code> survived.</p>
+  <p>In every case the exit code matched the original command. So the "Never blocks" promise was kept. The problem was on the "Nothing hidden" side. With Vitest 5 and <code>rtk lint src</code>, the original wasn't kept in recall either, so the agent's only way to recover it was to rerun with <code>rtk bypass</code>.</p>
+
+  <h3 data-ko="Headroom 샘플을 그대로 넣어 봤어요">I fed it the Headroom sample as-is</h3>
+  <p>I took the synthetic log sample from the Headroom post as-is and asked the same question. The 1,004-line Vite build failure log has 12 strings that must survive (the cause line, file locations, code frames, and so on). I made fake <code>vite</code>, <code>tsc</code>, and <code>webpack</code> executables that print the sample, and ran the commands an agent would likely type through the hook path unchanged.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/4cc14de4a189ef82.svg" width="1200" height="542" alt="Share remaining and number of the 12 must-survive strings kept, when the same Vite build failure log goes through Headroom, the rtk hook default, rtk log, and the rtk:posthook pipeline" loading="lazy" decoding="async">
+    <figcaption>The same log, four ways. The hook default protects the cause but barely shrinks anything, and the one that shrank the most lost the cause. The pipeline lands in between (1 run each).</figcaption>
+  </figure>
+  <p>On the default hook path, it barely shrank. <code>npm run build</code> was 1.0%, <code>npx vite build</code> 0.9%, typecheck 0.7%, and the webpack and E2E logs 0.0~0.2%. But all 12 strings survived. It didn't shrink, so it didn't lose anything. Only the tsc log rewritten to <code>rtk tsc</code> shrank, 15.4%, keeping all 24 errors, and "Found 24 errors in 17 files." became "TypeScript: 24 errors in 17 files".</p>
+  <p>It's a different story when a person passes the Vite log to <code>rtk log</code> by hand. 35,608 bytes shrank to 887 bytes, a 97.5% cut, and only 1 of the 12 survived. The cause line was gone, and it also made the mistake of counting the repeated "use client" warnings as errors. It's the same direction as Headroom, which cut the same log 94.8% and threw away the cause. Both tools confirmed the same thing: a general-purpose log filter that cuts a lot can't recognize the one line that causes a build failure.</p>
+  <p>The answer in between was the pipeline. Among the default pipelines, <code>rtk:posthook</code> takes tool results from Claude Code's <code>PostToolUse</code> hook and trims them in the order of ANSI removal, progress-indicator removal, duplicate folding, base64 omission, and length limit. Instead of the real hook, I ran the same chain on the sample, and the Vite log shrank 69.7% with all 12 surviving. The truncated parts were kept behind a recall hash. webpack was 22.3% (6/6), Playwright was 24.7% (14/14), and the tsc log was left untouched. If Headroom and rtk both showed that "you lose as much as you cut," this chain was closer to "cut less and keep what matters."</p>
+  <pre class="out"><code>$ rtk pipeline bench samples/vite-build.log
+rule [term-default] chain [ansi, progress, dedup, base64-elide, cap] (hook.after_tool.shell, format=term)
+before: 8902 tokens   after: 2683 tokens   savings: 69.9%   (472.5µs)</code></pre>
+  <p>It sits in a different place from caveman. caveman is mostly a speaking-style skill that makes the model's answers short, so input actually grows by the size of the rules file. RTK shrinks the shell output the model reads. But RTK also has a default pipeline called <code>rtk:terse</code>. It injects the instruction "drop articles, filler, and greetings and write short, but keep code, paths, errors, numbers, and negations as-is." That's a paragraph of instructions doing what caveman does. Use both together and the same instruction goes in twice, so just pick one.</p>
+
+  <h3 data-ko="rtk gain이 세는 방식">How rtk gain counts</h3>
+  <p><code>rtk gain</code> records the input and output tokens of every command RTK handled into SQLite (<code>history.db</code>) and shows them aggregated. This is the screen after I ran 30 commands in the experiment.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/d492868f88139e92.webp" width="1904" height="1432" alt="The rtk gain screen. Total commands 30, Input tokens 39.1K, Output tokens 28.8K, Tokens saved 10.3K (26.4%), and a list of per-command savings" loading="lazy" decoding="async">
+    <figcaption>30 commands, 39.1K in, 28.8K out, 26.4% saved. It says the 3 outputs over 30K characters were left out of the calculation (run myself).</figcaption>
+  </figure>
+  <p>When I compared the numbers with what I measured directly, some didn't line up. gain listed Playwright at 84.2%, but compared with the output the agent would originally see it was 37.1%. ESLint was 94.7% vs 71.1%. And Vitest 4 was a 54.3% saving according to gain, but actually the output got 55.5% longer than default. The reason is the same as the guard I described earlier. What gain counts as "input" is the output of the JSON reporter rtk inserted. The docs say the input is the "pre-processing command output," but for commands that swap the reporter, that output isn't what the agent would originally have seen.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/fb29677a719542ad.svg" width="1200" height="490" alt="Bar chart comparing the saving rate rtk gain reported with the saving rate I measured directly against default output, for three commands: playwright, npm run lint, and Vitest 4" loading="lazy" decoding="async">
+    <figcaption>For commands that insert a JSON reporter, the gain numbers come out large. With Vitest 4 the output actually got longer (1 run each).</figcaption>
+  </figure>
+  <p>On the flip side, some places are honest. That tsc got longer was recorded in gain as-is, at −8.9%. Vitest 5's failures show up in <code>rtk gain --failures</code> as 3 parse failures, with "Recovery rate 100%" next to them. Since the original was passed through unchanged I guess that means it recovered, but this number can't tell you that the original was only one line. When you report gain numbers to a team, it's better to look at the commands that swap the reporter separately.</p>
+
+  <h3 data-ko="discover, session, bypass, recall">discover, session, bypass, recall</h3>
+  <p><code>rtk discover</code> and <code>rtk session</code> read Claude Code's conversation history folder (<code>~/.claude/projects</code>, or <code>CLAUDE_CONFIG_DIR</code> if set). From that history they pull out commands where rtk could have been used but wasn't, and per-session usage rates. The fake HOME had no history, so I only got "no sessions." The first time, an environment variable pointing to the agent's config folder was still set, so it read the real history folder, and I didn't include that output in the post. It's a read-only command that writes nothing. Still, it's worth knowing that it scans the command history of multiple projects without you noticing.</p>
+  <p><code>rtk bypass &lt;command&gt;</code> shows the original output without filters and only leaves a record. <code>rtk recall --list</code> lists the truncated originals, and given a hash it returns the original. Recall originals are stored in plain-text SQLite along with the command and working folder, and by default up to 200 entries, 10MB each, and 90 days are kept. The file permission was 0600. If you work on a project where secrets get printed in test output, add this file to the things you clean up.</p>
+  <pre class="out"><code>$ rtk recall --list
+HASH               COMMAND      LINES  HIDDEN   ORIG  EXIT
+bb80076b55829371   tsc             12      12   1.2K     2
+f6235933bdf6377c   vitest_run       1       1  10.7K     1
+f5f8445987fe828e   playwright     366     366  20.6K     1
+d4d48a0eb7c7d88b   lint             2       2   9.5K     1
+…</code></pre>
+
+  <h3 data-ko="Claude Code에 붙여서 2번씩">Hooking it up to Claude Code, 2 runs each</h3>
+  <p>Shrinking a few outputs and lowering agent cost are different problems. So with <code>claude -p</code> (Claude Code 2.1.340, Haiku 5.5), I ran the same tasks with and without the hook, 2 runs each. I copied the example project fresh for every run. Only the hook side got the <code>PreToolUse</code> hook in the project's <code>.claude/settings.json</code> and <code>@RTK.md</code> in <code>CLAUDE.md</code>. I turned off MCP and slash commands so it read only the project settings, and the allowed tools are the same on both sides. There are four tasks: explain why the tests fail (without fixing the code), do the same with <code>npx vitest run</code>, fix the type errors, and fix the ESLint errors.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/faa590b42d26da5f.svg" width="1200" height="570" alt="Bar chart comparing average input tokens and turns with and without the hook across the four tasks. The type task was similar, and the hook side was higher on the test and lint tasks" loading="lazy" decoding="async">
+    <figcaption>Average input tokens per run (including cache). The type-error fix was the only task where the hook side was lower, and even that gap was 0.4% (2 runs each).</figcaption>
+  </figure>
+  <p>The result is "it didn't go down." Across 8 runs each, 16 in all, total input tokens were 1,924,176 with the hook and 1,769,118 without. Cost estimated from public prices was $0.0636 vs $0.0584. With only 2 runs each, most of the gap is noise. When the turn count goes up by one, the whole context (about 24,000 tokens on the first call alone) goes in again for that turn, so one turn is much bigger than saving a few hundred tokens of output. The hook-side test task growing to 11 turns wasn't rtk's fault either. The model appended <code>echo "EXIT=$?"</code>, got rejected at the permission check, and reran.</p>
+  <p>Counting how much of the input is tool output shows why. Even counting each tool result being reread on later turns, it was 0.9~9.3% of input tokens (2.0~6.7% on average per task). The rest is the system prompt, tool definitions, instruction files, and the model's own answers. On this small project, the share RTK could cut was small from the start. And the hook side's first-call context was about 380 tokens larger every time because of <code>@RTK.md</code>.</p>
+  <p>Accuracy was the same except for 1 run. The type task reached 0 tsc errors in all four runs, and the lint task reached 0 ESLint problems in all four. Explaining the test causes found all 4 causes in all four runs too. The exception was Vitest 5. In run 1 of the hook side, after getting the two <code>[RTK:PASSTHROUGH]</code> lines, the model reran with <code>rtk bypass npx vitest run</code> as <code>RTK.md</code> told it to. After getting the original, it answered without opening the source, but it only guessed at the cause of <code>sumPaid</code>. The recovery path the instructions set up worked, but it cost one more turn and the answer got a bit shallower. In run 2 of the lint task, when <code>rtk lint</code>'s grouped result had no line numbers, the model pulled up the original with <code>rtk recall</code>. That was recall being used as designed.</p>
+  <p>I also kept a record of what the hook actually rewrote. Of 54 hook calls, 40 rewrote all or part of the command and 14 passed it through unchanged. <code>cat</code> became <code>rtk read</code>, <code>ls</code> became <code>rtk ls</code>, and <code>npm run lint 2&gt;&amp;1 | tail -150</code> became <code>rtk lint 2&gt;&amp;1 | tail -150</code>. <code>npm test</code>, <code>npx vitest run 2&gt;&amp;1 | tail</code>, the parenthesized <code>(npx tsc … | head)</code>, and <code>find</code> were left alone. But <code>rtk read</code> didn't save a single byte on small files. That means <code>cat</code> and <code>grep</code>, the commands agents run most, were at 0% on a small project.</p>
+
+  <h3 data-ko="파이프라인과 프록시는 읽기만 했어요">I only read the pipeline and the proxy</h3>
+  <p>The new axis in v1.3.0 is the pipeline. A single <code>pipeline.toml</code> is a rules file that decides "which method to use at which point." With no file, <code>rtk:default</code> is just shell command rewriting and one set of instructions, and the default pipelines are <code>rtk:posthook</code>, <code>rtk:terse</code>, <code>rtk:delegate-reads</code>, <code>rtk:proxy</code>, and <code>rtk:verbatim-diffs</code>. There are 18 methods, including ANSI removal, duplicate folding, JSON shrinking, and lockfile summarizing. <code>rtk pipeline validate</code> tells you "no PostToolUse hook, rerun <code>rtk init -g</code>," so to use posthook you attach one more hook. A project's <code>.rtk/pipeline.toml</code> is only read after you say you trust it with <code>rtk trust</code>. That's a safeguard against someone else's repo sneaking in rules that rewrite your commands.</p>
+  <p>Let me also be clear about what I didn't run. <code>rtk:delegate-reads</code>, which hands big file reads to a cheaper model, needs an API key, so I didn't run it. The same goes for <code>rtk-proxy</code>, which takes API traffic on 127.0.0.1:8080 and tidies it up, and <code>rtk claude</code>, which starts that proxy and runs Claude. This path changes <code>env.ANTHROPIC_BASE_URL</code> in <code>settings.json</code> to the proxy so every API request passes through it. I also didn't run <code>rtk pipeline add</code> and <code>search</code>, which pull in pipelines others have shared. The README itself says "a pipeline can rewrite commands and send content to a model it declares, so read the file before installing."</p>
+
+  <h3 data-ko="네트워크로 나가는 것">Outbound network activity</h3>
+  <p>To see outbound requests, I started a small proxy on 127.0.0.1 that logs and rejects every request, pointed <code>HTTPS_PROXY</code> at it, and ran 16 commands and the hook. Both with <code>RTK_TELEMETRY_DISABLED=1</code> on and off, there were 0 requests. The places in the code that can use the network were telemetry (needs consent), pipeline sharing (<code>add</code>, <code>search</code>, <code>share</code>), task delegation, and the LLM proxy. The everyday filter path finishes locally.</p>
+
+  <h2 data-ko="비슷한 도구와 나란히">Next to similar tools</h2>
+  <p>Putting the token tools Fieldbook has covered and this result in one table, it looks like this. The cells for the other tools are the measurements from their own posts, and the only thing measured at the same time with the same task is the one Vite log sample.</p>
+  <div class="scroll"><table>
+    <tr><th>Item</th><th>RTK</th><th>Headroom</th><th>caveman</th><th>agentsview</th></tr>
+    <tr><td>Where it shrinks</td><td>Shell command output (hook); optionally all tool results and API traffic</td><td>Tool results in API requests (proxy)</td><td>The model's answers (speaking-style skill); optionally a proxy</td><td>Doesn't shrink; counts afterward</td></tr>
+    <tr><td>Vite failure log</td><td>Hook 1.0%, cause kept · posthook 69.7%, 12/12</td><td>94.8%, cause lost (1/12)</td><td>Cause line kept (different sample)</td><td>N/A</td></tr>
+    <tr><td>Test output</td><td>Vitest 5 failure info lost, Playwright 37% with cause kept</td><td>Playwright log 0% (router decision)</td><td>Not covered</td><td>N/A</td></tr>
+    <tr><td>Recovery</td><td><code>rtk recall</code>, <code>rtk bypass</code></td><td><code>headroom_retrieve</code></td><td>Proxy recovery</td><td>Session originals as they are</td></tr>
+    <tr><td>Default telemetry</td><td>Off (needs consent)</td><td>Anonymous beacon on</td><td>CLI stats opt-out</td><td>Off</td></tr>
+    <tr><td>License</td><td>Apache-2.0 + BUSL-1.1 engine</td><td>Apache-2.0</td><td>Apache-2.0</td><td>MIT</td></tr>
+  </table></div>
+  <p>Bundles have appeared too, installing several tools at once. For example, <a href="https://github.com/oratelecom/tokenwar">tokenwar</a> is a stack that installs caveman, RTK, context-mode, claude-mem, ponytail, and pxpipe into Claude Code together (76 stars, MIT, I only looked at the README). With bundles like this, you end up stacking several hooks and instruction files without knowing what each tool touches. Even in this experiment, RTK alone touches four places, <code>settings.json</code>, <code>CLAUDE.md</code>, a new instructions file, and the config folder, and that instruction tells the model to "trust the summary as the complete result." Some things also overlap, like caveman's speaking-style instructions and <code>rtk:terse</code>. I'd suggest adding them one at a time and measuring before adding more.</p>
+  <p>I should correct the tier list post's judgment too. The claim that it "head-on gets past Headroom's error loss and caveman's overhead" was only half right. The default hook path kept the cause in the build log because it barely shrank anything. <code>rtk log</code>, which shrank a lot, lost the cause like Headroom, and with Vitest 5 the failure information was dropped entirely. On these measurements, it's hard to call it a top S-tier pick. It's better seen as a conditional tool whose results depend on which commands you run.</p>
+
+  <h2 data-ko="FE 개발자 눈으로 보면">Through a front-end developer's eyes</h2>
+  <p>In front-end work, the output an agent reads most often is from tests, type checks, lint, and builds. But what RTK does with these four isn't even. Called through npm scripts, it only strips the header and leaves things almost as they were. Called directly, information is lost with Vitest 5 and with ESLint path arguments, and tsc gets longer. The ones that clearly shrank while keeping the cause were Playwright and git.</p>
+  <p>So if you put it in a front-end project, I'd recommend one line of config first. Put <code>vitest</code> and <code>eslint</code> into <code>[hooks] exclude_commands</code> in <code>config.toml</code>, and <code>npx vitest run</code> and <code>npx eslint src</code> won't be rewritten. I checked it myself: those two commands stayed as they were, and <code>git status</code> kept being rewritten to <code>rtk git status</code>. But <code>npm run lint</code> was still rewritten to <code>rtk lint</code>, so for lint work that needs line numbers, you have to think about that too.</p>
+  <pre class="out"><code># config.toml
+[hooks]
+exclude_commands = ["vitest", "eslint"]
+
+$ rtk rewrite "npx vitest run"     → (바뀌지 않음)
+$ rtk rewrite "npx eslint src"     → (바뀌지 않음)
+$ rtk rewrite "npm run lint"       → rtk lint
+$ rtk rewrite "git status"         → rtk git status</code></pre>
+  <p>The story could be different for a big repo where you read git history and build logs often, like moving a legacy screen to a new stack. The longer the output, the more there is to cut, and the more turns the agent rereads the same output, the more the effect adds up. This example had only twenty-odd files, so the share of tool output was small. The most honest way to see the effect on your own project is to leave the hook on for about a day and look at <code>rtk gain</code> together with the numbers that leave out the commands that swap the reporter.</p>
+
+  <h2 data-ko="써 보니">In use</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li>The install is clean. The install script that checks checksums, an install location that doesn't touch shell config, telemetry off by default, and 0 outbound requests during the experiments: the default-setting hygiene was good.</li>
+    <li>The hook doesn't take over permission decisions. It only rewrites the command and leaves the allow decision to Claude Code's rules. The exit code was also unchanged in every case.</li>
+    <li>git, ls, and Playwright output shrank 37~80% with the cause intact, and truncated originals can be recovered with <code>rtk recall</code>. The agent actually used recall and found the line numbers.</li>
+    <li>The <code>rtk:posthook</code> chain shrank the Vite log, where Headroom lost the cause, by 69.7% and kept all 12 strings. As a way of handling logs, it was the best balanced of what I looked at this time.</li>
+    <li>It was honest of the README to state the limits of the saving rates up front (output saving ≠ cost saving, the bytes ÷ 4 estimate).</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+  <ul>
+    <li>With Vitest 5, the failure information of <code>npx vitest run</code> vanishes completely. It isn't kept in recall either (#4224, v1.3.0).</li>
+    <li>When <code>npx eslint &lt;path&gt;</code> is rewritten to <code>rtk lint &lt;path&gt;</code>, it runs the path as a linter name and gives the wrong result, "2 errors."</li>
+    <li>tsc got 12.5% longer and Vitest 4 got 56% longer. Streaming filters skip the guard, and for filters that swap the reporter the guard compares against the JSON, so "Never worse" isn't kept.</li>
+    <li><code>rtk gain</code> reports big saving rates for commands that swap the reporter. Playwright was 84.2% vs an actual 37.1%.</li>
+    <li><code>npm test</code> isn't rewritten, and npm scripts only shrink 1~3%. It does little in the most common way front-end projects call things.</li>
+    <li>In the agent tasks run 2 times each with Haiku, input tokens didn't go down. On a small project tool output is 1~9% of the input, so there was little to cut.</li>
+  </ul>
+  <div class="callout"><strong>Before you install</strong><code>rtk init -g</code> touches <code>~/.claude/settings.json</code> (the hook), <code>~/.claude/CLAUDE.md</code> (one <code>@RTK.md</code> line), a new <code>~/.claude/RTK.md</code>, and the rtk config folder. If you pick the proxy, <code>env.ANTHROPIC_BASE_URL</code> changes too, so every API request passes through a local proxy. Truncated originals are kept for up to 90 days in a plain-text <code>recall.db</code> along with the command and working folder, and <code>rtk session</code> and <code>discover</code> read the Claude Code conversation history folder. The default <code>rtk</code> binary includes a BUSL-1.1 engine, so if you plan to build it into a product you sell, look at <code>rtk-oss</code>. <code>rtk</code> on crates.io is a different program.</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <h3 data-ko="git과 파일 탐색이 많은 에이전트 작업">Agent work heavy on git and file browsing</h3>
+  <p>If your agent often runs <code>git status</code>, <code>git log</code>, and <code>ls</code> on a big repo, just leaving the hook on cuts that output 70~80%. I tried it myself, and no cause went missing. Just keep in mind that <code>git log</code> is cut off at 10 entries, and running <code>ls</code> on several folders at once mixes the list.</p>
+  <h3 data-ko="Playwright 실패를 에이전트에게 넘길 때">When handing Playwright failures to the agent</h3>
+  <p>When you have the agent fix E2E failures, <code>npx playwright test</code> output shrank 37% while the locators and expected/actual values all survived. I tried this myself. The color codes mixed into the output are still an open problem, so if the output is long, it's best to also use <code>NO_COLOR</code> or the posthook chain's ANSI removal.</p>
+  <h3 data-ko="빌드·CI 로그를 넘기기 전에 압축 효과 재 보기">Measuring the compression before handing over build and CI logs</h3>
+  <p><code>rtk pipeline bench &lt;log file&gt;</code> runs the chain on a single log file without the hook and shows the tokens before and after. With a Vite log it came out at 69.9%. You can use it to check how much a CI log shrinks and what's left before you hand it to the agent. You still have to check separately that the lines that must survive did.</p>
+  <h3 data-ko="팀 단위 토큰 절감 기준선 만들기">Building a team-level token-saving baseline</h3>
+  <p>Just an idea. Leave the hook on for about a day, pull the per-command records with <code>rtk gain --all --format json</code>, and look at the session cost for the same period in <a href="2026-12-01-agentsview.html">agentsview</a>. Then you can separate "how much did output shrink" from "how much did cost shrink." The gain numbers get inflated for commands that swap the reporter (vitest, eslint, playwright), so look at those separately.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>RTK is a well-made tool. The install path is clean, and the hook only rewrites commands. It keeps exit codes and leaves a way to recover truncated originals. With git and Playwright it worked as promised. But on Vitest and ESLint, the commands front-end developers run most, there were paths that lose information, and on a small project agent cost didn't go down. A tool that shrinks output has to make you able to trust "what does it throw away," and that trust had to be checked command by command.</p>
+  <p>So I recommend it conditionally. If your team reads a lot of git and build output on a big repo, turn it on with Vitest and ESLint left out via <code>exclude_commands</code>. And don't just look at the <code>rtk gain</code> numbers; open the output the agent actually read a few times. If your test runner is Vitest 5, definitely leave vitest out until #4224 is fixed.</p>
+  <pre><code># 설치 (macOS·Linux, Homebrew)
+brew install rtk
+rtk gain                     # 이 화면이 나오면 맞는 rtk예요
+
+# Claude Code에 훅 달기 (~/.claude를 고쳐요)
+rtk init -g
+
+# FE 프로젝트라면 먼저 (config.toml)
+[hooks]
+exclude_commands = ["vitest", "eslint"]</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS, Apple M5 Pro 48GB, Node 22.23.3, rtk 1.3.0 release binary (aarch64-apple-darwin, SHA-256 verified), Claude Code 2.1.340 + claude-haiku-5-5</td></tr>
+      <tr><th>Example project</th><td>React 19.3.1, Vite 8.4.2, Vitest 5.1.2 (4.1.12 for comparison), TypeScript 6.0.3, ESLint 10.16.0, @playwright/test 1.65.2</td></tr>
+      <tr><th>Install and first run</th><td>Downloading 3 release archives and verifying checksums took a few seconds, then unpacked and ran right away (no build)</td></tr>
+      <tr><th>License · Stars</th><td>Apache-2.0(CLI) + BUSL-1.1(engine, proxy) · ★ 89,432 (2026-12-11)</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/repos/rtk</code> (23MB, not built)</td></tr>
+      <tr><th>What it left outside the folder</th><td><code>~/.cargo/registry</code> grew by about 103MB (<code>cargo tree</code> for checking dependencies). The npm cache piled up inside the fake HOME. No global install and no changes to <code>~/.claude</code></td></tr>
+      <tr><th>Agent experiment</th><td>4 tasks × with/without hook × 2 runs = 16 runs, 432.6 seconds in all, about $0.122 at public prices</td></tr>
+    </table></div>
+    <pre><code># 격리 환경
+export HOME=work/rtk/home XDG_*=work/rtk/home/...  RTK_TELEMETRY_DISABLED=1
+# 1. 릴리스 받기와 확인
+gh release download v1.3.0 (rtk, rtk-oss, rtk-proxy aarch64-apple-darwin, checksums.txt)
+shasum -a 256 *.tar.gz  → checksums.txt와 모두 일치
+# 2. 훅 바꾸기 확인
+rtk rewrite "&lt;명령&gt;"; echo '{"tool_input":{"command":"..."}}' | rtk hook claude
+# 3. FE 명령 19개 비교 (원래 명령 vs rtk rewrite 결과, 1회씩)
+python3 scripts/cmp.py cases.json
+# 4. Headroom 샘플 7개를 훅 경로로, rtk log, rtk pipeline bench
+# 5. rtk gain / gain --failures / recall --list / discover / session / bypass
+# 6. rtk init -g --auto-patch (가짜 HOME), rtk init (예제 프로젝트)
+# 7. claude -p --model haiku --setting-sources project --strict-mcp-config ... × 16
+# 8. 로그 프록시(127.0.0.1) + HTTPS_PROXY로 명령 16개와 훅 → 요청 0건
+# 9. config.toml [hooks] exclude_commands 확인
+# 돌리지 않은 것: brew/curl 설치, cargo install, 진짜 ~/.claude에 init -g,
+#   rtk-proxy, rtk claude, rtk:delegate-reads(키 필요), rtk pipeline add/search</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article></main>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+</body>
+</html>

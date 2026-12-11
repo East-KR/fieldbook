@@ -8,7 +8,7 @@ metadata:
   tags: [에이전트, 에이전트 스킬, 에이전트 메모리, 디자인 시스템, 코드 리뷰, 에이전트 보안]
   status: tried
   last_verified: 2026-12-08
-  sources: [2026-12-08-oss-tier-list, 2026-12-08-supermemory]
+  sources: [2026-12-08-oss-tier-list, 2026-12-08-supermemory, 2026-12-11-rtk]
   evidence: repeated
 ---
 
@@ -46,3 +46,4 @@ metadata:
 - [[karpathy-skills]]: 개발 워크플로·규율 스킬 14종 중 유일한 S티어. [source: 2026-12-08-oss-tier-list | as-of: 2026-12-08]
 - [[orca]]: 에이전트 오케스트레이션·워크스페이스 S티어(전권 플래그 OFF 필수). [source: 2026-12-08-oss-tier-list | as-of: 2026-12-08]
 - [[agentsview]]: 비용·토큰 관측 카테고리 S티어. [source: 2026-12-08-oss-tier-list | as-of: 2026-12-08]
+- [[rtk]] — 이 글이 미소개 S급 1순위로 꼽고 "Headroom의 에러 소실·caveman의 오버헤드를 정면 돌파"한다고 적은 판단은 2026-12-11 실측으로 확인되지 않았다: 훅 기본 경로가 원인을 지킨 건 거의 줄이지 않았기 때문(1%)이고, 많이 줄인 `rtk log`는 원인을 잃었으며 Vitest 5에서는 실패 정보가 사라졌다. 조건부(cond)로 본다. [source: 2026-12-11-rtk | as-of: 2026-12-11]

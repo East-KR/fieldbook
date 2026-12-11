@@ -10,7 +10,7 @@ metadata:
   tags: [AI, 세션 분석, 토큰 비용, Claude Code, Codex]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-01-agentsview, 2026-12-04-deja-vu]
+  sources: [2026-12-01-agentsview, 2026-12-04-deja-vu, 2026-12-11-rtk]
   goals: [context-cost, agent-ops]
   use_when: "Claude Code·Codex가 이미 남긴 세션 파일로 토큰·비용·캐시 절감을 보거나, 실패 → 복구 흐름과 최근 편집으로 세션을 회고할 때. 하루 비용이 손 계산과 맞았고(Opus 0.2566달러 → $0.26) 세션 파일 7개 동기화가 28ms였다(가짜 세션, 1회)."
   avoid_when: "한국어 낱말로 세션을 찾을 때(웹 검색이 조사 붙은 낱말을 놓침, CLI 부분 문자열 검색을 쓴다), 화면을 공유할 때(대화 화면이 비밀값을 가리지 않음), 세션 요약이 모델로 가면 안 될 때(인사이트 버튼이 claude -p 실행). 여러 에이전트가 같이 꺼내 쓸 기억 저장소가 필요하면 agentmemory."
@@ -135,3 +135,4 @@ metadata:
 - [[cautions]] — 인사이트의 `claude -p`, 대화 화면 비밀값 노출, 호스트 이름 라벨, 가격표·업데이트 확인.
 - [[2026-12-01-agentsview]] — 원문 글.
 - [[deja-vu]] — 같은 계열(세션 파일 색인)이지만 에이전트용 recall·handoff·restore 쪽. 비용·헬스 화면은 agentsview, 에이전트에 건네는 길은 deja-vu로 나눠 쓴다(같은 세션으로 비교, 1회). [source: 2026-12-04-deja-vu | as-of: 2026-12-04]
+- [[rtk]] — rtk는 셸 출력을 앞에서 줄이고 `rtk gain`으로 절감을 세는데, JSON 리포터를 끼우는 명령은 절감률이 부풀었다(Playwright 84.2% 대 37.1%). 세션 비용을 사후에 세는 agentsview와 함께 보면 출력 절감과 비용 절감을 나눠 볼 수 있다(아이디어). [source: 2026-12-11-rtk | as-of: 2026-12-11]

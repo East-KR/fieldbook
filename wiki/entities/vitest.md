@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 테스트, 토큰]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-vitest]
+  sources: [2026-12-04-vitest, 2026-12-11-rtk]
   goals: [fe-qa, dev-workflow]
   use_when: "Vite·React 화면의 필터·건수·상태 변경 같은 로직 회귀를 에이전트에게 테스트로 고정시킬 때: 요청 한 줄로 쓴 jsdom 테스트가 QA 실험대의 로직 버그 3개를 기준선 헛실패 0으로 잡았다(세션 셋, 각 1회). 390px 넘침·포커스·네이티브 dialog처럼 실제 레이아웃·포커스가 필요한 확인은 Browser Mode에서 그걸 보겠다고 적은 테스트로(784px 대 390px로 잡음)."
   avoid_when: "jsdom 테스트 통과를 화면 확인으로 읽을 때: jsdom은 폭이 모두 0이라 넘침 테스트가 늘 통과하고, 네이티브 `<dialog>`의 `showModal`이 없다. Browser Mode를 쓰라고만 하고 레이아웃·포커스를 요청에 적지 않을 때: Browser Mode 세션도 0/1(뷰포트를 1280으로 맞추고 CSS를 불러오지 않음). 실패가 많은 상태에서 에이전트가 Browser Mode를 반복 실행할 때: `expect.element` 실패 하나가 15초씩 기다린다."
@@ -104,3 +104,4 @@ metadata:
 - [[antfu-skills]] — vitest 스킬 A/B(차이 없음)와 이번 스킬 없는 세션들의 선택(jsdom + Testing Library + `vi.mock`)이 같았다. [source: 2026-12-04-vitest | as-of: 2026-12-04]
 - [[superpowers]] — 버그 수정 회귀 테스트에 같은 `vitest@5.1.2`·`jsdom@31.0.1`. [[addyosmani-agent-skills]] — TDD와 "테스트 러너 설치 금지" 지시가 부딪혀 테스트가 안 나온 사례와 대비. [source: 2026-12-04-vitest | as-of: 2026-12-04]
 - [[playwright-cli]] — 같은 QA 실험대의 브라우저 QA 기준선(5/5, 386.6초·103,420토큰). [[axe-core]], [[react-doctor]] — 같은 실험대의 다른 주류·정적 도구. [source: 2026-12-04-vitest | as-of: 2026-12-04]
+- [[rtk]] — `npx vitest run`이 `rtk vitest`로 바뀌면 `--reporter=json`이 끼워지는데, Vitest 5.1.2는 JSON을 `.vitest/json/output.json` 파일로 써서 rtk 파서가 실패하고 실패 4개 정보가 에이전트에게 전달되지 않았다(업스트림 #4224). Vitest 4.1.12에서는 이름·위치는 남지만 출력이 787→1,224토큰으로 늘었다(1회). [source: 2026-12-11-rtk | as-of: 2026-12-11]

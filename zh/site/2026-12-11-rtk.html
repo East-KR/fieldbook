@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-11-rtk">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-11-rtk">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-11-rtk">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-11-rtk">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-11-rtk">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-11-rtk">
+<meta name="description" content="这是一个 Rust CLI，通过钩子把编码智能体执行的 shell 命令改写成 rtk 命令，压缩测试、构建和 git 的输出。我用前端常用命令量了一下，哪些信息留下了，哪些丢了。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="RTK：压缩智能体读到的 shell 输出">
+<meta property="og:description" content="这是一个 Rust CLI，通过钩子把编码智能体执行的 shell 命令改写成 rtk 命令，压缩测试、构建和 git 的输出。我用前端常用命令量了一下，哪些信息留下了，哪些丢了。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/zh/site/2026-12-11-rtk">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-11-rtk#article","url":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-11-rtk","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-11-rtk","headline":"RTK：压缩智能体读到的 shell 输出","description":"这是一个 Rust CLI，通过钩子把编码智能体执行的 shell 命令改写成 rtk 命令，压缩测试、构建和 git 的输出。我用前端常用命令量了一下，哪些信息留下了，哪些丢了。","inLanguage":"zh-Hans","datePublished":"2026-12-11","dateModified":"2026-12-11","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/assets/og.png","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI×FE, token, token 成本, Claude Code, 测试, Rust","about":{"@type":"SoftwareSourceCode","name":"rtk","codeRepository":"https://github.com/rtk-ai/rtk"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-11-rtk#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/zh/site/"},{"@type":"ListItem","position":2,"name":"RTK：压缩智能体读到的 shell 输出","item":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-11-rtk"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>RTK：压缩智能体读到的 shell 输出</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-11-rtk.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-11-rtk.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-11-rtk.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-11-rtk.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">token</span><span class="tag">token 成本</span><span class="tag">Claude Code</span><span class="tag">测试</span><span class="tag">Rust</span></div>
+  <h1>RTK：压缩智能体读到的 shell 输出</h1>
+  <p class="sub">这是一个 Rust CLI，通过钩子把编码智能体执行的 shell 命令改写成 rtk 命令，压缩测试、构建和 git 的输出。我用前端常用命令量了一下，哪些信息留下了，哪些丢了。</p>
+  <div class="byline">
+    <a href="https://github.com/rtk-ai/rtk">github.com/rtk-ai/rtk</a>
+    <span>阅读约 39 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-11-rtk"></span>
+    <span>v1.3.0 · master b3693b4</span>
+    <a class="llm" href="/wiki/sources/2026-12-11-rtk.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/rtk.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>7 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>39 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">这是一个 Rust CLI：通过钩子把编码智能体执行的 shell 命令改写成 <code>rtk</code> 命令，再压缩测试、构建和 git 的输出。我用前端常用命令量了一下，哪些信息留下了，哪些丢了。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">按命令选用</span><p>git、ls、Playwright 的输出在保住原因的前提下少了 37~80%，但 Vitest 5 和 <code>npx eslint src</code> 的失败信息直接没了，tsc 的输出反而变长。我在一个小型前端项目里用 Haiku 各跑 2 次智能体任务，输入 token 并没有减少。仓库大的话，建议用 <code>exclude_commands</code> 排除 vitest 和 eslint 之后再开。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">一条命令是怎么被压缩的</p>
+<ol class="fs-flow"><li><b>智能体下命令</b><span>想通过 Bash 工具执行 <code>npx vitest run</code></span></li><li><b>钩子改写</b><span><code>PreToolUse</code> 钩子 <code>rtk hook claude</code> 对照规则表，把命令改成 <code>rtk vitest</code>。是否放行仍交给 Claude Code 判断</span></li><li><b>rtk 执行</b><span>按工具插入 JSON reporter 来运行真正的命令，再生成只保留失败项的摘要</span></li><li><b>兜底与 recall</b><span>摘要比原文还长时就输出原文；被截掉的原文留着，之后可以用 <code>rtk recall &lt;hash&gt;</code> 找回</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">压缩输出，token 就会少吗</p>
+<p>智能体跑测试或构建时，会把输出整段读进去，而读过一次的输出在整场对话里每一轮都会再带上。RTK 就是在命令执行的那一刻压缩这些输出。它在 GitHub 上有 8.9 万多颗星，README 写着常见开发命令能压缩 60~90%。</p>
+<p>Fieldbook 的梯队榜文章把 RTK 列为 S 级头号候选，认为它能越过 Headroom 的错误丢失和 caveman 的额外开销。所以我用一个对前端开发者很关键的问题来验证：Vitest、tsc、ESLint、Vite、Playwright 的输出被压缩后，失败原因还在不在？</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:1200/630"><figcaption>钩子只改命令，压缩由 rtk 可执行文件完成（据 v1.3.0 代码绘制）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">git 和 Playwright 说到做到</p>
+<p>我用 React + Vite 搭了个模拟订单管理页面的示例，在里面埋了几处失败，同一条命令跑两遍：一遍原样执行，一遍用钩子改写后的命令执行。<code>git status</code> 少了 80%，<code>git log</code> 少了 73.5%，需要的信息都还在。Playwright 也少了 37.1%，3 个失败用例的定位器、期望值和实际值全部保留。</p>
+<p>npm 脚本几乎没变化。<code>npm test</code> 压根不会被改写，<code>npm run build</code> 和 <code>typecheck</code> 只是去掉了 npm 的开头几行，少了 1.7~2.9%。所有情况下退出码都和原命令一致。</p>
+<p>钩子改写的命令里也有吃亏的。<code>ls -la src src/pages</code> 少了 68%，但两个目录被混成了一个列表；小文件的 <code>cat</code> 被改成 <code>rtk read</code> 之后，一个字节都没少。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:1200/794"><figcaption>原始输出（灰色）与 rtk 输出（彩色）。绿色表示原因保留，红色表示丢失，橙色表示变长（各 1 次）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Vitest 5 和 ESLint 路径上信息丢了</p>
+<p><code>npx vitest run</code> 被改成 <code>rtk vitest</code>，rtk 会加上 <code>--reporter=json</code>。可 Vitest 5 把 JSON 写进文件，智能体拿到的只有两行 <code>[RTK:PASSTHROUGH]</code>。4 个失败用例的名字和位置都没有，recall 里也没存原文（上游 #4224）。</p>
+<p><code>npx eslint src</code> 被改成 <code>rtk lint src</code>，而 rtk 把 <code>src</code> 当成 linter 的名字去执行。结果没有显示真实的 6 个问题，反而冒出毫无依据的 “2 errors”。tsc 的 10 个错误都在，但输出长了 12.5%，Vitest 4 上更是长了 56%。</p>
+<div class="fs-shots"><figure data-fb-shot="4" style="--ar:1904/268"><figcaption>在 Vitest 5 下，智能体拿到的输出就只有这两行。</figcaption></figure><figure data-fb-shot="5" style="--ar:1904/312"><figcaption><code>npx eslint src</code> 被改写后的结果。实际有 6 个问题，输出却写着 “2 errors”。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">放进 Headroom 的样本之后</p>
+<p>我把 Headroom 那篇文章里 1,004 行的 Vite 失败日志原样放了进去。钩子的默认路径只压缩了 1%，必须保留的 12 个字符串全都在。人工用 <code>rtk log</code> 处理则少了 97.5%，但原因那一行没了，只剩 1 个。这和 Headroom 压缩 94.8% 却丢掉原因是同一个方向。</p>
+<p>两者之间的答案是 <code>rtk:posthook</code> 这条流水线。按去除 ANSI、去除进度显示、折叠重复的顺序整理，少了 69.7%，12 个字符串全部保留。</p>
+<p>它和 caveman 的位置不一样。caveman 压缩的是模型写出的回答，RTK 压缩的是模型读到的 shell 输出。RTK 里也有让回答写短的 <code>rtk:terse</code> 流水线，两个一起用，同样的指令就会进去两遍。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="7" style="--ar:1200/542"><figcaption>同一份日志，四种方式。压得多的丢了原因，流水线介于两者之间（各 1 次）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">gain 的数字要单独看</p>
+<p><code>rtk gain</code> 会汇总每条命令省下的 token。但会插入 JSON reporter 的命令，会把那份 JSON 当作“原始输出”来算，所以数字偏大。Playwright 在 gain 里记为 84.2%，而和智能体本来会看到的输出相比只有 37.1%；实际输出变长了的 Vitest 4，也被记成了节省 54.3%。</p>
+<p>反过来，tsc 变长这件事在 gain 里如实记成了 −8.9%。Vitest 5 的失败会在 <code>rtk gain --failures</code> 里显示 “Recovery rate 100%”，但传进去的原文只有一行，这一点从这个数字上看不出来。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="9" style="--ar:1200/490"><figcaption>rtk gain 的节省率，与相对默认输出实测的节省率（各 1 次）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">智能体的成本没有降</p>
+<p>我用 <code>claude -p</code>（Haiku 5.5）把 4 个任务各跑了 2 次，分别是开钩子和不开钩子。输入 token 总数，开钩子一边是 1,924,176，没开的一边是 1,769,118。工具输出只占输入的 1~9%，本来能省的就少，而多一轮对话，这点差距很快就被盖过去了。</p>
+<p>准确率除了一次之外都一样。Vitest 5 任务里，开钩子那边第 1 次运行时，模型收到 PASSTHROUGH 后用 <code>rtk bypass</code> 重新跑了一遍，但其中一个原因只是靠猜写的。在 lint 任务里，模型也用 <code>rtk recall</code> 找回了行号。</p>
+<p>钩子一共被调用 54 次，其中 40 次改写了命令的全部或一部分。<code>cat</code>、<code>ls</code>、<code>git diff</code>、<code>npm run lint</code> 被改写了，<code>npm test</code>、通过管道传出的 <code>npx vitest run | tail</code> 和 <code>find</code> 保持原样。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="10" style="--ar:1200/570"><figcaption>单次运行的平均输入 token（含缓存）与轮数（各 2 次）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">三个版本与 Pro</p>
+<p>默认的 <code>rtk</code> 自带 BUSL-1.1 许可的流水线引擎。在生产环境免费使用，但不能嵌进产品拿去卖。只想要 Apache-2.0 的话，下载 <code>rtk-oss</code> 即可，不过那个版本没有 <code>pipeline</code> 命令。收入来自出售团队成本、策略和审计的 RTK Pro，而 <code>rtk gain</code> 在 7 天后会每天弹一次 Pro 的提示。遥测默认是关闭的，实验期间对外请求为 0 次。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1200/466"><figcaption>三种下载与付费的 Pro（依据 README 和 LICENSE）。</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st tried">实际试过</span><b>git 和文件浏览很多的智能体任务</b><p>只开钩子，<code>git status</code>、<code>git log</code>、<code>ls</code> 的输出就能少 70~80%，原因也还在。<code>git log</code> 会在 10 条处被截断。</p></li><li><span class="st tried">实际试过</span><b>把 Playwright 失败交给智能体时</b><p>输出少了 37%，定位器、期望值和实际值都留着。夹杂的颜色码需要另外过滤。</p></li><li><span class="st tried">实际试过</span><b>想在传出 CI 日志之前看看效果时</b><p>用 <code>rtk pipeline bench &lt;log&gt;</code> 跑一遍链路，看前后的 token。Vite 日志是 69.9%，该保留的行要自己另外核对。</p></li><li><span class="st idea">想法</span><b>给团队建立 token 节省基线时</b><p>把 <code>rtk gain</code> 按命令的记录和 agentsview 的会话成本放在一起看。会替换 reporter 的命令数字会虚高，要单独拿出来看。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">安装前要知道的事</p>
+<ul class="fs-cautions"><li><span class="lv mid">中</span><span><code>rtk init -g</code> 会修改 <code>~/.claude/settings.json</code>（钩子）、<code>CLAUDE.md</code>（加一行 <code>@RTK.md</code>），并新建 <code>RTK.md</code>。选了代理的话，<code>ANTHROPIC_BASE_URL</code> 也会改。</span></li><li><span class="lv mid">中</span><span>在 Vitest 5 下 <code>npx vitest run</code> 的失败信息会消失，<code>npx eslint &lt;path&gt;</code> 会给出错误的结果。请用 <code>[hooks] exclude_commands</code> 把它们排除。</span></li><li><span class="lv low">低</span><span>被截掉的原文会连同命令和工作目录以明文存进 <code>recall.db</code>，最多保留 90 天；<code>rtk session</code> 和 <code>discover</code> 会读取 Claude Code 的对话记录目录。</span></li><li><span class="lv low">低</span><span>默认的 <code>rtk</code> 包含 BUSL-1.1 引擎。crates.io 上的 <code>rtk</code> 是另一个程序，千万别用 <code>cargo install rtk</code>。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>我自己测试时，是在假的 HOME 里确认了发布版二进制和校验和之后才运行的。</p>
+<div class="fs-start"><pre><code>brew install rtk
+rtk gain            # 절감 화면이 나오면 맞는 rtk예요
+rtk init -g         # Claude Code에 훅 달기 (~/.claude를 고쳐요)
+
+# FE 프로젝트라면 config.toml에 먼저
+[hooks]
+exclude_commands = [&quot;vitest&quot;, &quot;eslint&quot;]</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li>RTK（Rust Token Killer）是一个单文件 Rust 可执行程序，在 Claude Code 这类智能体的 <code>PreToolUse</code> 钩子里把 <code>git status</code> 改写成 <code>rtk git status</code>，压缩命令输出后再返回。它在 GitHub 上有 8.9 万多颗星。</li>
+      <li>在前端示例项目里，git、ls、Playwright 在保住原因的前提下少了 37~80%。但 Vitest 5 的 <code>npx vitest run</code> 把 4 个失败整个弄丢了，<code>npx eslint src</code> 变成了一条莫名其妙的命令，tsc 反而长了 12%。</li>
+      <li>我用 Haiku 把同样的任务各跑了 2 次，开钩子和不开钩子，输入 token 并没有减少，因为工具输出只占输入的 1~9%。如果是大仓库、经常读 git 和构建输出的团队，只把 Vitest 和 ESLint 排除掉再用，才合适。</li>
+    </ul>
+  </div>
+
+  <p>对编码智能体说“跑一下测试，看看为什么挂了”，它就会在 shell 里执行 <code>npm test</code>，把输出整段读进去。通过的测试列表、进度显示、颜色码，全都会变成模型的输入。而读过一次的输出，直到对话结束每一轮都会再带上。所以“压缩输出就能省 token”这个想法很自然。</p>
+  <p>RTK 就是把这个想法实现得最直接的工具。它拦截智能体执行的命令，在前面加上 <code>rtk</code>，由 rtk 运行真正的命令，再返回只保留失败项的摘要。README 写着“常见开发命令能压缩 60~90%”。Fieldbook 的<a href="2026-12-08-oss-tier-list.html">OSS 梯队榜文章</a>当时还没讲过 RTK，却把它列为“S 级头号候选”，说它正面越过了 <a href="2026-12-01-headroom.html">Headroom</a> 的错误丢失和 <a href="2026-12-04-caveman.html">caveman</a> 的额外开销。这个判断对不对，我想亲手量一量。</p>
+  <p>作为前端开发者，我只关心一件事：Vitest、tsc、ESLint、Vite、Playwright 的输出被压缩后，失败的原因还在不在？原因没了，智能体就得重新跑命令，或者一个个去翻源码，花掉的 token 比省下的还多。这篇文章围绕这个问题把 RTK 拆开看了一遍。</p>
+
+  <h2 data-ko="이런 도구가 왜 생겼나">为什么会有这类工具</h2>
+  <p>智能体用掉的 token，大头是输入。系统提示词、工具定义、指令文件、到目前为止的对话，每一轮都会重新送进去，而 shell 输出就堆在这段对话里。测试运行器和构建工具的输出是给人在终端里看的，对模型来说冗余很多：进度条、几百行通过的测试、反复出现的同一条警告。</p>
+  <p>所以盯着这个位置的工具出了好几个。光看 Fieldbook 写过的，路子就各不相同。Headroom 把 API 请求经代理接过来，压缩工具结果；caveman 的核心是让模型回答写得更短的说话风格技能；agentsview 不压缩，而是事后统计会话用了多少 token 和费用。RTK 在其中最靠前，插在 shell 命令执行的那一刻。README 的说法是，它改的是模型收到之前的输出生成环节，所以不会碰到提示缓存。</p>
+  <p>不过 README 自己也划了条线：“命令输出省 90% 不等于成本省 90%”。命令输出只是输入 token 的一部分，输入 token 又只是账单的一部分。它还写明，token 数是用字节数除以 4 估算的，所以比例可信，绝对值只是大概。后来我才发现，这两句话已经预先概括了整篇文章的实验结果。</p>
+
+  <h2 data-ko="RTK는 어떤 도구인가">RTK 是个什么工具</h2>
+  <p>RTK 这个仓库是 2026 年 1 月开始的。写这篇文章那天，它有 89,432 颗星、5,788 个 fork，GitHub 显示的许可证是 Apache-2.0。默认分支是 <code>develop</code>，发布从 <code>master</code> 出。这次看的是 11 月 30 日发布的 v1.3.0。</p>
+  <p>一个可执行文件里有 90 多个子命令。<code>rtk git</code>、<code>rtk vitest</code>、<code>rtk tsc</code>、<code>rtk lint</code>、<code>rtk playwright</code> 这些工具都有专用过滤器，其余命令由 <code>src/filters/</code> 里的 63 条 TOML 规则处理。README 写的是 100 多个命令、每条命令 25ms 内处理完，而且每个过滤器至少要压缩 20% 才会生效。能接入的智能体有 Claude Code、Copilot、Cursor、Gemini CLI、Codex 等 18 个。有钩子的智能体装钩子，没有钩子的就放一份“请使用 rtk 命令”的指令文件。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/712cedb2103fbb58.svg" width="1200" height="630" alt="智能体执行 npx vitest run 后，PreToolUse 钩子 rtk hook claude 把它改成 rtk vitest，rtk 插入 JSON reporter 运行真正的命令，经过过滤器和兜底后返回给智能体的流程图" decoding="async">
+    <figcaption>一次钩子调用的流程。改写命令由钩子完成，压缩由 rtk 可执行文件完成（据 v1.3.0 代码绘制）。</figcaption>
+  </figure>
+  <p>顺着代码走一遍流程是这样的。Claude Code 调用 Bash 工具之前，会先调用 <code>rtk hook claude</code>。这个钩子把命令和 <code>src/discover/rules.rs</code> 里的正则规则表对照，匹配上就把改写后的命令放进 <code>updatedInput</code> 返回。没有专门的放行规则时，它不给出是否放行的结论，而是交给 Claude Code 的权限确认。钩子不去接管权限判断，这一点是好设计。实际传入 <code>npx vitest run</code> 会得到这样的 JSON。</p>
+  <pre class="out"><code>{"hookSpecificOutput":{"hookEventName":"PreToolUse",
+ "permissionDecisionReason":"RTK auto-rewrite",
+ "updatedInput":{"command":"rtk vitest","description":"t"}}}</code></pre>
+  <p>改写后的命令执行时，rtk 会按工具做不同的事。对有些工具，它会插入便于机器读取的输出格式：Vitest 加 <code>--reporter=json</code>，ESLint 加 <code>-f json</code>，Playwright 加 JSON reporter（<code>src/cmds/js/vitest_cmd.rs</code> 等）。然后解析那份 JSON，只挑出失败项重新写成短文本；解析失败时，就带上 <code>[RTK:PASSTHROUGH]</code> 标记，把收到的输出原样展示。</p>
+  <p>最后还有一道兜底。<code>src/core/guard.rs</code> 里的 <code>never_worse</code> 规定：摘要比原文长（按字节 ÷ 4 计算）时，输出原文。因摘要而被截掉的原文会存进名为 <code>recall.db</code> 的 SQLite 文件，输出末尾会多一行 <code>[full output: rtk recall &lt;hash&gt;]</code>，让智能体可以用这条命令找回原文。README 提出的三个承诺，不拦截（Never blocks）、不更长（Never worse）、不隐藏（Nothing hidden），靠的就是这些机制。这些承诺在前端输出上是否真的兑现，成了这次实验的主线。</p>
+
+  <h3 data-ko="설치 스크립트와 init이 하는 일">安装脚本和 init 做了什么</h3>
+  <p>安装之前，我先读了安装路径。<code>install.sh</code>（228 行）会去 GitHub 发布页找最新版本，下载压缩包和 <code>checksums.txt</code>，SHA-256 对不上就拒绝安装。二进制放进 <code>~/.local/bin</code>，不碰 shell 配置文件，PATH 里没有的话只是提示你自己加。Homebrew 官方配方（<code>Formula/rtk.rb</code>）也是下载同一份发布压缩包，只做 <code>bin.install</code>。<code>build.rs</code> 会把 <code>src/filters/*.toml</code> 合并成一个嵌进二进制，目标是 Windows 时只负责调大栈。构建或安装过程中，我没有找到其他会向外发请求的动作。</p>
+  <p>我没有走这条路。我直接从发布页把 3 个 macOS arm64 压缩包下载到工作目录，确认它们和一起下载的 <code>checksums.txt</code> 里的 SHA-256 全部一致之后，才解压。有一点要小心：crates.io 上有个同名的另一个 rtk 包，所以 <code>cargo install rtk</code> 可能装上一个毫不相干的程序。README 也警告说，要用 <code>rtk gain</code> 能不能显示节省画面来确认。</p>
+  <p><code>rtk init -g</code> 我只在假的 HOME 里跑过。这条命令会动四个地方：在 <code>~/.claude/settings.json</code> 里放 <code>PreToolUse</code> 钩子，在 <code>~/.claude/RTK.md</code> 里放说明文字，在 <code>~/.claude/CLAUDE.md</code> 里加一行 <code>@RTK.md</code>，并在 rtk 的配置目录里生成用户过滤器模板。另一方面，在项目里不带 <code>-g</code> 执行的 <code>rtk init</code> 不会装钩子，只是在项目的 <code>CLAUDE.md</code> 里放说明文字，并创建 <code>.rtk/filters.toml</code>。所以想只在项目范围内试，就得自己把钩子手动写进 <code>.claude/settings.json</code>。</p>
+  <pre class="out"><code>$ rtk init -g --auto-patch   (가짜 HOME)
+RTK hook registered (global).
+  Command:   rtk hook claude
+  RTK.md:    ~/…/home/.claude/RTK.md (awareness: default)
+  CLAUDE.md: @RTK.md reference added
+  ~/…/home/.claude/settings.json: hook added
+  Restart Claude Code. Test with: git status</code></pre>
+  <p><code>RTK.md</code> 里的说明文字很有意思。内容大意是：“这里出现的命令输出是压缩过的，要当作完整结果对待；只有结果没法用时，才用 <code>rtk bypass &lt;cmd&gt;</code> 重新跑一遍。”这句话会让模型信任摘要，所以摘要一旦错了，模型也会跟着错。后面我会看这句话实际是怎么起作用的。</p>
+
+  <h3 data-ko="내려받는 것 셋과 유료 Pro">三个下载版本与付费 Pro</h3>
+  <p>许可证很难一句话说清。GitHub 上显示的是 Apache-2.0，但默认安装的 <code>rtk</code> 二进制里链接了 BUSL-1.1 许可的流水线引擎（<code>engine/</code>）。只想要 Apache-2.0 的话，得用 <code>RTK_EDITION=oss</code> 下载的 <code>rtk-oss</code>，这个版本没有 <code>pipeline</code> 命令。转发 API 流量的 <code>rtk-proxy</code> 是另外下载的 BUSL-1.1 守护进程。我自己下载后看到的大小分别是 12.9MB、10.9MB、18.4MB。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/b6886c6a2b687e51.svg" width="1200" height="466" alt="把 rtk（Apache-2.0 与 BUSL-1.1）、rtk-oss（Apache-2.0）、rtk-proxy（BUSL-1.1）、RTK Pro（商业）四项并排放在一起的卡片" loading="lazy" decoding="async">
+    <figcaption>三种下载与付费的 Pro。BUSL 会在 2030-09-09 转为 Apache-2.0（依据 README 和 LICENSE 文件）。</figcaption>
+  </figure>
+  <p>BUSL 的附加使用许可允许在生产环境免费使用，禁止的是把 RTK 或其衍生物以付费或托管服务的形式提供给别人。在公司内部给开发者用不受影响，但要做并出售嵌入了 RTK 引擎的产品，就得另外联系对方。过了 2030 年 9 月 9 日的变更日，它就会变成 Apache-2.0。</p>
+  <p>钱是从 RTK Pro 上赚的。这是一项商业服务，卖的是团队级网关、按团队/个人/模型划分的成本、预算、遮蔽密钥和个人信息的 Shield、拦截危险命令的策略，以及审计记录。CLI 里也有一条 Pro 提示。<code>rtk gain</code> 在记录攒够 7 天后，会每天在终端里附上一行 “Across a team? Spend by team and person, budgets, audit: pro.rtk-ai.app”（<code>src/analytics/gain.rs</code> 的 <code>print_pro_hint_if_due</code>）。可以在 <code>config.toml</code> 里用 <code>[display] pro_hint = false</code> 或 <code>RTK_PRO_HINT=0</code> 关掉。这次实验只持续一天，所以我没看到这一行。</p>
+  <p>遥测默认是关闭的。发送地址虽然写在发布版二进制里，但要用 <code>rtk telemetry enable</code> 明确同意才会发送，设了 <code>RTK_TELEMETRY_DISABLED=1</code> 则完全禁止。README 里写着不收集命令内容和文件内容。后面我用日志代理验证，结果也一样。</p>
+
+  <h2 data-ko="직접 써 봤어요">亲手试过</h2>
+  <p>实验全部在假的 HOME 里做。HOME 和 XDG 路径都指到了工作目录里，也打开了 <code>RTK_TELEMETRY_DISABLED=1</code>，指向智能体配置目录的环境变量则清掉了。然后我搭了一个前端示例项目：模拟订单管理页面的 React 19 + Vite 8.4.2 应用，里面故意埋了失败。Vitest 5.1.2 有 4 个测试失败，tsc 有 10 个错误（5 个文件），ESLint 有 6 个问题（4 个 error、2 个 warning），Vite 构建因为 export 不存在而失败，Playwright 1.65.2 的 E2E 有 3 个失败。git 记录是 17 个提交，另外各放了一个已修改、已暂存、未跟踪的文件。</p>
+  <p>测量方法很简单。同一条命令跑两遍，一遍原样执行，一遍用钩子会改写出的命令（<code>rtk rewrite</code> 的结果）执行，记录行数、字节数和退出码。token 和 RTK 一样，按字节 ÷ 4 计算。输出里有没有保留失败原因，则是我用眼睛对照的。每条命令各跑 1 次。</p>
+
+  <h3 data-ko="FE 명령 12개를 나란히 놓으니">12 条前端命令并排放在一起</h3>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/ea018ac37cc2a99c.svg" width="1200" height="794" alt="12 条前端命令的原始输出与 rtk 输出 token 对比的柱状图。git status、git log、playwright 在保住原因的前提下变短，vitest 和 eslint src 丢了信息，Vitest 4 和 tsc 变长了" loading="lazy" decoding="async">
+    <figcaption>原始输出（灰色）与钩子改写后命令的输出（彩色）。绿色表示原因保留，红色表示丢失，橙色表示变长（各 1 次）。</figcaption>
+  </figure>
+  <p>git 这边和预期一致。<code>git status</code> 从 109 token 降到 21 token，少了 80%，只是换成了更短的状态格式，3 个文件的状态都在。<code>git log</code> 少了 73.5%。17 个提交只显示 10 个，每个一行，并提示“在 10 个处截断了，想看更多请加 -n”。提交信息太长的话会在 80 个字符左右被截断，这点值得知道。<code>git diff</code> 只少了 2.4%，意味着它不会删掉变更行，我反而觉得是好事。<code>ls -la</code> 少了 68%，但一旦传入两个目录，结果就混成一个列表，看不出哪个文件在哪个目录。</p>
+  <pre class="out"><code>$ git status                         $ rtk git status
+On branch main                       * main
+Changes to be committed:              M src/pages/OrderList.tsx
+  …                                  M  src/utils/currency.ts
+        modified:   src/utils/…      ?? src/pages/RefundList.tsx
+  … (14줄, 109토큰)                   (4줄, 21토큰)</code></pre>
+  <p>npm 脚本几乎没变。首先，<code>npm test</code> 不在规则表里，根本不会被改写。上游也有好几个同类 issue（#5322、#5137、#1950）。<code>npm run test</code>、<code>npm run typecheck</code>、<code>npm run build</code> 会被改成 <code>rtk npm run …</code>，但只是去掉 npm 的开头几行和空行，少了 1.7~2.9%。没有动内容，所以原因都在。前端项目大多是通过这些脚本调用工具的，也就是说，装了钩子也没多少活可干。</p>
+
+  <h3 data-ko="Vitest 5에서는 실패가 통째로 사라졌어요">Vitest 5 下失败整个消失了</h3>
+  <p>最大的问题出在 Vitest 上。智能体执行 <code>npx vitest run</code>，钩子把它改成 <code>rtk vitest</code>，rtk 加上 <code>--reporter=json</code> 运行。可 Vitest 5 不把 JSON reporter 的结果写到标准输出，而是写进文件（<code>.vitest/json/output.json</code>）。rtk 的解析器在标准输出里找不到 JSON，就把收到的输出原样传出去。而那份输出只有一行“JSON 报告写到了哪里”。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/77db25a7eac22758.webp" width="1904" height="268" alt="rtk vitest 的运行结果。只看到 RTK:PASSTHROUGH vitest parser: All parsing tiers failed 一行，和 JSON report written to 加路径的一行" loading="lazy" decoding="async">
+    <figcaption>智能体拿到的输出就只有这两行。4 个失败测试的名字、期望值、位置都没有（Vitest 5.1.2，亲自运行）。</figcaption>
+  </figure>
+  <p>原始输出有 802 token，里面有 4 个失败用例的测试名、<code>Expected</code>/<code>Received</code>、文件位置和代码框。rtk 的输出是 38 token。从数字上看节省了 95.2%，但失败信息一个都没剩。退出码 1 倒是原样传了出去，所以只能知道“有东西失败了”。<code>recall.db</code> 里也只存了这一行，没有原文可找回。另外项目里还多出一个 <code>.vitest/</code> 目录，被 git 当成未跟踪文件。这个问题在上游以 issue #4224 的形式从 9 月 24 日一直开着。</p>
+  <p>我用 Vitest 4.1.12 把同一个项目重新搭了一遍，结果就不一样了。这次解析成功了，4 个失败的名字、断言语句和 <code>file:line</code> 都留着。不过每个失败都附带 9 行 Vitest 内部栈帧，代码框和 <code>Expected</code>/<code>Received</code> 的对比却没了。于是原本 787 token 的输出变成了 1,224 token，多了 56%。这种情况输出比原文还长，<code>never_worse</code> 本该输出原文，但它没有。因为兜底拿来比较的“原文”，不是智能体本来会看到的默认 reporter 输出，而是 rtk 自己插入的 JSON（10.7K 字符）。比 JSON 短，所以通过了兜底。</p>
+  <pre class="out"><code>$ rtk vitest        # Vitest 4.1.12
+PASS (20) FAIL (4)
+
+1. OrderBadge shows a Korean label for PAYMENT_FAILED
+   AssertionError: expected '&lt;span class="badge badge-payment_fail…' to contain '결제실패'
+       at ~/…/example-v4/tests/OrderBadge.test.tsx:12:60
+       at file:///~/…/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60
+       … (내부 프레임 8줄 더)
+2. formatDate formats an ISO timestamp as the order date
+   …</code></pre>
+
+  <h3 data-ko="ESLint는 경로를 주면 엉뚱한 명령이 돼요">ESLint 一传路径就变成莫名其妙的命令</h3>
+  <p>ESLint 也分成了两路。<code>npx eslint src</code> 会被钩子改成 <code>rtk lint src</code>。可 <code>rtk lint</code> 把第一个参数当作 linter 名字，想用 npx 去执行一个叫 <code>src</code> 的程序。当然会失败，屏幕上打出的是毫无依据的 “Lint: 2 errors, 0 warnings”。实际的 6 个问题一个都没显示。退出码是 1，所以智能体很容易以为真有 2 个错误。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/db3c14c4b57908be.webp" width="1904" height="312" alt="rtk lint src 的运行结果。能看到 Lint: 2 errors, 0 warnings 和 npm error could not determine executable to run 这几行" loading="lazy" decoding="async">
+    <figcaption><code>npx eslint src</code> 被改写后的结果。实际有 6 个问题，输出却写着 “2 errors”（ESLint 10.16.0，亲自运行）。</figcaption>
+  </figure>
+  <p>上游 issue #3812 里，<code>rtk npx eslint &lt;path&gt;</code> 这种形式在 9 月已经修好了。但钩子实际生成的 <code>rtk lint &lt;path&gt;</code> 这种形式，在 v1.3.0 里还是老样子。像 <code>npx eslint .</code> 这样传个点就没问题。</p>
+  <p><code>npm run lint</code> 会被改成 <code>rtk lint</code>，少了 71.1%。它按规则和文件汇总数量，但行号和消息没了。你能知道“OrderList.tsx 里有 1 处 eqeqeq”，却不知道在第几行。而且不管 <code>npm run lint</code> 原本检查的是哪个路径，<code>rtk lint</code> 都会按 <code>eslint .</code> 来跑，所以检查范围可能会变。末尾附了 <code>rtk recall</code> 哈希，智能体有办法找回原文。在后面的智能体实验里，确实有一次这么做了。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/5ff869fd5340a7da.webp" width="1904" height="984" alt="rtk lint 的结果。ESLint 4 errors, 2 warnings in 3 files 之下是按规则和按文件的计数，最后一行有 rtk recall 哈希" loading="lazy" decoding="async">
+    <figcaption><code>npm run lint</code> 被改写后的结果。能看到有什么、各几处，但没有行号（亲自运行）。</figcaption>
+  </figure>
+
+  <h3 data-ko="tsc와 Playwright는 원인이 남았어요">tsc 和 Playwright 保住了原因</h3>
+  <p><code>npx tsc --noEmit</code> 会被改成 <code>rtk tsc</code>，10 个错误原样保留，末尾多了两行摘要和 recall 哈希。结果 303 token 变成 340 token，长了 12.5%。tsc 过滤器是逐行流式输出的方式（<code>run_streamed</code>），不经过 <code>never_worse</code> 兜底。“不更长”这个承诺在这里就破了。不过原因一个也没少。</p>
+  <pre class="out"><code>$ rtk tsc --noEmit
+src/api/order.ts(7,3): error TS2322: Type 'OrderDto[]' is not assignable to type 'Order[]'.
+…
+src/pages/SettlementMain.tsx(5,27): error TS2345: Argument of type 'string' is not assignable …
+TypeScript: 10 errors in 5 files
+Top codes: TS2339 (3x), TS2322 (2x), TS2304 (1x), TS2741 (1x), TS7006 (1x)
+[full output: rtk recall bb80076b55829371]</code></pre>
+  <p>Playwright 是这次实验里最好用的。1,295 token 变成 814 token，少了 37.1%，3 个失败的定位器、<code>Expected</code>/<code>Received</code>、超时信息全都保留。少掉的是通过的测试列表和进度显示。可惜的是颜色码：本来给终端用的 ANSI 转义有 90 个（3,258 字节里占 413 字节），原样混在了输出里。这些字节对模型没有意义。Vite 构建不管是 <code>npm run build</code> 还是 <code>npx vite build</code>，都只少了 0.4~2.5%，而原因行 <code>[MISSING_EXPORT] "formatKRW"</code> 留着。</p>
+  <p>所有情况下，退出码都和原命令一致。“不拦截”这个承诺算是守住了。问题出在“不隐藏”这一边。Vitest 5 和 <code>rtk lint src</code> 下，原文连 recall 里都没有留，智能体想找回，只能用 <code>rtk bypass</code> 重新跑一遍。</p>
+
+  <h3 data-ko="Headroom 샘플을 그대로 넣어 봤어요">把 Headroom 的样本原样放进去试了试</h3>
+  <p>我把 Headroom 那篇文章里用过的合成日志样本原样拿来，问了同一个问题。在 1,004 行的 Vite 构建失败日志里，我事先定好了必须保留的 12 个字符串（原因行、文件位置、代码框等）。我做了会输出这份样本的假 <code>vite</code>、<code>tsc</code>、<code>webpack</code> 可执行文件，然后把智能体可能会敲的命令，按钩子的路径原样跑了一遍。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/4cc14de4a189ef82.svg" width="1200" height="542" alt="同一份 Vite 构建失败日志，分别放进 Headroom、rtk 钩子默认、rtk log、rtk:posthook 流水线之后，剩余比例和 12 个必须保留字符串中留下的数量" loading="lazy" decoding="async">
+    <figcaption>同一份日志，四种方式。钩子默认保住了原因但几乎没压缩，压得多的丢了原因。流水线介于两者之间（各 1 次）。</figcaption>
+  </figure>
+  <p>钩子默认路径几乎没压缩。<code>npm run build</code> 是 1.0%，<code>npx vite build</code> 是 0.9%，typecheck 是 0.7%，webpack 和 E2E 日志是 0.0~0.2%。不过 12 个字符串全都留着。没压缩，自然也没丢。只有被改成 <code>rtk tsc</code> 的 tsc 日志少了 15.4%，24 个错误都在，“Found 24 errors in 17 files.” 被改成了 “TypeScript: 24 errors in 17 files”。</p>
+  <p>人工用 <code>rtk log</code> 处理 Vite 日志，情况就不同了。35,608 字节变成 887 字节，少了 97.5%，但 12 个里只剩 1 个。原因行没了，还犯了个错，把反复出现的 “use client” 警告当成了错误来计数。这和 Headroom 压缩同一份日志 94.8% 却丢掉原因，是同一个方向。压得多的通用日志过滤器认不出构建失败的那一行原因，这一点在两个工具上都得到了同样的验证。</p>
+  <p>两者之间的答案是流水线。默认流水线里的 <code>rtk:posthook</code>，会在 Claude Code 的 <code>PostToolUse</code> 钩子里接收工具结果，按去除 ANSI、去除进度显示、折叠重复、省略 base64、限制长度的顺序整理。我没有用真正的钩子，而是把同样的链路对样本跑了一遍，Vite 日志少了 69.7%，12 个字符串全部保留。被截掉的部分留成了 recall 哈希。webpack 是 22.3%（6/6），Playwright 是 24.7%（14/14），tsc 日志没有动。如果说 Headroom 和 rtk 都说明了“压多少就丢多少”，那这条链路更接近“少压一点，但保住”。</p>
+  <pre class="out"><code>$ rtk pipeline bench samples/vite-build.log
+rule [term-default] chain [ansi, progress, dedup, base64-elide, cap] (hook.after_tool.shell, format=term)
+before: 8902 tokens   after: 2683 tokens   savings: 69.9%   (472.5µs)</code></pre>
+  <p>它和 caveman 的位置不一样。caveman 的核心是让模型回答变短的说话风格技能，输入反而会增加规则文件那么多。RTK 压缩的是模型读到的 shell 输出。可 RTK 里也有一条叫 <code>rtk:terse</code> 的默认流水线，它放进去的指令是“去掉冠词、废话、寒暄，写短一点，但代码、路径、错误、数字和否定词保持原样”。等于用一段指令做了 caveman 做的事。两个一起用，同样的指令会进去两遍，选一个就够了。</p>
+
+  <h3 data-ko="rtk gain이 세는 방식">rtk gain 是怎么计数的</h3>
+  <p><code>rtk gain</code> 会把 RTK 处理过的每条命令的输入、输出 token 存进 SQLite（<code>history.db</code>）并汇总展示。下面是实验中跑了 30 条命令之后的画面。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/d492868f88139e92.webp" width="1904" height="1432" alt="rtk gain 画面。Total commands 30、Input tokens 39.1K、Output tokens 28.8K、Tokens saved 10.3K (26.4%)，以及按命令列出的节省率" loading="lazy" decoding="async">
+    <figcaption>30 条命令，输入 39.1K，输出 28.8K，节省 26.4%。画面上写着超过 30K 字符的 3 个输出没有计入（亲自运行）。</figcaption>
+  </figure>
+  <p>把这些数字和我亲自量的值对了一下，有几处对不上。Playwright 在 gain 里记的是 84.2%，而和智能体本来会看到的输出相比是 37.1%。ESLint 是 94.7% 对 71.1%。Vitest 4 在 gain 里说节省了 54.3%，实际上输出比默认输出长了 55.5%。原因和前面说的兜底一样：gain 当作“输入”来算的，是 rtk 插入的 JSON reporter 的输出。文档里写着输入是“处理前的命令输出”，但对于会替换 reporter 的命令，那份输出并不是智能体本来看到的输出。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/fb29677a719542ad.svg" width="1200" height="490" alt="对 playwright、npm run lint、Vitest 4 三条命令，比较 rtk gain 记录的节省率和相对默认输出实测的节省率的柱状图" loading="lazy" decoding="async">
+    <figcaption>会插入 JSON reporter 的命令，gain 的数字会偏大。Vitest 4 实际上输出是变长的（各 1 次）。</figcaption>
+  </figure>
+  <p>反过来也有老实的地方。tsc 变长这件事在 gain 里如实记成了 −8.9%。Vitest 5 的失败在 <code>rtk gain --failures</code> 里被记为 3 次解析失败，旁边却写着 “Recovery rate 100%”。原文原样传了出去，大概就算恢复了，但那份原文只有一行，这一点从这个数字上看不出来。团队里汇报 gain 数字时，最好把会替换 reporter 的命令单独拿出来看。</p>
+
+  <h3 data-ko="discover, session, bypass, recall">discover, session, bypass, recall</h3>
+  <p><code>rtk discover</code> 和 <code>rtk session</code> 会读取 Claude Code 的对话记录目录（<code>~/.claude/projects</code>，设了 <code>CLAUDE_CONFIG_DIR</code> 就读那边）。它们从记录里找出本来能用 rtk 却没用的命令，以及各会话的使用率。假 HOME 里没有记录，所以只显示了“没有会话”。第一次的时候，指向智能体配置目录的环境变量还没清掉，读到了真正的记录目录，那段输出我没有放进文章。这条命令只读不写。不过要知道，它会在你不知不觉间翻看多个项目的命令记录。</p>
+  <p><code>rtk bypass &lt;cmd&gt;</code> 不经过滤直接显示原始输出，只留下记录。<code>rtk recall --list</code> 会列出被截掉的原文，给它哈希就把原文还给你。recall 的原文连同命令和工作目录以明文存进 SQLite，默认最多保留 200 条、每条 10MB、90 天。文件权限是 0600。如果项目的测试输出里会打印出密钥，这个文件也要列入清理对象。</p>
+  <pre class="out"><code>$ rtk recall --list
+HASH               COMMAND      LINES  HIDDEN   ORIG  EXIT
+bb80076b55829371   tsc             12      12   1.2K     2
+f6235933bdf6377c   vitest_run       1       1  10.7K     1
+f5f8445987fe828e   playwright     366     366  20.6K     1
+d4d48a0eb7c7d88b   lint             2       2   9.5K     1
+…</code></pre>
+
+  <h3 data-ko="Claude Code에 붙여서 2번씩">接到 Claude Code 上各跑 2 次</h3>
+  <p>压缩几个输出，和智能体成本降低是两回事。所以我用 <code>claude -p</code>（Claude Code 2.1.340、Haiku 5.5）把同样的任务分别开钩子、不开钩子各跑了 2 次。示例项目每次运行都重新复制。只在开钩子的一边放了项目 <code>.claude/settings.json</code> 里的 <code>PreToolUse</code> 钩子，以及 <code>CLAUDE.md</code> 里的 <code>@RTK.md</code>。MCP 和斜杠命令都关掉，只读项目设置，允许使用的工具两边相同。任务有四个：解释测试失败的原因（不改代码）、用 <code>npx vitest run</code> 做同样的事、修复类型错误、修复 ESLint 错误。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-11-rtk/faa590b42d26da5f.svg" width="1200" height="570" alt="对比四个任务中开钩子和不开钩子的平均输入 token 与轮数的柱状图。类型任务差不多，测试和 lint 任务开钩子这边更多" loading="lazy" decoding="async">
+    <figcaption>单次运行的平均输入 token（含缓存）。开钩子这边更少的任务只有修复类型错误一个，差距也只有 0.4%（各 2 次）。</figcaption>
+  </figure>
+  <p>结果是“没有减少”。每边 8 次，共 16 次运行，输入 token 总数，开钩子一边是 1,924,176，没开的一边是 1,769,118。按公开单价估算的成本是 $0.0636 对 $0.0584。每边只跑了 2 次，所以差距大部分是噪声。多一轮对话，整个上下文（光第一次调用就约 2.4 万 token）就要再送进去一遍，比省下几百 token 的输出要大得多。开钩子这边的测试任务增加到 11 轮，也不是因为 rtk，而是模型加了 <code>echo "EXIT=$?"</code>，在权限确认时被拒绝，只好重新跑。</p>
+  <p>算一下工具输出在输入里占多大比例，原因就清楚了。即使把每个工具结果在后续每一轮被重新读到的部分也算上，也只占输入 token 的 0.9~9.3%（各任务平均 2.0~6.7%）。其余是系统提示词、工具定义、指令文件和模型自己的回答。在这个小项目里，RTK 能压缩的部分本来就很小。开钩子这边因为 <code>@RTK.md</code>，第一次调用的上下文每次都多出约 380 token。</p>
+  <p>准确率除了一次之外都一样。类型任务 4 次都做到 tsc 错误为 0，lint 任务 4 次都做到 ESLint 为 0。测试原因的解释也是 4 次都找出了 4 个原因。例外正是 Vitest 5。开钩子这边的第 1 次运行里，模型收到两行 <code>[RTK:PASSTHROUGH]</code> 后，按 <code>RTK.md</code> 的指示用 <code>rtk bypass npx vitest run</code> 重新跑了一遍。拿到原文后它没有再去打开源码就直接作答，而 <code>sumPaid</code> 的原因只是靠猜写的。说明文字规定的恢复路径是管用的，但多花了一轮，回答也浅了一点。在 lint 任务的第 2 次运行里，<code>rtk lint</code> 的汇总结果没有行号，模型就用 <code>rtk recall</code> 把原文取了出来。这是 recall 按设计被用上的一幕。</p>
+  <p>钩子到底改了什么，也留下了记录。54 次钩子调用里，40 次改写了命令的全部或一部分，14 次原样放行。<code>cat</code> 被改成 <code>rtk read</code>，<code>ls</code> 被改成 <code>rtk ls</code>，<code>npm run lint 2&gt;&amp;1 | tail -150</code> 被改成 <code>rtk lint 2&gt;&amp;1 | tail -150</code>。<code>npm test</code>、<code>npx vitest run 2&gt;&amp;1 | tail</code>、用括号括起来的 <code>(npx tsc … | head)</code>、<code>find</code> 则保持原样。可是 <code>rtk read</code> 对小文件一个字节也没少。也就是说，智能体用得最多的 <code>cat</code> 和 <code>grep</code>，在小项目里是 0%。</p>
+
+  <h3 data-ko="파이프라인과 프록시는 읽기만 했어요">流水线和代理我只读了代码</h3>
+  <p>v1.3.0 的新主线是流水线。<code>pipeline.toml</code> 是一个规则文件，用来规定“在哪个环节用什么方法”。没有任何文件时的 <code>rtk:default</code> 只有改写 shell 命令和一段说明文字，内置的默认流水线有 <code>rtk:posthook</code>、<code>rtk:terse</code>、<code>rtk:delegate-reads</code>、<code>rtk:proxy</code>、<code>rtk:verbatim-diffs</code>。方法一共 18 种，包括去除 ANSI、折叠重复、压缩 JSON、汇总锁文件等。<code>rtk pipeline validate</code> 会提示“没有 PostToolUse 钩子，请重新运行 <code>rtk init -g</code>”，也就是说用 posthook 还得再装一个钩子。项目里的 <code>.rtk/pipeline.toml</code> 要用 <code>rtk trust</code> 表示信任才会去读。这是为了防止别人的仓库偷偷放进改写命令的规则。</p>
+  <p>没跑的东西，我也要写清楚。把大文件的读取交给更便宜的模型的 <code>rtk:delegate-reads</code> 需要 API 密钥，所以我没跑。在 127.0.0.1:8080 接收并整理 API 流量的 <code>rtk-proxy</code>，以及拉起这个代理并运行 Claude 的 <code>rtk claude</code> 也一样。这条路径会把 <code>settings.json</code> 里的 <code>env.ANTHROPIC_BASE_URL</code> 改成代理，让所有 API 请求都经过代理。用来获取别人分享的流水线的 <code>rtk pipeline add</code> 和 <code>search</code> 我也没有执行。README 自己也写着“流水线可能改写命令，并把内容发给声明的模型，所以安装前请先读文件”。</p>
+
+  <h3 data-ko="네트워크로 나가는 것">外发网络行为</h3>
+  <p>为了看有没有向外发出的请求，我在 127.0.0.1 上架了一个记录并拒绝所有请求的小代理，把 <code>HTTPS_PROXY</code> 指向它，然后跑了 16 条命令和钩子。不管开着还是关着 <code>RTK_TELEMETRY_DISABLED=1</code>，请求都是 0 次。代码里能用到网络的地方有遥测（需要同意）、流水线分享（<code>add</code>、<code>search</code>、<code>share</code>）、任务委托和 LLM 代理。日常的过滤路径都在本地完成。</p>
+
+  <h2 data-ko="비슷한 도구와 나란히">和类似工具放在一起看</h2>
+  <p>把 Fieldbook 写过的 token 工具和这次的结果放进一张表，是这样的。其他工具那几格是各自文章里的实测，用同一个任务同时量过的只有 Vite 日志样本这一个。</p>
+  <div class="scroll"><table>
+    <tr><th>项目</th><th>RTK</th><th>Headroom</th><th>caveman</th><th>agentsview</th></tr>
+    <tr><td>压缩的位置</td><td>shell 命令输出（钩子），选配后可覆盖所有工具结果、API 流量</td><td>API 请求里的工具结果（代理）</td><td>模型的回答（说话风格技能），选配后可走代理</td><td>不压缩，事后统计</td></tr>
+    <tr><td>Vite 失败日志</td><td>钩子 1.0%，原因保留 · posthook 69.7%，12/12</td><td>94.8%，原因丢失（1/12）</td><td>原因行保留（另一份样本）</td><td>不适用</td></tr>
+    <tr><td>测试输出</td><td>Vitest 5 失败信息丢失，Playwright 37% 原因保留</td><td>Playwright 日志 0%（路由器判定）</td><td>未涉及</td><td>不适用</td></tr>
+    <tr><td>找回</td><td><code>rtk recall</code>, <code>rtk bypass</code></td><td><code>headroom_retrieve</code></td><td>代理找回</td><td>会话原始记录保持原样</td></tr>
+    <tr><td>默认遥测</td><td>关闭（需同意）</td><td>匿名信标开启</td><td>CLI 统计，可选择退出</td><td>关闭</td></tr>
+    <tr><td>许可证</td><td>Apache-2.0 + BUSL-1.1 引擎</td><td>Apache-2.0</td><td>Apache-2.0</td><td>MIT</td></tr>
+  </table></div>
+  <p>也出现了把好几个工具打包、一次装完的合集。比如 <a href="https://github.com/oratelecom/tokenwar">tokenwar</a> 就是一套把 caveman、RTK、context-mode、claude-mem、ponytail、pxpipe 一起装进 Claude Code 的组合（76 颗星，MIT，我只看了 README）。这类合集会让人在不清楚每个工具动了哪里的情况下，叠上好几个钩子和指令文件。光看这次实验，RTK 一个就动了 <code>settings.json</code>、<code>CLAUDE.md</code>、新的说明文件和配置目录这四个地方，而那段说明文字还让模型“把摘要当作完整结果”。像 caveman 的说话风格指令和 <code>rtk:terse</code> 这样功能重叠的也有。我建议一个一个装进去、量过之后再往上加。</p>
+  <p>梯队榜文章里的判断，我也要订正一下。“正面越过 Headroom 的错误丢失和 caveman 的额外开销”这句话只说对了一半。钩子默认路径能保住构建日志里的原因，是因为它几乎没压缩。压得多的 <code>rtk log</code> 和 Headroom 一样丢了原因，Vitest 5 下失败信息更是整个没了。按这次的实测，很难说它是 S 级头号。把它看成结果随所用命令而变的有条件工具才对。</p>
+
+  <h2 data-ko="FE 개발자 눈으로 보면">从前端开发者的角度看</h2>
+  <p>前端工作里，智能体读得最多的是测试、类型检查、lint 和构建的输出。可 RTK 在这四样上做的事并不均匀。通过 npm 脚本调用，只是去掉开头几行，几乎没变；直接调用工具，Vitest 5 和 ESLint 的路径参数会丢信息，tsc 会变长。在保住原因的同时确实压缩了的，是 Playwright 和 git。</p>
+  <p>所以要在前端项目里用的话，我建议先加一行设置。把 <code>vitest</code> 和 <code>eslint</code> 加进 <code>config.toml</code> 的 <code>[hooks] exclude_commands</code>，<code>npx vitest run</code> 和 <code>npx eslint src</code> 就不会被改写。我亲自确认过，这两条命令保持原样，<code>git status</code> 则仍然被改成 <code>rtk git status</code>。不过 <code>npm run lint</code> 还是会被改成 <code>rtk lint</code>，如果是需要行号的 lint 任务，这一点也得一并考虑。</p>
+  <pre class="out"><code># config.toml
+[hooks]
+exclude_commands = ["vitest", "eslint"]
+
+$ rtk rewrite "npx vitest run"     → (바뀌지 않음)
+$ rtk rewrite "npx eslint src"     → (바뀌지 않음)
+$ rtk rewrite "npm run lint"       → rtk lint
+$ rtk rewrite "git status"         → rtk git status</code></pre>
+  <p>像把旧页面迁到新技术栈这类仓库大、经常读 git 记录和构建日志的场景，情况可能不一样。输出越长，能压缩的部分越大，智能体多轮反复读同一份输出，效果也会累积。这次的示例只有二十来个文件，工具输出的占比小。想知道自己的项目有没有效果，最诚实的办法是开一天左右钩子，把 <code>rtk gain</code> 和去掉会替换 reporter 的命令后的数字放在一起看。</p>
+
+  <h2 data-ko="써 보니">用下来</h2>
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li>安装很干净。会核对校验和的安装脚本、不动 shell 配置的安装位置、默认关闭的遥测、实验期间对外请求为 0 次，默认值方面的规矩都不错。</li>
+    <li>钩子不会接管权限判断。它只改命令，是否放行交给 Claude Code 的规则。退出码在所有情况下也都保持不变。</li>
+    <li>git、ls、Playwright 的输出在保住原因的同时少了 37~80%，被截掉的原文还能用 <code>rtk recall</code> 找回。智能体真的用 recall 找到了行号。</li>
+    <li><code>rtk:posthook</code> 这条链路把 Headroom 丢了原因的 Vite 日志压缩了 69.7%，12 个字符串全都留着。作为处理日志的方法，这是这次看到的里面最均衡的。</li>
+    <li>README 先把节省率的局限（输出节省不等于成本节省、按字节 ÷ 4 估算）写出来，这一点很诚实。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">不足之处</h3>
+  <ul>
+    <li>在 Vitest 5 下，<code>npx vitest run</code> 的失败信息会整个消失，recall 里也没有（#4224，v1.3.0）。</li>
+    <li><code>npx eslint &lt;path&gt;</code> 被改成 <code>rtk lint &lt;path&gt;</code> 后，会把路径当成 linter 名字去执行，给出 “2 errors” 这种错误结果。</li>
+    <li>tsc 长了 12.5%，Vitest 4 长了 56%。流式输出的过滤器不经过兜底，替换 reporter 的过滤器则是兜底拿 JSON 去比较，所以“不更长”的承诺没有守住。</li>
+    <li><code>rtk gain</code> 对会替换 reporter 的命令，把节省率记得偏大。Playwright 是 84.2%，实际是 37.1%。</li>
+    <li><code>npm test</code> 不会被改写，npm 脚本只少 1~3%。在前端项目里最常见的调用方式下，它做的事很少。</li>
+    <li>用 Haiku 各跑 2 次的智能体任务里，输入 token 没有减少。小项目里工具输出只占 1~9%，能压缩的部分很小。</li>
+  </ul>
+  <div class="callout"><strong>安装前要知道的事</strong><code>rtk init -g</code> 会动 <code>~/.claude/settings.json</code>（钩子）、<code>~/.claude/CLAUDE.md</code>（加一行 <code>@RTK.md</code>）、新建的 <code>~/.claude/RTK.md</code>，以及 rtk 配置目录。选了代理的话，<code>env.ANTHROPIC_BASE_URL</code> 也会改，所有 API 请求都会经过本地代理。被截掉的原文会连同命令和工作目录以明文存进 <code>recall.db</code>，最多保留 90 天；<code>rtk session</code> 和 <code>discover</code> 会读取 Claude Code 的对话记录目录。默认的 <code>rtk</code> 二进制包含 BUSL-1.1 引擎，打算嵌进产品出售的话，请看 <code>rtk-oss</code>。crates.io 上的 <code>rtk</code> 是另一个程序。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">能用在哪里</h2>
+  <h3 data-ko="git과 파일 탐색이 많은 에이전트 작업">git 和文件浏览很多的智能体任务</h3>
+  <p>在大仓库里，如果智能体经常执行 <code>git status</code>、<code>git log</code>、<code>ls</code>，只要开着钩子，这些输出就能少 70~80%。这次我亲自试过，没有哪里丢了原因。不过要留意，<code>git log</code> 会在 10 条处被截断，一次对多个目录执行 <code>ls</code> 时列表会混在一起。</p>
+  <h3 data-ko="Playwright 실패를 에이전트에게 넘길 때">把 Playwright 失败交给智能体时</h3>
+  <p>让智能体修 E2E 失败时，<code>npx playwright test</code> 的输出少了 37%，定位器、期望值和实际值都留着。我亲自试过。夹杂颜色码这点还没解决，输出很长的话，最好配合 <code>NO_COLOR</code> 或 posthook 链路里的 ANSI 去除。</p>
+  <h3 data-ko="빌드·CI 로그를 넘기기 전에 압축 효과 재 보기">在传出构建和 CI 日志之前，先量一下压缩效果</h3>
+  <p><code>rtk pipeline bench &lt;log file&gt;</code> 不需要钩子，对一个日志文件跑一遍链路，显示前后的 token。我用 Vite 日志试了一下，结果是 69.9%。可以在把 CI 日志交给智能体之前，先看看能压缩多少、留下了什么。该保留的行是否还在，要自己另外核对。</p>
+  <h3 data-ko="팀 단위 토큰 절감 기준선 만들기">建立团队级的 token 节省基线</h3>
+  <p>这只是个想法。开一天左右的钩子，用 <code>rtk gain --all --format json</code> 导出按命令的记录，再用 <a href="2026-12-01-agentsview.html">agentsview</a> 看同一时间段的会话成本，就能分开看“输出少了多少、成本少了多少”。会替换 reporter 的命令（vitest、eslint、playwright）的 gain 数字会被夸大，要单独拿出来看。</p>
+
+  <h2 data-ko="마치며">写在最后</h2>
+  <p>RTK 是个做得很好的工具。安装路径很干净，钩子只改命令。它保住了退出码，也留出了找回被截掉原文的办法。git 和 Playwright 上说到做到。但在前端开发者跑得最多的 Vitest 和 ESLint 上，有丢信息的路径，而在小项目里，智能体的成本并没有降。压缩输出的工具，最终要让人能相信“它丢掉了什么”，而这份信任，得按命令一条一条去确认。</p>
+  <p>所以我的建议是有条件地用。如果是大仓库里经常读 git 和构建输出的团队，就用 <code>exclude_commands</code> 把 Vitest 和 ESLint 排除掉再开。另外别只看 <code>rtk gain</code> 的数字，要打开几次智能体实际读到的输出看看。如果测试运行器是 Vitest 5，在 #4224 修好之前，一定要把 vitest 排除掉。</p>
+  <pre><code># 설치 (macOS·Linux, Homebrew)
+brew install rtk
+rtk gain                     # 이 화면이 나오면 맞는 rtk예요
+
+# Claude Code에 훅 달기 (~/.claude를 고쳐요)
+rtk init -g
+
+# FE 프로젝트라면 먼저 (config.toml)
+[hooks]
+exclude_commands = ["vitest", "eslint"]</code></pre>
+
+  <details>
+    <summary>附录：运行环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS、Apple M5 Pro 48GB、Node 22.23.3、rtk 1.3.0 发布版二进制（aarch64-apple-darwin，已核对 SHA-256）、Claude Code 2.1.340 + claude-haiku-5-5</td></tr>
+      <tr><th>示例项目</th><td>React 19.3.1、Vite 8.4.2、Vitest 5.1.2（对照用 4.1.12）、TypeScript 6.0.3、ESLint 10.16.0、@playwright/test 1.65.2</td></tr>
+      <tr><th>从安装到首次运行</th><td>下载 3 个发布压缩包并核对校验和，耗时数秒，解压后直接运行（无需构建）</td></tr>
+      <tr><th>许可证 · Star</th><td>Apache-2.0(CLI) + BUSL-1.1(engine, proxy) · ★ 89,432 (2026-12-11)</td></tr>
+      <tr><th>克隆位置</th><td><code>~/Desktop/Dev/OSS/repos/rtk</code>（23MB，未构建）</td></tr>
+      <tr><th>留在文件夹之外的东西</th><td><code>~/.cargo/registry</code> 增加了约 103MB（用 <code>cargo tree</code> 确认依赖）。npm 缓存堆在假 HOME 里。没有全局安装，<code>~/.claude</code> 也没有改动</td></tr>
+      <tr><th>智能体实验</th><td>4 个任务 × 开/不开钩子 × 2 次 = 16 次，共 432.6 秒，按公开单价估算 $0.122</td></tr>
+    </table></div>
+    <pre><code># 격리 환경
+export HOME=work/rtk/home XDG_*=work/rtk/home/...  RTK_TELEMETRY_DISABLED=1
+# 1. 릴리스 받기와 확인
+gh release download v1.3.0 (rtk, rtk-oss, rtk-proxy aarch64-apple-darwin, checksums.txt)
+shasum -a 256 *.tar.gz  → checksums.txt와 모두 일치
+# 2. 훅 바꾸기 확인
+rtk rewrite "&lt;명령&gt;"; echo '{"tool_input":{"command":"..."}}' | rtk hook claude
+# 3. FE 명령 19개 비교 (원래 명령 vs rtk rewrite 결과, 1회씩)
+python3 scripts/cmp.py cases.json
+# 4. Headroom 샘플 7개를 훅 경로로, rtk log, rtk pipeline bench
+# 5. rtk gain / gain --failures / recall --list / discover / session / bypass
+# 6. rtk init -g --auto-patch (가짜 HOME), rtk init (예제 프로젝트)
+# 7. claude -p --model haiku --setting-sources project --strict-mcp-config ... × 16
+# 8. 로그 프록시(127.0.0.1) + HTTPS_PROXY로 명령 16개와 훅 → 요청 0건
+# 9. config.toml [hooks] exclude_commands 확인
+# 돌리지 않은 것: brew/curl 설치, cargo install, 진짜 ~/.claude에 init -g,
+#   rtk-proxy, rtk claude, rtk:delegate-reads(키 필요), rtk pipeline add/search</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article></main>
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+</body>
+</html>
