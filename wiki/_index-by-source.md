@@ -93,6 +93,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-09-anneal]] — google/anneal(cargo-anneal 0.2.0-alpha.16) Lean 4 입문(직접 실행)·verify 흐름·TCB·맥 Docker amd64 에뮬레이션에서 막힌 곳·TAINTED 검증·일부러 틀리기·Claude 증명 실험(31분).
 - [[2026-12-09-claw-code]] — ultraworkers/claw-code(claw 0.1.17) 소스맵 유출 배경·크레이트 구조·Claude Code 비교·"박물관 전시물" 운영 흔적과 커밋·PR 통계·키 없이 목 서버로 도구·권한 흐름 재현·요청 내용·세션과 설정 우선순위·패리티 하네스와 MSW 패턴(40분).
 - [[2026-12-11-rtk]] — rtk-ai/rtk(1.3.0) 훅 구조·설치 스크립트·init이 고치는 파일·세 가지 판과 BUSL·Pro 안내·FE 명령 12개 원래 대 rtk 출력·Vitest 5 실패 정보 소실·ESLint 경로 오작동·Headroom 샘플 네 방식 비교·rtk gain 부풀림·claude -p Haiku A/B·파이프라인과 프록시(읽기만)·네트워크 0건(39분).
+- [[2026-12-11-hyperframes]] — heygen-com/hyperframes(0.10.33) 컴포지션 규칙·가상 시간 shim·캡처 방식·패키지 역할·HeyGen 사업 구조·규칙을 어긴 6초 장면 lint·렌더·결정성(md5·framemd5·SSIM·PNG)·Studio 미리보기 시계·카탈로그 블록으로 만든 FE 릴리스 영상과 check·네트워크 표·claude -p Haiku 스킬 유무 A/B·Remotion 같은 장면 비교·스킬 9개와 skills.sh 순위·은퇴 스킬 14개·텔레메트리와 usage 주의점(35분).
 
 ### relations
 
@@ -177,6 +178,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-09-anneal.md` — 제작·형식 검증 구현·의존(Lean 커널, 고정 nightly rustc, lean-miri·MiniRust·Miri, bwrap·Landlock)·스킬 4개·agent-skills·truss 대안·superpowers 보완 12줄.
 - `relations/2026-12-09-claw-code.md` — 제작·Claude Code 대안·키 의존·목 서버 노출·읽는 스킬·지침 파일·쓰는 폴더·MCP·스킬·deja-vu 연동·MSW 보완·harness2 관련 10줄.
 - `relations/2026-12-11-rtk.md` — 제작·Claude Code 훅 연동·쓰는 파일·읽는 대화 기록·Headroom 대안·caveman·agentsview 보완·Vitest 5 충돌·context-compression·티어 리스트 정정·tokenwar 번들 11줄.
+- `relations/2026-12-11-hyperframes.md` — HeyGen 제작·Chrome+FFmpeg 렌더·GSAP 의존·Remotion 대안·Open Design 내보내기·json-render 보완·skills CLI 의존·쓰는 파일과 클립보드·읽는 토큰·Claude Code·Playwright 연동·스킬 9개 12줄.
 
 ### metrics
 
@@ -261,6 +263,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-09-anneal.md` — 스타·버전, 코드·스킬 크기, 설치·툴체인·Lean 크기와 시간, 크로스 빌드, MIR 포착·zero() 검증 시간·커널 선언 수, Sonnet·Haiku 증명 시간·토큰·비용, Mathlib 규모 21줄.
 - `metrics/2026-12-09-claw-code.md` — 스타·버전, 코드 크기, 커밋·PR 머지 시간, 빌드 시간·바이너리·디스크, 전체 테스트·하네스 시간, 요청 크기, 대본 없는 프롬프트 지연, doctor, 스킬 탐색 출처 15줄.
 - `metrics/2026-12-11-rtk.md` — 스타·버전·바이너리 크기, FE 명령별 토큰(git·Vitest 5·Vitest 4·tsc·ESLint·Playwright·npm), Headroom 샘플 네 방식, pipeline bench, rtk gain과 실측 차이, 에이전트 A/B 입력 토큰·비용·도구 출력 몫·훅 결정, 바깥 요청 21줄.
+- `metrics/2026-12-11-hyperframes.md` — 스타·버전·릴리스 수·설치 크기, 렌더 시간(6초·-w 1·PNG·릴리스 영상), 결정성(md5·framemd5·SSIM·PNG 픽셀), check 결과, 카탈로그 수, Haiku A/B 시간·토큰·비용·턴, Remotion 비교, skills.sh 순위.
 
 ### open_questions
 
@@ -345,3 +348,4 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-09-anneal.md` — 샌드박스 켠 정식 검증, QEMU rustc 세그폴트 원인, Landlock ABI -1, Profile v2, 스킬을 붙인 에이전트, 큰 증명의 성공률 6줄.
 - `open_questions/2026-12-09-claw-code.md` — 진짜 모델 품질·비용, 홈 밖 저장소의 스킬 탐색, 번들 플러그인 훅 실행, 리눅스 샌드박스, 사람 개입 비율, goals 279 대 13 6줄.
 - `open_questions/2026-12-11-rtk.md` — 큰 저장소에서의 비용 효과, 실제 PostToolUse 훅, 프록시·delegate-reads(키 필요), #4224 이후 Vitest, Pro 안내 줄, 다른 에이전트 훅 6줄.
+- `open_questions/2026-12-11-hyperframes.md` — 클라우드·분산 렌더, 생성 기능과 reverse, PNG 18장 차이 원인, linux BeginFrame 결정성, usage 요청, 텔레메트리 속성, A/B 반복.

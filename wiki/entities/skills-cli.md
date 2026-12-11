@@ -10,7 +10,7 @@ metadata:
   tags: [AI, 에이전트 스킬, 에이전트 보안, 개인정보, CI]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-skills-cli, 2026-12-01-modern-web-guidance-src, 2026-12-01-open-code-review, 2026-12-01-diagram-design, 2026-12-01-archify, 2026-12-01-hallmark, 2026-12-01-ponytail, 2026-12-04-vercel-agent-skills, 2026-12-04-shadcn-skills, 2026-12-04-taste-skill, 2026-12-04-ui-ux-pro-max, 2026-12-04-caveman, 2026-12-04-context-engineering-skills, 2026-12-04-trailofbits-skills, 2026-12-04-i-have-adhd, 2026-12-04-planning-with-files, 2026-12-04-storybook, 2026-12-04-openai-skills]
+  sources: [2026-12-04-skills-cli, 2026-12-01-modern-web-guidance-src, 2026-12-01-open-code-review, 2026-12-01-diagram-design, 2026-12-01-archify, 2026-12-01-hallmark, 2026-12-01-ponytail, 2026-12-04-vercel-agent-skills, 2026-12-04-shadcn-skills, 2026-12-04-taste-skill, 2026-12-04-ui-ux-pro-max, 2026-12-04-caveman, 2026-12-04-context-engineering-skills, 2026-12-04-trailofbits-skills, 2026-12-04-i-have-adhd, 2026-12-04-planning-with-files, 2026-12-04-storybook, 2026-12-04-openai-skills, 2026-12-11-hyperframes]
   goals: [skill-authoring, agent-safety]
   use_when: "스킬을 프로젝트 범위로 넣고 `skills-lock.json`을 커밋해 팀·CI에서 같은 커밋으로 복원하고 변조를 잡을 때(`install --frozen-lockfile`이 기록한 커밋을 받아 오고 손댄 파일을 되돌렸고, `check`는 업데이트·로컬 수정이 있으면 exit 1). 설치 전에 `skills use owner/repo@skill`로 본문을 읽을 때."
   avoid_when: "skills.sh 보안 감사 표시를 보안 검사로 믿을 때(공개 GitHub만 이름으로 조회, 버전 확인 없음, 3초 넘으면 생략, `-y`면 경고 뒤 설치, 텔레메트리를 끄면 같이 꺼짐, 로컬 위험 스킬에 경고 없음). 설치된 스킬을 직접 고쳐 쓰면서 `update -y`를 돌릴 때(묻지 않고 덮어씀). 에이전트에게 find-skills로 설치를 맡기면서 범위 규칙을 주지 않을 때(`-g -y` 권장)."
@@ -188,3 +188,4 @@ metadata:
 - [[vercel-agent-skills]] — 같은 소유자의 스킬 레포(skills.sh 사본 다운로드 대상).
 - [[archify]] — well-known 출처 설치.
 - [[cautions-medium]] — 94·102·173번, [[cautions-low-2]] 412~414번. 텔레메트리 끄는 변수의 함정은 [[cautions]]의 패턴 줄.
+- [[hyperframes]] — 기본 `init`과 `skills update`가 `skills@1.5.13 add … --global --agent claude-code universal --copy`로 HyperFrames 스킬을 깔고, 이때 skills CLI에 `DISABLE_TELEMETRY`를 넘기지 않는다(코드 기준). 2026-12-11 순위와 은퇴한 스킬 14개는 그 노드에 있다. [source: 2026-12-11-hyperframes | as-of: 2026-12-11]

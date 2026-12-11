@@ -98,6 +98,7 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[headroom]] — 도구 결과를 LLM 앞에서 로컬 압축하고 원본은 hash로 되찾게 하는 라이브러리·프록시·MCP 서버로, FE 샘플에서 API JSON 93% 절감·행 보존, 빌드 로그는 원인 줄 누락, 기본 비콘 켜짐을 확인했다.
 - [[herdr]] — Apache-2.0 에이전트 터미널 제품군(데스크톱 앱 `Herdr.app 0.1.20` + `herdr-core 0.1.23` 및 `Herdr TUI 0.9.5`). 직접 설치·실행해 앱 62 MB·실측 211 MB RSS·OSC 7501·Changes 패널·24개 JS mod·통계 기본 ON(`today.json`)과 TUI 서버 19.8 MB RSS·`sun_path` 104B 제한을 확인했다(tried).
 - [[hindsight]] — retain/recall/reflect 메모리 서버 Hindsight: 로컬 qwen3:8b로 잰 LLM 호출 수·토큰, 검색기 넷의 기여(trace), 한국어 결과, 기본 보안값, 코딩 에이전트 설치기가 쓰는 파일.
+- [[hyperframes]] — HTML 컴포지션을 헤드리스 Chrome에서 프레임마다 seek해 찍고 FFmpeg로 MP4를 만드는 HeyGen의 Apache-2.0 CLI(0.10.33). `Date.now`·`Math.random`·rAF를 넣은 장면도 같은 설정 2회 렌더가 md5까지 같았고, Haiku가 스킬 유무와 상관없이 10초 영상을 4회 완주했으며, Remotion과 다시 렌더 속도가 비슷했다. 텔레메트리 기본 켜짐·`init`의 전역 스킬 설치·`usage`의 토큰 읽기에 주의.
 - [[i-have-adhd]] — 다음 행동 먼저·번호 단계·끝은 다음 행동 하나로 답 형식을 바꾸는 스킬로, 같은 질문 다섯에서 꼭 들어갈 정보는 스킬 없음과 같았고(20 대 20.5점) 끝맺음·시간 추정만 붙었다. 기준선이 이미 답을 첫 줄에 뒀다. 에이전트 주도 설치 안내를 조심한다.
 - [[impeccable]] — 에이전트용 디자인 명령 24개 스킬과 LLM 없는 'AI 슬롭' 탐지기(규칙 62개)로, 뻔한 랜딩 페이지를 검사하고 critique·polish로 렌더링 지적을 34건에서 1건으로 줄여 봤다.
 - [[karpathy-skills]] — Karpathy가 만들지 않은 "Karpathy 스킬": 규칙 네 개짜리 `CLAUDE.md` 한 장과 같은 내용의 스킬로, 같은 과제 1·2에서 기준선과 같은 선택에 줄만 63 → 50, 모호한 과제 3에서 새 의존성 없이 가정을 확인받는 것을 봤다. LICENSE 파일이 없다.

@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 디자인 시스템, MCP, Claude Code, 문서 정리]
   status: reference-only
   last_verified: 2026-12-01
-  sources: [2026-12-01-open-design, 2026-12-02-skills-over-mcp]
+  sources: [2026-12-01-open-design, 2026-12-02-skills-over-mcp, 2026-12-11-hyperframes]
   goals: [ui-design]
   use_when: "(문서 기준) 브리프에서 HTML 프로토타입·덱을 로컬 코딩 에이전트로 뽑는 데스크톱 작업 공간이 필요할 때. (문서 기준) 디자인 시스템을 `DESIGN.md` + `tokens.css`(공통 토큰 56개) 패키지로 정리하는 틀이나 to-be 토큰의 빠진 칸 점검표가 필요할 때."
   avoid_when: "(문서 기준) 사내 레포·사내 브리프를 다룰 때(에이전트를 `bypassPermissions` 등 승인 없는 모드로 띄우고, 새 설치 텔레메트리 기본값이 프롬프트·응답을 보내는 `content: true`). (문서 기준) 실제 제품 컴포넌트로 화면을 만들 때는 astryx, 있는 페이지 'AI 티' 검사는 impeccable."
@@ -160,3 +160,4 @@ metadata:
 - [[agent-orchestration]] — 외부 에이전트가 MCP `start_run`으로 일을 맡기는 구조.
 - [[cautions]] 5·13번(승인 우회 실행, 동의 전 내용 텔레메트리), [[cautions-medium]] 59·89·111번(MCP 쓰기 도구, 키 차용·평문 키, 사용자 범위 MCP 등록·원격 설치 스크립트). 모두 코드·문서로만 확인.
 - [[skills-over-mcp]] — `od://skills`를 표준 `skill://`·`skills/list`로 옮기는 길(추정).
+- [[hyperframes]] — MP4 내보내기에 쓰는 렌더러. 2026-12-11에 직접 실행해 같은 설정 2회 렌더의 md5가 같았고, HTML 컴포지션을 프레임마다 seek해 찍는 구조를 코드로 확인했다. [source: 2026-12-11-hyperframes | as-of: 2026-12-11]

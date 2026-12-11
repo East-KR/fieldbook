@@ -1,0 +1,7 @@
+Studio 데스크톱 앱, 클라우드 렌더, AWS Lambda·Cloud Run 분산 렌더의 속도와 결과가 로컬과 같은지. 이유: HeyGen 계정·클라우드 비용 필요. 확인하려면 계정으로 같은 컴포지션을 cloud render 해 md5·SSIM 비교. [source: 2026-12-11-hyperframes]
+media-use의 생성 기능(음성·음악·이미지·영상)과 reverse-any-video의 결과·크레딧 소모. 이유: Pro 플랜·크레딧 필요, 생성 모델 실행은 범위 밖. [source: 2026-12-11-hyperframes]
+PNG 시퀀스에서 워커 5와 1 사이 18장이 다른 원인(트윈 첫 렌더 값인지 GPU 래스터화인지). 이유: 시간 안에 좁히지 못함. 확인하려면 점 애니메이션을 빼고 같은 비교를 반복. [source: 2026-12-11-hyperframes]
+linux BeginFrame 경로에서도 같은 결정성이 나오는지, macOS와 linux 결과가 바이트까지 같은지. 이유: macOS에서만 실행. 확인하려면 Docker linux에서 같은 렌더 후 비교. [source: 2026-12-11-hyperframes]
+usage 명령이 실제로 보내는 요청과 응답 처리. 이유: 에이전트 자격 증명을 읽어 실행하지 않음. 확인하려면 가짜 자격 증명과 가짜 업스트림으로 실행. [source: 2026-12-11-hyperframes]
+텔레메트리를 켰을 때 보내는 이벤트 속성 전체. 이유: 처음부터 끄고 돌림. 확인하려면 가짜 PostHog 업스트림으로 렌더·check 이벤트를 받아 봄. [source: 2026-12-11-hyperframes]
+에이전트 A/B를 5회 이상·다른 모델로 반복했을 때의 차이. 이유: Haiku 2회씩만. [source: 2026-12-11-hyperframes]

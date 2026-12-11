@@ -10,7 +10,7 @@ metadata:
   tags: [에이전트 UI, React, 디자인 시스템, MCP, TypeScript]
   status: partly-tried
   last_verified: 2026-12-06
-  sources: [2026-12-06-json-render]
+  sources: [2026-12-06-json-render, 2026-12-11-hyperframes]
   goals: [llm-app, ui-design, mcp-integration]
   use_when: "Vercel AI SDK 기반 웹 앱이나 멀티 타깃(React·Vue·Svelte·Solid·이메일·PDF·TUI·MCP Apps)에서 사내 디자인 시스템을 깨지 않고 안전한 동적 UI를 스트리밍할 때."
   avoid_when: "원격 멀티 에이전트(A2A) 크로스-조직 표준이 필요할 때([[a2ui]]), 기존 LangGraph/ADK 에이전트에 채팅·HITL·공유 상태 풀스택을 빠르게 붙일 때(CopilotKit+[[ag-ui]]), 또는 임의 레이아웃 조합 없이 고정 도구 카드와 채팅 UX만 필요할 때(assistant-ui)."
@@ -79,3 +79,4 @@ metadata:
 ## Related
 
 - [[a2ui]], [[ag-ui]], [[mcp]], [[vercel-ai-cli]], [[vercel-agent-skills]]. [source: 2026-12-06-json-render | as-of: 2026-12-06]
+- [[hyperframes]] — 영상 쪽 비교 대상. json-render는 카탈로그 안 JSON 명세를 Remotion 등 대상으로 그리고, HyperFrames는 에이전트가 HTML·GSAP 컴포지션을 직접 쓰며 레지스트리 448개에서 블록을 가져온다. [source: 2026-12-11-hyperframes | as-of: 2026-12-11]

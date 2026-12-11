@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, E2E 테스트, MCP, 토큰, 접근성]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-playwright-cli, 2026-12-01-chrome-devtools-mcp, 2026-12-04-skills-cli, 2026-12-04-msw, 2026-12-04-playwright-test]
+  sources: [2026-12-04-playwright-cli, 2026-12-01-chrome-devtools-mcp, 2026-12-04-skills-cli, 2026-12-04-msw, 2026-12-04-playwright-test, 2026-12-11-hyperframes]
   goals: [fe-qa]
   use_when: "에이전트에게 실제 브라우저를 셸 명령으로 한 단계씩 조작시키고, 명령마다 찍히는 Playwright 코드(`getByRole(...)`)를 테스트 초안으로 모으고 싶을 때. 공통 QA 실험대에서 심은 문제 5개를 원인 줄까지 찾고 오탐 0이었다(기준선 스크립트 세션과 같음, 1회). 브라우저를 가끔만 쓰는 세션에서 Playwright MCP 도구 정의(4,589토큰)를 늘 싣고 싶지 않을 때."
   avoid_when: "토큰·시간을 줄이려는 목적만일 때(같은 QA에서 스크립트 기준선 103,420토큰·386.6초 대 스킬 106,670토큰·401.7초, 명령별 출력은 Playwright MCP와 같았다, 1회). 이미 Playwright 스크립트를 잘 쓰는 에이전트(찾은 문제가 같았다). (문서 기준) 로그인된 내 브라우저에 붙는 `attach --extension`/`--cdp=chrome`, 대시보드를 모든 인터페이스에 여는 `show --host=0.0.0.0`."
@@ -122,3 +122,4 @@ metadata:
 - [[skills-cli]] — 스킬 찾기 A/B에서 이 스킬을 고른 세션.
 - [[msw]] — 브라우저 도구로 화면을 볼 때 MSW의 가짜 응답은 서비스 워커 응답(`from_service_worker=True`)으로 네트워크 기록에 남는다. 페이지 안에서 `fetch`를 바꿔 끼운 목업은 남지 않았다. [source: 2026-12-04-msw | as-of: 2026-12-04]
 - [[playwright-test]] — 같은 Playwright 팀의 E2E 러너·테스트 에이전트·테스트 러너 MCP와 Playwright MCP 기본값(도구 25개 4,640토큰, 보이는 창·Chrome 채널·디스크 프로필). [source: 2026-12-04-playwright-test | as-of: 2026-12-04]
+- [[hyperframes]] — Playwright 캐시의 chrome-headless-shell을 `HYPERFRAMES_BROWSER_PATH`로 지정해 HyperFrames 렌더·check·Studio 캡처에 그대로 썼다(새 브라우저 다운로드 없음). [source: 2026-12-11-hyperframes | as-of: 2026-12-11]

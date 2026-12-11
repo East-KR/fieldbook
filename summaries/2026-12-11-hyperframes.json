@@ -1,0 +1,187 @@
+{
+  "oneliner": "HTML·CSS·JS로 짠 장면을 헤드리스 Chrome에서 프레임마다 시간을 정해 찍고 FFmpeg로 MP4를 만드는 HeyGen의 오픈소스 도구예요. 같은 영상이 매번 나오는지, 에이전트에게 맡기면 어떤지 이 맥에서 직접 돌려 봤어요.",
+  "verdict": {
+    "kind": "cond",
+    "label": "기본값을 끄고 써 보세요",
+    "text": "렌더는 계정 없이 빠르고, 같은 설정이면 MP4가 바이트까지 같았어요. 다만 텔레메트리가 기본으로 켜져 있고, `init`은 전역에 스킬을 깔며, 한 달에 100번 넘게 릴리스돼요. `HYPERFRAMES_NO_TELEMETRY=1`, `--skip-skills`, 버전 고정을 먼저 해 두면 FE 팀의 릴리스·차트 영상에 잘 맞아요."
+  },
+  "flow": {
+    "title": "HTML 한 장이 MP4가 되는 길",
+    "kind": "line",
+    "steps": [
+      {
+        "t": "컴포지션 HTML",
+        "d": "`data-start`·`data-duration`을 단 요소와 멈춰 둔 GSAP 타임라인을 `window.__timelines`에 걸어요"
+      },
+      {
+        "t": "가상 시간",
+        "d": "렌더 때 `Date.now`·rAF·타이머를 찍는 프레임의 시각에 묶고 `Math.random`은 시드를 고정해요"
+      },
+      {
+        "t": "프레임마다 찍기",
+        "d": "헤드리스 Chrome 여러 개가 `seek(t)` 뒤 한 장씩 찍어요. macOS는 화면 캡처, 리눅스는 BeginFrame"
+      },
+      {
+        "t": "FFmpeg로 묶기",
+        "d": "프레임을 H.264로 묶고 `<audio>`·`<video>` 소리를 섞어 MP4를 내요"
+      }
+    ]
+  },
+  "story": [
+    {
+      "h": "HTML로 영상을 만든다는 것",
+      "p": [
+        "HyperFrames는 HeyGen이 3월에 공개한 Apache-2.0 도구예요. 별이 9만 8천 개를 넘었고, skills.sh 순위에서도 스킬 넷이 10위 안에 있어요. 영상 한 편이 HTML 파일 하나이고, 요소마다 언제 나와서 얼마나 머물지를 속성으로 적어요.",
+        "FE 개발자가 릴리스 노트 클립이나 숫자 차트 영상을 만들 일은 생각보다 잦아요. 그래서 두 가지를 확인했어요. 브라우저 화면을 영상으로 바꿔도 매번 같은 결과가 나오는지, 그리고 에이전트에게 맡기면 끝까지 가는지요.",
+        "HeyGen은 AI 아바타 영상 회사예요. 로컬 렌더는 무료이고, 돈은 Studio 쪽에서 받아요. README에 따르면 Pro는 월 25달러에 영상·음성·음악 생성 모델과 매달 크레딧 2만 5천을 줘요. 렌더가 끝날 때마다 데스크톱 앱 안내가 한 줄씩 나오는 것도 그래서예요."
+      ],
+      "fig": 1,
+      "caption": "직접 만든 14초 릴리스 영상의 네 장면. tiny-store는 지어낸 라이브러리이고 숫자도 예시예요."
+    },
+    {
+      "h": "시간은 렌더러가 정해요",
+      "p": [
+        "재생하면서 녹화하지 않아요. 30fps라면 렌더러가 프레임 번호를 30으로 나눠 시각을 정하고, 페이지의 `window.__hf.seek(t)`로 모든 애니메이션을 그 시각에 맞춘 뒤 한 장씩 찍어요. GSAP 말고도 CSS 애니메이션, Lottie, Three.js, 지도 라이브러리까지 어댑터가 13종 있어요.",
+        "시계를 직접 읽는 코드도 대비돼 있어요. `producer`의 `VIRTUAL_TIME_SHIM`이 렌더 때 페이지보다 먼저 들어가 `Date.now`와 타이머를 프레임 시각에 묶고, `Math.random`을 시드 고정 난수로 바꾸거든요."
+      ],
+      "fig": 2,
+      "caption": "0.10.33 코드를 읽고 그린 렌더 흐름. 같은 HTML을 Studio 미리보기와 lint·check도 함께 써요."
+    },
+    {
+      "h": "규칙을 어긴 장면으로 시험",
+      "p": [
+        "일부러 `Math.random`으로 흩은 점 40개, `Date.now`와 rAF로 도는 시계, CSS 무한 회전, 배경 영상과 효과음을 넣은 6초 장면을 짰어요. `lint`는 세 가지를 정확히 오류로 잡았지만, `render`는 멈추지 않고 가상 시간 모드로 바꿔 계속 가더라고요.",
+        "1080p 6초가 4.6초, 다시 돌리니 3.7초에 나왔어요. 프레임을 보면 시계가 정확히 500·1500·3000·5500ms를 가리키고, 무작위 점도 매 프레임 같은 자리예요."
+      ],
+      "fig": [
+        {
+          "fig": 3,
+          "caption": "lint 결과. 오류 3개, 경고 2개예요."
+        },
+        {
+          "fig": 5,
+          "caption": "0.5·1.5·3·5.5초 프레임. 시계가 프레임 시각 그대로예요."
+        }
+      ]
+    },
+    {
+      "h": "두 번 렌더하면 같은 파일",
+      "p": [
+        "기본 설정으로 두 번 렌더하니 MP4 md5가 같았고, 프레임마다 해시를 떠도 180장 모두 같았어요. 워커를 하나로 줄여 찍으면서 인코딩하게 하면 135프레임의 해시가 달라졌지만 SSIM 0.99955로 눈에는 같았어요.",
+        "인코딩 전 PNG로 비교하면 워커 5개와 1개 사이에 18장이 최대 2/255, 38픽셀까지 달랐어요. 점 하나 크기예요. 반대로 Studio 미리보기는 진짜 시계로 돌아서 같은 3초 지점에 10,137ms가 찍혔어요."
+      ],
+      "fig": [
+        {
+          "fig": 6,
+          "caption": "같은 설정이면 바이트까지 같고, 찍는 순서를 바꾸면 눈에 안 보이는 차이가 생겨요."
+        },
+        {
+          "fig": 7,
+          "caption": "Studio 3초 지점. 카운터는 50%로 맞지만 Date.now 시계는 실제 시간이에요."
+        }
+      ]
+    },
+    {
+      "h": "FE 릴리스 영상 만들기",
+      "p": [
+        "카탈로그 448개 중 `code-diff` 블록과 `animated-bar-chart`를 `add`로 가져와 14초 릴리스 영상을 만들었어요. `add`는 기본으로 클립보드를 덮어쓰니 `--no-clipboard`를 기억해 두세요.",
+        "한글 자막에서 걸렸어요. Noto Sans KR은 자동 글꼴 목록에 없어 `check`가 오류를 냈고, Google Fonts 링크를 넣으니 통과했어요. 대비 31개, 레이아웃, 소리까지 보고 '5.6초 동안 화면이 멈춘다'는 연출 경고도 줘요. 렌더는 7.9초, 1.1MB였어요."
+      ],
+      "fig": [
+        {
+          "fig": 8,
+          "caption": "고친 뒤의 check. 대비 31개가 WCAG AA를 통과했어요."
+        },
+        {
+          "fig": 9,
+          "caption": "릴리스 영상을 800px 10fps로 줄였어요."
+        }
+      ]
+    },
+    {
+      "h": "Haiku에게 맡기고, Remotion과 비교",
+      "p": [
+        "`claude -p --model haiku`에게 같은 10초 소개 영상을 스킬 없이 두 번, 프로젝트 스킬을 넣고 두 번 맡겼어요. 네 번 모두 MP4를 남기고 `check`를 통과했고, 80~113초에 한 번 2~3센트였어요. 스킬이 바꾼 건 속도보다 순서였어요. `doctor`부터 부르고 `check --json`으로 고치는 흐름이 뚜렷했죠.",
+        "같은 5초 차트 장면을 Remotion 4.0.549로도 렌더했어요. 캐시가 생긴 뒤 속도는 3.1~3.6초로 비슷했고 둘 다 세 번 모두 md5가 같았어요. 차이는 HTML 한 파일 대 React 세 파일, 설치 121MB 대 237MB, 그리고 Apache-2.0 대 큰 회사엔 유료인 라이선스예요."
+      ],
+      "fig": [
+        {
+          "fig": 10,
+          "caption": "스킬 없이(회색)와 있게(주황)를 두 번씩 돌린 결과예요."
+        },
+        {
+          "fig": 12,
+          "caption": "같은 장면, 같은 Chrome으로 각 3번 렌더했어요."
+        }
+      ]
+    },
+    {
+      "h": "순위와 기본값, 알고 쓰기",
+      "p": [
+        "2026-12-11 skills.sh에서 `hyperframes-cli`는 4위, `hyperframes`는 5위였어요. 다만 `init`이 기본으로 skills CLI를 불러 전역에 스킬을 깔기 때문에, 설치 수를 사람들이 골라 깐 수로 읽긴 어려워요. 목록의 HyperFrames 스킬 23개 중 14개는 이미 은퇴한 이름이고요.",
+        "텔레메트리는 기본으로 켜져 PostHog로 가고, 로그인했으면 사용자 이름이 붙어요. 스킬이 부르라고 하는 `usage`는 Claude Code와 Codex 토큰을 읽어 사용량을 물어요. 이번엔 모두 끄거나 막고 돌렸어요.",
+        "릴리스 속도도 알고 써야 해요. changelog에는 한 달 사이 105번, 0.10.0부터 0.10.33까지 열흘에 33번 올라왔어요. 스킬로 쓰면 런처가 npm의 최신판을 받아 실행하니, 팀에서는 `package.json`에 정확한 버전을 적어 두세요."
+      ],
+      "fig": [
+        {
+          "fig": 14,
+          "caption": "skills.sh All Time, 일주일 사이 순위 비교예요."
+        },
+        {
+          "fig": 15,
+          "caption": "가짜 HOME에서 끈 텔레메트리 상태. 기록된 명령은 0개예요."
+        }
+      ]
+    }
+  ],
+  "uses": [
+    {
+      "when": "릴리스 노트를 짧은 영상으로",
+      "text": "`code-diff`와 `animated-bar-chart`로 코드 비교·번들 차트 14초 영상을 7.9초에 렌더했어요. 한글은 글꼴을 직접 걸어야 해요.",
+      "status": "tried"
+    },
+    {
+      "when": "PR마다 CI에서 영상 다시 뽑기",
+      "text": "같은 설정이면 md5까지 같다는 건 확인했어요. CI에 붙이진 않았고, 워커 수가 바뀌면 SSIM으로 비교해야 해요.",
+      "status": "partly"
+    },
+    {
+      "when": "에이전트에게 소개 영상 초안 맡기기",
+      "text": "Haiku가 네 번 모두 10초 영상을 끝까지 만들었고 한 번에 2~3센트였어요. 글꼴과 배경 밝기는 사람이 다시 봐야 해요.",
+      "status": "tried"
+    },
+    {
+      "when": "Remotion 장면 옮기기",
+      "text": "같은 장면을 두 도구로 비교만 했어요. `remotion-to-hyperframes` 스킬로 실제 프로젝트를 옮겨 보진 않았어요.",
+      "status": "idea"
+    }
+  ],
+  "cautions": [
+    {
+      "level": "mid",
+      "text": "텔레메트리가 기본으로 켜져 `us.i.posthog.com`으로 가요. `HYPERFRAMES_NO_TELEMETRY=1`이나 `hyperframes telemetry disable`로 끄세요."
+    },
+    {
+      "level": "mid",
+      "text": "기본 `init`은 skills CLI로 사용자 홈의 에이전트 폴더에 스킬을 깔고 다른 에이전트에도 복사해요. 시험할 땐 `--skip-skills`."
+    },
+    {
+      "level": "mid",
+      "text": "스킬이 부르게 하는 `usage`는 키체인이나 `~/.claude/.credentials.json`, `~/.codex/auth.json`의 토큰을 읽어 사용량 API를 불러요."
+    },
+    {
+      "level": "low",
+      "text": "`add`는 클립보드를 덮어쓰고, `check`는 Chrome을 5분 동안 남겨 둬요. 한 달에 100번 넘게 릴리스되니 버전을 고정하세요."
+    }
+  ],
+  "start": {
+    "code": "export HYPERFRAMES_NO_TELEMETRY=1\nnpm i -D hyperframes@0.10.33\nnpx hyperframes init my-video --example blank --skip-skills\ncd my-video\nnpx hyperframes check\nnpx hyperframes render -o renders/out.mp4 --strict",
+    "note": "직접 시험할 땐 가짜 HOME에서, 브라우저는 이미 있는 headless Chrome을 `HYPERFRAMES_BROWSER_PATH`로 지정해 돌렸어요."
+  },
+  "questions": [
+    "렌더가 왜 매번 같아요?",
+    "Haiku는 끝까지 만들었어요?",
+    "Remotion이랑 뭐가 달라요?",
+    "깔기 전에 뭘 꺼야 해요?"
+  ]
+}
