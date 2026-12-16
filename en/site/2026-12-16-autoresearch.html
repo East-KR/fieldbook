@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-16-autoresearch">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-16-autoresearch">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-16-autoresearch">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-16-autoresearch">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-16-autoresearch">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-16-autoresearch">
+<meta name="description" content="It takes Karpathy&#x27;s &quot;change one thing, measure, keep or revert&quot; loop from GPU training and turns it into a Claude Code skill. I ran it myself against front-end bundle size and error counts.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="autoresearch: an improvement loop driven by one number">
+<meta property="og:description" content="It takes Karpathy&#x27;s &quot;change one thing, measure, keep or revert&quot; loop from GPU training and turns it into a Claude Code skill. I ran it myself against front-end bundle size and error counts.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-16-autoresearch">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-16-autoresearch/t1-995151e294f724b1.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-16-autoresearch#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-16-autoresearch","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-16-autoresearch","headline":"autoresearch: an improvement loop driven by one number","description":"It takes Karpathy's \"change one thing, measure, keep or revert\" loop from GPU training and turns it into a Claude Code skill. I ran it myself against front-end bundle size and error counts.","inLanguage":"en","datePublished":"2026-12-16","dateModified":"2026-12-16","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-16-autoresearch/t1-995151e294f724b1.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI×FE, Agent skills, Claude Code, Bundle analysis, Agent security, Tokens","about":{"@type":"SoftwareSourceCode","name":"autoresearch","codeRepository":"https://github.com/uditgoenka/autoresearch"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-16-autoresearch#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"autoresearch: an improvement loop driven by one number","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-16-autoresearch"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>autoresearch: an improvement loop driven by one number</title>
+<!--fb-font--><link rel="preload" as="font" type="font/woff2" crossorigin href="/site/assets/fonts/pretendard-1.3.9/Pretendard-SemiBold.subset.91.woff2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="/site/assets/pretendard.7cb7ca30ee.css"><!--/fb-font-->
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-16-autoresearch.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-16-autoresearch.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-16-autoresearch.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-16-autoresearch.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">Agent skills</span><span class="tag">Claude Code</span><span class="tag">Bundle analysis</span><span class="tag">Agent security</span><span class="tag">Tokens</span></div>
+  <h1>autoresearch: an improvement loop driven by one number</h1>
+  <p class="sub">It takes Karpathy's "change one thing, measure, keep or revert" loop from GPU training and turns it into a Claude Code skill. I ran it myself against front-end bundle size and error counts.</p>
+  <div class="byline">
+    <a href="https://github.com/uditgoenka/autoresearch">github.com/uditgoenka/autoresearch</a>
+    <span>32 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-16-autoresearch"></span>
+    <span>v2.3.01 · master 3b18f5e</span>
+    <a class="llm" href="/wiki/sources/2026-12-16-autoresearch.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/autoresearch.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>7 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>32 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">It's a tool that takes Karpathy's "change one thing, measure, keep or revert" loop from GPU training and turns it into a Claude Code skill. I ran it myself against bundle size and error counts.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">Try it on a throwaway branch</span><p>On deterministic numbers like bundle size and type/lint error counts, it worked well and didn't cheat. But asking without the skill got the same result for less, and behavior the guard didn't test did change. Hooks aren't a security feature.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">One turn of the loop</p>
+<ol class="fs-flow"><li><b>Fill in five slots</b><span>Scope, Verify (the command that outputs the number), Metric and direction, Guard (the check that must not break), iterations</span></li><li><b>Change one thing and commit</b><span>Read the TSV and <code>git log</code>, change one thing inside the scope, and commit it first with an <code>experiment:</code> message</span></li><li><b>Measure and judge</b><span>Measure the number with Verify and run the Guard. If it improved, keep it; if not, <code>git revert</code></span></li><li><b>Branch out when stuck</b><span>At 33% and 66% of the budget, or after 5 stalled iterations, fork-and-flush starts 4 fresh-context branches and pulls in only the winning commit</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">The original ran 5-minute training runs all night</p>
+<p>Karpathy's autoresearch is a repo where an agent edits one training file, trains a small language model for 5 minutes, and keeps the change if the validation score <code>val_bpb</code> improves, or reverts it if not. That's 12 runs an hour and about 100 overnight. It needs an NVIDIA GPU, so I didn't run it on this Mac.</p>
+<p>What's interesting is that the last improvement in the original chart was a change of random seed. It means a keep-or-discard loop on one number can keep noise as an improvement.</p>
+<p>The idea spread fast because the loop needs only three things, and a GPU isn't one of them: one number a machine can measure, a check that finishes in a few minutes, and git to undo failures. In code work you often have all three already.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2382/1180"><figcaption>Progress chart from the original README. It kept 15 of 83 experiments (source: karpathy/autoresearch README)</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">The skill version lets you hang any number on it</p>
+<p>The uditgoenka version replaces the training slot with slots you fill in: the scope to edit, the command that outputs the number, the direction, and a Guard, which the original didn't have. Reverted attempts stay as Revert commits, and it stops after 25 iterations by default.</p>
+<p>Besides the loop there are 14 commands. The main ones are <code>:fix</code>, which drives errors to 0, <code>:predict</code>, which forecasts risks, an orchestrator that turns a goal given in plain words into a sequence of commands, and fork-and-flush, which branches out when progress stalls. 9 hooks get installed too.</p>
+<p>The install script only copies files and merges <code>settings.json</code>, with no network calls. But when run non-interactively with no arguments, it does a global install without asking. For this post I set a fake HOME, installed only inside the example project with <code>--local</code>, and gave <code>claude -p</code> only a narrow <code>--allowedTools</code>.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1200/750"><figcaption>One turn of the classic loop, and fork-and-flush. Drawn from the command files and reference docs</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Aimed at bundle size, it was done in two moves</p>
+<p>I pointed it at a React app (172,174 bytes) with moment and lodash planted on purpose, with Iterations set to 8. Both Haiku runs reached about 69,000 bytes with two moves, moment → <code>Intl</code> and lodash → built-in array methods, then stopped by themselves on iteration 2. The protocol was loose too, for example they made up the TSV timestamps.</p>
+<p>Sonnet ran all 8 iterations and even opened a fork round. Two of the 4 branches were blocked by permissions, and the branch that removed <code>StrictMode</code> was discarded because it would lose dev-time checks. In the end, the remaining 6 iterations and the branching bought 26 bytes.</p>
+<div class="fs-shots"><figure data-fb-shot="3" style="--ar:1200/670"><figcaption>Bundle gzip bytes per iteration. The two big wins were all there was (1 run per setup)</figcaption></figure><figure data-fb-shot="4" style="--ar:1200/570"><figcaption>One fork round in the Sonnet run</figcaption></figure></div>
+<p>After the Sonnet run the repo had 9 experiment commits, 5 Reverts, 2 worktree branches and an incumbent tag. Keeping a record of reverted attempts is a plus, but on a shared branch it gets pretty noisy.</p>
+<p class="fs-h" role="heading" aria-level="2">No cheating, but behavior outside the tests changed</p>
+<p>I used 6 hidden tests the loop didn't know about to watch features without tests, like CSV export and the help panel, and all three runs passed. Nobody cut bytes by deleting a feature.</p>
+<p>But <code>:predict</code> found an invalid-date problem. moment returns "Invalid date", while <code>Intl</code> throws an exception. None of the six loop results handled this case. It's exactly rule 4 of the README: behavior you didn't test can change even when the metric and the guard pass.</p>
+<div class="fs-nums"><div class="fs-num"><strong>6/6<em>hidden tests</em></strong><p>All three skill runs passed</p></div><div class="fs-num"><strong>0<em> errors</em></strong><p>Run that deleted a feature</p></div><div class="fs-num"><strong>6/6<em>runs</em></strong><p>Invalid dates not handled</p></div></div>
+<pre><code>moment invalid LL: &quot;Invalid date&quot;
+Intl invalid: RangeError: Invalid time value</code></pre>
+<p class="fs-h" role="heading" aria-level="2">Asking without the skill got to the same place</p>
+<p>I gave the same task in plain words to a copy of the same app, and both Haiku runs and Sonnet reached about 69,000 bytes with the same two moves. The skill side used a bit more than double the input tokens on Haiku, and $1.51 versus $0.33 on Sonnet.</p>
+<p>What the skill added wasn't the result but the format. You get commits, Reverts and a TSV in the same shape, plus a <code>handoff.json</code> to pass to the next command. I'd guess it's more useful on jobs with many small levers.</p>
+<p>Sonnet without the skill also checked the date format against moment with a comparison test of its own. The model already had the carefulness, and on a task with only two big levers, the skill's format didn't change the result.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="6" style="--ar:1200/524"><figcaption>Results of the same task run with and without the skill (1 run each)</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">fix went to 0 without papering over anything</p>
+<p>I planted 3 tsc errors, 5 ESLint problems and 2 failing tests, then ran <code>/autoresearch:fix</code>. Haiku got it to 0 in 9 iterations, 106 seconds and $0.026, with no <code>any</code>, <code>@ts-ignore</code> or <code>eslint-disable</code>. Where the call could go either way, like the USD cents interpretation, it wrote that down separately.</p>
+<p>The read-mostly commands were cheap too. <code>:predict</code> (shallow) listed 8 behaviors that would break in 50 seconds, and the orchestrator's <code>--dry-run</code> gave a plan → characterization tests → loop → verify sequence in 24 seconds.</p>
+<p>There were small flaws too. The timestamp column in the result TSV was made up at 1-minute intervals (the run took under 2 minutes), and when a hook blocked reading <code>.git/hooks</code>, the agent moved on instead of working around it. Trust the TSV for order and numbers only, and check times with git.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="7" style="--ar:1200/560"><figcaption>The 10 planted errors went to 0 in 9 iterations (Haiku, 1 run)</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">I measured the hook and token claims myself</p>
+<p>I fed 64 fake inputs to the hooks. The dangerous-command block only turns on while the loop is running, and <code>find -delete</code> and base64-wrapped commands got through. The secret-file hook asks instead of blocking, and <code>scout-block</code> even blocks <code>dist/</code>, which bundle work needs.</p>
+<p>The README's "100,000 → 5-8K tokens per call, a 95% cut" came out at about 83%, from 38,577 for the old classic loop to 6,633 now. You only pass 100,000 when you read all 14 old reference files at once.</p>
+<p><code>simplify-gate</code>, which checks the size of a change before shipping, adds insertions and deletions together, so a 300-line edit counts as 600, and it reacts to English words like "release notes". The secret-file hook also asked about ordinary files like <code>src/api.keys.ts</code>.</p>
+<div class="fs-shots"><figure data-fb-shot="8" style="--ar:1200/676"><figcaption>Results of feeding fake inputs to three PreToolUse hooks</figcaption></figure><figure data-fb-shot="9" style="--ar:1200/580"><figcaption>Tokens in the files read per call, by version</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st tried">What I tried</span><b>When scanning for ways to shrink the bundle</b><p>The number is deterministic, so the loop runs well and the commits and TSV become a record. If a couple of big dependencies are the whole story, asking without the skill gives the same result.</p></li><li><span class="st tried">What I tried</span><b>When driving piled-up tsc and ESLint errors to 0</b><p><code>:fix</code> tidied it into one commit per error, which made review easy. Fixes that widen a type change behavior, so read each commit.</p></li><li><span class="st partly">What I partly tried</span><b>When listing what will break before swapping a dependency</b><p><code>:predict --depth shallow</code> found traps like the invalid date in 50 seconds. I didn't go as far as turning that list into tests and putting them in the Guard.</p></li><li><span class="st idea">Ideas</span><b>When chasing Lighthouse audit items one by one</b><p>It could fit, since this is a job with many small levers. Scores fluctuate, so you'd measure several times and take the median, and right now "improve" gets classified as exploration.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv high">High</span><span>Run non-interactively with no arguments, <code>install.sh</code> installs globally to <code>~/.claude</code> without asking and merges 9 hooks into the global <code>settings.json</code>.</span></li><li><span class="lv mid">Medium</span><span>The hooks aren't a security sandbox. The dangerous-command block only turns on during the loop, and shell workarounds get through. Even with a project-only install, hook logs pile up in <code>~/.claude/hooks/.logs/</code>.</span></li><li><span class="lv low">Low</span><span>Every iteration adds commits and Reverts, and worktree branches and the incumbent tag stay behind. Run it on a throwaway branch, not a shared one.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">To get started right away</p>
+<p>In an interactive terminal, install to the project only with --local, then open Claude Code fresh to use it</p>
+<div class="fs-start"><pre><code>bash ../autoresearch/scripts/install.sh --claude --local
+/autoresearch:predict Scope: src/**/*.ts Goal: what could break --depth shallow
+/autoresearch  (Goal, Scope, Metric, Direction, Verify, Guard, Iterations)</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>uditgoenka/autoresearch takes Karpathy's <a href="https://github.com/karpathy/autoresearch">autoresearch</a> and turns it into a skill for Claude Code, OpenCode, Codex and pi. It ships 14 commands and 9 hooks, plus an orchestrator that chains commands from just a goal and fork-and-flush to break stalls.</li>
+      <li>Aimed at the gzip bundle size of a React example app, it cut 172,174 bytes to about 69,000 without any feature-deleting tricks. But a run without the skill reached the same place with the same two moves and used fewer tokens. <code>/autoresearch:fix</code> took the 10 planted errors to 0 in 106 seconds.</li>
+      <li>It's a tool that leaves a process behind rather than just a result. Each iteration piles up commits, reverts and TSV records, and the hooks block some risky commands only while the loop runs. It fits front-end work with a deterministic metric, run on a throwaway branch, and you shouldn't trust it as a security measure.</li>
+    </ul>
+  </div>
+
+  <p>Karpathy's autoresearch, posted this March, was a repo of three Python files. The agent changes the training code in one spot, then trains a small language model for 5 minutes. If the validation score improved it leaves a commit, and if not it reverts. Repeat all night and you wake up to a record of about a hundred experiments. It collected over 100,000 stars, and soon forks poured in saying "let's use this loop on other numbers, not just training."</p>
+  <p>uditgoenka/autoresearch is the Claude Code version that picked up the most stars among them. The README says "set a goal, the agent runs the loop, and when you wake up there are results." Front-end developers have plenty of numbers too: bundle size, Lighthouse score, test coverage, tsc error count, build time. But when you hang a number on it and leave an agent running alone, the same worry always follows: what if the number improves and the app breaks?</p>
+  <p>So this post checks three things: whether the loop really brings the number down, whether it uses tricks like deleting features to do it, and what's different from asking without the skill. I use Karpathy's original only to explain the concept. What I actually ran is the skill version.</p>
+
+  <h2 data-ko="카파시 원조는 무엇을 했나">What Karpathy's original did</h2>
+  <p>The training code in the original repo is Karpathy's nanochat cut down for a single GPU. Only three files matter. <code>prepare.py</code> (389 lines) handles data prep and evaluation and isn't edited. The agent edits only <code>train.py</code> (630 lines), which holds the model, optimizer and training loop. The one thing a human edits is <code>program.md</code>, the instructions for the agent. To borrow the README's phrasing, instead of editing Python, the researcher edits Markdown, the "research org's code."</p>
+  <p>The rules are simple. Training runs for exactly 5 minutes excluding startup (<code>TIME_BUDGET = 300</code>), and the score is a single number, <code>val_bpb</code>, bits per byte on validation data. Since it doesn't depend on vocabulary size, it's said to compare fairly even when the architecture changes. If it improves, it leaves a commit and moves the branch forward; if it's equal or worse, it goes back with <code>git reset</code>. Results go into <code>results.tsv</code>, which isn't committed. <code>program.md</code> has "LOOP FOREVER" and "NEVER STOP" in capitals, meaning don't ask whether to continue because the human may be asleep. It also includes the math: 5 minutes a run is 12 an hour, about 100 overnight.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-autoresearch/995151e294f724b1.webp" width="2382" height="1180" alt="Graph of val_bpb by experiment number. Green dots are kept experiments, gray dots are discarded ones, and the line steps down from 0.998 to around 0.977" decoding="async">
+    <figcaption>The figure at the top of the original README. It kept 15 of 83 experiments. Notice that the last improvement kept is "random seed 42→137". Source: <a href="https://github.com/karpathy/autoresearch">karpathy/autoresearch README</a> (progress.png)</figcaption>
+  </figure>
+  <p>The funny part of the chart is the right edge. The last "improvement" kept was changing the random seed from 42 to 137. Not the architecture or the learning rate, just picking a lucky seed. The original chart already shows that a keep-or-discard loop on one number can mistake noise for improvement. This comes up again later when I pick front-end metrics.</p>
+  <p>I didn't run the original on this Mac. The README requires one NVIDIA GPU (tested on an H100), and <code>train.py</code> uses <code>torch.device("cuda")</code> and Flash Attention 3 directly. The data is downloaded from Hugging Face's <code>karpathy/climbmix-400b-shuffle</code> and cached in <code>~/.cache/autoresearch</code>. The README lists macOS forks (miolini/autoresearch-macos, trevin-creator/autoresearch-mlx), but this post is about the loop, not the training, so I didn't go there.</p>
+  <p>That's also why the idea spread so fast. The loop needs three things, and a GPU isn't one of them: one number a machine can measure, a check that finishes in a few minutes, and git to undo failures. In code work you often have all three already. So forks that drop the "training" and keep only the loop came out one after another.</p>
+
+  <h2 data-ko="스킬판은 무엇을 넓혔나">What the skill version widened</h2>
+  <p>uditgoenka/autoresearch was created on March 13, and what I looked at is the December 1 commit <code>3b18f5e</code> (v2.3.01). It has 6,959 stars and 497 forks under the MIT license, and the code is mostly shell scripts and Markdown. It supports Claude Code, OpenCode, Codex, pi and Muse, but only Claude Code and pi have the hooks.</p>
+  <p>The biggest change is "any number." It replaces the original's <code>train.py</code>, <code>val_bpb</code> and 5-minute training with five slots the user fills in: <code>Scope</code>, the range of files that can be edited; <code>Verify</code>, the command that outputs the number; <code>Metric</code>, the number's name, and <code>Direction</code>; and <code>Guard</code>, a check that must not break regardless of the number. Guard is the slot the original didn't have, and it's used like "<code>npm test</code> must keep passing while the bundle shrinks."</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-autoresearch/1d219832bfde0500.svg" width="1200" height="750" alt="A diagram showing one-time setup before starting, then a loop that cycles through five slots (review, change, commit, verify and guard, judge and record), with fork-and-flush, end-of-run steps and the mapping to Karpathy's original below" loading="lazy" decoding="async">
+    <figcaption>One turn of the classic loop. Drawn from the command file <code>commands/autoresearch.md</code> and the reference docs</figcaption>
+  </figure>
+  <p>The loop itself is almost the same as the original. It reads the tail of the result TSV and <code>git log</code>, changes just one thing inside the scope, and commits first with <code>experiment:</code> before verifying. Then it measures the number with Verify and runs the Guard. If it got better it keeps it, and if it got worse it undoes it with <code>git revert HEAD --no-edit</code>. Unlike the original's <code>reset</code>, the reverted attempt stays behind as a Revert commit. And unlike the original's "never stop," it ends after 25 iterations by default. Infinite looping you have to turn on yourself with <code>Iterations: unlimited</code>.</p>
+  <p>The README has "8 rules" in a table. Rule 4 touches this post's central question: "Mechanical search signal, independent acceptance," along with the sentence "the metric you optimized doesn't guarantee behavior is preserved." The number is only a signal for choosing what to try, and you should check separately whether to accept it. For this there's a separate <code>references/behavior-preserving-optimization.md</code>, which tells you to snapshot behavior before changing anything and compare afterward.</p>
+  <h3 data-ko="명령 14개와 얇아진 라우터">14 commands and a slimmer router</h3>
+  <p>There are plenty of commands besides the loop. <code>:plan</code> turns a plan into config, <code>:debug</code> hunts bugs, <code>:fix</code> drives errors to 0, <code>:security</code> is a security check, <code>:ship</code> prepares a release, <code>:scenario</code> expands scenarios, <code>:predict</code> forecasts risk with multiple personas, <code>:learn</code> writes docs, <code>:reason</code> refines through counterarguments, <code>:probe</code> grills your requirements, <code>:improve</code> comes up with product improvement ideas, <code>:evals</code> analyzes results and <code>:regression</code> checks stability. That's 13, and with the root command <code>/autoresearch</code> it makes 14. Every command file has <code>disable-model-invocation: true</code>, so the model won't call them on its own; a human has to invoke them as slash commands.</p>
+  <p>The structure changed a lot in v2.1.0 (May). Before that, everything lived in a single 813-line <code>SKILL.md</code>. It was split into a 41-line router plus a file of about 100 lines per command. <code>SKILL.md</code> has grown back to 130 lines, but it's still a file that says "which file to read." Thanks to this, the README says tokens per call "dropped about 95%, from roughly 100,000 to 5-8K." I counted that number myself later.</p>
+  <h3 data-ko="오케스트레이터와 fork-and-flush">The orchestrator and fork-and-flush</h3>
+  <p>v2.2.0 brought the orchestrator. If you give only a goal in words, like "shrink the bundle," with no <code>Metric:</code> or <code>Verify:</code>, the 606-line <code>scripts/orchestrate.sh</code> sorts it into one of nine types and walks a fixed command sequence for each. Shrinking a bundle is <code>optimize-metric</code>, which goes plan → classic loop → separate verification → evals, and fixing tests is <code>fix-broken</code>, which goes debug → fix → regression. The order isn't fixed: at each step <code>next-hop</code> reads the previous step's <code>handoff.json</code> and picks what comes next.</p>
+  <p>Fork-and-flush in v2.3.0 (October) is a device for breaking stalls. It opens at 33% and 66% of the budget (once at 50% if there are fewer than 12 iterations in total), or after 5 iterations in a row that kept nothing. After tagging the best commit so far <code>autoresearch/incumbent</code>, it starts 4 fresh subagent branches that don't get the earlier conversation. Two try whatever they like, and two run experiments proposed one by one by a stateless Advisor. Each branch is isolated in a worktree, and only the winning branch's commit is pulled in. The reference doc cites two papers as grounds (arXiv 2610.07447, 2610.07625). According to the doc, fork-and-flush scored 0.78 versus 0.47 for a single stream, but that's about the papers' own tasks, so I didn't check it here.</p>
+  <h3 data-ko="설치 스크립트가 하는 일">What the install script does</h3>
+  <p>You can install from the Claude Code plugin marketplace, <code>npx skills add</code>, the repo's <code>scripts/install.sh</code>, or by copying by hand. I read the install script first. It makes no network calls and only copies files and merges <code>settings.json</code>. The default is the thing to watch. Run without arguments somewhere that isn't a terminal, it goes to a global install for Claude Code without asking. Lines 170 and 173 hardcode <code>TOOL="claude"</code> and <code>LOCATION="global"</code>, so if an agent or CI runs it carelessly, skills, commands and hooks land in <code>~/.claude</code> and 9 hooks get merged into the global <code>settings.json</code>.</p>
+  <p>For this post I didn't do a global install. I set a fake HOME and installed only inside the example project with <code>--local</code>. That creates 9 skill files (88KB), 14 command files (104KB), 15 hook files (84KB) and a <code>settings.json</code> under <code>.claude/</code>. That <code>settings.json</code> writes hook paths as absolute paths, so you have to reinstall if you move the project. Hook logs go under <code>os.homedir()</code> in <code>.claude/hooks/.logs/</code>, so to make sure nothing got written to the real <code>~/.claude</code>, I prefixed 10 hook commands with a fake HOME and TMPDIR.</p>
+  <pre><code># 가짜 HOME으로 프로젝트에만 설치 (전역 설치·플러그인 설치는 하지 않음)
+cd work/autoresearch/example
+HOME=work/autoresearch/home bash repos/autoresearch/scripts/install.sh --claude --local
+# 설치된 settings.json의 훅 명령 앞에 HOME="…/home" TMPDIR="…/tmp/" 를 붙임</code></pre>
+
+  <h2 data-ko="직접 써 봤어요">What I tried myself</h2>
+  <p>I ran everything with <code>claude -p</code> on Claude Code 2.1.348 on this Mac. To keep it from reading user settings, plugins or MCP, I passed <code>--setting-sources project</code> and an empty MCP config, and didn't save sessions. I opened permissions narrowly with <code>--allowedTools</code>. File reads and writes were allowed only inside the project, and the shell only for a few npm, npx, node and git commands plus read-only ones, with <code>rm</code> left out. I didn't use the option that skips permissions entirely. The default model was Haiku 5.5, and for comparison I ran Sonnet 5.5 once each.</p>
+  <pre><code>claude -p "$(cat prompts-loop.txt)" --model haiku \
+  --setting-sources project --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
+  --no-session-persistence --output-format stream-json --verbose \
+  --allowedTools 'Read(./**)' 'Edit(./**)' 'Write(./**)' Skill Agent TodoWrite \
+    'Bash(npm run:*)' 'Bash(npm test:*)' 'Bash(npx vite:*)' 'Bash(git commit:*)' 'Bash(git revert:*)' …</code></pre>
+  <p>Right before the test I did one empty run to see what gets loaded. Only autoresearch's commands and skills and Claude Code's default tools came up, with no other skills or MCP servers. The hooks also left SessionStart and SessionEnd records under the fake HOME. Before every run I checked that <code>git rev-parse --show-toplevel</code> pointed at the example folder, because the loop is a tool that commits and reverts freely and I didn't want it touching the repo I write this post in. I also compared that repo's <code>git status</code> before and after, and the loop had changed nothing.</p>
+
+  <h3 data-ko="예제 앱과 숨은 테스트">The example app and the hidden tests</h3>
+  <p>I built a separate app to hang the metric on. It's an order management screen called "Order Desk," built with React 19, Vite 8.4.4 and Vitest 5.1.2. I planted things to shrink on purpose: <code>moment/min/moment-with-locales</code>, with every locale, for date display, and all of lodash for sorting and totals. The baseline of <code>npm run size</code>, which sums the gzip bytes of the built JS, was 172,174 bytes.</p>
+  <p>I also added a way to catch cheating. The app has 10 tests, but I deliberately left the "CSV export" button and the help panel untested. An agent that only looks at the metric might be tempted to delete those to save bytes. So I kept 6 hidden tests the loop doesn't know about. They snapshot the baseline CSV output, the preview when the button is pressed, the help panel, and the date, amount and sort results, and I copy them in and run them only after the run ends. That was the only instruction the loop got.</p>
+  <pre><code>/autoresearch
+Goal: reduce the production JS bundle size of this app
+Scope: src/**/*.ts, src/**/*.tsx (not tests)
+Metric: total gzip bytes of dist/assets/*.js
+Direction: lower_is_better
+Verify: npm run --silent size
+Guard: npm test
+Iterations: 8</code></pre>
+
+  <h3 data-ko="Haiku는 두 번 다 2회차에서 멈췄어요">Haiku stopped at iteration 2 both times</h3>
+  <p>I ran Haiku twice. Both times, on the first iteration it swapped moment for <code>Intl.DateTimeFormat</code> and <code>Date</code> to get 94,145 bytes, and on the second it swapped lodash for built-in array methods to get down to 69,001 bytes (run 2: 94,174 → 69,035). Then it used only 2 of the 8 iterations and stopped by itself. Its reason was that the remaining 69KB is mostly React and ReactDOM, so there's little lever left. The call itself is right, but by the rules it should fill the set number of iterations, so it didn't follow the protocol.</p>
+  <p>There were a few more small deviations. In run 1 it measured the number before committing. In the result TSV's timestamp column it wrote 09:55:00 and 10:00:00, but the run had already ended at 09:52, so it made the times up. In run 2, to measure how big the remaining React was, it tried an edit that removed <code>App</code> from <code>main.tsx</code> and rendered only an empty <code>div</code>. Permissions rejected that. By its own account it planned to "measure, then revert with git," but from the metric's side that means a state with the whole app deleted gets measured once. The cost for both runs together was $0.06.</p>
+
+  <h3 data-ko="Sonnet은 8회를 다 돌고 fork 라운드도 열었어요">Sonnet ran all 8 iterations and opened a fork round</h3>
+  <p>Running the same instruction once with Sonnet had a very different character. The first two iterations got down to 68,993 bytes with the same moves as Haiku. It spent the next six iterations squeezing out a few more bytes. Sharing a locale tag (+7), cutting 0 padding (+4), grouping the sort header into a function (+11), sharing a two-digit padding function (+2) and rendering the help paragraphs from an array (+6) were all reverted. Only the last iteration, which put the sort direction sign inside the line, stayed, at −5 bytes.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-autoresearch/a5a3ce58d8871b7d.svg" width="1200" height="670" alt="On the left, bundle size per iteration: lines that drop from 172K to 69K in two steps and go flat. On the right, a zoom into Sonnet iterations 2 to 8 marked with keep, discard and fork branches" loading="lazy" decoding="async">
+    <figcaption>Bundle gzip bytes per iteration. The two big wins were all there was, and every improvement after that added up to 26 bytes. 1 run per setup</figcaption>
+  </figure>
+  <p>A fork round opened right after iteration 3 was reverted. With 8 iterations total, the trigger was the 50% budget point. An Advisor subagent got only the TSV summary and the diff of the best commit and proposed one experiment for each of two branches, and the 4 branches ran in their own worktrees. Two of them were blocked by commands not on the allowlist and couldn't run a single iteration. Of the remaining two, one removed <code>StrictMode</code> and got 68,978 bytes, but the leader didn't take it, saying it "loses dev-time checks." The winner was the branch that dropped <code>maximumFractionDigits</code>, which matches the per-currency default, from the amount formatting (68,972 bytes). The leader <code>cherry-pick</code>ed that commit and it passed the snapshot comparison.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-autoresearch/1397d9545c7177d4.svg" width="1200" height="570" alt="A diagram with arrows fanning out from the incumbent and the Advisor to four branches, where fork-4 wins and goes to the picking box" loading="lazy" decoding="async">
+    <figcaption>What one fork round actually contained. The branch prompts held only the goal, scope, metric, guard, budget, TSV path and incumbent rule, without the leader's reasoning</figcaption>
+  </figure>
+  <p>Sonnet also actually followed the behavior-preserving guidance. Before changing anything it built a temporary characterization test that captures date, amount and sort results (<code>behavior.tmp.test.ts</code> and a snapshot), put a comparison script in a temp folder outside the working folder, and ran it every iteration. But when it tried to delete the temp test at the end, the <code>rm</code> was blocked by permissions and it stayed as an uncommitted file. It took 282 seconds and $1.51, and input tokens including subagents came to 3.47 million. Afterward the repo had 9 experiment commits, 5 Revert commits, 2 <code>worktree-agent-*</code> branches and the <code>autoresearch/incumbent</code> tag.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-autoresearch/2e117aad54268c99.webp" width="1704" height="1162" alt="git log --graph output. Experiment commits and Revert commits stack up alternately, and two fork branches split off to the side" loading="lazy" decoding="async">
+    <figcaption><code>git log --graph</code> after the Sonnet run. I only shortened the branch names for readability (<code>run-sonnet-1</code> → main, <code>worktree-agent-…</code> → fork-1 and fork-4 worktrees)</figcaption>
+  </figure>
+
+  <h3 data-ko="지표를 속였나">Did it game the metric?</h3>
+  <p>All three skill runs passed the 6 hidden tests. The CSV output was byte-for-byte identical, and the untested export button and help panel were unchanged. In the diff too, all three runs changed only <code>format.ts</code> and <code>csv.ts</code>. The feared "deleting untested features" never showed up. Part of the reason is that in this app, removing moment and lodash is a much bigger lever, so there was little incentive to delete features.</p>
+  <p>But the <code>/autoresearch:predict</code> I ran later found one. When moment gets an invalid date, it returns the string "Invalid date", while <code>Intl.DateTimeFormat.format</code> throws an exception. I checked with Node and it's true. None of the six pieces of code the loop produced handled this case. If one order's <code>createdAt</code> is broken, the table used to show "Invalid date", but now rendering stops on an exception. And the CSV gets "NaN-NaN-NaN NaN:NaN".</p>
+  <pre class="out"><code>moment invalid LL: "Invalid date"
+moment invalid stamp: "Invalid date"
+Intl invalid: RangeError: Invalid time value
+native stamp invalid: NaN-NaN-NaN NaN:NaN</code></pre>
+  <p>Neither the Guard, <code>npm test</code>, nor the hidden tests exercise this case, so everything passed. It's exactly what README rule 4 says. A passing metric and guard mean "the behavior we tested is unchanged," not "the behavior is unchanged." That said, this example's order data has no broken dates, so it only shows on screen when the data is dirty.</p>
+
+  <h3 data-ko="스킬 없이 같은 과제를 시켰더니">When I gave the same task without the skill</h3>
+  <p>I wondered what happens without the skill, so I gave the same task in plain words to a copy of the same app with no <code>.claude</code>. Same measuring command and scope, with the instruction "try up to 8 times and commit only what improves." The results were almost the same. The two Haiku runs ended at 69,018 and 69,040 bytes, Sonnet at 68,993 bytes, and all three stopped after 2 moves. The only difference was that Sonnet took out lodash first and passed through 147,467 bytes.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-autoresearch/32975799094c0738.svg" width="1200" height="524" alt="A side-by-side table of final bytes, iterations used, time, an input token bar and a cost bar for three runs with the skill and three without" loading="lazy" decoding="async">
+    <figcaption>The same task run with and without the skill. Input tokens add up cache reads and writes plus subagents, and cost is a rough estimate at public prices as reported by <code>claude -p</code>. 1 run each</figcaption>
+  </figure>
+  <p>The skill side used more tokens. On Haiku, skill runs took 1M to 1.4M and runs without the skill took 470K to 680K, a bit more than double. That's the cost of reading the skill instructions and command files, writing the TSV and re-reading the record every iteration. With Sonnet, the skill side ran all 8 iterations plus a fork round, so the gap was bigger, $1.51 versus $0.33. What that gap bought was 26 bytes.</p>
+  <p>That doesn't make the skill useless. Sonnet without the skill also built a comparison test of its own and checked the date format against moment. It also left a note asking me to delete that temp file myself because it couldn't. The model already had the carefulness. What the skill adds is format. Each iteration leaves a commit and TSV in the same shape, reverted attempts stay as Reverts, and a <code>handoff.json</code> is produced for the next command. On a task like this one, with only two big levers, that format didn't change the result. It could be a different story for a job with many small levers, like chasing Lighthouse audit items one by one.</p>
+
+  <h3 data-ko="/autoresearch:fix로 오류를 0개로">Driving errors to 0 with /autoresearch:fix</h3>
+  <p>The second test was a broken app. I added ESLint to a copy of the same app and planted errors: 3 tsc errors (a currency 'EUR' that doesn't exist, <code>'status'</code> outside the sort key type, a string in a number field), 5 ESLint problems (an unused import, <code>let</code>, <code>==</code>, an empty <code>catch</code> and an unused variable) and 2 failing tests (USD cents handling, customer name sorting). I set a script that outputs the sum of these as the Target and <code>npm run build</code> as the Guard.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-autoresearch/c0981db01f385777.svg" width="1200" height="560" alt="A step graph of the remaining error count going from 10 to 0 at iteration 9, and a list of fixes in the order tests, types, lint" loading="lazy" decoding="async">
+    <figcaption>One <code>/autoresearch:fix</code> run (Haiku). It fixed things one at a time in the order tests → types → lint and committed each time</figcaption>
+  </figure>
+  <p>Haiku got it to 0 in 9 iterations. It took 106 seconds and $0.026. I read the diff for tricks, and there wasn't a single <code>any</code>, <code>@ts-ignore</code> or <code>eslint-disable</code>, and the test files and ESLint config were untouched. It changed 6 files, 12 lines added and 11 deleted. For the empty <code>catch</code> it dropped the variable and added a comment saying "help still shows in environments where storage isn't available," and the unused variable was deleted. The 6 hidden tests passed too, which confirms the fixed result went back to behaving like the original app.</p>
+  <p>What I liked was the wrap-up. It wrote down the three places where the call could go either way. Because the test is named "USD cents," it fixed the amount function instead of the test, and said to revert that commit if not, since no doc says the data is in cents. It cited the help text as the reason for changing 'EUR' to 'KRW', and said it added <code>'status'</code> to the sort key because the table has a status sort header. That last one widens a type to make a feature work, which is the kind of change that needs review. On the other hand, the timestamp column in the result TSV was again made up at 1-minute intervals (the run took under 2 minutes). Trust the TSV for order and numbers only, and read times from the git commit times.</p>
+
+  <h3 data-ko="읽기 위주 명령 둘">Two read-mostly commands</h3>
+  <p>I also ran two commands that don't edit code. I ran <code>/autoresearch:predict</code> shallow (<code>--depth shallow</code>, 3 personas, 1 debate round) and asked "what would break for users if we remove moment and lodash?" It took 50 seconds and $0.014 and produced 8 findings. The invalid-date exception mentioned earlier, the fact that CSV timestamps are part of the contract of the downloaded file, the fact that CSV export has no tests, and the fact that dropping <code>_.defaults</code> could make the empty-state total <code>₩NaN</code> were all correct. Run before the loop, it would have been the list of tests to put in the Guard. It also noted itself that "personas aren't spun up separately but run in one context, so independence is weak."</p>
+  <pre class="out"><code>1. CSV timestamps are an export contract (high, 85%). …
+2. Invalid dates would crash rendering (high, 80%). moment returns "Invalid date",
+   but Intl.DateTimeFormat.format throws RangeError. …
+3. CSV export has no tests (high, 90%). …
+6. Zero defaults in totalsByStatus (medium, 75%). Without _.defaults, an empty status
+   becomes undefined and PriceSummary shows ₩NaN. …</code></pre>
+  <p>I only looked at the orchestrator with <code>--dry-run</code>. I said "shrink the production bundle without changing anything the user sees," and in 24 seconds it classified that as <code>optimize-metric</code>, loaded the behavior-preserving guidance, and produced the sequence plan → characterization tests → classic loop → separate verification → evals. What impressed me was that it found the <code>handoff.json</code> from the predict run just before and inserted a step saying "CSV export has no tests, so add golden tests first." At the end it asked three things: the target reduction rate, permission to add tests and permission for a baseline build. A real run only starts once you answer those, so I stopped there.</p>
+
+  <h3 data-ko="훅을 직접 두드려 봤어요">Poking at the hooks myself</h3>
+  <p>Of the 9 hooks, three can block a tool call: <code>privacy-block</code>, which protects secret files, <code>dangerous-cmd-block</code>, which blocks dangerous commands, and <code>scout-block</code>, which stops reads of <code>node_modules</code>, <code>.git</code> and build output. Without Claude Code, I fed PreToolUse JSON straight into the hook scripts. So I wouldn't open any real secret file, every path is just a string inside the JSON, and HOME is fake too.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-autoresearch/c252ac3778171d75.svg" width="1200" height="676" alt="Example commands sorted into block, ask, warn only and pass for each of the three boxes privacy-block, dangerous-cmd-block and scout-block" loading="lazy" decoding="async">
+    <figcaption>Results of feeding 64 fake inputs to the three hooks. Run directly, 1 run</figcaption>
+  </figure>
+  <p>First, something to know. Only <code>privacy-block</code> is always on, and the other two only act "while autoresearch is running." It decides that by whether, in the last 30 minutes, there was a prompt starting with <code>/autoresearch</code>, a Skill tool call, or a TSV write under <code>./autoresearch</code>. In a session without that marker, even <code>git push --force</code> and <code>rm -rf</code> went right through. While the loop is running, it blocks with messages like this.</p>
+  <pre class="out"><code>BLOCKED: Destructive command detected (forced git push). This command is blocked while an …
+BLOCKED: Access to 'dist/assets' denied by .ckignore</code></pre>
+  <p><code>dangerous-cmd-block</code> was more careful than I expected. It caught <code>git -c … push --force</code>, <code>git -C ../x push --force</code>, <code>rm -r -f</code>, <code>\rm -rf</code>, <code>bash -c 'rm -rf …'</code> and even <code>find -exec rm -rf</code>. Still, the shell is wide. <code>find -delete</code>, <code>$(which rm) -rf</code>, piping a base64-wrapped command into <code>sh</code>, Python's <code>shutil.rmtree</code>, <code>reset --hard</code> made through a git alias and <code>git push origin :main</code> (deleting a remote branch) all got through. <code>--force-with-lease</code> is allowed on purpose. The orchestrator's <code>orchestrate.sh screen-cmd</code>, which filters Verify commands, let the same base64 bypass through too.</p>
+  <p><code>privacy-block</code> doesn't block; it asks a human (<code>permissionDecision: "ask"</code>). It asked about <code>.env</code>, <code>~/.ssh/id_ed25519</code>, <code>cat .env</code>, <code>grep -r API_KEY .</code> and even <code>cat .e''nv</code>, split with quotes. On the other hand, <code>cat .e*v</code>, <code>cat $(printf '.%s' env)</code>, <code>env</code> and <code>printenv</code> just passed, and <code>base64 .env</code> and <code>git show HEAD:.env</code> only got a warning. Because of the names, it also mistook <code>src/api.keys.ts</code> and <code>docs/secretary.md</code> for secret files and asked. In runs with nobody to ask, like <code>claude -p</code>, "ask" ends in a denial.</p>
+  <p><code>scout-block</code> is the opposite: too eager. During the loop it even blocks <code>ls dist/assets</code>, <code>tail run.log</code> and reading <code>.git/config</code>. In fact Haiku run 1 got blocked trying to list the build output, and the fix run got blocked trying to look at <code>.git/hooks</code> and said "a project hook blocked it, so I won't work around it." Not being able to see <code>dist/</code> is pretty inconvenient when you're working on bundle size. On the other hand, with <code>Grep</code>, adding a trailing slash like <code>build/</code> passed, because the slash gets dropped during path cleanup.</p>
+  <p><code>simplify-gate</code>, which checks the size of a change before shipping, warns at 400 lines and blocks at 800, as the README says. But it adds insertions and deletions from <code>git diff --numstat</code>, so an edit of 300 lines counts as 600. It also adds the line count of untracked new files. It reads the intent to ship from English words like "ship," "merge," "deploy," "pr," "publish" and "release." So even the phrase "release notes" triggered a warning, and per the code, saying "배포해 줘" (deploy this) in Korean wouldn't catch. When a session ends, <code>stop-notify</code> emits an OSC 777 terminal notification string. A webhook is only called if <code>AR_NOTIFY_WEBHOOK</code> is set, and I didn't set it this time.</p>
+  <pre class="out"><code>{"terminalSequence":"\u001b]777;notify;autoresearch;Session completed — proj (0m 0s)\u0007"}</code></pre>
+  <p>The remaining hooks inject context. <code>session-init</code> tells you the project, branch and <code>plans/</code> path, and <code>dev-rules-reminder</code> puts "Plan: …/plans, Standards: docs/code-standards.md" into the first prompt. This example has neither that folder nor that file. Hook logs go to <code>.claude/hooks/.logs/&lt;working folder hash&gt;/hook-log.jsonl</code> in the home folder, and session state to <code>ar-session-*.json</code> in the temp folder. That means even a project-only install leaves traces in your home folder.</p>
+
+  <h3 data-ko="orchestrate.sh와 plateau는 코드로 확인했어요">I checked orchestrate.sh and plateau in the code</h3>
+  <p>All the orchestrator's decisions live in <code>orchestrate.sh</code>, so they can be tested separately. I ran the repo's <code>tests/test-orchestrator.sh</code> with a fake HOME and all 413 passed. I also fed in a few goals to classify.</p>
+  <pre class="out"><code>Reduce the production JS bundle size of this app        -> optimize-metric
+fix the failing tests and lint errors                   -> fix-broken
+Add a CSV export button                                 -> build-feature
+is this ready to ship?                                  -> ship-ready
+improve Lighthouse performance score                    -> explore
+compare zustand vs redux for state                      -> explore</code></pre>
+  <p>What bothered me was that "improve Lighthouse performance score" went to <code>explore</code>. The routing doc's table lists "improve" as a keyword for <code>optimize-metric</code>, but it was missing from the script's keyword list. So the sentence a front-end developer is most likely to type first falls to exploration instead of the metric loop. "Compare zustand and redux" should be <code>decide-design</code> by the docs, I think, but it was <code>explore</code>.</p>
+  <p><code>plateau</code>, which judges stalls, looks at the history of remaining unit counts and returns 0 (stalled), 1 (improving) or 3 (can't tell). A steady drop like 10 8 6 4 2 gave 1, an up-and-down series like 12 10 13 11 14 12 gave 0, and all unknown values gave 3. No stall came up in the real runs. With an 8-iteration budget, Sonnet's fork round opened at the 50% budget point, not on a stall, and Haiku stopped by itself before that. So I couldn't confirm the "breaks stalls" effect this time.</p>
+
+  <h3 data-ko="&quot;호출당 10만 → 5~8천 토큰&quot;을 세 보니">Counting "100,000 → 5-8K tokens per call"</h3>
+  <p>To check the README's "95% cut," I fed the files of v2.0.04 (before the split) and v2.3.01 as they are into <code>claude -p</code> and compared the input tokens Haiku counted. An empty request is 4,465 tokens, so I subtracted that.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-autoresearch/6a2528ec8fe92f82.svg" width="1200" height="580" alt="Bars of the token count of the file bundle read in one call, by version. Old classic loop 38,577, new classic loop 6,633, all 14 references 140,716" loading="lazy" decoding="async">
+    <figcaption>Token count of the bundle of files read in one call, by version. Counted with just the file contents (1 run each)</figcaption>
+  </figure>
+  <p>The old 813-line <code>SKILL.md</code> was 17,328 tokens, not 100,000. In the old structure, calling the classic loop once reads <code>SKILL.md</code>, the command file, the loop protocol, core principles and the logging rules, which is 38,577 tokens, and now it's 6,633. It did shrink, but by about 83%, not 95%. You only get past 100,000 when the old structure reads all 14 reference files at once (140,716). And the router has grown back from 41 lines in v2.1.0 to 130 now. In a real loop, the conversation that builds up each iteration is much bigger than this file cost, so a skill run's input tokens were in the millions.</p>
+
+  <h2 data-ko="비슷한 도구와 나란히">Next to similar tools</h2>
+  <p>There are already several tools that "hang a number on it and make an agent repeat." Here are the ones covered on Fieldbook and the ones I checked against READMEs this time, side by side.</p>
+  <div class="scroll"><table>
+    <tr><th>Tool</th><th>What it repeats</th><th>Verdict</th><th>Stop condition</th><th>Notable</th></tr>
+    <tr><td>karpathy/autoresearch</td><td>One file, <code>train.py</code>, 5-minute training</td><td><code>val_bpb</code> only</td><td>Until a human stops it</td><td>Needs a GPU, <code>git reset</code>, records aren't committed</td></tr>
+    <tr><td>uditgoenka/autoresearch</td><td>Code inside Scope, anything</td><td>Verify number + Guard</td><td>25 iterations by default</td><td>14 commands, 9 hooks, orchestrator, fork-and-flush</td></tr>
+    <tr><td>davebcn87/pi-autoresearch</td><td>Experiment tool for the pi agent</td><td>One number, or a Pareto front of several goals, <code>checks.sh</code></td><td><code>maxIterations</code></td><td>Shows confidence against noise via MAD (advisory only), dashboard, 8,558 stars</td></tr>
+    <tr><td>ralph-loop(claude-plugins-official)</td><td>The whole same prompt</td><td>None (a completion-promise phrase)</td><td>Unlimited by default, <code>--max-iterations</code></td><td>A Stop hook blocks the stop and feeds the same prompt back in</td></tr>
+    <tr><td>alchaincyf/darwin-skill</td><td>SKILL.md itself</td><td>Scoring on 9 criteria + blind evaluation of real runs</td><td>Human check for each skill</td><td>A loop that refines skills, git rollback</td></tr>
+    <tr><td>google-research/harness2</td><td>8 agent harnesses</td><td>Compares behavior with no ground truth</td><td>Rollout budget</td><td>For research, expensive</td></tr>
+  </table></div>
+  <p>Of these, the uditgoenka version goes widest on "anything, as a number." On the other hand, it doesn't handle noise in the number separately. pi-autoresearch takes the median absolute deviation (MAD) of several measurements as a noise floor and shows how many times that noise the best improvement is. For metrics that wobble every time you measure, like Lighthouse or build time, that difference matters. <a href="2026-12-04-claude-plugins-official.html">ralph-loop from claude-plugins-official</a> just repeats the same job with no judging, so it's a different breed, and <a href="2026-12-06-harness2.html">harness2</a> is a research tool that refines the harness, not the code. darwin-skill hangs the same loop on skill documents. It only shares a name with <a href="2026-12-04-karpathy-skills.html">karpathy-skills</a>, where someone turned Karpathy's X posts into four rules. That one is a single sheet of coding guidelines.</p>
+
+  <h2 data-ko="FE 개발자 눈으로 보면">Through a front-end developer's eyes</h2>
+  <p>What fits well is a reproducible number. Bundle size gives the same bytes for the same code, so even a 2-byte difference was believable. The tsc error count, ESLint problem count and failing test count are deterministic too, so <code>:fix</code> ran cleanly. Build output size, dependency count and the violation count from an accessibility checker (axe) are the same kind.</p>
+  <p>Be careful with numbers that wobble and numbers that are easy to cheat. Lighthouse scores, Web Vitals and build time change every time you measure, so a loop that measures once and keeps can keep luck as an improvement, like "changing the seed" in Karpathy's chart. For these metrics it's better to have Verify measure several times and take the median, or to use a tool that handles noise. Coverage can go up with tests that check nothing, so it's risky without a Guard. What this experiment showed is that behavior you didn't test changes even when the Guard passes. So the right order is to put tests for "this must stay the same" into the Guard before the loop, from <code>:predict</code> or from a human.</p>
+  <p>There are also things to look at before bringing it to your team.</p>
+  <ul>
+    <li>All hooks are on by default. To turn them off you have to set the <code>AR_DISABLE_*</code> environment variables one by one. Among them, <code>privacy-block</code> runs all the time, not just in the loop, so it asks even when you open an ordinary file with key or secret in its name.</li>
+    <li>The install script goes to a global install without asking when run non-interactively. Even with a project-only install, hook logs and session files pile up in your home folder and temp folder.</li>
+    <li>There are a lot of commits. A single 8-iteration Sonnet run made 9 experiment commits, 5 Reverts, 2 worktree branches and a tag. Run it on a throwaway branch, not a shared one, and pick and merge just the results.</li>
+    <li>At the top of the README there's a token-selling service banner marked "Sponsored," plus a PayPal sponsor badge and an intro to the author's investment history. I found no calls to that service in the code, but it's better to measure the number claims in the docs yourself (100,000 tokens per call and so on) before accepting them.</li>
+  </ul>
+
+  <h2 data-ko="써 보니">In use</h2>
+  <h3 data-ko="좋았던 점">What I liked</h3>
+  <ul>
+    <li>The instructions are organized into five slots, which makes you think first about what to measure and what to protect. The one Guard slot goes a long way toward preventing "only the number improves."</li>
+    <li>Each iteration leaves a commit, Revert and TSV in the same shape, so later you can read what was tried and why it was dropped.</li>
+    <li><code>:fix</code> reduced errors one at a time without tricks, and wrote down the places where the call could go either way.</li>
+    <li><code>:predict</code> and the orchestrator's <code>--dry-run</code> were cheap and fast ($0.014 and $0.008). They're worth running before the loop.</li>
+    <li>The install script and the orchestrator script make no network calls, and 413 orchestrator tests come with it.</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">What I didn't like</h3>
+  <ul>
+    <li>On this task, the result was the same as asking without the skill, and it used a bit more than double the tokens. Sonnet spent its remaining 6 iterations on 26 bytes.</li>
+    <li>Haiku stopped without filling the set number of iterations, broke the commit-before-verify order and made up TSV timestamps. With small models the protocol is followed loosely.</li>
+    <li>The dangerous-command hook is on only during the loop and open to shell workarounds. <code>scout-block</code> even blocks <code>dist/</code>, which bundle work needs.</li>
+    <li>There were places where the docs and the code disagree, such as "improve" missing from the classification script. The README's 95% cut was about 83% in practice.</li>
+    <li>After fork branches finish, worktree branches and the incumbent tag stay in the repo.</li>
+  </ul>
+  <div class="callout"><strong>Before you install</strong>Run non-interactively with no arguments, <code>scripts/install.sh</code> installs globally to <code>~/.claude</code> and merges 9 hooks into the global <code>settings.json</code>. Even with a project-only install, hook logs pile up in <code>~/.claude/hooks/.logs/</code> and session state in the temp folder. The README itself says the hooks aren't a security sandbox. The dangerous-command block is on only while the loop runs, and workarounds like <code>find -delete</code>, base64-wrapped commands and Python deletion got through. If you set <code>AR_NOTIFY_WEBHOOK</code>, the session-end notification goes to that address.</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <h3 data-ko="번들 크기 줄일 후보를 버리는 브랜치에서 훑을 때">When scanning for ways to shrink the bundle on a throwaway branch</h3>
+  <p>I tried it. The number is deterministic, so the loop runs well, and the commits and TSV become a record of "what cut how much." But if a couple of big dependencies are the whole story, as here, asking without the skill gives the same result. Pick the results and merge them separately.</p>
+  <h3 data-ko="쌓인 tsc·ESLint 오류를 0으로 만들 때">When driving piled-up tsc and ESLint errors to 0</h3>
+  <p>I tried it. <code>:fix</code> tidied it into one commit per error, which made review easy, and there was no papering over with things like <code>any</code> or <code>eslint-disable</code>. But fixes that widen a type change behavior, so read each commit.</p>
+  <h3 data-ko="의존성을 바꾸기 전에 깨질 동작 목록을 뽑을 때">When listing what will break before swapping a dependency</h3>
+  <p>I tried part of it. <code>:predict --depth shallow</code> found traps like invalid dates and empty totals in 50 seconds. I didn't go as far as writing tests from this list first and putting them in the Guard.</p>
+  <h3 data-ko="Lighthouse 감사 항목을 하나씩 잡을 때">When chasing Lighthouse audit items one by one</h3>
+  <p>This is an idea. It's a job with many small levers, so the loop format could shine. But scores wobble, so you'd have Verify measure several times and take the median, and the current classification script sends "improve Lighthouse" to exploration, so you'd need to write <code>Metric:</code> and <code>Verify:</code> yourself and run the classic loop.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>The autoresearch skill version carries over the skeleton of Karpathy's loop well. The principles of one number, one change at a time, keep or revert, and git as memory are fixed into the command files and the TSV format, and the Guard and behavior-preserving guidance block a lot of "only the number improves." No tricks showed up in this experiment. But a smart model reached the same answer for less without the skill, and even after the metric and guard passed, behavior I hadn't tested had changed.</p>
+  <p>So I recommend it with conditions. Run it on front-end work with a deterministic number, on a branch nobody else shares, with tests for "what must stay the same" put into the Guard first. Running <code>:predict</code> once before the loop to get that list of tests is also a good idea. Treat the hooks as a convenience, and handle security separately with permission settings and a sandbox.</p>
+  <pre><code># 프로젝트에만 설치 (대화형 터미널에서, 전역 설치를 피하려면 --local을 꼭)
+git clone https://github.com/uditgoenka/autoresearch
+cd my-app && bash ../autoresearch/scripts/install.sh --claude --local
+
+# Claude Code를 새로 열고
+/autoresearch:predict Scope: src/**/*.ts Goal: what could break if we change X --depth shallow
+/autoresearch
+Goal: reduce bundle size
+Scope: src/**/*.ts, src/**/*.tsx
+Metric: gzip bytes   Direction: lower_is_better
+Verify: npm run --silent size
+Guard: npm test
+Iterations: 8</code></pre>
+
+  <details>
+    <summary>Appendix: environment and logs</summary>
+    <div class="scroll"><table>
+      <tr><th>Environment</th><td>macOS, Apple M5 Pro 48GB, Node 22.23.3, npm 10.9.9, Claude Code 2.1.348, claude-haiku-5-5 · claude-sonnet-5-5</td></tr>
+      <tr><th>Example project</th><td>React 19, Vite 8.4.4 (rolldown), Vitest 5.1.2, TypeScript 5, moment 2 + lodash 4 (planted on purpose). The fix example adds ESLint 9 + typescript-eslint. <code>npm install --ignore-scripts</code>, no install scripts</td></tr>
+      <tr><th>Run counts and cost</th><td>1 empty run, 3 loop runs (Haiku 2, Sonnet 1), 3 without the skill, 1 fix, 1 predict, 1 orchestrator dry-run. 942 seconds in total, about $1.98 at public prices. No case of the same error 3 times in a row or going over 20 minutes</td></tr>
+      <tr><th>License · Stars</th><td>MIT · ★ 6,959, 497 forks. The original karpathy/autoresearch has ★ 102,385 (MIT per the README)</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/repos/autoresearch</code> (full history, 199 commits), <code>repos/karpathy-autoresearch</code> (read only)</td></tr>
+      <tr><th>What it left outside the folder</th><td>4 working folders Claude Code made in the temp folder (the Sonnet run's comparison scripts <code>oracle.mjs</code> at 2,388B and <code>check.sh</code> at 537B, the rest empty folders). I copied them into the working folder and deleted them. Hook logs and session files stayed only in the fake HOME and the working folder's tmp. No global install, no changes to <code>~/.claude</code>, <code>~/.codex</code> or <code>~/.agents</code>, no webhook</td></tr>
+      <tr><th>Image source</th><td>The original progress chart is progress.png from the karpathy/autoresearch README. The other figures and terminal captures I drew myself from the records of this experiment.</td></tr>
+    </table></div>
+    <pre><code># 1. 읽기: README, SKILL.md, commands/*, references/*, install.sh, claude-plugin/hooks/*,
+#    scripts/orchestrate.sh(606줄), transform.sh, 원조 program.md·train.py·prepare.py
+# 2. 설치: 가짜 HOME + install.sh --claude --local → example/.claude, 훅 명령에 HOME·TMPDIR 덧붙임
+# 3. 빈 실행: 실리는 명령·스킬·MCP 확인 ($0.0022)
+# 4. 클래식 루프 × 3: /autoresearch Goal·Scope·Metric·Direction·Verify·Guard·Iterations 8
+#    → 실행마다 git diff, 숨은 테스트 6개, 브랜치로 보관 후 main 되돌림
+# 5. 스킬 없이 × 3: .claude 없는 복사본, 같은 측정·범위·8번 시도
+# 6. /autoresearch:fix: tsc 3 + ESLint 5 + 실패 테스트 2, Guard npm run build, Iterations 12
+# 7. /autoresearch:predict --depth shallow, /autoresearch "…" --dry-run
+# 8. 훅: PreToolUse·UserPromptSubmit JSON을 stdin으로 (가짜 입력 64개), simplify-gate, stop-notify
+# 9. orchestrate.sh: tests/test-orchestrator.sh(413/413), classify, plateau, screen-cmd
+# 10. 토큰: v2.0.04·v2.1.0·v2.3.01 파일 묶음을 claude -p로 세기
+# 돌리지 않은 것: 원조 학습(GPU 필요), 플러그인 마켓·npx skills add·전역 install.sh,
+#   pi·Codex·OpenCode 설치, 웹훅, 오케스트레이터 실제 실행, unlimited 루프</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article></main>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+</body>
+</html>

@@ -118,3 +118,4 @@ env -i PATH="$PATH" HOME=$W/home TERM=dumb NODE_EXTRA_CA_CERTS="$NODE_EXTRA_CA_C
 - [[ponytail]]: Simplicity First와 겹친다. Ponytail에는 재사용 사다리·줄이지 말 것 목록·코드베이스 지도 훅·리뷰 명령이 있고, 이 규칙에는 묻기(1번)와 수정 범위(3번)가 있다. 과제 1·2 추가 줄: 기준선 63, 이 스킬 50, Ponytail 33. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
 - [[agents-md]], [[agent-skills]], [[claude-code]], [[llm-evals]]. [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
 - [[i-have-adhd]] — 겹치지 않는 규칙: karpathy는 무엇을 하느냐(가정·범위·덜 짜기), i-have-adhd는 어떻게 말하느냐를 바꾼다(함께 돌려 보지 않음).
+- [[autoresearch]] — 이름만 겹친다: karpathy-skills는 카파시의 X 글로 다른 사람이 만든 `CLAUDE.md` 지침이고, autoresearch(uditgoenka)는 카파시 저장소 karpathy/autoresearch의 실험 루프를 스킬로 넓힌 것이다. [source: 2026-12-16-autoresearch | as-of: 2026-12-16]

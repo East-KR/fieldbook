@@ -58,6 +58,7 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[anthropic-skills]] — Anthropic 예제 스킬 20개(플러그인 마켓 `anthropic-agent-skills`)로, frontend-design을 같은 관리자 화면에 A/B해 기능을 덜 붙인 것(코드 167 대 282줄)을 보고, webapp-testing으로 심은 버그를 찾고, skill-creator 평가 스크립트 중 키 없이 도는 것을 돌렸다. `init-artifact.sh`의 묻지 않는 `npm install -g pnpm`과 스킬별 라이선스를 조심한다(partly-tried).
 - [[archify]] — 에이전트가 타입이 정해진 JSON으로 다이어그램 10종을 쓰면 렌더러가 배치하고 실제 Chrome 검사를 거쳐 인터랙티브 HTML 한 파일로 내주는 스킬로, 코드 근거를 검증한 Fieldbook 구조도와 캐시 미스 시퀀스를 그리고 진단·구조 비교를 써 봤다.
 - [[astryx]] — Meta의 React 19 디자인 시스템과 에이전트용 CLI·MCP로, 회원 관리 화면을 266줄에 만들고 테마를 말로 바꿔 봤다.
+- [[autoresearch]] — 카파시 autoresearch의 "하나 바꾸고, 재고, 남기거나 되돌리는" 루프를 Claude Code 스킬로 넓힌 uditgoenka/autoresearch(v2.3.01, 명령 14개, 훅 9개, 오케스트레이터, fork-and-flush). FE 번들 gzip 바이트 루프(Haiku 2회·Sonnet 1회)와 스킬 없는 같은 과제(3회) 결과가 약 69,000바이트로 같았고, 6개 모두 잘못된 날짜에서 `RangeError`를 던졌다. `:fix`로 tsc·ESLint 오류 10 → 0, `:predict`, 훅 우회 64건 시험, README 토큰 주장 세기(tried).
 - [[axe-core]] — Deque의 웹 접근성 규칙 엔진(규칙 105개)과 @axe-core/playwright로, Fieldbook 주문 조회 결과물 29벌 중 26벌이 WCAG 태그로 0건이었지만 그중 25벌에 취소 뒤 포커스 body·390px 넘침·같은 이름 버튼이 남았고, 알려진 접근성 문제 15가지 중 2(태그 없이 4)를 잡았다. 외부 요청 0건, 맞춰 본 위반 오탐 0. 0건을 통과나 개선 지표로 쓰지 않는다.
 - [[beads]] — 에이전트용 의존성 그래프 이슈 트래커 `bd`(ready → claim → close)와 `bd remember/prime` 메모. 임베디드 Dolt, git 원격 동기화. 기본 `bd init`이 쓰는 것과 사용 지표 기본값을 볼 때.
 - [[bifrost]] — 여러 LLM 공급자를 OpenAI 호환 API 하나로 묶고 가상 키·예산·폴백·캐시·로그와 MCP 게이트웨이를 얹은 Go AI 게이트웨이로, 가짜 업스트림 두 개 앞에 세워 키 없이 분산(67:33)·폴백·예산 402·캐시·MCP 도구 실행을 확인했고 localhost CORS와 기본 로그 보관을 조심해야 했다.

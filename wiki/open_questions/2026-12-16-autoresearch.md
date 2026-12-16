@@ -1,0 +1,7 @@
+fork-and-flush가 실제 정체를 깨는지. 이유: Iterations 8에서 Sonnet의 fork 라운드는 정체가 아니라 예산 50% 지점에서 열렸고 가지 둘이 권한 거절로 돌지 못함. 확인하려면 작은 지렛대가 많은 과제를 Iterations 25 이상, 넓은 허용 목록으로 여러 번 돌려 fork 전후 개선을 비교. [source: 2026-12-16-autoresearch]
+작은 지렛대가 많은 FE 과제(Lighthouse 감사 항목, 접근성 위반 수)에서 스킬 있음이 스킬 없음보다 나은지. 이유: 이번 과제는 큰 지렛대 두 개로 끝나 차이가 없었음. 확인하려면 같은 과제를 스킬 있음·없음 각 3회 이상. [source: 2026-12-16-autoresearch]
+오케스트레이터 실제 실행(plan → 특성화 테스트 → 루프 → holdout-verify → evals)이 끝까지 가는지와 비용. 이유: 시작 전에 세 가지를 물어 -p에서는 --dry-run까지만 봄. 확인하려면 대화형 세션에서 답하며 돌림. [source: 2026-12-16-autoresearch]
+카파시 원조의 학습 루프(5분 val_bpb). 이유: NVIDIA GPU·Flash Attention 3 필요. 확인하려면 CUDA 장비나 macOS 포크(autoresearch-macos, autoresearch-mlx). [source: 2026-12-16-autoresearch]
+fork-and-flush 근거 논문(arXiv 2610.07447, 2610.07625)의 수치(한 줄기 0.47 대 fork-and-flush 0.78). 이유: 범위 밖, 참조 문서만 읽음. [source: 2026-12-16-autoresearch]
+pi·Codex·OpenCode·Muse 설치와 pi 확장 훅의 동작. 이유: 전역 에이전트 설정을 건드리지 않기 위해 실행하지 않음. [source: 2026-12-16-autoresearch]
+`AR_NOTIFY_WEBHOOK` 웹훅이 보내는 내용. 이유: 설정하지 않음(코드로만 봄). [source: 2026-12-16-autoresearch]

@@ -78,3 +78,4 @@ metadata:
 ## Related
 
 - [[codex]], [[claude-code]], [[agents-md]], [[agent-skills]], [[llm-evals]], [[litellm]]. [source: 2026-12-06-harness2 | as-of: 2026-12-06]
+- [[autoresearch]] — 대상이 다르다: harness2는 에이전트 하네스를, autoresearch는 지표 하나를 걸고 코드를 반복해 다듬는다(카파시 autoresearch 루프의 스킬판). [source: 2026-12-16-autoresearch | as-of: 2026-12-16]

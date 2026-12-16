@@ -140,3 +140,4 @@ metadata:
 
 [[agent-skills]], [[plugin-format]], [[claude-code]], [[code-review]], [[gstack]], [[mattpocock-skills]], [[superpowers]], [[addyosmani-agent-skills]], [[anthropic-skills]], [[legacy-modernization]], [[llm-evals]], [[cautions]]
 - [[skillspector]] — 스캐너 RA2 지적으로 찾은 것: `claude-security`의 `install-cli` 스킬은 `~/.local/bin`에 명령을 쓰고(`disable-model-invocation: true`), `code-modernization`의 `modernize-harden`은 git이 아닌 폴더에서 `SECRETS.local.md`·`.local.patch`를 `~/.modernize/<system>/`에 쓴다(원문으로 확인, 실행 안 함, [[cautions-low-2]] 400번). 예전 글에서 돌린 클론의 `__pycache__`(security-guidance·hookify) 때문에 "배포물에 바이트코드"(SC8)가 내 흔적으로 나올 수 있다. [source: 2026-12-04-skillspector | as-of: 2026-12-04]
+- [[autoresearch]] — ralph-loop와 비교: ralph-loop는 판정 없이 같은 프롬프트를 되풀이시키는 Stop 훅(기본 무제한, `--max-iterations`), autoresearch는 숫자로 남기거나 되돌리고 기본 25회 한도가 있는 루프다(README·코드 기준). [source: 2026-12-16-autoresearch | as-of: 2026-12-16]

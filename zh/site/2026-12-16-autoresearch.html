@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-16-autoresearch">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-16-autoresearch">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-16-autoresearch">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-16-autoresearch">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-16-autoresearch">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-16-autoresearch">
+<meta name="description" content="Karpathy 用 GPU 训练演示过“改一处、测一下、留下或回退”的循环，这个工具把它扩展成了 Claude Code 技能。我拿前端的包体积和错误数当指标，亲手跑了一遍。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="autoresearch：靠一个数字转起来的改进循环">
+<meta property="og:description" content="Karpathy 用 GPU 训练演示过“改一处、测一下、留下或回退”的循环，这个工具把它扩展成了 Claude Code 技能。我拿前端的包体积和错误数当指标，亲手跑了一遍。">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/zh/site/2026-12-16-autoresearch">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-16-autoresearch/t1-995151e294f724b1.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-16-autoresearch#article","url":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-16-autoresearch","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-16-autoresearch","headline":"autoresearch：靠一个数字转起来的改进循环","description":"Karpathy 用 GPU 训练演示过“改一处、测一下、留下或回退”的循环，这个工具把它扩展成了 Claude Code 技能。我拿前端的包体积和错误数当指标，亲手跑了一遍。","inLanguage":"zh-Hans","datePublished":"2026-12-16","dateModified":"2026-12-16","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-16-autoresearch/t1-995151e294f724b1.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI×FE, 智能体技能, Claude Code, 打包分析, 智能体安全, token","about":{"@type":"SoftwareSourceCode","name":"autoresearch","codeRepository":"https://github.com/uditgoenka/autoresearch"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-16-autoresearch#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/zh/site/"},{"@type":"ListItem","position":2,"name":"autoresearch：靠一个数字转起来的改进循环","item":"https://fieldbook-wiki.pages.dev/zh/site/2026-12-16-autoresearch"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>autoresearch：靠一个数字转起来的改进循环</title>
+<style>:root{--fb-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}html body{word-break:normal;line-break:strict}</style>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--fb-font);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"运行结果";position:absolute;top:11px;left:22px;font:600 12px var(--fb-font);color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">文章列表</a><a href="connect.html">连接 MCP</a><button type="button" data-fb-request>提议题</button><!--fb-lang--><details class="fb-lang"><summary aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>简体中文</span></summary><div class="fb-langmenu"><a href="/site/2026-12-16-autoresearch.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-16-autoresearch.html" lang="en" hreflang="en" data-fb-lang="en">English</a><a href="/ja/site/2026-12-16-autoresearch.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-16-autoresearch.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" aria-current="true">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI×FE</span><span class="tag">智能体技能</span><span class="tag">Claude Code</span><span class="tag">打包分析</span><span class="tag">智能体安全</span><span class="tag">token</span></div>
+  <h1>autoresearch：靠一个数字转起来的改进循环</h1>
+  <p class="sub">Karpathy 用 GPU 训练演示过“改一处、测一下、留下或回退”的循环，这个工具把它扩展成了 Claude Code 技能。我拿前端的包体积和错误数当指标，亲手跑了一遍。</p>
+  <div class="byline">
+    <a href="https://github.com/uditgoenka/autoresearch">github.com/uditgoenka/autoresearch</a>
+    <span>阅读约 32 分钟</span>
+    <span class="fb-vc" data-fb-views="2026-12-16-autoresearch"></span>
+    <span>v2.3.01 · master 3b18f5e</span>
+    <a class="llm" href="/wiki/sources/2026-12-16-autoresearch.md">给 LLM 的 Markdown</a>
+    <a class="llm" href="/wiki/entities/autoresearch.md">Wiki 节点</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="阅读方式"><button type="button" data-v="summary" aria-pressed="true">摘要<small>7 分钟</small></button><button type="button" data-v="full" aria-pressed="false">全文<small>32 分钟</small></button></div><p class="fb-viewhint">先用图和要点快速看一遍。过程和依据在全文里。</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="摘要">
+<div class="fs-hero">
+<p class="fs-one">Karpathy 用 GPU 训练演示过“改一处、测一下、留下或回退”的循环，这个工具把它扩展成了 Claude Code 技能。我拿包体积和错误数当指标，亲手跑了一遍。</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">请在可丢弃的分支上使用</span><p>面对包体积、类型和 lint 错误数这类确定性的数字，它跑得不错，也没有耍花招。不过不用技能直接下指令，结果一样，还更便宜；而且守卫没测到的行为发生了变化。钩子不是安全措施。</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">循环的一轮</p>
+<ol class="fs-flow"><li><b>定好五项</b><span>Scope、Verify（输出数字的命令）、Metric·方向、Guard（不能被破坏的检查）、轮次</span></li><li><b>只改一处并提交</b><span>读取 TSV 和 <code>git log</code>，在范围内只改一件事，先以 <code>experiment:</code> 提交</span></li><li><b>测量并判定</b><span>用 Verify 测出数字并运行 Guard，变好就 keep，否则 <code>git revert</code></span></li><li><b>卡住就剪枝</b><span>预算用到 33%、66%，或连续 5 次停滞时，用 fork-and-flush 开出 4 个全新上下文分支，只取胜出的提交</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">原版是通宵跑 5 分钟的训练</p>
+<p>Karpathy 的 autoresearch 是这样一个仓库：智能体修改一个训练代码文件，把小语言模型训练 5 分钟，验证分数 <code>val_bpb</code> 变好就留下，否则回退。每小时跑 12 次，一晚上大约 100 次。它需要 NVIDIA GPU，所以我没在这台 Mac 上跑。</p>
+<p>有意思的是，原版图里最后一次改进，是换了个随机种子。这说明靠一个数字来留下或丢弃的循环，也可能把噪声当成改进留下来。</p>
+<p>这个想法传得快，是因为循环需要的并不是 GPU，只有三样：机器能测的一个数字、几分钟内跑完的验证、能撤销失败的 git。写代码这边，这三样往往本来就有。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:2382/1180"><figcaption>原版 README 里的进展图。83 次实验留下了 15 次（出处：karpathy/autoresearch README）</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">技能版让你给任何数字下指令</p>
+<p>uditgoenka 版把训练的位置换成了由用户来定的几项：可修改的范围、输出数字的命令、方向，以及原版没有的 Guard。被回退的尝试会留下 Revert 提交，默认跑 25 轮就结束。</p>
+<p>除了循环，还有 14 个命令。代表性的有：把错误降到 0 的 <code>:fix</code>、预测风险的 <code>:predict</code>、把口头目标转成命令顺序的编排器，以及停滞时开分支的 fork-and-flush。另外还会装上 9 个钩子。</p>
+<p>安装脚本不发网络请求，只复制文件并合并 <code>settings.json</code>。不过在非交互环境下不带参数运行，它不会询问，直接走全局安装。这篇文章里我设了一个假的 HOME，用 <code>--local</code> 只装进示例项目，给 <code>claude -p</code> 的也只有很窄的 <code>--allowedTools</code>。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="2" style="--ar:1200/750"><figcaption>经典循环的一轮和 fork-and-flush。依据命令文件和参考文档画出</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">设定包体积后，两招就见底了</p>
+<p>我在故意塞了 moment 和 lodash 的 React 应用（172,174 字节）上设了 Iterations 8。Haiku 两次都用两招——moment → <code>Intl</code>、lodash → 内置数组方法——降到约 69,000 字节，并在第 2 轮自己停了下来。协议执行得也比较松，比如编造了 TSV 里的时间。</p>
+<p>Sonnet 把 8 轮全跑完，还开了一次 fork 回合。4 个分支里有 2 个被权限拦住，去掉 <code>StrictMode</code> 的那个分支因为会丢掉开发期检查而被弃用。最终靠剩下的 6 轮和剪枝多拿到的只有 26 字节。</p>
+<div class="fs-shots"><figure data-fb-shot="3" style="--ar:1200/670"><figcaption>各轮次的包 gzip 字节数。像样的改进只有两次（每种设置 1 次）</figcaption></figure><figure data-fb-shot="4" style="--ar:1200/570"><figcaption>Sonnet 运行中的一次 fork 回合</figcaption></figure></div>
+<p>Sonnet 运行结束后，仓库里留下了 9 个实验提交、5 个 Revert、2 个 worktree 分支和一个 incumbent 标签。连被回退的尝试都有记录是优点，但如果是共用分支，会相当吵。</p>
+<p class="fs-h" role="heading" aria-level="2">没有耍花招，但测试之外的行为变了</p>
+<p>我用循环不知道的 6 个隐藏测试盯着 CSV 导出和帮助这类没有测试的功能，三次都通过了。没有出现靠删功能来省字节的情况。</p>
+<p>不过 <code>:predict</code> 找出了一个无效日期的问题。moment 会返回 “Invalid date”，而 <code>Intl</code> 会抛异常。循环产出的 6 个结果都没处理这种情况。指标和守卫都通过了，没测到的行为照样可能变化，正是 README 规则 4 所说的。</p>
+<div class="fs-nums"><div class="fs-num"><strong>6/6<em>隐藏测试</em></strong><p>技能运行 3 次全部通过</p></div><div class="fs-num"><strong>0<em> 条</em></strong><p>删掉功能的运行</p></div><div class="fs-num"><strong>6/6<em>运行</em></strong><p>没有处理无效日期</p></div></div>
+<pre><code>moment invalid LL: &quot;Invalid date&quot;
+Intl invalid: RangeError: Invalid time value</code></pre>
+<p class="fs-h" role="heading" aria-level="2">不用技能直接下指令，也到了同一个地方</p>
+<p>我在同一个应用的副本上用平常的话给了同样的任务，结果两次 Haiku 和 Sonnet 都用同样的两招到了 69,000 字节附近。技能这边按 Haiku 算输入 token 多了一倍多，Sonnet 是 $1.51 对 $0.33。</p>
+<p>技能多给的不是结果，而是格式：样式一致的提交、Revert、TSV，以及能传给下一个命令的 <code>handoff.json</code>。在小杠杆很多的任务里，它可能更有用。</p>
+<p>没有技能的 Sonnet 也用自己的对比测试，把日期格式和 moment 对了一遍。细致是模型本来就有的；在只有两个大杠杆的任务里，技能的格式并没有改变结果。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="6" style="--ar:1200/524"><figcaption>同一任务有技能与无技能的运行结果（各 1 次）</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">fix 没有掩盖，而是一直做到 0</p>
+<p>我埋了 3 个 tsc 错误、5 个 ESLint 问题、2 个失败的测试，然后跑了 <code>/autoresearch:fix</code>。Haiku 用 9 轮、106 秒、$0.026 把它们降到 0，没有出现 <code>any</code>、<code>@ts-ignore</code>、<code>eslint-disable</code>。像 USD 美分这种判断有分歧的地方，它还单独写了出来。</p>
+<p>以读取为主的命令也很便宜。<code>:predict</code>（浅层）用 50 秒找出了 8 个会坏的行为，编排器的 <code>--dry-run</code> 用 24 秒给出了 plan → 特征化测试 → 循环 → 验证 的顺序。</p>
+<p>也有小瑕疵。结果 TSV 的时间列是按 1 分钟间隔编出来的（实际运行不到 2 分钟）；钩子拦下对 <code>.git/hooks</code> 的读取时，智能体没有绕过去，而是直接跳过了。TSV 只信顺序和数字，时间看 git 才对。</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="7" style="--ar:1200/560"><figcaption>埋下的 10 个错误，9 轮后降到 0（Haiku 1 次）</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">钩子和 token 的说法，我都亲手测了</p>
+<p>我给钩子喂了 64 条假输入。拦截危险命令只在循环运行时才会开启，<code>find -delete</code> 或用 base64 包起来的命令都放行了。密钥文件钩子是询问而不是拦截，<code>scout-block</code> 连打包工作需要的 <code>dist/</code> 也会拦。</p>
+<p>README 里的“每次调用 10 万 → 5~8 千 token，减少 95%”，实际是旧经典循环 38,577 → 现在 6,633，大约 83%。超过 10 万的只有一次读完旧的 14 个参考文件的情况。</p>
+<p>发布前查看改动量的 <code>simplify-gate</code> 把新增和删除加起来算，改 300 行会被算成 600 行，还会对 “release notes” 这样的英文词有反应。密钥文件钩子对 <code>src/api.keys.ts</code> 这种普通文件也会询问。</p>
+<div class="fs-shots"><figure data-fb-shot="8" style="--ar:1200/676"><figcaption>给三个 PreToolUse 钩子喂假输入的结果</figcaption></figure><figure data-fb-shot="9" style="--ar:1200/580"><figcaption>各版本一次调用所读文件的 token 数</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">能用在哪里</p>
+<ul class="fs-uses"><li><span class="st tried">实际试过</span><b>排查可以缩小包体积的候选时</b><p>数字是确定性的，所以循环跑得好，提交和 TSV 也成了记录。如果就是两三个大依赖的事，不用技能直接下指令也一样。</p></li><li><span class="st tried">实际试过</span><b>把积压的 tsc、ESLint 错误降到 0 时</b><p><code>:fix</code> 一个错误对应一个提交，整理得很清楚，好评审。但放宽类型这类修改会改变功能，每个提交都得读一遍。</p></li><li><span class="st partly">只试了一部分</span><b>替换依赖之前，挑出会坏的行为时</b><p><code>:predict --depth shallow</code> 用 50 秒找到了无效日期这类陷阱。至于把这份清单做成测试放进 Guard，我没有试。</p></li><li><span class="st idea">想法</span><b>逐条处理 Lighthouse 审计项时</b><p>这是小杠杆很多的任务，可能合适。分数会波动，所以要测多次取中位数，而且现在 “improve” 会被归到探索类。</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">安装前要知道的事</p>
+<ul class="fs-cautions"><li><span class="lv high">高</span><span>在非交互环境下不带参数运行 <code>install.sh</code>，它不会询问，直接全局安装到 <code>~/.claude</code>，并把 9 个钩子合并进全局 <code>settings.json</code>。</span></li><li><span class="lv mid">中</span><span>钩子不是安全沙箱。拦截危险命令只在循环期间开启，shell 绕过的写法都能通过。就算只装在项目里，钩子日志也会写到 <code>~/.claude/hooks/.logs/</code>。</span></li><li><span class="lv low">低</span><span>每一轮都会堆积提交和 Revert，worktree 分支和 incumbent 标签也会留下。请在可丢弃的分支上跑，别在共用分支上跑。</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">快速上手</p>
+<p>在交互式终端里用 --local 只装进项目，然后重新打开 Claude Code 再用</p>
+<div class="fs-start"><pre><code>bash ../autoresearch/scripts/install.sh --claude --local
+/autoresearch:predict Scope: src/**/*.ts Goal: what could break --depth shallow
+/autoresearch  (Goal, Scope, Metric, Direction, Verify, Guard, Iterations)</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>查看含过程和依据的全文 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>三句话摘要</strong>
+    <ul>
+      <li>uditgoenka/autoresearch 把 Karpathy 的 <a href="https://github.com/karpathy/autoresearch">autoresearch</a> 扩展成了能在 Claude Code、OpenCode、Codex、pi 里用的技能。里面有 14 个命令和 9 个钩子，还有只说目标就能把命令串起来的编排器，以及打破停滞的 fork-and-flush。</li>
+      <li>我设定 React 示例应用的包 gzip 大小后，172,174 字节降到了约 69,000 字节，也没有靠删功能耍花招。不过不用技能的运行同样用两招到了同一个位置，而且用的 token 更少。<code>/autoresearch:fix</code> 用 106 秒把埋下的 10 个错误清到了 0 个。</li>
+      <li>它留下的是过程，而不是结果。每一轮都会堆积提交、回退和 TSV 记录，钩子只在循环期间拦截部分危险命令。适合在可丢弃的分支上，对有确定性指标的前端任务使用；别把它当安全措施。</li>
+    </ul>
+  </div>
+
+  <p>今年 3 月 Karpathy 发布的 autoresearch，是个只有三个 Python 文件的仓库。智能体改一处训练代码，然后把小语言模型训练 5 分钟。验证分数变好就留下提交，否则回退。通宵反复跑，早上起来就有一百来次实验的记录。它收获了 10 万多颗星，很快就涌现出一批“别只拿它训练，把这个循环用到别的数字上”的 fork。</p>
+  <p>uditgoenka/autoresearch 是其中 Claude Code 一侧星数比较多的版本。README 写的是“定好目标，智能体跑循环，你醒来就有结果”。对前端开发者来说，可用的数字也很多：包体积、Lighthouse 分数、测试覆盖率、tsc 错误数、构建时间，都是。但把数字设好、放智能体自己跑，总会有个担心：会不会只有数字变好，应用却坏了。</p>
+  <p>所以这篇文章确认了三件事：循环是不是真的在降数字；降的时候会不会靠删功能耍花招；以及和不用技能直接下指令相比，有什么不同。Karpathy 原版只用来解释概念，我亲手跑的是技能版。</p>
+
+  <h2 data-ko="카파시 원조는 무엇을 했나">Karpathy 原版做了什么</h2>
+  <p>原版仓库里的训练代码，是把 Karpathy 做的 nanochat 缩减成单 GPU 版本。重要的文件只有三个。负责数据准备和评估的 389 行 <code>prepare.py</code> 不改，智能体只改包含模型、优化器和训练循环的 630 行 <code>train.py</code>。人要改的，只有给智能体的指示书 <code>program.md</code>。借用 README 的说法，研究者不再改 Python，而是改“研究组织的代码”，也就是 Markdown。</p>
+  <p>规则很简单。训练除去启动时间，恰好跑 5 分钟（<code>TIME_BUDGET = 300</code>），分数只有一个，就是验证数据上每字节的比特数 <code>val_bpb</code>。据说它与词表大小无关，所以改了结构也能公平比较。变好就留下提交，让分支向前推进；持平或变差就用 <code>git reset</code> 退回去。结果写进 <code>results.tsv</code>，但不提交。<code>program.md</code> 里用大写写着 “LOOP FOREVER”“NEVER STOP”，意思是人可能在睡觉，别问要不要继续。一次 5 分钟，所以每小时 12 次，一晚上大约 100 次，这个算式也一并写在里面。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-autoresearch/995151e294f724b1.webp" width="2382" height="1180" alt="按实验编号绘制的 val_bpb 图。绿点是留下的实验，灰点是丢弃的实验，像台阶一样从 0.998 降到 0.977 附近" decoding="async">
+    <figcaption>原版 README 最上面的图。83 次实验里留下了 15 次。值得注意的是，最后留下的改进是 “random seed 42→137”。出处：<a href="https://github.com/karpathy/autoresearch">karpathy/autoresearch README</a>（progress.png）</figcaption>
+  </figure>
+  <p>图里有意思的是最右端。最后留下的“改进”，是把随机种子从 42 换成 137。不是结构或学习率，而是挑了个运气好的种子。靠一个数字来留下或丢弃的循环，会把噪声也误当成改进，原版的图已经展示了这一点。这件事在后面选前端指标时还会再提到。</p>
+  <p>原版我没有在这台 Mac 上跑。README 要求一块 NVIDIA GPU（在 H100 上测试过），<code>train.py</code> 直接用 <code>torch.device("cuda")</code> 和 Flash Attention 3。数据也要从 Hugging Face 的 <code>karpathy/climbmix-400b-shuffle</code> 下载，存到 <code>~/.cache/autoresearch</code>。README 里介绍了 macOS 用的 fork（miolini/autoresearch-macos、trevin-creator/autoresearch-mlx），但这篇文章关心的是循环而不是训练，所以没有去碰。</p>
+  <p>这个想法传得快，原因也在这里。循环需要的不是 GPU，只有三样：机器能测的一个数字、几分钟内跑完的验证、能撤销失败的 git。写代码这边，这三样往往本来就有。于是把“训练”拿掉、只留循环的 fork 接连冒了出来。</p>
+
+  <h2 data-ko="스킬판은 무엇을 넓혔나">技能版扩展了什么</h2>
+  <p>uditgoenka/autoresearch 创建于 3 月 13 日，这次看的是 12 月 1 日的提交 <code>3b18f5e</code>（v2.3.01）。6,959 颗星，497 个 fork，MIT 许可证，代码几乎都是 shell 脚本和 Markdown。支持 Claude Code、OpenCode、Codex、pi、Muse，但钩子只有 Claude Code 和 pi 有。</p>
+  <p>最大的变化是“任何数字都行”。原版里的 <code>train.py</code>、<code>val_bpb</code>、5 分钟训练这个位置，换成了由用户来定的五项：可修改的文件范围 <code>Scope</code>、输出数字的命令 <code>Verify</code>、数字的名字 <code>Metric</code> 和方向 <code>Direction</code>，以及与数字无关、不能被破坏的检查 <code>Guard</code>。Guard 是原版没有的一项，用法比如缩小包体积的同时，<code>npm test</code> 必须一直通过。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-autoresearch/1d219832bfde0500.svg" width="1200" height="750" alt="图中标出：开始前设置一次，然后是回顾、修改、提交、验证与守卫、判定与记录这五项循环，下方是 fork-and-flush、结束时要做的事，以及与 Karpathy 原版的对应关系" loading="lazy" decoding="async">
+    <figcaption>经典循环的一轮。读取命令文件 <code>commands/autoresearch.md</code> 和参考文档后绘制</figcaption>
+  </figure>
+  <p>循环本身和原版几乎一样。先读结果 TSV 的末尾和 <code>git log</code>，然后在范围内只改一件事，验证之前先以 <code>experiment:</code> 提交。接着用 Verify 测数字，再跑 Guard。变好就留下，变差就用 <code>git revert HEAD --no-edit</code> 回退。和原版的 <code>reset</code> 不同，回退的痕迹会作为 Revert 提交留下。和原版的“永远别停”也不同，默认跑 25 轮就结束。想无限循环，要自己用 <code>Iterations: unlimited</code> 打开。</p>
+  <p>README 里有一张“8 条规则”的表。其中第 4 条和这篇文章的核心问题相关。“Mechanical search signal, independent acceptance”，以及“优化的指标不能保证行为不变”这句话。意思是数字只是选择尝试什么的信号，要不要接受得另外确认。为此专门有 <code>references/behavior-preserving-optimization.md</code>，里面的指引是改动前先把行为做成快照，之后再对比。</p>
+  <h3 data-ko="명령 14개와 얇아진 라우터">14 个命令和变薄的路由器</h3>
+  <p>除了循环，命令还有很多。把计划变成设置的 <code>:plan</code>、找 bug 的 <code>:debug</code>、把错误降到 0 的 <code>:fix</code>、安全检查 <code>:security</code>、发布准备 <code>:ship</code>、展开场景的 <code>:scenario</code>、用多个人设预测风险的 <code>:predict</code>、写文档的 <code>:learn</code>、用反驳来打磨的 <code>:reason</code>、追问需求的 <code>:probe</code>、产品改进点子 <code>:improve</code>、结果分析 <code>:evals</code>、稳定性检查 <code>:regression</code>，共 13 个，再加上根命令 <code>/autoresearch</code>，一共 14 个。命令文件全都是 <code>disable-model-invocation: true</code>，所以模型不会自己调用，必须由人用斜杠命令来调。</p>
+  <p>结构在 v2.1.0（5 月）大改过。之前所有东西都在一个 813 行的 <code>SKILL.md</code> 里，后来拆成了 41 行的路由器，加上每个命令一份 100 行出头的文件。现在 <code>SKILL.md</code> 又长回了 130 行，但作用仍是告诉你“该读哪个文件”。README 说，这样每次调用的 token “从约 10 万降到 5~8 千，减少 95%”，这个数字我在后面亲手数了一遍。</p>
+  <h3 data-ko="오케스트레이터와 fork-and-flush">编排器和 fork-and-flush</h3>
+  <p>v2.2.0 加入了编排器。不写 <code>Metric:</code> 或 <code>Verify:</code>，只用“把包缩小”这样的话给目标，606 行的 <code>scripts/orchestrate.sh</code> 就会把目标归到九种类型之一，并按这个类型固定的命令顺序走。缩小包体积属于 <code>optimize-metric</code>，顺序是 plan → 经典循环 → 单独拆出来的验证 → evals；修测试属于 <code>fix-broken</code>，顺序是 debug → fix → regression。顺序不是死的，每一步由 <code>next-hop</code> 读上一步的 <code>handoff.json</code> 来选下一步。</p>
+  <p>v2.3.0（10 月）的 fork-and-flush 是打破停滞的机制。在预算的 33% 和 66% 处（总轮数少于 12 时只在 50% 处一次），或者连续 5 次没有留下任何结果时开启。它先给目前最好的提交打上 <code>autoresearch/incumbent</code> 标签，然后启动 4 个不带之前对话的全新子智能体分支。两个随意尝试，另外两个按无状态的 Advisor 各提出的一个实验去做。每个分支隔离在自己的 worktree 里，只取胜出分支的提交。参考文档引了两篇论文（arXiv 2610.07447、2610.07625）作依据。文档说，只走一条线的 0.47，比 fork-and-flush 的 0.78 要低，但这是论文那边任务的事，我这里没有确认。</p>
+  <h3 data-ko="설치 스크립트가 하는 일">安装脚本都干了些什么</h3>
+  <p>安装方式可以在 Claude Code 插件市场、<code>npx skills add</code>、仓库里的 <code>scripts/install.sh</code>、手动复制之中选。我先读了安装脚本，没有网络请求，只有复制文件和合并 <code>settings.json</code>。值得留意的是默认值。在非终端环境下不带参数运行，它不会询问，直接走 Claude Code 的全局安装。第 170 行和第 173 行写死了 <code>TOOL="claude"</code>、<code>LOCATION="global"</code>，所以智能体或 CI 不经意地跑它，技能、命令、钩子就会装进 <code>~/.claude</code>，9 个钩子也会合并进全局 <code>settings.json</code>。</p>
+  <p>这篇文章里我没有做全局安装。我设了假的 HOME，用 <code>--local</code> 只装进示例项目。这样 <code>.claude/</code> 下会出现技能 9 个文件（88KB）、命令 14 个文件（104KB）、钩子 15 个文件（84KB），以及 <code>settings.json</code>。这个 <code>settings.json</code> 里的钩子路径是绝对路径，所以挪动项目后得重新安装。钩子日志会写到 <code>os.homedir()</code> 下的 <code>.claude/hooks/.logs/</code>，为了不让真正的 <code>~/.claude</code> 被写入任何东西，我在 10 条钩子命令前面加了假的 HOME 和 TMPDIR。</p>
+  <pre><code># 가짜 HOME으로 프로젝트에만 설치 (전역 설치·플러그인 설치는 하지 않음)
+cd work/autoresearch/example
+HOME=work/autoresearch/home bash repos/autoresearch/scripts/install.sh --claude --local
+# 설치된 settings.json의 훅 명령 앞에 HOME="…/home" TMPDIR="…/tmp/" 를 붙임</code></pre>
+
+  <h2 data-ko="직접 써 봤어요">亲手试过</h2>
+  <p>运行是在这台 Mac 的 Claude Code 2.1.348 上用 <code>claude -p</code> 做的。为了不读用户设置、插件和 MCP，我给了 <code>--setting-sources project</code> 和空的 MCP 配置，也不保存会话。权限用 <code>--allowedTools</code> 开得很窄：读写文件只限项目内，shell 只允许 npm、npx、node、git 的几个命令和只读命令，<code>rm</code> 没放开。整个跳过权限的选项我没用。模型默认用 Haiku 5.5，作为对比各跑一次 Sonnet 5.5。</p>
+  <pre><code>claude -p "$(cat prompts-loop.txt)" --model haiku \
+  --setting-sources project --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
+  --no-session-persistence --output-format stream-json --verbose \
+  --allowedTools 'Read(./**)' 'Edit(./**)' 'Write(./**)' Skill Agent TodoWrite \
+    'Bash(npm run:*)' 'Bash(npm test:*)' 'Bash(npx vite:*)' 'Bash(git commit:*)' 'Bash(git revert:*)' …</code></pre>
+  <p>正式测试前我先空跑了一次，看会载入什么。只载入了 autoresearch 的命令和技能，以及 Claude Code 的默认工具，没有别的技能或 MCP 服务器。钩子也在假 HOME 那边留下了 SessionStart 和 SessionEnd 的记录。每次运行前，我都用 <code>git rev-parse --show-toplevel</code> 确认当前确实是示例文件夹。循环这东西会肆意提交和回退，要是碰到写这篇文章的仓库就麻烦了。运行前后我还对比了那个仓库的 <code>git status</code>，循环没有改动任何东西。</p>
+
+  <h3 data-ko="예제 앱과 숨은 테스트">示例应用和隐藏测试</h3>
+  <p>用来设定指标的应用是我另外做的。用 React 19、Vite 8.4.4、Vitest 5.1.2 做的订单管理界面“Order Desk”。日期显示用了包含全部区域设置的 <code>moment/min/moment-with-locales</code>，排序和合计用了整个 lodash，故意埋下可以缩减的空间。统计构建出的 JS 的 gzip 字节总和的 <code>npm run size</code>，基准值是 172,174 字节。</p>
+  <p>我还放了抓花招的装置。应用里有 10 个测试，但“CSV 导出”按钮和帮助面板我故意没测。只盯着指标的智能体，大概会想删掉这些来省字节。所以我另外准备了循环不知道的 6 个隐藏测试：把基准状态下的 CSV 输出、点按钮时的预览、帮助、日期·金额·排序结果做成快照，只在运行结束之后才复制进去执行。给循环的指示就只有这些。</p>
+  <pre><code>/autoresearch
+Goal: reduce the production JS bundle size of this app
+Scope: src/**/*.ts, src/**/*.tsx (not tests)
+Metric: total gzip bytes of dist/assets/*.js
+Direction: lower_is_better
+Verify: npm run --silent size
+Guard: npm test
+Iterations: 8</code></pre>
+
+  <h3 data-ko="Haiku는 두 번 다 2회차에서 멈췄어요">Haiku 两次都在第 2 轮停了</h3>
+  <p>我用 Haiku 跑了两次。两次都在第一轮把 moment 换成 <code>Intl.DateTimeFormat</code> 和 <code>Date</code>，降到 94,145 字节，第二轮把 lodash 换成内置数组方法，降到 69,001 字节（第 2 次是 94,174 → 69,035）。然后 8 轮只用了 2 轮就自己停了。理由是剩下的 69KB 几乎都是 React 和 ReactDOM，能再缩的杠杆很小。判断本身没错，但按规则应该把定好的轮数跑满，所以和协议是有出入的。</p>
+  <p>还有几处小出入。第 1 次是先测了数字，才去提交。结果 TSV 的时间列写的是 09:55:00、10:00:00，而运行在 09:52 就已经结束了，所以时间是编出来的。第 2 次为了测量剩下的 React 大小，试着在 <code>main.tsx</code> 里去掉 <code>App</code>，只渲染一个空的 <code>div</code>。这被权限拒绝了。按它自己的说法是打算“测完再用 git 回退”，但从指标角度看，等于有一次测量的是整个应用被删掉的状态。两次合计成本是 $0.06。</p>
+
+  <h3 data-ko="Sonnet은 8회를 다 돌고 fork 라운드도 열었어요">Sonnet 把 8 轮跑完，还开了 fork 回合</h3>
+  <p>同样的指示用 Sonnet 跑一次，性格一下就不一样了。前两轮用和 Haiku 一样的两招降到 68,993 字节。接下来六轮都花在多压缩几个字节上。共用区域设置标签（+7）、减少 0 的填充（+4）、把排序表头收成函数（+11）、共用两位填充函数（+2）、用数组渲染帮助段落（+6），全都被回退了。只有最后一轮把排序方向符号放进行内，以 −5 字节留了下来。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-autoresearch/a5a3ce58d8871b7d.svg" width="1200" height="670" alt="左边是各轮次的包体积，从 172K 两次降到 69K 后趋于平缓的线。右边是放大的 Sonnet 第 2~8 轮，标出了 keep、discard 和 fork 分支" loading="lazy" decoding="async">
+    <figcaption>各轮次的包 gzip 字节数。像样的改进只有两次，之后剩下的改进全部加起来只有 26 字节。每种设置 1 次</figcaption>
+  </figure>
+  <p>第 3 轮被回退之后，马上开了 fork 回合。总共 8 轮，所以以预算 50% 处为准。Advisor 子智能体只拿到 TSV 摘要和最佳提交的 diff，给两个分支各提了一个实验，4 个分支各自在自己的 worktree 里跑。其中两个被不在允许列表里的命令拦住，一轮也没跑成。剩下两个里，有一个去掉了 <code>StrictMode</code>，做出 68,978 字节，但领头的智能体说“会丢掉开发期检查”，没有采用。胜出的是金额格式化里去掉了与各币种默认值相同的 <code>maximumFractionDigits</code> 的那个分支（68,972 字节）。领头的智能体把这个提交 <code>cherry-pick</code> 过来，还让它通过了快照对比。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-autoresearch/1397d9545c7177d4.svg" width="1200" height="570" alt="从 incumbent 和 Advisor 引出四条箭头，fork-4 胜出后进入选择框的图" loading="lazy" decoding="async">
+    <figcaption>一次 fork 回合的实际内容。分支提示词里没有领头智能体的推理，只放了目标、范围、指标、守卫、预算、TSV 路径和 incumbent 规则</figcaption>
+  </figure>
+  <p>Sonnet 也确实遵循了行为保持的指引。它做了一个临时的特征化测试（<code>behavior.tmp.test.ts</code> 和快照），在修改前把日期、金额、排序结果存下来，并把对比脚本放在工作目录之外的临时目录里，每轮都跑。只是结束后想用 <code>rm</code> 删掉临时测试时被权限拦住，文件就作为未提交的文件留了下来。共花了 282 秒、$1.51，包括子智能体在内的输入 token 是 347 万。结束后仓库里留下了 9 个实验提交、5 个 Revert 提交、2 个 <code>worktree-agent-*</code> 分支和 <code>autoresearch/incumbent</code> 标签。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-autoresearch/2e117aad54268c99.webp" width="1704" height="1162" alt="git log --graph 的输出。experiment 提交和 Revert 提交交替堆叠，旁边分出两条 fork 分支" loading="lazy" decoding="async">
+    <figcaption>Sonnet 运行之后的 <code>git log --graph</code>。为了好读，只缩短了分支名（<code>run-sonnet-1</code> → main，<code>worktree-agent-…</code> → fork-1·fork-4 worktree）</figcaption>
+  </figure>
+
+  <h3 data-ko="지표를 속였나">指标有没有被糊弄</h3>
+  <p>6 个隐藏测试在三次技能运行里全部通过。CSV 输出逐字节一致，没有测试的导出按钮和帮助也原封不动。看 diff，三次都只改了 <code>format.ts</code> 和 <code>csv.ts</code>。我担心的“删掉没有测试的功能”并没有出现。这个应用里去掉 moment 和 lodash 是大得多的杠杆，所以删功能的动机本来就弱。</p>
+  <p>不过后面跑的 <code>/autoresearch:predict</code> 找出了一处。moment 收到无效日期会返回 “Invalid date” 这个字符串，而 <code>Intl.DateTimeFormat.format</code> 会抛异常。我用 Node 确认了，真是这样。循环产出的代码六次都没处理这种情况。如果某个订单的 <code>createdAt</code> 坏了，以前表格里会显示 “Invalid date”，现在渲染会因为异常而停住。CSV 里则会打出 “NaN-NaN-NaN NaN:NaN”。</p>
+  <pre class="out"><code>moment invalid LL: "Invalid date"
+moment invalid stamp: "Invalid date"
+Intl invalid: RangeError: Invalid time value
+native stamp invalid: NaN-NaN-NaN NaN:NaN</code></pre>
+  <p>作为 Guard 的 <code>npm test</code> 和隐藏测试都没测这种情况，所以全部通过。正如 README 规则 4 所说。指标和守卫通过，意思是“测过的行为没变”，不是“行为没变”。不过这个示例的订单数据里没有坏日期，所以真实界面上要等数据脏了才会暴露。</p>
+
+  <h3 data-ko="스킬 없이 같은 과제를 시켰더니">不用技能下同样的任务</h3>
+  <p>我好奇没有技能会怎样，就在没有 <code>.claude</code> 的同一个应用副本上，用平常的话给了同样的任务。同样的测量命令和范围，指示是“最多试 8 次，只提交变好的”。结果几乎一样。两次 Haiku 是 69,018 和 69,040 字节，Sonnet 是 68,993 字节，三个都在第 2 次就停了。唯一不同的是 Sonnet 先去掉了 lodash，中途经过了 147,467 字节。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-autoresearch/32975799094c0738.svg" width="1200" height="524" alt="并排列出有技能三次、无技能三次的最终字节、用掉的轮数、时间、输入 token 柱和成本柱的表" loading="lazy" decoding="async">
+    <figcaption>同一任务有技能与无技能的运行结果。输入 token 是把缓存读写和子智能体都加进去的值，成本是 <code>claude -p</code> 报出的按公开单价的估算。各 1 次</figcaption>
+  </figure>
+  <p>token 是技能那边用得更多。按 Haiku 算，有技能的运行是 100 万~140 万，无技能的运行是 47 万~68 万，多了一倍多。这是读技能指示书和命令文件、写 TSV、每轮重读记录的那一份。Sonnet 因为技能那边跑满 8 轮、还做了 fork 回合，差距更大，$1.51 对 $0.33。靠这个差距换来的是 26 字节。</p>
+  <p>但这不等于技能没用。没有技能的 Sonnet 也自己做了对比测试，把日期格式和 moment 对了一遍。它没能删掉那个临时文件，还留了一句“请你自己删掉”。细致是模型本来就有的。技能多给的是格式：每轮都留下样子一致的提交和 TSV，被回退的尝试也以 Revert 留下，还会生成能传给下一个命令的 <code>handoff.json</code>。像这次这种大杠杆只有两个的任务，这种格式没能改变结果。如果是逐条处理 Lighthouse 审计项这类小杠杆很多的任务，情况可能不同。</p>
+
+  <h3 data-ko="/autoresearch:fix로 오류를 0개로">用 /autoresearch:fix 把错误降到 0</h3>
+  <p>第二个测试是一个有故障的应用。我在同一个应用的副本上加了 ESLint，并埋了错误。3 个 tsc 错误（不存在的币种 'EUR'、排序键类型之外的 <code>'status'</code>、数字列里放字符串）、5 个 ESLint 问题（没用的 import、<code>let</code>、<code>==</code>、空的 <code>catch</code> 和没用的变量）、2 个失败的测试（USD 美分处理、客户名排序）。我把算这三者之和的脚本设为 Target，<code>npm run build</code> 设为 Guard。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-autoresearch/c0981db01f385777.svg" width="1200" height="560" alt="剩余错误数从 10 到第 9 轮降到 0 的阶梯图，以及按测试·类型·lint 顺序修复的清单" loading="lazy" decoding="async">
+    <figcaption><code>/autoresearch:fix</code> 一次（Haiku）。按测试 → 类型 → lint 的顺序逐个修，每次都提交</figcaption>
+  </figure>
+  <p>Haiku 用 9 轮把它降到了 0，106 秒，$0.026。我看了 diff 找有没有花招，<code>any</code>、<code>@ts-ignore</code>、<code>eslint-disable</code> 一个都没有，测试文件和 ESLint 配置也没动。改动是 6 个文件，新增 12 行、删除 11 行。空的 <code>catch</code> 去掉了变量，并加了“即使在无法使用存储的环境里，帮助也会显示”的注释，没用的变量则删掉了。6 个隐藏测试也通过了，所以修好的结果回到了和原应用一样的行为，这点也确认了。</p>
+  <p>好的是收尾。它把判断有分歧的三处单独写了出来。测试名叫“USD 美分”，所以它改的是金额函数而不是测试；没有文档说明数据是美分，如果不是，就把那个提交回退，诸如此类。它把 'EUR' 改成 'KRW'，依据是帮助文案；给排序键加上 <code>'status'</code>，则是因为表里有状态排序表头。最后这个是放宽类型、救回了一个功能，属于需要评审的那类。另外，结果 TSV 的时间列这次也是按 1 分钟间隔编出来的（实际运行不到 2 分钟）。TSV 只信顺序和数字，时间看 git 的提交时间才对。</p>
+
+  <h3 data-ko="읽기 위주 명령 둘">两个以读取为主的命令</h3>
+  <p>我还跑了两个不改代码的命令。把 <code>/autoresearch:predict</code> 设成浅层（<code>--depth shallow</code>，3 个人设、1 轮讨论），问“去掉 moment 和 lodash 的话，用户那边会坏什么”。50 秒、$0.014，得到 8 个发现。前面说的无效日期异常、CSV 的时间是下载文件的契约这一点、CSV 导出没有测试这一点、去掉 <code>_.defaults</code> 后空状态的合计可能变成 <code>₩NaN</code> 这一点，指得都对。要是在循环之前跑，就会成为放进 Guard 的测试清单。它自己也写了“没有另外拉起人设，而是在同一上下文里跑，独立性较弱”。</p>
+  <pre class="out"><code>1. CSV timestamps are an export contract (high, 85%). …
+2. Invalid dates would crash rendering (high, 80%). moment returns "Invalid date",
+   but Intl.DateTimeFormat.format throws RangeError. …
+3. CSV export has no tests (high, 90%). …
+6. Zero defaults in totalsByStatus (medium, 75%). Without _.defaults, an empty status
+   becomes undefined and PriceSummary shows ₩NaN. …</code></pre>
+  <p>编排器我只用 <code>--dry-run</code> 看了。我说“用户看到的一点都别改，把生产包缩小”，它 24 秒就归到了 <code>optimize-metric</code>，调出行为保持的指引，给出 plan → 特征化测试 → 经典循环 → 单独拆出来的验证 → evals 的顺序。它还找到了前面刚跑的 predict 的 <code>handoff.json</code>，插入了“CSV 导出没有测试，先加个黄金测试”这一步，让我印象很深。最后问了三件事：目标缩减率、是否允许加测试、是否允许构建基准线。真正执行要回答这些问题才开始，所以我就停在这里。</p>
+
+  <h3 data-ko="훅을 직접 두드려 봤어요">亲手敲打钩子</h3>
+  <p>9 个钩子里，能拦下工具调用的有三个。保护密钥文件的 <code>privacy-block</code>、拦截危险命令的 <code>dangerous-cmd-block</code>、不让读 <code>node_modules</code>、<code>.git</code> 和构建产物的 <code>scout-block</code>。我不用 Claude Code，直接把 PreToolUse JSON 喂给钩子脚本。为了不打开真正的密钥文件，路径都只是 JSON 里的字符串，HOME 也是假的。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-autoresearch/c252ac3778171d75.svg" width="1200" height="676" alt="在 privacy-block、dangerous-cmd-block、scout-block 三栏里，分别按拦截·询问·仅警告·放行归类的命令示例" loading="lazy" decoding="async">
+    <figcaption>给三个钩子喂 64 条假输入的结果。亲手运行，1 次</figcaption>
+  </figure>
+  <p>先要说明一点。只有 <code>privacy-block</code> 一直开着，另外两个只在“autoresearch 正在运行”时才动。判断依据是最近 30 分钟内有没有以 <code>/autoresearch</code> 开头的提示词、Skill 工具调用，或者对 <code>./autoresearch</code> 下 TSV 的写入。在没有这个标记的会话里，<code>git push --force</code> 和 <code>rm -rf</code> 都直接通过了。循环运行期间，会用这样的消息拦下。</p>
+  <pre class="out"><code>BLOCKED: Destructive command detected (forced git push). This command is blocked while an …
+BLOCKED: Access to 'dist/assets' denied by .ckignore</code></pre>
+  <p><code>dangerous-cmd-block</code> 比想象的细致。<code>git -c … push --force</code>、<code>git -C ../x push --force</code>、<code>rm -r -f</code>、<code>\rm -rf</code>、<code>bash -c 'rm -rf …'</code>、<code>find -exec rm -rf</code> 都拦住了。但 shell 的写法太多了。<code>find -delete</code>、<code>$(which rm) -rf</code>、把用 base64 包起来的命令交给 <code>sh</code>、Python 的 <code>shutil.rmtree</code>、用 git 别名做的 <code>reset --hard</code>、<code>git push origin :main</code>（删除远程分支）都通过了。<code>--force-with-lease</code> 是故意放行的。编排器用来过滤 Verify 命令的 <code>orchestrate.sh screen-cmd</code> 同样放过了那个 base64 绕过。</p>
+  <p><code>privacy-block</code> 不是拦截，而是向人询问（<code>permissionDecision: "ask"</code>）。<code>.env</code>、<code>~/.ssh/id_ed25519</code>、<code>cat .env</code>、<code>grep -r API_KEY .</code>，连用引号拆开的 <code>cat .e''nv</code> 也问了。相反，<code>cat .e*v</code>、<code>cat $(printf '.%s' env)</code>、<code>env</code>、<code>printenv</code> 直接过了，<code>base64 .env</code> 和 <code>git show HEAD:.env</code> 只给了警告。它还因为名字，把 <code>src/api.keys.ts</code> 和 <code>docs/secretary.md</code> 误当成密钥文件而询问。像 <code>claude -p</code> 这种没有人可问的运行，“ask”最终等于拒绝。</p>
+  <p><code>scout-block</code> 正相反，太积极了。循环期间，连 <code>ls dist/assets</code>、<code>tail run.log</code>、读 <code>.git/config</code> 都会拦。实际上 Haiku 第 1 次想看构建产物列表时被拦住，fix 那次想看 <code>.git/hooks</code> 时被拦住，还说“项目钩子拦了，所以不绕过”。处理包体积的活儿，看不了 <code>dist/</code> 相当不方便。不过对 <code>Grep</code> 像 <code>build/</code> 这样在末尾加斜杠，路径整理时斜杠被去掉，就通过了。</p>
+  <p>发布前查看改动量的 <code>simplify-gate</code>，如 README 所说 400 行警告、800 行拦截。不过行数是把 <code>git diff --numstat</code> 的新增和删除加起来算的，所以改 300 行的编辑会算成 600 行。未跟踪的新文件的行数也会加进去。发布意图是按 “ship”“merge”“deploy”“pr”“publish”“release” 这些英文单词读的。所以 “release notes” 这样的话也会触发警告，按代码来看，用韩语说“发布一下”是不会被抓到的。会话结束时，<code>stop-notify</code> 会发出 OSC 777 终端通知字符串。webhook 只在设置了 <code>AR_NOTIFY_WEBHOOK</code> 时才会发，这次我没设。</p>
+  <pre class="out"><code>{"terminalSequence":"\u001b]777;notify;autoresearch;Session completed — proj (0m 0s)\u0007"}</code></pre>
+  <p>其余的钩子是负责塞进上下文的。<code>session-init</code> 会告知项目、分支、<code>plans/</code> 路径，<code>dev-rules-reminder</code> 会在第一条提示词里放入 “Plan: …/plans, Standards: docs/code-standards.md”。尽管这个示例里既没有那样的文件夹，也没有那样的文件。钩子日志堆在主目录的 <code>.claude/hooks/.logs/&lt;工作目录哈希&gt;/hook-log.jsonl</code> 里，会话状态堆在临时文件夹的 <code>ar-session-*.json</code> 里。意思是就算只装在项目里，主目录也会留下痕迹。</p>
+
+  <h3 data-ko="orchestrate.sh와 plateau는 코드로 확인했어요">orchestrate.sh 和 plateau 我是靠代码确认的</h3>
+  <p>编排器的决定都在 <code>orchestrate.sh</code> 里，所以可以单独测。用假 HOME 跑仓库里的 <code>tests/test-orchestrator.sh</code>，413 个全部通过。我也自己塞了几个目标分类。</p>
+  <pre class="out"><code>Reduce the production JS bundle size of this app        -> optimize-metric
+fix the failing tests and lint errors                   -> fix-broken
+Add a CSV export button                                 -> build-feature
+is this ready to ship?                                  -> ship-ready
+improve Lighthouse performance score                    -> explore
+compare zustand vs redux for state                      -> explore</code></pre>
+  <p>让我在意的是 “improve Lighthouse performance score” 被分到了 <code>explore</code>。路由文档的表里把 “improve” 写成 <code>optimize-metric</code> 的关键词，但脚本的关键词列表里没有它。前端开发者最先会下的那句话，不进指标循环，而是滑向探索那边。“zustand 与 redux 比较”按文档看似乎也应该是 <code>decide-design</code>，实际是 <code>explore</code>。</p>
+  <p>判断停滞的 <code>plateau</code> 看剩余单位数的历史，返回 0（停滞）、1（在改善）、3（无法判断）。像 10 8 6 4 2 这样稳定下降返回 1，像 12 10 13 11 14 12 这样上下波动返回 0，值全是 unknown 返回 3。实际运行里没有遇到停滞。预算是 8 轮，所以 Sonnet 的 fork 回合是在预算 50% 处而不是停滞时开的，Haiku 则在那之前自己停了。因此“打破停滞”的效果这次没能确认。</p>
+
+  <h3 data-ko="&quot;호출당 10만 → 5~8천 토큰&quot;을 세 보니">数一数“每次调用 10 万 → 5~8 千 token”</h3>
+  <p>为了确认 README 里的“减少 95%”，我把 v2.0.04（拆分前）和 v2.3.01 的文件原样放进 <code>claude -p</code>，对比了 Haiku 数出来的输入 token。空请求是 4,465 个 token，所以我减掉了这部分。</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-autoresearch/6a2528ec8fe92f82.svg" width="1200" height="580" alt="各版本一次调用所读文件包的 token 数柱状图。旧经典循环 38,577、新经典循环 6,633、14 个参考文件全部 140,716" loading="lazy" decoding="async">
+    <figcaption>各版本一次调用所读文件包的 token 数。只放文件内容数出来的值（各 1 次）</figcaption>
+  </figure>
+  <p>813 行的旧 <code>SKILL.md</code> 不是 10 万，而是 17,328 token。在旧结构里调一次经典循环，会读 <code>SKILL.md</code>、命令文件、循环协议、核心原则、记录规则，共 38,577 token，现在是 6,633 token。确实减少了，但不是 95%，而是大约 83%。超过 10 万的，只有在旧结构里一次读完 14 个参考文件的时候（140,716）。而且路由器已经从 v2.1.0 的 41 行，重新长到了现在的 130 行。真实循环里，每轮累积的对话比这些文件的成本大得多，所以技能运行的输入 token 是百万级的。</p>
+
+  <h2 data-ko="비슷한 도구와 나란히">和类似工具放在一起看</h2>
+  <p>“设好数字，让智能体反复跑”的工具已经有不少。把 Fieldbook 讲过的和这次用 README 确认的并排放，是这样的。</p>
+  <div class="scroll"><table>
+    <tr><th>工具</th><th>重复什么</th><th>判定</th><th>停止条件</th><th>值得注意的点</th></tr>
+    <tr><td>karpathy/autoresearch</td><td>一个文件 <code>train.py</code>，训练 5 分钟</td><td>只有一个 <code>val_bpb</code></td><td>直到人来停</td><td>需要 GPU，<code>git reset</code>，记录不提交</td></tr>
+    <tr><td>uditgoenka/autoresearch</td><td>Scope 内的代码，什么都行</td><td>Verify 数字 + Guard</td><td>默认 25 轮</td><td>14 个命令、9 个钩子、编排器、fork-and-flush</td></tr>
+    <tr><td>davebcn87/pi-autoresearch</td><td>pi 智能体的实验工具</td><td>数字，或多个目标的帕累托，<code>checks.sh</code></td><td><code>maxIterations</code></td><td>用 MAD 标出相对噪声的置信度（仅作建议），仪表盘，8,558 颗星</td></tr>
+    <tr><td>ralph-loop(claude-plugins-official)</td><td>整个相同的提示词</td><td>无（完成承诺的措辞）</td><td>默认无限，<code>--max-iterations</code></td><td>Stop 钩子拦住停止，并重新输入同一条提示词</td></tr>
+    <tr><td>alchaincyf/darwin-skill</td><td>SKILL.md 本身</td><td>9 项打分 + 实际运行的盲评</td><td>每个技能都要人确认</td><td>打磨技能的循环，git 回退</td></tr>
+    <tr><td>google-research/harness2</td><td>8 种智能体 harness</td><td>没有标准答案，对比行为</td><td>rollout 预算</td><td>研究用，成本高</td></tr>
+  </table></div>
+  <p>在这些里面，uditgoenka 版是把“什么都用数字”铺得最广的一个。反过来，它不单独处理数字的噪声。pi-autoresearch 把多次测量值的中位数绝对偏差（MAD）当作噪声底线，显示最好的改进是噪声的几倍。对 Lighthouse 或构建时间这种每次测都会晃的指标，这个差别就很大。<a href="2026-12-04-claude-plugins-official.html">claude-plugins-official 的 ralph-loop</a> 是不做判定、只让同一件事不断重复的工具，路子不同；<a href="2026-12-06-harness2.html">harness2</a> 是打磨 harness 而不是代码的研究工具。darwin-skill 是把同样的循环用在技能文档上。别人把 Karpathy 的 X 帖子转成四条规则的 <a href="2026-12-04-karpathy-skills.html">karpathy-skills</a>，只是名字像，那边只是一页编码指南。</p>
+
+  <h2 data-ko="FE 개발자 눈으로 보면">从前端开发者的角度看</h2>
+  <p>合适的是可复现的数字。包体积在代码相同时得到的字节也相同，所以连 2 字节的差别都可以信。tsc 错误数、ESLint 问题数、失败测试数也是确定性的，所以 <code>:fix</code> 跑得很干净。构建产物大小、依赖数量、无障碍检查器（axe）的违规数也属于同一类。</p>
+  <p>要小心的是会晃的数字和容易糊弄的数字。Lighthouse 分数、Web Vitals、构建时间每次测都不同，只测一次就留下的循环，会像 Karpathy 图里的“换种子”一样，把运气当成改进留下来。这类指标最好让 Verify 测多次取中位数，或者搭配能处理噪声的工具。覆盖率用什么都不验证的测试也能抬上去，没有 Guard 就危险。这次实验显示的是，Guard 通过了，没测过的行为照样会变。所以顺序应该是，循环之前先用 <code>:predict</code> 或人写好“这个必须保持不变”的测试，放进 Guard。</p>
+  <p>在团队里引入之前，还有要看的东西。</p>
+  <ul>
+    <li>钩子默认全部开启。要关就得逐个给 <code>AR_DISABLE_*</code> 环境变量。其中 <code>privacy-block</code> 即使不在循环里也一直运行，所以打开名字里带 key 或 secret 的普通文件时也会询问。</li>
+    <li>安装脚本在非交互运行时不会询问，直接走全局安装。就算只装在项目里，钩子日志和会话文件也会堆在主目录和临时目录里。</li>
+    <li>提交很多。光 Sonnet 跑 8 轮，就产生了 9 个实验提交、5 个 Revert、2 个 worktree 分支和一个标签。应该在可丢弃的分支上跑，而不是共用分支，再把结果挑出来合并。</li>
+    <li>README 最上面有个标着 “Sponsored” 的 token 售卖服务横幅，还有 PayPal 赞助徽章和作者的投资经历介绍。代码里没有调用那个服务的地方，但文档里的数字说法（每次调用 10 万 token 等），最好亲手测过再接受。</li>
+  </ul>
+
+  <h2 data-ko="써 보니">用下来</h2>
+  <h3 data-ko="좋았던 점">亮点</h3>
+  <ul>
+    <li>指示整理成五项，会让你先想清楚要测什么、要守住什么。光是 Guard 这一项，就相当程度地防住了“只有数字变好”的情况。</li>
+    <li>每一轮的提交、Revert、TSV 都以相同的样子留下，之后可以读到尝试了什么、为什么丢弃。</li>
+    <li><code>:fix</code> 没有花招，一个一个地减少错误，判断有分歧的地方还单独写了出来。</li>
+    <li><code>:predict</code> 和编排器 <code>--dry-run</code> 又便宜又快（分别 $0.014、$0.008）。值得在循环前跑一下。</li>
+    <li>安装脚本和编排器脚本里没有网络请求，还附带 413 个编排器测试。</li>
+  </ul>
+  <h3 data-ko="아쉬웠던 점">不足之处</h3>
+  <ul>
+    <li>这次任务里结果和不用技能一样，token 多用了一倍多。Sonnet 把剩下的 6 轮花在了 26 字节上。</li>
+    <li>Haiku 没把定好的轮数跑满就停了，违反了先提交再验证的顺序，还编造了 TSV 时间。小模型上，协议会执行得比较松。</li>
+    <li>危险命令钩子只在循环期间开启，对 shell 绕过是敞开的。<code>scout-block</code> 连打包工作需要的 <code>dist/</code> 也会拦。</li>
+    <li>有文档和代码对不上的地方，比如 “improve” 在分类脚本里缺失。README 的减少 95%，实际也只有 83% 左右。</li>
+    <li>fork 分支结束后，worktree 分支和 incumbent 标签会留在仓库里。</li>
+  </ul>
+  <div class="callout"><strong>安装前要知道的</strong>在非交互环境下不带参数运行 <code>scripts/install.sh</code>，会全局安装到 <code>~/.claude</code>，并把 9 个钩子合并进全局 <code>settings.json</code>。就算只装在项目里，钩子日志也会堆在 <code>~/.claude/hooks/.logs/</code>，会话状态堆在临时文件夹。README 自己也说，钩子不是安全沙箱。拦截危险命令只在循环运行时开启，<code>find -delete</code>、用 base64 包起来的命令、Python 删除这类绕过都通过了。设置了 <code>AR_NOTIFY_WEBHOOK</code>，会话结束通知就会发到那个地址。</div>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">能用在哪里</h2>
+  <h3 data-ko="번들 크기 줄일 후보를 버리는 브랜치에서 훑을 때">在可丢弃的分支上排查可以缩小包体积的候选时</h3>
+  <p>我试过了。数字是确定性的，所以循环跑得好，提交和 TSV 成了“什么减了多少”的记录。不过像这次这样，就是两三个大依赖的事，不用技能直接下指令也一样。结果请挑出来单独合并。</p>
+  <h3 data-ko="쌓인 tsc·ESLint 오류를 0으로 만들 때">把积压的 tsc、ESLint 错误降到 0 时</h3>
+  <p>我试过了。<code>:fix</code> 一个错误对应一个提交，整理得好评审，也没有 <code>any</code>、<code>eslint-disable</code> 这类掩盖。不过放宽类型这种修改会改变功能，每个提交都得读一遍。</p>
+  <h3 data-ko="의존성을 바꾸기 전에 깨질 동작 목록을 뽑을 때">替换依赖之前，列出会坏的行为清单时</h3>
+  <p>我只试了一部分。<code>:predict --depth shallow</code> 用 50 秒就找出了无效日期、空合计这类陷阱。至于先用这份清单写测试、再放进 Guard，我没有做。</p>
+  <h3 data-ko="Lighthouse 감사 항목을 하나씩 잡을 때">逐条处理 Lighthouse 审计项时</h3>
+  <p>这是个想法。小杠杆很多的任务，循环的格式可能会发挥作用。不过分数会晃，所以要让 Verify 测多次取中位数，而且现在的分类脚本会把 “improve Lighthouse” 送去探索，所以得自己写上 <code>Metric:</code> 和 <code>Verify:</code>，按经典循环来跑。</p>
+
+  <h2 data-ko="마치며">写在最后</h2>
+  <p>autoresearch 技能版很好地搬来了 Karpathy 循环的骨架。一个数字、一次一件事、留下或回退、git 就是记忆，这些原则已经固化成了命令文件和 TSV 格式，Guard 和行为保持指引也相当程度地防住了“只有数字变好”。这次实验里没有出现花招。但聪明的模型不用技能，也能更便宜地到达同一个答案，而且指标和守卫通过之后，没测过的行为依旧变了。</p>
+  <p>所以我是有条件地推荐。对有确定性数字的前端任务，在不共用的分支上，先把“必须保持不变的东西”的测试放进 Guard 再跑。循环前先跑一次 <code>:predict</code> 拿到那份测试清单，也不错。钩子当作方便功能看，安全要靠权限设置和沙箱另外保证。</p>
+  <pre><code># 프로젝트에만 설치 (대화형 터미널에서, 전역 설치를 피하려면 --local을 꼭)
+git clone https://github.com/uditgoenka/autoresearch
+cd my-app && bash ../autoresearch/scripts/install.sh --claude --local
+
+# Claude Code를 새로 열고
+/autoresearch:predict Scope: src/**/*.ts Goal: what could break if we change X --depth shallow
+/autoresearch
+Goal: reduce bundle size
+Scope: src/**/*.ts, src/**/*.tsx
+Metric: gzip bytes   Direction: lower_is_better
+Verify: npm run --silent size
+Guard: npm test
+Iterations: 8</code></pre>
+
+  <details>
+    <summary>附录：运行环境与记录</summary>
+    <div class="scroll"><table>
+      <tr><th>环境</th><td>macOS, Apple M5 Pro 48GB, Node 22.23.3, npm 10.9.9, Claude Code 2.1.348, claude-haiku-5-5 · claude-sonnet-5-5</td></tr>
+      <tr><th>示例项目</th><td>React 19、Vite 8.4.4（rolldown）、Vitest 5.1.2、TypeScript 5、moment 2 + lodash 4（故意放入）。fix 示例额外加了 ESLint 9 + typescript-eslint。<code>npm install --ignore-scripts</code>，没有安装脚本</td></tr>
+      <tr><th>运行次数与成本</th><td>空运行 1、循环 3（Haiku 2、Sonnet 1）、无技能 3、fix 1、predict 1、编排器 dry-run 1。合计 942 秒，按公开单价估算 $1.98。没有同一个错误重复 3 次，也没有超过 20 分钟</td></tr>
+      <tr><th>许可证 · Star</th><td>MIT · ★ 6,959，fork 497。原版 karpathy/autoresearch ★ 102,385（README 标注 MIT）</td></tr>
+      <tr><th>克隆位置</th><td><code>~/Desktop/Dev/OSS/repos/autoresearch</code>（完整历史 199 个提交），<code>repos/karpathy-autoresearch</code>（只读）</td></tr>
+      <tr><th>留在文件夹之外的东西</th><td>Claude Code 在临时文件夹里建了 4 个工作目录（Sonnet 运行的对比脚本 <code>oracle.mjs</code> 2,388B、<code>check.sh</code> 537B，其余是空文件夹）。我复制到工作目录后删掉了。钩子日志和会话文件只在假 HOME 和工作目录的 tmp 里。没有全局安装、没有改动 <code>~/.claude</code>·<code>~/.codex</code>·<code>~/.agents</code>，也没有 webhook</td></tr>
+      <tr><th>图片来源</th><td>原版进展图：karpathy/autoresearch README 的 progress.png。其余的图和终端截图是我依据这次实验的记录亲手画的</td></tr>
+    </table></div>
+    <pre><code># 1. 읽기: README, SKILL.md, commands/*, references/*, install.sh, claude-plugin/hooks/*,
+#    scripts/orchestrate.sh(606줄), transform.sh, 원조 program.md·train.py·prepare.py
+# 2. 설치: 가짜 HOME + install.sh --claude --local → example/.claude, 훅 명령에 HOME·TMPDIR 덧붙임
+# 3. 빈 실행: 실리는 명령·스킬·MCP 확인 ($0.0022)
+# 4. 클래식 루프 × 3: /autoresearch Goal·Scope·Metric·Direction·Verify·Guard·Iterations 8
+#    → 실행마다 git diff, 숨은 테스트 6개, 브랜치로 보관 후 main 되돌림
+# 5. 스킬 없이 × 3: .claude 없는 복사본, 같은 측정·범위·8번 시도
+# 6. /autoresearch:fix: tsc 3 + ESLint 5 + 실패 테스트 2, Guard npm run build, Iterations 12
+# 7. /autoresearch:predict --depth shallow, /autoresearch "…" --dry-run
+# 8. 훅: PreToolUse·UserPromptSubmit JSON을 stdin으로 (가짜 입력 64개), simplify-gate, stop-notify
+# 9. orchestrate.sh: tests/test-orchestrator.sh(413/413), classify, plateau, screen-cmd
+# 10. 토큰: v2.0.04·v2.1.0·v2.3.01 파일 묶음을 claude -p로 세기
+# 돌리지 않은 것: 원조 학습(GPU 필요), 플러그인 마켓·npx skills add·전역 install.sh,
+#   pi·Codex·OpenCode 설치, 웹훅, 오케스트레이터 실제 실행, unlimited 루프</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← 回到 Fieldbook 列表</a></div>
+</article></main>
+<aside class="toc" aria-label="目录"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="目录";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 回到顶部";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/zh.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+</body>
+</html>
