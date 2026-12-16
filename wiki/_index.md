@@ -177,6 +177,7 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[pen-dev]] — High Agency Inc.의 에이전틱 디자인 캔버스 `pen.dev`(구 Pencil.dev, Desktop v2.0.1 · `@pen.dev/cli` v0.3.22 · `.pen` 스키마 v2.26 · 독점 상용 `UNLICENSED`)로, Electron + Skia WebGL WASM(`pencil.wasm` 9.80 MB) + QuickJS 단일 `execute()` Code Mode MCP(7도구) + WebMCP + 379개 내장 컴포넌트(Shadcn·Lunaris·Nitro·Halo)를 제공한다. Apple M4 Pro에서 DMG(529 MB → 1.2 GB)·CLI(1.0 GB) 분해, 첫 실행 로그인 전 8개 외부 AI 설정 무동의 수정(`install_risk: high`) 감사, OpenAI Codex v0.174.0(`gpt-6.2-astra`) 라이브 MCP 호출(572 µs) 및 64 KB `solar-ops.pen` 생성→`app.pen.dev` WebGL 렌더→1-Click HTML(785줄) vs Codex React(261줄, 17 CSS 변수) 왕복 비교 후 Figma·Penpot·OpenDesign·OpenPencil·Paper·Onlook 6종과 비교했다(partly-tried).
 - [[game-anything]] — HKUDS의 오픈소스 게임 제작·강화학습(RL) 하네스(`HKUDS/Game-Anything`, v0.1.1, commit `1b7dd04`, MIT, ★1,632)로, 5계층(Skills 36개·Kits 13스타일/30장르/6엔진·Agent API·`ga` CLI 65모듈·GameHub 16종 런치 게임 + 신규 `ga mod` 7호스트)과 단일 순수 `rules.js`로 사람용 브라우저 게임과 헤드리스 Gymnasium·PettingZoo RL 환경을 동시에 생성·검증한다. Apple M4 Pro에서 직접 제작한 메타 게임 '하네스 출하 작전'(192 KB)으로 `ga verify` 21개 스위트(`feel` 17.7 ms·`notext` 44/44·`groundTruth` K1–K4·`mastery` 0%→100%)와 Python Tabular Q-Learning(2.76초, 64.1%)·`ga arena`를 실측하고 Rosebud AI·Phaser/Three.js·월드 모델·Gymnasium·Godot/Unity 대안 6종과 비교했다(tried).
 - [[vue-skills]] — vuejs-ai의 비공식 Vue 스킬 8개로, Vue로 옮긴 같은 주문 화면 네 요청에서 동작은 스킬 없음과 같고 Vue 3.5 스타일(`shallowRef`, `useTemplateRef`)이 들어왔으며 시간은 2.37배였다. 한글 IME와 `v-model` 차이를 짚을 때 쓸 만하다.
+- [[tailremote]] — Tailscale·LAN 원격 데스크톱 호스트(v2.1.0)를 설치 없이 정적 점검: tailnet 무인증 접속, 출처 증명 없음, 판정 watch.
 
 ## 프로토콜·개념
 

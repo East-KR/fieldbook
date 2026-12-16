@@ -96,6 +96,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-11-hyperframes]] — heygen-com/hyperframes(0.10.33) 컴포지션 규칙·가상 시간 shim·캡처 방식·패키지 역할·HeyGen 사업 구조·규칙을 어긴 6초 장면 lint·렌더·결정성(md5·framemd5·SSIM·PNG)·Studio 미리보기 시계·카탈로그 블록으로 만든 FE 릴리스 영상과 check·네트워크 표·claude -p Haiku 스킬 유무 A/B·Remotion 같은 장면 비교·스킬 9개와 skills.sh 순위·은퇴 스킬 14개·텔레메트리와 usage 주의점(35분).
 - [[2026-12-16-skydive]] — OpenAI Skydive(ChatGPT 맥 앱 컴퓨터 사용, GPT-6.1 Terra) 문서 정리: 모델이 아닌 기능, 실시간 영상·오디오 토큰, 사용 흐름(Control + Space, Command + D, Esc 두 번), 10·17·26·5배가 재는 것과 OSWorld 2.1, 대상 플랜·주당 시간·시간당 비용, 남는 기록과 안 남는 기록, 시스템 카드 부록(두 단 안전장치, Codex 하네스 대비 정렬 평가, 레드팀), 가짜 앱 창 스크린샷 루프 실측(Haiku 5.5), 브라우저 자동화·Claude computer use·`orca computer` 비교(28분).
 - [[2026-12-16-autoresearch]] — uditgoenka/autoresearch(v2.3.01) 카파시 원조 루프와 스킬판이 넓힌 것(명령 14개·라우터·오케스트레이터·fork-and-flush·설치 스크립트 기본값), FE 번들 gzip 바이트 루프 Haiku 2회·Sonnet 1회와 스킬 없는 같은 과제 3회 비교, 꼼수 확인과 잘못된 날짜 `RangeError`, `:fix`로 tsc·ESLint 오류 10 → 0, `:predict`·오케스트레이터 `--dry-run`, 훅 가짜 입력 64개와 우회, orchestrate.sh 테스트·plateau, README 토큰 주장 세기, ralph-loop·pi-autoresearch·darwin-skill 비교(32분).
+- [[2026-12-16-tailremote]] — LewisOrton/tailremote(v2.1.0, main 4c511b3) 설치·실행 없이 "내 맥에 깔아도 되나" 정적 점검: 구조(TailHTTP·TailRTC·mbedTLS 3.6.4), 네 갈래 접속 경로(tailnet 무인증, 세션 없는 클립보드·업로드, 같은 맥 "local" 의심, LAN 평문 HTTP), 인증 전 C 코드, root helper, 밖으로 나가는 연결, 해시·출처 증명 404·CI 아티팩트 대조·서명, 프로젝트 사정과 SKILL.md, 점검표(확인됨 4·우려 4·모름 2), 깔겠다면 이렇게(grant 예), 벤치마크 읽는 법, RustDesk·Moonlight·Parsec 비교(42분).
 
 ### relations
 
@@ -183,6 +184,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-11-hyperframes.md` — HeyGen 제작·Chrome+FFmpeg 렌더·GSAP 의존·Remotion 대안·Open Design 내보내기·json-render 보완·skills CLI 의존·쓰는 파일과 클립보드·읽는 토큰·Claude Code·Playwright 연동·스킬 9개 12줄.
 - `relations/2026-12-16-skydive.md` — OpenAI 제작·GPT-6.1 Terra 의존·스크린샷 루프 대안·Codex 한도 공유·agent-browser·dev-browser·playwright-cli·`orca computer` 대안·claude -p 실측·프롬프트 인젝션 10줄.
 - `relations/2026-12-16-autoresearch.md` — 카파시 원조에서 나옴·Claude Code·pi 연동·Agent Skills 구현·skills CLI 설치·ralph-loop·pi-autoresearch·darwin-skill 대안·harness2 대비·karpathy-skills 이름 겹침·쓰는 폴더·제작자 12줄.
+- `relations/2026-12-16-tailremote.md` — 제작자·Tailscale Serve 의존·WebRTC 구현·mbedTLS 의존·SKILL.md·쓰는 설정·RustDesk·Moonlight·Parsec 대안·Skydive 10줄.
 
 ### metrics
 
@@ -270,6 +272,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-11-hyperframes.md` — 스타·버전·릴리스 수·설치 크기, 렌더 시간(6초·-w 1·PNG·릴리스 영상), 결정성(md5·framemd5·SSIM·PNG 픽셀), check 결과, 카탈로그 수, Haiku A/B 시간·토큰·비용·턴, Remotion 비교, skills.sh 순위.
 - `metrics/2026-12-16-skydive.md` — 속도 배수(10·17·26배), OSWorld 2.1 과제 시간, 플랜별 주당 시간·시간당 금액, 정렬 평가 비율, 간접 프롬프트 인젝션 강건성, 레드팀 재시험, 스크린샷 루프 과제·단계 시간·토큰, HN 반응.
 - `metrics/2026-12-16-autoresearch.md` — 스타·버전·원조 스타, 기준·최종 번들 바이트(루프 3회·스킬 없이 3회), 시간·비용·입력 토큰, 숨은 테스트와 잘못된 날짜, `:fix`·`:predict`·`--dry-run`, orchestrate.sh 413 테스트, 훅 가짜 입력 64개, 토큰 주장(v2.0.04 대 v2.3.01), 설치 크기, 실행 합계 21줄.
+- `metrics/2026-12-16-tailremote.md` — 스타·커밋·릴리스·SKILL.md 변경 수, 실행 파일 크기, 출처 증명 404, 해시 대조, LAN 토큰 비트, 업데이트 주기, 클립보드 제한, 점검 결과, README 벤치마크 조건 14줄.
 
 ### open_questions
 
@@ -357,3 +360,4 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-11-hyperframes.md` — 클라우드·분산 렌더, 생성 기능과 reverse, PNG 18장 차이 원인, linux BeginFrame 결정성, usage 요청, 텔레메트리 속성, A/B 반복.
 - `open_questions/2026-12-16-skydive.md` — 실제 사용감, 개발자 API, Windows·EEA 출시, Plus 포함 여부, 프롬프트 인젝션 대응, 확인 단계 목록, 기록 보관·사람 검토, 완료율·프레임·추론 스택, Sky 팀 관계.
 - `open_questions/2026-12-16-autoresearch.md` — fork-and-flush가 정체를 깨는지, 작은 지렛대가 많은 FE 과제, 오케스트레이터 실제 실행, 원조 GPU 학습 루프, fork-and-flush 논문 수치, 다른 에이전트 설치·pi 훅, 웹훅 내용 7줄.
+- `open_questions/2026-12-16-tailremote.md` — 같은 맥 local 의심, LAN 중간자, 업로드 크기, mbedTLS 공지 영향, 퍼징, 0.5fps 근거, 입력 지연, grant 예 동작, Serve 설정 잔여, Windows·Linux 호스트, v2.2 출처 증명 11줄.
