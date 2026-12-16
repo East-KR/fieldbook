@@ -8,6 +8,10 @@ Each card's meta line ends with an empty view-count slot (.fb-vc[data-v]) that a
 
 Thumbnails (2026-12-08) are files, not data: URIs: site/img/<post>/t1-<hash of the source image>.webp, only the part the
 16:9 card shows (object-fit:cover, top/center), 800px wide (about 2x the card), lossy WebP (tools/fbimg.py make_thumb).
+When the first image is an SVG diagram (2026-12-16), it is drawn by Chromium the way the post shows it (an <img> on white,
+Playwright run through uv, the cached Chromium build, never a download), at 2x or more, then scaled down whole, not
+cropped, into 800x450 with an edge margin; the leftover space takes the diagram's background color (fbimg.make_svg_thumb).
+If that renderer is missing, the card keeps its text cover as before.
 An existing thumbnail file is reused; a missing one needs Pillow (re-run through uv automatically). Old t*- files that
 no card uses any more are deleted. The first three cards load eagerly, the rest lazily, all with width/height.
 
@@ -35,14 +39,16 @@ def text(fragment):
 
 
 def thumb(site, post, src):
-    """첫 그림(img/<글>/<해시>.<확장자>)으로 만든 카드 썸네일의 site/ 기준 경로. SVG나 없는 그림이면 None."""
+    """첫 그림(img/<글>/<해시>.<확장자>)으로 만든 카드 썸네일의 site/ 기준 경로. 없는 그림이거나 만들지 못하면 None.
+    스크린샷은 카드에 보이는 부분만 자르고, SVG 도식(2026-12-16부터)은 브라우저로 그려 자르지 않고 통째로 담는다
+    (fbimg.make_thumb). 렌더러(uv·Playwright·캐시된 Chromium)가 없으면 None이라 그 카드는 글자 표지로 남는다."""
     src = re.sub(r"^/site/", "", src)
     f = site / src
     if not src.startswith("img/") or not f.is_file():
         return None
     b = f.read_bytes()
-    if fbimg.kind_of(b) in ("svg", "bin"):
-        return None  # 예전에도 SVG 첫 그림은 썸네일 없이 글자 표지를 썼다
+    if fbimg.kind_of(b) == "bin":
+        return None
     out = site / "img" / post / fbimg.thumb_name(b)
     if not out.exists():
         fbimg.ensure_deps(sys.argv[1:])

@@ -9,6 +9,11 @@ embed.py(글 넣기), build_index.py(목록 썸네일), check_images.py(검사)�
 - 목록 썸네일: 같은 폴더의 t1-<원본 그림 내용 해시 16자>.webp. 카드(16:9, object-fit:cover, 위·가운데 기준)에
   보이는 부분만 잘라 가로 800px(카드 폭의 2배 안팎)로 줄인 손실 WebP. 원본과 썸네일 규칙(THUMB_VERSION)이
   같으면 늘 같은 파일이 나온다. 썸네일 규칙을 바꾸면 THUMB_VERSION을 올린다(t2-...).
+- SVG 도식 썸네일(2026-12-16): 이름 규칙은 같다(t1-<SVG 내용 해시>.webp, 800×450 손실 WebP). 자르지 않고 담는다.
+  Chromium(Playwright, tools/capture.py와 같은 버전)으로 글에서처럼 <img>에 넣어 흰 바탕에 그린다. 글꼴도 브라우저가
+  고르는 시스템 글꼴 그대로다. 최종 크기의 2배 이상(적어도 기기 배율 2)으로 그린 뒤 비율을 지켜 줄여
+  가장자리 SVG_PAD를 뺀 800×450 안에 통째로 넣고, 남는 자리는 도식 바탕색(그린 그림 가장자리 띠에서 가장 많은 색)으로 채운다.
+  uv·Playwright·캐시된 Chromium 중 하나라도 없으면 만들지 않고(False) 카드는 글자 표지로 남는다(브라우저를 내려받지 않는다).
 - 형식: PNG·JPEG는 무손실 WebP, 손실 WebP(q90, 모자라면 q95), 원본 중 가장 작은 것. ICC 프로필은 WebP에 옮긴다.
   sRGB·ICC 없이 gAMA/cHRM만 있는 PNG는 브라우저가 감마를 적용해 그리므로 원본 그대로 둔다.
   손실은 글자가 뭉개지지 않을 때만 후보가 된다: 회색조 SSIM(8px 창) 평균 0.995 이상, 가장 나쁜 0.1% 창 0.95 이상,
@@ -28,7 +33,9 @@ import io
 import os
 import re
 import struct
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 PILLOW = "pillow==13.0.0"
@@ -37,6 +44,9 @@ HASH_LEN = 16
 THUMB_VERSION = 1
 THUMB_W, THUMB_H = 800, 450
 THUMB_Q = 82
+PLAYWRIGHT = "playwright==1.63.0"  # tools/capture.py와 같은 버전(이 맥에 캐시된 Chromium 빌드를 쓴다)
+SVG_PAD = 20  # SVG 도식 썸네일 가장자리 여백(px, 800×450 기준)
+SVG_RENDER_TIMEOUT = 180  # 초. uv가 playwright를 처음 받을 때를 포함한다
 DATA_MAX = 10 * 1024  # site/ HTML에 남아도 되는 data: 그림 한 개의 최대 크기(문자 수)
 LOSSY_QS = (90, 95)
 SSIM_MEAN, SSIM_LOW, PSNR_MIN = 0.995, 0.95, 40.0
@@ -254,9 +264,12 @@ def thumb_name(src_bytes: bytes) -> str:
 
 
 def make_thumb(src: Path, out: Path) -> bool:
-    """카드(16:9, cover, 위·가운데)에 보이는 부분만 잘라 800×450 이하 손실 WebP로. SVG는 만들지 않는다(False)."""
+    """카드(16:9, cover, 위·가운데)에 보이는 부분만 잘라 800×450 이하 손실 WebP로.
+    SVG는 자르지 않고 통째로 담는다(make_svg_thumb). 만들지 못하면 False."""
     b = src.read_bytes()
-    if kind_of(b) in ("svg", "bin"):
+    if kind_of(b) == "svg":
+        return make_svg_thumb(b, out)
+    if kind_of(b) == "bin":
         return False
     from PIL import Image, ImageOps
     im = Image.open(io.BytesIO(b))
@@ -287,6 +300,86 @@ def make_thumb(src: Path, out: Path) -> bool:
     out.parent.mkdir(parents=True, exist_ok=True)
     buf = io.BytesIO()
     im.save(buf, "WEBP", quality=THUMB_Q, method=6, **({"icc_profile": icc} if icc else {}))
+    out.write_bytes(buf.getvalue())
+    return True
+
+
+def render_svg(b: bytes, w: int, h: int, scale: float):
+    """SVG를 글에서처럼 <img width=w height=h>로 넣어 흰 바탕에 그린 PNG 바이트(기기 배율 scale).
+    Chromium은 uv로 띄운 Playwright(PLAYWRIGHT)가 캐시에서 찾는다. 못 그리면 None."""
+    with tempfile.TemporaryDirectory(prefix="fb-svg-") as d:
+        src, out = Path(d) / "in.svg", Path(d) / "out.png"
+        src.write_bytes(b)
+        cmd = ["uv", "run", "--no-project", "--quiet", "--with", PLAYWRIGHT, "python", "-I", os.path.abspath(__file__),
+               "render-svg", str(src), str(out), str(w), str(h), repr(scale)]
+        env = dict(os.environ, PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD="1")
+        try:
+            r = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=SVG_RENDER_TIMEOUT)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            print(f"  SVG 렌더링 못 함({e.__class__.__name__}): 글자 표지로 둬요", file=sys.stderr)
+            return None
+        if r.returncode != 0 or not out.is_file():
+            tail = (r.stderr or r.stdout).strip().splitlines()[-1:] or [""]
+            print(f"  SVG 렌더링 못 함(exit {r.returncode}, 글자 표지로 둬요): {tail[0].strip()[:200]}", file=sys.stderr)
+            return None
+        return out.read_bytes()
+
+
+def _render_svg_main(argv):
+    """render_svg가 uv로 띄우는 쪽: render-svg <in.svg> <out.png> <w> <h> <scale>."""
+    from playwright.sync_api import sync_playwright
+    src, out, w, h, scale = argv[0], argv[1], int(argv[2]), int(argv[3]), float(argv[4])
+    uri = "data:image/svg+xml;base64," + base64.b64encode(Path(src).read_bytes()).decode("ascii")
+    page_html = ('<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff}'
+                 f'img{{display:block}}</style></head><body><img src="{uri}" width="{w}" height="{h}" alt=""></body></html>')
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        try:
+            page = browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=scale)
+            page.set_content(page_html, wait_until="load")
+            page.evaluate("async () => { const i = document.images[0]; await i.decode();"
+                          " if (!i.naturalWidth) throw new Error('SVG did not load'); await document.fonts.ready; }")
+            page.screenshot(path=out, clip={"x": 0, "y": 0, "width": w, "height": h}, animations="disabled")
+        finally:
+            browser.close()
+
+
+def _border_color(im):
+    """도식 바탕색: 그림 가장자리 띠(짧은 변의 4%)에서 가장 많은 색.
+    가장자리에 테두리 선이 있는 도식(예: 회색 2px 테두리 안이 흰색)에서도 선 색이 아니라 안쪽 바탕색이 잡히게 띠를 넓게 본다."""
+    from collections import Counter
+    w, h = im.size
+    k = max(2, round(min(w, h) * 0.04))
+    c = Counter()
+    for box in ((0, 0, w, k), (0, h - k, w, h), (0, k, k, h - k), (w - k, k, w, h - k)):
+        part = im.crop(box)
+        for n, color in part.getcolors(max(1, part.width * part.height)) or []:
+            c[color] += n
+    return c.most_common(1)[0][0]
+
+
+def make_svg_thumb(b: bytes, out: Path) -> bool:
+    """SVG 도식을 자르지 않고 800×450 안에 담은 손실 WebP. 브라우저로 그린 뒤 줄이고, 남는 자리는 바탕색으로 채운다."""
+    wh = size_of(b)
+    if not wh or min(wh) <= 0:
+        return False
+    w, h = wh
+    fit = min((THUMB_W - 2 * SVG_PAD) / w, (THUMB_H - 2 * SVG_PAD) / h)
+    scale = max(2.0, 2 * fit)  # 최종 크기의 2배 이상으로 그린다(글자가 뭉개지지 않게)
+    scale = min(scale, 8000 / max(w, h))  # 아주 큰 SVG에서 스크린샷이 너무 커지지 않게
+    png = render_svg(b, w, h, round(scale, 4))
+    if not png:
+        return False
+    from PIL import Image
+    im = Image.open(io.BytesIO(png)).convert("RGB")
+    bg = _border_color(im)
+    tw, th = max(1, round(w * fit)), max(1, round(h * fit))
+    im = im.resize((tw, th), Image.LANCZOS)
+    canvas = Image.new("RGB", (THUMB_W, THUMB_H), bg)
+    canvas.paste(im, ((THUMB_W - tw) // 2, (THUMB_H - th) // 2))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    buf = io.BytesIO()
+    canvas.save(buf, "WEBP", quality=THUMB_Q, method=6)
     out.write_bytes(buf.getvalue())
     return True
 
@@ -422,3 +515,7 @@ def prune(stem: str, keep: set[Path]):
                 f.unlink()
                 gone.append(f)
     return gone
+
+
+if __name__ == "__main__" and sys.argv[1:2] == ["render-svg"]:
+    _render_svg_main(sys.argv[2:])
