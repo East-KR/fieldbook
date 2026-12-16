@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, E2E 테스트, 접근성, 에이전트 보안]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-dev-browser, 2026-12-04-playwright-cli, 2026-12-04-agent-browser, 2026-12-04-playwright-skill]
+  sources: [2026-12-04-dev-browser, 2026-12-04-playwright-cli, 2026-12-04-agent-browser, 2026-12-04-playwright-skill, 2026-12-16-skydive]
   goals: [fe-qa]
   use_when: "에이전트에게 dev 서버 화면을 여러 단계에 걸쳐 브라우저로 확인시키되 프로젝트에 Playwright·스크립트 파일을 남기고 싶지 않을 때. 공통 QA 실험대에서 같은 요청 2회 모두 심은 문제 5개를 원인 줄까지 찾고 오탐 0이었고, 짧은 스크립트 한 번에 여러 확인을 묶어 도구 호출이 27·37회였다. 소스를 막아도 브라우저만으로 5개 증상을 찾았다(원인 줄은 못 냄)."
   avoid_when: "QA 품질을 올리려는 목적만일 때(스킬 없는 기준선도 5/5·오탐 0). 재현 스크립트나 테스트 코드를 산출물로 남겨야 할 때(파일을 남기지 않음, playwright-skill·playwright-cli 쪽). headless·연결 방식을 정해 두지 못한 환경(기본이 headed라 지시 없으면 창이 뜨고, `--connect` 값 없이 쓰면 9222~9229에서 원격 디버깅이 열린 평소 Chrome에 붙음). `Bash(dev-browser *)`를 허용 목록에 넣어야만 쓸 수 있는 환경(`node:vm`은 보안 경계가 아님)."
@@ -105,3 +105,4 @@ metadata:
 - [[agent-browser]]: 셸 CLI + dogfood 안내서, 재현 영상·스크린숏 수집. 같은 실험대 5/5, 334.2초·112,383토큰·44회. [source: 2026-12-04-agent-browser | as-of: 2026-12-04]
 - [[playwright-skill]]: Playwright 스크립트 파일을 짜서 남김. 같은 실험대 5/5, 429.2초·112,572토큰·30회. [source: 2026-12-04-playwright-skill | as-of: 2026-12-04]
 - 같은 묶음·관련 노드: [[gstack]](`browse`), [[chrome-devtools-mcp]], [[puppeteer]], [[agent-skills]], [[claude-code]], [[mcp]]. [source: 2026-12-04-dev-browser | as-of: 2026-12-04]
+- [[skydive]] — 화면 영상 기반 컴퓨터 사용(ChatGPT 맥 앱)과 DOM·접근성 트리 기반 브라우저 자동화를 견준 표에 dev-browser가 들어갔다. 웹 안의 반복 QA는 브라우저 자동화 쪽이 맞다(문서 기준). [source: 2026-12-16-skydive | as-of: 2026-12-16]

@@ -10,7 +10,7 @@ metadata:
   tags: [AI, 에이전트, 오케스트레이션, 터미널, Claude Code]
   status: partly-tried
   last_verified: 2026-12-06
-  sources: [2026-12-02-orca-herdr, 2026-12-01-elephant-goldfish-model, 2026-12-01-thinkrail, 2026-12-06-rex-orca-herdr]
+  sources: [2026-12-02-orca-herdr, 2026-12-01-elephant-goldfish-model, 2026-12-01-thinkrail, 2026-12-06-rex-orca-herdr, 2026-12-16-skydive]
   goals: [agent-ops]
   use_when: "코딩 에이전트 여러 개를 작업마다 git worktree·터미널·내장 브라우저 탭으로 나눠 돌리고 diff 줄 메모(Annotate AI Diff)·PR·22종 관리형 훅·오케스트레이션·봇까지 한 앱에서 끝내고 싶을 때."
   avoid_when: "기본 권한 우회 플래그를 Manual로 바꾸기 전에 사내 레포에서 쓸 때(Claude `--dangerously-skip-permissions`, Codex `--dangerously-bypass-approvals-and-sandbox`가 기본). 200~340 MB급 경량 네이티브 터미널이나 SSH 점프 서버 환경이 주라면 rex 또는 herdr."
@@ -125,3 +125,4 @@ metadata:
 - [[claude-code]], [[codex]] — Orca가 띄우는 에이전트와 기본 플래그.
 - [[thinkrail]] — 작업마다 git worktree를 만드는 다른 도구.
 - [[cautions]] — 6번과 승인 우회 플래그 패턴, [[cautions-medium]] 130·132번, [[cautions-low]] 336·337·340번.
+- [[skydive]] — `orca computer`(앱 창 접근성 스냅숏 + 스크린샷, 요소 번호나 좌표로 배경 조작)를 Skydive·Claude computer use·브라우저 자동화와 같은 표에 놓고 비교했다(도움말 기준, 실행 안 함). [source: 2026-12-16-skydive | as-of: 2026-12-16]

@@ -10,7 +10,7 @@ metadata:
   tags: [AI×FE, 에이전트 스킬, E2E 테스트, 접근성, 에이전트 보안]
   status: tried
   last_verified: 2026-12-04
-  sources: [2026-12-04-agent-browser, 2026-12-04-nextjs-skills, 2026-12-04-playwright-cli]
+  sources: [2026-12-04-agent-browser, 2026-12-04-nextjs-skills, 2026-12-04-playwright-cli, 2026-12-16-skydive]
   goals: [fe-qa, dev-workflow]
   use_when: "에이전트가 로컬 dev 서버 화면을 headless Chrome으로 직접 열어 재현·확인하고, 재현 영상·스크린숏·axe 결과가 달린 QA 보고를 내게 하고 싶을 때. 공통 QA 실험대에서 스텁만 주고 dogfood 안내서로 심은 문제 5개를 모두 원인 줄까지 찾았고 오탐이 없었다(1회)."
   avoid_when: "앱 소스를 보지 않는 순수 블랙박스 QA 결과가 필요할 때(원인 코드 위치를 함께 요청하면 소스부터 읽었다), 로그인 쿠키를 평문 상태 파일로 남기면 안 되는 환경, 여럿이 쓰는 머신·CI에서 스트림 포트를 내리지 못할 때, 전역 설치(npm i -g)만 허용되는 상황에서 버전 고정이 필요할 때."
@@ -106,3 +106,4 @@ metadata:
 - [[modern-web-guidance]] — agent-browser가 같은 이름의 안내서로 감싸 `npx modern-web-guidance@latest`를 부른다. [source: 2026-12-04-agent-browser | as-of: 2026-12-04]
 - [[agent-skills]] — 스텁 + CLI 제공 안내서라는 배포 방식의 사례. [source: 2026-12-04-agent-browser | as-of: 2026-12-04]
 - [[mcp]] — `agent-browser mcp` stdio 서버(core 33개, all 64개). [source: 2026-12-04-agent-browser | as-of: 2026-12-04]
+- [[skydive]] — 화면을 실시간 영상으로 보고 내 맥의 마우스·키보드를 움직이는 쪽과 비교했다. 웹 화면 QA는 결과를 스크립트로 남기고 CI에 넣을 수 있는 agent-browser 같은 DOM·접근성 트리 방식이 더 맞다(문서 기준). [source: 2026-12-16-skydive | as-of: 2026-12-16]
