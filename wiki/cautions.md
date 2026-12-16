@@ -9,6 +9,7 @@ description: 위키의 도구를 직접 실행하며(일부는 문서·코드로
 - [[cautions-patterns]]: 여러 도구에서 반복되는 패턴(번호 없음, 2026-12-04 메모리 플랫폼 묶음 때 이 파일에서 옮김)
 - [[cautions-medium]]: medium 36~132번(2026-12-01·02 원문)
 - [[cautions-medium-2]]: medium 133~234번(2026-12-04 스킬 묶음, 주류 기준 도구 묶음, 에이전트 메모리 묶음, 메모리 플랫폼 묶음, RAG·문서 검색 묶음)
+- [[cautions-medium-3]]: medium 538번~(2026-12-16 [[claude-bughunter]]부터, cautions-medium-2가 100KB 한도에 가까워 이어 씀)
 - [[cautions-low]]: low 235~342번(2026-12-01·02 원문)
 - [[cautions-low-2]]: low 343~489번(2026-12-04 스킬 묶음, 주류 기준 도구 묶음, 에이전트 메모리 묶음, 메모리 플랫폼 묶음, RAG·문서 검색 묶음)
 - [[cautions-low-3]]: low 526번~(2026-12-16 [[decepticon]]부터, cautions-low-2가 100KB 한도에 닿아 이어 씀)

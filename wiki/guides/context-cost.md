@@ -111,6 +111,8 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - 추출형 기억은 틀린 채로 조용히 저장된다: [[cautions-patterns]]의 "추출이 틀리거나 비어도 조용히 기억이 되는 것" 줄([[cautions-medium-2]] 213~218번). [[mem0]]는 대화 속 비밀값도 기억 문장으로 저장했다(199번). 넣은 뒤 꺼내 원문과 맞춰 본다. [source: 2026-12-04-cognee | as-of: 2026-12-04] [source: 2026-12-04-graphiti | as-of: 2026-12-04] [source: 2026-12-04-openviking | as-of: 2026-12-04] [source: 2026-12-04-hindsight | as-of: 2026-12-04] [source: 2026-12-04-mem0 | as-of: 2026-12-04]
 - [[leann]]을 기본 설정으로 쓰면 검색이 20.4초였다(임베딩 요청마다 Hugging Face Hub 확인, [[cautions-medium-2]] 230번). `HF_HUB_OFFLINE=1`을 준다(1회). [source: 2026-12-04-leann | as-of: 2026-12-04]
 - 메모리 도구 README의 벤치마크 점수는 [[memory-benchmarks]] 체크리스트로 조건을 확인한 뒤 읽는다. [source: 2026-12-04-memory-benchmarks | as-of: 2026-12-04]
+- 스킬이 많은 번들은 설명만으로 목록 예산을 넘는다: [[claude-bughunter]] 87개 설명 약 12,400토큰(tiktoken 근사), Claude Code 예산은 창의 1%. 저장소도 스킬이 능력을 거의 더하지 않았다며 엔진에서 끈다. [source: 2026-12-16-claude-bughunter | as-of: 2026-12-16]
+
 
 ## Compared on the same bench
 

@@ -121,6 +121,8 @@ metadata:
 - Claude Code는 `AI_AGENT=claude-code_<버전>_agent`를 넣고, [[skills-cli]]는 이를 감지해 대화형 질문을 건너뛰고(`-a` 없이 `add -y`면 universal 에이전트 20종도 대상) 텔레메트리에 `agent=claude-code_2-1-335_agent`를 붙인다(텔레메트리를 켰을 때, 가짜 업스트림으로 확인). [source: 2026-12-04-skills-cli | as-of: 2026-12-04]
 - 다른 에이전트용 스킬: Codex용 [[openai-skills]]를 skills CLI로 `.claude/skills/`에 넣으면 그대로 로드 대상이 되지만 `agents/openai.yaml`은 쓰이지 않고, 본문의 Codex 경로·샌드박스 문장(`$CODEX_HOME/skills/...`, `sandbox_permissions=require_escalated`)은 에이전트가 해석해야 한다(흉내 세션 1회에서 경로를 스스로 바꿈). [source: 2026-12-04-openai-skills | as-of: 2026-12-04]
 - 주류 도구의 생성기도 스킬·지침을 쓴다: [[storybook]] 11 `init`은 `CLAUDE.md`를 만들지 않고 `AGENTS.md`에만 섹션을 쓰고(기존 `CLAUDE.md`가 `AGENTS.md`를 불러오지 않을 때만 그 파일에도 넣는다, 문서 기준) 스킬 7개를 `.claude/skills/`에 깔며, [[playwright-test]] `npx playwright init-skills`는 스킬 3개를 `.claude/skills/`에 복사한다. [source: 2026-12-04-storybook | as-of: 2026-12-04] [source: 2026-12-04-playwright-test | as-of: 2026-12-04]
+- 스킬 목록 예산(공식 문서, 2026-12-16 확인): 설명만 늘 컨텍스트에 오르고 본문은 부를 때 실린다. 예산은 "1% of the model's context window", 항목당 1,536자(`skillListingMaxDescChars`), 넘치면 덜 부르는 스킬의 설명부터 빼고 이름은 남긴다(`skillListingBudgetFraction`, `SLASH_COMMAND_TOOL_CHAR_BUDGET`). 플러그인은 `~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/`에 복사된다. [[claude-bughunter]]의 설명 87개는 약 12,400토큰(근사)으로 예산을 넘는다. [source: 2026-12-16-claude-bughunter | as-of: 2026-12-16]
+
 
 ## Code Mode
 

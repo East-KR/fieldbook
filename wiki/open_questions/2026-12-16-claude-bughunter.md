@@ -1,0 +1,8 @@
+실제 대화에서 모델이 로그인·OAuth·업로드 같은 업무 대화에 공격 스킬을 얼마나 자주 부르는지. 이유: 설치·실행 금지. 확인하려면 격리된 VM의 Claude Code에 깔고 일상 FE 과제 대화에서 호출 기록을 봄. [source: 2026-12-16-claude-bughunter]
+대화 속 /hunt 흐름에서 모델이 범위 확인·7가지 질문·/autopilot 속도 제한을 지키는지. 이유: 실행 안 함. [source: 2026-12-16-claude-bughunter]
+(추정) 엔진 hunt 에이전트에서 bypassPermissions와 --allowedTools를 함께 쓸 때 허용 목록이 실제로 도구를 묶지 못하는지. 이유: 문서가 이 조합을 직접 다루지 않고 실행하지 않음. [source: 2026-12-16-claude-bughunter]
+(추정) install.sh가 같은 이름의 심볼릭 링크 명령 파일을 만났을 때 링크 원본을 덮어쓰는지. 이유: cp 동작만 임시 폴더에서 확인, 설치기는 돌리지 않음. [source: 2026-12-16-claude-bughunter]
+Claude Code 목록 예산이 넘칠 때 이 번들과 원래 스킬 중 어떤 설명이 먼저 빠지는지, 1%를 글자로 바꾸는 식. 이유: 문서에 없음, 실행 안 함. [source: 2026-12-16-claude-bughunter]
+Claude 토크나이저로 잰 설명 목록의 정확한 토큰 수. 이유: tiktoken 근사만. [source: 2026-12-16-claude-bughunter]
+PyPI claude-bughunter 2.1.0에 11월 보안 권고 수정이 들어 있는지. 이유: 패키지를 받지 않음. [source: 2026-12-16-claude-bughunter]
+README 헤드라인 681개 패턴의 목록. 이유: 저장소 안에서 찾지 못함, 사람이 정한 값이라고 적힘. [source: 2026-12-16-claude-bughunter]

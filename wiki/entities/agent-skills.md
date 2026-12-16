@@ -74,6 +74,8 @@ metadata:
 - 다른 에이전트용 스킬을 넣을 때(마지막 묶음): Codex용 스킬을 skills CLI로 Claude Code에 넣으면 설치·머리말은 그대로 되지만 본문 전제(`$CODEX_HOME/skills/...` 경로, "request escalation", `sandbox_permissions=require_escalated`, `js_repl`)가 남고 `agents/openai.yaml`은 쓰이지 않는다. 흉내 세션은 playwright 래퍼 경로를 프로젝트 `.claude/skills/...`로 스스로 바꿨다(1회). 반대 방향 차이는 OpenAI `migrate-to-codex/references/differences.md`에 표로 있다(`allowed-tools`는 Codex에서 권한 경계가 아니고, `disable-model-invocation`·`hooks`는 대응이 없음, 문서). [source: 2026-12-04-openai-skills | as-of: 2026-12-04]
 - 스킬이 바꾸는 것은 산출물 모양일 수 있다(마지막 묶음): 같은 취약 예제·같은 발견(12/12)에서 [[openai-skills]] security-best-practices는 보고서 파일 형식만 더했고(토큰 1.75배), 출력 계약(절 순서, 위협 표 열, ID 형식, Mermaid 제한)과 "보고 전 확인 질문"을 가진 security-threat-model만 기준선과 다른 문서(위협 모델, 위협 13개)를 냈다(각 1회). 스킬 A/B는 발견 수와 산출물 형식을 나눠 잰다. [source: 2026-12-04-openai-skills | as-of: 2026-12-04]
 - 스킬을 실행 파일 안에 넣어 다니는 예: [[anneal]]은 스킬 네 개(`cargo-anneal` 307줄, `spec-authoring` 110줄, `proof-scaling` 267줄, `boundary-audit` 247줄)를 바이너리에 넣어 `cargo anneal skill <topic>`으로 툴체인 없이 출력하고, 에이전트에는 `gh skill install google/anneal …`로 붙인다(README, 실행 안 함). 스킬이 명세를 사람이 정하고 얼리는 대상으로 두고 명세를 약하게 바꾸려면 사람의 허락을 받게 하며, `boundary-audit`는 자기 확인 고리를 끊으려고 대화 기록 없는 새 서브에이전트를 요구한다. [source: 2026-12-09-anneal | as-of: 2026-12-09]
+- 큰 번들의 목록 비용: [[claude-bughunter]] 스킬 87개 설명은 52,690자, tiktoken 근사 약 12,400토큰이라 Claude Code 목록 예산(창의 1%)을 번들 하나로 넘고, `disable-model-invocation`을 쓴 스킬은 0개다. 저장소 자체 eval에서 스킬을 켠 쪽은 같은 3/3에 턴·비용만 늘어, 엔진에서는 스킬을 끈다. [source: 2026-12-16-claude-bughunter | as-of: 2026-12-16]
+
 
 ## Install paths compared
 

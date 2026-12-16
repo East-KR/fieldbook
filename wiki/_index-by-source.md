@@ -100,6 +100,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-16-decepticon]] — BitterSecurity/Decepticon(v2.2.2, main 2436796) 설치·실행 없이 자율 레드팀 안전장치 정적 점검: 구조(LangGraph 그래프 21개, LiteLLM, Kali 샌드박스 tmux, Neo4j·Skillogy), v2.2.2와 main의 RoE 강제 차이(best-effort 파싱·nftables·빈 범위 허용 → OpenShell 커널 정책·빈 범위 거부), HITL·비용 한도 기본 꺼짐, MCP로 넘긴 대상이 RoE가 되는 경로, 프롬프트 주입 봉투와 GHSA, 안전장치 점검표, 설치 스크립트·Docker 소켓·네트워크, 텔레메트리 문서·코드 불일치, 구독 OAuth 헤더 흉내와 토큰 마운트, XBOW 102/104 증거 대조와 읽는 법, 프로젝트 사정, 판정 cond(43분).
 - [[2026-12-16-artex]] — BaaRai/ARTEX(v0.7.2, main e9d4217) 설치·실행 없이 자율 침투 테스트 안전장치 정적 점검: 구조(Go 단일 바이너리, planner·worker, 두 그래프, MITM 녹화 프록시, Norma SDK), 작업별 egress 프록시와 운영자 승인 범위, 가로채기 규칙·judge·대상 게이트, Turbo 문서·코드 불일치와 MCP 작업, 프롬프트 주입 표식과 GHSA-9fqx·cwmr, 안전장치 점검표, 설치 스크립트·Docker 소켓·root 패널·MITM CA·확장, 바깥 전송, 공급망과 빌드 증명, 원작 폐쇄와 재게시, 권고 58건, Decepticon 비교표, 판정 cond(50분).
 - [[2026-12-16-icm-architect]] — RinDig/icm-architect(8bc2f56) ICM 방법론(세 기본 요소·다섯 형태·열 가지 규칙·다섯 층 컨텍스트), 스크립트 4개 보안 점검, 논문 arXiv:2603.16021이 잰 것과 주장한 것, 프로젝트 신호(별 대 커밋, Skool 커뮤니티), Claude Code `-p` 좁힌 권한 실험대, Build 대화형(Haiku 질문 건너뜀, Sonnet 질문 4개), Build A/B, 가짜 팟캐스트 Restructure A/B, walk test 12회, viz·index·quotes 시험, 한 에이전트 주장, Fieldbook 비교, 최소 AGENTS.md·CONTEXT.md 예시, 판정 cond(45분).
+- [[2026-12-16-claude-bughunter]] — elementalsouls/Claude-BugHunter(main 8107feb, v2.1.1) 설치 없이 스킬 번들 점검: 구조(스킬 87·명령 17·engine·cbh·HackerOne MCP, 가져온 기초 스킬 8), 설명 길이·경계 문구·자동 호출 차단 0, 설명 목록 토큰과 Claude Code 목록 예산, 681 주장과 인용 633·표본 40건, 안전장치(코드·프롬프트·문서), install.sh·install.ps1·setup_harness_mcp.py 흔적과 uninstall, 플러그인 캐시와 MCP, 스킬 속 스크립트와 보안 권고 5건, 오프라인 검사·단위 테스트 765개, README의 Anthropic 안내 대조, 판정 cond.
 
 ### relations
 
@@ -191,6 +192,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-16-decepticon.md` — 제작자·LangGraph·LiteLLM·Neo4j·OpenShell 의존, MCP·스킬 노출, 쓰는 파일·읽는 토큰, 텔레메트리 전송, 프롬프트 주입 대비, XBOW 평가, Strix·Shannon·PentestGPT 대안, AutoBot 16줄.
 - `relations/2026-12-16-artex.md` — 제작자·원작·Norma·PostgreSQL·Docker 의존, MCP·확장·봇 노출, docker 그룹, 바깥 전송, egress·프롬프트 주입 대비, Decepticon 대안, ScopeSentry 13줄.
 - `relations/2026-12-16-icm-architect.md` — Agent Skills 구현, Claude Code·AGENTS.md 연동, 제작자, 논문·프로토콜 저장소, jsDelivr 의존(viz), context-engineering-skills·knowledge-wiki 보완 9줄.
+- `relations/2026-12-16-claude-bughunter.md` — 제작자, agent-skills·plugin-format 구현, Claude Code·다른 하네스 연동, HackerOne·Burp MCP, bounty-targets-data, 가져온 저장소, 인용 보고서, Decepticon 대안, Trail of Bits 보완, 자체 검사 13줄.
 
 ### metrics
 
@@ -282,6 +284,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-16-decepticon.md` — 스타·릴리스·Unreleased·커밋·PR, 코드 줄 수, 그래프 수, XBOW 통과와 증거 대조, 벤치마크 시간·토큰, 포크 수정 커밋, HITL bash 대기, 설치 스크립트 크기 14줄.
 - `metrics/2026-12-16-artex.md` — 스타·릴리스·커밋·AI 공동 작성·기여자·권고 58건·코드 줄 수·기본 규칙 수·worker 제한·zip 검증 10줄.
 - `metrics/2026-12-16-icm-architect.md` — 스타·커밋·프로토콜 저장소 별, 승인 전 이동 0 대 7, 대소문자 충돌, 단계 계약 수, Build·Restructure·Sonnet 비용, walk test 정답·읽은 파일·비용, 전체 비용, quotes·viz 결과, 마크다운 크기 17줄.
+- `metrics/2026-12-16-claude-bughunter.md` — 스타·커밋·이슈·PR, 스킬·명령 수, 설명 길이·목록 토큰, 본문 토큰, hunt-dispatch 세트, 자동 호출 차단 0, 일상 낱말 34, 참조 그래프, 인용 633·report_count 682·표본, 린트·문서 숫자·식별자 검사, 단위 테스트 765, mock·triage, 스킬 속 설치 지시, 권고 5, eval 24줄.
 
 ### open_questions
 
@@ -373,3 +376,4 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-16-decepticon.md` — MCP 대상 주입 의심, v2.2.2 우회 의심, OpenShell 실제 동작, 텔레메트리 끄기·마스킹, 벤치마크 모델·시도·외부 트레이스, 다른 제공자 약관, 토큰 파일 쓰기, SafeCommand 행방 8줄.
 - `open_questions/2026-12-16-artex.md` — Turbo 켜진 작업의 주입 의심, 패널 연쇄 의심, egress 실제 동작, 다른 문서·코드 불일치, 별 시점, 메인테이너 관계, judge 품질 7줄.
 - `open_questions/2026-12-16-icm-architect.md` — 범위 좁히기 품질 효과, 반복 실행, 병렬·동시 사용, Haiku 질문 건너뜀 원인, 다른 에이전트, 커뮤니티·저자 관계, 안 돌린 형태, 비라틴 인용 PR 8줄.
+- `open_questions/2026-12-16-claude-bughunter.md` — 업무 대화 자동 호출 빈도, 대화 속 규칙 준수, bypassPermissions와 allowedTools, 심볼릭 링크 덮어쓰기, 목록 예산이 넘칠 때, 정확한 토큰 수, PyPI 2.1.0 수정 여부, 681 목록 8줄.

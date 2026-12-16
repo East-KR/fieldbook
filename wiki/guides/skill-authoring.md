@@ -55,6 +55,8 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - 결과물 형식을 고정하고 싶을 때 → 출력 계약을 참고 문서에 두는 설계([[openai-skills]] security-threat-model `prompt-template.md`: 절 순서, 위협 표 열, ID 형식, Mermaid 문법 제한, 보고 전 확인 질문): 같은 발견(12/12)에서 이 스킬만 기준선과 다른 문서를 냈고, Mermaid 제한 덕분에 다이어그램이 고치지 않고 렌더됐다(1회). [source: 2026-12-04-openai-skills | as-of: 2026-12-04]
 - 지침을 도구 판과 함께 배포하고 싶을 때 → [[storybook]] 11 방식: SKILL.md(합계 8,117바이트)는 "`npx storybook skills <id>`를 실행해 출력을 따르라"뿐이고 지침 본문은 설치된 CLI가 프로젝트 설정을 보고 만든다. 대가로 출시 직후 판의 출력이 틀릴 수 있었다(JSX 프로젝트를 TypeScript로 봄, [[cautions-low-2]] 423번). [[playwright-test]] `init-skills`처럼 패키지가 스킬 파일을 복사하는 길도 있다. 근거 one-run(1회). [source: 2026-12-04-storybook | as-of: 2026-12-04] [source: 2026-12-04-playwright-test | as-of: 2026-12-04]
 - 다른 에이전트용으로 쓴 스킬을 옮길 때 → [[openai-skills]](Codex용)를 skills CLI로 Claude Code에 넣으니 설치·머리말은 그대로 됐지만 본문 전제(`$CODEX_HOME` 경로, `sandbox_permissions=require_escalated`, `js_repl`)는 남았고 흉내 세션이 경로를 스스로 바꿨다(1회). 호스트 고유 문장은 참고 문서로 빼고 본문은 호스트 중립으로 쓴다(아이디어). [source: 2026-12-04-openai-skills | as-of: 2026-12-04]
+- 큰 스킬 저장소의 숫자와 근거를 지키려면 → [[claude-bughunter]]의 `check_doc_counts.py`(문서 속 숫자 55개를 실제 파일과 대조), `scan_identifiers.py`(찾을 이름을 해시로만 보관), `report_count`와 인용 링크 수 맞추기 → 샌드박스에서 오프라인으로 돌려 봄(오류 0). 번들 자체는 업무 기기에 깔지 않는다(cautions). [source: 2026-12-16-claude-bughunter | as-of: 2026-12-16]
+
 
 ### 이 목표와 무관한 것 (답에 늘어놓지 말 것)
 

@@ -84,6 +84,8 @@ Fieldbook에 없다고 주류 도구를 빼지 말 것. Fieldbook은 실측·주
 - 공개 업로드가 기본인 설정·스크립트: [[lighthouse-ci]] Getting Started 첫 설정은 스크린샷·DOM 글자가 든 보고서를 공개 URL로 올리고([[cautions-medium-2]] 180번), [[openai-skills]] vercel-deploy는 로그인이 없으면 프로젝트 tar를 인증 없는 엔드포인트로 올린다(181번, 코드). 문서 예제의 `upload`·`deploy` 줄을 복사하기 전에 대상을 정한다([[cautions]]의 마지막 묶음 패턴). [source: 2026-12-04-lighthouse-ci | as-of: 2026-12-04] [source: 2026-12-04-openai-skills | as-of: 2026-12-04]
 - 홈 에이전트 설정을 묻지 않고 고치라는 스킬: [[openai-skills]] migrate-to-codex는 대상이 정해지면 `~/.codex/config.toml` 등을 "do not ask before creating, editing, replacing, or deleting"하라고 하고(182번, 문서), skill-installer는 환경의 `GITHUB_TOKEN`/`GH_TOKEN`을 GitHub 요청에 붙인다([[cautions-low-2]] 439번). [source: 2026-12-04-openai-skills | as-of: 2026-12-04]
 - 주류 도구의 기본값도 본다: [[storybook]] 텔레메트리는 기본으로 켜져 에이전트 이름을 보내고([[cautions-medium-2]] 175번), [[vitest]] Browser Mode는 로컬 에이전트 실행에서 창을 띄우며(177번), `npx playwright install`은 공용 캐시의 다른 도구 브라우저를 지운다(179번). 검사가 조용히 통과하는 설정(lhci 업로드만, MSW v2 옵션 이름, axe 기본 태그)은 [[cautions]]의 "조용히 통과하는 검사" 줄. [source: 2026-12-04-storybook | as-of: 2026-12-04] [source: 2026-12-04-vitest | as-of: 2026-12-04] [source: 2026-12-04-playwright-test | as-of: 2026-12-04]
+- 보안 스킬 번들의 안전장치는 코드·프롬프트·문서로 나눠 본다: [[claude-bughunter]]는 엔진 범위 판정(`engine/scope.py`)만 코드이고 `/hunt` 승인 확인과 `/autopilot` 속도 제한은 프롬프트·문서뿐이며, 코드로 옮긴 `cbh triage`도 낱말 찾기라 합성 글을 통과시켰다. [source: 2026-12-16-claude-bughunter | as-of: 2026-12-16]
+
 
 ## Compared on the same bench
 
