@@ -5,7 +5,7 @@ description: Fieldbook 위키. 목표별 추천 페이지(guides) 13개와 도�
 
 # Fieldbook 위키 읽는 법
 
-1. 목표로 도구를 고를 때(프로젝트 시작·아이디에이션)는 `guides/<goal>.md`부터 연다(13개, 목록은 `_index.md`의 `## Guides`). 그 밖에는 `_index.md`부터 연다. 맨 위 "Where to start"가 질문 종류별로 열 파일을 알려 준다.
+1. 목표로 도구를 고를 때(프로젝트 시작·아이디에이션)는 `guides/<goal>.md`부터 연다(13개, 목록은 `_index.md`의 `## Guides`). 그 밖에는 `_index.md`부터 연다. 맨 위 "Where to start"가 질문 종류별로 열 파일을 알려 준다. 프로토콜·개념 노드의 한 줄 목록은 100KB 한도 때문에 `_index-2.md`로 나눴다.
 
 2. 파일 묶음과 이름
    - `entities/<slug>.md`: 도구·프로토콜·개념 노드. slug는 소문자·숫자·하이픈이고 다른 표기는 frontmatter `aliases`에 있다. 별칭 하나는 가장 좁게 가리키는 노드 하나에만 둔다(일반 이름은 개념 노드에).

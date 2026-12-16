@@ -342,8 +342,8 @@ NOT_TOOLS = {"cautions", "cautions-medium", "cautions-low", "cautions-history", 
 
 
 def not_tools():
-    """Links that are wiki files, not tools: the index files and every cautions*.md and _index-by-source*.md (split files included)."""
-    return NOT_TOOLS | {p.stem for p in W.glob("cautions*.md")} | {p.stem for p in W.glob("_index-by-source*.md")}
+    """Links that are wiki files, not tools: the index files and every cautions*.md and _index*.md (_index-2.md, _index-by-source*.md and other split files included)."""
+    return NOT_TOOLS | {p.stem for p in W.glob("cautions*.md")} | {p.stem for p in W.glob("_index*.md")}
 
 
 def build_guides():

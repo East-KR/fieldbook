@@ -65,7 +65,7 @@ site/assets/       공통 CSS·JS. <이름>.<해시 10자>.css|js는 빌드가 �
 site/img/<글>/      글 그림과 목록 썸네일 파일. 이름은 내용 해시(<해시 16자>.webp|png|jpg|svg, 썸네일은 t1-<해시>.webp)
 wiki/              LLM용 위키
   SKILL.md         위키를 읽는 법. 에이전트는 여기서 시작
-  _index.md        Where to start 지도와 노드 목록
+  _index.md        Where to start 지도와 노드 목록 (프로토콜·개념 노드 목록은 _index-2.md로 나눔)
   _schema.md       구조와 작성 규칙 (쓰는 에이전트가 먼저 읽음)
   cautions.md      실행하며 찾은 보안·개인정보·디스크 주의점
   entities/        도구·프로토콜·개념 노드. 사실마다 [source | as-of]
