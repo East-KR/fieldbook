@@ -13,7 +13,7 @@ description: Fieldbook 위키. 목표별 추천 페이지(guides) 13개와 도�
    - `sources/<날짜>-<이름>.md`: 원문 글이고 모든 사실의 근거다. `[[2026-12-01-qmd]]` 같은 링크는 원문 글을 가리킨다.
    - `guides/<goal>.md`: 목표별 추천. 주류 기본값(1순위 후보, 일반 지식, `(Fieldbook 미검증)`은 직접 실행하지 않았다는 뜻일 뿐 순위를 낮추지 않음) → Fieldbook에서 써 본 것(판정 칸 근거) → 이 목표와 무관한 것(답에 추천으로도 피할 것으로도 늘어놓지 않음) → 주의점 → Not covered(Fieldbook이 다루지 않는 영역) 순서다.
    - `relations/`, `metrics/`, `open_questions/`: 원문과 같은 이름으로 원문별 관계, 잰 숫자, 확인 못 한 것.
-   - `cautions.md`(등급 정의, high 1~35번), `cautions-patterns.md`(번호 없는 반복 패턴과 큰 하네스 판단법, 노드의 "cautions의 패턴 줄"이 가리키는 곳), `cautions-medium.md`(36~132번)·`cautions-medium-2.md`(133~234번), `cautions-low.md`(235~342번)·`cautions-low-2.md`(343~486번): 보안·개인정보·텔레메트리·디스크 주의점 순위. 번호는 다섯 파일에 걸친 전체 순위이고, medium·low는 100KB 한도 때문에 번호 범위로 나눴다(앞 파일은 2026-12-01·02 원문, 뒤 파일은 2026-12-04 묶음). 번호를 다시 매긴 기록과 옛 번호 대응표는 `cautions-history.md`.
+   - `cautions.md`(등급 정의, high 1~35번), `cautions-patterns.md`(번호 없는 반복 패턴과 큰 하네스 판단법, 노드의 "cautions의 패턴 줄"이 가리키는 곳), `cautions-medium.md`(36~132번)·`cautions-medium-2.md`(133~234번), `cautions-low.md`(235~342번)·`cautions-low-2.md`(343~486번)·`cautions-low-3.md`(526번~): 보안·개인정보·텔레메트리·디스크 주의점 순위. 번호는 다섯 파일에 걸친 전체 순위이고, medium·low는 100KB 한도 때문에 번호 범위로 나눴다(앞 파일은 2026-12-01·02 원문, 뒤 파일은 2026-12-04 묶음). 번호를 다시 매긴 기록과 옛 번호 대응표는 `cautions-history.md`.
    - 이중 대괄호 `[[이름]]`은 노드 링크다. formal-verification·cursor·gitaly처럼 파일이 없는 링크는 아직 채우지 않은 자리다. browser-use·Electron·napi-rs처럼 노드 없이 가까운 노드(page-agent, rea, fast-anything)에 모은 대상은 링크 없이 이름만 쓴다. relations 파일의 playwright·playwright-mcp 링크는 노드 없이 `playwright-test`(별칭)에 모았다. 모은 대상에 원문이 둘 이상 쌓이면 노드로 뺀다(2026-12-01에 Codex, Mermaid, AI 슬롭, 소스맵, 프롬프트 인젝션, 에이전트 바깥 통신, 플러그인 형식, Cowork, 그다음 GPUI, pi, 에이전트 오케스트레이션, 스펙 주도 개발).
 
 3. 표기

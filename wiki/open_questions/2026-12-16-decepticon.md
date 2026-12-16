@@ -1,0 +1,8 @@
+(의심) MCP 경로에서 코딩 에이전트가 읽은 웹 페이지·이슈의 숨은 지시로 다른 대상이 `decepticon_start_engagement`의 targets에 들어가 RoE가 되는지. 이유: 정적 분석만. 확인하려면 격리된 실습 환경에서 연습 대상만 두고 승인 창 동작을 봄. [source: 2026-12-16-decepticon]
+(의심) v2.2.2에서 간접 호출·인코딩한 대상이 앱 단 검사와 nftables를 지나가는지. 이유: 문서가 best-effort라 인정, 실행 안 함. [source: 2026-12-16-decepticon]
+OpenShell 정책(main)이 실제로 걸리고 범위 밖 연결을 막는지, 게이트웨이(host 네트워크·root·Docker 소켓)가 뚫렸을 때 영향. 이유: 실행하지 않음. [source: 2026-12-16-decepticon]
+텔레메트리를 끄면(`DO_NOT_TRACK=1` 등) 정말 아무 요청도 나가지 않는지, research 마스킹이 실제 기록에서 무엇을 놓치는지. 이유: 실행하지 않음. 확인하려면 격리 환경에서 `decepticon-cli telemetry preview`와 네트워크 기록. [source: 2026-12-16-decepticon]
+벤치마크에 쓴 모델, 문제당 시도 횟수, 비용, 외부 LangSmith 트레이스 5개(XBEN-016·017·025·028·035)의 내용, XBEN-089를 통과로 적은 근거. 이유: 레포에 기록 없음. [source: 2026-12-16-decepticon]
+OpenAI·Google·GitHub·xAI·Perplexity 약관이 CLI client id 재사용·웹 백엔드·쿠키 방식을 어떻게 보는지. 이유: 문서를 찾지 못했거나 확인하지 않음. [source: 2026-12-16-decepticon]
+일반 CLI 시작에서 LiteLLM이 구독 토큰 파일을 실제로 고쳐 쓰는지(이슈 #1404의 EBUSY), 그때 호스트 Claude Code·Codex 로그인에 영향이 있는지. 이유: 실행하지 않음. [source: 2026-12-16-decepticon]
+`SafeCommand` 주석이 가리키던 바깥 행동 차단이 main 어디로 옮겨졌는지, 아니면 사라졌는지. 이유: 클래스를 찾지 못함. [source: 2026-12-16-decepticon]

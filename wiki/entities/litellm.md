@@ -27,6 +27,7 @@ metadata:
 - [[agentsview]]는 서버를 시작할 때 같은 LiteLLM JSON과 pydantic genai-prices `data.json`을 받으려 했다. 거절 프록시로 막아도 바이너리에 내장된 LiteLLM 스냅숏으로 비용이 계산됐고 손 계산과 맞았다(Opus 하루 0.2566달러 → `$0.26`). 서버 쪽에서 끄는 설정은 찾지 못했고 사용량 명령에만 `--offline`이 있다. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - agentsview 금액은 LiteLLM 공개 단가 기준이라 구독 요금제 청구액과 같지 않을 수 있다. [source: 2026-12-01-agentsview | as-of: 2026-12-01]
 - [[open-code-review]] 내장 LLM 제공자 30개 가운데 로컬 LiteLLM이 있다. 써 보지 않았다. [source: 2026-12-01-open-code-review | as-of: 2026-12-01]
+- [[decepticon]]은 모든 모델 호출을 LiteLLM 프록시 컨테이너로 보내고, 여기에 Claude Code·Codex·Copilot·Gemini·Grok·Perplexity 구독 로그인 핸들러를 붙였다. Claude 핸들러는 Claude Code 요청 헤더를 흉내 내고, 일반 CLI 시작은 호스트 `~/.claude/.credentials.json`·`~/.codex/auth.json`을 `:ro` 없이 마운트한다(코드로만 봄, [[cautions]] 39번). [source: 2026-12-16-decepticon | as-of: 2026-12-16]
 - 같은 계열: [[bifrost]]는 LiteLLM 대신 자기 가격표(`https://getbifrost.ai/datasheet`)를 시작할 때마다 받고, 못 받으면 시작하지 못한다(문서). `file://`로 바꿔 바깥 연결 0을 확인했다. [source: 2026-12-01-bifrost | as-of: 2026-12-01]
 - 주의점: 가격표 요청은 공개 JSON GET이라 세션 내용은 실리지 않지만, 사내망에서는 시작할 때마다 바깥 연결이 생기고 막히면 경고·대체 동작이 생긴다. 패턴은 [[cautions]]의 "시작할 때 가격표를 받는 것". [source: 2026-12-01-agentsview | as-of: 2026-12-01] [source: 2026-12-01-headroom | as-of: 2026-12-01]
 
@@ -57,4 +58,5 @@ metadata:
 - [[bifrost]] — 자기 가격표를 받는 게이트웨이.
 - [[llm-gateway]] — 게이트웨이 개념.
 - [[open-code-review]] — 로컬 LiteLLM 제공자 목록.
+- [[decepticon]] — 구독 OAuth 핸들러를 붙인 LiteLLM 프록시(토큰 파일 마운트, 헤더 흉내).
 - [[cautions]] — 시작할 때 가격표를 받는 도구 패턴.

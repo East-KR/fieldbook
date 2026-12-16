@@ -97,6 +97,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-16-skydive]] — OpenAI Skydive(ChatGPT 맥 앱 컴퓨터 사용, GPT-6.1 Terra) 문서 정리: 모델이 아닌 기능, 실시간 영상·오디오 토큰, 사용 흐름(Control + Space, Command + D, Esc 두 번), 10·17·26·5배가 재는 것과 OSWorld 2.1, 대상 플랜·주당 시간·시간당 비용, 남는 기록과 안 남는 기록, 시스템 카드 부록(두 단 안전장치, Codex 하네스 대비 정렬 평가, 레드팀), 가짜 앱 창 스크린샷 루프 실측(Haiku 5.5), 브라우저 자동화·Claude computer use·`orca computer` 비교(28분).
 - [[2026-12-16-autoresearch]] — uditgoenka/autoresearch(v2.3.01) 카파시 원조 루프와 스킬판이 넓힌 것(명령 14개·라우터·오케스트레이터·fork-and-flush·설치 스크립트 기본값), FE 번들 gzip 바이트 루프 Haiku 2회·Sonnet 1회와 스킬 없는 같은 과제 3회 비교, 꼼수 확인과 잘못된 날짜 `RangeError`, `:fix`로 tsc·ESLint 오류 10 → 0, `:predict`·오케스트레이터 `--dry-run`, 훅 가짜 입력 64개와 우회, orchestrate.sh 테스트·plateau, README 토큰 주장 세기, ralph-loop·pi-autoresearch·darwin-skill 비교(32분).
 - [[2026-12-16-tailremote]] — LewisOrton/tailremote(v2.1.0, main 4c511b3) 설치·실행 없이 "내 맥에 깔아도 되나" 정적 점검: 구조(TailHTTP·TailRTC·mbedTLS 3.6.4), 네 갈래 접속 경로(tailnet 무인증, 세션 없는 클립보드·업로드, 같은 맥 "local" 의심, LAN 평문 HTTP), 인증 전 C 코드, root helper, 밖으로 나가는 연결, 해시·출처 증명 404·CI 아티팩트 대조·서명, 프로젝트 사정과 SKILL.md, 점검표(확인됨 4·우려 4·모름 2), 깔겠다면 이렇게(grant 예), 벤치마크 읽는 법, RustDesk·Moonlight·Parsec 비교(42분).
+- [[2026-12-16-decepticon]] — BitterSecurity/Decepticon(v2.2.2, main 2436796) 설치·실행 없이 자율 레드팀 안전장치 정적 점검: 구조(LangGraph 그래프 21개, LiteLLM, Kali 샌드박스 tmux, Neo4j·Skillogy), v2.2.2와 main의 RoE 강제 차이(best-effort 파싱·nftables·빈 범위 허용 → OpenShell 커널 정책·빈 범위 거부), HITL·비용 한도 기본 꺼짐, MCP로 넘긴 대상이 RoE가 되는 경로, 프롬프트 주입 봉투와 GHSA, 안전장치 점검표, 설치 스크립트·Docker 소켓·네트워크, 텔레메트리 문서·코드 불일치, 구독 OAuth 헤더 흉내와 토큰 마운트, XBOW 102/104 증거 대조와 읽는 법, 프로젝트 사정, 판정 cond(43분).
 
 ### relations
 
@@ -185,6 +186,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-16-skydive.md` — OpenAI 제작·GPT-6.1 Terra 의존·스크린샷 루프 대안·Codex 한도 공유·agent-browser·dev-browser·playwright-cli·`orca computer` 대안·claude -p 실측·프롬프트 인젝션 10줄.
 - `relations/2026-12-16-autoresearch.md` — 카파시 원조에서 나옴·Claude Code·pi 연동·Agent Skills 구현·skills CLI 설치·ralph-loop·pi-autoresearch·darwin-skill 대안·harness2 대비·karpathy-skills 이름 겹침·쓰는 폴더·제작자 12줄.
 - `relations/2026-12-16-tailremote.md` — 제작자·Tailscale Serve 의존·WebRTC 구현·mbedTLS 의존·SKILL.md·쓰는 설정·RustDesk·Moonlight·Parsec 대안·Skydive 10줄.
+- `relations/2026-12-16-decepticon.md` — 제작자·LangGraph·LiteLLM·Neo4j·OpenShell 의존, MCP·스킬 노출, 쓰는 파일·읽는 토큰, 텔레메트리 전송, 프롬프트 주입 대비, XBOW 평가, Strix·Shannon·PentestGPT 대안, AutoBot 16줄.
 
 ### metrics
 
@@ -273,6 +275,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-16-skydive.md` — 속도 배수(10·17·26배), OSWorld 2.1 과제 시간, 플랜별 주당 시간·시간당 금액, 정렬 평가 비율, 간접 프롬프트 인젝션 강건성, 레드팀 재시험, 스크린샷 루프 과제·단계 시간·토큰, HN 반응.
 - `metrics/2026-12-16-autoresearch.md` — 스타·버전·원조 스타, 기준·최종 번들 바이트(루프 3회·스킬 없이 3회), 시간·비용·입력 토큰, 숨은 테스트와 잘못된 날짜, `:fix`·`:predict`·`--dry-run`, orchestrate.sh 413 테스트, 훅 가짜 입력 64개, 토큰 주장(v2.0.04 대 v2.3.01), 설치 크기, 실행 합계 21줄.
 - `metrics/2026-12-16-tailremote.md` — 스타·커밋·릴리스·SKILL.md 변경 수, 실행 파일 크기, 출처 증명 404, 해시 대조, LAN 토큰 비트, 업데이트 주기, 클립보드 제한, 점검 결과, README 벤치마크 조건 14줄.
+- `metrics/2026-12-16-decepticon.md` — 스타·릴리스·Unreleased·커밋·PR, 코드 줄 수, 그래프 수, XBOW 통과와 증거 대조, 벤치마크 시간·토큰, 포크 수정 커밋, HITL bash 대기, 설치 스크립트 크기 14줄.
 
 ### open_questions
 
@@ -361,3 +364,4 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-16-skydive.md` — 실제 사용감, 개발자 API, Windows·EEA 출시, Plus 포함 여부, 프롬프트 인젝션 대응, 확인 단계 목록, 기록 보관·사람 검토, 완료율·프레임·추론 스택, Sky 팀 관계.
 - `open_questions/2026-12-16-autoresearch.md` — fork-and-flush가 정체를 깨는지, 작은 지렛대가 많은 FE 과제, 오케스트레이터 실제 실행, 원조 GPU 학습 루프, fork-and-flush 논문 수치, 다른 에이전트 설치·pi 훅, 웹훅 내용 7줄.
 - `open_questions/2026-12-16-tailremote.md` — 같은 맥 local 의심, LAN 중간자, 업로드 크기, mbedTLS 공지 영향, 퍼징, 0.5fps 근거, 입력 지연, grant 예 동작, Serve 설정 잔여, Windows·Linux 호스트, v2.2 출처 증명 11줄.
+- `open_questions/2026-12-16-decepticon.md` — MCP 대상 주입 의심, v2.2.2 우회 의심, OpenShell 실제 동작, 텔레메트리 끄기·마스킹, 벤치마크 모델·시도·외부 트레이스, 다른 제공자 약관, 토큰 파일 쓰기, SafeCommand 행방 8줄.
