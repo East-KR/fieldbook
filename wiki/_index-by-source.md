@@ -102,6 +102,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-16-icm-architect]] — RinDig/icm-architect(8bc2f56) ICM 방법론(세 기본 요소·다섯 형태·열 가지 규칙·다섯 층 컨텍스트), 스크립트 4개 보안 점검, 논문 arXiv:2603.16021이 잰 것과 주장한 것, 프로젝트 신호(별 대 커밋, Skool 커뮤니티), Claude Code `-p` 좁힌 권한 실험대, Build 대화형(Haiku 질문 건너뜀, Sonnet 질문 4개), Build A/B, 가짜 팟캐스트 Restructure A/B, walk test 12회, viz·index·quotes 시험, 한 에이전트 주장, Fieldbook 비교, 최소 AGENTS.md·CONTEXT.md 예시, 판정 cond(45분).
 - [[2026-12-16-claude-bughunter]] — elementalsouls/Claude-BugHunter(main 8107feb, v2.1.1) 설치 없이 스킬 번들 점검: 구조(스킬 87·명령 17·engine·cbh·HackerOne MCP, 가져온 기초 스킬 8), 설명 길이·경계 문구·자동 호출 차단 0, 설명 목록 토큰과 Claude Code 목록 예산, 681 주장과 인용 633·표본 40건, 안전장치(코드·프롬프트·문서), install.sh·install.ps1·setup_harness_mcp.py 흔적과 uninstall, 플러그인 캐시와 MCP, 스킬 속 스크립트와 보안 권고 5건, 오프라인 검사·단위 테스트 765개, README의 Anthropic 안내 대조, 판정 cond.
 - [[2026-12-16-three-live]] — google/three-live(npm 1.5.1, main 8af2d39) 직접 실행: Boa VM CLI·MCP(도구 10개, validate·render·convert 각 0.2초 안팎), 기어·망가뜨린 장면 4분할 검사, GLB·USDZ(`subdivisionScheme` 누락으로 Apple 뷰어에서 상자가 팔각형), Haiku MCP 루프 A/B(컴파일 6/8→8/8, 경고 31→4, 난간 방향 오류는 못 잡음), 악성 스크립트 20종을 그냥 Three.js·Worker·iframe·CLI Boa에서(요청 0건, Worker 기본값 메모리 폭탄에 호스트 탭 crash, `Object.prototype` 안 얼어 있음), gym·link, 바깥 전송과 번들 크기(37분).
+- [[2026-12-16-openui]] — thesysdev/openui(react-lang 1.3.0, react-ui 0.20.6, main f33ca9c) 직접 실행: OpenUI Lang과 파이프라인, 설치 텔레메트리(PostHog, 디버그 모드), 프롬프트 크기 4형식, Claude Haiku 5.5 7과제 × 4형식 × 3회 실측(출력·생각 토큰, 첫 글자·첫 화면, 공식 검증기 통과율), Sonnet 5.5 8회, README tiktoken 숫자 재확인, 녹화 재생 스트리밍 캡처, 망가진 입력 6종, Slack·Teams 변환, `@openuidev/a2ui` 프로필과 Fieldbook 채팅, 번들·버전 속도, 세 도구 비교와 고르는 표, 판정 cond(37분).
 
 ### relations
 
@@ -195,6 +196,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-16-icm-architect.md` — Agent Skills 구현, Claude Code·AGENTS.md 연동, 제작자, 논문·프로토콜 저장소, jsDelivr 의존(viz), context-engineering-skills·knowledge-wiki 보완 9줄.
 - `relations/2026-12-16-claude-bughunter.md` — 제작자, agent-skills·plugin-format 구현, Claude Code·다른 하네스 연동, HackerOne·Burp MCP, bounty-targets-data, 가져온 저장소, 인용 보고서, Decepticon 대안, Trail of Bits 보완, 자체 검사 13줄.
 - `relations/2026-12-16-three-live.md` — MCP 노출, Claude Code 연동, Three.js 의존, R3F 어댑터, model-viewer 대안, threert 보완, google 제작, OpenAI 호환 API 호출 8줄.
+- `relations/2026-12-16-openui.md` — Thesys 제작·json-render·A2UI 대안·A2UI 봉투 구현·React·Zod 의존·Slack·MCP 연동·AG-UI 전송·PostHog 텔레메트리·Claude Code로 측정·Fieldbook 채팅 A2UI 12줄.
 
 ### metrics
 
@@ -288,6 +290,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-16-icm-architect.md` — 스타·커밋·프로토콜 저장소 별, 승인 전 이동 0 대 7, 대소문자 충돌, 단계 계약 수, Build·Restructure·Sonnet 비용, walk test 정답·읽은 파일·비용, 전체 비용, quotes·viz 결과, 마크다운 크기 17줄.
 - `metrics/2026-12-16-claude-bughunter.md` — 스타·커밋·이슈·PR, 스킬·명령 수, 설명 길이·목록 토큰, 본문 토큰, hunt-dispatch 세트, 자동 호출 차단 0, 일상 낱말 34, 참조 그래프, 인용 633·report_count 682·표본, 린트·문서 숫자·식별자 검사, 단위 테스트 765, mock·triage, 스킬 속 설치 지시, 권고 5, eval 24줄.
 - `metrics/2026-12-16-three-live.md` — 스타·커밋·버전 차이, npm 크기, 바이너리 크기·해시, 첫 실행·validate·render·convert 시간, 출력 크기, Haiku A/B 컴파일·경고·토큰·시간·비용, 웹 샌드박스 요청·루프·메모리 폭탄·상한, CLI 루프·메모리 폭탄, 번들 크기, gym 스텝, link URL 23줄.
+- `metrics/2026-12-16-openui.md` — 프롬프트 토큰·글자 수, 7과제 출력·생각 토큰, 첫 화면 중앙값, 1회 통과율, 요청당 비용, README 재계산, Sonnet 출력, 첫 화면 JS, 설치, 배포 속도 12줄.
 
 ### open_questions
 
@@ -381,3 +384,4 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-16-icm-architect.md` — 범위 좁히기 품질 효과, 반복 실행, 병렬·동시 사용, Haiku 질문 건너뜀 원인, 다른 에이전트, 커뮤니티·저자 관계, 안 돌린 형태, 비라틴 인용 PR 8줄.
 - `open_questions/2026-12-16-claude-bughunter.md` — 업무 대화 자동 호출 빈도, 대화 속 규칙 준수, bypassPermissions와 allowedTools, 심볼릭 링크 덮어쓰기, 목록 예산이 넘칠 때, 정확한 토큰 수, PyPI 2.1.0 수정 여부, 681 목록 8줄.
 - `open_questions/2026-12-16-three-live.md` — from-image 품질·자동 수리, textures bake, 큰 모델의 의미 오류 수정, npm 다음 판 진입점, 다른 브라우저 메모리 폭탄, AR Quick Look·visionOS 세분화, 네이티브 SDK 상한, R3F 어댑터 실제 앱 8줄.
+- `open_questions/2026-12-16-openui.md` — OpenUI에서만 생각 0인 이유, 작은 라이브러리 크기, 다른 렌더러·채널, 실제 Slack 전송, Query·Mutation·Cloud, 표본 크기, A2UI 메시지 나누기 7줄.

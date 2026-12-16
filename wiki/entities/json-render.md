@@ -80,3 +80,4 @@ metadata:
 
 - [[a2ui]], [[ag-ui]], [[mcp]], [[vercel-ai-cli]], [[vercel-agent-skills]]. [source: 2026-12-06-json-render | as-of: 2026-12-06]
 - [[hyperframes]] — 영상 쪽 비교 대상. json-render는 카탈로그 안 JSON 명세를 Remotion 등 대상으로 그리고, HyperFrames는 에이전트가 HTML·GSAP 컴포지션을 직접 쓰며 레지스트리 448개에서 블록을 가져온다. [source: 2026-12-11-hyperframes | as-of: 2026-12-11]
+- [[openui]] — 같은 판 실측(Claude Haiku 5.5, 7과제 × 3회): json-render 화면 출력 10,045·생각 10,877토큰, 첫 화면 중앙값 9.6초(OpenUI 1.3초), 1회 통과 20/21. shadcn 36종 프롬프트는 Claude로 약 9,063토큰이라 이 노드의 ~6,116토큰 어림과 다르다. [source: 2026-12-16-openui | as-of: 2026-12-16]

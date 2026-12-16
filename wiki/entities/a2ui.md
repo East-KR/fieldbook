@@ -173,3 +173,4 @@ metadata:
 - [[qmd]] — qmd 검색 시험에서 "render UI from agent JSON"의 1위 문서가 A2UI README였다. [source: 2026-12-01-qmd | as-of: 2026-12-01]
 - [[cautions]] — 액션 context·데이터 모델 전송과 설치 주의점 순위.
 - [[2026-12-01-a2ui]] — 원문 글.
+- [[openui]] — 같은 판 실측(Claude Haiku 5.5, 7과제 × 3회): A2UI JSON 화면 출력 15,200토큰·첫 화면 18.7초, SDK 기본 Express 5,787토큰·11.2초, SDK는 틀린 메시지를 통째로 거부(깊이 50 제한). `@openuidev/a2ui`는 A2UI v1.0 봉투에 OpenUI Lang 문자열을 싣는 프로필이라 표준 JSON 컴포넌트를 거부한다. [source: 2026-12-16-openui | as-of: 2026-12-16]

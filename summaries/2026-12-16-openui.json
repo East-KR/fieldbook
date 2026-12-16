@@ -1,0 +1,162 @@
+{
+ "oneliner": "OpenUI는 모델이 JSON 대신 `root = Stack([...])` 같은 한 줄 문법으로 화면을 쓰게 하고, 줄이 도착하는 대로 React가 그려 주는 생성 UI 프레임워크예요.",
+ "verdict": {
+  "kind": "cond",
+  "label": "채팅 UI라면 써 볼 만해요",
+  "text": "같은 모델과 과제로 재 보니 첫 화면이 가장 빨랐고 출력 토큰도 가장 적었어요. 다만 1회 통과율은 JSON 형식과 비슷했고, 프롬프트와 번들이 크며 설치 텔레메트리가 기본으로 켜져 있어요."
+ },
+ "flow": {
+  "title": "화면이 그려지기까지",
+  "kind": "line",
+  "steps": [
+   {
+    "t": "라이브러리 정의",
+    "d": "Zod로 `defineComponent`, 기본 라이브러리는 차트·표·폼까지 82종"
+   },
+   {
+    "t": "프롬프트 생성",
+    "d": "`openui generate`나 `library.prompt()`가 컴포넌트 설명을 시스템 프롬프트로"
+   },
+   {
+    "t": "모델이 한 줄씩",
+    "d": "`root = Stack(...)`부터 쓰고, 아직 정의하지 않은 이름을 먼저 써도 돼요"
+   },
+   {
+    "t": "스트리밍 렌더",
+    "d": "`<Renderer>`가 줄마다 다시 파싱해 그리고, 틀린 인자는 버리고 `onError`로 알려요"
+   }
+  ]
+ },
+ "story": [
+  {
+   "h": "모델이 JSON 대신 한 줄 문법을 써요",
+   "p": [
+    "Fieldbook 질문하기 채팅은 답을 A2UI v1.0으로 그려요. 앞선 json-render 글은 실제 모델로 잰 통과율과 OpenUI 비교를 숙제로 남겼어요. 그래서 이번에는 Thesys가 MIT로 공개한 OpenUI를 같은 판에 올렸어요.",
+    "OpenUI Lang 한 줄은 `이름 = 컴포넌트(인자...)` 꼴이에요. 뼈대인 `root`를 먼저 쓰고 내용을 뒤에 채우니 화면이 위에서부터 자라요. `$변수`, 액션, `Query()` 같은 도구 호출도 들어 있어서 작은 반응형 언어에 가까워요.",
+    "만든 곳은 C1이라는 생성 UI API를 파는 Thesys예요. 화면을 그리는 패키지는 계정 없이 돌아가고, CLI의 배포·게이트웨이 키 명령만 Thesys 서비스로 이어져요. React 말고도 Vue, Svelte, Angular, SwiftUI 렌더러와 Slack·Teams 변환 패키지가 같은 저장소에 있어요."
+   ],
+   "fig": 1,
+   "caption": "세 도구는 같은 일을 하고, 모델이 쓰는 형식과 틀린 출력을 거르는 곳이 달라요"
+  },
+  {
+   "h": "같은 모델, 같은 과제, 네 형식",
+   "p": [
+    "OpenUI 벤치마크의 7개 과제를 그대로 가져와 시스템 프롬프트만 바꿔 돌렸어요. OpenUI, json-render, A2UI JSON, 그리고 A2UI SDK의 기본 문법인 Express까지 네 형식이에요. Claude Haiku 5.5로 형식마다 21번, 모두 84번이었고 비용은 0.14달러쯤 들었어요.",
+    "프롬프트 크기부터 차이가 났어요. OpenUI 기본 라이브러리 프롬프트는 약 14,500토큰으로 json-render의 9,100토큰보다 컸어요. 벤치마크 폴더의 옛 프롬프트보다 2.8배 길어진 거예요.",
+    "Haiku 5.5는 생각을 스스로 켜고 끄는데 CLI로는 끌 수 없어서, 기본값으로 두고 생각 토큰을 따로 셌어요. 통과 판정은 형식마다 공식 검증기로 했어요. OpenUI는 `createParser`, json-render는 `validateSpec`과 카탈로그 검증, A2UI는 파이썬 SDK의 `parse_response`예요."
+   ],
+   "fig": 2,
+   "caption": "형식마다 매 요청에 실려 가는 시스템 프롬프트 토큰"
+  },
+  {
+   "h": "출력은 58% 적고, 생각은 0이었어요",
+   "p": [
+    "7개 과제 한 벌의 화면 출력은 OpenUI 4,202토큰, json-render 10,045토큰이었어요. README가 적은 52.8%보다 조금 더 벌어졌어요. README 숫자 자체는 OpenUI 결과를 변환한 파일을 tiktoken으로 센 값이라, Claude로 다시 세면 토큰이 1.6배쯤 불어나지만 비율은 그대로였어요.",
+    "더 큰 차이는 생각 토큰이었어요. OpenUI 21번은 모두 생각 없이 바로 썼고, 나머지 세 형식은 한 벌에 1만~1만 7천 토큰을 생각에 썼어요. 이유는 확인하지 못했어요.",
+    "과제별로 보면 표처럼 작은 화면은 251 대 289로 차이가 거의 없고, 대시보드에서 687 대 2,035로 세 배 가까이 벌어져요. 같은 A2UI 카탈로그에서 Express가 JSON보다 62% 적었으니 한 줄 문법이 줄이는 몫은 분명히 있어요. A2UI가 유독 큰 건 기본 카탈로그에 표와 차트가 없어서 글자를 하나하나 쌓았기 때문이에요."
+   ],
+   "fig": [
+    {
+     "fig": 3,
+     "caption": "진한 막대는 화면 출력, 빗금은 생각 토큰"
+    },
+    {
+     "fig": 5,
+     "caption": "README의 tiktoken 숫자와 Claude로 다시 센 숫자, 모델이 직접 쓴 숫자"
+    }
+   ]
+  },
+  {
+   "h": "첫 화면 1.3초 대 9.6초",
+   "p": [
+    "녹화한 스트림을 브라우저 렌더러에 같은 시각으로 다시 흘려서 첫 화면 시간을 쟀어요. 중앙값이 OpenUI 1.3초, json-render 9.6초, Express 11.2초, A2UI JSON 18.7초였어요.",
+    "첫 글자부터 첫 화면까지는 json-render도 0.43초라 형식 자체는 스트리밍에 잘 맞아요. 느렸던 건 그 앞의 생각 시간이었어요. A2UI JSON은 모델이 화면 전체를 메시지 하나에 담아서, SDK가 끝에 한꺼번에 내보냈고요.",
+    "Sonnet 5.5는 생각을 덜 해서 json-render 첫 화면이 2.1~8.0초로 당겨졌어요. OpenUI는 여기서도 1.4초 안팎이었고요. Express는 Sonnet에서 SDK가 메시지를 수십 번에 나눠 내보내 위에서부터 자라는 모습을 보였어요."
+   ],
+   "fig": [
+    {
+     "fig": 6,
+     "caption": "형식마다 21번의 첫 화면 시간, 굵은 선은 중앙값"
+    },
+    {
+     "fig": 8,
+     "caption": "Sonnet 5.5 대시보드 한 번을 네 렌더러로 재생한 장면(2배속)"
+    }
+   ]
+  },
+  {
+   "h": "통과율은 비슷했고, 화면은 카탈로그를 따라갔어요",
+   "p": [
+    "1회 통과는 OpenUI 19번, json-render 20번, A2UI JSON 19번, Express 20번으로 거의 같았어요. 한 줄 문법이라 덜 틀린다는 기대는 이번 표본에서 확인되지 않았어요. OpenUI가 떨어진 대시보드는 표의 열 하나가 조용히 빠졌을 뿐이라 화면만 봐서는 알기 어려웠어요.",
+    "최종 화면은 카탈로그가 갈랐어요. 차트가 든 건 OpenUI 기본 라이브러리뿐이라, 나머지는 진행 막대나 글자로 차트를 흉내 냈어요.",
+    "다른 실패도 모양이 제각각이었어요. A2UI JSON 표 과제 두 번은 카탈로그에 표가 없어서 모델이 UI 없이 마크다운 표로 답했고, Express 한 번은 Image의 `fit`에 없는 값을 써서 SDK가 그 자리에서 멈췄어요. OpenUI는 `onError`로 구조화된 오류를 넘겨주니 운영할 때는 꼭 받아서 기록해 두세요."
+   ],
+   "fig": 9,
+   "caption": "같은 프롬프트, 같은 모델(Sonnet 5.5)의 최종 화면"
+  },
+  {
+   "h": "망가진 출력, Slack 변환, 번들",
+   "p": [
+    "없는 컴포넌트나 틀린 속성을 넣으면 OpenUI와 json-render는 그 조각만 버리고 나머지를 그렸어요. A2UI SDK는 메시지째 거부했고요. 스크립트를 담은 문자열은 세 렌더러 모두 글자로만 보여 줬어요. 모델이 낸 URL 열기 동작은 핸들러에서 주소 종류를 직접 확인하세요. OpenUI 기본 채팅 UI는 이 확인을 하지 않아요.",
+    "`@openuidev/channels`는 같은 출력을 Slack Block Kit의 차트 블록까지 바꿔 줬지만, Teams에서는 폼이 빠졌어요. 기본 라이브러리를 다 실은 첫 화면 JS는 gzip 608KB로 json-render 197KB보다 무거웠어요.",
+    "`@openuidev/a2ui`는 A2UI v1.0 봉투에 OpenUI Lang 문자열을 싣는 실험 프로필이에요. 표준 JSON 컴포넌트는 \"expected string, received object\"로 거부해서 구글 렌더러와는 그대로 통하지 않아요. Fieldbook 채팅은 구조화 출력으로 받은 JSON을 서버가 A2UI로 바꾸는 방식이라, 여기에 바로 꽂을 수는 없어요."
+   ],
+   "fig": [
+    {
+     "fig": 10,
+     "caption": "틀린 조각만 버리는 쪽과 메시지째 거부하는 쪽"
+    },
+    {
+     "fig": 11,
+     "caption": "최소 앱을 Vite 8로 빌드한 첫 화면 JS 크기"
+    }
+   ]
+  }
+ ],
+ "uses": [
+  {
+   "when": "사내 지표 질문에 차트로 답할 때",
+   "text": "첫 화면이 1초대이고 기본 라이브러리만으로 차트·표가 나와요. 실제 데이터를 `Query()`로 불러오는 부분은 돌려 보지 않았어요.",
+   "status": "partly"
+  },
+  {
+   "when": "Slack 봇 답을 Block Kit으로 만들 때",
+   "text": "Haiku 출력이 헤더·필드·차트 블록으로 바뀌는 데까지 확인했어요. Slack에 보내지는 않았고, Teams에서는 폼이 빠졌어요.",
+   "status": "partly"
+  },
+  {
+   "when": "생성 UI 형식을 고르기 전에",
+   "text": "시스템 프롬프트만 바꾼 스트림을 녹화하고 공식 검증기와 렌더러 재생으로 재는 방법이에요. 84번에 Haiku 0.14달러쯤 들었어요.",
+   "status": "tried"
+  },
+  {
+   "when": "Fieldbook 채팅을 옮겨 볼 때",
+   "text": "차트 같은 화면을 더 자유롭게 쓰고 첫 화면도 빨라질 거예요. 대신 프롬프트가 커지고 오류 기록과 URL 확인을 직접 넣어야 해요.",
+   "status": "idea"
+  }
+ ],
+ "cautions": [
+  {
+   "level": "mid",
+   "text": "`@openuidev/lang-core`가 설치 때 PostHog로 설치 이벤트를 보내요(소금 친 git origin 해시, Node·OS 정보). `OPENUI_TELEMETRY_DISABLED=1`로 끄고, CLI는 `--no-telemetry`를 붙이세요."
+  },
+  {
+   "level": "mid",
+   "text": "모델이 낸 URL 열기 동작은 `onAction` 핸들러에서 주소 종류(http, https 등)를 직접 확인하세요. 기본 채팅 UI는 이 확인을 하지 않으니 감싸서 쓰세요."
+  },
+  {
+   "level": "low",
+   "text": "CLI의 `deploy`, `generate-api-key`와 `observability-cloud`는 Thesys 서비스로 이어져요. 화면을 그리는 데는 필요 없어요."
+  }
+ ],
+ "start": {
+  "code": "export OPENUI_TELEMETRY_DISABLED=1\nnpm install @openuidev/react-lang @openuidev/react-ui @openuidev/cli react react-dom zod\nnpx openui --no-telemetry generate ./library.ts -o system-prompt.txt",
+  "note": "기본 라이브러리로 프롬프트를 뽑고 `<Renderer>`에 스트림 글자를 넘기면 돼요"
+ },
+ "questions": [
+  "OpenUI Lang은 어떻게 스트리밍돼요?",
+  "토큰은 정말 얼마나 줄었어요?",
+  "A2UI·json-render와 언제 골라요?",
+  "설치 전에 조심할 점은 뭐예요?"
+ ]
+}
