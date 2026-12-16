@@ -77,6 +77,7 @@ metadata:
 - (추정) 영어 규칙 파일을 붙인 세션이 한국어 과제에 영어로 답했다. 한국어 팀은 프로젝트 섹션에 답장 언어를 적어 두는 게 좋다. [[anthropic-skills]] frontend-design 세션에서도 같은 일이 있었다(1회). [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04] [source: 2026-12-04-anthropic-skills | as-of: 2026-12-04]
 - 출처 글: Karpathy의 X 글(2026-01-26)은 이 실수들이 "CLAUDE.md에 지시를 넣어 고쳐 보려는 몇 번의 간단한 시도에도 불구하고" 일어난다고 썼다. 레포는 Karpathy가 만든 것이 아니다([[cautions-low-2]] 355번). [source: 2026-12-04-karpathy-skills | as-of: 2026-12-04]
 - 스킬이 지침 파일에 쓰는 경우: [[mattpocock-skills]] `/setup-matt-pocock-skills`는 레포마다 한 번 이슈 트래커·라벨·도메인 문서 위치를 물어 `CLAUDE.md`/`AGENTS.md`의 `## Agent skills` 블록과 `docs/agents/*.md`에 적는다(이번 결과 파일 4개, 93줄). [[superpowers]] 레포의 `AGENTS.md`는 사용자 지침이 아니라 PR을 보내려는 AI 에이전트용 기여 규칙이다(모델·하네스 공개와 사람이 쓴 요약 요구). [source: 2026-12-04-mattpocock-skills | as-of: 2026-12-04] [source: 2026-12-04-superpowers | as-of: 2026-12-04]
+- [[icm-architect]]는 루트 `AGENTS.md`를 60줄 안쪽 길 안내(카탈로그)로만 두고 다른 이름을 읽는 도구에는 `@AGENTS.md` 한 줄 `CLAUDE.md`를 두라고 한다. 스킬을 쓴 Haiku·Sonnet 실행은 23~41줄 `AGENTS.md`를 만들었고, 스킬 없는 Haiku는 `AGENTS.md` 없이 45·76줄 `CLAUDE.md`에 절차를 몰았다(각 1회). [source: 2026-12-16-icm-architect | as-of: 2026-12-16]
 
 ## Lessons and role files
 
@@ -114,3 +115,4 @@ metadata:
 - [[karpathy-skills]] — 규칙 네 개짜리 `CLAUDE.md` 템플릿, 같은 본문의 스킬·Cursor 규칙, 모호한 과제 A/B.
 - [[mattpocock-skills]] — setup 스킬이 `CLAUDE.md`/`AGENTS.md`에 `## Agent skills` 블록을 쓴다.
 - [[nextjs-skills]], [[angular-skills]], [[expo-skills]], [[tanstack-intent]] — 프레임워크·라이브러리가 `AGENTS.md`·`CLAUDE.md`를 쓰거나 같은 지침을 패키지에 싣는 경우.
+- [[icm-architect]] — 루트 `AGENTS.md` 카탈로그 + `@AGENTS.md` 한 줄 `CLAUDE.md`, 폴더마다 `CONTEXT.md` 계약(스킬 있음·없음 A/B).

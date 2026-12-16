@@ -1,0 +1,8 @@
+범위를 좁히면 출력 품질이 좋아지는지는 논문도 이번 실험도 재지 않았다. 작업 공간 마크다운이 13~25KB라 단계당 8,000토큰에 닿지 않았다. 큰 참고 자료(L3)가 있는 과제로 단계별 로딩 대 통짜 프롬프트를 같은 채점으로 비교해야 한다. [source: 2026-12-16-icm-architect]
+모든 A/B가 조건마다 1~2회다. 승인 전 멈춤(3/3 대 0/2)이 반복되는지 같은 조건으로 여러 번 돌려 봐야 한다. [source: 2026-12-16-icm-architect]
+병렬 하위 에이전트, 에이전트끼리 실시간 주고받기, 여러 사람이 같은 작업 공간을 동시에 쓰는 경우는 시험하지 않았다. [source: 2026-12-16-icm-architect]
+Haiku가 Build 질문 단계를 건너뛴 것이 모델 특성인지, `-p` 비대화형 실행 탓인지 대화형 세션으로 확인하지 않았다. [source: 2026-12-16-icm-architect]
+Claude Code 외 에이전트(Codex, Cursor 등)에서 `AGENTS.md` 입구로 같은 결과가 나오는지 확인하지 않았다(walk test 읽은 파일 수는 CLAUDE.md 자동 로딩을 포함하지 않음). [source: 2026-12-16-icm-architect]
+논문의 52명 초대제 커뮤니티가 Skool Clief Notes(회원 61,008명)의 일부인지, 커밋 작성자와 논문 첫 저자가 같은 사람인지 본인 진술로 확인하지 못했다. [source: 2026-12-16-icm-architect]
+System map, Knowledge bundle(bundle-from-sources), Context map 형태는 돌려 보지 않았다. quotes.py만 따로 시험했다. [source: 2026-12-16-icm-architect]
+열린 PR #20·#33(비라틴 인용 처리)이 합쳐지면 한국어 인용이 제대로 걸리는지 다시 봐야 한다. [source: 2026-12-16-icm-architect]

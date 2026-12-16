@@ -111,4 +111,4 @@ metadata:
 
 ## Related
 
-[[agent-skills]] · [[claude-code]] · [[knowledge-wiki]] · [[code-mode]] · [[agent-memory]] · [[context-compression]] · [[agent-orchestration]] · [[headroom]] · [[caveman]] · [[agentmemory]] · [[paperclip]] · [[llm-evals]] · [[karpathy-skills]]
+[[agent-skills]] · [[claude-code]] · [[knowledge-wiki]] · [[code-mode]] · [[agent-memory]] · [[context-compression]] · [[agent-orchestration]] · [[headroom]] · [[caveman]] · [[agentmemory]] · [[paperclip]] · [[llm-evals]] · [[karpathy-skills]] · [[icm-architect]]

@@ -180,6 +180,7 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[tailremote]] — Tailscale·LAN 원격 데스크톱 호스트(v2.1.0)를 설치 없이 정적 점검: tailnet 무인증 접속, 출처 증명 없음, 판정 watch.
 - [[decepticon]] — 자율 레드팀 에이전트(v2.2.2, main 2436796)를 설치 없이 정적 점검: v2.2.2 best-effort RoE와 main OpenShell 커널 정책, 텔레메트리 기본 research(문서와 반대), 구독 토큰 마운트와 헤더 흉내, XBOW 102/104 읽는 법, 판정 cond.
 - [[artex]] — 원작자가 남용을 이유로 닫은 날 이어 올린 자율 침투 테스트 플랫폼(v0.7.2, main e9d4217)을 설치 없이 정적 점검: 운영자 승인 범위만 여는 작업별 egress 프록시(빈 범위 거부), 걸리는 것만 막는 가로채기 규칙, 문서와 반대인 Turbo 기본 켜짐, root 패널과 runner Docker 소켓, 보안 권고 58건, 릴리스 증명 직접 확인, Decepticon 비교, 판정 cond.
+- [[icm-architect]] — 번호 폴더·`CONTEXT.md` 계약·check 파일로 에이전트 일을 짜는 ICM 스킬(8bc2f56)을 Haiku로 스킬 있음·없음 A/B: Restructure 승인 전 이동 0(스킬 3번) 대 7(없음 2번)과 대소문자 충돌 지적, Build 단계 계약 7·9 대 0, walk test 11/12, 한국어 제목 계약을 안 보는 links.py와 한국어 인용을 통과시키는 quotes.py, 통제 실험 없는 논문, 판정 cond.
 
 ## 프로토콜·개념
 
