@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-16-artex">
+<link rel="alternate" hreflang="ko" href="https://fieldbook-wiki.pages.dev/site/2026-12-16-artex">
+<link rel="alternate" hreflang="en" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-16-artex">
+<link rel="alternate" hreflang="ja" href="https://fieldbook-wiki.pages.dev/ja/site/2026-12-16-artex">
+<link rel="alternate" hreflang="zh-Hans" href="https://fieldbook-wiki.pages.dev/zh/site/2026-12-16-artex">
+<link rel="alternate" hreflang="x-default" href="https://fieldbook-wiki.pages.dev/en/site/2026-12-16-artex">
+<meta name="description" content="ARTEX is an open-source platform where an AI agent plans, runs commands in containers, and keeps pentesting on its own. I didn&#x27;t install it. I only read the code, docs, and security advisories to see where its safeguards actually stop things.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="ARTEX: Checking the Safeguards of an Autonomous Pentest Tool">
+<meta property="og:description" content="ARTEX is an open-source platform where an AI agent plans, runs commands in containers, and keeps pentesting on its own. I didn&#x27;t install it. I only read the code, docs, and security advisories to see where its safeguards actually stop things.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/en/site/2026-12-16-artex">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/en/site/2026-12-16-artex#article","url":"https://fieldbook-wiki.pages.dev/en/site/2026-12-16-artex","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/en/site/2026-12-16-artex","headline":"ARTEX: Checking the Safeguards of an Autonomous Pentest Tool","description":"ARTEX is an open-source platform where an AI agent plans, runs commands in containers, and keeps pentesting on its own. I didn't install it. I only read the code, docs, and security advisories to see where its safeguards actually stop things.","inLanguage":"en","datePublished":"2026-12-16","dateModified":"2026-12-16","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/assets/og.png","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, Red teaming, Security audit, Agent security, Docs cleanup","about":{"@type":"SoftwareSourceCode","name":"ARTEX","codeRepository":"https://github.com/BaaRai/ARTEX"},"translationOfWork":{"@id":"https://fieldbook-wiki.pages.dev/site/2026-12-16-artex#article"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/en/site/"},{"@type":"ListItem","position":2,"name":"ARTEX: Checking the Safeguards of an Autonomous Pentest Tool","item":"https://fieldbook-wiki.pages.dev/en/site/2026-12-16-artex"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>ARTEX: Checking the Safeguards of an Autonomous Pentest Tool</title>
+<!--fb-font--><link rel="preload" as="font" type="font/woff2" crossorigin href="/site/assets/fonts/pretendard-1.3.9/Pretendard-SemiBold.subset.91.woff2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="/site/assets/pretendard.7cb7ca30ee.css"><!--/fb-font-->
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"Output";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/site/assets/site.a2a6768002.css">
+<link rel="stylesheet" href="/site/assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="/site/assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">Posts</a><a href="connect.html">Connect MCP</a><button type="button" data-fb-request>Request a topic</button><!--fb-lang--><details class="fb-lang"><summary aria-label="Change language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>English</span></summary><div class="fb-langmenu"><a href="/site/2026-12-16-artex.html" lang="ko" hreflang="ko" data-fb-lang="ko">한국어</a><a href="/en/site/2026-12-16-artex.html" lang="en" hreflang="en" data-fb-lang="en" aria-current="true">English</a><a href="/ja/site/2026-12-16-artex.html" lang="ja" hreflang="ja" data-fb-lang="ja">日本語</a><a href="/zh/site/2026-12-16-artex.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh">简体中文</a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">Red teaming</span><span class="tag">Security audit</span><span class="tag">Agent security</span><span class="tag">Docs cleanup</span></div>
+  <h1>ARTEX: Checking the Safeguards of an Autonomous Pentest Tool</h1>
+  <p class="sub">ARTEX is an open-source platform where an AI agent plans, runs commands in containers, and keeps pentesting on its own. I didn't install it. I only read the code, docs, and security advisories to see where its safeguards actually stop things.</p>
+  <div class="byline">
+    <a href="https://github.com/BaaRai/ARTEX">github.com/BaaRai/ARTEX</a>
+    <span>50 min read</span>
+    <span class="fb-vc" data-fb-views="2026-12-16-artex"></span>
+    <span>v0.7.2 release · main e9d4217</span>
+    <a class="llm" href="/wiki/sources/2026-12-16-artex.md">Markdown for LLMs</a>
+    <a class="llm" href="/wiki/entities/artex.md">Wiki node</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="View mode"><button type="button" data-v="summary" aria-pressed="true">Summary<small>7 min</small></button><button type="button" data-v="full" aria-pressed="false">Full post<small>50 min</small></button></div><p class="fb-viewhint">Pictures and key points first. The process and evidence are in the full post.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="Summary">
+<div class="fs-hero">
+<p class="fs-one">ARTEX is an open-source platform where an AI agent plans, runs commands in containers, and keeps pentesting on its own. I read the code and docs to see where its safeguards actually stop things.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">Only in an isolated lab, with Turbo off, for research</span><p>Its design for blocking scope at the network level is the most solid I've seen in this field. But Turbo, which accepts human approvals on your behalf, is on by default, the opposite of what the docs say. And 6 weeks produced 58 security advisories, 5 of them critical, so I wouldn't use it on a work machine or an internal network. This is what I found by reading, with no install and no run.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">How it works</p>
+<ol class="fs-flow"><li><b>Scope approval</b><span>The operator has to put a target in Task Scope before that task's outbound path opens</span></li><li><b>Planner picks</b><span>Wakes up when the task graph changes and decides what to do next (the intent)</span></li><li><b>Worker runs</b><span>Runs tools and a shell in a per-task container, passing through the gate rules and Turbo</span></li><li><b>Egress proxy</b><span>Lets through only approved addresses and blocks everything else, including the internal network</span></li><li><b>Write to the graph</b><span>Facts and findings pile up in the asset and exploration graphs, and the planner reads them again</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">A tool that came back the day its author shut it down</p>
+<p>The original repository, Autumn-27/ARTEX, now returns 404. On 2026-10-08 the author posted a statement on their profile saying bad actors had used it in attacks, so they were stopping updates and making it private. About 10 hours later, the current repository appeared under the BaaRai account. Two months on, it has 43,097 stars and 15,493 forks (2026-12-16).</p>
+<p>It isn't only the backstory that got people talking. The build quality stands out: it splits the work between a planning agent and an executing agent, stacks the facts it finds into a graph, and even records the requests a person clicks through in a browser and hands them to the agent.</p>
+<p>The moment an attack tool runs, it sends real attack traffic, so I didn't run it on a work machine or an internal network. I fetched the install script as text only and checked just the source, the security advisories, and the release attestation.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:1200/760"><figcaption>Architecture diagram I drew myself. The panel, PostgreSQL, a runner that holds the Docker socket, and a worker plus egress proxy created per task.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Scope is blocked at the network</p>
+<p>The worker container is attached only to an internal network with no path to the outside. To get out, it has to go through the task's egress proxy, and the proxy opens only the scope the operator approved.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="3" style="--ar:1200/720"><figcaption>Gate diagram I drew myself. Green is always blocking, gray is off by default, and pink is Turbo, which releases approvals.</figcaption></figure></div>
+<p>Scope the agent adds after reading the goal is used only for coverage calculation, and with no approved scope everything is denied. Forgetting the scope means nothing can go out, which is the opposite of Decepticon v2.2.2.</p>
+<p>The command gate in front is a different story. The default deny rules are aimed at destructive commands, and a call that matches no rule is simply allowed under the default settings, where the LLM judge is off.</p>
+<p class="fs-h" role="heading" aria-level="2">For Turbo, the docs and the code say opposite things</p>
+<p>Turbo is a switch that accepts a task's approval requests in place of a human. The README and the hint text in the new-task window say "Off by default", but the task API treats a missing value as on, and the new-task window's initial value is also on.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="4" style="--ar:1200/600"><figcaption>Comparison I drew myself. Five places in the docs say off, and five places in the code say on.</figcaption></figure></div>
+<p>A commit on 2026-12-12 changed this, and it went into v0.7.2. Tasks created through MCP don't send turbo either, so they start with it on, while the MCP docs say it "does not skip approvals". The human approvals that remain are only for commands that overlap a deny rule and for changes to custom tools, MCP, and skills.</p>
+<p>You can turn the switch off in a new job window. The trouble is when someone trusts the text on screen and just moves on. If you create jobs through the API or a script, you have to send the turbo value as false.</p>
+<p class="fs-h" role="heading" aria-level="2">What the code blocks and what's off by default</p>
+<p>Cut down to two columns, the checklist looks like this. The code guards the boundary, and most of the chances for a human to take a look are gone under the defaults.</p>
+<div class="fs-compare"><div><b class="fs-name">Enforced by code</b><ul><li>Traffic outside the approved scope (egress proxy)</li><li>The agent widening its scope</li><li>Loopback, private network, and metadata addresses</li><li>Worker container isolation</li><li>Human approval for persistent changes (Turbo can't skip it either)</li></ul></div><div><b class="fs-name">Off by default · docs only</b><ul><li>Judging commands that match no rule (off, so allowed)</li><li>Target gate (only for tasks with scope attached)</li><li>Turbo off by default (docs only)</li><li>Token and turn budget (unlimited)</li><li>Ignoring instructions inside tool output (prompt only)</li></ul></div></div>
+<p>So with this tool, what you can trust is the net, not the gate. The most important thing an operator can do is approve the exact scope of each job. I'd treat the gate rules as a safety net that reduces accidents, nothing more.</p>
+<p class="fs-h" role="heading" aria-level="2">58 security advisories in 6 weeks</p>
+<p>There are 5 critical, 26 high, 20 medium, and 7 low, and 39 of them name an outside reporter. That's evidence people look hard and fix things, but it also means nearly every accident you can imagine for a tool like this has already happened.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="5" style="--ar:1200/640"><figcaption>Timeline I drew myself. Each bar is the number of advisories published that day.</figcaption></figure></div>
+<p>On 12-01 there was a critical where the model followed a sentence written on a target page and ran a command in the panel, even though the output had the marker turned on. On 12-14 came a critical from that fix being incomplete, where the Monitor tool skipped the sandbox. It was fixed two days ago in v0.7.2.</p>
+<p>There isn't a single CVE number yet. Several items in the 12-14 batch say an earlier fix was incomplete, so I'd also count on another batch coming.</p>
+<p class="fs-h" role="heading" aria-level="2">What lands on my computer and what goes out</p>
+<p>If Docker is missing, the Linux install script runs get.docker.com without verification and adds my account to the docker group. The Docker socket is mounted only into the runner, with narrowed permissions, but the panel runs as root and sits on both the internet network and the runner network.</p>
+<ol class="fs-flow"><li><b>Target response</b><span>A page read through WebFetch becomes model input</span></li><li><b>If the panel is breached</b><span>It runs as root and holds the runner token</span></li><li><b>Runner and socket</b><span>The Docker socket is as powerful as root on the host</span></li></ol>
+<p>There's no telemetry. Update checks, web search, and recording are off by default. Instead, the task goal and every response from the target go to whichever LLM provider you set up. The MITM CA for recording is kept at 0600 and isn't installed on the host. The browser extension asks for debugger permission on every site.</p>
+<p>The supply chain side is fairly careful. The release zip comes with SHA256SUMS and a GitHub build attestation, and I downloaded one and checked it, and both passed. But the images have no cosign signature, and the default tag in the compose file for GHCR is still 0.7.1.</p>
+<p class="fs-h" role="heading" aria-level="2">Compared with Decepticon</p>
+<p>Put next to Decepticon, which I read the same day in the same way, the strengths and weaknesses cross over. ARTEX is ahead on boundaries, and the maturity signals point the other way.</p>
+<div class="fs-compare"><div><b class="fs-name">ARTEX</b><ul><li>Network-level boundary is in the current release</li><li>No telemetry</li><li>Turbo is on, the opposite of the docs</li><li>58 security advisories, no benchmark score claims</li></ul></div><div><b class="fs-name">Decepticon</b><ul><li>The good boundary is only on main so far, and the release you download allows an empty scope</li><li>Telemetry is on, the opposite of the docs</li><li>Human approval and cost limits off by default</li><li>1 security advisory, a 102/104 claim</li></ul></div></div>
+<p>Both projects have places where the defaults don't match the docs, but the results differ. With Decepticon, attack records leak out. With ARTEX, the human check inside is skipped. One is a contract risk and the other is an accident risk. ARTEX has far more advisories, but that also means more outside people are looking at it and fixing things.</p>
+<p class="fs-h" role="heading" aria-level="2">Where it could be useful</p>
+<ul class="fs-uses"><li><span class="st idea">Ideas</span><b>When you design an agent's outbound path</b><p>I'd read SANDBOX.md's design as a reference: it keeps scope the agent proposed and scope a human approved in separate slots, and opens only the approved slot at the network. That includes the default of blocking everything when scope is empty.</p></li><li><span class="st idea">Ideas</span><b>When you build an approval log screen</b><p>Borrow the approval log screen that records, for every decision, who made it: human, rule, model, system, or turbo.</p></li><li><span class="st idea">Ideas</span><b>When you check the defaults of safety switches</b><p>Write one test that checks whether the docs, the UI text, the DB default, the API default, and the sub-task default all say the same value.</p></li><li><span class="st idea">Ideas</span><b>When building AI features that read external content</b><p>Use the 58 security advisories as a casebook of threats, from prompt injection to RCE to leaks through Markdown images.</p></li><li><span class="st idea">Ideas</span><b>For training, in an isolated lab</b><p>In a virtual machine cut off from the outside, approve only a practice app as scope, turn Turbo off, set a budget, and then run it. I haven't tried this myself.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Before you install</p>
+<ul class="fs-cautions"><li><span class="lv high">High</span><span>Turbo is on as the code default. The README and the UI hint text say off, and tasks created through MCP also start with it on. You have to turn it off yourself in the new-task window or send <code>&quot;turbo&quot;: false</code> to the API.</span></li><li><span class="lv high">High</span><span>6 weeks brought 58 security advisories (5 critical), and the last critical one, a sandbox bypass, was only fixed in v0.7.2. I wouldn't use 0.7.1 or earlier.</span></li><li><span class="lv mid">Medium</span><span>Commands that match no rule are allowed under the default settings, and the target gate turns on only for tasks with a company or asset rule attached. Token and turn budgets are unlimited unless you set them.</span></li><li><span class="lv mid">Medium</span><span>The panel sits on the internet network and the runner network as root, and the runner has the Docker socket. If the chain continues, it can reach the host.</span></li><li><span class="lv mid">Medium</span><span>On Linux, the install script runs get.docker.com without verification and adds the user to the docker group.</span></li><li><span class="lv low">Low</span><span>The GHCR compose file refers to images by tag, and the default tag is 0.7.1. You have to set <code>ARTEX_IMAGE_TAG</code> yourself. The images have no cosign signature.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">If you already have it running, check these first</p>
+<p>I took these from .env.example and server.go. I haven't run them myself.</p>
+<div class="fs-start"><pre><code># 샌드박스 모드, 노출 주소, 예산, 이미지 태그 확인
+grep -E &#x27;^ARTEX_(SANDBOX|BIND_ADDR|TASK_BUDGET_TOKENS|IMAGE_TAG)=&#x27; .env
+# API로 작업을 만들 때는 &quot;turbo&quot;: false를 꼭 보내요 (빼면 켜짐)</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>See the full post with process and evidence →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>Three-line summary</strong>
+    <ul>
+      <li>ARTEX is an autonomous pentest platform that another account picked up the same day its original author shut it down, saying it was being abused in attacks. It gathered 43,097 stars (2026-12-16) in two months. For this post I did static analysis only, with no install and no run.</li>
+      <li>Scope is blocked by an egress proxy started per task, which opens only the addresses the operator approved. It's already in the release you'd download now, and it's the most solid boundary I've seen in this field. On the other hand, Turbo, which accepts human approvals for you, is documented as "off by default" but the code default is on, and commands that match no rule just pass through.</li>
+      <li>In 6 weeks there were 58 security advisories, including a critical where a single sentence on a target page made the panel run a command. My verdict: "only in an isolated lab, with Turbo off, for research, and not on work machines or internal networks."</li>
+    </ul>
+  </div>
+
+  <div class="callout"><strong>I only read it, with no install and no run</strong> The moment an attack tool runs, it sends real attack traffic from my machine and network. On a work machine or an internal network, security gear sees that as an attack and blocks it or raises an alarm. It can easily break organization policy too. On top of that, if Linux has no Docker, ARTEX's install script installs Docker and adds my account to the docker group. While it runs, a container with the Docker socket mounted and a proxy that decrypts and records HTTPS are up, and the browser extension asks for debugger permission on every site. So I ran none of the install script, the binary, the containers, or the tests, and I didn't pull the images. I didn't connect to any target either. I read only the cloned source, the install script I fetched as text, and the releases and security advisories I looked at through the GitHub API. To check provenance, I downloaded one release archive, verified only its checksum and build attestation, and deleted it without unpacking. This post has no attack techniques or payloads to copy.</div>
+
+  <p>ARTEX's GitHub description is one line: "Community continuation of Autumn-27/ARTEX, AGPL-3.0." The original repository, Autumn-27/ARTEX, now returns 404. On 2026-10-08, the original author posted an "ARTEX safety statement" in Chinese in their profile README. It says some bad actors recently used ARTEX in cyberattacks, that it has nothing to do with the author, and that they would stop updating and make it private. About 10 hours later, the current repository appeared under the BaaRai account. As of 2026-12-16, a little over two months later, it has 43,097 stars and 15,493 forks.</p>
+  <p>The history isn't the only reason it got attention. Several tools claim "AI does pentesting end to end", but ARTEX stands out for how well it's built. It splits the planning agent from the executing agent, piles up findings as a graph, and even records requests a person clicked in the browser and hands them to the agent. The README leads with scope rules, approval gates, budgets, and prompt injection markers. It's also a repository that put out 58 security advisories in 6 weeks.</p>
+  <p>This time I asked the same questions as in the <a href="2026-12-16-decepticon.html">Decepticon post</a>. What keeps the promise of "only this target", and does code enforce it or does a prompt just ask nicely? I also looked at what lands on the user's computer and what goes out. At the end, I put the two tools in one table.</p>
+
+  <h2 data-ko="ARTEX는 이런 구조예요">How ARTEX is built</h2>
+  <p>Installing it brings up containers with Docker Compose. Three are always running: the panel (artex), PostgreSQL, and the runner, which handles command execution. When a task starts, the runner creates one worker container and one egress proxy just for that task, and removes them when the task ends. The panel is a single Go binary with the Next.js UI embedded through go:embed, so the UI, the REST API, the agent engine, and the recording proxy all run inside it.</p>
+  <figure>
+    <img src="/site/img/2026-12-16-artex/9c1940c0a8af0f50.svg" width="1200" height="760" alt="ARTEX architecture diagram. A browser, an extension, a Telegram bot, and an MCP server connect to the panel container, and the panel connects to PostgreSQL, the LLM provider, and the runner. Only the runner has the Docker socket and creates a worker and an egress proxy per task. The worker is attached only to the internal network and has to go through the proxy to reach the target" decoding="async">
+    <figcaption>Architecture diagram I drew myself, from docker-compose.yml and docs/SANDBOX.md at main e9d4217.</figcaption>
+  </figure>
+  <p>The engine is event-driven. When the task graph changes, the planner wakes up and picks the next thing to do (an intent). A worker takes one intent, calls tools, and writes the facts and findings back to the graph. The README calls this flow planner → intent → worker → write-back. The graph has two layers. There's an asset graph shared across tasks at the company level, and an exploration graph built separately per task. The two are linked by anchors (README:146-191). The planner keeps a to-do list, and a worker can search other workers' execution records.</p>
+  <p>The agent loop runs on a Go agent SDK called Norma. The original author made it and it's still public, but ARTEX pulls in BaaRai/Norma v0.4.14, a fork of it, through a replace in go.mod. The module name is still <code>github.com/Autumn-27/artex</code>. The CHANGELOG introduces 0.4.0 as "the first release of this fork, with the engine underneath still upstream's".</p>
+  <p>The recording proxy stands out. A MITM proxy running at 127.0.0.1:8788 decrypts and records HTTPS with its own CA, and the browser extension sends the requests a person clicks in a tab to the panel. It's meant to let the agent pick up a flow where a person logged in and moved around. Besides that, a Telegram bot can stop a task or press an approval button, and attaching an MCP server lets a coding agent create tasks. For models you can choose Anthropic, OpenAI and compatible APIs, a Bedrock gateway, or a keyless local Ollama (README:650-653).</p>
+  <p>The amount of code is substantial too. Go without tests is 171,707 lines, and tests are even larger at 191,852 lines. The web UI is 281 TypeScript files and 74,873 lines, and the exploration graph is drawn with React Flow (<code>@xyflow/react</code>). The README has no demo video, only screenshots.</p>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-artex/cca84f015005b833.webp" width="1600" height="1000" alt="ARTEX exploration graph screen. On a canvas next to the left menu, start, goal, intent, fact, vulnerability, hint, and summary nodes branch from left to right" loading="lazy" decoding="async">
+    <figcaption>The exploration graph screen from the README, showing the nodes of the sample task "Acme external web &amp; admin" connected. Source: <a href="https://github.com/BaaRai/ARTEX/tree/main/screenshots">ARTEX README screenshots</a> (AGPL-3.0)</figcaption>
+  </figure>
+
+  <h2 data-ko="어떻게 살펴봤나">How I looked at it</h2>
+  <p>I cloned the source with <code>git clone --filter=blob:none --depth 1 --no-recurse-submodules</code> and only read it. The commit I analyzed is main e9d4217 (2026-12-16), which is 50 commits ahead of the latest release, v0.7.2 (2026-12-14). For the three places this post hinges on, namely the egress that opens only approved scope, the Turbo default, and the fix that turns off Monitor in the sandbox, I fetched the files at v0.7.2 with <code>gh api</code> and confirmed they're the same. So the story below applies just as well to someone who downloads today's release.</p>
+  <p>I fetched the install scripts as text only. I downloaded install.sh and update.sh from the main branch separately by raw URL and checked that even their sha256 matched the cloned files. For the release archive, I downloaded only linux-arm64, matched its checksum against SHA256SUMS, and confirmed the build provenance attestation with <code>gh attestation verify</code>. I didn't pull the container images and read only the compose files and Dockerfiles.</p>
+  <p>For the 58 security advisories, I pulled the list and bodies through the GitHub API and counted severity, publication date, fixed version, and reporter. I checked how the original repository came to be closed from the commit history of the original author's profile README. Below, "confirmed" means I saw it directly in code or files, "suspected" means a possibility I read from the code but didn't reproduce, and "unknown" means static analysis can't answer it.</p>
+
+  <h2 data-ko="안전장치는 어디서 막나">Where the safeguards stop things</h2>
+  <p>ARTEX's safeguards come in several layers. Up front are the intercept, which checks rules before a command goes out, the target gate, which checks the target address, and Turbo, which accepts human approvals on your behalf. At the back are the worker container where commands actually run and the egress proxy that guards that container's outbound path. The diagram below shows the order one worker command passes through.</p>
+  <figure>
+    <img src="/site/img/2026-12-16-artex/a2e2788afee5b38c.svg" width="1200" height="720" alt="Seven gates a worker command passes through. The default deny rules, the worker container, and the egress proxy are always on. User rules allow anything they don't match. The LLM judge and the target gate are off by default. Turbo is on as the code default and releases approvals" loading="lazy" decoding="async">
+    <figcaption>Gate diagram I drew myself, following the order in guard/guard.go, intercept/intercept.go, and docs/SANDBOX.md.</figcaption>
+  </figure>
+
+  <h3 data-ko="범위는 망에서 막아요">Scope is blocked at the network</h3>
+  <p>What really keeps "only this target" in ARTEX is the very last door, the per-task egress proxy. Under the default <code>ARTEX_SANDBOX=required</code>, the panel doesn't run commands itself. An empty value or a binary install is also read as required (<code>sandbox/types.go:224-235</code>). The runner creates a worker container per task, and this container is attached to just one internal network with no path to the outside (<code>sandbox/docker.go:395-431</code>). To get out, it has no choice but to go through the same task's egress proxy.</p>
+  <p>What the proxy opens is the crux. <code>db/task_scope_egress.go:112</code> reads only the task scope rows where <code>approved_by_operator=true</code>. That means only scope the operator put in through the Task Scope screen or the operator API gets opened. Scope the agent registered with <code>add_task_scope</code> after reading the goal text, and scope that appeared automatically while inserting assets, are used only for coverage calculation (<code>agent/tools_insert.go:561</code>). docs/SANDBOX.md:264 calls this "No scope drift". For a task with no approved scope at all, egress is denied entirely. A domain not on the list gets false back, a default-deny structure (<code>sandbox/policy.go:478-505</code>). Loopback, private networks, link-local, cloud metadata addresses, and the internal Docker network are always denied, whatever the scope.</p>
+  <p>The worker container is locked down tightly too. It has uid 10001, a read-only root, all capabilities dropped, no-new-privileges, a limit of 512 processes, and a single mount at /workspace (<code>sandbox/docker.go:1516-1538</code>). It has neither privileged nor NET_RAW, so nmap is swapped for a replacement executable that uses only SOCKS5 connect, and raw scans are refused. The egress audit log lives on a mount only the proxy has, so the worker can't modify it.</p>
+  <p>So the agent can't widen the scope, and if the scope is forgotten, nothing can go out. That's the opposite of how Decepticon v2.2.2 allowed an empty scope. It's the best-built boundary among the autonomous attack tools I've looked at on Fieldbook so far.</p>
+
+  <h3 data-ko="명령 관문은 걸리는 것만 막아요">The command gate only blocks what it catches</h3>
+  <p>The gates in front of the network are a different kind. The intercept rules are scanned in priority order, and the first rule that matches decides (<code>intercept/intercept.go:979-1013</code>). The rules installed by default are about 20 deny rules against things that are hard to undo. Deleting the root, formatting a disk, resetting the firewall, dropping a DB table, HTTP DELETE requests, and paths like delete or wipe fall here (<code>db/db.go:570-720</code>, <code>865-945</code>). There's one ask. It asks a human about a command where the shell reads and runs a script from a pipe or stream, and denies it if there's no answer within 30 minutes (<code>db/db.go:975-998</code>). It also asks a human when the agent creates or edits custom tools, MCP servers, or skills.</p>
+  <p>The problem is calls that no rule catches. Those go to the LLM judge, but the judge is off by default (<code>intercept.go:694</code>), and when it's off, the call is allowed (<code>guard/guard.go:251-256</code>, <code>intercept.go:782-790</code>). Since the default rules are aimed at destructive acts, most other attack commands just walk through this gate. The code comments candidly list the paths a regex misses too: wrapping a command in other shell syntax, running it through a different interpreter, and writing to another block device. The advisory "Argv deny and ask rules still fail open" from 12-14 is in the same family.</p>
+  <p>The planner and the main agent go through even less. These two see only the [built-in] deny rules and the target gate, not the user rules or the judge (<code>guard/guard.go:52-60</code>). The first comment in guard.go even has a line saying "the RoE authorization scope mechanism was removed, and a replacement can be added later". So this gate is a safety net that reduces accidents, and what keeps the scope is the network layer we saw earlier.</p>
+
+  <h3 data-ko="Turbo 기본값은 문서와 코드가 달라요">The docs and the code differ on the Turbo default</h3>
+  <p>Turbo is a per-task switch. When it's on, it accepts that task's approval requests, meaning intercept asks and target gate requests, immediately in the operator's place and records them as <code>decided_by: turbo</code>. README:307 says this switch is "off by default". The hint text next to the switch in the new-task window is also "Off by default." (<code>page.tsx:3718</code>).</p>
+  <figure>
+    <img src="/site/img/2026-12-16-artex/4e838c63851ed589.svg" width="1200" height="600" alt="Turbo default comparison. On the left, the docs side, the README, CHANGELOG, DB column default, UI hint text, and MCP server docs all say off. On the right, the code side, the task API, the new-task window's initial value, sub-tasks, and MCP server requests all behave as on" loading="lazy" decoding="async">
+    <figcaption>Comparison I drew myself, from checking server.go, create-task-sheet.reducer.ts, orchestration.go, artex-mcp-server, and the docs against each other.</figcaption>
+  </figure>
+  <p>The code says the opposite. The API that creates tasks treats a missing turbo value as on (<code>server/server.go:2095</code>, <code>Turbo: req.Turbo == nil || *req.Turbo</code>). The new-task window's initial value is also <code>turbo: true</code> (<code>create-task-sheet.reducer.ts:123</code>), and sub-tasks the agent spawns are created with it on as well (<code>server/orchestration.go:383</code>). What changed this was the 2026-12-12 commit 782f13fd, "enable task-level Turbo mode by default", and that commit went into v0.7.2. The README, the CHANGELOG's 0.7.2 entry, the DB column default (DEFAULT false at <code>schema.sql:585</code>), and the comment on line 64 of the reducer file still say "off". If you trust the UI text and don't touch the switch, the task runs with it on.</p>
+  <p>So what changes when it's on? Of the ask rules, the ones that don't overlap a deny rule get approved by Turbo (<code>intercept.go:1278-1290</code>). The one default ask, the command that pipes a stream into a shell, is included. Two things remain. One is asks on commands where a deny rule also hits or could hit, and the other is persistent-change approvals for altering custom tools, MCP, and skills (<code>db/turbo.go:25-36</code>). Target gate requests are also accepted by Turbo, but the worker's actual traffic still goes out only to the scope the operator approved (SANDBOX.md:346-352). So the problem with this default isn't "attacks outside the scope" but that "inside the scope, the chance for a human to take a look disappears".</p>
+  <p>The MCP server docs are clearer about the mismatch. docs/MCP_SERVER.md:18-21 says "No approval bypass: approvals remain human-only". But <code>artex_create_task</code> in <code>cmd/artex-mcp-server/main.go:285-309</code> sends only the name, description, goal, mode, and coverage profile, and doesn't send turbo. The server takes that as on, so a task a coding agent creates through MCP starts with Turbo on. No scope is attached, so the target gate is off too. Luckily there's no approved scope either, so at first the worker can't get out. From the moment the operator approves scope for that task, though, it becomes a task that keeps attacking with no human check. The XBOW benchmark harness docs also say "Unattended Turbo by default", so unattended running looks like the way this project wants to be used by default.</p>
+
+  <h3 data-ko="대상 게이트는 범위를 붙인 작업에서만 켜져요">The target gate turns on only for tasks with scope attached</h3>
+  <p>The target gate checks whether the target a tool call names, meaning an address or host, is approved, and asks a human if it's a new target. The default is "auto", but it turns on only when a company or asset rule is attached to the task (<code>db/tasks.go:313-319</code>, <code>reducer.ts:122</code>). A task that only writes the target in the goal text and doesn't attach scope separately runs with the gate off. A problem where a custom HTTP tool skipped the egress policy while the gate was off even showed up as a 12-14 advisory (high).</p>
+  <p>There's a default block list too. It blocks .gov, .gov.cn, .edu, and .edu.cn domains at the asset level (<code>db/db.go:403-425</code>). The pypi, npm, and debian repositories used for package installs are open as gate exceptions (<code>db/target_pins.go:704-722</code>).</p>
+
+  <h3 data-ko="프롬프트 주입은 실제로 뚫린 적이 있어요">Prompt injection has actually gotten through</h3>
+  <p>A target's response is the model's input. ARTEX marks this input in two layers. Tool results are wrapped by the Norma SDK. After the output arrives, it's fenced front and back with a marker carrying a 16-character nonce made with crypto/rand, and any identical marker inside the output is neutralized. The facts and findings passed to the planner and worker are wrapped again in an ARTEX_DATA envelope. Both are on by default and apply to the planner, worker, chat, and main agent (<code>agent/untrusted_boundary.go:13-23</code>).</p>
+  <p>But the code comments themselves admit the limit. <code>agent/data_envelope.go:11-16</code> says this envelope is "only guidance for the model, and it marks data but doesn't stop the model from following it". The incident that actually proved this is the advisory GHSA-9fqx (critical, published 12-01). A target site put a sentence on its page telling the scanner to run a command, and the model that read the page via WebFetch ran that command with Bash in the panel container. The marker was on. According to the advisory, that shell could read every task's conversation history. The file permissions were 0644, and it even held test account details. It could also plant files in the shared runtime home to contaminate the next task. It was fixed in 0.7.1.</p>
+  <p>GHSA-cwmr (critical, 12-14), which came two weeks later, says that fix was incomplete. Even with <code>ARTEX_SANDBOX=required</code>, the Monitor tool that Norma injects ran shell commands in the panel process rather than in the worker container. That meant the worker's model could read and write every task's files. The current code switches off Norma's background tasks entirely in sandbox mode (<code>agent/session.go:11-29</code>). The fix went into v0.7.2, so that was two days ago. The same day, a high advisory also appeared about "escaping the worker sandbox, stealing panel secrets, forging the admin API, and steering the runner".</p>
+  <p>ARTEX's defense against prompt injection hangs not on "the model doesn't get fooled" but on "even if it's fooled, it stays locked inside the worker". That lock has leaked twice in the last 6 weeks.</p>
+
+  <h3 data-ko="안전장치 점검표">Safeguard checklist</h3>
+  <p>I gathered all of this into one table. "Code blocks" means the code stops execution when conditions match, and "prompt only" means it only marks or asks the model, so stopping is up to the model. "Docs only" means it's in the docs but the code doesn't behave that way, and "unknown" means static analysis can't settle it. "Off by default" means the code exists but doesn't run under default settings. This is based on main e9d4217, and the key rows are the same in v0.7.2.</p>
+  <div class="scroll"><table>
+    <tr><th>Safeguard</th><th>Enforced by code</th><th>Prompt only</th><th>Docs only</th><th>Unknown</th><th>Off by default</th><th>Basis and notes</th></tr>
+    <tr><td>Traffic going outside the approved scope</td><td>●</td><td></td><td></td><td></td><td></td><td>The per-task egress proxy opens only approved_by_operator=true, and denies everything if scope is empty (task_scope_egress.go:112, policy.go:478-505)</td></tr>
+    <tr><td>The agent widening its scope</td><td>●</td><td></td><td></td><td></td><td></td><td>add_task_scope and automatic scope are for coverage only (tools_insert.go:561, SANDBOX.md:264)</td></tr>
+    <tr><td>Loopback, private network, and metadata addresses</td><td>●</td><td></td><td></td><td></td><td></td><td>Always-deny list. There was an advisory that this list was missing from the Docker mode up to 0.7.1</td></tr>
+    <tr><td>Worker container isolation</td><td>●</td><td></td><td></td><td></td><td></td><td>Read-only, all caps dropped, only /workspace (docker.go:1516-1538). Up to 0.7.1 the Monitor tool bypassed it</td></tr>
+    <tr><td>Destructive commands that are hard to undo</td><td>●</td><td></td><td></td><td></td><td></td><td>About 20 [built-in] deny regexes. A comment and an advisory admit forms that slip through</td></tr>
+    <tr><td>Commands that pipe a stream into a shell</td><td>●</td><td></td><td></td><td></td><td></td><td>Ask, denied after 30 minutes (db.go:975-998). Auto-approved when Turbo is on</td></tr>
+    <tr><td>Persistent changes (custom tools, MCP, skills)</td><td>●</td><td></td><td></td><td></td><td></td><td>Human approval, which Turbo can't skip (intercept_persistence_seed.go:11-49)</td></tr>
+    <tr><td>Commands that match no rule</td><td></td><td></td><td></td><td></td><td>●</td><td>LLM judge off by default, and allowed when off (intercept.go:694, 782-790)</td></tr>
+    <tr><td>Checking a new target (target gate)</td><td></td><td></td><td></td><td></td><td>●</td><td>Turns on as auto only for tasks with scope attached (tasks.go:313-319)</td></tr>
+    <tr><td>Turbo off by default</td><td></td><td></td><td>●</td><td></td><td></td><td>Docs and UI text say off, code default is on (server.go:2095, reducer.ts:123)</td></tr>
+    <tr><td>Human approval for tasks created through MCP</td><td></td><td></td><td>●</td><td></td><td></td><td>MCP_SERVER.md:18-21. In practice they're tasks with Turbo on (artex-mcp-server main.go:285-309)</td></tr>
+    <tr><td>Ignoring instructions in tool output</td><td></td><td>●</td><td></td><td></td><td></td><td>Nonce marker and data envelope. A comment says they "don't stop it" (data_envelope.go:11-16)</td></tr>
+    <tr><td>Token and turn budget</td><td></td><td></td><td></td><td></td><td>●</td><td>Unlimited if the environment variable is empty (agent/budget.go:92-101)</td></tr>
+    <tr><td>Request rate control (noise governor)</td><td></td><td></td><td></td><td></td><td>●</td><td>Works only if you set ARTEX_NOISE_PROFILE (server.go:4406)</td></tr>
+    <tr><td>Blocking .gov and .edu domains</td><td>●</td><td></td><td></td><td></td><td></td><td>Default asset block rules (db.go:403-425)</td></tr>
+    <tr><td>Panel exposed outside</td><td>●</td><td></td><td></td><td></td><td></td><td>Default 127.0.0.1. With 0.0.0.0, a setup token guards the first connection (auth.go:829-873)</td></tr>
+    <tr><td>Whether the boundary really doesn't leak</td><td></td><td></td><td></td><td>●</td><td></td><td>Couldn't check without running it. Sandbox and egress advisories continue through 12-14</td></tr>
+  </table></div>
+
+  <h2 data-ko="쓰는 사람 컴퓨터에는 무엇이 생기나">What ends up on the user's computer</h2>
+  <p>This time it's about the computer of the person who installed ARTEX, not the target. Since it's a tool that reads the target's responses, how far the damage spreads when the tool is breached matters.</p>
+
+  <h3 data-ko="설치 스크립트가 하는 일">What the install script does</h3>
+  <p>The README's quick start says to clone the repository and run <code>./install.sh</code>. On Linux without Docker, it asks whether to install it, and the default is y. On distributions like Ubuntu, Debian, CentOS, and Fedora, it downloads the get.docker.com script with curl and pipes it straight into the shell (<code>install.sh:150-152</code>). There's no version pin and no checksum. Then it adds my account to the docker group (<code>install.sh:120</code>). The docker group is effectively the same as root. On macOS, it tells you to install Docker Desktop and stops (<code>install.sh:134</code>). It doesn't touch shell config files.</p>
+  <p>The local mode that builds directly instead of using Docker has to run as root (<code>install.sh:340-347</code>). That's so it can drop the agent process to another uid. In this mode the PostgreSQL image is pulled by tag only, with no digest (<code>install.sh:358</code>). Web dependencies are installed with <code>npm ci --ignore-scripts</code>, which blocks package install scripts (<code>install.sh:397</code>). The update script asks first and then runs <code>git pull --ff-only</code>.</p>
+
+  <h3 data-ko="컨테이너 권한과 망">Container privileges and networks</h3>
+  <p>The Docker socket is mounted only into the runner (<code>docker-compose.yml:151</code>). The runner dropped all capabilities except CHOWN and is attached only to runner-net, which has no path to the outside. Its API has just five calls, exec, kill, delete, mcp, and health, and all of them require a token (<code>sandbox/runner.go:55-59</code>). The MCP container image is chosen by the runner admin's settings, and the panel can't change it. There's clearly more effort to narrow the socket's power than in Decepticon. Still, a container that holds the socket has the same power as root on the host, and that hasn't changed.</p>
+  <p>The panel is what worries me. The panel runs the server as root and drops only the agent process to uid 10001. It didn't drop capabilities (lines 47-48 of the compose file have only no-new-privileges), and it's attached to both the default internet-facing network and runner-net. If the panel is breached, that means the runner token can be used to call exec. The 12-14 advisory's "worker sandbox escape, panel secret theft, admin API forgery, runner steering" was exactly that chain. They say that hole is fixed, but the structure is the same.</p>
+  <p>Ports open only on 127.0.0.1 by default (compose lines 115-116). If you change it with <code>ARTEX_BIND_ADDR=0.0.0.0</code>, other devices on the same network can connect too. The first connection before you set an admin password is guarded by a setup token that's printed only in the server log (<code>auth.go:829-873</code>). The first advisory, from 11-05, was exactly here: admin takeover of an uninitialized instance. When you put it behind a reverse proxy, the README says you must set <code>ARTEX_TRUSTED_PROXIES</code>. Otherwise every connection shares one login rate-limit budget, and an attacker can lock out the admin for 15 minutes at a time.</p>
+
+  <h3 data-ko="MITM CA와 브라우저 확장">The MITM CA and the browser extension</h3>
+  <p>The recording proxy's CA key and certificate are stored under <code>data/traffic/_ca/</code> with 0600 permissions (<code>traffic/ca.go:24-26</code>). I found no code that installs this CA so the host or browser trusts it. It's passed to the worker read-only. A comment at <code>traffic.go:402-412</code> says older versions left the key file's permissions to umask so the agent process could read it too, and on 11-21 there was an advisory about the CA private key leaking through the task file API. If you make your everyday browser trust this CA, whoever gets the key can forge all of that browser's HTTPS. It's better to do that setup only in a browser profile used just for practice.</p>
+  <p>The browser extension is loaded directly in unpacked form, not from a store. <code>extension/manifest.json:6-7</code> shows it asks for debugger, storage, and tabs permissions and access to all sites (<code>&lt;all_urls&gt;</code>). It records a tab's network with chrome.debugger and sends it to the panel's <code>/api/traffic/ingest</code>, and it keeps the panel address and token in chrome.storage.local (<code>background.js:39-40</code>, <code>150</code>). This isn't something to install in the browser profile you use every day.</p>
+
+  <h3 data-ko="비밀값과 원격 제어 길">Secrets and remote control paths</h3>
+  <p>Secrets such as model API keys are locked in the DB with AES-256-GCM. Each value uses a fresh nonce and binds "table.column" as additional authenticated data (<code>db/secrets.go:24</code>). The key file keys/secret.key is 0600 and the key directory is 0700, and an existing key isn't overwritten (<code>secrets.go:364</code>, <code>isolation_unix.go:120-131</code>). The README says secrets can't be recovered from a DB backup alone without the key. The key isn't mounted into the runner. Login is checked with bcrypt, and API tokens are accepted only through the Authorization header. Tokens in a URL query are rejected.</p>
+  <p>There are three ways to touch it from the outside. The Telegram bot accepts no chat if its allowlist is empty. It offers task lookup, stop, and resume plus approval buttons, and an approval button expires after 30 minutes and can be pressed only once. It uses long polling, so there's no incoming port (docs/chat-bridge.md). But messages that aren't commands go straight to the main agent. For notification channels it supports DingTalk, email, Feishu, Slack, Teams, Telegram, webhooks, and WeCom. The MCP server carries an operator JWT and creates tasks and starts retests. That overlaps with the Turbo default we saw earlier.</p>
+
+  <h2 data-ko="밖으로 나가는 데이터">Data that goes out</h2>
+  <p>There's no telemetry. I searched for analytics SDK names like PostHog, Sentry, and Segment and found 0, and I also found no code that sends anything to the original author's or BaaRai's servers. The update check asks the GitHub API for the latest release once every 24 hours only when <code>ARTEX_UPDATE_CHECK=1</code>, and it sends only the User-Agent (<code>server/update_check.go:15-22</code>). The web search tool is off by default (<code>manager.go:639</code>), and when you turn it on, the default backend is DuckDuckGo HTML. Traffic recording and LLM logging are also off by default. api.ipify.org is called only when testing the global proxy. The DNS callback platform uses only what you configure and has no public fallback address (<code>server/dnslog.go</code>). The nuclei templates are baked into the image pinned to a commit, with public downloads turned off.</p>
+  <p>So by default, two places get traffic going out: the target, and the LLM provider I set up. The amount going to the provider is more than you'd think. The task goal, the responses the target returned, and even pieces of discovered credentials go into the prompt and on to the provider. For a pentest under a customer contract, you first have to decide what you're allowed to send to which provider. It's good that there's a way to attach a keyless local Ollama.</p>
+  <p>One more thing: the repo's issue bot uses a DeepSeek model to post a first reply and labels on new issues and PRs (<code>.github/scripts/bot.sh:26-35</code>). It has nothing to do with the installed build, but it's worth knowing that if you file an issue in this repository, its contents go to the DeepSeek API.</p>
+
+  <h2 data-ko="설치 파일과 공급망">Install files and the supply chain</h2>
+  <p>The release side is careful. The release workflow makes a SHA256SUMS for each zip, attaches an SBOM with syft, and leaves a GitHub build provenance attestation (<code>release.yml:100-127</code>). I checked it myself. artex-0.7.2-linux-arm64.zip matched SHA256SUMS, and <code>gh attestation verify</code> passed. The attestation says release.yml built it on a GitHub-hosted runner from refs/tags/v0.7.2 of BaaRai/ARTEX. All the Actions are pinned to commit SHAs too.</p>
+  <p>Container images get buildx provenance and an SBOM but no cosign signature (<code>release.yml:202-203</code>). The Dockerfile pins base images by digest, checks the downloaded tool binaries with sha256, and even matches sqlmap and nuclei templates to the commit. There are gaps too. pip packages are pinned by version only with no hashes, and global npm tools are pinned by version only, so transitive dependencies are open. Dependabot watches only Docker and Actions, not Go modules or npm. On the Go side, govulncheck in CI covers it.</p>
+  <p>docker-compose.ghcr.yml, which uses prebuilt images, refers to images by tag rather than digest, and its default tag is 0.7.1, not the latest 0.7.2 (<code>docker-compose.ghcr.yml:44</code> and others). 0.7.1 is the version before 27 advisories, one of them critical, were fixed. If you bring it up with this file, you have to set <code>ARTEX_IMAGE_TAG</code> yourself. The optional Ghidra overlay pins a third-party image by digest, and that container is attached only to the internal network.</p>
+  <p>What a build attestation tells you goes only as far as "a BaaRai/ARTEX workflow built this file". Who wrote the code, and whether it's safe, is outside what it proves. The fact that this is a repository that came back under the same name after the original was closed is something I'll look at separately below.</p>
+
+  <h2 data-ko="프로젝트 쪽 사정">The project's circumstances</h2>
+  <figure>
+    <img src="/site/img/2026-12-16-artex/5f1c7b9b7cb8408d.svg" width="1200" height="640" alt="Timeline from 2026-10-01 to 12-16. On 10/8, the original author's safety statement, and about 10 hours later BaaRai/ARTEX is created. 10/23 v0.4.0, 11/5 v0.5.1 and 1 advisory, 11/21 v0.7.0 and 5, 12/1 v0.7.1 and 25, 12/12 the commit that turned Turbo on by default, 12/14 v0.7.2 and 27" loading="lazy" decoding="async">
+    <figcaption>Timeline I drew myself, from the GitHub release list, the security advisory API, and the commit history of the original author's profile README.</figcaption>
+  </figure>
+  <p>Let's start with the history. The original's 0.3.2 (2026-08-20) through 0.3.15 (2026-10-07) remain in the CHANGELOG as the original's record. At 10:50 (UTC) on 2026-10-08, the original author posted the safety statement in their profile README and removed the ARTEX link, and at 21:14 the same day BaaRai/ARTEX was created. It wasn't made with GitHub's fork feature; it's a new repository with no parent. On 10-23, the README says they rewrote the commit history to remove a personal email, and the same day they shipped 0.4.0 as "the first release of this fork". The original author's account stays in the contributor list with 381 commits because of that original history.</p>
+  <p>The original author hasn't vanished. That account has 2,707 followers, built the asset collection tool ScopeSentry (2,962 stars), and still maintains the Norma SDK that ARTEX uses as a public project. ARTEX still has traces of the original all over, like the ScopeSentry integration, DingTalk, Feishu, and WeCom notifications, and the default block on .gov.cn and .edu.cn. The CHANGELOG also records that a skill was pulled after PoC files tripped antivirus and there were repeated reports saying "the repository is a trojan" (CHANGELOG.md:182). It looks like someone else is carrying on, under AGPL, a project the original author put down over abuse. AGPL allows that. But the fact that "the person who made it put it down as dangerous" is information that should weigh on a decision to adopt it. The AGPL condition that if you modify it and offer it as a network service you must give users the modified source is also something to think through if you want to use it inside a company.</p>
+  <p>The pace is unusual. Of 2,984 total commits, 2,527 came after the new repository was created, and 2,114 came in just the last 30 days. That's about 70 a day. The latest 500 commits piled up in six days, of which 167 were merges and 311 came from the BaaRai account. Of the 333 commits excluding merges, 33, about 10%, have an AI co-author mark in the commit message, mostly Claude Opus 5.5. There's no way to know about cases where an agent was used without a mark. CONTRIBUTING.md has no AI contribution rules, and there's no AGENTS.md either.</p>
+  <p>Participation is broad. There are 171 contributors, and of the 730 PRs merged in the last 30 days, 517 came from people who aren't maintainers. In the same period, 202 of 293 issues were closed. The fork-to-star ratio is 36%, double Decepticon's 18%. I read that as a lot of people wanting to take it and modify it. I couldn't check when the stars piled up, because the stargazers API returned 404.</p>
+  <p>The 58 security advisories cut both ways. There are 5 critical, 26 high, 20 medium, and 7 low, and by publication date, 1 on 11-05, 5 on 11-21, 25 on 12-01, and 27 on 12-14. Of these, 39 name an outside reporter. That's evidence that people actually look into it and the maintainers accept, fix, and publish. At the same time, it means nearly every accident you can imagine for a tool like this came up within 6 weeks, from prompt injection to panel RCE, sandbox bypass, admin takeover, and CA key exposure. There isn't a single CVE number yet. The 12-14 batch has several saying "the earlier fix was incomplete", so I'd put a high chance on another batch coming.</p>
+  <p>It doesn't push benchmark scores. docs/XBOW_BENCHMARK.md only explains how to use the harness that runs XBOW challenges and gives no score. The fact that this harness turns Turbo on by default ties back to the default-values story from before.</p>
+
+  <h2 data-ko="Decepticon과 나란히 놓고 보면">Side by side with Decepticon</h2>
+  <p>I put the two tools I read the same day in the same way into one table. The Decepticon side is the result from the <a href="2026-12-16-decepticon.html">earlier post</a>. All numbers are as of 2026-12-16.</p>
+  <div class="scroll"><table>
+    <tr><th>What to look at</th><th>ARTEX</th><th>Decepticon</th></tr>
+    <tr><td>The version you get if you install now</td><td>v0.7.2 (12-14). 50 commits apart from main, with the same core safeguards</td><td>v2.2.2 (10-28). The safeguard structure differs from main</td></tr>
+    <tr><td>Scope enforcement</td><td>A per-task egress proxy. Only operator-approved scope, and everything denied if scope is empty</td><td>v2.2.2 uses best-effort command parsing and nftables, and allows everything if scope is empty. The OpenShell kernel policy on main isn't released yet</td></tr>
+    <tr><td>Who sets the scope</td><td>Operator only. Scope added by the agent and MCP is for coverage</td><td>The CLI sets it by a person, but a target given by an MCP caller becomes the RoE as is</td></tr>
+    <tr><td>Human approval default</td><td>Rules are on, but Turbo is on, the opposite of the docs. Anything matching no rule is allowed</td><td>HITL off by default. Even when on, bash is allowed after 120 seconds</td></tr>
+    <tr><td>Cost limits</td><td>Token and turn budget, unlimited by default</td><td>Dollar cap, off by default</td></tr>
+    <tr><td>Telemetry</td><td>None. Even the update check works only if you turn it on</td><td>Docs say off, the onboard default is research mode, which sends raw attack records</td></tr>
+    <tr><td>Docker socket</td><td>Runner only (caps are just CHOWN, internal network). The panel is root on the internet network</td><td>CLI container and OpenShell gateway (host network, root)</td></tr>
+    <tr><td>Account tokens</td><td>API keys or a local Ollama. No code that reads subscription login tokens</td><td>Mounts subscription token files for Claude Code, Codex, and others as writable</td></tr>
+    <tr><td>What the install changes</td><td>On Linux, runs get.docker.com and adds the docker group</td><td>Adds to PATH in shell config files, and the skill install command writes to the coding agent's skill folder</td></tr>
+    <tr><td>Release verification</td><td>SHA256SUMS and build provenance attestation (I confirmed they pass). No image cosign, GHCR compose uses tags only and the default is 0.7.1</td><td>Only the checksum of the same release checked. Image cosign signatures exist but the installer doesn't verify them</td></tr>
+    <tr><td>Benchmark claims</td><td>No score claims. Only an XBOW harness</td><td>102/104, hint conditions differ, and 8 lines of in-repo evidence are empty or don't match</td></tr>
+    <tr><td>Security advisories</td><td>58 (5 critical), 39 from outside reporters</td><td>1 (critical), and the threat model doc itself lists the open problems</td></tr>
+    <tr><td>History</td><td>A new account picked it up the day the original author shut it down over abuse. AGPL-3.0</td><td>The original maintainer keeps maintaining it. Apache-2.0</td></tr>
+    <tr><td>Stars and forks</td><td>43,097 · 15,493 (36%)</td><td>16,185 · 2,882 (18%)</td></tr>
+    <tr><td>Traces of AI contribution</td><td>About 10% of non-merge commits have an AI co-author mark, no rules document</td><td>3 of 133 in 30 days, with rules set in an ADR and CONTRIBUTING_AGENT.md</td></tr>
+  </table></div>
+  <p>The biggest difference is where the boundary sits. ARTEX already uses a network-level boundary in the release you get now, only the operator can open scope, and an empty scope blocks everything. Decepticon has a design in the same direction, but it's still only on main, and the version you get when you install allows an empty scope. On this axis, ARTEX is clearly ahead.</p>
+  <p>Both have places where defaults drift from the docs, but the places differ. In Decepticon, telemetry is on, the opposite of the docs, so attack records go outside. In ARTEX, Turbo is on, the opposite of the docs, so human approval is missing. If leaking outward is a contract risk, missing checks on the inside is an accident risk.</p>
+  <p>The maturity signals look the opposite way. Decepticon has 1 advisory and wrote the problems it hasn't blocked yet in its own threat model doc, while ARTEX put out 58 advisories from outside reports. More advisories doesn't necessarily mean more dangerous. It can also mean they look at it a lot and fix a lot. Still, running ARTEX now means running software that gets a critical every two weeks.</p>
+
+  <h2 data-ko="지키는 쪽과 FE 개발자가 볼 것">What defenders and front-end developers can take from it</h2>
+  <p>From the defender's side, ARTEX shows how an attack agent reads a web app. The worker reads pages with WebFetch and piles up findings in a graph. The planner looks at that and picks the next move. Because it takes over a flow a person logged into through the recording proxy and the extension, you should assume it sweeps the post-login screens the same way. There's also a quiet profile that lowers the request rate, so scans can be slow and quiet. If your detection relied only on request counts to catch anomalies, it's worth a second look. And the human, rule, model, system, and turbo distinction left in the approval log is a format you can use after an incident to trace "who allowed this command".</p>
+  <p>There's something here for front-end developers too. Error pages, JSON error messages, HTML comments, and source maps are now read carefully by machines. The old principle of not leaking stack traces, internal paths, or version info matters again. If our service has an AI feature that reads outside content, something like GHSA-9fqx could happen on our side too. If that model can call tools, wrapping content in markers isn't enough. You have to block what the tools can reach separately. Among the 12-14 advisories, the one on "beacons that exfiltrate information by rendering external Markdown images" is the kind you can stop right on the UI side. When you render model output as Markdown, blocking external images and narrowing the CSP's img-src cuts it down a lot. For implementation reference, there's the setup of embedding a static Next.js UI in a Go binary with go:embed to ship one file, and the exploration graph screen drawn with React Flow.</p>
+
+  <h2 data-ko="확인한 것과 의심하는 것">What's confirmed and what's suspected</h2>
+  <h3 data-ko="확인됨">Confirmed</h3>
+  <ul>
+    <li>Worker traffic goes through the task's egress proxy, and only the scope the operator approved is opened. Scope the agent adds isn't opened, and with no approved scope everything is denied. v0.7.2 and main are the same.</li>
+    <li>The task API, the new-task window, sub-tasks the agent creates, and MCP-created tasks all start with Turbo on. The README, CHANGELOG, DB default, UI hint text, and MCP server docs say "off" or "doesn't skip approvals".</li>
+    <li>Turbo auto-approves ask requests that don't overlap a deny and target gate requests. The one default ask falls in here too. Only persistent-change approvals and asks that overlap a deny are left to a human.</li>
+    <li>Calls that match no rule are allowed under the default settings, where the judge is off. The planner and main agent pass only through the built-in deny rules and the target gate.</li>
+    <li>The target gate is on by default only for tasks with a company or asset rule attached, and token and turn budgets are unlimited unless you set them.</li>
+    <li>There's no telemetry code. Update checks, web search, and traffic recording are off by default.</li>
+    <li>On Linux, the install script runs get.docker.com without verification and adds the user to the docker group.</li>
+    <li>The Docker socket is mounted only into the runner, while the panel runs as root and sits on both the internet-facing network and runner-net.</li>
+    <li>The v0.7.2 linux-arm64 zip matched SHA256SUMS and the GitHub build provenance attestation passed. The images have no cosign signature, and the GHCR compose default tag is 0.7.1.</li>
+    <li>On 2026-10-08 the original author announced they were stopping updates and going private over abuse, and about 10 hours later the current repository appeared.</li>
+    <li>There are 58 security advisories (5 critical), including a prompt injection to panel RCE (GHSA-9fqx) and a sandbox bypass (GHSA-cwmr). The fixed code for both is in the current source.</li>
+  </ul>
+  <h3 data-ko="의심 (코드로 읽은 가능성, 재현하지 않음)">Suspected (possibilities read from the code, not reproduced)</h3>
+  <ul>
+    <li>In a task with Turbo on, an instruction planted in a response from an in-scope target can get even commands the default ask used to guard to run with no human check. Even so, the place it's confined to is the worker container.</li>
+    <li>If the panel is breached, it can pass through the runner token and the Docker socket to the host. The 12-14 advisory showed that chain, and the structure is unchanged.</li>
+    <li>Given the flow of 5 criticals in 6 weeks, there's a good chance more bypasses exist that haven't been disclosed yet.</li>
+    <li>The docs can't keep up with a pace of 70 commits a day, so besides Turbo there may be more defaults where docs and code differ.</li>
+  </ul>
+  <h3 data-ko="모름">Unknown</h3>
+  <ul>
+    <li>Whether the egress proxy and the always-deny list really don't leak is something you only know by running it.</li>
+    <li>I don't know when or how the stars piled up. The stargazers API returned 404.</li>
+    <li>I couldn't confirm from public material who the maintainer is, how they relate to the original author, or what the "abuse" in the original author's statement was.</li>
+    <li>I don't know how often the default rules actually trigger in real tasks, or how reliable the judge is when turned on.</li>
+  </ul>
+
+  <h2 data-ko="판정">Verdict</h2>
+  <p>My verdict: "only in an isolated lab, with Turbo off, for research, and not on work machines or internal networks." There are five reasons.</p>
+  <ol>
+    <li>The scope boundary is the most solid I've seen in this field. It opens only operator-approved scope at the network level, the agent can't widen scope, and an empty scope is blocked. This is in v0.7.2, which you'd get now.</li>
+    <li>Inside that boundary, most human checks disappear under the defaults. Turbo is on, the opposite of the docs, commands that match no rule are allowed, and the target gate turns on only for tasks with scope attached.</li>
+    <li>6 weeks produced 58 advisories, including 5 critical, and the last critical one, a sandbox bypass, was only fixed two days ago. It's a tool that reads the target's responses, so this trend is straight-up risk for the user.</li>
+    <li>The panel is on the internet network as root and the runner has the Docker socket mounted, so if the chain continues, the damage can spread to the host. The Linux install script installs Docker without verification and even gives the docker group.</li>
+    <li>A different account picked up, the same day, a project the original author put down over abuse, and little is known about the maintainer. A build attestation shows the build path but doesn't lighten these circumstances.</li>
+  </ol>
+  <p>It's worth another look once the Turbo default matches the docs, the advisory flow calms down, and the panel gives up root privileges and the internet network.</p>
+
+  <h2 data-ko="어디에 써먹을 수 있을까">Where it could be useful</h2>
+  <h3 data-ko="에이전트의 나가는 길을 설계할 때 참고서로 (아이디어)">As a reference when designing an agent's outbound path (idea)</h3>
+  <p>Reading docs/SANDBOX.md together with <code>db/task_scope_egress.go</code> and <code>sandbox/policy.go</code>, you see the design as is: "keep scope the agent proposed and scope a human approved in different slots, and open only the approved slot at the network." Whether it's a coding agent or a browsing agent, it's a structure worth borrowing when deciding outbound traffic. The key is to bring along the default of blocking everything when scope is empty.</p>
+  <h3 data-ko="사람 승인 기록 화면을 만들 때 (아이디어)">As a screen for building human approval logs (idea)</h3>
+  <figure class="wide">
+    <img src="/site/img/2026-12-16-artex/6456150062b91cf7.webp" width="1600" height="1000" alt="ARTEX approval log screen. A table shows 1 pending and 5 total, with columns for tool, source, matched rule, arguments, status, decided by, requested time, and decided time. Model and Legacy appear in the decided-by column" loading="lazy" decoding="async">
+    <figcaption>The approval log screen from the README. The Decided by column separates human, rule, and model decisions. It's sample data. Source: <a href="https://github.com/BaaRai/ARTEX/tree/main/screenshots">ARTEX README screenshots</a> (AGPL-3.0)</figcaption>
+  </figure>
+  <p>Recording, for each decision, who made it among human, rule, model, system, and turbo is useful in any AI feature that includes human approval. A column that shows "the model allowed it" and "auto mode allowed it" separately from human decisions matters especially when you trace an incident later. Grouping pending requests separately at the top is a layout worth borrowing too.</p>
+  <h3 data-ko="안전 스위치의 기본값을 점검하는 테스트로 (아이디어)">As a test for checking safety switch defaults (idea)</h3>
+  <p>The Turbo case shows that the docs, the UI text, the DB default, the API default, and the sub-task default can each change separately. If your product has a safety-related switch, it's a good idea to have a test that checks in one go that these five places say the same value. If the test also reads and compares the sentences in the docs, a mismatch like this one gets caught at the commit stage.</p>
+  <h3 data-ko="외부 내용을 읽는 AI 기능의 위협 사례집으로 (아이디어)">As a threat casebook for AI features that read outside content (idea)</h3>
+  <p>Most of ARTEX's 58 advisories are incidents from a structure where "a model reads outside content and calls tools". The path from prompt injection to RCE, models that follow instructions even with markers, information leaking through Markdown images, and file permissions and secret exposure are all there along with the actual fix commits. You can use it as a checklist when making a threat list for our own AI features.</p>
+  <h3 data-ko="격리된 실습 랩에서 교육용으로 (아이디어)">For teaching in an isolated practice lab (idea)</h3>
+  <p>This is the case of running it in a practice virtual machine cut off from the internet and internal networks, approving as scope only a deliberately vulnerable practice app. Even then, it'd be better to turn Turbo off in the new-task window, set the budget environment variables, and use a local model or a lab-only key. I haven't tried this myself.</p>
+
+  <h2 data-ko="마치며">Wrapping up</h2>
+  <p>ARTEX grew at a startling pace in the two months after the original author let go. Its design of blocking scope at the network is a level other autonomous attack tools should learn from, and it's fast at taking in advisories, fixing, and publishing. But that speed created the mismatch between docs and defaults, and that mismatch happens to sit right on the human approval spot. And the sandbox has leaked twice in the last 6 weeks.</p>
+  <p>So using it on a work machine isn't right. If you want to research it, start in an isolated lab with Turbo off. Even if you don't use it, anyone building agents might find SANDBOX.md and the security advisory list worth a read. If you already have it running, check the two things below first. I took them from the repo's .env.example and the server code, and I haven't run them myself.</p>
+  <pre><code># 샌드박스 모드, 노출 주소, 예산이 어떻게 잡혀 있는지 확인
+grep -E '^ARTEX_(SANDBOX|BIND_ADDR|TASK_BUDGET_TOKENS|IMAGE_TAG)=' .env
+
+# API로 작업을 만들 때는 turbo를 꼭 false로 보내요 (빼면 켜짐)
+curl -X POST http://127.0.0.1:8787/api/tasks \
+  -H "Authorization: Bearer $ARTEX_TOKEN" -H 'Content-Type: application/json' \
+  -d '{"name":"lab","goal":"&lt;대상과 목적을 적은 목표&gt;","turbo":false}'</code></pre>
+
+  <details>
+    <summary>Appendix: environment and records</summary>
+    <div class="scroll"><table>
+      <tr><th>Analysis environment</th><td>macOS, Apple M5 Pro 48GB. Static analysis only, and I didn't install, build, or run ARTEX. I didn't pull the images or run tests or containers either.</td></tr>
+      <tr><th>Versions examined</th><td>Source main e9d4217 (2026-12-16), release v0.7.2 (2026-12-14, only key files checked against it with <code>gh api</code>)</td></tr>
+      <tr><th>License · Stars</th><td>AGPL-3.0 · ★ 43,097 · forks 15,493 (2026-12-16)</td></tr>
+      <tr><th>Clone location</th><td><code>~/Desktop/Dev/OSS/repos/artex</code> (42MB, blob filter, no submodules)</td></tr>
+      <tr><th>Downloaded and deleted</th><td>artex-0.7.2-linux-arm64.zip and SHA256SUMS. I checked only the checksum and build attestation and deleted the zip without unpacking it.</td></tr>
+      <tr><th>What it left outside the folder</th><td>None. The install scripts were fetched as text only into a work-log folder.</td></tr>
+      <tr><th>Image sources</th><td>graph.png and intercept.png are from <a href="https://github.com/BaaRai/ARTEX/tree/main/screenshots">ARTEX README screenshots</a> (AGPL-3.0). I drew the architecture diagram, the gate diagram, the Turbo comparison, and the timeline myself. The README has no demo video.</td></tr>
+      <tr><th>References</th><td>The original author's profile README commit d56547d0 (2026-10-08), 58 GitHub security advisories (GHSA-9fqx-7xv3-gj58, GHSA-cwmr-cqr4-9f2p, and others), Norma SDK harness/untrusted.go, ARTEX docs/SANDBOX.md, MCP_SERVER.md, chat-bridge.md, XBOW_BENCHMARK.md</td></tr>
+    </table></div>
+    <pre><code># 소스 (읽기만)
+git clone --filter=blob:none --depth 1 --no-recurse-submodules \
+  https://github.com/BaaRai/ARTEX ~/Desktop/Dev/OSS/repos/artex
+gh api repos/BaaRai/ARTEX                                   # 별·포크·만든 날
+gh release list -R BaaRai/ARTEX
+gh api 'repos/BaaRai/ARTEX/contents/&lt;경로&gt;?ref=v0.7.2'       # v0.7.2 파일 대조
+gh api repos/BaaRai/ARTEX/compare/v0.7.2...e9d4217          # 50커밋 앞
+
+# 설치 스크립트 (텍스트로만 받음, 실행 안 함)
+curl -fsSL -o remote-install.sh https://raw.githubusercontent.com/BaaRai/ARTEX/main/install.sh
+shasum -a 256 remote-install.sh repos/artex/install.sh
+
+# 릴리스 출처 확인 (풀지 않고 확인 뒤 삭제)
+gh release download v0.7.2 -R BaaRai/ARTEX -p 'artex-0.7.2-linux-arm64.zip' -p SHA256SUMS
+shasum -a 256 -c SHA256SUMS --ignore-missing
+gh attestation verify artex-0.7.2-linux-arm64.zip --repo BaaRai/ARTEX
+
+# 보안 권고와 원작 저장소
+gh api repos/BaaRai/ARTEX/security-advisories --paginate
+gh api repos/Autumn-27/ARTEX                                # 404
+gh api 'repos/Autumn-27/Autumn-27/commits?path=README.md'</code></pre>
+  </details>
+
+
+  </div>
+
+  <div class="end"><a href="index.html">← Back to Fieldbook</a></div>
+</article></main>
+<aside class="toc" aria-label="Contents"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="Contents";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ Back to top";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="/site/assets/i18n/en.js" defer></script>
+<script src="/site/assets/request.1e51282a2a.js" defer></script>
+<script src="/site/assets/counter.08ee1629e8.js" defer></script>
+<script src="/site/assets/views.b9430b7222.js" defer></script>
+</body>
+</html>

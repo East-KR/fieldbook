@@ -134,4 +134,5 @@ metadata:
 - [[agent-skills]] — `decepticon skill install`, Skillogy의 SKILL.md 330개.
 - [[claude-code]] — 구독 토큰 파일과 헤더 흉내의 대상.
 - [[tailremote]] — 같은 날 설치 없이 정적 점검한 도구(점검표 형식).
+- [[artex]] — 같은 날 같은 방식으로 본 자율 침투 테스트 플랫폼. 범위 강제(망 수준 egress)·기본값(Turbo 대 텔레메트리)·권고 수를 비교했다.
 - [[strix]], [[shannon]], [[pentestgpt]] — 벤치마크 비교 대상(노드 없음).

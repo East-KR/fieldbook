@@ -179,6 +179,7 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[vue-skills]] — vuejs-ai의 비공식 Vue 스킬 8개로, Vue로 옮긴 같은 주문 화면 네 요청에서 동작은 스킬 없음과 같고 Vue 3.5 스타일(`shallowRef`, `useTemplateRef`)이 들어왔으며 시간은 2.37배였다. 한글 IME와 `v-model` 차이를 짚을 때 쓸 만하다.
 - [[tailremote]] — Tailscale·LAN 원격 데스크톱 호스트(v2.1.0)를 설치 없이 정적 점검: tailnet 무인증 접속, 출처 증명 없음, 판정 watch.
 - [[decepticon]] — 자율 레드팀 에이전트(v2.2.2, main 2436796)를 설치 없이 정적 점검: v2.2.2 best-effort RoE와 main OpenShell 커널 정책, 텔레메트리 기본 research(문서와 반대), 구독 토큰 마운트와 헤더 흉내, XBOW 102/104 읽는 법, 판정 cond.
+- [[artex]] — 원작자가 남용을 이유로 닫은 날 이어 올린 자율 침투 테스트 플랫폼(v0.7.2, main e9d4217)을 설치 없이 정적 점검: 운영자 승인 범위만 여는 작업별 egress 프록시(빈 범위 거부), 걸리는 것만 막는 가로채기 규칙, 문서와 반대인 Turbo 기본 켜짐, root 패널과 runner Docker 소켓, 보안 권고 58건, 릴리스 증명 직접 확인, Decepticon 비교, 판정 cond.
 
 ## 프로토콜·개념
 

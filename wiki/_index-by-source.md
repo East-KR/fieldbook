@@ -98,6 +98,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-16-autoresearch]] — uditgoenka/autoresearch(v2.3.01) 카파시 원조 루프와 스킬판이 넓힌 것(명령 14개·라우터·오케스트레이터·fork-and-flush·설치 스크립트 기본값), FE 번들 gzip 바이트 루프 Haiku 2회·Sonnet 1회와 스킬 없는 같은 과제 3회 비교, 꼼수 확인과 잘못된 날짜 `RangeError`, `:fix`로 tsc·ESLint 오류 10 → 0, `:predict`·오케스트레이터 `--dry-run`, 훅 가짜 입력 64개와 우회, orchestrate.sh 테스트·plateau, README 토큰 주장 세기, ralph-loop·pi-autoresearch·darwin-skill 비교(32분).
 - [[2026-12-16-tailremote]] — LewisOrton/tailremote(v2.1.0, main 4c511b3) 설치·실행 없이 "내 맥에 깔아도 되나" 정적 점검: 구조(TailHTTP·TailRTC·mbedTLS 3.6.4), 네 갈래 접속 경로(tailnet 무인증, 세션 없는 클립보드·업로드, 같은 맥 "local" 의심, LAN 평문 HTTP), 인증 전 C 코드, root helper, 밖으로 나가는 연결, 해시·출처 증명 404·CI 아티팩트 대조·서명, 프로젝트 사정과 SKILL.md, 점검표(확인됨 4·우려 4·모름 2), 깔겠다면 이렇게(grant 예), 벤치마크 읽는 법, RustDesk·Moonlight·Parsec 비교(42분).
 - [[2026-12-16-decepticon]] — BitterSecurity/Decepticon(v2.2.2, main 2436796) 설치·실행 없이 자율 레드팀 안전장치 정적 점검: 구조(LangGraph 그래프 21개, LiteLLM, Kali 샌드박스 tmux, Neo4j·Skillogy), v2.2.2와 main의 RoE 강제 차이(best-effort 파싱·nftables·빈 범위 허용 → OpenShell 커널 정책·빈 범위 거부), HITL·비용 한도 기본 꺼짐, MCP로 넘긴 대상이 RoE가 되는 경로, 프롬프트 주입 봉투와 GHSA, 안전장치 점검표, 설치 스크립트·Docker 소켓·네트워크, 텔레메트리 문서·코드 불일치, 구독 OAuth 헤더 흉내와 토큰 마운트, XBOW 102/104 증거 대조와 읽는 법, 프로젝트 사정, 판정 cond(43분).
+- [[2026-12-16-artex]] — BaaRai/ARTEX(v0.7.2, main e9d4217) 설치·실행 없이 자율 침투 테스트 안전장치 정적 점검: 구조(Go 단일 바이너리, planner·worker, 두 그래프, MITM 녹화 프록시, Norma SDK), 작업별 egress 프록시와 운영자 승인 범위, 가로채기 규칙·judge·대상 게이트, Turbo 문서·코드 불일치와 MCP 작업, 프롬프트 주입 표식과 GHSA-9fqx·cwmr, 안전장치 점검표, 설치 스크립트·Docker 소켓·root 패널·MITM CA·확장, 바깥 전송, 공급망과 빌드 증명, 원작 폐쇄와 재게시, 권고 58건, Decepticon 비교표, 판정 cond(50분).
 
 ### relations
 
@@ -187,6 +188,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-16-autoresearch.md` — 카파시 원조에서 나옴·Claude Code·pi 연동·Agent Skills 구현·skills CLI 설치·ralph-loop·pi-autoresearch·darwin-skill 대안·harness2 대비·karpathy-skills 이름 겹침·쓰는 폴더·제작자 12줄.
 - `relations/2026-12-16-tailremote.md` — 제작자·Tailscale Serve 의존·WebRTC 구현·mbedTLS 의존·SKILL.md·쓰는 설정·RustDesk·Moonlight·Parsec 대안·Skydive 10줄.
 - `relations/2026-12-16-decepticon.md` — 제작자·LangGraph·LiteLLM·Neo4j·OpenShell 의존, MCP·스킬 노출, 쓰는 파일·읽는 토큰, 텔레메트리 전송, 프롬프트 주입 대비, XBOW 평가, Strix·Shannon·PentestGPT 대안, AutoBot 16줄.
+- `relations/2026-12-16-artex.md` — 제작자·원작·Norma·PostgreSQL·Docker 의존, MCP·확장·봇 노출, docker 그룹, 바깥 전송, egress·프롬프트 주입 대비, Decepticon 대안, ScopeSentry 13줄.
 
 ### metrics
 
@@ -276,6 +278,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-16-autoresearch.md` — 스타·버전·원조 스타, 기준·최종 번들 바이트(루프 3회·스킬 없이 3회), 시간·비용·입력 토큰, 숨은 테스트와 잘못된 날짜, `:fix`·`:predict`·`--dry-run`, orchestrate.sh 413 테스트, 훅 가짜 입력 64개, 토큰 주장(v2.0.04 대 v2.3.01), 설치 크기, 실행 합계 21줄.
 - `metrics/2026-12-16-tailremote.md` — 스타·커밋·릴리스·SKILL.md 변경 수, 실행 파일 크기, 출처 증명 404, 해시 대조, LAN 토큰 비트, 업데이트 주기, 클립보드 제한, 점검 결과, README 벤치마크 조건 14줄.
 - `metrics/2026-12-16-decepticon.md` — 스타·릴리스·Unreleased·커밋·PR, 코드 줄 수, 그래프 수, XBOW 통과와 증거 대조, 벤치마크 시간·토큰, 포크 수정 커밋, HITL bash 대기, 설치 스크립트 크기 14줄.
+- `metrics/2026-12-16-artex.md` — 스타·릴리스·커밋·AI 공동 작성·기여자·권고 58건·코드 줄 수·기본 규칙 수·worker 제한·zip 검증 10줄.
 
 ### open_questions
 
@@ -365,3 +368,4 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-16-autoresearch.md` — fork-and-flush가 정체를 깨는지, 작은 지렛대가 많은 FE 과제, 오케스트레이터 실제 실행, 원조 GPU 학습 루프, fork-and-flush 논문 수치, 다른 에이전트 설치·pi 훅, 웹훅 내용 7줄.
 - `open_questions/2026-12-16-tailremote.md` — 같은 맥 local 의심, LAN 중간자, 업로드 크기, mbedTLS 공지 영향, 퍼징, 0.5fps 근거, 입력 지연, grant 예 동작, Serve 설정 잔여, Windows·Linux 호스트, v2.2 출처 증명 11줄.
 - `open_questions/2026-12-16-decepticon.md` — MCP 대상 주입 의심, v2.2.2 우회 의심, OpenShell 실제 동작, 텔레메트리 끄기·마스킹, 벤치마크 모델·시도·외부 트레이스, 다른 제공자 약관, 토큰 파일 쓰기, SafeCommand 행방 8줄.
+- `open_questions/2026-12-16-artex.md` — Turbo 켜진 작업의 주입 의심, 패널 연쇄 의심, egress 실제 동작, 다른 문서·코드 불일치, 별 시점, 메인테이너 관계, judge 품질 7줄.

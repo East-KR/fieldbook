@@ -55,6 +55,7 @@ metadata:
 - `ca-key.pem`은 클라이언트가 믿는 순간 모든 HTTPS를 위조할 수 있다. 에이전트가 읽을 수 없는 곳에 둔다([[cautions-medium]] 67번). [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 
 ## Internal addresses and metadata
+- 작업별 egress 프록시([[artex]]): worker는 바깥 경로 없는 internal 망에만 붙고, 작업 프록시는 운영자가 승인한(`approved_by_operator=true`) 도메인·CIDR만 연다. 에이전트가 더한 범위는 커버리지 전용, 승인 범위가 없으면 전부 거부, 루프백·RFC1918·링크 로컬·메타데이터·내부 Docker 망은 늘 거부한다. 0.7.1까지 Docker 방식에 늘 거부 목록이 빠졌던 권고가 있었다(코드·문서로만 봄). [source: 2026-12-16-artex | as-of: 2026-12-16]
 
 - `check --url`과 프록시(forward, fetch) 모두 메타데이터 변형 4개(`169.254.169.254`, `[::ffff:169.254.169.254]`, `2852039166`, `0xA9FEA9FE`)를 `ssrf_metadata`로, `10.0.0.5`·`127.0.0.1:5691`을 `ssrf`로, 내부 IP로 풀리는 `internal.fieldbook.test`를 `resolves to internal IP 127.0.0.1`로 막았다. 허가한 `exfil.fieldbook.test:5691`만 통과했다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
 - 원문에 따르면 메타데이터 차단은 끌 수 있는 설정 자체가 없다. [source: 2026-12-01-pipelock | as-of: 2026-12-01]
@@ -110,6 +111,7 @@ metadata:
 - [[litellm]] — 시작할 때 가격표를 받는 도구들.
 - [[cautions]] — 외부 전송 패턴, 네트워크 방화벽 줄. 항목은 [[cautions-medium]] 66·67번, [[cautions-low]] 335번(분리 전 30·31·147번, 다섯째 묶음 전 36·37·184번).
 - [[agentshield]] — stdin을 바깥으로 보내는 훅을 못 잡은 설정 정적 검사기. 실행 중 길목과 보는 곳이 다르다.
+- [[artex]] — 운영자 승인 범위만 여는 작업별 egress 프록시(빈 범위 거부, 늘 거부 목록).
 - [[paperclip]] — 기본 텔레메트리·업데이트 확인·공지 피드와 끈 뒤 소켓 0개 관찰.
 - [[openagents]], [[open-design]], [[thinkrail]], [[git-ai]] — 문서·코드로만 정리한 바깥 길(라우터 LLM, 터널, 동의 전 분석, LLM 충돌 해결기).
 - [[context7]] — 질의 문장과 라이브러리 이름이 호스팅 API로 나가는 문서 검색 MCP, API 주소 변수로 요청을 기록한 예.
