@@ -1,0 +1,8 @@
+`from-image`가 사진을 얼마나 그럴듯한 장면 스크립트로 바꾸는지와 자동 수리(TL100~TL402)가 실제로 도는지. 이유: OpenAI 호환 API 키가 필요해 실행하지 않음. 확인하려면 키를 넣은 격리 환경에서 합성 이미지로 돌림. [source: 2026-12-16-three-live]
+`textures bake`가 만드는 텍스처 팩 품질과 비용. 이유: 이미지 생성 API 키 필요. [source: 2026-12-16-three-live]
+더 큰 모델(Sonnet·Opus급)이 렌더를 보고 난간 방향 같은 의미 오류를 고치는지. 이유: 이번 A/B는 Haiku만, 조건마다 8회. 확인하려면 같은 프롬프트를 모델별 여러 번. [source: 2026-12-16-three-live]
+npm 다음 판이 main의 `three-live/sandbox`·`three-live/r3f` 진입점과 Interior·Furniture·Landscape 키트, `--limits-profile`을 실을 때 CLI의 `material.clone()`·no-op 대리 객체 문제가 풀리는지. 이유: npm 1.5.1만 실행 가능. [source: 2026-12-16-three-live]
+Worker 모드 메모리 폭탄이 Firefox·Safari에서도 호스트 탭을 죽이는지, iframe 모드가 사이트 격리 설정에 따라 어떻게 달라지는지. 이유: Chromium 153과 chrome-headless-shell만 시험. [source: 2026-12-16-three-live]
+`subdivisionScheme` 누락이 실제 iPhone AR Quick Look·visionOS RealityKit에서도 같은 일그러짐을 만드는지. 이유: macOS Quick Look·SceneKit에서만 확인. [source: 2026-12-16-three-live]
+네이티브 SDK(Android AAR, iOS XCFramework)의 Boa·host JS 엔진 상한이 CLI와 같은지. 이유: 네이티브 빌드는 이번 범위 밖. [source: 2026-12-16-three-live]
+R3F 어댑터(`createR3FAdapter`)를 실제 앱에 붙였을 때 첫 장면까지 걸리는 시간과 클릭·raycast 연동. 이유: 번들 크기만 봄. [source: 2026-12-16-three-live]

@@ -1,0 +1,8 @@
+[[three-live]] | exposes | [[mcp]](`three-live-cli mcp`, stdio, 도구 10개: validate·render·convert·sim·link·gym 3종·from_image·bake_textures) | valid_from=2026-12-16 | valid_to=open | [source: 2026-12-16-three-live]
+[[three-live]] | integrates-with | [[claude-code]](`--strict-mcp-config --mcp-config`로 전역 설정 없이 연결, `--allowedTools mcp__three-live__*`) | valid_from=2026-12-16 | valid_to=open | [source: 2026-12-16-three-live]
+[[three-live]] | depends-on | [[threejs]](스크립트 API는 Three.js r171, 웹 샌드박스는 내 앱의 `THREE.Scene`에 붙음) | valid_from=2026-12-16 | valid_to=open | [source: 2026-12-16-three-live]
+[[three-live]] | integrates-with | [[react-three-fiber]](`three-live/r3f`의 `createR3FAdapter` → `SandboxedScene`, main 빌드, 이 글에서는 번들 크기만 봄) | valid_from=2026-12-16 | valid_to=open | [source: 2026-12-16-three-live]
+[[three-live]] | alternative-to | [[model-viewer]](README: 정적 `.glb`·`.usdz` 표시는 model-viewer나 `GLTFLoader`가 맞음, `three-live/viewer`가 호환 속성 지원) | valid_from=2026-12-16 | valid_to=open | [source: 2026-12-16-three-live]
+[[three-live]] | complements | [[threert]](threert는 브라우저 없는 Three.js 렌더 런타임, three-live는 믿지 못할 스크립트 격리·검사) | valid_from=2026-12-16 | valid_to=open | [source: 2026-12-16-three-live]
+[[three-live]] | made-by | [[google]](github.com/google 조직, Apache-2.0, README는 Beta) | valid_from=2026-12-16 | valid_to=open | [source: 2026-12-16-three-live]
+[[three-live]] | integrates-with | [[openai-api]](`from-image`·`textures bake`가 OpenAI 호환 엔드포인트를 부름, 기본 `api.openai.com`, 키 필요, 이 글에서는 실행 안 함) | valid_from=2026-12-16 | valid_to=open | [source: 2026-12-16-three-live]

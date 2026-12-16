@@ -101,6 +101,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-16-artex]] — BaaRai/ARTEX(v0.7.2, main e9d4217) 설치·실행 없이 자율 침투 테스트 안전장치 정적 점검: 구조(Go 단일 바이너리, planner·worker, 두 그래프, MITM 녹화 프록시, Norma SDK), 작업별 egress 프록시와 운영자 승인 범위, 가로채기 규칙·judge·대상 게이트, Turbo 문서·코드 불일치와 MCP 작업, 프롬프트 주입 표식과 GHSA-9fqx·cwmr, 안전장치 점검표, 설치 스크립트·Docker 소켓·root 패널·MITM CA·확장, 바깥 전송, 공급망과 빌드 증명, 원작 폐쇄와 재게시, 권고 58건, Decepticon 비교표, 판정 cond(50분).
 - [[2026-12-16-icm-architect]] — RinDig/icm-architect(8bc2f56) ICM 방법론(세 기본 요소·다섯 형태·열 가지 규칙·다섯 층 컨텍스트), 스크립트 4개 보안 점검, 논문 arXiv:2603.16021이 잰 것과 주장한 것, 프로젝트 신호(별 대 커밋, Skool 커뮤니티), Claude Code `-p` 좁힌 권한 실험대, Build 대화형(Haiku 질문 건너뜀, Sonnet 질문 4개), Build A/B, 가짜 팟캐스트 Restructure A/B, walk test 12회, viz·index·quotes 시험, 한 에이전트 주장, Fieldbook 비교, 최소 AGENTS.md·CONTEXT.md 예시, 판정 cond(45분).
 - [[2026-12-16-claude-bughunter]] — elementalsouls/Claude-BugHunter(main 8107feb, v2.1.1) 설치 없이 스킬 번들 점검: 구조(스킬 87·명령 17·engine·cbh·HackerOne MCP, 가져온 기초 스킬 8), 설명 길이·경계 문구·자동 호출 차단 0, 설명 목록 토큰과 Claude Code 목록 예산, 681 주장과 인용 633·표본 40건, 안전장치(코드·프롬프트·문서), install.sh·install.ps1·setup_harness_mcp.py 흔적과 uninstall, 플러그인 캐시와 MCP, 스킬 속 스크립트와 보안 권고 5건, 오프라인 검사·단위 테스트 765개, README의 Anthropic 안내 대조, 판정 cond.
+- [[2026-12-16-three-live]] — google/three-live(npm 1.5.1, main 8af2d39) 직접 실행: Boa VM CLI·MCP(도구 10개, validate·render·convert 각 0.2초 안팎), 기어·망가뜨린 장면 4분할 검사, GLB·USDZ(`subdivisionScheme` 누락으로 Apple 뷰어에서 상자가 팔각형), Haiku MCP 루프 A/B(컴파일 6/8→8/8, 경고 31→4, 난간 방향 오류는 못 잡음), 악성 스크립트 20종을 그냥 Three.js·Worker·iframe·CLI Boa에서(요청 0건, Worker 기본값 메모리 폭탄에 호스트 탭 crash, `Object.prototype` 안 얼어 있음), gym·link, 바깥 전송과 번들 크기(37분).
 
 ### relations
 
@@ -193,6 +194,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-16-artex.md` — 제작자·원작·Norma·PostgreSQL·Docker 의존, MCP·확장·봇 노출, docker 그룹, 바깥 전송, egress·프롬프트 주입 대비, Decepticon 대안, ScopeSentry 13줄.
 - `relations/2026-12-16-icm-architect.md` — Agent Skills 구현, Claude Code·AGENTS.md 연동, 제작자, 논문·프로토콜 저장소, jsDelivr 의존(viz), context-engineering-skills·knowledge-wiki 보완 9줄.
 - `relations/2026-12-16-claude-bughunter.md` — 제작자, agent-skills·plugin-format 구현, Claude Code·다른 하네스 연동, HackerOne·Burp MCP, bounty-targets-data, 가져온 저장소, 인용 보고서, Decepticon 대안, Trail of Bits 보완, 자체 검사 13줄.
+- `relations/2026-12-16-three-live.md` — MCP 노출, Claude Code 연동, Three.js 의존, R3F 어댑터, model-viewer 대안, threert 보완, google 제작, OpenAI 호환 API 호출 8줄.
 
 ### metrics
 
@@ -285,6 +287,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-16-artex.md` — 스타·릴리스·커밋·AI 공동 작성·기여자·권고 58건·코드 줄 수·기본 규칙 수·worker 제한·zip 검증 10줄.
 - `metrics/2026-12-16-icm-architect.md` — 스타·커밋·프로토콜 저장소 별, 승인 전 이동 0 대 7, 대소문자 충돌, 단계 계약 수, Build·Restructure·Sonnet 비용, walk test 정답·읽은 파일·비용, 전체 비용, quotes·viz 결과, 마크다운 크기 17줄.
 - `metrics/2026-12-16-claude-bughunter.md` — 스타·커밋·이슈·PR, 스킬·명령 수, 설명 길이·목록 토큰, 본문 토큰, hunt-dispatch 세트, 자동 호출 차단 0, 일상 낱말 34, 참조 그래프, 인용 633·report_count 682·표본, 린트·문서 숫자·식별자 검사, 단위 테스트 765, mock·triage, 스킬 속 설치 지시, 권고 5, eval 24줄.
+- `metrics/2026-12-16-three-live.md` — 스타·커밋·버전 차이, npm 크기, 바이너리 크기·해시, 첫 실행·validate·render·convert 시간, 출력 크기, Haiku A/B 컴파일·경고·토큰·시간·비용, 웹 샌드박스 요청·루프·메모리 폭탄·상한, CLI 루프·메모리 폭탄, 번들 크기, gym 스텝, link URL 23줄.
 
 ### open_questions
 
@@ -377,3 +380,4 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-16-artex.md` — Turbo 켜진 작업의 주입 의심, 패널 연쇄 의심, egress 실제 동작, 다른 문서·코드 불일치, 별 시점, 메인테이너 관계, judge 품질 7줄.
 - `open_questions/2026-12-16-icm-architect.md` — 범위 좁히기 품질 효과, 반복 실행, 병렬·동시 사용, Haiku 질문 건너뜀 원인, 다른 에이전트, 커뮤니티·저자 관계, 안 돌린 형태, 비라틴 인용 PR 8줄.
 - `open_questions/2026-12-16-claude-bughunter.md` — 업무 대화 자동 호출 빈도, 대화 속 규칙 준수, bypassPermissions와 allowedTools, 심볼릭 링크 덮어쓰기, 목록 예산이 넘칠 때, 정확한 토큰 수, PyPI 2.1.0 수정 여부, 681 목록 8줄.
+- `open_questions/2026-12-16-three-live.md` — from-image 품질·자동 수리, textures bake, 큰 모델의 의미 오류 수정, npm 다음 판 진입점, 다른 브라우저 메모리 폭탄, AR Quick Look·visionOS 세분화, 네이티브 SDK 상한, R3F 어댑터 실제 앱 8줄.

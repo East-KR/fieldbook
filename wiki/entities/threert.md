@@ -78,3 +78,4 @@ metadata:
 ## Related
 
 - [[gpui]], [[playwright-test]], [[unlimited-svg]]. [source: 2026-12-06-threert | as-of: 2026-12-06]
+- [[three-live]]: 같은 Three.js를 브라우저 밖에서 돌리지만, threert가 렌더 런타임이라면 three-live는 믿지 못할 장면 스크립트를 Boa VM·Worker·iframe에 가두고 검사하는 쪽이다. [source: 2026-12-16-three-live | as-of: 2026-12-16]
