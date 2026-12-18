@@ -10,7 +10,7 @@ metadata:
   tags: [AI, 에이전트, 데스크톱, 에이전트 보안, 개인정보, 문서 정리]
   status: reference-only
   last_verified: 2026-12-16
-  sources: [2026-12-16-skydive]
+  sources: [2026-12-16-skydive, 2026-12-18-skydive-alternatives]
 ---
 
 ## Current picture
@@ -115,4 +115,5 @@ metadata:
 - [[orca]] — `orca computer`(접근성 스냅숏 + 스크린샷, 배경 조작). [source: 2026-12-16-skydive | as-of: 2026-12-16]
 - [[claude-code]] — 실측에 쓴 `claude -p`(Claude Code 2.1.348). [source: 2026-12-16-skydive | as-of: 2026-12-16]
 - [[prompt-injection]] — 화면 속 숨은 지시가 그대로 입력이 된다. [source: 2026-12-16-skydive | as-of: 2026-12-16]
+- [[freefall]], [[opensky]], [[deskdive]], [[localdive]] — 발표 뒤 사흘 사이 나온 오픈소스 대안 넷. 같은 Haiku 5.5 중계로 비교하니 넷 다 기본 모드는 한 걸음에 그림 한 장이었고, 걸음 시간의 86~96%가 모델 왕복이었다(Opensky는 승인 확인 때문에 52%). Skydive식 영상 스트리밍은 기본 모드에 없었다. [source: 2026-12-18-skydive-alternatives | as-of: 2026-12-18]
 - [[computer-use]] — (앞으로 채울 노드) 화면을 보고 조작하는 에이전트 방식 전반. [source: 2026-12-16-skydive | as-of: 2026-12-16]

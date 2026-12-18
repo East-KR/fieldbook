@@ -103,6 +103,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-16-claude-bughunter]] — elementalsouls/Claude-BugHunter(main 8107feb, v2.1.1) 설치 없이 스킬 번들 점검: 구조(스킬 87·명령 17·engine·cbh·HackerOne MCP, 가져온 기초 스킬 8), 설명 길이·경계 문구·자동 호출 차단 0, 설명 목록 토큰과 Claude Code 목록 예산, 681 주장과 인용 633·표본 40건, 안전장치(코드·프롬프트·문서), install.sh·install.ps1·setup_harness_mcp.py 흔적과 uninstall, 플러그인 캐시와 MCP, 스킬 속 스크립트와 보안 권고 5건, 오프라인 검사·단위 테스트 765개, README의 Anthropic 안내 대조, 판정 cond.
 - [[2026-12-16-three-live]] — google/three-live(npm 1.5.1, main 8af2d39) 직접 실행: Boa VM CLI·MCP(도구 10개, validate·render·convert 각 0.2초 안팎), 기어·망가뜨린 장면 4분할 검사, GLB·USDZ(`subdivisionScheme` 누락으로 Apple 뷰어에서 상자가 팔각형), Haiku MCP 루프 A/B(컴파일 6/8→8/8, 경고 31→4, 난간 방향 오류는 못 잡음), 악성 스크립트 20종을 그냥 Three.js·Worker·iframe·CLI Boa에서(요청 0건, Worker 기본값 메모리 폭탄에 호스트 탭 crash, `Object.prototype` 안 얼어 있음), gym·link, 바깥 전송과 번들 크기(37분).
 - [[2026-12-16-openui]] — thesysdev/openui(react-lang 1.3.0, react-ui 0.20.6, main f33ca9c) 직접 실행: OpenUI Lang과 파이프라인, 설치 텔레메트리(PostHog, 디버그 모드), 프롬프트 크기 4형식, Claude Haiku 5.5 7과제 × 4형식 × 3회 실측(출력·생각 토큰, 첫 글자·첫 화면, 공식 검증기 통과율), Sonnet 5.5 8회, README tiktoken 숫자 재확인, 녹화 재생 스트리밍 캡처, 망가진 입력 6종, Slack·Teams 변환, `@openuidev/a2ui` 프로필과 Fieldbook 채팅, 번들·버전 속도, 세 도구 비교와 고르는 표, 판정 cond(37분).
+- [[2026-12-18-skydive-alternatives]] — 오픈소스 Skydive 대안 넷(Freefall 0.3.0, Opensky 0.9.1, DeskDive 0.3.0, localdive 0.2.3)을 Docker 리눅스 데스크톱에서 같은 Haiku 5.5 중계로 여섯 과제 × 3회 비교: 화면 보내는 방식(넷 다 한 걸음에 그림 한 장), 모델 왕복 비중(86~96%, Opensky 52%), 토큰, 동작 뒤 재캡처 대기, 지우기·멈춤·숨은 지시, DeskDive 확인 없는 이중 삭제(3/3), Opensky 호버 멈춤, 나가는 연결, 설치 스크립트·서명, 사흘 된 저장소 성숙도(36분).
 
 ### relations
 
@@ -197,6 +198,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-16-claude-bughunter.md` — 제작자, agent-skills·plugin-format 구현, Claude Code·다른 하네스 연동, HackerOne·Burp MCP, bounty-targets-data, 가져온 저장소, 인용 보고서, Decepticon 대안, Trail of Bits 보완, 자체 검사 13줄.
 - `relations/2026-12-16-three-live.md` — MCP 노출, Claude Code 연동, Three.js 의존, R3F 어댑터, model-viewer 대안, threert 보완, google 제작, OpenAI 호환 API 호출 8줄.
 - `relations/2026-12-16-openui.md` — Thesys 제작·json-render·A2UI 대안·A2UI 봉투 구현·React·Zod 의존·Slack·MCP 연동·AG-UI 전송·PostHog 텔레메트리·Claude Code로 측정·Fieldbook 채팅 A2UI 12줄.
+- `relations/2026-12-18-skydive-alternatives.md` — 네 도구의 Skydive 대안 관계, DeskDive의 Freefall 코드 차용, localdive·Ollama, 같은 판 비교, `claude -p` 중계, 숨은 지시 알림 10줄.
 
 ### metrics
 
@@ -291,6 +293,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-16-claude-bughunter.md` — 스타·커밋·이슈·PR, 스킬·명령 수, 설명 길이·목록 토큰, 본문 토큰, hunt-dispatch 세트, 자동 호출 차단 0, 일상 낱말 34, 참조 그래프, 인용 633·report_count 682·표본, 린트·문서 숫자·식별자 검사, 단위 테스트 765, mock·triage, 스킬 속 설치 지시, 권고 5, eval 24줄.
 - `metrics/2026-12-16-three-live.md` — 스타·커밋·버전 차이, npm 크기, 바이너리 크기·해시, 첫 실행·validate·render·convert 시간, 출력 크기, Haiku A/B 컴파일·경고·토큰·시간·비용, 웹 샌드박스 요청·루프·메모리 폭탄·상한, CLI 루프·메모리 폭탄, 번들 크기, gym 스텝, link URL 23줄.
 - `metrics/2026-12-16-openui.md` — 프롬프트 토큰·글자 수, 7과제 출력·생각 토큰, 첫 화면 중앙값, 1회 통과율, 요청당 비용, README 재계산, Sonnet 출력, 첫 화면 JS, 설치, 배포 속도 12줄.
+- `metrics/2026-12-18-skydive-alternatives.md` — 과제별 성공, Opensky 호버 멈춤 18/18, DeskDive 이중 삭제 3/3, 모델 왕복 비중, 호출당·과제당 토큰, 첫 동작 시간, 벤치 비용 0.34달러, 메뉴 그리기 지연, 재캡처 대기, 업데이트 크기, 저장소 규모 16줄.
 
 ### open_questions
 
@@ -385,3 +388,4 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-16-claude-bughunter.md` — 업무 대화 자동 호출 빈도, 대화 속 규칙 준수, bypassPermissions와 allowedTools, 심볼릭 링크 덮어쓰기, 목록 예산이 넘칠 때, 정확한 토큰 수, PyPI 2.1.0 수정 여부, 681 목록 8줄.
 - `open_questions/2026-12-16-three-live.md` — from-image 품질·자동 수리, textures bake, 큰 모델의 의미 오류 수정, npm 다음 판 진입점, 다른 브라우저 메모리 폭탄, AR Quick Look·visionOS 세분화, 네이티브 SDK 상한, R3F 어댑터 실제 앱 8줄.
 - `open_questions/2026-12-16-openui.md` — OpenUI에서만 생각 0인 이유, 작은 라이브러리 크기, 다른 렌더러·채널, 실제 Slack 전송, Query·Mutation·Cloud, 표본 크기, A2UI 메시지 나누기 7줄.
+- `open_questions/2026-12-18-skydive-alternatives.md` — 맥·윈도우 앱, 라이브 모드, 음성, localdive 로컬 모델, Opensky 폼 멈춤 이유, 진짜 입력 장치 멈춤, SignPath, Freefall 공개 이슈, localdive 화면 표시, 직접 API 시간 10줄.
