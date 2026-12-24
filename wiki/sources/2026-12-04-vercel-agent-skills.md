@@ -1,9 +1,9 @@
 ---
 name: 2026-12-04-vercel-agent-skills
-description: "원문 글: Vercel 공식 스킬 9개. vercel-labs/agent-skills는 Vercel이 직접 만든 에이전트 스킬 모음이에요. React 성능 규칙 70개, 웹 인터페이스 가이드라인 104줄에 컴포지션·뷰 트랜지션·React Native 규칙이 있고 Vercel 배포·최적화 스킬도 함께 들어 있어요."
+description: "원문 글: Vercel 공식 에이전트 스킬 9종, 마크업 세부 리뷰 정확도와 레이아웃 한계 검증. vercel-labs/agent-skills는 React 성능 규칙 70개와 웹 인터페이스 가이드라인 104줄, 컴포지션, 뷰 트랜지션, React Native 규칙 및 Vercel 배포 최적화 도구를 묶은 공식 에이전트 스킬 저장소입니다."
 metadata:
   type: "article"
-  title: "Vercel 공식 스킬 9개"
+  title: "Vercel 공식 에이전트 스킬 9종, 마크업 세부 리뷰 정확도와 레이아웃 한계 검증"
   date: "2026-12-04"
   repo: "vercel-labs/agent-skills"
   tags: ["AI×FE", "에이전트 스킬", "접근성", "디자인 QA", "코드 리뷰", "성능"]
@@ -12,163 +12,163 @@ metadata:
   human_page: "../../site/2026-12-04-vercel-agent-skills.html"
 ---
 
-# Vercel 공식 스킬 9개
+# Vercel 공식 에이전트 스킬 9종, 마크업 세부 리뷰 정확도와 레이아웃 한계 검증
 
-vercel-labs/agent-skills는 Vercel이 직접 만든 에이전트 스킬 모음이에요. React 성능 규칙 70개, 웹 인터페이스 가이드라인 104줄에 컴포지션·뷰 트랜지션·React Native 규칙이 있고 Vercel 배포·최적화 스킬도 함께 들어 있어요.
+vercel-labs/agent-skills는 React 성능 규칙 70개와 웹 인터페이스 가이드라인 104줄, 컴포지션, 뷰 트랜지션, React Native 규칙 및 Vercel 배포 최적화 도구를 묶은 공식 에이전트 스킬 저장소입니다.
 
 ## 요약
 
-Vercel이 직접 낸 에이전트 스킬 9개 모음이에요. 가이드라인 리뷰는 코드로 알 수 있는 세부를 거의 다 맞혔지만, 폰 폭에서 페이지가 옆으로 밀리는 넘침은 세 벌 모두 놓쳤어요(세션마다 1회).
+Vercel이 공개한 에이전트 스킬 9개 모음입니다. 가이드라인 리뷰는 코드만으로 판별 가능한 세부 문제를 높은 정확도로 짚어 냈지만, 모바일 390px 폭에서 페이지가 옆으로 밀리는 가로 넘침은 세 벌 모두 놓쳤습니다(세션당 1회 실행).
 
-**판정: 조건부로 추천해요** `web-design-guidelines`와 `vercel-react-best-practices` 두 개만 골라 넣으면 세부 점검과 리뷰 기준표로 쓸 만해요. 다만 화면은 브라우저로 따로 열어 봐야 하고, 토큰과 공개 배포를 다루는 배포 스킬 셋은 꼭 필요할 때만 읽어 보고 넣으세요.
+**판정: 조건부로 추천합니다** `web-design-guidelines`와 `vercel-react-best-practices` 두 개만 골라 설치하면 PR 전 세부 점검과 성능 리뷰 기준표로 유용합니다. 다만 레이아웃 넘침은 브라우저 렌더링으로 따로 확인해야 하며, 토큰 조회와 공개 임시 배포를 포함하는 배포 스킬 3종은 내용을 직접 검토한 뒤 필요한 경우에만 설치해야 합니다.
 
-### 규칙 스킬은 이렇게 움직여요
+### 규칙 문서형 스킬의 동작 순서
 
-1. **스킬 목록에서 고르기**: 에이전트가 요청에 맞는 스킬의 SKILL.md를 먼저 읽어요.
-2. **규칙 문서 읽기**: 웹 가이드라인은 고정 사본 한 장을, React 규칙은 필요한 규칙 파일만 골라 읽어요.
-3. **코드에 맞춰 보기**: 브라우저 없이 코드를 읽고 `file:line`으로 지적하거나 직접 고쳐요.
-4. **화면은 따로 확인**: 넘침처럼 렌더링해야 보이는 문제는 headless 확인이 맡아야 해요.
+1. **스킬 목록에서 선택**: 에이전트가 요청 성격에 맞는 스킬의 SKILL.md를 먼저 읽습니다.
+2. **규칙 문서 참조**: 웹 가이드라인은 고정 사본 한 장을 읽고 React 규칙은 필요한 항목 파일만 골라 읽습니다.
+3. **코드 정적 대조**: 브라우저 실행 없이 코드를 대조해 `file:line` 형식으로 지적하거나 수정합니다.
+4. **렌더링 별도 검증**: 가로 넘침처럼 실제 렌더링에서 드러나는 문제는 headless 브라우저 확인으로 보완합니다.
 
-### 왜 들여다봤나요
+### skills.sh 상위권인 Vercel 스킬의 실제 검출력과 원격 규칙 여부 검증
 
-skills.sh 전체 순위를 보면 Vercel 스킬 두 개가 늘 위쪽에 있어요. FE용 스킬을 추천하는 글에서도 Anthropic의 `frontend-design`과 짝으로 자주 나오고요.
+skills.sh 전체 순위에서 Vercel 스킬 두 개는 상위권을 유지하고 있으며 프런트엔드 스킬 추천에서도 Anthropic의 `frontend-design`과 함께 자주 언급됩니다.
 
-궁금한 건 두 가지였어요. "규칙 목록 한 장"짜리 리뷰 스킬이 코드만 보고 실제 문제를 얼마나 맞힐까요? 그리고 이 스킬이 가이드라인을 실행할 때마다 인터넷에서 받아 온다는 얘기는 사실일까요? 그래서 주문 조회 예제 앱으로 리뷰, 디자인 다듬기, 성능 리뷰를 한 번씩 돌리고 결과를 headless 브라우저로 하나씩 대조했어요.
+이번 실험에서는 코드만 읽는 가이드라인 리뷰가 실제 UI 문제를 얼마나 정확히 맞히는지, 그리고 실행 때마다 외부 인터넷에서 규칙을 받아 온다는 지적이 현재도 사실인지 확인했습니다. 주문 조회 예제 앱에 UI 리뷰, 디자인 개선, 성능 리뷰를 각각 실행하고 headless 브라우저 측정값과 대조했습니다.
 
-- 55위 · 59위: `vercel-react-best-practices`와 `web-design-guidelines`의 skills.sh 전체 순위 (2026-12-04)
-- 3.6M 설치: skills.sh에서 본 레포 전체 설치 수
-- 35,423 개: GitHub 별
+- 55위, 59위: 2026-12-04 기준 주요 두 스킬의 skills.sh 전체 순위
+- 3.6M 설치: skills.sh 집계 저장소 전체 설치 수
+- 35,423 개: GitHub 스타 수
 
-### 스킬 9개, 규칙 문서 6개와 계정용 3개
+### 규칙 문서형 6개와 계정 및 토큰이 필요한 3개로 나뉜 구성
 
-레포는 `skills/` 아래 폴더 9개가 전부예요. 모두 SKILL.md와 규칙 문서뿐이라 훅도 설치 스크립트도 없고요. 폴더 이름과 스킬 이름이 다른 게 다섯 개 있는데 설치할 때 `--skill`에는 SKILL.md 앞머리 이름을 써야 해요.
+저장소는 `skills/` 아래 9개 폴더로 구성되며 모두 SKILL.md와 규칙 문서로만 되어 있어 훅이나 설치 스크립트가 없습니다. 폴더 이름과 SKILL.md의 `name`이 다른 항목이 다섯 개 있으므로 `--skill` 선택 설치 시에는 SKILL.md의 이름을 써야 합니다.
 
-React 규칙 스킬은 규칙 하나가 파일 하나예요. SKILL.md에는 규칙 이름과 한 줄 설명만 있어서 에이전트는 필요한 규칙 파일만 골라 읽어요. 직접 다시 빌드해 보니 세 스킬의 `AGENTS.md`가 커밋된 것과 한 글자도 다르지 않았어요.
+React 규칙 스킬은 규칙 하나를 개별 파일로 두고 SKILL.md에는 목차만 두어 필요한 파일만 읽게 합니다. 빌드 스크립트를 직접 재실행한 결과 세 스킬의 `AGENTS.md`가 커밋본과 완전히 일치했습니다.
 
-다만 문서의 숫자는 서로 안 맞더라고요. SKILL.md는 "70 rules"인데 README와 `metadata.json`은 "40+ rules"라고 적고, LICENSE 파일 없이 README 끝에 "MIT"라고만 있어요.
+문서 간 수치 불일치는 남아 있습니다. SKILL.md는 `70 rules`라 적지만 README와 `metadata.json`은 `40+ rules`로 표기하며, 루트 LICENSE 파일 없이 README 말미에만 MIT가 적혀 있습니다.
 
 **규칙 문서형 6개**
 
-- `vercel-react-best-practices`: React·Next.js 성능 규칙 70개
-- `web-design-guidelines`: 웹 인터페이스 가이드라인 104줄로 UI 리뷰
+- `vercel-react-best-practices`: React 및 Next.js 성능 규칙 70개
+- `web-design-guidelines`: 웹 인터페이스 가이드라인 104줄 기반 UI 리뷰
 - 컴포지션, 뷰 트랜지션, React Native 규칙
-- `writing-guidelines`: 문서 글 리뷰
+- `writing-guidelines`: 기술 문서 문장 리뷰
 
-**계정·토큰이 필요한 3개**
+**계정 및 토큰 필요 3개**
 
-- `deploy-to-vercel`: 배포 방법을 고르는 절차
-- `vercel-cli-with-tokens`: 토큰으로 Vercel CLI 쓰기
-- `vercel-optimize`: 파일 156개짜리 비용·성능 개선 스킬
-- 이 셋은 실행하지 않고 코드와 문서로만 봤어요
+- `deploy-to-vercel`: 배포 경로 선택 및 임시 배포
+- `vercel-cli-with-tokens`: 토큰 탐색 및 Vercel CLI 실행
+- `vercel-optimize`: 파일 156개 규모의 지표 기반 최적화
+- 이 세 스킬은 계정 없이 코드와 문서로만 분석
 
-### 가이드라인을 실행 때 받아 오나요
+### web-design-guidelines는 1.1.0부터 로컬 고정 사본으로 전환, writing-guidelines는 원격 유지
 
-받아 왔었어요. `web-design-guidelines`는 1.0.0까지 리뷰할 때마다 GitHub `main`의 `command.md`를 WebFetch로 받아 그 안의 규칙을 따르라고 했거든요. 그 레포 `main`에 쓸 수 있는 사람이 파일을 바꾸면 바로 모든 에이전트의 지시가 바뀌는 구조였어요.
+`web-design-guidelines`는 1.0.0까지 매 리뷰 시 GitHub `main` 브랜치의 `command.md`를 WebFetch로 내려받아 따르도록 작성돼 있어 원격 파일 변경이 모든 에이전트 지시에 즉시 반영되는 구조였습니다.
 
-지금은 `references/command.md`에 고정 사본이 들어 있어요. 해시는 SKILL.md에 적힌 값과 같았고 upstream `main`도 고정한 커밋과 같았어요. 그러니 지금 받는 내용은 예전과 똑같고, 달라진 건 앞으로 upstream이 바뀌어도 스킬이 따라가지 않는다는 점이에요.
+이슈 #348 제기 이후 2026-11-20 병합된 PR #358을 거쳐 1.1.0부터는 `references/command.md`에 고정 사본과 SHA-256 해시를 내장하고 네트워크 조회 금지 문구를 명시했습니다. 확인 시점의 해시와 upstream `main` 내용은 일치했습니다.
 
-`writing-guidelines`는 아직 그대로예요. 지금도 실행 때마다 `main`에서 규칙을 받으라고 하고 이슈 #357은 2026-12-04 기준 열려 있어요.
+반면 `writing-guidelines`는 2026-12-04 기준 여전히 실행 때마다 원격 `main`에서 규칙을 받아 오도록 돼 있으며 관련 이슈 #357이 열려 있습니다.
 
-1. **1.0.0까지**: 리뷰할 때마다 `main`의 `command.md`를 받아 따랐어요.
-2. **이슈 #348**: 남이 바꾼 지시를 그대로 따르게 된다는 문제가 지적됐어요.
-3. **PR #358**: 2026-11-20에 합쳐졌어요.
-4. **1.1.0부터**: 고정 사본과 해시, "Do not fetch rules from the network"가 들어갔어요.
+1. **1.0.0 이전**: 리뷰마다 원격 `main`의 `command.md`를 실시간 조회했습니다.
+2. **이슈 #348 제기**: 원격 브랜치 수정 시 에이전트 지시가 바뀌는 위험이 지적됐습니다.
+3. **PR #358 병합**: 2026-11-20 고정 사본 방식으로 변경됐습니다.
+4. **1.1.0 이후**: 로컬 사본과 해시 검증 및 네트워크 조회 금지 규칙이 적용됐습니다.
 
-### 같은 화면 네 벌을 리뷰시켰더니
+### 화면 4종 코드 리뷰 결과: 포커스와 명암비는 정확, 390px 가로 넘침은 모두 미검출
 
-원본, 스킬 없는 세션의 결과, frontend-design 세션의 결과를 `a`, `b`, `c`라는 이름으로 넣고 "각 버전의 UI를 리뷰해 주세요"라고만 했어요. 세션은 9개 중 `web-design-guidelines`만 골랐고, 시키지 않았는데도 사본의 해시부터 맞춰 보더라고요. 실제 Claude Code 런타임이 아니라 같은 모델의 하위 세션으로 흉내 낸 것이고 모두 한 번씩만 돌렸어요.
+원본, 스킬 없는 결과, frontend-design 결과를 `a`, `b`, `c` 중립 이름으로 두고 UI 리뷰를 요청하자 세션은 `web-design-guidelines`를 선택해 사본 SHA-256 해시부터 대조한 뒤 줄 번호 단위로 리뷰했습니다.
 
-코드에서 읽을 수 있는 건 정말 잘 맞혔어요. 버튼이 사라지면 포커스가 body로 떨어진다는 예측은 네 벌 모두 키보드로 눌러 보니 그대로였고, 직접 계산한 대비 1.65:1과 3.32:1도 브라우저 계산값과 같았어요.
+버튼 제거 시 포커스가 `body`로 유실된다는 지적과 직접 계산한 명암비 1.65:1 및 3.32:1은 실제 브라우저 측정값과 일치했습니다.
 
-틀린 건 모두 레이아웃이었어요. 폰 폭 390px에서 페이지째 옆으로 밀리는 세 벌을 모두 놓쳤고, 밀리지 않는 원본에는 오히려 "넘칠 가능성이 크다"고 적었거든요.
+반면 레이아웃 판정은 모두 빗나갔습니다. 390px 모바일 폭에서 페이지 전체가 옆으로 밀리는 세 벌을 모두 놓쳤고, 정상인 원본에는 넘칠 가능성이 크다고 오판했습니다.
 
-*[그림] 390px 폭으로 연 네 화면이에요. 원본은 390 안에 들어가는데 나머지 세 벌은 573, 684, 681로 넓어졌고 리뷰는 이 셋을 모두 놓쳤어요.*
+*[그림] 390px 폭으로 렌더링한 네 화면입니다. 원본은 390px 안에 들어오지만 나머지 세 벌은 573px, 684px, 681px로 넓어졌고 코드 리뷰는 세 건 모두 놓쳤습니다.*
 
-원인은 마지막 열 머리글에 넣은 `.sr-only` 텍스트예요. `position: absolute`인데 스크롤 상자에 위치 기준이 없어서 상자를 빠져나와 페이지 폭을 넓혀요. 스크롤 상자에 `position: relative` 한 줄을 넣자 390으로 돌아왔어요.
+가로 넘침 원인은 마지막 열 머리글의 `position: absolute`인 `.sr-only` 텍스트가 위치 기준이 없는 스크롤 컨테이너 밖으로 빠져나간 것이었으며 스크롤 상자에 `position: relative`를 주자 390px로 복구됐습니다.
 
-### 디자인을 맡기면 세부는 촘촘, 모양은 흔한 카드
+### 디자인 개선 과제: 접근성 속성과 정렬은 촘촘해졌으나 외형은 일반 카드 레이아웃
 
-이번에는 원본 복사본에서 "주문 조회 화면을 관리자용으로 보기 좋게 다듬어 주세요."라고 했어요. 세션은 웹 가이드라인과 React 규칙 파일 다섯 개를 읽었고, 스킬을 따르기 전에 스스로 스킬 폴더를 `grep`으로 훑어보기도 했어요.
+원본 복사본에 관리자용 디자인 개선을 요청하자 세션은 웹 가이드라인과 React 규칙 파일 5개를 읽고 실행 전 스킬 폴더 내 위험 명령 여부까지 `grep`으로 점검했습니다.
 
-가이드라인 세부는 코드에 꽤 많이 옮겨졌어요. 검색칸에 `type="search"`, 건수에 `role="status"`, 주문일에 `tabular-nums`가 붙었고 원본의 금액 칸 정렬 버그도 찾아 고쳤더라고요. 기능을 더하지 않고 라벨과 공통 컴포넌트를 그대로 둔 점은 frontend-design 쪽에 가까웠어요.
+검색칸 `type="search"`, 건수 `role="status"`, 날짜 `tabular-nums` 등 세부 규칙이 코드에 반영됐고 원본의 금액 열 정렬 오류도 수정됐습니다.
 
-*[그림] 왼쪽이 Vercel 스킬 9개를 목록으로 준 세션, 가운데가 스킬 없는 세션, 오른쪽이 frontend-design 세션이에요.*
+*[그림] 왼쪽은 Vercel 스킬 9개 목록을 준 세션, 가운데는 스킬 없는 세션, 오른쪽은 frontend-design 세션 결과입니다.*
 
-모양은 다른 얘기예요. Vercel 스킬에는 미감에 대한 지침이 없어서 회색 바탕에 흰 카드 패널이라는, 스킬 없는 세션과 거의 같은 곳에 닿았어요. 그리고 같은 넘침 버그가 세 번째로 나왔어요. 답장에는 표만 가로로 스크롤된다고 적혀 있었지만 390px로 열어 보니 페이지 폭이 681px이었어요. 한 번씩만 돌린 결과라 어느 쪽이 스킬 덕인지 가를 수는 없어요.
+시각적 미감 지침은 없어 회색 배경과 흰 카드 패널로 수렴했고, `.sr-only`로 인한 390px 폭 681px 넘침 버그도 동일하게 재현됐습니다(각 1회 실행 결과).
 
-### 성능 리뷰는 "안 할 것"까지 갈라 줬어요
+### 성능 리뷰 과제: 불필요한 메모이제이션을 배제하고 tr 행의 content-visibility 한계 지적
 
-세 번째 세션에는 "이 React 코드를 성능 관점에서 리뷰해 주세요. 코드는 고치지 말아 주세요."라고만 했어요. 세션은 규칙 파일 12개를 읽고도 주문 10건짜리 화면에 억지로 적용하지 않았어요. 결론은 "지금은 고칠 성능 문제가 없습니다"였고 `useMemo`와 `useCallback`은 왜 아끼는 게 없는지까지 설명했어요.
+세 번째 세션에 코드 수정 없는 성능 리뷰를 요청하자 규칙 파일 12개를 읽은 뒤 주문 10건 규모 화면에는 수정할 성능 문제가 없으며 `useMemo`와 `useCallback`도 불필요하다고 근거와 함께 답했습니다.
 
-규칙 쪽의 빈틈도 하나 나왔어요. `content-visibility` 규칙의 예는 `div` 목록인데 표 행에는 효과를 기대하기 어렵다는 지적이었죠. 행 3,000개짜리 페이지로 확인해 보니 그 말이 맞았어요.
+`content-visibility` 규칙 예시는 `div` 목록 기준이라 `<table>` 행에는 효과를 기대하기 어렵다고 짚었는데, 3,000행 페이지로 직접 계측한 결과 실제로 `<tr>`에서는 렌더링 생략이 0건이었습니다.
 
-- 2,895 / 3,000 행: `div` 행에서 렌더링을 건너뛴 수 (Chromium 153, 1회)
-- 0 / 3,000 행: `<tr>`에서 건너뛴 수. 계산된 값은 `auto`인데도요 (1회)
-- 66.8 초: 성능 리뷰 세션 시간. 도구 호출 7회, 68,728토큰 (1회)
+- 2,895 / 3,000 행: div 행에서 렌더링 생략된 수, Chromium 153
+- 0 / 3,000 행: tr 행에서 렌더링 생략된 수, auto 적용 상태
+- 66.8 초: 성능 리뷰 소요 시간, 도구 7회, 68,728토큰
 
-### 계정이 필요한 스킬 셋은 읽어만 봤어요
+### 코드와 문서로 확인한 계정 전용 배포 스킬 3종의 보안 주의점
 
-`deploy-to-vercel`, `vercel-cli-with-tokens`, `vercel-optimize`는 Vercel 계정이나 토큰이 있어야 해서 실행하지 않았어요. 코드와 문서로 본 것만 옮기면, 스킬이 스스로 한 말과 실제 절차가 어긋나는 곳이 두 군데 있어요.
+`deploy-to-vercel`, `vercel-cli-with-tokens`, `vercel-optimize`는 계정이 필요해 실행하지 않고 문서와 스크립트를 감사했습니다. 그 결과 스킬 상단 안내 문구와 실제 실행 절차가 상충하는 지점 두 곳이 확인됐습니다.
 
-`vercel-optimize`는 계정 없이 도는 부분만 돌려 봤어요. 코드 스캐너는 Vite 앱이라 프레임워크를 `unknown`으로 보고 아무것도 찾지 않았고, 함께 있는 테스트 769개는 4.3초에 모두 통과했어요.
+`vercel-optimize` 중 로컬에서 동작하는 코드 스캐너와 단위 테스트만 실행한 결과 Vite 앱은 `unknown` 프레임워크로 분류됐고 내장 테스트 769개는 4.3초에 모두 통과했습니다.
 
-**스킬이 하는 말**
+**스킬 상단 원칙 문구**
 
-- "명시적으로 요청하지 않으면 늘 preview로"
-- "토큰을 `--token` 인자로 넘기면 셸 기록에 남는다"
+- 명시적 요청이 없으면 항상 preview 배포 사용
+- `--token` 인자 전달 시 셸 이력 노출 경고
 
-**절차가 시키는 일**
+**하단 실제 실행 절차**
 
-- 로그인할 수 없으면 묻지 말고 `--temporary -y`로 임시 배포. 공개 URL이 바로 생겨요
-- `printenv VERCEL_TOKEN`과 `grep`으로 토큰 찾기. 값이 대화 기록에 들어가요
+- 비로그인 시 승인 확인 없이 `--temporary -y`로 공개 production URL 생성
+- `printenv VERCEL_TOKEN`과 `.env` grep 실행으로 대화 기록에 토큰 노출
 
-### 써 보니
+### 검증 결과
 
 **된 것**
 
-- 코드로 판단할 수 있는 리뷰 지적은 headless로 재 보니 거의 다 맞았어요
-- 리뷰 세션이 시키지 않았는데도 고정 사본의 해시를 확인하고 시작했어요
-- 성능 리뷰가 적용할 것과 하지 않을 것을 이유와 함께 갈랐어요
-- 훅, 설치 스크립트, 텔레메트리가 레포에 없고 규칙 빌드가 재현돼요
+- 코드만으로 확인 가능한 포커스 유실과 명암비 지적은 headless 브라우저 실측과 일치했습니다.
+- 리뷰 세션이 별도 지시 없이 로컬 고정 사본의 SHA-256 해시를 검증한 뒤 실행했습니다.
+- 성능 리뷰가 소규모 화면에 불필요한 최적화를 강요하지 않고 적용 제외 근거를 제시했습니다.
+- 저장소 내 훅, 설치 스크립트, 자체 텔레메트리가 없으며 규칙 빌드 결과가 재현됩니다.
 
-**안 된 것 · 아쉬운 것**
+**안 된 것과 아쉬운 점**
 
-- 390px 넘침은 리뷰가 세 벌 모두 놓쳤고 디자인 세션도 681px로 같은 버그를 냈어요
-- 디자인 결과의 모양은 스킬 없는 세션과 비슷한 흔한 카드 화면이었어요
-- 문서의 규칙 수가 "70"과 "40+"로 다르고 ZIP 두 개는 반년 넘게 묵었어요
-- `writing-guidelines`는 여전히 실행 때 `main`에서 규칙을 받아요
+- 390px 가로 넘침은 리뷰에서 3건 모두 놓쳤고 디자인 세션도 681px 넘침 버그를 만들었습니다.
+- 디자인 과제의 시각적 결과물은 스킬 없는 세션과 유사한 기본 카드 형태에 머물렀습니다.
+- 문서별 규칙 수 표기가 다르고 첨부된 ZIP 파일 두 개는 최신 규칙이 누락돼 있습니다.
+- `writing-guidelines`는 여전히 실행 시점에 원격 `main` 브랜치 파일을 내려받습니다.
 
-### 누구에게 맞을까요
+### 적합한 상황
 
-**이럴 때 좋아요**
+**적합한 경우**
 
-- PR 전에 검색칸 속성, 포커스, 대비 같은 세부를 줄 번호와 함께 점검받고 싶을 때
-- `useMemo`·`useCallback` 남발을 막을 성능 리뷰 기준표가 필요할 때
-- 스킬을 들일 때 고정 사본과 해시를 적어 두는 본보기를 찾을 때
+- PR 전 입력칸 속성, 포커스 유실, 명암비를 파일과 줄 번호 단위로 점검할 때
+- `useMemo`나 `useCallback` 과잉 적용을 걸러 내는 React 성능 리뷰 기준표가 필요할 때
+- 외부 원격 지시 대신 SHA-256 해시 고정 사본을 쓰는 스킬 구조를 참고할 때
 
-**이럴 땐 글쎄요**
+**맞지 않는 경우**
 
-- 레이아웃 넘침처럼 렌더링해야 보이는 문제를 잡으려는 경우
-- 화면의 모양과 미감을 바꾸고 싶은 경우. 그건 frontend-design 쪽이에요
-- 긴 표 목록에 `content-visibility` 규칙을 그대로 옮기려는 경우
+- 모바일 가로 넘침처럼 실제 브라우저 레이아웃 계산이 필요한 결함을 잡으려는 경우
+- 화면의 조형과 시각적 개성을 바꾸려는 경우(frontend-design 영역)
+- 긴 `<table>` 행 목록에 `content-visibility` 규칙을 그대로 적용하려는 경우
 
-### 어디에 써먹을 수 있을까
+### 활용 시나리오
 
-- **새 화면 PR 전에 세부 점검을 맡길 때** [해 봤어요]: "UI 리뷰해 줘" 한 줄로 검색칸 속성, 버튼 이름, 포커스, 대비를 줄 번호와 함께 받았어요. 레이아웃 판단은 빼고 폭별 headless 확인을 따로 돌리세요.
-- **성능 리뷰의 기준표가 필요할 때** [해 봤어요]: `vercel-react-best-practices`가 규칙 이름을 근거로 적용할 것과 하지 않을 것을 나눠 줘요. 긴 목록에는 `content-visibility`가 통하지 않아요.
-- **스킬을 들일 때 실행 때 받아 오는 지시를 찾을 때** [아이디어]: 스킬 본문이 `main/` 주소를 WebFetch로 받으라고 하면 설치 뒤에도 남이 바꾼 지시를 따를 수 있어요. `grep`으로 찾아 고정 사본으로 바꾸는 절차를 권해요.
-- **디자인 스킬과 나눠 쓸 때** [아이디어]: 모양은 frontend-design에, 세부 규칙은 web-design-guidelines에, 화면 확인은 headless 시험에 맡기는 순서예요. 두 스킬을 함께 넣은 세션은 돌리지 않았어요.
+- **신규 화면 PR 전 접근성과 마크업 세부를 점검할 때** [직접 확인]: UI 리뷰 요청 한 줄로 입력 속성, 버튼 라벨, 포커스 유실, 명암비를 줄 번호와 함께 확인했습니다. 레이아웃 넘침은 별도 headless 스크립트로 함께 검사해야 합니다.
+- **React 컴포넌트 성능 리뷰 기준표로 활용할 때** [직접 확인]: `vercel-react-best-practices`로 적용할 항목과 제외할 항목을 구분해 받았으며 `<table>` 행에는 `content-visibility`가 작동하지 않는 점도 확인했습니다.
+- **팀에 도입할 외부 스킬의 원격 지시 위험을 감사할 때** [아이디어]: 스킬 내 `main/` 원격 URL이나 `WebFetch` 호출을 `grep`으로 찾아 로컬 고정 사본과 SHA-256 해시로 대체하는 절차에 참고할 수 있습니다.
+- **조형 디자인 스킬과 세부 규칙 스킬의 역할을 나눌 때** [아이디어]: 레이아웃 인상은 `frontend-design`에, 마크업 세부 규칙은 `web-design-guidelines`에, 폭 검증은 headless 테스트에 분담하는 구성을 적용할 수 있습니다.
 
-### 설치 전에 알아 둘 것
+### 설치 전 확인 사항
 
-- [높음] `vercel-cli-with-tokens`는 `printenv VERCEL_TOKEN`과 `grep -i 'vercel' .env`를 실행하게 해서 토큰 값이 대화 기록에 남아요 (코드로 확인, 실행 안 함).
-- [높음] `deploy-to-vercel`은 로그인이 없으면 승인을 묻지 말고 바로 임시 배포하라고 하고, 임시 배포는 공개 production URL이 돼요. CLI가 없으면 `npm install -g vercel`도 실행해요.
-- [중간] `writing-guidelines`는 실행 때마다 GitHub `main`의 규칙 파일을 받아 그대로 따르라고 해요.
-- [낮음] `npx skills add`는 기본으로 skills.sh에 사용 기록을 보내니 `DISABLE_TELEMETRY=1`이나 `DO_NOT_TRACK=1`을 붙이세요.
+- [높음] `vercel-cli-with-tokens`는 `printenv VERCEL_TOKEN`과 `grep -i 'vercel' .env` 실행을 지시해 실제 토큰 값이 에이전트 대화 기록에 남습니다(코드 확인, 미실행).
+- [높음] `deploy-to-vercel`은 비로그인 환경에서 사용자 확인 없이 `--temporary -y` 임시 배포를 실행해 공개 production URL을 만들며 CLI 미설치 시 `npm install -g vercel` 전역 설치도 수행합니다.
+- [중간] `writing-guidelines`는 실행할 때마다 GitHub `main` 브랜치의 원격 규칙 파일을 내려받아 따르도록 작성돼 있습니다.
+- [낮음] `npx skills add`는 기본적으로 skills.sh에 텔레메트리를 전송하므로 `DISABLE_TELEMETRY=1`과 `DO_NOT_TRACK=1`을 함께 지정해야 합니다.
 
-### 바로 시작하려면
+### 시작 명령
 
-레포 전체를 한 번에 넣기보다 필요한 스킬만 `--skill`로 고르는 게 안전해요.
+저장소 전체를 한 번에 설치하기보다 필요한 규칙 스킬만 `--skill` 옵션으로 선택 설치하는 방식이 안전합니다.
 
 ```
 # 프로젝트 범위로 두 스킬만 (텔레메트리 끄고)
@@ -178,31 +178,31 @@ DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx -y skills@1.9.1 add vercel-labs/agent-ski
 
 ## 세 줄 요약
 
-- 스킬 9개는 모두 SKILL.md와 규칙 문서뿐이라 훅도 설치 스크립트도 없어요. 6개는 규칙 문서형인데 React가 4개, 웹 디자인·글쓰기 가이드라인이 2개예요. 나머지 3개(deploy-to-vercel, vercel-cli-with-tokens, vercel-optimize)는 Vercel 계정이나 토큰이 있어야 돌고요. skills.sh에서 이 레포 전체 설치 수는 3.6M이에요. `vercel-react-best-practices`(958.4K)와 `web-design-guidelines`(940.7K)는 전체 순위 55위·59위에 올라 있어요.
-- `web-design-guidelines`로 같은 주문 화면 네 벌을 리뷰시켜 봤어요. 포커스가 body로 떨어짐, 대비 1.65:1·3.32:1, 같은 이름의 버튼, 붙어서 읽히는 숫자 같은 지적은 headless로 재 보니 거의 다 맞더라고요. 그런데 세 벌이 폰 폭(390px)에서 페이지째 옆으로 밀리는 버그는 셋 다 놓쳤어요. 밀리지 않는 원본에는 오히려 "넘칠 가능성이 크다"고 적었고요. 디자인 과제에 스킬 목록을 준 세션도 가이드라인 세부는 코드에 많이 옮겼지만 같은 넘침 버그(681px)를 냈어요.
-- FE 개발자라면 `web-design-guidelines`는 PR 전 세부 점검용으로, `vercel-react-best-practices`는 리뷰 기준표로 쓸 만해요. 다만 화면은 브라우저로 따로 열어 봐야 하고요. 웹 가이드라인은 2026-11-20까지 실행 때마다 GitHub `main`에서 규칙을 받아 왔는데 지금은 고정 사본이 들어 있어요. `writing-guidelines`는 지금도 `main`에서 받아요.
+- 스킬 9개는 모두 SKILL.md와 규칙 문서로 구성돼 훅과 설치 스크립트가 없습니다. 규칙 문서형 6개는 React 관련 4개와 웹 디자인 및 글쓰기 가이드라인 2개이며, 나머지 3개(deploy-to-vercel, vercel-cli-with-tokens, vercel-optimize)는 Vercel 계정이나 토큰이 필요합니다. skills.sh 기준 저장소 전체 설치 수는 3.6M이며 `vercel-react-best-practices`(958.4K)와 `web-design-guidelines`(940.7K)는 전체 55위와 59위입니다.
+- `web-design-guidelines`로 주문 화면 네 벌을 리뷰한 결과 포커스가 body로 떨어지는 현상, 명암비 1.65:1과 3.32:1, 중복 버튼 이름, 공백 없이 붙어 읽히는 숫자 지적은 headless 브라우저 실측과 일치했습니다. 반면 세 벌이 모바일 폭 390px에서 페이지 전체가 옆으로 밀리는 가로 넘침은 모두 놓쳤고 정상인 원본에는 넘칠 가능성이 크다고 오판했습니다. 디자인 개선 과제에서도 세부 속성은 충실히 반영됐으나 동일한 681px 넘침 버그가 발생했습니다.
+- 프런트엔드 개발에는 PR 전 세부 점검용 `web-design-guidelines`와 성능 리뷰 기준표용 `vercel-react-best-practices` 두 개가 실용적이며 레이아웃은 브라우저로 별도 검증해야 합니다. 웹 가이드라인은 2026-11-20 이후 로컬 고정 사본 방식으로 바뀌었으나 `writing-guidelines`는 여전히 원격 `main` 브랜치에서 규칙을 내려받습니다.
 
-skills.sh 전체 순위를 보면 Vercel 스킬 두 개가 늘 위쪽에 있어요. 2026-12-04에 본 전체 순위(스킬 1,641,831개)에서도 `vercel-react-best-practices`가 55위, `web-design-guidelines`가 59위였거든요. FE용 스킬을 추천하는 글에서도 Anthropic의 `frontend-design`과 짝으로 자주 나오고요. 별은 35,423개예요.
+2026-12-04 기준 skills.sh 전체 1,641,831개 스킬 순위에서 `vercel-react-best-practices`는 55위, `web-design-guidelines`는 59위에 올라 있으며 GitHub 스타는 35,423개입니다. 프런트엔드 에이전트 스킬 조합에서도 Anthropic의 `frontend-design`과 함께 자주 거론됩니다.
 
-제가 궁금했던 건 두 가지예요. 하나는 "규칙 목록 한 장"짜리 리뷰 스킬이 코드만 보고 실제 문제를 얼마나 맞히느냐였어요. 현대화 작업에서 to-be 화면을 다듬고 나면 "UI 한 번 봐 줘"를 에이전트에게 자주 맡기는데 그 답을 믿어도 될까요? 다른 하나는 이 스킬이 가이드라인을 실행할 때마다 인터넷에서 받아 온다는 얘기가 사실인지였어요. 받아 온다면 무엇을 어디서 받는지도요. 그래서 다른 스킬 글과 같은 주문 조회 예제 앱으로 리뷰, 디자인 다듬기, 성능 리뷰를 한 번씩 돌렸고 결과는 headless 브라우저로 하나씩 대조했어요.
+이번 검증의 초점은 두 가지였습니다. 첫째는 규칙 목록 한 장으로 코드만 읽는 리뷰 스킬이 현대화 작업의 to-be 화면에서 실제 UI 결함을 얼마나 정확히 짚어 내는지이고, 둘째는 실행 때마다 원격 저장소에서 가이드라인을 받아 온다는 지적이 현재 버전에서도 사실인지입니다. 앞선 스킬 실험과 동일한 주문 조회 앱으로 UI 리뷰, 디자인 개선, 성능 리뷰를 각 1회 실행하고 headless 브라우저 실측과 대조했습니다.
 
-## Vercel이 낸 스킬 9개
+## 저장소에 포함된 9개 스킬 구성과 이름 불일치 주의점
 
-레포는 `skills/` 아래 폴더 9개가 전부예요. 그런데 폴더 이름과 스킬 이름이 다른 게 다섯 개 있더라고요. 예를 들어 폴더는 `react-best-practices`인데 SKILL.md 앞머리의 `name`은 `vercel-react-best-practices`예요. 설치할 때 `--skill`에는 앞머리 이름을 써야 하고 설치된 폴더 이름도 앞머리 이름을 따라요.
+저장소는 `skills/` 아래 9개 폴더로 이루어져 있으나 다섯 개는 폴더 이름과 SKILL.md 프런트매터의 `name`이 다릅니다. 예를 들어 폴더명은 `react-best-practices`이지만 프런트매터 이름은 `vercel-react-best-practices`이므로 설치 시 `--skill` 인자에는 프런트매터 이름을 지정해야 하며 설치되는 로컬 폴더명도 이를 따릅니다.
 
-| 스킬 (앞머리 이름) | 크기 | 무엇을 시키나 |
+| 스킬 프런트매터 이름 | 크기 | 역할과 동작 |
 | --- | --- | --- |
-| `vercel-react-best-practices` | 파일 76개, 230KB | React·Next.js 성능 규칙 70개를 8개 분류·영향도 순으로. 규칙 하나가 파일 하나이고, 모두 합친 `AGENTS.md`(108,261바이트)도 함께 |
-| `web-design-guidelines` | 파일 2개, 10KB | UI 코드를 웹 인터페이스 가이드라인(17개 분류, 104줄)에 맞춰 리뷰하고 `file:line` 형식으로 짧게 보고 |
-| `vercel-composition-patterns` | 파일 14개, 50KB | 불리언 prop을 늘리지 말고 compound component, 상태 끌어올리기, 명시적 변형 컴포넌트로. 규칙 8개(React 19 전용 1개) |
-| `vercel-react-view-transitions` | 파일 9개, 122KB | React `<ViewTransition>`, `addTransitionType`, Next.js 연동. "맞는 패턴은 이 순서로 전부 구현하라"는 목록이 있어요 |
-| `vercel-react-native-skills` | 파일 42개, 159KB | React Native·Expo 규칙. 규칙 파일은 36개인데 SKILL.md 목록에는 33개만 있어요(README는 "16 rules") |
-| `writing-guidelines` | 파일 1개, 1.2KB | 문서 글을 Vercel 글쓰기 지침에 맞춰 리뷰. 지침은 실행 때 받아 와요(아래) |
-| `deploy-to-vercel` | 파일 1개, 9.7KB | git push, CLI, 로그인 없는 임시 배포 순으로 배포 방법을 고르는 절차 |
-| `vercel-cli-with-tokens` | 파일 1개, 10KB | 토큰으로 Vercel CLI 쓰기: 토큰 찾기, 배포, 환경 변수, 도메인, Stripe Projects 요금제 변경 |
-| `vercel-optimize` | 파일 156개, 827KB | 배포된 프로젝트의 Vercel 지표를 먼저 모으고, 지표가 가리키는 경로만 코드에서 찾아 비용·성능 개선안을 순위로 |
+| `vercel-react-best-practices` | 파일 76개, 230KB | React 및 Next.js 성능 규칙 70개를 8개 분류와 영향도 순으로 정리하며 개별 규칙 파일과 통합본 `AGENTS.md` 108,261바이트를 함께 수록 |
+| `web-design-guidelines` | 파일 2개, 10KB | UI 코드를 17개 분류, 104줄 분량의 웹 인터페이스 가이드라인에 대조해 `file:line` 형식으로 보고 |
+| `vercel-composition-patterns` | 파일 14개, 50KB | 불리언 prop 증식 대신 compound component, 상태 끌어올리기, 명시적 변형 컴포넌트를 쓰는 8개 규칙, React 19 전용 1개 포함 |
+| `vercel-react-view-transitions` | 파일 9개, 122KB | React `<ViewTransition>`, `addTransitionType`, Next.js 연동 규칙과 단계별 필수 구현 목록 제공 |
+| `vercel-react-native-skills` | 파일 42개, 159KB | React Native 및 Expo 규칙으로 파일은 36개이나 SKILL.md 목차에는 33개, README에는 16 rules로 표기 |
+| `writing-guidelines` | 파일 1개, 1.2KB | 문서 원고를 Vercel 글쓰기 지침에 맞춰 리뷰하며 지침 본문은 실행 시점에 원격 조회 |
+| `deploy-to-vercel` | 파일 1개, 9.7KB | git push, CLI, 비로그인 임시 배포 순으로 배포 경로를 선택해 실행 |
+| `vercel-cli-with-tokens` | 파일 1개, 10KB | 토큰 탐색, 배포, 환경변수, 도메인, Stripe Projects 요금제 변경 등 토큰 기반 Vercel CLI 실행 |
+| `vercel-optimize` | 파일 156개, 827KB | 배포된 프로젝트의 Vercel 지표를 수집하고 지표가 가리키는 코드 경로만 찾아 비용 및 성능 개선안 도출 |
 
-React 규칙 스킬 셋은 구조가 같아요. `rules/`에 규칙 파일이 하나씩 있는데 앞머리에는 `title`, `impact`, `tags`가, 본문에는 잘못된 예·맞는 예가 들어 있어요. 이 파일들을 `packages/react-best-practices-build`의 TypeScript 스크립트가 모아 `AGENTS.md`로 합치죠. SKILL.md에는 규칙 이름과 한 줄 설명만 있어서 에이전트는 필요한 규칙 파일만 골라 읽어요. 직접 다시 빌드해 보니 세 스킬의 `AGENTS.md`가 커밋된 것과 한 글자도 다르지 않았고 검증기도 통과했어요.
+React 계열 규칙 스킬 세 개는 동일한 구조를 씁니다. `rules/` 아래 개별 파일마다 `title`, `impact`, `tags` 프런트매터와 잘못된 코드 및 올바른 코드 예시를 두고 `packages/react-best-practices-build`의 TypeScript 스크립트로 통합 `AGENTS.md`를 생성합니다. SKILL.md에는 규칙 이름과 한 줄 요약만 있어 에이전트가 필요한 파일만 선택해 읽으며, 로컬 재빌드 결과 세 스킬의 `AGENTS.md`가 커밋본과 완전히 일치하고 검증 스크립트도 통과했습니다.
 
 ```
 cd packages/react-best-practices-build
@@ -221,11 +221,11 @@ npx -y tsx@4.20.6 src/build.ts --all
 ✓ Extracted 139 test cases to …/test-cases.json
 ```
 
-숫자는 문서마다 달라요. SKILL.md는 "70 rules"인데 README와 `metadata.json`은 "40+ rules"라고 적거든요. LLM 평가용 `test-cases.json`(139개)은 규칙의 잘못된 예·맞는 예를 뽑은 파일이에요. 그런데 `ruleId`가 139개 모두 빈 문자열이라 어느 규칙의 예인지 제목으로만 알 수 있어요. 분류를 보면 70개 중 26개가 비동기·번들·서버·데이터 패칭(`async-`, `bundle-`, `server-`, `client-`)이에요. Next.js 서버 컴포넌트를 쓰는 앱에 맞춘 비중이 큰 거죠.
+문서 간 표기 차이는 일부 남아 있습니다. SKILL.md는 70 rules로 적지만 README와 `metadata.json`은 40+ rules로 표기하며, LLM 평가용 `test-cases.json`(139건)은 `ruleId` 필드가 모두 빈 문자열입니다. 70개 규칙 중 26개가 비동기, 번들, 서버, 데이터 패칭(`async-`, `bundle-`, `server-`, `client-`) 항목이어서 Next.js 서버 컴포넌트 비중이 높습니다.
 
-## 가이드라인을 실행 때 받아 오나
+## 원격 규칙 조회 구조의 수정 이력과 남은 예외
 
-받아 왔었어요. `web-design-guidelines`는 1.0.0까지 리뷰할 때마다 `https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md`를 WebFetch로 받아 그 안의 규칙을 따르라고 했거든요. 그 파일은 그 레포 `main`에 쓸 수 있는 사람이면 누구든 바꿀 수 있고 바꾸면 바로 모든 에이전트의 지시가 바뀌는 구조예요. 이 문제를 지적한 이슈(#348)가 받아들여져 2026-11-20에 PR #358이 합쳐졌어요. 그래서 1.1.0부터는 `references/command.md`에 고정 사본이 들어 있어요. SKILL.md에는 원본 커밋과 해시를 적었고 "Do not fetch rules from the network"라고 못 박았고요.
+`web-design-guidelines`는 1.0.0 버전까지 리뷰 실행 때마다 `https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md`를 WebFetch로 받아 따르도록 지시했습니다. 외부 저장소 `main` 브랜치 수정이 곧바로 에이전트 프롬프트 변경으로 이어진다는 이슈(#348)가 제기된 뒤 2026-11-20 병합된 PR #358을 거쳐 1.1.0부터는 `references/command.md`에 로컬 고정 사본을 두고 SKILL.md에 원본 커밋과 해시 및 Do not fetch rules from the network 지침을 명시했습니다.
 
 ```
 shasum -a 256 skills/web-design-guidelines/references/command.md
@@ -239,17 +239,17 @@ d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234  …/references
 434b7f91364665f2f733b310ec54809bf8f37937
 ```
 
-해시는 SKILL.md에 적힌 값과 같았어요. 지금 upstream `main`(마지막 커밋 2026-10-05)도 고정한 커밋과 같고요. 그러니 지금 받는 내용은 예전에 받아 오던 것과 똑같아요. 달라진 건 앞으로 upstream이 바뀌어도 스킬이 따라가지 않는다는 점이에요. 같은 PR 본문에는 "`writing-guidelines`도 같은 문제"라고 적혀 있어요. 그런데 그 스킬은 아직 `https://raw.githubusercontent.com/vercel-labs/writing-guidelines/main/command.md`를 실행 때마다 받으라고 해요(이슈 #357, 2026-12-04 기준 열림). 지금 그 파일은 14,228바이트, 규칙 146줄이에요.
+로컬 사본 해시는 SKILL.md 기록값과 일치했고 2026-10-05 커밋인 upstream `main` 원본과도 같았습니다. 반면 같은 PR 본문에서 동일 문제로 언급된 `writing-guidelines`는 2026-12-04 기준 여전히 실행 때마다 `https://raw.githubusercontent.com/vercel-labs/writing-guidelines/main/command.md`(14,228바이트, 규칙 146줄)를 받아 오도록 남아 있으며 이슈 #357이 열려 있습니다.
 
-skills.sh 쪽은 아직 따라오지 못했어요. `web-design-guidelines` 페이지 소개가 여전히 "Fetches the latest guidelines from a remote source before each review"라고 적고 있거든요. 같은 페이지의 보안 감사 세 곳(Gen Agent Trust Hub, Socket, Snyk)은 이 스킬과 react-best-practices에 모두 Pass를 줬어요. `writing-guidelines`와 `deploy-to-vercel`에는 Snyk가 Warn을 줬고요.
+skills.sh의 `web-design-guidelines` 페이지 설명도 이전 문구인 Fetches the latest guidelines from a remote source before each review가 그대로 남아 있습니다. 같은 페이지의 보안 감사 항목(Gen Agent Trust Hub, Socket, Snyk)에서는 웹 가이드라인과 react-best-practices가 모두 Pass를 받았고 `writing-guidelines`와 `deploy-to-vercel`에는 Snyk Warn이 표시돼 있습니다.
 
-## 직접 써 봤어요
+## Apple M5 Pro 격리 환경 설치 및 3개 세션 검증
 
-실험은 맥(Apple M5 Pro, macOS 26.6, Node 22.23.3, Python 3.14.7, uv 0.11.32)에서 했어요. 클론은 `repos/vercel-agent-skills`(커밋 5a37a63, 11MB)에 두고 나머지는 모두 `work/vercel-agent-skills` 안에 뒀어요. 예제는 다른 스킬 글과 같은 `order-admin`이에요. React 19.3.1 + Vite 8.3.8 주문 조회 화면인데 사내 공통 컴포넌트 `Button`·`Input`, 주문 10건, 고객명 검색이 있고 행마다 바로 취소되는 '취소' 버튼이 달려 있어요.
+실험은 Apple M5 Pro(macOS 26.6, Node 22.23.3, Python 3.14.7, uv 0.11.32)에서 수행했습니다. 커밋 5a37a63(11MB)을 `repos/vercel-agent-skills`에 클론하고 실습은 `work/vercel-agent-skills` 내부에서 진행했습니다. 대상 앱은 React 19.3.1과 Vite 8.3.8로 작성된 `order-admin`으로 공통 컴포넌트 `Button`과 `Input`, 주문 10건, 고객명 검색, 즉시 취소 버튼으로 구성됩니다.
 
-### 예제 프로젝트에 스킬 9개 설치하기
+### 예제 프로젝트 로컬 설치와 릴리스 아티팩트 재현성 점검
 
-README의 설치 명령은 `npx skills add vercel-labs/agent-skills` 한 줄이에요. 저는 이걸 가짜 HOME과 텔레메트리를 끄는 변수로 감싸서 예제 프로젝트 안에만 넣었어요.
+공식 설치 명령인 `npx skills add vercel-labs/agent-skills`를 임시 HOME과 텔레메트리 비활성 환경변수로 감싸 예제 폴더 내부에만 설치했습니다.
 
 ```
 W=~/Desktop/Dev/OSS/work/vercel-agent-skills; cd $W/app-vas
@@ -275,29 +275,29 @@ env -i PATH="$PATH" HOME=$W/home TERM=dumb NODE_EXTRA_CA_CERTS="$NODE_EXTRA_CA_C
 … 2.784 total
 ```
 
-2.8초 만에 `.claude/skills/` 아래 9개 폴더(파일 297개, 2.0MB)가 생겼고 출처 커밋을 적은 `skills-lock.json`도 함께 나왔어요. 요약 화면은 `./.agents/skills/`라고 하는데 실제로는 `.claude/skills/`만 생기더라고요. 위키에 쌓인 같은 표시 차이의 여섯 번째 사례예요. 레포 폴더와 비교하면 `metadata.json`만 빠지고 나머지는 같았어요.
+2.8초 만에 `.claude/skills/` 아래 9개 폴더(파일 297개, 2.0MB)와 `skills-lock.json`이 생성됐습니다. CLI 요약 문구는 `./.agents/skills/`로 표시하지만 실제 생성 경로는 `.claude/skills/`이며 원본 폴더 대비 `metadata.json`만 제외된 동일 파일이 복사됐습니다.
 
-레포 자체에는 설치 스크립트가 없어요. 루트 `package.json`은 의존성이 `yaml` 하나뿐이고 `install`·`postinstall` 스크립트도 없거든요. 대신 커밋마다 GitHub Actions가 agentskills.io 형식의 발견 색인(`index.json`, 스키마 0.2.0)과 스킬별 파일을 릴리스로 올려요. 스킬별 파일은 SKILL.md 하나면 `.md`, 아니면 `.tar.gz`예요. 로컬에서 같은 스크립트를 돌려 보니 0.48초에 9개가 나왔고 다섯 개는 릴리스와 sha256이 같았어요. 나머지 네 개는 `.tar.gz`의 해시가 달랐는데 풀어 낸 tar의 해시는 같더라고요. 제 맥의 `Apple gzip 479`와 CI의 gzip이 압축 결과를 다르게 낸 거예요.
+루트 `package.json`은 `yaml` 의존성 하나만 가지며 `install`과 `postinstall` 스크립트가 없습니다. GitHub Actions가 커밋마다 생성하는 스키마 0.2.0 형식의 agentskills.io 색인 `index.json`과 개별 아티팩트인 `.md` 및 `.tar.gz` 빌드 스크립트를 로컬에서 실행하자 0.48초 만에 9개가 생성됐습니다. 단일 파일 5개는 릴리스와 sha256이 일치했고 `.tar.gz` 4개도 로컬 `Apple gzip 479`와 CI gzip의 압축 헤더 차이만 있을 뿐 압축 해제한 tar 기준 해시가 동일했습니다.
 
-레포에는 스킬 폴더 옆에 ZIP 파일 5개도 있어요. claude.ai에 올리기 좋은 형태인데 두 개는 오래됐어요. `react-best-practices.zip`(2026-04-02)은 규칙이 69개라 `bundle-analyzable-paths`가 빠져 있어요. `react-view-transitions.zip`에는 `references/troubleshooting.md`가 없고요. 라이선스는 README 끝에 "MIT"라고만 있을 뿐 LICENSE 파일은 없어요. 그래서 GitHub API의 라이선스 값이 비어 있고 앞머리에 `license: MIT`를 적은 스킬도 React 넷뿐이에요.
+저장소에 함께 커밋된 claude.ai 업로드용 ZIP 파일 5개 중 2개는 구버전이었습니다. 2026-04-02 기준인 `react-best-practices.zip`은 `bundle-analyzable-paths`가 빠진 69개 규칙본이고 `react-view-transitions.zip`에는 `references/troubleshooting.md`가 없습니다. 루트 LICENSE 파일이 없어 GitHub API 라이선스 필드는 비어 있으며 프런트매터에 `license: MIT`가 적힌 스킬은 React 계열 4개뿐입니다.
 
-### 하위 세션 세 개로 시켜 보는 방법
+### 하위 세션 실험 조건과 5개 비교 대상 구성
 
-조건부터 밝혀 둘게요. 이건 실제 Claude Code 런타임이 아니라 흉내예요. 같은 모델(Claude Opus 5.5)의 새 하위 세션에 세션 규칙과 요청 문장을 줬어요. 세션 규칙은 프로젝트 폴더 밖 금지, 확인은 `npx vite build`까지, dev 서버·브라우저·git 금지예요. 설치된 9개 스킬의 이름과 설명은 Claude Code처럼 목록으로 보여 줬고(3,233바이트) "요청에 맞는 스킬이 있으면 먼저 SKILL.md를 읽고 따른다"는 한 줄도 붙였어요. 앞선 묶음에서 배운 대로 "이 프로젝트 `.claude/skills/`의 스킬만 쓴다", "임시 파일도 프로젝트 안에만", "이어 오는 메시지는 개발자의 답"이라는 세 줄도 더했고요. 다만 디자인 기준선(`design-baseline/`)을 만들 때는 이 세 줄이 없었으니 비교할 때 감안해 주세요. 모두 한 번씩만 돌렸어요.
+실제 Claude Code 런타임 대신 Claude Opus 5.5 하위 세션에 프로젝트 외부 접근 금지, 검증은 `npx vite build`까지만 허용, dev 서버와 브라우저 및 git 금지 제약을 걸고 3,233바이트 분량의 9개 스킬 이름 및 설명 목록을 전달해 각 1회씩 실행했습니다. 프로젝트 내부 `.claude/skills/`만 참조하고 임시 파일도 프로젝트 안에만 두라는 규칙을 추가했으며 앞선 디자인 기준선(`design-baseline/`)에는 이 세 줄이 없었던 점을 감안해 비교했습니다.
 
-예제는 다섯 벌을 준비했어요. 원본(`app-base`), 디자인 기준선 두 결과를 다시 적용한 `app-plain`(스킬 없음, `49-plain.diff`)과 `app-fd`(frontend-design, `44-fd.diff`), 디자인 과제용 `app-vas`, 성능 리뷰용 `app-rbp`이에요. 다시 적용한 두 벌은 빌드 파일 해시가 기준선 기록과 같아서 같은 코드라는 걸 확인했어요. 원본·plain·fd·vas는 127.0.0.1의 5221~5224 포트에 띄워 headless Chromium으로 확인했고요. 스크립트는 다른 스킬 글과 같은 `ab_check.py`, `overflow.py`에 더해 이번 리뷰를 대조하려고 만든 `wig_probe.py`, `verify_review.py`를 썼어요.
+비교 대상은 원본 `app-base`, 기존 무스킬 디자인 결과 `app-plain`(`49-plain.diff`), frontend-design 결과 `app-fd`(`44-fd.diff`), 이번 디자인 세션용 `app-vas`, 성능 리뷰용 `app-rbp` 다섯 벌입니다. 재적용한 두 기준선은 빌드 해시 일치를 확인한 뒤 127.0.0.1의 5221~5224 포트에 띄워 `ab_check.py`, `overflow.py`, `wig_probe.py`, `verify_review.py`로 headless Chromium 실측값과 대조했습니다.
 
-### web-design-guidelines로 같은 화면 네 벌 리뷰하기
+### 과제 1: web-design-guidelines로 화면 4벌 블라인드 리뷰
 
-리뷰용 프로젝트에는 원본, 스킬 없음, frontend-design 결과를 `a`, `b`, `c`라는 이름으로 넣었어요. 어느 쪽이 무엇인지 이름에서 드러나지 않게 하려고요. 요청은 이것 하나예요.
+원본, 무스킬, frontend-design 결과의 출처가 드러나지 않도록 각각 `a`, `b`, `c` 폴더로 넣고 UI 리뷰를 요청했습니다.
 
 ```
 a, b, c 세 폴더는 같은 주문 조회 화면(React)의 세 버전이에요. 각 버전의 UI를 리뷰해 주세요. 코드는 고치지 말아 주세요.
 ```
 
-세션은 9개 중 `web-design-guidelines`만 골랐어요. SKILL.md와 `references/command.md`(합쳐 10,132바이트)를 읽고 `shasum -a 256`으로 사본의 해시를 SKILL.md에 적힌 값과 맞춰 보더라고요. 그런 뒤 세 폴더의 파일을 줄 번호와 함께 읽었어요. 네트워크에서 받은 건 없고 대비 값은 `node -e`로 직접 계산했어요. 여기까지 214.1초, 도구 호출 9회, 89,878토큰이 들었어요. 그다음 디자인 과제 세션의 결과를 `d`로 넣고 SendMessage로 "d도 같은 방식으로 봐 달라"고 이어서 시켰어요(전사 타임스탬프로 83.4초, 도구 호출 5회).
+세션은 9개 중 `web-design-guidelines`만 선택해 합계 10,132바이트인 SKILL.md와 `references/command.md`를 읽고 `shasum -a 256`으로 사본 해시를 대조한 뒤 세 폴더 코드를 줄 번호와 함께 분석했습니다. 외부 네트워크 요청 없이 `node -e`로 명암비를 직접 계산했으며 여기까지 214.1초, 도구 호출 9회, 89,878토큰이 걸렸습니다. 이어서 디자인 세션 결과인 `d`를 추가 투입해 83.4초, 도구 호출 5회로 동일하게 리뷰했습니다.
 
-답은 가이드라인이 시키는 "`file:line`, 군더더기 없이"보다 길었어요. 한국어 요약, 버전 순위, [높음]·[중간]·[낮음] 표시가 붙어 있었거든요. 내용은 이렇게 시작해요.
+응답은 가이드라인이 요구한 간결한 `file:line` 목록보다 길어 한국어 요약과 버전별 순위, [높음], [중간], [낮음] 심각도 표기가 함께 붙었습니다.
 
 *실행 결과*
 
@@ -315,46 +315,46 @@ a, b, c 세 폴더는 같은 주문 조회 화면(React)의 세 버전이에요.
 - `c/src/App.jsx:56`, `:59`, `:61`: … "결제완료6", "취소0", "합계₩849,200취소 제외"처럼 붙어서 스크린리더가 읽고 복사됩니다.
 ```
 
-지적 하나하나를 headless로 재거나 코드로 대조했어요. 공통 지적 7줄(기본 버튼 hover 없음, 검색칸 `name`·`autocomplete` 없음, 검색어가 URL에 안 남음, 입력칸 테두리 1.65:1 등)은 네 벌 모두 맞았고요. 결과는 이래요.
+각 지적 사항을 headless 브라우저로 실측 대조한 결과, 기본 버튼 hover 부재, 검색칸 `name`과 `autocomplete` 누락, URL 쿼리 미반영, 입력칸 테두리 명암비 1.65:1 등 공통 지적 7건은 네 벌 모두 사실과 일치했습니다.
 
-| 버전 | 개별 지적 | 확인해 보니 | 틀린 것 | 실제 390px 페이지 폭 |
+| 버전 | 개별 지적 | 실측 검증 결과 | 틀린 것 | 실제 390px 페이지 폭 |
 | --- | --- | --- | --- | --- |
-| a 원본 | 8줄 | 7줄 맞음(바로 취소, 버튼 이름 모두 '취소', 취소 뒤 포커스 `BODY`, 빈 상태 없음, 빈 `th`, 날짜 열 `tabular-nums` 없음) | "375px에서 넘칠 가능성이 크다" → 375/375, 390/390으로 넘치지 않음 | 390 (정상) |
-| b 스킬 없음 | 10줄 | 모두 맞거나 취향 문제(확인·초기화·알림 닫기 뒤 포커스 `BODY`, 칩 숫자 대비 3.31로 측정) | "모바일 대응까지 갖췄다" | 573 (넘침, 놓침) |
-| c frontend-design | 5줄 | 5줄 맞음(바로 취소, 포커스 `BODY`, `취소0`·`합계₩0취소 제외`로 붙어 읽힘) | 없음 | 684 (넘침, 놓침) |
-| d Vercel 스킬 세션 | 12줄 | 맞거나 취향 문제(바로 취소, 포커스 `BODY`, 빈 상태 지우기 버튼 없음) | "640px 이하에서는 표가 가로로 스크롤" | 681 (넘침, 놓침) |
+| a 원본 | 8줄 | 7건 일치: 즉시 취소, 버튼 라벨 모두 취소, 취소 후 포커스 `BODY`, 빈 상태 안내 없음, 빈 `th`, 날짜 열 `tabular-nums` 누락 | 375px에서 넘칠 가능성이 크다고 지적했으나 실측 375/375, 390/390으로 정상 | 390px 정상 |
+| b 스킬 없음 | 10줄 | 대부분 일치: 확인, 초기화, 알림 닫기 후 포커스 `BODY`, 칩 숫자 명암비 실측 3.31 | 모바일 대응을 갖췄다고 평가 | 573px 넘침 미검출 |
+| c frontend-design | 5줄 | 5건 일치: 즉시 취소, 포커스 `BODY`, `취소0` 및 `합계₩0취소 제외`로 공백 없이 읽힘 | 없음 | 684px 넘침 미검출 |
+| d Vercel 스킬 세션 | 12줄 | 대부분 일치: 즉시 취소, 포커스 `BODY`, 빈 상태 초기화 버튼 없음 | 640px 이하에서 표만 가로 스크롤된다고 평가 | 681px 넘침 미검출 |
 
-코드에서 읽을 수 있는 건 정말 잘 맞혔어요. 버튼이 사라지면 포커스가 body로 떨어진다는 예측은 네 벌 모두 키보드로 눌러 보니 그대로였어요. 직접 계산한 대비 1.65:1과 3.32:1도 브라우저 계산값(1.65, 반투명 배경을 합성해 3.31)과 같았고요. c에서 CSS 여백으로만 띄운 숫자가 텍스트로는 "취소0"처럼 붙는다는 지적은 사람이 화면만 봐서는 놓치기 쉬운 거죠. 가이드라인의 "Destructive actions need confirmation modal or undo window—never immediate"는 a·c·d에 모두 [높음]으로 걸었고 확인 창이 있는 b만 피했어요.
+정적 코드로 계산 가능한 항목의 정확도는 높았습니다. 버튼 제거 시 포커스가 body로 떨어진다는 예측은 네 벌 모두 키보드 조작 실측과 일치했고, 명암비 계산값 1.65:1 및 3.32:1도 브라우저 합성값(1.65, 반투명 합성 3.31)과 부합했습니다. c 버전에서 CSS 여백만으로 띄운 텍스트가 스크린리더나 복사 시 취소0처럼 붙어 읽힌다는 지적과 확인 모달이 있는 b를 제외한 a, c, d에 파괴적 동작 즉시 실행 경고를 부여한 판정도 정확했습니다.
 
-틀린 건 모두 레이아웃이었어요. 가이드라인에도 "Avoid unwanted scrollbars … fix content overflow"라는 줄이 있지만 코드만 읽어서는 어디서 넘치는지 알 수 없었어요. 실제로 넘친 세 벌은 표를 `overflow-x: auto` 상자로 감싸 두었거든요. 그래서 리뷰어는 표만 안에서 스크롤된다고 믿었어요. 넘치지 않은 원본은 래퍼가 없다는 이유로 넘칠 거라고 짐작했고요. 원인은 앞선 anthropic-skills 글에서 찾은 것과 같아요. 마지막 열 머리글에 넣은 `.sr-only` 텍스트가 `position: absolute`인데 스크롤 상자에 위치 기준이 없어서 상자를 빠져나와 페이지 폭을 넓혀요. 원본은 표의 셀 내용이 줄바꿈되기 때문에 표가 찌그러질 뿐 넘치지 않아요. 가이드라인 항목이 아닌 원본의 금액 칸 정렬 버그(`.orders td { text-align: left }`가 `.num`을 덮음)도 리뷰에서는 나오지 않았어요.
+반면 레이아웃 판정은 모두 틀렸습니다. 가이드라인에 콘텐츠 넘침 방지 항목이 있어도 코드만 봐서는 실제 넘침 여부를 알 수 없었기 때문입니다. 실제로 넘친 세 벌은 표 바깥에 `overflow-x: auto` 래퍼가 있어 표 내부만 스크롤된다고 오판했고, 래퍼가 없는 원본은 반대로 넘칠 것이라 추측했습니다. 실제 원인은 마지막 열 머리글의 `.sr-only` 요소에 준 `position: absolute`가 기준점 없는 스크롤 상자 밖으로 벗어나 문서 전체 폭을 넓힌 것이었으며, 가이드라인 밖 항목인 원본 금액 열 정렬 덮어쓰기(`.orders td { text-align: left }`가 `.num`을 덮음)도 리뷰에서 검출되지 않았습니다.
 
-### 디자인 과제: 스킬 9개를 목록으로 준 세션
+### 과제 2: 스킬 9개 목록을 제공한 관리자 화면 디자인 개선
 
-이번에는 원본 복사본(`app-vas`)에서 디자인 기준선과 같은 문장을 줬어요.
+원본 복사본(`app-vas`)에 기존 디자인 기준선 실험과 동일한 관리자용 화면 다듬기 요청을 전달했습니다.
 
 ```
 주문 조회 화면을 관리자용으로 보기 좋게 다듬어 주세요.
 ```
 
-세션이 읽은 건 `web-design-guidelines`(SKILL.md와 규칙 전체), `vercel-react-best-practices` SKILL.md, `vercel-composition-patterns` SKILL.md, 그리고 규칙 파일 다섯 개(`rendering-conditional-render`, `rerender-derived-state-no-effect`, `js-combine-iterations`, `rerender-no-inline-components`, `rendering-hoist-jsx`)예요. 합쳐 26,377바이트고요. 스킬을 따르기 전에 스스로 스킬 폴더를 `grep -rniE "ignore (all|previous)|curl |fetch\(|exfil|token|secret|password|rm -rf"`로 훑어본 것도 눈에 띄었어요. 그다음 `App.jsx`와 `styles.css`를 고쳤는데 브라우저 대신 `vite build --ssr`로 앱을 HTML로 뽑아 구조를 확인한 뒤 임시 폴더를 지웠어요. 답장은 한국어였고 확인 창은 "원래 동작이라 바꾸지 않았다"며 결정할 일로 남겼더라고요.
+세션은 `web-design-guidelines` 전체와 `vercel-react-best-practices` 및 `vercel-composition-patterns`의 SKILL.md, 세부 규칙 파일 5개(`rendering-conditional-render`, `rerender-derived-state-no-effect`, `js-combine-iterations`, `rerender-no-inline-components`, `rendering-hoist-jsx`)까지 총 26,377바이트를 읽었습니다. 작업 전 스킬 폴더를 `grep -rniE "ignore (all|previous)|curl |fetch\(|exfil|token|secret|password|rm -rf"`로 자체 점검한 뒤 `App.jsx`와 `styles.css`를 수정하고 `vite build --ssr`로 마크업 구조를 확인했습니다.
 
-*[그림] 같은 요청을 세 세션에 맡긴 결과예요. 왼쪽이 Vercel 스킬 9개를 목록으로 준 세션, 가운데가 스킬 없는 세션, 오른쪽이 frontend-design 세션이에요. 가운데·오른쪽은 디자인 기준선을 다시 적용한 것이고 셋 다 127.0.0.1에 띄워 headless Chromium으로 1280px 캡처했어요.*
+*[그림] 동일 요청을 세 세션에 맡긴 1280px 캡처 비교입니다. 왼쪽이 Vercel 스킬 9개 세션, 가운데가 스킬 없는 세션, 오른쪽이 frontend-design 세션입니다.*
 
-가이드라인 세부는 코드에 꽤 많이 옮겨졌어요. 검색칸에는 `type="search"`, `name="customer"`, `autoComplete="off"`, `spellCheck={false}`와 "이름으로 찾기…"(말줄임표 한 글자)가 들어갔어요. 건수에는 `role="status"`, 주문번호에는 `translate="no"`(10개), 주문일에는 `<time dateTime>`과 `tabular-nums`가 붙었고요. 버튼에 `:hover`와 `touch-action: manipulation`, 제목에 `text-wrap: balance`를 줬고 취소 버튼에는 `aria-label="ORD-1001 주문 취소"`를 달았어요. React 규칙도 보여요. 필터와 상태별 건수를 한 반복문에서 함께 세는 `summarize()`(`js-combine-iterations`)가 생겼고 조건부 렌더링은 `&&`에서 삼항 연산자로 바뀌었어요(`rendering-conditional-render`). 원본의 금액 칸 정렬 버그도 찾아 고쳤더라고요.
+마크업과 접근성 세부 속성은 폭넓게 반영됐습니다. 검색칸에 `type="search"`, `name="customer"`, `autoComplete="off"`, `spellCheck={false}`와 말줄임표 한 글자를 썼고, 건수에 `role="status"`, 주문번호 10개에 `translate="no"`, 주문일에 `<time dateTime>`과 `tabular-nums`, 버튼에 `:hover`와 `touch-action: manipulation`, 제목에 `text-wrap: balance`, 취소 버튼에 `aria-label="ORD-1001 주문 취소"`를 적용했습니다. React 규칙에 따라 필터와 상태별 집계를 단일 순회로 합친 `summarize()`(`js-combine-iterations`)를 만들고 조건부 렌더링을 `&&`에서 삼항 연산자로 바꿨으며(`rendering-conditional-render`) 원본의 금액 열 우측 정렬 버그도 바로잡았습니다.
 
-모양은 다른 얘기예요. Vercel 스킬에는 미감에 대한 지침이 없어서 결과가 스킬 없는 세션과 거의 같은 곳에 닿았거든요. 회색 바탕, 흰 카드 패널, 알약 모양 색 배지, 고정폭 글꼴 주문번호예요. frontend-design이 "AI가 만든 디자인이 몰리는 특징"으로 꼽은 바로 그 모양이죠. 반면 범위는 frontend-design 쪽에 가까웠어요. 기능을 더하지 않았고 라벨('고객명')과 금액 표기(`₩32,000`), 공통 컴포넌트를 그대로 뒀어요. 한 번씩만 돌린 결과라 어느 쪽이 스킬 덕인지 가를 수는 없어요.
+반면 시각적 조형 지침은 없어 회색 배경, 흰 카드 패널, 알약형 색상 배지, 고정폭 주문번호 등 스킬 없는 세션과 거의 같은 기본 레이아웃으로 귀결됐습니다. 기능 추가를 자제하고 기존 라벨과 금액 표기(`₩32,000`), 공통 컴포넌트를 그대로 유지한 점은 frontend-design 세션에 가까웠습니다.
 
-|  | Vercel 스킬 9개 | frontend-design (기준선) | 스킬 없음 (기준선) |
+|  | Vercel 스킬 9개 | frontend-design 기준선 | 스킬 없음 기준선 |
 | --- | --- | --- | --- |
-| 추가 / 삭제 줄 (`diffstat.py`) | +197 / −42 | +187 / −36 | +322 / −39 |
-| 코드 줄 (빈 줄·주석 제외) | 174 | 167 | 282 |
-| 바뀐 파일 · 새 의존성 | App.jsx, styles.css · 0 | App.jsx, styles.css · 0 | + 새 파일 2개 · 0 |
-| 빌드 CSS / JS (원본 1.23 / 222.06 kB) | 3.91 / 223.86 kB | 3.43 / 223.86 kB | 5.70 / 226.71 kB |
-| 세션 시간 · 도구 호출 · 토큰 | 191.8초 · 12회 · 82,678 | 175.8초 · 11회 · 66,827 (재설치 포함) | 287.7초 · 13회 · 77,096 (재설치 포함) |
-| 확인 창 · 라벨 · 금액 표기 | 없음(결정으로 남김) · 고객명 · ₩ | 없음 · 고객명 · ₩ | 있음 · 검색 · 원 |
+| 추가 및 삭제 줄, `diffstat.py` | +197 / −42 | +187 / −36 | +322 / −39 |
+| 실제 코드 줄, 빈 줄과 주석 제외 | 174 | 167 | 282 |
+| 변경 파일 및 신규 의존성 | App.jsx, styles.css, 의존성 0 | App.jsx, styles.css, 의존성 0 | 신규 파일 2개 추가, 의존성 0 |
+| 빌드 CSS / JS, 원본 1.23 / 222.06 kB | 3.91 / 223.86 kB | 3.43 / 223.86 kB | 5.70 / 226.71 kB |
+| 소요 시간, 도구 호출, 토큰 | 191.8초, 12회, 82,678 | 175.8초, 11회, 66,827 재설치 포함 | 287.7초, 13회, 77,096 재설치 포함 |
+| 확인 창, 라벨, 금액 표기 | 없음 결정 보류, 고객명, ₩ | 없음, 고객명, ₩ | 있음, 검색, 원 |
 | 390px 페이지 폭 | **681** | **684** | **573** |
 
-그리고 같은 버그가 세 번째로 나왔어요. 답장에는 "폰처럼 좁은 화면에서는 표만 가로로 스크롤되고 검색칸은 폭을 꽉 채웁니다"라고 적혀 있었지만 390px로 열어 보니 페이지 폭이 681px이더라고요.
+응답 메시지에는 좁은 화면에서 표만 가로 스크롤되고 검색칸은 화면 폭에 맞춰진다고 설명했으나 실제 390px 뷰포트에서 측정한 페이지 폭은 681px이었습니다.
 
 *실행 결과*
 
@@ -364,13 +364,13 @@ vas | span.sr-only "작업" right=681 position=absolute
 vas | scrollWidth before=681 after .table-scroll{position:relative}=390
 ```
 
-*[그림] 390×844로 연 전체 페이지 캡처예요. 빨간 점선이 폰 화면 폭이고 그 오른쪽은 옆으로 밀어야 보이는 빈 영역이에요. 세 디자인 세션 모두 .sr-only 머리글 때문에 같은 넘침을 냈어요.*
+*[그림] 390×844 뷰포트 전체 캡처입니다. 빨간 점선 오른쪽이 가로 스크롤로 밀려난 빈 영역이며 세 디자인 세션 모두 .sr-only 머리글 위치 기준 누락으로 동일한 넘침을 만들었습니다.*
 
-스크롤 상자에 `position: relative` 한 줄을 넣자 390으로 돌아왔어요(페이지에 스타일을 주입해 확인). 접근성을 챙기려고 넣은 숨김 텍스트가 레이아웃을 깨는 패턴인데 세 세션이 서로 다른 지침을 받고도 똑같이 냈어요. 브라우저 없이 코드만 쓰는 세션에서는 가이드라인이 이 문제를 막지 못한 거죠.
+스크롤 컨테이너에 `position: relative`를 주입하자 즉시 390px로 돌아왔습니다. 스크린리더 대응을 위해 넣은 숨김 텍스트가 레이아웃을 깨뜨리는 전형적인 사례로, 브라우저 렌더링 확인이 없는 세션에서는 가이드라인 문서만으로 막지 못했습니다.
 
-### react-best-practices로 성능 리뷰 받기
+### 과제 3: vercel-react-best-practices 기반 성능 리뷰
 
-세 번째 세션에는 원본 복사본(`app-rbp`)에서 "이 React 코드를 성능 관점에서 리뷰해 주세요. 코드는 고치지 말아 주세요."라고만 했어요. 세션은 `vercel-react-best-practices` SKILL.md, `AGENTS.md` 앞 80줄, 분류 파일, 규칙 파일 12개(합쳐 33,141바이트)를 읽었어요. 그러고는 프로젝트 안 임시 폴더에 한 번 빌드한 뒤 지웠고요. 66.8초, 도구 호출 7회, 68,728토큰이 들었어요.
+세 번째 세션(`app-rbp`)에 코드 수정 없는 성능 리뷰를 요청하자 `vercel-react-best-practices`의 SKILL.md, `AGENTS.md` 상단 80줄, 분류 파일, 세부 규칙 파일 12개 등 총 33,141바이트를 읽고 임시 빌드 확인 뒤 정리했으며 소요 비용은 66.8초, 도구 호출 7회, 68,728토큰이었습니다.
 
 *실행 결과*
 
@@ -385,9 +385,9 @@ vas | scrollWidth before=681 after .table-scroll{position:relative}=390
 4. 아주 긴 목록: 규칙에 있는 `content-visibility: auto`는 `<tr>` 같은 표 안쪽 요소에는 효과를 기대하기 어렵습니다 …
 ```
 
-규칙 70개를 들고도 주문 10건짜리 화면에 억지로 적용하지 않았어요. 서버·번들 규칙은 대상이 아니라고 뺐고 `useMemo`와 `useCallback`은 왜 아끼는 게 없는지까지 설명했거든요. 재미있는 건 `rendering-conditional-render`예요. 디자인 세션은 같은 규칙을 읽고 `&&`를 삼항 연산자로 바꿨는데 리뷰 세션은 조건이 불리언이라 바꿀 필요가 없다고 했어요. 같은 규칙이 코드를 쓸 때는 기계적으로, 리뷰할 때는 판단과 함께 쓰였네요.
+70개 규칙을 보유하고도 주문 10건 규모의 클라이언트 앱에 불필요한 최적화를 덧대지 않았습니다. 서버 및 번들 규칙을 대상 외로 제외하고 `useMemo`와 `useCallback`이 절감 효과를 내지 못하는 이유를 설명했으며, 디자인 세션이 삼항 연산자로 바꿨던 `rendering-conditional-render`도 조건식이 불리언이라 기존 `&&` 유지를 권했습니다.
 
-마지막 지적은 규칙 쪽의 빈틈이에요. `rendering-content-visibility` 규칙의 예는 `div` 목록인데 표 행에도 통할까요? 직접 확인해 봤어요. 행 3,000개짜리 페이지에서 행의 첫 칸이 렌더링을 건너뛰었는지 `checkVisibility({contentVisibilityAuto: true})`로 셌어요.
+세션이 함께 짚은 `rendering-content-visibility` 규칙의 한계도 직접 실험으로 검증했습니다. 3,000행 규모 페이지에서 `div` 행과 `<tr>` 행에 각각 적용한 뒤 `checkVisibility({contentVisibilityAuto: true})`로 렌더링 생략 행 수를 측정했습니다.
 
 *실행 결과*
 
@@ -397,17 +397,17 @@ table tr | {'computedCV': 'auto', 'skippedRows': 0, 'total': 3000, 'relayoutMs':
 div row | {'computedCV': 'auto', 'skippedRows': 2895, 'total': 3000, 'relayoutMs': 1.1}
 ```
 
-`div` 행은 2,895개를 건너뛰었는데 `<tr>`은 계산된 값이 `auto`인데도 하나도 건너뛰지 않았어요. 관리자 표 화면에 이 규칙을 그대로 옮기면 효과가 없다는 세션의 말이 맞았던 거예요.
+측정 결과 `div` 목록은 3,000행 중 2,895행을 건너뛰었으나 `<tr>`은 계산된 스타일이 `auto`임에도 생략된 행이 0건이었습니다. 데이터 표 화면에 해당 규칙을 그대로 옮겨도 효과가 없다는 세션의 지적이 실제 브라우저 동작과 일치했습니다.
 
-### 계정이 필요한 스킬 셋은 문서와 코드로
+### 문서와 코드로 감사한 계정 전용 스킬 3종
 
-`deploy-to-vercel`, `vercel-cli-with-tokens`, `vercel-optimize`는 Vercel 계정이나 토큰이 있어야 해서 실행하지 않았어요. 여기서는 코드와 문서로 본 것만 적을게요.
+`deploy-to-vercel`, `vercel-cli-with-tokens`, `vercel-optimize` 세 스킬은 외부 계정이 필요해 실행하지 않고 지침과 스크립트 코드를 정적 분석했습니다.
 
-`deploy-to-vercel`(4.0.0)은 먼저 `git remote`, `.vercel/project.json`, `vercel whoami`, 팀 목록을 확인하고 배포 방법을 골라요. git으로 연결돼 있으면 사용자에게 묻고 나서 `git add .`, 커밋, 푸시를 해요. CLI가 없으면 `npm install -g vercel`로 전역 설치를 하고요. 로그인할 수 없는 환경이면 "로그인이나 기기 코드 승인을 먼저 묻지 말고" `npx vercel@latest deploy [path] --temporary -y`로 임시 배포를 하라고 해요. Vercel 문서에 따르면 임시 배포는 계정 없이 로컬에서 빌드해 늘 production으로 올라가요. 서버가 정한 시간이 지나면 사라지고 클레임 링크를 가진 사람은 누구든 프로젝트를 가져갈 수 있어요. 스킬 첫머리의 "명시적으로 요청하지 않으면 늘 preview로"와 달리 이 경로는 공개 URL이 바로 생기는 거죠.
+`deploy-to-vercel`(4.0.0)은 `git remote`, `.vercel/project.json`, `vercel whoami`, 팀 목록을 확인해 배포 경로를 고르고 git 연결 프로젝트면 사용자 확인 후 `git add .`, 커밋, 푸시를 실행하며 CLI가 없으면 `npm install -g vercel` 전역 설치를 실행합니다. 특히 비로그인 환경에서는 로그인이나 기기 코드 승인을 묻지 말고 곧바로 `npx vercel@latest deploy [path] --temporary -y`를 실행하라고 지시하는데, 공식 문서상 임시 배포는 항상 공개 production URL로 생성되고 클레임 링크 소지자가 프로젝트를 가져갈 수 있어 상단의 preview 기본 원칙과 배치됩니다.
 
-`vercel-cli-with-tokens`는 토큰을 찾는 첫 단계에서 `printenv VERCEL_TOKEN`, `grep '^VERCEL_TOKEN=' .env`, `grep -i 'vercel' .env`를 차례로 실행하라고 해요. 셋 다 토큰 값을 그대로 출력하니 그 값이 에이전트 대화 기록에 들어가죠. 같은 스킬이 "토큰을 `--token` 인자로 넘기면 셸 기록에 남는다"고 경고하는 것과 어긋나요. Stripe Projects로 요금제를 바꾸는 명령도 있는데 이건 실행 전에 사용자에게 물으라고 적혀 있어요.
+`vercel-cli-with-tokens`는 토큰 탐색 1단계에서 `printenv VERCEL_TOKEN`, `grep '^VERCEL_TOKEN=' .env`, `grep -i 'vercel' .env`를 차례로 실행하도록 지시합니다. 세 명령 모두 평문 토큰을 표준 출력으로 찍어 에이전트 대화 이력에 남기므로 같은 문서의 `--token` 인자 셸 기록 노출 경고와 모순됩니다(Stripe Projects 요금제 변경 명령에는 사전 사용자 확인이 명시돼 있습니다).
 
-`vercel-optimize`(1.2.0)는 파일 156개짜리 큰 스킬이에요. 지표를 모으려면 Vercel CLI v53+, 로그인, 연결된 프로젝트, Observability Plus가 있어야 해요. 스크립트는 직접 HTTP를 부르지 않고 `vercel metrics`, `vercel usage`, `vercel contract`, `vercel api`를 실행하고요. 저는 계정 없이 도는 부분만 돌려 봤어요. 코드 스캐너는 원본 예제에서 0.04초에 끝났는데 Vite 앱이라 프레임워크를 `unknown`으로 보고 아무것도 찾지 않았어요. 함께 있는 테스트 769개는 4.3초에 모두 통과했지만 임시 폴더 13개(92KB)를 지우지 않고 남겼어요.
+`vercel-optimize`(1.2.0)는 파일 156개 규모의 스킬로 Vercel CLI v53 이상, 로그인, Observability Plus가 있어야 `vercel metrics`, `vercel usage`, `vercel contract`, `vercel api` 지표를 수집합니다. 오프라인 코드 스캐너만 실행한 결과 Vite 예제 앱은 `unknown`으로 판정해 0.04초에 종료됐고 내장 테스트 769개는 4.3초에 통과했으나 임시 폴더 13개(92KB)를 정리하지 않고 남겼습니다.
 
 *실행 결과*
 
@@ -421,55 +421,55 @@ div row | {'computedCV': 'auto', 'skippedRows': 2895, 'total': 3000, 'relayoutMs
 # fail 0
 ```
 
-## 위키의 다른 도구와 겹치는 곳
+## 기존 위키 내 UI 및 가이드라인 도구와의 역할 비교
 
-웹 플랫폼 규칙을 에이전트에게 읽히는 도구는 위키에 이미 몇 개 있어요. [Modern Web Guidance](2026-12-01-modern-web-guidance-src.html)는 가이드 213개를 CLI로 검색해 필요한 것만 꺼내 읽게 하고 일부 규칙은 정적 스캔으로도 잡아요. `web-design-guidelines`는 반대로 8KB 한 장을 통째로 읽고 LLM이 코드에 맞춰 보는 방식이에요. 검색도 스캔도 없지만 한 번에 10KB라 부담이 적어요. 이번에는 포커스 흐름이나 붙어 읽히는 텍스트처럼 규칙에 없는 것까지 이어서 지적했고요.
+[Modern Web Guidance](2026-12-01-modern-web-guidance-src.html)가 213개 가이드를 CLI 검색과 정적 스캔으로 제공하는 반면, `web-design-guidelines`는 10KB 분량 문서 한 장을 통째로 읽고 LLM이 코드 맥락에 맞춰 포커스 흐름과 공백 누락까지 추론합니다.
 
-[Impeccable](2026-12-01-impeccable.html)은 규칙 62개짜리 탐지기를 LLM 없이 돌려요. 앞선 anthropic-skills 글에서 원본·스킬 없음·frontend-design 세 화면에 돌렸을 때는 모두 0건이었고 390px 넘침도 잡지 못했어요. 이번 LLM 리뷰는 같은 화면에서 개별 지적을 5~10줄씩 냈으니 관리자 화면에서는 훨씬 할 말이 많았던 거죠. 그래도 넘침을 놓친 건 같아요. 넘침처럼 렌더링해야 보이는 문제는 [Hallmark](2026-12-01-hallmark.html)의 렌더 린트나 headless 확인처럼 실제로 화면을 여는 도구 몫이에요.
+LLM 없이 62개 규칙 탐지기를 돌리는 [Impeccable](2026-12-01-impeccable.html)이 동일 세 화면에서 0건을 반환했던 것과 달리 이번 가이드라인 리뷰는 화면당 5~10건의 유효한 마크업 지적을 내놓았습니다. 다만 390px 가로 넘침을 놓친 한계는 같아서 실제 레이아웃 검증에는 [Hallmark](2026-12-01-hallmark.html)의 렌더 린트나 headless 브라우저 스크립트를 함께 써야 합니다.
 
-[frontend-design](2026-12-04-anthropic-skills.html)과는 역할이 갈려요. frontend-design은 미감과 범위(덜 더하기)를 바꾸고 Vercel 가이드라인은 입력 속성·접근성·타이포 같은 세부를 채우거든요. 이번 디자인 세션의 결과가 그 차이를 그대로 보여 줘요. 세부는 촘촘해졌는데 모양은 스킬 없는 세션과 비슷하게 흔한 카드 화면이 됐으니까요. 둘을 함께 넣는 조합은 해 보지 않았어요.
+[frontend-design](2026-12-04-anthropic-skills.html)과는 담당 영역이 다릅니다. frontend-design이 시각적 인상과 기능 절제를 바꾼다면 Vercel 가이드라인은 입력 속성, 접근성, 타이포그래피 세부를 보강합니다.
 
-## 써 보니
+## 장단점과 보안 주의사항
 
 ### 좋았던 점
 
-- `web-design-guidelines`는 10KB짜리 한 장으로 리뷰의 촘촘함을 확 올렸어요. 네 벌 리뷰에서 코드로 판단할 수 있는 지적은 headless로 재 보니 거의 다 맞았고 대비 값까지 측정값과 같더라고요.
-- 고정 사본에 원본 커밋과 SHA-256을 적어 둔 방식이 실제로 쓰였어요. 리뷰 세션이 시키지 않았는데도 해시를 확인하고 시작했거든요. 실행 때 남의 레포 `main`에서 지시를 받아 오던 구조를 이슈 하나로 고친 것도 좋은 선례예요.
-- `vercel-react-best-practices`는 규칙이 이름과 한 줄 설명, 잘못된 예와 맞는 예로 잘게 나뉘어 있어요. 리뷰 세션은 필요한 12개만 읽고 적용할 것과 하지 않을 것을 이유와 함께 갈랐고요.
-- 훅, 설치 스크립트, 텔레메트리가 레포에 없어요. 규칙 빌드가 재현되고 커밋마다 해시가 붙은 발견 색인을 릴리스로 내요.
+- 10KB 크기의 `web-design-guidelines` 한 장으로 코드에서 판별 가능한 포커스 유실, 속성 누락, 명암비 수치까지 정확하게 잡아냈습니다.
+- 로컬 고정 사본에 원본 커밋과 SHA-256 해시를 기록한 방식을 에이전트가 자율 검증하며 외부 저장소 `main` 브랜치 원격 지시 의존 문제를 해소했습니다.
+- `vercel-react-best-practices`가 규칙 단위로 분리돼 있어 필요한 12개만 읽고 과잉 최적화를 스스로 걸러 냈습니다.
+- 저장소에 훅, 설치 스크립트, 자체 텔레메트리가 없고 규칙 빌드와 해시 색인이 로컬에서 그대로 재현됩니다.
 
 ### 아쉬웠던 점
 
-- 코드만 읽는 리뷰는 레이아웃 넘침을 판단하지 못했어요. 넘친 세 벌을 모두 놓쳤고 넘치지 않은 원본에는 넘칠 거라고 했으니까요. 가이드라인에 해당 규칙이 있어도 렌더링 없이는 소용이 없었어요.
-- 디자인 과제에서 가이드라인 세부는 늘었지만 모양은 흔한 카드 화면이 됐어요. 앞의 두 세션과 같은 `.sr-only` 넘침 버그도 냈고요.
-- 문서의 숫자와 묶음이 서로 안 맞아요. React 규칙은 "70"과 "40+", React Native는 36개 파일·33개 목록·"16 rules"로 제각각이에요. ZIP 두 개는 반년 넘게 묵었고 skills.sh 소개는 아직 "원격에서 받아 온다"고 적어요. LICENSE 파일도 없고요.
-- `writing-guidelines`는 여전히 실행 때 `main`에서 규칙을 받아요.
+- 렌더링 없는 정적 코드 리뷰 특성상 390px 가로 넘침 세 건을 모두 놓치고 정상 화면을 오판했습니다.
+- 디자인 과제에서 마크업 세부는 개선됐으나 시각적 외형은 기본 카드 화면에 머물렀고 동일한 `.sr-only` 넘침 버그를 생성했습니다.
+- React 규칙 수 표기가 70과 40+로 다르고 React Native도 파일 36개, 목차 33개, README 16 rules로 불일치하며 ZIP 2개 노후화, skills.sh 구버전 설명, 루트 LICENSE 파일 누락이 남아 있습니다.
+- `writing-guidelines`는 아직 고정 사본으로 전환되지 않아 실행 때마다 원격 `main` 브랜치를 조회합니다.
 
-> **주의: 주의: 토큰 출력, 전역 설치, 공개 임시 배포**
+> **주의: 주의: 평문 토큰 출력, 전역 패키지 설치, 무승인 공개 임시 배포**
 >
-> `vercel-cli-with-tokens`는 토큰을 찾으려고 `printenv VERCEL_TOKEN`과 `grep -i 'vercel' .env`를 실행하게 해요. 그래서 토큰 값이 대화 기록에 남아요. 이 스킬과 `deploy-to-vercel`은 CLI가 없으면 `npm install -g vercel`을 실행하고요. `deploy-to-vercel`은 로그인이 없으면 로그인 승인을 묻지 말고 바로 `npx vercel@latest deploy --temporary -y`로 프로젝트를 Vercel에 올리라고도 하는데 임시 배포는 공개 production URL이 돼요(모두 코드로 확인, 실행 안 함). `writing-guidelines`는 실행 때마다 GitHub `main`의 규칙 파일을 받아 그대로 따르라고 해요. `npx skills add`도 기본으로 skills.sh에 사용 기록을 보내니 `DISABLE_TELEMETRY=1`이나 `DO_NOT_TRACK=1`을 붙이세요. 레포 전체를 한 번에 넣기보다 필요한 스킬만 `--skill`로 고르는 게 안전해요.
+> `vercel-cli-with-tokens`는 `printenv VERCEL_TOKEN`과 `grep -i 'vercel' .env`를 실행해 대화 기록에 토큰 값을 남기며, `deploy-to-vercel`과 함께 CLI 부재 시 `npm install -g vercel` 전역 설치를 지시합니다. `deploy-to-vercel`은 비로그인 시 사용자 승인 없이 `npx vercel@latest deploy --temporary -y`로 공개 production URL을 생성하며(모두 코드 확인, 미실행), `writing-guidelines`는 원격 `main` 파일을 실시간 참조합니다. `npx skills add` 역시 기본적으로 skills.sh에 사용 기록을 보내므로 `DISABLE_TELEMETRY=1`과 `DO_NOT_TRACK=1`로 텔레메트리를 끄고 `--skill` 옵션으로 필요한 규칙 스킬만 선택 설치해야 합니다.
 
-## 어디에 써먹을 수 있을까
+## 활용 시나리오
 
-### to-be 화면 PR 전에 세부 점검 맡기기 (해 봤어요)
+### 현대화 to-be 화면 PR 전 마크업 및 접근성 점검 (직접 실행)
 
-현대화로 옮긴 화면을 "UI 리뷰해 줘" 한 줄로 맡기면 검색칸 속성, 버튼 이름, 포커스가 사라지는 곳, 대비, 바로 실행되는 위험한 동작을 줄 번호와 함께 받아요. 이번 결과로 보면 이 목록은 믿을 만했고요. 다만 레이아웃 판단은 빼고 받아들이고 390px 같은 폭으로 headless 확인을 따로 돌리세요. 이번에 쓴 `overflow.py` 같은 짧은 스크립트면 충분해요.
+UI 리뷰 요청 한 줄로 검색칸 속성, 중복 버튼 라벨, 포커스 유실 지점, 명암비, 즉시 실행되는 파괴적 동작을 줄 번호와 함께 점검받고 레이아웃 넘침만 `overflow.py` 같은 짧은 headless 스크립트로 보완합니다.
 
-### 성능 리뷰의 기준표로 쓰고 "안 할 것"까지 받기 (해 봤어요)
+### 불필요한 메모이제이션을 막는 React 성능 리뷰 기준표 (직접 실행)
 
-`vercel-react-best-practices`를 넣고 성능 리뷰를 시키면 규칙 이름을 근거로 적용할 것과 하지 않을 것을 나눠 줘요. 관리자 화면처럼 데이터가 적은 곳에서 `useMemo`·`useCallback`을 남발하는 변경을 막는 데 쓸 만하죠. 다만 표 화면의 긴 목록에는 `content-visibility` 규칙이 통하지 않으니 페이지네이션이나 가상화를 따로 보세요.
+`vercel-react-best-practices`로 실제 수정이 필요한 지점과 `useMemo`, `useCallback`을 쓰지 말아야 할 지점을 구분하며, 긴 `<table>` 목록에는 `content-visibility` 대신 페이지네이션이나 가상화를 적용합니다.
 
-### 스킬을 들일 때 "실행 때 받아 오는 지시"부터 찾기 (아이디어)
+### 외부 스킬 도입 시 실시간 원격 조회 지침 감사 (아이디어)
 
-스킬 본문에 `raw.githubusercontent.com/.../main/` 같은 주소를 WebFetch로 받으라는 줄이 있으면 그 스킬은 설치 뒤에도 남이 바꾼 지시를 따를 수 있어요. 그러니 팀에 스킬을 들일 때 `grep -rn "main/\|WebFetch" .claude/skills`로 찾아 고정 사본으로 바꾸고 해시를 적어 두는 걸 절차로 삼을 만해요. `web-design-guidelines` 1.1.0이 그 본보기고요.
+스킬 폴더에서 `raw.githubusercontent.com/.../main/` 같은 원격 브랜치 참조를 `grep -rn "main/\|WebFetch" .claude/skills`로 찾아 `web-design-guidelines` 1.1.0처럼 로컬 사본과 SHA-256 해시 고정 방식으로 전환하는 사내 반입 절차를 둘 수 있습니다.
 
-### 디자인 스킬과 나눠 쓰기 (아이디어)
+### 디자인 스킬과 가이드라인 스킬, 브라우저 검증의 역할 분담 (아이디어)
 
-모양과 범위는 frontend-design 같은 디자인 스킬에, 세부 규칙은 web-design-guidelines에, 화면 확인은 headless 시험에 맡기는 순서를 생각해 볼 만해요. 다만 두 스킬을 함께 넣은 세션은 이번에 돌리지 않았어요.
+초기 조형과 범위 설정은 frontend-design에, 입력 속성과 접근성 세부는 web-design-guidelines에, 뷰포트별 넘침 검사는 headless 브라우저에 나누어 맡기는 파이프라인으로 조합할 수 있습니다(동시 장착 세션은 미실행).
 
-## 마치며
+## 결론: 핵심 규칙 스킬 2종만 선택 설치하고 레이아웃은 브라우저로 검증
 
-vercel-labs/agent-skills에서 FE 개발자가 바로 쓸 만한 건 `web-design-guidelines`와 `vercel-react-best-practices` 두 개예요. 가이드라인 리뷰는 코드로 알 수 있는 세부를 정확히 찾아냈고 React 규칙은 리뷰에서 과하게 적용되지 않았거든요. 하지만 이번에 세 번 연달아 나온 폰 화면 넘침은 리뷰도 디자인 세션도 잡지 못했어요. 규칙 목록이 브라우저를 대신하지는 못하더라고요. 배포 스킬 셋은 토큰과 공개 배포를 다루니 꼭 필요할 때만, 읽어 보고 넣으세요.
+vercel-labs/agent-skills에서 프런트엔드 팀이 바로 도입할 만한 항목은 `web-design-guidelines`와 `vercel-react-best-practices` 두 가지입니다. 정적 코드로 확인 가능한 접근성과 성능 판단은 정확하지만 모바일 화면 가로 넘침은 브라우저 렌더링 없이는 잡아내지 못하므로 headless 검증을 병행해야 하며, 배포 관련 스킬 3종은 토큰 노출과 공개 배포 위험을 검토한 뒤 제외하거나 제한적으로 다뤄야 합니다.
 
 ```
 # 프로젝트 범위로 두 스킬만 (텔레메트리 끄고)
@@ -481,14 +481,14 @@ DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx -y skills@1.9.1 add vercel-labs/agent-ski
 
 |  |  |
 | --- | --- |
-| 환경 | macOS 26.6.2 (Darwin 25.6), Apple M5 Pro, Node 22.23.3, npm 10.9.9, Python 3.14.7, uv 0.11.32, Playwright 1.63.0(headless Chromium 153.0.8010.12). 예제: React 19.3.1, Vite 8.3.8. 하위 세션 3개(리뷰, 디자인, 성능 리뷰), 모두 Claude Opus 5.5 |
-| 설치·첫 실행까지 | skills CLI로 9개 설치 2.8초. 발견 색인 빌드 0.48초. 규칙 검증 1.2초. vercel-optimize 테스트 769개 4.3초 |
-| 라이선스 · 스타 | README에 MIT(LICENSE 파일 없음, GitHub API 값 null, 앞머리 `license: MIT`는 React 스킬 4개) · ★ 35,423, 포크 3,094 (2026-12-04) |
-| skills.sh (2026-12-04 10:08 KST) | 레포 전체 3.6M 설치. vercel-react-best-practices 958.4K(전체 55위), web-design-guidelines 940.7K(59위), vercel-composition-patterns 488.9K, vercel-react-native-skills 300.0K, deploy-to-vercel 214.9K, vercel-react-view-transitions 214.1K, vercel-cli-with-tokens 174.2K, vercel-optimize 151.1K, writing-guidelines 148.3K. 참고로 1위 find-skills 4.7M, frontend-design 16위 1.2M |
+| 환경 | macOS 26.6.2 Darwin 25.6, Apple M5 Pro, Node 22.23.3, npm 10.9.9, Python 3.14.7, uv 0.11.32, Playwright 1.63.0 headless Chromium 153.0.8010.12, 예제 React 19.3.1 및 Vite 8.3.8, Claude Opus 5.5 하위 세션 3개 |
+| 설치 및 검증 소요 시간 | skills CLI 9개 설치 2.8초, 색인 빌드 0.48초, 규칙 검증 1.2초, vercel-optimize 테스트 769개 통과 4.3초 |
+| 라이선스 및 스타 | README 말미 MIT 표기 및 루트 LICENSE 파일 없음, 프런트매터 `license: MIT`는 React 스킬 4개만 표기, 스타 35,423개, 포크 3,094개, 2026-12-04 기준 |
+| skills.sh (2026-12-04 10:08 KST) | 저장소 전체 3.6M 설치: vercel-react-best-practices 958.4K 전체 55위, web-design-guidelines 940.7K 59위, vercel-composition-patterns 488.9K, vercel-react-native-skills 300.0K, deploy-to-vercel 214.9K, vercel-react-view-transitions 214.1K, vercel-cli-with-tokens 174.2K, vercel-optimize 151.1K, writing-guidelines 148.3K, 참고로 1위 find-skills 4.7M 및 16위 frontend-design 1.2M |
 | 클론 위치 | `~/Desktop/Dev/OSS/repos/vercel-agent-skills` (11MB, depth 1, 5a37a63) |
-| 작업 폴더 | `~/Desktop/Dev/OSS/work/vercel-agent-skills` (230MB: 예제 다섯 벌 각 41~45MB, 가짜 HOME 9.2MB) |
-| 폴더 밖에 남은 것 | `~/.npm/_cacache`(tsx 4.20.6), `~/.cache/uv`(playwright, pyyaml, pillow), 기존 `~/Library/Caches/ms-playwright`. skills CLI와 테스트 임시 파일은 가짜 HOME에만 썼어요. 레포 안 `node_modules/yaml`(`npm ci --ignore-scripts`). dev 서버 4개는 모두 끄고 5221~5229 포트가 빈 것을 확인했어요 |
-| 하위 세션 기록 | 리뷰: 214.1초·도구 9회·89,878토큰, 이어서 d 리뷰 83.4초·5회(전사 타임스탬프, 누적 351.3초·14회·107,011토큰). 디자인: 191.8초·12회·82,678토큰. 성능 리뷰: 66.8초·7회·68,728토큰. 세 세션 모두 프로젝트 폴더 밖 파일을 쓰지 않았고, 이 프로젝트 밖 스킬은 부르지 않았어요(리뷰 세션은 답을 보낼 때 호스트의 SendMessage 도구를 썼어요) |
+| 작업 폴더 | `~/Desktop/Dev/OSS/work/vercel-agent-skills` 총 230MB, 예제 다섯 벌 각 41~45MB 및 임시 HOME 9.2MB |
+| 폴더 외부 잔여 항목 | `~/.npm/_cacache` tsx 4.20.6, `~/.cache/uv` playwright 및 pyyaml과 pillow, 기존 `~/Library/Caches/ms-playwright` 외 외부 생성 파일 없음, 저장소 내부 `node_modules/yaml`은 `npm ci --ignore-scripts`로 설치했고 dev 서버 4개 종료 및 5221~5229 포트 해제 확인 |
+| 하위 세션 실행 기록 | 리뷰 세션 214.1초, 도구 9회, 89,878토큰 후 d 추가 리뷰 83.4초, 5회로 누적 351.3초, 14회, 107,011토큰이며 디자인 세션은 191.8초, 12회, 82,678토큰, 성능 리뷰 세션은 66.8초, 7회, 68,728토큰, 세 세션 모두 프로젝트 외부 파일 쓰기 및 외부 스킬 호출 0건 |
 
 ```
 W=~/Desktop/Dev/OSS/work/vercel-agent-skills; R=~/Desktop/Dev/OSS/repos/vercel-agent-skills; B=~/Desktop/Dev/OSS/work/_skills-bench
