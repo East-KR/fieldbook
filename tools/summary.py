@@ -13,7 +13,7 @@ summary.json 필드 (글자는 평문, `백틱`은 코드로 바뀜):
   oneliner   (필수) 이 도구(또는 글의 주제)가 무엇이고 무엇을 하는지 1~2문장, 60~120자 안팎. 글 맨 위 부제(p.sub)와 같은 핵심을 담는다.
              버전·커밋·스타 수·라이선스·실행 환경(Apple M4 Pro 등)·테스트 개수·검증 항목 나열은 넣지 않는다(byline, verdict, story에 적는다).
              render·check가 이런 낱말이나 긴 문장을 보면 "? "로 알려 준다(막지는 않는다).
-  verdict    (필수) {"kind": "try|cond|watch|skip", "label": "써 볼 만해요", "text": "왜 그런지 한두 문장"}
+  verdict    (필수) {"kind": "try|cond|watch|skip", "label": "도입 권장", "text": "왜 그런지 한두 문장"}
   facts      (쓰지 않음: 요약에 그리지 않는다)
   flow       {"title"?, "kind": "line|stack", "steps": [{"t": "제목", "d": "설명"}]} 3~5단계
   story      (요약의 본문, 4~7블록) [{"h": "제목", "p": ["문단", ...], "fig": N 또는 [{"fig": N, "caption": ".."}],
@@ -22,7 +22,7 @@ summary.json 필드 (글자는 평문, `백틱`은 코드로 바뀜):
              요약 전체가 7~10분(3,500~5,000자)이 되게 한다. 블록마다 그림·흐름도·비교·숫자 중 하나는 넣는다.
   shots      {"title"?, "items": [{"fig": 전체 글의 N번째 그림(1부터), "caption": "..."}]} 1~3개
   numbers    {"title"?, "items": [{"n": "12,800 → 1,845", "unit": "토큰", "label": "..."}]} 2~4개
-  results    {"title"?, "ok": ["된 것"], "no": ["안 된 것·아쉬운 것"], "ok_label"?, "no_label"?}
+  results    {"title"?, "ok": ["된 것"], "no": ["안 된 것과 아쉬운 점"], "ok_label"?, "no_label"?}
              (문서로 정리한 글은 ok_label "좋은 점", no_label "아쉬운 점"처럼 실행을 뜻하지 않는 말로)
   compare    {"title"?, "a": {"name": "...", "items": [...]}, "b": {...}}
   fit        {"title"?, "yes": ["맞는 경우"], "no": ["안 맞는 경우"]}
@@ -42,8 +42,9 @@ HEAD_JS = ("<script>(function(d,h){d.classList.add('fb-views');"
            "if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>")
 TAIL_JS = '<script src="assets/views.js" defer></script>'
 KINDS = {"try", "cond", "watch", "skip"}
+KIND_LABELS = {"try": "도입 권장", "cond": "조건부 권장", "watch": "관찰 필요", "skip": "도입 비권장"}
 LEVELS = {"high": "높음", "mid": "중간", "low": "낮음"}
-USES = {"tried": "해 봤어요", "partly": "일부만 해 봤어요", "idea": "아이디어"}
+USES = {"tried": "직접 확인", "partly": "일부 확인", "idea": "아이디어"}
 
 
 def inline(s: str) -> str:
@@ -63,7 +64,7 @@ def ul(items, cls=""):
     return f"<ul{c}>" + "".join(f"<li>{inline(x)}</li>" for x in items) + "</ul>"
 
 
-def r_flow(f, default="어떻게 동작하나요", head=True):
+def r_flow(f, default="동작 흐름", head=True):
     o = [h(f.get("title") or default)] if head else []
     kind = " stack" if f.get("kind") == "stack" else ""
     o.append(f'<ol class="fs-flow{kind}">' + "".join(f'<li><b>{inline(s["t"])}</b><span>{inline(s.get("d", ""))}</span></li>' for s in f["steps"]) + "</ol>")
@@ -119,17 +120,17 @@ def viewbar(d: dict, page: str) -> str:
     return ('<!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식">'
             f'<button type="button" data-v="summary" aria-pressed="true">요약<small>{smin}분</small></button>'
             f'<button type="button" data-v="full" aria-pressed="false">전체 글{full}</button></div>'
-            '<p class="fb-viewhint">그림과 핵심만 먼저 보여 드려요. 과정과 근거는 전체 글에 있어요.</p></div><!--/fb-viewbar-->')
+            '<p class="fb-viewhint">핵심과 그림만 추린 요약입니다. 실행 과정과 근거는 전체 글에 정리했습니다.</p></div><!--/fb-viewbar-->')
 
 
-def r_numbers(n, default="숫자로 보면", head=True):
+def r_numbers(n, default="주요 수치", head=True):
     o = [h(n.get("title") or default)] if head else []
     o.append('<div class="fs-nums">' + "".join(
         f'<div class="fs-num"><strong>{inline(x["n"])}<em>{inline(x.get("unit", ""))}</em></strong><p>{inline(x["label"])}</p></div>' for x in n["items"]) + "</div>")
     return o
 
 
-def r_compare(c, default="나란히 놓고 보면", head=True):
+def r_compare(c, default="대안 비교", head=True):
     o = [h(c.get("title") or default)] if head else []
     o.append('<div class="fs-compare">' + "".join(
         f'<div><b class="fs-name">{inline(side["name"])}</b>{ul(side["items"])}</div>' for side in (c["a"], c["b"])) + "</div>")
@@ -163,10 +164,11 @@ def r_story(blocks):
 
 def render(d: dict) -> str:
     v = d["verdict"]
+    v_label = v.get("label") or KIND_LABELS[v["kind"]]
     o = ['<section class="fb-summary" id="summary" aria-label="요약">']
     o.append('<div class="fs-hero">')
     o.append(f'<p class="fs-one">{inline(d["oneliner"])}</p>')
-    o.append(f'<div class="fs-verdict v-{v["kind"]}"><span class="fs-badge">{inline(v["label"])}</span><p>{inline(v["text"])}</p></div>')
+    o.append(f'<div class="fs-verdict v-{v["kind"]}"><span class="fs-badge">{inline(v_label)}</span><p>{inline(v["text"])}</p></div>')
     # facts 칩은 요약에 그리지 않는다. JSON에 있어도 무시한다.
     o.append("</div>")
     if d.get("flow"):
@@ -174,35 +176,35 @@ def render(d: dict) -> str:
     if d.get("story"):
         o += r_story(d["story"])
     if d.get("shots"):
-        o += r_shots(d["shots"]["items"], d["shots"].get("title") or "직접 돌려 본 화면")
+        o += r_shots(d["shots"]["items"], d["shots"].get("title") or "실행 화면")
     if d.get("numbers"):
         o += r_numbers(d["numbers"])
     if d.get("results"):
         r = d["results"]
-        o.append(h(r.get("title") or "써 보니"))
+        o.append(h(r.get("title") or "검증 결과"))
         o.append('<div class="fs-two">'
                  f'<div class="ok"><b class="fs-name">{inline(r.get("ok_label") or "된 것")}</b>{ul(r.get("ok", []))}</div>'
-                 f'<div class="no"><b class="fs-name">{inline(r.get("no_label") or "안 된 것 · 아쉬운 것")}</b>{ul(r.get("no", []))}</div></div>')
+                 f'<div class="no"><b class="fs-name">{inline(r.get("no_label") or "안 된 것과 아쉬운 점")}</b>{ul(r.get("no", []))}</div></div>')
     if d.get("compare"):
         o += r_compare(d["compare"])
     if d.get("fit"):
         f = d["fit"]
-        o.append(h(f.get("title") or "누구에게 맞을까요"))
+        o.append(h(f.get("title") or "적합한 상황"))
         o.append('<div class="fs-two">'
-                 f'<div class="yes"><b class="fs-name">이럴 때 좋아요</b>{ul(f.get("yes", []))}</div>'
-                 f'<div class="meh"><b class="fs-name">이럴 땐 글쎄요</b>{ul(f.get("no", []))}</div></div>')
+                 f'<div class="yes"><b class="fs-name">적합한 경우</b>{ul(f.get("yes", []))}</div>'
+                 f'<div class="meh"><b class="fs-name">맞지 않는 경우</b>{ul(f.get("no", []))}</div></div>')
     if d.get("uses"):
-        o.append(h("어디에 써먹을 수 있을까"))
+        o.append(h("활용 시나리오"))
         o.append('<ul class="fs-uses">' + "".join(
             f'<li><span class="st {u["status"]}">{USES[u["status"]]}</span><b>{inline(u["when"])}</b><p>{inline(u["text"])}</p></li>'
             for u in d["uses"]) + "</ul>")
     if d.get("cautions"):
-        o.append(h("설치 전에 알아 둘 것"))
+        o.append(h("설치 전 확인 사항"))
         o.append('<ul class="fs-cautions">' + "".join(
             f'<li><span class="lv {c["level"]}">{LEVELS[c["level"]]}</span><span>{inline(c["text"])}</span></li>' for c in d["cautions"]) + "</ul>")
     if d.get("start"):
         s = d["start"]
-        o.append(h(s.get("title") or "바로 시작하려면"))
+        o.append(h(s.get("title") or "시작 명령"))
         if s.get("note"):
             o.append(f"<p>{inline(s['note'])}</p>")
         o.append(f'<div class="fs-start"><pre><code>{html.escape(s["code"])}</code></pre></div>')
@@ -313,7 +315,8 @@ def apply(page: str, sec: str, bar: str = "") -> str:
 
 
 def plain(d: dict) -> str:
-    out = [d["oneliner"], d["verdict"]["label"] + ". " + d["verdict"]["text"]]
+    v_label = d["verdict"].get("label") or KIND_LABELS.get(d["verdict"].get("kind"), "")
+    out = [d["oneliner"], v_label + ". " + d["verdict"]["text"]]
     for s in (d.get("flow") or {}).get("steps", []):
         out.append(f'{s["t"]}. {s.get("d", "")}')
     for b in d.get("story") or []:
