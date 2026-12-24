@@ -1,6 +1,6 @@
 ---
 name: 2026-12-01-open-design
-description: "원문 글: Open Design, 코드로 읽어 보기. Open Design(nexu-io/open-design)은 브리프를 받으면 내 컴퓨터에 있는 코딩 에이전트를 시켜 HTML 프로토타입·덱·이미지를 뽑아 주는 오픈소스 데스크톱 앱이에요. 이 글은 앱을 돌리지 않고 문서와 코드만 읽어 구조를 정리했어요."
+description: "원문 글: Open Design, 코드로 읽어 보기. Open Design(nexu-io/open-design)은 브리프를 받으면 로컬 PC에 설치된 코딩 에이전트를 구동해 HTML 프로토타입, 덱, 이미지를 생성하는 오픈소스 데스크톱 앱입니다. 앱을 직접 실행하지 않고 공식 문서와 소스 코드만 읽어 구조를 정리했습니다."
 metadata:
   type: "article"
   title: "Open Design, 코드로 읽어 보기"
@@ -8,216 +8,200 @@ metadata:
   repo: "nexu-io/open-design"
   tags: ["AI×FE", "디자인 시스템", "MCP", "Claude Code", "문서 정리"]
   reading_minutes: 27
-  byline: "github.com/nexu-io/open-design 읽는 데 27분 커밋 829d4c6 · package.json 0.27.3 · 릴리스 v0.27.2"
+  byline: "github.com/nexu-io/open-design 읽는 데 27분 커밋 829d4c6, package.json 0.27.3, 릴리스 v0.27.2"
   human_page: "../../site/2026-12-01-open-design.html"
 ---
 
 # Open Design, 코드로 읽어 보기
 
-Open Design(nexu-io/open-design)은 브리프를 받으면 내 컴퓨터에 있는 코딩 에이전트를 시켜 HTML 프로토타입·덱·이미지를 뽑아 주는 오픈소스 데스크톱 앱이에요. 이 글은 앱을 돌리지 않고 문서와 코드만 읽어 구조를 정리했어요.
+Open Design(nexu-io/open-design)은 브리프를 받으면 로컬 PC에 설치된 코딩 에이전트를 구동해 HTML 프로토타입, 덱, 이미지를 생성하는 오픈소스 데스크톱 앱입니다. 앱을 직접 실행하지 않고 공식 문서와 소스 코드만 읽어 구조를 정리했습니다.
 
 ## 요약
 
-Open Design은 브리프를 받으면 내 PATH에 있는 Claude Code·Codex 같은 코딩 에이전트를 시켜 HTML 프로토타입·덱·이미지를 뽑아 주는 오픈소스 데스크톱 앱이에요. 앱은 돌리지 않고 문서와 코드만 읽어 구조를 정리했어요.
+브리프를 입력하면 호스트 PATH의 Claude Code나 Codex 등 코딩 에이전트를 호출해 HTML 프로토타입, 덱, 이미지를 생성하는 오픈소스 데스크톱 앱입니다. 직접 실행하지 않고 공식 문서와 소스 코드만 분석해 내부 설계를 정리했습니다.
 
-**판정: 설계 참고로 권해요** 에이전트에게 디자인 규칙을 주는 틀로는 참고할 만해요. 실행하지 않아 결과 품질은 모르고, 앱으로 쓴다면 승인 없이 도는 에이전트와 기본으로 켜진 텔레메트리부터 챙겨야 해요.
+**판정: 에이전트 디자인 규격 설계 레퍼런스로 권장** 코딩 에이전트에 디자인 시스템과 조판 규칙을 주입하는 프롬프트 아키텍처 참고용으로 가치가 높습니다. 실제 산출물 품질은 미실행 상태이며 앱 구동 시에는 무승인 에이전트 실행과 대화 본문 텔레메트리 기본값부터 잠가야 합니다.
 
-### 브리프가 프로토타입이 되기까지
+### 브리프 입력부터 미리보기 렌더링까지의 4단계
 
-1. **브리프를 보내요**: Home에서 브리프를 보내면 프로젝트가 생기고 요청이 로컬 데몬으로 가요.
-2. **데몬이 프롬프트를 묶어요**: DESIGN.md, `tokens.css`, craft 규칙, 템플릿 `SKILL.md`, 브리프를 한 덩어리로 조립해요.
-3. **내 CLI가 일해요**: PATH의 `claude` 같은 CLI가 프로젝트 폴더에서 질문 폼 → 계획 → 생성 → 비평을 돌려요.
-4. **린트 뒤 미리보기**: 규칙 16개 린트 결과를 에이전트에게 돌려주고 결과물을 샌드박스 iframe에 띄워요.
+1. **브리프 제출**: Home 화면에서 브리프를 보내면 프로젝트가 생성되고 로컬 데몬으로 전달됩니다.
+2. **단일 프롬프트 조립**: 데몬이 `DESIGN.md`, `tokens.css`, craft 규칙, 템플릿 `SKILL.md`를 하나로 묶습니다.
+3. **로컬 에이전트 CLI 구동**: 호스트의 `claude` 등이 작업 폴더에서 질문 폼, 계획, 조립, 자기 비평을 수행합니다.
+4. **린트 검증 및 프리뷰**: 16개 정적 린트 결과를 에이전트에 피드백하고 샌드박스 iframe에 화면을 띄웁니다.
 
-### 에이전트에게 디자인 규칙을 어떻게 쥐여 줄까
+### 단일 데스크톱 작업 공간으로 통합한 에이전트 디자인 제어 구조를 분석했습니다
 
-Fieldbook에서는 코딩 에이전트가 만든 화면을 디자인 쪽에서 다루는 도구를 여럿 써 봤어요. Impeccable, Hallmark, Astryx, diagram-design인데, 돌아보면 모두 "에이전트에게 디자인 규칙을 어떻게 쥐여 주나"라는 질문에 저마다 다르게 답한 도구들이었어요.
+앞서 살펴본 Impeccable, Hallmark, Astryx, diagram-design이 각기 다른 단계에서 에이전트 디자인 규칙을 다뤘다면 Open Design은 브리프 입력부터 시안 프리뷰까지를 하나의 데스크톱 앱으로 묶었습니다.
 
-Open Design은 그 질문에 앱 하나로 답해요. 2026년 4월 28일에 만든 레포인데 12월 1일 기준으로 별이 110,516개나 붙었네요. 브리프가 어떻게 프로토타입이 되는지, 디자인 시스템을 어떤 파일로 표현하는지, Claude Code와는 어떻게 이어지는지가 궁금했어요.
+2026년 4월 말 공개 이후 12월 1일 기준 스타 110,516개를 기록한 프로젝트입니다. GUI 앱 설치와 3.5GB 전체 클론, 에이전트 계정 연결 부담을 고려해 핵심 경로 17곳만 부분 클론해 문서와 소스 코드로 구조를 파악했습니다.
 
-다만 이 글은 직접 실행하지 않았어요. DMG로 설치하는 GUI 앱인 데다 레포가 약 3.5GB나 되고, 뭔가를 만들려면 코딩 에이전트 로그인이나 API 키도 있어야 하거든요. 그래서 문서와 핵심 소스 폴더 17곳만 얕은 클론으로 받아 읽었어요.
+- 110,516 개: 2026년 12월 1일 기준 GitHub 스타 수
+- 약 3.5 GB: 저장소 전체 용량, 부분 클론으로 대체
+- 1,657 / 14,312 파일: 전체 트리 중 실제 체크아웃해 분석한 파일 수
+- 83 MB: `.git` 포함 로컬 부분 클론 용량
 
-- 110,516 개: 2026년 12월 1일 기준 GitHub 별
-- 약 3.5 GB: 레포 전체 크기, 통째로 받지 않았어요
-- 1,657 개: 파일 14,312개 중 받아서 읽은 수
-- 83 MB: `.git`까지 합친 클론 크기
+### 자체 에이전트를 배포하지 않고 호스트의 코딩 에이전트 CLI를 엔진으로 호출합니다
 
-### 에이전트는 만들지 않고 작업 공간만 지어요
+시스템은 Next.js 프런트엔드, Express 및 SQLite 로컬 데몬, 그리고 호스트 PATH에 설치된 `claude`, `codex`, `cursor-agent` 등 26종의 에이전트 CLI 세 계층으로 나뉩니다.
 
-README는 이걸 "에이전트를 배포하지 않는다"라고 표현해요. 디자인 엔진은 PATH에 이미 있는 `claude`, `codex`, `cursor-agent` 같은 CLI이고, Open Design은 그 위에서 돌아가는 작업 공간이에요.
+디자인 시스템, 템플릿, 기능 스킬, 플러그인과 보편 디자인 상식인 `craft/`까지 모든 프롬프트 자산이 마크다운과 폴더 단위로 투명하게 분리되어 있습니다.
 
-층으로 나누면 셋이에요. 맨 위는 브라우저나 Electron 창에 뜨는 Next.js 화면, 그 아래는 Express와 SQLite로 된 로컬 데몬, 마지막은 데몬이 프로젝트 폴더에서 띄우는 에이전트 CLI예요. CLI가 없다면 API 키를 넣는 BYOK 경로를 쓸 수 있다고 해요.
+*[그림] 브리프 입력과 산출물 종류 및 작업 폴더를 선택하는 공식 README의 Home 화면입니다.*
 
-재료는 디자인 시스템, 디자인 템플릿, 기능 스킬, 플러그인 네 종류예요. 여기에 브랜드와 상관없는 디자인 상식을 모은 `craft/`가 따로 있는데, 모두 폴더와 마크다운으로 되어 있어요.
+### 데몬이 디자인 토큰과 스킬을 단일 프롬프트로 조립하고 필요할 때만 질문 폼을 띄웁니다
 
-*[그림] Home 화면이에요. 입력창에 브리프를 쓰고 결과물 종류와 작업 폴더를 골라요. 공식 README 이미지예요.*
+`POST /api/chat` 요청을 받은 데몬은 `composeSystemPrompt` 함수로 질문 및 계획 규칙, `DESIGN.md`, `tokens.css`, craft 규칙, 템플릿 `SKILL.md`를 하나의 프롬프트로 묶고 스킬 레퍼런스는 `.od-skills/` 사본 경로로 전달합니다.
 
-### 데몬이 프롬프트를 한 덩어리로 묶어요
+에이전트는 결과 방향을 좌우할 핵심 정보가 비어 있을 때만 `<question-form>` 텍스트 블록을 출력하며 화면이 이를 파싱해 입력 UI로 렌더링합니다.
 
-`docs/architecture.md`에 따르면 브리프를 보내면 요청이 `POST /api/chat`으로 데몬에 가요. 데몬은 디자인 시스템과 템플릿, 런타임을 정한 다음 프로젝트 폴더를 작업 위치로 삼아 에이전트를 띄워요.
+*[그림] 문서와 소스 코드를 바탕으로 작성한 브리프 처리 및 렌더링 흐름도입니다.*
 
-프롬프트는 `composeSystemPrompt`라는 함수가 조립해요. 확인 질문과 계획 규칙이 맨 앞에 오고, 그 뒤로 `DESIGN.md` 본문, `tokens.css`, craft 규칙, 템플릿의 `SKILL.md`가 차례로 붙어요. 스킬 폴더는 통째로 넣지 않고 프로젝트 안에 복사본을 둔 뒤 경로만 알려 주고요.
+*[그림] 에이전트가 출력한 <question-form>이 UI 폼으로 변환된 초기 버전 공식 스크린샷입니다.*
 
-*[그림] 브리프에서 미리보기까지예요. 문서와 코드를 보고 Fieldbook이 그린 그림이에요.*
+### 시드 템플릿 복사 조립과 16개 정적 린트로 산출물 일관성을 유지합니다
 
-*[그림] 에이전트가 출력한 <question-form>을 화면이 폼으로 그린 모습이에요. 2026년 4월 초기 버전 공식 스크린샷이에요.*
+브랜드 방향이 정해지면 에이전트는 `TodoWrite`로 9단계 계획을 세우고 백지 작성 대신 시드 템플릿을 복사해 섹션을 조립한 뒤 5축 자기 비평을 수행합니다.
 
-에이전트가 받는 첫 규칙은 "결과를 바꿀 만큼 중요한 게 비어 있을 때만" 질문 폼을 내고 턴을 끝내라는 거예요. 이 폼은 도구 호출이 아니에요. 에이전트가 쓴 텍스트를 화면이 파싱해서 입력 폼으로 그려 주는 거죠.
+파일 저장 직후 데몬이 P0 10개를 포함한 16개 린트 규칙을 실행해 배지와 에이전트 알림으로 피드백하되 저장 자체를 차단하지는 않습니다. 단 기본 활성인 OD Next 프롬프트 경로에서는 2차 패스를 생략하므로 실행마다 질문 및 비평 단계가 달라질 수 있습니다.
 
-### 브랜드를 정하고, 계획하고, 조립해요
+*[그림] 초기 버전의 방향 선택 카드이며 현재 기본 흐름에서는 수동 요청 시에만 노출됩니다.*
 
-두 번째 규칙은 브랜드예요. 브랜드 가이드나 참고 사이트를 줬다면 에이전트가 CSS에서 실제 hex 값을 뽑아 `brand-spec.md`에 적고 확인을 받아요. 아무것도 주지 않았다면 활성 디자인 시스템을 따르고요.
+*[그림] 응답 제출 후 표시되는 에이전트의 실시간 할 일 진행 카드입니다.*
 
-세 번째는 계획이에요. 방향이 정해지면 에이전트의 첫 도구 호출은 `TodoWrite`이고, 프롬프트에 든 기본 계획은 9단계예요. 시드 템플릿을 복사해 레이아웃을 채우고 체크리스트와 5축 자기 비평을 거치는데, 템플릿이 "처음부터 쓰지 말고 조립하라"고 시키는 셈이에요.
+*[그림] 생성된 10장 분량 덱의 index.html 표지가 샌드박스 iframe에 렌더링된 화면입니다.*
 
-*[그림] 방향 고르기 카드예요. 2026년 4월 초기 버전 화면이고, 지금 기본 흐름에서는 이걸 묻지 않아요.*
+### 서술형 DESIGN.md와 56개 공통 변수인 tokens.css로 브랜드 계약을 분리했습니다
 
-*[그림] 폼 답이 들어간 뒤 에이전트가 띄운 할 일 카드예요. 공식 스크린샷이에요.*
+모든 디자인 시스템은 자연어 지침인 `DESIGN.md`와 공통 `TOKEN_SCHEMA`의 56개 CSS 변수를 채운 `tokens.css`를 쌍으로 갖추어 브랜드 교체 시 동일 변수 슬롯에 새 값만 대입됩니다.
 
-*[그림] 에이전트가 쓴 index.html이 미리보기 창에 뜬 모습이에요. 10장짜리 덱의 표지예요.*
+내장 카탈로그 150여 개 중 상당수가 Stripe, Linear 등 외부 상용 브랜드를 본뜬 구성이므로 사내 실무 적용 시에는 자체 브랜드 패키지 작성이 필요합니다.
 
-파일이 써지면 데몬이 린트로 결과를 검사해요. 규칙은 P0 10개, P1 5개, P2 1개를 합쳐 16개인데, 문서에 따르면 P0에 걸려도 저장을 막지는 않아요.
+*[그림] 고정 스키마에 맞춰 토큰을 정규화하고 품질 점수를 매기는 디자인 시스템 2.0 추출 비교표입니다.*
 
-그런데 프롬프트 구현이 하나 더 있어요. 기본으로 켜진 "OD Next" 경로는 두 번째 패스를 하지 말라고 해서, 질문과 비평 단계가 실행마다 다를 수 있어요.
+**`DESIGN.md` 자연어 규칙**
 
-### 디자인 시스템은 글과 값, 두 파일이에요
+- 분위기, 색상 역할, 타이포그래피, 금지 사항을 글로 서술
+- 팔레트 외부 임의 토큰 생성 금지 머리말과 함께 주입
+- 사람과 에이전트가 함께 읽는 설계 의도 문서
 
-디자인 시스템 하나가 곧 폴더 하나예요. 중심은 글로 된 `DESIGN.md`와 그 결정을 CSS 변수로 옮긴 `tokens.css`예요. 변수 이름표는 브랜드마다 따로 정하지 않고 `TOKEN_SCHEMA`가 공통으로 정해요.
+**`tokens.css` 56개 변수값**
 
-`--bg`, `--accent`, `--space-4` 같은 이름 56개를 모든 브랜드가 똑같이 채우는 거죠. 그래서 디자인 시스템을 바꾸면 다음 결과물에는 같은 변수에 다른 값이 들어가요.
+- `:root` 블록 내 고정된 56개 CSS 커스텀 속성 정의
+- 산출물 첫 `<style>` 태그에 원문 복사 강제
+- `:root` 외부 hex 코드가 12개를 넘으면 `raw-hex` 린트 경고
 
-*[그림] 디자인 시스템 2.0 추출기의 이전·이후 비교예요. 레포 문서에 실린 그림의 위쪽이에요.*
+### Claude Code와는 하위 실행 엔진 및 22개 MCP 도구로 양방향 연결됩니다
 
-**`DESIGN.md` (글)**
+앱이 에이전트를 띄울 때는 `--permission-mode bypassPermissions` 무승인 모드로 실행하며 작업 폴더는 샌드박스가 아닌 실제 로컬 디렉터리입니다.
 
-- 분위기, 색의 역할, 글꼴, 간격, 하지 말 것을 글로 설명해요
-- "팔레트 밖 토큰을 만들지 말라"는 머리말과 함께 프롬프트에 들어가요
-- 사람이 읽는 설명이에요
+역방향인 `od mcp` 서버는 총 22개 도구를 제공하며 README의 읽기 전용 설명과 달리 실제 코드에는 파일 및 프로젝트 삭제를 포함한 쓰기 도구 10개가 기본 개방되어 있습니다.
 
-**`tokens.css` (값)**
+*[그림] 데몬의 하위 CLI 호출 경로 A와 외부 Claude Code의 MCP 호출 경로 B를 정리한 자체 도식입니다.*
 
-- `:root`의 CSS 변수 56개예요
-- 결과물의 첫 `<style>`에 그대로 붙여 넣으라는 지시가 따라가요
-- `:root` 밖 hex가 12개를 넘으면 `raw-hex` 린트에 걸려요
+- 22 개: `od mcp` 서버가 노출하는 전체 도구 수
+- 12 / 10 개: 읽기 전용 도구와 파일 수정 및 삭제를 포함한 쓰기 도구 수
+- 17 종: `od mcp install` 명령이 지원하는 호스트 에이전트 수
 
-번들 카탈로그에는 Stripe, Linear, Notion처럼 실제 서비스 브랜드를 본뜬 시스템이 많아요. 사내에서 쓰려면 결국 우리 `DESIGN.md`를 새로 써야 한다는 뜻이기도 해요. 개수는 문서마다 조금씩 달라서 README는 151개, 트리는 152개예요.
+### 기존 검증 도구들과 상투성 기준은 겹치지만 개입 시점과 기본 폰트 정책이 다릅니다
 
-### Claude Code와는 두 방향으로 붙어요
+보라와 파랑 그라데이션이나 이모지 아이콘 금지는 Impeccable, Hallmark와 동일하지만, Impeccable이 과용 폰트로 금지하는 Inter를 Open Design 기본 시스템은 표준 글꼴로 채택하고 있습니다.
 
-첫 번째는 앱이 Claude Code를 띄우는 방향이에요. 데몬은 PATH에서 `claude`를 찾아 `--permission-mode bypassPermissions`로 실행해요. 문서도 "프로젝트 cwd는 실행 위치일 뿐 Open Design의 샌드박스가 아니"라고 적어 뒀어요. 내 레포를 프로젝트로 들여오면 그 폴더가 그대로 작업 위치가 되고요.
+전 과정이 마크다운과 프롬프트 코드로 열려 있어 데스크톱 앱을 직접 쓰지 않더라도 에이전트용 디자인 시스템 설계 교본으로 활용하기 좋습니다.
 
-두 번째는 다른 레포의 Claude Code가 MCP로 앱을 부르는 방향이에요. README가 안내하는 `od mcp install claude`는 설정 파일을 직접 고치지 않고 `claude mcp add --scope user`를 부른다고 해요. 이 명령은 실행하지 않았어요.
+**Impeccable 및 Hallmark**
 
-*[그림] Claude Code와 붙는 두 방향이에요. A는 앱이 Claude Code를 띄우고 B는 내 Claude Code가 MCP로 앱을 불러요. Fieldbook이 그린 그림이에요.*
-
-- 22 개: MCP 서버 `od mcp`의 도구 수
-- 12 / 10 개: 읽기 도구 / 쓰기 도구
-- 17 종: MCP 설치기가 다루는 에이전트
-
-여기서 문서와 코드가 어긋나요. README의 보안 설명에는 "Read-only by default"라고 적혀 있는데, 코드는 쓰기 도구 10개를 아무 조건 없이 내놓거든요. 파일과 프로젝트를 지우는 도구도 그 안에 있어요.
-
-### 앞서 써 본 도구들과 견주면
-
-Impeccable·Hallmark와는 'AI 티' 정의가 겹쳐요. 보라-파랑 그라데이션과 이모지 아이콘은 세 도구가 다 문제로 보거든요. 달라지는 건 끼어드는 자리예요. 다만 같은 조건에서 나란히 돌려 비교한 건 아니에요.
-
-재미있게 어긋나는 데도 있어요. Impeccable은 Inter를 `overused-font`로 잡는데, Open Design의 기본 시스템 "Neutral Modern"은 제목도 본문도 Inter예요.
-
-**Impeccable · Hallmark**
-
-- Impeccable은 이미 있는 페이지를 검사해요
-- Hallmark는 새 페이지를 지을 때 막아요
-- Fieldbook에서 직접 돌려 본 결과예요
+- 기작성 페이지 사후 진단 또는 신규 생성 시 게이트 차단
+- Inter 글꼴을 과용 폰트 결함으로 분류
+- Fieldbook에서 직접 실행해 검증 완료
 
 **Open Design**
 
-- 자기가 띄운 에이전트의 생성 루프 안에서 린트 결과를 돌려보내요
-- 걸려도 저장까지 막지는 않아요
-- 문서와 코드로만 본 내용이에요
+- 자체 생성 루프 내부에서 16개 린트 피드백 주입, 저장 미차단
+- 기본 Neutral Modern 시스템에서 Inter 글꼴 채택
+- 공식 문서 및 소스 코드 정적 분석으로 확인
 
-정리하면 Open Design은 에이전트를 직접 만드는 대신 에이전트에게 줄 재료와 작업대를 짓는 쪽을 골랐어요. 질문 폼부터 미리보기까지 전부 파일과 프롬프트로 열려 있어서, 앱을 쓰지 않더라도 에이전트에게 디자인 규칙을 어떻게 주는지 배우기 좋아요.
-
-### 읽어 보니
+### 문서 및 코드 분석 요약
 
 **좋은 점**
 
-- 재료가 전부 폴더와 마크다운이라 열어 보고 고칠 수 있어요
-- 글(DESIGN.md)과 값(`tokens.css`)을 나누고 `raw-hex` 린트로 확인해요
-- "묻는 건 결과가 갈릴 때만" 같은 에이전트 규칙이 구체적이에요
-- MCP 설치기는 `--print`로 무엇이 바뀔지 먼저 보여 줘요
+- 디자인 시스템과 템플릿, craft 규칙, 프롬프트가 모두 마크다운과 폴더로 투명하게 공개됨
+- 서술형 지침인 `DESIGN.md`와 56개 고정 CSS 변수인 `tokens.css`를 분리하고 `raw-hex` 린트로 검증함
+- 핵심 공백 시에만 질문 폼 출력, 시드 복사 후 조립 등 에이전트 행동 제어 규칙이 구체적임
+- MCP 설치기가 호스트 파일을 직접 고치지 않고 `--print` 사전 확인 옵션을 제공함
 
 **아쉬운 점**
 
-- 프롬프트 경로가 둘이라 실행마다 질문·비평 단계가 달라질 수 있어요
-- README는 "Read-only by default"인데 코드는 쓰기 도구 10개를 내놓아요
-- 한국어는 덜 챙겼어요 (`collect_brief` 언어에 없음)
-- 카탈로그 상당수가 실제 회사 브랜드를 본뜬 시스템이에요
+- 기존 경로와 기본 활성인 OD Next 경로가 공존해 조건에 따라 질문 및 비평 단계가 달라짐
+- README의 읽기 전용 설명과 달리 실제 `mcp.ts` 코드는 쓰기 도구 10개를 기본 노출함
+- `collect_brief` 지원 언어에서 한국어가 빠져 있고 기본 타이포그래피가 영문 및 중문 위주임
+- 내장 카탈로그 다수가 타사 상용 브랜드 모사본이어서 실무 도입 시 자체 제작이 필요함
 
-### 누구에게 맞을까요
+### 적합한 상황
 
-**이럴 때 좋아요**
+**적합한 경우**
 
-- 이미 Claude Code나 Codex를 쓰는 FE 개발자
-- 디자이너·PM과 시안을 빨리 주고받고 싶을 때
-- 에이전트에게 줄 디자인 시스템 틀을 찾을 때
+- Claude Code나 Codex를 이미 사용 중인 프런트엔드 개발자
+- 기획자 및 디자이너와 단일 HTML 시안을 빠르게 주고받으려는 팀
+- 코딩 에이전트에 주입할 디자인 시스템 파일 규격을 설계할 때
 
-**이럴 땐 글쎄요**
+**맞지 않는 경우**
 
-- React 제품 코드가 바로 필요할 때 (결과는 HTML 프로토타입)
-- 한국어 화면이 중심일 때
+- 시안 단계 없이 곧바로 프로덕션 React 컴포넌트 코드가 필요한 경우
+- 별도 커스텀 규칙 추가 없이 완성된 한국어 조판 품질을 기대하는 경우
 
-### 어디에 써먹을 수 있을까
+### 활용 시나리오
 
-- **디자인 시스템을 파일로 정리해 시안을 받을 때** [아이디어]: `manifest.json`, `DESIGN.md`, `tokens.css`, `USAGE.md`를 갖추면 에이전트가 그 토큰만으로 시안을 짜게 할 수 있어요. 해 보지는 않았어요.
-- **Claude Code에서 MCP로 시안을 읽어 구현할 때** [아이디어]: `get_artifact`로 시안 파일을 한 번에 받고 토큰만 가져와 구현하는 흐름이에요. 쓰기·지우기 도구가 열려 있어 권한은 읽기 위주로 묶어야 해요.
-- **'AI 티' 검사 규칙 세 벌을 비교할 때** [아이디어]: 세 검사기를 같은 HTML에 돌리면 정의가 어디서 겹치고 갈리는지 숫자로 볼 수 있어요. `lint-artifact.ts`는 따로 떼어 부르는 방법부터 찾아야 해요.
-- **한국어 화면 규칙을 craft 파일로 더할 때** [아이디어]: `craft/korean.md`에 `word-break: keep-all`과 한글 글꼴 토큰 같은 규칙을 담아 모든 템플릿에 붙일 수 있어요. 아직 해 보지 않았어요.
+- **사내 디자인 시스템을 에이전트용 파일 규격으로 정리할 때** [아이디어]: `DESIGN.md`와 56개 공통 변수인 `tokens.css` 구성을 차용해 시안 일관성을 높이는 방안이며 문서 분석 기반 아이디어입니다.
+- **확정된 HTML 시안을 Claude Code에서 React로 옮길 때** [아이디어]: MCP의 `get_artifact`로 시안과 토큰을 읽어 사내 컴포넌트로 치환하는 흐름이며 쓰기 도구는 권한 제한이 필요합니다.
+- **세 가지 AI 디자인 린터의 검출 기준을 교차 비교할 때** [아이디어]: `lint-artifact.ts` 16개 규칙을 Impeccable, Hallmark와 동일 HTML에 대조하는 구상이며 모듈 단독 추출이 선행되어야 합니다.
+- **한국어 조판 전용 규칙을 모든 템플릿에 공통 주입할 때** [아이디어]: `craft/korean.md`에 `word-break: keep-all`과 국문 폰트 규칙을 정의해 결합하는 방식이며 아직 실행하지 않았습니다.
 
-### 설치 전에 알아 둘 것
+### 설치 전 확인 사항
 
-- [높음] 앱이 띄우는 Claude Code는 `--permission-mode bypassPermissions`로 돌아요. 작업 폴더 안에서 승인 없이 파일을 쓰고 명령을 실행할 수 있어요.
-- [높음] 공식 빌드 새 설치 기본값이 `metrics: true, content: true`예요. 프롬프트·응답·도구 입출력을 걸러 Langfuse로 보내니 첫 실행 배너에서 Don't share를 골라요.
-- [중간] MCP 서버에 파일·프로젝트를 지우는 도구가 있어요. Claude Code 쪽 권한은 읽기 위주로 묶어 두세요.
-- [중간] 미디어 키는 평문 JSON에 저장되고 키가 없으면 `~/.codex/auth.json`의 `OPENAI_API_KEY`를 빌려 써요.
+- [높음] 앱이 호출하는 Claude Code는 `--permission-mode bypassPermissions`로 구동되므로 작업 폴더 내부에서 사용자 확인 없이 파일 수정과 명령 실행이 가능합니다.
+- [높음] 공식 빌드 신규 설치 기본값이 `metrics: true, content: true`여서 첫 실행 배너에서 거부하기 전까지 프롬프트와 응답 내용이 Langfuse로 전송됩니다.
+- [중간] MCP 서버에 파일 및 프로젝트 삭제 도구가 기본 포함되어 있으므로 외부 에이전트 연동 시 읽기 권한 위주로 제한해야 합니다.
+- [중간] 미디어 API 키가 평문 JSON으로 저장되며 미설정 시 `~/.codex/auth.json`의 `OPENAI_API_KEY` 등을 자동 참조합니다.
 
-### 바로 시작하려면
+### 설치 전 사전 확인 명령
 
-앱을 설치하기 전에 레포의 `design-systems/default`와 `craft/anti-ai-slop.md`부터 읽어 보길 권해요.
+앱 설치에 앞서 저장소의 `design-systems/default`와 `craft/anti-ai-slop.md` 원문을 먼저 읽어 보기를 권합니다.
 
 ```
-# 앱: https://github.com/nexu-io/open-design/releases 에서 DMG(macOS) 또는 exe(Windows)
-# Claude Code에 MCP로 붙이기 전에 무엇을 바꿀지 보기만(README, 이번에 실행하지 않음)
+# 데스크톱 앱: https://github.com/nexu-io/open-design/releases 에서 DMG 또는 exe 확인
+# Claude Code MCP 등록 전 실제 실행될 명령만 미리 출력 (미실행 문서 기준)
 od mcp install claude --print
 ```
 
 ## 세 줄 요약
 
-- Open Design은 Next.js 화면과 Express + SQLite로 된 로컬 데몬을 묶은 디자인 작업 공간이에요(화면은 Electron 셸로도 떠요). 에이전트는 따로 만들지 않아요. 내 PATH에 이미 있는 Claude Code나 Codex 같은 CLI를 프로젝트 폴더에서 띄워 HTML 파일을 쓰게 하거든요.
-- 디자인 시스템은 글로 된 `DESIGN.md`와 CSS 변수 56개를 계약으로 정한 `tokens.css`, 두 파일이 중심이에요. 데몬이 여기에 템플릿 `SKILL.md`와 'AI 티' 규칙(craft), 브리프를 합쳐 프롬프트 하나로 묶어요. 결과물은 규칙 16개짜리 린트를 거친 뒤 샌드박스 iframe에 떠요.
-- Claude Code와는 두 방향으로 붙어요. 앱이 `claude -p … --permission-mode bypassPermissions`로 Claude Code를 띄우기도 하고 거꾸로 다른 레포의 Claude Code가 앱을 부르기도 하는데, 이때 쓰는 MCP 서버는 `od mcp install claude`로 등록하고 도구 22개 중 10개가 쓰기 도구예요. 공식 빌드는 대화 내용까지 보내는 텔레메트리를 켠 채로 시작하니 이 점도 알고 쓰세요.
+- Open Design은 Next.js 웹 화면과 Express 및 SQLite 기반 로컬 데몬을 결합한 디자인 작업 공간이며 화면은 Electron 셸로도 구동됩니다. 자체 에이전트를 내장하지 않고 호스트 PATH에 설치된 Claude Code나 Codex 같은 CLI를 프로젝트 폴더에서 실행해 HTML 파일을 작성합니다.
+- 디자인 시스템은 서술형 규칙인 `DESIGN.md`와 CSS 변수 56개를 공통 계약으로 정한 `tokens.css` 두 파일이 중심입니다. 데몬이 여기에 템플릿 `SKILL.md`와 AI 상투성 억제 규칙인 craft, 사용자 브리프를 합쳐 단일 프롬프트로 조립하며, 생성 결과물은 규칙 16개짜리 린트를 거친 뒤 샌드박스 iframe에 렌더링됩니다.
+- Claude Code와는 양방향으로 연동됩니다. 앱이 `claude -p … --permission-mode bypassPermissions`로 Claude Code를 호출하기도 하고 반대로 외부 저장소의 Claude Code가 MCP로 앱을 호출하기도 하며, `od mcp install claude`로 등록하는 MCP 서버는 도구 22개 중 10개가 쓰기 도구입니다. 공식 빌드는 대화 내용까지 전송하는 텔레메트리가 기본 활성화된 채 시작하므로 사전 확인이 필요합니다.
 
-> **주의: 이 글은 직접 실행하지 않고 공식 문서·코드·이미지로 정리했어요**
+> **주의: 직접 실행하지 않고 공식 문서와 코드, 이미지로 정리한 글입니다**
 >
-> Open Design은 DMG로 설치하는 데스크톱 앱이라 실행하면 GUI 창이 뜨거든요. 레포도 약 3.5GB(GitHub 기준 3,661,282KB)나 돼서 통째로 받기 부담스러웠고요. 실제로 뭔가를 만들려면 Claude Code 같은 코딩 에이전트의 로그인이나 API 키도 있어야 해요. 그래서 `gh api`로 메타데이터를 확인한 다음 문서와 핵심 소스 폴더만 얕은(blobless, sparse) 클론으로 받아 읽었어요. 앱도 데몬도, `od` CLI와 설치 스크립트도 하나도 돌리지 않았어요. 화면 이미지는 레포에 있는 공식 스크린샷이에요. 공식 이미지가 없는 구조도 두 장은 코드를 보고 제가 그렸어요.
+> Open Design은 DMG로 설치하는 GUI 데스크톱 앱이고 저장소 전체 크기가 약 3.5GB, GitHub 기준 3,661,282KB에 달합니다. 실제 생성 작업에는 Claude Code 등 코딩 에이전트 로그인이나 API 키도 필요합니다. 따라서 `gh api`로 메타데이터를 조회한 뒤 문서와 핵심 소스 폴더만 blobless sparse 클론으로 받아 분석했으며 앱, 데몬, `od` CLI, 설치 스크립트는 일절 실행하지 않았습니다. 화면 캡처는 저장소 내 공식 스크린샷을 사용했고 공식 도식이 없는 구조도 두 장은 코드를 바탕으로 직접 작성했습니다.
 
-Fieldbook에서는 코딩 에이전트가 만든 화면을 디자인 쪽에서 다루는 도구를 여럿 써 봤어요. 이미 있는 페이지에서 'AI가 만든 티'를 찾아내는 Impeccable이 있었고 새 페이지를 지을 때 그 티를 미리 막는 Hallmark가 있었어요. 규칙과 검사기를 같이 주는 디자인 시스템 Astryx, 브랜드 토큰 표로 다이어그램을 그리는 diagram-design도 있었고요. 돌아보면 모두 "에이전트에게 디자인 규칙을 어떻게 쥐여 주나"라는 질문에 저마다 다르게 답한 도구들이었어요.
+Fieldbook에서는 코딩 에이전트가 생성한 화면의 디자인 품질을 제어하는 도구를 여러 편 다뤘습니다. 기존 페이지에서 AI 특유의 흔적을 검출하는 Impeccable, 신규 페이지 생성 단계에서 상투적 패턴을 차단하는 Hallmark, 규칙과 검사기를 함께 제공하는 디자인 시스템 Astryx, 브랜드 토큰 표로 도식을 그리는 diagram-design 모두 에이전트에 디자인 규칙을 전달하는 방식을 각기 다른 층위에서 구현한 도구입니다.
 
-Open Design은 그 질문에 앱 하나로 답해요. 브리프를 받아 디자인 시스템과 템플릿을 고른 다음 코딩 에이전트에게 일을 맡기고 나온 결과를 미리보기로 띄우는 데까지가 한 앱 안에 있어요. 초기 스크린샷에 찍힌 프로젝트 이름은 "Claude Design Open Source Alternative"였어요. 2026년 4월 28일에 만든 레포인데 12월 1일 기준으로 별이 110,516개나 붙었네요. 제가 궁금했던 건 브리프가 어떻게 프로토타입이 되는지, 디자인 시스템과 템플릿을 어떤 파일로 표현하는지, Claude Code·MCP와는 어떻게 이어지는지, 그리고 내 컴퓨터에 무엇이 남는지였어요.
+Open Design은 이 과정을 단일 데스크톱 앱으로 통합했습니다. 브리프 입력부터 디자인 시스템 및 템플릿 선택, 코딩 에이전트 위임, 결과물 미리보기까지 한 화면 안에서 이어집니다. 초기 스크린샷에 기록된 프로젝트명은 Claude Design Open Source Alternative였으며 2026년 4월 28일 생성 이후 12월 1일 기준 GitHub 스타 110,516개를 기록했습니다. 브리프가 프로토타입으로 변환되는 내부 흐름과 디자인 시스템 파일 규격, Claude Code 및 MCP 연동 구조, 로컬 디스크 저장 항목을 중점적으로 확인했습니다.
 
-## 내 코딩 에이전트를 디자인 엔진으로 쓰는 로컬 작업 공간
+## 호스트 코딩 에이전트를 디자인 엔진으로 호출하는 3계층 구조
 
-README는 이걸 "에이전트를 배포하지 않는다(We don't ship an agent)"라고 표현해요. 디자인 엔진은 PATH에 이미 있는 `claude`, `codex`, `cursor-agent` 같은 CLI예요. Open Design은 그 위에서 돌아가는 작업 공간이고요. 층으로 나누면 셋이에요. 맨 위는 브라우저나 Electron 창에 뜨는 Next.js 16 화면이에요. 그 아래에서 로컬 데몬이 `/api/*`를 맡는데, Node 24 위에서 Express, SSE, `better-sqlite3`로 돌아가요. 마지막 층은 데몬이 프로젝트 폴더를 작업 위치로 삼아 띄우는 에이전트 CLI예요. 문서에 따르면 런타임 정의는 27개, 실제 실행 파일은 26종이에요. CLI가 없다면 API 키를 넣는 BYOK 경로나 자체 클라우드 모델 서비스인 OpenDesign Cloud를 쓸 수 있어요.
+공식 README는 `We don't ship an agent`라는 문구로 구조를 요약합니다. 실제 생성 엔진은 호스트 PATH에 설치된 `claude`, `codex`, `cursor-agent` 등의 CLI이며 Open Design은 그 위에서 동작하는 오케스트레이션 작업 공간입니다. 구조는 세 계층으로 나뉩니다. 최상단은 브라우저나 Electron 창에서 열리는 Next.js 16 프런트엔드이고, 중간 계층은 Node 24 위에서 Express, SSE, `better-sqlite3`로 `/api/*`를 처리하는 로컬 데몬이며, 최하단은 데몬이 프로젝트 폴더를 작업 디렉터리로 삼아 실행하는 에이전트 CLI입니다. 문서상 런타임 정의는 27개, 실제 실행 바이너리는 26종이며 로컬 CLI가 없을 때는 API 키를 직접 입력하는 BYOK 경로나 자체 클라우드 모델 서비스인 OpenDesign Cloud를 선택할 수 있습니다.
 
-재료는 네 종류예요. 브랜드를 담는 디자인 시스템 `design-systems/`, 결과물의 틀이 되는 디자인 템플릿 `design-templates/`, 에이전트가 일하면서 꺼내 쓰는 기능 스킬 `skills/`, 그리고 이것들을 작업 흐름으로 묶는 플러그인 `plugins/`예요. 여기에 브랜드와 상관없는 디자인 상식을 모은 `craft/`가 따로 있어요. 모두 폴더와 마크다운으로 되어 있어요.
+프롬프트 재료는 네 가지 디렉터리로 구성됩니다. 브랜드 규격을 담는 디자인 시스템 `design-systems/`, 산출물 골격을 제공하는 디자인 템플릿 `design-templates/`, 작업 중 참조하는 기능 스킬 `skills/`, 이들을 파이프라인으로 묶는 플러그인 `plugins/`입니다. 여기에 브랜드와 무관한 보편 디자인 원칙을 모은 `craft/` 디렉터리가 별도로 존재하며 모든 자산은 폴더와 마크다운 파일로 관리됩니다.
 
-*[그림] Home 화면이에요. 입력창에 브리프를 쓰고 Prototype 같은 칩으로 결과물 종류를 고른 뒤, 아래에서 작업 폴더를 정해요. 출처: Open Design 공식 README(Product tour)*
+*[그림] Home 화면입니다. 입력창에 브리프를 적고 Prototype 등 결과물 종류 칩과 하단 작업 폴더를 지정합니다. 출처: Open Design 공식 README Product tour*
 
-## 문서와 코드로 뜯어봤어요
+## 문서와 소스 코드 기반 내부 동작 분석
 
-기준은 2026년 12월 1일 07:40(UTC) 커밋 `829d4c6`이에요. 루트 `package.json`의 버전은 0.27.3인데, 최신 릴리스는 11월 19일에 나온 v0.27.2예요. 문서는 README, `AGENTS.md`, `PRIVACY.md`, `docs/architecture.md`, `docs/agent-adapters.md`, `docs/skills-protocol.md`, `docs/design-systems.md`, `docs/modes.md`, `docs/prompt-composition.md`, `craft/`를 읽었어요. 코드는 `apps/daemon/src`, `apps/packaged/src`, `packages/contracts/src`를 봤고요. 아래 결과 블록은 전부 `work/open-design/logs/`에 저장해 둔 출력을 옮긴 거예요.
+분석 기준은 2026년 12월 1일 07:40 UTC 커밋인 `829d4c6`입니다. 루트 `package.json` 버전은 0.27.3이고 최신 배포 릴리스는 11월 19일에 공개된 v0.27.2입니다. 문서는 README, `AGENTS.md`, `PRIVACY.md`, `docs/architecture.md`, `docs/agent-adapters.md`, `docs/skills-protocol.md`, `docs/design-systems.md`, `docs/modes.md`, `docs/prompt-composition.md`, `craft/`를 검토했고, 코드는 `apps/daemon/src`, `apps/packaged/src`, `packages/contracts/src`를 확인했습니다. 본문 내 출력 블록은 모두 `work/open-design/logs/`에 기록한 조회 결과입니다.
 
-### 레포는 필요한 폴더만 받았어요
+### 17개 핵심 경로만 선별한 부분 클론 구성
 
-먼저 트리와 커밋만 받고 파일 내용(blob)은 필요할 때 받아 오는 방식으로 클론했어요. 그다음 문서와 핵심 소스 폴더 17곳만 체크아웃했어요.
+전체 저장소 용량 부담을 줄이기 위해 트리와 커밋 이력만 먼저 받고 파일 본문인 blob은 요청 시 내려받는 필터 클론을 수행한 뒤 문서와 핵심 소스 폴더 17곳만 체크아웃했습니다.
 
 ```
 git clone --depth 1 --filter=blob:none --sparse --no-checkout \
@@ -245,39 +229,39 @@ craft md: 13
 plugins/_official open-design.json: 479
 ```
 
-그렇게 받은 건 파일 14,312개 중 1,657개, `.git`까지 합쳐 83MB였어요. 받지 않은 파일 가운데 몇 개는 `gh api`로 따로 읽었고요.
+전체 파일 14,312개 가운데 1,657개만 내려받았으며 `.git`을 포함한 로컬 디스크 사용량은 83MB였습니다. 체크아웃 범위 밖의 일부 파일은 `gh api`로 개별 조회했습니다.
 
-### 브리프가 프로토타입이 되기까지
+### 브리프 입력부터 프롬프트 조립, 자기 비평, 린트 검증까지의 파이프라인
 
-Home에서 브리프를 보내면 `kind: prototype` 같은 종류가 붙은 프로젝트가 생기고 요청은 `POST /api/chat`으로 데몬에 가요. `docs/architecture.md`에 따르면 데몬은 먼저 디자인 시스템, 주 스킬 또는 템플릿, 런타임을 정해요. 그런 다음 프로젝트 폴더를 작업 위치(cwd)로 삼아 에이전트를 띄우고 출력을 SSE로 화면에 흘려보내요. 에이전트가 쓴 파일 가운데 미리볼 수 있는 것이 결과물이 되고요.
+Home 화면에서 브리프를 전송하면 `kind: prototype` 등의 유형이 지정된 프로젝트가 생성되고 `POST /api/chat` 요청이 데몬으로 전달됩니다. `docs/architecture.md`에 따르면 데몬은 활성 디자인 시스템과 주 스킬 또는 템플릿, 실행 런타임을 확정한 뒤 프로젝트 폴더를 작업 위치인 cwd로 삼아 에이전트를 실행하고 표준 출력을 SSE로 화면에 중계합니다. 에이전트가 디스크에 기록한 파일 중 미리보기 가능한 파일이 최종 결과물로 표시됩니다.
 
-*[그림] 브리프에서 미리보기까지. 출처: Fieldbook이 그린 그림(커밋 829d4c6의 docs/architecture.md, docs/agent-adapters.md, apps/daemon/src/prompts/discovery.ts, lint-artifact.ts 기준)*
+*[그림] 브리프 입력부터 미리보기 렌더링까지의 전체 흐름도입니다. 출처: 커밋 829d4c6의 docs/architecture.md, docs/agent-adapters.md, apps/daemon/src/prompts/discovery.ts, lint-artifact.ts 기반 자체 작성*
 
-프롬프트는 데몬이 한 덩어리로 조립해요. 조립 함수는 `apps/daemon/src/prompts/system.ts`의 `composeSystemPrompt`예요. 맨 앞에는 `discovery.ts`에 있는 확인 질문과 계획 규칙이 오고 그 뒤로 디자이너 역할 지침이 붙어요. 이어서 DESIGN.md 본문이 든 `## Active design system`, tokens.css가 든 `## Active design system tokens`, 부품 목록, `## Active craft references`, 템플릿의 SKILL.md가 든 `## Active skill`이 차례로 오고 플러그인 입력과 프로젝트 메타데이터까지 붙어요. 스킬 폴더는 프롬프트에 통째로 넣지 않아요. 프로젝트 안 `.od-skills/<이름>-<해시>/`에 실제 복사본을 두고 경로만 알려 주거든요. 그러면 에이전트가 필요할 때 `references/*.md`를 직접 열어 읽어요.
+시스템 프롬프트는 `apps/daemon/src/prompts/system.ts`의 `composeSystemPrompt` 함수가 단일 텍스트로 조립합니다. 최상단에 `discovery.ts`의 사전 질문 및 계획 수립 규칙과 디자이너 역할 지침이 배치되고, 이어서 DESIGN.md 본문이 담긴 `## Active design system`, tokens.css가 담긴 `## Active design system tokens`, 컴포넌트 목록, `## Active craft references`, 템플릿 SKILL.md가 담긴 `## Active skill`, 플러그인 입력, 프로젝트 메타데이터가 순서대로 결합됩니다. 스킬 폴더 전체를 프롬프트에 삽입하는 대신 프로젝트 내부 `.od-skills/<이름>-<해시>/`에 사본을 복사하고 경로만 알려 주어 에이전트가 필요시 `references/*.md`를 직접 열람하도록 설계했습니다.
 
-`discovery.ts`에서 에이전트가 받는 규칙 중 핵심은 세 개예요. RULE 1은 "결과를 바꿀 만큼 중요한 게 비어 있을 때만" `<question-form>` 블록을 출력하고 턴을 끝내라는 규칙이에요. 이 폼은 도구 호출이 아니에요. 에이전트가 쓴 텍스트를 화면이 파싱해서 입력 폼으로 그려 주는 거라, 사용자가 답하면 그 답은 다음 사용자 메시지로 돌아가요.
+`discovery.ts`가 에이전트에 부여하는 핵심 실행 규칙은 세 가지입니다. 첫 번째인 RULE 1은 결과물 방향을 바꿀 만큼 중대한 정보가 비어 있을 때만 `<question-form>` 블록을 출력하고 즉시 턴을 종료하라는 지침입니다. 이 폼은 별도 도구 호출이 아니라 에이전트의 일반 텍스트 출력을 프런트엔드가 파싱해 UI 입력 폼으로 변환하는 방식이며, 사용자가 제출한 응답은 다음 턴의 사용자 메시지로 전달됩니다.
 
-*[그림] 에이전트가 출력한 <question-form>을 화면이 폼으로 그려 준 모습이에요. 2026년 4월 초기 버전 화면이고요. 출처: Open Design 레포 docs/screenshots*
+*[그림] 에이전트가 출력한 <question-form> 블록을 프런트엔드가 입력 UI로 변환한 2026년 4월 초기 버전 화면입니다. 출처: Open Design 저장소 docs/screenshots*
 
-RULE 2는 브랜드를 정하는 단계예요. 브랜드 가이드나 참고 사이트를 줬다면(Branch A) 에이전트가 CSS에서 실제 hex 값을 뽑아요. 그걸로 색 토큰 6개, 글꼴 3종, 배치 규칙 몇 개를 `brand-spec.md`에 적고 한 문장으로 확인을 받아요. 아무것도 주지 않았다면(Branch B) 활성 디자인 시스템을 따르고 그마저 없으면 editorial-monocle, modern-minimal 같은 다섯 방향 중 하나를 에이전트가 직접 골라요. 아래 초기 화면처럼 사용자에게 방향을 고르게 하던 때도 있었어요. `docs/atoms.md`를 보면 지금은 대안을 보여 달라고 할 때만 쓰는 선택 기능으로 바뀌었어요.
+RULE 2는 브랜드 규격 확정 단계입니다. 사용자가 브랜드 가이드나 참고 웹사이트를 제공한 Branch A 경로에서는 에이전트가 CSS에서 실제 hex 색상값을 추출해 색상 토큰 6개, 글꼴 3종, 배치 규칙을 `brand-spec.md`에 기록하고 한 문장으로 확인을 요청합니다. 별도 입력이 없는 Branch B 경로에서는 활성 디자인 시스템을 따르며 그마저 없으면 editorial-monocle, modern-minimal 등 다섯 가지 기본 방향 중 하나를 에이전트가 자체 선택합니다. 초기 버전에서는 아래 캡처처럼 사용자에게 방향 선택 카드를 제시했으나 `docs/atoms.md` 기준 현재는 사용자가 대안을 명시적으로 요청할 때만 활성화되는 선택 기능으로 변경되었습니다.
 
-*[그림] 방향 고르기 카드예요. 색 견본 다섯 개와 글꼴 견본이 모여 한 방향을 이뤄요. 2026년 4월 초기 버전 화면이에요. 지금 기본 흐름에서는 이걸 묻지 않아요. 출처: Open Design 레포 docs/screenshots*
+*[그림] 색상 견본 다섯 개와 글꼴 조합을 제시하는 2026년 4월 초기 버전의 방향 선택 카드이며 현재 기본 흐름에서는 노출되지 않습니다. 출처: Open Design 저장소 docs/screenshots*
 
-RULE 3은 계획이에요. 방향이 정해지면 에이전트의 첫 도구 호출은 `TodoWrite`예요. 화면은 이걸 실시간 할 일 카드로 보여 주고요. 프롬프트에 든 기본 계획은 9단계예요. DESIGN.md와 스킬 자료 읽기로 시작해 토큰을 `:root`에 묶고 섹션 목록을 짠 다음 시드 템플릿을 복사해 레이아웃을 채워요. 그 뒤 `[REPLACE]` 자리에 진짜 문구를 넣고 체크리스트를 돌리는데, P0 항목은 모두 통과해야 해요. 이어서 5축 자기 비평으로 철학, 위계, 완성도, 구체성, 절제를 1~5점으로 매겨 3점 미만이면 고쳐요. 마지막 단계는 쓴 파일 요약이에요.
+RULE 3은 작업 계획 수립입니다. 방향이 확정되면 에이전트는 첫 도구 호출로 `TodoWrite`를 실행하며 화면은 이를 실시간 진행 카드로 표시합니다. 기본 계획은 총 9단계로 구성됩니다. DESIGN.md 및 스킬 문서 열람, `:root` 토큰 바인딩, 섹션 구조 설계, 시드 템플릿 복사를 통한 레이아웃 조립, `[REPLACE]` 플레이스홀더의 실제 문구 치환, P0 항목 필수 통과가 걸린 체크리스트 점검에 이어 철학, 위계, 완성도, 구체성, 절제 5개 축을 1점에서 5점 척도로 채점해 3점 미만 항목을 자체 수정한 뒤 생성 파일 요약으로 마무리합니다.
 
-*[그림] 폼 답이 들어간 뒤 에이전트가 띄운 할 일 카드예요. AGENTS.md에 따르면 지금 버전은 이 목록을 실행 기록 안에 한 번만 보여 주고 입력창 위에는 "N / M 단계" 알약만 둬요. 출처: Open Design 레포 docs/screenshots*
+*[그림] 질문 폼 응답 후 에이전트가 생성한 할 일 카드입니다. AGENTS.md에 따르면 최신 버전은 실행 로그 내부에 목록을 1회만 출력하고 입력창 상단에는 N / M 단계 배지만 표시합니다. 출처: Open Design 저장소 docs/screenshots*
 
-템플릿은 에이전트에게 "처음부터 쓰지 말고 조립하라"고 시켜요. 기본 템플릿 `web-prototype`에는 시드 파일 `assets/template.html`, 섹션 골격 8개를 담은 `references/layouts.md`, 점검표 `references/checklist.md`가 들어 있어요.
+템플릿 계층은 백지 생성 대신 검증된 골격 조립을 강제합니다. 기본 템플릿인 `web-prototype`에는 시드 파일 `assets/template.html`과 섹션 골격 8종을 담은 `references/layouts.md`, 검수 기준표인 `references/checklist.md`가 포함되어 있습니다.
 
-파일이 써지면 데몬이 `lint-artifact.ts`로 결과를 검사해요. 규칙은 P0 10개, P1 5개, P2 1개를 합쳐 16개예요. 검사 결과는 화면의 배지로도 뜨고 에이전트에게 보내는 시스템 알림으로도 가요. 다만 `craft/README.md`에 따르면 P0에 걸려도 저장을 막지는 않아요. 미리보기는 샌드박스 iframe인데, 댓글·직접 편집·트윅 같은 기능은 `srcdoc`으로 띄울 때만 붙어요. 내보내기 형식은 인라인 HTML, PDF, PPTX, ZIP, Markdown이에요.
+파일 기록이 끝나면 데몬이 `lint-artifact.ts`를 실행해 산출물을 검사합니다. 규칙은 P0 10개, P1 5개, P2 1개 등 총 16개이며 검출 결과는 화면 배지와 에이전트 시스템 알림 양쪽으로 전달됩니다. 단 `craft/README.md`에 따르면 P0 위반이 발생해도 파일 저장 자체를 차단하지는 않습니다. 결과물은 샌드박스 iframe에 렌더링되며 댓글 작성, 직접 편집, 속성 미세 조정 기능은 `srcdoc` 방식으로 마운트될 때만 활성화됩니다. 지원 내보내기 형식은 인라인 HTML, PDF, PPTX, ZIP, Markdown입니다.
 
-*[그림] 에이전트가 쓴 index.html이 미리보기 창에 뜬 모습이에요. 10장짜리 덱의 표지고요. 왼쪽 대화 창에는 개인 경로가 보여서 잘라 냈어요. 2026년 4월 초기 버전 화면이에요. 출처: Open Design 레포 docs/screenshots*
+*[그림] 에이전트가 작성한 10장 분량 덱의 표지 index.html이 미리보기 창에 렌더링된 2026년 4월 초기 버전 화면이며 좌측 대화창의 개인 경로 노출 영역은 잘라 냈습니다. 출처: Open Design 저장소 docs/screenshots*
 
-여기까지는 문서에 자세히 적힌 기존(legacy) 프롬프트 경로예요. 그런데 `docs/prompt-composition.md`를 보면 프롬프트 구현이 하나 더 있어요. 플러그인 `od-next-strategy`의 "OD Next" 경로인데, 기본으로 켜져 있고 조건이 맞으면 그쪽으로 가요. 사용자가 시나리오를 직접 고르지 않은 프로젝트 같은 경우죠. OD Next 프로토타입 지침은 "주 HTML을 디스크에 쓰는 것이 곧 납품"이라면서 두 번째 패스를 하지 말라고 해요. 그래서 질문·비평 단계가 실행마다 다를 수 있어요.
+위 흐름은 아키텍처 문서에 상세히 기술된 기존 legacy 프롬프트 경로입니다. 반면 `docs/prompt-composition.md`를 확인하면 기본 활성화된 `od-next-strategy` 플러그인 기반의 OD Next 프롬프트 경로가 별도로 존재하며 사용자가 시나리오를 수동 지정하지 않은 일반 프로젝트는 이 경로를 탑니다. OD Next 프로토타입 지침은 주 HTML 파일을 디스크에 기록하는 즉시 납품 완료로 간주하고 2차 수정 패스를 금지하므로 실행 조건에 따라 사전 질문과 비평 단계 유무가 달라질 수 있습니다.
 
-### 디자인 시스템은 DESIGN.md와 tokens.css예요
+### 서술형 DESIGN.md와 56개 공통 CSS 변수 계약인 tokens.css의 분리
 
-디자인 시스템 하나가 곧 폴더 하나예요. `docs/design-systems.md`에 따르면 가장 작은 형태는 파일 세 개로 끝나요.
+개별 디자인 시스템은 독립 폴더 하나로 구성되며 `docs/design-systems.md` 기준 최소 구성은 파일 세 개입니다.
 
 ```
 design-systems/<slug>/
@@ -286,7 +270,7 @@ design-systems/<slug>/
 └── tokens.css     ← CSS 변수로 컴파일한 토큰(계약)
 ```
 
-`DESIGN.md`는 분위기, 색의 역할, 글꼴, 간격, 부품, 움직임, 접근성, 하지 말 것을 7개 이상의 H2 제목으로 나눠 글로 설명해요. `tokens.css`는 그 결정을 `:root`의 CSS 변수로 옮긴 파일이에요. 변수 이름표는 브랜드마다 따로 정하지 않고 `packages/contracts/src/design-systems/token-schema.ts`의 `TOKEN_SCHEMA`가 공통으로 정해요.
+`DESIGN.md`는 브랜드 분위기, 색상 역할, 타이포그래피, 간격, 컴포넌트, 모션, 접근성, 금지 사항을 7개 이상의 H2 절로 나누어 자연어로 서술합니다. `tokens.css`는 해당 결정을 `:root` 블록의 CSS 커스텀 속성으로 정의한 파일이며, 변수명 체계는 브랜드별 임의 명명 대신 `packages/contracts/src/design-systems/token-schema.ts`의 `TOKEN_SCHEMA`로 통일되어 있습니다.
 
 *실행 결과*
 
@@ -299,21 +283,21 @@ $ token-schema.ts TOKEN_SCHEMA layers
 total: 56
 ```
 
-`--bg`, `--accent`, `--font-display`, `--space-4`, `--radius-md` 같은 이름 56개를 모든 브랜드가 똑같이 채워요. 그래서 디자인 시스템을 바꾸면 다음 결과물에는 같은 변수에 다른 값이 들어가요.
+모든 브랜드 패키지가 `--bg`, `--accent`, `--font-display`, `--space-4`, `--radius-md` 등 동일한 56개 변수 이름을 빠짐없이 채우므로 디자인 시스템을 교체해도 동일한 변수 슬롯에 새 브랜드 값만 대입됩니다.
 
-두 파일은 프롬프트에 들어가는 방식이 달라요. DESIGN.md 앞에는 "색, 글꼴, 간격, 부품 규칙의 기준이니 팔레트 밖 토큰을 만들지 말라"는 머리말이 붙어요. tokens.css에는 "이 `:root { … }` 블록을 결과물의 첫 `<style>`에 그대로 붙여 넣고, 이 블록 밖에 raw hex를 쓰지 말라"는 지시가 따라가고요. 이걸 지켰는지는 린트의 `raw-hex`가 봐요. P1 규칙으로, `:root` 밖 hex가 12개를 넘으면 걸려요.
+두 파일에 부착되는 프롬프트 지시문도 역할에 맞춰 분리되어 있습니다. DESIGN.md 상단에는 색상, 글꼴, 간격, 컴포넌트의 기준 문서이므로 팔레트 외부 토큰을 임의 생성하지 말라는 안내가 붙고, tokens.css에는 해당 `:root { … }` 블록을 산출물 첫 번째 `<style>` 태그에 그대로 복사해 넣고 블록 외부에는 원시 hex 색상값을 쓰지 말라는 강제 지시가 붙습니다. 준수 여부는 P1 등급인 `raw-hex` 린트 규칙이 검사하며 `:root` 외부에 hex 코드가 12개를 초과하면 경고를 발생시킵니다.
 
-기본 시스템 "Neutral Modern"처럼 더 풍부한 패키지는 여기에 `USAGE.md`, 부품 견본 `components.html`과 거기서 뽑은 목록, `design-tokens.json`, `tailwind-v4.css`, `preview/`, 근거를 담은 `source/`를 더해요. 그래도 프롬프트에는 DESIGN.md, tokens.css, 부품 목록만 넣어요. 나머지는 에이전트가 필요할 때 `od tools design-systems read`로 꺼내 읽어요.
+기본 제공되는 Neutral Modern처럼 확장된 패키지에는 `USAGE.md`, 컴포넌트 마크업 견본인 `components.html` 및 추출 목록, `design-tokens.json`, `tailwind-v4.css`, `preview/`, 추출 근거인 `source/`가 추가됩니다. 이 경우에도 기본 프롬프트에는 DESIGN.md, tokens.css, 컴포넌트 목록만 포함되고 나머지 자산은 에이전트가 필요할 때 `od tools design-systems read` 명령으로 온디맨드 조회합니다.
 
-*[그림] 디자인 시스템 2.0 추출기의 이전·이후 비교예요. 가져온 토큰을 고정된 TOKEN\_SCHEMA에 맞춰 정리하고 needs-rebuild 17/100 같은 근거와 점수를 남겨요. 출처: Open Design 레포 specs/current/design-system-2-backfill-plan.md의 그림(위쪽만 잘라 씀)*
+*[그림] 디자인 시스템 2.0 추출기의 정제 전후 데이터 비교입니다. 추출된 토큰을 고정 TOKEN\_SCHEMA 규격에 맞춰 정규화하고 needs-rebuild 17/100 같은 품질 점수와 근거를 기록합니다. 출처: Open Design 저장소 specs/current/design-system-2-backfill-plan.md 상단 발췌*
 
-번들 카탈로그를 보면 Stripe, Linear, Vercel, Apple, Notion처럼 실제 서비스 브랜드를 본뜬 시스템이 많아요. README에 따르면 그중 70개는 `VoltAgent/awesome-design-md`에서 가져왔고 57개는 `bergside/awesome-design-skills`의 디자인 스킬이에요. 내 브랜드를 쓰고 싶을 때 README가 안내하는 길은 둘이에요. `design-systems/<brand>/`에 패키지를 직접 넣거나, 브랜드 스크린샷이나 URL을 주고 에이전트에게 DESIGN.md를 쓰게 하면 돼요.
+내장 카탈로그 다수는 Stripe, Linear, Vercel, Apple, Notion 등 실존 서비스 브랜드를 모사한 패키지입니다. README 기준 이 중 70개는 `VoltAgent/awesome-design-md`에서, 57개는 `bergside/awesome-design-skills`에서 가져왔습니다. 자체 브랜드를 등록할 때는 `design-systems/<brand>/` 하위에 패키지 폴더를 직접 추가하거나 참고 스크린샷 및 URL을 에이전트에 전달해 DESIGN.md를 생성하게 할 수 있습니다.
 
-브랜드와 상관없는 규칙은 `craft/`에 규칙 파일 11개로 모여 있어요. 스킬은 `od.craft.requires: [typography, color, anti-ai-slop]`처럼 필요한 것만 골라 받아요. 값은 브랜드를 따르고 자간, 강조색 남용 상한, 'AI 티' 패턴은 craft를 따르는 식이에요. refero\_skill(MIT)을 고쳐 쓴 `craft/anti-ai-slop.md`는 P0 "일곱 가지 죄"를 꼽아요. Tailwind 인디고 강조색, 보라→파랑 히어로 그라데이션, 이모지 아이콘, 세리프로 묶어 놓고 Inter로 쓴 제목, 왼쪽 색 막대가 달린 둥근 카드, 지어낸 지표("10× faster"), 채우기 문구예요.
+브랜드 종속성이 없는 보편 디자인 규칙은 `craft/` 폴더 내 11개 마크다운 파일로 관리되며 개별 스킬이 `od.craft.requires: [typography, color, anti-ai-slop]` 형태로 필요한 문서만 선택 참조합니다. 구체적인 색상 및 수치는 브랜드를 따르고 자간, 강조색 비율 상한, AI 상투성 배제는 craft 규칙을 따르는 구조입니다. MIT 라이선스인 refero\_skill을 개작한 `craft/anti-ai-slop.md`는 Tailwind 인디고 기본 강조색, 보라에서 파랑으로 이어지는 히어로 그라데이션, 이모지 아이콘, 세리프 폰트 로드 후 Inter로 작성한 제목, 좌측 컬러 보더가 붙은 둥근 카드, 10x faster류의 가공 지표, 의미 없는 채우기 문구 등 7가지를 P0 금지 항목으로 규정합니다.
 
-### 템플릿, 스킬, 플러그인은 어떻게 다를까
+### SKILL.md 프런트매터 확장과 원자 파이프라인 기반 플러그인 구조
 
-디자인 템플릿과 기능 스킬은 둘 다 Claude Code의 `SKILL.md` 형식을 그대로 따르면서 머리말에 `od:` 확장만 더해요. `web-prototype`의 머리말을 보면 이래요.
+디자인 템플릿과 기능 스킬은 모두 Claude Code의 표준 `SKILL.md` 규격을 그대로 따르면서 상단 YAML 프런트매터에 `od:` 네임스페이스 확장만 덧붙입니다. `web-prototype` 템플릿의 프런트매터 구조는 아래와 같습니다.
 
 ```
 od:
@@ -328,9 +312,9 @@ od:
     sections: [color, typography, layout, components]
 ```
 
-`od.mode`로 종류를 나누고 `design_system.requires`로 디자인 시스템을 합칠지, `od.critique.policy`로 비평 패널을 켤지를 정해요. `od:`가 없는 일반 Claude Code 스킬도 기본값으로 그대로 들어오고요. 렌더링 틀 115개는 `design-templates/`에, 일하면서 부르는 기능 169개는 `skills/`에 있어요. 사용자 폴더에 같은 이름을 넣으면 번들에 든 것을 덮어써요.
+`od.mode`로 산출물 유형을 구분하고 `design_system.requires`로 디자인 시스템 결합 여부를, `od.critique.policy`로 비평 단계 활성화 여부를 제어합니다. `od:` 확장이 없는 순수 Claude Code 스킬도 기본값이 자동 부여되어 그대로 호환됩니다. 번들 기준 렌더링 골격 115개는 `design-templates/`에, 작업 보조 스킬 169개는 `skills/`에 수록되어 있으며 사용자 데이터 폴더에 동일 이름의 스킬을 두면 번들 본을 덮어씁니다.
 
-플러그인은 `open-design.json` 하나가 중심인 폴더예요. `od.pipeline.stages`에 단계마다 "원자(atom)"를 늘어놓고 필요한 권한은 `od.capabilities`에, 입력은 `od.inputs`에 적어요. README에 따르면 제한 설치는 기본으로 `prompt:inject`만 허락해요. Home의 자유 입력을 받는 기본 플러그인 `od-default`를 보면 브리프→프로토타입 흐름이 가장 짧게 드러나요.
+플러그인은 루트 `open-design.json` 매니페스트로 정의됩니다. `od.pipeline.stages`에 단계별 실행 단위인 원자 atom을 배열하고 요구 권한은 `od.capabilities`에, 입력 스키마는 `od.inputs`에 명시합니다. README상 제한 모드 설치 시에는 기본적으로 `prompt:inject` 권한만 허용됩니다. Home 자유 입력을 처리하는 기본 플러그인 `od-default`의 매니페스트에 핵심 생성 파이프라인이 집약되어 있습니다.
 
 *실행 결과*
 
@@ -341,13 +325,13 @@ $ od-default open-design.json pipeline
 {'craft': ['typography', 'color', 'anti-ai-slop'], 'skills': [{'path': './SKILL.md'}]}
 ```
 
-질문 → 계획 → 생성 → 비평 순서를 점수가 4 이상이 되거나 세 번 돌 때까지 되풀이해요. 비평 단계의 `critique-theater`는 화면에서 Design Jury라고 불려요. 문서에 따르면 같은 세션 안에서 디자이너, 비평가, 브랜드, 접근성, 카피 다섯 역할이 점수를 매기고 10점 만점에 8.0을 넘으면 내보내요. 이게 기본으로 켜지는지는 롤아웃 단계에 달려 있다고만 적혀 있어요.
+질문, 계획, 생성, 비평 4단계를 평점이 4점 이상이 되거나 최대 3회 반복할 때까지 순환합니다. 비평 단계의 `critique-theater`는 UI상 Design Jury로 표기되며, 문서에 따르면 단일 세션 안에서 디자이너, 비평가, 브랜드, 접근성, 카피 다섯 역할이 채점해 10점 만점에 8.0점을 넘기면 산출물을 통과시킵니다. 단 해당 기능의 기본 활성화 여부는 롤아웃 단계에 따라 변동된다고만 기재되어 있습니다.
 
-### Claude Code와는 두 방향으로 붙어요
+### Claude Code 하위 프로세스 호출과 22개 MCP 도구 양방향 연동
 
-*[그림] Claude Code와 붙는 두 방향이에요. A는 앱이 Claude Code를 엔진으로 쓰는 경우이고 B는 내가 작업하던 Claude Code가 MCP로 앱을 부르는 경우예요. 출처: Fieldbook이 그린 그림(커밋 829d4c6의 README, mcp.ts, mcp-agent-install.ts, runtimes/defs/claude.ts 기준)*
+*[그림] Claude Code와의 두 가지 연동 경로입니다. A는 데몬이 Claude Code를 하위 생성 엔진으로 구동하는 흐름이고 B는 외부 작업 저장소의 Claude Code가 MCP로 Open Design을 호출하는 흐름입니다. 출처: 커밋 829d4c6의 README, mcp.ts, mcp-agent-install.ts, runtimes/defs/claude.ts 기반 자체 작성*
 
-**A. 앱이 Claude Code를 띄울 때.** 런타임 정의는 `apps/daemon/src/runtimes/defs/claude.ts`에 있는 데이터 객체 하나가 전부예요. 데몬은 PATH에서 `claude`를 찾아 버전을 확인해 두었다가 실행할 때 이렇게 띄워요.
+**A. 앱이 Claude Code를 호출하는 경로.** 런타임 어댑터는 `apps/daemon/src/runtimes/defs/claude.ts`의 선언 객체 하나로 정의되어 있으며, 데몬이 호스트 PATH에서 `claude` 바이너리와 버전을 확인한 뒤 아래 인자로 프로세스를 실행합니다.
 
 *실행 결과*
 
@@ -357,11 +341,11 @@ $ claude runtime args (runtimes/defs/claude.ts)
       args.push('--permission-mode', 'bypassPermissions');
 ```
 
-프롬프트는 JSONL `user` 메시지 형태로 표준 입력에 써요. 실행 중에도 사용자가 말을 보탤 수 있도록 턴이 끝날 때까지 입력을 열어 두는데, 이때 쓰는 엔드포인트가 `POST /api/runs/:id/steer`예요. 실행 전에는 사용자가 등록한 외부 MCP 서버를 프로젝트 폴더의 `.mcp.json`에 미리 적어 둬요. Claude Code가 시작하면서 그 파일을 읽거든요.
+조립된 프롬프트는 표준 입력 스트림에 JSONL 형식의 `user` 메시지로 전달됩니다. 실행 도중 사용자가 추가 지시를 보낼 수 있도록 턴 종료 시까지 표준 입력 파이프를 열어 두며 해당 제어는 `POST /api/runs/:id/steer` 엔드포인트가 담당합니다. 프로세스 기동 직전에는 앱에 등록된 외부 MCP 서버 목록을 프로젝트 폴더 내 `.mcp.json`으로 기록해 Claude Code가 시작 시 자동 로드하도록 맞춥니다.
 
-여기서 눈여겨볼 부분은 `--permission-mode bypassPermissions`예요. `docs/agent-adapters.md` 10절을 보면 에이전트를 저마다 묻지 않는 모드로 띄워요. Claude는 `bypassPermissions`, Cursor는 `--force`, Copilot은 `--allow-all-tools`, Qoder·Trae는 `--yolo`예요. Codex는 `workspace-write`로 띄우고요. 같은 절은 "프로젝트 cwd는 실행 위치일 뿐 Open Design의 샌드박스가 아니"라면서 "신뢰하는 에이전트 실행으로 다루라"고 적어 뒀어요. 폴더 가져오기(`POST /api/import/folder`)로 내 레포를 프로젝트로 들여오면 그 폴더가 그대로 작업 위치가 돼요.
+보안상 핵심 확인 지점은 `--permission-mode bypassPermissions` 플래그입니다. `docs/agent-adapters.md` 10절을 보면 지원 에이전트 전반을 무승인 자동 실행 모드로 구동합니다. Claude는 `bypassPermissions`, Cursor는 `--force`, Copilot은 `--allow-all-tools`, Qoder 및 Trae는 `--yolo`, Codex는 `workspace-write` 옵션을 사용합니다. 문서 역시 프로젝트 cwd는 단순 실행 경로일 뿐 샌드박스 격리 경계가 아니므로 신뢰된 에이전트 실행 환경으로 취급하라고 명시합니다. 특히 `POST /api/import/folder`로 기존 로컬 저장소를 임포트하면 해당 원본 디렉터리가 그대로 무승인 작업 경로가 됩니다.
 
-**B. Claude Code가 앱을 부를 때.** 다른 레포에서 일하던 Claude Code가 Open Design 프로젝트의 파일을 읽거나 새 디자인을 맡길 수 있게 하는 길이에요. README가 안내하는 명령은 한 줄인데, 이번에는 실행하지 않았어요.
+**B. 외부 Claude Code가 앱을 호출하는 경로.** 개발 중인 별도 저장소의 Claude Code 세션에서 Open Design 프로젝트 자산을 읽거나 신규 시안 생성을 위임하는 방식이며, README에 안내된 등록 명령은 아래와 같습니다. 호스트 환경 보호를 위해 직접 실행하지는 않았습니다.
 
 ```
 od mcp install claude --print   # 무엇을 바꿀지 보기만
@@ -369,7 +353,7 @@ od mcp install claude           # 등록
 od mcp install claude --uninstall
 ```
 
-`mcp-agent-install.ts`를 보면 이 명령은 Claude Code 설정 파일을 직접 고치지 않아요. 대신 Claude Code의 자체 명령을 불러요.
+`mcp-agent-install.ts` 코드를 확인하면 설치기가 Claude Code의 설정 파일을 직접 수정하지 않고 공식 CLI 하위 명령을 대리 호출합니다.
 
 *실행 결과*
 
@@ -387,11 +371,11 @@ od mcp install claude --uninstall
         ],
 ```
 
-풀어 보면 `claude mcp add --scope user open-design -e OD_DATA_DIR=<데이터 폴더> -- <node> <cli.js> mcp`가 돼요. 그래서 모든 프로젝트에서 보이는 사용자 범위에 등록되죠. 설치 대상은 17종이에요. Cursor·Copilot 등 열 곳은 JSON 설정에 항목 하나를 병합하고 형식을 확인하지 못한 pi, hermes, vibe에는 아무것도 쓰지 않은 채 스니펫만 보여 줘요. 레포의 `.claude-plugin/marketplace.json`을 써서 Claude Code 플러그인처럼 넣는 길도 있어요.
+실제 실행되는 명령은 `claude mcp add --scope user open-design -e OD_DATA_DIR=<데이터 폴더> -- <node> <cli.js> mcp`이므로 모든 로컬 프로젝트에서 접근 가능한 사용자 전역 범위에 등록됩니다. 설치기가 지원하는 대상 에이전트는 총 17종입니다. Cursor와 Copilot 등 10종은 JSON 설정 파일에 서버 항목을 병합하고 설정 규격이 확정되지 않은 pi, hermes, vibe 3종은 파일 수정 없이 수동 등록 스니펫만 출력합니다. 저장소 내 `.claude-plugin/marketplace.json`으로 Claude Code 플러그인을 설치하는 경로도 제공됩니다.
 
-macOS에는 걸리는 데가 하나 있어요. `od`라는 이름이 8진수 덤프용 시스템 명령 `/usr/bin/od`와 겹치거든요. 그래서 README는 DMG 사용자에게 앱의 Settings → MCP server에서 절대 경로가 든 스니펫을 복사해 쓰라고 해요.
+macOS 환경에서는 실행 파일명 충돌에 유의해야 합니다. CLI 이름인 `od`가 8진수 덤프 기본 유틸리티인 `/usr/bin/od`와 겹치므로 README는 DMG 설치 사용자에게 앱 내 Settings의 MCP server 메뉴에서 절대 경로가 포함된 스니펫을 복사해 등록하도록 안내합니다.
 
-MCP 서버 `od mcp`는 상태 없이 도구 호출을 전부 데몬 HTTP로 넘겨요. 도구 수는 22개예요.
+MCP 서버인 `od mcp`는 자체 상태 없이 수신한 도구 호출을 전부 로컬 데몬의 HTTP API로 중계하며 노출 도구는 총 22개입니다.
 
 *실행 결과*
 
@@ -415,97 +399,97 @@ $ awk TOOL_DEFS mcp.ts | name + annotations
 'list_agents' ...READ_ANNOTATIONS
 ```
 
-읽기가 12개, 쓰기가 10개예요. 쓰기 쪽에는 파일 쓰기와 지우기, 새 실행 시작, 그리고 프로젝트 지우기가 있는데 프로젝트를 지울 때는 `confirm: true`를 꼭 요구해요. 외부 에이전트는 `start_run`으로 일을 맡기고 `get_run`으로 `previewUrl`을 받아 가요. 일을 받은 데몬은 A 방식대로 자기 에이전트를 띄우고요. 디자인 시스템은 리소스 `od://design-systems/<id>/DESIGN.md`로 읽어요. 프로젝트를 지정하지 않으면 최근 5분 안에 화면에서 보던 "활성 프로젝트"를 써요.
+구성은 읽기 도구 12개와 쓰기 도구 10개입니다. 쓰기 도구에는 파일 작성 및 삭제, 신규 실행 트리거, 프로젝트 영구 삭제가 포함되어 있으며 프로젝트 삭제 시에는 `confirm: true` 인자가 강제됩니다. 외부 에이전트가 `start_run`으로 시안 작업을 요청하고 `get_run`으로 `previewUrl`을 반환받으면 데몬 내부에서는 앞서 살펴본 A 경로대로 자체 에이전트 CLI가 구동됩니다. 디자인 시스템 원문은 `od://design-systems/<id>/DESIGN.md` 리소스 URI로 열람하며 대상 프로젝트 ID를 생략하면 최근 5분 이내에 앱 화면에서 열람한 활성 프로젝트가 자동 선택됩니다.
 
-여기서 문서와 코드가 어긋나는 곳이 하나 있어요. README의 보안 설명에는 "Read-only by default"라고 적혀 있는데, 커밋 829d4c6의 `mcp.ts`는 쓰기 도구 10개를 아무 조건 없이 목록에 내놓거든요. 도구 정의 위 주석("Every tool here is a read …")도 쓰기 도구가 생기기 전에 쓴 것으로 보여요(추정).
+문서 설명과 실제 구현이 불일치하는 지점도 확인되었습니다. README 보안 절은 MCP 서버를 `Read-only by default`라고 소개하지만 커밋 829d4c6의 `mcp.ts`는 별도 플래그 없이도 쓰기 도구 10개를 기본 노출합니다. 도구 배열 상단에 남은 읽기 전용 설명 주석으로 미루어 초기 읽기 전용 설계 이후 쓰기 도구가 추가되면서 문서 갱신이 누락된 것으로 추정됩니다.
 
-### 내 컴퓨터에 남는 것
+### 로컬 데이터 디렉터리 구조와 평문 자격 증명 저장 현황
 
-`AGENTS.md`에는 데이터 경로를 문서에 구체적으로 적지 말라는 규칙이 있어요. 그래서 아래는 코드에서 읽은 내용이에요. 데몬은 시작할 때 `OD_DATA_DIR`을 한 번 풀어 `RUNTIME_DATA_DIR`로 쓰고 자기 데이터를 모두 그 아래에 둬요. `daemon-paths.ts`를 보면 소스에서 돌릴 때 기본값은 레포 안 `.od/`예요. 데스크톱 앱은 Electron `userData` 아래 `namespaces/<namespace>/data`를 써요. 제품 이름이 "Open Design"이고 기본 namespace가 `default`이니 macOS에서는 `~/Library/Application Support/Open Design/namespaces/default/data`쯤이 될 거예요(추정). 다만 채널에 따라 앱 폴더 이름이 달라져요.
+`AGENTS.md`에서 문서 내 고정 데이터 경로 기재를 제한하고 있어 소스 코드 기준으로 저장 위치를 추적했습니다. 데몬 기동 시 `OD_DATA_DIR`을 해석해 `RUNTIME_DATA_DIR`로 고정하고 모든 상태를 그 하위에 기록합니다. `daemon-paths.ts` 확인 결과 소스 직접 실행 시 기본 경로는 저장소 내부 `.od/`이며 패키지 데스크톱 앱은 Electron `userData` 하위의 `namespaces/<namespace>/data`를 사용합니다. 앱 이름 Open Design과 기본 네임스페이스 `default` 조합상 macOS 경로는 `~/Library/Application Support/Open Design/namespaces/default/data`로 추정되며 배포 채널에 따라 상위 앱 폴더명이 달라집니다.
 
-| 무엇 | 어디(데이터 폴더 기준) | 코드에서 본 것 |
+| 저장 항목 | 데이터 폴더 기준 위치 | 소스 코드에서 확인한 동작 |
 | --- | --- | --- |
-| 프로젝트·대화·메시지·탭·댓글 등 | `app.sqlite` | 테이블 20개(`projects`, `conversations`, `messages`, `preview_comments`, `templates` …) |
-| 프로젝트 파일 | `projects/<id>/` | 에이전트 작업 위치. `.od-skills/` 복사본, `.mcp.json`, `brand-spec.md`도 여기 생김. 가져온 폴더 프로젝트는 원래 폴더(`metadata.baseDir`)를 그대로 씀 |
-| 결과물·실행 기록 | `artifacts/`, `critique-artifacts/`, `runs/` | 실행마다 `runs/<run id>` |
-| 내가 더한 재료 | `skills/`, `design-systems/`, `design-templates/`, `brands/`, `library/` | 같은 이름이면 번들보다 먼저 읽힘 |
+| 프로젝트, 대화, 메시지, 탭, 댓글 메타데이터 | `app.sqlite` | `projects`, `conversations`, `messages`, `preview_comments`, `templates` 등 SQLite 테이블 20개 |
+| 프로젝트 작업 파일 | `projects/<id>/` | 에이전트 실행 cwd이며 `.od-skills/` 사본, `.mcp.json`, `brand-spec.md`가 함께 생성됨. 외부 폴더 임포트 시 원본 경로인 `metadata.baseDir`를 직접 사용 |
+| 산출물 및 실행 로그 | `artifacts/`, `critique-artifacts/`, `runs/` | 매 실행마다 `runs/<run id>` 하위 기록 |
+| 사용자 추가 디자인 자산 | `skills/`, `design-systems/`, `design-templates/`, `brands/`, `library/` | 동일 이름 존재 시 내장 번들보다 우선 적용 |
 | 플러그인 | `od-plugin-lock.json`, `plugin-asset-cache/` |  |
-| 메모리 | `memory/` | 마크다운 메모리 트리, 다음 실행 프롬프트에 들어감 |
-| 앱 설정·텔레메트리 선택 | `app-config.json` | 새 설치 기본값 `telemetry: { metrics: true, content: true }` |
-| 미디어 공급자 키 | `media-config.json` | `providers.*.apiKey`를 JSON 평문으로 씀, 권한 지정 없음 |
-| MCP OAuth 토큰 | `mcp-tokens.json` | `chmod 0600` |
-| 웹 화면 설정 | 브라우저 localStorage `open-design:config` | 저장 전에 에이전트 CLI용 비밀 환경변수 4종을 지움. BYOK `apiKey` 칸이 남는지는 확인하지 못함 |
-| 데이터 폴더 밖 | Claude Code 사용자 설정 | `od mcp install claude`를 실행했을 때만(`--scope user`) |
+| 영속 메모리 | `memory/` | 마크다운 메모리 트리로 관리되며 후속 실행 프롬프트에 자동 주입 |
+| 앱 설정 및 텔레메트리 동의 상태 | `app-config.json` | 신규 설치 시 기본값 `telemetry: { metrics: true, content: true }` 적용 |
+| 미디어 생성 공급자 API 키 | `media-config.json` | `providers.*.apiKey` 필드에 별도 파일 권한 제한 없이 평문 JSON으로 기록 |
+| MCP OAuth 인증 토큰 | `mcp-tokens.json` | `chmod 0600` |
+| 웹 프런트엔드 설정 | 브라우저 localStorage의 `open-design:config` 키 | 저장 전 에이전트 CLI용 비밀 환경변수 4종은 제거하나 BYOK `apiKey` 필드 잔류 여부는 미확인 |
+| 데이터 폴더 외부 영역 | Claude Code 사용자 전역 설정 | `od mcp install claude` 명령을 수동 실행한 경우에만 `--scope user`로 기록 |
 
-데스크톱 앱은 같은 namespace 폴더 아래에 `cache/`, `logs/`, `updates/`, `user-data/`도 둬요. 화면의 Template 탭에 뜨는 것도 번들 템플릿이 아니에요. `docs/modes.md`에 따르면 내가 Share로 저장한 프로젝트가 거기 떠요.
+데스크톱 앱은 동일 네임스페이스 폴더 아래에 `cache/`, `logs/`, `updates/`, `user-data/` 디렉터리도 함께 생성합니다. 화면의 Template 탭에 표시되는 목록 역시 번들 템플릿이 아니라 사용자가 Share 기능으로 저장한 프로젝트 목록임이 `docs/modes.md`에 명시되어 있습니다.
 
-## 읽어 보니
+## 코드 분석으로 확인한 설계 강점과 한계
 
-### 좋았던 점
+### 좋은 점
 
-- 재료가 전부 폴더와 마크다운이에요. 디자인 시스템부터 템플릿, 스킬, 'AI 티' 규칙, 프롬프트 지침까지 다 열어 보고 고칠 수 있으니 결과가 왜 그렇게 나왔는지 거슬러 따라가 볼 수 있어요.
-- 글인 DESIGN.md와 56개 변수 계약인 tokens.css를 나눈 설계가 실용적이에요. 사람이 읽는 설명과 에이전트가 복사하는 값을 따로 두고 계약을 지켰는지는 `raw-hex` 린트로 확인하거든요.
-- 에이전트 행동 규칙이 구체적이에요. "묻는 건 결과가 갈릴 때만", "계획은 TodoWrite로 보이게", "시드를 복사해 조립" 같은 식이라 다른 프로젝트에서 에이전트 지침을 쓸 때 참고하기 좋아요.
-- MCP 설치기가 조심스럽게 움직여요. Claude Code 설정 파일을 직접 고치지 않고 `claude mcp add`를 부르고 형식을 모르는 에이전트에는 아무것도 쓰지 않은 채 스니펫만 보여 줘요. 무엇이 바뀔지는 `--print`로 먼저 볼 수 있고요.
-- 개발 문서가 솔직해요. `docs/prompt-composition.md`에는 두 프롬프트 경로가 어긋난 곳은 물론이고 한쪽만 고쳤다가 두 번째 PR이 필요했던 사례(#7568, #7651)까지 그대로 적혀 있어요.
+- 모든 프롬프트 재료가 일반 폴더와 마크다운 파일로 열려 있습니다. 디자인 시스템, 템플릿, 스킬, craft 규칙, 시스템 프롬프트 조립 로직을 투명하게 열람하고 수정할 수 있어 산출물 품질의 원인을 역추적하기 좋습니다.
+- 서술형 지침인 DESIGN.md와 56개 고정 CSS 변수 계약인 tokens.css를 분리한 구조가 실용적입니다. 사람과 모델이 읽는 맥락 설명과 코드에 복사할 정량 토큰을 나누고 `raw-hex` 린트로 준수 여부를 검증합니다.
+- 결과가 갈릴 때만 질문 폼 출력, `TodoWrite` 기반 계획 가시화, 시드 템플릿 복사 후 조립 등 에이전트 행동 제어 규칙이 구체적이어서 자체 프롬프트 설계 레퍼런스로 삼기 좋습니다.
+- MCP 설치기가 보수적으로 동작합니다. 호스트 설정 파일을 임의 편집하는 대신 `claude mcp add` 공식 명령을 호출하고 미검증 에이전트에는 스니펫만 안내하며 `--print` 플래그로 사전 변경점 확인을 지원합니다.
+- 내부 아키텍처 문서가 투명합니다. `docs/prompt-composition.md`에 두 프롬프트 경로 간 괴리와 한쪽만 수정해 후속 보완 PR인 #7568, #7651이 필요했던 이력까지 그대로 기록되어 있습니다.
 
-### 아쉬웠던 점
+### 아쉬운 점
 
-- 프롬프트 경로가 둘이라 같은 브리프를 넣어도 실행마다 질문·비평 단계가 달라질 수 있어요. 게다가 문서가 자세히 설명하는 쪽은 기존 경로인데 기본으로 켜진 쪽은 OD Next예요.
-- 숫자가 문서마다 조금씩 달라요. 디자인 시스템 수만 해도 README는 151개, 트리는 152개, Claude 플러그인 설명은 150개예요.
-- README는 기존 코드베이스를 브랜드 규격에 맞춰 다시 만드는 기능을 앞세워요. 그런데 같은 README의 로드맵을 보면 그 플러그인("Refresh-existing-codebase plugin")에 아직 체크 표시가 없어요.
-- 한국어는 덜 챙겼어요. MCP `collect_brief`가 지원하는 언어는 en, zh-CN, zh-TW, ja이고 나머지는 영어로 대신해요. `craft/typography.md`에 CJK 규칙이 있긴 한데 중국어 예시 위주예요. 제목 줄 간격 1.3~1.4, 음수 자간 금지 같은 내용이고요. 기본 시스템 글꼴도 `"Inter", -apple-system, system-ui`예요. `word-break: keep-all`은 OD Next 프로토타입에서 짧은 라벨에 쓰는 `.od-keep` 클래스에서만 보였어요.
-- 카탈로그에 든 시스템 상당수가 실제 회사 브랜드를 본뜬 것이라 사내에서 쓰려면 결국 우리 DESIGN.md를 새로 써야 해요.
+- 프롬프트 생성 경로가 이원화되어 동일 브리프라도 실행 조건에 따라 질문 및 비평 단계가 생략될 수 있습니다. 아키텍처 문서는 기존 경로 위주로 서술된 반면 실제 기본 활성 경로는 OD Next입니다.
+- 문서 간 자산 집계 수치가 일치하지 않습니다. 디자인 시스템 수만 해도 README는 151개, 실제 파일 트리는 152개, Claude 플러그인 소개문은 150개로 표기되어 있습니다.
+- README 전면에 기존 코드베이스의 브랜드 리프레시 기능을 내세우지만 하단 로드맵의 Refresh-existing-codebase plugin 항목은 아직 미완료 상태입니다.
+- 한국어 타이포그래피 지원이 미흡합니다. MCP `collect_brief`의 지원 언어는 en, zh-CN, zh-TW, ja 4종뿐이어서 한국어는 영어로 대체되며, `craft/typography.md`의 CJK 지침도 제목 행간 1.3에서 1.4, 음수 자간 금지 등 중국어 예시 위주입니다. 기본 폰트 스택도 `"Inter", -apple-system, system-ui`이며 한글 어절 유지를 위한 `word-break: keep-all`은 OD Next의 짧은 라벨용 `.od-keep` 클래스에만 제한 적용되어 있습니다.
+- 번들 카탈로그 대부분이 타사 상용 브랜드를 모사한 패키지여서 기업 실무에 도입하려면 자체 DESIGN.md와 토큰 세트를 새로 구축해야 합니다.
 
-> **주의: 쓰기 전에 알아 둘 점**
+> **주의: 도입 전 필수 보안 및 프라이버시 점검 사항**
 >
-> 앱이 띄우는 Claude Code는 `--permission-mode bypassPermissions`로 돌아요. 작업 폴더로 내 레포를 고르면 에이전트가 그 레포 안에서 승인 없이 파일을 쓰고 명령을 실행할 수 있어요. 텔레메트리도 살펴봐야 해요. `PRIVACY.md`에 따르면 텔레메트리 주소가 설정된 공식 빌드에서는 제품 분석이 기본으로 켜져 있어요(첫 실행 배너에서 Don't share로 끔). 코드(`app-config.ts`)를 봐도 새 설치 기본값이 `metrics: true, content: true`예요. content 채널은 프롬프트, 응답, 도구 입출력을 잘라내고 걸러서 Langfuse로 보내요. 코드 주석은 배너가 뜨기 전 이벤트를 놓치지 않으려고 기본값을 켰다고 설명하고요. 안전·안정성 텔레메트리는 끌 수 없어요. MCP 서버에는 파일과 프로젝트를 지우는 도구도 있어요. 미디어 생성 키는 평문 JSON(`media-config.json`)에 저장되는데, 키가 없으면 데몬이 `~/.codex/auth.json`의 `OPENAI_API_KEY`와 `~/.hermes/auth.json`의 xAI 토큰을 빌려 써요(sandbox 모드에서는 안 함).
+> 데몬이 호출하는 Claude Code는 `--permission-mode bypassPermissions`로 구동되므로 실무 저장소를 작업 폴더로 지정하면 에이전트가 사용자 승인 없이 파일 수정과 셸 명령을 수행할 수 있습니다. 텔레메트리 기본값도 주의해야 합니다. `PRIVACY.md`와 `app-config.ts` 코드 확인 결과 공식 빌드 신규 설치 시 `metrics: true, content: true`가 기본 적용되어 첫 실행 배너에서 거부를 선택하기 전까지 프롬프트와 응답, 도구 입출력이 정제 과정을 거쳐 Langfuse로 전송되며 안전 및 안정성 로그는 비활성화할 수 없습니다. 아울러 MCP 서버에는 파일 및 프로젝트 삭제 도구가 열려 있고, 미디어 생성 API 키는 `media-config.json`에 평문 저장되며 미설정 시 비샌드박스 환경에서 호스트의 `~/.codex/auth.json` 내 `OPENAI_API_KEY`와 `~/.hermes/auth.json` 내 xAI 토큰을 자동 참조합니다.
 
-## Fieldbook에서 써 본 도구들과 견주면
+## 기존 Fieldbook 검증 디자인 도구 4종과의 아키텍처 비교
 
-아래 표에서 Open Design 칸은 문서와 코드로 본 내용이고 나머지 네 칸은 Fieldbook에서 직접 돌려 본 결과예요. 같은 조건에서 나란히 돌려 비교한 건 아니에요.
+표의 Open Design 항목은 문서 및 코드 분석 결과이며 나머지 네 도구는 Fieldbook에서 직접 실행해 확인한 기록입니다. 동일 입력 기준의 병렬 벤치마크는 수행하지 않았습니다.
 
-|  | 디자인 규칙을 주는 방식 | 검사 | 만드는 것 | 에이전트와 연결 |
+|  | 디자인 규칙 전달 방식 | 품질 검사 체계 | 최종 산출물 | 에이전트 연동 구조 |
 | --- | --- | --- | --- | --- |
-| **Open Design** | `DESIGN.md` + `tokens.css`(56개 변수) + craft 규칙 | 린트 16개(P0 10), 5축 자기 비평, Design Jury | 단일 HTML 프로토타입·덱·미디어 | 앱이 CLI를 띄움 + MCP 22개 도구 |
-| Impeccable | DESIGN.md 앞머리(colors, typography, rounded)를 허용 목록으로 | Rust 탐지기 규칙 62개(slop 31) | 기존 페이지를 다듬는 명령 24개 | 스킬 + 에디트 훅 |
-| Hallmark | 테마 50개가 `tokens.css`·`base.css`를 씀, 루트 `design.md`가 있으면 따름 | Floor 16개, `sloplint` 게이트 105개, 서브에이전트 리뷰 | 새 마케팅 페이지 | 스킬 + 에디트 훅 |
-| Astryx | React 컴포넌트 174개 + 테마(CSS 변수) + AGENTS.md 규칙 | `doctor --built` | 실제 React 앱 코드 | CLI + MCP 서버 |
-| diagram-design | 역할 토큰 표(paper, ink, accent …) | 대비·좌표 검사 스크립트 | HTML 한 장짜리 SVG 다이어그램 | 스킬 + MCP 도구 3개 |
+| **Open Design** | `DESIGN.md`, 56개 변수 `tokens.css`, craft 규칙 결합 | 린트 규칙 16개(P0 10개), 5축 자기 비평, Design Jury | 단일 HTML 프로토타입, 덱, 미디어 | 데몬의 에이전트 CLI 호출 및 MCP 도구 22개 |
+| Impeccable | DESIGN.md 프런트매터(colors, typography, rounded) 허용 목록화 | Rust 정적 탐지기 규칙 62개(slop 31개) | 기존 페이지 개선용 슬래시 명령 24개 | 스킬 및 에디트 훅 |
+| Hallmark | 50개 테마의 `tokens.css`와 `base.css` 활용, 루트 `design.md` 우선 적용 | Floor 16개, `sloplint` 게이트 105개, 서브에이전트 리뷰 | 신규 마케팅 웹 페이지 | 스킬 및 에디트 훅 |
+| Astryx | React 컴포넌트 174개, CSS 변수 테마, AGENTS.md 규칙 | `doctor --built` | 프로덕션 React 애플리케이션 코드 | 전용 CLI 및 MCP 서버 |
+| diagram-design | 역할 기반 토큰 표(paper, ink, accent 등) | 명암 대비 및 좌표 정합성 검사 스크립트 | 단일 HTML 내장 SVG 다이어그램 | 스킬 및 MCP 도구 3개 |
 
-**Impeccable·Hallmark와는 'AI 티' 정의가 겹쳐요.** 보라-파랑 그라데이션과 이모지 아이콘은 세 도구가 다 문제로 봐요. 왼쪽 색 막대 카드는 Impeccable과, 지어낸 숫자는 Hallmark와 겹치고요. 세 도구는 끼어드는 자리가 달라요. Impeccable은 이미 있는 페이지를 검사하고 Hallmark는 새 페이지를 지을 때 막아요. Open Design은 자기가 띄운 에이전트의 생성 루프 안에서 린트 결과를 에이전트에게 돌려보내는데, 저장까지 막지는 않아요. 재미있게 어긋나는 데도 있어요. Impeccable은 Inter를 `overused-font`로 잡는데 Open Design의 기본 시스템 "Neutral Modern"은 제목도 본문도 Inter거든요. Open Design 쪽 `sans-display` 규칙은 시드가 세리프를 묶어 뒀을 때만 Inter 제목을 잡아요.
+**Impeccable 및 Hallmark와는 AI 상투성 금지 항목이 상당 부분 겹칩니다.** 보라와 파랑 조합 그라데이션 및 이모지 아이콘은 세 도구 모두 결함으로 규정하며 좌측 컬러 보더 카드는 Impeccable과, 허구 지표 문구는 Hallmark와 일치합니다. 개입 시점은 서로 달라서 Impeccable은 기작성 페이지를 사후 진단하고 Hallmark는 신규 페이지 작성 시 차단하며 Open Design은 자체 에이전트 생성 루프 내부에서 린트 피드백을 주입하되 파일 저장은 막지 않습니다. 흥미로운 차이는 기본 폰트 기준입니다. Impeccable은 Inter를 `overused-font`로 적발하지만 Open Design의 기본 패키지인 Neutral Modern은 제목과 본문 모두 Inter를 지정하며 `sans-display` 규칙은 시드가 세리프를 선언했을 때만 Inter 제목을 잡아냅니다.
 
-**DESIGN.md라는 이름은 같아도 모양이 달라요.** Impeccable은 앞머리 값을 허용 목록으로 읽어요. Hallmark는 루트에 `design.md`가 있으면 테마 뽑기를 건너뛰고 Open Design은 글(DESIGN.md)과 값(tokens.css)을 나눠 두죠. 셋을 같이 쓰려면 형식부터 맞춰야 해요.
+**동일한 DESIGN.md 파일명을 쓰더라도 내부 스키마는 도구마다 다릅니다.** Impeccable은 상단 프런트매터 값을 허용 목록으로 파싱하고 Hallmark는 루트 `design.md` 존재 시 테마 추출을 생략하며 Open Design은 자연어 지침과 CSS 변수 파일을 이원화합니다. 복수 도구를 함께 운용하려면 문서 양식 통합이 선행되어야 합니다.
 
-**Astryx와는 결과물의 층이 달라요.** Astryx는 실제 React 컴포넌트와 `doctor`를 써서 제품 코드를 짜게 해요. Open Design은 디자인 시스템을 글·토큰·견본 HTML로 넘기고 결과물도 HTML 프로토타입이에요. README도 결과를 Claude Code나 Cursor에 넘겨 React로 바꾸라고 안내하고요.
+**Astryx와는 목표 산출물의 계층이 구분됩니다.** Astryx는 실제 배포용 React 컴포넌트 174개와 `doctor` 검증기로 프로덕션 코드를 직접 구성하는 반면, Open Design은 단일 HTML 시안 생성에 집중하고 이후 React 코드 변환은 Claude Code나 Cursor에 넘기도록 안내합니다.
 
-**diagram-design과는 토큰을 결과물에 굽는 방식이 닮았어요.** diagram-design은 HTML에 hex를 인라인으로 넣어서 브랜드를 바꾸면 다시 생성해야 했어요. Open Design도 `:root` 블록을 결과물에 그대로 붙여 넣게 하니까, 이미 나온 결과물은 디자인 시스템을 바꿔도 그대로 남을 것 같아요(추정).
+**diagram-design과는 결과물 내부에 토큰값을 인라인 고정하는 방식이 유사합니다.** diagram-design이 HTML 내부에 hex 값을 직접 구워 넣어 브랜드 변경 시 재생성이 필요하듯 Open Design 역시 `:root` 변수 블록을 결과물 파일에 직접 복사하므로 이미 생성된 시안은 이후 디자인 시스템을 교체해도 자동 갱신되지 않는 것으로 추정됩니다.
 
-## 어디에 써먹을 수 있을까
+## 실무 활용 아이디어
 
-여기 적은 건 모두 아직 해 보지 않은 아이디어예요.
+아래 네 가지는 문서와 코드 구조를 바탕으로 도출한 미실행 아이디어입니다.
 
-### 사내 디자인 시스템을 DESIGN.md + tokens.css로 정리해 to-be 시안 받기
+### 사내 디자인 시스템의 DESIGN.md 및 tokens.css 규격화를 통한 시안 생성
 
-레거시 화면을 새 스택으로 옮길 때 to-be 디자인 규칙을 Open Design 패키지 모양으로 적어 두는 방법이에요. `manifest.json`, `DESIGN.md`, `tokens.css`, `USAGE.md`를 갖춰 두면 에이전트가 그 토큰만으로 시안을 짜게 할 수 있어요. 56개 변수 이름표는 우리 토큰에서 빠진 칸을 찾는 점검표로도 쓸 만해요. 포커스 링, 섹션 간격, 움직임 시간 같은 칸이요. 앱을 쓰지 않더라도 이 파일 구성은 다른 에이전트에게 그대로 건넬 수 있고요.
+레거시 화면 현대화 시 목표 디자인 규칙을 `manifest.json`, `DESIGN.md`, `tokens.css`, `USAGE.md` 구성으로 문서화해 에이전트가 지정 토큰만으로 시안을 조립하게 만드는 방식입니다. 특히 포커스 링, 섹션 간격, 모션 시간 등이 포함된 56개 공통 변수 목록은 사내 토큰 체계의 누락 항목을 점검하는 체크리스트로 유용하며 데스크톱 앱 없이 일반 코딩 에이전트에 직접 주입해도 그대로 작동합니다.
 
-### Claude Code에서 MCP로 시안의 토큰과 HTML을 읽어 실제 구현하기
+### 작업 저장소의 Claude Code에서 MCP로 확정 시안을 읽어 프로덕션 코드로 이관
 
-시안은 Open Design에서 뽑고 실제 React 구현은 작업 레포의 Claude Code가 맡는 흐름이에요. Claude Code가 `get_artifact`로 시안 파일을 한 번에 받아 진행하는 거죠. 컴포넌트는 Astryx 같은 디자인 시스템이나 사내 라이브러리 것으로 바꾸고 토큰만 가져와요. 다만 쓰기·지우기 도구가 열려 있으니 Claude Code 쪽 MCP 권한은 읽기 위주로 묶어 두는 게 좋겠어요.
+시안 탐색은 Open Design에서 수행하고 실제 React 구현은 개발 저장소의 Claude Code에서 `get_artifact` 도구로 HTML과 토큰을 읽어 진행하는 역할 분담입니다. 마크업은 Astryx나 사내 UI 라이브러리 컴포넌트로 치환하고 스타일 토큰만 계승하면 되며, MCP 쓰기 및 삭제 도구가 열려 있으므로 에이전트 측 도구 허용 목록은 읽기 전용으로 제한하는 편이 안전합니다.
 
-### 'AI 티' 규칙 세 벌을 같은 페이지에 돌려 보기
+### 동일 HTML 산출물 대상 3종 AI 상투성 린터 교차 검증
 
-규칙 16개짜리 Open Design `lint-artifact.ts`, 62개짜리 Impeccable 탐지기, 105개짜리 Hallmark `sloplint`를 같은 HTML에 돌려 보면 정의가 어디서 겹치고 어디서 갈리는지 숫자로 볼 수 있어요. 다만 `lint-artifact.ts`는 데몬 안에 든 모듈이라 따로 떼어 부르는 방법부터 찾아야 해요.
+Open Design의 16개 규칙 `lint-artifact.ts`와 Impeccable의 62개 탐지기, Hallmark의 105개 `sloplint`를 동일 페이지에 실행해 검출 교집합과 사각지대를 정량 비교하는 실험입니다. 단 `lint-artifact.ts`는 데몬 내부 모듈이므로 단독 CLI로 분리 호출하는 래퍼 작업이 먼저 필요합니다.
 
-### 한국어 화면 규칙을 craft 파일로 더하기
+### 한국어 조판 규칙을 담은 전용 craft 마크다운 모듈 추가
 
-`craft/`는 스킬이 필요한 파일만 골라 받는 구조예요. 그러니 `craft/korean.md` 같은 파일을 하나 더해 한국어 제목 줄바꿈(`word-break: keep-all`), 한글 글꼴 토큰, 한영 혼용 자간 규칙을 담으면 모든 템플릿에 붙일 수 있어요. Hallmark에서 한국어 제목이 단어 중간에 끊겼던 문제를 생성 단계에서 미리 막는 셈이죠.
+스킬별로 필요한 craft 파일만 선택 결합하는 구조를 활용해 `craft/korean.md`를 신설하고 제목 어절 유지인 `word-break: keep-all`, 국문 웹폰트 폴백, 한영 혼용 행간 규칙을 정의해 전 템플릿에 주입하는 방안입니다. 앞서 Hallmark 검증 당시 확인했던 국문 제목 단어 중간 줄바꿈 문제를 생성 초기부터 예방할 수 있습니다.
 
-## 마치며
+## 검토 결론과 시작 전 확인 순서
 
-Open Design은 에이전트를 직접 만드는 대신 에이전트에게 줄 재료와 작업대를 짓는 쪽을 골랐어요. 질문 폼 → 계획 → 시드 복사와 토큰 붙이기 → 린트·비평 → 미리보기까지 전부 파일과 프롬프트로 열려 있어요. 그래서 앱을 쓰지 않더라도 에이전트에게 디자인 규칙을 어떻게 주는지 배우기 좋아요. 이미 Claude Code나 Codex를 쓰는 FE 개발자 중에 디자이너나 PM과 시안을 빨리 주고받고 싶은 분께 맞아요. 다만 에이전트가 권한 확인 없이 돌고 텔레메트리도 대화 내용까지 켜진 채로 시작하니 첫 실행 배너와 작업 폴더는 신경 써서 고르세요.
+Open Design은 자체 모델 에이전트를 개발하는 대신 기존 코딩 에이전트에 주입할 디자인 규격과 시각적 작업대를 체계화한 프로젝트입니다. 사전 질문 폼부터 계획 수립, 시드 템플릿 조립, 린트 및 비평, 미리보기까지의 전 과정이 마크다운과 프롬프트 코드로 공개되어 있어 에이전트 디자인 제어 설계의 참고 자료로 가치가 높습니다. Claude Code나 Codex를 주력으로 쓰며 기획자 및 디자이너와 빠르게 화면 시안을 주고받으려는 프런트엔드 개발자에게 적합하되, 무승인 실행 플래그와 대화 본문 텔레메트리 기본값을 감안해 첫 실행 설정과 작업 폴더 격리를 반드시 먼저 챙겨야 합니다.
 
-당장 해 본다면 앱을 설치하기 전에 레포의 `design-systems/default`와 `craft/anti-ai-slop.md`부터 읽어 보길 권해요. MCP로 붙일 생각이라면 등록 내용을 먼저 확인하시고요.
+앱을 설치하기 전에 저장소의 `design-systems/default`와 `craft/anti-ai-slop.md` 원문부터 먼저 읽어 보기를 권하며 MCP 연동 시에는 `--print` 옵션으로 등록 명령 구성을 사전 점검해야 합니다.
 
 ```
 # 앱: https://github.com/nexu-io/open-design/releases 에서 DMG(macOS) 또는 exe(Windows)
@@ -517,20 +501,20 @@ od mcp install claude --print
 
 |  |  |
 | --- | --- |
-| 환경 | macOS, Apple M5 Pro. 앱·데몬·CLI는 실행하지 않음 |
-| 분석한 버전 | 커밋 `829d4c6386089cbbbcf18b85220a1848f8409a3c`(2026-12-01 07:40 UTC), `package.json` 0.27.3, 최신 릴리스 `open-design-v0.27.2`(2026-11-19) |
-| 라이선스 · 스타 | Apache-2.0 · ★ 110,516, 포크 12,462, 열린 이슈 1,493 (2026-12-01) |
-| 클론 위치 | `~/Desktop/Dev/OSS/repos/open-design` (blobless sparse, 17개 경로, 파일 1,657개, 83MB. 전체 트리는 파일 14,312개, GitHub 기준 3,661,282KB) |
-| 폴더 밖에 남은 것 | 없음. 확인용 렌더링·변환 파일은 세션 임시 폴더에만 두었고, uv 캐시(playwright, pillow)를 썼어요 |
+| 환경 | macOS, Apple M5 Pro. 데스크톱 앱, 데몬, CLI 미실행 |
+| 분석 버전 | 커밋 `829d4c6386089cbbbcf18b85220a1848f8409a3c` (2026-12-01 07:40 UTC), `package.json` 0.27.3, 최신 릴리스 `open-design-v0.27.2` (2026-11-19) |
+| 라이선스 및 스타 | Apache-2.0, 스타 110,516개, 포크 12,462개, 열린 이슈 1,493개 (2026-12-01) |
+| 클론 위치 | `~/Desktop/Dev/OSS/repos/open-design`: blobless sparse 클론, 17개 경로, 파일 1,657개, 83MB. 전체 트리는 파일 14,312개, GitHub 기준 3,661,282KB |
+| 폴더 밖에 남은 것 | 없음. 확인용 렌더링 및 변환 파일은 세션 임시 폴더에만 생성 후 정리했으며 uv의 playwright, pillow 캐시만 사용 |
 
-이미지 출처(`work/open-design/image-sources.txt`에도 있어요)
+이미지 출처 목록이며 `work/open-design/image-sources.txt`에도 동일하게 기록되어 있습니다.
 
-- `01-home.jpg`: [docs/screenshots/product-tour/home-workspace-2026-09-30-220844.png](https://github.com/nexu-io/open-design/blob/829d4c6386089cbbbcf18b85220a1848f8409a3c/docs/screenshots/product-tour/home-workspace-2026-09-30-220844.png), 공식 README Product tour, Apache-2.0(레포), 1600px로 줄임
-- `02-question-form.jpg`, `03-direction-picker.jpg`, `04-todo-progress.jpg`: [docs/screenshots/0N-\*.png](https://github.com/nexu-io/open-design/tree/829d4c6386089cbbbcf18b85220a1848f8409a3c/docs/screenshots), 2026-04-28 초기 버전 화면, Apache-2.0(레포)
-- `05-preview.jpg`: [docs/screenshots/05-preview-iframe.png](https://github.com/nexu-io/open-design/blob/829d4c6386089cbbbcf18b85220a1848f8409a3c/docs/screenshots/05-preview-iframe.png), 개인 경로가 보이는 왼쪽 대화 창을 잘라 냄
-- `06-token-contract.png`: [docs/assets/design-system-2-backfill/data-comparison.png](https://github.com/nexu-io/open-design/blob/829d4c6386089cbbbcf18b85220a1848f8409a3c/docs/assets/design-system-2-backfill/data-comparison.png), 위쪽 690px만 씀
-- `07-diagram-brief-to-prototype.svg`, `08-diagram-claude-code.svg`: Fieldbook이 코드를 보고 그린 그림
-- 쓰지 않은 것: 사람이 그려진 배경 그림이 있는 `studio-prototype-2026.webp`, 실제 회사 로고가 크게 나오는 디자인 시스템 화면들
+- `01-home.jpg`: [docs/screenshots/product-tour/home-workspace-2026-09-30-220844.png](https://github.com/nexu-io/open-design/blob/829d4c6386089cbbbcf18b85220a1848f8409a3c/docs/screenshots/product-tour/home-workspace-2026-09-30-220844.png), 공식 README Product tour, 저장소 Apache-2.0, 가로 1600px 리사이즈
+- `02-question-form.jpg`, `03-direction-picker.jpg`, `04-todo-progress.jpg`: [docs/screenshots/0N-\*.png](https://github.com/nexu-io/open-design/tree/829d4c6386089cbbbcf18b85220a1848f8409a3c/docs/screenshots), 2026-04-28 초기 버전 화면, 저장소 Apache-2.0
+- `05-preview.jpg`: [docs/screenshots/05-preview-iframe.png](https://github.com/nexu-io/open-design/blob/829d4c6386089cbbbcf18b85220a1848f8409a3c/docs/screenshots/05-preview-iframe.png), 개인 경로가 노출된 좌측 대화창 영역 크롭
+- `06-token-contract.png`: [docs/assets/design-system-2-backfill/data-comparison.png](https://github.com/nexu-io/open-design/blob/829d4c6386089cbbbcf18b85220a1848f8409a3c/docs/assets/design-system-2-backfill/data-comparison.png), 상단 690px 영역 발췌
+- `07-diagram-brief-to-prototype.svg`, `08-diagram-claude-code.svg`: 소스 코드 분석 기반 Fieldbook 자체 제작 도식
+- 제외한 이미지: 인물 일러스트 배경이 포함된 `studio-prototype-2026.webp` 및 상용 기업 로고가 크게 노출되는 디자인 시스템 프리뷰 화면
 
 ```
 gh api repos/nexu-io/open-design                       # 메타데이터 (logs/01-repo-meta.txt)
