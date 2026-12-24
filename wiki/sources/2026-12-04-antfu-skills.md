@@ -1,9 +1,9 @@
 ---
 name: 2026-12-04-antfu-skills
-description: "원문 글: Anthony Fu의 스킬, 따질 건 문서 시점. antfu/skills는 Vue·Vite·Vitest 생태계 메인테이너 Anthony Fu의 스킬 레포예요. 공식 문서를 에이전트에게 읽혀 뽑아낸 프레임워크 스킬 9개와 그가 손으로 쓴 작업 스킬 6개가 들어 있어요."
+description: "원문 글: antfu/skills, 도입 전 생성 기준 버전부터 대조해야 하는 스킬 모음. antfu/skills는 Vue, Vite, Vitest 생태계 메인테이너 Anthony Fu의 스킬 저장소입니다. 공식 문서를 에이전트에게 요약시킨 프레임워크 스킬 9개와 직접 작성한 작업 절차 스킬 6개로 구성됩니다."
 metadata:
   type: "article"
-  title: "Anthony Fu의 스킬, 따질 건 문서 시점"
+  title: "antfu/skills, 도입 전 생성 기준 버전부터 대조해야 하는 스킬 모음"
   date: "2026-12-04"
   repo: "antfu/skills"
   tags: ["AI×FE", "에이전트 스킬", "테스트", "Vue"]
@@ -12,151 +12,151 @@ metadata:
   human_page: "../../site/2026-12-04-antfu-skills.html"
 ---
 
-# Anthony Fu의 스킬, 따질 건 문서 시점
+# antfu/skills, 도입 전 생성 기준 버전부터 대조해야 하는 스킬 모음
 
-antfu/skills는 Vue·Vite·Vitest 생태계 메인테이너 Anthony Fu의 스킬 레포예요. 공식 문서를 에이전트에게 읽혀 뽑아낸 프레임워크 스킬 9개와 그가 손으로 쓴 작업 스킬 6개가 들어 있어요.
+antfu/skills는 Vue, Vite, Vitest 생태계 메인테이너 Anthony Fu의 스킬 저장소입니다. 공식 문서를 에이전트에게 요약시킨 프레임워크 스킬 9개와 직접 작성한 작업 절차 스킬 6개로 구성됩니다.
 
 ## 요약
 
-antfu/skills는 Anthony Fu가 공식 문서를 에이전트에게 요약시킨 프레임워크 스킬 9개와 손으로 쓴 작업 스킬 6개를 모은 레포예요. 예제 프로젝트에 15개를 넣고 하위 세션으로 테스트 작성 A/B와 의존성 올리기를 한 번씩 돌려 봤어요.
+Anthony Fu가 공식 문서를 에이전트에게 요약시킨 프레임워크 스킬 9개와 직접 작성한 작업 절차 스킬 6개를 묶은 저장소입니다. 예제 프로젝트에 15개 스킬을 설치하고 하위 세션으로 Vitest 테스트 작성 A/B 비교와 고정 버전 의존성 업그레이드를 검증했습니다.
 
-**판정: 골라 넣으면 쓸 만해요** 최신 메이저로 옮겨 가는 Vue·Vite 프로젝트라면 vite·vitest와 antfu-upgrade-deps 정도만 골라 넣어 보세요. 흔한 테스트 작성에서는 스킬 유무 차이가 없었고, Nuxt 4·VitePress 1 프로젝트에는 nuxt·vitepress 스킬을 넣지 않는 편이 나아요.
+**판정: 버전이 맞는 스킬만 선별 설치 권장** 최신 메이저 버전을 쓰는 Vue 및 Vite 환경에서는 vite, vitest, `antfu-upgrade-deps` 선별 도입이 유용합니다. 일반 테스트 작성에서는 무스킬 세션과 품질 차이가 없었고 Nuxt 4 및 VitePress 1 안정판 프로젝트에는 미출시 버전 기준 스킬이 섞여 있으므로 주의해야 합니다.
 
-### 생성 스킬은 이렇게 만들어져요
+### 공식 문서 기반 생성 스킬 9개의 제작 및 갱신 구조
 
-1. **원본 문서를 받아요**: `meta.ts`에 프로젝트를 적으면 `scripts/cli.ts init`이 문서 저장소를 `sources/`에 받아요.
-2. **에이전트가 요약해요**: `AGENTS.md` 지침대로 docs를 읽고, 이미 아는 내용은 빼고 참조 파일을 써요.
-3. **기준을 적어 둬요**: SKILL.md 첫머리에 기준 버전을, `GENERATION.md`에 문서 커밋 SHA와 날짜를 남겨요.
-4. **다시 돌려야 갱신돼요**: 사람이 에이전트를 다시 돌릴 때만 바뀌고, `check`는 스킬이 오래됐는지 알려 주지 않아요.
+1. **원본 문서 저장소 클론**: `meta.ts`에 등록된 프로젝트를 `scripts/cli.ts init`이 `sources/` 아래에 받습니다.
+2. **에이전트 요약 생성**: `AGENTS.md` 지침에 따라 기초 안내를 빼고 LLM 참조용 마크다운 파일을 작성합니다.
+3. **기준 버전 및 SHA 기록**: SKILL.md 첫머리에 대상 버전을, `GENERATION.md`에 문서 커밋 SHA와 날짜를 남깁니다.
+4. **수동 재생성 시에만 갱신**: 메인테이너가 다시 실행할 때만 반영되며 `check` 명령은 스킬 노후도를 검사하지 않습니다.
 
-### Vue·Vite 쪽 공식 스킬이 궁금했어요
+### Vue 및 Vite 생태계 대표 메인테이너의 스킬 저장소를 점검했습니다
 
-이번 묶음의 주제는 "프레임워크 공식 스킬"이에요. React 쪽은 Vercel과 shadcn 글에서 다뤘으니 이번엔 Vue·Vite 쪽을 봤어요. Anthony Fu는 Vite, Vitest, Vue, Nuxt, UnoCSS 같은 프로젝트를 만들거나 관리하는 사람이거든요.
+React 생태계 공식 스킬에 이어 Vite, Vitest, Vue, Nuxt, UnoCSS를 이끄는 Anthony Fu의 스킬 모음을 분석했습니다.
 
-궁금한 건 세 가지였어요. "공식 문서에서 만들었다"는 스킬이 실제로 어떻게 만들어지고 얼마나 자주 갱신될까요? 그 스킬을 넣으면 에이전트가 쓰는 테스트가 정말 달라질까요? 그리고 버전을 일부러 고정해 둔 프로젝트에서 의존성 올리기 스킬은 어떻게 움직일까요?
+자동 요약 스킬의 생성 주기와 버전 정합성, 실제 Vitest 테스트 코드 변화, 고정 버전 프로젝트의 의존성 갱신 동작 세 가지를 중점 확인했습니다.
 
-- 6,114 개: 레포의 별 (2026-12-04 기준)
-- 398.1K: skills.sh에 잡힌 레포 전체 설치 수
-- 50.6K: 그중 가장 많은 vitest 스킬
+- 6,114 개: GitHub 스타 수, 2026-12-04 기준
+- 398.1K 회: skills.sh 집계 저장소 전체 설치 수
+- 50.6K 회: 단일 최다 설치를 기록한 vitest 스킬
 
-### 스킬 15개는 두 갈래예요
+### 15개 스킬은 문서 요약본 9개와 개인 작업 절차 6개로 나뉩니다
 
-레포는 `skills/` 아래 폴더 15개가 전부이고 파일로 치면 158개, 1.1MB예요. README는 이 레포를 "proof-of-concept"라고 소개하면서 충분히 시험해 보지 않았다고 적어 뒀더라고요.
+저장소는 `skills/` 하위 15개 폴더, 158개 파일, 1.1MB 구성이며 README에서는 개념 검증 단계임을 명시하고 있습니다.
 
-생성 스킬은 SKILL.md가 목차 표이고 `references/`에 주제 하나당 파일 하나가 들어 있어요. vitest라면 참조 19개, 110KB죠. 함께 오는 실행 파일은 antfu-create-pr의 업로드 스크립트 하나뿐이에요. 훅도 설치 스크립트도 텔레메트리도 없고요.
+생성 스킬은 목차 역할을 하는 SKILL.md와 `references/` 하위 주제별 마크다운으로 나뉘며 실행 스크립트는 `antfu-create-pr`의 첨부 업로드 셸 파일 하나뿐입니다.
 
-**문서에서 만든 스킬 9개**
+**공식 문서 요약 생성 스킬 9개**
 
 - vue, nuxt, vite, vitest, pnpm, unocss, pinia, nitro, vitepress
-- 공식 문서 저장소를 에이전트가 요약했어요
-- 첫머리에 기준 버전과 만든 날짜를 적어요
+- 원본 문서 저장소를 에이전트가 읽고 주제별로 재구성함
+- 문서 첫머리에 기준 버전과 생성 날짜를 명시함
 
-**손으로 쓴 스킬 6개**
+**직접 작성한 작업 절차 스킬 6개**
 
 - antfu, antfu-create-pr, antfu-issue-triage, antfu-query, antfu-simplify, antfu-upgrade-deps
-- Anthony Fu의 프로젝트 관례와 작업 절차예요
-- antfu-upgrade-deps는 2026-11-27에 더해졌어요
+- 코드 스타일 관례와 이슈 정리, PR 생성, 의존성 갱신 절차를 정의함
+- `antfu-upgrade-deps`는 2026-11-27에 신규 추가됨
 
-### 스킬이 가리키는 버전은 npm 안정판과 달랐어요
+### 기본 브랜치에서 추출한 탓에 일부 스킬은 npm 안정판보다 버전이 앞서 있습니다
 
-생성 도구가 위 흐름대로 도는지는 레포에서 직접 확인했어요. vitest 문서 저장소 하나만 받아 `check`를 돌리니 "up to date"가 나왔는데 이건 스킬이 최신이라는 뜻이 아니에요. 받아 둔 문서 저장소가 원격보다 뒤처졌는지만 세거든요. 스킬을 만든 SHA와 직접 비교하니 2026-10-23 뒤로 문서가 48커밋, 73파일 바뀌어 있었어요. 스킬에는 `vi.useFakeRandom`도 `--replay-seed`도 한 번도 나오지 않고요.
+저장소의 `check` 명령은 클론해 둔 문서 저장소의 원격 최신 여부만 볼 뿐 스킬 생성 시점 SHA와는 비교하지 않습니다. 실제 vitest 스킬은 생성일인 2026-10-23 이후 바뀐 원본 문서 48커밋, 73파일이 아직 반영되지 않았습니다.
 
-설치 쪽은 `skills-lock.json`에 레포 커밋과 내용 해시가 적혀 고정돼요. 다만 스킬 내용이 어느 버전의 도구를 설명하는지는 따로 봐야 하죠. 문서의 기본 브랜치에서 만들다 보니 nuxt 스킬은 npm에 아직 없는 Nuxt 5가 기준이에요. Nuxt 4 프로젝트에서 이 스킬을 읽은 에이전트라면 아직 나오지 않은 메이저의 기본값을 따를 수 있어요.
+원본 기본 브랜치를 그대로 요약하다 보니 nuxt 스킬은 npm에 출시되지 않은 Nuxt 5를, vitepress 스킬은 2.0 알파를 기준으로 설명해 안정판 프로젝트에 잘못된 지침을 줄 수 있습니다.
 
-**스킬의 기준**
+**SKILL.md에 적힌 기준 버전**
 
 - nuxt: 5.0.0-0
 - vitepress: 2.0.0-alpha
-- vitest: 5.1.0-beta.1 (2026-10-23 생성)
+- vitest: 5.1.0-beta.1, 2026-10-23 생성
 
-**npm에서 본 버전**
+**2026-12-04 기준 npm 배포판**
 
-- nuxt: latest 4.7.1, 5.x는 없음
+- nuxt: latest 4.7.1이며 5.x 버전 없음
 - vitepress: latest 1.6.4
-- vitest: 실험에 설치된 건 5.1.2
+- vitest: 검증 환경에 5.1.2 정상 설치됨
 
-문서에서 자동으로 만든 내용이라고 늘 맞는 것도 아니에요. 2026-11-11에 합쳐진 PR #49는 외부 기여자가 nuxt 스킬의 틀린 예제를 바로잡은 거였어요.
+자동 생성 특성상 예제 코드 오류가 섞이기도 해 2026-11-11 PR #49에서는 외부 기여자가 nuxt 스킬의 잘못된 캐시 키 예제와 제거된 Vite 8 옵션을 수동 수정했습니다.
 
-### vitest 스킬을 줘도 테스트는 쌍둥이처럼 닮았어요
+### 평이한 Vitest 테스트 작성에서는 스킬 유무와 관계없이 동일한 품질이 나왔습니다
 
-예제는 다른 스킬 글과 같은 주문 조회 화면 order-admin이에요. 여기에 15개를 프로젝트 범위로 넣었는데 2.4초 걸렸어요. 그다음 같은 모델의 하위 세션 둘에 똑같이 기간 필터 테스트를 맡겼죠. 실제 Claude Code 런타임이 아닌 흉내이고 모두 한 번씩만 돌렸어요.
+주문 조회 앱 order-admin에 15개 스킬을 설치한 뒤 동일 모델의 하위 세션 둘에 기간 필터 테스트 작성을 각각 1회씩 맡겼습니다.
 
-스킬 목록을 받은 a는 15개 중 vitest 하나만 골라 읽었어요. 결과는 b와 거의 같았어요. 둘 다 jsdom에서 화면을 렌더했고 데이터는 `vi.mock`으로 바꿨는데 연말·월말 경계 날짜를 일부러 넣은 것까지 같더라고요. 설치한 패키지 네 개와 버전도 같았고요.
+스킬 세션 a는 vitest 문서 18,765바이트를 읽었으나 무스킬 세션 b와 동일하게 jsdom 렌더링, `vi.mock` 샘플 데이터 교체, 월말 및 연말 경계값 검증을 구현했고 변이 테스트 9개도 두 세션 모두 전수 검출했습니다.
 
-*[그림] 스킬 목록을 준 세션(a)이 남긴 최종 테스트 9개를 다시 돌린 출력이에요.*
+*[그림] 스킬 목록을 제공한 a 세션이 작성한 최종 테스트 9개의 재실행 통과 화면입니다.*
 
-**a: 스킬 15개 목록**
+**a: 스킬 15개 목록 제공**
 
-- vitest 스킬 문서 18,765바이트를 읽음
-- 테스트 8 → 9개, 돌연변이 9개 모두 잡음
-- `describe`, `test`, `test.each`, `vi.mock`
-- 117.9초 · 도구 14회 · 71,252토큰
+- vitest 참조 문서 18,765바이트 열람
+- 최종 테스트 9개, 변이 9개 전수 검출
+- `describe`, `test`, `test.each`, `vi.mock` 사용
+- 117.9초 소요, 도구 14회, 71,252토큰
 
 **b: 스킬 없음**
 
-- 스킬은 읽지 않음
-- 테스트 10 → 11개, 돌연변이 9개 모두 잡음
-- `describe`, `it`, `it.each`, `vi.mock`, `within`
-- 108.2초 · 도구 11회 · 58,734토큰
+- 스킬 열람 없음
+- 최종 테스트 11개, 변이 9개 전수 검출
+- `describe`, `it`, `it.each`, `vi.mock`, `within` 사용
+- 108.2초 소요, 도구 11회, 58,734토큰
 
-스킬이 시킨 것 가운데 결과에 드러난 건 없었어요. 스킬은 `.each`보다 `test.for`를 권하는데 a는 쓰지 않았거든요. jsdom 환경 하나만 켜면 되는 과제라 모델이 이미 아는 범위였던 셈이죠.
+스킬이 권장하는 `test.for`나 `expect.soft`는 사용되지 않았으며 기본 jsdom 테스트는 모델 기본 지식만으로 충분했습니다.
 
-그래서 스킬의 v5 설명을 실제 vitest 5.1.2와 따로 맞춰 봤어요. `clearMocks` 기본값, `poolOptions` 제거 같은 변경 목록이 모두 맞았어요. 예전 Vitest를 기억하는 모델을 바로잡아 줄 내용인데 이번 과제에는 필요가 없었을 뿐이에요.
+별도로 `vitest@5.1.2` 패키지와 스킬의 v5 변경 목록을 대조한 결과 `poolOptions` 제거와 `clearMocks` 기본값 변경 등은 모두 정확해 설정 마이그레이션 시에는 유효함을 확인했습니다.
 
-### antfu-upgrade-deps는 고정 버전을 지키면서 올렸어요
+### `antfu-upgrade-deps`는 버전 고정 표기를 지킨 채 전후 빌드까지 대조했습니다
 
-세 번째 세션에는 "최신 버전으로" 올려 달라는 한 문장만 줬어요. 예제의 의존성은 모두 `^` 없이 고정돼 있어서 taze는 기본값으로 아무것도 올리지 않아요. 고정 버전까지 보려면 `-l`을 줘야 하죠.
+모든 의존성이 `^` 없이 고정된 원본 앱에서는 taze 기본 실행이 갱신 대상을 잡지 못하며 `-l` 옵션을 줘야 최신 버전을 탐색합니다.
 
-세션은 5,481바이트짜리 SKILL.md 하나만 읽고 절차를 거의 그대로 밟았어요. 요청을 고정 버전까지 올리라는 뜻으로 읽고 `-l -w`로 썼는데 `"vite": "8.4.1"`처럼 고정 방식은 그대로 뒀어요. 일부러 고정한 거라면 되돌리겠다는 말도 답장에 적었고요.
+세 번째 세션은 5,481바이트 SKILL.md 절차를 따라 `-l -w`로 갱신하되 `"vite": "8.4.1"` 고정 표기를 그대로 유지하고 의도적 고정일 경우 되돌리겠다는 안내를 남겼습니다.
 
-*[그림] 원본 복사본에서 taze 21.3.0을 기본값과 -l로 돌린 실제 출력이에요. 쓰기는 하지 않았어요.*
+*[그림] 고정 버전 예제에서 taze 21.3.0을 기본 모드와 -l 옵션으로 각각 실행해 비교한 실제 출력입니다.*
 
-major가 없는데도 CHANGELOG를 읽었고 `npm dedupe` 뒤 잠금 파일에 새로 들어온 패키지도 살폈어요. 올리기 전후 빌드도 비교해서 JS가 222.06 kB에서 221.54 kB로 줄었다고 보고했죠. 브랜치와 PR 단계는 세션 규칙의 git 금지 때문에 건너뛰었다고 밝혔어요.
+패치 및 마이너 갱신임에도 두 패키지의 CHANGELOG를 확인하고 `npm dedupe` 후 잠금 파일 변화와 빌드 번들 크기 감소인 222.06 kB에서 221.54 kB까지의 수치를 정확히 보고했습니다.
 
-스킬 없는 세션과는 비교하지 않았으니 이 꼼꼼함이 스킬 덕인지는 단정할 수 없어요. 다만 세션이 밟은 단계는 SKILL.md의 단계와 이름까지 일치했어요.
+무스킬 대조 실험은 생략했으나 세션이 수행한 고정 버전 처리, changelog 확인, dedupe, 검증 한계 명시는 모두 스킬 문서의 단계와 일치했습니다.
 
-### 알게 된 것
+### 도입 전 기준 버전 대조가 필수이며 필요한 스킬만 골라 넣는 구성이 알맞습니다
 
-생성 스킬은 "공식 문서를 그 시점에 에이전트가 요약한 사본"이에요. 기준 버전과 커밋이 적혀 있다는 좋은 점도, 안정판과 어긋나고 사람이 다시 돌려야 갱신된다는 약한 점도 같은 데서 나와요.
+생성 스킬은 원본 커밋과 기준 버전을 투명하게 밝히지만 안정판과의 시차나 미출시 메이저 혼입은 사용자가 직접 걸러내야 합니다.
 
-모델이 이미 아는 일에는 스킬의 값이 잘 보이지 않았어요. 반대로 스킬을 들일 때 SKILL.md 첫머리의 "based on" 줄을 내 `package.json`과 맞춰 보는 데는 몇 분이면 충분해요. 이번 nuxt·vitepress 어긋남도 그렇게 찾았거든요.
+SKILL.md 상단의 `based on` 표기를 프로젝트 `package.json`과 대조해 버전이 일치하는 스킬과 검증 절차가 탄탄한 `antfu-upgrade-deps`만 선별 설치하기를 권합니다.
 
-- +21% 토큰: 스킬을 읽느라 더 든 값 (1회)
-- 48 커밋: vitest 스킬을 만든 뒤 바뀐 문서, 스킬엔 아직 없음
-- 147.8 초: antfu-upgrade-deps로 의존성 올리기 (1회)
+- +21% 토큰: 평이한 테스트 과제에서 스킬 열람으로 증가한 토큰 비율, 1회
+- 48 커밋: vitest 스킬 생성 이후 누적된 미반영 원본 문서 변경 수
+- 147.8 초: `antfu-upgrade-deps` 기반 의존성 갱신 및 빌드 대조 시간, 1회
 
-### 써 보니
+### 검증 결과 요약
 
 **된 것**
 
-- 생성 스킬마다 기준 버전·만든 날·원본 커밋이 적혀 있어요
-- vitest 스킬의 v5 변경 설명은 실제 5.1.2와 모두 맞았어요
-- upgrade-deps는 고정 방식을 지킨 채 vite 8.4.1로 올리고 빌드까지 비교했어요
-- 15개 모두 Markdown이라 `--skill`로 골라 넣기 쉬워요
+- 생성 스킬마다 기준 도구 버전과 생성일 및 원본 문서 SHA가 투명하게 기재됨
+- vitest 스킬의 v5 설정 변경 목록이 실제 5.1.2 런타임 기본값과 정확히 일치함
+- `antfu-upgrade-deps`가 버전 고정 방식을 보존하며 changelog와 빌드 크기를 검증함
+- 15개 전체가 순수 마크다운 문서여서 `--skill` 옵션으로 선별 설치하기 쉬움
 
-**안 된 것 · 아쉬운 것**
+**안 된 것과 아쉬운 점**
 
-- 흔한 테스트 과제에서는 스킬이 결과를 바꾸지 못했어요
-- nuxt는 미출시 Nuxt 5, vitepress는 2.0 알파가 기준이에요
-- upgrade-deps의 꼼꼼함이 스킬 덕인지는 비교하지 않았어요
-- README 표(8개)와 `meta.ts`(9개)처럼 문서끼리 어긋나요
+- 기본 컴포넌트 테스트 과제에서는 무스킬 세션 대비 품질 차이 없이 토큰만 21% 더 듦
+- nuxt는 미출시 5.0.0-0, vitepress는 2.0 알파 기준이라 안정판 프로젝트와 어긋남
+- `check` 도구가 스킬 생성 SHA 대비 노후도를 알려 주지 않고 수동 갱신에 의존함
+- README 표의 8개와 `meta.ts`의 9개 등 저장소 내부 목록 간 불일치가 남아 있음
 
-### 어디에 써먹을 수 있을까
+### 활용 시나리오
 
-- **메이저 버전을 넘어가는 Vite·Vitest 프로젝트를 옮길 때** [아이디어]: vite·vitest 스킬을 넣으면 에이전트가 예전 설정 키를 쓰는 일이 줄 거예요. 기본 설정만 쓴 이번 과제에서는 차이가 없었어요.
-- **버전을 고정한 프로젝트의 의존성을 올릴 때** [해 봤어요]: `antfu-upgrade-deps`는 고정 버전을 존중하고 changelog와 빌드 결과로 올린 근거를 남겼어요. PR 단계는 팀 규칙에 맞춰 바꿔야 해요.
-- **스킬을 들이기 전에 기준 버전을 대조할 때** [해 봤어요]: SKILL.md 첫머리의 "based on" 줄을 `package.json`, npm latest와 맞춰 보면 몇 분이면 돼요. 버전이 안 맞는 스킬은 빼는 편이 나아요.
-- **우리 팀용 생성 스킬을 만들 때** [아이디어]: 레포 구조가 템플릿으로 쓰이게 짜여 있어서 `meta.ts`에 문서 저장소를 넣으면 돼요. 생성된 예제가 틀릴 수 있어서 사람이 리뷰해야 해요.
+- **메이저 버전을 올리는 Vite 및 Vitest 설정 이주 작업 시** [아이디어]: 설정 키가 바뀐 구간에서 vite와 vitest 스킬이 구형 옵션 혼입을 막아 줄 수 있으며 기본 설정 과제 외 이주 실험은 미실행 아이디어입니다.
+- **버전을 고정해 둔 저장소의 의존성을 안전하게 올릴 때** [직접 확인]: `antfu-upgrade-deps`가 고정 표기를 유지한 채 changelog와 전후 빌드 크기로 근거를 남겼으며 PR 단계만 팀 규칙에 맞게 조정하면 됩니다.
+- **외부 프레임워크 스킬을 도입하기 전 정합성을 점검할 때** [직접 확인]: SKILL.md 상단의 `based on` 줄을 `package.json` 및 npm latest와 대조해 미출시 메이저 기준 스킬을 걸러내는 절차를 확인했습니다.
+- **사내 공통 컴포넌트 문서로 에이전트 스킬을 만들 때** [아이디어]: `meta.ts` 기반 추출 파이프라인을 템플릿으로 재활용할 수 있으나 요약 예제 오류 가능성이 있어 사람 리뷰와 SHA 관리가 필요합니다.
 
-### 설치 전에 알아 둘 것
+### 설치 전 확인 사항
 
-- [중간] antfu-create-pr는 브랜치를 푸시하고 PR을 열며, 본문에 "User prompts"를 넣으라고 해요. 업로드 스크립트는 `gh auth token`을 써요.
-- [낮음] antfu-upgrade-deps는 버전을 고정하지 않은 `npx taze@latest`를 실행해요.
-- [낮음] `npx skills add`는 기본으로 skills.sh에 사용 기록을 보내요. `DISABLE_TELEMETRY=1`이나 `DO_NOT_TRACK=1`을 붙이세요.
+- [중간] `antfu-create-pr`는 브랜치 푸시와 PR 생성을 수행하며 본문에 사용자 프롬프트 요약을 포함하라고 지시합니다. 첨부 스크립트는 `gh auth token`으로 비공식 업로드 주소를 호출합니다.
+- [낮음] `antfu-upgrade-deps`는 버전이 고정되지 않은 `npx taze@latest`를 실행합니다.
+- [낮음] `npx skills add` 실행 시 skills.sh 텔레메트리 전송을 막으려면 `DISABLE_TELEMETRY=1` 또는 `DO_NOT_TRACK=1`을 지정합니다.
 
-### 바로 시작하려면
+### 권장 선별 설치 및 버전 대조 명령
 
-필요한 스킬만 골라 넣고, 첫머리의 기준 버전을 내 버전과 맞춰 보세요.
+필요한 스킬만 골라 설치한 뒤 첫머리의 기준 버전을 현재 프로젝트 버전과 먼저 대조합니다.
 
 ```
 npx skills add antfu/skills --skill vitest --skill antfu-upgrade-deps
@@ -165,33 +165,33 @@ head -25 .claude/skills/vitest/SKILL.md   # "based on" 줄과 내 버전 비교
 
 ## 세 줄 요약
 
-- 스킬 15개는 두 갈래로 나뉘어요. vue, nuxt, vite, vitest, pnpm, unocss, pinia, nitro, vitepress 9개는 각 프로젝트의 공식 문서 저장소를 에이전트가 요약한 것으로, 그때의 문서 커밋을 GENERATION.md에 적어 둬요. 나머지 antfu, antfu-create-pr, antfu-issue-triage, antfu-query, antfu-simplify, antfu-upgrade-deps 6개는 Anthony Fu가 손으로 쓴 작업 절차인데, 훅도 설치 스크립트도 텔레메트리도 없어요.
-- 같은 주문 화면에 "Vitest로 기간 필터 테스트를 붙여 달라"고 맡겨 봤더니 스킬 목록을 준 세션과 안 준 세션의 결과가 거의 같았어요. 둘 다 jsdom과 Testing Library로 화면을 렌더하고 데이터는 vi.mock으로 바꿨는데, 제가 준비한 돌연변이 9개도 두 세션이 9개 다 잡았어요. 차이라면 스킬 쪽이 스킬 문서 18.8KB를 더 읽느라 토큰이 21% 더 든 정도예요. antfu-upgrade-deps는 버전이 고정된 예제에서 "올릴 게 없다"는 기본 결과에 멈추지 않고 changelog를 읽은 뒤, 고정 방식을 지킨 채 vite 8.4.1로 올리고 빌드 결과까지 비교했어요.
-- 스킬은 문서의 main 브랜치 기준이라 npm 안정판과 어긋날 수 있어요. nuxt 스킬은 npm에 아직 없는 Nuxt 5(5.0.0-0)가, vitepress 스킬은 npm latest 1.6.4보다 앞선 2.0.0-alpha가 기준이에요. vitest 스킬의 v5 설명은 실제 5.1.2와 맞았지만 만든 뒤 바뀐 vitest 문서 48커밋은 아직 들어가지 않았어요. Vue·Vite 생태계에서 최신 메이저로 옮겨 가는 중이라면 쓸 만해요. 안정판에 머무는 프로젝트라면 스킬이 가리키는 버전부터 확인하세요.
+- 스킬 15개는 두 갈래로 나뉩니다. vue, nuxt, vite, vitest, pnpm, unocss, pinia, nitro, vitepress 9개는 각 프로젝트의 공식 문서 저장소를 에이전트가 요약한 결과물이며 생성 시점의 문서 커밋을 GENERATION.md에 기록합니다. 나머지 antfu, antfu-create-pr, antfu-issue-triage, antfu-query, antfu-simplify, antfu-upgrade-deps 6개는 Anthony Fu가 직접 작성한 작업 절차이며 훅, 설치 스크립트, 텔레메트리는 없습니다.
+- 동일한 주문 화면에 Vitest 기간 필터 테스트 작성을 맡긴 결과 스킬 목록을 제공한 세션과 제공하지 않은 세션의 결과물이 거의 동일했습니다. 두 세션 모두 jsdom과 Testing Library로 화면을 렌더링하고 샘플 데이터를 `vi.mock`으로 대체했으며 준비한 변이 테스트 9개도 모두 잡아냈습니다. 스킬 세션은 참조 문서 18.8KB를 추가로 읽느라 토큰을 21% 더 소모했습니다. 반면 `antfu-upgrade-deps`는 버전이 고정된 예제에서 기본 조회 결과에 멈추지 않고 changelog를 확인한 뒤 고정 방식을 유지한 채 vite 8.4.1로 올리고 빌드 크기까지 비교했습니다.
+- 생성 스킬은 문서 저장소의 main 브랜치를 기준으로 삼기 때문에 npm 안정판과 어긋날 수 있습니다. nuxt 스킬은 npm에 아직 출시되지 않은 Nuxt 5인 5.0.0-0이 기준이며 vitepress 스킬은 npm latest 1.6.4보다 앞선 2.0.0-alpha가 기준입니다. vitest 스킬의 v5 변경 사항은 실제 5.1.2와 일치했으나 생성 이후 바뀐 vitest 문서 48커밋은 아직 반영되지 않았습니다. 최신 메이저로 이주 중인 Vue 및 Vite 프로젝트에는 유용하지만 안정판을 유지하는 프로젝트에서는 SKILL.md 첫머리의 기준 버전부터 대조해야 합니다.
 
-이번 묶음의 주제는 "프레임워크 공식 스킬"이에요. React 쪽은 Vercel과 shadcn 글에서 다뤘으니 이번엔 Vue·Vite 쪽을 봤어요. Anthony Fu는 Vite, Vitest, Vue, Nuxt, UnoCSS 같은 프로젝트를 만들거나 관리하는 사람인데, antfu/skills는 2026-12-04 기준으로 별이 6,114개예요. skills.sh에 잡힌 이 레포 스킬 전체 설치 수는 398.1K이고 그중 vitest가 50.6K로 가장 많아요.
+프레임워크 공식 스킬 시리즈로 React 생태계의 Vercel, shadcn에 이어 Vue 및 Vite 진영을 살펴보았습니다. Vite, Vitest, Vue, Nuxt, UnoCSS 메인테이너인 Anthony Fu가 관리하는 antfu/skills는 2026-12-04 기준 스타 6,114개이며 skills.sh 집계 전체 설치 수는 398.1K, 그중 vitest 스킬이 50.6K로 가장 많습니다.
 
-궁금한 게 세 가지 있었어요. "공식 문서에서 만들었다"는 스킬이 실제로 어디서 어떻게 만들어지고 얼마나 자주 갱신되는지가 하나예요. 그 스킬을 넣으면 에이전트가 쓰는 테스트가 정말 달라지는지도 보고 싶었어요. Vite 프로젝트에 Vitest 테스트를 붙이는 건 FE에서 아주 흔한 일이거든요. 셋째는 손으로 쓴 작업 스킬 중 의존성 올리기(antfu-upgrade-deps)가 어떻게 일하는지예요. 현대화 작업에서는 의존성 버전을 일부러 고정해 두는 일이 많은데, 그런 프로젝트에서 이 스킬이 어떻게 움직이는지 보고 싶었어요.
+핵심 확인 항목은 세 가지였습니다. 첫째는 공식 문서 기반 생성 스킬이 어떤 절차로 만들어지고 얼마나 자주 갱신되는지입니다. 둘째는 FE 실무에서 빈번한 Vite 프로젝트의 Vitest 테스트 작성에서 스킬 유무가 실제 코드 품질을 바꾸는지입니다. 셋째는 현대화 프로젝트처럼 의존성 버전을 의도적으로 고정해 둔 환경에서 수작업 스킬인 `antfu-upgrade-deps`가 어떻게 동작하는지입니다.
 
-## 스킬 15개, 두 갈래
+## 문서 요약 스킬 9개와 수작업 절차 스킬 6개의 이원 구조
 
-레포는 `skills/` 아래 폴더 15개가 전부예요. 파일로 치면 158개, 1.1MB예요. README는 이 레포를 "proof-of-concept"라고 소개하면서 "스킬이 실제로 얼마나 잘 동작하는지 충분히 시험해 보지 않았다"고 적어 뒀어요. 그런데 README의 생성 스킬 표에는 nitro가 빠진 8개만 있어요. 생성 목록인 `meta.ts`에는 nitro까지 9개가 들어 있는데 말이죠.
+저장소는 `skills/` 하위 폴더 15개, 총 158개 파일, 1.1MB가 전부입니다. README는 이 저장소를 개념 검증인 proof-of-concept으로 소개하며 스킬의 실제 동작 효과를 충분히 시험하지 않았다고 밝힙니다. 다만 생성 목록인 `meta.ts`에는 nitro를 포함한 9개가 등록되어 있는 반면 README의 생성 스킬 표에는 nitro가 빠진 8개만 적혀 있습니다.
 
-| 갈래 | 스킬 | 무엇을 시키나 |
+| 갈래 | 스킬 | 역할과 지시 내용 |
 | --- | --- | --- |
-| 문서에서 생성 (9) | vue, nuxt, pinia, vite, vitepress, vitest, unocss, pnpm, nitro | SKILL.md는 목차 표이고 `references/`에 주제 하나당 파일 하나(core-, features-, advanced-, best-practices- 접두사). 예를 들어 vitest는 참조 19개, 110KB. SKILL.md 첫머리에 "The skill is based on Vitest 5.1.0-beta.1, generated at 2026-10-23."처럼 기준 버전과 날짜를 적어요. |
-| 손으로 쓴 것 (6) | antfu | Anthony Fu의 프로젝트 관례. 파일은 한 가지 책임만, 타입은 `types.ts`로, 자동 import 끄기, 경로 별칭 새로 만들지 않기, Vitest는 `describe`/`it`(test 말고), ESLint는 `@antfu/eslint-config`에 `antislop: true`, 커밋 전 `nr ci` |
-|  | antfu-create-pr | Conventional Commits 제목, 근거 중심 본문, UI 변경이면 전후 스크린샷을 `gh --attach`로. PR을 연 뒤 충돌·CI 실패를 최대 3번까지 고쳐 초록불로 만들라고 해요 |
-|  | antfu-issue-triage | 현재 레포의 열린 이슈·PR에서 이미 고쳐진 것, 중복, 스팸을 찾아 표로 보여 주고 승인받은 줄만 실행. 댓글 끝에 "🤖 \*Automated by an agent.\*" |
-|  | antfu-query | 계획을 질문 도구로 끝까지 캐묻기. Matt Pocock의 grilling을 고친 것 |
-|  | antfu-simplify | 현재 diff의 조각을 하나씩 빼 보는 "ablation study"로 꼭 필요한 것만 남기기 |
-|  | antfu-upgrade-deps | taze로 의존성을 올리고 메이저는 changelog를 읽어 이전 작업을 해요. 사용자에게 보이는 깨짐은 먼저 묻고 dedupe·검사 뒤 PR까지(2026-11-27 추가) |
+| 문서에서 생성 (9) | vue, nuxt, pinia, vite, vitepress, vitest, unocss, pnpm, nitro | SKILL.md는 목차 표이며 `references/` 아래에 `core-`, `features-`, `advanced-`, `best-practices-` 접두사로 주제별 파일이 들어갑니다. vitest 스킬은 참조 파일 19개, 110KB 분량이며 SKILL.md 첫머리에 Vitest 5.1.0-beta.1 기준 및 2026-10-23 생성 시점을 명시합니다. |
+| 직접 작성 (6) | antfu | Anthony Fu의 개인 프로젝트 관례입니다. 파일당 단일 책임, 타입은 `types.ts` 분리, 자동 import 비활성화, 신규 경로 별칭 금지, Vitest에서 `test` 대신 `describe`/`it` 사용, ESLint는 `@antfu/eslint-config`와 `antislop: true` 적용, 커밋 전 `nr ci` 실행을 지시합니다. |
+|  | antfu-create-pr | Conventional Commits 제목, 근거 중심 본문 작성, UI 변경 시 전후 스크린샷 `gh --attach` 첨부를 지시합니다. PR 생성 후 충돌이나 CI 실패를 최대 3회까지 수정해 통과시키도록 요구합니다. |
+|  | antfu-issue-triage | 현재 저장소의 열린 이슈와 PR 중 이미 해결된 항목, 중복, 스팸을 찾아 표로 제시하고 승인받은 항목만 처리합니다. 댓글 끝에는 에이전트가 자동 작성했다는 영문 문구인 Automated by an agent.를 덧붙입니다. |
+|  | antfu-query | 계획의 빈틈을 질문 도구로 끝까지 파고드는 스킬이며 Matt Pocock의 grilling 스킬을 수정한 버전입니다. |
+|  | antfu-simplify | 현재 diff의 변경 조각을 하나씩 제거해 보는 소거 실험인 ablation study 방식으로 꼭 필요한 변경만 남깁니다. |
+|  | antfu-upgrade-deps | taze로 의존성을 올리고 메이저 업그레이드는 changelog를 읽어 마이그레이션을 수행합니다. 사용자에게 노출되는 호환성 변경은 먼저 질문하고 dedupe 및 검증 후 PR 생성까지 이어지며 2026-11-27에 추가되었습니다. |
 
-스킬과 함께 오는 실행 파일은 하나뿐이에요. antfu-create-pr의 `scripts/upload-github-attachment.sh`인데, `gh pr create --attach`가 없는 오래된 gh를 위한 대안이에요. `GH_TOKEN`·`GITHUB_TOKEN`이나 `gh auth token`으로 토큰을 얻은 다음 파일을 `https://uploads.github.com/user-attachments/assets`로 올려요. 스크립트 주석에는 "Undocumented endpoint, observed from the web UI upload flow"라고 적혀 있어요. 토큰을 출력하지는 않아요.
+저장소에 포함된 실행 스크립트는 `antfu-create-pr`의 `scripts/upload-github-attachment.sh` 하나뿐입니다. `gh pr create --attach` 옵션이 없는 구형 gh CLI 환경을 위한 대체 스크립트이며 `GH_TOKEN`, `GITHUB_TOKEN` 또는 `gh auth token`으로 토큰을 읽은 뒤 `https://uploads.github.com/user-attachments/assets`로 파일을 업로드합니다. 스크립트 주석에는 웹 UI 업로드 흐름에서 관찰한 비공식 엔드포인트라고 적혀 있으며 토큰 값을 표준 출력에 노출하지는 않습니다.
 
-## 스킬 내용은 어디서 오나
+## 에이전트 요약 파이프라인과 수동 실행에 의존하는 갱신 주기
 
-생성 스킬 9개는 사람이 손으로 쓴 게 아니에요. 순서는 이래요. `meta.ts`에 프로젝트 이름과 GitHub 주소를 적으면 `scripts/cli.ts init`이 그 저장소를 `sources/`에 받아요. 받을 때는 `git clone --filter=blob:none`을 쓰고, 이 폴더는 git에서 빼 뒀어요. 그다음 에이전트에게 "Generate skills for <project>"라고 시키면 에이전트가 루트 `AGENTS.md`의 지침대로 `sources/<project>/docs/`를 읽고 참조 파일을 써요. 지침은 "에이전트가 이미 잘 아는 내용, 설치·시작 안내는 빼라"와 "문서를 그대로 옮기지 말고 LLM이 쓰기 좋게 다시 써라"예요. 여기에 프로젝트마다 `instructions/<project>.md`로 취향을 몇 줄 더 얹는데, vitest는 아래 세 줄이 전부예요.
+생성 스킬 9개는 수작업 문서가 아닙니다. `meta.ts`에 프로젝트 이름과 GitHub 주소를 등록하면 `scripts/cli.ts init`이 `git clone --filter=blob:none`으로 해당 저장소를 git 제외 경로인 `sources/`에 받습니다. 이후 에이전트에게 `Generate skills for <project>` 작업을 지시하면 루트 `AGENTS.md` 지침에 따라 `sources/<project>/docs/`를 읽고 참조 파일을 작성합니다. 에이전트가 이미 아는 기초 지식과 설치 안내는 생략하고 LLM이 활용하기 좋은 형태로 재구성하라는 지침이며 프로젝트별 `instructions/<project>.md`로 세부 선호 규칙을 덧붙입니다. vitest의 추가 지침은 아래 세 줄이 전부입니다.
 
 *실행 결과*
 
@@ -201,11 +201,11 @@ head -25 .claude/skills/vitest/SKILL.md   # "based on" 줄과 내 버전 비교
 - Use `expect.soft` for non-critical assertions that shouldn't stop the test.
 ```
 
-스킬을 다 만들면 `GENERATION.md`에 문서 저장소의 커밋 SHA와 날짜를 적어요. 갱신할 때는 `git diff <그 SHA>..HEAD -- docs/`로 바뀐 문서를 보고 에이전트가 해당 참조만 고치게 해요. 실제 갱신 기록도 이 흐름을 따라요. 2026-09-28에 아홉 개를 한꺼번에 다시 맞춘 PR #40은 antfubot 계정이 올렸는데, 본문 끝에 "This PR was created with the help of an agent."라는 문장이 붙어 있더라고요. 레포 커밋 85개 중 63개가 Anthony Fu, 11개가 Anthony Bot 몫이에요.
+생성이 끝나면 `GENERATION.md`에 원본 문서 저장소의 커밋 SHA와 날짜를 기록합니다. 갱신 시에는 `git diff <그 SHA>..HEAD -- docs/`로 변경된 문서를 확인해 에이전트가 해당 참조 파일만 수정합니다. 2026-09-28에 9개 스킬을 일괄 갱신한 PR #40 역시 antfubot 계정이 에이전트 도움을 받아 생성했다는 문구와 함께 올렸으며 저장소 전체 85커밋 중 63개는 Anthony Fu, 11개는 Anthony Bot이 작성했습니다.
 
-사람이 고친 흔적도 있어요. 2026-11-11에 합쳐진 PR #49는 외부 기여자가 nuxt 스킬의 예제를 바로잡은 거예요. PR 본문을 보면 스킬에 이런 예제가 들어 있었어요. 경로 키를 한 번만 계산하는 바람에 복사해 쓰면 오래된 데이터를 보여 주는 예제, 그리고 Vite 8에서 없어진 객체 형태 `manualChunks` 예제예요. 문서에서 자동으로 만든 내용이라고 늘 맞는 건 아니에요.
+사람이 직접 오류를 바로잡은 이력도 있습니다. 2026-11-11에 병합된 PR #49는 외부 기여자가 nuxt 스킬의 잘못된 예제를 수정한 커밋입니다. 라우트 키를 한 번만 계산해 복사 사용 시 오래된 데이터를 반환하는 예제와 Vite 8에서 제거된 객체 형태 `manualChunks` 예제가 들어 있었는데, 공식 문서에서 자동 추출한 요약이라도 코드 정확성이 보장되지는 않음을 보여줍니다.
 
-생성 도구가 정말 이렇게 도는지는 레포에서 직접 확인해 봤어요. 개발 의존성은 `corepack pnpm install --ignore-scripts`로 9초 만에 넣었어요. 그다음 vitest 문서 저장소 하나만 `sources/vitest`에 받아 `check`를 돌렸어요.
+생성 파이프라인의 실제 동작을 저장소에서 직접 점검했습니다. 개발 의존성은 `corepack pnpm install --ignore-scripts`로 9초 만에 설치한 뒤 vitest 문서 저장소 하나만 `sources/vitest`에 클론해 `check` 명령을 실행했습니다.
 
 ```
 git clone --filter=blob:none https://github.com/vitest-dev/vitest sources/vitest   # 6초, 86MB
@@ -221,7 +221,7 @@ node scripts/cli.ts check
 └  Done
 ```
 
-"up to date"라고 나오지만 스킬이 최신이라는 뜻은 아니에요. `check`는 받아 둔 문서 저장소가 원격보다 뒤처졌는지만 세거든요. 스킬을 만든 SHA와는 비교하지 않아요. 그 SHA와 직접 비교해 보면 이래요.
+출력에는 `up to date`가 표시되지만 스킬 파일이 최신이라는 의미는 아닙니다. `check` 명령은 로컬에 받아 둔 문서 저장소가 원격 브랜치보다 뒤처졌는지만 비교할 뿐 `GENERATION.md`에 기록된 스킬 생성 시점 SHA와는 대조하지 않습니다. 생성 기준 SHA와 직접 비교한 결과는 아래와 같습니다.
 
 ```
 cd sources/vitest
@@ -236,35 +236,35 @@ git log --oneline a5022655de04ec3581026dac16b11251e4b6d40d..HEAD -- docs/ | wc -
       48
 ```
 
-vitest 스킬을 만든 2026-10-23 뒤로 문서는 48커밋, 73파일이 바뀌었어요. 늘어난 줄의 큰 덩어리는 새 기능 문서예요. `docs/api/random.md`가 +325줄, `docs/guide/seeded-tests.md`가 +207줄, `docs/blog/vitest-5-1.md`가 +302줄인데, 스킬에는 `vi.useFakeRandom`도 `--replay-seed`도 한 번도 나오지 않아요. 스킬은 만든 시점의 스냅숏이라 Anthony Fu가 에이전트를 다시 돌릴 때만 갱신돼요.
+vitest 스킬이 생성된 2026-10-23 이후 원본 문서는 48커밋, 73파일이 변경되었습니다. 새로 추가된 `docs/api/random.md` +325줄, `docs/guide/seeded-tests.md` +207줄, `docs/blog/vitest-5-1.md` +302줄이 핵심 신규 기능 문서이지만 현재 스킬 파일에는 `vi.useFakeRandom`과 `--replay-seed`가 한 번도 등장하지 않습니다. 스킬은 생성 시점의 정적 스냅숏이므로 메인테이너가 생성 작업을 다시 실행할 때만 갱신됩니다.
 
-## 버전은 고정되나
+## 설치 커밋은 고정되지만 기준 문서는 npm 안정판보다 앞서는 구조
 
-설치 쪽은 고정돼요. skills CLI가 `skills-lock.json`에 스킬마다 레포 커밋(0ecc25a…)과 내용 해시를 적어 두거든요. 다만 스킬 내용이 어느 버전의 도구를 설명하는지는 따로 봐야 해요. 문서 저장소의 기본 브랜치에서 만들다 보니 기준 버전이 npm 안정판보다 앞설 수도 뒤처질 수도 있어요. 그래서 2026-12-04에 GitHub compare API와 npm으로 맞춰 봤어요.
+설치 파일 자체는 고정됩니다. skills CLI가 `skills-lock.json`에 저장소 커밋 0ecc25a와 콘텐츠 해시를 기록하기 때문입니다. 반면 스킬 본문이 설명하는 대상 도구의 버전은 별도로 확인해야 합니다. 원본 문서 저장소의 기본 브랜치에서 추출하다 보니 npm 안정판보다 앞선 미출시 버전이나 반대로 뒤처진 시점을 담을 수 있어 2026-12-04 기준 GitHub compare API와 npm 레지스트리를 대조했습니다.
 
-| 스킬 | SKILL.md가 밝힌 기준 | 만든 날 | 그 뒤 원본 커밋 | npm latest (12-04) |
+| 스킬 | SKILL.md 명시 기준 | 생성일 | 이후 원본 커밋 수 | npm latest (12-04) |
 | --- | --- | --- | --- | --- |
 | vue | Vue 3.5 | 09-25 | 4 (vuejs/docs) | 3.5.47 |
 | vite | Vite v8.3.5 | 11-05 | 137 | 8.4.1 |
 | vitest | Vitest 5.1.0-beta.1 | 10-23 | 166 (docs/ 48) | 5.1.2 |
-| nuxt | Nuxt 5.x (`5.0.0-0`) | 11-05 | 367 | **4.7.1** (5.x 없음) |
+| nuxt | Nuxt 5.x (`5.0.0-0`) | 11-05 | 367 | **4.7.1**, 5.x 미출시 |
 | vitepress | 2.0.0-alpha.20 | 09-25 | 34 | **1.6.4** (next 2.0.0-alpha.21) |
 | nitro | v3 beta (3.0.260903) | 09-25 | 311 | 3.0.261103-rc |
 | pnpm | pnpm 12.18 | 11-05 | 26 (pnpm/pnpm.io) | 12.26.0 |
 | pinia | Pinia v4.0.3 | 09-25 | 35 | 4.1.0 |
 | unocss | UnoCSS v66.10.5 | 09-25 | 93 | 66.13.0 |
 
-눈에 띄는 건 nuxt와 vitepress예요. nuxt 스킬은 nuxt/nuxt main의 `packages/nuxt/package.json`이 `5.0.0-0`이던 시점에 만들어졌어요. 첫머리에 "Nuxt 5 makes many former experimental flags the default"라는 문장이 있고, 서버 유틸은 `nuxt/server`에서 import하며 기본으로는 자동 import되지 않는다는 설명도 있어요. 그런데 npm에는 5.x가 하나도 없고 latest는 4.7.1(2026-11-30)이에요. Nuxt 4 프로젝트에서 이 스킬을 읽은 에이전트라면 아직 나오지 않은 메이저의 기본값을 따를 수 있어요. vitepress도 마찬가지라 npm latest 1.6.4 프로젝트에 2.0 알파 기준 설명이 들어가요.
+가장 주의해야 할 항목은 nuxt와 vitepress입니다. nuxt 스킬은 nuxt/nuxt 기본 브랜치의 `packages/nuxt/package.json`이 `5.0.0-0`이던 시점에 생성되어 첫머리에 Nuxt 5가 기존 실험 플래그 다수를 기본값으로 바꾼다고 안내하고 서버 유틸리티도 자동 import 대신 `nuxt/server`에서 명시적으로 가져오라고 설명합니다. 하지만 npm에는 5.x 버전이 전혀 없고 최신 안정판은 2026-11-30에 나온 4.7.1입니다. Nuxt 4 프로젝트에서 이 스킬을 읽은 에이전트는 출시되지 않은 메이저 버전의 동작을 적용할 위험이 있으며 vitepress 역시 npm latest 1.6.4 프로젝트에 2.0 알파 기준 설명이 주입됩니다.
 
-정작 Anthony Fu가 권하는 설치 방법은 이 레포를 직접 넣는 게 아니라 스킬 팩 `@antfu/skills`예요. 팩은 npm 패키지의 `skills` 필드에 다른 레포의 스킬을 나열해 두고 설치할 때마다 `prepare` 스크립트(`skills experimental_sync -y`, 예전 이름 skills-npm)로 맞춰 줘요. 팩 README에는 "The pack tracks each upstream's default branch"라고 적혀 있어요. 팩 0.1.3 목록에 든 건 이 레포의 antfu 스킬 5개뿐이에요. upgrade-deps는 아직 없고 vue·vitest 같은 생성 스킬도 빠져 있어요. Vue 쪽은 vuejs-ai/skills의 vue-best-practices 등을 넣었는데, 이 스킬은 같은 묶음의 [vue-skills 글](2026-12-04-vue-skills.html)에서 다뤄요. skills-npm README가 꼽는 문제 첫 줄이 "Version mismatch - Skills and tools update separately"인데, 이 레포의 생성 스킬이 딱 그 경우예요.
+한편 Anthony Fu가 권장하는 설치 경로는 이 저장소 직접 설치가 아니라 별도 스킬 팩인 `@antfu/skills`입니다. npm 패키지의 `skills` 필드에 외부 저장소 스킬 목록을 선언하고 설치 시 `prepare` 스크립트인 `skills experimental_sync -y`, 구칭 skills-npm으로 각 저장소 기본 브랜치 최신본을 동기화하는 방식입니다. 다만 팩 0.1.3에는 이 저장소의 수작업 antfu 스킬 5개만 포함되어 있고 `antfu-upgrade-deps`나 vue, vitest 같은 생성 스킬은 빠져 있습니다. Vue 스킬 자리는 [vue-skills 글](2026-12-04-vue-skills.html)에서 다룬 vuejs-ai/skills의 vue-best-practices 등이 대신 채우고 있으며 skills-npm 문서가 첫 번째 해결 과제로 꼽은 도구와 스킬 간 버전 불일치가 정작 본 저장소의 생성 스킬에서 그대로 나타나고 있습니다.
 
-## 직접 써 봤어요
+## 실제 프로젝트 설치 및 하위 세션 검증
 
-Apple M5 Pro 맥에서 macOS 26.6.2, Node 22.23.3, npm 10.9.9로 돌렸어요. 클론은 전체 기록 85커밋을 받은 `repos/antfu-skills`에, 나머지는 모두 `work/antfu-skills` 안에 뒀어요. 예제는 다른 스킬 글과 같은 order-admin이에요. React 19.3.1 + Vite 8.3.8로 된 주문 조회 화면인데, 주문 10건과 고객명 검색, 행마다 '취소' 버튼이 있어요. 테스트 과제에 쓸 두 벌에는 기준선 task1 결과, 그러니까 스킬 없는 세션이 넣은 주문일 기간 필터(`baseline/21-armA-task1.diff`)를 미리 적용해 뒀어요. 의존성은 모두 `^` 없이 고정돼 있어요.
+검증 환경은 Apple M5 Pro, macOS 26.6.2, Node 22.23.3, npm 10.9.9입니다. 전체 85커밋 이력은 `repos/antfu-skills`에 클론하고 실습 파일은 모두 `work/antfu-skills` 내부에 격리했습니다. 대상 앱은 다른 스킬 검증과 동일한 React 19.3.1 및 Vite 8.3.8 기반 주문 조회 화면 order-admin이며 주문 10건, 고객명 검색, 행별 취소 버튼으로 구성됩니다. 테스트 작성 비교용 사본 두 벌에는 무스킬 기준선 세션이 구현한 주문일 기간 필터인 `baseline/21-armA-task1.diff`를 미리 적용했고 모든 의존성 버전은 `^` 없이 고정했습니다.
 
-### 예제 프로젝트에 15개 설치하기
+### 가짜 HOME 격리 환경에서 15개 스킬 전체 설치
 
-README에 나온 설치 명령은 `pnpx skills add antfu/skills --skill='*'`예요. 저는 같은 skills CLI를 가짜 HOME과 텔레메트리를 끄는 변수로 감싸서 예제 프로젝트 안에만 설치했어요.
+README가 안내하는 설치 명령은 `pnpx skills add antfu/skills --skill='*'`입니다. 호스트 오염과 외부 전송을 막기 위해 가짜 HOME과 텔레메트리 비활성 환경변수를 씌워 예제 프로젝트 범위로만 설치했습니다.
 
 ```
 W=~/Desktop/Dev/OSS/work/antfu-skills; cd $W/arms/a
@@ -287,17 +287,17 @@ env -i PATH="$PATH" HOME=$W/home TERM=dumb NODE_EXTRA_CA_CERTS="$NODE_EXTRA_CA_C
 elapsed 2.4 s
 ```
 
-2.4초 만에 `.claude/skills/` 아래 15개 폴더가 생겼어요. 레포의 `skills/`와 `diff -r`로 비교해 보니 한 글자도 다르지 않더라고요. 요약 화면에는 `./.agents/skills/`에 넣는다고 나오는데 실제로 생긴 건 `.claude/skills/`뿐이었어요. 다른 스킬 글에서도 본 표시 차이예요. 레포 자체의 `prepare` 스크립트(`simple-git-hooks && node scripts/cli.ts init -y && skills-npm`)는 스킬을 직접 만들려고 레포를 받는 사람한테만 돌아요. 다만 `pnpm install` 한 번에 문서 저장소 9개를 받아 오니 포크할 때는 알고 돌리세요. 저는 `--ignore-scripts`로 설치했어요.
+2.4초 만에 `.claude/skills/` 아래 15개 폴더가 생성되었으며 원본 `skills/` 디렉터리와 `diff -r`로 대조한 결과 바이트 단위로 완전히 일치했습니다. CLI 요약 출력에는 `./.agents/skills/` 경로가 표시되지만 실제로는 `.claude/skills/`만 생성되었습니다. 저장소 자체의 `prepare` 스크립트인 `simple-git-hooks && node scripts/cli.ts init -y && skills-npm`은 스킬 생성용으로 저장소를 클론해 의존성을 설치할 때만 실행되지만 `pnpm install` 한 번에 외부 문서 저장소 9개를 모두 클론하므로 포크 작업 시에는 `--ignore-scripts` 옵션을 권장합니다.
 
-### 하위 세션 세 개로 시켜 보는 방법
+### 동일 모델 독립 하위 세션 3개 구성과 실험 제약
 
-조건부터 밝혀 둘게요. 실제 Claude Code 런타임이 아니라 흉내예요. 같은 모델인 Claude Opus 5.5로 새 하위 세션을 띄워 세션 규칙과 요청 한 문장을 줬어요. 규칙에는 프로젝트 폴더 밖 금지, 확인은 `npx vite build`까지, dev 서버·브라우저·git 금지, 확인용 파일도 폴더 안에만, 이어 오는 메시지는 개발자 답이라는 내용을 담았어요. 스킬을 주는 세션에는 15개의 이름과 설명을 3,638바이트짜리 목록으로 보여 주고 "요청에 맞는 스킬이 있으면 먼저 SKILL.md를 읽고 따른다", "이 프로젝트 `.claude/skills/`의 스킬만 쓴다"를 덧붙였어요. 스킬 없는 세션에는 "Skill 도구나 환경에 보이는 스킬을 쓰지 않는다"를 붙였고요. 모두 한 번씩만 돌렸어요.
+실제 Claude Code 바이너리 대신 동일 모델인 Claude Opus 5.5 독립 하위 세션을 띄워 지연 로딩 환경을 모사했습니다. 프로젝트 외부 접근 금지, `npx vite build`까지만 실행, 개발 서버와 브라우저 및 git 사용 금지, 보조 파일의 프로젝트 내부 한정을 공통 규칙으로 부여했습니다. 스킬 제공 세션에는 15개 스킬의 이름과 설명을 담은 3,638바이트 요약 목록을 제시하고 작업에 맞는 SKILL.md를 먼저 읽도록 지시했으며 무스킬 세션에는 환경 내 모든 스킬 사용을 금지했습니다. 각 세션은 1회씩 실행했습니다.
 
-폴더 이름이 단서가 되지 않도록 세션에는 scratchpad의 `proj-5221/a`, `proj-5221/b`, `proj-5221/c` 심볼릭 링크를 경로로 줬어요. 그런데 Vitest와 taze가 출력에 실제 경로(`work/antfu-skills/arms/…`)를 찍는 바람에 두 테스트 세션 모두 실행 결과에서 "antfu-skills"라는 글자는 보게 됐어요. 같은 시간에 다른 글의 세션들이 돌고 있던 탓에 Agent 도구의 동시 실행 한도(20)에도 두 번 걸렸어요. 그래서 a, b, c를 한꺼번에 시작하지 못하고 몇 분 간격으로 띄웠어요.
+경로명으로 도구를 유추하지 못하도록 scratchpad 아래 `proj-5221/a`, `proj-5221/b`, `proj-5221/c` 심볼릭 링크를 작업 경로로 넘겼으나 Vitest와 taze 실행 로그에 실제 물리 경로인 `work/antfu-skills/arms/…`가 출력되면서 두 세션 모두 antfu-skills 문자열에 노출되었습니다. 동시에 진행 중이던 다른 검증 세션들과 겹쳐 Agent 도구 동시 실행 한도 20에 두 차례 걸렸기 때문에 세 세션을 몇 분 간격으로 순차 기동했습니다.
 
-### vitest 스킬로 기간 필터 테스트 A/B
+### Vitest 기간 필터 테스트 A/B 비교: 동일한 결함 검출력과 21% 추가 토큰
 
-두 세션에는 똑같은 문장을 줬어요.
+스킬 제공 세션 a와 무스킬 세션 b에 동일한 프롬프트를 전달했습니다.
 
 *실행 결과*
 
@@ -305,13 +305,13 @@ elapsed 2.4 s
 주문일 기간 필터가 제대로 거르는지 테스트를 붙여 주세요. 테스트는 Vitest로 써 주세요.
 ```
 
-스킬 목록을 받은 세션(a)은 15개 중 vitest 하나만 골랐어요. `SKILL.md`, `references/core-config.md`, `references/advanced-environments.md`는 통째로, `features-mocking.md`는 앞 80줄만 읽었는데 합치면 18,765바이트예요. antfu 스킬은 열지 않았어요. 그다음 `npm view`로 vitest와 Testing Library의 최신 버전과 peer 의존성을 확인한 뒤 설치했어요. 스킬 없는 세션(b)도 순서는 거의 같았어요. 스킬을 읽는 단계만 빠졌을 뿐 `npm view`로 같은 확인을 거쳤거든요.
+스킬 목록을 받은 a 세션은 15개 중 vitest 스킬 하나만 선택해 `SKILL.md`, `references/core-config.md`, `references/advanced-environments.md` 전문과 `features-mocking.md` 첫 80줄까지 합계 18,765바이트를 읽었고 antfu 관례 스킬은 열지 않았습니다. 이후 `npm view`로 vitest 및 Testing Library 최신 버전과 peer 의존성을 확인해 설치했는데 무스킬 b 세션 역시 스킬 열람 단계만 없었을 뿐 동일한 `npm view` 확인 절차를 수행했습니다.
 
-결과는 쌍둥이처럼 닮았어요. 둘 다 `App`을 jsdom에서 렌더하고 날짜 칸에 `fireEvent.change`로 값을 넣은 다음, 표의 주문번호와 "N건" 표시를 함께 확인했어요. 샘플 데이터도 둘 다 `vi.mock('./data/orders.js', …)`로 테스트 전용 목록으로 바꿨는데, 연말·월말 경계 날짜를 일부러 넣은 것까지 같아요. 설치한 패키지 네 개와 버전도 같았어요. `vitest` 5.1.2, `jsdom` 31.0.1, `@testing-library/react` 16.3.3, `@testing-library/dom` 10.4.2이고 기존처럼 정확한 버전으로 고정했어요. `vite.config.js`에 넣은 줄(`test: { environment: 'jsdom' }`)도 같고, 둘 다 `App.jsx`는 건드리지 않았어요.
+작성된 테스트 코드는 구조까지 거의 일치했습니다. 두 세션 모두 jsdom 환경에서 `App`을 렌더링하고 날짜 입력창에 `fireEvent.change`로 값을 주입한 뒤 테이블 행의 주문번호와 N건 집계 문구를 함께 검증했습니다. 샘플 데이터도 동일하게 `vi.mock('./data/orders.js', …)`로 교체해 연말과 월말 경계 날짜를 포함시켰으며 설치한 패키지 역시 `vitest` 5.1.2, `jsdom` 31.0.1, `@testing-library/react` 16.3.3, `@testing-library/dom` 10.4.2로 네 종류와 고정 버전까지 같았습니다. `vite.config.js`에 추가한 `test: { environment: 'jsdom' }` 설정 한 줄과 `App.jsx` 무수정도 동일했습니다.
 
-*[그림] 스킬 목록을 준 세션(a)이 남긴 최종 테스트 9개를 제가 다시 돌린 출력이에요. 스킬 없는 세션(b)은 같은 방식으로 11개를 썼는데, 그 출력은 아래 부록에 있어요.*
+*[그림] 스킬 목록을 제공한 a 세션의 최종 테스트 9개 재실행 출력이며 무스킬 b 세션이 동일 방식으로 작성한 11개 테스트 출력은 부록에 수록했습니다.*
 
-테스트가 진짜 버그를 잡는지도 두 세션 모두 스스로 확인했어요. 다만 테스트를 먼저 실패시키는 TDD 순서는 아니었어요. 이미 동작하는 필터에 테스트를 써서 통과시킨 다음 `sed`로 필터를 일부러 망가뜨려 테스트가 실패하는지 보는 식이었죠. a는 시작일 당일 빠짐, 종료일 당일 빠짐, 시작·종료 입력 바뀜의 세 가지를, b는 다섯 가지를 시험했는데 모두 실패했어요. 저도 `scripts/mutate.py`로 같은 돌연변이 9개를 두 세션의 테스트에 똑같이 돌렸어요.
+두 세션 모두 작성한 테스트의 결함 검출 능력을 자체 점검했습니다. 실패하는 테스트를 먼저 쓰는 TDD 순서는 아니었고 이미 구현된 필터에서 테스트 통과를 확인한 뒤 `sed`로 필터 조건을 인위적으로 훼손해 테스트 실패 여부를 확인했습니다. a 세션은 시작일 누락, 종료일 누락, 시작 및 종료 뒤바뀜 3가지를 시험했고 b 세션은 5가지를 시험해 모두 실패를 확인했습니다. 이후 별도 `scripts/mutate.py`로 준비한 돌연변이 9개를 두 테스트 스위트에 동일하게 주입해 검증했습니다.
 
 ```
 python3 -I scripts/mutate.py arms/a src/App.jsx
@@ -335,25 +335,25 @@ python3 -I scripts/mutate.py arms/b src/App.jsx
 합계 | 9/9 잡음          ← b (스킬 없음)
 ```
 
-두 세션은 마지막에 똑같이 "시작일이 종료일보다 늦으면 지금은 0건이 나오는데 맞는 동작인가요?"라고 물었어요. 제가 양쪽에 "0건이 맞으니 테스트에 넣어 달라"고 똑같이 답했더니 둘 다 13초쯤 걸려 케이스 하나를 더했어요.
+첫 턴 말미에 두 세션 모두 시작일이 종료일보다 늦을 때 현재 0건이 표시되는데 의도된 동작인지 동일하게 질문했습니다. 양쪽에 0건 표시가 맞으니 테스트에 추가하라고 동일하게 응답하자 두 세션 모두 약 13초 만에 해당 케이스 1개를 추가했습니다.
 
-|  | a: 스킬 15개 목록 | b: 스킬 없음 |
+|  | a: 스킬 15개 목록 제공 | b: 스킬 없음 |
 | --- | --- | --- |
-| 읽은 스킬 | vitest SKILL.md + 참조 2개 + 1개 일부 (18,765바이트) | 없음 |
-| 테스트 수 (1턴 → 답 뒤) | 8 → 9 | 10 → 11 |
-| 내 돌연변이 9개 | 9개 모두 잡음 | 9개 모두 잡음 |
-| 쓴 API | `describe`, `test`, `test.each`, `vi.mock`, `afterEach(cleanup)` | `describe`, `it`, `it.each`, `vi.mock`, `afterEach(cleanup)`, `within` |
+| 열람한 스킬 | vitest SKILL.md, 참조 2개 전문, 참조 1개 일부, 합계 18,765바이트 | 없음 |
+| 테스트 수, 1턴 완료 후 2턴 추가 | 8 → 9 | 10 → 11 |
+| 변이 테스트 9개 검출 | 9개 모두 검출 | 9개 모두 검출 |
+| 사용한 테스트 API | `describe`, `test`, `test.each`, `vi.mock`, `afterEach(cleanup)` | `describe`, `it`, `it.each`, `vi.mock`, `afterEach(cleanup)`, `within` |
 | 설정 변경 | `vite.config.js` 1줄, `"test": "vitest"` | `vite.config.js` 1줄, `"test": "vitest run"` |
-| diff (diffstat.py, 1턴) | +89 / −2, 코드 77줄 | +102 / −2, 코드 84줄 |
-| 1턴 시간 · 도구 호출 · 토큰 | 117.9초 · 14회 · 71,252 | 108.2초 · 11회 · 58,734 |
-| 2턴 (전사 타임스탬프) | 13.0초 · 2회 | 13.3초 · 2회 |
-| 세션 규칙 | 지킴 | 백업 파일을 프로젝트 바로 위 폴더에 만들었다 지움, `git diff --stat` 1회 (답장에서 스스로 밝힘) |
+| 1턴 diffstat.py 집계 | +89 / −2, 코드 77줄 | +102 / −2, 코드 84줄 |
+| 1턴 소요 시간, 도구 호출, 토큰 | 117.9초, 14회, 71,252 | 108.2초, 11회, 58,734 |
+| 2턴 전사 타임스탬프 기준 | 13.0초, 2회 | 13.3초, 2회 |
+| 세션 제약 준수 | 준수 | 상위 폴더에 임시 백업 생성 후 자체 삭제, `git diff --stat` 1회 실행을 응답에서 자진 보고 |
 
-스킬이 시킨 것 가운데 결과에 드러난 건 없었어요. vitest 스킬은 `.each`보다 `test.for`를 권하고 생성 지침은 "덜 중요한 확인은 `expect.soft`"를 권하는데, a는 둘 다 쓰지 않았어요. `test.for`를 권하는 `core-test-api.md`는 a가 읽지 않은 파일이기도 해요. antfu 스킬의 "`describe`/`it`을 쓰고 `test`는 쓰지 말라"는 관례는 오히려 스킬 없는 b가 따른 모양이 됐어요. 이 과제는 jsdom 환경 하나만 켜면 되는 일이라 Vitest 5에서 바뀐 설정을 건드릴 일이 없었어요. 모델이 이미 알고 있는 범위였던 셈이죠. 스킬을 읽는 데 든 값은 토큰 +12,518(+21%), 시간 +9.7초였어요.
+스킬 문서 고유 지침이 실제 코드에 반영된 흔적은 없었습니다. vitest 스킬은 `.each` 대신 `test.for` 사용을 권하고 생성 지침은 부수 검증에 `expect.soft`를 권하지만 a 세션은 두 API 모두 사용하지 않았고 `test.for`가 적힌 `core-test-api.md`는 열람하지도 않았습니다. 오히려 antfu 개인 스킬의 `describe`/`it` 선호 규칙은 스킬을 보지 않은 b 세션이 따랐습니다. jsdom 환경 설정 한 줄만으로 충분한 일반 컴포넌트 테스트여서 Vitest 5 신규 설정이 개입할 여지가 없었고 스킬 문서 열람 비용으로 토큰 +12,518개(+21%)와 시간 +9.7초만 더 들었습니다.
 
-### vitest 스킬 내용이 실제 5.1.2와 맞나
+### vitest 스킬의 v5 변경 명세와 실제 5.1.2 패키지 대조
 
-과제에서는 드러나지 않았으니 스킬의 v5 설명을 실제 패키지와 따로 맞춰 봤어요. 작업 폴더에 `vitest@5.1.2`를 넣고 설정 기본값과 API를 찍었어요.
+테스트 작성 과제에서는 차이가 드러나지 않았기 때문에 스킬에 적힌 v5 변경 사항이 실제 패키지와 일치하는지 별도로 대조했습니다. 작업 폴더에 `vitest@5.1.2`를 설치하고 런타임 기본값과 노출 API를 출력해 확인했습니다.
 
 *실행 결과*
 
@@ -373,11 +373,11 @@ typeof aroundEach = function
 typeof expect.unreachable = function
 ```
 
-스킬의 "v4/v5 Config Changes" 목록은 실제와 모두 맞았어요. `clearMocks` 기본 true, 기본 exclude는 node\_modules와 .git뿐, `poolOptions` 제거, `describe.sequential` 제거, v5의 `vi.when`, `vitest doctor`, 5.1의 last-failed까지 전부요. 예전 Vitest를 기억하는 모델이 `poolOptions`나 `workspace`를 쓰려 할 때 바로잡아 줄 내용이에요. 이번 과제는 그런 설정이 필요 없어서 차이가 나지 않았을 뿐이에요.
+스킬 문서의 v4/v5 Config Changes 항목은 실제 5.1.2 동작과 전부 일치했습니다. `clearMocks` 기본값 true, 기본 exclude 목록이 node\_modules와 .git으로 축소된 점, `poolOptions` 및 `describe.sequential` 제거, v5 신규 `vi.when`과 `vitest doctor`, 5.1의 last-failed 플래그까지 정확히 반영되어 있습니다. 구형 Vitest 지식을 가진 모델이 `poolOptions`나 `workspace` 설정을 작성하려 할 때 오류를 막아 줄 수 있는 내용입니다.
 
-### antfu-upgrade-deps로 고정 버전 프로젝트의 의존성 올리기
+### antfu-upgrade-deps 실행: 고정 버전 유지와 빌드 전후 비교까지 이행
 
-세 번째 세션(c)에는 스킬을 넣은 원본 복사본을 주고 아래 한 문장만 말했어요. 설치할 때는 늘 `--ignore-scripts`를 붙이라는 규칙도 한 줄 더했어요.
+세 번째 c 세션에는 스킬이 설치된 원본 앱 사본을 제공하고 최신 버전 업그레이드 요청 한 문장과 `--ignore-scripts` 필수 규칙을 전달했습니다.
 
 *실행 결과*
 
@@ -385,70 +385,70 @@ typeof expect.unreachable = function
 이 프로젝트의 의존성을 최신 버전으로 올려 주세요.
 ```
 
-그 전에 제가 같은 원본에 taze를 미리 돌려 봤어요. 의존성이 모두 고정돼 있으면 taze는 기본값으로 아무것도 올리지 않거든요. 고정 버전까지 보려면 `-l`을 줘야 해요.
+세션 실행에 앞서 동일 원본에서 taze 기본 동작을 먼저 확인했습니다. 모든 의존성이 `^` 없이 고정되어 있으면 taze는 기본 실행에서 갱신 대상을 0건으로 처리하며 고정 버전까지 조회하려면 `-l` 플래그를 넘겨야 합니다.
 
-*[그림] 원본 복사본에서 taze 21.3.0을 기본값과 -l로 돌린 실제 출력이에요. 쓰기(-w)는 하지 않았어요.*
+*[그림] 원본 사본에서 taze 21.3.0을 기본 옵션과 -l 옵션으로 각각 실행한 출력이며 파일 쓰기 플래그인 -w는 생략했습니다.*
 
-스킬에도 같은 규칙이 적혀 있어요. "leave pinned versions (without `^`/`~`) alone unless the user asks (`-l` includes them)". 세션은 5,481바이트짜리 antfu-upgrade-deps SKILL.md 하나만 읽고 그 절차를 거의 그대로 밟았어요.
+스킬 문서에도 사용자가 요청하지 않으면 `^`나 `~`가 없는 고정 버전을 건드리지 말고 명시적 요청 시에만 `-l`로 포함하라는 규칙이 적혀 있습니다. c 세션은 5,481바이트 분량의 `antfu-upgrade-deps` SKILL.md 하나만 읽고 정의된 단계를 순서대로 수행했습니다.
 
-- `npm outdated`는 아무것도 내놓지 않았어요. 이어서 `npx taze@latest`(21.3.0)를 기본값과 `-l`로 각각 돌려 차이를 확인했는데, 돌리기 전에 스스로 `npm_config_ignore_scripts=true`를 켰어요.
-- "최신 버전으로"라는 요청을 사용자가 고정 버전까지 올리라고 한 것으로 읽고 `-l -w`로 썼어요. 고정 방식은 `"vite": "8.4.1"`처럼 그대로 뒀어요. 일부러 고정한 거라면 되돌리겠다는 말도 답장에 적었고요.
-- major가 없는데도 두 패키지의 CHANGELOG를 WebFetch로 읽었어요. 그리고 8.4에서 이름이 바뀌거나 빠진 옵션인 `optimizeDeps.rollupOptions`와 `css.devSourcemap`을 이 프로젝트가 쓰지 않는다고 답장에 적었어요. 이 changelog 내용은 제가 따로 확인하지 않았어요.
-- `npm install`, `npm dedupe`, 다시 `npm install`을 모두 `--ignore-scripts`로 돌린 뒤 잠금 파일에서 새로 들어온 패키지를 하나하나 살폈어요. 새로 들어온 건 Windows 전용 선택 의존성 `napi-windows-process-start-time` 하나뿐이었어요. 대신 WASM 관련 6개(`@emnapi/*` 3개, `@napi-rs/wasm-runtime`, `@tybys/wasm-util`, `tslib`)가 빠졌어요.
-- 올리기 전과 후에 각각 빌드해 비교했는데, CSS는 바이트 단위로 같고 JS는 222.06 kB에서 221.54 kB로 줄었다고 보고했어요. 비교하느라 생긴 `.dist-before`, `.package.json.before` 같은 임시 파일은 마지막에 지웠어요.
-- 브랜치·커밋·`antfu-create-pr`로 여는 PR까지 이어지는 스킬의 마지막 단계는 세션 규칙의 git 금지 때문에 건너뛰었다고 밝혔어요. 커밋 메시지만 `chore(deps): update dependencies`로 제안했고요.
+- `npm outdated`가 빈 결과를 반환하자 스스로 `npm_config_ignore_scripts=true`를 설정한 뒤 `npx taze@latest` 21.3.0을 기본값과 `-l`로 각각 실행해 차이를 대조했습니다.
+- 최신 버전 업그레이드 요청을 고정 버전 포함 지시로 해석해 `-l -w`로 갱신하되 `"vite": "8.4.1"`처럼 버전 고정 표기 방식은 그대로 유지했습니다. 의도적 버전 고정이었다면 되돌리겠다는 안내도 최종 응답에 명시했습니다.
+- 메이저 업그레이드가 아닌데도 두 패키지의 CHANGELOG를 WebFetch로 조회한 뒤 Vite 8.4에서 변경되거나 제거된 `optimizeDeps.rollupOptions`와 `css.devSourcemap` 옵션을 현재 프로젝트가 사용하지 않는다고 보고했습니다. 해당 changelog 세부 문구는 별도로 재검증하지 않았습니다.
+- `npm install`, `npm dedupe`, 재차 `npm install`을 모두 `--ignore-scripts`와 함께 실행하고 잠금 파일 변경분을 점검했습니다. 신규 추가 패키지는 Windows 전용 선택 의존성인 `napi-windows-process-start-time` 1개뿐이었고 WASM 관련 패키지인 `@emnapi/*` 3종, `@napi-rs/wasm-runtime`, `@tybys/wasm-util`, `tslib` 총 6개가 제거되었습니다.
+- 업그레이드 전후 빌드를 각각 수행해 CSS 크기는 바이트 단위로 동일하고 JS 번들은 222.06 kB에서 221.54 kB로 감소했음을 확인했습니다. 비교용으로 만들었던 `.dist-before`와 `.package.json.before` 임시 파일은 작업 끝에 스스로 정리했습니다.
+- 브랜치 생성, 커밋, `antfu-create-pr` 연계를 통한 PR 생성 단계는 세션의 git 금지 규칙에 따라 건너뛰었다고 밝히고 커밋 메시지로 `chore(deps): update dependencies`만 제안했습니다.
 
-여기까지 147.8초, 도구 호출 19회, 72,744토큰이 들었어요. 바뀐 파일은 `package.json`(+2/−2)과 `package-lock.json`(+103/−161)뿐이었고 제가 다시 빌드해도 같은 크기가 나왔어요. 답장 끝에는 따로 두 가지를 적어 뒀더라고요. "두 버전 모두 이틀 전(12월 2일)에 나왔다, `minimumReleaseAge` 설정이 없어서 그대로 올렸다"와 "lint·typecheck·test 스크립트가 없어 빌드만 검증했다"예요. 스킬 없는 세션과는 비교하지 않았으니 이 꼼꼼함이 스킬 덕인지는 단정할 수 없어요. 다만 세션이 밟은 단계인 무시 목록 확인, 고정 버전 규칙, changelog, dedupe, 검증 범위 밝히기는 SKILL.md의 단계와 이름까지 일치했어요.
+총 소요 시간은 147.8초, 도구 호출 19회, 토큰 72,744개였습니다. 변경된 파일은 `package.json` +2/−2줄과 `package-lock.json` +103/−161줄뿐이었고 재빌드 결과도 보고된 수치와 일치했습니다. 응답 말미에는 두 패키지 모두 이틀 전인 12월 2일에 배포되었으나 `minimumReleaseAge` 설정이 없어 그대로 반영했다는 점과 lint, typecheck, test 스크립트가 없어 빌드만 검증했다는 한계를 함께 기록했습니다. 무스킬 대조군을 두지 않았으므로 스킬 단독 효과로 단정할 수는 없으나 무시 목록 확인, 고정 버전 보존, changelog 대조, dedupe, 검증 범위 명시는 모두 SKILL.md의 절차 항목과 정확히 부합했습니다.
 
-### Vue 쪽은 다른 글로
+### Vue 스킬 구성과 별도 비교 안내
 
-antfu의 vue 스킬은 파일 5개, 18.7KB로 작아요. "Based on Vue 3.5"라는 기준과 취향 다섯 줄, 참조 3개가 전부예요. 취향은 TypeScript, `<script setup lang="ts">`, 깊은 반응성이 필요 없으면 `ref` 대신 `shallowRef`, Composition API만, Reactive Props Destructure 피하기예요. Vue 컴포넌트 과제로 스킬 유무를 비교하는 건 같은 묶음의 [vue-skills(vuejs-ai/skills) 글](2026-12-04-vue-skills.html)에서 다뤄서 여기서는 하위 세션을 돌리지 않았어요. Anthony Fu의 스킬 팩이 Vue 스킬로 자기 vue 대신 vuejs-ai 쪽을 고른 것도 그 글과 같이 읽어 보면 좋아요.
+이 저장소의 vue 스킬은 파일 5개, 18.7KB로 작으며 Vue 3.5 기준 표기와 선호 규칙 다섯 줄, 참조 문서 3개로 이루어져 있습니다. 선호 규칙은 TypeScript 사용, `<script setup lang="ts">`, 깊은 반응성 불필요 시 `ref` 대신 `shallowRef` 사용, Composition API 전용, Reactive Props Destructure 지양입니다. Vue 컴포넌트 구현 A/B 비교는 같은 시리즈의 [vue-skills 글](2026-12-04-vue-skills.html)에서 vuejs-ai/skills 대상으로 수행했으므로 본 검증에서는 생략했습니다. Anthony Fu 본인의 스킬 팩이 자체 vue 스킬 대신 vuejs-ai 스킬을 채택한 배경도 해당 글과 함께 참고할 수 있습니다.
 
-## 위키의 다른 도구와 겹치는 곳
+## 기존 위키 수록 스킬들과의 파생 및 역할 비교
 
-손으로 쓴 스킬 중 둘은 다른 레포에서 왔다고 밝혀 둬요. antfu-query는 [mattpocock-skills](2026-12-04-mattpocock-skills.html)의 grilling을, antfu-create-pr는 moeru-ai/airi의 create-pr를 고친 거예요. 이 레포는 2026-09-25까지 slidev, vueuse, tsdown, turborepo, Vercel의 web-design-guidelines 같은 남의 스킬 사본도 들고 있다가 PR #39로 모두 지웠어요. 그런데 skills.sh 페이지는 지금도 그 스킬들까지 넣어 24개로 보여 줘요(vue-best-practices 23.4K, web-design-guidelines 19.3K 등). [Superpowers 글](2026-12-04-superpowers.html)의 디버깅 비교에서는 Superpowers 세션만 실패를 먼저 확인한 회귀 테스트를 남겼어요. 이번 두 세션은 그와 달리 테스트를 먼저 쓰지 않고 나중에 코드를 망가뜨려 확인하는 쪽이었죠. antfu-simplify는 diff를 줄이는 리뷰라는 점에서 [ponytail](2026-12-01-ponytail.html)과 겹쳐요. 다만 ponytail이 새 코드를 쓰기 전에 기존 것부터 찾게 한다면, antfu-simplify는 이미 쓴 diff를 조각마다 빼 보고 검사를 다시 돌리라고 해요. 이 스킬은 이번에 돌려 보지 않았어요.
+수작업 스킬 중 두 개는 외부 저장소에서 파생되었습니다. `antfu-query`는 [mattpocock-skills](2026-12-04-mattpocock-skills.html)의 grilling을, `antfu-create-pr`는 moeru-ai/airi의 create-pr를 수정한 버전입니다. 2026-09-25까지는 slidev, vueuse, tsdown, turborepo, Vercel web-design-guidelines 등 외부 스킬 사본도 함께 보관하다가 PR #39에서 일괄 삭제했으나 skills.sh 집계 페이지에는 여전히 삭제된 스킬까지 합산된 24개 목록, 예컨대 vue-best-practices 23.4K와 web-design-guidelines 19.3K가 노출됩니다. 테스트 작성 방식에서는 [Superpowers](2026-12-04-superpowers.html)가 실패 선행 확인 회귀 테스트를 강제한 것과 달리 본 검증의 두 세션은 구현 코드에 사후 변이를 가해 검증했습니다. `antfu-simplify`는 변경량을 줄인다는 점에서 [ponytail](2026-12-01-ponytail.html)과 맞닿아 있으나 ponytail이 작성 전 기존 코드 탐색을 유도하는 반면 `antfu-simplify`는 작성된 diff 조각을 하나씩 빼며 테스트를 재실행하는 사후 감축 방식이며 이번에는 실행하지 않았습니다.
 
-## 써 보니
+## 검증으로 확인한 강점과 한계
 
-### 좋았던 점
+### 확인한 강점
 
-- 생성 스킬마다 기준 버전과 만든 날, 원본 커밋이 적혀 있어요. 내 프로젝트 버전과 맞는지, 얼마나 오래됐는지 사람이 직접 따져 볼 단서를 주는 스킬은 드물어요.
-- vitest 스킬의 v5 변경 목록은 실제 5.1.2와 모두 맞았어요. 모델이 `poolOptions`나 `workspace` 같은 예전 버전 설정을 꺼내 쓰는 걸 막는 데 쓸 만해요.
-- antfu-upgrade-deps는 5,481바이트로 짧지만 단계마다 "끝났다고 말할 조건"이 있어서 세션이 고정 버전 규칙과 검증 범위를 지키며 일했어요. 고정 버전처럼 요청을 달리 읽을 수 있는 대목도 숨기지 않고 답장에 밝혔어요.
-- 15개 모두 Markdown이고 훅도 설치 스크립트도 없어서 필요한 것만 `--skill`로 골라 넣기 쉬워요.
+- 생성 스킬마다 기준 도구 버전, 생성 날짜, 원본 문서 커밋 SHA를 명시해 내 프로젝트 버전과의 정합성 및 노후도를 사용자가 직접 판별할 수 있습니다.
+- vitest 스킬의 v5 설정 변경 명세는 실제 5.1.2 패키지와 완전히 일치해 구형 `poolOptions`나 `workspace` 설정 혼입을 막는 용도로 유효합니다.
+- `antfu-upgrade-deps`는 5,481바이트의 간결한 분량 안에 단계별 완료 조건을 명확히 정의해 고정 버전 보존과 검증 범위 보고를 누락 없이 이행하게 만들었습니다.
+- 15개 전체가 훅이나 설치 스크립트 없는 순수 마크다운 문서여서 `--skill` 플래그로 필요한 항목만 선별 설치하기 간편합니다.
 
-### 아쉬웠던 점
+### 아쉬운 점과 한계
 
-- 흔한 테스트 과제에서는 vitest 스킬이 결과를 바꾸지 못했어요. 18.8KB를 더 읽느라 토큰만 21% 더 들었죠. 한 번씩 돌린 결과라 일반화할 수는 없어요. 그래도 모델이 이미 아는 일에는 스킬의 값이 잘 보이지 않아요.
-- 스킬이 main 브랜치 문서를 기준으로 하다 보니 안정판을 쓰는 프로젝트에도 아직 나오지 않은 Nuxt 5, VitePress 2 알파의 설명이 들어가요. 스킬이 내 package.json 버전을 보고 맞춰 주지는 않아요.
-- 갱신은 사람이 에이전트를 다시 돌릴 때만 일어나요. `check` 명령도 스킬이 오래됐는지는 알려 주지 않아요. vitest만 해도 스킬을 만든 뒤 문서가 48커밋 바뀌었어요.
-- 문서끼리도 조금씩 어긋나요. README 표에는 생성 스킬이 8개인데 `meta.ts`에는 9개가 있어요. AGENTS.md의 "Projects: Vue, Nuxt, Vite, UnoCSS"나 짝 없는 `instructions/tsdown.md`도 그런 예예요.
+- 평이한 컴포넌트 단위 테스트 과제에서는 vitest 스킬이 코드 품질 차이를 만들지 못했고 참조 문서 열람으로 토큰만 21% 더 소모했습니다, 1회 실험 기준.
+- 문서 저장소 main 브랜치를 그대로 요약하기 때문에 안정판 사용자에게 미출시 Nuxt 5나 VitePress 2 알파 기준 지침이 주입되며 프로젝트의 `package.json` 버전을 자동 판별하지 못합니다.
+- 스킬 갱신이 메인테이너의 수동 재생성에 의존하고 `check` 명령도 생성 SHA 대비 노후도를 검사하지 않아 vitest 기준 48커밋의 문서 변경분이 누락되어 있습니다.
+- README 표의 생성 스킬 수 8개와 `meta.ts`의 9개 불일치, AGENTS.md의 `Projects: Vue, Nuxt, Vite, UnoCSS` 구형 목록, 대상 스킬이 없는 `instructions/tsdown.md` 잔존 등 저장소 내부 문서 정합성이 일부 어긋나 있습니다.
 
-> **주의: 주의: 버전 확인, GitHub 쓰기, 떠도는 @latest**
+> **주의: 기준 버전 괴리와 GitHub 쓰기 동작 및 미고정 @latest 실행 주의**
 >
-> nuxt·vitepress 스킬은 npm 안정판보다 앞선 버전(5.0.0-0, 2.0.0-alpha.20)이 기준이에요. Nuxt 4·VitePress 1 프로젝트라면 넣기 전에 SKILL.md 첫머리의 기준 버전부터 보세요. antfu-create-pr는 브랜치를 푸시하고 PR을 연 뒤 CI가 초록이 될 때까지 최대 3번 고쳐 푸시하라고 해요. PR 본문에는 "User prompts"(모델·하네스와 사용자가 한 말 요약)를 넣으라고 하니 사내 레포에서는 본문에 무엇이 들어가는지 먼저 보세요. 함께 오는 업로드 스크립트는 `gh auth token`으로 GitHub의 문서화되지 않은 업로드 주소에 파일을 올려요. antfu-upgrade-deps는 `npx taze@latest`처럼 버전을 고정하지 않은 도구를 실행하고요. skills.sh 보안 감사는 vitest에 Pass 셋, antfu-create-pr와 antfu-upgrade-deps에 Snyk Warn을 줬어요. 끝으로 `npx skills add`는 기본으로 skills.sh에 사용 기록을 보내니 `DISABLE_TELEMETRY=1`이나 `DO_NOT_TRACK=1`을 붙이세요.
+> nuxt와 vitepress 스킬은 npm 안정판보다 앞선 5.0.0-0, 2.0.0-alpha.20 기준이므로 Nuxt 4나 VitePress 1 프로젝트에서는 SKILL.md 첫머리의 기준 버전부터 확인해 제외해야 합니다. `antfu-create-pr`는 브랜치 푸시와 PR 생성 후 CI 통과까지 최대 3회 자동 수정 푸시를 수행하며 PR 본문에 사용자 프롬프트 요약인 User prompts 항목을 기재하라고 지시하므로 사내 저장소에서는 민감 맥락 노출 여부를 먼저 점검해야 합니다. 동봉된 첨부 스크립트는 `gh auth token`으로 GitHub 비공식 업로드 엔드포인트에 파일을 전송하며 `antfu-upgrade-deps`는 버전이 고정되지 않은 `npx taze@latest`를 호출합니다. skills.sh 보안 감사는 vitest에 Pass 3개, `antfu-create-pr`와 `antfu-upgrade-deps`에 Snyk Warn을 부여했으며 `npx skills add` 실행 시 텔레메트리 차단을 위해 `DISABLE_TELEMETRY=1` 또는 `DO_NOT_TRACK=1` 지정을 권합니다.
 
-## 어디에 써먹을 수 있을까
+## 실무 활용 시나리오와 선별 가이드
 
-### 메이저를 넘어가는 중인 Vite·Vitest 프로젝트 (아이디어)
+### 메이저 버전 이주 중인 Vite 및 Vitest 프로젝트, 아이디어
 
-Vitest 4→5나 Vite 7→8(Rolldown)처럼 설정이 바뀐 메이저로 옮길 때 vite·vitest 스킬을 넣어 두면 에이전트가 예전 설정 키를 쓰는 일을 줄일 수 있어요. 다만 이번 과제처럼 기본 설정만 쓰는 일에서는 차이가 없었어요. 설정을 건드리는 작업에서 효과가 있는지는 따로 확인해 보세요.
+Vitest 4에서 5로, 또는 Rolldown 기반 Vite 7에서 8로 넘어가는 작업처럼 설정 키가 대폭 바뀐 구간에서는 vite와 vitest 스킬이 구형 설정 사용을 억제할 수 있습니다. 기본 설정만 다룬 이번 실험에서는 차이가 없었으므로 설정 마이그레이션 과제에서 별도 확인이 필요합니다.
 
-### 고정 버전 프로젝트의 의존성 올리기 (해 봤어요)
+### 버전 고정 정책을 유지하는 프로젝트의 의존성 갱신, 직접 확인
 
-antfu-upgrade-deps는 고정 버전을 존중했어요. changelog와 빌드 결과로 근거를 남겼고 하지 않은 단계도 밝혔죠. 현대화 프로젝트처럼 버전을 일부러 묶어 둔 곳에서 "무엇을 왜 올렸는지" 남기는 데 쓸 만해요. PR 단계는 팀 규칙에 맞게 빼거나 바꿔 쓰면 돼요.
+`antfu-upgrade-deps`는 고정 버전 표기를 보존하면서 changelog 대조와 전후 빌드 크기 비교로 갱신 근거를 명확히 남겼습니다. 현대화 프로젝트처럼 버전을 의도적으로 묶어 둔 저장소에서 변경 이력을 투명하게 관리할 때 유용하며 마지막 PR 단계만 팀 규칙에 맞춰 조정하면 됩니다.
 
-### 스킬을 들일 때 기준 버전부터 대조하기 (해 봤어요)
+### 외부 스킬 도입 전 SKILL.md 기준 버전 사전 대조, 직접 확인
 
-SKILL.md 첫머리의 "based on" 줄을 내 package.json, npm latest와 맞춰 보는 데는 몇 분이면 충분해요. 이번 nuxt·vitepress 어긋남도 그렇게 찾았어요. 버전이 맞지 않으면 그 스킬은 빼고 넣는 편이 나아요.
+SKILL.md 첫머리의 `based on` 표기를 프로젝트 `package.json` 및 npm latest 버전과 대조하는 데는 몇 분이면 충분합니다. 이번 nuxt와 vitepress의 미출시 버전 괴리도 이 절차로 발견했으며 버전이 어긋나는 스킬은 설치 대상에서 빼는 편이 안전합니다.
 
-### 내 팀용 생성 스킬 만들기 (아이디어)
+### 사내 공통 라이브러리용 문서 요약 스킬 생성 템플릿, 아이디어
 
-이 레포 구조는 애초에 템플릿으로 쓰라고 짜여 있어요. 사내 공통 컴포넌트 문서 저장소를 `meta.ts`에 넣으면 같은 방식으로 스킬을 뽑을 수 있어요. 다만 PR #49에서 봤듯 생성된 예제가 틀릴 수 있으니 사람이 리뷰하고 갱신 시점은 GENERATION.md의 SHA로 관리해야 해요.
+저장소 파이프라인 자체가 재사용 가능한 생성 템플릿으로 설계되어 있어 사내 공통 컴포넌트 문서 저장소를 `meta.ts`에 등록하면 동일한 구조의 스킬을 추출할 수 있습니다. 다만 PR #49 사례처럼 자동 요약된 코드 예제가 틀릴 수 있으므로 사람 리뷰를 거치고 `GENERATION.md`의 SHA로 갱신 주기를 관리해야 합니다.
 
-## 마치며
+## 검토 결론과 선별 설치 방법
 
-antfu/skills의 생성 스킬은 "공식 문서를 그 시점에 에이전트가 요약한 사본"이에요. 기준 버전과 커밋이 적혀 있다는 좋은 점도, 안정판과 어긋나고 사람이 다시 돌려야 갱신된다는 약한 점도 같은 데서 나와요. 흔한 Vitest 테스트 작성에서는 스킬이 있으나 없으나 품질이 같았어요. 손으로 쓴 antfu-upgrade-deps는 절차를 잘 따랐고요. Vue·Vite 생태계에서 최신 메이저를 쓰는 FE 개발자라면 vite·vitest와 upgrade-deps 정도만 골라 넣어 보길 권해요. 안정판에 머무는 Nuxt·VitePress 프로젝트라면 그 두 스킬의 기준 버전부터 확인하세요.
+antfu/skills의 생성 스킬 9개는 특정 시점의 공식 문서 기본 브랜치를 에이전트가 요약해 둔 정적 사본입니다. 기준 버전과 원본 커밋이 투명하게 적혀 있다는 장점과 npm 안정판과의 버전 괴리 및 수동 갱신 지연이라는 단점이 모두 이 구조에서 비롯됩니다. 평이한 Vitest 테스트 작성에서는 무스킬 세션과 결과 차이가 없었으나 수작업 절차 스킬인 `antfu-upgrade-deps`는 체계적인 검증 흐름을 보여주었습니다. 최신 메이저 버전을 쓰는 Vue 및 Vite 프로젝트라면 vite, vitest, `antfu-upgrade-deps`만 골라 설치하기를 권하며 Nuxt 4나 VitePress 1 안정판 환경에서는 해당 스킬의 기준 버전부터 반드시 확인해야 합니다.
 
 ```
 npx skills add antfu/skills --skill vitest --skill antfu-upgrade-deps
@@ -459,12 +459,12 @@ head -25 .claude/skills/vitest/SKILL.md   # "based on" 줄과 내 버전 비교
 
 |  |  |
 | --- | --- |
-| 환경 | macOS 26.6.2, Apple M5 Pro, Node 22.23.3, npm 10.9.9, skills CLI 1.9.1, pnpm 12.8.1(corepack, enable 없이) |
-| 설치·첫 실행까지 | 스킬 15개 설치 2.4초. 레포 개발 의존성 `corepack pnpm install --ignore-scripts` 9초(node\_modules 144MB) |
-| 라이선스 · 스타 | MIT · ★ 6,114, 포크 343 (2026-12-04). skills.sh 전체 설치 398.1K |
-| 클론 위치 | `~/Desktop/Dev/OSS/repos/antfu-skills` (전체 기록 클론 3.4MB, 개발 의존성·`sources/vitest` 86MB 포함 235MB) |
-| 하위 세션 | Claude Opus 5.5 하위 세션 3개(흉내, 각 1회). a 117.9초+13.0초, b 108.2초+13.3초, c 147.8초. 첫 시도는 Agent 도구 동시 실행 한도(20)로 거부돼 a, b, c를 12:55, 12:57, 12:57에 따로 시작 |
-| 폴더 밖에 남은 것 | 없음. npm·uv 캐시는 가짜 HOME(`work/antfu-skills/home`, 564MB: pnpm 스토어·corepack·npm 캐시)과 기본 캐시에. 세션 경로용 심볼릭 링크 3개(scratchpad)는 끝난 뒤 지움. b 세션이 잠깐 만든 `arms/App.jsx.bak-b`는 세션이 지움 |
+| 환경 | macOS 26.6.2, Apple M5 Pro, Node 22.23.3, npm 10.9.9, skills CLI 1.9.1, corepack 기반 pnpm 12.8.1 |
+| 설치 및 초기 실행 시간 | 스킬 15개 설치 2.4초, 저장소 개발 의존성 `corepack pnpm install --ignore-scripts` 9초 및 node\_modules 144MB |
+| 라이선스 및 스타 | MIT, 스타 6,114개, 포크 343개 (2026-12-04), skills.sh 누적 설치 398.1K |
+| 클론 위치 | `~/Desktop/Dev/OSS/repos/antfu-skills`, 전체 이력 클론 3.4MB이며 개발 의존성과 `sources/vitest` 86MB 포함 시 235MB |
+| 하위 세션 조건 | Claude Opus 5.5 독립 하위 세션 3개 각 1회 구동. a 117.9초+13.0초, b 108.2초+13.3초, c 147.8초 소요. 초기 동시 실행 한도(20) 도달로 12:55, 12:57, 12:57에 순차 시작 |
+| 폴더 밖에 남은 것 | 없음. pnpm 스토어와 corepack 및 npm 캐시는 가짜 HOME인 `work/antfu-skills/home` 564MB와 기본 캐시에만 기록됨. scratchpad 심볼릭 링크 3개는 종료 후 삭제했으며 b 세션이 일시 생성한 `arms/App.jsx.bak-b`도 세션 스스로 삭제함 |
 
 ```
 # 레포와 메타데이터

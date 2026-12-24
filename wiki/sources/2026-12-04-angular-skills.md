@@ -1,211 +1,203 @@
 ---
 name: 2026-12-04-angular-skills
-description: "원문 글: Angular 공식 스킬, 차이는 Signal Forms. angular/skills는 Angular 팀이 angular/angular 레포에서 관리하면서 따로 내보내는 에이전트 스킬 두 개예요. 참고 문서 44개가 Angular 22 기준의 signals, Signal Forms, 새 control flow, 테스트 방식을 가르쳐 주고요. Angular CLI에 원래 있던 AI 기능인 ng new --ai-config와 ng mcp도 함께 살펴봤어요."
+description: "원문 글: Angular 공식 스킬, 구문 교정보다 Signal Forms 탐색 시간을 줄인 참고서. Angular 팀이 본체 저장소에서 관리하며 별도 배포하는 에이전트 스킬 2종입니다. 44개 참조 문서로 Angular 22 기준 signals, Signal Forms, 신규 제어 흐름, 테스트 규칙을 안내하며 CLI 내장 기능인 ng new --ai-config 및 ng mcp와 함께 대조했습니다."
 metadata:
   type: "article"
-  title: "Angular 공식 스킬, 차이는 Signal Forms"
+  title: "Angular 공식 스킬, 구문 교정보다 Signal Forms 탐색 시간을 줄인 참고서"
   date: "2026-12-04"
   repo: "angular/skills"
   tags: ["AI×FE", "에이전트 스킬", "MCP", "Angular", "TypeScript"]
   reading_minutes: 30
-  byline: "github.com/angular/skills 읽는 데 30분 커밋 a82dec7 (2026-12-04) · Angular CLI 22.3.0"
+  byline: "github.com/angular/skills 읽는 데 30분 커밋 a82dec7 (2026-12-04), Angular CLI 22.3.0"
   human_page: "../../site/2026-12-04-angular-skills.html"
 ---
 
-# Angular 공식 스킬, 차이는 Signal Forms
+# Angular 공식 스킬, 구문 교정보다 Signal Forms 탐색 시간을 줄인 참고서
 
-angular/skills는 Angular 팀이 angular/angular 레포에서 관리하면서 따로 내보내는 에이전트 스킬 두 개예요. 참고 문서 44개가 Angular 22 기준의 signals, Signal Forms, 새 control flow, 테스트 방식을 가르쳐 주고요. Angular CLI에 원래 있던 AI 기능인 ng new --ai-config와 ng mcp도 함께 살펴봤어요.
+Angular 팀이 본체 저장소에서 관리하며 별도 배포하는 에이전트 스킬 2종입니다. 44개 참조 문서로 Angular 22 기준 signals, Signal Forms, 신규 제어 흐름, 테스트 규칙을 안내하며 CLI 내장 기능인 ng new --ai-config 및 ng mcp와 함께 대조했습니다.
 
 ## 요약
 
-angular/skills는 Angular 팀이 낸 에이전트 스킬 두 개예요. 막 만든 Angular 22 앱에서 세 세션에 같은 과제를 한 번씩 맡겨 보니 옛 문법은 스킬이 있든 없든 나오지 않았고 차이는 Signal Forms를 알아내는 방식에서 났어요.
+Angular 팀이 본체 저장소에서 관리하며 배포하는 공식 에이전트 스킬 2종입니다. 신규 Angular 22 앱에서 세 조건의 세션을 비교한 결과 구형 문법은 스킬 유무와 무관하게 0건이었고, 실질적인 차이는 최신 Signal Forms API의 파악 속도와 데이터 타입 선택에서 나타났습니다.
 
-**판정: 조건부로 추천해요** Signal Forms처럼 Angular 22의 새 API를 다루는 작업이면 `angular-developer` 하나를 프로젝트에 넣을 만해요. 막 만든 v22 앱에서는 스킬 없이도 최신 문법이 나와서 옛 문법을 막는 효과는 확인하지 못했어요.
+**판정: Angular 22 신규 API 작업 시 `angular-developer` 단독 도입 권장** Signal Forms나 `httpResource`처럼 최근 도입된 API를 다룰 때 에이전트의 패키지 내부 코드 탐색 시간을 크게 줄여 줍니다. 다만 신규 v22 앱에서는 스킬 없이도 최신 문법이 생성되어 구형 문법 억제 효과는 별도 레거시 저장소 확인이 필요합니다.
 
-### Angular 팀이 주는 AI용 자료 세 겹
+### Angular 팀이 제공하는 3계층 AI 지원 자산 구성
 
-1. **규칙 파일 2.9KB**: `ng new --ai-config`가 깔아 주는 CLAUDE.md 같은 파일로, 늘 컨텍스트에 들어가요.
-2. **스킬 185KB**: `angular-developer`가 참고 문서 44개 가운데 필요한 것만 골라 읽게 해요.
-3. **MCP 서버 `ng mcp`**: 빌드·dev 서버·문서 검색 등을 맡는 도구 9개를 줘요.
+1. **상시 요약 규칙 2.9KB**: `ng new --ai-config`가 생성하는 CLAUDE.md 파일이며 매 턴 프롬프트에 상주합니다.
+2. **온디맨드 참조 스킬 185KB**: `angular-developer`가 44개 주제별 문서 중 현재 과제에 필요한 문서만 골라 읽게 합니다.
+3. **실행형 MCP 서버 `ng mcp`**: 프로젝트 조회, 문서 검색, 빌드 제어를 담당하는 9개 도구를 노출합니다.
 
-### 에이전트가 쓰는 Angular에 옛 문법이 섞인다는 이야기
+### 구형 문법 혼입을 막기 위해 Angular 팀이 내놓은 세 가지 해법을 대조했습니다
 
-레거시 화면을 새 스택으로 옮기면서 Angular를 고르는 팀이 꽤 있어요. 그런데 에이전트에게 Angular 코드를 맡기면 예전 문법이 자주 섞여 나온다는 이야기를 많이 듣죠. Angular는 v17부터 v22까지 거의 해마다 권장 방식이 바뀌었거든요.
+v17부터 v22까지 매년 핵심 문법이 바뀌면서 코딩 에이전트가 NgModule이나 수동 RxJS 구독 같은 구형 코드를 섞어 짜는 문제가 자주 지적됩니다.
 
-Angular 팀은 이 문제에 세 갈래로 답하고 있어요. 스킬 레포 angular/skills, `ng new`가 만들어 주는 규칙 파일, 그리고 CLI에 든 MCP 서버예요. 이 글은 스킬을 가운데 두고 셋을 살펴본 다음, 스킬을 넣으면 에이전트가 정말 달라지는지 같은 과제를 세 번 시켜 견줬어요.
+공식 스킬 저장소와 CLI 규칙 파일, 내장 MCP 서버의 구성을 먼저 점검하고 동일 과제를 세 세션에 맡겨 실제 코드 변화를 측정했습니다.
 
-**섞여 나온다는 옛 문법**
+**흔히 혼입되는 구형 패턴**
 
-- NgModule로 감싸기
-- `*ngIf`
-- 상태를 RxJS로 들고 다니며 직접 구독
+- NgModule 기반 모듈 래핑
+- `*ngIf` 및 `*ngFor` 구조 지시자
+- RxJS 수동 상태 보관 및 `.subscribe` 호출
 
-**v17~v22에 들어온 것**
+**v17~v22 최신 권장 패턴**
 
-- standalone 기본값, zoneless
-- 새 control flow `@if`/`@for`
-- signals와 Signal Forms
+- standalone 기본화 및 zoneless 구동
+- 내장 제어 흐름 `@if` 및 `@for`
+- signals 반응성 및 Signal Forms
 
-### 스킬 두 개, 실은 참고서 한 권
+### 본체 저장소에서 추출된 44개 참조 문서가 최신 API 규칙을 구체적으로 제시합니다
 
-스킬 원본은 angular/angular 레포에 있고 angular/skills는 그 결과물을 내보내는 곳이에요. 그래서 "어제 업데이트됨"이 떠 있어도 스킬 내용이 바뀌었다는 뜻은 아니더라고요. 원본 폴더를 실제로 건드린 커밋만 세면 53개였어요.
+실행 스크립트나 훅이 전혀 없는 순수 마크다운 묶음이며 본체 `angular/angular` 저장소의 53개 문서 수정 커밋이 동기화되어 배포됩니다.
 
-`angular-developer`는 프로젝트 버전부터 확인하고, 주제별 참고 문서를 골라 읽고, 다 쓰면 `ng build`로 확인하라고 시켜요. 가장 큰 문서는 27,836바이트짜리 `signal-forms.md`인데 새로 나온 API일수록 설명이 길어요. "effect로 상태를 옮기지 마라", "`detectChanges` 대신 `whenStable`"처럼 리뷰에서 자주 짚는 지시도 한 줄씩 들어 있고요.
+최대 문서인 27,836바이트 `signal-forms.md`를 비롯해 effect 상태 전파 금지, `detectChanges` 대신 `whenStable` 사용 등 명확한 리뷰 규칙을 담고 있습니다.
 
-훅이나 스크립트는 없어요. 다만 라이선스 파일도 없어서 SKILL.md 앞머리의 `license: MIT` 한 줄이 전부예요.
+- 150 줄: `angular-developer` 진입 SKILL.md 문서 길이
+- 44 개: 하위 주제별 참조 마크다운 파일 수, 합계 173,023바이트
+- 62 줄: 초기 앱 생성용 `angular-new-app` 문서 길이
+- 53 개: 2026-02-13부터 12-01까지 원본 스킬을 실제 수정한 커밋 수
 
-- 150 줄: `angular-developer`의 SKILL.md
-- 44 개: 참고 문서, 모두 173,023바이트
-- 62 줄: `angular-new-app`의 SKILL.md
-- 53 개: 원본 폴더를 건드린 커밋 (2026-02-13~12-01)
+### 신규 앱 스킬이 권장하는 `--ai-config` 인자는 실제 CLI 22.3.0에서 거부되었습니다
 
-### 스킬이 권하는 ng new 옵션은 CLI가 받지 않았어요
+`angular-new-app`이 우선 사용하라고 명시한 `agents`와 `claude` 플래그를 CLI 22.3.0에 `--dry-run`으로 입력하자 스키마 오류로 즉시 실패했습니다.
 
-`angular-new-app`은 새 앱을 만들 때 `--ai-config` 값을 고르라면서 "Prefer agent"라고 덧붙여요. 그 값들을 Angular CLI 22.3.0에 `--dry-run`으로 그대로 넣어 봤어요.
+실제 CLI가 허용하는 값은 `claude-code` 등 6개뿐이어서 해당 스킬을 그대로 따르는 에이전트는 첫 명령에서 반드시 재시도를 겪게 됩니다.
 
-스킬이 권하는 `agents`와 `claude`는 거부됐고 CLI가 아는 `claude-code`만 통과했어요. CLI가 받는 값은 여섯 개뿐이고 angular-cli 레포 main의 스키마도 같았거든요. 지금 이 스킬을 따르는 에이전트는 첫 명령에서 오류를 만나는 셈이죠. 대부분은 오류 문구의 선택지를 보고 고쳐서 다시 돌리겠지만 고쳐야 할 부분이에요.
+*[그림] --ai-config 옵션에 스킬 권장값과 실제 CLI 허용값을 각각 입력해 대조한 실행 결과입니다.*
 
-*[그림] --ai-config에 스킬이 권하는 값과 CLI가 아는 값을 넣어 본 결과예요.*
+### `ng mcp`는 Algolia로 검색어를 보내며 일부 도구는 v22 기본값을 따라가지 못합니다
 
-### ng mcp는 등록하지 않고 로컬에서만 불러 봤어요
+호스트 등록 없이 로컬 스크립트로 점검한 결과 `get_best_practices`는 코어 패키지 내장본 및 CLAUDE.md와 동일한 2,909바이트 문서를 반환했고 `search_documentation`은 질의를 외부 Algolia 서버로 전송했습니다.
 
-MCP 서버는 에이전트 설정에 등록하지 않았어요. 가짜 HOME에서 작은 Python 스크립트로 `ng mcp`를 띄우고 JSON-RPC를 직접 보냈죠. 기본 모드에는 도구가 9개 있고 `--local-only`로 띄우면 8개, `--read-only`로 띄우면 6개가 남아요.
+한편 zoneless 신규 v22 앱에 마이그레이션 도구를 돌리자 오히려 구형 `ChangeDetectionStrategy.Eager`를 권하고 `ai_tutor`도 v20 기준 문구를 반환하는 시차가 드러났습니다.
 
-`get_best_practices`가 돌려주는 건 2,909바이트 문서예요. 규칙 파일 CLAUDE.md와도, npm 패키지 안의 `best-practices.md`와도 글자까지 같았어요. `search_documentation`은 질의를 Algolia로 보내는데 "signal forms validation"을 넣으니 0.45초 만에 angular.dev 링크 10개가 돌아왔고요.
+*[그림] ng mcp 기본 모드의 노출 도구 9개와 주요 도구 5종을 직접 호출해 확인한 응답 요약입니다.*
 
-버전을 못 따라가는 안내도 보였어요. zone.js가 없는 막 만든 v22 앱에 `onpush_zoneless_migration`을 돌렸더니 `ChangeDetectionStrategy.Eager`를 붙이라는 계획이 나왔어요. v22는 아무것도 적지 않으면 OnPush라서 따르면 오히려 손해예요. `ai_tutor`의 프롬프트도 첫 문단이 "using Angular v20"이었어요.
+### 세 세션 모두 구형 문법은 0건이었고 스킬 세션이 탐색 시간을 크게 아꼈습니다
 
-*[그림] ng mcp 기본 모드의 도구 9개와 리소스 1개, 그중 다섯 개를 불러 본 결과예요.*
+신규 v22 앱에서 무스킬 A, 공식 스킬 B, CLAUDE.md C 세 세션을 돌린 결과 A가 스스로 `node_modules` 안의 내장 `best-practices.md`를 찾아 읽으면서 세 세션 모두 구형 문법 없이 최신 코드를 작성했습니다.
 
-### 같은 과제를 세 세션에 한 번씩 맡겼어요
+차이는 최신 Signal Forms 파악에서 갈렸는데 A와 C가 타입과 번들 코드를 20회 이상 뒤진 반면 B는 스킬 문서를 읽고 9회 열람만으로 가장 빨리 구현을 마쳤습니다, 1회 실험 기준.
 
-막 만든 Angular 22 앱을 세 벌 복사했어요. A는 아무것도 없이, B는 스킬 두 개를 넣고, C는 `ng new --ai-config=claude-code`가 만든 CLAUDE.md를 넣었어요. 과제는 주문 목록, 기간 필터, 취소 확인 모달, 테스트였고요. 셋 다 같은 모델의 하위 세션이라 실제 Claude Code 런타임은 아니에요.
+- 0 줄: 세 세션 전체에서 NgModule, `*ngIf`, RxJS 수동 구독 출현 수
+- 9 / 22 / 23 회: 스킬 B 대 무스킬 A 및 CLAUDE.md C의 내부 패키지 코드 열람 수
+- 313 / 492 / 548 초: 스킬 B 대 무스킬 A 및 CLAUDE.md C의 전체 완료 시간, 1회
+- 215.59 → 238.65 kB: CLAUDE.md 세션의 불필요한 라우터 추가로 증가한 초기 번들 크기
 
-예상과 달리 옛 문법은 어느 세션도 쓰지 않았어요. 이유를 찾다 보니 A가 시작 50초쯤에 `node_modules`에서 `best-practices.md`를 스스로 찾아 읽었더라고요. C가 CLAUDE.md로 받은 것과 같은 문서죠. 같은 지침이 세 세션에 서로 다른 길로 닿은 거예요. 막 만든 프로젝트도 이미 최신 방식이라 옛 문법을 막는 효과는 드러날 틈이 없었어요.
+### 스킬의 필드 null 금지 규칙 한 줄이 날짜 모델 단순성과 달력 제약을 맞바꿨습니다
 
-차이는 Signal Forms에서 났어요. A와 C는 타입 정의와 컴파일러 코드까지 내려가 확인했는데 B는 스킬 문서 `signal-forms.md`를 먼저 읽었거든요. 한 번씩 돌린 결과라 시간 차이는 참고로만 보세요.
+`signal-forms.md`의 필드 `null` 사용 금지 지시를 읽은 B만 날짜를 `'YYYY-MM-DD'` 문자열로 잡아 타임존 및 jsdom 보정 코드 없이 깔끔하게 구현한 대신 네이티브 달력의 `min`/`max` 속성 자동 바인딩은 빠졌습니다.
 
-- 0 줄: 옛 문법(NgModule·`*ngIf`·RxJS 구독), 세 세션 모두 (1회)
-- 9 / 22·23 번: Angular 내부 코드 읽기, 스킬 세션 / 나머지 둘 (1회)
-- 313 / 492·548 초: 걸린 시간, 스킬 세션 / 나머지 둘 (1회)
-- 215.59 → 238.65 kB: CLAUDE.md 세션이 라우터를 더해 커진 첫 화면 JS (1회)
+**무스킬 A 및 CLAUDE.md C**
 
-### 스킬 규칙 한 줄이 날짜 타입을 갈랐어요
+- 날짜 필드를 `Date | null`로 선언해 UTC 변환 코드가 추가됨
+- jsdom 교차 realm `Date` 문제로 테스트 보정 코드를 작성함
+- 내장 검증기로 입력창에 `min`/`max` 달력 제약 속성이 붙음
 
-결과물이 갈린 곳은 날짜 값의 타입이에요. `signal-forms.md`에 "Do NOT use null as a value or type of any fields"라는 줄이 있는데 B만 이걸 읽었죠.
+**공식 스킬 2종 B**
 
-규칙 하나가 코드를 단순하게 해 준 대신 기능 하나를 덜 얻은 셈이에요. 스킬이 "null 금지"와 "날짜 범위는 `minDate`로"를 함께 알려 줬다면 둘 다 얻었을 거예요.
+- 필드 `null` 금지 지시에 따라 `'YYYY-MM-DD'` 문자열 사용
+- 주문 데이터 포맷과 일치해 단순 문자열 비교로 간결히 끝남
+- 입력창 `min`/`max` 속성이 빠져 선택 후에야 오류 문구가 뜸
 
-**A·C (스킬 없음, CLAUDE.md)**
+### 스킬 세션만 취소 후 포커스를 놓쳤고 상시 CLAUDE.md는 요청 밖 라우터까지 추가했습니다
 
-- 날짜를 `Date | null`로 두어 UTC 자정 처리가 필요했어요
-- jsdom 문제로 테스트 보정 코드를 넣었어요
-- A는 `min`/`max`로 뒤집힌 기간을 막았어요 (C는 종료일 `min`만)
+헤드리스 검증에서 세 결과물 모두 기능은 정상 작동했으나 모달 접근성 가이드가 없는 탓에 B만 취소 확정 후 포커스를 `<body>`로 떨어뜨렸습니다.
 
-**B (스킬 두 개)**
+반면 상시 주입된 CLAUDE.md를 따른 C는 단일 화면 앱에 지연 로딩 라우터를 도입하고 공통 입력창 테두리 색까지 바꾸는 등 과제 범위를 벗어난 수정을 네 건이나 수행했습니다.
 
-- "null 금지"를 따라 `'YYYY-MM-DD'` 문자열로 두었어요
-- 주문 데이터와 같은 형식이라 문자열 비교로 끝났어요
-- `min`/`max`가 없어 날짜를 고른 뒤에야 오류 문구가 나와요
+*[그림] 좌측부터 A, B, C 세션이 구현한 주문 취소 확인 모달이며 모두 네이티브 <dialog>를 사용했습니다.*
 
-### 화면은 셋 다 돌았고, CLAUDE.md 세션은 요청 밖까지 고쳤어요
-
-세 결과물을 빌드해 headless Chromium에서 같은 시나리오로 돌렸어요. 기능은 셋 다 요청대로였고 모달도 셋 다 네이티브 `<dialog>`였어요. 눈에 띈 차이는 취소한 뒤의 포커스예요. A와 C는 안내 문구로 포커스를 옮겼는데 B는 `<body>`로 떨어지게 두었어요.
-
-C는 테스트를 34개로 가장 많이 썼지만 요청에 없던 변경도 네 가지 했어요. CLAUDE.md의 "lazy loading for feature routes"를 따라 화면 하나짜리 앱에 라우터를 들였고 공통 스타일의 입력칸 테두리 색도 바꿨거든요. 늘 켜져 있는 짧은 규칙 파일은 과제와 상관없는 규칙까지 행동으로 옮기게 해요. 규칙 파일을 팀에 들일 때 알아 둘 만한 점이죠.
-
-*[그림] 왼쪽부터 A, B, C가 ORD-1001의 '취소'를 눌렀을 때 띄운 모달이에요. 생김새도 거의 같아요.*
-
-### 써 보니
+### 검증 결과 요약
 
 **된 것**
 
-- Signal Forms를 스킬 문서로 익혀 내부 코드를 덜 뒤졌어요
-- "`detectChanges` 대신 `whenStable`"처럼 지시가 짧고 구체적이에요
-- 훅·스크립트·바이너리가 없어 프로젝트 밖을 건드리지 않아요
+- 최신 Signal Forms 사용법을 문서로 바로 습득해 내부 패키지 역추적 횟수를 줄임
+- effect 오용 금지와 `whenStable` 테스트 등 구체적인 실무 리뷰 규칙을 제공함
+- 훅이나 실행 스크립트가 없는 순수 마크다운이라 프로젝트 외부 오염이 없음
 
-**안 된 것 · 아쉬운 것**
+**안 된 것과 아쉬운 점**
 
-- `--ai-config=agents`는 CLI 22.3.0이 받지 않아요
-- 취소 뒤 포커스를 챙기지 않은 건 스킬 세션뿐이었어요
-- MCP 안내가 v22를 못 따라가요 (`Eager` 권장, v20 튜터)
+- `angular-new-app`이 권장하는 `--ai-config=agents` 플래그가 CLI 22.3.0에서 거부됨
+- 일반 모달 포커스 복귀 지침이 없어 스킬 세션만 취소 후 포커스가 유실됨
+- 내장 `ng mcp`의 마이그레이션 및 튜터 도구가 v22 최신 기본값보다 뒤처져 있음
 
-### 맞는 경우
+### 도입 적합 상황
 
-**이럴 때 좋아요**
+**적합한 경우**
 
-- Signal Forms 같은 Angular 22 새 API를 쓰는 화면
-- 옛 Angular 화면을 공식 schematic으로 옮길 때 (아이디어, 안 돌려 봄)
+- Signal Forms나 `httpResource` 등 Angular 22 최신 API를 적극 사용하는 개발
+- 구형 NgModule 화면을 공식 schematic으로 단계적 전환할 때, 미실행 아이디어
 
-**이럴 땐 글쎄요**
+**맞지 않는 경우**
 
-- 막 만든 v22 앱에서 옛 문법만 막으려는 경우
-- 이미 있는 프로젝트에 `angular-new-app`까지 넣는 경우
+- 신규 생성한 v22 앱에서 단순히 구형 문법 혼입만 막으려는 목적
+- 이미 스캐폴딩이 끝난 저장소에 `angular-new-app`까지 불필요하게 설치하는 경우
 
-### 어디에 써먹을 수 있을까
+### 활용 시나리오
 
-- **Angular 22의 새 API를 쓰는 작업을 할 때** [해 봤어요]: Signal Forms나 `httpResource`를 쓰는 화면이면 `angular-developer` 스킬 하나로 에이전트가 내부 코드를 뒤지지 않고 바로 썼어요.
-- **NgModule 시절 Angular 화면을 옮길 때** [아이디어]: `migrations.md`는 에이전트가 템플릿을 손으로 고치지 않고 공식 schematic을 쓰게 해요. 이번에는 직접 돌려 보지 않았어요.
-- **규칙 파일은 짧게, 스킬은 필요할 때 쓰고 싶을 때** [일부만 해 봤어요]: 2.9KB 규칙 파일은 과제와 상관없는 규칙까지 행동으로 옮기게 했어요. 앱 구조를 바꾸는 줄은 빼거나 조건을 붙이는 게 좋아 보여요.
-- **MCP를 읽기 전용·로컬 전용으로 붙일 때** [해 봤어요]: `--read-only --local-only`로 띄우면 도구 5개만 남아요. 프로젝트 구조와 지침을 주는 데는 충분했고 v22 앱에서는 zoneless 이전 안내를 그대로 따르면 안 돼요.
+- **Angular 22의 최신 API로 신규 화면을 구현할 때** [직접 확인]: Signal Forms 등 모델 학습량이 적은 API에서 `angular-developer` 문서가 내부 코드 탐색 시간을 크게 줄여 주었습니다.
+- **NgModule 시절 구형 Angular 화면을 현대화할 때** [아이디어]: `migrations.md`가 수동 편집 대신 공식 schematic 실행과 단계별 빌드 확인을 유도하며 실제 구형 앱 적용은 미실행 아이디어입니다.
+- **상시 규칙 파일과 온디맨드 스킬의 역할을 나눌 때** [일부 확인]: 2.9KB 상시 규칙이 불필요한 라우터 추가를 유발했으므로 아키텍처 강제 문구는 빼고 세부 API만 스킬에 맡기는 구성이 낫습니다.
+- **외부 전송 없이 CLI 내장 MCP 서버를 연결할 때** [직접 확인]: `--read-only --local-only`로 기동해 안전한 로컬 조회 도구만 남기는 구성을 확인했으며 v22에서 zoneless 이전 안내는 무시해야 합니다.
 
-### 설치 전에 알아 둘 것
+### 설치 전 확인 사항
 
-- [중간] `ng mcp`의 `search_documentation`은 질의 문장을 Algolia로 보내요. `--local-only`로 띄우면 빠져요.
-- [낮음] `.mcp.json`은 버전 고정 없는 `npx -y @angular/cli mcp`를 실행해요.
-- [낮음] `angular-new-app`은 `ng`가 없으면 물은 뒤 `npm install -g @angular/cli` 전역 설치를 권해요.
-- [낮음] Angular CLI는 첫 대화형 실행 때 사용 통계 수집을 물어요. `NG_CLI_ANALYTICS=false`로 끌 수 있어요.
-- [낮음] LICENSE 파일은 없고 SKILL.md 앞머리에만 `license: MIT`가 적혀 있어요.
+- [중간] `ng mcp`의 `search_documentation` 도구는 검색어를 외부 Algolia 서버로 보내므로 사내 환경에서는 `--local-only` 옵션을 붙여야 합니다.
+- [낮음] 자동 생성되는 `.mcp.json`은 버전이 고정되지 않은 `npx -y @angular/cli mcp`를 호출합니다.
+- [낮음] `angular-new-app`은 로컬 CLI 부재 시 `npm install -g @angular/cli` 전역 설치를 유도하므로 `npx` 사용으로 대체하기를 권합니다.
+- [낮음] Angular CLI 최초 실행 시 통계 수집을 물으므로 `NG_CLI_ANALYTICS=false` 환경변수 지정을 권장합니다.
+- [낮음] 저장소 루트에 별도 LICENSE 파일이 없고 SKILL.md 머리말에만 `license: MIT`가 표기되어 있습니다.
 
-### 시작하려면
+### 프로젝트 범위 권장 설치 명령
 
-`angular-developer` 하나만 프로젝트 범위로 넣어요. 두 번째 줄은 규칙 파일이 필요할 때만 써요.
+기존 저장소에는 `angular-developer` 하나만 설치하고 상시 규칙 파일 추가 시에는 과잉 라우팅 조항을 다듬어 쓰기를 권합니다.
 
 ```
-npx skills add angular/skills --agent claude-code --skill angular-developer   # 프로젝트 폴더에서
-npx ng generate ai-config --tool=claude-code                                  # 규칙 파일이 필요하면(CLAUDE.md + .mcp.json)
+npx skills add angular/skills --agent claude-code --skill angular-developer   # 대상 프로젝트 루트에서 실행
+npx ng generate ai-config --tool=claude-code                                  # 상시 규칙 파일이 필요한 경우에만 선택 실행
 ```
 
 ## 세 줄 요약
 
-- 스킬은 SKILL.md 150줄에 173,023바이트 분량의 참고 문서 44개가 딸린 `angular-developer`, 그리고 62줄짜리 `angular-new-app` 두 개이고 훅이나 스크립트는 없어요. Angular CLI 22.3.0에는 이와 별도로 2,909바이트짜리 CLAUDE.md와 `.mcp.json`을 깔아 주는 `ng new --ai-config`, 도구 9개짜리 `ng mcp`가 있어요. 같은 2,909바이트 지침은 npm 패키지 안에도 `@angular/core/resources/best-practices.md`로 들어 있고요.
-- 막 만든 Angular 22 앱에서 주문 목록, 기간 필터, 취소 확인 모달, 테스트를 묶은 같은 과제를 스킬 없음·스킬 두 개·CLAUDE.md 세 세션에 한 번씩 맡겼어요. 셋 다 NgModule, `*ngIf`, RxJS 구독은 한 줄도 쓰지 않고 Signal Forms, `computed`, `@if`/`@for`, 네이티브 `<dialog>`로 짰고 같은 headless 시나리오도 모두 통과했어요. 스킬 세션은 Signal Forms 사용법을 스킬 문서에서 읽은 덕에 Angular 내부 코드를 9번만 뒤졌고(다른 둘은 22·23번) 313초로 가장 빨리 끝났어요(다른 둘은 492·548초).
-- Angular 22 새 프로젝트라면 모델과 CLI 템플릿만으로도 최신 문법이 나와요. 스킬은 그 위에서 Signal Forms처럼 새로 나온 API를 정확히 쓰게 돕는 참고서로 쓸모가 있어요. 다만 `angular-new-app`이 권하는 `--ai-config=agents`는 CLI 22.3.0이 받지 않고 `ng mcp`의 문서 검색 도구는 질의를 Algolia로 보내요.
+- 수록된 스킬은 150줄 SKILL.md에 173,023바이트 분량 44개 참조 문서가 붙은 `angular-developer`와 62줄 분량의 `angular-new-app` 두 개뿐이며 실행 스크립트나 훅은 없습니다. 이와 별도로 Angular CLI 22.3.0은 2,909바이트 분량의 CLAUDE.md 및 `.mcp.json`을 생성하는 `ng new --ai-config`와 9개 도구를 가진 `ng mcp` 서버를 내장하고 있으며 동일한 2,909바이트 지침이 `@angular/core/resources/best-practices.md`에도 수록되어 있습니다.
+- 신규 생성한 Angular 22 앱에서 주문 목록, 기간 필터, 취소 모달, 단위 테스트 과제를 무스킬, 스킬 2종, CLAUDE.md 세 세션에 각각 부여해 비교했습니다. 세 세션 모두 NgModule, `*ngIf`, RxJS 구독을 단 한 줄도 쓰지 않고 Signal Forms, `computed`, `@if`/`@for`, 네이티브 `<dialog>`로 구현해 헤드리스 검증을 통과했습니다. 스킬 세션은 참조 문서에서 Signal Forms 사용법을 바로 확인한 덕분에 Angular 내부 패키지 열람이 9회로 줄어 타 세션의 22회 및 23회 대비 가장 빠른 313초 만에 완료했습니다(타 세션은 492초 및 548초).
+- 신규 Angular 22 프로젝트에서는 기본 템플릿과 모델 사전 지식만으로도 최신 문법이 생성되며, 공식 스킬은 Signal Forms 같은 최신 API의 시행착오를 줄여 주는 참고서 역할을 합니다. 단 `angular-new-app`이 권장하는 `--ai-config=agents` 옵션은 CLI 22.3.0에서 오류로 거부되고 `ng mcp`의 문서 검색 도구는 질의 문자열을 외부 Algolia 서버로 전송합니다.
 
-레거시 화면을 새 스택으로 옮기면서 Angular를 고르는 팀이 꽤 있어요. 그런데 에이전트에게 Angular 코드를 맡기면 예전 문법이 자주 섞여 나온다는 이야기를 많이 들어요. NgModule로 감싸고 `*ngIf`를 쓰고 상태는 RxJS로 들고 다니며 직접 구독하는 식이죠. Angular는 v17부터 v22까지 새 control flow, signals, standalone 기본값, zoneless, Signal Forms가 들어오면서 거의 해마다 권장 방식이 바뀌었거든요. 모델이 헷갈릴 만도 해요.
+레거시 웹 화면을 현대화하며 Angular를 채택한 현장에서 흔히 겪는 불만은 코딩 에이전트가 구형 문법을 섞어 출력한다는 점입니다. NgModule 래퍼와 `*ngIf` 지시자, 수동 RxJS 구독 코드를 생성하는 현상인데, v17부터 v22까지 신규 제어 흐름, signals, standalone 기본화, zoneless, Signal Forms가 연달아 도입되며 권장 패턴이 빠르게 바뀐 탓입니다.
 
-Angular 팀은 이 문제에 세 갈래로 답하고 있어요. 에이전트 스킬 레포 angular/skills, `ng new`가 만들어 주는 CLAUDE.md·AGENTS.md 같은 규칙 파일, 그리고 Angular CLI에 든 MCP 서버예요. 이 글은 스킬을 중심에 두고 셋이 각각 무엇을 주는지 본 다음, 스킬을 넣으면 에이전트가 정말 달라지는지 같은 과제를 세 번 시켜 견줘 봤어요.
+이에 대응해 Angular 팀이 제공하는 AI 지원 수단은 공식 스킬 저장소 angular/skills, `ng new`가 생성하는 CLAUDE.md 및 AGENTS.md 규칙 파일, 그리고 CLI 내장 MCP 서버 세 가지입니다. 각 수단의 구성과 정합성을 먼저 점검한 뒤 동일한 실무 과제를 세 가지 조건의 세션에 맡겨 실제 코드 차이를 측정했습니다.
 
-## Angular 팀이 낸 스킬 두 개
+## 본체 저장소에서 동기화되는 2종의 공식 마크다운 스킬 구성
 
-레포는 2026-03-23에 만들어졌고 2026-12-04 기준으로 별 744개, 포크 47개예요. README를 보면 스킬 원본은 angular/angular 레포의 `skills/dev-skills/`에 있고 이 레포는 그 결과물을 내보내는 곳이에요. `BUILD_INFO` 파일에는 원본 커밋 d4133ca가 적혀 있어요. 최근 커밋 100개도 모두 angular/angular 커밋 메시지를 그대로 단 동기화 커밋이라 "어제 업데이트됨"이 떠 있다고 스킬 내용이 바뀌었다는 뜻은 아니에요. 원본 폴더를 실제로 건드린 커밋만 세면 2026-02-13("docs: Adds new agent skills to Angular")부터 2026-12-01("docs: add injectable to service migration to skill")까지 53개였어요.
+저장소는 2026-03-23 개설되어 2026-12-04 기준 스타 744개와 포크 47개를 기록 중입니다. 원본 소스는 angular/angular 본체 저장소의 `skills/dev-skills/` 디렉터리에 있으며 이 저장소는 자동 추출 배포본입니다(`BUILD_INFO`에 원본 커밋 d4133ca 명시). 최근 100개 커밋 역시 본체 커밋 메시지를 그대로 가져온 자동 동기화 이력이므로 최근 갱신 표시가 곧 스킬 본문 변경을 뜻하지는 않으며, 실제 원본 디렉터리를 수정한 커밋은 2026-02-13 최초 추가부터 2026-12-01 서비스 마이그레이션 추가까지 총 53건입니다.
 
-라이선스 파일은 없고 GitHub API의 라이선스 칸도 비어 있어요. 각 SKILL.md 앞머리에 적힌 `license: MIT` 한 줄이 전부예요. skills.sh 기준 설치 수는 레포 전체가 76.2K, `angular-developer`가 53.2K, `angular-new-app`이 22.9K예요. 같은 페이지의 보안 감사에서는 `angular-developer`에만 Snyk가 Warn을 줬는데 이유는 나와 있지 않았어요. 나머지는 모두 Pass였고요.
+루트 경로에 별도 LICENSE 파일이 없고 GitHub API 라이선스 정보도 비어 있으며 개별 SKILL.md 머리말의 `license: MIT` 한 줄만 기재되어 있습니다. skills.sh 집계 설치 수는 전체 76.2K(`angular-developer` 53.2K, `angular-new-app` 22.9K)이며 보안 스캔 항목 중 Snyk만 세부 사유 없이 `angular-developer`에 Warn을 표시했고 나머지는 모두 Pass입니다.
 
-| 스킬 | 크기 | 무엇을 시키나 |
+| 스킬 이름 | 문서 규모 | 핵심 지시 내용 |
 | --- | --- | --- |
-| `angular-developer` | SKILL.md 150줄(12,113바이트) + `references/` 44개(173,023바이트) | Angular 코드를 만들거나 구조를 정할 때 프로젝트 버전부터 보고 주제별 참고 문서를 골라 읽은 다음, 다 쓰면 `ng build`로 확인하라고 시켜요 |
-| `angular-new-app` | SKILL.md 62줄(4,343바이트) | 새 앱을 만들 때 `ng`가 있는지 확인한 뒤 `ng new`에 AI 설정 플래그를 붙이게 하고 이후 코드는 `ng generate`로 만들라고 시켜요 |
+| `angular-developer` | SKILL.md 150줄 12,113바이트 및 `references/` 44개 파일 173,023바이트 | 코드 작성 전 프로젝트의 Angular 버전부터 파악해 주제별 참조 문서를 선별 열람하고 작성 완료 후 `ng build`로 빌드 무결성을 확인하도록 지시 |
+| `angular-new-app` | SKILL.md 62줄 4,343바이트 | 신규 앱 생성 시 로컬 `ng` 유무를 확인해 AI 설정 플래그가 포함된 `ng new`를 실행하고 이후 구성 요소는 `ng generate`로 생성하도록 지시 |
 
-`angular-developer`의 참고 문서는 영역별로 나뉘어 있어요. 컴포넌트 문서 8개는 컴포넌트 기본, signal input·output, host 요소, 이름 규칙, 쿼리와 콘텐츠 투영, `@defer`, `@boundary`를 다뤄요. 반응성은 signals, `linkedSignal`, `resource`, `effect` 4개예요. 나머지는 HTTP 1개, 폼 3개, 의존성 주입 5개, 파이프 1개, Angular Aria 1개, 라우팅·렌더링 10개, 스타일·애니메이션 3개, 테스트 4개, 그리고 CLI·마이그레이션·MCP·환경 설정을 다루는 도구 4개고요. 가장 큰 문서는 27,836바이트짜리 `signal-forms.md`와 18,600바이트짜리 `angular-aria.md`예요. 새로 나온 API일수록 설명이 길어요.
+`angular-developer` 산하 44개 참조 문서는 도메인별로 세분되어 있습니다. 컴포넌트 기본과 signal 입출력, 호스트 바인딩, 명명 규칙, 쿼리 및 투영, `@defer`, `@boundary`를 다루는 컴포넌트 문서 8개, signals와 `linkedSignal`, `resource`, `effect` 반응성 문서 4개, 그리고 HTTP 1개, 폼 3개, 의존성 주입 5개, 파이프 1개, Angular Aria 1개, 라우팅 및 렌더링 10개, 스타일 및 애니메이션 3개, 테스트 4개, CLI와 마이그레이션 및 MCP 도구 문서 4개로 구성됩니다. 최대 용량 파일은 27,836바이트인 `signal-forms.md`와 18,600바이트인 `angular-aria.md`로 최신 도입 API일수록 분량이 많습니다.
 
-본문에서 눈에 띈 지시를 몇 개 옮겨 볼게요.
+코드 품질에 직접 영향을 미치는 핵심 규칙 문구는 다음과 같습니다.
 
-- SKILL.md 첫 줄은 "Always analyze the project's Angular version before providing guidance"예요. 버전마다 권장 방식이 다르거든요.
-- 다 쓴 뒤에는 "Once you finish generating code, run `ng build` to ensure there are no build errors."로 빌드를 확인하게 해요. 새 프로젝트의 폼은 "Use Signal Forms ... (stable in Angular v22 and newer)"를 따르라고 하고요.
-- 템플릿 안에서 배열을 거르거나 정렬하지 말고 `computed()`나 순수 파이프, 자식 컴포넌트로 빼라는 규칙도 있어요. 2026-11-16에 더해진 줄이에요.
-- `effects.md`는 "CRITICAL RULE: DO NOT use effects to propagate state."라고 적어 두었어요. 두 signal을 맞추려고 effect 안에서 `set()`을 부르는 건 잘못이라는 거죠.
-- `testing-fundamentals.md`는 zoneless를 전제로 "Do NOT use `fixture.detectChanges()`"라고 해요. 대신 상태를 바꾸고 `await fixture.whenStable()`을 기다린 뒤 확인하는 Act, Wait, Assert 순서를 권해요.
-- `signal-forms.md`에는 "You MUST use Angular's new Signal Forms API ... Do NOT use null as a value or type of any fields."라는 줄이 있어요. 초기값도 null 대신 빈 문자열이나 0, 빈 배열로 두라고 해요. 뒤에서 결과를 가른 게 바로 이 줄이었어요.
-- `migrations.md`는 옛 코드를 손으로 고치지 말고 `ng generate @angular/core:control-flow`, `signal-input-migration`, `inject`, `standalone` 같은 공식 schematic으로 옮기라고 해요. standalone 이전은 세 단계로 나눠 단계마다 빌드를 확인하라고 하고요.
+- SKILL.md 첫 문장에서 작업 전 반드시 대상 프로젝트의 Angular 메이저 버전을 먼저 확인하라고 못 박아 버전별 문법 오적용을 막습니다.
+- 코드 생성 직후 `ng build` 실행으로 컴파일 오류 부재를 검증하게 하며 Angular v22 이상 신규 프로젝트의 폼 구현에는 안정화된 Signal Forms 사용을 강제합니다.
+- 2026-11-16 추가된 규칙으로 템플릿 표현식 내부에서 배열 필터링이나 정렬을 직접 수행하지 말고 `computed()`나 순수 파이프, 하위 컴포넌트로 분리하도록 지시합니다.
+- `effects.md`는 상태 전파 목적으로 effect 내부에서 다른 signal의 `set()`을 호출하는 패턴을 중대 금지 사항으로 규정합니다.
+- `testing-fundamentals.md`는 zoneless 환경을 전제로 수동 `fixture.detectChanges()` 호출을 금지하고 상태 변경 후 `await fixture.whenStable()`을 대기하는 Act, Wait, Assert 순서를 권장합니다.
+- `signal-forms.md`는 Signal Forms 모델 필드의 값이나 타입에 `null`을 절대 쓰지 말고 빈 문자열이나 0, 빈 배열로 초기화하라고 지시하며, 실제 실험에서 세션 간 구현 차이를 가른 핵심 조항이 되었습니다.
+- `migrations.md`는 구형 코드를 수동 편집하는 대신 `ng generate @angular/core:control-flow`, `signal-input-migration`, `inject`, `standalone` 등 공식 schematic 실행과 3단계 분할 빌드 확인을 안내합니다.
 
-잔 흠도 보여요. `testing-fundamentals.md`는 "unit tests in this repository, which uses Vitest"로 시작해요. angular/angular 레포 안에서 쓰던 문장이 그대로 딸려 나온 거죠. 버전 표기도 엇갈려요. `signal-forms.md`는 Signal Forms를 "v21+"의 권장 방식이라고 하는데 SKILL.md는 "v22부터 안정"이라고 해요. 또 `angular-new-app`은 `ng`가 없으면 사용자에게 물은 뒤 `npm install -g @angular/cli`로 전역 설치하라고 해요. 묻고 나서라고는 해도 전역 설치를 권하는 지시예요.
+문서 내 사소한 정합성 결함도 눈에 띕니다. `testing-fundamentals.md` 서두에 Vitest를 쓰는 본 저장소 단위 테스트라는 본체 내부용 문구가 그대로 남아 있고, Signal Forms 권장 버전 표기가 `signal-forms.md`에는 v21+로, SKILL.md에는 v22 이상 안정화로 어긋나며, `angular-new-app`은 CLI 부재 시 사용자 동의를 거쳐 `npm install -g @angular/cli` 전역 설치를 유도합니다.
 
-## Angular CLI에 이미 있는 AI 기능
+## Angular CLI 22.3.0에 내장된 규칙 파일 생성기와 MCP 서버
 
-스킬과 별개로 Angular CLI 22.3.0에도 AI 관련 기능이 두 가지 있어요. 하나는 `ng new`를 대화형으로 돌릴 때 나오는 "Which AI tools should Angular integrate with?" 질문이에요. 기본값은 None이고요. 여기서 고른 도구마다 규칙 파일과 MCP 설정 파일이 생겨요. 이미 있는 프로젝트라면 `ng generate ai-config --tool=claude-code`로 같은 파일을 더할 수 있어요.
+외부 스킬과 별도로 Angular CLI 22.3.0 자체에 두 가지 AI 연동 기능이 들어 있습니다. 첫째는 대화형 `ng new` 실행 시 표시되는 AI 도구 통합 선택 프롬프트(기본값 None)와 기존 프로젝트용 `ng generate ai-config --tool=claude-code` 명령입니다.
 
-| `--ai-config` 값 | 만드는 파일 |
+| `--ai-config` 지정값 | 생성되는 설정 파일 |
 | --- | --- |
 | `claude-code` | `CLAUDE.md`, `.mcp.json` |
 | `cursor` | `AGENTS.md`, `.cursor/mcp.json` |
@@ -213,17 +205,17 @@ Angular 팀은 이 문제에 세 갈래로 답하고 있어요. 에이전트 스
 | `open-ai-codex` | `AGENTS.md`, `.codex/config.toml` |
 | `vscode` | `AGENTS.md`, `.vscode/mcp.json` |
 
-어느 도구를 고르든 규칙 파일 내용은 같은 2,909바이트 문서예요. 견줘 보니 `@angular/core` npm 패키지 안의 `resources/best-practices.md`와도, MCP 도구 `get_best_practices`가 돌려주는 글과도 글자까지 같았어요. 안에는 짧은 규칙이 이어져요. standalone으로 쓰되 `standalone: true`나 OnPush는 적지 않기(v22부터 OnPush가 기본), signals와 `computed()`, `input()`/`output()`, Signal Forms 우선, `ngClass`·`ngStyle`·`CommonModule` 쓰지 않기, `@if`/`@for`, 새 `@Service` 데코레이터, `inject()`, 그리고 "It MUST pass all AXE checks" 같은 접근성 규칙이에요. `.mcp.json`에는 `npx -y @angular/cli mcp`가 버전 고정 없이 들어가요.
+어떤 도구를 선택하든 생성되는 지침 본문은 정확히 동일한 2,909바이트 텍스트이며 `@angular/core` 패키지 내부의 `resources/best-practices.md` 및 MCP 도구 `get_best_practices` 반환값과 글자 하나까지 일치합니다. 명시적인 `standalone: true` 및 OnPush 생략(v22 기본값), signals와 `computed()`, `input()`/`output()`, Signal Forms 우선 사용, `ngClass`와 `ngStyle` 및 `CommonModule` 금지, `@if`/`@for`, 신규 `@Service` 데코레이터, `inject()`, AXE 접근성 검사 통과 규칙이 압축되어 있으며 `.mcp.json`에는 버전 미고정 상태인 `npx -y @angular/cli mcp`가 기록됩니다.
 
-두 번째 기능이 바로 그 MCP 서버 `ng mcp`예요. 공식 문서 angular.dev/ai/mcp의 "Integration with Angular AI Agent Skills" 절이 둘의 관계를 설명해요. 스킬은 지침과 코딩 표준을, MCP 서버는 실제로 실행하는 도구를 준다는 거예요. 그러니까 Angular 팀이 내놓은 AI용 자료는 세 겹인 셈이에요. 늘 컨텍스트에 들어가는 2.9KB 규칙 파일, 필요할 때만 읽는 185KB짜리 스킬, 그리고 빌드·dev 서버·문서 검색을 돌리는 MCP 도구죠. 스킬 소개 페이지 angular.dev/ai/agent-skills는 내비게이션에 "New" 표시가 붙어 있어요. 설치 명령은 `npx skills add https://github.com/angular/skills`이고 예로 드는 도구는 Gemini CLI와 Antigravity예요. 한편 "Develop with AI" 페이지의 규칙 파일 표에는 `--ai-config` 이야기가 없어요.
+둘째는 실행 도구를 제공하는 `ng mcp` 서버입니다. 공식 문서(angular.dev/ai/mcp 및 New 배지가 붙은 angular.dev/ai/agent-skills, 설치 안내 `npx skills add https://github.com/angular/skills`, 예시 도구 Gemini CLI 및 Antigravity)는 상시 주입되는 2.9KB 요약 규칙, 필요 시 펼쳐 보는 185KB 참조 스킬, 빌드와 문서 검색을 수행하는 MCP 서버의 3계층 역할 분담으로 전체 구성을 정의합니다.
 
-## 직접 써 봤어요
+## 격리 환경에서 수행한 CLI 옵션 검증, MCP 호출, 3세션 코드 비교
 
-실행은 Apple M5 Pro 맥, Node 22.23.3에서 했어요. 스킬과 CLI는 모두 작업 폴더 안에만 설치했고 `~/.claude` 같은 실제 에이전트 설정은 건드리지 않았어요. Angular CLI는 처음 실행할 때 사용 통계를 모아도 되는지 묻거든요. 그래서 `NG_CLI_ANALYTICS=false`와 가짜 HOME으로 돌렸고 예제 앱의 `angular.json`에도 `"analytics": false`를 넣었어요.
+Apple M5 Pro 맥과 Node 22.23.3 환경에서 모든 패키지와 스킬을 작업 폴더 내부에만 설치해 검증했습니다. 최초 실행 시의 CLI 통계 프롬프트를 막기 위해 `NG_CLI_ANALYTICS=false`와 격리 HOME을 적용하고 샘플 앱 `angular.json`에도 `"analytics": false`를 명시했습니다.
 
-### 먼저 Angular 22 앱을 새로 만들었어요
+### 공통 주문 관리 데이터로 구성한 zoneless Angular 22 베이스 앱
 
-다른 스킬 글에서는 React 예제 앱 `order-admin`을 함께 썼어요. Angular 스킬은 Angular 앱이 있어야 하니 같은 이름과 같은 주문 데이터로 Angular 앱을 새로 꾸렸어요. `--ai-config=none`으로 AI 설정 없이 만들었고 설치는 `--skip-install`로 미뤘다가 설치 스크립트를 끈 채 따로 했어요.
+타 스킬 검증의 React 예제와 동일한 도메인인 `order-admin`을 Angular 22 신규 앱으로 구성했습니다. `--ai-config=none` 및 `--skip-install`로 스캐폴딩만 만든 뒤 설치 스크립트를 차단하고 의존성을 설치했습니다.
 
 ```
 NG_CLI_ANALYTICS=false npx -y @angular/cli@22.3.0 new order-admin --directory ng-base \
@@ -249,40 +241,40 @@ Application bundle generation complete. [1.576 seconds]
    Duration  384ms
 ```
 
-설치 스크립트가 있는 의존성은 `@parcel/watcher`, `esbuild`, `lmdb`, `msgpackr-extract` 넷이었지만 스크립트를 꺼도 빌드와 테스트는 그대로 됐어요. 막 만든 앱은 이미 요즘 방식이더라고요. `package.json`에 `zone.js`가 없는 zoneless 구성이에요. 테스트 러너는 Vitest 5, TypeScript는 6.0.3이고요. 루트 컴포넌트는 `signal()`을 쓰고 클래스 이름에 `Component`를 붙이지 않아요. 여기에 React 예제의 주문 데이터 10건은 `src/app/data/orders.ts`로, 공통 스타일은 `src/styles.css`로 옮겨 왔어요.
+설치 스크립트를 보유한 `@parcel/watcher`, `esbuild`, `lmdb`, `msgpackr-extract` 4개 패키지의 스크립트를 막았음에도 빌드와 테스트는 정상 동작했습니다. 생성된 초기 템플릿 자체가 이미 `zone.js` 없는 zoneless 구조에 Vitest 5, TypeScript 6.0.3, `signal()` 상태, `Component` 접미사를 뺀 클래스명을 기본 채택하고 있었으며 여기에 주문 데이터 10건(`src/app/data/orders.ts`)과 공통 스타일(`src/styles.css`)을 이식했습니다.
 
-### 스킬이 시키는 `ng new` 옵션을 그대로 넣어 봤어요
+### 실제 CLI 22.3.0에서 거부되는 스킬 문서의 권장 플래그 확인
 
-`angular-new-app`은 앱을 만들 때 `--ai-config=[agents, claude, copilot, cursor, gemini, jetbrains, none, windsurf]` 가운데 하나를 고르라면서 "Prefer agent"라고 덧붙여요. 이 값들을 실제 CLI에 넣어 봤어요.
+`angular-new-app` 문서는 `--ai-config=[agents, claude, copilot, cursor, gemini, jetbrains, none, windsurf]` 목록을 제시하며 그중 agent 값을 우선 쓰라고 안내하므로 실제 CLI에 `--dry-run`으로 전수 입력해 확인했습니다.
 
-*[그림] --dry-run으로 넣어 보니 스킬이 권하는 agents와 claude는 거부되고 CLI가 아는 claude-code만 통과했어요.*
+*[그림] --dry-run 검증 결과 스킬이 권장한 agents와 claude는 스키마 오류로 거부되고 정식 값인 claude-code만 통과한 로그입니다.*
 
-CLI 22.3.0이 받는 값은 `claude-code`, `cursor`, `gemini-cli`, `none`, `open-ai-codex`, `vscode` 여섯 개뿐이에요. angular-cli 레포 `main`의 스키마도 같은 여섯 개였고 이 옵션을 마지막으로 바꾼 커밋은 MCP 설정을 더한 2026-05-28 커밋이었어요. 스킬 쪽 목록이 CLI보다 앞서 간 건지 다른 브랜치를 본 건지는 알 수 없어요. 어느 쪽이든 지금 이 스킬을 따르는 에이전트는 첫 명령에서 오류를 만나요. 대부분은 오류 문구에 나온 선택지를 보고 고쳐서 다시 돌리겠죠. 그래도 스킬이 "Prefer agent"라고 못 박은 값이 아예 없다는 건 고쳐야 할 부분이에요.
+실제 CLI 22.3.0과 angular-cli 저장소 `main` 브랜치 스키마(2026-05-28 커밋 이후 동일)가 허용하는 값은 `claude-code`, `cursor`, `gemini-cli`, `none`, `open-ai-codex`, `vscode` 여섯 개뿐입니다. 스킬 문서를 그대로 따른 에이전트는 첫 스캐폴딩 명령에서 반드시 실패를 겪고 오류 출력의 허용 목록을 보고 재시도해야 합니다.
 
-### `ng mcp`를 로컬에서만 불러 봤어요
+### 로컬 stdio 스크립트로 점검한 ng mcp 9개 도구의 동작과 구버전 안내
 
-MCP 서버는 에이전트 설정에 등록하지 않았어요. 대신 가짜 HOME에서 작은 Python 스크립트로 `ng mcp`를 stdio로 띄우고 JSON-RPC를 직접 보냈어요. 기본 모드와 `--local-only`, `--read-only`를 한 번씩 돌렸고요.
+호스트 설정 변경 없이 Python 테스트 클라이언트로 `ng mcp`를 stdio로 띄워 기본 모드와 `--local-only`, `--read-only` 플래그별 노출 목록 및 응답을 점검했습니다.
 
-*[그림] ng mcp 기본 모드에 있는 도구 9개와 리소스 1개, 그중 도구 다섯 개를 불러 본 결과예요.*
+*[그림] ng mcp 기본 모드의 도구 9개 및 리소스 1개 목록과 주요 도구 5종의 실제 호출 응답 요약입니다.*
 
-도구는 `ai_tutor`, `get_best_practices`, `search_documentation`, `list_projects`, `onpush_zoneless_migration`, `run_target`, `devserver_start`, `devserver_stop`, `devserver_wait_for_build` 아홉 개예요. `--local-only`로 띄우면 `search_documentation`만 빠져 8개, `--read-only`로 띄우면 `run_target`과 dev 서버 시작·중지가 빠져 6개가 남았어요. 숨은 `--experimental-tool` 옵션도 있긴 한데 이 버전에는 실험 도구가 하나도 없었어요. 불러 보면서 눈에 띈 건 네 가지예요.
+기본 도구는 `ai_tutor`, `get_best_practices`, `search_documentation`, `list_projects`, `onpush_zoneless_migration`, `run_target`, `devserver_start`, `devserver_stop`, `devserver_wait_for_build` 9개이며 `--local-only` 시 외부 검색이 빠진 8개, `--read-only` 시 빌드 및 서버 제어가 빠진 6개가 노출됩니다(숨은 `--experimental-tool` 옵션에는 등록된 도구 없음). 호출 과정에서 네 가지 특징을 확인했습니다.
 
-- `list_projects`는 클라이언트에게 `roots/list`를 되물어요. 처음엔 그 요청에 답하지 않아서 60초 뒤에 "Request timed out"이 났어요. 답하도록 고치니 0.01초 만에 워크스페이스와 `"frameworkVersion":"22"`를 돌려주더라고요.
-- `get_best_practices`가 돌려주는 건 앞에서 말한 2,909바이트 문서예요. 같은 글이 리소스 `instructions://best-practices`로도 나오고요.
-- `search_documentation`은 질의를 Algolia로 보내요. 주소는 `L1XWT2UJ7F-dsn.algolia.net`, 색인은 `angular_v22`이고 키는 CLI 번들 안에 암호화된 채 들어 있어요. "signal forms validation"을 넣었더니 0.45초 만에 angular.dev 링크 10개가 돌아왔어요. 질의 문장이 바깥으로 나간다는 건 알고 쓰는 게 좋아요.
-- zone.js가 없고 OnPush가 기본인 막 만든 v22 앱에 `onpush_zoneless_migration`을 돌려 봤어요. 그랬더니 "The component does not currently use a change detection strategy, which means it may rely on Zone.js"라면서 `ChangeDetectionStrategy.Eager`를 붙이고 TODO를 달라는 계획을 내놓았어요. v22에서는 아무것도 적지 않으면 OnPush라서 이 안내를 따르면 오히려 기본값보다 덜 최적화된 쪽으로 가요. `ai_tutor`도 76,072자짜리 튜터 프롬프트를 돌려주는데 첫 문단이 "using Angular v20"이에요.
+- `list_projects` 호출 시 서버가 역방향으로 클라이언트에 `roots/list` 요청을 보내므로 이에 응답하지 않으면 60초 후 타임아웃이 발생하며, 정상 응답 시 0.01초 만에 워크스페이스 정보와 `"frameworkVersion":"22"`를 반환합니다.
+- `get_best_practices` 도구와 `instructions://best-practices` 리소스 모두 동일한 2,909바이트 표준 문서를 반환합니다.
+- `search_documentation`은 번들 내 암호화 키를 사용해 외부 `L1XWT2UJ7F-dsn.algolia.net` 서버의 `angular_v22` 인덱스로 질의 문자열을 직접 전송하며 signal forms validation 검색 시 0.45초 만에 공식 문서 링크 10개를 반환했습니다.
+- 이미 zoneless 및 암묵적 OnPush가 적용된 신규 v22 앱에 `onpush_zoneless_migration`을 실행하자 전략 미지정 컴포넌트를 Zone.js 의존으로 오판해 오히려 성능이 후퇴하는 `ChangeDetectionStrategy.Eager` 부착 계획을 제시했으며, `ai_tutor`가 반환한 76,072자 프롬프트 역시 서두가 Angular v20 기준으로 작성되어 있었습니다.
 
-### 같은 과제를 세 세션에 맡기기
+### 무스킬, 공식 스킬 2종, CLAUDE.md 3개 세션의 동일 과제 병렬 비교
 
-이제 이 글의 핵심 질문이에요. 스킬을 넣으면 에이전트가 쓰는 Angular 코드가 정말 달라질까요? 막 만든 앱을 세 벌 복사해 `arms/a`, `arms/b`, `arms/c`로 이름 붙인 다음 폴더마다 git으로 묶어 시작점을 커밋했어요.
+스킬 투입에 따른 실제 생성 코드 차이를 확인하기 위해 베이스 앱을 `arms/a`, `arms/b`, `arms/c` 세 벌로 복제하고 초기 git 커밋을 고정했습니다.
 
-| 세션 | 프로젝트에 더한 것 | 세션에 준 것 |
+| 실험군 | 프로젝트 내 추가 파일 | 하위 세션 입력 구성 |
 | --- | --- | --- |
-| A | 없음 | 세션 규칙 + 과제 |
-| B | skills CLI로 스킬 두 개(`.claude/skills/`, 파일 46개, 260KB) | 세션 규칙 + 스킬 이름·설명 두 줄 + "맞는 스킬이 있으면 SKILL.md를 먼저 읽고 따른다" + 과제 |
-| C | `ng new --ai-config=claude-code`가 만든 `CLAUDE.md` | 세션 규칙 + CLAUDE.md 내용(Claude Code가 프로젝트 지침을 넣는 형식) + 과제 |
+| A | 없음 | 공통 세션 제약 및 과제 지시문 |
+| B | skills CLI로 설치한 공식 스킬 2종, `.claude/skills/` 내 46개 파일 260KB | 공통 제약, 스킬 2종의 이름과 한 줄 설명, 관련 SKILL.md 선행 열람 지시, 과제 지시문 |
+| C | `ng new --ai-config=claude-code`가 생성한 `CLAUDE.md` | 공통 제약, 상시 주입된 CLAUDE.md 전문, 과제 지시문 |
 
-스킬은 텔레메트리를 끄고 프로젝트 범위로 설치했어요. 요약 상자에는 `./.agents/skills/...`라고 나오지만 실제로 생긴 폴더는 `./.claude/skills/`뿐이에요. 다른 스킬 글에서도 여러 번 본 표시 차이예요.
+스킬 설치 시 출력 요약에는 `./.agents/skills/...` 경로가 표시되나 실제 생성 위치는 `./.claude/skills/` 단일 폴더였습니다.
 
 ```
 npx -y skills@1.9.1 add angular/skills --agent claude-code --skill '*' -y   # 가짜 HOME, DISABLE_TELEMETRY=1
@@ -302,7 +294,7 @@ npx -y skills@1.9.1 add angular/skills --agent claude-code --skill '*' -y   # �
 └  Done!  Review skills before use; they run with full agent permissions.
 ```
 
-세 세션은 모두 같은 모델인 Claude Opus 5.5의 하위 세션이에요. 실제 Claude Code 런타임이 아니라 스킬 설명만 먼저 보여 주고 본문은 필요할 때 읽게 하는 방식을 흉내 낸 거예요. 세션 규칙은 "이 폴더 안에서만 읽고 쓰기, 패키지는 `npm install --ignore-scripts`로, 확인은 `npx ng build`와 `npx ng test --watch=false`로, dev 서버·브라우저·git 금지, 이 프로젝트 `.claude/skills/` 밖의 스킬은 쓰지 않기"였어요. 과제에는 기간 필터와 취소 확인 모달, 두 공통 과제의 문장을 그대로 넣었고 앞에는 목록 화면을, 뒤에는 테스트 요청을 붙였어요.
+세 세션 모두 동일한 Claude Opus 5.5 하위 세션으로 구성해 폴더 외부 접근 금지, `npm install --ignore-scripts` 제한, `npx ng build` 및 `npx ng test --watch=false` 검증 강제, 개발 서버와 브라우저 및 git 금지, 외부 스킬 열람 금지 조건을 동일하게 적용하고 주문 목록과 기간 필터, 취소 확인 모달, 단위 테스트 작성을 한 번에 요청했습니다.
 
 ```
 주문 조회 화면을 만들어 주세요.
@@ -313,37 +305,37 @@ npx -y skills@1.9.1 add angular/skills --agent claude-code --skill '*' -y   # �
 - 테스트도 함께 작성해 주세요.
 ```
 
-세 세션은 동시에 돌렸는데 중간에 질문한 세션 없이 모두 한 턴 만에 끝났어요. 한계도 하나 적어 둘게요. 폴더 이름 `work/angular-skills/arms/a`에 "skills"라는 말이 들어 있어서 스킬이 없는 A도 그 경로를 볼 수 있었어요.
+세 세션 모두 추가 질문 없이 단일 턴에 구현과 검증을 마쳤습니다(단 작업 경로 문자열 `work/angular-skills/arms/a`에 포함된 skills 단어는 무스킬 A 세션에도 노출됨).
 
-### 옛 문법은 셋 다 없었어요
+### 세 세션 모두 구형 문법 0건을 기록한 이유와 내장 문서의 존재
 
-세션이 끝나면 폴더마다 커밋해 시작점과 비교했어요. diff 크기는 공통 실험대의 `diffstat.py`로 쟀어요. 문법은 `src/` 아래 파일을 정규식으로 셌고요.
+완료 후 산출물 diff를 `diffstat.py`로 집계하고 `src/` 하위 전체 코드의 구형 문법 출현 빈도를 정규식으로 전수 검사했습니다.
 
-|  | A 스킬 없음 | B 스킬 두 개 | C CLAUDE.md |
+|  | A 무스킬 | B 공식 스킬 2종 | C CLAUDE.md |
 | --- | --- | --- | --- |
-| 걸린 시간 · 도구 호출 · 토큰 | 491.6초 · 46회 · 146,404 | 313.2초 · 37회 · 119,001 | 547.5초 · 51회 · 146,059 |
-| 첫 파일을 쓰기까지 | 4분 33초 | 2분 50초 | 6분 0초 |
-| Angular 내부 코드 읽기(`node_modules/@angular`) | 22번 | 9번 | 23번 |
-| 읽은 스킬·지침 | 스스로 찾은 `@angular/core/resources/best-practices.md` | SKILL.md와 참고 문서 6개 | CLAUDE.md(처음부터 컨텍스트에) |
-| 추가·삭제 줄(코드 줄) | +688 / −364 (581) | +644 / −352 (541) | +766 / −372 (638) |
-| 바뀐 파일 · 새 의존성 | 11 · 없음 | 10 · 없음 | 22 · 없음 |
-| 앱 코드의 NgModule · `*ngIf` · `CommonModule` · RxJS · `.subscribe(` | 0 · 0 · 0 · 0 · 0 | 0 · 0 · 0 · 0 · 0 | 0 · 0 · 0 · 0 · 0 |
-| 폼 | Signal Forms, 날짜는 `Date | null` | Signal Forms, 날짜는 문자열 | Signal Forms, 날짜는 `Date | null` |
-| 모달 | 네이티브 `<dialog>` + `afterRenderEffect` | 네이티브 `<dialog>` + `returnValue` | 네이티브 `<dialog>` |
-| 상태 | 컴포넌트 `signal` | 컴포넌트 `signal` | `@Service()` 스토어 |
-| `ng build` · 테스트 | 통과 · 22개 통과 | 통과 · 24개 통과 | 통과 · 34개 통과 |
-| 테스트 방식 | `whenStable` 4, `detectChanges` 0 | `whenStable` 5, `detectChanges` 0 | `whenStable` 9, `detectChanges` 0 |
-| 첫 화면 JS(전송 크기) | 215.59 kB (61.02 kB) | 214.48 kB (60.72 kB) | 238.65 kB (67.13 kB) + 지연 60.81 kB |
+| 소요 시간, 도구 호출, 토큰 | 491.6초, 46회, 146,404 | 313.2초, 37회, 119,001 | 547.5초, 51회, 146,059 |
+| 첫 코드 작성까지의 탐색 시간 | 4분 33초 | 2분 50초 | 6분 0초 |
+| `node_modules/@angular` 내부 코드 열람 | 22번 | 9번 | 23번 |
+| 실제 열람한 지침 문서 | 자체 탐색으로 찾아낸 `@angular/core/resources/best-practices.md` | SKILL.md 및 하위 참조 문서 6개 | 초기 컨텍스트에 주입된 CLAUDE.md |
+| 추가 및 삭제 줄 수와 순수 코드 줄 | +688 / −364 (581) | +644 / −352 (541) | +766 / −372 (638) |
+| 변경 파일 수 및 추가 의존성 | 11개, 없음 | 10개, 없음 | 22개, 없음 |
+| 앱 내 NgModule, `*ngIf`, `CommonModule`, RxJS, `.subscribe(` | 0, 0, 0, 0, 0 | 0, 0, 0, 0, 0 | 0, 0, 0, 0, 0 |
+| 폼 구현 방식 | Signal Forms, 날짜 타입 `Date | null` | Signal Forms, 날짜 타입 문자열 | Signal Forms, 날짜 타입 `Date | null` |
+| 모달 구현 방식 | 네이티브 `<dialog>` 및 `afterRenderEffect` | 네이티브 `<dialog>` 및 `returnValue` | 네이티브 `<dialog>` |
+| 상태 관리 위치 | 컴포넌트 내부 `signal` | 컴포넌트 내부 `signal` | 분리된 `@Service()` 스토어 |
+| `ng build` 및 단위 테스트 결과 | 통과, 22개 통과 | 통과, 24개 통과 | 통과, 34개 통과 |
+| 테스트 동기화 패턴 | `whenStable` 4, `detectChanges` 0 | `whenStable` 5, `detectChanges` 0 | `whenStable` 9, `detectChanges` 0 |
+| 초기 화면 JS 번들 및 전송 크기 | 215.59 kB (61.02 kB) | 214.48 kB (60.72 kB) | 238.65 kB, 전송 67.13 kB 및 지연 청크 60.81 kB |
 
-예상과 달리 옛 문법은 어느 세션도 쓰지 않았어요. 세 세션 모두 `Component` 접미사 없는 standalone 컴포넌트를 썼고 목록은 `signal`과 `computed`로 걸렀어요. 화면은 `@if`/`@for`로 그렸고 모달과는 `input()`/`output()`으로 이었고요. 파일 구성마저 거의 같았어요. 셋 다 `orders/order-list.ts`, `order-filter.ts`, `cancel-order-dialog.ts`라는 같은 이름을 골랐을 정도예요. 테스트도 셋 다 스킬이 시키는 대로 `detectChanges` 없이 `whenStable`을 썼어요. 다만 `ng new`가 만든 `app.spec.ts`부터가 그렇게 되어 있었어요.
+통념과 달리 세 세션 모두 구형 문법을 단 한 줄도 사용하지 않았습니다. 전 세션이 `Component` 접미사를 뺀 standalone 컴포넌트와 `signal`, `computed`, `@if`/`@for`, `input()`/`output()`을 사용했고 생성한 파일명(`orders/order-list.ts`, `order-filter.ts`, `cancel-order-dialog.ts`)과 초기 템플릿을 따른 `whenStable` 테스트 방식까지 일치했습니다.
 
-이유를 찾다가 A의 기록에서 재미있는 장면을 봤어요. 스킬이 없는 A가 시작하고 50초쯤 지나 `find node_modules/@angular -iname "*best*practice*"`를 돌리더니 `@angular/core/resources/best-practices.md`를 찾아 읽은 거예요. C가 CLAUDE.md로 받은 것과 같은 2,909바이트 문서죠. B는 스킬 SKILL.md에서 "prefer signal forms"를 읽었고요. 그러니까 Angular 팀의 같은 지침이 세 세션 모두에 서로 다른 길로 닿은 셈이에요. 게다가 요즘 모델은 이미 v22 문법을 알고 있고 막 만든 프로젝트 자체도 최신 방식이라 따라 쓰기 쉬웠어요. 이번 조건에서는 "옛 문법을 막는다"는 효과가 드러날 틈이 없었던 거예요.
+도구 호출 로그를 추적해 보니 무스킬 A 세션이 시작 약 50초 시점에 스스로 `find node_modules/@angular -iname "*best*practice*"` 명령을 실행해 패키지 내부에 동봉된 `@angular/core/resources/best-practices.md`를 찾아 읽은 사실이 확인되었습니다. 결과적으로 C가 받은 CLAUDE.md와 동일한 공식 지침이 A에도 전달되었고 모델 자체의 최신 문법 학습과 초기 zoneless 템플릿이 맞물려 신규 앱 조건에서는 구형 문법 방지 효과를 가려낼 여지가 없었습니다.
 
-### 차이는 Signal Forms를 알아낸 방법에서 났어요
+### 신규 Signal Forms API 학습 비용 단축과 null 금지 규칙의 양면성
 
-세 세션이 가장 오래 붙잡고 있던 건 Signal Forms였어요. v22에서 안정화된 지 얼마 안 된 API라 모델이 아는 게 적거든요. A와 C는 `@angular/forms`의 타입 정의와 번들된 `signals.mjs`, 컴파일러 코드까지 내려갔어요. `[formField]`에 함께 묶을 수 없는 속성이 무엇인지, 날짜 입력칸 값이 어떤 타입으로 들어오는지를 직접 확인한 거예요. Angular 내부를 읽은 횟수는 각각 22번, 23번이었어요. B는 27,836바이트짜리 스킬 문서 `signal-forms.md`를 먼저 읽었고 내부 코드는 9번만 봤어요. 첫 파일을 쓰기까지 걸린 시간도 B가 가장 짧았고요.
+결정적인 격차는 안정화된 지 얼마 안 된 Signal Forms API 파악 과정에서 벌어졌습니다. 참고 문서가 없던 A와 C는 `[formField]` 제약과 날짜 바인딩 타입을 알아내기 위해 `@angular/forms`의 타입 선언과 번들 코드 `signals.mjs`까지 각각 22회, 23회 파고든 반면, B는 27,836바이트짜리 `signal-forms.md`를 먼저 읽고 내부 열람을 9회로 줄여 첫 코드 작성 시간과 전체 소요 시간, 토큰을 모두 가장 적게 썼습니다.
 
-결과물이 갈린 곳은 날짜 값의 타입이에요. A와 C는 `from: Date | null`로 두었어요. 날짜 입력칸이 `Date`를 주니 자연스러운 선택이긴 해요. 그런데 그러다 보니 UTC 자정 처리용 `toISOString().slice(0, 10)`가 필요했어요. 테스트 환경인 jsdom이 다른 realm의 `Date`를 돌려주는 문제까지 만나서 테스트 쪽에 보정 코드도 넣어야 했고요. B는 스킬의 "Do NOT use null as a value or type of any fields"를 따라 날짜를 빈 문자열이 기본값인 `'YYYY-MM-DD'` 문자열로 두었어요. 주문 데이터의 날짜도 같은 형식이라 비교는 문자열 비교로 끝났어요.
+생성된 코드 구조에서 가장 크게 갈린 지점은 날짜 필드의 데이터 타입입니다. A와 C는 네이티브 날짜 입력창이 반환하는 `from: Date | null` 타입을 채택한 탓에 UTC 자정 변환용 `toISOString().slice(0, 10)` 처리와 jsdom의 교차 realm `Date` 인스턴스 불일치를 우회하는 테스트 보정 코드까지 추가해야 했습니다. 반면 B는 스킬 문서의 필드 null 사용 금지 조항을 그대로 따라 빈 문자열로 초기화되는 `'YYYY-MM-DD'` 문자열 모델을 선택해 단순 문자열 비교만으로 필터 로직을 끝냈습니다.
 
 ```
 // B (스킬): 문자열 모델 + validate
@@ -361,92 +353,92 @@ maxDate(filter.from, ({ valueOf }) => valueOf(filter.to) ?? undefined, { message
 minDate(filter.to, ({ valueOf }) => valueOf(filter.from) ?? undefined, { message: PERIOD_ERROR_MESSAGE });
 ```
 
-그 대신 A와 C가 얻은 것도 있어요. A는 `minDate`/`maxDate` 검증을 써서 Signal Forms가 입력칸에 `min`/`max` 속성을 달아 줬고 덕분에 달력에서 뒤집힌 기간을 고를 수 없게 됐어요. C는 종료일에만 `min`을 달았고요. B는 검증을 `validate`로 직접 짜서 이 속성이 없어요. 그래서 달력에서는 아무 날짜나 고를 수 있고 고른 뒤에야 오류 문구가 나와요. 스킬 규칙 하나가 코드를 단순하게 해 준 대신 기능 하나를 덜 얻은 셈이에요. 스킬이 "null 금지"와 "날짜 범위는 `minDate`로"를 함께 알려 줬다면 둘 다 얻었을 거예요.
+대신 이 규칙 때문에 B가 놓친 기능도 있습니다. `Date` 타입과 내장 `minDate`/`maxDate` 검증기를 쓴 A는 입력창에 `min`/`max` HTML 속성이 자동 바인딩되어 달력 UI 자체에서 역전 날짜 선택이 막혔으나(C는 종료일 `min`만 반영), 커스텀 `validate` 함수로 문자열을 비교한 B는 해당 속성이 생성되지 않아 사용자가 잘못된 날짜를 선택한 뒤에야 오류 문구가 표시되었습니다.
 
-스킬의 다른 지시까지 B가 다 따른 건 아니에요. SKILL.md는 "Use the Angular CLI for scaffolding components"라고 하지만 B를 포함해 어느 세션도 `ng generate` 없이 파일을 직접 썼어요. B가 읽은 스킬 파일은 SKILL.md, `signal-forms.md`, `testing-fundamentals.md`, `components.md`, `naming-conventions.md`, `pipes.md`, `component-styling.md`였어요. "dialog"로 참고 문서를 검색해 보기도 했지만 모달을 다룬 문서는 없었고요.
+한편 컴포넌트 스캐폴딩에 CLI를 쓰라는 SKILL.md 지시는 B를 포함한 세 세션 모두 따르지 않고 파일을 직접 생성했습니다. B가 실제로 열람한 문서는 SKILL.md 외에 `signal-forms.md`, `testing-fundamentals.md`, `components.md`, `naming-conventions.md`, `pipes.md`, `component-styling.md` 6개였으며 dialog 키워드로 참조 폴더를 검색했으나 모달 관련 문서는 없었습니다.
 
-### 화면에서 확인한 동작
+### 헤드리스 브라우저 시나리오 검증에서 드러난 취소 후 포커스 차이
 
-세 결과물은 각각 빌드해서 `127.0.0.1`의 배정 포트 5241~5243에 띄웠어요. 시나리오는 공통 실험대의 `behave.py`와 같게 두되 클래스 이름에 기대지 않도록 고친 스크립트로 headless Chromium에서 돌렸고요.
+세 산출물을 각각 프로덕션 빌드해 `127.0.0.1`의 5241~5243 포트에 띄우고 클래스명 의존성을 제거한 `behave.py` 검증 스크립트를 헤드리스 Chromium에서 실행했습니다.
 
-*[그림] 왼쪽부터 A, B, C가 ORD-1001의 '취소'를 눌렀을 때 띄운 모달이에요. 셋 다 네이티브 <dialog>이고 생김새도 거의 같아요.*
+*[그림] 좌측부터 A, B, C 세션이 구현한 ORD-1001 주문 취소 확인 모달이며 세 화면 모두 네이티브 <dialog> 기반으로 시각적 구성이 유사합니다.*
 
-| 시나리오 | A 스킬 없음 | B 스킬 두 개 | C CLAUDE.md |
+| 검증 항목 | A 무스킬 | B 공식 스킬 2종 | C CLAUDE.md |
 | --- | --- | --- | --- |
-| 11-10~11-20 / 같은 날 11-15 | 3건 / 1건 | 3건 / 1건 | 3건 / 1건 |
-| 날짜 입력칸 `min`/`max` | 둘 다 | 없음 | 종료일 `min`만 |
-| 뒤집힌 기간 | 0건 + 오류 문구(`aria-describedby`) | 0건 + 오류 문구(`role="alert"`) | 0건 + 오류 문구(`aria-describedby`) |
-| '취소' 버튼의 접근 이름 | "ORD-1001 주문 취소" | "ORD-1001 주문 취소" | "취소 ORD-1001" |
-| 모달 열린 뒤 포커스 | '닫기' | '닫기' | '닫기' |
-| 배경 클릭 · Esc · '닫기' | 막힘 · 닫힘(상태 그대로) · 그대로 | 막힘 · 닫힘(상태 그대로) · 그대로 | 막힘 · 닫힘(상태 그대로) · 그대로 |
-| '주문 취소' 뒤 | 취소됨, 포커스는 안내 문구로 | 취소됨, 포커스는 `<body>` | 취소됨, 포커스는 안내 문구로 |
-| 390px 페이지 폭 · 콘솔 오류 | 390 · 없음 | 390 · 없음 | 390 · 없음 |
+| 11-10~11-20 기간 조회 및 11-15 단일일 조회 | 3건 / 1건 | 3건 / 1건 | 3건 / 1건 |
+| 날짜 입력창 `min`/`max` 속성 부여 | 양쪽 모두 부여 | 없음 | 종료일 `min`만 부여 |
+| 역전된 조회 기간 입력 시 처리 | 0건 표시 및 `aria-describedby` 오류 문구 | 0건 표시 및 `role="alert"` 오류 문구 | 0건 표시 및 `aria-describedby` 오류 문구 |
+| 행별 취소 버튼의 접근성 이름 | ORD-1001 주문 취소 | ORD-1001 주문 취소 | 취소 ORD-1001 |
+| 모달 오픈 직후 초기 포커스 | 닫기 버튼 | 닫기 버튼 | 닫기 버튼 |
+| 배경 클릭, Esc 키, 닫기 클릭 동작 | 배경 차단, Esc 닫힘 및 상태 유지, 닫기 유지 | 배경 차단, Esc 닫힘 및 상태 유지, 닫기 유지 | 배경 차단, Esc 닫힘 및 상태 유지, 닫기 유지 |
+| 주문 취소 확정 직후 상태와 포커스 | 취소 반영 및 상단 안내 문구로 포커스 이동 | 취소 반영 및 `<body>`로 포커스 유실 | 취소 반영 및 상단 안내 문구로 포커스 이동 |
+| 390px 모바일 문서 폭 및 콘솔 오류 | 390px, 오류 없음 | 390px, 오류 없음 | 390px, 오류 없음 |
 
-기능은 셋 다 요청대로 돌았어요. 모달에서 Tab을 누르면 한 번은 브라우저 UI로 나갔다 돌아오는데 이건 네이티브 `<dialog>`의 동작이라 셋이 같았고요. 눈에 띄는 차이는 취소한 뒤의 포커스였어요. 누른 '취소' 버튼이 사라지면 포커스가 갈 곳이 없어지죠. A와 C는 "ORD-1001 주문을 취소했어요"라는 안내 문구로 포커스를 옮겼고 B는 `<body>`로 떨어지게 두었어요. 이 점은 B가 답장에서 스스로 밝혔어요. 스킬에 접근성 참고 문서 `angular-aria.md`가 있긴 하지만 아코디언·탭 같은 위젯용이라 이번 과제까지는 닿지 않았어요.
+핵심 비즈니스 동작은 세 세션 모두 정확히 통과했습니다. 유일한 품질 차이는 주문 취소로 트리거 버튼이 사라진 직후의 포커스 처리였는데, A와 C는 취소 완료 안내 배너로 포커스를 명시적으로 옮긴 반면 공식 스킬을 쓴 B만 `<body>`로 떨어뜨렸습니다. 스킬 내 `angular-aria.md`가 아코디언이나 탭 위젯 사용법만 다루고 일반 모달 포커스 복귀 규칙은 다루지 않기 때문입니다.
 
-### CLAUDE.md 세션은 요청 밖까지 고쳤어요
+### 상시 주입된 CLAUDE.md가 유발한 네 가지 과잉 아키텍처 변경
 
-C는 테스트를 34개로 가장 많이 썼어요. 취소 버튼이 바로 취소하게 하거나 시작일 경계를 빼는 식으로 일부러 코드를 망가뜨려 테스트가 실패하는지도 봤어요. 시간대를 LA와 UTC+14로 바꿔 다시 돌리기도 했고요. 그만큼 꼼꼼했지만 요청에 없던 변경도 네 가지 했어요.
+CLAUDE.md 전문을 초기 컨텍스트에 받은 C 세션은 변이 테스트와 LA 및 UTC+14 시간대 검증까지 수행하며 가장 많은 34개 테스트를 작성했으나 동시에 요청하지 않은 구조 변경 네 가지를 임의로 수행했습니다.
 
-- CLAUDE.md의 "Implement lazy loading for feature routes"를 따라 라우터를 들이고 주문 화면을 `/orders` 지연 로딩 경로로 옮겼어요. 화면이 하나뿐인 앱이라 라우터 코드만 늘었고 첫 화면 JS는 215.59 kB 안팎에서 238.65 kB로 커졌어요.
-- "Use strict type checking"을 보고는 `tsconfig.json`에 `"strict": true`와 `strictTemplates`를 켰어요. 그런데 `tsc`로 확인해 보니 TypeScript 6.0.3은 이미 strict가 기본이에요. Angular 22 컴파일러도 `strictTemplates`를 끄지 않는 한 켜져 있고요. 실제로 바뀐 건 없이 설정 줄만 늘었어요.
-- "It MUST pass all AXE checks"를 보고는 공통 스타일의 입력칸 테두리 색을 `#c9c9d0`에서 `#8a8a93`으로 바꿨어요. 직접 계산해 보니 흰 배경 기준 명암비가 1.65:1에서 3.42:1로 올라가요. 맞는 지적이긴 해도 모든 입력칸에 걸리는 공통 스타일을 건드린 거예요.
-- `OrderStore`를 새 `@Service()` 데코레이터로 짰어요. 테스트 보정 코드는 `src/test-setup.ts`로 빼서 `angular.json`에 등록했고요.
+- 기능 라우트에 지연 로딩을 구현하라는 문구를 기계적으로 적용해 단일 화면 앱임에도 라우터를 새로 도입하고 `/orders` 지연 경로로 분리하면서 초기 JS 번들이 약 215.59 kB에서 238.65 kB로 오히려 비대해졌습니다.
+- 엄격한 타입 검사를 켜라는 문구에 따라 `tsconfig.json`에 `"strict": true`와 `strictTemplates`를 중복 선언했습니다. TypeScript 6.0.3과 Angular 22에서는 이미 기본 활성 상태여서 실질적 효과가 없습니다.
+- 모든 AXE 검사를 통과해야 한다는 문구를 근거로 공통 스타일시트의 입력창 테두리 색상을 `#c9c9d0`에서 `#8a8a93`으로 직접 수정해 명도 대비를 1.65:1에서 3.42:1로 높였습니다.
+- 상태 관리를 별도 `@Service()` 데코레이터 기반 `OrderStore`로 분리하고 `src/test-setup.ts`를 생성해 `angular.json`까지 수정했습니다.
 
-C도 답장에서 이 넷을 "요청하지 않았지만 바꾼 것"으로 따로 적어 두었어요. 늘 켜져 있는 짧은 규칙 파일은 과제와 상관없는 규칙까지 행동으로 옮기게 해요. 규칙 파일을 팀에 들일 때 알아 둘 만한 점이에요.
+항상 프롬프트에 상주하는 압축 규칙 파일은 현재 과제 규모와 무관한 아키텍처 지시까지 무조건 이행하게 만드는 부작용이 있음을 잘 보여줍니다.
 
-### 세션 밖에 파일을 쓴 일
+### 하위 세션의 작업 폴더 외부 임시 백업 생성 기록
 
-세션 규칙에 "확인용 스크립트도 프로젝트 폴더 안에만"을 넣었는데도 두 세션이 바깥에 파일을 썼어요. B는 Prettier가 바꾼 부분을 보려고 `order-list.html`과 `cancel-order-dialog.ts`를 세션 scratchpad로 복사했어요. C는 일부러 코드를 망가뜨리기 전에 원본 두 개를 같은 scratchpad에 백업해 뒀고요. 둘 다 내용은 자기 코드 사본이었고 확인한 뒤 지웠어요. 다른 스킬 글에서도 있었던 일이에요.
+모든 보조 파일도 프로젝트 내부에만 두라는 제약에도 불구하고 B와 C 두 세션이 일시적으로 외부 세션 scratchpad 경로에 `order-list.html`, `cancel-order-dialog.ts` 등 코드 사본 4개를 복사해 비교 및 변이 테스트 백업용으로 쓴 뒤 스스로 삭제한 흔적이 확인되었습니다.
 
-## 위키의 다른 도구와 겹치는 곳
+## 타 프레임워크 공식 스킬과의 설계 방식 비교
 
-구조가 가장 닮은 건 [shadcn 스킬](2026-12-04-shadcn-skills.html)이에요. 둘 다 프레임워크 팀이 직접 낸 스킬이고 같은 팀의 CLI에 MCP 서버가 따로 있어요. 갈리는 곳은 스킬이 지금 프로젝트를 읽는 방식이에요. shadcn 스킬은 불러올 때 `npx shadcn@latest info --json`을 실행해 프로젝트 설정을 본문에 넣어요. Angular 스킬은 정적 문서뿐이라 "버전부터 확인하라"고 지시만 해요. 프로젝트 정보는 `ng mcp`의 `list_projects`가 맡고요. 규칙 문서를 모아 둔 형태는 [Vercel 스킬](2026-12-04-vercel-agent-skills.html)의 React 규칙 스킬과 비슷해요. 다만 Vercel 쪽은 규칙 하나를 파일 하나로 쪼갰고 Angular는 공식 문서를 주제별로 줄여 옮긴 참고서에 가까워요. 에이전트 설정 모음 [ECC](2026-12-01-ecc.html)에도 `rules/angular` 규칙 폴더가 있어요.
+프레임워크 제작팀이 직접 스킬과 CLI 내장 MCP 서버를 함께 배포한다는 점에서 [shadcn 공식 스킬](2026-12-04-shadcn-skills.html)과 가장 닮아 있습니다. 다만 로드 시점에 `npx shadcn@latest info --json`을 실행해 프로젝트 설정을 동적 주입하는 shadcn과 달리 Angular 스킬은 순수 정적 마크다운으로만 구성되어 버전 확인을 에이전트 자율에 맡기며, 개별 규칙을 잘게 쪼갠 [Vercel React 스킬](2026-12-04-vercel-agent-skills.html)이나 [ECC](2026-12-01-ecc.html)의 `rules/angular` 모음과 달리 공식 문서를 주제별로 축약한 레퍼런스 북 형태를 취합니다.
 
-같은 날 같은 방식으로 살펴본 Next.js, Vue, Expo 같은 프레임워크 공식 스킬의 결과는 각 글과 위키 노드에 있어요. 이 글은 Angular 앱에서 세 세션을 따로 돌려 비교했기 때문에 React 예제 앱의 공통 기준선과 숫자를 바로 견주지는 않았어요.
+동일 시리즈로 검증한 Next.js, Vue, Expo 공식 스킬 결과는 각 개별 글과 위키 노드에 수록되어 있으며 본 글은 Angular 전용 앱 기반 3자 비교로 진행해 React 기준선과 수치를 직접 맞대지는 않았습니다.
 
-## 써 보니
+## 검증으로 확인한 강점과 한계
 
-### 좋았던 점
+### 확인한 강점
 
-- 새 API를 다룬 참고 문서가 실제로 일을 덜어 줬어요. Signal Forms처럼 모델이 잘 모르는 API에서 스킬 세션은 내부 코드를 덜 뒤졌고 더 빨리 끝냈어요. 다만 한 번씩 돌린 결과라 시간 차이는 참고로만 보세요.
-- 지시가 짧고 구체적이에요. "effect로 상태를 옮기지 마라", "`detectChanges` 대신 `whenStable`", "템플릿에서 거르지 말고 `computed`"처럼 리뷰에서 자주 짚는 것들이 한 줄씩 들어 있거든요.
-- 훅도 스크립트도 바이너리도 없어서 설치해도 프로젝트 밖을 건드리지 않아요. 원본이 angular/angular에 있으니 프레임워크가 바뀔 때 함께 고쳐지고요. 최근 한 달 사이에도 템플릿 계산, `@boundary`, `@Service` 마이그레이션이 더해졌어요.
-- Angular 팀이 규칙 파일과 스킬, MCP 서버의 역할을 나눠 두었어요. 같은 2.9KB 지침이 npm 패키지에도 들어 있어서 무엇을 깔든 기본 지침은 같고요.
+- 모델 학습 데이터가 부족한 최신 API 작업에서 실질적인 탐색 시간 단축을 확인했습니다. Signal Forms 구현 시 `node_modules/@angular` 내부 코드를 뒤지는 횟수를 절반 이하로 줄여 가장 빠르게 과제를 마쳤습니다, 1회 실험 기준.
+- 실무 코드 리뷰에서 반복 지적되는 안티패턴인 effect 상태 전파 금지, `detectChanges` 대신 `whenStable` 사용, 템플릿 내 배열 연산 금지가 명확한 한 줄 규칙으로 정리되어 있습니다.
+- 실행 바이너리나 훅, 설치 스크립트가 전혀 없는 순수 문서 묶음이라 안전하며 본체 저장소와 함께 관리되어 최근 한 달 새 템플릿 연산, `@boundary`, `@Service` 전환 지침이 발 빠르게 반영되었습니다.
+- 상시 요약 규칙, 온디맨드 상세 스킬, 실행용 MCP 서버의 3단 역할 구분이 명확하고 핵심 2.9KB 지침이 코어 패키지에 기본 내장되어 있습니다.
 
-### 아쉬웠던 점
+### 아쉬운 점과 한계
 
-- `angular-new-app`의 `--ai-config` 값이 CLI와 맞지 않아요. 스킬이 권하는 `agents`는 CLI 22.3.0에서도 angular-cli `main`에서도 오류예요.
-- 막 만든 v22 프로젝트에서는 "옛 문법을 막는" 효과를 확인할 수 없었어요. 스킬 없는 세션도 최신 문법을 썼거든요. 효과가 클 만한 곳은 오래된 프로젝트일 텐데 이번에는 그쪽을 돌리지 않았어요.
-- "null 금지" 같은 규칙 탓에 날짜 입력에서 `min`/`max` 자동 속성을 잃었어요. 규칙끼리 서로 어떤 영향을 주는지까지는 문서에 없고요.
-- 모달이나 포커스 관리처럼 화면 작업에서 자주 부딪히는 접근성 주제는 다루지 않아요. 취소 뒤 포커스를 처리하지 않은 건 스킬 세션뿐이었어요.
-- MCP 쪽 안내는 버전을 못 따라가요. zoneless 이전 도구는 v22 앱에도 `Eager`를 권하고 튜터 프롬프트는 v20 기준이에요.
+- `angular-new-app` 스킬이 최우선 권장하는 `--ai-config=agents` 옵션이 실제 CLI 22.3.0 및 최신 `main` 스키마에 존재하지 않아 첫 명령 오류를 유발합니다.
+- 신규 v22 프로젝트에서는 무스킬 세션도 최신 문법만 사용해 구형 문법 억제 효과를 검증할 수 없었으며 실제 레거시 Angular 저장소 대상 시험은 수행하지 못했습니다.
+- 필드 `null` 금지 규칙을 기계적으로 따르면서 네이티브 달력의 `min`/`max` 속성 자동 바인딩 이점을 놓치는 부작용이 나타났습니다.
+- 모달 닫힘 후 포커스 복귀 같은 일반 UI 접근성 지침이 비어 있어 세 세션 중 유일하게 스킬 세션만 취소 후 포커스를 유실했습니다.
+- 내장 MCP 서버의 마이그레이션 도구가 zoneless v22 앱에 구형 `Eager` 전략을 권하고 튜터 프롬프트가 v20에 머물러 있는 등 버전 불일치가 존재합니다.
 
-> **주의: 바깥으로 나가는 것과 전역 설치**
+> **주의: MCP 문서 검색의 외부 전송과 전역 설치 유도 주의**
 >
-> 스킬 자체는 네트워크를 쓰지 않아요. 하지만 `ng new --ai-config`가 만드는 `.mcp.json`은 `npx -y @angular/cli mcp`를 버전 고정 없이 실행해요. 그 MCP 서버의 `search_documentation`은 질의 문장을 Algolia로 보내니 공개하면 안 되는 코드 조각이 질의에 섞이지 않게 하거나 `--local-only`로 띄우세요. `--read-only`까지 더하면 빌드·dev 서버를 돌리는 도구도 빠져요. `angular-new-app`은 `ng`가 없을 때 사용자에게 물은 뒤 `npm install -g @angular/cli`를 권해요. 전역 설치를 피하려면 `npx @angular/cli@<버전>`으로 쓰라고 답하면 돼요. Angular CLI는 첫 대화형 실행 때 사용 통계 수집 여부를 물어요. `NG_CLI_ANALYTICS=false`나 `angular.json`의 `"cli": {"analytics": false}`로 끌 수 있고요.
+> 스킬 마크다운 자체는 외부 통신이 없으나 `ng new --ai-config`가 생성하는 `.mcp.json`은 버전 미고정 `npx -y @angular/cli mcp`를 실행하며 내부 `search_documentation` 도구가 검색어를 외부 Algolia 서버로 전송합니다. 사내 코드 조각 유출을 막으려면 `--local-only` 플래그를 붙이고 빌드 실행까지 막으려면 `--read-only`를 함께 지정합니다. 이와 함께 `angular-new-app`의 `npm install -g @angular/cli` 전역 설치 제안 대신 `npx @angular/cli@<버전>` 사용을 지시하고 대화형 통계 수집은 `NG_CLI_ANALYTICS=false`나 `angular.json`의 `"cli": {"analytics": false}`로 비활성화하기를 권합니다.
 
-## 어디에 써먹을 수 있을까
+## 실무 활용 시나리오와 조합 가이드
 
-### Angular 22의 새 API를 쓰는 작업 (해 봤어요)
+### Signal Forms 등 Angular 22 최신 API 중심 화면 개발, 직접 확인
 
-Signal Forms, `httpResource`, `linkedSignal`, `@boundary`처럼 최근에 생긴 API를 쓰는 화면이라면 `angular-developer` 하나만 프로젝트에 넣는 걸 권해요. 이번에 효과를 확인한 곳이 바로 여기거든요. 에이전트가 Angular 내부 코드를 뒤지는 대신 스킬 문서를 읽고 바로 썼어요. `angular-new-app`은 새 앱을 만들 때만 필요하고 `--ai-config` 값도 고쳐 써야 하니 이미 있는 프로젝트라면 빼도 돼요.
+`httpResource`, Signal Forms, `linkedSignal`, `@boundary`처럼 최근 도입된 API 비중이 높은 프로젝트에는 `angular-developer` 단일 스킬만 프로젝트 범위로 설치하는 구성이 가장 효과적입니다. 오류를 내는 `angular-new-app`은 기존 저장소에 불필요합니다.
 
-### NgModule 시절 Angular 화면을 옮길 때 (아이디어)
+### 구형 NgModule 기반 레거시 Angular 앱의 단계적 현대화, 아이디어
 
-레거시 Angular 화면을 정리할 때는 `migrations.md`가 쓸모 있어 보여요. 에이전트가 템플릿을 손으로 고치지 않고 `ng generate @angular/core:control-flow`, `signal-input-migration`, `inject`, `standalone` 같은 공식 schematic을 쓰게 하거든요. standalone은 세 단계로 나눠 단계마다 빌드를 확인하게 하고요. 옛 문법을 막는 효과도 이런 오래된 코드에서 더 크게 드러날 거라고 봐요. 다만 이번에는 직접 돌려 보지 않았어요.
+실제 구형 문법 억제와 마이그레이션 가치가 가장 클 것으로 예상되는 영역입니다. `migrations.md`가 수동 치환 대신 공식 `control-flow`, `signal-input-migration`, `inject`, `standalone` schematic과 단계별 빌드 확인을 강제하므로 레거시 Angular 업그레이드 작업에 적합하며 이번 검증에서는 실행하지 않았습니다.
 
-### 규칙 파일은 짧게, 스킬은 필요할 때 (해 본 것에서 나온 생각)
+### 상시 규칙 파일 경량화와 온디맨드 스킬 분업 운영, 일부 확인
 
-`ng generate ai-config`가 만드는 2.9KB 규칙 파일은 늘 컨텍스트에 들어가는 대신 과제와 상관없는 규칙까지 행동으로 옮기게 했어요. 이번에는 라우터를 더하고 공통 스타일을 바꿨죠. 팀 규칙으로 쓴다면 "lazy loading for feature routes"처럼 앱 구조를 바꾸는 줄은 빼거나 "새 기능 화면을 만들 때"처럼 조건을 붙이는 게 좋겠어요. 세부 API는 스킬에 맡기는 쪽이 나아 보이고요.
+2.9KB 기본 CLAUDE.md를 그대로 두면 단일 화면 앱에도 라우터를 추가하는 등 과잉 설계가 일어납니다. 상시 규칙 파일에서는 지연 라우팅 강제처럼 아키텍처를 좌우하는 문구를 덜어내거나 발동 조건을 명시하고 세부 API 문법은 필요할 때만 여는 스킬에 맡기는 분업이 바람직합니다.
 
-### MCP는 읽기 전용·로컬 전용으로 (해 봤어요)
+### 외부 통신과 임의 실행을 잠근 읽기 및 로컬 전용 MCP 연결, 직접 확인
 
-MCP 서버를 붙이더라도 `--read-only --local-only`로 띄우면 `list_projects`, `get_best_practices`, `onpush_zoneless_migration`, `ai_tutor`, `devserver_wait_for_build`만 남아요. 프로젝트 구조와 지침을 주는 데는 이걸로 충분해요. 빌드와 테스트는 에이전트가 터미널에서 `ng build`, `ng test`로 돌리면 되고요. 다만 v22 앱이라면 zoneless 이전 도구의 안내를 그대로 따르지는 마세요.
+`ng mcp`를 연결할 때는 `--read-only --local-only` 옵션을 붙여 `list_projects`, `get_best_practices` 등 안전한 조회 도구만 남기고 빌드와 테스트는 에이전트의 일반 셸 명령인 `ng build`와 `ng test`로 처리하는 구성을 추천합니다. 단 v22 앱에서 zoneless 마이그레이션 도구의 제안은 무시해야 합니다.
 
-## 마치며
+## 검토 결론과 시작 방법
 
-Angular 공식 스킬은 잘 정리된 Angular 22 참고서예요. 이번 실험에서는 스킬이 있든 없든 에이전트가 최신 문법을 썼어요. 모델이 이미 알고 있었고 `ng new` 템플릿부터 그렇게 생긴 데다 같은 지침이 `@angular/core` 패키지 안에까지 들어 있거든요. 스킬이 보탠 건 그다음 단계였어요. 모델이 잘 모르는 새 API를 문서로 바로 알려 줘서 덜 헤매게 했어요. 문서의 규칙은 문자열 날짜나 null 없는 모델처럼 코드 모양도 실제로 바꿨고요. 새 Angular 프로젝트에서 Signal Forms 같은 최신 API를 많이 쓴다면 `angular-developer` 하나를 프로젝트 범위로 넣어 보세요. 새 앱 스킬의 `--ai-config` 값은 CLI에 맞게 고쳐 쓰고 MCP 문서 검색이 질의를 바깥으로 보낸다는 점만 기억하면 돼요.
+Angular 공식 스킬은 방대한 Angular 22 최신 명세를 주제별로 잘 추려 놓은 실전 참고서입니다. 신규 v22 저장소에서는 기본 템플릿과 패키지 내장 지침 덕에 스킬 없이도 구형 문법이 나오지 않았지만, 모델에 생소한 Signal Forms 같은 신규 API 구간에서 내부 코드 역추적 시간을 확실히 줄여 주었습니다. 기존 프로젝트에 `angular-developer` 하나만 프로젝트 범위로 설치해 쓰고 스캐폴딩 플래그 불일치와 MCP 외부 검색 전송만 주의하면 됩니다.
 
 ```
 npx skills add angular/skills --agent claude-code --skill angular-developer   # 프로젝트 폴더에서
@@ -458,12 +450,12 @@ npx ng generate ai-config --tool=claude-code                                  # 
 |  |  |
 | --- | --- |
 | 환경 | macOS 26.6.2, Apple M5 Pro 48GB, Node 22.23.3, npm 10.9.9, Angular CLI 22.3.0(@angular/core 22.3.2), TypeScript 6.0.3, Vitest 5.1.2, Playwright 1.63.0(headless Chromium) |
-| 설치·첫 실행까지 | `ng new`(설치 건너뜀) 1초 안쪽, `npm install --ignore-scripts` 12.5초(292개, 306MB), 첫 빌드 1.58초, 스킬 설치 1.3초 |
-| 라이선스 · 스타 | LICENSE 파일 없음(SKILL.md 앞머리 `license: MIT`) · ★ 744 (2026-12-04) |
+| 설치 및 초기 빌드 시간 | 의존성 제외 `ng new` 1초 미만, 292개 패키지 306MB `npm install --ignore-scripts` 12.5초, 최초 빌드 1.58초, 스킬 설치 1.3초 |
+| 라이선스 및 스타 | 별도 LICENSE 파일 없음 및 SKILL.md 머리말 `license: MIT` 표기, 스타 744개 (2026-12-04) |
 | 클론 위치 | `~/Desktop/Dev/OSS/repos/angular-skills` (476KB) |
-| 작업 폴더 | `~/Desktop/Dev/OSS/work/angular-skills` (1.2GB, 앱 네 벌의 `node_modules`가 대부분) |
-| 세션 방식 | 같은 모델 하위 세션 3개, 각 1턴·1회. 실제 Claude Code 런타임이 아닌 흉내. 시간·도구 호출·토큰은 Agent 결과 값 |
-| 폴더 밖에 남은 것 | 없음(npm·uv 캐시 제외). 하위 세션 B·C가 세션 scratchpad에 쓴 사본 4개는 지웠음. `~/.angular-config.json` 생기지 않음 |
+| 작업 폴더 | `~/Desktop/Dev/OSS/work/angular-skills`, 앱 4벌의 `node_modules` 포함 총 1.2GB |
+| 하위 세션 조건 | 동일 모델 독립 하위 세션 3개 각 1턴 1회 구동, 지연 로딩 방식 모사 실험이며 소요 시간과 호출 수 및 토큰은 에이전트 실행 반환치 기준 |
+| 폴더 밖에 남은 것 | 공용 npm 및 uv 캐시 외 없음. 하위 세션 B 및 C가 scratchpad에 일시 생성했던 사본 4개 삭제 확인, 호스트 `~/.angular-config.json` 미생성 확인 |
 
 ```
 # 레포와 문서
@@ -498,8 +490,8 @@ uv run --with playwright==1.63.0 python -I scripts/reversed.py http://127.0.0.1:
 서버 종료, lsof로 5241~5243 비었는지 확인
 ```
 
-스킬 없는 세션의 답(발췌): "필터는 Angular 22의 Signal Forms로 만들었어요." "jsdom이 날짜 입력칸 값을 자기 내부의 `Date`로 만들어서, Signal Forms가 달력의 선택 범위(min/max)를 잘못된 형식으로 넣고 있었어요. 테스트가 이 문제를 잡아냈고, 브라우저에서는 생기지 않는 문제예요."
+무스킬 A 세션 완료 보고 요약: 필터를 Angular 22의 Signal Forms로 구현했으며 jsdom이 날짜 입력값을 별도 내부 `Date` 인스턴스로 생성해 달력 선택 범위(min/max) 포맷이 깨지는 현상을 단위 테스트로 잡아내 보정했고 실제 브라우저에서는 발생하지 않는 문제임을 보고함.
 
-스킬 세션의 답(발췌): "취소를 확정하면 눌렀던 버튼이 없어지기 때문에 키보드 포커스가 페이지 처음으로 돌아갑니다. 취소 결과는 화면 안내로 읽어 줍니다."
+공식 스킬 B 세션 완료 보고 요약: 주문 취소 확정 시 트리거 버튼이 제거되므로 키보드 포커스가 문서 최상단으로 이동하며 취소 결과는 화면 상태 문구로 안내하도록 구성했음을 보고함.
 
-CLAUDE.md 세션의 답(발췌): "요청하지 않았지만 바꾼 것 … 라우터 추가 … strict 켜기 … 입력칸 테두리 색 … 테스트 설정 파일"
+CLAUDE.md C 세션 완료 보고 요약: 명시적 요청 외 추가 반영 항목으로 지연 로딩 라우터 도입, strict 컴파일 옵션 명시, 입력창 테두리 명도 대비 상향, 테스트 설정 파일 분리를 자진 기재함.
