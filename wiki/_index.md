@@ -75,6 +75,7 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[cowork]] — 역할별 플러그인을 claude.com/plugins에서 설치해 쓰는 Claude 데스크톱 앱 작업 모드의 참고 노드로, 실행하지 않고 문서·공식 이미지·다른 도구 설정에 나온 사실만 모았다.
 - [[craft-anything]] — 웹사이트·앱·게임을 조사하고 코딩 에이전트에게 다시 만들게 한 뒤 세 너비에서 픽셀 비교하는 Rust 앱 겸 도구 332개짜리 CLI·MCP 서버로, Fieldbook 목록 화면을 MCP로 캡처하고 한 조각을 직접 다시 만들어 비교해 봤다.
 - [[deja-vu]] — 에이전트가 이미 남긴 세션 기록을 그 자리에서 색인해 CLI·MCP 도구 하나·훅으로 다시 꺼내는 Go 바이너리. 한국어 질의 16개 전부 적중, 비밀값은 색인 단계에서 제거(직접 실행).
+- [[demolab]] — Google Gemini 팀의 에이전트 스킬 4종(`gemini-frontend-design`, `nano-banana-parallax`, `deep-research`, `research-visuals`)과 로컬 4K RGBA 정제·Playwright 픽셀 대비 QA 스크립트(v1.3.0, Apache-2.0). 키 없이 `clean-rgba`(잔점 2,160→0화소, 0.33초)와 `qa_capture.mjs`(`1366x768` 중앙값 9.43:1 문단의 마지막 줄 1.14:1 붕괴 검출, 인라인 링크 안티앨리어싱 `bg_std` 오탐 발견과 패딩 보정 후 17장 11.20초 통과)를 확인했다(partly-tried).
 - [[dev-browser]] — 에이전트가 짧은 Puppeteer 스크립트로 이름 붙인 탭을 다루게 하는 CLI와 스킬로, QA 실험대 같은 조건 2회 모두 5/5(204.7초·305.6초, 반복 차이가 도구 차이만큼 큼)였다. 기본 headed와 로그인된 Chrome에 붙는 `--connect`(high)를 조심한다.
 - [[diagram-design]] — 에이전트가 52가지 다이어그램을 브랜드에 맞춘 HTML 파일 하나(인라인 SVG)로 그리게 하는 스킬로, 검사 스크립트와 stdio MCP 검사 서버까지 써서 Fieldbook 구조도 등 세 장을 그려 봤다.
 - [[distilly]] — 실존 인물의 메시지·문서·공개 자료로 Work + Persona "Person Profile" 스킬을 만드는 메타 스킬(옛 colleague-skill)로, 동의·개인정보 문제로 실행하지 않고 문서·코드로만 수집 범위, 1인칭 사칭 위험, owner·Work·팀 기준 같은 대안을 정리했다(reference-only).

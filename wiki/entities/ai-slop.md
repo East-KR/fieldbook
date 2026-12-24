@@ -9,8 +9,8 @@ metadata:
   license: none
   tags: [AI×FE, 디자인 QA, 에이전트 스킬]
   status: partly-tried
-  last_verified: 2026-12-04
-  sources: [2026-12-01-impeccable, 2026-12-01-hallmark, 2026-12-01-open-design, 2026-12-04-anthropic-skills, 2026-12-04-addyosmani-agent-skills, 2026-12-04-taste-skill, 2026-12-04-ui-ux-pro-max, 2026-12-04-vercel-agent-skills]
+  last_verified: 2026-12-24
+  sources: [2026-12-01-impeccable, 2026-12-01-hallmark, 2026-12-01-open-design, 2026-12-04-anthropic-skills, 2026-12-04-addyosmani-agent-skills, 2026-12-04-taste-skill, 2026-12-04-ui-ux-pro-max, 2026-12-04-vercel-agent-skills, 2026-12-24-demolab]
 ---
 
 ## Current picture
@@ -27,6 +27,8 @@ metadata:
 - 여섯째 정의(검사기를 품은 키트): [[taste-skill]]은 하우스 규칙 9개(이미지 캡션 금지, 섹션 하나가 화면 하나, 좌우 여백 같게, 실제 사진, 이펙트는 기술 업종만 등)와 "Never" 목록(스크롤 페이드인, 대역 사진을 의뢰인 것처럼, 그린 로고, 지어낸 후기·수치, 보라·라벤더)을 두고, `consistency.mjs`(100개 넘는 브라우저 검사)와 `copy-lint.mjs`(영어 슬롭 단어·상투 문구)로 잰다. 카페 과제(1회)에서 스킬 없는 세션의 페이지는 크림 `#f3eee6` + Gowun Batang 세리프 + 갈색 강조 + `.eyebrow` 키커 + SVG 그림으로 frontend-design 군집 (1)과 Impeccable·Hallmark 키커에 걸리는 모양이었고, taste-skill 검사기는 그 페이지에 FAIL 46(quick 1440·390: `tilt` −3.0°, 본문 대비 6.7:1(이 스킬은 7:1 요구), `cta`, 섹션 높이)을 냈다. 스킬 세션 결과는 사진이 이끄는 페이지(퍼티 바탕, 올리브 강조, Gabarito 산세리프)였다. [source: 2026-12-04-taste-skill | as-of: 2026-12-04]
 - 정의 없는 데이터베이스: [[ui-ux-pro-max]]는 'AI 티'를 정의·검사하지 않고 스타일·팔레트·UX 규칙을 표로 주며 생성기 결과에 AVOID(Anti-patterns) 칸이 있다. 관리자 과제 결과는 스킬 없음과 닮았고(둥근 흰 패널, 색 점 배지, 상태 필터) [[impeccable]] 탐지기는 두 결과 모두 1280·390px 0건이었다(앞선 세 화면과 같음). 스킬이 만든 `--preview` HTML에는 탐지기가 `kicker-above-heading` 등 5건을 잡았다. [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
 - 미감 지침이 없으면 기본값으로 간다: [[vercel-agent-skills]] 9개(세부 규칙만)를 준 디자인 세션은 스킬 없는 기준선과 비슷한 회색 바탕·흰 카드 패널·알약 색 배지·고정폭 주문번호에 닿았다(frontend-design이 'AI 기본값'으로 꼽는 모양, 1회). 같은 관리자 과제의 다섯 세션 비교는 [[agent-skills-bench]]의 Same bench comparison. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
+
+- 일곱째 정의(Google Gemini 공식 스킬): [[demolab]]의 `gemini-frontend-design`(245줄)은 따뜻한 베이지·테라코타와 어두운 슬레이트·보라 네온 반사 선택을 막고, 서체 최대 2종(`tabular-nums`), 본문 3크기, 첫 화면 `13px` 미만 금지, 히어로 보조 문구 25단어 이하, 블로그·대시보드 히어로 생략, 좌우 50/50 분할 히어로·하단 KPI 막대·`.eyebrow` 키커·비대화형 배지·`01` 접두사·줄표·`transition: all` 금지를 숫자로 묶는다. 짝 스킬 `nano-banana-parallax`는 `qa_capture.mjs`와 `check-contrast`로 `1440x900`·`1366x768` 실렌더링 화소(하단 30% 마지막 줄 대비, `3x2` 격자, `bg_std`)를 검사한다. [source: 2026-12-24-demolab | as-of: 2026-12-24]
 
 다른 섹션: Definitions compared, Detect or prevent, Related.
 
@@ -75,3 +77,4 @@ metadata:
 - [[taste-skill]] — 하우스 규칙·"Never" 목록과 브라우저 검사기(여섯째 정의).
 - [[ui-ux-pro-max]] — 정의 없이 AVOID 칸이 있는 디자인 데이터베이스.
 - [[vercel-agent-skills]] — 미감 지침 없는 규칙 스킬이 닿은 기본값 화면.
+- [[demolab]] — Gemini 팀의 정량 웹 디자인 규칙(`gemini-frontend-design`)과 2.5D 스크롤 페이지 픽셀 대비 QA(`qa_capture.mjs`).
