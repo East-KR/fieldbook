@@ -1,113 +1,113 @@
 {
-  "oneliner": "voxl은 화면을 H.264로 인코딩해 단일 WebSocket으로 보내고, 브라우저가 WebCodecs로 바로 디코딩해요. 화면이 바뀐 영역만 처리하고, 에이전트가 쓰는 스크린샷·녹화 API도 있어요.",
+  "oneliner": "voxl은 화면을 H.264로 인코딩해 단일 WebSocket으로 보내고, 브라우저가 WebCodecs로 바로 디코딩합니다. 화면이 바뀐 영역만 처리하며 에이전트가 쓰는 스크린샷과 녹화 API도 내장돼 있습니다.",
   "verdict": {
     "kind": "try",
-    "label": "써 볼 만해요",
-    "text": "TURN·UDP 개방이 막힌 프록시·iframe 뒤의 원격 VM·에이전트 샌드박스에서 `noVNC`를 60 FPS로 대체하고 `/screenshot`·`/wait`·`/record` API까지 한 번에 얻고 싶을 때 가장 먼저 써 볼 만해요. 반면 패킷 손실이 큰 모바일 망, GPU 게임 스트리밍(`Sunshine`), 개인 PC 원격 지원(`RustDesk`), 바이너리 MIT 재배포가 필수라면 다른 도구가 맞아요."
+    "label": "프록시 뒤 원격 VM과 에이전트 샌드박스에 써 볼 만합니다",
+    "text": "TURN과 UDP 개방이 막힌 프록시나 iframe 뒤의 원격 VM, 에이전트 샌드박스에서 `noVNC`를 60 FPS로 대체하고 `/screenshot`, `/wait`, `/record` API까지 함께 얻을 때 유리합니다. 반면 패킷 손실이 큰 모바일 망, GPU 게임 스트리밍인 `Sunshine`, 개인 PC 원격 지원인 `RustDesk`, 바이너리 MIT 재배포가 필수인 환경에는 다른 도구가 맞습니다."
   },
   "flow": {
-    "title": "voxl이 변경 영역(Damage) 하나로 스트리밍과 에이전트 API를 처리하는 네 단계",
+    "title": "voxl이 변경 영역 하나로 스트리밍과 에이전트 API를 처리하는 네 단계",
     "kind": "stack",
     "steps": [
-      {"t": "OS 변경 영역(Damage) 무유휴 캡처", "d": "X11(`XDamage`+`MIT-SHM`), macOS `ScreenCaptureKit`(GPU NV12+DirtyRects), Windows `DXGI`가 바뀐 사각형만 전달해 정지 시 CPU를 0.00 코어로 유지해요."},
-      {"t": "더블 버퍼 · MB 힌트 · 3단계 백프레셔", "d": "`X264_MBINFO_CONSTANT` 스킵, `flow_ok` 캡처 게이트(`rtt+120ms`), `RateCtl` 0.85× 감속, 300 ms 정지 지역 선명화(`Refiner`)로 버퍼블로트를 차단해요."},
-      {"t": "2중 보안 Axum HTTP + 단일 WS 서버", "d": "로그인 전단 `access.rs`(Host·Origin 403)와 `login.rs`(상수 시간 인증) 뒤에 16B 헤더 H.264·Opus·입력과 `/screenshot`·`/wait`·`/record`를 묶어요."},
-      {"t": "37 KB 내장 WebCodecs 뷰어", "d": "Web Worker(`worker.js` 4.8 KB)가 `VideoDecoder`로 즉시 디코딩하고 Chrome은 `MediaStreamTrackGenerator`로 `<video class=\"stripe\">`에 직접 출력해요."}
+      {"t": "OS 변경 영역 무유휴 캡처", "d": "X11 `XDamage`와 `MIT-SHM`, macOS `ScreenCaptureKit` GPU NV12와 DirtyRects, Windows `DXGI`가 바뀐 사각형만 전달해 정지 시 CPU를 0.00 코어로 유지합니다."},
+      {"t": "더블 버퍼, MB 힌트, 3단계 백프레셔", "d": "`X264_MBINFO_CONSTANT` 스킵, `rtt+120ms` 기준 `flow_ok` 캡처 게이트, `RateCtl` 0.85배 감속, 300 ms 정지 지역 선명화 `Refiner`로 버퍼블로트를 차단합니다."},
+      {"t": "2중 보안 Axum HTTP와 단일 WS 서버", "d": "로그인 전단 Host와 Origin을 검사하는 `access.rs`와 상수 시간 인증 `login.rs` 뒤에 16B 헤더 H.264, Opus, 입력과 `/screenshot`, `/wait`, `/record`를 묶습니다."},
+      {"t": "37 KB 내장 WebCodecs 뷰어", "d": "4.8 KB Web Worker인 `worker.js`가 `VideoDecoder`로 즉시 디코딩하고 Chrome은 `MediaStreamTrackGenerator`로 `<video class=\"stripe\">`에 직접 출력합니다."}
     ]
   },
   "story": [
     {
       "h": "단일 WebSocket 16B 바이너리 프로토콜과 37 KB 내장 WebCodecs 뷰어",
       "p": [
-        "`tembo/voxl`(v0.4.1, ★ 2,163)은 에이전트 샌드박스의 느린 `x11vnc + noVNC`(6~8 FPS)를 대체하는 Rust + TypeScript(16,750줄) 서버예요. `TCP_NODELAY` 단일 WebSocket 위에서 16바이트 빅엔디안 비디오 헤더(`0x01`)·7종 바이너리 오피코드와 콤마 구분 제어 명령을 멀티플렉싱해요.",
-        "`flow_ok` 캡처 게이트(`rtt+120 ms`), `RateCtl` 0.85× 감속, `age > 4000 ms` 멈춘 탭 격리로 버퍼블로트를 원천 차단하고, 37 KB 번들 UI 안에 멀티 디스플레이 선택(`input_floor` 오입력 방지), 양방향 오디오/마이크, 터치 트랙패드, 드래그 업로드까지 담았어요."
+        "v0.4.1 기준 스타 2,163개를 기록한 `tembo/voxl`은 에이전트 샌드박스의 6~8 FPS 수준 `x11vnc + noVNC` 조합을 대체하는 16,750줄 규모 Rust 및 TypeScript 서버입니다. `TCP_NODELAY` 단일 WebSocket 위에서 16바이트 빅엔디안 비디오 헤더 `0x01`을 포함한 7종 바이너리 오피코드와 쉼표 구분 제어 명령을 다중화합니다.",
+        "`rtt+120 ms` 기준 `flow_ok` 캡처 게이트, `RateCtl` 0.85배 감속, `age > 4000 ms` 정지 탭 격리로 버퍼블로트를 차단하고, 37 KB 번들 UI 안에 오입력 방지 `input_floor`를 갖춘 멀티 디스플레이 선택, 양방향 오디오와 마이크, 터치 트랙패드, 드래그 업로드까지 담았습니다."
       ],
       "fig": [
-        {"fig": 1, "caption": "실제 `voxl` 내장 웹 클라이언트의 `?stats` HUD, 툴바, Files 패널 캡처예요(개인 화면 보호를 위해 비디오 페이로드만 합성 H.264로 치환)."},
-        {"fig": 3, "caption": "단일 WebSocket 16B 비디오 헤더, 7종 오피코드, 3단계 백프레셔·프레임 드롭 루프와 `--read-only` 화이트리스트예요 (직접 제작)."},
-        {"fig": 4, "caption": "내장 웹 UI의 데스크톱 Display Picker·Mic·`?stats` HUD와 모바일 터치 트랙패드·파일 드롭 실화면 캡처예요 (직접 캡처)."}
+        {"fig": 1, "caption": "실제 `voxl` 내장 웹 클라이언트의 `?stats` HUD, 툴바, Files 패널 캡처이며 개인 화면 보호를 위해 비디오 페이로드만 합성 H.264로 치환했습니다."},
+        {"fig": 3, "caption": "단일 WebSocket 16B 비디오 헤더, 7종 오피코드, 3단계 백프레셔 및 프레임 드롭 루프와 `--read-only` 허용 목록입니다."},
+        {"fig": 4, "caption": "내장 웹 UI의 데스크톱 Display Picker, Mic, `?stats` HUD와 모바일 터치 트랙패드 및 파일 드롭 화면 캡처입니다."}
       ]
     },
     {
-      "h": "Apple M4 Pro 32.8초 빌드 · 22/22 테스트 · 순정 x264 CPU 40.5% 절감 실측",
+      "h": "Apple M4 Pro 32.8초 빌드, 테스트 22건 통과, 순정 x264 CPU 40.5% 절감",
       "p": [
-        "Apple M4 Pro(macOS 27.2.1, 격리 Rust 1.100.1, Homebrew `x264 0.165.3222`·`opus 1.6.1`)에서 웹 검증(`oxfmt`·`oxlint`·`tsc`) 0오류, `cargo build --release` 32.82초(5.8 MB, 기동 4.49 ms), `cargo test --release` 22/22 통과(1.14초)를 확인했어요.",
-        "내장 2560×1600 벤치마크(`encode_cost`, 640×360 변경)에서 `X264_MBINFO_CONSTANT` 힌트만으로 순정 x264 1스레드가 5.41 → 3.82 ms(-29.4%, 997 B 동일), 4스레드는 벽시계 2.55 → 1.72 ms(-32.5%)·총 CPU 9.19 → 5.47 ms(-40.5%)로 줄었어요."
+        "macOS 27.2.1 기반 Apple M4 Pro에서 격리 Rust 1.100.1과 Homebrew `x264 0.165.3222`, `opus 1.6.1`로 검증한 결과 `oxfmt`, `oxlint`, `tsc` 웹 검사 오류 0건, 5.8 MB 바이너리와 4.49 ms 기동을 보인 32.82초 `cargo build --release`, 1.14초 `cargo test --release` 22/22 통과를 확인했습니다.",
+        "640×360 영역이 바뀌는 내장 2560×1600 벤치마크 `encode_cost`에서 `X264_MBINFO_CONSTANT` 힌트만으로 순정 x264 1스레드가 997 B 동일 출력 기준 5.41 ms에서 3.82 ms로 29.4% 줄었고, 4스레드는 벽시계 2.55 ms에서 1.72 ms로 32.5%, 총 CPU는 9.19 ms에서 5.47 ms로 40.5% 줄었습니다."
       ],
       "fig": [
-        {"fig": 5, "caption": "M4 Pro `npm run check`, 릴리즈 빌드(5.8 MB), 22/22 테스트, `encode_cost` 실측 터미널 캡처예요 (직접 실행)."},
-        {"fig": 6, "caption": "M4 Pro 순정 x264 `mb_info` 실측과 공식 `patches/x264` 6종 패치 단계별 단축 차트예요 (직접 실측 + 공식 커밋)."}
+        {"fig": 5, "caption": "M4 Pro에서 실행한 `npm run check`, 5.8 MB 릴리스 빌드, 22/22 테스트, `encode_cost` 실측 터미널 캡처입니다."},
+        {"fig": 6, "caption": "M4 Pro 순정 x264 `mb_info` 실측과 공식 `patches/x264` 6종 패치 단계별 단축 차트입니다."}
       ],
       "numbers": {
         "items": [
-          {"n": "5.8", "unit": "MB", "label": "웹 UI(37 KB) 내장 단일 바이너리"},
-          {"n": "-40.5", "unit": "% CPU", "label": "2560×1600 4스레드 `mb_info` 절감"},
-          {"n": "2.36→0.99", "unit": "ms", "label": "2516×1626 Chrome 디코드 (1→4 stripe)"},
-          {"n": "16.4", "unit": "ms", "label": "2516×1626 라이브 `GET /screenshot`"}
+          {"n": "5.8", "unit": "MB", "label": "37 KB 웹 UI를 내장한 단일 바이너리 크기"},
+          {"n": "-40.5", "unit": "% CPU", "label": "2560×1600 4스레드 `mb_info` 적용 절감 폭"},
+          {"n": "2.36→0.99", "unit": "ms", "label": "2516×1626 Chrome 1에서 4 stripe 디코드 지연"},
+          {"n": "16.4", "unit": "ms", "label": "2516×1626 라이브 `GET /screenshot` 응답 시간"}
         ]
       }
     },
     {
-      "h": "`--stripes=1/2/4` 라이브 실측 비교와 에이전트 API E2E 자동화 실증",
+      "h": "`--stripes=1/2/4` 라이브 실측 비교와 에이전트 API E2E 자동화 검증",
       "p": [
-        "라이브 Mac 화면(2516×1626, 58 fps)에서 `--stripes=1/2/4/4+adaptive` 4종을 동일 조건 비교한 결과, `stripes=4`에서 x264 인코드 3.62 → 1.93 ms(-46.7%), Chrome 디코드 2.36 → 0.99 ms(-58.1%), H.264 레벨 L5.1→L4.2 하향을 확인했어요. 단, 대역폭은 약 +14% 늘고 `stripes ≥ 2`에서는 `POST /record/start`가 `409 Conflict`를 반환해요.",
-        "에이전트 API E2E에서는 `POST /record/start`(2.4 ms) → `GET /screenshot`(`X-Voxl-Seq: 28`) → WS 16B+Annex-B NAL(`SPS`/`PPS`/`IDR`/`Non-IDR`) 파싱·`--read-only` 차단 → `GET /wait?region=…&since=28`(386.8 ms) → `POST /record/stop`(4.5 ms, `ftyp@0→moov@32→mdat@971`, `ffprobe` 30프레임)까지 전 과정을 검증했어요."
+        "58 fps 라이브 Mac 2516×1626 화면에서 `--stripes=1/2/4/4+adaptive` 4종을 동일 조건으로 비교한 결과, `stripes=4`에서 x264 인코드가 3.62 ms에서 1.93 ms로 46.7% 줄고 Chrome 디코드가 2.36 ms에서 0.99 ms로 58.1% 줄었으며 H.264 레벨도 L5.1에서 L4.2로 낮아졌습니다. 대신 대역폭이 약 14% 늘고 `stripes`가 2 이상이면 `POST /record/start`가 `409 Conflict`를 반환합니다.",
+        "에이전트 API E2E 검증에서는 2.4 ms `POST /record/start`, `X-Voxl-Seq: 28`을 받은 `GET /screenshot`, WS 16B 헤더와 `SPS`, `PPS`, `IDR`, `Non-IDR` Annex-B NAL 파싱 및 `--read-only` 입력 차단, 386.8 ms `GET /wait?region=…&since=28`, `ftyp@0→moov@32→mdat@971` 순서와 `ffprobe` 30프레임이 확인된 4.5 ms `POST /record/stop`까지 전 과정을 확인했습니다."
       ],
       "fig": [
-        {"fig": 8, "caption": "M4 Pro 2516×1626 `--stripes=1` vs `2` vs `4` 지연·디코드·대역폭·`/record` `409 Conflict` 실측 비교 차트예요 (직접 실측)."},
-        {"fig": 10, "caption": "`/record/start` → `/screenshot` → WS 16B+NAL → `/wait` → `/record/stop` + `ffprobe` 에이전트 E2E 실측 터미널이에요 (직접 실행)."}
+        {"fig": 8, "caption": "M4 Pro 2516×1626 환경의 `--stripes=1`, `2`, `4` 지연, 디코드, 대역폭, `/record` `409 Conflict` 실측 비교 차트입니다."},
+        {"fig": 10, "caption": "`/record/start`, `/screenshot`, WS 16B+NAL, `/wait`, `/record/stop` 및 `ffprobe` 에이전트 E2E 실측 터미널입니다."}
       ],
-      "after": ["`WebCodecs` 보안 컨텍스트 제약 때문에 `127.0.0.1` HTTP에서는 `Connecting…`에 머무르며 반드시 `localhost`나 HTTPS로 접속해야 해요."]
+      "after": ["`WebCodecs` 보안 컨텍스트 제약 때문에 `127.0.0.1` 평문 HTTP에서는 `Connecting…` 상태에 머무르므로 반드시 `localhost`나 HTTPS로 접속해야 합니다."]
     },
     {
-      "h": "공식 무GPU VM 벤치마크 · 4대 실무 아키텍처 트레이드오프 & GPL-2.0 경계",
+      "h": "공식 무GPU VM 벤치마크, 4대 아키텍처 비교, GPL-2.0 배포 경계",
       "p": [
-        "공식 16 vCPU AMD EPYC(무GPU) 2560×1600 벤치마크(미직접 재측정)에서 5 Mbps / 60 ms RTT 스크롤 시 `voxl`은 60.0 FPS · 98 ms · 유휴 CPU 0.00 코어로 `selkies`(27.9 FPS·2.7초)와 `noVNC`(1.6 FPS)를 크게 앞섰어요. 단, 패킷 손실망은 WebRTC/UDP, GPU 작업은 `Selkies`/`Sunshine`, 개인 PC 원격 지원·Wayland는 `RustDesk`가 우세해요.",
-        "`voxl` 소스는 MIT지만 GPL-2.0인 `libx264`를 링크해요. 사내 서버·SaaS 내부 실행은 GPL-2.0 convey가 발동하지 않지만(AGPL이 아님), 바이너리나 컨테이너 이미지를 고객사에 외부 배포할 때는 GPL-2.0 소스·고지 제공이나 별도 프로세스 분리·대안 검토가 필요해요."
+        "직접 재측정하지 않은 공식 16 vCPU AMD EPYC 무GPU 2560×1600 벤치마크에서는 5 Mbps, 60 ms RTT 스크롤 시 `voxl`이 60.0 FPS, 98 ms, 유휴 CPU 0.00 코어를 기록해 27.9 FPS 및 2.7초인 `selkies`와 1.6 FPS인 `noVNC`를 앞섰습니다. 반면 패킷 손실망은 WebRTC/UDP, GPU 작업은 `Selkies`나 `Sunshine`, 개인 PC 원격 지원과 Wayland는 `RustDesk`가 유리합니다.",
+        "`voxl` 소스는 MIT 라이선스지만 GPL-2.0인 `libx264`를 링크합니다. AGPL이 아니므로 사내 서버나 SaaS 내부 실행에는 GPL-2.0 배포 조건이 발동하지 않지만, 바이너리나 컨테이너 이미지를 고객사에 외부 배포할 때는 GPL-2.0 소스와 고지 제공 또는 별도 프로세스 분리와 대안 검토가 필요합니다."
       ],
       "fig": [
-        {"fig": 11, "caption": "공식 무GPU VM 2560×1600 5 Mbps/60 ms RTT 스크롤 성능과 서버 CPU 비교예요 (출처: `tembo/voxl` README)."},
-        {"fig": 13, "caption": "실무 시나리오별 4대 아키텍처(`voxl`·`noVNC`·`Selkies`·`RustDesk`) 트레이드오프와 `libx264` GPL-2.0 배포 체크리스트예요 (직접 제작)."}
+        {"fig": 11, "caption": "공식 무GPU VM 2560×1600 5 Mbps/60 ms RTT 스크롤 성능과 서버 CPU 비교입니다. 출처: `tembo/voxl` README."},
+        {"fig": 13, "caption": "실무 시나리오별 `voxl`, `noVNC`, `Selkies`, `RustDesk` 4대 아키텍처 비교와 `libx264` GPL-2.0 배포 점검표입니다."}
       ],
-      "after": ["Linux Xvfb + 패치 x264, Windows DXGI, 패킷 손실 WAN, BlackHole 가상 마이크는 직접 실행하지 않았어요."]
+      "after": ["Linux Xvfb와 패치 x264, Windows DXGI, 패킷 손실 WAN, BlackHole 가상 마이크는 직접 실행하지 않았습니다."]
     }
   ],
   "results": {
-    "title": "Apple M4 Pro 직접 빌드·라이브 스트리밍·E2E 실측 요약",
+    "title": "Apple M4 Pro 직접 빌드, 라이브 스트리밍, E2E 실측 요약",
     "ok_label": "좋았던 점",
-    "no_label": "아쉬운 점 · 한계",
+    "no_label": "아쉬운 점과 한계",
     "ok": [
-      "5.8 MB 단일 바이너리(웹 UI 37 KB 내장), 32.8초 빌드, 22/22 테스트 통과, 4.49 ms 기동을 확인했어요.",
-      "2516×1626 `--stripes=4` 인코딩 1.93 ms(-46.7%)·Chrome 디코드 0.99 ms(-58.1%)와 유휴 인코딩 0건을 실증했어요.",
-      "`/screenshot`(16.4 ms·`X-Voxl-Seq`), `region` `/wait`, 무재인코딩 `moov` 선두 `/record` MP4 E2E를 검증했어요.",
-      "로그인 전단 DNS Rebinding·Origin 403, 상수 시간 인증, 심볼릭 링크 차단, `0600` `--tls`, `--read-only` 화이트리스트가 기본이에요."
+      "37 KB 웹 UI를 내장한 5.8 MB 단일 바이너리, 32.8초 빌드, 22/22 테스트 통과, 4.49 ms 기동을 확인했습니다.",
+      "2516×1626 `--stripes=4`에서 인코딩 1.93 ms(-46.7%), Chrome 디코드 0.99 ms(-58.1%), 유휴 인코딩 0건을 확인했습니다.",
+      "16.4 ms와 `X-Voxl-Seq`를 반환하는 `/screenshot`, `region` `/wait`, 재인코딩 없는 `moov` 선두 `/record` MP4 E2E를 검증했습니다.",
+      "로그인 전단 DNS Rebinding과 Origin 403 차단, 상수 시간 인증, 심볼릭 링크 차단, `0600` 권한 `--tls`, `--read-only` 허용 목록이 기본 적용됩니다."
     ],
     "no": [
-      "소스는 MIT지만 `libx264`(GPL-2.0) 링크 때문에 바이너리·컨테이너 외부 배포 시 GPL-2.0 조건이 적용돼요.",
-      "`--stripes ≥ 2`에서는 `POST /record/start`가 `409 Conflict`를 반환해 녹화와 동시 사용할 수 없어요.",
-      "Linux Wayland·GPU 인코딩 미지원이며 패킷 손실이 큰 무선망에서는 TCP HOL 블로킹에 취약해요.",
-      "`localhost` 외 원격 접속에는 WebCodecs 제약 때문에 `--tls`나 앞단 TLS 프록시가 필수예요."
+      "소스는 MIT지만 GPL-2.0인 `libx264`를 링크하므로 바이너리나 컨테이너 외부 배포 시 GPL-2.0 조건이 적용됩니다.",
+      "`--stripes`가 2 이상이면 `POST /record/start`가 `409 Conflict`를 반환해 녹화와 동시에 쓸 수 없습니다.",
+      "Linux Wayland와 GPU 인코딩을 지원하지 않으며 패킷 손실이 큰 무선망에서는 TCP HOL 블로킹에 영향받습니다.",
+      "`localhost` 밖 원격 접속에는 WebCodecs 제약 때문에 `--tls`나 앞단 TLS 프록시가 필수입니다."
     ]
   },
   "uses": [
-    {"when": "컴퓨터 유즈 에이전트 샌드박스의 `noVNC`를 60 FPS로 교체하고 `/screenshot`·`/wait`·`/record`를 붙일 때", "text": "macOS 라이브 환경에서 `X-Voxl-Seq` 기반 스냅샷→WS→`region` `/wait`→무재인코딩 `moov` 선두 MP4 E2E와 `--read-only`를 직접 검증했어요.", "status": "tried"},
-    {"when": "TURN/UDP 없이 사내 리버스 프록시나 대시보드 iframe에 원격 데스크톱을 임베드할 때", "text": "단일 WebSocket과 `--allowed-hosts`·`--allowed-origins` 403/200 분기를 직접 확인했어요(실제 프록시·iframe 배포는 아이디어).", "status": "partly"},
-    {"when": "로컬 Mac·Windows 화면을 별도 앱 없이 SSH 터널·Tailscale 브라우저로 공유할 때", "text": "M4 Pro 2516×1626 Retina 화면의 `--stripes=4` Chrome WebCodecs 0.99 ms 디코딩과 `--tls` 자동 인증서를 직접 확인했어요.", "status": "tried"},
-    {"when": "GPU 게임 스트리밍이나 불안정한 모바일 망·Wayland·개인 PC 원격 지원이 필요할 때", "text": "`voxl`은 CPU x264·TCP WebSocket·X11 중심이라 `Sunshine + Moonlight`나 `RustDesk`가 훨씬 적합해요.", "status": "idea"}
+    {"when": "컴퓨터 유즈 에이전트 샌드박스의 `noVNC`를 60 FPS로 교체하고 `/screenshot`, `/wait`, `/record`를 붙일 때", "text": "macOS 라이브 환경에서 `X-Voxl-Seq` 기반 스냅샷과 WS, `region` `/wait`, 재인코딩 없는 `moov` 선두 MP4 E2E 및 `--read-only`를 직접 검증했습니다.", "status": "tried"},
+    {"when": "TURN과 UDP 없이 사내 리버스 프록시나 대시보드 iframe에 원격 데스크톱을 넣을 때", "text": "단일 WebSocket과 `--allowed-hosts`, `--allowed-origins` 403/200 분기를 직접 확인했고 실제 프록시와 iframe 배포는 아이디어 단계입니다.", "status": "partly"},
+    {"when": "로컬 Mac이나 Windows 화면을 별도 앱 없이 SSH 터널이나 Tailscale 브라우저로 공유할 때", "text": "M4 Pro 2516×1626 Retina 화면의 `--stripes=4` Chrome WebCodecs 0.99 ms 디코딩과 `--tls` 자동 인증서를 직접 확인했습니다.", "status": "tried"},
+    {"when": "GPU 게임 스트리밍이나 불안정한 모바일 망, Wayland, 개인 PC 원격 지원이 필요할 때", "text": "`voxl`은 CPU x264와 TCP WebSocket, X11 중심이므로 `Sunshine + Moonlight`나 `RustDesk`가 적합합니다.", "status": "idea"}
   ],
   "cautions": [
-    {"level": "mid", "text": "소스는 MIT지만 GPL-2.0인 `libx264`를 링크해요(`otool -L` 확인). 사내·SaaS 실행은 무관하나 바이너리·컨테이너 외부 배포 시 GPL-2.0 준수나 별도 프로세스·대안 검토가 필요해요."},
-    {"level": "mid", "text": "Linux 기본 바인딩은 `0.0.0.0`이고 기본은 평문 HTTP예요. 원격에서는 `--tls`나 TLS 프록시 뒤에 두고 자동화는 `?token=` 대신 `Authorization: Bearer` 헤더를 쓰세요."},
-    {"level": "low", "text": "`--files-root` 기본값이 `$HOME` 전체이고, `--stripes ≥ 2`에서는 `/record`가 `409 Conflict`를 반환해요. 녹화가 필요하면 `--stripes=1`과 `--files-root=/지정폴더`를 함께 지정하세요."}
+    {"level": "mid", "text": "소스는 MIT지만 `otool -L`에서 확인되듯 GPL-2.0인 `libx264`를 링크합니다. 사내 및 SaaS 실행은 무관하나 바이너리나 컨테이너 외부 배포 시 GPL-2.0 준수 또는 별도 프로세스와 대안 검토가 필요합니다."},
+    {"level": "mid", "text": "Linux 기본 바인딩은 `0.0.0.0`이고 기본 프로토콜은 평문 HTTP입니다. 원격 환경에서는 `--tls`나 TLS 프록시 뒤에 두고 자동화에는 `?token=` 대신 `Authorization: Bearer` 헤더를 씁니다."},
+    {"level": "low", "text": "`--files-root` 기본값이 `$HOME` 전체이고, `--stripes`가 2 이상이면 `/record`가 `409 Conflict`를 반환합니다. 녹화가 필요하면 `--stripes=1`과 `--files-root=/지정폴더`를 함께 지정합니다."}
   ],
   "start": {
     "code": "brew install x264 opus pkgconf esbuild\ncargo install voxl-server\nvoxl --port=6901 --stripes=1 --files-root=/tmp/voxl-share --read-only",
-    "note": "Rust 1.86+, `x264`, `opus`, `pkg-config`, `esbuild`가 필요해요. 원격에서는 `--tls`나 TLS 프록시를 두고 `https://` 또는 `localhost`로 열어야 WebCodecs가 동작해요."
+    "note": "Rust 1.86 이상과 `x264`, `opus`, `pkg-config`, `esbuild`가 필요합니다. 원격에서는 `--tls`나 TLS 프록시를 두고 `https://` 또는 `localhost`로 열어야 WebCodecs가 동작합니다."
   },
   "questions": [
-    "voxl이 WebRTC 대신 단일 WebSocket으로 60fps를 내는 비결은 뭐예요?",
-    "--stripes=1과 4의 지연·대역폭 차이와 /record 호환성 제약은 뭔가요?",
-    "에이전트가 X-Voxl-Seq, /wait, /record API를 어떻게 묶어 쓰나요?",
-    "MIT 라이선스인데 사내 실행 vs 외부 배포 시 GPL-2.0 경계는 어떻게 되나요?"
+    "단일 WebSocket과 WebCodecs로 60fps 저지연을 유지하는 원리는 무엇입니까?",
+    "--stripes=1과 4의 지연 및 대역폭 차이와 /record 제약은 무엇입니까?",
+    "에이전트가 X-Voxl-Seq, /wait, /record API를 어떻게 조합해 씁니까?",
+    "사내 실행과 바이너리 외부 배포 시 libx264 GPL-2.0 경계는 어떻게 다릅니까?"
   ]
 }
