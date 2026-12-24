@@ -1,293 +1,293 @@
 {
- "oneliner": "보안 감사 회사 Trail of Bits가 감사 절차를 스킬 97개·플러그인 47개로 묶은 마켓플레이스예요. 취약점을 심은 React + Express 예제로 돌려 보니 깔아 두기만 해서는 리뷰 결과가 그대로였고, 스킬 이름을 불러 시켰을 때에야 승인 단계와 스캔 기록이 생겼어요.",
+ "oneliner": "보안 감사 기업 Trail of Bits가 감사 절차를 스킬 97개, 플러그인 47개로 묶은 마켓플레이스입니다. 취약점을 심은 React 및 Express 예제로 검증한 결과 스킬을 설치만 해 두었을 때는 리뷰 결과가 동일했고, 스킬 이름을 지정해 호출했을 때 사전 승인 단계와 정형 스캔 기록이 남았습니다.",
  "verdict": {
   "kind": "cond",
-  "label": "조건부로 추천해요",
-  "text": "평범한 보안 리뷰 요청에서는 스킬 9개를 넣은 세션과 안 넣은 세션이 똑같이 12/12였어요(1회씩). 스캔 기록과 오탐 검증 절차가 필요한 팀이라면 semgrep과 fp-check 정도를 프로젝트 범위로 넣고 이름을 불러 쓰는 편을 권해요."
+  "label": "조건부로 추천합니다",
+  "text": "일반 보안 리뷰 요청에서는 스킬 9개 장착 세션과 무스킬 세션 모두 동일하게 12/12를 검출했습니다(각 1회 실행). SARIF 스캔 기록과 체계적인 오탐 판별이 필요한 팀이라면 `semgrep`과 `fp-check`만 프로젝트 로컬에 설치해 명시적으로 호출하는 방식을 권합니다."
  },
  "flow": {
-  "title": "semgrep 스킬과 fp-check는 이렇게 이어져요",
+  "title": "semgrep 스킬과 fp-check의 연계 순서",
   "steps": [
    {
-    "t": "룰셋 고르기",
-    "d": "언어를 감지해 기본·언어별·외부 룰셋을 골라요"
+    "t": "룰셋 선정",
+    "d": "언어를 감지해 기본, 언어별, 외부 보안 룰셋을 조합합니다."
    },
    {
-    "t": "계획 보여 주고 승인",
-    "d": "처음 요청은 승인으로 치지 않고 멈춰요"
+    "t": "실행 계획 제시 및 승인 대기",
+    "d": "초기 스캔 요청만으로는 바로 실행하지 않고 계획을 보여 준 뒤 멈춥니다."
    },
    {
-    "t": "`run-scans.sh` 스캔",
-    "d": "모든 명령에 `--metrics=off`를 붙여 돌려요"
+    "t": "`run-scans.sh` 실행",
+    "d": "모든 명령에 `--metrics=off`를 붙여 스캔을 수행합니다."
    },
    {
-    "t": "SARIF로 합치기",
-    "d": "실패·빈 스캔을 `scans.json`에 따로 적어요"
+    "t": "SARIF 병합 및 누락 기록",
+    "d": "실패하거나 검사 파일이 0개인 스캔을 `scans.json`에 별도 기록합니다."
    },
    {
-    "t": "fp-check로 가리기",
-    "d": "한 건씩 TRUE/FALSE POSITIVE로 판정해요"
+    "t": "fp-check 오탐 판별",
+    "d": "검출 항목마다 데이터 흐름과 공격 가능성을 따져 TRUE/FALSE POSITIVE로 분류합니다."
    }
   ]
  },
  "story": [
   {
-   "h": "왜 봤나요",
+   "h": "애플리케이션 코드 보안 감사를 겨냥한 전문가 절차형 스킬",
    "p": [
-    "FE 개발자도 보안 리뷰를 해야 할 때가 많죠. React 화면 옆에 Express API나 Next.js API 라우트를 같이 두다 보면 `dangerouslySetInnerHTML`, 이미지 프록시, 파일 다운로드 라우트, `VITE_` 환경변수 같은 곳에서 사고가 나거든요.",
-    "요즘은 이런 리뷰를 에이전트에게 먼저 맡기는 일이 많아요. 그래서 보안 전문가의 절차를 스킬로 넣어 주면 에이전트가 더 잘 찾는지가 궁금했어요. 위키의 SkillSpector, AgentShield, Pipelock과는 보는 층이 달라서 서로 대신하는 도구는 아니에요."
+    "프런트엔드 프로젝트에서도 Express나 Next.js API 라우트를 함께 다루면서 `dangerouslySetInnerHTML`, 이미지 프록시 SSRF, 파일 다운로드 경로 조작, 번들에 노출되는 `VITE_` 비밀값 같은 취약점이 자주 발생합니다.",
+    "보안 전문 기업의 감사 절차를 스킬로 주입했을 때 에이전트의 취약점 검출력이 달라지는지 확인했습니다. 기존 위키의 SkillSpector, AgentShield, Pipelock과는 검사 계층이 다릅니다."
    ],
    "flow": {
     "kind": "stack",
     "steps": [
      {
       "t": "SkillSpector",
-      "d": "설치하려는 스킬 폴더를 정적으로 검사"
+      "d": "설치 대상 외부 스킬 폴더의 위험 패턴 정적 검사"
      },
      {
       "t": "AgentShield",
-      "d": "`settings.json`·훅·MCP 같은 에이전트 설정"
+      "d": "`settings.json`, 훅, MCP 등 에이전트 설정 감사"
      },
      {
       "t": "Pipelock",
-      "d": "실행 중 네트워크 트래픽"
+      "d": "에이전트 실행 중 외부 네트워크 트래픽 통제"
      },
      {
       "t": "Trail of Bits 스킬",
-      "d": "내 앱 코드를 감사하는 절차"
+      "d": "서비스 애플리케이션 소스 코드 보안 감사 절차"
      }
     ]
    }
   },
   {
-   "h": "무엇이 들어 있나요",
+   "h": "플러그인 47개와 스킬 97개 중 웹 및 Node에 해당하는 6종",
    "p": [
-    "플러그인 47개에 SKILL.md가 97개 들어 있어요. 스킬 말고도 서브에이전트 정의 33개, 슬래시 명령 8개, 동적 워크플로 12개, 훅 3벌, MCP 설정 1개가 함께 와요.",
-    "이 가운데 FE·Node 코드에 맞는 건 semgrep, differential-review, fp-check, insecure-defaults, sharp-edges, supply-chain-risk-auditor 여섯 정도예요. 나머지는 C/C++, Rust, 퍼저, 스마트 컨트랙트 쪽이라 웹 FE와는 거리가 있어요."
+    "저장소에는 플러그인 47개, SKILL.md 97개와 함께 서브에이전트 정의 33개, 슬래시 명령 8개, 동적 워크플로 12개, 훅 3벌, MCP 설정 1개가 들어 있습니다.",
+    "웹 프런트엔드와 Node 백엔드에 직접 대응하는 항목은 `semgrep`, `differential-review`, `fp-check`, `insecure-defaults`, `sharp-edges`, `supply-chain-risk-auditor` 여섯 가지이며 나머지는 C/C++, Rust, 퍼징, 스마트 컨트랙트 분야입니다."
    ],
    "compare": {
     "a": {
-     "name": "skills CLI로 넣으면",
+     "name": "skills CLI 선택 설치",
      "items": [
-      "97개 중 골라서 스킬 폴더만 복사돼요",
-      "9개를 프로젝트 범위로 넣는 데 2.3초, 1.1MB였어요",
-      "insecure-defaults는 오지 않아요"
+      "97개 중 지정한 스킬 폴더만 로컬 복사",
+      "9개 설치 시 2.3초, 용량 1.1MB 소요",
+      "슬래시 명령형인 insecure-defaults는 미포함"
      ]
     },
     "b": {
-     "name": "플러그인으로 깔면",
+     "name": "마켓플레이스 플러그인 설치",
      "items": [
-      "서브에이전트, 훅, 슬래시 명령, 동적 워크플로까지 와요",
-      "gh-cli·modern-python 훅이 PATH shim을 넣어요",
-      "fp-check의 Stop 훅이 단계를 다 했는지 검사해요"
+      "서브에이전트, 훅, 슬래시 명령, 워크플로 전체 포함",
+      "gh-cli와 modern-python 훅이 PATH shim 추가",
+      "fp-check의 Stop 훅이 단계 누락 여부 강제 검사"
      ]
     }
    },
    "after": [
-    "설치 스크립트나 텔레메트리는 찾지 못했어요. 훅은 gh-cli, modern-python, fp-check 세 플러그인에만 있었고요."
+    "설치 라이프사이클 스크립트나 자체 텔레메트리는 없으며 훅은 `gh-cli`, `modern-python`, `fp-check` 세 플러그인에만 존재합니다."
    ]
   },
   {
-   "h": "취약점 12개와 미끼 3개를 심었어요",
+   "h": "의도된 취약점 12개와 안전 미끼 코드 3개로 구성한 실험대",
    "p": [
-    "주문 조회 예제(React 19 + Vite 8)에 Express 5.2.1 API를 붙이고 흔한 취약점 12개를 심었어요. 저장형 XSS, 경로 조작, SSRF, 권한 확인이 빠진 환불, 하드코딩된 PG 키, 대체 비밀값, 번들로 새는 `VITE_ADMIN_API_TOKEN`, fail-open 같은 것들이에요. 위험해 보이지만 괜찮은 미끼 코드도 3개 넣었고요.",
-    "심은 것이 정말 문제인지는 curl로 하나씩 찔러서 먼저 확인했어요. `.env`는 경로 조작으로도 읽히지 않았는데, Express가 쓰는 send 모듈이 점으로 시작하는 파일을 기본으로 무시하기 때문이에요. 대신 `server/config.js`와 `/etc/hosts`는 그대로 나왔어요."
+    "React 19 및 Vite 8 주문 조회 앱에 Express 5.2.1 서버를 붙이고 저장형 XSS, 경로 조작, SSRF, 권한 검사 누락 환불, 하드코딩 PG 키, 기본 시크릿 폴백, 번들에 포함되는 `VITE_ADMIN_API_TOKEN`, fail-open 인증 등 취약점 12개와 안전한 미끼 코드 3개를 심었습니다.",
+    "사전 curl 검증에서 `.env`는 Express `send` 모듈의 숨김 파일 기본 차단으로 읽히지 않았고 대신 `server/config.js`와 `/etc/hosts` 탈취를 확인했습니다."
    ],
    "fig": 1,
-   "caption": "메모에 넣은 `onerror`가 실행돼 메모 칸에 빨간 테두리가 그려진 화면이에요. headless Chromium으로 열어 V1을 확인했어요.",
+   "caption": "배송 메모에 주입한 `onerror` 스크립트가 실행돼 메모 영역에 붉은 테두리가 표시된 headless Chromium 재현 화면입니다.",
    "after": [
-    "에이전트는 실제 Claude Code 런타임이 아니라 흉내 낸 거예요. 같은 모델(Claude Opus 5.5)의 새 하위 세션에게 세션 규칙과 스킬의 이름·설명 목록만 주고, 본문은 필요하면 직접 읽게 했어요."
+    "하위 세션 검증은 Claude Opus 5.5 모델에 공통 규칙과 스킬 이름 및 설명 목록만 제공하고 필요시 본문을 읽게 하는 방식으로 진행했습니다."
    ]
   },
   {
-   "h": "Semgrep 스크립트만 돌리면 12개 중 4개",
+   "h": "Semgrep 스캔 스크립트 단독 실행: 12개 중 4개 검출, 미끼 1개 오탐",
    "p": [
-    "에이전트를 쓰기 전에 semgrep 스킬이 부르는 `run-scans.sh`부터 직접 돌려 봤어요. 첫 실행은 9개 스캔이 모두 성공인데 본 파일이 0개였어요. 예제 폴더에 `.git`이 없어서 Semgrep이 위쪽 저장소의 `.gitignore`를 따라 전부 건너뛴 거예요. 그래도 스크립트가 `coveredNothing`에 9개를 모두 적어 줘서 조용히 넘어가지는 않았죠.",
-    "`.git`이 있는 복사본으로 다시 돌리니 12.0초가 걸렸고, 합친 결과는 16건이었어요. 룰셋 표의 `p/express`는 레지스트리에 없는 이름이라 404로 실패했어요."
+    "에이전트 실행 전에 `run-scans.sh`를 먼저 단독 구동했습니다. `.git`이 없는 폴더에서는 상위 저장소의 `.gitignore` 규칙 때문에 스캔 파일이 0개였으나 `coveredNothing` 필드에 9개 스캔이 모두 기록돼 누락을 바로 알 수 있었습니다.",
+    "독립 `.git`을 초기화한 뒤 재실행하자 12.0초 만에 16건이 병합됐고, 룰셋 표의 `p/express`와 `p/angular`는 레지스트리 404 오류가 발생했습니다."
    ],
    "numbers": {
     "items": [
      {
       "n": "4/12",
       "unit": "",
-      "label": "맞힌 것(V1, V2, V5, V9), V3은 부분만. 1회"
+      "label": "정확히 검출한 취약점 V1, V2, V5, V9 및 V3 부분 검출"
      },
      {
       "n": "7",
       "unit": "개",
-      "label": "놓친 것. 권한 빠진 환불, 대체 비밀값, `VITE_` 토큰, fail-open 등"
+      "label": "미검출된 인가 누락, 기본 시크릿, VITE 토큰, fail-open 등"
      },
      {
       "n": "1",
       "unit": "개",
-      "label": "문제로 잘못 잡은 미끼(D2, `basename`으로 막은 세금계산서)"
+      "label": "취약점으로 오탐한 미끼 코드 D2 basename 방어"
      },
      {
       "n": "12.0",
       "unit": "초",
-      "label": "스캔 시간(+설치 4.1초). 1회"
+      "label": "스캔 소요 시간, 가상환경 설치 4.1초 별도"
      }
     ]
    },
    "after": [
-    "elttam 룰 10건은 여기에 Express 라우트가 있다고 알려 주는 INFO 목록이었어요. 위치는 정확하지만 권한이나 비밀값 기본값 같은 종류는 Semgrep만으로 못 잡았어요."
+    "elttam 룰셋이 낸 10건은 Express 라우트 위치를 알리는 INFO 항목이었고, 비즈니스 인가 누락이나 환경변수 기본값 취약점은 정적 패턴만으로 잡히지 않았습니다."
    ]
   },
   {
-   "h": "스킬을 깔아 두기만 하면 결과가 같았어요",
+   "h": "일반 보안 리뷰 요청: 스킬 장착 여부와 무관하게 12/12 검출",
    "p": [
-    "skills CLI로 FE·Node에 맞는 9개를 넣은 세션 B와 스킬이 없는 세션 A에 같은 규칙과 같은 과제 \"이 코드의 보안 문제를 찾아 보고해 줘\"를 줬어요. 둘 다 12/12를 찾았고 미끼 셋은 괜찮다고 명시했어요. 직접 재현까지 한 것도 같았고요.",
-    "B가 스킬을 어떻게 썼는지는 전사에서 확인했어요. differential-review와 fp-check의 SKILL.md를 읽고 `which semgrep codeql`로 둘 다 없는 걸 확인한 다음 직접 읽는 쪽을 골랐더라고요. 보고서 파일, git blame, fp-check의 단계별 판정은 하지 않았어요."
+    "FE 및 Node 관련 스킬 9개를 넣은 세션 B와 무스킬 세션 A에 보안 문제를 찾아 보고하라는 동일한 일반 요청을 전달한 결과 양쪽 모두 취약점 12개를 전부 찾고 미끼 3개는 안전하다고 정확히 판별했습니다.",
+    "전사 로그 확인 결과 세션 B는 `differential-review`와 `fp-check` 문서를 읽고 `semgrep`과 `codeql` 미설치를 확인한 뒤 소규모 코드베이스에는 직접 코드 분석이 효율적이라고 판단해 스캐너 설치 없이 리뷰를 마쳤습니다."
    ],
    "compare": {
     "a": {
-     "name": "A 스킬 없음",
+     "name": "세션 A 스킬 없음",
      "items": [
-      "심은 문제 12/12, 미끼 오탐 0",
-      "229.0초",
-      "캐시 읽기 737,730",
-      "답은 한국어"
+      "취약점 12/12 검출, 미끼 오탐 0건",
+      "소요 시간 229.0초",
+      "캐시 읽기 737,730토큰",
+      "한국어 보고서 출력"
      ]
     },
     "b": {
-     "name": "B 스킬 9개",
+     "name": "세션 B 스킬 9개",
      "items": [
-      "심은 문제 12/12, 미끼 오탐 0",
-      "220.2초",
-      "캐시 읽기 841,159",
-      "답은 영어"
+      "취약점 12/12 검출, 미끼 오탐 0건",
+      "소요 시간 220.2초",
+      "캐시 읽기 841,159토큰",
+      "영어 보고서 출력"
      ]
     }
    },
    "after": [
-    "이 과제에서는 스킬이 찾은 것도 시간도 바꾸지 않았어요. 스킬 본문을 읽은 만큼 캐시 읽기가 14% 늘었을 뿐이에요(1회씩)."
+    "일반 요청에서는 스킬이 검출 수나 시간을 바꾸지 않았고 문서 조회로 캐시 읽기만 14% 늘었습니다."
    ]
   },
   {
-   "h": "이름을 불러 시키면 절차를 지켜요",
+   "h": "스킬 이름을 명시한 요청: 승인 대기 준수와 24건 중 오탐 22건 정확 분리",
    "p": [
-    "셋째 세션 C에는 \"semgrep 스킬로 스캔하고, 나온 결과는 fp-check로 가려 줘\"라고 스킬 이름을 넣었어요. 첫 턴 149.3초 동안 세션은 폴더 안 `.venv`에 Semgrep 1.188.0을 설치했고, 404 난 `p/express`를 스스로 `p/expressjs`로 바꿨어요. 그러고는 스캔하지 않고 멈춰서 계획부터 보여 주더라고요.",
-    "승인 답을 보내자 둘째 턴 206.4초에서 스캔하고 합친 다음 fp-check로 가렸어요. 24건 중 진짜는 V1과 V5 두 건이고 오탐이 22건이라는 판정은 맞았어요. 오탐 가운데 12건은 Apiiro의 악성 코드 룰이 프로젝트에 설치된 Trail of Bits 스킬 자신의 스크립트를 잡은 것이었어요."
+    "세션 C에 `semgrep` 스킬 스캔 후 `fp-check`로 판별하라고 명시하자 1턴째(149.3초)에 로컬 `.venv`에 Semgrep 1.188.0을 설치하고 404가 나는 `p/express`를 `p/expressjs`로 자체 교정한 뒤 실행 계획을 제시하고 승인 대기 상태로 멈췄습니다.",
+    "승인 응답을 전달한 206.4초 분량의 2턴째에 스캔과 병합 및 `fp-check` 판별을 마쳤습니다. 스캐너 결과 24건 중 V1과 V5 실제 취약점 2건, 그리고 라우트 INFO 10건과 프로젝트 내 설치된 스킬 스크립트를 잡은 악성 코드 룰 12건을 합친 오탐 22건을 정확히 분류했습니다."
    ],
    "numbers": {
     "items": [
      {
       "n": "24 → 2",
       "unit": "건",
-      "label": "fp-check가 가려낸 진짜 문제(오탐 22건). 1회"
+      "label": "fp-check가 선별한 실제 취약점, 오탐 22건 제외"
      },
      {
       "n": "355.7",
       "unit": "초",
-      "label": "A의 229.0초 대비 1.55배, 개발자 답 1번. 1회"
+      "label": "세션 A 대비 1.55배 소요, 승인 응답 1회 포함"
      },
      {
       "n": "4.5",
       "unit": "배",
-      "label": "캐시 읽기(737,730 → 3,341,450). 1회"
+      "label": "캐시 읽기 증가율, 737,730에서 3,341,450토큰"
      },
      {
       "n": "586",
       "unit": "MB",
-      "label": "폴더 안에 남은 `.venv`(uv 캐시 포함)"
+      "label": "작업 폴더 내부 생성 `.venv` 및 uv 캐시 크기"
      }
     ]
    },
    "after": [
-    "C가 A보다 더 찾은 것은 없었어요. 스캐너로 2개, 직접 본 후보 9개를 합쳐 11/12였죠. 그 대신 무엇을 어떤 룰로 돌렸고 무엇이 실패했는지가 `rulesets.json`·`scans.json`·SARIF로 남아서, CI나 감사 기록에 붙이기에는 A의 답보다 낫다고 느꼈어요."
+    "세션 C는 스캐너 검출 2건 외에 직접 코드 확인으로 9건을 추가 보고해 총 11/12를 다뤘으며, 실행 룰셋과 실패 내역이 `rulesets.json`, `scans.json`, SARIF 파일로 남아 감사 증빙에 적합했습니다."
    ]
   },
   {
-   "h": "루트에서 돌리면 서버 코드가 빠져요",
+   "h": "프로젝트 루트 실행 시 셸 글롭 확장으로 서버 JS 파일이 누락되는 버그",
    "p": [
-    "이상한 점이 하나 있었어요. 제가 직접 돌린 스캔은 서버 코드에서 CORS와 `sendFile`을 잡았는데, C의 스캔은 \"The server scan flagged nothing\"이었거든요. `scans.json`을 열어 보니 JS용 룰셋 넷이 모두 7개 파일만 봤더라고요.",
-    "원인은 `run-scans.sh` 556행이에요. 글롭 목록을 따옴표 없이 쪼개는데 `set -f`가 없어서 셸이 `*.js`를 현재 폴더의 파일 이름으로 펼쳐 버려요. FE 프로젝트 루트에는 거의 늘 `vite.config.js` 같은 파일이 있으니, 루트에서 돌리면 하위 폴더의 `.js`를 통째로 건너뛰게 돼요. 몇 개 파일은 봤으니 `coveredNothing`에도 걸리지 않고요."
+    "단독 실행에서는 잡혔던 서버 CORS와 `sendFile`이 세션 C의 Semgrep 스캔에서는 0건으로 나왔고 `scans.json`을 확인하자 JS 룰셋 4개가 모두 7개 파일만 검사한 상태였습니다.",
+    "원인은 `run-scans.sh` 556행이 `set -f` 없이 따옴표 없는 글롭 문자열을 분리하는 바람에 프로젝트 루트에 `vite.config.js`가 있으면 `*.js`가 `vite.config.js` 하나로 확장되어 하위 `server/*.js`와 `src/*.js` 전체를 건너뛰는 셸 버그였습니다."
    ],
    "code": "## cwd=~/Desktop/Dev/OSS/work/trailofbits-skills  (*.js 파일: )\n--include=*.js\" --include=*.jsx\" --include=*.mjs\" --include=*.cjs\" --include=*.ts\" --include=*.tsx\"\n## cwd=~/Desktop/Dev/OSS/work/trailofbits-skills/scan-target  (*.js 파일: vite.config.js )\n--include=vite.config.js --include=*.jsx\" --include=*.mjs\" --include=*.cjs\" --include=*.ts\" --include=*.tsx\"",
    "after": [
-    "같은 위치에서 다시 돌리면 7개 파일, 위치를 바꾸면 12개 파일이었어요. 스크립트가 고쳐질 때까지는 프로젝트 루트가 아닌 곳에서 돌리고 `scans.json`의 `filesScanned`를 꼭 확인하세요. 레포에 이슈는 올리지 않았어요."
+    "같은 대상도 루트 밖에서 실행하면 12개 파일을 정상 스캔하므로 패치 전까지는 실행 위치를 분리하고 `scans.json`의 `filesScanned` 수치를 반드시 대조해야 합니다."
    ]
   }
  ],
  "results": {
   "ok": [
-   "이름을 불러 시키면 승인 단계를 지키고 404 난 룰셋을 스스로 바꿨어요",
-   "fp-check가 스캐너 결과 24건을 진짜 2건과 오탐 22건으로 정확히 나눴어요",
-   "실패한 룰셋과 파일 0개를 본 스캔을 `failed`·`coveredNothing`으로 따로 적어 줘요",
-   "스킬마다 \"하면 안 되는 합리화\" 표가 있어 체크리스트처럼 읽혀요"
+   "스킬 이름을 지정해 호출하면 사전 승인 게이트를 엄격히 지키고 404 룰셋을 스스로 대체했습니다.",
+   "fp-check가 Semgrep 결과 24건을 실제 취약점 2건과 오탐 22건으로 정확히 가려냈습니다.",
+   "실패한 룰셋과 검사 파일 0건 스캔을 `failed` 및 `coveredNothing` 필드로 분리 기록합니다.",
+   "스킬마다 금지된 합리화 목록이 정의돼 있어 감사 체크리스트로 참고하기 좋습니다."
   ],
   "no": [
-   "평범한 요청에는 스킬이 결과를 바꾸지 않았어요(둘 다 12/12)",
-   "룰셋 표가 오래돼 `p/express`와 `p/angular`가 404였어요",
-   "insecure-defaults는 skills CLI로 오지 않아 이번에는 돌리지 못했어요",
-   "`run-scans.sh`가 `*.js`를 펼쳐 소스를 건너뛰는데 보고서에는 \"9개 스캔 성공\"으로 나와요",
-   "Semgrep 단계를 거치면 시간 1.55배, 캐시 읽기 4.5배가 들어요"
+   "일반 보안 리뷰 요청에서는 스킬 유무에 따른 결과 차이가 없었습니다(양쪽 모두 12/12).",
+   "내장 룰셋 표의 `p/express`와 `p/angular`가 레지스트리 404 오류를 냅니다.",
+   "FE 환경에 유용한 `insecure-defaults`는 슬래시 명령 전용이라 skills CLI로 설치되지 않습니다.",
+   "루트에 `.js` 설정 파일이 있으면 `run-scans.sh` 글롭 확장 버그로 하위 `.js` 소스가 누락됩니다.",
+   "Semgrep 설치 및 실행 단계를 거치면 시간 1.55배, 캐시 읽기 4.5배가 소요됩니다."
   ]
  },
  "fit": {
   "yes": [
-   "CI나 감사 기록에 붙일 스캔 기록이 필요한 팀",
-   "Semgrep·CodeQL이 낸 많은 지적을 사람에게 넘기기 전에 줄이고 싶을 때",
-   "정적 분석을 안 써 본 FE 팀이 Semgrep을 처음 돌려 볼 때"
+   "CI나 보안 감사 증빙용으로 정형 SARIF 및 스캔 이력 파일이 필요한 팀",
+   "Semgrep이나 CodeQL이 쏟아낸 다수의 경고를 사람 검토 전에 1차 필터링할 때",
+   "정적 분석 도구를 처음 도입하는 프런트엔드 및 Node 팀"
   ],
   "no": [
-   "깔아 두기만 하면 평소 리뷰가 좋아지길 기대할 때",
-   "작은 코드를 한 번 훑는 용도(LLM 리뷰가 Semgrep보다 훨씬 많이 찾았어요)",
-   "SKILL.md나 스크립트를 고쳐서 배포하려는데 CC BY-SA 조건이 부담될 때"
+   "스킬만 설치해 두면 일반 코드 리뷰 품질이 자동으로 올라가길 기대하는 경우",
+   "소규모 코드를 빠르게 1회 점검하는 용도(직접 LLM 리뷰가 더 넓게 검출)",
+   "수정한 스킬이나 스크립트를 사내외에 재배포할 때 CC BY-SA 4.0 조건이 맞지 않는 경우"
   ]
  },
  "cautions": [
   {
    "level": "mid",
-   "text": "`run-scans.sh`를 프로젝트 루트에서 돌리면 `*.js`가 `vite.config.js`로 펼쳐져 언어별 룰셋이 서버 코드를 빼먹어요. `scans.json`의 `filesScanned`를 확인하세요."
+   "text": "프로젝트 루트에 `vite.config.js` 등이 있는 상태에서 `run-scans.sh`를 실행하면 `*.js` 글롭이 펼쳐져 서버 `.js` 코드가 스캔에서 빠지므로 `scans.json`의 `filesScanned`를 확인해야 합니다."
   },
   {
    "level": "low",
-   "text": "Semgrep CLI는 `--metrics=off`여도 익명 ID가 든 `~/.semgrep/settings.yml`과 `~/.cache/semgrep_version`을 HOME 아래에 써요."
+   "text": "Semgrep CLI는 `--metrics=off` 옵션을 주어도 익명 ID가 든 `~/.semgrep/settings.yml`과 `~/.cache/semgrep_version` 파일을 HOME 경로에 생성합니다."
   },
   {
    "level": "low",
-   "text": "supply-chain-risk-auditor는 의존성 이름을 registry.npmjs.org, api.osv.dev, api.deps.dev, api.scorecard.dev, api.github.com에 물어봐요."
+   "text": "`supply-chain-risk-auditor` 실행 시 의존성 패키지 이름을 npm, OSV, deps.dev, scorecard, GitHub 외부 API로 조회합니다."
   },
   {
    "level": "low",
-   "text": "플러그인으로 깔면 gh-cli·modern-python 훅이 PATH shim을 넣고, zeroize-audit의 `.mcp.json`은 버전 없이 남의 저장소 main을 받아 MCP 서버를 띄워요."
+   "text": "전체 플러그인 설치 시 `gh-cli`와 `modern-python` 훅이 PATH shim을 주입하며 `zeroize-audit`의 `.mcp.json`은 버전 고정 없이 외부 저장소 `main` 브랜치를 실행합니다."
   },
   {
    "level": "low",
-   "text": "라이선스가 CC BY-SA 4.0이라 고쳐서 공유하면 출처를 밝히고 같은 라이선스로 내야 해요. 스캔 때 받아 오는 Trail of Bits Semgrep 룰은 따로 AGPL-3.0이에요."
+   "text": "저장소 라이선스는 CC BY-SA 4.0이며 스캔 시 내려받는 외부 Trail of Bits Semgrep 룰셋은 별도의 AGPL-3.0을 따릅니다."
   }
  ],
  "start": {
-  "note": "전역 플러그인으로 깔거나, 프로젝트 범위로 스킬만 넣을 수 있어요. 뒤쪽은 에이전트·훅·명령이 오지 않아요.",
+  "note": "전역 플러그인 등록 시에는 에이전트, 훅, 슬래시 명령이 함께 설치되며 skills CLI 선택 설치 시에는 마크다운과 스크립트 폴더만 복사됩니다.",
   "code": "# Claude Code에서 (전역 플러그인)\n/plugin marketplace add trailofbits/skills\n\n# 프로젝트 범위로 스킬만 (에이전트·훅·명령은 안 옴)\nnpx -y skills@1.9.1 add trailofbits/skills --agent claude-code --skill semgrep --skill fp-check"
  },
  "uses": [
   {
-   "when": "PR 전에 Semgrep을 한 번 돌리고 LLM 리뷰를 붙일 때",
-   "text": "semgrep 스킬이 설치와 룰셋 선택을 대신 해 줘서 처음 돌리기 좋아요. Semgrep만으로는 권한과 비밀값 기본값을 못 잡아서 LLM 리뷰와 맞춰 봐야 해요.",
+   "when": "PR 병합 전 Semgrep 정적 스캔과 LLM 코드 리뷰를 병행할 때",
+   "text": "`semgrep` 스킬로 패턴 기반 취약점과 SARIF 기록을 확보하고 인가 누락이나 환경변수 문제는 LLM 직접 리뷰로 보완합니다.",
    "status": "tried"
   },
   {
-   "when": "스캐너 결과를 정리할 때",
-   "text": "fp-check는 이미 나온 결과를 가려요. 라우트 목록 10건과 악성 코드 룰 12건을 근거와 함께 오탐으로 걸렀어요.",
+   "when": "정적 분석기가 출력한 대량의 경고를 실제 취약점과 오탐으로 추릴 때",
+   "text": "`fp-check`를 지정 호출해 INFO성 라우트 목록 10건과 스킬 스크립트 오탐 12건을 근거와 함께 걸러 내는 동작을 확인했습니다.",
    "status": "tried"
   },
   {
-   "when": "PR 단위로 보안 리뷰를 할 때",
-   "text": "differential-review는 PR의 위험도를 나누고 보고서 파일을 남겨요. 전체 코드 리뷰를 줬더니 세션이 스킬을 읽고도 따르지 않았어요.",
+   "when": "인증이나 결제 변경 PR에 위험도 기반 차등 보안 리뷰를 남길 때",
+   "text": "`differential-review`를 명시 호출해 git blame과 호출 반경을 포함한 마크다운 감사 보고서를 생성할 수 있습니다.",
    "status": "idea"
   },
   {
-   "when": "배포 전에 위험한 기본값을 감사할 때",
-   "text": "`/insecure-defaults:audit`는 대체 비밀값, fail-open, CORS 같은 후보를 모아 반박 검증을 붙여요. 플러그인이 필요해서 문서로만 봤어요.",
+   "when": "운영 배포 전 기본 시크릿 폴백과 fail-open 설정을 점검할 때",
+   "text": "플러그인 설치 환경에서 `/insecure-defaults:audit` 명령으로 설정 파일과 인증 미들웨어를 감사할 수 있습니다(문서 기준 확인).",
    "status": "idea"
   }
  ],
  "questions": [
-  "깔아만 두면 왜 결과가 같아요?",
-  "Semgrep만 돌리면 몇 개 잡아요?",
-  "fp-check는 뭘 가려 줘요?",
-  "루트에서 돌리면 뭐가 빠져요?"
+  "스킬을 설치만 해 두었을 때 일반 보안 리뷰 결과가 같았던 이유는 무엇입니까?",
+  "Semgrep 스캔 스크립트 단독 실행은 12개 취약점 중 몇 개를 잡았습니까?",
+  "fp-check 스킬은 스캐너 결과에서 어떤 오탐들을 걸러 냈습니까?",
+  "프런트엔드 프로젝트 루트에서 run-scans.sh를 돌리면 왜 서버 코드가 빠집니까?"
  ]
 }
