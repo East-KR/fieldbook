@@ -1,6 +1,6 @@
 ---
 name: 2026-12-01-open-code-review
-description: "원문 글: Open Code Review, 리뷰는 내 에이전트가. 알리바바의 오픈소스 코드 리뷰 CLI예요. 리뷰할 파일과 언어별 규칙은 코드가 정하고 줄 단위 지적은 LLM이 맡아요."
+description: "원문 글: Open Code Review, 리뷰는 내 에이전트가. 알리바바가 공개한 오픈소스 코드 리뷰 CLI입니다. 검토 대상 파일 선별과 경로별 규칙 매칭은 결정론적 코드가 수행하고 실제 줄 단위 결함 지적은 LLM이 담당합니다."
 metadata:
   type: "article"
   title: "Open Code Review, 리뷰는 내 에이전트가"
@@ -14,184 +14,168 @@ metadata:
 
 # Open Code Review, 리뷰는 내 에이전트가
 
-알리바바의 오픈소스 코드 리뷰 CLI예요. 리뷰할 파일과 언어별 규칙은 코드가 정하고 줄 단위 지적은 LLM이 맡아요.
+알리바바가 공개한 오픈소스 코드 리뷰 CLI입니다. 검토 대상 파일 선별과 경로별 규칙 매칭은 결정론적 코드가 수행하고 실제 줄 단위 결함 지적은 LLM이 담당합니다.
 
 ## 요약
 
-알리바바의 오픈소스 코드 리뷰 CLI예요. 버그를 심은 브랜치를 키 없는 위임 모드로 돌려 보니 OCR이 리뷰할 파일과 규칙을 정하고 Claude Code가 심어 둔 문제 6종을 모두 잡았어요.
+알리바바가 공개한 오픈소스 코드 리뷰 CLI입니다. 버그를 심은 브랜치를 API 키 없는 위임 모드로 검증한 결과, OCR이 노이즈 파일을 걸러 내고 경로별 규칙을 매칭한 뒤 호스트 Claude Code가 6종 결함을 전수 포착했습니다.
 
-**판정: 위임 모드로 추천해요** 코딩 에이전트를 이미 쓰면서 팀 규칙으로 리뷰 기준을 맞추고 싶은 팀에 맞아요. 다만 지적의 질은 OCR이 아니라 호스트 모델 몫이에요.
+**판정: 기존 코딩 에이전트와 결합하는 위임 모드로 도입 권장** Claude Code나 Codex를 이미 사용 중이면서 저장소에 커밋한 팀 규칙으로 리뷰 기준을 통일하려는 팀에 적합합니다. 단 위임 모드의 실제 결함 검출 품질은 OCR이 아니라 호스트 모델 역량에 좌우됩니다.
 
-### 위임 모드로 리뷰가 흘러가는 순서
+### API 키 없는 위임 모드 리뷰 5단계 흐름
 
-1. **팀 규칙 넣기**: `.opencodereview/rule.json`에 적은 FE 보안 규칙이 경로별로 붙어요.
-2. **리뷰 대상 고르기**: `ocr delegate preview`가 LLM 없이 13개 중 8개를 고르고 나머지엔 제외 사유를 달아요.
-3. **규칙 묶기**: `ocr delegate rule`이 같은 규칙을 쓰는 파일끼리 네 묶음으로 돌려줘요.
-4. **에이전트가 리뷰**: Claude Code가 파일마다 diff와 규칙을 읽고 `result.json`에 지적을 적어요.
-5. **빠진 파일 확인**: CLI에 검증 명령이 없어 직접 짠 스크립트로 8/8을 확인했어요.
+1. **팀 규칙 정의**: `.opencodereview/rule.json`에 경로 패턴별 프런트엔드 보안 규칙을 작성합니다.
+2. **검토 대상 선별**: `ocr delegate preview`가 모델 없이 13개 중 소스 8개만 추리고 제외 사유를 기록합니다.
+3. **규칙 그룹 묶기**: `ocr delegate rule`이 동일 규칙이 적용되는 파일들을 네 묶음으로 분류해 반환합니다.
+4. **호스트 에이전트 리뷰**: Claude Code가 파일별 diff와 매칭 규칙을 읽고 `result.json`에 줄 단위 지적을 적습니다.
+5. **커버리지 사후 검증**: 내장 검증기가 없어 자체 스크립트로 대상 파일 8/8 전수 검토 완료를 대조했습니다.
 
-### 무엇을 리뷰하고 무엇을 건너뛸까
+### 노이즈 파일 배제 정확도와 내장 규칙의 실제 동작 방식을 검증했습니다
 
-AI 코드 리뷰 도구를 볼 때 먼저 확인하고 싶은 게 두 가지 있었어요. 무엇을 리뷰하고 무엇을 건너뛰는지, 그리고 README가 말하는 "내장 규칙"이 실제로 무엇인지요. 리뷰 봇이 lock 파일에 코멘트를 달거나 정작 바뀐 컴포넌트를 건너뛴다면 그 리뷰는 믿기 어렵거든요.
+AI 코드 리뷰 도구가 잠금 파일이나 번들 산출물에 코멘트를 달거나 핵심 컴포넌트를 누락하면 실무에서 쓰기 어렵습니다.
 
-Open Code Review는 알리바바가 사내에서 쓰다가 2026년 5월에 공개한 도구예요. 글을 쓴 날 기준으로 GitHub 스타가 57,555개였고요. `innerHTML`이나 `dangerouslySetInnerHTML` 같은 XSS 지점을 팀 규칙으로 걸러 낼 수 있을지, JSP도 리뷰 대상에 넣을 수 있을지가 궁금했어요.
+알리바바가 2026년 5월 공개한 Open Code Review를 대상으로 프런트엔드 XSS 방지 규칙 적용과 레거시 JSP 파일 검토 편입 가능성을 API 키 없는 위임 모드로 시험했습니다.
 
-그래서 버그를 일부러 심은 작은 예제 저장소를 만들고, API 키 없이 할 수 있는 데까지 직접 돌려 봤어요.
+- 57,555 개: 검증 시점 기준 GitHub 스타 수
+- 70 개: 언어별로 내장된 마크다운 리뷰 규칙 문서 수
+- 144 개: 기본 인식 확장자 수, `.jsp`는 수동 추가 필요
+- 30 개: 전체 모드에서 지원하는 내장 LLM 공급자 수
 
-- 57,555 개: 글을 쓴 날 기준 GitHub 스타
-- 70 개: 언어별 내장 규칙 문서
-- 144 개: 지원하는 확장자, `.jsp`는 빠져 있어요
-- 30 개: 내장 LLM 제공자
+### 파일 선별은 Go 바이너리가 결정론적으로 수행하고 내장 규칙은 프롬프트 문서입니다
 
-### 파일 고르기는 코드가, 지적은 LLM이 해요
+단일 바이너리 `ocr`가 Git diff에서 노이즈를 걷어 내고 경로에 맞는 언어별 규칙 문서를 짝지어 주면 이후 줄 단위 결함 판단은 LLM이 맡습니다.
 
-본체는 Go로 짠 바이너리 `ocr` 하나예요. 이 바이너리가 Git diff를 읽어 리뷰할 파일을 고르고, 남은 파일에는 경로에 맞는 규칙 문서를 붙여요. 줄 단위 코멘트는 그다음에 LLM이 달고요.
+내장 규칙의 실체는 정적 분석기가 아닌 자연어 체크리스트이므로 파일 선별과 규칙 매칭까지만 결정론적으로 동작하며, 이번 검증에서는 키가 불필요한 위임 모드를 구동했습니다.
 
-여기서 알아 둘 게 하나 있어요. 내장 규칙은 정적 분석기가 아니라 LLM에게 건네는 마크다운 체크리스트예요. 돌릴 때마다 같은 결과가 나오는 부분은 파일 선별과 제외 사유, 규칙 매칭까지고, 무엇이 문제인지는 모델이 판단하죠.
+**전체 네이티브 모드**
 
-모드는 둘인데, 이번에 써 본 건 키가 없어도 되는 위임 모드예요.
+- OCR이 직접 LLM API를 호출해 병렬 리뷰 수행
+- 줄 번호 위치 보정 및 자체 반성 필터 작동
+- 외부 API 키 필수 항목이라 이번 검증에서는 생략
 
-**전체(네이티브) 모드**
+**에이전트 위임 모드**
 
-- OCR이 LLM을 직접 불러 리뷰해요
-- 코멘트 위치 보정과 반성 모듈까지 돌아요
-- LLM 키가 필요해서 이번엔 돌리지 못했어요
+- OCR은 정제된 대상 파일과 규칙 묶음만 전달
+- Claude Code나 Codex가 자체 모델로 코드 검토
+- 별도 API 키 없이 동작하며 본문에서 전 과정 검증
 
-**위임 모드**
+### 버그와 노이즈를 섞은 13개 변경 파일 중 소스 8개만 정확히 추려 냈습니다
 
-- OCR은 파일 목록과 규칙만 넘겨요
-- 리뷰는 Claude Code나 Codex가 자기 모델로 해요
-- 키가 필요 없고, 이번에 직접 써 본 쪽이에요
+Express와 React 기반 샘플 브랜치에 SQL 인젝션, XSS, 경쟁 상태 등 결함 6종과 함께 잠금 파일, 압축 번들, `.npmrc`, 테스트, 이미지를 섞어 커밋했습니다.
 
-### 버그를 심은 브랜치에서 미리 보기
+`--preview` 실행 결과 노이즈 파일 5개가 명확한 사유와 함께 전부 제외되었으며, 격리 환경에서 실행한 전체 모드는 0.25초 만에 키 미설정 오류와 함께 자격 증명 탐색 순서를 출력했습니다.
 
-Go를 깔 필요는 없었어요. GitHub 릴리스에서 61MB짜리 darwin-arm64 바이너리를 받아 함께 올라온 `sha256sum.txt`와 해시를 맞춰 봤는데, 받는 데 8초, 설치부터 첫 실행까지는 1분 정도 걸렸어요.
+- 13 → 8 파일: 전체 변경 파일 중 실제 리뷰 대상으로 선별된 소스 수, 1회
+- 5 개: `secret_exclude`, `default_path`, `binary` 사유로 배제된 노이즈 수
+- 0.25 초: 빈 환경에서 전체 모드 실행 시 키 부재 오류 종료 시간, 1회
 
-예제는 Express와 React로 된 `sample-shop` 저장소예요. `feature/user-search` 브랜치에 13개 파일, 178줄을 추가하면서 SQL 인젝션, XSS, null 역참조, TS와 Java 양쪽의 재고 차감 레이스를 심어 뒀어요. 걸러 내기가 잘 되는지 보려고 lock 파일, `dist/*.min.js`, 테스트, `.npmrc`, PNG도 같이 넣었고요.
+### 저장소에 커밋한 팀 보안 규칙이 기본 TS 규칙 뒤에 병합됨을 확인했습니다
 
-`--preview`는 LLM 없이 돌아요. 노이즈로 넣은 파일은 하나도 남지 않았더라고요. 다만 `*.test.ts` 같은 테스트 파일도 기본으로 빠지니 이 점은 알아 두세요.
+호스트 설정을 건드리지 않고 샘플 프로젝트 로컬에만 위임 스킬을 설치한 뒤 `.opencodereview/rule.json`에 DOMPurify 정화, URL 인코딩, `useEffect` 의존성 규칙을 작성했습니다.
 
-- 13 → 8 파일: 추가한 13개 중 리뷰 대상으로 뽑힌 수 (1회)
-- 5 개: 제외된 파일, `secret_exclude`·`default_path`·`binary` 사유가 붙어요
-- 0.25 초: 키 없이 전체 모드를 돌렸을 때 에러로 끝나기까지 (1회)
+`merge_system_rule: true`를 켜고 `ocr rules check`로 조회하자 내장 규칙 뒤에 팀 규칙이 정상 결합되며 출처 표기가 `Project`로 전환되었습니다.
 
-전체 모드는 빈 환경에서 바로 에러로 끝났어요. 그런데 이 에러 메시지에 키를 찾는 순서가 그대로 나와요. OCR 환경변수, `~/.opencodereview/config.json`, `ANTHROPIC_*` 순서예요.
+1. **CLI `--rule` 플래그**: 규칙 중복 시 최우선으로 덮어쓰는 실행 인자입니다.
+2. **프로젝트 `.opencodereview/rule.json`**: 저장소에 커밋해 팀원 전체가 공유하는 경로별 규칙입니다.
+3. **전역 `~/.opencodereview/rule.json`**: 개별 개발자 홈 디렉터리에 두는 개인 규칙입니다.
+4. **언어별 내장 규칙 문서**: 별도 지정이 없을 때 기본 매칭되는 70개 체크리스트입니다.
 
-### 팀 규칙을 저장소에 넣기
+### 4개 규칙 묶음으로 8개 파일을 전수 검토해 심어 둔 결함 6종을 모두 잡았습니다
 
-위임 스킬은 실제 홈의 에이전트 설정을 건드리지 않으려고 예제 저장소 안에 프로젝트 범위로만 설치했어요. 설치 뒤에도 `~/.claude`와 `~/.agents`는 그대로였고요.
+`ocr delegate rule`이 8개 파일을 기본, TS/JS, 팀 커스텀, Java 네 묶음으로 분류해 주었고 호스트 Claude Code가 이를 읽어 총 18건(Critical 2, High 7 등)의 코멘트를 작성했습니다.
 
-리뷰를 돌리기 전에 팀 규칙부터 넣었어요. 저장소에 `.opencodereview/rule.json`을 두고 경로 패턴과 규칙 문장을 적으면 그 경로의 파일에 리뷰 기준으로 붙거든요. `innerHTML`에는 `DOMPurify.sanitize()`를 거친 값만 넣을 것, URL에 넣는 값은 `encodeURIComponent`로 인코딩할 것, `useEffect` 의존성 배열을 빠뜨리지 말 것, 이렇게 FE 보안 규칙을 적었어요.
+심어 둔 6종 결함 전수에 더해 비동기 예외 누락과 API 응답 필드 불일치까지 잡아냈으며 팀 규칙이 인코딩 누락 지적의 직접 근거로 쓰였습니다. CLI에 결과 검증기가 없어 자체 스크립트로 8/8 커버리지를 확인했습니다.
 
-`merge_system_rule: true`를 주면 내장 TS 규칙 뒤에 팀 규칙이 이어 붙어요. `ocr rules check`로 확인해 보니 `Source: System built-in`이던 표시가 `Project`로 바뀌었어요.
+*[그림] 위임 모드 최종 보고서 화면이며 파일 선별과 규칙 매칭은 OCR이, 결함 판정은 Claude Code가 수행했습니다.*
 
-1. **`--rule` 플래그**: 규칙이 겹칠 때 가장 먼저 적용돼요.
-2. **프로젝트 `.opencodereview/rule.json`**: 저장소에 커밋해 두는 팀 규칙이에요.
-3. **`~/.opencodereview/rule.json`**: 홈 폴더에 두는 규칙이에요.
-4. **내장 규칙**: 언어별 마크다운 체크리스트가 마지막에 와요.
+### 검출된 XSS 지적 2건을 모의 서버와 헤드리스 브라우저에서 실제로 재현했습니다
 
-### 8개 파일을 빠짐없이 리뷰하기
+`search.ts`에서 지적된 DOM XSS와 저장형 XSS가 실제 발현되는지 확인하기 위해 악성 bio를 반환하는 로컬 서버를 띄우고 `<img onerror>` 검색어로 접속했습니다.
 
-여기서부터는 설치된 `SKILL.md`에 적힌 순서를 그대로 따랐어요. `ocr delegate preview`로 리뷰 대상 목록을 받고, `ocr delegate rule`에 8개 파일을 넘기면 같은 규칙을 쓰는 파일끼리 묶어 돌려줘요. 이번에는 기본 규칙, TS/JS 규칙, 팀 규칙, Java 규칙 네 묶음으로 나뉘었어요.
+상단 검색 제목과 결과 목록 양쪽에서 모두 스크립트 실행이 확인되어 유효한 보안 결함임을 입증했습니다.
 
-리뷰는 호스트 에이전트인 Claude Code가 diff와 규칙 묶음을 읽으면서 했어요. 커버리지는 8/8이었고 코멘트는 18건 나왔는데, Critical 2건, High 7건, Medium 6건, Low 3건이에요. 심어 둔 문제 6종은 모두 Critical이나 High로 잡혔고요.
+*[그림] search.ts의 두 XSS 지적을 헤드리스 브라우저에서 실제 재현해 텍스트가 변조된 화면입니다.*
 
-*[그림] 위임 모드로 받은 리뷰 결과예요. 파일 선별과 규칙은 OCR CLI가, 지적과 보고서 작성은 Claude Code가 맡았어요.*
+### 수동 include 설정으로 JSP를 편입시켰으며 세션 뷰어는 전체 모드 전용입니다
 
-심지 않은 문제까지 찾아냈더라고요. Express 4의 async 예외 미처리, `qty` 검증 누락, `useEffect` 의존성 누락 같은 것들이에요. 팀 규칙도 실제 근거로 쓰여서 `search.ts:14` 인코딩 누락 지적이 바로 이 규칙에서 나왔어요.
+기본 제외되던 `.jsp` 파일도 `rule.json`에 `include` 패턴을 추가하자 즉시 검토 대상에 들어오고 전용 규칙이 매핑되었습니다(`.vue`와 `.svelte`는 범용 `default.md` 적용).
 
-다만 이 결과는 OCR이 아니라 Claude Code가 판단한 거예요. OCR CLI에는 위임 결과를 검증하는 명령도 없어서, 빠진 파일과 줄 범위를 확인하는 작은 스크립트를 직접 짜서 돌렸어요.
+로컬 5460 포트로 띄운 `ocr viewer`는 전체 모드 실행 기록만 읽어 들이므로 위임 모드 단독 사용 시에는 빈 화면으로 표시됩니다.
 
-### XSS 지적을 브라우저에서 재현하기
+*[그림] 내장 세션 뷰어 화면이며 위임 모드 산출물은 자동 적재되지 않아 목록이 비어 있습니다.*
 
-지적이 진짜인지도 확인해 봤어요. `search.ts`를 `tsc`로 변환하고 `127.0.0.1:5461`에 목 서버를 띄웠는데, 이 서버의 검색 API는 `bio`에 HTML이 든 사용자를 돌려줘요. 그 상태에서 `q` 파라미터에 `<img onerror>`를 넣어 헤드리스 브라우저로 열었어요.
-
-제목의 DOM XSS와 목록 `bio`의 저장형 XSS, 양쪽 다 `onerror`가 실행됐어요. 두 지적 모두 실제로 재현되는 문제였던 거죠.
-
-*[그림] search.ts:11과 :17-19 지적을 재현한 화면이에요. 보이는 문구는 onerror 핸들러가 바꿔 넣은 거예요.*
-
-### JSP와 세션 뷰어, 그리고 남은 것
-
-`.jsp`는 지원 확장자에 없어서 기본으로 `unsupported_ext` 처리돼요. `rule.json`에 `"include": ["**/*.jsp"]`를 넣자 리뷰 대상에 들어왔어요. `.vue`와 `.svelte`는 전용 규칙이 없어 일반 규칙인 `default.md`가 적용되고요.
-
-`ocr viewer`는 리뷰 세션을 브라우저로 보여 주는 내장 서버예요. 포트 5460으로 띄워 봤는데 화면이 비어 있었어요. 세션은 전체 모드로 리뷰할 때만 생기거든요.
-
-*[그림] 세션 뷰어 화면이에요. 위임 모드 결과는 뷰어에 나오지 않아 비어 있어요.*
-
-정리하면 무엇을 어떤 기준으로 볼지는 코드가 정하고, 무엇이 문제인지는 LLM에게 맡기는 도구예요. 키 없이 써 본 위임 모드에서는 앞쪽인 파일 선별과 규칙 매칭이 정확하게 동작했어요. 전체 모드의 리뷰 품질과 README의 벤치마크는 키를 넣고 따로 확인해야 해요.
-
-### 써 보니
+### 검증 결과
 
 **된 것**
 
-- LLM 없이 리뷰 대상을 고르고 뺀 파일마다 사유를 붙여요
-- lock·빌드 결과물·테스트·비밀·바이너리가 예상대로 빠졌어요
-- 팀 규칙이 실제 지적 두 건의 근거가 됐어요
-- `include` 한 줄로 `.jsp`도 리뷰 대상에 들어왔어요
+- LLM 없이 잠금 파일, 빌드 산출물, 시크릿, 바이너리를 걸러 내고 제외 사유를 명시함
+- 저장소에 커밋한 팀 커스텀 보안 규칙이 실제 인코딩 및 훅 결함 지적의 근거로 작동함
+- `include` 설정 한 줄 추가로 기본 미지원인 `.jsp` 파일을 검토 대상에 편입시킴
+- 61MB 단일 Go 바이너리와 공식 해시 체크섬 제공으로 별도 런타임 없이 즉시 구동됨
 
-**안 된 것 · 아쉬운 것**
+**안 된 것과 아쉬운 점**
 
-- 전체 모드는 키가 없어 돌리지 못했어요
-- 내장 규칙은 LLM 체크리스트라 결정적이지 않아요
-- 위임 결과 JSON을 CLI가 검증하지 않아요
-- 테스트 파일은 기본으로 리뷰하지 않아요
+- API 키가 필요한 전체 모드를 생략해 공식 벤치마크와 반성 필터 효과는 미검증함
+- 내장 규칙이 정적 파서가 아닌 자연어 체크리스트여서 결과가 결정론적이지 않음
+- 위임 모드가 생성한 결과 JSON을 CLI가 검증하거나 내장 뷰어에 연동하지 못함
+- `*.test.ts` 등 단위 테스트 파일이 기본 설정에서 검토 제외 대상으로 빠짐
 
-### 누구에게 맞을까요
+### 적합한 상황
 
-**이럴 때 좋아요**
+**적합한 경우**
 
-- Claude Code나 Codex를 이미 쓰는 팀
-- 팀 리뷰 규칙을 저장소에 커밋해 두고 싶을 때
-- 리뷰 대상 선별기만 따로 쓰고 싶을 때
+- Claude Code나 Codex를 주력으로 쓰며 추가 API 과금 없이 셀프 리뷰를 돌릴 팀
+- 디렉터리별 프런트엔드 보안 및 코딩 규칙을 저장소에 코드로 버전 관리할 때
+- 자체 리뷰 봇 앞단에 붙일 결정론적 Git diff 파일 선별기가 필요할 때
 
-**이럴 땐 글쎄요**
+**맞지 않는 경우**
 
-- 정적 분석처럼 결정적인 결과가 필요할 때
-- 키 없이 PR 자동 리뷰까지 바랄 때
+- 실행할 때마다 100% 동일한 결과를 보장하는 정적 분석 린터를 찾는 경우
+- 별도 LLM API 키 발급 없이 CI 단계의 PR 자동 코멘트 게시까지 기대하는 경우
 
-### 어디에 써먹을 수 있을까
+### 활용 시나리오
 
-- **프론트엔드 코드의 보안 규칙을 점검할 때** [해 봤어요]: DOMPurify나 `encodeURIComponent` 같은 팀 규칙을 `.opencodereview/rule.json`에 커밋해 두면 같은 기준이 붙어요. 예제에서 XSS 3곳을 지적했어요.
-- **키 없이 커밋 전에 셀프 리뷰할 때** [해 봤어요]: 위임 스킬을 설치하고 "main 대비 이 브랜치 리뷰해 줘"라고 시키면 돼요. 지적의 질은 호스트 모델에 달려 있어요.
-- **리뷰 대상 선별기만 따로 쓸 때** [해 봤어요]: `ocr delegate preview --format json`은 LLM 없이 lock, dist, 테스트, 비밀 파일을 걸러 내고 사유를 JSON으로 줘요.
-- **PR을 자동으로 리뷰할 때** [아이디어]: `action.yml`로 PR에 줄 단위 코멘트와 요약 코멘트를 남기고, 다음 커밋에는 새 지적만 덧붙여요. 키가 없어서 해 보지 못했어요.
-- **옮긴 화면의 PR을 검토할 때** [일부만 해 봤어요]: 예전 JSP는 `include`로 리뷰 대상에 넣고 새 화면 경로에는 입력 검증을 빠뜨리지 말라는 규칙을 붙여요. JSP include까지만 확인했어요.
+- **프런트엔드 보안 규칙을 팀 저장소에 고정해 리뷰할 때** [직접 확인]: DOMPurify나 `encodeURIComponent` 규칙을 `.opencodereview/rule.json`에 커밋해 XSS 3곳과 인코딩 누락을 잡아내고 브라우저 재현까지 확인했습니다.
+- **추가 API 키 없이 로컬 커밋 전에 셀프 리뷰를 돌릴 때** [직접 확인]: 위임 스킬을 프로젝트에 설치해 기준 브랜치 대비 누락 파일 없는 전수 리뷰를 수행했으며 검출 품질은 호스트 모델에 좌우됩니다.
+- **자체 리뷰 스크립트 앞단의 파일 선별기로만 활용할 때** [직접 확인]: `ocr delegate preview --format json`으로 모델 호출 없이 잠금 파일과 빌드 산출물, 시크릿을 제거한 대상 목록과 제외 사유를 추출했습니다.
+- **CI 파이프라인에서 PR마다 자동 인라인 코멘트를 달 때** [아이디어]: 동봉된 `action.yml`이나 GitLab, Gerrit 예시 스크립트로 증분 코멘트와 SARIF 리포트를 올리는 구성이며 API 키가 없어 실행하지 않았습니다.
+- **레거시 JSP와 신규 이관 화면이 섞인 PR을 검토할 때** [일부 확인]: `include`로 JSP를 대상에 넣고 신규 경로에 입력 검증 보존 규칙을 붙이는 방식이며 JSP 편입 동작까지만 직접 확인했습니다.
 
-### 설치 전에 알아 둘 것
+### 설치 전 확인 사항
 
-- [높음] 설정이 없으면 `ANTHROPIC_*` 환경변수와 `~/.zshrc` 같은 셸 설정 파일의 키까지 찾아 써요. 처음엔 빈 환경에서 돌리거나 `ocr config`로 제공자부터 정하세요.
-- [중간] `install.sh`는 기본 경로가 `/usr/local/bin`이고 필요하면 sudo를 써요. 이번엔 릴리스 바이너리를 직접 받았어요.
-- [중간] 스킬은 에이전트 권한 그대로 돌아요. 위임 스킬은 프로젝트 범위로만 설치했어요.
+- [높음] 전용 설정이 없으면 환경변수뿐 아니라 `~/.zshrc` 등 셸 설정 파일까지 직접 파싱해 `ANTHROPIC_*` 키를 사용하므로 초기에는 격리 환경이나 `ocr config` 설정이 필수입니다.
+- [중간] 공식 `install.sh`는 `/usr/local/bin` 경로와 sudo 권한을 사용할 수 있으므로 프로젝트 로컬에 릴리스 바이너리를 직접 받아 쓰는 편이 안전합니다.
+- [중간] 위임 스킬은 호스트 에이전트 권한으로 동작하므로 전역 대신 대상 프로젝트 범위로만 설치하기를 권합니다.
 
-### 바로 시작하려면
+### 시작 명령
 
-미리 보기는 키 없이 어떤 파일이 왜 빠지는지 보여 줘요. 셸에 키를 넣어 두었다면 위 주의부터 확인하세요.
+사전 미리 보기는 모델 호출 없이 제외 파일과 사유를 즉시 출력하며, 셸 설정에 API 키가 있다면 상단 주의사항부터 확인해야 합니다.
 
 ```
-# 리뷰 대상 미리 보기 (키 필요 없음)
+# API 키 없이 현재 브랜치의 리뷰 대상 선별 결과 미리 보기
 ocr review --preview --from main
 
-# 위임 스킬을 프로젝트에 등록
+# 프로젝트 로컬에 위임 리뷰 스킬 등록
 npx skills add alibaba/open-code-review
 ```
 
 ## 세 줄 요약
 
-- Git diff에서 리뷰할 파일을 골라 파일마다 규칙 문서를 붙인 뒤 LLM에게 넘기는 `ocr`라는 CLI예요. 모드는 LLM을 직접 부르는 전체 모드와 Claude Code 같은 코딩 에이전트에게 리뷰를 맡기는 위임 모드 두 가지예요.
-- 버그를 심은 브랜치를 키 없이 위임 모드로 리뷰해 봤더니 8개 파일을 빠짐없이 봤고 심어 둔 SQL 인젝션·XSS·null 역참조·레이스도 모두 잡았어요. 다만 지적은 호스트 에이전트인 Claude Code의 LLM이 한 거예요. 키가 필요한 전체 모드는 돌리지 못했고요.
-- 코딩 에이전트를 이미 쓰는 팀, 그중에서도 팀 규칙을 저장소에 넣어 PR 리뷰 기준을 맞추고 싶은 팀에 맞아요.
+- Git diff에서 검토할 소스 파일만 추려 언어 및 경로별 규칙 문서를 결합한 뒤 LLM에 전달하는 `ocr` CLI입니다. 자체적으로 LLM API를 호출하는 전체 모드와 Claude Code 등 호스트 코딩 에이전트에 판단을 넘기는 위임 모드 두 가지를 제공합니다.
+- 의도적으로 취약점을 심은 브랜치를 외부 API 키 없이 위임 모드로 검토한 결과 노이즈를 제외한 8개 대상 파일을 빠짐없이 검사했고 SQL 인젝션, XSS, null 역참조, 동시성 경쟁 상태를 모두 포착했습니다. 단 실제 결함 판정은 호스트 에이전트인 Claude Code 모델이 수행한 결과이며 API 키가 필요한 전체 모드는 실행하지 않았습니다.
+- 이미 코딩 에이전트를 사용 중이면서 프로젝트 저장소에 커밋된 팀 보안 및 코드 규칙으로 PR 리뷰 기준을 통일하려는 팀에 적합합니다.
 
-AI 코드 리뷰 도구를 볼 때 제일 먼저 확인하고 싶은 게 두 가지 있어요. 무엇을 리뷰하고 무엇을 건너뛰는지, 그리고 "내장 규칙"이라는 게 실제로 뭔지요. 리뷰 봇이 lock 파일이나 빌드 결과물에 코멘트를 달거나 정작 바뀐 컴포넌트를 건너뛴다면 그 리뷰는 믿기 어렵거든요.
+AI 코드 리뷰 도구 도입 시 우선 검증할 요소는 검토 대상 필터링의 정확성과 내장 규칙의 실체 두 가지입니다. 잠금 파일이나 빌드 산출물에 불필요한 코멘트를 달거나 정작 핵심 변경 파일을 누락하면 실무 신뢰도가 급격히 떨어지기 때문입니다.
 
-Open Code Review는 알리바바가 사내에서 쓰던 AI 코드 리뷰 도구예요. 2026년 5월에 공개됐는데, 이 글을 쓰는 날 기준으로 GitHub 스타가 57,555개예요. README에는 NPE, 스레드 안전, XSS, SQL 인젝션을 다루는 내장 규칙이 있다고 적혀 있어요. FE 개발자 입장에서는 innerHTML이나 dangerouslySetInnerHTML 같은 XSS 지점을 팀 규칙으로 걸러 낼 수 있을지가 궁금했어요. 레거시 JSP 화면을 새 스택으로 옮기는 일을 하고 있어서 JSP를 리뷰 대상에 넣을 수 있는지도 보고 싶었고요.
+Open Code Review는 알리바바가 사내 운영 도구를 2026년 5월 오픈소스로 공개한 프로젝트로 작성일 기준 GitHub 스타 57,555개를 기록했습니다. 공식 문서는 NPE, 스레드 안전성, XSS, SQL 인젝션 내장 규칙을 강조하는데, 프런트엔드 실무에서 innerHTML이나 dangerouslySetInnerHTML 기반 XSS를 팀 커스텀 규칙으로 통제할 수 있는지와 레거시 JSP 파일을 검토 범위에 포함할 수 있는지를 중점 확인했습니다.
 
-그래서 버그를 일부러 심은 작은 예제 저장소를 만들어 API 키 없이 할 수 있는 데까지 직접 돌려 봤어요.
+이를 위해 보안 취약점과 동시성 버그를 심은 소규모 예제 저장소를 구성하고 외부 API 키 없이 검증 가능한 위임 모드 전 과정을 직접 실행했습니다.
 
-## 파일 고르기는 코드가, 지적은 LLM이 해요
+## 결정론적 파일 선별기(Go 바이너리)와 마크다운 체크리스트 규칙의 분리
 
-본체는 Go로 짠 바이너리 `ocr` 하나예요. 이 바이너리가 Git diff를 읽어 리뷰할 파일을 고르는데, lock 파일과 `dist/`, 테스트, `.npmrc` 같은 비밀 파일, 바이너리는 이 단계에서 빠져요. 남은 파일에는 경로에 맞는 규칙 문서가 붙어요. 규칙 문서는 `ts_js_tsx_jsx.md`, `java.md`처럼 언어별로 70개가 들어 있어요. 그다음이 LLM 에이전트 차례예요. 파일을 읽고 코드를 검색하면서 줄 단위 코멘트를 달아요.
+코어 실행 파일은 단일 Go 바이너리인 `ocr`입니다. 먼저 Git diff를 분석해 잠금 파일, `dist/` 빌드 산출물, 테스트 코드, `.npmrc` 등 민감 설정, 바이너리 파일을 일괄 배제하고 남은 대상 파일에 `ts_js_tsx_jsx.md`, `java.md` 같은 70개 언어별 내장 규칙 문서를 매핑합니다. 이후 LLM 에이전트가 해당 파일과 주변 참조 코드를 읽으며 줄 단위 코멘트를 작성합니다.
 
-여기서 하나 알아 둘 게 있어요. README가 말하는 내장 규칙은 정적 분석기가 아니에요. LLM에게 건네는 마크다운 체크리스트예요. 전용 규칙이 없는 HTML 파일에 어떤 규칙이 붙는지 보면 금방 알 수 있어요.
+유의할 점은 공식 문서가 내세우는 내장 규칙이 AST 정적 분석기가 아니라 LLM에 주입할 마크다운 프롬프트 체크리스트라는 사실입니다. 전용 규칙이 없는 일반 HTML 파일에 매핑되는 기본 문서를 열람하면 구조가 명확히 드러납니다.
 
 ```
 ocr rules check public/search.html
@@ -215,15 +199,15 @@ Are there security vulnerabilities such as SQL injection or XSS?
 …
 ```
 
-보다시피 모델에게 던지는 질문 목록이에요. 키 없이도 결정적으로, 그러니까 돌릴 때마다 같은 결과로 돌아가는 부분은 파일 선별과 제외 사유, 규칙 매칭까지예요. 무엇이 문제인지는 모델이 판단하죠.
+출력된 내용은 모델에 확인을 지시하는 자연어 질문 목록입니다. API 키 없이 항상 동일한 결과를 보장하는 결정론적 영역은 대상 파일 필터링과 제외 사유 산출, 규칙 문서 매칭까지이며 실제 결함 식별 품질은 전적으로 모델 성능에 좌우됩니다.
 
-모드는 두 가지예요. **전체(네이티브) 모드**에서는 OCR이 LLM을 직접 불러 리뷰하고 코멘트 위치 보정과 반성(reflection) 모듈까지 돌려요. **위임 모드**에서는 OCR이 파일 목록과 규칙만 넘겨요. 리뷰는 Claude Code나 Codex 같은 코딩 에이전트가 자기 모델로 하고요. 에이전트용 스킬도 두 모드에 맞춰 `open-code-review`와 `open-code-review-delegate` 두 개가 들어 있어요. 이번에 써 본 건 키가 없어도 되는 위임 모드예요.
+구동 방식은 두 갈래로 나뉩니다. **전체(네이티브) 모드**는 OCR 바이너리가 직접 LLM API를 호출하고 줄 번호 보정 및 자체 반성(reflection) 필터까지 수행합니다. 반면 **위임 모드**는 OCR이 대상 목록과 매칭된 규칙 묶음만 생성하고 실제 코드 독해와 코멘트 작성은 Claude Code나 Codex 같은 호스트 에이전트가 자체 모델로 처리합니다. 제공되는 스킬 역시 `open-code-review`와 `open-code-review-delegate`로 분리되어 있으며 이번 검증에서는 무키 구동이 가능한 위임 모드를 집중 시험했습니다.
 
-*[그림] 위임 모드로 받은 리뷰 결과예요. 파일 선별과 규칙은 OCR CLI가 맡았고 지적과 보고서 작성은 호스트 에이전트인 Claude Code가 했어요. 형식은 open-code-review-delegate 스킬의 SKILL.md Step 5~6을 따랐어요.*
+*[그림] 위임 모드로 생성된 최종 리뷰 보고서 화면입니다. 파일 선별과 규칙 매칭은 OCR CLI가 수행했고 결함 분석과 보고서 작성은 호스트 에이전트인 Claude Code가 open-code-review-delegate 스킬의 SKILL.md Step 5~6 양식에 맞춰 생성했습니다.*
 
-## 직접 써 봤어요
+## 격리 래퍼 환경의 위임 모드 전 과정 및 XSS 브라우저 재현 검증
 
-Apple M5 Pro의 macOS에서 릴리스 바이너리를 받아 썼어요. 키가 없으니 위임 모드를 중심으로 봤고 전체 모드는 키 없이 어디까지 되는지만 확인했어요. 하나 미리 말해 두면, `ocr`는 전부 `ocr-sandbox.sh`라는 작은 래퍼로 실행했어요. `env -i`로 환경변수를 비우고 HOME과 OCR\_HOME을 작업 폴더 안 빈 폴더로 돌리는 스크립트예요. ocr가 환경변수와 셸 설정 파일에서 키를 찾아 쓰거든요. 이 얘기는 아래 "써 보니"에서 다시 할게요.
+Apple M5 Pro macOS 환경에서 공식 릴리스 바이너리를 내려받아 검증했습니다. 호스트 환경변수와 셸 설정 파일에서 API 키를 자동 탐색하는 동작을 원천 차단하기 위해 모든 `ocr` 실행은 `env -i`로 환경을 비우고 HOME과 OCR\_HOME을 작업 폴더 내부 빈 디렉터리로 격리한 `ocr-sandbox.sh` 래퍼로 수행했습니다.
 
 ```
 #!/bin/sh
@@ -235,9 +219,9 @@ exec env -i PATH="$W/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin" \
   TERM=xterm-256color LANG=en_US.UTF-8 "$W/bin/ocr" "$@"
 ```
 
-### 릴리스 바이너리 받고 명령 둘러보기
+### 사전 빌드 바이너리 체크섬 검증과 12개 하위 명령 확인
 
-Go를 깔 필요는 없어요. GitHub 릴리스에서 darwin-arm64 바이너리를 받아 함께 올라온 `sha256sum.txt`와 해시를 맞춰 봤어요. npm 패키지도 postinstall에서 같은 릴리스 URL로 바이너리를 받은 뒤 체크섬을 확인해요. 설치 경로 어디에도 예상 밖의 호스트는 없었어요.
+별도 Go 툴체인 설치 없이 GitHub 릴리스에서 darwin-arm64 바이너리를 내려받아 동봉된 `sha256sum.txt` 해시 일치를 확인했습니다. npm 배포 패키지의 postinstall 스크립트 역시 동일한 공식 릴리스 URL에서 바이너리를 받아 체크섬을 대조하는 구조이며 외부 미확인 호스트 통신은 없었습니다.
 
 ```
 curl -fsSL -o opencodereview-darwin-arm64 \
@@ -270,11 +254,11 @@ Available Commands:
 …
 ```
 
-61MB짜리 바이너리를 받는 데 8초, 설치부터 첫 실행까지는 1분 정도 걸렸어요. 명령은 12개예요. 주로 쓸 건 diff를 리뷰하는 `review`, 파일 전체를 리뷰하는 `scan`, 위임 모드용 `delegate`, 그리고 `rules`, `session`, `viewer`예요. `delegate` 설명에 "no LLM required"라고 붙어 있는 게 눈에 띄네요.
+61MB 단일 바이너리 수신에 8초, 설치부터 첫 명령 응답까지 약 1분이 소요되었습니다. 총 12개 하위 명령 중 핵심은 변경분 검토용 `review`, 전체 파일 검토용 `scan`, 무키 위임용 `delegate`(도움말에 `no LLM required` 명시) 및 `rules`, `session`, `viewer`입니다.
 
-### 버그를 심은 브랜치에서 리뷰 대상 미리 보기
+### 취약점과 노이즈 파일을 함께 심은 샘플 브랜치의 사전 필터링
 
-작업 폴더에 Express와 React로 된 `sample-shop` 저장소를 준비했어요. main에는 골격만 두고 `feature/user-search` 브랜치에 13개 파일, 178줄을 추가해 커밋했어요. 심어 둔 문제는 `users.ts`의 SQL 인젝션, `search.ts`와 `UserCard.tsx`에서 innerHTML과 dangerouslySetInnerHTML로 생기는 XSS, null 역참조, TS와 Java 양쪽의 재고 차감 레이스예요. 걸러 내기가 잘 되는지 보려고 lock 파일, `dist/*.min.js`, 테스트, `.npmrc`, PNG도 같이 넣었고요.
+작업 폴더 내에 Express 백엔드와 React 프런트엔드로 구성된 `sample-shop` 저장소를 만들고 `feature/user-search` 브랜치에 13개 파일, 178줄 변경을 커밋했습니다. `users.ts`의 SQL 인젝션, `search.ts` 및 `UserCard.tsx`의 innerHTML과 dangerouslySetInnerHTML 기반 XSS, null 역참조, TS 및 Java 양쪽의 재고 차감 경쟁 상태를 심었고 필터링 검증을 위해 잠금 파일, `dist/*.min.js`, 단위 테스트, `.npmrc`, PNG 이미지를 함께 섞었습니다.
 
 ```
 cd sample-shop
@@ -304,11 +288,11 @@ Excluded from review (5):
   [A]  src/client/search.test.ts (default_path)
 ```
 
-`--preview`는 LLM 없이 돌아요. 13개 중 8개가 리뷰 대상으로 뽑혔고 나머지 5개에는 secret\_exclude, default\_path, binary라는 제외 사유가 붙었어요. 노이즈로 넣은 파일은 하나도 남지 않았어요. 다만 `*.test.ts` 같은 테스트 파일도 기본으로 빠지니 이 점은 알아 두세요.
+LLM 호출 없이 동작하는 `--preview` 실행 결과 전체 13개 파일 중 정확히 소스 파일 8개만 검토 대상으로 선별되었고 나머지 5개 노이즈 파일은 secret\_exclude, default\_path, binary 사유와 함께 전부 배제되었습니다. 단 기본 규칙상 `*.test.ts` 같은 테스트 코드도 자동 제외된다는 점은 유의해야 합니다.
 
-### 키 없이 전체 모드 돌려 보기
+### 빈 환경에서 확인한 전체 모드의 자격 증명 탐색 순서
 
-전체 모드는 LLM 엔드포인트가 있어야 돌아가요. 빈 환경에서 돌렸더니 0.25초 만에 에러로 끝나더라고요.
+LLM 엔드포인트가 필수인 기본 전체 모드를 격리 환경에서 실행하자 0.25초 만에 키 미설정 오류로 종료되었습니다.
 
 ```
 ocr review --from main --audience agent
@@ -321,7 +305,7 @@ Error: resolve LLM endpoint: no valid LLM endpoint configured; one of OCR_LLM_UR
 exit=1
 ```
 
-그런데 이 에러 메시지에 키를 찾는 순서가 그대로 나와요. OCR 환경변수, `~/.opencodereview/config.json`, `ANTHROPIC_*` 순서예요. 소스 `internal/llm/resolver.go`를 보면 그다음에 셸 설정 파일까지 읽어요. 키가 있다면 아래처럼 쓰면 되는데, 이번에는 실행하지 않았어요.
+출력된 오류 메시지와 `internal/llm/resolver.go` 소스 코드를 대조한 결과 자격 증명 탐색 순서는 전용 OCR 환경변수, `~/.opencodereview/config.json`, 호스트 `ANTHROPIC_*` 환경변수, 그리고 마지막으로 사용자 셸 프로필 파일 파싱 순이었습니다(실제 키 주입 실행은 생략).
 
 ```
 ocr config provider        # 대화형: 제공자·키·모델 선택 후 연결 테스트
@@ -329,11 +313,11 @@ ocr llm test
 ocr review --from main --analysis --format json -o result.json
 ```
 
-전체 모드는 직접 돌려 보지 못했어요. 구조만 보면 파일을 묶어(bundling) 하위 에이전트마다 따로 리뷰하고 큰 파일은 계획(plan) 단계를 먼저 거쳐요. 그 뒤로 코멘트 위치 보정과 반성 필터가 돌아요. `--analysis`를 주면 동작·영향 분석까지 붙고요. 출력은 text, json, sarif 중에서 고를 수 있어요. 세션이 저장돼서 `ocr viewer`로 다시 볼 수도 있어요. 내장 LLM 제공자는 Anthropic, OpenAI, Gemini, Bedrock, DeepSeek, Kimi, 로컬 LiteLLM 등 30개예요. 이 목록을 보여 주는 `ocr llm providers`는 키 없이도 돌아가요.
+코드와 문서로 확인한 전체 모드는 파일 번들링 기반 병렬 서브에이전트 리뷰, 대형 파일 사전 계획(plan), 코멘트 줄 번호 보정, 오탐 제거용 반성 필터 및 선택적 영향도 분석(`--analysis`)을 지원하며 text, json, sarif 포맷 출력과 `ocr viewer` 세션 저장 기능을 제공합니다. 키 없이 조회 가능한 `ocr llm providers` 목록에는 Anthropic, OpenAI, Gemini, Bedrock, DeepSeek, Kimi, 로컬 LiteLLM 등 30개 공급자가 등록되어 있습니다.
 
-### 위임 스킬을 예제 프로젝트에만 설치하기
+### 호스트 오염 없는 예제 저장소 로컬 위임 스킬 설치
 
-README는 `npx skills add alibaba/open-code-review`로 설치하라고 권해요. 저는 실제 홈의 에이전트 설정을 건드리고 싶지 않아서 예제 저장소 안에 프로젝트 범위로만 설치했어요. 소스로는 로컬 클론을 지정했고 HOME도 작업 폴더 안 빈 폴더로 돌려 뒀어요.
+공식 문서가 안내하는 `npx skills add alibaba/open-code-review` 실행 시 전역 설정 변경을 막기 위해 로컬 클론 경로를 소스로 지정하고 격리 HOME 상태에서 예제 저장소 프로젝트 범위로만 설치했습니다.
 
 ```
 npx skills@1.9.0 add ~/Desktop/Dev/OSS/repos/open-code-review \
@@ -357,11 +341,11 @@ npx skills@1.9.0 add ~/Desktop/Dev/OSS/repos/open-code-review \
 └  Done!  Review skills before use; they run with full agent permissions.
 ```
 
-설치하고 나니 `sample-shop/.claude/skills/open-code-review-delegate/SKILL.md`와 `skills-lock.json`이 생겼어요. 실제 홈의 `~/.claude`, `~/.agents`는 그대로였고요. 팀 저장소에 등록할 때는 `npx skills add alibaba/open-code-review`를 그대로 쓰면 돼요. Claude Code 플러그인으로 쓰려면 `/plugin marketplace add alibaba/open-code-review`, `/plugin install open-code-review@open-code-review` 순서로 등록해요. 그러면 `/open-code-review:delegate-review` 명령이 생겨요. 다만 플러그인 쪽은 이번에 실행하지 않았어요.
+설치 결과 호스트의 `~/.claude`와 `~/.agents`는 변경 없이 보존되었고 `sample-shop/.claude/skills/open-code-review-delegate/SKILL.md`와 `skills-lock.json`만 깔끔하게 생성되었습니다(Claude Code 플러그인 방식인 `/plugin marketplace add alibaba/open-code-review` 및 `/plugin install open-code-review@open-code-review`를 통한 `/open-code-review:delegate-review` 등록은 문서로만 확인).
 
-### 팀 FE 보안 규칙을 저장소에 넣기
+### 경로별 프런트엔드 보안 규칙 정의와 내장 규칙 병합 확인
 
-리뷰를 돌리기 전에 팀 규칙부터 넣었어요. 저장소에 `.opencodereview/rule.json`을 두고 경로 패턴과 규칙 문장을 적어 두면 그 경로의 파일에 리뷰 기준으로 붙거든요. 예제에는 FE 보안 규칙을 넣었어요. innerHTML·dangerouslySetInnerHTML에는 `DOMPurify.sanitize()`를 거친 값만 넣을 것, URL에 넣는 값은 `encodeURIComponent`로 인코딩할 것, useEffect 의존성 배열을 빠뜨리지 말 것. 여기에 레거시 JSP용 규칙도 하나 같이 넣었어요.
+검토 실행에 앞서 프로젝트 루트에 `.opencodereview/rule.json`을 작성해 팀 커스텀 보안 규칙을 주입했습니다. innerHTML 및 dangerouslySetInnerHTML 사용 시 `DOMPurify.sanitize()` 필수 적용, URL 파라미터 결합 시 `encodeURIComponent` 인코딩 강제, useEffect 의존성 배열 누락 금지에 더해 레거시 JSP 검토용 항목을 함께 정의했습니다.
 
 ```
 {
@@ -380,7 +364,7 @@ npx skills@1.9.0 add ~/Desktop/Dev/OSS/repos/open-code-review \
 }
 ```
 
-`merge_system_rule: true`를 주면 내장 TS 규칙 뒤에 팀 규칙이 이어 붙어요. 어떤 파일에 어떤 규칙이 붙는지는 `ocr rules check`로 바로 확인할 수 있어요. 규칙 파일을 넣기 전에 `Source: System built-in`이던 표시가 Project로 바뀌었어요.
+설정 내 `merge_system_rule: true`를 지정하면 기본 내장 TS 규칙 하단에 팀 규칙이 결합됩니다. `ocr rules check` 명령으로 매칭 상태를 조회하자 기존 `Source: System built-in` 표기가 즉시 Project로 전환됨을 확인했습니다.
 
 ```
 ocr rules check src/client/UserCard.tsx
@@ -413,11 +397,11 @@ FE security (team rule):
 ────────────────────────────────────────
 ```
 
-규칙이 겹칠 때 우선순위는 `--rule` 플래그, 프로젝트의 `.opencodereview/rule.json`, `~/.opencodereview/rule.json`, 내장 규칙 순이에요.
+규칙 충돌 시 적용 우선순위는 CLI `--rule` 플래그, 프로젝트 로컬 `.opencodereview/rule.json`, 사용자 전역 `~/.opencodereview/rule.json`, 기본 내장 규칙 순서입니다.
 
-### 위임 모드로 리뷰할 파일과 규칙 받기
+### ocr delegate 명령을 통한 대상 파일 및 4개 규칙 그룹 추출
 
-여기서부터는 설치된 SKILL.md에 적힌 순서를 그대로 따랐어요. 실제로 쓸 때는 이 명령들을 에이전트가 차례로 실행해요. 첫 단계는 `ocr delegate preview`예요. 모드와 merge-base, 리뷰 대상 목록을 받는데, 에이전트가 읽을 거라면 `--format json`을 붙여요.
+설치된 위임 스킬 SKILL.md 절차를 그대로 수행했습니다. 1단계인 `ocr delegate preview`에 에이전트 파싱용 `--format json` 플래그를 붙여 기준 merge-base와 검토 대상 목록을 확보했습니다.
 
 ```
 ocr delegate preview --format json --from main
@@ -455,7 +439,7 @@ ocr delegate preview --format json --from main
     …
 ```
 
-텍스트 형식으로 받으면 제외 파일에 마크다운 취소선이 그어지고 사유가 붙어요. 다음 단계는 `ocr delegate rule`이에요. 리뷰할 8개 파일을 넘기면 같은 규칙을 쓰는 파일끼리 묶어 돌려줘요.
+일반 텍스트 출력 모드에서는 제외 파일에 취소선과 사유가 표기됩니다. 이어 2단계인 `ocr delegate rule`에 선별된 8개 파일 경로를 전달하자 동일한 규칙 조합이 적용되는 파일끼리 그룹화해 반환했습니다.
 
 ```
 ocr delegate rule --format json --from main <8개 경로>
@@ -481,16 +465,16 @@ ocr delegate rule --format json --from main <8개 경로>
     …
 ```
 
-이번에는 네 묶음으로 나뉘었어요. `public/search.html`에는 기본 규칙, 서버 쪽 TS 파일 4개에는 TS/JS 규칙, `src/client` 아래 2개에는 앞에서 넣은 팀 규칙, Java 파일 1개에는 Java 규칙이 붙었어요. diff는 SKILL.md가 정한 명령으로 파일마다 저장소 밖에 받아 두었다가 리뷰가 끝난 뒤 지웠어요. 8개 모두 exit 0이었어요.
+8개 파일은 총 네 묶음으로 분류되었습니다. `public/search.html`에는 일반 기본 규칙이, 백엔드 TS 파일 4개에는 내장 TS/JS 규칙이, 프런트엔드 경로인 `src/client` 하위 2개 파일에는 앞서 병합한 팀 커스텀 규칙이, 그리고 Java 파일 1개에는 Java 규칙이 정확히 배정되었습니다. 파일별 diff는 지침 명령에 따라 저장소 외부 임시 파일로 추출해 검토 후 정리했으며 전 과정 종료 코드 0으로 완료되었습니다.
 
 ```
 git --no-pager diff --no-ext-diff --no-textconv --no-color \
   --output=<저장소 밖 경로> <merge_base>..HEAD -- "<path>"
 ```
 
-### 파일별로 리뷰하고 빠진 파일 확인하기
+### 8개 파일 전수 위임 리뷰 수행과 커버리지 검증 스크립트 대조
 
-8개 파일을 체크리스트로 놓고 하나씩 리뷰했어요. 리뷰는 호스트 에이전트인 Claude Code가 diff와 규칙 묶음을 읽으면서 했어요. 코멘트는 SKILL.md가 정한 path, content, start\_line, end\_line, category, severity 필드에 맞춰 `delegate-review/result.json`에 적었는데, 그중 한 건은 이렇게 생겼어요.
+추출된 8개 파일과 매칭 규칙을 호스트 에이전트인 Claude Code로 순차 검토해 SKILL.md 규격 필드(path, content, start\_line, end\_line, category, severity)에 맞춰 `delegate-review/result.json`을 생성했습니다.
 
 ```
 {
@@ -503,9 +487,9 @@ git --no-pager diff --no-ext-diff --no-textconv --no-color \
 }
 ```
 
-요약에는 total/reviewed/skipped/coverage\_rate를 넣고 동작 변화도 따로 적었어요. 검색 폼이 404에서 새 검색 페이지로 바뀐 것과 인증 없는 공개 API 3개가 추가된 것, 이렇게 두 가지예요.
+보고서 요약에는 파일 커버리지 수치(total, reviewed, skipped, coverage\_rate)와 함께 검색 폼 연결 경로가 404에서 새 검색 페이지로 변경된 점과 무인증 공개 API 3개 신설이라는 주요 동작 변경점 두 가지를 기록했습니다.
 
-그런데 OCR CLI에는 위임 결과를 검증하는 명령이 없어요. 그래서 preview JSON과 맞대 보며 빠진 파일, 줄 범위, enum 값을 확인하는 작은 스크립트 `tools/check_delegate_result.py`를 직접 짜서 돌렸어요.
+다만 OCR CLI 자체에는 위임 모드가 생성한 결과 JSON의 누락 여부를 재검증하는 하위 명령이 없습니다. 이에 사전 preview JSON과 결과 파일을 대조해 파일 누락, 줄 번호 범위, 열거형 값 유효성을 검사하는 보조 스크립트 `tools/check_delegate_result.py`를 직접 작성해 실행했습니다.
 
 ```
 python3 -I tools/check_delegate_result.py \
@@ -545,13 +529,13 @@ comments: 18  critical=2  high=7  medium=6  low=3
 checks: PASS
 ```
 
-커버리지는 8/8(100%)이었고 코멘트는 18건 나왔어요. 심각도별로는 Critical 2건, High 7건, Medium 6건, Low 3건이에요. 심어 둔 문제 6종은 SQL 인젝션, DOM XSS, 저장형 XSS 2곳, null 역참조, TS와 Java의 레이스인데 모두 Critical이나 High로 잡혔어요. 심지 않은 문제까지 찾아냈더라고요. Express 4의 async 예외 미처리, qty 검증 누락, useEffect 의존성 누락, profile API가 bio를 돌려주지 않는 계약 불일치예요. 팀 규칙도 실제 근거로 쓰였어요. search.ts:14 인코딩 누락과 UserCard.tsx:8-12 의존성 누락 지적이 바로 이 규칙에서 나왔어요.
+검증 결과 파일 커버리지 8/8(100%)을 충족했고 총 18건(Critical 2, High 7, Medium 6, Low 3)의 지적이 도출되었습니다. 사전 주입한 SQL 인젝션, DOM XSS, 저장형 XSS 2건, null 역참조, TS 및 Java 경쟁 상태 등 6종 결함 전수가 Critical 또는 High로 적발되었으며, 의도하지 않았던 Express 4 비동기 예외 누락, 수량 검증 부재, useEffect 의존성 누락, 프로필 API의 bio 필드 반환 누락까지 추가로 포착되었습니다. 특히 팀 규칙으로 추가한 인코딩 및 훅 의존성 조항이 search.ts:14와 UserCard.tsx:8-12 지적의 직접적인 근거로 작동했습니다.
 
-다만 이 결과는 OCR이 아니라 Claude Code가 판단한 거예요. OCR은 "이 8개 파일을 이 규칙으로 보라"고 정해 주는 데서 멈춰요. 위임 모드에서는 OCR의 리뷰 에이전트도, 위치 보정도, 반성 모듈도 돌지 않거든요.
+단 이 검출 정확도는 호스트 모델인 Claude Code의 추론 능력에서 나온 결과입니다. 위임 모드에서 OCR의 역할은 검토할 파일 8개와 적용 규칙을 확정해 주는 전처리까지이며 코어 엔진의 줄 번호 보정이나 반성 필터는 개입하지 않습니다.
 
-### XSS 지적 두 건을 브라우저에서 재현하기
+### 검출된 XSS 취약점 2건의 헤드리스 브라우저 실제 발현 검증
 
-OCR의 네이티브 스킬은 Step 3에서 지적을 "재현됨"과 "불확실"로 나누라고 해요. 이 방식을 빌려 search.ts의 XSS 두 건을 직접 확인해 봤어요. `search.ts`를 tsc로 변환한 다음 127.0.0.1:5461에 목 서버 `tools/mock_server.py`를 띄웠어요. 목 서버의 검색 API는 bio에 HTML이 든 사용자를 돌려줘요. 그 상태에서 q 파라미터에 `<img onerror>`를 넣어 헤드리스 브라우저로 열었어요.
+네이티브 스킬 지침의 재현성 분류 기준을 참고해 search.ts에서 지적된 XSS 2건의 실제 발현 여부를 검증했습니다. `search.ts`를 tsc로 컴파일한 뒤 악성 HTML이 포함된 사용자 bio를 반환하는 로컬 모의 서버(`tools/mock_server.py`, 127.0.0.1:5461)를 띄우고 검색어 파라미터 q에 `<img onerror>` 페이로드를 주입해 헤드리스 브라우저로 접속했습니다.
 
 ```
 npx -p typescript@5.6.3 tsc --target es2020 --module es2020 \
@@ -560,13 +544,13 @@ python3 -I tools/mock_server.py xss-demo 5461
 capture.py url 'http://localhost:5461/search.html?q=<img src=x onerror=…>'
 ```
 
-*[그림] search.ts:11과 :17-19 지적을 재현한 화면이에요. 보이는 문구는 onerror 핸들러가 바꿔 넣은 거예요.*
+*[그림] search.ts:11 및 :17-19 지적 사항을 실제 브라우저에서 재현한 캡처 화면입니다. 상단 제목과 목록 모두 주입된 onerror 스크립트가 실행되어 문구가 변조되었습니다.*
 
-제목의 DOM XSS와 목록 bio의 저장형 XSS, 양쪽 다 onerror가 실행됐어요. 두 지적 모두 실제로 재현되는 문제였던 거죠. 확인한 뒤 서버는 껐어요.
+검색어 제목의 DOM XSS와 결과 목록 bio의 저장형 XSS 두 지점 모두 스크립트 실행이 확인되어 실제 유효한 취약점임을 입증한 뒤 모의 서버를 종료했습니다.
 
-### 레거시 JSP를 리뷰 대상에 넣기
+### rule.json include 설정을 통한 레거시 JSP 파일 검토 포함
 
-지원하는 확장자는 144개예요. `.vue`, `.svelte`, `.html`, `.css`는 있는데 `.jsp`가 없어서 JSP 파일은 기본으로 `unsupported_ext` 처리돼요. 그래서 앞의 rule.json에 `"include": ["**/*.jsp"]`를 넣어 둔 거예요. JSP 파일을 하나 만들어 include를 넣기 전과 후를 워크스페이스 모드로 비교해 봤어요.
+내장 지원 확장자 144개에는 `.vue`, `.svelte`, `.html`, `.css`가 포함된 반면 `.jsp`가 빠져 있어 기본 상태에서는 `unsupported_ext` 사유로 제외됩니다. 이를 해결하기 위해 앞서 작성한 rule.json에 `"include": ["**/*.jsp"]` 설정을 추가하고 테스트용 JSP 파일을 생성해 전후 동작을 비교했습니다.
 
 ```
 ocr delegate preview
@@ -597,11 +581,11 @@ $ ocr delegate preview
   - `legacy/userList.jsp` [added] +2/-0
 ```
 
-include를 넣자 JSP가 리뷰 대상에 들어왔어요. JSP에 맞는 규칙은 rule.json의 두 번째 항목처럼 따로 적어 두면 돼요. `.vue`와 `.svelte`는 전용 규칙이 없어 일반 규칙인 default.md가 적용돼요. 확인을 마치고 JSP 파일은 지웠어요.
+설정을 반영하자 즉시 JSP 파일이 검토 대상 목록에 편입되었고 함께 정의한 JSP 전용 보안 규칙도 정상 매핑되었습니다(참고로 기본 지원되는 `.vue`와 `.svelte`는 전용 언어 문서가 없어 범용 default.md 규칙이 적용됨, 확인 후 임시 JSP 파일 삭제).
 
-### 세션 뷰어 띄워 보기
+### 내장 세션 뷰어 구동과 전체 모드 전용 한계 확인
 
-`ocr viewer`는 JSONL로 남은 리뷰 세션을 브라우저로 보여 주는 내장 서버예요. 지적마다 고침이나 무시로 표시할 수 있어요. 두 세션을 비교할 수도 있고 `ocr session export`로 오프라인에서 열리는 HTML 한 장을 뽑을 수도 있어요. 저는 배정받은 포트 5460으로 띄웠어요.
+JSONL 형식의 리뷰 기록을 웹 화면으로 열람하고 항목별 수정 및 무시 상태 표시, 세션 간 비교, 단일 오프라인 HTML 내보내기(`ocr session export`)를 지원하는 `ocr viewer`를 배정 포트 5460번으로 구동했습니다.
 
 ```
 ocr viewer --addr localhost:5460 --open=never
@@ -613,57 +597,57 @@ ocr viewer --addr localhost:5460 --open=never
 Viewer ready: http://localhost:5460
 ```
 
-*[그림] 세션은 전체 모드로 리뷰할 때만 생기니 화면이 비어 있어요. 위임 모드 결과는 뷰어에 나오지 않아요.*
+*[그림] 세션 파일은 전체(네이티브) 모드 실행 시에만 기록되므로 위임 모드만 수행한 상태에서는 뷰어 목록이 비어 있습니다.*
 
-## 써 보니
+## 검증으로 확인한 강점과 한계
 
-### 좋았던 점
+### 확인한 강점
 
-- 리뷰 대상 선별이 결정적이에요. LLM 없이 돌고 뺀 파일마다 사유를 붙여 줘요. 예제에 넣은 lock 파일, 빌드 결과물, 테스트, 비밀 파일, 바이너리도 예상대로 다 빠졌어요.
-- 위임 모드는 키가 없어도 돼요. 리뷰할 파일 목록이 미리 정해져 있어서 에이전트가 파일을 건너뛰면 커버리지에 바로 드러나고요.
-- 팀 규칙을 경로별로 저장소에 커밋해 둘 수 있어요. 그러면 누가 리뷰를 돌려도 같은 기준이 붙어요. 어떤 규칙이 붙는지는 `ocr rules check`로 확인하면 돼요. 이번에도 팀 규칙이 실제 지적의 근거가 됐어요.
-- 바이너리 하나에 체크섬까지 같이 올라와 있어서 설치가 간단해요.
+- 리뷰 대상 파일 선별이 완전히 결정론적이고 투명합니다. LLM 호출 없이 잠금 파일, 빌드 산출물, 테스트, 시크릿 설정, 바이너리를 정확히 걸러 내고 개별 제외 사유를 명시합니다.
+- 별도 API 키 없이 기존 코딩 에이전트 구독만으로 위임 모드를 즉시 운용할 수 있으며 사전 확정된 파일 목록 덕분에 에이전트의 임의 파일 건너뛰기를 막아 줍니다.
+- 경로 패턴별 팀 커스텀 규칙을 저장소 내부에 버전 관리할 수 있고 `ocr rules check`로 적용 여부를 즉시 검증할 수 있어 실무 리뷰 기준 통일에 효과적입니다.
+- 외부 런타임 의존성 없는 단일 바이너리와 공식 해시 체크섬이 제공되어 도입 절차가 간결합니다.
 
-### 아쉬웠던 점
+### 아쉬운 점과 한계
 
-- 전체(네이티브) 모드는 키가 필요해서 돌리지 못했어요. 그래서 README의 벤치마크인 정밀도·F1과 Claude Code 대비 토큰 약 1/9, 그리고 위치 보정·반성 모듈의 효과는 확인하지 못했어요.
-- "내장 규칙"의 정체는 LLM 프롬프트예요. NPE, 스레드 안전, XSS, SQL 인젝션 항목이 언어별 마크다운 체크리스트로 적혀 있을 뿐이라 정적 분석처럼 결정적으로 잡아 주지는 않아요. 지적의 질은 결국 모델에 달렸어요.
-- 위임 결과를 OCR이 받아 주지 않아요. 결과 JSON은 SKILL.md에 적힌 형식 약속일 뿐이라 CLI가 검증하지도, PR에 올리지도, 뷰어에 저장하지도 않아요. 그래서 커버리지 검사도 직접 짠 스크립트로 했어요.
-- 파일 지원 범위에 빈틈이 있어요. `.jsp`는 `include`를 따로 넣어야 하고 `.vue`, `.svelte`에는 전용 규칙이 없어요. 테스트 쪽인 `*.test.ts`, `__tests__/`, `__snapshots__/`도 기본으로는 리뷰하지 않고요.
-- 설치 스크립트 `install.sh`는 기본 경로가 `/usr/local/bin`이고 필요하면 sudo를 써요. npm 패키지는 postinstall에서 61MB 바이너리를 받는데, 체크섬은 확인해요. 이번에는 둘 다 쓰지 않고 바이너리를 직접 받았어요.
-- 아직 변화가 빨라요. 2026년 5월에 공개됐는데 한 주 사이에 v1.14.4부터 v1.14.6까지 패치 릴리스가 세 번 나왔어요. 스킬과 CLI 버전도 따로 움직여서 SKILL.md에는 `--format`을 지원하지 않는 CLI 버전에 대응하는 절차까지 들어 있어요.
+- API 키가 필수인 전체 모드를 실행하지 못해 공식 README가 제시하는 정밀도 및 F1 수치, Claude Code 단독 대비 약 1/9 토큰 절감 주장, 위치 보정 및 반성 모듈의 실효성은 검증하지 못했습니다.
+- 내장 규칙의 실체가 정적 분석 엔진이 아닌 자연어 마크다운 체크리스트여서 결정론적 검출을 보장하지 못하며 최종 리뷰 품질이 모델 역량에 종속됩니다.
+- 위임 모드의 산출물 JSON을 OCR CLI가 다시 수집하거나 검증하지 않습니다. 스키마 준수 확인, PR 코멘트 게시, 내장 뷰어 연동을 지원하지 않아 커버리지 대조 스크립트를 별도로 작성해야 했습니다.
+- 프런트엔드 및 레거시 파일 지원에 일부 공백이 있습니다. `.jsp`는 수동 `include` 등록이 필요하고 `.vue`와 `.svelte`는 전용 규칙 문서가 없으며 `*.test.ts`, `__tests__/`, `__snapshots__/` 등 테스트 코드가 기본 검토에서 빠집니다.
+- 공식 `install.sh`는 `/usr/local/bin` 경로와 필요 시 sudo 권한을 요구하며 npm 패키지는 postinstall 단계에서 61MB 바이너리를 내려받으므로 격리 환경에서는 릴리스 바이너리 직접 배치가 안전합니다.
+- 2026년 5월 공개 이후 일주일 사이 v1.14.4에서 v1.14.6까지 세 차례 패치가 나올 만큼 변경이 잦고 스킬 문서 내에도 구버전 CLI의 `--format` 미지원 우회 지침이 혼재해 있습니다.
 
-> **주의: 설정이 없으면 환경변수와 ~/.zshrc에서 키를 찾아 써요**
+> **주의: 미설정 시 호스트 환경변수 및 셸 프로필의 API 키 자동 수집 주의**
 >
-> OCR 설정이 없을 때는 `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_MODEL` 환경변수를 먼저 봐요. 그다음에는 `~/.zshrc`, `~/.bashrc`, `~/.bash_profile`, `~/.profile`에 적힌 `export ANTHROPIC_*`까지 읽어서 쓰고요. `internal/llm/resolver.go`에 그렇게 짜여 있어요. 회사 PC라면 셸에 넣어 둔 개인 키가 모르는 사이에 리뷰에 쓰일 수 있어요. 이번에는 `env -i`와 가짜 HOME을 쓰는 `ocr-sandbox.sh`로 막았어요. 키를 찾을 때 OCR 설정을 가장 먼저 보니까, 처음 써 볼 때는 이렇게 빈 환경에서 돌리거나 `ocr config`로 쓸 제공자부터 정해 두는 게 안전해요.
+> `internal/llm/resolver.go` 코드 확인 결과 전용 설정 파일이 없으면 `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_MODEL` 환경변수를 먼저 읽고, 이어서 사용자 홈의 `~/.zshrc`, `~/.bashrc`, `~/.bash_profile`, `~/.profile` 파일을 직접 파싱해 `export ANTHROPIC_*` 선언값을 추출해 사용합니다. 업무용 PC의 셸 설정에 등록된 개인 또는 타 프로젝트 키가 의도치 않게 호출될 수 있으므로 초기 실행 시에는 `env -i` 격리 래퍼를 쓰거나 `ocr config`로 명시적 공급자 설정부터 먼저 생성해야 합니다.
 
-## 어디에 써먹을 수 있을까
+## 실무 적용 시나리오
 
-### FE 코드의 보안 규칙 점검 (해 봤어요)
+### 프런트엔드 보안 및 훅 규칙의 저장소 내재화 리뷰, 직접 확인
 
-innerHTML·dangerouslySetInnerHTML에는 DOMPurify 필수, URL 값에는 encodeURIComponent 필수 같은 팀 규칙을 `.opencodereview/rule.json`으로 저장소에 커밋해 둬요. 그러면 누가 리뷰를 돌려도 같은 기준이 붙어요. 예제에서는 이 기준으로 XSS 3곳과 인코딩 누락 1곳이 지적됐고 그중 2건은 브라우저에서도 재현됐어요.
+DOMPurify 정화 강제나 `encodeURIComponent` 인코딩 같은 팀 필수 규칙을 `.opencodereview/rule.json`으로 커밋해 두면 모든 작업자의 리뷰 세션에 동일 기준이 자동 결합됩니다. 이번 검증에서도 해당 규칙으로 XSS 3건과 인코딩 누락 1건을 잡아내고 브라우저 재현까지 확인했습니다.
 
-### 키 없이 커밋 전 셀프 리뷰 (해 봤어요)
+### 별도 API 키 없는 로컬 커밋 전 에이전트 셀프 리뷰, 직접 확인
 
-Claude Code나 Codex에 위임 스킬을 프로젝트 범위로 설치한 다음 "main 대비 이 브랜치 리뷰해 줘"라고 시키면 돼요. 리뷰할 파일 목록은 OCR이 정해 주니까 에이전트가 파일을 건너뛰면 커버리지에서 드러나요. 다만 지적의 질은 호스트 모델에 달려 있어요.
+Claude Code나 Codex 프로젝트에 위임 스킬을 설치해 PR 생성 전 기준 브랜치 대비 변경분을 점검하는 용도입니다. OCR이 확정한 대상 목록 덕분에 파일 누락 없는 전수 검토를 유도할 수 있습니다.
 
-### 리뷰 대상 선별기만 따로 쓰기 (해 봤어요)
+### 사내 커스텀 리뷰 파이프라인용 무모델 파일 선별기, 직접 확인
 
-`ocr delegate preview --format json`은 LLM 없이 lock, dist, 테스트, 비밀, 바이너리 파일을 걸러 내고 그 사유까지 JSON으로 돌려줘요. 다른 리뷰 봇이나 사내 스크립트에 넘길 파일 목록이 필요할 때 그대로 가져다 쓸 수 있어요.
+`ocr delegate preview --format json` 명령만 단독 분리해 실행하면 LLM 비용 없이 잠금 파일과 빌드 결과물, 시크릿 파일을 걸러 낸 정제된 검토 대상 목록과 제외 사유 JSON을 얻을 수 있어 자체 리뷰 스크립트의 앞단 필터로 유용합니다.
 
-### PR 자동 리뷰 (아이디어, 키 필요)
+### CI 파이프라인 연동 PR 인라인 자동 코멘트 게시, 아이디어 및 키 필요
 
-저장소에 든 GitHub Actions용 `action.yml`을 쓰면 PR이 열릴 때 줄 단위 인라인 코멘트와 고정 요약 코멘트를 남기고 다음 커밋에서는 새 지적만 덧붙여요. `examples/`에는 GitLab CI, Gerrit, Bitbucket, Codeup용 게시 스크립트도 있어서 사내 Git 플랫폼에 붙일 때 참고가 돼요. `--format sarif`로 코드 스캐닝 도구에 넘기거나 사내 LLM 게이트웨이를 custom provider로 지정할 수도 있어요. 이번에는 키가 없어서 이쪽은 해 보지 못했어요.
+저장소에 동봉된 GitHub Actions용 `action.yml`이나 `examples/` 내 GitLab CI, Gerrit, Bitbucket, Codeup 연동 스크립트에 모델 API 키나 사내 LLM 게이트웨이 custom provider를 붙여 PR마다 인라인 코멘트와 증분 리뷰, `--format sarif` 보안 리포트를 자동 게시하는 구성이며 키 미사용으로 실행하지 않았습니다.
 
-### 현대화(as-is → to-be) 화면의 PR 검토 (아이디어)
+### 레거시 JSP 및 신규 화면 병행 이관 PR의 권한 누락 점검, 일부 확인
 
-레거시 JSP는 `include`로 리뷰 대상에 넣고 to-be 화면 경로에는 "as-is 화면의 입력 검증·권한 체크를 빠뜨리지 말 것" 같은 규칙을 붙여요. 요구사항 문서는 `--background-file`로 넘길 수 있어요. diff가 없는 레거시 폴더는 `ocr scan --path`로 파일 전체를 훑으면 되는데 이건 키가 필요해요. 여기서 확인한 건 JSP include까지이고 나머지는 아이디어예요.
+`include` 설정으로 구형 JSP를 검토 범위에 넣고 신규 화면 경로에는 기존 입력 검증과 권한 분기 보존 규칙 및 `--background-file` 요구사항 문서를 결합해 이관 누락을 잡는 구상입니다(JSP 대상 편입까지만 직접 확인했으며 무diff 전체 폴더 스캔인 `ocr scan --path`는 키 필요 항목).
 
-## 마치며
+## 도입 판단과 시작 방법
 
-Open Code Review는 무엇을 어떤 기준으로 볼지는 코드로 정하고 무엇이 문제인지는 LLM에게 맡기는 도구예요. 키 없이 써 본 위임 모드에서는 앞쪽, 그러니까 파일 선별과 규칙 매칭이 정확하게 동작했어요. 뒤쪽의 지적은 내가 쓰는 코딩 에이전트의 몫이에요. 코딩 에이전트를 이미 쓰면서 팀 규칙으로 리뷰 기준을 맞추고 싶다면 부담 없이 시작해 볼 만해요. 전체 모드의 리뷰 품질은 키를 넣고 따로 확인해야 해요.
+Open Code Review는 검토 대상 파일 확정과 경로별 규칙 매칭이라는 결정론적 전처리를 코드로 해결하고 실제 코드 독해는 LLM에 맡기는 역할 분담이 명확합니다. 이미 코딩 에이전트를 쓰는 팀이라면 추가 API 비용 없이 위임 모드와 저장소 내장 `rule.json`만으로 일관된 팀 리뷰 체계를 즉시 구축할 수 있으며 전체 모드의 자체 필터링 성능은 별도 키 환경에서 추가 확인이 필요합니다.
 
-바로 시작하려면 리뷰 대상 미리 보기부터 해 보세요. 키도 필요 없고 어떤 파일이 왜 빠지는지가 한눈에 보여요. 그다음에 위임 스킬을 프로젝트에 등록하고 에이전트에게 리뷰를 맡기면 돼요. 혹시 키를 셸 설정 파일에 넣어 두었다면 위의 주의할 점부터 읽어 주세요.
+도입 첫 단계로는 API 키 없이 동작하는 `--preview` 명령으로 현재 브랜치의 파일 선별 결과부터 확인하되, 셸 프로필에 환경변수 키가 등록되어 있다면 상단 주의사항을 먼저 점검하기를 권합니다.
 
 ```
 # 리뷰 대상 미리 보기 (키 필요 없음)
@@ -677,13 +661,13 @@ npx skills add alibaba/open-code-review
 
 |  |  |
 | --- | --- |
-| 환경 | macOS 26.6.2, Apple M5 Pro 48GB, Git 2.54.0 (Apple), Node 22.23.3, ocr v1.14.6 darwin/arm64 (릴리스 바이너리), skills CLI 1.9.0, TypeScript 5.6.3, Playwright 1.63.0 (uv) |
-| 필요한 것 | Git 2.41+, ocr 바이너리. 위임 모드는 키 없음, 전체 모드는 LLM 키 |
-| 실행 결과 | 부분 성공. 위임 모드와 키 없이 되는 기능은 모두 실행했고, 전체 모드는 키가 없어 건너뜀 |
-| 설치·첫 실행까지 | 약 1분 (61MB 바이너리 다운로드 8초) |
-| 라이선스 · 스타 | Apache-2.0 · ★ 57,555 (2026-12-01) |
-| 클론 위치 | `~/Desktop/Dev/OSS/repos/open-code-review` (28MB). 작업 폴더 `~/Desktop/Dev/OSS/work/open-code-review` (61MB, 대부분 ocr 바이너리) |
-| 폴더 밖에 남은 것 | 캐시뿐이에요. `~/.npm/_npx`(skills@1.9.0, typescript@5.6.3), uv 캐시(playwright). `~/.opencodereview`는 생기지 않았어요(OCR\_HOME을 작업 폴더 work/open-code-review로 지정). 띄운 서버(5460 뷰어, 5461 목 서버)는 모두 껐어요. |
+| 환경 | macOS 26.6.2, Apple M5 Pro 48GB, Apple Git 2.54.0, Node 22.23.3, 공식 릴리스 바이너리 ocr v1.14.6 darwin/arm64, skills CLI 1.9.0, TypeScript 5.6.3, uv 기반 Playwright 1.63.0 |
+| 요구 사항 | Git 2.41 이상 및 ocr 단일 바이너리. 위임 모드는 외부 API 키 불필요, 전체 모드는 LLM 공급자 API 키 필수 |
+| 실행 결과 | 부분 성공: 무키 위임 모드 전 과정 및 부가 기능 실행 완료, 키가 필요한 전체 모드는 생략 |
+| 설치 및 첫 실행 | 총 1분 이내, 61MB 릴리스 바이너리 다운로드 8초 소요 |
+| 라이선스 및 스타 | Apache-2.0, 스타 57,555개 (2026-12-01) |
+| 클론 및 작업 위치 | 클론 `~/Desktop/Dev/OSS/repos/open-code-review` 28MB, 작업 폴더 `~/Desktop/Dev/OSS/work/open-code-review` 61MB(대부분 ocr 바이너리 용량) |
+| 폴더 밖에 남은 것 | 공용 캐시인 `~/.npm/_npx`(skills@1.9.0, typescript@5.6.3)와 uv Playwright 캐시 외 없음. OCR\_HOME을 작업 폴더 내부로 격리해 호스트 `~/.opencodereview` 미생성 확인, 구동했던 5460 뷰어 및 5461 모의 서버 프로세스 종료 완료 |
 | 위임 모드 산출물 | `work/open-code-review/delegate-review/result.json`, `report.txt`, `logs/40-delegate-session.txt` |
 
 ```

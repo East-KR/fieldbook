@@ -1,6 +1,6 @@
 ---
 name: 2026-12-01-knowledge-work-plugins
-description: "원문 글: knowledge-work-plugins, 역할별 플러그인 22개. Anthropic이 Claude Cowork와 Claude Code에서 쓰라고 공개한 역할별 플러그인 모음이에요. 플러그인 하나에 스킬과 슬래시 명령, MCP 커넥터 설정이 마크다운과 JSON 파일로 묶여 있어요."
+description: "원문 글: knowledge-work-plugins, 역할별 플러그인 22개. Anthropic이 Claude Cowork와 Claude Code용으로 공개한 직무별 플러그인 모음입니다. 단일 플러그인 폴더 안에 스킬, 슬래시 명령, MCP 커넥터 설정이 마크다운과 JSON 파일만으로 묶여 있습니다."
 metadata:
   type: "article"
   title: "knowledge-work-plugins, 역할별 플러그인 22개"
@@ -8,197 +8,189 @@ metadata:
   repo: "anthropics/knowledge-work-plugins"
   tags: ["AI×FE", "플러그인", "에이전트 스킬", "MCP", "접근성", "문서 정리"]
   reading_minutes: 25
-  byline: "github.com/anthropics/knowledge-work-plugins 읽는 데 25분 릴리스 없음 · 커밋 0f94653 (2026-11-30)"
+  byline: "github.com/anthropics/knowledge-work-plugins 읽는 데 25분 릴리스 없음, 커밋 0f94653 (2026-11-30)"
   human_page: "../../site/2026-12-01-knowledge-work-plugins.html"
 ---
 
 # knowledge-work-plugins, 역할별 플러그인 22개
 
-Anthropic이 Claude Cowork와 Claude Code에서 쓰라고 공개한 역할별 플러그인 모음이에요. 플러그인 하나에 스킬과 슬래시 명령, MCP 커넥터 설정이 마크다운과 JSON 파일로 묶여 있어요.
+Anthropic이 Claude Cowork와 Claude Code용으로 공개한 직무별 플러그인 모음입니다. 단일 플러그인 폴더 안에 스킬, 슬래시 명령, MCP 커넥터 설정이 마크다운과 JSON 파일만으로 묶여 있습니다.
 
 ## 요약
 
-Anthropic이 Claude Cowork와 Claude Code용으로 공개한 역할별 플러그인 모음이에요. 커넥터 없이 돌려 본 engineering·design 스킬은 합성 입력에서 제 몫을 했고, 형식은 팀 스킬을 묶는 틀로 빌려 오기 좋았어요.
+Anthropic이 Claude Cowork와 Claude Code용으로 공개한 22개 직무별 플러그인 모음입니다. 외부 커넥터 없이 단독 실행한 개발 및 디자인 스킬이 합성 코드 결함을 정확히 잡아냈으며 간결한 패키지 규격은 사내 팀 스킬 배포 틀로 차용하기 적합했습니다.
 
-**판정: 골라 쓰면 좋아요** 역할 플러그인은 대부분 비개발 직무용이라 FE 개발자가 바로 쓸 만한 건 engineering과 design 정도예요. 코드 리뷰·접근성 감사 스킬은 팀 버전으로 고쳐 쓰면 되고 형식은 팀 플러그인의 기준 예로 삼을 만해요.
+**판정: 개발 및 디자인 스킬 선별 개조와 사내 플러그인 규격 차용에 권장** 대부분 비개발 직무용이므로 프런트엔드 실무에는 engineering과 design 두 플러그인만 참고하면 충분합니다. 코드 리뷰와 접근성 감사 지침을 팀 기준에 맞게 다듬어 쓰고 마크다운 기반 패키지 형식을 사내 표준 틀로 활용하기 좋습니다.
 
-### 이렇게 살펴봤어요
+### 저장소 분석 및 자체 플러그인 검증 5단계
 
-1. **레포 읽기**: 플러그인 22개의 스킬·커넥터·`plugin.json`을 세고 구조도를 그렸어요.
-2. **설치 없이 재기**: 가짜 HOME에서 `validate`와 `details`로 22개의 형식과 늘 드는 토큰을 쟀어요.
-3. **code-review 따라 하기**: 커넥터 없이 새 하위 세션에 합성 React diff를 리뷰하게 했어요.
-4. **접근성 감사와 axe**: accessibility-review 결과를 axe-core와 headless Chromium으로 맞춰 봤어요.
-5. **FE 팀 플러그인**: 같은 틀로 스킬 두 개짜리 플러그인을 꾸려 `validate`를 통과시켰어요.
+1. **매니페스트 집계**: 내부 22개 플러그인의 스킬, 커넥터, `plugin.json` 구성을 전수 스캔해 도식화했습니다.
+2. **무설치 토큰 계측**: 격리 HOME에서 `validate`와 `details`로 문법 적합성과 세션 상시 소비 토큰을 측정했습니다.
+3. **코드 리뷰 실행**: 커넥터 없이 격리 하위 세션에 8개 결함을 심은 합성 React diff 리뷰를 수행시켰습니다.
+4. **접근성 교차 대조**: `accessibility-review` 정적 추론 결과를 axe-core 및 headless 브라우저 실측과 비교했습니다.
+5. **팀 플러그인 제작**: 동일한 규격으로 스킬 2개짜리 FE 팀 플러그인과 사내 마켓플레이스를 꾸려 검증을 통과시켰습니다.
 
-### 팀 스킬을 묶을 틀이 궁금했어요
+### 제각각이던 팀 스킬 배포 방식을 통일할 공식 레퍼런스를 분석했습니다
 
-Fieldbook에서 그동안 본 도구들은 스킬을 저마다 다른 모양으로 나눠 줬어요. 그러다 보니 우리 팀 스킬을 묶어 나눠 줄 때 어떤 틀을 기준으로 삼으면 좋을지 궁금해지더라고요. knowledge-work-plugins는 Anthropic이 자기 업무를 바탕으로 만들었다는 역할별 플러그인 모음이라 공식 형식이 실제로 어떻게 쓰이는지 보기 좋은 표본이에요.
+오픈소스마다 스킬과 에이전트 배포 구조가 달라 사내 공통 표준으로 삼을 공식 규격이 필요했습니다. knowledge-work-plugins는 Anthropic이 직무 단위로 스킬, 슬래시 명령, MCP 커넥터를 묶어 공개한 공식 표본입니다.
 
-README는 플러그인을 스킬, 커넥터, 슬래시 명령, 서브에이전트를 직무 하나에 맞춰 묶은 것이라고 소개해요. Cowork용으로 만들었고 Claude Code와도 호환된다고 적어 뒀고요. 커넥터는 모두 외부 서비스 계정과 OAuth 로그인이 있어야 해서 설치와 연결은 하지 않고 문서로 정리했어요. 직접 돌린 건 레포 스캔과 검사 명령, 커넥터 없이 도는 스킬 두 개예요.
+외부 서비스 OAuth 계정이 필요한 186개 커넥터 연결과 전역 설치는 생략하고, 격리 환경의 CLI 정적 계측과 무연결 단독 실행이 가능한 개발 및 디자인 스킬 검증에 집중했습니다.
 
-*[그림] Cowork 입력창에서 Sales 플러그인의 명령과 스킬을 고르는 화면. 직접 띄운 화면이 아니라 Claude 블로그의 공식 이미지예요.*
+*[그림] Cowork 입력창에서 Sales 플러그인 명령과 스킬을 고르는 화면이며 Claude 공식 블로그 이미지를 인용했습니다.*
 
-### 플러그인 하나는 이렇게 생겼어요
+### 빌드 코드 없이 마크다운 스킬과 범주형 커넥터 매핑만으로 구성됩니다
 
-README의 한 줄 설명은 "markdown and JSON, no code, no infrastructure, no build steps"예요. 실제로 `package.json`도 빌드 단계도 없더라고요. `plugin.json`은 22개 중 16개가 `name`, `version`, `description`, `author` 네 키만 쓸 만큼 작아요.
+`package.json`이나 빌드 단계 없이 작게는 네 개 키만 적은 `plugin.json`과 `skills/<이름>/SKILL.md` 폴더로 완성됩니다. `argument-hint`가 있으면 사용자 호출 명령으로, `user-invocable: false`이면 배경 규칙으로 동작합니다.
 
-중심은 `skills/<이름>/SKILL.md`예요. `argument-hint`가 있으면 사람이 불러서 시키는 작업이고 `user-invocable: false`면 Claude가 알아서 참고하는 배경 지식이에요. 커넥터는 `.mcp.json`에 적는데 스킬 본문은 도구를 이름 대신 `~~source control` 같은 범주로 불러요. 그래서 GitHub 대신 GitLab을 쓰는 팀도 커넥터만 바꾸면 되죠.
+스킬 본문에서는 특정 제품명 대신 `~~source control` 같은 범주 자리표시자를 쓰고 실제 서버 주소는 `.mcp.json`과 `CONNECTORS.md`에 분리해 도구가 다른 팀 간에도 본문을 그대로 공유할 수 있습니다.
 
-*[그림] 레포를 읽고 그린 구조도. 마켓플레이스 목록에서 플러그인 폴더, 세션에서 쓰일 때까지 이어져요.*
+*[그림] 저장소를 분석해 직접 그린 구조도이며 마켓플레이스 카탈로그부터 세션 로드까지의 흐름을 담았습니다.*
 
-### 22개를 설치 없이 재 봤어요
+### 실제 수록 플러그인은 22개이며 상시 소비 토큰은 최대 8,847개까지 벌어집니다
 
-README 표에는 11개가 나오는데 레포 안에는 22개가 있었어요. engineering과 design도 표에 없는 쪽이에요. `marketplace.json`에는 다른 레포를 커밋 SHA로 고정한 101개까지 더해 123개가 올라 있고요.
+루트 README 표에는 11개만 적혀 있으나 실제 저장소에는 engineering과 design을 포함해 22개가 들어 있고, `marketplace.json`에는 커밋 SHA를 고정한 외부 저장소 101개까지 합쳐 총 123개가 등재되어 있습니다.
 
-Claude Code CLI에는 설치하지 않고 검사하는 명령이 두 개 있어요. 가짜 HOME에서 `claude plugin validate`를 돌리니 22개 모두 통과했고 경고는 셋이었어요. `details`는 세션을 시작할 때부터 드는 토큰을 보여 주는데 플러그인마다 차이가 컸어요. small-business를 켜 두면 한 번도 부르지 않아도 매 세션 9천 토큰 가까이 들어가는 셈이에요.
+무설치 플래그인 `--plugin-dir`로 22개를 전수 검사한 결과 모두 통과했으나, 세션 시작마다 자동 주입되는 스킬 요약(Always-on) 토큰은 플러그인 규모에 따라 편차가 컸습니다.
 
-*[그림] 플러그인 22개를 한 표로. 분홍 줄이 FE와 가까운 engineering과 design이에요.*
+*[그림] 내부 플러그인 22개 전수 집계표이며 분홍색 강조 행이 프런트엔드 직무와 맞닿은 engineering 및 design입니다.*
 
-- 225 · 186 개: 레포 안 22개의 스킬 · MCP 서버
-- ~133 – ~8,847 토큰: 세션마다 늘 드는 토큰 (`details` 추정치)
-- 0.09~0.18 초: `validate` 한 번에 걸린 시간
+- 225 / 186 개: 내부 22개 플러그인의 총 스킬 수 및 원격 포함 MCP 서버 수
+- 약 133~8,847 토큰: 세션 시작 시 상시 소모되는 Always-on 토큰 범위, `details` 추정
+- 0.09~0.18 초: `claude plugin validate` 단일 검증 실행 시간
 
-### code-review는 심어 둔 문제를 다 찾았어요
+### 커넥터 없이 실행한 code-review가 합성 React diff의 결함 8건을 모두 잡았습니다
 
-engineering 스킬은 붙여 넣은 diff만으로도 돈다고 적혀 있어요. 정말 그런지 보려고 레거시 회원관리 화면을 React로 옮기는 67줄짜리 합성 diff를 준비했어요. XSS, N+1 호출, 경쟁 상태, placeholder만 있는 입력칸 같은 문제 8개를 일부러 심어 뒀고요.
+레거시 회원관리 화면 이관을 모사한 67줄 합성 diff에 XSS, 순차 `await` N+1 호출, 경쟁 상태, 레이블 누락 등 8개 결함을 심어 새 하위 세션에 `SKILL.md`만 주고 리뷰를 맡겼습니다.
 
-답을 아는 제가 보면 안 되니 새 하위 세션에 `SKILL.md`와 diff 경로만 주고 맡겼어요. 다만 플러그인 런타임이 스킬을 넣어 준 게 아니라 세션이 파일을 읽고 따른 방식이라는 한계는 있어요. 결과는 템플릿 순서 그대로였고 판정은 Request Changes였어요.
+지침서 양식 그대로 Request Changes 판정과 함께 8건 전수를 찾아냈으나, 기본 분류 축이 4개뿐이어서 접근성 결함들이 Maintainability로 묶인 점은 FE 팀 맞춤형 보완이 필요합니다.
 
-- 8 / 8 개: 찾아낸 심어 둔 문제 (1회)
-- 12 개: 심지 않았는데 더 나온 Suggestions (1회)
-- 162.9 초: 도구 호출 4번, 보고한 토큰 63,025 (1회)
+- 8 / 8 건: 사전 주입한 핵심 결함 검출 수, 단독 1회 실행
+- 12 건: 한글 IME 중복 요청 등 추가로 찾아낸 개선 제안 수, 1회
+- 162.9 초: 도구 호출 4회 및 보고된 소비 토큰 63,025개, 1회
 
-아쉬운 점은 리뷰 축이었어요. Security, Performance, Correctness, Maintainability 넷뿐이어서 접근성 문제 셋이 모두 Maintainability로 분류됐거든요. FE 팀용으로 고친다면 Accessibility 축부터 더해야 해요.
+### 접근성 감사 스킬은 axe-core가 놓치는 키보드 및 색상 단독 구분 결함까지 짚어냈습니다
 
-### 접근성 감사를 axe와 맞춰 봤어요
+동일 화면의 정적 HTML에 `accessibility-review` 스킬을 코드 독해만으로 수행시킨 뒤 실제 브라우저에서 돌린 axe-core 4.14.0 결과와 나란히 대조했습니다.
 
-같은 컴포넌트가 그리는 마크업을 정적 HTML로 떠 놓고 design의 `accessibility-review`를 같은 방식으로 따르게 했어요. 브라우저나 스캐너는 주지 않았는데 감사 결과는 13건이었어요. Critical 둘은 모두 `div` 행 문제였죠.
+axe가 검출한 위반 3건을 모두 포함하면서 자동 규칙이 잡지 못하는 의미 없는 `div` 행 클릭과 포커스 링 제거, 320px 가로 넘침까지 정확히 추론해 냈습니다(단 내장 요약표가 AAA 기준인 2.5.5를 AA로 잘못 적은 문구 오류 1건 확인).
 
-그다음 같은 페이지에 axe-core 4.14.0을 headless로 돌렸어요. axe가 찾은 위반 3건은 감사도 모두 잡았고요. 감사가 코드만 보고 추론한 포커스와 리플로도 headless로 확인해 보니 맞았어요.
+*[그림] 감사에 사용한 합성 화면 캡처이며 우측으로 삐져나온 입력란 너비 역시 감사에서 지적되었습니다.*
 
-*[그림] 감사에 쓴 합성 화면. 입력칸이 목록보다 넓게 삐져나온 것도 감사에서 나온 문제예요.*
+**accessibility-review 정적 독해, 1회**
 
-**accessibility-review (코드만 읽음, 1회)**
+- `div` 행 키보드 접근 불가 Critical 판정
+- 색상 점 단독 등급 구분 Major 판정, 대비 1.06:1 계산
+- 입력란 `outline: none` 포커스 제거 지적
+- 320px 폭 리플로 시 426px 필요로 가로 넘침 예측
 
-- `div` 행에 키보드로 못 감: Critical
-- 색 점으로만 구분한 등급: Major
-- 입력칸 `outline: none` 지적
-- 리플로에 426px 필요하다고 계산
+**axe-core 4.14.0 및 브라우저 실측, 1회**
 
-**axe-core 4.14.0 · headless (1회)**
+- `div` 행 키보드 진입 불가는 자동 규칙 미검출
+- 색상 단독 의미 전달 항목 자동 규칙 미검출
+- 포커스 스타일 제거 항목 자동 규칙 미검출
+- 320px 창에서 `scrollWidth=402` 가로 스크롤 발생 실측
 
-- 키보드 문제는 규칙으로 못 잡음
-- 색으로만 구분한 등급도 못 잡음
-- 포커스 표시 없음은 못 잡음
-- 320px 창에서 `scrollWidth=402`로 가로 스크롤 확인
+### 동일한 틀로 제작한 FE 팀 샘플 플러그인이 상시 93토큰으로 검증을 통과했습니다
 
-스킬 쪽 오류도 하나 나왔어요. 기준표가 WCAG 2.1에서 AAA인 2.5.5를 AA 목록에 넣어 뒀더라고요. 이런 기준표는 팀에서 한 번 검토해 두는 게 좋아요.
+실무 이관 작업을 가정해 명령형 비교 스킬과 상시 참조용 컴포넌트 규칙 스킬 두 개를 묶은 자체 플러그인 및 마켓플레이스 목록을 작성해 무설치 검증을 통과시켰습니다.
 
-### 같은 틀로 FE 팀 플러그인을 꾸려 봤어요
+1. **`screen-compare`**: as-is와 to-be URL을 인자로 받아 체크리스트 순서로 대조하는 호출형 스킬입니다.
+2. **`component-rules`**: `user-invocable: false`로 설정해 금지 마크업 패턴을 상시 주입하는 규칙입니다.
+3. **`.mcp.json`**: 격리 플래그를 부여한 브라우저 점검용 로컬 stdio 서버 선언입니다.
+4. **`marketplace.json`**: 팀 플러그인 배포 단위를 묶는 사내 카탈로그 파일입니다.
 
-이제 형식을 빌려 올 차례예요. 레거시 화면 이관을 맡은 FE 팀이라고 치고 스킬 두 개짜리 플러그인과 사내 마켓플레이스를 작업 폴더 안에 만들었어요. 설치도 실행도 하지 않고 검사만 했는데 둘 다 통과했고 늘 드는 토큰은 ~93이었어요.
+### 외부 PR 자동 종료 정책과 SHA 고정 보안 스캔 워크플로를 참고할 만합니다
 
-1. **`screen-compare`**: as-is와 to-be URL을 받아 같은 순서로 비교하는 명령형 스킬이에요.
-2. **`component-rules`**: `user-invocable: false`로 둔 사내 컴포넌트 규칙이에요.
-3. **`.mcp.json`**: stdio 서버 하나를 적었고 실제로 띄우지는 않았어요.
-4. **`marketplace.json`**: 플러그인을 담는 사내 마켓플레이스 목록이에요.
+공식 설치 명령은 전역 설정을 변경하므로 문서로만 확인했으며, README 안내와 달리 실제 저장소는 외부인의 포크 PR을 자동 종료하고 별도 접수 양식으로만 등록을 받습니다.
 
-`component-rules`에는 앞에서 리뷰가 잡은 문제를 그대로 규칙으로 옮겼어요. placeholder만 있는 입력칸, `div` 행, 색으로만 구분하는 표시 같은 것들이요.
+대신 외부 플러그인 101개의 커밋 SHA를 고정하고 버전 갱신마다 정적 검증과 Claude 보안 심사를 강제하는 GitHub Actions 구성은 사내 마켓플레이스 거버넌스에 그대로 차용하기 좋습니다.
 
-### 설치와 Cowork는 문서로만 봤어요
+*[그림] Cowork 앱의 플러그인 상세 관리 화면이며 Claude 공식 블로그 이미지를 인용했습니다.*
 
-README에 따르면 Cowork에서는 claude.com/plugins에서 설치하고 Claude Code에서는 마켓플레이스를 더한 뒤 플러그인을 골라 설치해요. 두 방법 모두 홈 폴더의 Claude 설정에 쓰는 명령이라 실행하지는 않았어요.
+### 검증 결과
 
-문서가 코드보다 뒤처진 곳도 있었어요. README는 포크해서 PR을 내라고 하지만 워크플로가 쓰기 권한 없는 사람의 PR을 모두 닫거든요. 대신 바깥 플러그인을 SHA로 고정하고 올릴 때마다 `validate`와 Claude 정책 검사를 거치게 하는 운영은 사내 마켓플레이스를 꾸릴 때 참고하기 좋아요.
+**확인한 강점**
 
-*[그림] Cowork의 플러그인 화면. Commands, Skills, Agents, Connectors로 나뉘어요. 이것도 공식 이미지예요.*
+- `validate`로 22개 전수 검증 통과, 건당 0.09~0.18초로 고속 동작함
+- 외부 커넥터 없이 텍스트 diff와 HTML 입력만으로 두 핵심 스킬이 작동함
+- 접근성 감사가 axe-core 사각지대인 키보드 및 색상 단독 구분 결함까지 잡아냄, 1회
+- `~~category` 자리표시자와 `CONNECTORS.md` 분리로 조직별 도구 교체가 쉬움
 
-정리하면 FE 도구라기보다 플러그인 형식을 어떻게 쓰는지 보여 주는 큰 예제예요. 역할 플러그인을 바로 켤 일은 많지 않아도 형식이 작고 검사 도구까지 있어서 팀 스킬을 묶는 틀로 빌려 오기 좋았어요.
+**한계와 주의점**
 
-### 써 보니
+- 루트 README 표기 11개와 실제 수록 수 22개 및 명령어 폴더명이 불일치함
+- `code-review`에 접근성 분류 축이 없어 관련 결함이 Maintainability로 묶임
+- `accessibility-review` 요약표가 WCAG AAA 항목인 2.5.5를 AA로 오기함
+- 186개 원격 MCP 커넥터의 실제 인증과 연동 동작은 계정 제약으로 미검증함
 
-**좋았던 점**
+### 적합한 상황
 
-- `validate`로 22개 모두 통과, 한 번에 0.09~0.18초예요
-- 커넥터 없이 diff와 HTML만으로 두 스킬이 돌았어요
-- 접근성 감사는 axe가 못 잡는 키보드·색·포커스 문제까지 찾았어요 (1회)
-- `~~category`와 `CONNECTORS.md`로 도구 이름을 스킬에서 뗐어요
+**적합한 경우**
 
-**아쉬웠던 점**
+- 사내 프런트엔드 공통 절차와 규칙을 단일 플러그인으로 묶어 배포할 때
+- 검증된 코드 리뷰 및 접근성 감사 마크다운을 팀 기준에 맞게 고쳐 쓸 때
+- CI 파이프라인에서 팀 플러그인 문법과 상시 토큰 예산을 통제할 때, 아이디어
 
-- README가 코드를 못 따라가요(11개라 적었지만 실제 22개)
-- code-review에 접근성 축이 없어 Maintainability로 묶여요
-- 접근성 기준표가 2.5.5(AAA)를 AA로 넣었어요
-- 핵심인 커넥터 연동은 외부 계정이 없어 확인 못 했어요
+**맞지 않는 경우**
 
-### 누구에게 맞을까요
+- 수십 개 스킬이 든 대형 직무 플러그인을 선별 없이 여러 개 상시 켜 둘 때
 
-**이럴 때 좋아요**
+### 활용 시나리오
 
-- 팀 스킬을 플러그인으로 묶어 사내 마켓플레이스에 둘 때
-- PR 리뷰·접근성 감사 스킬을 팀 버전으로 고쳐 쓸 때
-- CI에서 플러그인 형식과 토큰 예산을 지킬 때 (아이디어)
+- **팀 공통 스킬과 규칙을 단일 플러그인으로 묶어 배포할 때** [일부 확인]: `plugin.json`과 `marketplace.json`으로 샘플 플러그인을 구성해 상시 93토큰 수준으로 `validate`와 `details` 검증을 마쳤으며 실제 전역 설치는 생략했습니다.
+- **신규 이관 화면 PR에 코드 및 접근성 리뷰를 적용할 때** [직접 확인]: 커넥터 없이 diff와 HTML만으로 결함 검출을 확인했습니다. 실무에서는 접근성 축 추가와 WCAG 등급 표기 교정을 거친 팀 수정본 사용을 권합니다.
+- **LLM 정적 접근성 감사와 axe-core 실측을 교차 검증할 때** [직접 확인]: 의도를 추론하는 마크업 감사와 실제 픽셀을 재는 axe 및 headless 스크립트를 병행해 상호 사각지대를 메우는 효과를 확인했습니다.
+- **사내 스킬 저장소 CI에서 매니페스트와 토큰 예산을 관리할 때** [아이디어]: `validate --strict`와 `details`의 Always-on 수치를 PR 검사에 넣어 스킬 설명문 비대화를 막는 구상이며 CLI 실행 속도까지만 확인했습니다.
+- **이슈 트래커가 다른 여러 부서가 공용 스킬을 함께 쓸 때** [아이디어]: 스킬 본문에는 `~~project tracker` 범주만 적고 부서별로 `CONNECTORS.md` 매핑만 바꾸는 구조이며 문서 설계 기준으로 확인했습니다.
 
-**이럴 땐 글쎄요**
+### 설치 전 확인 사항
 
-- 역할 플러그인을 여러 개 통째로 켜 둘 때 (쓰지 않는 스킬 설명도 매 세션 들어가요)
+- [중간] 단일 플러그인에 수십 개의 원격 MCP 서버(sales 23개, small-business 35개)가 등록되어 있으므로 활성화 전 `validate`의 `Hosts:` 목록을 확인해야 합니다.
+- [중간] 영업 계열 스킬은 메일 발송과 CRM 수정을 자체 차단하지 않고 호스트 커넥터 권한에 위임하므로 쓰기 도구는 반드시 `ask` 모드로 두어야 합니다, 문서 기준.
+- [낮음] 정식 설치 명령은 홈 폴더의 Claude 설정을 수정하므로 먼저 저장소를 클론해 `--plugin-dir`로 계측해 보는 편이 안전합니다.
 
-### 어디에 써먹을 수 있을까
+### 시작 명령
 
-- **팀 스킬을 플러그인 하나로 묶어 배포할 때** [일부만 해 봤어요]: `plugin.json`과 `marketplace.json` 한 장씩으로 묶어 `validate`와 `details`까지 했어요. 실제 설치와 실행은 하지 않았어요.
-- **새 화면 PR에 코드·접근성 리뷰를 걸 때** [해 봤어요]: code-review와 accessibility-review가 커넥터 없이 diff와 HTML만으로 돌았어요. 그대로보다 팀 기준에 맞게 고쳐 쓰는 편이 좋아요.
-- **스킬 결과를 axe와 headless로 맞춰 볼 때** [해 봤어요]: 스킬은 코드를 읽고 추론하고 axe는 렌더링된 화면을 봐서 서로 빈틈을 채워 줬어요. 추론만 한 포커스·리플로는 headless로 확인했어요.
-- **CI에서 플러그인 형식과 토큰 예산을 지킬 때** [아이디어]: `validate --strict`와 `details`의 Always-on 값을 CI에 넣으면 스킬 설명이 불어나는 걸 잡을 수 있어요. 명령이 빠르다는 것까지만 확인했어요.
-- **여러 팀이 도구만 바꿔 같은 스킬을 쓸 때** [아이디어]: 스킬 본문에는 `~~project tracker`처럼 범주만 적고 대응표는 `CONNECTORS.md`에 둬요. 직접 해 보지는 않았어요.
-
-### 설치 전에 알아 둘 것
-
-- [중간] 플러그인 하나에 원격 MCP 서버가 수십 개예요(sales 23, small-business 35). 켜기 전에 `validate`의 `Hosts:` 줄로 어디에 붙는지 보세요.
-- [중간] 문서에 따르면 영업 스킬은 메일 발송·CRM 수정을 스스로 막지 않고 커넥터의 allow·ask·block 설정에 맡겨요. 쓰기 도구는 ask로 두세요.
-- [낮음] Claude Code에 설치하면 홈 폴더의 Claude 설정에 써요. 먼저 클론해서 `--plugin-dir`로 재 보세요.
-
-### 바로 시작하려면
-
-설치하지 말고 클론해서 구조와 토큰부터 보세요. 우리 팀 플러그인도 같은 두 명령으로 확인하면 돼요.
+전역 설치 전에 클론 상태에서 구조와 상시 토큰 비용부터 확인하며 자체 제작한 팀 플러그인도 동일한 두 명령으로 검증합니다.
 
 ```
 git clone --depth 1 https://github.com/anthropics/knowledge-work-plugins
 cd knowledge-work-plugins
-claude plugin validate .                                          # 마켓플레이스와 항목 검사
-claude --plugin-dir ./engineering plugin details engineering      # 설치 없이 구성과 늘 드는 토큰 보기
+claude plugin validate .                                          # 마켓플레이스 및 전체 플러그인 규격 검사
+claude --plugin-dir ./engineering plugin details engineering      # 설치 없이 구성 요소와 상시 소비 토큰 확인
 ```
 
 ## 세 줄 요약
 
-- 영업, 고객 지원, PM, 법무 같은 역할마다 스킬과 MCP 커넥터 설정을 한 폴더에 묶은 플러그인 모음이에요. README 표에는 11개가 나오는데 레포 안에는 지금 22개가 있고 스킬은 225개, MCP 서버는 186개예요. `marketplace.json`에는 다른 레포를 커밋 SHA로 고정한 101개까지 더해 123개가 올라 있어요. 코드도 빌드도 없이 마크다운과 JSON뿐이고요.
-- 커넥터는 모두 외부 서비스 계정이 있어야 해서 연결하지 않았어요. 대신 가짜 HOME에서 `claude plugin validate`와 `details`를 돌려 보니 22개 모두 검증을 통과했고 세션마다 늘 드는 토큰은 플러그인에 따라 ~133부터 ~8,847까지 벌어졌어요. 커넥터 없이 새 하위 세션에 따르게 한 engineering의 code-review는 합성 React diff에 심어 둔 문제 8개를 모두 찾았어요. design의 accessibility-review도 axe-core가 찾은 위반을 다 잡은 데다 axe가 못 보는 키보드·색 문제까지 찾아냈고요.
-- 역할 플러그인은 대부분 영업, 재무, 법무 같은 비개발 직무용이라 FE 개발자가 바로 쓸 만한 건 engineering과 design 정도예요. 오히려 형식 쪽이 더 쓸모 있었어요. `plugin.json` 한 장과 `skills/` 폴더만 있으면 팀 스킬을 묶을 수 있거든요. 같은 틀로 꾸린 예제 FE 팀 플러그인도 검증을 통과했는데 늘 드는 토큰은 ~93이었어요.
+- 영업, 고객 지원, PM, 법무 등 직무 단위로 스킬과 MCP 커넥터 설정을 묶은 공식 플러그인 저장소입니다. README 안내 표에는 11개만 기재되어 있으나 실제 저장소에는 22개 플러그인(스킬 225개, MCP 서버 186개)이 수록되어 있으며, 루트 `marketplace.json`에는 외부 저장소 커밋 SHA를 고정한 101개 항목까지 합쳐 총 123개가 등록되어 있습니다. 별도 런타임 코드나 빌드 단계 없이 마크다운과 JSON으로만 구성됩니다.
+- 외부 서비스 OAuth 로그인이 필요한 MCP 커넥터 연결은 생략하고 격리 HOME에서 `claude plugin validate`와 `details`로 전체 구조를 계측했습니다. 22개 전수 검증을 통과했고 세션 상시 소비 토큰은 플러그인에 따라 약 133개부터 8,847개까지 차이가 났습니다. 커넥터 없이 하위 세션에서 단독 실행한 engineering의 code-review는 합성 React diff에 심어 둔 결함 8건을 전량 검출했고, design의 accessibility-review 역시 axe-core 검출 항목 전체에 더해 키보드 및 색상 단독 구분 문제까지 찾아냈습니다.
+- 수록된 플러그인 대다수가 영업, 재무, 법무 등 비개발 직무용이므로 프런트엔드 개발자가 직접 참고할 대상은 engineering과 design 두 가지입니다. 실무적으로는 개별 콘텐츠보다 패키지 규격 자체의 활용도가 높으며, `plugin.json` 파일 하나와 `skills/` 폴더만으로 자체 팀 플러그인을 구성해 검증한 결과 상시 소비 토큰 약 93개로 통과했습니다.
 
-> **주의: 이 글은 일부만 직접 실행했고 나머지는 공식 문서·코드·이미지로 정리했어요**
+> **주의: 부분 실행 및 문서 분석 안내**
 >
-> 플러그인의 커넥터는 MCP 서버 186개인데, Slack, HubSpot, Figma, GitHub 같은 외부 서비스 계정과 OAuth 로그인이 있어야 동작해요. Cowork는 데스크톱 앱 화면이고 Claude Code는 플러그인을 설치하면 홈 폴더의 Claude 설정에 써요. 그래서 설치와 연결은 하지 않고 문서로 정리했어요. 직접 돌린 건 레포 구조 스캔, 가짜 HOME에서 설치 없이 돌린 `claude plugin validate`·`details`, 커넥터 없이 도는 스킬 두 개를 합성 입력으로 따라 하기, 그 결과를 axe-core와 headless Chromium으로 확인하기, 예제 팀 플러그인 검증까지예요. Cowork 화면은 공식 블로그 이미지를 썼어요.
+> 수록된 MCP 커넥터 186개는 Slack, HubSpot, Figma, GitHub 등 외부 서비스 계정과 OAuth 인증을 요구하며, Cowork는 전용 데스크톱 앱 환경이고 Claude Code 플러그인 설치는 호스트 홈 폴더 설정을 변경하므로 정식 설치와 커넥터 연동은 공식 문서와 코드로 정리했습니다. 직접 수행한 검증은 저장소 전수 구조 집계, 격리 HOME의 무설치 `claude plugin validate` 및 `details` 계측, 커넥터 미연결 상태의 스킬 2종 합성 입력 실행과 axe-core 및 headless Chromium 대조, 그리고 동일 규격의 자체 FE 팀 플러그인 제작 검증입니다. Cowork UI는 공식 블로그 이미지를 인용했습니다.
 
-Fieldbook에서 그동안 본 도구들은 스킬을 저마다 다른 모양으로 나눠 줬어요. [agency-agents](2026-12-01-agency-agents.html)는 서브에이전트 파일 모음에 설치 스크립트를 붙였고 [Ponytail](2026-12-01-ponytail.html)과 [Understand-Anything](2026-12-01-understand-anything.html)은 Claude Code 플러그인이었죠. [Modern Web Guidance](2026-12-01-modern-web-guidance-src.html)는 skills CLI를 썼고요. 그러다 보니 우리 팀 스킬을 묶어 나눠 줄 때 어떤 틀을 기준으로 삼으면 좋을지 궁금해지더라고요. knowledge-work-plugins는 Anthropic이 자기 업무를 바탕으로 만들었다는 역할별 플러그인 모음이라 공식 형식이 실제로 어떻게 쓰이는지 보기 좋은 표본이에요. 2026-12-01 기준으로 별은 37,452개이고 라이선스는 Apache-2.0이에요.
+기존에 분석한 에이전트 확장 도구들은 배포 방식이 제각각이었습니다. [agency-agents](2026-12-01-agency-agents.html)는 마크다운 모음에 셸 설치 스크립트를 덧붙였고, [Ponytail](2026-12-01-ponytail.html)과 [Understand-Anything](2026-12-01-understand-anything.html)은 Claude Code 플러그인 형태였으며 [Modern Web Guidance](2026-12-01-modern-web-guidance-src.html)는 skills CLI를 사용했습니다. 사내 표준 스킬 배포 규격을 정하기 위해 Anthropic이 자사 업무 흐름을 바탕으로 구성한 공식 표본인 knowledge-work-plugins를 분석했습니다(2026-12-01 기준 스타 37,452개, Apache-2.0 라이선스).
 
-FE 개발자 눈으로 보면 걸리는 게 두 가지예요. 우선 레포 안에 README 표에는 없는 engineering과 design 플러그인이 있는데, 여기에 코드 리뷰와 접근성 감사, 디자인 핸드오프 스킬이 들어 있어요. 다른 하나는 형식이에요. 레거시 화면을 옮길 때 쓰는 as-is/to-be 비교 절차나 사내 공통 컴포넌트 규칙도 이 형식으로 묶을 수 있을지 궁금했거든요.
+프런트엔드 관점의 확인 과제는 두 가지였습니다. 첫째는 README 요약표에 누락된 engineering 및 design 플러그인 내부의 코드 리뷰, 접근성 감사, 디자인 핸드오프 스킬의 실효성이고, 둘째는 레거시 화면 이관용 as-is/to-be 대조 절차나 사내 공통 컴포넌트 규칙을 이 표준 포맷으로 패키징할 수 있는지 여부입니다.
 
-그래서 레포를 읽어 플러그인 구조부터 그렸어요. 이어서 Claude Code CLI의 검사 명령으로 22개를 재 보고 커넥터 없이 도는 스킬 두 개를 합성 입력에 돌려 봤어요. 끝으로 같은 틀에 맞춰 작은 FE 팀 플러그인을 꾸려 검증까지 해 봤고요.
+이에 저장소 매니페스트 구조를 먼저 파악한 뒤 Claude Code CLI 내장 검증기로 22개 플러그인의 토큰 비용을 측정하고, 무연결 실행을 지원하는 스킬 2종을 합성 코드에 적용한 다음 동일한 규격으로 소형 FE 팀 플러그인을 직접 제작해 검증했습니다.
 
-## 역할마다 스킬과 커넥터를 한 폴더에
+## 직무 단위로 스킬과 원격 MCP 커넥터를 묶은 무코드 폴더 규격
 
-README는 플러그인을 "skills, connectors, slash commands, and sub-agents"를 직무 하나에 맞춰 묶은 것이라고 소개해요. Cowork용으로 만들었고 Claude Code와도 호환된다고 적어 뒀고요. 2026-01-30에 나온 공식 블로그 글에 따르면 처음에는 11개를 오픈소스로 내면서 유료 사용자에게 리서치 프리뷰로 열었어요. 그때 플러그인은 "saved locally to your machine", 곧 로컬에 저장하는 방식이었고 조직 단위 공유와 사내 마켓플레이스는 나중에 온다고 했어요.
+공식 문서는 플러그인을 특정 직무에 맞춘 스킬, 커넥터, 슬래시 명령, 서브에이전트의 묶음(`skills, connectors, slash commands, and sub-agents`)으로 정의하며 Cowork와 Claude Code 양쪽 호환을 명시합니다. 2026-01-30 발행된 공식 출시 블로그에 따르면 초기 11개 플러그인 오픈소스 공개 당시 로컬 머신 저장(`saved locally to your machine`) 방식으로 출발했으며 조직 단위 공유 및 사내 마켓플레이스 기능을 예고했습니다.
 
-*[그림] Cowork 입력창에서 Sales 플러그인의 명령과 스킬을 고르는 화면이에요. 직접 띄운 화면이 아니라 공식 이미지예요. 출처: Claude 블로그 "Customize Cowork with plugins"*
+*[그림] Cowork 입력창에서 Sales 플러그인 하위 명령과 스킬을 호출하는 공식 예시 화면입니다(직접 구동 화면 아님). 출처: Claude 블로그 Customize Cowork with plugins*
 
-README의 한 줄 설명은 "markdown and JSON, no code, no infrastructure, no build steps"예요. 실제로 package.json도 빌드 단계도 없더라고요. 예외라면 bio-research와 data의 몇몇 스킬이 `scripts/`에 파이썬 스크립트를 딸려 보내는 정도예요. 레포 안 22개를 통틀어 26개였는데 bio-research가 25개, data가 1개였어요.
+코드와 인프라, 빌드 단계 없이 마크다운과 JSON만으로 구성된다는 설명(`markdown and JSON, no code, no infrastructure, no build steps`)대로 루트에 package.json이나 빌드 스크립트가 없습니다. 유일한 예외는 bio-research 25개와 data 1개 등 일부 스킬 하위의 `scripts/` 폴더에 포함된 보조 Python 스크립트 총 26개뿐입니다.
 
-## 문서와 코드로 살피고 가벼운 것만 돌려 봤어요
+## 격리 환경의 매니페스트 계측과 스킬 2종 실행 검증
 
-실험은 Apple M5 Pro 맥, macOS 26.6.2에서 했어요. 14MB짜리 레포는 1.06초 만에 `repos/knowledge-work-plugins`로 클론했고 나머지는 모두 `work/knowledge-work-plugins` 안에 뒀어요. 2.1.333 버전 Claude Code CLI는 `env -i`와 가짜 HOME인 `work/knowledge-work-plugins/home`으로 감쌌어요. 여기에 텔레메트리와 자동 업데이트, 불필요한 트래픽을 끄는 환경변수까지 붙여 돌렸어요. 실제 `~/.claude`에는 아무것도 설치하지 않았고요.
+Apple M5 Pro, macOS 26.6.2 환경에서 14MB 저장소를 1.06초 만에 `repos/knowledge-work-plugins`에 클론하고 모든 실습 파일은 `work/knowledge-work-plugins` 내부에 격리했습니다. Claude Code CLI 2.1.333은 `env -i`와 가짜 HOME(`work/knowledge-work-plugins/home`), 텔레메트리 및 자동 업데이트 차단 환경변수를 씌워 실행해 실제 호스트의 `~/.claude` 설정은 전혀 건드리지 않았습니다.
 
-### 마켓플레이스 파일 하나가 목록이에요
+### 단일 marketplace.json 카탈로그와 외부 저장소 SHA 고정 운영
 
-플러그인 목록은 레포 루트에 있는 68KB짜리 `.claude-plugin/marketplace.json` 하나예요. 안에는 `name`과 `owner`, `plugins` 배열만 있어요. 항목은 세 가지 모양으로 적는데, 레포 안 폴더를 가리키는 문자열과 다른 레포 전체를 가리키는 `url`, 다른 레포의 하위 폴더를 가리키는 `git-subdir`예요. 바깥 것은 모두 `sha`로 커밋을 고정해 뒀어요. Fieldbook에서 다룬 Modern Web Guidance도 여기 외부 플러그인으로 올라 있더라고요.
+전체 카탈로그는 루트의 68KB 파일인 `.claude-plugin/marketplace.json` 하나로 관리됩니다. 최상위 키는 `name`, `owner`, `plugins` 배열 세 개뿐이며 개별 항목 소스는 내부 폴더 문자열, 외부 저장소 전체를 가리키는 `url`, 외부 저장소 하위 경로를 집는 `git-subdir` 세 형식을 지원합니다. 외부 항목 101개 전부에 커밋 `sha`가 고정되어 있으며 기존에 다룬 Modern Web Guidance 역시 여기에 외부 플러그인으로 등재되어 있습니다.
 
 ```
 cd ~/Desktop/Dev/OSS/repos/knowledge-work-plugins
@@ -241,21 +233,21 @@ local 22
 url 59
 ```
 
-바깥 101개를 관리하는 방법은 `.github/workflows`에 들어 있어요. 먼저 `bump-plugin-shas.yml`이 밤마다 바깥 레포의 HEAD를 살펴요. 고정한 SHA보다 앞서 있으면 새 SHA에서 `claude plugin validate`를 돌린 뒤 플러그인마다 `bump/<slug>` PR을 열죠. 그 PR이 합쳐지려면 `scan-plugins.yml`의 `scan` 검사를 통과해야 해요. 이 검사는 Claude가 `.github/policy/prompt.md`의 기준에 따라 플러그인 전체를 읽는 정책 검토예요. 프롬프트는 "You are a security and privacy reviewer"로 시작하는데, 로드되지 않는 `.claude/`나 `scripts/`까지 읽으면서 자격 증명을 빼 가는 코드가 있는지 보라고 적혀 있어요. 레포 안 플러그인은 `check-mcp-urls.yml`이 MCP URL이 살아 있는지 매일 확인하고요.
+외부 플러그인 101개의 공급망 관리 절차는 `.github/workflows` 코드로 확인됩니다. 야간 배치인 `bump-plugin-shas.yml`이 원격 최신 커밋을 감지해 `claude plugin validate` 통과 시 `bump/<slug>` PR을 자동 생성하면, 병합 전 `scan-plugins.yml`의 `scan` 잡이 Claude를 보안 및 개인정보 리뷰어로 호출해 `.github/policy/prompt.md` 기준에 따라 비로드 영역인 `.claude/`나 `scripts/` 내 자격 증명 탈취 여부까지 전수 심사합니다. 내부 플러그인의 원격 엔드포인트 상태는 `check-mcp-urls.yml`이 일일 점검합니다.
 
-README에 적힌 "Fork the repo, make your changes, and submit a PR"은 지금 운영과 맞지 않아요. `close-external-prs.yml`이 쓰기 권한 없는 사람의 PR을 모두 닫거든요. 플러그인 제출은 clau.de/plugin-directory-submission에 있는 별도 제출 양식으로 안내하고요.
+다만 포크 후 PR을 제출하라는 README의 기여 안내는 현재 워크플로와 불일치합니다. 실제 저장소에는 쓰기 권한이 없는 외부인의 PR을 즉시 자동 종료하는 `close-external-prs.yml`이 작동 중이며 신규 등재는 별도 웹 양식(clau.de/plugin-directory-submission)으로만 받습니다.
 
-### 플러그인 하나의 생김새
+### 개별 플러그인의 4대 구성 요소와 자리표시자 분리 패턴
 
-*[그림] 레포를 읽고 그린 구조도예요. 숫자는 레포 안 플러그인 22개를 센 값이고 토큰은 claude plugin details가 낸 추정치예요. HTML로 그린 뒤 headless Chromium으로 캡처했어요.*
+*[그림] 저장소 전수 스캔 수치와 claude plugin details의 토큰 추정치를 결합해 직접 작성한 구조도입니다(HTML 렌더링 후 headless Chromium 캡처).*
 
-`plugin.json`은 작아요. engineering 것은 `name`, `version`, `description`, `author` 네 키가 전부인데, 22개 중 16개가 딱 이 네 키만 써요. 플러그인 만들기 스킬인 `create-cowork-plugin`의 참고 문서에는 필수 필드가 `name` 하나라고 적혀 있어요.
+메타데이터 파일인 `plugin.json`은 간결합니다. 내부 플러그인 22개 중 16개가 engineering과 동일하게 `name`, `version`, `description`, `author` 네 개 키만 기재하며 제작 가이드 스킬(`create-cowork-plugin`) 문서상 필수 키는 `name` 하나뿐입니다.
 
-플러그인의 중심은 `skills/<이름>/SKILL.md`예요. 225개 모두 머리말에 `name`과 `description`이 있고 74개에는 `argument-hint`가, 27개에는 `user-invocable: false`가 더 붙어요. 이 둘이 스킬을 두 종류로 갈라요. `argument-hint`가 있으면 사람이 불러서 시키는 작업이에요. 예를 들어 engineering의 code-review는 `"<PR URL, diff, or file path>"`를 받고 Claude Code에서 `/engineering:code-review`로 부르죠. `user-invocable: false`인 스킬은 Claude가 알아서 참고하는 배경 지식이에요. data의 `sql-queries`나 productivity의 `memory-management`가 그래요.
+핵심 자산은 `skills/<이름>/SKILL.md` 파일들입니다. 전체 225개 스킬 모두 프런트매터에 `name`과 `description`을 갖추고 있습니다. 그중 74개는 engineering code-review의 `"<PR URL, diff, or file path>"` 및 호출명 `/engineering:code-review`처럼 사용자 직접 호출용 인자 안내인 `argument-hint`를 포함하고, 27개는 data의 `sql-queries`나 productivity의 `memory-management`처럼 에이전트 자동 참조 전용인 `user-invocable: false`로 설정되어 있습니다.
 
-README는 아직 직접 부르는 명령인 `commands/`와 자동으로 쓰는 지식인 `skills/`를 나눠 설명해요. 하지만 실제로 `commands/`가 남은 곳은 product-management와 pdf-viewer, 파트너 플러그인 셋뿐이고 합쳐 15개예요. `create-cowork-plugin` 스킬은 `commands/`를 "Legacy"라 부르면서 새 플러그인은 `skills/*/SKILL.md`로 쓰라고 해요. Cowork 화면도 둘을 하나의 "Skills"로 보여 준다고 적혀 있고요.
+루트 README는 수동 호출용 `commands/`와 자동 참조용 `skills/`를 이원화해 설명하지만 실제 코드베이스에서 `commands/` 폴더가 남아 있는 플러그인은 product-management, pdf-viewer 및 파트너사 3종 등 총 5개(파일 15개)뿐입니다. 공식 제작 가이드 스킬에서도 `commands/`를 레거시로 규정하고 신규 작성 시 모두 `skills/*/SKILL.md`로 통합하도록 안내합니다.
 
-커넥터는 플러그인 루트의 `.mcp.json`에 적어요. 22개를 합치면 186개인데 그중 185개가 원격 `"type": "http"`예요. 로컬 프로세스로 뜨는 건 pdf-viewer의 `npx -y @modelcontextprotocol/server-pdf --stdio` 하나뿐이었어요. engineering 것을 열어 보면 이래요.
+외부 도구 연결 정의인 `.mcp.json`에는 전체 186개 서버 중 185개가 원격 `"type": "http"` 방식으로 등록되어 있고 로컬 프로세스 구동은 pdf-viewer의 `npx -y @modelcontextprotocol/server-pdf --stdio` 단 하나뿐입니다. engineering 플러그인의 설정 예시는 다음과 같습니다.
 
 *실행 결과*
 
@@ -273,13 +265,13 @@ $ jq -c ".mcpServers|to_entries[]|{(.key): .value}" engineering/.mcp.json
 {"gmail":{"type":"http","url":""}}
 ```
 
-그런데 `google calendar`와 `gmail`은 URL이 비어 있어요. sales의 `CONNECTORS.md`는 이런 서버를 Claude의 커넥터 설정에서 연결하라고 해요. 참고 문서에는 서버 이름이 커넥터 디렉터리 항목 이름과 같으면 URL과 같은 것으로 본다고 적혀 있고요. Slack만 `oauth`에 공개 client ID와 로컬 콜백 포트 `3118`을 넣어 뒀어요.
+설정 내 `google calendar`와 `gmail` 항목은 URL이 빈 문자열로 비어 있는데, 내장 커넥터 디렉터리와 이름이 일치하면 호스트 설정에서 매핑된다는 설계입니다. 유일하게 Slack 항목만 `oauth` 블록에 공개 클라이언트 ID와 로컬 콜백 포트 `3118`을 명시하고 있습니다.
 
-마지막 조각은 `CONNECTORS.md`와 `~~` 자리표시자예요. 스킬 본문은 도구를 이름 대신 범주로 불러요. "GitHub" 대신 `~~source control`, "Jira" 대신 `~~project tracker`라고 쓰는 식이죠. 범주마다 어떤 서버가 들어 있고 다른 선택지는 뭔지는 `CONNECTORS.md`가 표로 정리해 둬요. 덕분에 GitHub 대신 GitLab을 쓰는 팀도 스킬 본문은 그대로 두고 커넥터만 바꾸면 돼요. 스킬도 이걸 전제로 쓰여 있어요. code-review는 "STANDALONE (always works)"과 "SUPERCHARGED (when you connect your tools)"를 나눈 상자를 두고 커넥터가 있을 때만 하는 일은 "If Connectors Available" 절에 따로 모아 뒀거든요.
+재사용성을 높이는 핵심 장치는 `CONNECTORS.md`와 `~~` 범주 자리표시자입니다. 스킬 본문에서는 특정 제품명 대신 `~~source control`이나 `~~project tracker`처럼 역할 범주로만 지칭하고 실제 연동 서버와 대체 도구 목록은 `CONNECTORS.md` 매핑표로 분리해 두어 GitHub 대신 GitLab을 쓰는 조직도 본문 수정 없이 재사용할 수 있습니다. code-review 스킬처럼 무연결 기본 동작(`STANDALONE`)과 도구 연결 시 확장 동작(`SUPERCHARGED`, `If Connectors Available` 절)도 명확히 구분해 작성되어 있습니다.
 
-### 22개를 한 표로
+### 수록된 22개 플러그인 전수 집계와 문서 불일치 내역
 
-폴더를 세는 짧은 스크립트 `scripts/structure.py`를 돌렸어요. 파일을 읽기만 해요.
+읽기 전용 집계 스크립트(`scripts/structure.py`)로 추출한 전체 현황입니다.
 
 ```
 python3 -I work/knowledge-work-plugins/scripts/structure.py repos/knowledge-work-plugins work/knowledge-work-plugins/logs/structure.json
@@ -309,15 +301,15 @@ commands frontmatter keys: {'description': 15, 'argument-hint': 10}
 mcp types: {'http': 185, 'stdio': 1}
 ```
 
-*[그림] scripts/render\_table.py로 로그에서 바로 뽑은 표예요. 늘 드는 토큰은 small-business가 ~8,847, sales가 ~3,286으로 크게 튀어요. 분홍 줄은 FE와 가까운 engineering과 design이에요.*
+*[그림] 실행 로그를 scripts/render\_table.py로 표로 렌더링한 결과입니다. 상시 소비 토큰은 small-business 약 8,847개와 sales 약 3,286개가 두드러지게 높으며 분홍색 강조 행이 프런트엔드와 직결되는 engineering 및 design입니다.*
 
-레포 안에는 README 표의 11개 말고도 Anthropic 플러그인 6개와 파트너가 만든 5개가 더 있어요. 6개는 engineering, human-resources, design, operations, small-business, pdf-viewer로, 첫 공개 글의 11개 목록에도 없던 것들이에요. 서브에이전트는 brand-voice에만 5개 있고 훅은 22개 중 어디에도 없어요. 역할 플러그인의 무게가 거의 스킬과 커넥터에 실려 있다는 얘기죠. 가장 큰 small-business는 버전 1.35.3에 스킬 44개, MCP 서버 35개예요.
+초기 발표된 11개 외에 Anthropic 자체 플러그인 6종인 engineering, human-resources, design, operations, small-business, pdf-viewer와 외부 파트너 플러그인 5종이 추가되어 총 22개를 이룹니다. 서브에이전트 정의는 brand-voice 5개 한 곳에만 존재하고 훅(hooks)을 사용하는 플러그인은 0개여서 전체 구조가 스킬과 MCP 커넥터 두 축에 집중되어 있습니다. 최대 규모인 small-business는 v1.35.3 기준 스킬 44개, MCP 서버 35개를 포함합니다.
 
-문서가 코드보다 뒤처진 곳도 눈에 띄었어요. design의 README는 명령을 `/critique`, `/handoff`, `/accessibility`로 소개하는데 실제 스킬 폴더 이름은 `design-critique`, `design-handoff`, `accessibility-review`예요.
+개별 문서의 갱신 지연도 확인되었습니다. design 플러그인 README는 호출 명령을 `/critique`, `/handoff`, `/accessibility`로 안내하지만 실제 구현된 스킬 디렉터리명은 `design-critique`, `design-handoff`, `accessibility-review`입니다.
 
-### claude plugin validate와 details로 재 보기
+### 무설치 CLI 검증과 세션 상시 로드 토큰 편차 측정
 
-Claude Code CLI에는 플러그인을 설치하지 않고 검사하는 명령이 두 개 있어요. `claude plugin validate <path>`는 마켓플레이스나 플러그인 폴더의 형식을 검사해요. `claude plugin details <name>`은 구성 목록과 예상 토큰 비용을 보여 주고요. `details`는 원래 설치된 플러그인 이름을 받는데, 전역 옵션 `--plugin-dir`로 폴더를 넘기면 설치 없이 읽어요. 처음에는 `--plugin-dir`를 `details` 뒤에 붙였다가 `error: unknown option '--plugin-dir'`를 만났어요. `claude` 바로 뒤로 옮기니 되더라고요.
+Claude Code CLI는 호스트 설치 없이 로컬 폴더를 검사하는 두 가지 명령을 제공합니다. 매니페스트 규격을 검사하는 `claude plugin validate <path>`와 구성 요소별 예상 토큰을 산출하는 `claude plugin details <name>`입니다. 이때 `--plugin-dir` 플래그는 하위 명령 뒤가 아니라 최상위 `claude` 바로 뒤에 배치해야 정상 인식됩니다(하위 배치 시 `error: unknown option '--plugin-dir'` 발생).
 
 ```
 W=~/Desktop/Dev/OSS/work/knowledge-work-plugins; R=~/Desktop/Dev/OSS/repos/knowledge-work-plugins
@@ -350,13 +342,13 @@ Per-component (rounded)
   Token counts are estimates and may differ from actual usage.
 ```
 
-"Always-on"은 세션을 시작할 때부터 스킬마다 `name`과 `description`이 들어가는 몫이에요. "on-invoke"는 스킬을 부를 때 읽는 본문이고요. engineering은 스킬 10개 설명으로 매 세션 ~695 토큰을 쓰고 code-review를 부르면 ~840이 더 들어요. MCP 도구 스키마는 연결할 때 정해지기 때문에 이 숫자에 빠져 있어요. 22개를 같은 방식으로 재 보니 apollo의 ~133부터 small-business의 ~8,847까지 벌어졌어요. small-business를 켜 두면 한 번도 부르지 않아도 매 세션 9천 토큰 가까이 들어가는 셈이죠.
+출력되는 상시 비용(Always-on)은 세션 시작 시 컨텍스트에 자동 주입되는 모든 스킬의 `name` 및 `description` 합산량이고, 호출 비용은 특정 스킬 실행 시 로드되는 본문 분량입니다. engineering 플러그인은 10개 스킬 요약에 매 세션 약 695토큰을 쓰고 code-review 호출 시 약 840토큰이 추가되며 런타임 연결 시 결정되는 MCP 도구 스키마 토큰은 포함되지 않습니다. 22개 전체 측정 결과 최소인 apollo 약 133토큰부터 최대인 small-business 약 8,847토큰까지 편차가 커서 불필요한 대형 직무 플러그인을 상시 활성화하면 매 세션 약 9천 토큰이 고정 소모됩니다.
 
-`validate`는 마켓플레이스와 플러그인 22개 모두 통과했어요. 경고는 셋이었어요. 마켓플레이스 자체에 `description`이 없었고 Slack 파트너 플러그인은 루트의 `CLAUDE.md`가 "not loaded as project context"라는 경고를 받았어요. brand-voice는 마켓플레이스 항목 버전 1.0.0과 `plugin.json` 버전 1.1.0이 서로 달라서 경고가 붙었고요. 결과에 영향은 없는 "plugin directory checks"도 따라붙는데, 22개 모두 아이콘이 없고 20개는 `privacyPolicyUrl`이 없다고 나왔어요. 한 번 도는 데 0.09~0.18초라 CI에 넣기에도 부담이 없어요.
+`validate` 실행 결과 루트 마켓플레이스와 22개 플러그인 전수가 건당 0.09~0.18초 만에 오류 없이 통과했습니다. 비차단 경고는 마켓플레이스 최상위 `description` 누락, Slack 플러그인 루트 `CLAUDE.md`의 미로드 안내(`not loaded as project context`), 마켓플레이스 1.0.0과 `plugin.json` 1.1.0이 다른 brand-voice의 버전 불일치 세 건뿐이었고 공개 디렉터리 등재용 참고 항목에서 아이콘 미포함 22개와 `privacyPolicyUrl` 누락 20개가 안내되었습니다.
 
-### 커넥터 없이 스킬 따라 하기 ① engineering의 code-review
+### 커넥터 없는 단독 스킬 검증 1: engineering의 code-review
 
-engineering 스킬은 붙여 넣은 diff나 설명만으로도 돈다고 적혀 있어요. 정말 그런지 보려고 합성 diff를 하나 준비했어요. 레거시 회원관리 화면을 React로 옮기는 중이라고 치고 짠 67줄짜리 변경인데, 14줄짜리 `src/api/members.js`와 43줄짜리 `src/components/MemberSearch.jsx`를 새로 더해요. 여기에 FE 코드 리뷰에서 흔히 보는 문제 8개를 일부러 심어 뒀어요.
+외부 도구 연결 없이 텍스트 diff 입력만으로도 작동한다는 설명을 검증하기 위해 레거시 회원관리 화면의 React 이관을 가정한 67줄 분량의 합성 diff(`src/api/members.js` 14줄, `src/components/MemberSearch.jsx` 43줄 신설)를 작성하고 실무 빈발 결함 8건을 심었습니다.
 
 ```
 +export async function searchMembers(keyword) {
@@ -389,7 +381,7 @@ engineering 스킬은 붙여 넣은 diff나 설명만으로도 돈다고 적혀 
 +            </span>
 ```
 
-입력을 만든 제가 직접 리뷰하면 답을 알고 보는 셈이라 같은 모델인 Claude Opus 5.5의 새 하위 세션에 맡겼어요. 세션에는 `SKILL.md`와 `CONNECTORS.md`, diff 경로만 주고 "사용자가 `/engineering:code-review <diff 경로>`를 입력했다, 커넥터는 하나도 없다, 다른 파일은 읽지 말라"고 일렀어요. 다만 플러그인 런타임이 스킬을 넣어 준 게 아니라 세션이 파일을 읽고 따른 방식이라는 점은 한계예요.
+작성자의 사전 인지 편향을 배제하기 위해 동일 모델(Claude Opus 5.5)의 격리된 새 하위 세션을 띄워 `SKILL.md`와 `CONNECTORS.md`, diff 경로만 전달하고 사용자가 `/engineering:code-review <diff 경로>`를 입력한 무연결 조건으로 수행시켰습니다. 정식 플러그인 로더 대신 파일 직접 독해로 구동한 점은 실험상 제약입니다.
 
 *실행 결과*
 
@@ -414,28 +406,28 @@ engineering 스킬은 붙여 넣은 diff나 설명만으로도 돈다고 적혀 
 Critical 1번(XSS)은 병합 전에 반드시 고쳐야 합니다. 2~5번도 이번 변경에서 함께 고치길 권합니다. 연결된 도구가 …
 ```
 
-결과는 템플릿 그대로 Summary, Critical Issues 표, Suggestions 표, What Looks Good, Verdict 순서였고 판정은 Request Changes였어요. 세션은 162.9초 동안 도구를 4번 불렀는데 읽기가 3번, 쓰기가 1번이었어요. 보고한 토큰은 63,025였고요. 심어 둔 문제와 맞춰 보면 이래요.
+하위 세션은 총 162.9초 동안 도구 4회(읽기 3, 쓰기 1)와 63,025토큰을 사용해 지침 템플릿(Summary, Critical Issues, Suggestions, What Looks Good, Verdict) 그대로 보고서를 작성하고 최종 Request Changes 판정을 내렸습니다. 심어 둔 8개 결함별 검출 결과는 아래와 같습니다.
 
-| 심어 둔 문제 | 리뷰 결과 |
+| 주입한 결함 항목 | 스킬 리뷰 검출 결과 |
 | --- | --- |
-| `dangerouslySetInnerHTML`로 이름을 강조(XSS) | Critical #1, 🔴 Critical. 서버 데이터인 이름이 저장형 XSS가 된다고 지적하고 React 노드로 바꾸라고 함 |
-| 회원마다 `getGrade`를 `await`로 차례로 호출(N+1) | Critical #4, 🟠 High. 일괄 조회 API나 `Promise.all` 제안 |
-| `useEffect`에 취소·무시 처리 없음(경쟁 상태) | Critical #3, 🟠 High. `ignore` 플래그 cleanup이나 `AbortController` |
-| `res.ok` 확인과 `.catch` 없음 | Critical #5, 🟠 High |
+| `dangerouslySetInnerHTML`을 통한 검색어 강조, XSS 위험 | Critical #1 검출. 서버 응답 문자열 결합으로 인한 저장형 XSS 위험 지적 및 React 노드 분리 권고 |
+| 개별 회원 행마다 순차 `await`로 `getGrade` 호출, N+1 병목 | Critical #4 검출. 벌크 조회 API 전환 또는 `Promise.all` 병렬화 제안 |
+| `useEffect` 내 비동기 취소 및 클린업 누락, 경쟁 상태 발생 | Critical #3 검출. `ignore` 불리언 플래그 또는 `AbortController` 적용 안내 |
+| HTTP 응답 `res.ok` 상태 확인 및 `.catch` 예외 처리 누락 | Critical #5, High |
 | `key={i}` | Suggestion #5, Correctness |
-| 클릭할 수 있는 `div` 행 | Suggestion #8, Maintainability |
-| placeholder만 있는 입력칸 | Suggestion #8, Maintainability |
-| 등급을 색 점으로만 구분 | Suggestion #9, Maintainability |
+| 키보드 접근이 불가능한 클릭 이벤트 `div` 행 | Suggestion #8, Maintainability |
+| 명시적 레이블 없이 placeholder만 둔 검색 입력란 | Suggestion #8, Maintainability |
+| 회원 등급을 텍스트 없이 색상 원형 점으로만 표시 | Suggestion #9, Maintainability |
 
-심어 둔 8개를 모두 찾았고 심지 않은 문제까지 더 찾아냈어요. Suggestions는 12개였어요. 검색어를 `encodeURIComponent` 없이 붙인 것(High), 검색어를 지워도 목록이 남는 것, 한글 IME 조합 중에도 요청이 나가는 것, 결과 상한이 없는 것, 테스트가 없는 것까지 들어 있었죠. 마지막 줄에는 연결된 도구가 없어서 팀 코딩 표준과 요구사항, CI 결과는 확인하지 못했다고 적혀 있었고요.
+사전 주입한 8건을 빠짐없이 잡아냈을 뿐 아니라 의도하지 않았던 추가 결함 12건(`encodeURIComponent` 누락, 검색어 삭제 시 기존 목록 잔존, 한글 IME 조합 중 중복 요청, 결과 개수 상한 부재, 단위 테스트 누락 등)을 Suggestions 표에 함께 정리했으며 말미에 외부 커넥터 부재로 팀 코딩 규칙과 CI 상태는 대조하지 못했음을 명시했습니다.
 
-세션이 알아서 메워야 했던 곳도 있었어요. 본문의 `Review the provided code changes: @$1`은 채워 줄 런타임이 없어서 사용자가 준 경로를 직접 읽었어요. 템플릿의 심각도 예시가 `🔴 Critical` 하나뿐이라 `🟠 High`는 세션이 스스로 더했고요. FE 눈으로 보면 아쉬운 점이 하나 더 있어요. 스킬의 리뷰 축이 Security, Performance, Correctness, Maintainability 넷뿐이어서 접근성 문제 셋이 모두 "Maintainability"로 분류됐거든요. 이 스킬을 FE 팀용으로 고친다면 Accessibility 축부터 더해야 해요.
+프롬프트 구조상의 특징도 확인되었습니다. 지침 내 `Review the provided code changes: @$1` 치환 구문은 플러그인 런타임 밖이라 세션이 직접 파일 경로를 읽어 처리했고, 템플릿 예시가 `🔴 Critical` 하나뿐이어서 중간 등급인 `🟠 High` 표기는 모델이 자율 보완했습니다. 다만 리뷰 분류 축이 Security, Performance, Correctness, Maintainability 네 가지로 고정되어 있어 검출된 접근성 결함 3건이 모두 Maintainability로 묶였으므로 프런트엔드 팀 도입 시에는 Accessibility 전용 축을 추가하는 편이 명확합니다.
 
-### 커넥터 없이 스킬 따라 하기 ② design의 accessibility-review와 axe-core
+### 커넥터 없는 단독 스킬 검증 2: design의 accessibility-review와 axe-core 대조
 
-이번에는 같은 컴포넌트가 '김'을 검색한 뒤 그리는 마크업을 손으로 옮겨 정적 HTML로 떠 놨어요. 그리고 design 플러그인의 accessibility-review를 앞과 같은 방식으로 새 하위 세션에 따르게 했어요. 사용자 말로는 "행을 누르면 회원 상세로 가요. 점 색은 등급(주황=VIP, 회색=일반)이에요"를 덧붙였고요. 브라우저나 스크린리더, 스캐너는 주지 않았고 대비 계산용 python3 한 줄만 허용했어요.
+동일한 회원 검색 컴포넌트가 검색 결과를 렌더링한 상태의 정적 HTML을 작성한 뒤, 브라우저나 자동 스캐너 없이 코드 독해와 기본 산술 계산용 파이썬 한 줄만 허용한 새 하위 세션에서 design 플러그인의 accessibility-review 스킬을 실행했습니다(행 클릭 이동 동작과 주황 VIP 및 회색 일반 등급 색상 의미만 사용자 설명으로 제공).
 
-*[그림] 감사에 쓴 합성 화면을 headless Chromium으로 캡처했어요. 입력칸이 목록보다 넓게 삐져나온 것도 감사에서 나온 문제인데, padding이 폭에 더해져서 그래요.*
+*[그림] 감사 대상으로 작성한 합성 회원 검색 화면의 headless Chromium 캡처입니다. 우측으로 삐져나온 검색창 너비 역시 box-sizing 누락으로 인해 실제 감사에서 지적된 항목입니다.*
 
 *실행 결과*
 
@@ -453,7 +445,7 @@ Critical 1번(XSS)은 병합 전에 반드시 고쳐야 합니다. 2~5번도 이
 | 2 | 입력창에 `outline: none`이 있고 `:focus` 대체 스타일이 없어서 키보드 포커스 위치가 보이지 않습니다 …
 ```
 
-감사 결과는 13건으로 Critical 2건, Major 5건, Minor 6건이었어요. Critical 둘은 모두 행 문제예요. 행이 `div`라서 Tab으로 갈 수 없고(2.1.1) 누를 수 있는 항목이라는 역할과 이름도 없어요(4.1.2). 212.6초 동안 도구를 5번 불렀고 토큰은 69,672였어요. 그다음 같은 페이지에 axe-core 4.14.0을 headless로 돌려 맞춰 봤어요. 규칙은 WCAG 2.0·2.1 A/AA와 best-practice를 썼어요.
+하위 세션은 212.6초 동안 도구 5회와 69,672토큰을 소모해 총 13건(Critical 2, Major 5, Minor 6)을 보고했습니다. 최상위 Critical 2건은 모두 `div` 결과 행의 키보드 탭 이동 불가(WCAG 2.1.1) 및 상호작용 역할과 이름 누락(4.1.2)이었습니다. 이어서 동일 HTML을 headless 브라우저에서 axe-core 4.14.0(WCAG 2.0 및 2.1 A/AA, best-practice 규칙)으로 스캔해 정적 코드 추론 결과와 실측치를 대조했습니다.
 
 ```
 uv run --quiet --with playwright==1.63.0 python -I work/knowledge-work-plugins/scripts/axe_check.py \
@@ -479,25 +471,25 @@ rows: [{'tabindex': None, 'role': None}, {'tabindex': None, 'role': None}, {'tab
 input: {'labels': 0, 'ariaLabel': None, 'placeholder': '이름'}
 ```
 
-| 문제 | accessibility-review (코드만 읽음) | axe-core 4.14.0 · headless 확인 |
+| 검증 항목 | accessibility-review, 코드 정적 독해 | axe-core 4.14.0 및 headless 실측 |
 | --- | --- | --- |
-| 숫자 `#999` 글자 대비 | 2.85:1, Major (1.4.3) | 2.84, serious |
-| `main`·`h1`·랜드마크 없음 | Minor (1.3.1) | 위반 3건, moderate |
-| `div` 행에 키보드로 못 감 | Critical (2.1.1, 4.1.2) | 규칙으로는 못 잡음. Tab을 눌러 보니 `INPUT` → `BODY`로 행에 가지 않음 |
-| placeholder만 있는 입력칸 | Major (3.3.2) | 통과 처리(`non-empty-placeholder`) |
-| 등급을 색으로만 구분 | Major (1.4.1), 두 색 사이 대비 1.06:1 | 못 잡음 |
-| 등급 점 대비 | 2.03:1, 1.92:1, Minor (1.4.11) | 판단 보류(기호만 있는 요소) |
-| 입력칸 `outline: none` | Major (2.4.7) | 못 잡음. 포커스 뒤 `outlineStyle: none`, `boxShadow: none` |
-| 입력칸 테두리 `#ddd` | 1.36:1, Major (1.4.11) | 못 잡음 |
-| 320px 폭 리플로 | Minor (1.4.10), 계산상 426px 필요 | 320px 창에서 `scrollWidth=402`로 가로 스크롤 생김 |
+| 건수 안내 `#999` 텍스트 명도 대비 미달 | 2.85:1, Major (1.4.3) | 2.84, serious |
+| `main`, `h1` 및 페이지 랜드마크 부재 | Minor (1.3.1) | 위반 3건 검출, moderate 등급 |
+| 클릭용 `div` 행의 키보드 포커스 이동 불가 | Critical (2.1.1, 4.1.2) | 자동 규칙 미검출. 실제 Tab 키 입력 시 `INPUT`에서 곧바로 `BODY`로 넘어가 행 진입 불가 확인 |
+| 레이블 없이 placeholder만 존재하는 입력란 | Major (3.3.2) | `non-empty-placeholder` 조건으로 통과 처리됨 |
+| 텍스트 없이 색상만으로 회원 등급 구분 | Major 검출 (1.4.1), 두 색상 간 명도 대비 1.06:1 산출 | 자동 규칙 미검출 |
+| 등급 원형 기호의 배경 대비율 미달 | 2.03:1, 1.92:1, Minor (1.4.11) | 기호 단독 요소로 자동 판정 보류 |
+| 검색 입력란 `outline: none` 포커스 표시 제거 | Major (2.4.7) | 자동 규칙 미검출. 강제 포커스 후 `outlineStyle: none` 및 `boxShadow: none` 실측 일치 |
+| 입력란 테두리 `#ddd` 비텍스트 대비 미달 | 1.36:1, Major (1.4.11) | 자동 규칙 미검출 |
+| 320px 모바일 폭 가로 리플로 넘침 | Minor 검출 (1.4.10), 박스 모델 합산 최소 426px 필요 추론 | 320px 뷰포트에서 `scrollWidth=402` 가로 스크롤 발생 실측 확인 |
 
-axe가 찾은 위반은 감사도 모두 잡아냈어요. 거기에 axe가 규칙으로는 못 보는 키보드, 색, 포커스, 테두리 문제를 더 찾았고요. 감사가 코드만 보고 추론한 포커스와 리플로도 headless로 확인해 보니 맞았어요. 리플로에 필요한 폭은 계산으로는 426px, 실제로는 402px로 조금 달랐지만 가로 스크롤이 생긴다는 결론은 같았어요. 감사 스스로도 Keyboard Navigation과 Screen Reader 표는 "마크업 기반 예상치"라고 밝혀 뒀어요. VoiceOver로 직접 들어 보지는 않았어요.
+대조 결과 axe-core가 잡은 위반 항목 전수를 스킬이 포함했을 뿐 아니라, 자동 스캐너 규칙의 사각지대인 의미 없는 `div` 클릭 핸들러, 색상 단독 정보 전달, 포커스 링 제거, 320px 가로 넘침까지 코드 독해만으로 정확히 추론해 냈습니다. 예측 너비 426px과 실측 402px의 미세 오차만 있었으며 보고서 내 키보드 동선과 스크린 리더 낭독 표에도 마크업 기반 추정치임이 명시되어 있고 실제 VoiceOver 청취는 수행하지 않았습니다.
 
-스킬 쪽 오류도 하나 나왔어요. 스킬의 "WCAG 2.1 AA Quick Reference"가 `2.5.5 Touch target >= 44x44`를 AA 목록에 넣어 뒀는데, WCAG 2.1에서 2.5.5는 AAA거든요. 하위 세션이 이 점을 알아채고 Minor로 낮춰 보고했어요. 이런 기준표는 스킬을 그대로 믿기보다 팀에서 한 번 검토해 둬야 해요.
+반면 스킬 내장 기준표의 사실 오류도 1건 발견되었습니다. 본문의 WCAG 2.1 AA 요약표에 `2.5.5 Touch target >= 44x44` 항목이 AA 기준으로 기재되어 있으나 실제 WCAG 2.1에서 2.5.5는 AAA 등급 기준입니다(실행 세션이 이를 스스로 인지해 Minor로 하향 보고함). 따라서 외부 스킬을 팀 표준으로 채택할 때는 내장 체크리스트의 규격 번호를 사전 검수해야 합니다.
 
-### FE 팀 플러그인을 같은 틀로 만들어 보기
+### 동일 매니페스트 규격으로 자체 제작한 FE 팀 플러그인 검증
 
-이제 형식을 빌려 와 볼 차례예요. 레거시 화면 이관을 맡은 FE 팀이라고 치고 스킬 두 개를 묶은 작은 플러그인과 그걸 담는 사내 마켓플레이스를 `work/` 안에 꾸렸어요. `screen-compare`는 as-is와 to-be URL을 받아 같은 순서로 비교하는 명령형 스킬이에요. 비교 순서는 `references/checklist.md`로 따로 뺐어요. `component-rules`는 `user-invocable: false`로 둔 사내 컴포넌트 규칙인데, 위에서 리뷰가 잡은 문제들을 그대로 규칙으로 옮겼어요. placeholder만 있는 입력칸, `div` 행, 색으로만 구분하는 표시, `dangerouslySetInnerHTML` 같은 것들이요. `.mcp.json`에는 [Chrome DevTools MCP](2026-12-01-chrome-devtools-mcp.html) 글에서 확인한 안전한 인자로 stdio 서버 하나를 넣었고요.
+분석한 포맷을 실무에 적용해 보기 위해 레거시 화면 이관 팀용 소형 플러그인과 사내 마켓플레이스 샘플을 `work/` 내부에 직접 구성했습니다. 명령형 스킬인 `screen-compare`는 as-is와 to-be URL을 인자로 받아 체크리스트(`references/checklist.md` 분리) 순서대로 대조하도록 작성했고, 상시 참조 규칙인 `component-rules`는 `user-invocable: false`를 부여해 앞서 적발된 placeholder 단독 사용 금지, 클릭 `div` 금지, 색상 단독 표시 금지, `dangerouslySetInnerHTML` 금지 규칙을 담았습니다. `.mcp.json`에는 기존 [Chrome DevTools MCP](2026-12-01-chrome-devtools-mcp.html) 검증에서 확인한 격리 인자 기반 stdio 서버 1개를 선언했습니다.
 
 ```
 fe-team-marketplace/
@@ -528,7 +520,7 @@ Compare the two screens in $ARGUMENTS with the same steps on both sides.
 4. Read only. If a step would save, delete, or send data, stop and ask.
 ```
 
-설치도 실행도 하지 않고 검사만 했어요.
+호스트 설치나 서버 구동 없이 CLI 검증 명령만 실행했습니다.
 
 *실행 결과*
 
@@ -572,70 +564,70 @@ Projected token cost
   component-rules        ~40        ~80
 ```
 
-마켓플레이스와 플러그인 모두 통과했고 늘 드는 토큰은 ~93이었어요. README와 LICENSE가 없다는 지적은 공개 디렉터리에 제출할 때만 필요한 거라 사내용이면 신경 쓰지 않아도 돼요. `Hosts not declared`는 이 플러그인이 어디로 나가는지 `plugin.json`의 `network.hosts`에 적어 두라는 권고예요. 실제 MCP 서버는 띄우지 않았어요. `details`에도 "tool schemas resolved at runtime; not counted"라고만 나왔어요.
+마켓플레이스와 플러그인 모두 오류 없이 통과했으며 세션 상시 소비 토큰은 약 93개로 매우 가벼웠습니다. 참고 항목으로 출력된 README 및 LICENSE 부재는 외부 공개 디렉터리 제출 시에만 요구되는 요건이며, `Hosts not declared` 권고는 외부 통신 도메인을 `plugin.json`의 `network.hosts`에 명시하라는 보안 안내입니다(MCP 도구 스키마는 런타임 해석 대상이라 `tool schemas resolved at runtime; not counted`로 표시됨).
 
-### 문서로만 본 설치와 Cowork
+### 공식 문서로 확인한 설치 경로와 Cowork 전용 관리 스킬
 
-README에 따르면 Cowork에서는 claude.com/plugins에서 설치해요. Claude Code에서는 마켓플레이스를 더한 뒤 플러그인을 골라 설치하고요. 그러면 `/sales:call-prep`처럼 `플러그인:스킬` 이름으로 부를 수 있어요. `validate`가 내놓은 조언에는 Claude Code 2.1.275부터 한 번에 되는 `/plugin install bio-research --marketplace anthropics/knowledge-work-plugins` 형식도 있었어요. 두 방법 모두 홈 폴더의 Claude 설정에 쓰는 명령이라 실행하지는 않았어요.
+문서상 Cowork 앱 사용자는 claude.com/plugins 웹 디렉터리에서, Claude Code 사용자는 마켓플레이스 등록 후 개별 플러그인을 설치해 `/sales:call-prep`처럼 `플러그인:스킬` 이름으로 호출합니다. Claude Code 2.1.275 이상에서는 `/plugin install bio-research --marketplace anthropics/knowledge-work-plugins` 단일 명령도 지원하나 두 경로 모두 전역 사용자 설정을 수정하므로 실행하지 않았습니다.
 
 ```
 claude plugin marketplace add anthropics/knowledge-work-plugins     # README (실행 안 함)
 claude plugin install engineering@knowledge-work-plugins            # README의 sales 예를 engineering으로 바꿈 (실행 안 함)
 ```
 
-*[그림] Cowork의 플러그인 화면이에요. 플러그인마다 Commands, Skills, Agents, Connectors로 나뉘고 스킬에 든 파일까지 볼 수 있어요. 이것도 공식 이미지예요. 출처: Claude 블로그 "Customize Cowork with plugins"*
+*[그림] Cowork 데스크톱 앱의 플러그인 상세 관리 화면 공식 이미지입니다. 내부의 Commands, Skills, Agents, Connectors 탭과 개별 파일 원문을 열람할 수 있습니다. 출처: Claude 블로그 Customize Cowork with plugins*
 
-Cowork 쪽 손질은 cowork-plugin-management 플러그인이 맡아요. `cowork-plugin-customizer` 스킬은 Cowork의 `mnt/.local-plugins`에서 플러그인을 찾아 `~~` 자리표시자를 실제 도구 이름으로 바꿔요. `~~Jira`를 `Asana`로 바꾸는 식이죠. 플러그인을 찾지 못하면 "Customizing plugins is currently only available in the desktop app's Cowork mode"라고 하고 멈추라고 적혀 있어요. `create-cowork-plugin`은 대화로 플러그인을 설계한 뒤 zip으로 묶은 `.plugin` 파일을 넘겨 줘요. `claude plugin validate`를 쓸 수 없으면 같은 항목을 손으로 확인하라고 하고요.
+저장소 내 cowork-plugin-management 플러그인은 데스크톱 앱 전용 보조 기능을 담고 있습니다. `cowork-plugin-customizer` 스킬은 앱 내부 마운트 경로(`mnt/.local-plugins`)에서 `~~Jira` 같은 범주 자리표시자를 사내 실제 도구명(`Asana` 등)으로 치환하며 해당 경로가 없으면 데스크톱 Cowork 전용 기능임을 알리고 중단합니다. `create-cowork-plugin`은 대화형으로 구조를 설계해 `.plugin` 확장자 압축본을 생성해 줍니다.
 
-영업 플러그인처럼 바깥 서비스에 쓰는 스킬도 있어요. sales README에 따르면 스킬이 "update CRM records, create email drafts or send email, post to chat and book meetings"를 할 수 있어요. 스킬 규칙에는 사용자가 요청한 동작을 플러그인이 스스로 거절하지 말고 권한은 각 커넥터의 allow, ask, block 설정에 맡기라고 적혀 있고요. 예약 실행에서는 보내기·쓰기 도구를 ask로 두라고 README가 권해요.
+외부 시스템 변경 권한 위임 원칙도 주의 깊게 볼 대목입니다. sales 플러그인 문서에 따르면 포함된 스킬들이 CRM 레코드 갱신, 이메일 초안 작성 및 발송, 메신저 게시, 일정 예약을 수행할 수 있는데(`update CRM records, create email drafts or send email, post to chat and book meetings`), 지침상 사용자 요청 동작을 스킬이 자체 차단하지 않고 호스트 커넥터의 allow, ask, block 권한 설정에 위임하도록 규정되어 있어 자동화 실행 시에는 쓰기 도구를 반드시 ask 승인 모드로 설정해야 합니다.
 
-## 써 보니
+## 검증으로 확인한 강점과 한계
 
-### 좋았던 점
+### 확인한 강점
 
-- 형식이 작아요. `plugin.json` 네 키와 폴더 몇 개면 충분하고 `validate`와 `details`가 0.1~0.2초 만에 구조와 토큰 비용을 보여 줘요. 설치 없이 `--plugin-dir`로 잴 수 있으니 CI에 넣기도 쉽고요.
-- 스킬이 커넥터 없이도 돌아요. 붙여 넣은 diff와 HTML만 줬는데도 두 스킬 모두 쓸 만한 결과를 냈어요. 리뷰는 심어 둔 문제 8개를 다 찾았고 접근성 감사는 axe가 찾은 것을 모두 포함했죠.
-- `~~category`와 `CONNECTORS.md` 덕분에 도구 이름이 스킬 본문에서 떨어져 있어요. 팀마다 쓰는 도구가 달라도 스킬은 함께 쓸 수 있어요.
-- 바깥 플러그인을 SHA로 고정해 두고 올릴 때마다 `validate`와 Claude 정책 검사를 거치게 하는 운영 방식이 레포에 그대로 드러나 있어요. 사내 마켓플레이스를 꾸릴 때 참고하기 좋아요.
+- 패키지 규격이 단순하고 검증 도구가 빠릅니다. `plugin.json` 필수 키 몇 개와 마크다운 폴더만으로 완성되며 무설치 `validate`와 `details`가 0.1~0.2초 내에 문법 오류와 상시 토큰 비용을 산출해 CI 연동이 용이합니다.
+- 외부 커넥터가 연결되지 않은 오프라인 텍스트 입력만으로도 핵심 개발 및 디자인 스킬이 충실히 작동했습니다. 합성 코드 리뷰에서 주입 결함 8건 전수를, 접근성 감사에서 자동 스캐너 이상의 상호작용 결함을 정확히 짚어냈습니다.
+- `~~category` 자리표시자와 `CONNECTORS.md` 매핑표 분리 설계 덕분에 이슈 트래커나 저장소 호스팅 제품이 다른 조직 간에도 동일한 스킬 본문을 수정 없이 공유할 수 있습니다.
+- 외부 저장소 플러그인을 커밋 SHA로 고정하고 버전 갱신 PR마다 정적 검증과 LLM 보안 정책 심사를 강제하는 GitHub Actions 파이프라인이 사내 마켓플레이스 운영의 좋은 참고 모델이 됩니다.
 
-### 아쉬웠던 점
+### 아쉬운 점과 한계
 
-- 문서가 코드를 못 따라가요. README는 11개 플러그인과 `commands/` 구조, 포크 PR 기여를 이야기하지만 실제로는 22개가 있어요. `commands/`는 다섯 플러그인에만 남았고 외부 PR은 자동으로 닫히고요. design README의 명령 이름도 실제 스킬 이름과 달라요.
-- 늘 드는 토큰이 플러그인마다 크게 달라요. small-business가 ~8,847, sales가 ~3,286이에요. 역할 플러그인을 여러 개 켜 두면 쓰지 않는 스킬 설명까지 매 세션에 들어가요.
-- 스킬 내용도 한 번 검토해야 해요. accessibility-review는 AAA 기준인 2.5.5를 AA 목록에 넣어 뒀고 code-review에는 접근성 축이 없거든요.
-- 정작 플러그인의 핵심인 커넥터 연동은 모두 외부 계정이 있어야 해서 이번에는 확인하지 못했어요.
+- 루트 문서와 실제 저장소 상태 간 괴리가 큽니다. README는 11개 플러그인과 구형 `commands/` 구조, 외부 포크 PR 기여를 안내하지만 실제로는 22개 플러그인이 존재하고 외부 PR은 봇이 즉시 닫으며 design README의 명령어 이름도 실제 폴더명과 다릅니다.
+- 플러그인별 상시 토큰 점유량 편차가 심합니다. small-business 약 8,847토큰이나 sales 약 3,286토큰 같은 대형 묶음을 통째로 켜 두면 호출하지 않는 수십 개 스킬 요약문이 매 세션 컨텍스트를 잠식합니다.
+- 개별 스킬 본문의 세부 기준에 오류가 섞여 있습니다. accessibility-review가 WCAG AAA 항목인 2.5.5를 AA 필수 목록에 잘못 포함했고 code-review에는 프런트엔드 필수인 접근성 분류 축이 빠져 있습니다.
+- 플러그인 설계의 다른 한 축인 186개 원격 MCP 커넥터의 실제 OAuth 인증과 데이터 조회 흐름은 외부 계정 제약으로 검증하지 못했습니다.
 
-> **주의: 플러그인 하나에 원격 MCP 서버가 수십 개, 쓰기 권한은 커넥터 설정에 달려 있어요**
+> **주의: 다수의 원격 MCP 엔드포인트 연결과 쓰기 도구 권한 설정 주의사항**
 >
-> sales 하나의 `.mcp.json`에 원격 서버가 23개, small-business에는 35개가 있어요. 문서에 따르면 쓸 때 각 서비스에 OAuth로 로그인하는데, 영업 스킬은 메일 발송과 CRM 수정, 채팅 게시, 회의 예약까지 해요. 스킬은 사용자가 요청한 동작을 스스로 막지 않고 권한을 커넥터의 allow·ask·block 설정에 맡겨요. 그러니 쓰기 도구는 ask로 두세요. 역할 플러그인을 통째로 켜기 전에는 `claude plugin validate`의 `Hosts:` 줄로 어디에 붙는지, `details`로 매 세션 토큰이 얼마나 드는지 먼저 보세요.
+> 단일 직무 플러그인 내부 `.mcp.json`에 수십 개의 외부 원격 서버(sales 23개, small-business 35개)가 등록되어 있으며 영업 계열 스킬은 이메일 발송과 CRM 데이터 수정, 채팅 전송까지 수행합니다. 스킬 지침 자체는 요청된 쓰기 작업을 억제하지 않고 각 커넥터의 allow, ask, block 정책에 전적으로 의존하므로 데이터 변경 도구는 반드시 사용자 확인(ask)으로 묶어 두어야 합니다. 활성화 전 `claude plugin validate`의 `Hosts:` 출력으로 통신 대상 도메인을 확인하고 `details`로 상시 토큰 소모량을 먼저 점검하기를 권합니다.
 
-## 어디에 써먹을 수 있을까
+## 실무 적용 시나리오
 
-### 팀 스킬을 플러그인 하나로 묶어 사내 마켓플레이스에 두기 (해 봤어요)
+### 사내 프런트엔드 표준 절차의 단일 플러그인 패키징, 일부 확인
 
-화면 비교 절차와 사내 컴포넌트 규칙, 리뷰 체크리스트를 스킬로 쓰고 `plugin.json`과 `marketplace.json` 한 장씩으로 묶으면 팀원 누구나 `/fe-team:screen-compare` 같은 이름으로 같은 절차를 불러 쓸 수 있어요. 이번에는 `validate`와 `details`까지만 했고 실제 설치와 실행은 하지 않았어요. 명령형 스킬은 `argument-hint`로, 늘 참고할 규칙은 `user-invocable: false`로 나누는 요령은 이 레포에서 배웠어요.
+화면 이관 비교 절차와 사내 컴포넌트 금지 규칙, 리뷰 기준을 마크다운 스킬로 작성해 `plugin.json` 및 `marketplace.json`으로 묶으면 팀원 전원이 `/fe-team:screen-compare` 같은 표준 명령으로 동일한 지침을 공유할 수 있습니다(`argument-hint`와 `user-invocable: false` 역할 분리 검증 완료, 실제 전역 배포는 미실행).
 
-### to-be 화면 PR에 code-review와 accessibility-review 걸기 (합성 입력으로 해 봤어요)
+### 신규 화면 PR 대상의 무연결 코드 및 접근성 리뷰 적용, 직접 확인
 
-둘 다 커넥터 없이 diff와 HTML만으로 돌았어요. 다만 그대로 쓰기보다는 팀 버전으로 고쳐 쓰는 게 좋아요. code-review에는 Accessibility 축과 사내 컴포넌트 규칙을 더하고 accessibility-review의 기준표는 WCAG 수준을 바로잡는 식으로요. 스킬 본문도 짧아서 고치기 쉬워요. code-review가 ~840 토큰 정도거든요.
+별도 MCP 연결 없이 PR diff와 렌더링 HTML 파일만 넘겨도 유의미한 결함 보고서를 얻을 수 있습니다. 실무 투입 시에는 약 840토큰 분량인 code-review 본문에 Accessibility 평가 축과 사내 규칙을 추가하고 accessibility-review의 WCAG 등급 표기 오류를 수정한 커스텀 본으로 운영하는 편이 적합합니다.
 
-### 스킬 결과를 axe와 headless로 맞춰 보기 (해 봤어요)
+### 정적 마크업 추론 감사와 axe-core 브라우저 실측의 교차 검증, 직접 확인
 
-감사 스킬은 코드를 읽고 추론하는 반면 axe는 렌더링된 화면을 규칙으로 봐요. 이번처럼 둘을 나란히 두면 axe가 놓친 키보드·색 문제는 스킬이 채워 줘요. 스킬이 추론만 한 포커스·리플로는 headless가 확인해 주고요. 이때 쓴 스크립트는 `work/knowledge-work-plugins/scripts/axe_check.py`와 `verify_predictions.py`예요.
+코드를 읽고 의도를 추론하는 LLM 감사 스킬과 실제 계산 스타일을 재는 axe-core 및 headless 스크립트를 병행하면 키보드 동선 누락과 실제 픽셀 오버플로를 빠짐없이 상호 보완할 수 있습니다(`work/knowledge-work-plugins/scripts/axe_check.py` 및 `verify_predictions.py`로 실증).
 
-### CI에서 플러그인 형식과 토큰 예산 지키기 (아이디어)
+### 팀 플러그인 저장소의 매니페스트 규격 및 상시 토큰 예산 CI 게이트, 아이디어
 
-이 레포는 바깥 플러그인을 올릴 때 `claude plugin validate`를 돌려요. 팀 플러그인 레포에서도 `validate --strict`와 `details`의 Always-on 값을 CI에 넣어 두면 스킬 설명이 불어나는 걸 잡을 수 있어요. 이번에는 명령이 빠르다는 데까지만 확인했어요.
+사내 스킬 저장소 PR 단계에 0.2초 내로 끝나는 `claude plugin validate`의 `validate --strict` 옵션과 `details`의 Always-on 토큰 상한 검사를 등록해 스킬 요약문 비대화를 자동 차단하는 구성입니다.
 
-### 여러 팀이 도구만 바꿔 같은 스킬 쓰기 (아이디어)
+### 범주 자리표시자를 활용한 다조직 공용 스킬 작성, 아이디어
 
-팀마다 이슈 트래커나 위키가 다르다면 스킬 본문에는 `~~project tracker`처럼 범주만 적고 대응표는 `CONNECTORS.md`에 두면 돼요. 직접 해 보지는 않았어요.
+전사 공통 리뷰 스킬 작성 시 부서마다 다른 이슈 트래커나 위키 제품명 대신 `~~project tracker` 범주 표기를 쓰고 부서별 `CONNECTORS.md`만 교체하는 방식입니다.
 
-## 마치며
+## 도입 판단과 시작 방법
 
-knowledge-work-plugins는 FE 도구라기보다 Anthropic이 플러그인 형식을 어떻게 쓰는지 보여 주는 큰 예제예요. 역할 플러그인은 대부분 영업, 재무, 법무 같은 비개발 직무용인 데다 커넥터는 외부 계정이 있어야 해서 FE 개발자가 바로 켤 일은 많지 않아요. 그래도 engineering과 design의 스킬은 커넥터 없이도 합성 입력에서 제 몫을 했어요. 형식 자체도 작고 검사 도구까지 있어서 팀 스킬을 묶는 틀로 빌려 오기 좋았고요.
+knowledge-work-plugins는 대다수 콘텐츠가 비개발 직무용이고 외부 SaaS 계정 연동을 전제하므로 프런트엔드 개발자가 저장소 전체를 그대로 설치할 이유는 적습니다. 대신 engineering과 design의 핵심 스킬 본문을 팀 맞춤형으로 다듬어 가져오고, 간결한 마크다운 플러그인 규격과 SHA 고정 마켓플레이스 검증 체계를 사내 스킬 배포 표준으로 차용할 가치가 높습니다.
 
-시작은 설치 말고 클론으로 하세요. `validate`와 `details`로 구조와 토큰부터 보면 돼요. 우리 팀 플러그인도 같은 두 명령으로 확인하면 되고요.
+전역 설치 대신 저장소를 클론해 `validate`와 `details` 명령으로 구조와 토큰 비용부터 확인해 보기를 권합니다.
 
 ```
 git clone --depth 1 https://github.com/anthropics/knowledge-work-plugins
@@ -648,14 +640,14 @@ claude --plugin-dir ./engineering plugin details engineering      # 설치 없�
 
 |  |  |
 | --- | --- |
-| 환경 | macOS 26.6.2, Apple M5 Pro 48GB, Claude Code 2.1.333, Node 22.23.3, uv 0.11.32, Playwright 1.63.0(headless Chromium), axe-core 4.14.0. 스킬 따라 하기는 Claude Opus 5.5 하위 세션 2개 |
-| 설치·첫 실행까지 | 클론 1.06초. 설치는 하지 않음. `validate` 0.13~0.18초, `details` 0.09초. 하위 세션 code-review 162.9초, accessibility-review 212.6초 |
-| 필요한 것 | 읽고 검사하는 데는 Claude Code CLI만. 커넥터를 쓰려면 각 서비스 계정과 OAuth 로그인(키 필요, 이번엔 안 함). Cowork는 데스크톱 앱 |
-| 라이선스 · 스타 | Apache-2.0 · ★ 37,452, 포크 4,171 (2026-12-01). 레포 생성 2026-01-23, 릴리스·태그 없음 |
+| 환경 | macOS 26.6.2, Apple M5 Pro 48GB, Claude Code 2.1.333, Node 22.23.3, uv 0.11.32, Playwright 1.63.0 headless Chromium, axe-core 4.14.0, 단독 스킬 실행용 Claude Opus 5.5 하위 세션 2개 |
+| 단계별 소요 시간 | 얕은 클론 1.06초, 정식 설치 미수행, `validate` 건당 0.13~0.18초, `details` 0.09초, 하위 세션 code-review 162.9초 및 accessibility-review 212.6초 |
+| 요구 사항 | 구조 검증 및 토큰 측정은 Claude Code CLI만으로 가능하며 원격 MCP 커넥터 구동 시 각 외부 서비스 계정 및 OAuth 로그인 필요(이번 검증 미수행), Cowork 기능은 전용 데스크톱 앱 요구 |
+| 라이선스 및 스타 | Apache-2.0, 스타 37,452개, 포크 4,171개 (2026-12-01 기준, 2026-01-23 저장소 생성, 공식 릴리스 및 태그 없음) |
 | 클론 위치 | `~/Desktop/Dev/OSS/repos/knowledge-work-plugins` (14MB, depth 1, 0f94653) |
-| 작업 폴더 | `~/Desktop/Dev/OSS/work/knowledge-work-plugins` (5.9MB: axe-core 4.0MB, 캡처·공식 이미지 1.5MB, 로그 228KB, 예제 팀 플러그인 24KB, 가짜 HOME 8KB) |
-| 폴더 밖에 남은 것 | `~/.npm/_cacache`의 axe-core 패키지 캐시, uv·Playwright 캐시. claude CLI는 가짜 HOME으로만 돌렸고 그 안에 `.claude.json`(304B)과 백업 하나가 생겼어요. 실제 `~/.claude`는 바꾸지 않았어요. 서버는 띄우지 않았어요(포트 5740~5749 사용 안 함). |
-| 이미지 출처 | `shots/official/cowork-plugin-menu.png`, `cowork-plugin-browser.png`: [Claude 블로그 "Customize Cowork with plugins"](https://claude.com/blog/cowork-plugins)(2026-01-30)의 이미지(assets.claude.com, 별도 라이선스 표기 없는 공식 이미지). 앞의 것은 원본 크기, 뒤의 것은 3840px에서 1920px로 줄였어요. 나머지 그림은 직접 만든 HTML을 headless로 캡처했어요. 목록은 `work/knowledge-work-plugins/image-sources.txt` |
+| 작업 폴더 | `~/Desktop/Dev/OSS/work/knowledge-work-plugins` 총 5.9MB: axe-core 패키지 4.0MB, 자체 캡처 및 공식 이미지 1.5MB, 실행 로그 228KB, 자체 제작 FE 팀 플러그인 24KB, 격리 HOME 8KB |
+| 폴더 밖에 남은 것 | 공용 `~/.npm/_cacache` 내 axe-core 캐시 및 기존 uv, Playwright 캐시 외 없음. 격리 HOME 내부에만 304B 크기의 `.claude.json`과 백업 파일이 생성되었고 실제 호스트 `~/.claude` 불변 확인, 배정 포트 5740~5749 미사용 및 상주 서버 없음 |
+| 이미지 출처 | `shots/official/cowork-plugin-menu.png` 원본과 3840px을 1920px로 축소한 `cowork-plugin-browser.png`는 2026-01-30 발행된 [Claude 블로그 Customize Cowork with plugins](https://claude.com/blog/cowork-plugins) 공식 이미지입니다. 나머지 도식과 화면은 직접 작성한 HTML을 headless 브라우저로 캡처했으며 전체 목록은 `work/knowledge-work-plugins/image-sources.txt`에 기록했습니다 |
 
 ```
 W=~/Desktop/Dev/OSS/work/knowledge-work-plugins; R=~/Desktop/Dev/OSS/repos/knowledge-work-plugins

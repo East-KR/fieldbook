@@ -1,6 +1,6 @@
 ---
 name: 2026-12-01-modern-web-guidance-src
-description: "원문 글: Chrome 팀의 에이전트용 웹 가이드. Modern Web Guidance는 웹 플랫폼 가이드 213개와 CLI로 이뤄져 있어요. 코딩 에이전트가 HTML·CSS·JS를 짜기 전에 꺼내 읽는 게 가이드고, 기존 코드에서 옛 패턴을 찾아 주는 게 CLI예요."
+description: "원문 글: Chrome 팀의 에이전트용 웹 가이드. Modern Web Guidance는 표준 웹 플랫폼 가이드 213편과 전용 CLI로 구성됩니다. 코딩 에이전트가 HTML, CSS, JS를 작성하기 전에 최신 가이드를 조회하고 기존 코드에서 구형 패턴을 검출하도록 설계되었습니다."
 metadata:
   type: "article"
   title: "Chrome 팀의 에이전트용 웹 가이드"
@@ -8,157 +8,149 @@ metadata:
   repo: "GoogleChrome/modern-web-guidance-src"
   tags: ["AI×FE", "에이전트 스킬", "레거시 현대화"]
   reading_minutes: 20
-  byline: "github.com/GoogleChrome/modern-web-guidance-src 읽는 데 20분 npm 1.0.3 · 소스 48ba143"
+  byline: "github.com/GoogleChrome/modern-web-guidance-src 읽는 데 20분 npm 1.0.3, 소스 48ba143"
   human_page: "../../site/2026-12-01-modern-web-guidance-src.html"
 ---
 
 # Chrome 팀의 에이전트용 웹 가이드
 
-Modern Web Guidance는 웹 플랫폼 가이드 213개와 CLI로 이뤄져 있어요. 코딩 에이전트가 HTML·CSS·JS를 짜기 전에 꺼내 읽는 게 가이드고, 기존 코드에서 옛 패턴을 찾아 주는 게 CLI예요.
+Modern Web Guidance는 표준 웹 플랫폼 가이드 213편과 전용 CLI로 구성됩니다. 코딩 에이전트가 HTML, CSS, JS를 작성하기 전에 최신 가이드를 조회하고 기존 코드에서 구형 패턴을 검출하도록 설계되었습니다.
 
 ## 요약
 
-Modern Web Guidance는 Chrome 팀이 내놓은 웹 플랫폼 가이드 213개와 CLI예요. 에이전트가 영어로 검색해 필요한 가이드만 꺼내 읽고, `legacy-scan`으로 옛 코드에서 브라우저 기본 기능으로 바꿀 자리를 찾아요.
+Google Chrome 팀이 공개한 최신 웹 플랫폼 가이드 213편과 로컬 검색 및 스캔 CLI입니다. 외부 API 키 없이 0.4초 만에 영문 가이드를 조회하고 `legacy-scan`으로 구형 코드의 브라우저 네이티브 기능 대체 지점과 한글 IME 엔터 버그를 찾아냅니다.
 
-**판정: 린터 옆에 두면 추천해요** 레거시 화면을 옮기기 전 바꿀 곳 목록을 뽑거나 에이전트가 짠 코드를 점검할 때 쓸 만해요. 결과는 후보일 뿐이라 ESLint·stylelint와 같이 쓰고, JSP 마크업 검사나 한국어 검색은 기대하지 않는 게 좋아요.
+**판정: ESLint와 병행하는 보조 스캐너 및 에이전트 레퍼런스로 권장** 화면 현대화 전 네이티브 전환 후보를 추리거나 에이전트가 짠 React 컴포넌트를 검수할 때 유용합니다. 정적 규칙 범위가 전체 가이드의 약 20%이고 JSP 마크업과 한국어 검색을 지원하지 않으므로 기존 린터의 대체재가 아닌 보완재로 써야 합니다.
 
-### 에이전트가 쓰는 순서
+### 코딩 에이전트의 가이드 조회 및 코드 교정 흐름
 
-1. **영어로 검색**: `search "짧은 영어 질의"`가 가이드 ID 10개를 0.4초 안팎에 돌려줘요.
-2. **가이드 꺼내 읽기**: `retrieve dialog`로 DO/DON'T 규칙, 예제, 브라우저 지원, 대체 코드를 받아요.
-3. **옛 코드 훑기**: `legacy-scan`이 정적 규칙 52개로 네이티브로 바꿀 자리를 찾아요.
-4. **걸러서 고치기**: `--json`의 `keepWhen`/`dropWhen`으로 오탐을 거르고 가이드를 읽은 뒤 고쳐요.
+1. **로컬 영문 검색**: `search` 명령이 내장 벡터와 BM25 점수를 합쳐 약 0.4초 만에 후보 ID 10개를 반환합니다.
+2. **가이드 전문 조회**: `retrieve`로 권장 및 금지 코드, 브라우저 지원 현황, 폴백 전략을 읽어 들입니다.
+3. **구형 패턴 스캔**: `legacy-scan`이 52개 정적 규칙으로 브라우저 기본 기능 대체 후보 지점을 찾습니다.
+4. **오탐 판별 및 수정**: `--json` 출력의 `keepWhen`과 `dropWhen` 기준으로 오탐을 거른 뒤 코드를 고칩니다.
 
-### 왜 써 봤나
+### 레거시 교체 목록 추출과 신규 에이전트 코드 검수 효용을 시험했습니다
 
-Chrome 팀이 GitHub에 modern-web-guidance-src라는 레포를 공개했어요. 코딩 에이전트에게 최신 웹 플랫폼 사용법을 알려 주려는 가이드 모음과 CLI가 들어 있어요. 모달이나 폼 검증 같은 화면을 짜기 전에 에이전트가 관련 가이드부터 꺼내 읽고, 거기 적힌 대로 브라우저 기본 기능을 쓰게 하자는 거죠.
+코딩 에이전트가 불필요한 커스텀 구현 대신 최신 브라우저 내장 기능을 쓰도록 유도하는 Chrome 팀의 공식 가이드 겸 CLI입니다.
 
-그중 눈여겨본 명령은 `legacy-scan`이에요. 기존 코드를 훑어서 이제 브라우저가 기본으로 해 주는 기능으로 바꿀 수 있는 자리를 찾아 준다고 하거든요. 레거시 화면을 새 스택으로 옮기다 보면 as-is에서 무엇을 그대로 가져가고 무엇을 네이티브로 바꿀지 정해야 하는데, 그 목록을 뽑는 데 쓸 수 있을지 궁금했어요. 에이전트가 짠 to-be 코드를 점검하는 데도 쓸 만한지 같이 봤고요.
+특히 기존 코드에서 네이티브 전환 지점을 짚어 주는 `legacy-scan`의 실무 적용 범위를 확인하기 위해 세 가지 성격의 샘플 코드를 직접 작성해 검증했습니다.
 
-1. **2015년식 주문관리 화면**: 옛 패턴을 일부러 섞어 만든 HTML·JS·CSS 샘플이에요.
-2. **요즘 문법 React 컴포넌트**: 가이드 없이 에이전트가 짤 법한 채팅 컴포넌트를 흉내 냈어요.
-3. **JSP 파일**: 같은 마크업을 확장자만 `.jsp`로 바꿔 복사했어요.
+1. **2015년식 주문관리 화면**: jQuery, XHR, 구형 CSS와 커스텀 모달을 집약한 HTML, JS, CSS 샘플입니다.
+2. **최신 문법 React 컴포넌트**: 가이드 없이 에이전트가 흔히 작성하는 채팅 입력 컴포넌트를 재현했습니다.
+3. **동일 마크업 JSP 사본**: 레거시 서버 템플릿 확장자(`.jsp`)의 스캔 인식 여부를 확인했습니다.
 
-이렇게 샘플 세 가지를 준비해 직접 돌려 봤어요. 결과부터 말하면 잘 잡는 것과 아예 안 보는 것이 또렷하게 갈렸어요.
+### 사전 계산된 임베딩 벡터를 내장해 API 키나 통신 없이 로컬에서 검색됩니다
 
-### 어떤 도구인가
+213편의 마크다운 가이드를 2,125개 조각으로 나눠 사전 계산한 벡터와 영문 어휘 표를 패키지 안에 포함해 오프라인에서도 약 30µs 만에 질의 벡터화가 끝납니다.
 
-브라우저 기능마다 "이렇게 쓰고, 이렇게는 쓰지 마라"를 적어 둔 마크다운 가이드가 213개 있고, 에이전트가 그중 필요한 것만 꺼내 읽게 해 주는 CLI가 있어요. 가이드 한 편에는 DO/DON'T 규칙과 예제 코드, 브라우저 지원 정보인 Baseline, 그리고 지원이 안 될 때 쓸 대체 코드가 들어 있어요.
+실제 사용자 배포본인 npm 패키지 `modern-web-guidance` 1.0.3은 외부 런타임 의존성과 설치 스크립트가 모두 0개여서 `npx`만으로 즉시 구동됩니다.
 
-검색은 네트워크 없이 로컬에서 끝나요. 가이드를 2,125개 조각으로 나눠 미리 벡터를 구해 패키지에 넣어 뒀거든요. 질의는 그 자리에서 벡터로 바꾸고, 여기에 키워드 점수를 합쳐 상위 10개를 돌려줘요. 덕분에 API 키 없이 돌지만, 질의 단어 표가 영어 기준이라는 점은 뒤에서 걸림돌이 돼요.
+*[그림] retrieve dialog로 조회한 가이드 상단을 HTML로 렌더링한 모습이며 에이전트는 마크다운 원문을 그대로 읽습니다.*
 
-*[그림] retrieve dialog로 받은 dialog 가이드 앞부분을 HTML로 렌더링했어요. 에이전트는 이 마크다운을 텍스트 그대로 읽어요.*
+### 영문 기술 검색은 정확하지만 한국어 질의에는 빈 배열이 반환됩니다
 
-참고로 이 레포는 가이드 원본과 평가 도구를 두는 곳이에요. 실제 배포는 npm 패키지 `modern-web-guidance`로 나가고, 이번에 쓴 것도 그 패키지 1.0.3이에요. 설치 없이 `npx`로 실행했는데 의존성도 설치 스크립트도 없더라고요.
+대부분의 영문 프런트엔드 주제 검색에서 0.4초 내외로 정확한 상위 후보가 반환되었고 날짜 처리 질의에서는 Temporal API 문서가 최상위에 노출되었습니다.
 
-### 영어로 검색하고 가이드를 꺼내 읽었어요
+반면 어휘 테이블이 영어 전용이라 한국어 질의는 빈 배열을 돌려주며, 웹과 무관한 영문 단어에도 무조건 10개를 채워 반환하므로 반드시 `description` 요약문을 읽고 걸러야 합니다.
 
-FE에서 자주 찾을 만한 주제로 검색해 보니 결과는 `{id, description}` 10개가 담긴 JSON이었고, 한 번에 0.4초 안팎 걸렸어요. 상위 결과는 주제와 잘 맞더라고요. 날짜·시간대를 물었을 때 Temporal API 가이드 두 개가 먼저 나온 게 눈에 띄었어요.
+**정확히 매칭된 검색**
 
-빗나가는 경우도 찾아봤어요. "lazy load images"로 검색하면 1위가 비디오·오디오 가이드였는데, 이미지 지연 로딩만 다룬 가이드가 따로 없기 때문이에요. 한국어로 물으면 빈 배열에 안내 한 줄만 돌아와요. 반대로 웹과 상관없는 질의에는 결과 10개를 꼬박꼬박 돌려주고요. 그러니 결과가 맞는지는 description을 읽고 판단해야 해요.
+- 짧은 영문 키워드 입력 시 주제와 일치하는 후보 반환
+- 날짜 및 타임존 질의에 최신 Temporal API 가이드 2편 우선 노출
 
-**잘 맞은 질의**
+**한계가 드러난 검색**
 
-- 영어로 짧게 물으면 상위 결과가 주제와 맞았어요
-- 날짜·시간대 질의에 Temporal API 가이드 두 개가 먼저 나왔어요
+- 한국어 질의 입력 시 빈 배열 반환
+- 단독 문서가 없는 `lazy load images`는 미디어 가이드가 1위로 노출
+- 웹과 무관한 영문 단어에도 10개 항목을 그대로 반환
 
-**빗나간 질의**
+### 지원 브라우저 연도를 지정하면 불필요한 폴백 코드를 빼라고 안내합니다
 
-- 한국어 질의는 빈 배열이 돌아와요
-- "lazy load images"는 1위가 비디오·오디오 가이드였어요
-- 웹과 상관없는 질의에도 10개를 돌려줘요
+각 가이드 말미의 Fallback strategies 절은 Safari 미지원 기능(`closedby` 등)의 조건부 대체 코드를 구체적으로 제시합니다.
 
-`retrieve dialog`로 받은 가이드는 13KB, 241줄짜리 마크다운이에요. 규칙은 짧아요. 커스텀 모달 대신 `<dialog>`를 쓰라거나, 포커스 트랩과 Esc 핸들러는 직접 넣지 말라는 식이죠. 관련 가이드 링크는 다음에 칠 `retrieve` 명령으로 바뀌어 있어서 에이전트가 그대로 이어서 실행할 수 있어요.
+도움말에는 숨겨진 `set-baseline 2023` 명령으로 프로젝트 기준 연도를 설정한 뒤 재조회하자 2023년 말까지 표준화된 기능의 폴백 코드는 생략하라는 지시문이 문서 상단에 자동 부착되었습니다.
 
-### 지원 브라우저 기준을 적어 두면 가이드가 말을 바꿔요
+*[그림] dialog 가이드 하단의 Fallback strategies 절이며 브라우저별 지원 현황과 대체 코드가 나란히 제시됩니다.*
 
-가이드 끝의 "Fallback strategies"에는 기능별 지원 현황과, 지원이 없을 때 넣을 짧은 대체 코드가 실려 있어요. 이를테면 `<dialog closedby>`는 Safari가 지원하지 않으니 바깥 클릭으로 닫는 코드를 기능 감지 뒤에만 넣으라고 해요.
+### 2015년식 샘플에서 네이티브 전환 후보 27건을 찾았으나 일반 구형 문법은 건너뜁니다
 
-예제 프로젝트에서 브라우저 기준을 "Baseline 2023"으로 정해 봤어요. 그러고 나서 같은 가이드를 다시 꺼내니 맨 위에 "2023년 말까지 Baseline이 된 기능은 대체 코드를 빼라"는 안내가 붙더라고요. 다만 여기 쓴 `set-baseline` 명령은 `--help` 목록에는 안 나오고 코드에만 있어요.
+파일 5개 스캔이 0.6초에 완료되며 각 항목마다 오탐 판별용 Keep/Drop 기준과 즉시 실행할 `retrieve` 명령어를 출력했습니다.
 
-*[그림] 같은 가이드의 Fallback strategies 부분이에요. 지원 브라우저와 대체 코드가 나란히 나와요.*
+브라우저 내장 기능으로 대체 가능한 패턴은 잘 잡아낸 반면 XHR이나 `var`, div 모달 같은 일반 구형 코드는 규칙 자체가 없어 통과시켰습니다.
 
-### 2015년식 샘플 화면에서 27건을 찾았어요
+*[그림] 로컬 5430 포트에 띄운 구형 주문관리 샘플이며 input:invalid 규칙 탓에 초기부터 입력란이 붉게 표시됩니다.*
 
-`legacy-scan`을 시험하려고 2015년 무렵 스타일의 주문관리 화면을 직접 만들었어요. jQuery 1.12와 Bootstrap 3, `XMLHttpRequest` 래퍼, float 레이아웃, div로 만든 커스텀 모달, 반쯤 옮긴 `<dialog>` 같은 패턴을 일부러 섞어 넣었고요.
+- 검출 성공: `<dialog>` 수동 외부 클릭 닫기, `input:invalid` 즉시 에러, `autocomplete` 누락 3건, 비표준 스크롤바, 다크 모드 토글
+- 부분 검출: 무결성 해시가 빠진 외부 CDN 태그 3개 중 1건만 보고됨
+- 미검출: div 커스텀 모달과 Esc 핸들러, `XMLHttpRequest`, `var`, jQuery 자체, float 레이아웃
 
-돌려 보니 파일 5개를 0.6초 만에 읽고 27건을 찾았어요. 항목마다 Keep when/Drop when이 붙어 있는데, 정적 분석이라 오탐이 섞일 수 있으니 이 기준으로 거르라는 거죠. `--json` 출력에는 파일·줄 번호와 바로 칠 `retrieve` 명령까지 들어 있어요.
+### React 샘플에서 한글 IME 엔터 버그를 잡았고 JSP 파일은 읽지 못했습니다
 
-*[그림] 포트 5430에 띄워 캡처한 샘플 화면이에요. 입력칸이 처음부터 빨갛게 보이는 건 input:invalid 탓이에요.*
+최신 문법으로 짠 React 채팅 컴포넌트에서는 `e.key === 'Enter'` 처리 시 `isComposing` 확인을 누락해 한국어 조합 입력이 깨지는 실무 빈발 버그 등 9건을 정확히 짚어냈습니다.
 
-- 잡은 것: 반쯤 옮긴 `<dialog>`의 바깥 클릭 닫기, `input:invalid` 오류 스타일, `autocomplete` 누락 3건, `::-webkit-scrollbar`, 다크 모드 토글
-- 일부만: `integrity`가 빠진 CDN 태그는 3개 중 1개만 표시했어요
-- 놓친 것: div 커스텀 모달과 Esc 핸들러, `XMLHttpRequest`, `var`, jQuery 자체, float·clearfix
+반면 27건이 검출됐던 HTML 파일을 `.jsp` 확장자로 복사해 스캔하자 지원 형식 미포함으로 인해 0건이 반환되었습니다.
 
-잡은 건 대부분 브라우저 기본 기능으로 바꿀 수 있는 자리였어요. 일반적인 옛 코드 습관은 규칙이 없어서 그냥 지나가요. 그래서 결과는 후보로 봐야 하고, 0건이라고 문제가 없다는 뜻도 아니에요.
+- 27 건: 2015년식 샘플 파일 5개 검출 수, 0.6초 소요, 1회
+- 9 건: 최신 문법 React 채팅 샘플 검출 수, 1회
+- 0 건: 동일 마크업을 `.jsp` 확장자로 복사했을 때의 검출 수, 1회
+- 38 / 213 편: 전체 가이드 중 정적 스캔 규칙이 연결된 문서 비중, 약 20%
 
-### React 샘플과 JSP에도 돌려 봤어요
+### 이관 전후 보조 점검기로 적합하며 CI 차단에는 별도 래퍼가 필요합니다
 
-`const`와 화살표 함수, `fetch`, React로 짠 채팅 컴포넌트에서는 9건이 나왔어요. 가장 반가웠던 건 `e.key === 'Enter'`로 메시지를 보내면서 `isComposing`을 확인하지 않는 코드를 짚은 항목이에요. 한글을 입력하다 Enter를 누르면 메시지가 두 번 가거나 마지막 글자가 남는 바로 그 문제거든요. 국내 화면이라면 곧장 버그로 이어지죠.
+일반 코드 품질은 ESLint와 stylelint에 맡기고 네이티브 전환 지점과 한글 입력 버그를 추가로 잡는 역할 분담이 합리적입니다.
 
-JSP는 사정이 달랐어요. 같은 `index.html`을 `WEB-INF/views/order.jsp`로 복사해 돌렸더니 0건이었어요. 레포 문서를 보면 JSP·ERB·cshtml 같은 서버 템플릿은 지원 대상이 아니라 추가할 후보로만 적혀 있어요. JSP 화면에서는 따로 떨어진 `.js`·`.css` 파일만 검사되는 셈이에요.
+프로젝트 로컬 스킬 설치 시 Claude Code 내부에서는 비대화형으로 즉시 복사됨을 확인했으며, 스캔 검출 시에도 종료 코드가 항상 0이므로 CI 게이트 연동 시에는 JSON 출력 파싱이 필요합니다.
 
-- 27 건: 2015년식 샘플 파일 5개, 0.6초 (1회)
-- 9 건: 요즘 문법 React 샘플 (1회)
-- 0 건: 같은 마크업을 `.jsp`로 복사했을 때 (1회)
-- 38 개: 스캔 규칙이 딸린 가이드 (전체의 약 20%)
+1. **화면 이관 착수 전**: 기존 HTML, JS, CSS에 `legacy-scan --json`을 돌려 네이티브 전환 목록을 뽑습니다, 직접 확인.
+2. **신규 코드 PR 전**: 에이전트가 작성한 React 컴포넌트의 IME 입력 버그와 구형 습관을 점검합니다, 직접 확인.
+3. **CI 파이프라인 연동**: 항상 0인 종료 코드 대신 JSON의 `totalFindings` 수치를 검사하는 스크립트를 둡니다, 아이디어.
 
-### 알게 된 것
-
-가이드는 짧고 실용적이라 사람이 레퍼런스로 읽기에도 좋았어요. `legacy-scan`은 보는 범위가 좁아요. 정적 규칙이 딸린 가이드가 전체의 약 20%인 38개뿐이거든요. 그래도 네이티브로 바꿀 자리나 한글 입력 Enter 같은 문제는 잡아 줬으니, 일반적인 코드 품질은 ESLint나 stylelint에 맡기고 그 옆에 두는 쓰임새가 맞아 보여요.
-
-스킬로 붙이는 쪽은 프로젝트 범위 설치까지만 해 봤어요. Claude Code 안에서 실행하니 아무것도 묻지 않고 `./.claude/skills/modern-web-guidance`에 설치되더라고요. 실제 에이전트가 이 스킬로 코드를 짜는 모습은 확인하지 못했어요. 레포가 공개한 자체 평가로는 통과율이 49~56%에서 85~97%로 올랐다고 하는데, 직접 검증한 수치는 아니에요.
-
-1. **옮기기 전**: as-is의 HTML·JS·CSS에 `legacy-scan --json`을 돌려 네이티브로 바꿀 자리를 뽑아요 (해 봄).
-2. **옮긴 뒤**: 에이전트가 짠 to-be 코드를 PR 전에 한 번 점검해요 (해 봄).
-3. **CI에서 막기**: 종료 코드가 늘 0이라 JSON의 `totalFindings`를 읽는 스크립트가 필요해요 (아이디어).
-
-### 써 보니
+### 검증 결과
 
 **된 것**
 
-- 영어 검색은 상위 결과가 주제와 잘 맞았어요
-- 찾은 자리마다 Keep/Drop 기준과 `retrieve` 명령이 붙어요
-- 한글 Enter를 깨는 `isComposing` 누락을 잡았어요
-- `set-baseline 2023`을 적으면 대체 코드를 빼라고 안내해요
+- 영문 키워드 검색 시 약 0.4초 만에 주제에 부합하는 가이드 후보 반환
+- 스캔 항목마다 오탐 필터링용 Keep/Drop 기준과 후속 `retrieve` 명령 제공
+- 한국어 입력 시 중복 전송을 유발하는 `isComposing` 누락 버그 정적 포착
+- `set-baseline 2023` 설정 시 불필요한 구형 폴백 코드 생략 지시문 자동 추가
 
-**안 된 것 · 아쉬운 것**
+**안 된 것과 아쉬운 점**
 
-- 한국어로 물으면 빈 결과가 와요
-- XHR·`var`·jQuery·div 모달은 규칙이 없어 지나쳐요
-- JSP 같은 서버 템플릿은 읽지 않아 0건이에요
-- 결과가 있어도 종료 코드가 0이에요
+- 어휘 테이블이 영어 전용이라 한국어 검색 질의에는 빈 배열 반환
+- XHR, `var`, jQuery, div 커스텀 모달 등 일반 구형 코드는 규칙 부재로 미검출
+- JSP, ERB 등 서버 사이드 템플릿 확장자는 스캔 대상에서 제외되어 0건 처리됨
+- 위반 항목이 검출되어도 종료 코드가 0이어서 단독 CI 차단 게이트로 사용 불가
 
-### 누구에게 맞을까요
+### 적합한 상황
 
-**이럴 때 좋아요**
+**적합한 경우**
 
-- 레거시 화면을 옮기기 전 네이티브로 바꿀 곳 목록 뽑기
-- 에이전트가 짠 to-be 코드를 PR 전에 점검하기
-- dialog·popover 지원 현황을 사람이 찾아보기
+- 레거시 웹 화면 이관 전 브라우저 네이티브 기능으로 대체할 목록을 뽑을 때
+- 코딩 에이전트가 생성한 React 및 프런트엔드 코드를 PR 전에 검수할 때
+- 최신 웹 API의 브라우저 지원 현황과 표준 폴백 코드를 빠르게 조회할 때
 
-**이럴 땐 글쎄요**
+**맞지 않는 경우**
 
-- JSP 마크업을 그대로 검사하고 싶을 때
-- 한국어로 검색하고 싶을 때
-- ESLint·stylelint 대신 쓸 품질 검사가 필요할 때
+- 분리되지 않은 JSP 서버 템플릿 마크업을 직접 스캔해야 할 때
+- 한국어 자연어 질의로 가이드를 검색하려 할 때
+- ESLint나 stylelint를 대체할 범용 문법 린터를 찾는 경우
 
-### 어디에 써먹을 수 있을까
+### 활용 시나리오
 
-- **오래된 화면을 옮기기 전에 바꿀 곳을 뽑을 때** [해 봤어요]: `legacy-scan --json`을 돌리면 네이티브로 바꿀 자리가 파일·줄 단위로 나와요. 샘플에서 27건이 나왔고 JSP 마크업은 읽지 않아요.
-- **에이전트가 만든 새 코드를 점검할 때** [해 봤어요]: React 컴포넌트에서 IME Enter 문제와 즉시 오류 표시 같은 항목이 나왔어요. 종료 코드는 늘 0이라 CI에서 막으려면 스크립트가 따로 필요해요.
-- **코딩 에이전트에 스킬로 붙여 최신 패턴으로 짜게 할 때** [아이디어]: 스킬을 붙이면 에이전트가 작업 전에 `search`와 `retrieve`를 돌려요. 실제 에이전트가 짜는 모습은 확인하지 못했어요.
-- **사람이 직접 레퍼런스로 쓸 때** [해 봤어요]: `retrieve` 결과로 브라우저 지원 현황과 대체 코드를 한 번에 볼 수 있어요. `set-baseline`으로 팀의 지원 기준도 적어 둘 수 있어요.
+- **레거시 화면을 옮기기 전에 네이티브 전환 후보를 추릴 때** [직접 확인]: `legacy-scan --json`으로 구형 샘플에서 27건을 파일 및 행 단위로 추출했습니다. 단 JSP 마크업은 읽지 않으므로 분리된 JS와 CSS만 검사됩니다.
+- **에이전트가 작성한 신규 컴포넌트를 커밋 전에 점검할 때** [직접 확인]: React 샘플에서 한글 IME Enter 버그와 즉시 에러 표시 문제를 잡아냈습니다. CI 차단에 쓰려면 JSON 건수를 확인하는 래퍼가 필요합니다.
+- **에이전트에 스킬로 등록해 코드 작성 전 조회를 유도할 때** [아이디어]: 프로젝트 로컬 스킬 설치 구조까지는 확인했으며 실제 에이전트 세션의 코드 생성 통과율 향상 폭은 직접 측정하지 않았습니다.
+- **개발자가 최신 웹 API 지원 현황과 폴백을 직접 찾아볼 때** [직접 확인]: `retrieve` 명령으로 브라우저 호환성과 대체 코드를 한눈에 볼 수 있고 `set-baseline`으로 팀 최소 지원 기준도 반영할 수 있습니다.
 
-### 설치 전에 알아 둘 것
+### 설치 전 확인 사항
 
-- [중간] 사용 기록 전송이 기본으로 켜져 있어요. 검색어·가이드 ID·에이전트 이름을 Google로 보내고, npm 1.0.3에서는 `DISABLE_TELEMETRY=1`로만 꺼져요.
-- [낮음] `install`은 GitHub에서 배포 레포를 받아 `./.claude/skills`에 복사해요. Claude Code 안에서는 묻지 않고 설치돼요.
-- [낮음] 9.5KB가 넘는 출력을 파이프로 받으면 `$TMPDIR`에 임시 파일을 남겨요.
+- [중간] 검색어와 가이드 ID, 에이전트명을 Google로 보내는 통계 수집이 기본 켜져 있으며 npm 1.0.3에서는 오직 `DISABLE_TELEMETRY=1` 변수로만 꺼집니다.
+- [낮음] `install` 명령은 GitHub에서 배포 저장소를 받아 `./.claude/skills`에 기록하며 Claude Code 세션 안에서는 확인 질문 없이 즉시 설치됩니다.
+- [낮음] 9.5KB를 초과하는 가이드를 파이프로 연결해 조회하면 시스템 `$TMPDIR` 아래에 본문 임시 파일을 생성합니다.
 
-### 바로 시작하려면
+### 시작 명령
 
-텔레메트리부터 끄고 영어로 검색해 가이드를 하나 읽은 뒤 내 코드에 돌려 보세요.
+먼저 텔레메트리 차단 변수를 선언한 뒤 영문 키워드 검색과 로컬 코드 스캔을 순서대로 확인합니다.
 
 ```
 export DISABLE_TELEMETRY=1
@@ -169,37 +161,37 @@ npx -y modern-web-guidance@latest legacy-scan .
 
 ## 세 줄 요약
 
-- Chrome 팀이 내놓은 웹 가이드 213개와 CLI예요. 에이전트는 영어로 검색해서 필요한 가이드만 꺼내 읽고 `legacy-scan`으로는 기존 코드의 옛 패턴을 찾죠. API 키 없이 로컬에서 1초 안에 끝나요.
-- 영어 검색은 잘 맞았는데 한국어로 물으면 빈 결과가 왔어요. 2015년식 샘플 화면에서는 27건을 찾았지만 XHR·`var`·jQuery·div 모달은 지나쳤고 JSP는 아예 읽지 않더라고요. React 샘플에서는 한글 입력을 깨뜨리는 `isComposing` 누락까지 잡아 줬고요.
-- 코딩 에이전트로 화면을 만들거나 레거시 화면을 새 스택으로 옮기는 FE 개발자에게 맞는 도구예요. 다만 사용 기록 전송이 기본으로 켜져 있고 끄는 방법은 `DISABLE_TELEMETRY=1`뿐이라는 점은 알고 쓰세요.
+- Google Chrome 팀이 배포하는 웹 플랫폼 가이드 213편과 무의존성 CLI입니다. 에이전트가 영어 키워드로 관련 가이드를 검색해 읽고 `legacy-scan` 명령으로 기존 코드의 네이티브 대체 대상을 찾으며 외부 API 키 없이 로컬에서 1초 이내로 실행됩니다.
+- 영어 검색 정확도는 높았으나 한국어 질의에는 빈 배열이 반환되었습니다. 2015년 방식의 샘플 화면에서 27건을 검출한 반면 XHR, `var`, jQuery 자체, div 커스텀 모달은 규칙 부재로 통과시켰고 JSP 파일은 지원 대상에서 빠져 0건으로 처리되었습니다. 최신 문법의 React 샘플에서는 한글 조합 입력 중 오동작을 일으키는 `isComposing` 누락을 정확히 잡아냈습니다.
+- 코딩 에이전트로 UI를 구현하거나 레거시 화면을 현대화하는 프런트엔드 개발자에게 유용한 보조 도구입니다. 단 Google로의 사용 통계 전송이 기본 활성화되어 있고 현재 배포판에서는 `DISABLE_TELEMETRY=1` 환경변수로만 차단된다는 점을 먼저 숙지해야 합니다.
 
-Chrome 팀이 GitHub에 `modern-web-guidance-src`라는 레포를 공개했어요. 코딩 에이전트에게 최신 웹 플랫폼 사용법을 알려 주려는 가이드 모음과 CLI가 들어 있어요. 모달이나 폼 검증 같은 화면을 짜기 전에 에이전트가 관련 가이드부터 꺼내 읽고 거기 적힌 대로 브라우저 기본 기능을 쓰게 하자는 거죠.
+Google Chrome 팀이 공개한 `modern-web-guidance-src` 저장소는 코딩 에이전트에 최신 표준 웹 플랫폼 활용법을 주입하기 위한 가이드 모음과 검색 CLI를 담고 있습니다. 모달이나 폼 검증 UI를 작성하기 전에 관련 지침부터 조회해 불필요한 커스텀 구현 대신 브라우저 내장 기능을 쓰도록 유도하는 목적입니다.
 
-그중 제가 눈여겨본 명령은 `legacy-scan`이에요. 기존 코드를 훑어서 "이제 브라우저가 기본으로 해 주는 기능"으로 바꿀 수 있는 자리를 찾아 준다고 하거든요. 레거시 화면을 새 스택으로 옮기다 보면 as-is 화면에서 무엇을 그대로 가져가고 무엇을 네이티브 기능으로 바꿀지 정해야 하는데, 그 목록을 뽑는 데 쓸 수 있을지 궁금했어요. 내친김에 에이전트가 짠 to-be 코드를 점검하는 데도 쓸 만한지 같이 봤고요.
+실무 관점에서 특히 확인하고 싶었던 기능은 `legacy-scan` 하위 명령입니다. 기존 코드베이스를 정적 스캔해 브라우저 기본 기능으로 대체 가능한 지점을 추려 주므로, 레거시 화면 현대화 초기 단계의 교체 목록 도출과 에이전트가 작성한 신규 코드의 품질 검수 양쪽에 활용할 수 있는지 검증했습니다.
 
-그래서 2015년 무렵 스타일로 주문관리 화면을 하나 만들었어요. 요즘 문법으로 짠 React 컴포넌트와 JSP 파일까지 준비해 직접 돌려 봤는데, 결과부터 말하면 잘 잡는 것과 아예 안 보는 것이 또렷하게 갈렸어요.
+이를 위해 2015년 무렵의 구형 패턴을 집약한 주문관리 화면과 최신 문법 기반 React 컴포넌트, 그리고 동일 마크업의 JSP 사본 세 가지를 준비해 스캔 범위를 대조했습니다.
 
-## 에이전트가 필요할 때 꺼내 읽는 가이드 모음
+## 사전 계산된 로컬 하이브리드 검색과 52개 정적 스캔 규칙 구조
 
-브라우저 기능마다 "이렇게 쓰고, 이렇게는 쓰지 마라"를 적어 둔 마크다운 가이드 모음이 있고, 에이전트가 그중 필요한 것만 꺼내 읽게 해 주는 CLI가 있어요. 에이전트는 `search "짧은 영어 질의"`로 가이드 ID 10개를 받은 뒤 맞는 것을 골라 `retrieve <id>`로 읽어요. 가이드 한 편에는 DO/DON'T 규칙과 예제 코드, 브라우저 지원(Baseline) 정보, 그리고 지원이 안 될 때 쓸 대체 코드가 들어 있어요.
+개별 브라우저 기능의 권장 및 금지 패턴을 정리한 마크다운 가이드 묶음과 온디맨드 조회 CLI로 작동합니다. 에이전트는 `search "짧은 영어 질의"`로 상위 후보 ID 10개를 받은 뒤 적합한 항목을 골라 `retrieve <id>`로 전문을 읽으며, 각 문서에는 DO/DON'T 규칙과 예제 코드, Baseline 브라우저 지원 현황, 미지원 환경용 폴백 코드가 수록되어 있습니다.
 
-검색은 네트워크 없이 로컬에서 끝나요. 가이드를 2,125개 조각으로 나눠 조각마다 가이드 제목·분야·feature ID를 앞에 붙인 뒤, Gemini 임베딩으로 미리 벡터를 구해 패키지에 넣어 뒀거든요. 질의는 2만 9천 단어짜리 단어 벡터 표로 그 자리에서 벡터로 바꾸는데 약 30µs 걸려요. 여기서 나온 벡터 점수에 BM25 키워드 점수를 RRF로 합쳐 상위 10개를 돌려주는 구조예요(`src/rag/`). 덕분에 API 키 없이 오프라인에서도 돌아요. 다만 질의 단어 표는 영어 기준이에요.
+검색 과정은 외부 네트워크 통신 없이 로컬에서 완결됩니다. 전체 가이드를 제목과 분야, feature ID를 붙인 2,125개 청크로 분할해 Gemini 임베딩 벡터를 패키지에 사전 내장해 두었으며, 사용자 질의는 2만 9천 단어 규모의 어휘 벡터 테이블로 약 30µs 만에 로컬 벡터화한 뒤 BM25 키워드 점수와 RRF 방식으로 결합해 상위 10건을 반환합니다. 코어 구현은 `src/rag/`에 위치하며 어휘 테이블이 영문 전용이라는 제약이 있습니다.
 
-`legacy-scan`은 가이드 38개에 딸린 정적 규칙 52개로 기존 코드에서 옛 패턴을 찾아요. 찾은 자리마다 해당 가이드 ID와 "남길 때/버릴 때" 판단 기준도 붙여 주고요. 참고로 이 레포(`-src`)는 가이드 원본과 평가 도구를 두는 곳이에요. 실제 배포는 `GoogleChrome/modern-web-guidance` 레포와 npm 패키지 `modern-web-guidance`로 나가요. 이번에 쓴 것도 그 npm 패키지 1.0.3이에요.
+`legacy-scan`은 전체 가이드 중 38편에 연결된 52개 정적 규칙으로 코드 내 구형 패턴을 탐색하고 각 검출 지점마다 참조할 가이드 ID와 유지 및 교체 판단 기준을 함께 제시합니다. 분석한 `-src` 저장소는 원본 문서와 벤치마크 하네스용이며 실제 사용자 배포본은 별도의 `GoogleChrome/modern-web-guidance` 저장소와 npm 패키지 `modern-web-guidance` 1.0.3으로 제공됩니다.
 
-*[그림] retrieve dialog로 받은 dialog 가이드 앞부분을 marked로 HTML 렌더링했어요. 에이전트는 이 마크다운을 텍스트 그대로 읽어요.*
+*[그림] retrieve dialog 명령으로 출력된 dialog 가이드 상단을 marked로 렌더링한 화면입니다. 실제 에이전트는 마크다운 원문 텍스트를 그대로 읽습니다.*
 
-## 직접 써 봤어요
+## 영문 및 국문 검색 품질과 3종 샘플 코드 스캔 검증
 
-Apple M5 Pro 맥과 Node 22.23.3 환경에서 설치 없이 `npx`로 실행했어요. 첫 실행 때 npx가 17MB짜리 패키지를 받아 오는데, 받자마자 바로 돌아요. 실행할 때마다 `DISABLE_TELEMETRY=1`을 걸어 사용 기록 전송은 꺼 뒀어요. 이유는 뒤에서 설명할게요. 샘플 화면과 예제 프로젝트도 모두 작업 폴더 안에 만들었고요.
+Apple M5 Pro, Node 22.23.3 환경에서 전역 설치 없이 `npx`로 패키지(17MB)를 받아 검증했습니다. 모든 실행에는 외부 기록 전송을 차단하는 `DISABLE_TELEMETRY=1` 환경변수를 고정 적용했으며 검증용 샘플 프로젝트 역시 작업 폴더 내부에 격리 생성했습니다.
 
-소스 레포는 빌드하지 않았어요. 평가 도구용 의존성(`@anthropic-ai/claude-code`, `@openai/codex`, `onnxruntime` 등)에 `postinstall` 스크립트까지 딸려 있어서 `pnpm install`은 건너뛰었거든요. 사용 기능은 의존성도 설치 스크립트도 없는 npm 패키지로 확인했어요. 가이드 작성·평가 파이프라인(`gd dev`, Gemini 임베딩 갱신)은 API 키가 필요해서 다루지 않았고요.
+원본 `-src` 저장소의 전체 빌드는 생략했습니다. 내부 평가 파이프라인 의존성인 `@anthropic-ai/claude-code`, `@openai/codex`, `onnxruntime` 등에 `postinstall` 스크립트가 포함되어 있어 `pnpm install`을 실행하지 않았으며, 실제 배포되는 npm 패키지는 런타임 의존성과 설치 스크립트가 모두 0개여서 안전하게 전 기능을 검증했습니다. 외부 API 키가 필요한 가이드 작성 및 임베딩 재생성 도구인 `gd dev`는 범위에서 제외했습니다.
 
-### 소스 레포에서 가이드 한 편 열어 보기
+### 원본 저장소의 가이드 디렉터리 구조와 빌드 타임 매크로 치환
 
-가이드는 `guides/<분야>/<slug>/` 폴더마다 한 편씩 들어 있어요. 이 중 에이전트가 읽는 파일은 `guide.md` 하나예요. 나머지 `demo.html`(정답 구현), `expectations.md`(확인 항목), `targets/`(평가용 과제·채점 코드)는 가이드가 실제로 효과가 있는지 레포 안에서 잴 때 써요. 소스에는 초안 8개를 포함해 `guide.md`가 255개 있는데, npm 패키지에는 213개가 공개돼 있어요. 분야별로 보면 ui-behaviors 45개, performance 32개, ui-components 28개, forms 27개, visual-design 27개, css 20개, security 17개 순이에요.
+원본 문서는 `guides/<분야>/<slug>/` 경로마다 한 편씩 배치됩니다. 실제 에이전트에 배포되는 파일은 `guide.md` 하나뿐이며, 동봉된 정답 구현인 `demo.html`, 채점 기준인 `expectations.md`, 평가 과제인 `targets/`는 저장소 내부 벤치마크 전용입니다. 소스 트리에는 초안 8편을 포함해 총 255개의 `guide.md`가 있고 npm 1.0.3 패키지에는 213편이 수록되어 있습니다. 분야별 비중은 ui-behaviors 45개, performance 32개, ui-components 28개, forms 27개, visual-design 27개, css 20개, security 17개 순입니다.
 
-파일 맨 위 머리말(frontmatter)에는 이름과 한 줄 설명, 관련 web-features ID, 함께 볼 가이드가 적혀 있어요. 검색 결과에 뜨는 `description`이 바로 이 한 줄 설명이에요.
+각 문서 상단 프런트매터에는 제목과 요약문, 연관 web-features 식별자, 참조 가이드 목록이 정의되며 검색 결과에 노출되는 `description` 필드가 바로 이 요약문입니다.
 
 ```
 ---
@@ -220,11 +212,11 @@ guides:
 ---
 ```
 
-본문에는 빌드 때 치환되는 매크로가 있어요. 322곳에 쓰인 `{{ BASELINE_STATUS("…") }}`는 "Chrome 134, Firefox 141 지원, Safari 미지원" 같은 문장으로 바뀌어요. 227곳에 쓰인 `{{ GUIDE_REF("…") }}`는 그 가이드를 꺼내는 `retrieve` 명령이 되고요. 브라우저 지원 데이터는 web-features와 MDN 호환성 데이터에서 가져와요. 가이드마다 지원 현황을 손으로 적지 않고 빌드 때 데이터로 채워 넣는 셈이죠.
+본문 내부에는 빌드 시점에 실제 데이터로 치환되는 두 종류의 매크로가 쓰입니다. 전체 322곳에 사용된 `{{ BASELINE_STATUS("…") }}`는 Chrome 134 및 Firefox 141 지원, Safari 미지원 같은 최신 지원 문구로 변환되고, 227곳에 사용된 `{{ GUIDE_REF("…") }}`는 연쇄 실행 가능한 `retrieve` 명령어로 치환됩니다. web-features 및 MDN 호환성 데이터를 빌드에 결합해 수동 문서 갱신 누락을 막는 구조입니다.
 
-### 설치 없이 FE 주제로 검색해 보기
+### 프런트엔드 주요 주제별 로컬 검색 정확도 확인
 
-명령은 몇 개 되지 않아요. `--help`를 치면 이렇게 나와요.
+제공되는 CLI 인터페이스는 간결하며 `--help` 실행 시 출력되는 하위 명령은 다음과 같습니다.
 
 ```
 npx -y modern-web-guidance@latest --help
@@ -248,7 +240,7 @@ Commands:
 …
 ```
 
-FE에서 자주 찾을 만한 주제로 검색해 봤어요. 결과는 `{id, description}` 10개가 담긴 JSON이었고 한 번에 0.4초 안팎 걸렸어요. `list`로 받은 전체 목록은 213개였고요.
+실무 빈발 주제로 검색을 실행한 결과 건당 약 0.4초 만에 10개 후보가 담긴 `{id, description}` JSON 배열이 반환되었고 `list` 명령으로 전체 213편 목록을 확인했습니다.
 
 ```
 npx -y modern-web-guidance@latest search "modal dialog popover"
@@ -266,18 +258,18 @@ npx -y modern-web-guidance@latest search "modal dialog popover"
 {"id":"content-first-noise-reduction","description":"Maximize content and reduce noise by removing blocking popups, …"}]
 ```
 
-에이전트는 이 `description`을 읽고 꺼낼 가이드를 골라요. 다른 질의를 넣어도 상위 결과가 주제와 잘 맞더라고요. 날짜·시간대를 물었을 때 Temporal API 가이드 두 개가 먼저 나온 게 눈에 띄었어요.
+에이전트는 반환된 `description` 요약문을 읽고 실제 열람할 문서를 선택합니다. 대부분의 영문 기술 질의에서 상위 후보가 정확히 일치했으며 특히 날짜 및 타임존 처리 질의에서 최신 표준인 Temporal API 가이드 두 편이 최상위에 배치된 점이 인상적이었습니다.
 
-| 질의 | 상위 결과 |
+| 입력 질의 | 반환된 상위 결과 |
 | --- | --- |
 | page view transitions | cross-document-transitions, same-document-transitions, consistent-cross-document-transitions |
 | container queries responsive card | card, css-layout, responsive-design, size-aware-styling |
 | form validation error messages | forms, validate-input-after-interaction, accessible-error-announcement |
-| format dates timezone | calculate-event-differentials, coordinate-global-events (둘 다 Temporal API) |
+| format dates timezone | Temporal API를 다루는 calculate-event-differentials 및 coordinate-global-events |
 
-### 검색이 빗나가는 경우 찾아보기
+### 단일 가이드 부재 주제와 한국어 및 무관 질의의 한계
 
-"lazy load images"로 검색했더니 1위가 비디오·오디오 가이드였어요. 이미지 지연 로딩만 다룬 가이드가 따로 없거든요. 이미지 `loading="lazy"` 이야기는 2위 `performance`와 3위 `optimize-image-priority` 안에 들어 있어요. 질의를 "defer offscreen images loading"으로 바꿔 봐도 1위는 그대로였어요.
+`lazy load images`로 검색했을 때는 1위에 비디오 및 오디오 가이드가 올랐습니다. 이미지 지연 로딩 단독 문서가 없고 실제 `loading="lazy"` 설명이 2위 `performance`와 3위 `optimize-image-priority` 본문 일부에 포함되어 있기 때문이며 질의를 `defer offscreen images loading`으로 바꿔도 1위는 동일했습니다.
 
 ```
 npx -y modern-web-guidance@latest search "lazy load images"
@@ -292,7 +284,7 @@ npx -y modern-web-guidance@latest search "lazy load images"
 …
 ```
 
-한국어로 물으면 빈 배열에 안내 한 줄만 돌아와요.
+한국어 문장으로 검색하면 안내 메시지 한 줄과 함께 빈 배열이 반환됩니다.
 
 ```
 npx -y modern-web-guidance@latest search "모달 다이얼로그 만들기"
@@ -305,7 +297,7 @@ npx -y modern-web-guidance@latest search "모달 다이얼로그 만들기"
 Note: Search queries must be in English (e.g., search "light dismiss dialog").
 ```
 
-반대로 웹과 상관없는 질의를 넣어도 결과 10개를 꼬박꼬박 돌려줘요.
+반대로 웹 개발과 전혀 무관한 영문 단어를 입력해도 강제로 10개 후보를 채워 반환합니다.
 
 ```
 npx -y modern-web-guidance@latest search "best pizza in new york"
@@ -320,17 +312,17 @@ npx -y modern-web-guidance@latest search "best pizza in new york"
 …
 ```
 
-그래서 결과가 맞는지는 `description`을 읽어 보고 판단해야 해요. 스킬 지침에도 그렇게 하라고 적혀 있죠. 사람이 직접 쓸 때도 영어로 짧게 묻는 편이 나아요.
+따라서 반환된 목록을 무조건 신뢰하지 않고 `description` 문구를 대조해 관련성을 거르는 단계가 필수이며 내장 스킬 지침서에도 이 절차가 명시되어 있습니다.
 
-### 가이드 하나 꺼내 읽어 보기
+### 가이드 전문 조회와 대용량 파이프 출력 시의 임시 파일 우회
 
-`retrieve dialog`로 받은 dialog 가이드는 13KB, 241줄짜리 마크다운이에요. 글 앞쪽 그림이 이 출력의 앞부분을 HTML로 렌더링한 거예요. 규칙은 짧게 정리돼 있어요. 커스텀 모달 대신 `<dialog>`와 `command="show-modal"`을 쓰라거나 `role="dialog"`·포커스 트랩·Esc 핸들러는 직접 넣지 말라는 식이죠. 관련 가이드 링크는 다음에 칠 `retrieve` 명령으로 바뀌어 있어서 에이전트가 그대로 이어서 실행할 수 있어요.
+`retrieve dialog`를 실행하면 13KB, 241줄 분량의 마크다운 전문이 출력됩니다. 커스텀 모달 대신 네이티브 `<dialog>`와 `command="show-modal"`을 쓰고 수동 `role="dialog"` 부여나 포커스 트랩, Esc 키 핸들러 작성을 피하라는 명확한 지침과 함께 연관 주제를 조회할 후속 `retrieve` 명령어가 본문에 삽입되어 있습니다.
 
 ```
 npx -y modern-web-guidance@latest retrieve dialog > logs/21-retrieve-dialog.md
 ```
 
-재미있는 동작도 하나 있더라고요. 출력이 9.5KB를 넘는데 파일이 아니라 파이프로 나가면 본문을 임시 파일에 쓰고 두 줄짜리 안내만 찍어요. 에이전트 도구가 출력을 잘라 먹지 않게 하려는 거예요. `| tee`로 받아 보니 이렇게 나왔어요. 그때 생긴 임시 파일은 바로 지웠고요.
+독특한 보호 동작도 확인되었습니다. 출력 분량이 9.5KB를 넘을 때 터미널 직접 출력이 아닌 파이프(`| tee` 등)로 연결되면 에이전트 호스트의 출력 절단을 막기 위해 본문 전체를 시스템 임시 파일에 기록하고 경로 안내 두 줄만 표준 출력으로 내보냅니다. 확인 직후 생성된 임시 파일은 수동 삭제했습니다.
 
 ```
 npx -y modern-web-guidance@latest retrieve dialog | tee logs/22-retrieve-pipe.txt
@@ -343,13 +335,13 @@ Output (13.0 KB, 241 lines) saved to /var/folders/…/T/mwg-guide-92859-17961091
 Read /var/folders/…/T/mwg-guide-92859-1796109163466.md in full using your file-reading tool (241 lines total)—do not use cat or head.
 ```
 
-### 브라우저 지원 정보 보고 프로젝트 기준 맞추기
+### 프로젝트 지원 브라우저 기준선(Baseline) 설정에 따른 가이드 동적 변화
 
-가이드 끝의 "Fallback strategies"에는 기능별 지원 현황과 함께, 지원이 없을 때 넣을 짧은 대체 코드가 실려 있어요. 이를테면 `<dialog closedby>`는 Safari가 지원하지 않으니 바깥 클릭으로 닫는 코드를 기능 감지 뒤에만 넣으라고 해요.
+문서 하단의 Fallback strategies 절에는 기능별 브라우저 지원 현황과 미지원 환경용 폴백 코드가 나란히 수록되어 있습니다. 예를 들어 `<dialog closedby>` 속성은 Safari 미지원 상태이므로 외부 클릭 닫기 스크립트를 기능 감지 조건문 내부에만 작성하라고 안내합니다.
 
-*[그림] 같은 가이드의 Fallback strategies 부분이에요. 지원 브라우저와 대체 코드가 나란히 나와요.*
+*[그림] 동일 가이드 하단의 Fallback strategies 렌더링 화면입니다. 브라우저별 지원 버전과 조건부 대체 코드가 함께 제시됩니다.*
 
-예제 프로젝트에서 브라우저 기준을 "Baseline 2023"으로 정해 봤어요. 여기 쓴 `set-baseline` 명령은 `--help` 목록에는 안 나오고 코드에만 있어요.
+이어 예제 폴더에서 `--help` 도움말에는 숨겨진 코드 내장 명령인 `set-baseline`으로 프로젝트 기준을 Baseline 2023으로 고정했습니다.
 
 ```
 cd agent-project
@@ -362,7 +354,7 @@ npx -y modern-web-guidance@latest set-baseline 2023
 Set Baseline target to "2023" in …/agent-project/.mwgrc.
 ```
 
-그러고 나서 같은 가이드를 다시 꺼내니 맨 위에 "2023년 말까지 Baseline이 된 기능은 대체 코드를 빼라"는 안내가 붙더라고요. 팀의 지원 브라우저 기준을 한 번 적어 두면 가이드가 거기에 맞춰 말을 바꾸는 셈이에요.
+설정 직후 동일한 가이드를 다시 조회하자 문서 최상단에 2023년 말까지 Baseline에 포함된 기능들은 불필요한 폴백 코드를 작성하지 말라는 지시문이 자동 추가되었습니다. 팀의 최소 지원 브라우저 연도를 한 번 기록해 두면 에이전트의 과잉 방어 코드 작성을 억제할 수 있습니다.
 
 ```
 npx -y modern-web-guidance@latest retrieve dialog
@@ -379,21 +371,21 @@ npx -y modern-web-guidance@latest retrieve dialog
 …
 ```
 
-### 옛날식 샘플 화면 만들기
+### 검출력 대조를 위한 2015년 방식 주문관리 샘플 화면 제작
 
-`legacy-scan`을 시험해 보려고 작업 폴더 안에 2015년 무렵 스타일의 주문관리 화면 `legacy-order-admin`을 직접 만들었어요. 무엇을 잡고 무엇을 놓치는지 보려고 아래 패턴들을 일부러 섞어 넣었고요.
+`legacy-scan`의 실제 탐지 범위를 정밀 측정하기 위해 작업 폴더 내부에 2015년식 구형 패턴들을 의도적으로 집약한 주문관리 화면 `legacy-order-admin`을 구성했습니다.
 
-- head 안의 동기 `<script>`, CDN으로 불러온 jQuery 1.12·moment.js·Bootstrap 3, `data-spy="scroll"`
-- jQuery DOM 조작(`.html()`, `.fadeIn()`, `$.grep`), `var`, `XMLHttpRequest` 래퍼, 직접 짠 쿼리스트링 파서, `JSON.parse(JSON.stringify())`, `document.createEvent`
-- float + clearfix 레이아웃, `-webkit-`/`-moz-` 접두어, `::-webkit-scrollbar`, `max-height` 아코디언, `input:invalid`
-- div로 만든 커스텀 모달(Esc 핸들러, `body{overflow:hidden}`), 반쯤 옮긴 `<dialog>`(바깥 클릭을 직접 처리)
-- `role="progressbar"` div, `role="switch"` 체크박스, localStorage 다크 모드 토글, `scrollHeight`로 늘리는 textarea, package.json의 aos·autosize·tippy.js
+- head 영역 동기 `<script>` 태그, CDN 로드 방식의 jQuery 1.12와 moment.js 및 Bootstrap 3, `data-spy="scroll"` 속성
+- `.html()`, `.fadeIn()`, `$.grep` 등 jQuery DOM 조작, `var` 선언, `XMLHttpRequest` 래퍼, 수동 쿼리스트링 파서, `JSON.parse(JSON.stringify())` 깊은 복사, `document.createEvent` 호출
+- float 및 clearfix 배치, `-webkit-` 및 `-moz-` 벤더 프리픽스, `::-webkit-scrollbar` 스타일, `max-height` 기반 아코디언, 초기부터 붉게 표시되는 `input:invalid` 선택자
+- Esc 핸들러와 `body{overflow:hidden}`을 조합한 div 커스텀 모달, 외부 클릭 닫기를 수동 구현한 과도기적 `<dialog>` 요소
+- `role="progressbar"` 부여 div, `role="switch"` 체크박스, localStorage 다크 모드 토글, `scrollHeight` 계산식 자동 높이 textarea, package.json 내 aos와 autosize 및 tippy.js 의존성
 
-*[그림] 포트 5430에 띄워 캡처한 샘플 화면이에요. 입력칸이 처음부터 빨갛게 보이는 건 input:invalid 탓이에요.*
+*[그림] 로컬 5430번 포트로 띄워 캡처한 샘플 화면입니다. 페이지 진입 직후부터 입력란 테두리가 붉게 강조되는 현상은 input:invalid 규칙 때문입니다.*
 
-### 샘플 화면에 legacy-scan 돌리기
+### 구형 샘플 스캔 실행: 0.6초 만에 27건 검출과 판단 기준 제시
 
-파일 5개를 0.6초 만에 읽고 27건을 찾았어요. 관련된 가이드는 19개였고요. 사람이 읽는 출력은 이렇게 생겼어요.
+샘플 파일 5개를 대상으로 스캔을 실행하자 0.6초 만에 19개 가이드와 연결된 교체 후보 27건이 출력되었습니다.
 
 ```
 npx -y modern-web-guidance@latest legacy-scan legacy-order-admin
@@ -429,7 +421,7 @@ Note: Static analysis results are provisional — verify against the Keep/Drop c
 Retrieve a guide: npx modern-web-guidance retrieve <guide-id>
 ```
 
-항목마다 Keep when/Drop when이 붙어 있어요. 정적 분석이라 오탐이 섞일 수 있으니 이 기준으로 거르라는 거죠. 에이전트용 `--json` 출력도 있는데, 여기엔 파일·줄 번호와 함께 `keepWhen`/`dropWhen` 기준과 바로 칠 `retrieve` 명령이 들어 있어요. 에이전트가 오탐을 걸러 내고 가이드를 읽은 다음 고치게끔 짜 둔 거예요. 종료 코드는 결과가 있어도 0이에요. dialog 가이드만 골라 보면 이래요.
+모든 검출 항목에는 유지 조건(Keep when)과 교체 조건(Drop when)이 함께 표시됩니다. 에이전트 연동용 `--json` 출력에는 정확한 파일 경로와 줄 번호, `keepWhen` 및 `dropWhen` 텍스트, 즉시 실행할 `retrieve` 명령어가 담겨 있어 정적 규칙의 문맥 오탐을 에이전트가 스스로 걸러 내도록 유도합니다. 검출 건수가 있어도 프로세스 종료 코드는 항상 0입니다.
 
 ```
 npx -y modern-web-guidance@latest legacy-scan legacy-order-admin --json --guide dialog
@@ -474,43 +466,43 @@ npx -y modern-web-guidance@latest legacy-scan legacy-order-admin --json --guide 
 }
 ```
 
-반쯤 옮긴 `<dialog>`에서 바깥 클릭을 직접 처리하는 코드를 찾아 `closedby="any"`로 바꾸라고 알려 줬어요. 앞에서 본 dialog 가이드의 `closedby` 부분과 그대로 이어지는 내용이죠.
+예컨대 과도기적 `<dialog>` 요소에서 수동 작성한 백드롭 클릭 리스너를 정확히 짚어내 앞서 본 dialog 가이드의 `closedby` 절과 이어지는 선언형 `closedby="any"` 속성으로 전환하라는 가이드를 연결해 주었습니다.
 
-### 잡은 것과 놓친 것 정리하기
+### 주입 패턴 대비 실제 검출 항목과 미검출 사각지대 분류
 
-넣어 둔 패턴과 결과를 하나씩 맞춰 봤어요. 잡은 건 대부분 "이제 브라우저가 기본으로 해 주는 기능"으로 바꿀 수 있는 자리였어요. 일반적인 옛 코드 습관은 규칙이 없어서 그냥 지나가요.
+사전 주입한 구형 패턴들과 스캔 결과를 1대1로 대조한 결과, 브라우저 네이티브 기능으로 직접 대체되는 영역만 선별 포착하고 일반적인 구형 JS 및 CSS 문법은 다루지 않는 경계가 뚜렷했습니다.
 
-**잡은 것**(괄호 안은 안내한 가이드)
+**정상 검출된 항목과 연결된 가이드**
 
-- 반쯤 옮긴 `<dialog>`의 바깥 클릭 닫기 (dialog, `closedby="any"`)
-- `input:invalid` 오류 스타일 (validate-input-after-interaction, `:user-invalid`)
-- 주소·비밀번호 입력에 autocomplete 없음, 3건 (autofill-address-form, autofill-sign-in-form)
-- `max-height` 아코디언과 `scrollHeight` textarea (animate-to-intrinsic-sizes, form-fields-automatically-fit-contents)
-- `::-webkit-scrollbar`와 `-webkit-mask-image` (customize-scrollbar-color-and-thickness, complex-shapes, teaser)
-- `role="progressbar"` div와 `role="switch"` (progress, switch)
-- 다크 모드 미디어쿼리와 localStorage 토글 (dark-mode, dark-mode-toggle)
-- JSON 복사, 쿼리스트링 파서, createEvent, reduce 그룹핑, `slice().sort()`, AbortController+setTimeout, 6건 (js: structuredClone, URLSearchParams, Object.groupBy 등)
+- 수동 백드롭 클릭을 구현한 `<dialog>`: dialog 가이드 및 `closedby="any"` 안내
+- 즉시 발동되는 `input:invalid` 스타일: validate-input-after-interaction 가이드 및 `:user-invalid` 안내
+- 주소 및 비밀번호 필드의 autocomplete 누락 3건: autofill-address-form, autofill-sign-in-form 가이드
+- `max-height` 아코디언과 `scrollHeight` 높이 조절 textarea: animate-to-intrinsic-sizes, form-fields-automatically-fit-contents 가이드
+- 비표준 `::-webkit-scrollbar` 및 `-webkit-mask-image`: customize-scrollbar-color-and-thickness, complex-shapes, teaser 가이드
+- 수동 ARIA 속성인 `role="progressbar"` div와 `role="switch"`: progress, switch 가이드
+- 수동 다크 모드 미디어쿼리 및 localStorage 토글: dark-mode, dark-mode-toggle 가이드
+- JSON 직렬화 복사, 쿼리스트링 파싱, createEvent, reduce 그룹화, `slice().sort()`, AbortController와 setTimeout 결합 등 JS 구문 6건: js 가이드의 structuredClone, URLSearchParams, Object.groupBy 등 안내
 - `moment.duration().humanize()` (calculate-event-differentials: Temporal, Intl.DurationFormat)
-- jQuery 포커스 핸들러의 부모 클래스 토글, `data-spy="scroll"`, aos 의존성 (child-state-based-styling, scrollspy, scroll-entry-exit-effects)
+- jQuery 포커스 이벤트 내 부모 클래스 토글, `data-spy="scroll"`, aos 패키지 의존성: child-state-based-styling, scrollspy, scroll-entry-exit-effects 가이드
 
-**일부만 잡았거나 일부러 뺀 것**
+**부분 검출되거나 의도적으로 제외된 항목**
 
-- integrity가 빠진 CDN 태그 3개 중 Bootstrap CSS 1개만 표시했어요(secure-external-subresources).
-- `moment().format()`과 package.json의 moment는 잡지 않았어요. 날짜 포맷은 규칙에서 일부러 뺐다고 dropWhen에 적혀 있더라고요.
-- Enter를 검사하는 `keyCode === 13`도 그냥 넘어갔어요. IME 조합 중에는 keyCode가 229로 들어오니 문제없다고 보고 뺀 거예요.
+- SRI integrity 해시가 빠진 외부 CDN 태그 3개 중 Bootstrap CSS 단 1건만 검출됨: secure-external-subresources 가이드.
+- `moment().format()` 호출과 package.json의 moment 의존성은 미검출: 단순 날짜 포맷팅은 의도적으로 스캔 대상에서 제외했다는 설명이 dropWhen에 기재됨.
+- Enter 입력을 판별하는 `keyCode === 13` 구문 미검출: 한글 등 IME 조합 중에는 keyCode가 229로 들어와 오동작하지 않으므로 규칙에서 제외됨.
 
-**놓친 것**
+**규칙 부재 및 매칭 한계로 놓친 항목**
 
-- div로 만든 커스텀 모달, Esc 핸들러, `body{overflow:hidden}`. dialog 가이드에는 하지 말라고 적혀 있는데 정작 스캔 규칙은 없어요.
-- 버튼 클릭에서 `showModal()`만 부르는 리스너. declarative-dialog-popover-control 규칙이 있는데도 이 코드에선 걸리지 않았어요.
-- `XMLHttpRequest`, `var`, jQuery 자체, head의 동기 script. 규칙이 없어요.
-- float·clearfix, `-webkit-border-radius`·`-moz-box-shadow`·`display:-webkit-box`. 규칙이 없어요.
+- div 기반 커스텀 모달과 Esc 핸들러, `body{overflow:hidden}` 조합: dialog 가이드 본문에서는 금지 패턴으로 명시하나 정적 스캔 규칙은 구현되어 있지 않음.
+- 단순 `showModal()`만 호출하는 클릭 리스너: declarative-dialog-popover-control 규칙이 존재함에도 샘플 코드 패턴에서는 매칭되지 않음.
+- `XMLHttpRequest`, `var` 키워드, jQuery 라이브러리 전반, head 내 동기 스크립트: 대응 스캔 규칙 없음.
+- float 및 clearfix 레이아웃, `-webkit-border-radius`와 `-moz-box-shadow`, `display:-webkit-box`: 대응 스캔 규칙 없음.
 
-그러니 결과는 "후보"로 봐야 해요. 0건이 나왔다고 문제가 없다는 뜻도 아니고요. 일반적인 코드 품질 검사는 ESLint나 stylelint 같은 도구를 같이 써서 챙겨야 해요.
+따라서 스캔 출력은 네이티브 전환 후보 목록으로만 활용해야 하며 0건 반환이 코드 품질 무결성을 뜻하지 않으므로 일반 문법 검사는 ESLint 및 stylelint와 병행해야 합니다.
 
-### 요즘 문법으로 짠 React 컴포넌트에 돌려 보기
+### 최신 문법의 React 컴포넌트 스캔: 한글 IME Enter 버그 포착
 
-이번에는 `const`·화살표 함수·`fetch`·React로 짠 채팅 컴포넌트 `agent-output-sample`을 준비했어요. 겉보기엔 요즘 코드인데, 가이드 없이 에이전트가 짤 법한 모양을 흉내 냈어요. 여기서는 9건을 찾았고 관련 가이드는 8개였어요.
+신규 작성 코드 검수 효용을 확인하기 위해 `const`, 화살표 함수, `fetch`, React 훅으로 작성하되 에이전트가 흔히 범하는 실수를 섞은 채팅 컴포넌트 `agent-output-sample`을 스캔하자 8개 가이드에 걸친 9건이 검출되었습니다.
 
 ```
 npx -y modern-web-guidance@latest legacy-scan agent-output-sample
@@ -531,13 +523,13 @@ Found 9 modernization opportunities across 8 guides (scanned 38 guides with dete
 …
 ```
 
-가장 반가웠던 건 이 항목이에요. `e.key === 'Enter'`로 메시지를 보내면서 `isComposing`은 확인하지 않는 코드를 두고 "CJK 입력에서 깨진다"고 알려 줬거든요. 한글을 입력하다 Enter를 누르면 메시지가 두 번 가거나 마지막 글자가 남는, 바로 그 문제예요. 국내 화면이라면 곧장 버그로 이어지죠.
+가장 실용적인 수확은 `e.key === 'Enter'` 조건만으로 메시지를 전송하며 `isComposing` 확인을 빠뜨린 핸들러를 정확히 적발해 CJK 조합 입력 깨짐을 경고한 항목입니다. 한국어 입력 중 엔터 시 마지막 음절이 중복 전송되는 빈발 버그를 사전에 차단해 줍니다.
 
-그 밖에 `::-webkit-scrollbar`와 `:invalid`, dialog 바깥 클릭을 직접 처리하는 코드도 찾았어요. 다만 JSX 안에서 `aria-valuenow={draft.uploadPercent}`처럼 값이 동적으로 들어가는 `role="progressbar"`는 놓쳤어요.
+아울러 `::-webkit-scrollbar`와 `:invalid`, dialog 외부 클릭 수동 처리도 함께 잡아냈으나, JSX 표현식(`aria-valuenow={draft.uploadPercent}`)으로 동적 값을 바인딩한 `role="progressbar"` 요소는 정적 매처가 인식하지 못했습니다.
 
-### JSP 파일에도 돌려 보기
+### 서버 템플릿 확장자(.jsp) 미지원 한계 확인
 
-레거시 화면이 JSP라면 어떨까 싶어 같은 `index.html`을 `WEB-INF/views/order.jsp`로 복사해 돌려 봤어요. 결과는 0건이었어요.
+레거시 환경 호환성을 확인하기 위해 앞서 27건이 검출된 `index.html`을 그대로 `WEB-INF/views/order.jsp`로 복사해 스캔하자 검출 건수가 0건으로 나왔습니다.
 
 ```
 npx -y modern-web-guidance@latest legacy-scan jsp-sample
@@ -551,11 +543,11 @@ Modern Web Guidance legacy-scan — jsp-sample
 Note: legacy-scan covers legacy patterns for 38 guides (~20% of the guidance corpus). Use 'modern-web-guidance search <topic>' for general UI/platform guidance.
 ```
 
-지원 형식은 .html/.htm/.php, JS/TS/JSX, CSS/SCSS/Less, Vue·Svelte·Astro, package.json이에요. 레포의 `format-support.md`를 보면 JSP·ERB·cshtml 같은 서버 템플릿은 지원 대상이 아니라 추가할 "후보"로만 적혀 있어요. 같은 마크업이어도 확장자가 .jsp면 읽지 않으니 JSP 화면에서는 따로 떨어진 .js·.css 파일만 검사되는 셈이에요.
+현재 스캐너가 읽는 확장자는 .html, .htm, .php와 JS, TS, JSX 계열, CSS, SCSS, Less, Vue, Svelte, Astro 및 package.json뿐입니다. 저장소 내 `format-support.md` 문서상 JSP, ERB, cshtml 등 서버 사이드 템플릿은 향후 지원 후보로만 분류되어 있어 JSP 프로젝트에서는 외부로 분리된 .js 및 .css 파일만 스캔됩니다.
 
-### 예제 프로젝트에만 스킬 설치해 보기
+### 격리 HOME을 활용한 프로젝트 로컬 스킬 설치 검증
 
-`install`은 안에서 Vercel의 `npx skills add GoogleChrome/modern-web-guidance --skill modern-web-guidance`를 불러요. GitHub에서 배포 레포를 받아 스킬 폴더를 복사하는 방식이에요. 저는 제 에이전트 설정을 건드리지 않으려고 작업 폴더의 `agent-project`에서 HOME을 임시 폴더로 바꿨어요. 그런 다음 대상 에이전트(`-a claude-code`)와 `-y`를 지정해 프로젝트 범위로 설치했어요.
+내장 `install` 명령은 내부적으로 Vercel의 `npx skills add GoogleChrome/modern-web-guidance --skill modern-web-guidance`를 실행해 배포 저장소에서 스킬 파일들을 복사합니다. 호스트 설정 보호를 위해 작업 폴더 내 `agent-project`에서 임시 HOME을 지정하고 `-a claude-code`와 `-y` 플래그로 프로젝트 로컬 설치를 수행했습니다.
 
 ```
 cd agent-project && H=../sandbox-home
@@ -588,9 +580,9 @@ env HOME=$H CLAUDE_CONFIG_DIR=$H/.claude XDG_STATE_HOME=$H/.state XDG_CONFIG_HOM
 └  Done!  Review skills before use; they run with full agent permissions.
 ```
 
-설치가 끝나면 `./.claude/skills/modern-web-guidance`와 `skills-lock.json`이 생겨요. 앞의 폴더에는 SKILL.md와 가이드 원본이 2.5MB 들어 있어요. Claude Code 안에서 실행했더니 "Agent detected — installing non-interactively"라는 말과 함께 아무것도 묻지 않고 설치되더라고요. 터미널에서 직접 치면 에이전트 선택과 Project/Global 범위를 묻는데, 이건 코드를 읽어 확인했어요.
+설치 완료 후 2.5MB 분량의 SKILL.md 및 가이드 원본이 담긴 `./.claude/skills/modern-web-guidance` 폴더와 `skills-lock.json`이 생성되었습니다. 특히 Claude Code 세션 내부에서 실행하자 에이전트 환경을 자동 감지해(`Agent detected — installing non-interactively`) 프롬프트 없이 즉시 설치되었으며 일반 터미널 직접 실행 시에만 대상 에이전트와 설치 범위를 질문하는 분기를 코드로 확인했습니다.
 
-`install`은 GitHub에서 레포를 받아 오니 오프라인에서는 쓸 수 없어요. `search`·`retrieve`·`legacy-scan`은 npx 캐시가 있으면 `npx --offline`으로 돈다고 README에 적혀 있는데, 오프라인 실행은 직접 해 보지 않았어요. 자기 환경에 붙이려면 아래처럼 등록하면 돼요. 이 명령은 이번에 실행하지 않았고요.
+`install` 단계는 GitHub 원격 클론을 수행하므로 오프라인에서는 동작하지 않는 반면, 한번 캐시된 이후의 `search`, `retrieve`, `legacy-scan`은 `npx --offline`으로 무통신 실행이 가능하다고 안내되어 있습니다(완전 오프라인 실행은 별도 미검증, 실제 호스트 등록 명령은 미실행).
 
 ```
 DISABLE_TELEMETRY=1 npx modern-web-guidance@latest install   # 대화형 마법사
@@ -600,52 +592,52 @@ codex plugin marketplace add GoogleChrome/modern-web-guidance # Codex
 codex plugin add modern-web-guidance@googlechrome
 ```
 
-## 써 보니
+## 검증으로 확인한 강점과 한계
 
-### 좋았던 점
+### 확인한 강점
 
-- API 키도 네트워크도 없이 돌아요. 검색은 0.4초 안팎, 샘플 화면 스캔은 0.6초면 끝났어요. npm 패키지 1.0.3에는 의존성도 설치 스크립트도 없고요.
-- 가이드가 짧고 실용적이에요. DO/DON'T 규칙과 예제 코드, 브라우저 지원 현황, 대체 코드가 한 문서에 모여 있어서 사람이 레퍼런스로 읽기에도 좋아요.
-- `legacy-scan` 결과마다 Keep/Drop 기준과 `retrieve` 명령이 붙어 있어요. 에이전트가 오탐을 거른 뒤 곧바로 가이드를 읽도록 짜여 있죠.
-- `isComposing` 누락으로 생기는 한글 입력 Enter 문제를 잡았어요. 국내 화면에서는 곧장 버그가 되는 문제예요.
-- `set-baseline`으로 지원 브라우저 기준을 적어 두면 가이드가 그 기준에 맞춰 대체 코드를 빼라고 안내해요.
+- 외부 API 키나 런타임 네트워크 요청 없이 고속으로 동작합니다. 검색 약 0.4초, 샘플 5개 파일 스캔 0.6초에 완료되며 배포 패키지(1.0.3)에 외부 의존성과 설치 스크립트가 전혀 없습니다.
+- 개별 가이드 문서의 밀도와 실용성이 높습니다. 권장 및 금지 코드, 브라우저 지원 버전, 조건부 폴백 구현이 한 문서에 정리되어 개발자 직접 열람용 레퍼런스로도 우수합니다.
+- `legacy-scan` 결과마다 문맥 판단 기준(Keep/Drop)과 후속 `retrieve` 명령어를 함께 제공해 에이전트의 자율적인 오탐 필터링과 수정을 자연스럽게 연결합니다.
+- 한국어 서비스에서 치명적인 `isComposing` 누락 기반 IME 엔터 오동작을 정적 스캔으로 잡아냅니다.
+- 비공개 명령인 `set-baseline`으로 팀 최소 지원 기준 연도를 설정하면 불필요한 레거시 폴백 코드 생성을 막도록 가이드 지침이 동적으로 조정됩니다.
 
-### 아쉬웠던 점
+### 아쉬운 점과 한계
 
-- `legacy-scan`이 보는 범위가 좁아요. 정적 규칙이 딸린 가이드가 전체의 약 20%인 38개뿐이라 XHR, `var`, jQuery, float, 일반 vendor prefix, head의 동기 script, div 커스텀 모달은 잡지 않아요.
-- 규칙이 있는데도 일부만 걸렸어요. CDN 태그는 3개 중 1개만 표시됐어요. `showModal()`만 부르는 리스너와 JSX의 동적 `role="progressbar"`는 아예 잡히지 않았고요.
-- 서버 템플릿 중에서는 .php만 읽어요. .jsp, .erb, .cshtml 같은 파일은 읽지 않아 0건으로 나와요.
-- 검색은 영어만 받아요. 한국어로 물으면 빈 결과가 오는데, 관계없는 질의에는 결과 10개를 그대로 돌려줘요.
-- 결과가 있어도 종료 코드가 0이라 CI에서 막으려면 스크립트를 따로 짜야 해요. `set-baseline`은 `--help`에 나오지도 않고요.
-- 가이드를 HTML로 바꿀 땐 조심해야 해요. `retrieve` 출력에 `<dialog closedby>`가 코드 표시 없이 들어 있거든요. 일반 마크다운 렌더러로 그대로 바꿨더니 그 뒤 내용이 진짜 `<dialog>` 안으로 들어가 사라졌어요. 그래서 코드 밖의 `<`를 이스케이프한 뒤 다시 렌더링했어요. 에이전트가 텍스트로 읽을 때는 문제없고요.
+- `legacy-scan`의 규칙 커버리지가 좁습니다. 전체 213편 중 정적 규칙이 연결된 문서는 약 20%인 38편뿐이어서 XHR, `var`, jQuery 전반, float 레이아웃, 일반 벤더 프리픽스, 동기 스크립트, div 커스텀 모달을 검출하지 못합니다.
+- 구현된 규칙 내에서도 부분 누락이 존재합니다. 무결성 해시가 빠진 CDN 태그 3개 중 1개만 적발되었고 단순 `showModal()` 리스너와 JSX 동적 속성이 붙은 `role="progressbar"`를 놓쳤습니다.
+- 서버 템플릿 중 .php만 인식하고 .jsp, .erb, .cshtml 파일은 아예 읽지 않아 마크업 내부의 구형 패턴이 0건으로 통과됩니다.
+- 로컬 임베딩 어휘가 영어 전용이라 한국어 검색 시 빈 결과를 반환하며 무관한 영문 단어 입력 시에도 무조건 10개 문서를 반환합니다.
+- 위반 사항이 검출되어도 종료 코드가 항상 0이어서 CI 차단 게이트로 쓰려면 별도 JSON 파싱 래퍼가 필요하며 유용한 `set-baseline` 명령이 기본 도움말에서 누락되어 있습니다.
+- `retrieve` 원문을 일반 마크다운 파서로 HTML 변환할 때 백틱 없이 본문에 노출된 `<dialog closedby>` 태그가 실제 DOM 요소로 해석되어 후속 문단이 숨겨지는 현상이 있어 코드 블록 외부 `<` 이스케이프 전처리가 필요했습니다(에이전트의 텍스트 독해에는 무관).
 
-> **주의: 사용 기록 전송이 기본으로 켜져 있어요**
+> **주의: 기본 활성화된 Google 텔레메트리와 버전별 차단 방법 차이 주의**
 >
-> 검색어와 꺼낸 가이드 ID, 에이전트 이름을 Google로 보내요. npm 1.0.3은 `DISABLE_TELEMETRY=1` 환경변수만 확인해요. README에 적힌 `--telemetry=false`와 `.mwgrc`의 `"telemetry": false`는 소스에는 들어갔지만 배포된 1.0.3 코드에는 아직 없거든요. 회사 코드에 쓴다면 환경변수부터 걸어 두세요. 이번 실행도 전부 환경변수로 껐어요.
+> 기본 상태에서 검색 질의문, 조회한 가이드 ID, 실행 에이전트 식별자를 Google 서버로 전송합니다. 특히 공식 README에 안내된 `--telemetry=false` 플래그와 `.mwgrc` 내 `"telemetry": false` 설정은 최신 소스 트리에만 반영되어 있고 현재 배포된 npm 1.0.3 번들 코드에는 포함되어 있지 않아 오직 `DISABLE_TELEMETRY=1` 환경변수로만 차단됩니다. 사내 코드베이스에 실행할 때는 반드시 환경변수 설정을 선행해야 합니다.
 
-## 어디에 써먹을 수 있을까
+## 실무 적용 시나리오
 
-### 레거시 화면을 옮기기 전에 바꿀 곳 목록 뽑기 (해 봤어요)
+### 레거시 화면 이관 착수 전 네이티브 대체 후보 추출, 직접 확인
 
-as-is 화면의 HTML·JS·CSS에 `legacy-scan --json`을 돌리면 "브라우저 기본 기능으로 바꿀 수 있는 자리"가 파일·줄 단위로 나와요. 샘플에서는 autocomplete 누락, `:invalid` 즉시 오류, 커스텀 스크롤바, 다크 모드, dialog 처리까지 27건이 나왔어요. to-be를 설계할 때 "이 부분은 네이티브로" 하는 체크리스트로 쓸 수 있어요. 다만 JSP 마크업은 읽지 않아서 분리된 .js·.css만 대상이 돼요. 렌더링된 HTML을 저장해 돌리는 방법은 아이디어로만 남겨 둘게요.
+구형 화면의 HTML, JS, CSS에 `legacy-scan --json`을 실행해 autocomplete 보강, `:user-invalid` 전환, 네이티브 dialog 및 다크 모드 등 샘플 기준 27건의 표준 기능 대체 목록을 파일 및 행 단위로 뽑는 용도입니다. JSP 환경에서는 분리된 정적 스크립트와 스타일시트만 스캔 대상이 되며 렌더링 결과 HTML을 저장해 스캔하는 우회법은 아이디어 단계입니다.
 
-### 에이전트가 만든 to-be 코드 점검하기 (해 봤어요)
+### 코딩 에이전트가 작성한 신규 React 컴포넌트의 PR 사전 점검, 직접 확인
 
-에이전트가 짠 듯한 React 컴포넌트에 돌렸더니 IME Enter 문제, `:invalid`, `::-webkit-scrollbar`, dialog 바깥 클릭 직접 처리가 나왔어요. 특히 한글 입력 Enter 문제는 국내 화면에서 곧장 버그로 이어지고요. PR 전에 한 번 돌려 보는 점검용으로 알맞아요. 종료 코드는 늘 0이라 CI에서 막으려면 JSON의 `totalFindings`를 읽는 스크립트가 필요한데, 이건 아직 아이디어 단계예요.
+에이전트가 습관적으로 생성하는 `:invalid` 즉시 에러 표시, 비표준 스크롤바, 그리고 국내 환경에서 빈발하는 한글 IME Enter 중복 전송 버그를 커밋 전에 걸러 내는 용도로 효과적입니다(CI 차단을 위한 JSON `totalFindings` 검사 스크립트 연동은 아이디어).
 
-### 코딩 에이전트에 스킬로 붙여 처음부터 최신 패턴으로 짜게 하기 (아이디어)
+### 에이전트 프로젝트 스킬 등록을 통한 사전 가이드 참조 강제, 일부 확인
 
-스킬을 붙이면 에이전트가 HTML/CSS/JS 작업 전에 스스로 `search` → `retrieve`를 돌려요. 제가 해 본 건 프로젝트 범위 설치까지예요. 실제 에이전트가 이 스킬로 코드를 짜는 모습은 계정이 있어야 볼 수 있어서 확인하지 못했어요. 레포가 공개한 자체 평가로는 가이드를 쓴 쪽 통과율이 49~56%에서 85~97%로 올랐다고 하는데, 직접 검증한 수치는 아니에요.
+프로젝트 로컬에 스킬을 설치해 UI 코드 작성 전 에이전트가 스스로 `search`와 `retrieve`를 수행하게 만드는 구성입니다. 로컬 설치 구조까지는 확인했으나 실제 세션의 코드 생성 품질 변화(저장소 자체 벤치마크 기준 통과율 49~56%에서 85~97% 상승 보고)는 직접 재측정하지 않았습니다.
 
-### 사람이 직접 레퍼런스로 쓰기 (해 봤어요)
+### 브라우저 호환성과 표준 대체 코드를 확인하는 개발자용 로컬 사전, 직접 확인
 
-`retrieve` 결과는 사람이 읽어도 짧고 실용적이에요. dialog, popover, `:user-invalid`, view transitions 같은 기능을 쓸 때 브라우저 지원 현황과 대체 코드를 한 번에 볼 수 있거든요. `set-baseline`으로 팀의 지원 브라우저 기준을 `.mwgrc`에 적어 두면 가이드가 그 기준에 맞춰 "대체 코드 생략" 안내까지 붙여 줘요.
+dialog, popover, `:user-invalid`, view transitions 등 최신 웹 API 도입 시 0.4초 만에 Baseline 지원 현황과 안전한 폴백 패턴을 터미널에서 확인하고 `set-baseline`을 `.mwgrc`에 기록해 팀 기준을 통일하는 용도로 실용적입니다.
 
-## 마치며
+## 도입 판단과 권장 시작 순서
 
-Modern Web Guidance는 "브라우저가 이제 기본으로 해 주는 기능"을 에이전트에게 알려 주는 데 집중한 도구예요. 가이드는 짧고 실용적이었고 영어 검색도 잘 맞았어요. `legacy-scan`은 범위가 좁아 일반적인 옛 코드는 그냥 지나치는데, 네이티브로 바꿀 자리나 한글 입력 Enter 같은 문제는 잡아 줬어요. 코딩 에이전트로 화면을 만들거나 레거시 화면을 옮기는 FE 개발자라면 ESLint·stylelint 옆에 두고 써 볼 만해요. 다만 JSP 마크업 검사나 한국어 검색을 기대한다면 아직은 맞지 않아요.
+Modern Web Guidance는 범용 린터가 아니라 최신 브라우저 네이티브 기능 활용법을 에이전트와 개발자에게 정확히 전달하는 특화 도구입니다. 스캔 규칙 범위는 좁지만 한글 IME 입력 버그나 선언형 UI 전환 지점을 짚어내는 정확도가 높으므로 기존 ESLint 및 stylelint 옆에 보조 점검기로 배치하기를 권합니다(JSP 직접 스캔이나 한국어 검색 용도로는 부적합).
 
-시작하려면 텔레메트리부터 끄세요. 그다음 영어로 검색해 가이드를 하나 읽어 보고 내 코드에 `legacy-scan`을 돌려 보면 돼요.
+먼저 텔레메트리 차단 환경변수를 설정한 뒤 영문 키워드 조회와 보유 코드 스캔을 한 번씩 실행해 보기를 권합니다.
 
 ```
 export DISABLE_TELEMETRY=1
@@ -658,13 +650,13 @@ npx -y modern-web-guidance@latest legacy-scan .
 
 |  |  |
 | --- | --- |
-| 환경 | macOS (Darwin 25.6), Apple M5 Pro 48GB, Node 22.23.3, npm 10.9.9, uv 0.11.32, Playwright 1.63.0(캡처), marked 18.0.3(가이드 렌더링) |
-| 설치·첫 실행까지 | 수 초 (npx가 17MB 패키지를 받아 바로 실행) |
-| 필요한 것 | Node 22 이상. API 키 없음 (첫 실행에 npm 다운로드) |
-| 라이선스 · 스타 | Apache-2.0 (가이드 본문 CC-BY 4.0) · ★ 12,101, 배포 레포 ★ 28,158 (2026-12-01) |
+| 환경 | macOS Darwin 25.6, Apple M5 Pro 48GB, Node 22.23.3, npm 10.9.9, uv 0.11.32, 화면 캡처용 Playwright 1.63.0 및 가이드 렌더링용 marked 18.0.3 |
+| 설치 및 첫 실행 | 수 초 이내, npx가 17MB 무의존성 패키지를 내려받아 즉시 구동 |
+| 요구 사항 | Node 22 이상 필수, 외부 API 키 불필요, 최초 실행 시 npm 레지스트리 수신만 발생 |
+| 라이선스 및 스타 | 코드 Apache-2.0 및 가이드 문서 CC-BY 4.0, 원본 저장소 스타 12,101개 및 배포 저장소 스타 28,158개 (2026-12-01) |
 | 클론 위치 | `~/Desktop/Dev/OSS/repos/modern-web-guidance-src` (177MB, depth 1. src 78MB, guides 23MB) |
-| 작업 폴더 | `~/Desktop/Dev/OSS/work/modern-web-guidance-src` (67MB: 샘플 3개, 예제 설치 프로젝트, 임시 HOME 34MB, 패키지 확인용 tarball 26MB) |
-| 폴더 밖에 남은 것 | `~/.npm/_npx/1a089ac50f181916` (modern-web-guidance 1.0.3, 17MB), `~/.npm/_npx/13100fd7cd531035` (marked, 472KB), `~/.npm/_cacache`의 패키지 캐시, uv·Playwright 캐시. `retrieve`가 만든 임시 파일 1개(`$TMPDIR/mwg-guide-*.md`)는 바로 지웠어요. `~/.mwgrc`, `~/.agents`, `~/.claude/skills`는 바뀌지 않았어요. |
+| 작업 폴더 | `~/Desktop/Dev/OSS/work/modern-web-guidance-src` 총 67MB: 검증 샘플 3종, 로컬 스킬 설치 프로젝트, 격리 임시 HOME 34MB, 번들 코드 검사용 tarball 26MB |
+| 폴더 밖에 남은 것 | 공용 npx 캐시인 `~/.npm/_npx/1a089ac50f181916` 17MB(modern-web-guidance 1.0.3)와 `~/.npm/_npx/13100fd7cd531035` 472KB(marked), `~/.npm/_cacache` 및 uv, Playwright 캐시 외 없음. 파이프 출력 시 생성된 임시 파일 1개(`$TMPDIR/mwg-guide-*.md`) 즉시 삭제 완료, 호스트 `~/.mwgrc`, `~/.agents`, `~/.claude/skills` 불변 확인 |
 
 ```
 W=~/Desktop/Dev/OSS/work/modern-web-guidance-src
