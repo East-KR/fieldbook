@@ -105,6 +105,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-16-openui]] — thesysdev/openui(react-lang 1.3.0, react-ui 0.20.6, main f33ca9c) 직접 실행: OpenUI Lang과 파이프라인, 설치 텔레메트리(PostHog, 디버그 모드), 프롬프트 크기 4형식, Claude Haiku 5.5 7과제 × 4형식 × 3회 실측(출력·생각 토큰, 첫 글자·첫 화면, 공식 검증기 통과율), Sonnet 5.5 8회, README tiktoken 숫자 재확인, 녹화 재생 스트리밍 캡처, 망가진 입력 6종, Slack·Teams 변환, `@openuidev/a2ui` 프로필과 Fieldbook 채팅, 번들·버전 속도, 세 도구 비교와 고르는 표, 판정 cond(37분).
 - [[2026-12-18-skydive-alternatives]] — 오픈소스 Skydive 대안 넷(Freefall 0.3.0, Opensky 0.9.1, DeskDive 0.3.0, localdive 0.2.3)을 Docker 리눅스 데스크톱에서 같은 Haiku 5.5 중계로 여섯 과제 × 3회 비교: 화면 보내는 방식(넷 다 한 걸음에 그림 한 장), 모델 왕복 비중(86~96%, Opensky 52%), 토큰, 동작 뒤 재캡처 대기, 지우기·멈춤·숨은 지시, DeskDive 확인 없는 이중 삭제(3/3), Opensky 호버 멈춤, 나가는 연결, 설치 스크립트·서명, 사흘 된 저장소 성숙도(36분).
 - [[2026-12-24-demolab]] — google-gemini/demolab(v1.3.0, 5fea8df) 매니페스트 6종·스킬 4종 정량 규칙 분석과 무키 로컬 파이프라인 실측: `clean-rgba` 4K 잔점 제거(0.33초)·번짐 방지 치환·외곽 고정 검사, `qa_capture.mjs` `1366x768` 마지막 줄 대비 붕괴 검출과 인라인 링크 안티앨리어싱 `bg_std` 오탐 패딩 보정(17장 11.20초), `research-visuals` 코드 폴백 차트(18분).
+- [[2026-12-25-ai-motion-studio]] — gmidave/ai-motion-studio(749a2ed, 커밋 3개, 64KB) 38종 컨트롤 플레인 해부와 로컬 실측: `AGENTS.md`·`CLAUDE.md`·스킬 6종(앞머리 1,242자)·38종 라이선스 가드레일, `templates/hyperframes` 크기 속성 누락 세로 잘림과 보정(4.0초), `templates/remotion`(34.48초), `render-and-master.sh` `-14.02 LUFS` 및 9:16 크롭 절단, `templates/threejs`·`cad-trimesh`·`motion-canvas` 3중 결함 복구·Manim/libass 제약(22분).
 
 ### relations
 
@@ -201,6 +202,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-16-openui.md` — Thesys 제작·json-render·A2UI 대안·A2UI 봉투 구현·React·Zod 의존·Slack·MCP 연동·AG-UI 전송·PostHog 텔레메트리·Claude Code로 측정·Fieldbook 채팅 A2UI 12줄.
 - `relations/2026-12-18-skydive-alternatives.md` — 네 도구의 Skydive 대안 관계, DeskDive의 Freefall 코드 차용, localdive·Ollama, 같은 판 비교, `claude -p` 중계, 숨은 지시 알림 10줄.
 - `relations/2026-12-24-demolab.md` — Agent Skills·플러그인 매니페스트 6종 구현, Claude Code·Codex·skills CLI·Context7 연동, Playwright 의존, Impeccable·Hallmark·anthropic-skills·diagram-design 대안 및 보완 11줄.
+- `relations/2026-12-25-ai-motion-studio.md` — Agent Skills 6종 구현, HyperFrames·Claude Code·Codex 연동, three-live·demolab 보완 6줄.
 
 ### metrics
 
@@ -297,6 +299,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-16-openui.md` — 프롬프트 토큰·글자 수, 7과제 출력·생각 토큰, 첫 화면 중앙값, 1회 통과율, 요청당 비용, README 재계산, Sonnet 출력, 첫 화면 JS, 설치, 배포 속도 12줄.
 - `metrics/2026-12-18-skydive-alternatives.md` — 과제별 성공, Opensky 호버 멈춤 18/18, DeskDive 이중 삭제 3/3, 모델 왕복 비중, 호출당·과제당 토큰, 첫 동작 시간, 벤치 비용 0.34달러, 메뉴 그리기 지연, 재캡처 대기, 업데이트 크기, 저장소 규모 16줄.
 - `metrics/2026-12-24-demolab.md` — 스타·클론 크기, 스킬별 줄 수·앞머리 크기, 격리 설치(0.87초·79MB), 4K WebP 변환·잔점 제거·RGB 치환, 결함 주입 마지막 줄 대비(9.43→1.14:1), 안티앨리어싱 `bg_std` 오탐(0.26→0.17), 17장 QA 완주 시간, README 승률 12줄.
+- `metrics/2026-12-25-ai-motion-studio.md` — 저장소 규모·스킬 앞머리 1,242자, 38종 라이선스·하드웨어 분포, HyperFrames 원본 대 보정 렌더(7.4→4.0초), Remotion(34.48초·266MB), FFmpeg `-14.02 LUFS`(0.61초), cad-trimesh GLB(5.94초), Motion Canvas 복구·MoviePy·Manim 9줄.
 
 ### open_questions
 
@@ -393,3 +396,4 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-16-openui.md` — OpenUI에서만 생각 0인 이유, 작은 라이브러리 크기, 다른 렌더러·채널, 실제 Slack 전송, Query·Mutation·Cloud, 표본 크기, A2UI 메시지 나누기 7줄.
 - `open_questions/2026-12-18-skydive-alternatives.md` — 맥·윈도우 앱, 라이브 모드, 음성, localdive 로컬 모델, Opensky 폼 멈춤 이유, 진짜 입력 장치 멈춤, SignPath, Freefall 공개 이슈, localdive 화면 표시, 직접 API 시간 10줄.
 - `open_questions/2026-12-24-demolab.md` — `gemini-nano-banana-3` 실시간 생성 품질·비용, `gemini-frontend-design` 실모델 A/B, `research-visuals` 타 모델 재현, `.claude-plugin` 스킬 자동 노출, `patchBgStats` 임계값 조정 5줄.
+- `open_questions/2026-12-25-ai-motion-studio.md` — CUDA 워크스테이션 GPU 프로필 실측, Blender MCP 포트 9876 연동, whisper.cpp·libass 한국어 자막, 후속 커밋 템플릿 수정 여부 4줄.

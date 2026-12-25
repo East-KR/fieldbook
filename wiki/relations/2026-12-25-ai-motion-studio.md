@@ -1,0 +1,6 @@
+[[ai-motion-studio]] | implements | [[agent-skills]](`skills/*/SKILL.md` 6종, 상시 노출 앞머리 합계 1,242자) | valid_from=2026-12-25 | valid_to=open | [source: 2026-12-25-ai-motion-studio]
+[[ai-motion-studio]] | integrates-with | [[hyperframes]](핵심 모션 기본 엔진, `templates/hyperframes/` 및 `setup/install.sh core`) | valid_from=2026-12-25 | valid_to=open | [source: 2026-12-25-ai-motion-studio]
+[[ai-motion-studio]] | integrates-with | [[claude-code]](`CLAUDE.md` 진입점과 `AGENTS.md` 라우팅표 공유) | valid_from=2026-12-25 | valid_to=open | [source: 2026-12-25-ai-motion-studio]
+[[ai-motion-studio]] | integrates-with | [[codex]](`AGENTS.md` 작업-도구 라우팅표 및 라이선스 가드레일) | valid_from=2026-12-25 | valid_to=open | [source: 2026-12-25-ai-motion-studio]
+[[ai-motion-studio]] | complements | [[three-live]](`templates/threejs`의 정적 HTML 스튜디오 샷 대비 AI 생성 Three.js 코드 격리 샌드박스 실행) | valid_from=2026-12-25 | valid_to=open | [source: 2026-12-25-ai-motion-studio]
+[[ai-motion-studio]] | complements | [[demolab]](플러그인 매니페스트 6종과 로컬 QA 스크립트 번들 대 38종 외부 엔진 라우팅 컨트롤 플레인) | valid_from=2026-12-25 | valid_to=open | [source: 2026-12-25-ai-motion-studio]

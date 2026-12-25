@@ -1,0 +1,4 @@
+NVIDIA CUDA 워크스테이션에서 `ai-3d`(`gsplat`, `nerfstudio`, `TRELLIS`)와 `ai-video`(`ComfyUI`, `Wan2.2`) 프로필을 실제로 구동했을 때의 VRAM 점유, 추론 시간, `AGENTS.md` 라우팅 정확도. 이유: 로컬 macOS CPU 환경이라 GPU 도구는 정적 분석에 그침. [source: 2026-12-25-ai-motion-studio]
+Blender 3.0+ 데스크톱 앱과 `uvx mcp-for-blender`(포트 9876)를 실제 연결했을 때의 프롬프트 기반 3D 씬 생성·렌더 품질과 안정성. 이유: 호스트에 Blender 앱이 없어 MCP 설정 형식과 라이선스만 확인함. [source: 2026-12-25-ai-motion-studio]
+`whisper.cpp` 로컬 빌드와 `libass` 포함 `ffmpeg-full` 조합에서 `pipelines/auto-captions.sh`의 한국어 자막 타임스탬프 정확도 및 글꼴 렌더링 품질. 이유: 기본 Homebrew FFmpeg에 `subtitles` 필터가 없고 `whisper-cli`가 미설치 상태였음. [source: 2026-12-25-ai-motion-studio]
+`templates/hyperframes/index.html` 크기 속성 누락과 `templates/motion-canvas` Vite 6·`@motion-canvas/ui` 결함이 후속 커밋에서 수정되고 CI 스모크 테스트가 도입될지 여부. 이유: 2026-12-17 초판 커밋 3개 이후 추가 커밋이 아직 없음. [source: 2026-12-25-ai-motion-studio]
