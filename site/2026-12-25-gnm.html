@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/site/2026-12-25-gnm">
+<meta name="description" content="Google이 공개한 파라메트릭 3D 인체 모델(GNM Head, GNM Body)과 단안 RGB 이미지 및 영상에서 3D 두상과 OpenXR 표정을 복원하는 추론 스택입니다.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Google GNM, Apache 2.0 3D 인체 모델과 단안 얼굴 복원 스택">
+<meta property="og:description" content="Google이 공개한 파라메트릭 3D 인체 모델(GNM Head, GNM Body)과 단안 RGB 이미지 및 영상에서 3D 두상과 OpenXR 표정을 복원하는 추론 스택입니다.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/site/2026-12-25-gnm">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-25-gnm/t1-08b18b9b88a51cb2.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/markdown" href="/wiki/sources/2026-12-25-gnm.md" title="Markdown">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/site/2026-12-25-gnm#article","url":"https://fieldbook-wiki.pages.dev/site/2026-12-25-gnm","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/site/2026-12-25-gnm","headline":"Google GNM, Apache 2.0 3D 인체 모델과 단안 얼굴 복원 스택","description":"Google이 공개한 파라메트릭 3D 인체 모델(GNM Head, GNM Body)과 단안 RGB 이미지 및 영상에서 3D 두상과 OpenXR 표정을 복원하는 추론 스택입니다.","inLanguage":"ko","datePublished":"2026-12-25","dateModified":"2026-12-25","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-25-gnm/t1-08b18b9b88a51cb2.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, 3D, 애니메이션, 영상, 성능","about":{"@type":"SoftwareSourceCode","name":"GNM","codeRepository":"https://github.com/google/GNM"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/site/"},{"@type":"ListItem","position":2,"name":"Google GNM, Apache 2.0 3D 인체 모델과 단안 얼굴 복원 스택","item":"https://fieldbook-wiki.pages.dev/site/2026-12-25-gnm"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Google GNM, Apache 2.0 3D 인체 모델과 단안 얼굴 복원 스택</title>
+<!--fb-font--><link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/pretendard-1.3.9/Pretendard-SemiBold.subset.91.woff2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="assets/pretendard.7cb7ca30ee.css"><!--/fb-font-->
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"실행 결과";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.a2a6768002.css">
+<link rel="stylesheet" href="assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">글 목록</a><a href="connect.html">MCP 연결</a><button type="button" data-fb-request>주제 요청</button><!--fb-lang--><details class="fb-lang"><summary aria-label="언어 바꾸기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>한국어</span></summary><div class="fb-langmenu"><a href="/site/2026-12-25-gnm.html" lang="ko" hreflang="ko" data-fb-lang="ko" aria-current="true">한국어</a><a href="/en/site/index.html" lang="en" hreflang="en" data-fb-lang="en" title="This post isn't translated yet. Pick a language to go to its post list.">English<small>Posts</small></a><a href="/ja/site/index.html" lang="ja" hreflang="ja" data-fb-lang="ja" title="この記事はまだ翻訳がありません。選ぶと、その言語の記事一覧に移動します。">日本語<small>記事一覧</small></a><a href="/zh/site/index.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" title="这篇文章还没有翻译。选择后会进入该语言的文章列表。">简体中文<small>文章列表</small></a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">3D</span><span class="tag">애니메이션</span><span class="tag">영상</span><span class="tag">성능</span></div>
+  <h1>Google GNM, Apache 2.0 3D 인체 모델과 단안 얼굴 복원 스택</h1>
+  <p class="sub">Google이 공개한 파라메트릭 3D 인체 모델(GNM Head, GNM Body)과 단안 RGB 이미지 및 영상에서 3D 두상과 OpenXR 표정을 복원하는 추론 스택입니다.</p>
+  <div class="byline">
+    <a href="https://github.com/google/GNM">github.com/google/GNM</a>
+    <span>읽는 데 24분</span>
+    <span class="fb-vc" data-fb-views="2026-12-25-gnm"></span>
+    <span>v3.0.0 (69a73d4)</span>
+    <a class="llm" href="../wiki/sources/2026-12-25-gnm.md">LLM용 마크다운</a>
+    <a class="llm" href="../wiki/entities/gnm.md">위키 노드</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식"><button type="button" data-v="summary" aria-pressed="true">요약<small>10분</small></button><button type="button" data-v="full" aria-pressed="false">전체 글<small>24분</small></button></div><p class="fb-viewhint">핵심과 그림만 추린 요약입니다. 실행 과정과 근거는 전체 글에 정리했습니다.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="요약">
+<div class="fs-hero">
+<p class="fs-one">Google이 공개한 파라메트릭 3D 인체 모델(GNM Head, GNM Body)과 단안 RGB 이미지 및 영상에서 3D 두상과 OpenXR 표정을 복원하는 추론 스택입니다.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">Head 및 추론 스택 도입 권장, Body는 프리뷰 관찰</span><p><code>GNM Head v4</code>와 단안 복원 스택(<code>GLR</code>, <code>GMR</code>, <code>FirstOrderFitter</code>, <code>OpenXR Mapper</code>)은 Apache 2.0 상업 허용과 구강 내부 해부학, 4종 백엔드 수치 일치까지 갖춰 실전 투입 가치가 높습니다. <code>GNM Body</code>는 골격 분리와 88관절 swing-twist 설계가 뛰어나지만 포즈 보정기와 공식 전신 추론기가 없는 프리뷰 단계이므로 목적에 따라 Meta MHR과 함께 비교해야 합니다.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">단안 RGB 입력에서 OpenXR 3D 아바타까지 4단계 복원 흐름</p>
+<ol class="fs-flow"><li><b>GLR 729점 예측</b><span>얼굴 663점과 혀 66점의 2D 랜드마크와 불확실성을 예측합니다(<code>edge_xxs</code> 14.1 ms, <code>vit_large</code> 905 ms).</span></li><li><b>GMR 3D 초기 회귀</b><span>252×252 얼굴 크롭과 카메라 내부 행렬로 정체성, 표정, 포즈 파라미터를 195~342 ms 만에 추정합니다.</span></li><li><b>JAX 정밀 피팅</b><span>PnP 정렬 뒤 <code>FirstOrderFitter</code>가 랜드마크 재투영, 충돌, 시간 평활화 손실을 최적화합니다.</span></li><li><b>OpenXR 68채널 변환</b><span>2.58 MiB MLP가 383차원 표정을 0.039 ms 만에 68개 OpenXR 블렌드셰이프로 바꾸고 후처리합니다.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">파라메트릭 3D 인체 모델과 단안 복원 스택을 Apache 2.0 저장소 하나에 묶었습니다</p>
+<p>기존 3D 인체 모델 표준인 SMPL, SMPL-X, FLAME은 비상업 연구 전용 라이선스 제약이 있어 상업 제품에 쓰려면 별도 유료 계약이 필요합니다. Google의 <code>google/GNM</code>은 코드, 모델 가중치, 추론 체크포인트, 합성 샘플 미디어 전체를 Apache 2.0으로 공개해 이 장벽을 없앴습니다.</p>
+<p>구조는 두 축으로 나뉩니다. <code>gnm.shape</code>는 공통 <code>gnm_xnp.py</code> 코어 위에 NumPy, JAX, PyTorch, TensorFlow 4종 백엔드를 지원하며, <code>gnm.prediction</code>은 <code>GNM Head v4</code>를 중심으로 729점 랜드마크 추정, 3D 초기 회귀, JAX 최적화, OpenXR 변환을 연결합니다.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="1" style="--ar:1120/560"><figcaption><code>GNM Shape</code>의 4종 멀티 백엔드 구조와 <code>GNM Head Prediction</code>의 4단계 단안 복원 파이프라인 경계입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">GNM Head v4는 피부, 안구, 치아, 혀를 17,821정점과 7개 UDIM 타일에 통합했습니다</p>
+<p><code>GNM Head v4</code>(53.8 MB)는 외피만 다루던 FLAME과 달리 피부, 좌우 안구(공막·홍채 및 각막), 상하 치아와 잇몸, 관절처럼 움직이는 혀를 단일 17,821정점 메시로 합쳤습니다. 정체성 253차원, 지역화된 표정 383차원, 4개 관절 LBS로 제어하며 <code>SemanticSampler</code>로 성별·인종 사전 분포나 20종 의미 표정을 바로 뽑을 수 있습니다.</p>
+<p>UV는 Mari/OpenUSD 규격 7타일 UDIM(1001~1007)을 따릅니다. 피부(1001)를 제외한 눈, 치아, 혀 타일(1002~1007)은 전신 모델인 <code>GNM Body</code>와 완전히 동일해 텍스처를 그대로 재사용할 수 있습니다. 레거시 <code>quad_uvs</code>는 모든 부위가 겹치므로 쓰지 않아야 합니다.</p>
+<div class="fs-shots"><figure data-fb-shot="2" style="--ar:2340/730"><figcaption>Mitsuba CPU로 렌더링한 <code>GNM Head v4</code> 외피와 내부 해부학(안구, 상하 치아, 혀) 및 혀 내밀기 표정입니다.</figcaption></figure><figure data-fb-shot="3" style="--ar:1860/1194"><figcaption><code>IdentitySampler</code> 4종과 <code>ExpressionSampler</code> 4종 렌더링 결과 및 최고 활성화 OpenXR 채널입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">GNM Body 프리뷰는 골격과 연조직을 분리하고 88관절 리그로 비틀림 붕괴를 막습니다</p>
+<p><code>GNM Body v4 Preview</code>(78.7 MB)는 전신, 머리, 손을 37,105정점과 930 자유도로 묶은 순수 선형 모델입니다. 정체성 352차원을 골격 61차원과 연조직·부위 291차원으로 분리해, 연조직 체형을 바꿔도 관절이 이동하지 않고 양쪽 허벅지(<code>skel_left/right_knee</code>)만 <code>+2σ</code> 늘리면 지면 접지를 유지한 채 신장이 1.708 m에서 1.761 m(+5.27 cm)로 바뀝니다.</p>
+<p>초기 프리뷰라 학습된 포즈 보정기는 없지만, 64개 제어 관절에 24개 사지 비틀림 보조 관절을 더한 88관절 swing-twist 리그를 적용했습니다. 오른손 150도 축 비틀림 실험에서 보조 관절을 뺀 64관절 LBS는 손목이 심하게 꼬이며 최대 47.15 mm(전완 평균 37.69 mm) 오차를 냈지만, 88관절 리그는 부피를 매끄럽게 유지했습니다.</p>
+<div class="fs-shots"><figure data-fb-shot="5" style="--ar:2320/830"><figcaption>A-포즈 템플릿, 골격 PCA(+2.5σ, 1.948 m), 허벅지 편집, 고정 골격 연조직 변형, 64관절 포즈 비교입니다.</figcaption></figure><figure data-fb-shot="6" style="--ar:1880/690"><figcaption>150도 손목 비틀림에서 64관절 LBS 캔디래퍼 붕괴와 88관절 swing-twist 리그 부피 보존 비교입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">4종 백엔드는 0.36 마이크로미터 이내로 일치하며 JAX JIT가 가장 빠릅니다</p>
+<p>Apple M4 Pro CPU에서 동일한 파라미터로 4종 백엔드의 순전파 지연 시간과 NumPy 기준 최대 절대 정점 오차를 쟀습니다. Head와 Body 모두 네 백엔드 간 오차가 0.06~0.36 마이크로미터(32비트 부동소수점 반올림 수준)로 일치해 학습과 추론 프레임워크를 자유롭게 바꿀 수 있습니다.</p>
+<p>속도는 JAX JIT가 컴파일(96.5~164.0 ms) 이후 Batch=16 기준 Head 2.84 ms, Body 5.65 ms로 가장 빨랐고 NumPy와 PyTorch CPU가 뒤를 이었습니다. TensorFlow Eager 모드는 NumPy 모드 활성화 경고를 내며 JAX JIT 대비 4~7배 느렸습니다.</p>
+<div class="fs-shots"><figure class="solo" data-fb-shot="7" style="--ar:2320/928"><figcaption>Apple M4 Pro CPU에서 측정한 <code>GNM Head</code> 및 <code>GNM Body</code> 4종 백엔드 순전파 지연 시간과 수치 오차입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">단안 사진과 60프레임 영상에서 구강 내부 혀와 OpenXR 68채널까지 복원합니다</p>
+<p>GLR 729점 랜드마크 모델은 <code>edge_xxs</code>(31.8 MiB)가 14.1 ms, <code>vit_large</code>(1.51 GiB)가 902~907 ms로 64배 속도 차이를 보이면서도 중앙값 좌표 차이는 2.3 px에 불과했습니다. 단일 사진 복원에서는 <code>Direct GMR</code>이 195~342 ms 만에 두상과 입 안쪽 깊이를 잡았고, 2,000스텝 <code>JAX Fitter</code>(약 50초)가 입술·눈썹·시선을 사진에 밀착시켰습니다.</p>
+<p>60프레임 단안 영상(<code>clip_01.mp4</code>)은 2단계 시간 피팅(단계당 400스텝)이 52.2초에 끝나 놀란 눈썹, 혀 내밀기, 치아 미소까지 일관된 정체성으로 추적했습니다. <code>OpenXRConversion</code>(2.58 MiB)은 383차원 표정을 0.039 ms 만에 68채널로 바꿨고, 문서대로 8개 <code>eyes_look_*</code> 시선 채널은 <code>0.0</code>으로 마스킹되었습니다.</p>
+<div class="fs-shots"><figure data-fb-shot="9" style="--ar:2028/1178"><figcaption>단일 RGB 사진 2종의 GLR → Direct GMR → JAX Fitter → 3/4 시점 3D 메시 복원 과정입니다.</figcaption></figure><figure data-fb-shot="10" style="--ar:2028/1178"><figcaption>60프레임 단안 영상 피팅 키프레임(상단 입력, 하단 3D 오버레이)과 45번 프레임 혀 내밀기 재현입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Apple M4 Pro CPU 실측 주요 수치 (1회 기준)</p>
+<div class="fs-nums"><div class="fs-num"><strong>≤ 0.36<em>μm</em></strong><p>NumPy·JAX·PyTorch·TF 4종 백엔드 간 최대 정점 오차</p></div><div class="fs-num"><strong>47.15<em>mm</em></strong><p>150도 손목 비틀림 시 88관절 리그 대 64관절 LBS 최대 변위 차</p></div><div class="fs-num"><strong>14.1 vs 905<em>ms</em></strong><p>GLR 729점 추론 속도 (<code>edge_xxs</code> 32 MiB 대 <code>vit_large</code> 1.51 GiB)</p></div><div class="fs-num"><strong>0.039<em>ms</em></strong><p>383차원 PCA 표정 → 68채널 OpenXR 블렌드셰이프 변환 지연</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">검증 결과 요약</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">직접 확인한 강점</b><ul><li>코드, 가중치, 추론 체크포인트, 합성 샘플까지 전면 Apache 2.0 라이선스로 상업 파이프라인에 제약 없이 투입 가능합니다.</li><li>피부, 안구, 상하 치아·잇몸, 혀를 통합한 17,821정점 두상과 7타일 UDIM, 68채널 OpenXR 매퍼가 한 저장소에서 동작합니다.</li><li>NumPy, JAX, PyTorch, TensorFlow 4종 백엔드가 0.36 마이크로미터 이내로 일치하며 단일 호출이 1.3~3.3 ms 수준입니다.</li><li><code>GNM Body</code>가 골격 61차원과 연조직 291차원을 직교 분리하고, 88관절 swing-twist 리그로 사지 비틀림 붕괴를 막습니다.</li></ul></div><div class="no"><b class="fs-name">제약과 주의할 점</b><ul><li><code>GNM Body</code>는 프리뷰 단계로 학습된 포즈 보정기와 공식 전신 복원 추론 스택이 아직 빠져 있습니다.</li><li>macOS에서 <code>OpenXRConversion</code>(TensorFlow)과 Mitsuba(<code>libLLVM.23.1.dylib</code>)를 같은 프로세스에 섞으면 LLVM 충돌 세그폴트가 발생합니다.</li><li><code>GNM Head</code>(253D, <code>world_aligned</code>)와 <code>GNM Body</code>(352D, <code>bone_aligned</code>)는 정체성 계수와 회전축 기준이 직접 호환되지 않습니다.</li><li><code>vit_large</code> GLR·GMR 체크포인트가 약 3.3 GiB에 달하고 CPU 기준 단일 이미지 2,000스텝 피팅에 약 50초가 소요됩니다.</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">유사 3DMM 생태계 비교 (GNM 대 MHR, SMPL-X, FLAME)</p>
+<div class="fs-compare"><div><b class="fs-name">Google GNM (Head + Body Preview)</b><ul><li>Apache 2.0 전면 상업 허용, NumPy·JAX·PyTorch·TF 4종 네이티브 백엔드를 지원합니다.</li><li>안구, 상하 치아·잇몸, 혀까지 통합한 두상 토폴로지와 729점 GLR, GMR, JAX Fitter, 68채널 OpenXR 매퍼를 공식 내장합니다.</li><li>전신 모델(<code>GNM Body</code>)은 골격 분리와 88관절 swing-twist를 갖췄으나 포즈 보정기와 전신 추론기는 아직 미공개입니다.</li></ul></div><div><b class="fs-name">Meta MHR 및 MPG SMPL-X / FLAME</b><ul><li>Meta MHR은 같은 Apache 2.0에 골격 분리, 7단계 LOD(595~73,639v), 127관절, 경량 MLP 포즈 보정기를 이미 제공합니다.</li><li>SMPL, SMPL-X, FLAME은 방대한 학계 생태계와 논문 벤치마크 표준을 보유하지만 상업 이용 시 Meshcapade 별도 계약이 필요합니다.</li><li>FLAME과 SMPL-X는 구강 내부 치아·혀 분리 토폴로지와 공식 OpenXR 매핑 스택을 기본 제공하지 않습니다.</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">도입 적합성 판단</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">적합한 경우</b><ul><li>상업용 XR 아바타, 텔레프레즌스, 페이셜 트래킹 파이프라인을 Apache 2.0 기반으로 구축할 때</li><li>치아와 혀까지 드러나는 근접 대화형 3D 두상 복원과 68채널 OpenXR 블렌드셰이프 변환이 필요할 때</li><li>JAX, PyTorch, NumPy, TensorFlow를 오가는 멀티 프레임워크 학습·추론 환경에서 동일 인체 기하가 필요할 때</li></ul></div><div class="meh"><b class="fs-name">맞지 않는 경우</b><ul><li>당장 포즈 보정기와 다중 LOD가 완비된 전신 디지털 휴먼이나 공식 전신 단안 추정기가 필요할 때(Meta MHR 검토)</li><li>피부 알베도 텍스처, 모발, 의복 시뮬레이션까지 즉시 포함된 완제품 아바타 에셋을 기대할 때</li><li>기존 학계 SMPL-X·FLAME 벤치마크 지표와 1:1 비교하거나 서드파티 SMPL 체크포인트를 그대로 쓸 때</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">활용 시나리오</p>
+<ul class="fs-uses"><li><span class="st tried">직접 확인</span><b>단안 사진이나 영상에서 OpenXR 아바타용 표정과 혀 애니메이션을 추출할 때</b><p><code>GLR edge_xxs</code>(14.1 ms)와 <code>GMR</code>, <code>FirstOrderFitter</code>로 복원한 383차원 표정을 <code>OpenXRConversion</code>(0.039 ms)과 후처리기에 넘겨 68채널 신호를 얻습니다. 8개 <code>eyes_look_*</code> 채널은 0으로 고정되므로 안구 관절 회전값을 따로 연결합니다.</p></li><li><span class="st tried">직접 확인</span><b>상업용 비전·생성 AI 학습을 위한 합성 3D 두상·인체 기하 데이터를 생성할 때</b><p>Apache 2.0 라이선스로 <code>SemanticSampler</code>와 <code>GNM Body</code> 골격·연조직 파라미터를 조합해 4종 백엔드에서 동일한 3D 정점과 UDIM 7타일 좌표를 고속 생성합니다.</p></li><li><span class="st partly">일부 확인</span><b>구강 내부가 중요한 클로즈업 디지털 휴먼 리깅과 UDIM 텍스처 파이프라인을 통일할 때</b><p><code>GNM Head</code>와 <code>GNM Body</code>가 1002~1007번 눈·치아·혀 UDIM 타일과 383차원 표정 기저를 공유하므로 내부 텍스처와 페이셜 애니메이션을 재사용합니다. 피부 알베도와 모발은 별도 제작이 필요합니다.</p></li><li><span class="st partly">일부 확인</span><b>특정 신장이나 팔다리 치수를 고정하고 체형만 바꾸는 인체공학 표본을 만들 때</b><p><code>GNM Body</code>의 <code>skel_*</code> 61개 골격 길이와 <code>body_*</code> 100개 연조직 모드를 독립 조절해 발바닥 접지를 유지한 채 목표 체형 메시를 생성합니다. 의류 물리 시뮬레이션 연동은 별도 구현이 필요합니다.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">설치 전 확인 사항</p>
+<ul class="fs-cautions"><li><span class="lv mid">중간</span><span>macOS CPU에서 <code>OpenXRConversion</code>(TensorFlow TFLite)과 Mitsuba(<code>libLLVM.23.1.dylib</code>)를 같은 Python 프로세스에서 TensorFlow 먼저 호출하면 LLVM 심볼 충돌 세그폴트가 발생하므로 두 단계를 별도 프로세스로 분리합니다.</span></li><li><span class="lv low">낮음</span><span><code>GNM_CACHE_DIR</code>을 지정하지 않으면 <code>~/.cache/gnm/</code>에 Shape와 Prediction 모델 약 3.5 GB가 자동 다운로드되므로 실험 전 캐시 경로를 환경 변수로 격리합니다.</span></li><li><span class="lv low">낮음</span><span><code>OpenXRConversion</code>의 8개 <code>eyes_look_*</code> 시선 채널은 항상 <code>0.0</code>을 반환하므로 아바타 시선은 반드시 GNM 안구 관절 회전값에서 가져옵니다.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">macOS CPU 격리 설치와 단일 이미지 3D 복원 실행</p>
+<p>Homebrew LLVM과 <code>DRJIT_LIBLLVM_PATH</code>, <code>GNM_CACHE_DIR</code>을 설정한 뒤 번들 Apache 2.0 샘플 이미지로 3D 피팅을 실행합니다.</p>
+<div class="fs-start"><pre><code>brew install llvm ffmpeg
+export DRJIT_LIBLLVM_PATH=&quot;$(brew --prefix llvm)/lib/libLLVM.dylib&quot;
+export GNM_CACHE_DIR=&quot;$PWD/.gnm-cache&quot;
+uv venv --python 3.12 .venv &amp;&amp; uv pip install --python .venv/bin/python -e &quot;./GNM[all]&quot;
+.venv/bin/python GNM/gnm/prediction/examples/fit_gnm_to_image.py --input=single_image/image_01.jpg --output=fit.png</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>과정과 근거까지 전체 글 보기 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>세 줄 요약</strong>
+    <ul>
+      <li><strong>Google GNM</strong>은 피부, 안구, 상하 치아와 잇몸, 혀까지 하나의 토폴로지에 통합한 파라메트릭 3D 모델(<code>GNM Head</code>, <code>GNM Body Preview</code>)과 단안 RGB 이미지 및 영상에서 3D 두상과 68채널 OpenXR 블렌드셰이프를 뽑는 추론 파이프라인(<code>GNM Head Prediction</code>)을 Apache 2.0 라이선스로 묶은 생태계입니다.</li>
+      <li>Apple M4 Pro CPU에서 로컬 실행한 결과 <strong>NumPy, JAX, PyTorch, TensorFlow 4종 백엔드</strong>의 정점 오차가 0.36 마이크로미터 이하로 일치했고, <code>GNM Body</code>의 88관절 swing-twist 리그는 150도 손목 비틀림에서 일반 64관절 LBS 대비 최대 47.15 mm의 부피 붕괴를 막았습니다. <code>GLR edge_xxs</code>는 14.1 ms, <code>GMR</code>은 195 ms, 60프레임 영상 피팅은 52.2초에 완주했습니다.</li>
+      <li>SMPL, SMPL-X, FLAME의 비상업 라이선스 장벽 때문에 제품 적용을 미뤘던 <strong>디지털 휴먼, XR 아바타, VFX 파이프라인 팀</strong>에 적합합니다. 다만 <code>GNM Body</code>는 아직 포즈 보정기와 공식 전신 추론기가 빠져 있고, macOS에서는 TensorFlow와 Mitsuba LLVM을 같은 프로세스에 섞으면 세그폴트가 발생하므로 실행 경계를 분리해야 합니다.</li>
+    </ul>
+  </div>
+
+  <p>컴퓨터 비전과 3D 아바타 분야에서 파라메트릭 인체 모델(3DMM, 3D Morphable Model)은 오랫동안 막스 플랑크 연구소(MPG)의 SMPL, SMPL-X, FLAME이 사실상 표준 자리를 지켜 왔습니다. 논문 재현이나 연구 벤치마크에서는 압도적인 생태계를 갖추고 있지만, 실제 상업 제품이나 상용 학습 파이프라인에 투입하려 하면 이야기가 달라집니다. 비상업 연구 전용 라이선스 제약 때문에 별도 유료 상업 계약(Meshcapade)이 필요하고, FLAME 같은 기존 두상 모델은 치아나 혀 같은 구강 내부 구조가 빠져 있어 근접 대화형 아바타나 XR 페이셜 트래킹에 바로 쓰기 어려웠습니다.</p>
+
+  <p>Google이 <code>google/GNM</code> 저장소로 공개한 GNM(Generative aNthropometric Model, "지놈(genome)"으로 발음)은 이 병목을 정면으로 겨냥합니다. 2026년 7월 <code>GNM Head</code> 기술 보고서 공개에 이어 12월 17일 단안 3D 얼굴 복원 스택인 <code>GNM Head Prediction</code>, 12월 21일 전신 통합 모델 프리뷰인 <code>GNM Body</code>까지 연달아 배포되면서 코드, 가중치, 합성 샘플 미디어 전체가 Apache 2.0 라이선스 아래 모였습니다. 작성 시점(2026-12-25) 기준 GitHub 스타 9,587개, 포크 852개를 기록 중입니다.</p>
+
+  <p>이번 글에서는 macOS(Apple M4 Pro CPU)의 격리된 Python 3.12 가상환경에 <code>google/GNM</code> v3.0.0(커밋 <code>69a73d4</code>)과 Homebrew LLVM, Mitsuba 3, ffmpeg를 직접 설치해 <code>GNM Head</code>, <code>GNM Body Preview</code>, <code>GNM Head Prediction</code>(단일 이미지 및 60프레임 영상), <code>OpenXR Expression Mapper</code>까지 전 과정을 실행했습니다. 멀티 백엔드 수치 일치도와 속도, 88관절 swing-twist 리깅 효과, <code>edge_xxs</code> 대 <code>vit_large</code> 추론 트레이드오프, 그리고 SMPL, SMPL-X, FLAME, Meta MHR과의 구조적 차이까지 정리했습니다.</p>
+
+  <h2>Google GNM 생태계 구조: Shape와 Prediction의 결합</h2>
+
+  <p><code>google/GNM</code> 저장소는 크게 두 축으로 나뉩니다. 첫째는 정체성(identity), 표정(expression), 관절 회전(pose) 벡터를 입력받아 미분 가능한 3D 메시 정점 좌표를 출력하는 <code>gnm.shape</code> 패키지이고, 둘째는 일반 RGB 사진이나 단안 영상에서 729개 2D 랜드마크와 3D GNM 파라미터, 68개 OpenXR 블렌드셰이프를 복원하는 <code>gnm.prediction</code> 패키지입니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-25-gnm/08b18b9b88a51cb2.svg" width="1120" height="560" alt="Google GNM 생태계 아키텍처 도식. 왼쪽은 GNM Head v4, GNM Body v4 Preview, 공통 멀티 백엔드 코어 gnm_xnp.py로 구성된 GNM Shape, 오른쪽은 GLR, GMR, JAX FirstOrderFitter, OpenXR Mapper 4단계로 구성된 GNM Head Prediction을 보여 준다" decoding="async">
+    <figcaption>Google GNM v3.0.0 생태계 전체 구조입니다. <code>gnm_xnp.py</code> 공통 코어 위에 4종 프레임워크 백엔드가 올라가고, <code>GNM Head v4</code>를 중심으로 4단계 단안 복원 스택이 맞물립니다.</figcaption>
+  </figure>
+
+  <p>설계에서 눈에 띄는 지점은 프레임워크 중립성입니다. 많은 3D 인체 모델 저장소가 PyTorch 전용으로 작성돼 JAX나 TensorFlow 기반 학습 파이프라인에 붙이려면 수동 포팅이 필요하지만, GNM은 <code>gnm/shape/gnm_xnp.py</code> 하나에 <code>etils.enp</code> 기반 배열 추상화 계층을 두어 NumPy, JAX, PyTorch, TensorFlow 네 가지 백엔드가 같은 전방 연산 코드를 공유합니다. 한 번 내려받은 <code>.npz</code> 모델 인스턴스를 <code>gnm_jax.GNM.from_gnm(gnm_np)</code>처럼 메모리에서 곧바로 다른 백엔드로 변환하는 팩토리 인터페이스도 제공합니다.</p>
+
+  <p>모델 가중치는 Git 저장소에 포함하지 않고 첫 호출 시 <code>from_remote()</code>가 HTTP 미러(기본값), Hugging Face Hub, Kaggle Models 중 한 곳에서 내려받아 로컬 캐시에 저장합니다. 기본 캐시 경로는 <code>~/.cache/gnm/</code>이지만 <code>GNM_CACHE_DIR</code> 환경 변수 하나로 Shape 모델과 Prediction TFLite 체크포인트, OpenXR 매퍼 경로를 모두 격리할 수 있습니다. 외부 텔레메트리나 사용량 수집 코드는 확인되지 않았습니다.</p>
+
+  <h2>GNM Head v4: 구강 내부까지 통합한 17,821정점 두상 모델</h2>
+
+  <p><code>GNM Head</code> v4(<code>gnm_head.npz</code>, 53.8 MB)는 외피만 다루던 기존 두상 모델과 달리 안면 피부, 좌우 안구(내부 공막·홍채·동공 및 외부 각막), 상악·하악 치아와 잇몸, 그리고 관절처럼 자유롭게 움직이는 혀를 단일 17,821정점(17,662 쿼드 / 35,324 삼각형) 토폴로지에 통합했습니다. 제어 공간은 정체성 253차원(두상 170, 안구 3, 치아 80), 지역화된 표정 기저 383차원(좌안 100, 우안 100, 하안면 150, 혀 32, 동공 1), 그리고 4개 관절(목, 머리, 좌안구, 우안구)의 선형 블렌드 스키닝(LBS)과 선형 포즈 보정기로 구성됩니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-25-gnm/7cdb6fb41cb93e3c.webp" width="2340" height="730" alt="Mitsuba CPU로 렌더링한 GNM Head v4 4분할 화면. 정면 템플릿, 3/4 시점 에지 플로우, 피부를 숨긴 안구·치아·혀 내부 해부학 구조, TONGUE_CENTER 표정으로 혀를 내민 모습" loading="lazy" decoding="async">
+    <figcaption>Apple M4 Pro CPU의 Mitsuba(<code>llvm_ad_rgb</code>)로 직접 렌더링한 <code>GNM Head v4</code>입니다. 피부를 숨기면 좌우 안구, 상하 치아와 잇몸, 혀 메시가 하나의 정점 배열 안에 정합된 상태가 드러납니다.</figcaption>
+  </figure>
+
+  <p>정체성과 표정을 무작위 가우시안 벡터로만 뽑으면 비현실적인 기형 얼굴이 나오기 쉬운데, <code>gnm.shape.semantic_sampler</code>는 사전 학습된 경량 디코더(<code>identity_decoder_model.npz</code>, <code>expression_decoder_model.npz</code>)를 내장해 의미 라벨 기반 샘플링을 지원합니다. 직접 열거형을 조회해 본 결과 <code>Expression</code>은 <code>SURPRISE</code>, <code>HAPPY</code>, <code>SMILE_WIDE</code>, <code>PUCKER</code>, <code>WINK_RIGHT</code>, <code>TONGUE_CENTER</code> 등 20종 표정을 제공하고, <code>IdentitySampler</code>는 2개 성별(<code>FEMALE</code>, <code>MALE</code>)과 4개 인종군(<code>ASIAN</code>, <code>BLACK</code>, <code>WHITE</code>, <code>MIDDLE_EASTERN</code>) 조합으로 정체성 벡터를 생성합니다. 다만 공식 문서 스스로 이 이분법적 성별과 4개 인구군 분류가 전 세계 인구의 다양성을 온전히 대변하지 못한다는 한계를 명시하고 있습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-25-gnm/041759a2bde1e5f4.webp" width="1860" height="1194" alt="GNM Head Semantic Sampler 2행 4열 렌더링 결과. 상단은 아시아 여성, 흑인 남성, 백인 여성, 중동 남성 정체성 샘플, 하단은 SMILE_WIDE, SURPRISE, PUCKER, WINK_RIGHT 표정 샘플과 OpenXR 최고 활성화 채널 수치" loading="lazy" decoding="async">
+    <figcaption><code>IdentitySampler</code> 4종(상단)과 <code>ExpressionSampler</code> 4종(하단)의 Mitsuba 렌더링 결과입니다. 하단 괄호 안의 값은 해당 383차원 표정 벡터를 <code>OpenXRConversion</code>으로 변환했을 때 가장 높게 활성화된 OpenXR 채널입니다.</figcaption>
+  </figure>
+
+  <h3>Mari / OpenUSD 7타일 UDIM UV 구조와 레거시 UV 주의점</h3>
+
+  <p>GNM v4는 VFX와 게임 엔진(OpenUSD, Blender, Unreal, Maya) 연동성을 높이기 위해 Mari 규격의 7타일 UDIM 좌표(<code>quad_uvs_udim</code>, <code>triangle_uvs_udim</code>)를 기본으로 제공합니다. 타일 1001은 피부, 1002~1005는 좌우 안구의 내부(공막·홍채)와 외부(각막), 1006은 상하 치아와 잇몸, 1007은 혀에 할당됩니다. 각 부위가 독립된 정수 UV 타일을 차지하므로 피부는 2048×2048 고해상도 텍스처를 쓰고 안구나 혀는 256×256 경량 텍스처를 혼합 배치해도 텍셀 충돌이 발생하지 않습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-25-gnm/ce3c0600b33e889a.webp" width="2400" height="992" alt="GNM Head v4(상단)와 GNM Body v4 Preview(하단)의 quad_uvs_udim 7개 타일(1001~1007) 와이어프레임 전개도. 1001번 피부 타일만 전신으로 확장되고 1002~1007번 눈·치아·혀 타일은 완전히 동일하다" loading="lazy" decoding="async">
+    <figcaption><code>gnm_head</code>와 <code>gnm_body</code>에서 직접 추출한 <code>quad_uvs_udim</code> 와이어프레임입니다. 피부 타일(1001)만 12,410쿼드에서 31,748쿼드로 확장되고 안구·치아·혀(1002~1007)는 100% 동일한 좌표를 공유합니다.</figcaption>
+  </figure>
+
+  <p>반면 하위 호환을 위해 남겨 둔 <code>quad_uvs</code>와 <code>triangle_uvs</code>는 모든 부위를 단일 <code>[0, 1]²</code> 사각형 안에 겹쳐 배치합니다. 텍스처 베이킹이나 신경망 텍스처 학습 코드에서 레거시 속성을 그대로 쓰면 피부와 치아, 혀가 같은 텍셀을 참조하는 오염이 발생하므로 신규 파이프라인은 반드시 <code>quad_uvs_udim</code>과 <code>quad_udim_tiles</code>를 사용해야 합니다.</p>
+
+  <h2>GNM Body v4 (Preview): 골격 분리와 88관절 Swing-Twist 리그</h2>
+
+  <p>2026년 12월 21일 프리뷰로 공개된 <code>GNM Body</code> v4(<code>gnm_body.npz</code>, 78.7 MB)는 <code>GNM Head</code>를 전신과 손가락까지 확장한 37,105정점(37,000쿼드 / 74,000삼각형), 총 930 자유도(DoF)의 순수 선형 통합 모델입니다. 신경망 층이 전혀 들어 있지 않으며, 기존 SMPL 계열과 구별되는 핵심 설계는 <strong>골격 정체성(61차원)과 연조직·부위 정체성(291차원)의 명시적 분리</strong>입니다.</p>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>모델 변형</th><th>파일 크기</th><th>정점 / 쿼드</th><th>관절 (변형 리그)</th><th>Identity / Expression</th><th>회전축 프레임</th><th>포즈 보정기</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>GNM Head v4</code></td><td>53.8 MB</td><td>17,821 / 17,662</td><td>4 (4)</td><td>253D / 383D</td><td><code>world_aligned</code></td><td>있음 (선형)</td></tr>
+      <tr><td><code>GNM OpenXR Head v4</code></td><td>33.6 MB</td><td>17,821 / 17,662</td><td>4 (4)</td><td>126D / 68D</td><td><code>world_aligned</code></td><td>있음 (선형)</td></tr>
+      <tr><td><code>GNM Body v4 Preview</code></td><td>78.7 MB</td><td>37,105 / 37,000</td><td>64 (88)</td><td>352D (61 골격 + 291 잔차) / 383D</td><td><code>bone_aligned</code></td><td>없음 (프리뷰)</td></tr>
+    </tbody>
+  </table></div>
+
+  <p><code>GNM Body</code>의 정체성 벡터 352차원은 61개 뼈대 길이 스케일(<code>skel_*</code>), 전신 연조직 체형 100차원(<code>body_*</code>), 두상 잔차 100차원(<code>face_*</code>), 치아 80차원, 손 8차원, 안구 3차원으로 나뉩니다. 특히 <code>body_*</code>나 <code>face_*</code> 연조직 성분을 조절해도 좌우 안구를 제외한 62개 관절 위치는 0 mm도 이동하지 않도록 직교화되어 있습니다. 반대로 신장이나 팔다리 길이를 바꾸고 싶을 때는 61×61 상관 행렬(<code>skeletal_pca_mapping</code>)에 표준정규 난수를 곱해 인체 비례에 맞는 전체 골격을 생성하거나, <code>skel_left_knee</code>와 <code>skel_right_knee</code>만 직접 지정해 허벅지 길이만 늘릴 수 있습니다. 직접 실행해 본 결과 템플릿 신장은 1.7081 m였고, 양쪽 허벅지에 <code>+2.0σ</code>를 주자 발바닥이 지면에 고정된 채 신장이 1.7607 m(+5.27 cm)로 깔끔하게 늘어났습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-25-gnm/fed6ee90aae90471.webp" width="2320" height="830" alt="GNM Body v4 Preview 5종 변형 비교. A-포즈 템플릿(1.708 m), 골격 PCA +2.5시그마(1.948 m), 허벅지 +2시그마 직접 편집(1.761 m), 고정 골격 연조직 체형 변형, 64관절 포즈와 GNM Head 미소 표정 결합" loading="lazy" decoding="async">
+    <figcaption><code>GNM Body v4 Preview</code>의 분리형 제어 검증입니다. 골격 PCA(1.948 m)와 허벅지 개별 편집(1.761 m)은 지면 접지를 유지하며, 4번째 연조직 변형은 골격 관절 이동 없이 체형만 바꿉니다. 5번째는 <code>GNM Head</code>의 383차원 미소 표정 벡터를 그대로 전신에 이식한 결과입니다.</figcaption>
+  </figure>
+
+  <p>여기서 <code>GNM Head</code>와의 호환 경계도 명확히 확인했습니다. <code>GNM Body</code>는 <code>GNM Head</code>와 동일한 17,821정점 <code>head</code> 정점 그룹, UDIM 타일 1002~1007, 그리고 383차원 표정 기저를 공유하므로 Head에서 뽑은 표정 벡터를 Body에 그대로 꽂을 수 있습니다. 그러나 <strong>정체성 벡터(Head 253D vs Body 352D)는 직접 호환되지 않으며</strong>, 관절 회전축 기준도 <code>GNM Head</code>는 <code>world_aligned</code>, <code>GNM Body</code>는 <code>bone_aligned</code>로 서로 다릅니다. 두 모델 사이에서 포즈를 재사용하려면 <code>bone_aligned_to_world_aligned_rotations()</code> 변환을 거쳐야 합니다.</p>
+
+  <h3>포즈 보정기 없는 프리뷰가 캔디래퍼 붕괴를 막는 방법: 88관절 Swing-Twist 리그</h3>
+
+  <p><code>GNM Body v4 Preview</code>는 학습된 포즈 보정기(pose correctives)를 의도적으로 제외한 초기 릴리스입니다. 일반 LBS 모델에서 포즈 보정기가 빠지면 팔뚝이나 허벅지를 크게 비틀 때 관절 경계가 사탕 포장지처럼 얇게 꼬여 들어가는 캔디래퍼(candy-wrapper) 왜곡이 심하게 나타납니다. Google은 이 문제를 신경망 없이 해결하기 위해 64개 제어 관절 뒤에 24개 절차적 비틀림 보조 관절(<code>{left,right}_{arm,elbow,leg,knee}_twist_{1..3}</code>)을 붙인 88관절 swing-twist 변형 리그(<code>gnm.deformation_rig</code>)를 도입했습니다.</p>
+
+  <p>실제 효과를 정량 검증하기 위해 오른손 관절(<code>right_hand</code>)을 뼈대 축(Z축) 기준으로 150도 비튼 뒤, 기본 88관절 리그와 보조 관절을 제거한 64관절 사본(<code>gnm_body.without_helper_joints()</code>)의 메시 정점을 직접 비교했습니다.</p>
+
+  <pre><code>m_body_64 = gnm_body.without_helper_joints()
+rot = np.zeros((gnm_body.num_joints, 3), dtype=np.float32)
+rot[j_map["right_hand"], 2] = np.deg2rad(150.0)
+diff_mm = np.linalg.norm(gnm_body(rotations=rot) - m_body_64(rotations=rot), axis=-1) * 1000.0</code></pre>
+
+  <pre class="out"><code>right_hand 150deg around X: max_diff=1.68mm, forearm_mean_diff=1.32mm
+right_hand 150deg around Y: max_diff=4.86mm, forearm_mean_diff=3.80mm
+right_hand 150deg around Z: max_diff=47.15mm, forearm_mean_diff=37.69mm</code></pre>
+
+  <figure class="wide">
+    <img src="img/2026-12-25-gnm/b3ec33266c68b2a9.webp" width="1880" height="690" alt="오른손 150도 축 회전 시 64관절 일반 LBS(왼쪽, 손목이 심하게 꼬여 얇아짐), 88관절 swing-twist 리그(가운데, 자연스러운 전완 부피 유지), 정점 변위 히트맵(오른쪽, 최대 47.1 mm) 비교" loading="lazy" decoding="async">
+    <figcaption>오른손 150도 축 비틀림 비교입니다. 보조 관절을 제거한 64관절 LBS(왼쪽)는 손목이 바늘처럼 꼬이지만, 0.25/0.50/0.75 분할 회전을 적용한 88관절 리그(가운데)는 전완 부피를 매끄럽게 보존합니다.</figcaption>
+  </figure>
+
+  <p>결과는 시각적으로도 수치적으로도 뚜렷했습니다. 64관절 일반 LBS는 손목 부근이 완전히 짓눌리며 88관절 리그 대비 최대 47.15 mm(전완 평균 37.69 mm)의 오차를 보였습니다. 신경망 포즈 보정기가 없는 순수 선형 모델이면서도 사지 비틀림 품질을 실용 수준으로 방어한 설계입니다. 다만 무릎이나 팔꿈치를 극단적으로 접을 때 발생하는 근육 돌출이나 국소 자기 교차(self-intersection)까지 막아 주지는 못하므로, 정밀 클로즈업 동작에는 향후 정식 릴리스의 포즈 보정기가 필요합니다.</p>
+
+  <h2>실행 검증: macOS CPU 설치, 4종 백엔드 벤치마크, 단안 3D 복원</h2>
+
+  <p>모든 실험은 macOS(Apple M4 Pro, 24GB RAM)에서 프로젝트 레포 밖 임시 폴더에 Python 3.12.13 가상환경을 구성해 진행했습니다. <code>uv pip install -e "./GNM[all]"</code>로 NumPy 2.5.5, JAX 0.12.2, PyTorch 2.16.0, TensorFlow 2.22.1, Mitsuba 3.10.0, Dr.Jit 1.6.0, ai-edge-litert 2.5.0, Optax 0.2.9 등 167개 패키지(2.7 GB)를 15.46초 만에 설치했습니다. macOS CPU에서 Mitsuba의 <code>llvm_ad_rgb</code> 백엔드를 돌리려면 공식 가이드대로 Homebrew LLVM(<code>brew install llvm</code>, LLVM 23.1.8, 1.7 GB)을 설치하고 <code>DRJIT_LIBLLVM_PATH</code> 환경 변수로 <code>libLLVM.dylib</code> 경로를 넘겨야 합니다.</p>
+
+  <h3>4종 프레임워크(NumPy, JAX, PyTorch, TensorFlow) 속도와 수치 일치도</h3>
+
+  <p>동일한 무작위 정체성, 표정, 포즈, 이동 파라미터를 <code>GNM Head v4</code>와 <code>GNM Body v4 Preview</code>에 넣고 네 백엔드의 단일 샘플(Batch=1)과 미니배치(Batch=16) 중앙값 지연 시간, 그리고 NumPy 기준 최대 절대 정점 오차($L_\infty$)를 측정했습니다.</p>
+
+  <pre class="out"><code># GNM Head v4 (17,821 verts, 4 joints) — Apple M4 Pro CPU
+numpy          | b1: 1.66 ms | b16:  5.04 ms | max_abs_err: 0.0 m (ref)
+jax_jit        | b1: 1.31 ms | b16:  2.84 ms | max_abs_err: 5.96e-08 m (compile 96.5 ms)
+pytorch_cpu    | b1: 1.86 ms | b16:  5.00 ms | max_abs_err: 8.94e-08 m
+tensorflow_cpu | b1: 7.57 ms | b16: 14.29 ms | max_abs_err: 5.96e-08 m
+
+# GNM Body v4 Preview (37,105 verts, 88-joint rig) — Apple M4 Pro CPU
+numpy          | b1: 2.78 ms | b16:  9.89 ms | max_abs_err: 0.0 m (ref)
+jax_jit        | b1: 2.37 ms | b16:  5.65 ms | max_abs_err: 3.58e-07 m (compile 164.0 ms)
+pytorch_cpu    | b1: 3.25 ms | b16: 16.10 ms | max_abs_err: 2.38e-07 m
+tensorflow_cpu | b1: 11.90 ms| b16: 40.11 ms | max_abs_err: 3.58e-07 m</code></pre>
+
+  <figure class="wide">
+    <img src="img/2026-12-25-gnm/060ea04f9dceb026.webp" width="2320" height="928" alt="Apple M4 Pro CPU에서 측정한 GNM Head v4와 GNM Body v4 Preview의 4종 백엔드(JAX JIT, NumPy, PyTorch CPU, TensorFlow CPU) 순전파 지연 시간과 최대 정점 오차 막대 그래프" loading="lazy" decoding="async">
+    <figcaption>Apple M4 Pro CPU 기준 4종 백엔드 전방 연산 속도(중앙값, 15회 반복)와 수치 일치도입니다. 네 백엔드 모두 정점 오차가 0.36 마이크로미터 이하로 사실상 동일하며, 배치 연산에서는 JAX JIT가 가장 빠릅니다.</figcaption>
+  </figure>
+
+  <p>전반적으로 JAX JIT가 초기 컴파일(96.5~164.0 ms) 이후 배치 16 기준 Head 2.84 ms, Body 5.65 ms로 가장 빨랐고, NumPy와 PyTorch CPU가 근소한 차이로 뒤를 이었습니다. 네 백엔드 간 최대 정점 오차는 32비트 부동소수점 반올림 수준인 0.06~0.36 마이크로미터에 불과해 프레임워크를 바꿔 끼워도 기하 결과가 틀어지지 않습니다. 반면 TensorFlow CPU(Eager)는 <code>tnp.experimental_enable_numpy_behavior(prefer_float32=True)</code> 활성화 경고를 출력하며 JAX JIT 대비 4~7배 느렸습니다.</p>
+
+  <h3>GLR 729개 밀집 랜드마크: edge_xxs(32 MiB) 대 vit_large(1.5 GiB) 실측 비교</h3>
+
+  <p><code>GNM Head Prediction</code>의 1단계인 GLR(GNM Landmark Regressor)은 얼굴 663점과 구강 내부 혀 66점을 합친 729개 2D 랜드마크와 점별 분산(불확실성)을 동시에 예측합니다. 448×448 RGB 크롭을 받는 두 가지 TFLite 프리셋(<code>edge_xxs</code> 31.81 MiB, <code>vit_large</code> 1,514.17 MiB)을 저장소 번들 Apache 2.0 합성 초상화(<code>image_01.jpg</code> 미소, <code>image_03.jpg</code> 크게 벌린 입)에 돌려 속도와 좌표 차이를 쟀습니다.</p>
+
+  <pre class="out"><code>GLR single_image/image_01.jpg | edge_xxs: 14.1 ms | vit_large: 907.0 ms (64.3x) | median_diff: 2.28 px (mean 3.17 px)
+GLR single_image/image_03.jpg | edge_xxs: 14.1 ms | vit_large: 902.2 ms (63.8x) | median_diff: 2.30 px (mean 3.60 px)</code></pre>
+
+  <figure class="wide">
+    <img src="img/2026-12-25-gnm/6fc8156bdf225bfb.webp" width="1626" height="640" alt="GLR edge_xxs(파란색, 14 ms)와 vit_large(초록색, 902~907 ms)가 Sample 01 미소와 Sample 03 크게 벌린 입에서 예측한 729개 2D 랜드마크와 구강 내부 혀 메시 오버레이 비교" loading="lazy" decoding="async">
+    <figcaption>GLR 두 프리셋의 729개 랜드마크 비교입니다. Sample 03의 크게 벌린 입 안쪽 66개 혀 랜드마크까지 두 모델 모두 촘촘하게 포착하며, <code>edge_xxs</code>가 64배 빠른 14.1 ms에 동작합니다.</figcaption>
+  </figure>
+
+  <p>LiteRT 런타임이 Apple M4 Pro에서 XNNPACK CPU와 Metal GPU 가속기를 자동 등록하며 동작한 결과, <code>edge_xxs</code>는 14.1 ms(약 71 FPS)로 실시간 영상 추적에 충분한 속도를 냈고 <code>vit_large</code> 대비 중앙값 좌표 차이도 2.3 px 수준에 머물렀습니다. 다만 95백분위 차이(p95)가 8.22~10.99 px까지 벌어지는 턱 윤곽·구강 경계에서는 <code>vit_large</code>가 더 낮은 예측 분산(1.39 vs 2.21)을 보였습니다. 실시간 트래커나 프리뷰는 <code>edge_xxs</code>로, 오프라인 고품질 정지 사진 피팅은 <code>vit_large</code>로 역할을 나누는 구성이 합리적입니다.</p>
+
+  <h3>단일 이미지 3D 복원: 직진 회귀(GMR) 대 JAX 최적화(FirstOrderFitter)</h3>
+
+  <p>2단계 GMR(GNM Mesh Regressor, <code>vit_large</code> 1,785.91 MiB TFLite)은 252×252 얼굴 크롭과 카메라 내부 파라미터(<code>inference_with_camera_to_image</code>)를 받아 한 번의 순전파로 정체성 253차원, 표정 383차원, 4개 관절 회전 행렬, 카메라 공간 이동 벡터를 예측합니다. 3단계 <code>FirstOrderFitter</code>는 GMR 출력을 PnP 정렬로 초기화한 뒤 JAX와 Optax Adam(warmup-cosine 2,000스텝)으로 729개 2D 랜드마크 재투영 오차, 통계 사전 확률, 해부학 충돌 손실을 최적화합니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-25-gnm/8f6ff4b4a980a3f7.webp" width="2028" height="1178" alt="단일 RGB 이미지 2종(Sample 01, Sample 03)이 GLR 729 랜드마크, Direct GMR 3D 메시, JAX FirstOrderFitter 정밀 피팅, Novel 3/4 시점 3D 메시로 이어지는 5단계 진행 화면" loading="lazy" decoding="async">
+    <figcaption>단일 RGB 사진에서 3D 두상을 복원하는 전체 단계입니다. <code>Direct GMR</code>만으로도 195~342 ms 만에 두상과 입 벌림·혀 형태를 잡아내며, <code>JAX Fitter</code>(약 50초)를 거치면 눈썹 곡선, 입술 윤곽, 시선 방향이 입력 사진에 밀착합니다.</figcaption>
+  </figure>
+
+  <p>실측 결과는 두 단계의 역할 분담을 명확히 보여 줍니다. <code>Direct GMR</code>은 첫 호출 342 ms, 웜업 후 195 ms 만에 시선 방향과 크게 벌린 입 안쪽의 치아·혀 깊이까지 그럴듯하게 추정했습니다. 이어지는 <code>FirstOrderFitter</code> 기본 프리셋(2,000스텝)은 CPU에서 장당 49.29~50.18초가 걸렸지만, GMR에서 약간 어긋나 있던 두상 크기, 기울기, 입술 경계, 눈꺼풀 감김을 정밀하게 보정했습니다. 오른쪽 5번째 칸의 3/4 시점 렌더링에서 보듯 정면 사진 한 장만으로도 구강 내부 깊이와 턱선이 무너지지 않는 3D 메시를 얻었습니다.</p>
+
+  <h3>60프레임 단안 영상 피팅과 OpenXR 68채널 블렌드셰이프 변환</h3>
+
+  <p>단안 영상 파이프라인(<code>SINGLE_PERSON_VIDEO</code>)은 번들 합성 영상 <code>video/set_01/clip_01.mp4</code>(384×480, 10 fps)의 앞 60프레임(6초 분량: 미소 → 놀란 눈썹 → 혀 내밀기 → 활짝 웃음)을 대상으로 실행했습니다. <code>edge_xxs</code> 기반 불확실성 추적기(<code>LandmarkTracker</code>)와 <code>GMR</code> 초기화를 거친 뒤, 1단계에서 전 프레임의 공유 정체성과 카메라 초점거리를 보정(calibration)하고 2단계에서 정체성을 고정한 채 시간 평활화 손실을 켜고 프레임별 표정과 포즈를 최적화합니다. CPU 실행 시간을 현실적으로 조절해 단계당 400스텝으로 구성하자 전체 60프레임 추적·피팅이 52.20초, ffmpeg MP4 인코딩(378.6 KB)이 0.13초에 끝났습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-25-gnm/acbf3deb79ab26da.webp" width="2028" height="1178" alt="video/set_01/clip_01.mp4 60프레임 중 0, 15, 30, 45, 58번 키프레임의 입력 영상(상단)과 공유 정체성으로 피팅된 3D GNM Head 오버레이(하단). 45번 프레임의 혀 내밀기와 58번 프레임의 치아 미소가 정확히 재현된다" loading="lazy" decoding="async">
+    <figcaption>60프레임 단안 영상 복원 결과에서 추출한 5개 키프레임입니다. 동일 인물의 공유 정체성을 유지하면서 15번 프레임의 놀란 눈썹, 45번 프레임의 혀 내밀기, 58번 프레임의 치아를 드러낸 큰 미소까지 자연스럽게 추적했습니다.</figcaption>
+  </figure>
+
+  <p>마지막 4단계에서는 피팅된 383차원 PCA 표정 시퀀스를 2.58 MiB 경량 TFLite MLP인 <code>OpenXRConversion</code>에 통과시켜 Khronos <code>XR_ANDROID_face_tracking</code> 표준의 68개 블렌드셰이프(얼굴 63 + 혀 5)로 변환했습니다. Python 래퍼와 XNNPACK CPU 기준으로 프레임당 중앙값 변환 시간은 <strong>0.039 ms</strong>(초당 약 25,600프레임 수준)였습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-25-gnm/eab628666ddfe3f7.webp" width="2400" height="928" alt="왼쪽은 Sample 03의 상위 8개 OpenXR 블렌드셰이프 막대 그래프(jaw_drop 0.79, eyes_closed 0.71~0.72), 오른쪽은 60프레임 영상의 outer_brow_raiser_l, tongue_out, dimpler_l/r 원시 곡선(점선)과 후처리 곡선(실선) 비교" loading="lazy" decoding="async">
+    <figcaption><code>OpenXR Expression Mapper</code> 실측 결과입니다. 오른쪽 60프레임 시계열에서 놀람 구간(15~25프레임), 혀 내밀기 구간(38~53프레임, <code>TonguePostprocessor</code>의 점선→실선 평활화 효과), 큰 미소 구간(50~59프레임)이 채널별 수치로 정확히 분리됩니다.</figcaption>
+  </figure>
+
+  <p>모델 카드에 적힌 제약도 코드로 직접 검증했습니다. 변환된 68개 채널 중 시선 방향에 해당하는 8개 <code>eyes_look_*</code> 채널은 Sample 01과 Sample 03 모두에서 정확히 <code>0.0</code>으로 마스킹되어 있었습니다. 따라서 Unity나 Unreal, Android XR 캐릭터에 적용할 때는 OpenXR 블렌드셰이프 60개 채널로 표정과 혀를 구동하고, 시선 회전은 반드시 GNM이 예측한 <code>left_eye</code>와 <code>right_eye</code> 관절 각도에서 직접 넘겨야 합니다.</p>
+
+  <h2>유사 3DMM 및 디지털 휴먼 생태계 비교: SMPL, SMPL-X, FLAME, Meta MHR</h2>
+
+  <p>GNM의 위치는 기존 3D 파라메트릭 인체 모델 4종과 나란히 놓을 때 가장 선명해집니다. 학계 표준인 막스 플랑크 연구소(MPG)의 SMPL, SMPL-X, FLAME과 2025년 말 이후 상업용 대안으로 부상한 Meta의 MHR(Momentum Human Rig)을 라이선스, 멀티 백엔드, 해부학·표현력, 추론 파이프라인 관점에서 비교했습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-25-gnm/c9cbc81a9c9264f1.svg" width="1120" height="520" alt="Google GNM, Meta MHR, SMPL-X, FLAME/SMPL을 라이선스, 정점·해부학, 골격·변형 구조, 멀티 백엔드, 공식 추론·XR 지원 5개 축으로 비교한 매트릭스" loading="lazy" decoding="async">
+    <figcaption>주요 3D 파라메트릭 인체 모델 5종의 핵심 아키텍처와 라이선스 비교입니다. 상업적 활용과 골격 분리라는 최신 흐름에서는 Google GNM과 Meta MHR이 양강 구도를 형성합니다.</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>구분</th><th>Google GNM (Head + Body)</th><th>Meta MHR</th><th>SMPL-X (MPG)</th><th>FLAME / SMPL (MPG)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>라이선스</strong></td><td>Apache 2.0 (코드·가중치·샘플 전면 상업 허용)</td><td>Apache 2.0 (상업 허용)</td><td>비상업 연구 전용 (상업은 Meshcapade 별도 계약)</td><td>비상업 연구 전용 (상업은 Meshcapade 별도 계약)</td></tr>
+      <tr><td><strong>토폴로지 및 해부학</strong></td><td>Head 17,821v, Body 37,105v · 안구·상하 치아/잇몸·혀 통합 · 7 UDIM</td><td>7단계 LOD (595v~73,639v) · 전신+손+얼굴 · 정점당 최대 4관절</td><td>단일 10,475v (전신+손+얼굴) · 구강 내부 정밀 분리 없음</td><td>FLAME 5,023v / SMPL 6,890v · 두상과 전신 분리</td></tr>
+      <tr><td><strong>골격 및 변형</strong></td><td>61D 골격 / 291D 연조직 분리 · 88관절 swing-twist · Body 포즈 보정기 미포함</td><td>골격·외피 분리 (127관절) · 경량 MLP 비선형 포즈 보정기 포함</td><td>정점 회귀 관절(골격-외피 결합, 54~55관절) · 선형 포즈 보정기</td><td>정점 회귀 관절(결합, 4 / 24관절) · 선형 포즈 보정기</td></tr>
+      <tr><td><strong>표정 표현력</strong></td><td>383D 지역화 PCA (좌우 눈·하안면·혀·동공) + 68ch OpenXR 공식 매퍼</td><td>72종 아티스트 조각 시맨틱 블렌드셰이프</td><td>FLAME 기반 PCA 표정 (구강·혀 정밀 제어 제한)</td><td>FLAME PCA 표정 (jaw + 100D 표정 기저)</td></tr>
+      <tr><td><strong>지원 백엔드</strong></td><td>NumPy, JAX, PyTorch, TensorFlow (공통 <code>gnm_xnp</code>)</td><td>PyTorch, PyMomentum (FBX/glTF 익스포트)</td><td>PyTorch 공식 (+ 커뮤니티 포팅)</td><td>PyTorch, Chumpy, TensorFlow 등</td></tr>
+      <tr><td><strong>공식 추론 파이프라인</strong></td><td>GLR(729점) + GMR + JAX Fitter + OpenXR 내장 (Head 전용, Body 미공개)</td><td>별도 모델(SAM 3D Body 등)과 Momentum 리깅 조합</td><td>SMPLify-X 및 방대한 서드파티 논문 코드</td><td>DECA, EMOCA, 4D-Humans 등 방대한 학계 생태계</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>이 비교에서 드러나는 선택 기준은 분명합니다. 첫째, <strong>상업적 권리 명확성</strong>이 필수라면 SMPL 계열 대신 Apache 2.0인 GNM이나 Meta MHR이 출발점이 됩니다. 둘째, <strong>얼굴·구강·XR 아바타</strong>가 핵심이라면 Google GNM이 압도적입니다. 17,821정점에 치아, 잇몸, 각막, 혀까지 통합된 해부학 구조와 729개 밀집 랜드마크(혀 66점 포함), 단안 복원 스택, 68채널 OpenXR 매퍼를 한 저장소에서 공식 제공하는 생태계는 현재 GNM이 유일합니다. 셋째, <strong>전신 디지털 휴먼과 실시간 게임 엔진 LOD, 비선형 포즈 보정</strong>이 우선이라면 현재 시점에서는 Meta MHR이 한발 앞서 있습니다. MHR은 7단계 LOD(595~73,639정점), 127관절, 경량 MLP 포즈 보정기를 이미 완비한 반면, <code>GNM Body</code>는 아직 포즈 보정기와 공식 전신 추론 스택이 없는 프리뷰 단계이기 때문입니다. 넷째, 기존 논문 벤치마크(3DPW, NoW 등)와의 공정 비교나 서드파티 사전 학습 체크포인트 활용이 목적이라면 여전히 SMPL-X와 FLAME의 생태계가 가장 넓습니다.</p>
+
+  <h2>검증 결과로 본 장단점과 실행 전 주의사항</h2>
+
+  <h3>확인한 강점</h3>
+  <ul>
+    <li><strong>코드, 가중치, 추론 모델, 합성 샘플까지 일관된 Apache 2.0 라이선스입니다.</strong> 동의 스캔과 합성 데이터만 사용했고 멤버십 추론 공격(MIA) 검증과 공정성 평가(성별, 연령, 인종, Monk Skin Tone 1~10) 결과를 모델 카드에 공개해 상업 파이프라인 도입 문턱을 크게 낮췄습니다.</li>
+    <li><strong>4종 백엔드 수치 일치도와 실행 속도가 뛰어납니다.</strong> 공통 <code>gnm_xnp.py</code> 덕분에 NumPy, JAX, PyTorch, TensorFlow 간 최대 정점 오차가 0.36 마이크로미터 이하이며, Apple M4 Pro CPU에서도 <code>GNM Body</code> 단일 호출이 2.37~3.25 ms에 끝납니다.</li>
+    <li><strong>구강 내부 해부학과 OpenXR 연결이 실전 수준입니다.</strong> 혀와 치아가 포함된 729개 랜드마크, 단안 영상의 혀 내밀기 복원, 0.039 ms 만에 도는 68채널 OpenXR 변환과 후처리기 3종이 하나의 일관된 파이프라인으로 동작합니다.</li>
+    <li><strong>골격 분리와 88관절 swing-twist 리그 설계가 명쾌합니다.</strong> <code>GNM Body</code>는 신경망 없이도 허벅지 길이 편집과 연조직 체형 조절을 독립 수행하며, 150도 손목 비틀림의 캔디래퍼 붕괴(47.15 mm 차이)를 절차적 보조 관절로 해소합니다.</li>
+  </ul>
+
+  <h3>아쉬운 점과 한계</h3>
+  <ul>
+    <li><strong><code>GNM Body</code>는 프리뷰 단계로 포즈 보정기와 전신 추론기가 빠져 있습니다.</strong> 극단적 관절 굴곡에서는 일반 LBS 부피 손실이나 자기 교차가 생길 수 있고, 단일 이미지·영상에서 전신 GNM Body를 복원하는 공식 Prediction 패키지는 아직 공개되지 않았습니다.</li>
+    <li><strong>Head와 Body 사이의 정체성 및 회전축 호환에 주의가 필요합니다.</strong> 표정(383D)과 내부 UDIM(1002~1007)은 그대로 호환되지만 정체성 계수(253D vs 352D)는 직접 옮길 수 없고, 회전축도 <code>world_aligned</code> 대 <code>bone_aligned</code>로 달라 변환 함수를 거쳐야 합니다.</li>
+    <li><strong>Prediction 고품질 체크포인트 용량과 CPU 피팅 시간이 큽니다.</strong> <code>vit_large</code> GLR(1.51 GiB)과 GMR(1.79 GiB)을 합치면 약 3.3 GiB를 내려받아야 하고, 기본 2,000스텝 <code>FirstOrderFitter</code>는 CPU에서 장당 약 50초가 걸려 대량 배치 처리에는 CUDA GPU 환경이 유리합니다.</li>
+    <li><strong>텍스처와 모발·의복이 없는 순수 기하(geometry-only) 모델입니다.</strong> 피부 알베도, 머리카락, 의상 시뮬레이션은 별도 에셋이나 생성 파이프라인을 결합해야 합니다.</li>
+  </ul>
+
+  <div class="callout"><strong>macOS 실행 시 꼭 알아야 할 주의점: TensorFlow와 Mitsuba LLVM 충돌 및 모델 캐시</strong>Apple Silicon macOS에서 <code>OpenXRConversion</code>(내부적으로 deprecated 경고를 내는 <code>tf.lite.Interpreter</code> 호출)과 <code>render_gnm_mitsuba</code>(Homebrew <code>libLLVM.23.1.dylib</code> 로드)를 같은 Python 프로세스에서 TensorFlow 먼저 호출하는 순서로 섞으면 LLVM 심볼 충돌로 세그폴트(종료 코드 139)가 발생했습니다. macOS CPU에서는 OpenXR 변환 단계와 Mitsuba 렌더링 단계를 별도 프로세스로 분리하거나, Mitsuba 렌더링을 마친 뒤 변환 스크립트를 실행해야 안전합니다. 또한 <code>GNM_CACHE_DIR</code>을 지정하지 않으면 <code>~/.cache/gnm/</code> 아래 약 3.5 GB(Shape + Prediction 전체 기준)가 쌓이므로 임시 실험 시에는 반드시 <code>GNM_CACHE_DIR</code>로 캐시 위치를 격리하는 편이 좋습니다.</div>
+
+  <h2>실무 활용 시나리오</h2>
+
+  <h3>단안 웹캠·모바일 영상 기반 XR 아바타 페이셜·혀 애니메이션 파이프라인</h3>
+  <p>직접 검증한 경로입니다. <code>GLR edge_xxs</code>(14.1 ms)와 <code>GMR</code>(195 ms) 또는 오프라인 <code>FirstOrderFitter</code>로 얻은 383차원 표정 시퀀스를 <code>OpenXRConversion</code>(0.039 ms)과 3종 후처리기에 통과시키면 Unity, Unreal, Android XR 리깅에 바로 물리는 68채널 블렌드셰이프를 얻습니다. 8개 <code>eyes_look_*</code> 채널은 0으로 고정되므로 안구 관절 회전값을 별도 바인딩해야 합니다.</p>
+
+  <h3>상업용 3D 합성 데이터 생성과 멀티 프레임워크 학습 기하 백본</h3>
+  <p>직접 검증한 경로입니다. Apache 2.0 라이선스 덕분에 상용 비전 모델이나 생성형 AI 학습용 합성 인체 데이터셋의 기하 생성기로 법적 부담 없이 투입할 수 있습니다. PyTorch, JAX, TensorFlow 어디서나 0.36 마이크로미터 이내 동일 정점을 내므로 연구팀(JAX)과 서비스 추론팀(PyTorch/TFLite)이 같은 모델 정의를 공유하기 좋습니다.</p>
+
+  <h3>치아·혀·안구가 드러나는 클로즈업 디지털 휴먼 및 VFX 리깅 베이스</h3>
+  <p>일부 검증한 경로입니다. <code>GNM Head v4</code>의 7타일 UDIM 구조와 <code>GNM Body v4</code>의 동일한 구강·안구 타일(1002~1007) 덕분에 아티스트가 만든 눈·치아·혀 텍스처를 두상 모델과 전신 모델 양쪽에 재사용할 수 있습니다. 다만 피부 알베도와 모발, 극단 동작용 전신 포즈 보정기는 제작 파이프라인에서 보강해야 합니다.</p>
+
+  <h3>치수 기반 의류·인체공학 시뮬레이션용 골격·체형 분리 생성</h3>
+  <p>일부 검증한 경로입니다. <code>GNM Body</code>의 <code>skel_*</code> 61개 뼈대 길이와 <code>body_*</code> 100개 연조직 모드가 직교 분리되어 있어, 특정 신장·다리 길이 조건을 고정한 채 체형만 변화시키거나 반대로 체형은 두고 관절 길이만 조절하는 인체공학 표본 생성에 활용 가능합니다. 실제 의류 시뮬레이션 연동까지는 이번에 실행하지 않았습니다.</p>
+
+  <h2>도입 판단과 검증 범위 제약</h2>
+
+  <p><code>google/GNM</code>은 상업 제품에 쓸 수 있는 고해상도 3D 두상 모델과 단안 복원·OpenXR 파이프라인을 찾는 팀이라면 바로 도입을 검토할 만한 완성도를 갖췄습니다. 특히 <code>GNM Head v4</code>와 <code>GNM Head Prediction</code>은 Apache 2.0 라이선스, 구강 내부 해부학, 4종 백엔드 지원, 68채널 OpenXR 변환까지 실전 파이프라인의 핵심 고리를 빠짐없이 채웠습니다. 반면 <code>GNM Body</code>는 골격 분리와 88관절 swing-twist 리그의 설계 완성도는 높지만 포즈 보정기와 공식 전신 추론 스택이 빠진 프리뷰 상태이므로, 당장 전신 프로덕션 리깅이 필요하다면 Meta MHR과 함께 비교 평가하고 정식 릴리스 일정을 추적하는 편이 안전합니다.</p>
+
+  <pre><code># macOS CPU 기준 격리 설치 및 최소 실행 예시
+brew install llvm ffmpeg
+export DRJIT_LIBLLVM_PATH="$(brew --prefix llvm)/lib/libLLVM.dylib"
+export GNM_CACHE_DIR="$PWD/.gnm-cache"
+
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -e "./GNM[all]"
+
+# 단일 이미지 3D 두상 복원 (번들 Apache 2.0 합성 샘플 사용)
+.venv/bin/python GNM/gnm/prediction/examples/fit_gnm_to_image.py \
+  --input=single_image/image_01.jpg --output=fit.png</code></pre>
+
+  <p>이번 검증은 Apple M4 Pro CPU 환경에서 수행했기 때문에 NVIDIA CUDA GPU 기반 Mitsuba 렌더링(<code>RenderDevice.GPU</code>)과 GPU 가속 JAX 피팅 속도는 직접 측정하지 못했습니다. 또한 Unity나 Android XR 런타임에 OpenXR 68채널을 실시간 바인딩해 아바타를 구동하는 구간과 Meta MHR·SMPL-X의 동일 데이터셋 정량 재실행 비교는 범위에서 제외했으며, 타 모델 사양 및 GNM 모델 카드의 공정성·MPPE·MPVE 평가는 각 공식 문서를 기준으로 정리했습니다.</p>
+
+  <details>
+    <summary>부록: 실행 환경과 기록</summary>
+    <div class="scroll"><table>
+      <tr><th>환경</th><td>macOS 27.3.1 (Apple M4 Pro, 24GB RAM), Python 3.12.13 (uv), Homebrew LLVM 23.1.8, ffmpeg, Mitsuba 3.10.0, JAX 0.12.2, PyTorch 2.16.0, TensorFlow 2.22.1, ai-edge-litert 2.5.0</td></tr>
+      <tr><th>설치와 첫 실행</th><td><code>uv pip install -e "./GNM[all]"</code> 15.46초 (167개 패키지, 2.7 GB), Homebrew LLVM 1.7 GB, Shape 모델 3종 166.1 MB, Prediction TFLite 4종 3.33 GiB</td></tr>
+      <tr><th>라이선스와 GitHub 스타</th><td>Apache-2.0, 스타 9,587개, 포크 852개 (2026-12-25 기준, 분석 버전 v3.0.0 커밋 <code>69a73d4</code>)</td></tr>
+      <tr><th>클론 위치</th><td>로컬 임시 작업 폴더(<code>gnm-lab/GNM</code>, 107 MB, 레포 밖 격리)</td></tr>
+      <tr><th>폴더 밖에 남은 것</th><td>Homebrew LLVM(<code>/opt/homebrew/Cellar/llvm/23.1.8</code>, 1.7 GB). GNM 모델 캐시는 <code>GNM_CACHE_DIR</code>로 격리해 <code>~/.cache/gnm</code> 생성 없음</td></tr>
+    </table></div>
+    <pre><code>git clone --depth 1 https://github.com/google/GNM.git
+brew install llvm
+export DRJIT_LIBLLVM_PATH="$(brew --prefix llvm)/lib/libLLVM.dylib"
+export GNM_CACHE_DIR="$LAB/cache"
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -e "./GNM[all]" pytest huggingface-hub
+.venv/bin/python -u bench_shape.py
+.venv/bin/python -u render_shape_visuals.py
+.venv/bin/python -u render_udim_and_charts.py
+.venv/bin/python -u run_prediction_demos.py
+.venv/bin/python -u run_video_demo.py
+.venv/bin/python -u step2_openxr_chart.py</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook 목록으로</a></div>
+</article></main>
+<aside class="toc" aria-label="목차"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="목차";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 맨 위로";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="assets/i18n/ko.js" defer></script>
+<script src="assets/request.1e51282a2a.js" defer></script>
+<script src="assets/counter.08ee1629e8.js" defer></script>
+<script src="assets/views.b9430b7222.js" defer></script>
+</body>
+</html>

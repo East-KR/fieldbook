@@ -90,6 +90,7 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[fast-anything]] — 앱을 프로파일링해 느린 순수 함수만 코딩 에이전트가 Rust로 옮기게 하고 녹화 호출로 검증해 바꿔 끼우는 CLI·MCP 서버로, Node diff 함수 하나를 옮겨 8.1배(JS로 고쳐도 6배)를 봤다.
 - [[floorplan]] — 의존성 없는 Node 스크립트와 에이전트가 나눠 코드베이스를 쉬운 말 대화형 지도(floorplan/index.html)로 만드는 Claude Code·Codex 스킬로, Understand-Anything과 같은 jQuery·JSP 레거시 샘플에 SKILL.md 절차를 따라 돌리고 비교했다(partly-tried).
 - [[git-ai]] — feder-cr/git-ai(gitai, 내부 이름 Graft): Anthropic Scion 글을 따라 Gitaly를 포크한 서버 중심 버전 관리 서버와 `.git` 없는 sparse 작업 공간 CLI `graft`로, 에이전트 여럿이 한 브랜치에 착륙하는 구조(`UserLand`, 배치), storage core, worktree·얕은 sparse 클론과의 차이, NOASSERTION 라이선스를 문서로만 정리했다(reference-only). AI 코드 추적 확장 git-ai-project/git-ai와 다른 도구다.
+- [[gnm]] — Google의 Apache 2.0 3D 파라메트릭 인체 모델(`GNM Head v4` 17,821정점, `GNM Body v4 Preview` 37,105정점)과 단안 얼굴 복원·OpenXR 68채널 스택(v3.0.0, 69a73d4). Apple M4 Pro CPU에서 4종 백엔드 수치 오차 ≤ 0.36 μm, 88관절 swing-twist 비틀림 보전(최대 47.15 mm 차), GLR `edge_xxs` 14.1 ms vs `vit_large` 905 ms, Direct GMR 195 ms, 60프레임 영상 피팅 52.2초, OpenXR 변환 0.039 ms를 실측하고 SMPL·SMPL-X·FLAME·Meta MHR과 비교했다(tried).
 - [[gpui]] — Zed 편집기의 Rust UI 프레임워크(GPU 가속, Tailwind식 스타일 API)로, 세 갈래(`gpui-pre`, GPUI Fast, GPUI-CE), 요소 모델, 캔버스 한 장인 웹 플랫폼을 문서·코드로만 정리했다(reference-only).
 - [[gpui-ce]] — GPUI의 커뮤니티 포크로, 선언형 전환, backdrop blur, 부드러운 모서리, ring, RTL, 실험적 핫 패칭과 0.3.0의 깨지는 변경을 문서·코드로만 정리했다(reference-only).
 - [[gpui-kit]] — GPUI 위의 Rust 데스크톱 컴포넌트 라이브러리(75개 이상, JSON 테마, DataTable·Editor·Dock, WASM 갤러리는 시연용)로, React·Tailwind 대응, 층 구조, 웹 한계를 문서·코드로만 정리했다(reference-only).

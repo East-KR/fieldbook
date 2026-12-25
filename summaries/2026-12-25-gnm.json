@@ -1,0 +1,222 @@
+{
+ "oneliner": "Google이 공개한 파라메트릭 3D 인체 모델(GNM Head, GNM Body)과 단안 RGB 이미지 및 영상에서 3D 두상과 OpenXR 표정을 복원하는 추론 스택입니다.",
+ "verdict": {
+  "kind": "cond",
+  "label": "Head 및 추론 스택 도입 권장, Body는 프리뷰 관찰",
+  "text": "`GNM Head v4`와 단안 복원 스택(`GLR`, `GMR`, `FirstOrderFitter`, `OpenXR Mapper`)은 Apache 2.0 상업 허용과 구강 내부 해부학, 4종 백엔드 수치 일치까지 갖춰 실전 투입 가치가 높습니다. `GNM Body`는 골격 분리와 88관절 swing-twist 설계가 뛰어나지만 포즈 보정기와 공식 전신 추론기가 없는 프리뷰 단계이므로 목적에 따라 Meta MHR과 함께 비교해야 합니다."
+ },
+ "flow": {
+  "title": "단안 RGB 입력에서 OpenXR 3D 아바타까지 4단계 복원 흐름",
+  "kind": "line",
+  "steps": [
+   {
+    "t": "GLR 729점 예측",
+    "d": "얼굴 663점과 혀 66점의 2D 랜드마크와 불확실성을 예측합니다(`edge_xxs` 14.1 ms, `vit_large` 905 ms)."
+   },
+   {
+    "t": "GMR 3D 초기 회귀",
+    "d": "252×252 얼굴 크롭과 카메라 내부 행렬로 정체성, 표정, 포즈 파라미터를 195~342 ms 만에 추정합니다."
+   },
+   {
+    "t": "JAX 정밀 피팅",
+    "d": "PnP 정렬 뒤 `FirstOrderFitter`가 랜드마크 재투영, 충돌, 시간 평활화 손실을 최적화합니다."
+   },
+   {
+    "t": "OpenXR 68채널 변환",
+    "d": "2.58 MiB MLP가 383차원 표정을 0.039 ms 만에 68개 OpenXR 블렌드셰이프로 바꾸고 후처리합니다."
+   }
+  ]
+ },
+ "story": [
+  {
+   "h": "파라메트릭 3D 인체 모델과 단안 복원 스택을 Apache 2.0 저장소 하나에 묶었습니다",
+   "p": [
+    "기존 3D 인체 모델 표준인 SMPL, SMPL-X, FLAME은 비상업 연구 전용 라이선스 제약이 있어 상업 제품에 쓰려면 별도 유료 계약이 필요합니다. Google의 `google/GNM`은 코드, 모델 가중치, 추론 체크포인트, 합성 샘플 미디어 전체를 Apache 2.0으로 공개해 이 장벽을 없앴습니다.",
+    "구조는 두 축으로 나뉩니다. `gnm.shape`는 공통 `gnm_xnp.py` 코어 위에 NumPy, JAX, PyTorch, TensorFlow 4종 백엔드를 지원하며, `gnm.prediction`은 `GNM Head v4`를 중심으로 729점 랜드마크 추정, 3D 초기 회귀, JAX 최적화, OpenXR 변환을 연결합니다."
+   ],
+   "fig": 1,
+   "caption": "`GNM Shape`의 4종 멀티 백엔드 구조와 `GNM Head Prediction`의 4단계 단안 복원 파이프라인 경계입니다."
+  },
+  {
+   "h": "GNM Head v4는 피부, 안구, 치아, 혀를 17,821정점과 7개 UDIM 타일에 통합했습니다",
+   "p": [
+    "`GNM Head v4`(53.8 MB)는 외피만 다루던 FLAME과 달리 피부, 좌우 안구(공막·홍채 및 각막), 상하 치아와 잇몸, 관절처럼 움직이는 혀를 단일 17,821정점 메시로 합쳤습니다. 정체성 253차원, 지역화된 표정 383차원, 4개 관절 LBS로 제어하며 `SemanticSampler`로 성별·인종 사전 분포나 20종 의미 표정을 바로 뽑을 수 있습니다.",
+    "UV는 Mari/OpenUSD 규격 7타일 UDIM(1001~1007)을 따릅니다. 피부(1001)를 제외한 눈, 치아, 혀 타일(1002~1007)은 전신 모델인 `GNM Body`와 완전히 동일해 텍스처를 그대로 재사용할 수 있습니다. 레거시 `quad_uvs`는 모든 부위가 겹치므로 쓰지 않아야 합니다."
+   ],
+   "fig": [
+    {
+     "fig": 2,
+     "caption": "Mitsuba CPU로 렌더링한 `GNM Head v4` 외피와 내부 해부학(안구, 상하 치아, 혀) 및 혀 내밀기 표정입니다."
+    },
+    {
+     "fig": 3,
+     "caption": "`IdentitySampler` 4종과 `ExpressionSampler` 4종 렌더링 결과 및 최고 활성화 OpenXR 채널입니다."
+    }
+   ]
+  },
+  {
+   "h": "GNM Body 프리뷰는 골격과 연조직을 분리하고 88관절 리그로 비틀림 붕괴를 막습니다",
+   "p": [
+    "`GNM Body v4 Preview`(78.7 MB)는 전신, 머리, 손을 37,105정점과 930 자유도로 묶은 순수 선형 모델입니다. 정체성 352차원을 골격 61차원과 연조직·부위 291차원으로 분리해, 연조직 체형을 바꿔도 관절이 이동하지 않고 양쪽 허벅지(`skel_left/right_knee`)만 `+2σ` 늘리면 지면 접지를 유지한 채 신장이 1.708 m에서 1.761 m(+5.27 cm)로 바뀝니다.",
+    "초기 프리뷰라 학습된 포즈 보정기는 없지만, 64개 제어 관절에 24개 사지 비틀림 보조 관절을 더한 88관절 swing-twist 리그를 적용했습니다. 오른손 150도 축 비틀림 실험에서 보조 관절을 뺀 64관절 LBS는 손목이 심하게 꼬이며 최대 47.15 mm(전완 평균 37.69 mm) 오차를 냈지만, 88관절 리그는 부피를 매끄럽게 유지했습니다."
+   ],
+   "fig": [
+    {
+     "fig": 5,
+     "caption": "A-포즈 템플릿, 골격 PCA(+2.5σ, 1.948 m), 허벅지 편집, 고정 골격 연조직 변형, 64관절 포즈 비교입니다."
+    },
+    {
+     "fig": 6,
+     "caption": "150도 손목 비틀림에서 64관절 LBS 캔디래퍼 붕괴와 88관절 swing-twist 리그 부피 보존 비교입니다."
+    }
+   ]
+  },
+  {
+   "h": "4종 백엔드는 0.36 마이크로미터 이내로 일치하며 JAX JIT가 가장 빠릅니다",
+   "p": [
+    "Apple M4 Pro CPU에서 동일한 파라미터로 4종 백엔드의 순전파 지연 시간과 NumPy 기준 최대 절대 정점 오차를 쟀습니다. Head와 Body 모두 네 백엔드 간 오차가 0.06~0.36 마이크로미터(32비트 부동소수점 반올림 수준)로 일치해 학습과 추론 프레임워크를 자유롭게 바꿀 수 있습니다.",
+    "속도는 JAX JIT가 컴파일(96.5~164.0 ms) 이후 Batch=16 기준 Head 2.84 ms, Body 5.65 ms로 가장 빨랐고 NumPy와 PyTorch CPU가 뒤를 이었습니다. TensorFlow Eager 모드는 NumPy 모드 활성화 경고를 내며 JAX JIT 대비 4~7배 느렸습니다."
+   ],
+   "fig": 7,
+   "caption": "Apple M4 Pro CPU에서 측정한 `GNM Head` 및 `GNM Body` 4종 백엔드 순전파 지연 시간과 수치 오차입니다."
+  },
+  {
+   "h": "단안 사진과 60프레임 영상에서 구강 내부 혀와 OpenXR 68채널까지 복원합니다",
+   "p": [
+    "GLR 729점 랜드마크 모델은 `edge_xxs`(31.8 MiB)가 14.1 ms, `vit_large`(1.51 GiB)가 902~907 ms로 64배 속도 차이를 보이면서도 중앙값 좌표 차이는 2.3 px에 불과했습니다. 단일 사진 복원에서는 `Direct GMR`이 195~342 ms 만에 두상과 입 안쪽 깊이를 잡았고, 2,000스텝 `JAX Fitter`(약 50초)가 입술·눈썹·시선을 사진에 밀착시켰습니다.",
+    "60프레임 단안 영상(`clip_01.mp4`)은 2단계 시간 피팅(단계당 400스텝)이 52.2초에 끝나 놀란 눈썹, 혀 내밀기, 치아 미소까지 일관된 정체성으로 추적했습니다. `OpenXRConversion`(2.58 MiB)은 383차원 표정을 0.039 ms 만에 68채널로 바꿨고, 문서대로 8개 `eyes_look_*` 시선 채널은 `0.0`으로 마스킹되었습니다."
+   ],
+   "fig": [
+    {
+     "fig": 9,
+     "caption": "단일 RGB 사진 2종의 GLR → Direct GMR → JAX Fitter → 3/4 시점 3D 메시 복원 과정입니다."
+    },
+    {
+     "fig": 10,
+     "caption": "60프레임 단안 영상 피팅 키프레임(상단 입력, 하단 3D 오버레이)과 45번 프레임 혀 내밀기 재현입니다."
+    }
+   ]
+  }
+ ],
+ "numbers": {
+  "title": "Apple M4 Pro CPU 실측 주요 수치 (1회 기준)",
+  "items": [
+   {
+    "n": "≤ 0.36",
+    "unit": "μm",
+    "label": "NumPy·JAX·PyTorch·TF 4종 백엔드 간 최대 정점 오차"
+   },
+   {
+    "n": "47.15",
+    "unit": "mm",
+    "label": "150도 손목 비틀림 시 88관절 리그 대 64관절 LBS 최대 변위 차"
+   },
+   {
+    "n": "14.1 vs 905",
+    "unit": "ms",
+    "label": "GLR 729점 추론 속도 (`edge_xxs` 32 MiB 대 `vit_large` 1.51 GiB)"
+   },
+   {
+    "n": "0.039",
+    "unit": "ms",
+    "label": "383차원 PCA 표정 → 68채널 OpenXR 블렌드셰이프 변환 지연"
+   }
+  ]
+ },
+ "results": {
+  "title": "검증 결과 요약",
+  "ok_label": "직접 확인한 강점",
+  "no_label": "제약과 주의할 점",
+  "ok": [
+   "코드, 가중치, 추론 체크포인트, 합성 샘플까지 전면 Apache 2.0 라이선스로 상업 파이프라인에 제약 없이 투입 가능합니다.",
+   "피부, 안구, 상하 치아·잇몸, 혀를 통합한 17,821정점 두상과 7타일 UDIM, 68채널 OpenXR 매퍼가 한 저장소에서 동작합니다.",
+   "NumPy, JAX, PyTorch, TensorFlow 4종 백엔드가 0.36 마이크로미터 이내로 일치하며 단일 호출이 1.3~3.3 ms 수준입니다.",
+   "`GNM Body`가 골격 61차원과 연조직 291차원을 직교 분리하고, 88관절 swing-twist 리그로 사지 비틀림 붕괴를 막습니다."
+  ],
+  "no": [
+   "`GNM Body`는 프리뷰 단계로 학습된 포즈 보정기와 공식 전신 복원 추론 스택이 아직 빠져 있습니다.",
+   "macOS에서 `OpenXRConversion`(TensorFlow)과 Mitsuba(`libLLVM.23.1.dylib`)를 같은 프로세스에 섞으면 LLVM 충돌 세그폴트가 발생합니다.",
+   "`GNM Head`(253D, `world_aligned`)와 `GNM Body`(352D, `bone_aligned`)는 정체성 계수와 회전축 기준이 직접 호환되지 않습니다.",
+   "`vit_large` GLR·GMR 체크포인트가 약 3.3 GiB에 달하고 CPU 기준 단일 이미지 2,000스텝 피팅에 약 50초가 소요됩니다."
+  ]
+ },
+ "compare": {
+  "title": "유사 3DMM 생태계 비교 (GNM 대 MHR, SMPL-X, FLAME)",
+  "a": {
+   "name": "Google GNM (Head + Body Preview)",
+   "items": [
+    "Apache 2.0 전면 상업 허용, NumPy·JAX·PyTorch·TF 4종 네이티브 백엔드를 지원합니다.",
+    "안구, 상하 치아·잇몸, 혀까지 통합한 두상 토폴로지와 729점 GLR, GMR, JAX Fitter, 68채널 OpenXR 매퍼를 공식 내장합니다.",
+    "전신 모델(`GNM Body`)은 골격 분리와 88관절 swing-twist를 갖췄으나 포즈 보정기와 전신 추론기는 아직 미공개입니다."
+   ]
+  },
+  "b": {
+   "name": "Meta MHR 및 MPG SMPL-X / FLAME",
+   "items": [
+    "Meta MHR은 같은 Apache 2.0에 골격 분리, 7단계 LOD(595~73,639v), 127관절, 경량 MLP 포즈 보정기를 이미 제공합니다.",
+    "SMPL, SMPL-X, FLAME은 방대한 학계 생태계와 논문 벤치마크 표준을 보유하지만 상업 이용 시 Meshcapade 별도 계약이 필요합니다.",
+    "FLAME과 SMPL-X는 구강 내부 치아·혀 분리 토폴로지와 공식 OpenXR 매핑 스택을 기본 제공하지 않습니다."
+   ]
+  }
+ },
+ "fit": {
+  "title": "도입 적합성 판단",
+  "yes": [
+   "상업용 XR 아바타, 텔레프레즌스, 페이셜 트래킹 파이프라인을 Apache 2.0 기반으로 구축할 때",
+   "치아와 혀까지 드러나는 근접 대화형 3D 두상 복원과 68채널 OpenXR 블렌드셰이프 변환이 필요할 때",
+   "JAX, PyTorch, NumPy, TensorFlow를 오가는 멀티 프레임워크 학습·추론 환경에서 동일 인체 기하가 필요할 때"
+  ],
+  "no": [
+   "당장 포즈 보정기와 다중 LOD가 완비된 전신 디지털 휴먼이나 공식 전신 단안 추정기가 필요할 때(Meta MHR 검토)",
+   "피부 알베도 텍스처, 모발, 의복 시뮬레이션까지 즉시 포함된 완제품 아바타 에셋을 기대할 때",
+   "기존 학계 SMPL-X·FLAME 벤치마크 지표와 1:1 비교하거나 서드파티 SMPL 체크포인트를 그대로 쓸 때"
+  ]
+ },
+ "uses": [
+  {
+   "status": "tried",
+   "when": "단안 사진이나 영상에서 OpenXR 아바타용 표정과 혀 애니메이션을 추출할 때",
+   "text": "`GLR edge_xxs`(14.1 ms)와 `GMR`, `FirstOrderFitter`로 복원한 383차원 표정을 `OpenXRConversion`(0.039 ms)과 후처리기에 넘겨 68채널 신호를 얻습니다. 8개 `eyes_look_*` 채널은 0으로 고정되므로 안구 관절 회전값을 따로 연결합니다."
+  },
+  {
+   "status": "tried",
+   "when": "상업용 비전·생성 AI 학습을 위한 합성 3D 두상·인체 기하 데이터를 생성할 때",
+   "text": "Apache 2.0 라이선스로 `SemanticSampler`와 `GNM Body` 골격·연조직 파라미터를 조합해 4종 백엔드에서 동일한 3D 정점과 UDIM 7타일 좌표를 고속 생성합니다."
+  },
+  {
+   "status": "partly",
+   "when": "구강 내부가 중요한 클로즈업 디지털 휴먼 리깅과 UDIM 텍스처 파이프라인을 통일할 때",
+   "text": "`GNM Head`와 `GNM Body`가 1002~1007번 눈·치아·혀 UDIM 타일과 383차원 표정 기저를 공유하므로 내부 텍스처와 페이셜 애니메이션을 재사용합니다. 피부 알베도와 모발은 별도 제작이 필요합니다."
+  },
+  {
+   "status": "partly",
+   "when": "특정 신장이나 팔다리 치수를 고정하고 체형만 바꾸는 인체공학 표본을 만들 때",
+   "text": "`GNM Body`의 `skel_*` 61개 골격 길이와 `body_*` 100개 연조직 모드를 독립 조절해 발바닥 접지를 유지한 채 목표 체형 메시를 생성합니다. 의류 물리 시뮬레이션 연동은 별도 구현이 필요합니다."
+  }
+ ],
+ "cautions": [
+  {
+   "level": "mid",
+   "text": "macOS CPU에서 `OpenXRConversion`(TensorFlow TFLite)과 Mitsuba(`libLLVM.23.1.dylib`)를 같은 Python 프로세스에서 TensorFlow 먼저 호출하면 LLVM 심볼 충돌 세그폴트가 발생하므로 두 단계를 별도 프로세스로 분리합니다."
+  },
+  {
+   "level": "low",
+   "text": "`GNM_CACHE_DIR`을 지정하지 않으면 `~/.cache/gnm/`에 Shape와 Prediction 모델 약 3.5 GB가 자동 다운로드되므로 실험 전 캐시 경로를 환경 변수로 격리합니다."
+  },
+  {
+   "level": "low",
+   "text": "`OpenXRConversion`의 8개 `eyes_look_*` 시선 채널은 항상 `0.0`을 반환하므로 아바타 시선은 반드시 GNM 안구 관절 회전값에서 가져옵니다."
+  }
+ ],
+ "start": {
+  "title": "macOS CPU 격리 설치와 단일 이미지 3D 복원 실행",
+  "note": "Homebrew LLVM과 `DRJIT_LIBLLVM_PATH`, `GNM_CACHE_DIR`을 설정한 뒤 번들 Apache 2.0 샘플 이미지로 3D 피팅을 실행합니다.",
+  "code": "brew install llvm ffmpeg\nexport DRJIT_LIBLLVM_PATH=\"$(brew --prefix llvm)/lib/libLLVM.dylib\"\nexport GNM_CACHE_DIR=\"$PWD/.gnm-cache\"\nuv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e \"./GNM[all]\"\n.venv/bin/python GNM/gnm/prediction/examples/fit_gnm_to_image.py --input=single_image/image_01.jpg --output=fit.png"
+ },
+ "questions": [
+  "GNM Head와 GNM Body는 SMPL-X나 Meta MHR과 무엇이 다릅니까?",
+  "macOS CPU에서 Mitsuba 렌더링과 OpenXR 변환을 함께 쓸 때 주의점은 무엇입니까?",
+  "GLR edge_xxs와 vit_large의 속도와 정확도 차이는 어느 정도입니까?",
+  "GNM Body 프리뷰가 포즈 보정기 없이 캔디래퍼 왜곡을 어떻게 줄입니까?"
+ ]
+}
