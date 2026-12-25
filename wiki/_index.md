@@ -191,6 +191,7 @@ description: Fieldbook 위키의 첫 화면. 질문 종류별로 열 파일을 �
 - [[freefall]] — 맥 앱이 주력인 오픈소스 Skydive 대안(0.3.0, MIT): 1초마다 JPEG를 로컬 두뇌로, 모델에는 턴마다 최신 한 장과 접근성 목록. 리눅스 헤드리스판은 확인이 필요한 일을 모두 거절(Delete도 안 지움), 맥 설치 스크립트가 격리 속성을 지움, 판정 watch.
 - [[opensky]] — Electron 앱·헤드리스 CLI 오픈소스 Skydive 대안(0.9.1, MIT): 모델이 달라고 할 때만 화면 한 장, 클릭마다 승인 코드와 픽셀 재확인. 호버 효과에 18/18 멈춤, 호버를 끄면 메뉴·지우기 3/3, 승인 문구는 좌표만, 맥 서명·공증·자동 업데이트 기본 켬, 판정 watch.
 - [[localdive]] — 로컬 소형 모델용 오픈소스 Skydive 대안(0.2.3, Apache-2.0): 그림 대신 접근성 정보를 글로, 선택지 첫 토큰 하나, 확신 0.6 미만이면 따로 물음. Haiku 중계로는 대부분 두 번째 걸음에서 멈췄지만 엉뚱한 변경 0, 런처가 해시·의존성 고정 없음, 판정 watch.
+- [[slopsans]] — Context.dev의 OpenType 기반 AI 상투어 밑줄·문단 점수 폰트(`context-dot-dev/slopsans`, v3.100, `af4222c`, 스타 603). `GSUB calt`(295 룩업, 8,920구·1,796 대조 서브테이블)와 `COLR v0(#FA2B40)`로 JS 없이 실시간 밑줄을 긋고 `GPOS ss01/02/03`(93,532 규칙)으로 `DualDet-v3-9B` 증류 글자폭 분류기를 실행한다. WOFF2 709.2 KiB(86.2% 압축), PR #11 산문 5.14배 가속(500단어 1.87 ms), Python·HarfBuzz·Chrome `2048px` DOM `ss03` 오차 0, `build.py` 17.51초 바이트 동일 재현을 확인하고 `extra.json` 55%·서식 분할·루트 코드 라이선스 미명시·`NousResearch` 확장·`ColdTbrew/slop-sans-ko`·Vale·GPTZero를 비교했다(tried).
 
 ## 프로토콜·개념
 
