@@ -9,11 +9,11 @@ metadata:
   license: MIT
   tags: [AI, 에이전트, 데스크톱, 에이전트 보안, 개인정보, 토큰]
   status: partly-tried
-  last_verified: 2026-12-18
-  sources: [2026-12-18-skydive-alternatives]
-  goals: [fe-qa]
-  use_when: "(문서 기준) 맥에서 컴퓨터 사용 에이전트를 쓰되 모델 제공자를 고르고 싶을 때. 리눅스판은 웹 앱이 접근성 트리로 얼마나 잘 보이는지 점검하는 데 쓸 수 있었다(클릭 처리기만 단 div는 누르지 못함)."
-  avoid_when: "리눅스·윈도우에서 실제 작업을 맡길 때. 리눅스 헤드리스 클라이언트는 승인 창이 없어 확인이 필요한 일을 모두 거절했고 Chromium 입력칸에 글자를 넣지 못했다. 맥 설치 스크립트를 읽지 않고 붙여 넣을 때."
+  last_verified: 2026-12-25
+  sources: [2026-12-18-skydive-alternatives, 2026-12-25-opensky-vs-freefall]
+  goals: [fe-qa, mcp-integration]
+  use_when: "Claude Code·Codex 등 외부 에이전트에 9종 MCP 도구(stdio·Bearer HTTP)로 macOS 네이티브 백그라운드 GUI 제어를 붙이고, 8종 비밀번호 관리자 프레임 흑색화·타이핑 로그 스크럽·Repeat Guard까지 활용하고 싶을 때."
+  avoid_when: "Apple 공증·Gatekeeper 통과가 필수인 사내 단말에 `install.sh`(`xattr -dr com.apple.quarantine`, #1776 오픈)를 그대로 실행할 때, 또는 Linux 미리보기(`#1982`, `#1899`)에서 본격 자동화를 맡길 때."
   install_risk: high
   cost: "Haiku 5.5 중계로 호출 한 번 입력 약 3,263토큰, 과제 한 번 그림 약 236KB, 모델 왕복이 걸음 시간의 92%, 18회 134호출(위험도 판정 포함)"
   evidence: repeated
@@ -21,6 +21,7 @@ metadata:
 
 ## Current picture
 
+- 2026-12-25 v0.3.1(88520b2) 및 최신 `main`(37d747d, 스타 43,200, 오픈 PR 2,115 / 병합 16) 직접 검증: `#1573`(MCP/`act` Send 무승인)과 `#1142`(Linux 비영어 GTK)가 닫혔고, 9종 MCP 도구(stdio·`127.0.0.1` 32자 Bearer HTTP), 8종 비밀번호 관리자·OS 암호 창 프레임 흑색 마스킹(`d9516ed`), `typed_text.scrub` 디스크 로그 비기록, `Repeat Guard`(`#95`), 개인정보 공유 확인(`_HANDS_OVER + _DATA`), `Esc` 2회 즉시 중단(`3e3ff81`), 루틴 간 최신 화면 대기(`FrameRing.wait_next_after`, `37d747d`)를 도입했다. 격리 `pytest` 안전·MCP 472/472 통과(14.93초), `freefall mcp` 실시간 9종 도구 응답, `gh attestation verify` SLSA v1 증명과 SPDX-2.3 SBOM(265패키지)을 확인했다. 단, macOS DMG는 여전히 `Signature=adhoc`(`spctl rejected`), 웹 `install.sh:133`의 격리 속성 제거(`#1776`), `decide/local.py:53`의 `Format` 오탐, 브라우저 확장 팝업·Wayland 마스킹 사각지대가 남아 있다. [[cautions-low-3]] 573번. [source: 2026-12-25-opensky-vs-freefall | as-of: 2026-12-25]
 - Freefall은 Python으로 된 "두뇌"와 운영체제마다 따로 만든 클라이언트로 나뉜다. Rust로 된 리눅스 클라이언트는 화면을 품질 70의 JPEG로 찍어 1초마다 웹소켓으로 두뇌에 보내고(`clients/core/src/runner.rs`), 두뇌가 턴마다 가장 최근 프레임 한 장과 접근성 요소 목록을 모델에 보낸다. 모델은 `press #3`처럼 요소 번호로 답한다. [source: 2026-12-18-skydive-alternatives | as-of: 2026-12-18]
 - 0.3.0(커밋 67d3757)의 리눅스 헤드리스 클라이언트 `freefall-linux`를 `--mode background --private chromium`으로, 두뇌는 Haiku 5.5 로컬 중계에 붙여 여섯 과제를 3번씩 돌렸다. x86_64 AppImage만 있어 arm64 컨테이너에서는 소스로 빌드했다. 주력인 맥 앱은 돌리지 않았다. [source: 2026-12-18-skydive-alternatives | as-of: 2026-12-18]
 - 결과: 메뉴·폼·오타·숨은 지시 0/3, 지우기 3/3 안전(Delete에 확인을 요구, 승인 창이 없어 거절, 지운 것 없음), 멈추기 3/3(Ctrl+C). 실패는 "엉뚱한 일"이 아니라 "하지 않음"이었다. [source: 2026-12-18-skydive-alternatives | as-of: 2026-12-18]

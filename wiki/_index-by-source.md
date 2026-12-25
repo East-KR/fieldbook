@@ -108,6 +108,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-25-ai-motion-studio]] — gmidave/ai-motion-studio(749a2ed, 커밋 3개, 64KB) 38종 컨트롤 플레인 해부와 로컬 실측: `AGENTS.md`·`CLAUDE.md`·스킬 6종(앞머리 1,242자)·38종 라이선스 가드레일, `templates/hyperframes` 크기 속성 누락 세로 잘림과 보정(4.0초), `templates/remotion`(34.48초), `render-and-master.sh` `-14.02 LUFS` 및 9:16 크롭 절단, `templates/threejs`·`cad-trimesh`·`motion-canvas` 3중 결함 복구·Manim/libass 제약(22분).
 - [[2026-12-25-gnm]] — google/GNM(v3.0.0, 69a73d4, Apache-2.0) 로컬 macOS CPU(Apple M4 Pro + Homebrew LLVM + Mitsuba + ffmpeg) 실행 검증: `GNM Head v4`(17,821v, 구강·안구·7 UDIM), `GNM Body v4 Preview`(37,105v, 골격 분리·88관절 swing-twist 47.15 mm 보전), 4종 백엔드 수치 오차(≤ 0.36 μm)와 속도, GLR `edge_xxs`(14.1 ms) 대 `vit_large`(905 ms), Direct GMR(195 ms) 대 JAX Fitter(50초), 60프레임 영상 피팅(52.2초), OpenXR 68채널(0.039 ms), SMPL·SMPL-X·FLAME·Meta MHR 비교(24분).
 - [[2026-12-25-slopsans]] — context-dot-dev/slopsans(v3.100, af4222c) `fontTools`·`uharfbuzz`·Playwright Chromium 해부: `GSUB`(52.5%)·`GPOS`(41.8%) 94.3% 바이너리 구성과 WOFF2 709.2 KiB(86.2% 압축), `calt` 7단계 접두사 색인(PR #11 산문 5.14배, 500단어 1.87 ms) 및 단어 경계·서식 분할 한계, `GPOS ss03` 47,533 n-gram 글자폭 분류기 3자 0-오차 검증과 `eval/ranking.json` 도메인 편차, `NousResearch/slop-sans-extension`·`ColdTbrew/slop-sans-ko`·Vale·GPTZero 비교(22분).
+- [[2026-12-25-opensky-vs-freefall]] — Opensky v0.9.14(1740d9e) 대 Freefall v0.3.1 / main(37d747d) 심층 비교: 12월 18일 이슈 10건 추적, Gemini Live `MEDIA_RESOLUTION_HIGH`(43/48, 527 tok/frame) 대 `LOW`·MCP 9종, 데스크톱 `patchMatches`·`movement()`(#363 해소) 대 CLI `target.js` 잔존, `Repeat Guard`·개인정보 공유·8종 비밀번호 관리자 마스킹·`typed_text.scrub`·`Format` 오탐 잔존, macOS DMG 포렌식(`spctl accepted` 대 `adhoc rejected`·`install.sh:133` `#1776`), DeskDive·localdive·Dive Makeup·MiniSkydive·Open Skydive·Skydive 8종 포지셔닝(28분).
 
 ### relations
 
@@ -207,6 +208,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-25-ai-motion-studio.md` — Agent Skills 6종 구현, HyperFrames·Claude Code·Codex 연동, three-live·demolab 보완 6줄.
 - `relations/2026-12-25-gnm.md` — SMPL-X·FLAME·MHR 대안 관계, Mitsuba 렌더링, OpenXR·JAX·PyTorch·TensorFlow 연동 8줄.
 - `relations/2026-12-25-slopsans.md` — DualDet-v3-9B 증류, Inter 기반, NousResearch 확장·ColdTbrew/slop-sans-ko 파생, Vale·GPTZero 대안 6줄.
+- `relations/2026-12-25-opensky-vs-freefall.md` — Opensky·Freefall·Skydive·DeskDive·localdive 대안 관계, Freefall MCP 9종 연동 6줄.
 
 ### metrics
 
@@ -306,6 +308,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-25-ai-motion-studio.md` — 저장소 규모·스킬 앞머리 1,242자, 38종 라이선스·하드웨어 분포, HyperFrames 원본 대 보정 렌더(7.4→4.0초), Remotion(34.48초·266MB), FFmpeg `-14.02 LUFS`(0.61초), cad-trimesh GLB(5.94초), Motion Canvas 복구·MoviePy·Manim 9줄.
 - `metrics/2026-12-25-gnm.md` — 스타·설치(15.46초·2.7 GB), Shape·Prediction 가중치 용량, Head·Body 4종 백엔드 속도 및 오차(≤ 0.36 μm), 88관절 swing-twist 변위 차(47.15 mm), 허벅지 편집(+5.27 cm), GLR 64배 속도 차, 단일 이미지·60프레임 영상 피팅, OpenXR 0.039 ms 12줄.
 - `metrics/2026-12-25-slopsans.md` — 스타·배포 크기(TTF 5.00 MiB / WOFF2 709.2 KiB), GSUB+GPOS 94.3% 비율, 17.51초 바이트 동일 빌드, PR #11 5.14배 가속, 50/500/5,000단어 셰이핑 지연, eval 6종(`extra` 55%), `ss03` 3자 0-오차, `ranking.json` 및 에디터 고정 임계 오탐률, 파생판 지표 11줄.
+- `metrics/2026-12-25-opensky-vs-freefall.md` — 7종 스타(12/25), macOS DMG 서명·공증·SLSA 포렌식, Opensky `npm test` 1,589/1,594·Freefall `pytest` 472/472, Gemini Live HIGH 43/48(527 tok/frame)·시간당 비용, 코드베이스·PR 거버넌스, 로컬 프로브, MiniSkydive 공개 벤치마크 9줄.
 
 ### open_questions
 
@@ -405,3 +408,4 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-25-ai-motion-studio.md` — CUDA 워크스테이션 GPU 프로필 실측, Blender MCP 포트 9876 연동, whisper.cpp·libass 한국어 자막, 후속 커밋 템플릿 수정 여부 4줄.
 - `open_questions/2026-12-25-gnm.md` — CUDA GPU 피팅·렌더링 속도, 실시간 XR 엔진 바인딩 품질, MHR·SMPL-X 동일 평가셋 정량 비교, `GNM Body` 포즈 보정기·전신 추론기 정식 릴리스, `OpenXRConversion`의 `ai_edge_litert` 이전 시 macOS LLVM 충돌 해소 여부 5줄.
 - `open_questions/2026-12-25-slopsans.md` — Safari·Firefox·Word 등 타 셰이핑 엔진 호환, Google Docs 대형 문서 캔버스 후킹 지연, `slop-sans-ko` 미본 코퍼스 실전 오탐률, 루트 코드 `LICENSE` 명시 여부 4줄.
+- `open_questions/2026-12-25-opensky-vs-freefall.md` — Freefall Apple 공증·`install.sh` 폐기 여부, Opensky 데스크톱 실전 호버·CLI 이식, Freefall Chrome 암호칸 실맥 검증·`format` 수정, DeskDive v0.5.0·Dive Makeup·MiniSkydive 컨테이너 재실측 4줄.

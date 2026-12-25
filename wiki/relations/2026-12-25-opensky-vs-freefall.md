@@ -1,0 +1,6 @@
+[[opensky]] | alternative-to | [[freefall]](Skydive 오픈소스 대안 양강; Apple 공증·3 OS 균일성·Gemini Live HIGH는 Opensky, MCP 9종·비밀번호 관리자 마스킹·macOS 백그라운드 화력은 Freefall이 우세) | valid_from=2026-12-25 | valid_to=open | [source: 2026-12-25-opensky-vs-freefall]
+[[opensky]] | alternative-to | [[skydive]](OpenAI Skydive의 MIT 오픈소스 대안; Gemini Live MEDIA_RESOLUTION_HIGH와 온디바이스 Qwen3-VL 2B·Whisper 제공) | valid_from=2026-12-25 | valid_to=open | [source: 2026-12-25-opensky-vs-freefall]
+[[freefall]] | alternative-to | [[skydive]](OpenAI Skydive의 MIT 오픈소스 대안; Swift 6 macOS 네이티브 앱과 Python Brain·MCP 9종·8종 비밀번호 관리자 흑색화 제공) | valid_from=2026-12-25 | valid_to=open | [source: 2026-12-25-opensky-vs-freefall]
+[[freefall]] | integrates-with | [[mcp]](stdio 및 127.0.0.1 32자 Bearer HTTP로 freefall_observe·freefall_act·freefall_run_task 등 9종 MCP 도구 노출) | valid_from=2026-12-25 | valid_to=open | [source: 2026-12-25-opensky-vs-freefall]
+[[deskdive]] | alternative-to | [[opensky]](단일 Rust 바이너리 ~10-14MB, v0.4.2/v0.5.0에서 RepeatGuard·MCP 가드 워크플로·Foreground Agent Shell 통합) | valid_from=2026-12-25 | valid_to=open | [source: 2026-12-25-opensky-vs-freefall]
+[[localdive]] | alternative-to | [[opensky]](완전 로컬 4B 접근성 텍스트 제어, v0.2.5 31개 언어 로컬 음성 및 음성 승인 차단 도입, 설치 해시는 로드맵) | valid_from=2026-12-25 | valid_to=open | [source: 2026-12-25-opensky-vs-freefall]

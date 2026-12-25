@@ -1,0 +1,238 @@
+{
+ "oneliner": "OpenAI Skydive의 오픈소스 대안 중 투톱으로 꼽히는 Opensky와 Freefall의 아키텍처, 안전장치, 배포 신뢰성을 소스 코드와 바이너리 검증으로 비교했습니다.",
+ "verdict": {
+  "kind": "cond",
+  "label": "안전·공증은 Opensky, MCP·생태계는 Freefall 선별 권장",
+  "text": "Apple 공증 배포와 3 OS 일상 제어 완성도가 우선이면 `Opensky v0.9.14`가 가장 단단합니다. Claude Code·Codex와의 MCP 연동과 8종 비밀번호 관리자 마스킹이 핵심이라면 `Freefall`이 앞서지만, 미공증(`adhoc`)과 `install.sh` Gatekeeper 우회(`#1776`)를 피해 수동 검증 후 설치해야 합니다."
+ },
+ "flow": {
+  "title": "호스트 권한 비부여 격리 환경 5단계 검증 흐름",
+  "kind": "line",
+  "steps": [
+   {
+    "t": "12/18 이슈 재추적",
+    "d": "호버 중단(`#363`), MCP 무승인(`#1573`), `install.sh`(`#1776`), `Format` 오탐 10건을 최신 코드로 대조했습니다."
+   },
+   {
+    "t": "DMG 바이너리 포렌식",
+    "d": "공식 macOS DMG를 읽기 전용 마운트해 `shasum`, `codesign`, `spctl`, `stapler`, `gh attestation`을 실행했습니다."
+   },
+   {
+    "t": "오프라인 테스트 실행",
+    "d": "Opensky `npm test` 1,589/1,594 통과(21.95초)와 Freefall 안전·MCP `pytest` 472/472 통과(14.93초)를 확인했습니다."
+   },
+   {
+    "t": "프로브·MCP 핸드셰이크",
+    "d": "`decide/local.py`, `typed_text.scrub` 프로브와 `freefall mcp` 실시간 stdio JSON-RPC 9종 도구를 검증했습니다."
+   },
+   {
+    "t": "8종 생태계 포지셔닝",
+    "d": "DeskDive, localdive, Dive Makeup, MiniSkydive, Open Skydive, 원조 Skydive까지 비교표와 선택 가이드를 정리했습니다."
+   }
+  ]
+ },
+ "story": [
+  {
+   "h": "Electron 검증 일체형(Opensky)과 Swift+Python 분리형(Freefall)으로 구조가 갈립니다",
+   "p": [
+    "`Opensky v0.9.14`는 Electron 45 단일 앱에 3 OS 드라이버, 검증·승인 코어, 내장 `whisper-server`·`llama-server`(Qwen3-VL 2B)를 통합해 오프라인·음성 제어가 균일하게 동작합니다. 대신 외부 에이전트용 MCP 서버는 없습니다.",
+    "`Freefall v0.3.1 / main`은 Swift 6 macOS 앱(Win·Linux는 Rust)과 Python Brain 2계층 구조로 9종 MCP 서버와 8종 암호 관리자 마스킹을 제공합니다. 12월 18일 이후 Opensky는 데스크톱 `#363`을, Freefall은 `#1573`·`#1142`를 닫았습니다."
+   ],
+   "fig": [
+    {
+     "fig": 1,
+     "caption": "Opensky v0.9.14 단일 앱 구조와 Freefall Swift/Rust 클라이언트 + Python Brain 분리 구조 대조입니다."
+    },
+    {
+     "fig": 2,
+     "caption": "12월 18일 지적 이슈 10건의 12월 25일 최신 버전 해결·미해결 추적 결과입니다."
+    }
+   ]
+  },
+  {
+   "h": "Opensky v0.9.14는 Gemini Live 고해상도 스냅샷으로 소형 버튼 적중률을 89.6%까지 올렸습니다",
+   "p": [
+    "`app/gemini-wire.js:25`에 `MEDIA_RESOLUTION_HIGH`를 기본 적용해 소형 툴바 버튼 음성 적중률을 32/48(66.7%)에서 43/48(89.6%)로 높였습니다. 직후 커밋 `ddd034a`에서 실제 API 과금(527 tok/frame, $0.95~$5.02/hr)까지 정정 공개했습니다.",
+    "반면 Freefall `src/freefall/live/gemini.py:67`은 여전히 `MEDIA_RESOLUTION_LOW` 기본값입니다. 대신 `main`(`37d747d`)은 `FrameRing.wait_next_after()`로 루틴 간 최신 화면을 보장하고, `stdio`·Bearer HTTP 기반 MCP 9종으로 코딩 에이전트와 직결됩니다."
+   ],
+   "fig": [
+    {
+     "fig": 3,
+     "caption": "Opensky v0.9.14 `MEDIA_RESOLUTION_HIGH` 적중률·토큰 트레이드오프와 `scripts/costs.js` 모델별 1시간 비용입니다."
+    }
+   ]
+  },
+  {
+   "h": "안전장치는 시각·효과 이중 검증(Opensky) 대 반복 차단·암호 마스킹(Freefall)으로 대비됩니다",
+   "p": [
+    "Opensky 데스크톱은 모델의 `effect` 선언 강제, `patchMatches`(±84 RGB, ≤0.3%), 3프레임 `movement()`와 `lookAgain` 복구로 호버 오중단을 해소했습니다. 다만 헤드리스 CLI(`target.js:8`)는 바이트 완전 일치와 좌표 승인을 유지하며 `#774`·`#761` 등 52건 이슈를 공개 추적합니다.",
+    "Freefall은 로그인·서명·결제·종료 단축키 상시 확인, `Repeat Guard`(`#95`), 개인정보 공유 차단, `Esc` 2회 중단, 8종 비밀번호 관리자 흑색화와 `typed_text.scrub` 로그 비기록을 구현했습니다. 직접 프로브에서 472건 테스트는 통과했으나 `local.py:53`의 `Format` 오탐은 남아 있었습니다."
+   ],
+   "fig": [
+    {
+     "fig": 4,
+     "caption": "Opensky v0.9.14와 Freefall v0.3.1 / `main`의 5단계 안전·승인·중단 메커니즘 비교입니다."
+    },
+    {
+     "fig": 6,
+     "caption": "Freefall `pytest` 472/472 통과, `decide/local.py` 프로브(`Format` 오탐 잔존), `freefall mcp` 실시간 9종 도구 출력입니다."
+    }
+   ]
+  },
+  {
+   "h": "macOS 배포 포렌식에서 Opensky는 공증 통과, Freefall은 미서명·Gatekeeper 우회가 확인됐습니다",
+   "p": [
+    "읽기 전용 마운트 포렌식 결과 `Opensky-0.9.14-mac-arm64.dmg`는 `SHA256SUMS` 일치, `Monstar Lab Pte Ltd` Developer ID 서명, `spctl accepted (Notarized Developer ID)`, 앱·DMG 양쪽 `stapler validate` 통과까지 완결했습니다.",
+    "`Freefall-macOS.dmg`(v0.3.1)는 `SHA256SUMS`, SLSA v1 `gh attestation verify` 통과, SPDX-2.3 SBOM(265패키지)을 제공하지만 서명이 `adhoc`이라 `spctl rejected`입니다. 웹 `install.sh:133`의 격리 속성 제거(`#1776`)도 그대로 남아 수동 검증 설치가 필수입니다."
+   ],
+   "fig": [
+    {
+     "fig": 8,
+     "caption": "공식 macOS DMG 2종의 `shasum`, `codesign`, `spctl`, `stapler`, `gh attestation`, `install.sh` 직접 포렌식 결과입니다."
+    },
+    {
+     "fig": 9,
+     "caption": "공급망 보안·배포 신뢰성·PR 병합 거버넌스 8개 항목 비교입니다."
+    }
+   ]
+  },
+  {
+   "h": "주변 생태계 6종까지 넓혀 보면 용도별 역할 분담이 선명해집니다",
+   "p": [
+    "`DeskDive`(6,244★, v0.4.2/v0.5.0)는 단일 Rust 바이너리에 `RepeatGuard`·MCP 가드 워크플로·Agent Shell을 통합했고, `localdive`(662★, v0.2.5)는 31개 언어 로컬 음성과 음성 승인 차단을 보강했습니다.",
+    "신흥 주자 `web-casa/divemakeup`(1,456★, v0.9.1)은 순수 Go ~30 MB·Read-Only 기본값·0-LLM Undo로 안전 튜터 시장을, `MiG-NJU/MiniSkydive`(1,329★, v0.2.1)는 풀듀플렉스(Skydive-Arena 453점 보고) 연구 영역을, `Anil-matcha/open-skydive`(4,869★)는 Claude Code·Codex 구독 브리지를 공략합니다."
+   ],
+   "fig": [
+    {
+     "fig": 10,
+     "caption": "OpenAI Skydive 원조 기준선과 오픈소스 대안 7종의 2차원 포지셔닝 맵입니다."
+    },
+    {
+     "fig": 12,
+     "caption": "보안·공증, MCP 연동, 읽기 전용, 로컬 전용, 풀듀플렉스 연구 기준 선택 의사결정 가이드입니다."
+    }
+   ]
+  }
+ ],
+ "numbers": {
+  "title": "12월 25일 직접 포렌식·테스트 실측 핵심 수치",
+  "items": [
+   {
+    "n": "43/48",
+    "unit": "89.6%",
+    "label": "Opensky v0.9.14 Gemini Live `HIGH`(527 tok/frame) 소형 버튼 적중률"
+   },
+   {
+    "n": "1,589 / 472",
+    "unit": "PASS",
+    "label": "격리 오프라인 테스트 통과 수 (Opensky 전체 / Freefall 안전·MCP)"
+   },
+   {
+    "n": "9",
+    "unit": "tools",
+    "label": "Freefall `freefall mcp` 실시간 stdio JSON-RPC 노출 도구 수"
+   },
+   {
+    "n": "accepted vs rejected",
+    "unit": "spctl",
+    "label": "macOS 공식 DMG Gatekeeper 판정 (Opensky 공증 대 Freefall ad-hoc)"
+   }
+  ]
+ },
+ "results": {
+  "title": "투톱 비교 검증 요약",
+  "ok_label": "직접 확인한 핵심 강점",
+  "no_label": "확인된 제약과 주의점",
+  "ok": [
+   "Opensky v0.9.14는 Apple Developer ID 서명·공증·Stapler 통과, 3 OS 균일 지원, 내장 Whisper·Qwen3-VL 2B, Gemini Live 고해상도 스냅샷을 갖췄습니다.",
+   "Opensky 데스크톱은 `patchMatches`·`movement()`·`lookAgain`으로 호버 오중단(`#363`)을 해소하고 1,589/1,594 테스트를 통과했습니다.",
+   "Freefall은 9종 MCP 서버, 8종 비밀번호 관리자 창 흑색화, `typed_text.scrub` 로그 비기록, `Repeat Guard`, `Esc` 2회 중단을 제공합니다.",
+   "Freefall 릴리스는 SLSA v1 `gh attestation verify` 통과와 SPDX-2.3 SBOM(265패키지)으로 빌드 출처를 증명합니다."
+  ],
+  "no": [
+   "Opensky는 MCP 서버와 비밀번호 관리자 자동 흑색화가 없으며, 헤드리스 CLI(`target.js`)는 바이트 일치와 좌표 승인에 머뭅니다.",
+   "Opensky v0.9.14에는 macOS 승인창 포커스(`#774`), 원격 프레임버퍼 중단(`#761`), 자동 업데이트 기본 활성(~187 MB/일) 주의점이 있습니다.",
+   "Freefall DMG는 `adhoc` 미서명(`spctl rejected`)이며 웹 `install.sh:133`이 Gatekeeper 격리 속성을 제거(`#1776` 오픈)합니다.",
+   "Freefall은 `local.py:53`의 `Format` 오탐, Linux 제약(`#1982`·`#1899`), 확장 팝업·Wayland 마스킹 사각지대가 남아 있습니다."
+  ]
+ },
+ "compare": {
+  "title": "Opensky v0.9.14 대 Freefall v0.3.1 / main 선택 축",
+  "a": {
+   "name": "Opensky v0.9.14 (안전·완성도 원픽)",
+   "items": [
+    "Apple 공증·서명·Stapler 통과(`spctl accepted`)로 배포 신뢰성이 가장 높습니다.",
+    "Gemini Live `HIGH`(43/48)와 원클릭 온디바이스 Qwen3-VL 2B·로컬 Whisper를 내장합니다.",
+    "MCP 서버·암호 관리자 마스킹은 없으므로 단독 데스크톱 제어에 적합합니다."
+   ]
+  },
+  "b": {
+   "name": "Freefall v0.3.1 / main (생태계·MCP 원픽)",
+   "items": [
+    "9종 MCP 도구로 Claude Code·Codex와 결합하고 macOS Background 비점유 제어를 지원합니다.",
+    "8종 암호 관리자 흑색화, 로그 스크럽, `Repeat Guard`, `Esc` 2회 중단 등 방어층이 촘촘합니다.",
+    "미공증(`adhoc`)과 `install.sh` 우회 때문에 `curl | sh` 대신 수동 SLSA·해시 검증 설치가 필수입니다."
+   ]
+  }
+ },
+ "fit": {
+  "title": "도입 적합성 판단",
+  "yes": [
+   "Apple 공증·3 OS 균일 지원·고해상도 Gemini Live 음성 제어가 필요한 일상 보조(Opensky)",
+   "Claude Code·Codex에 MCP로 GUI 제어를 붙이고 암호 관리자 마스킹을 챙길 때(Freefall)",
+   "읽기 전용 초경량 Go 튜터(Dive Makeup)나 100% 로컬 4B 텍스트 제어(localdive)가 맞을 때"
+  ],
+  "no": [
+   "미서명 앱·격리 속성 제거가 금지된 사내 단말에 Freefall `install.sh`를 그대로 실행하려 할 때",
+   "재현 가능한 CI 웹 QA가 목적일 때(Playwright CLI·agent-browser가 훨씬 정확합니다)",
+   "별도 계정·VM 격리 검증 없이 결제·배포·비밀번호 볼트에 바로 연결하려 할 때"
+  ]
+ },
+ "uses": [
+  {
+   "status": "tried",
+   "when": "3 OS에서 공증된 데스크톱 음성 에이전트를 안전하게 도입할 때",
+   "text": "Opensky v0.9.14 DMG의 `SHA256SUMS`·`spctl`·`stapler`를 검증해 설치하고 필요 시 자동 업데이트를 끕니다."
+  },
+  {
+   "status": "tried",
+   "when": "Claude Code·Codex에 macOS 네이티브 앱 제어 MCP를 붙일 때",
+   "text": "Freefall `freefall mcp`(stdio 또는 32자 Bearer HTTP)로 9종 도구를 연결하고 `dry-run`→`background` 순으로 도입합니다."
+  },
+  {
+   "status": "partly",
+   "when": "클릭 없이 화면 안내만 받는 초경량 튜터가 필요할 때",
+   "text": "`web-casa/divemakeup` v0.9.1은 Read-Only 기본값과 순수 Go ~30 MB, 0-LLM Undo, MCP 2.0을 제공합니다."
+  },
+  {
+   "status": "partly",
+   "when": "외부 전송 0 로컬 제어 또는 풀듀플렉스 실시간 연구를 할 때",
+   "text": "로컬 전용은 Opensky 2B·`localdive` v0.2.5를, 실시간 풀듀플렉스 연구는 `MiniSkydive`와 `Skydive-Arena`를 검토합니다."
+  }
+ ],
+ "cautions": [
+  {
+   "level": "high",
+   "text": "Freefall 웹 `install.sh:133`은 미공증(`adhoc`) 앱의 `com.apple.quarantine`을 제거(`#1776`)하므로 `curl | sh` 대신 DMG를 직접 받아 `SHA256SUMS`와 `gh attestation verify`를 확인한 뒤 수동 승인합니다."
+  },
+  {
+   "level": "high",
+   "text": "macOS 화면 기록·손쉬운 사용 권한은 끌 때까지 유지되므로 별도 계정·VM에서 먼저 시험하고, Freefall도 브라우저 확장 팝업·Linux Wayland는 마스킹 밖임을 인지합니다."
+  },
+  {
+   "level": "low",
+   "text": "Opensky는 자동 업데이트(~187 MB/일)가 기본 켜져 있으므로 필요 시 Settings → More → Updates에서 끄고, 헤드리스 CLI는 바이트 일치 중단에 유의합니다."
+  }
+ ],
+ "start": {
+  "title": "호스트 권한 열기 전 공식 DMG 검증과 MCP 실행",
+  "note": "앱 실행 전 무결성·서명·SLSA 출처를 먼저 확인하고, Freefall MCP HTTP는 루프백과 32자 이상 토큰으로 잠급니다.",
+  "code": "shasum -a 256 -c <(grep Opensky-0.9.14-mac-arm64.dmg SHA256SUMS) && xcrun stapler validate Opensky-0.9.14-mac-arm64.dmg\ngh attestation verify Freefall-macOS.dmg --repo walidboulanouar/freefall\nFREEFALL_MCP_TOKEN=\"$(openssl rand -hex 24)\" python -m freefall.cli mcp --http 127.0.0.1:8766"
+ },
+ "questions": [
+  "12월 18일 비교에서 지적한 Opensky 호버 중단과 Freefall 이슈는 12월 25일 버전에서 얼마나 고쳐졌습니까?",
+  "Opensky v0.9.14의 Gemini Live 고해상도 스냅샷은 정확도와 시간당 비용을 어떻게 바꿉니까?",
+  "macOS DMG 서명·공증과 install.sh Gatekeeper 처리에서 Opensky와 Freefall의 차이는 무엇입니까?",
+  "Opensky, Freefall 외에 Dive Makeup, DeskDive, localdive, MiniSkydive 중 내 환경에 맞는 도구는 무엇입니까?"
+ ]
+}
