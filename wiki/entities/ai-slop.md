@@ -9,7 +9,7 @@ metadata:
   license: none
   tags: [AI×FE, 디자인 QA, 에이전트 스킬]
   status: partly-tried
-  last_verified: 2026-12-24
+  last_verified: 2026-12-25
   sources: [2026-12-01-impeccable, 2026-12-01-hallmark, 2026-12-01-open-design, 2026-12-04-anthropic-skills, 2026-12-04-addyosmani-agent-skills, 2026-12-04-taste-skill, 2026-12-04-ui-ux-pro-max, 2026-12-04-vercel-agent-skills, 2026-12-24-demolab]
 ---
 
@@ -28,7 +28,7 @@ metadata:
 - 정의 없는 데이터베이스: [[ui-ux-pro-max]]는 'AI 티'를 정의·검사하지 않고 스타일·팔레트·UX 규칙을 표로 주며 생성기 결과에 AVOID(Anti-patterns) 칸이 있다. 관리자 과제 결과는 스킬 없음과 닮았고(둥근 흰 패널, 색 점 배지, 상태 필터) [[impeccable]] 탐지기는 두 결과 모두 1280·390px 0건이었다(앞선 세 화면과 같음). 스킬이 만든 `--preview` HTML에는 탐지기가 `kicker-above-heading` 등 5건을 잡았다. [source: 2026-12-04-ui-ux-pro-max | as-of: 2026-12-04]
 - 미감 지침이 없으면 기본값으로 간다: [[vercel-agent-skills]] 9개(세부 규칙만)를 준 디자인 세션은 스킬 없는 기준선과 비슷한 회색 바탕·흰 카드 패널·알약 색 배지·고정폭 주문번호에 닿았다(frontend-design이 'AI 기본값'으로 꼽는 모양, 1회). 같은 관리자 과제의 다섯 세션 비교는 [[agent-skills-bench]]의 Same bench comparison. [source: 2026-12-04-vercel-agent-skills | as-of: 2026-12-04]
 
-- 일곱째 정의(Google Gemini 공식 스킬): [[demolab]]의 `gemini-frontend-design`(245줄)은 따뜻한 베이지·테라코타와 어두운 슬레이트·보라 네온 반사 선택을 막고, 서체 최대 2종(`tabular-nums`), 본문 3크기, 첫 화면 `13px` 미만 금지, 히어로 보조 문구 25단어 이하, 블로그·대시보드 히어로 생략, 좌우 50/50 분할 히어로·하단 KPI 막대·`.eyebrow` 키커·비대화형 배지·`01` 접두사·줄표·`transition: all` 금지를 숫자로 묶는다. 짝 스킬 `nano-banana-parallax`는 `qa_capture.mjs`와 `check-contrast`로 `1440x900`·`1366x768` 실렌더링 화소(하단 30% 마지막 줄 대비, `3x2` 격자, `bg_std`)를 검사한다. [source: 2026-12-24-demolab | as-of: 2026-12-24]
+- 일곱째 정의(Google Gemini 공식 스킬): [[demolab]]의 `gemini-frontend-design`(245줄, 16KB, 스크립트 0개)은 따뜻한 베이지·테라코타와 어두운 슬레이트·보라 네온 반사 선택을 막고, 서체 최대 2종(`tabular-nums`, 코드·터미널만 예외), 본문 3크기(밀집 표만 4단계 허용, 히어로 `<h1>`·워드마크 면제), 첫 화면 `13px` 미만 금지, 줄 폭 `<= 65ch`, 히어로 보조 문구 25단어 이하, 블로그·대시보드·문서·도구 히어로 생략, 좌우 50/50 분할 히어로·하단 KPI 막대·`.eyebrow` 키커·비대화형 배지(둥근·사각)·카드 중첩·버튼 벽·`01` 접두사·`<br><em>` 분할·줄표·`transition: all` 금지를 숫자로 묶는다. 동일 브리프(Kestrel One) A/B 렌더링과 `check-contrast` 감사에서 일반 AI 기준선(A)은 `<br><em>` H1 하단(`2.51:1`), 보라 CTA(`4.38:1`), 회색 본문 3건 등 5건 탈락(4/9 PASS)과 모바일 `+145px` 넘침을 냈고 규칙 적용(B)은 9/9 PASS와 넘침 `0px`을 기록했다(1회). 짝 스킬 `nano-banana-parallax`는 `qa_capture.mjs`와 `check-contrast`로 `1440x900`·`1366x768` 실렌더링 화소(하단 30% 마지막 줄 대비, `3x2` 격자, `bg_std`)를 검사한다. [source: 2026-12-24-demolab | as-of: 2026-12-25]
 
 다른 섹션: Definitions compared, Detect or prevent, Related.
 
