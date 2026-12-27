@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/site/2026-12-27-mcp-server-security">
+<meta name="description" content="로컬 HTTP 바인딩 노출(UI-TARS-desktop)과 클라우드 템플릿 인젝션(AWS Serverless MCP) 두 실전 취약점을 격리 재현으로 해부하고, 다층 방어 아키텍처와 점검 체크리스트를 정리했습니다.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="실전 MCP 서버 보안 취약점 해부, UI-TARS-desktop과 AWS Serverless 사례로 본 5계층 방어">
+<meta property="og:description" content="로컬 HTTP 바인딩 노출(UI-TARS-desktop)과 클라우드 템플릿 인젝션(AWS Serverless MCP) 두 실전 취약점을 격리 재현으로 해부하고, 다층 방어 아키텍처와 점검 체크리스트를 정리했습니다.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/site/2026-12-27-mcp-server-security">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-27-mcp-server-security/t1-ec0611d7d2234e93.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/markdown" href="/wiki/sources/2026-12-27-mcp-server-security.md" title="Markdown">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/site/2026-12-27-mcp-server-security#article","url":"https://fieldbook-wiki.pages.dev/site/2026-12-27-mcp-server-security","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/site/2026-12-27-mcp-server-security","headline":"실전 MCP 서버 보안 취약점 해부, UI-TARS-desktop과 AWS Serverless 사례로 본 5계층 방어","description":"로컬 HTTP 바인딩 노출(UI-TARS-desktop)과 클라우드 템플릿 인젝션(AWS Serverless MCP) 두 실전 취약점을 격리 재현으로 해부하고, 다층 방어 아키텍처와 점검 체크리스트를 정리했습니다.","inLanguage":"ko","datePublished":"2026-12-27","dateModified":"2026-12-27","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-27-mcp-server-security/t1-ec0611d7d2234e93.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"AI, 에이전트 보안, MCP, 보안 감사, 프록시","about":{"@type":"SoftwareSourceCode","name":"UI-TARS-desktop","codeRepository":"https://github.com/bytedance/UI-TARS-desktop"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/site/"},{"@type":"ListItem","position":2,"name":"실전 MCP 서버 보안 취약점 해부, UI-TARS-desktop과 AWS Serverless 사례로 본 5계층 방어","item":"https://fieldbook-wiki.pages.dev/site/2026-12-27-mcp-server-security"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>실전 MCP 서버 보안 취약점 해부, UI-TARS-desktop과 AWS Serverless 사례로 본 5계층 방어</title>
+<!--fb-font--><link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/pretendard-1.3.9/Pretendard-SemiBold.subset.91.woff2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="assets/pretendard.7cb7ca30ee.css"><!--/fb-font-->
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"실행 결과";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.a2a6768002.css">
+<link rel="stylesheet" href="assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">글 목록</a><a href="connect.html">MCP 연결</a><button type="button" data-fb-request>주제 요청</button><!--fb-lang--><details class="fb-lang"><summary aria-label="언어 바꾸기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>한국어</span></summary><div class="fb-langmenu"><a href="/site/2026-12-27-mcp-server-security.html" lang="ko" hreflang="ko" data-fb-lang="ko" aria-current="true">한국어</a><a href="/en/site/index.html" lang="en" hreflang="en" data-fb-lang="en" title="This post isn't translated yet. Pick a language to go to its post list.">English<small>Posts</small></a><a href="/ja/site/index.html" lang="ja" hreflang="ja" data-fb-lang="ja" title="この記事はまだ翻訳がありません。選ぶと、その言語の記事一覧に移動します。">日本語<small>記事一覧</small></a><a href="/zh/site/index.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" title="这篇文章还没有翻译。选择后会进入该语言的文章列表。">简体中文<small>文章列表</small></a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">AI</span><span class="tag">에이전트 보안</span><span class="tag">MCP</span><span class="tag">보안 감사</span><span class="tag">프록시</span></div>
+  <h1>실전 MCP 서버 보안 취약점 해부, UI-TARS-desktop과 AWS Serverless 사례로 본 5계층 방어</h1>
+  <p class="sub">로컬 HTTP 바인딩 노출(UI-TARS-desktop)과 클라우드 템플릿 인젝션(AWS Serverless MCP) 두 실전 취약점을 격리 재현으로 해부하고, 다층 방어 아키텍처와 점검 체크리스트를 정리했습니다.</p>
+  <div class="byline">
+    <a href="https://github.com/bytedance/UI-TARS-desktop">bytedance/UI-TARS-desktop</a>
+    <a href="https://github.com/awslabs/mcp">awslabs/mcp</a>
+    <span>읽는 데 27분</span>
+    <span class="fb-vc" data-fb-views="2026-12-27-mcp-server-security"></span>
+    <span>CVE-2026-81735 (c2ad42e) · CVE-2026-155803 (v0.2.5 / 9ea9963)</span>
+    <a class="llm" href="../wiki/sources/2026-12-27-mcp-server-security.md">LLM용 마크다운</a>
+    <a class="llm" href="../wiki/entities/mcp-server-security.md">위키 노드</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식"><button type="button" data-v="summary" aria-pressed="true">요약<small>12분</small></button><button type="button" data-v="full" aria-pressed="false">전체 글<small>27분</small></button></div><p class="fb-viewhint">핵심과 그림만 추린 요약입니다. 실행 과정과 근거는 전체 글에 정리했습니다.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="요약">
+<div class="fs-hero">
+<p class="fs-one">로컬 HTTP 바인딩 노출(UI-TARS-desktop)과 클라우드 템플릿 인젝션(AWS Serverless MCP) 두 실전 취약점을 격리 재현으로 해부하고, 다층 방어 아키텍처와 점검 체크리스트를 정리했습니다.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">5계층 방어 병행·기본값 감사 필수</span><p><code>stdio</code>나 <code>127.0.0.1</code> 고정만으로는 DNS Rebinding과 에이전트 경유 템플릿 인젝션을 막지 못합니다. 실제 바인딩 포트·npm 배포 상태 점검, <code>Host/Origin</code>+Bearer 검증, <code>--allow-write</code> 기본 해제, 그리고 <code>Pipelock</code>·<code>MCP-Scan</code>·<code>AgentShield</code>·컨테이너 격리를 함께 조합해야 합니다.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">외부 노출 0 격리 환경 5단계 해부 및 검증 흐름</p>
+<ol class="fs-flow"><li><b>1차 커밋·권고 수집</b><span>UI-TARS <code>c2ad42e</code>, npm <code>1.2.4</code>, AWS <code>GHSA-55vw-9v3p-3p7g</code>·<code>9ea99636</code>와 <code>awslabs/mcp</code> 22건 권고를 대조했습니다.</span></li><li><b>바인딩·RCE 실측</b><span><code>listen</code> 스파이로 <code>::</code> 대 <code>127.0.0.1</code>을 확인하고 루프백 무인증 <code>run_command</code>·<code>prompts/get</code> 3경로를 검증했습니다.</span></li><li><b>DNS Rebinding 검증</b><span><code>c2ad42e</code> 후에도 스푸핑 <code>Host/Origin</code>이 HTTP 200임을 확인하고 <code>hostOriginGuard</code>+Bearer(403/401/200)를 실측했습니다.</span></li><li><b>AWS 인젝션 재현</b><span>자격 증명 없이 <code>render_template()</code> 인메모리로 IAM Role·Policies·CloudFront JS·<code>\u2028</code> 패치 전·후를 비교했습니다.</span></li><li><b>5계층 방어·점검</b><span>Pipelock·MCP-Scan·AgentShield·SDK 가드의 빈칸을 대조하고 30초 로컬 점검 명령 4종을 정리했습니다.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">UI-TARS-desktop은 1줄 패치 후에도 npm 1.2.4가 미패치 상태이며 무인증 RCE 3경로가 열려 있습니다</p>
+<p><code>CVE-2026-81735</code>(CVSS 10.0)는 CLI 도움말이 <code>localhost</code>라고 안내하면서 <code>startServer.ts:259</code>가 <code>&#x27;::&#x27;</code> 전 인터페이스에 바인딩해 터졌습니다. 커밋 <code>c2ad42e</code>가 <code>&#x27;127.0.0.1&#x27;</code>로 1줄을 고쳤지만 npm 재배포를 하지 않아, 2026-12-27 기준 <code>npx @agent-infra/mcp-server-commands --port 8089</code>는 여전히 미패치 <code>mcp-http-server@1.2.4</code>를 내려받습니다.</p>
+<p>루프백(<code>127.0.0.1:18089</code>) 실측에서 <code>c2ad42e</code> 적용 후에도 인증 헤더·세션 ID 없이 <code>tools/call run_command</code>·<code>run_script</code>뿐 아니라 사각지대인 <code>prompts/get run_command</code>(<code>server.ts:86</code>)까지 모두 HTTP 200으로 셸 명령을 실행했습니다.</p>
+<div class="fs-shots"><figure data-fb-shot="1" style="--ar:1120/580"><figcaption>로컬 HTTP 바인딩 노출(UI-TARS-desktop)과 클라우드 파라미터 인젝션(AWS Serverless MCP) 두 대표 공격 표면 대조입니다.</figcaption></figure><figure data-fb-shot="2" style="--ar:2240/1620"><figcaption><code>startServer.ts:259</code> 1줄 diff, 진입점 <code>middlewares</code> 누락, 2026-12-27 기준 아직 미패치인 npm <code>1.2.4</code> 공급망 공백입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">127.0.0.1 고정만으로는 브라우저 DNS Rebinding을 막지 못하며, Host·Origin·Bearer 3중 가드가 필수입니다</p>
+<p><code>c2ad42e</code> 루프백 서버에 스푸핑 <code>Host: evil-rebind.example:18089</code>와 <code>Origin: https://evil-rebind.example</code>을 보내자 <code>POST /mcp</code>와 <code>GET /sse</code> 모두 HTTP 200으로 통과했습니다. 기본 <code>stateless=true</code> 때문에 세션 ID 탈취조차 필요 없습니다.</p>
+<p><code>middlewares</code>에 <code>hostOriginGuard</code>와 <code>timingSafeEqual</code> Bearer 인증을 붙이자 스푸핑 Host·Origin·SSE는 HTTP 403, 무인증 요청은 HTTP 401로 즉시 차단되고 정상 요청만 HTTP 200으로 통과했습니다.</p>
+<div class="fs-shots"><figure data-fb-shot="4" style="--ar:1120/540"><figcaption><code>127.0.0.1</code> 고정 이후에도 브라우저 DNS Rebinding이 로컬 MCP 셸을 장악하는 6단계 시퀀스와 MCP 스펙 3중 방어선입니다.</figcaption></figure><figure data-fb-shot="5" style="--ar:2240/1842"><figcaption><code>c2ad42e</code> 기본값(HTTP 200 허용) 대 <code>hostOriginGuard</code>+<code>bearerAuth</code> 적용 후(403/401/200) 실측 매트릭스입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">AWS Serverless MCP는 로컬 stdio 서버인데도 템플릿 인젝션으로 IAM 역할과 CloudFront JS를 변조합니다</p>
+<p><code>CVE-2026-155803</code>(<code>GHSA-55vw-9v3p-3p7g</code>, CVSS 8.4)은 포트가 0개인 로컬 <code>stdio</code> 서버에서 발생했습니다. README 원클릭 배지가 <code>--allow-write</code>를 기본 켜 두고 <code>deploy_service.py</code>가 <code>confirm_changeset=false</code>·<code>CAPABILITY_IAM</code>을 고정하는 구조에서, <code>backend.j2</code>·<code>frontend.j2:110</code>이 무검증 값을 보간했습니다.</p>
+<p>오프라인 인메모리 재현에서 패치 전(<code>471300e7</code>)은 IAM Role·<code>AdministratorAccess</code>·CloudFront JS·<code>\u2028</code> 4종이 모두 주입됐습니다. 패치 후(<code>0.2.5</code>/<code>9ea99636</code>)는 Pydantic 정규식·<code>| tojson</code>·<code>yaml_safe_finalize</code>(5종 줄바꿈 5/5 차단)와 <code>pytest</code> 519/519(보안 55/55) 통과를 확인했습니다.</p>
+<div class="fs-shots"><figure data-fb-shot="6" style="--ar:2240/1522"><figcaption>README <code>--allow-write</code>, 무검증 Jinja2, <code>CAPABILITY_IAM</code> 자동 배포 3중 증폭 구조와 <code>0.2.5</code> 4중 수정 내역입니다.</figcaption></figure><figure data-fb-shot="7" style="--ar:2240/1798"><figcaption>패치 전(<code>471300e7</code>) 대 패치 후(<code>9ea99636</code>) 4종 인젝션 페이로드 오프라인 인메모리 실측 및 렌더링 YAML 비교입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">awslabs/mcp 2026년 22건 권고가 보여 주듯, 모든 도구 파라미터를 비신뢰 입력으로 다뤄야 합니다</p>
+<p>2026년 한 해 <code>awslabs/mcp</code>에서만 22건(Critical 1 · High 9 · Medium 12)의 보안 권고가 발행됐습니다. 경로 탈출(5건), SQL·정책 우회(5건), 코드·템플릿·인자 인젝션(4건) 등 도구 파라미터가 하위 시스템과 맞닿는 지점에서 취약점이 반복됐습니다.</p>
+<p><code>stdio</code> 전환은 UI-TARS 유형을 막지만 AWS 유형에는 무력하고, 입력 화이트리스트는 AWS 유형을 막지만 열린 HTTP 포트를 닫지 못합니다.</p>
+<div class="fs-shots"><figure data-fb-shot="8" style="--ar:2240/1434"><figcaption><code>awslabs/mcp</code> 2026년 공개 보안 권고 22건의 원인 유형별 분포와 대표 고위험 CVE 6건입니다.</figcaption></figure><figure data-fb-shot="9" style="--ar:1120/560"><figcaption>로컬 HTTP 바인딩 노출(UI-TARS) 대 클라우드 파라미터 인젝션(AWS Serverless) 6개 축 구조 대비입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Pipelock · MCP-Scan · AgentShield · 프로토콜 가드를 5계층으로 겹쳐야 빈칸이 닫힙니다</p>
+<p><code>AgentShield</code>는 <code>.mcp.json</code> 시크릿·<code>npx -y</code>를 0.13초에 잡지만 <code>@latest</code>와 한국어 지시를 놓치고, <code>Pipelock</code>은 DLP·SSRF·세션 <code>taint</code>와 Ed25519 영수증을 제공하지만 기본 <code>warn</code> 설정·한국어 도구 오염·macOS <code>169.254/16</code> 우회 한계가 있습니다. <code>MCP-Scan</code>(<code>snyk/agent-scan</code>)은 도구 설명 오염과 Tool Pinning에 강합니다.</p>
+<p>① 정적 감사 → ② <code>stdio</code> 우선 또는 <code>127.0.0.1</code>+<code>Host/Origin</code>+Bearer → ③ 런타임 프록시(<code>Pipelock</code> <code>block</code>+<code>taint</code>) → ④ <code>--allow-write</code> 해제·화이트리스트 → ⑤ Linux 컨테이너·최소 권한 IAM·사후 감사의 5계층으로 빈칸을 메워야 합니다.</p>
+<div class="fs-shots"><figure data-fb-shot="10" style="--ar:1120/580"><figcaption>실행 전 감사부터 OS·클라우드 격리까지 이어지는 MCP 서버 실전 5계층 심층 방어 아키텍처입니다.</figcaption></figure><figure data-fb-shot="11" style="--ar:2240/1488"><figcaption>Pipelock · MCP-Scan(<code>snyk/agent-scan</code>) · AgentShield · 프로토콜/SDK 가드 4축 비교 및 두 CVE 커버리지입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">격리 환경 직접 실측 핵심 수치</p>
+<div class="fs-nums"><div class="fs-num"><strong>10.0 / 8.4<em>CVSS 4.0</em></strong><p>UI-TARS <code>CVE-2026-81735</code>(Critical) 대 AWS Serverless <code>CVE-2026-155803</code>(High)</p></div><div class="fs-num"><strong>3 / 3<em>HTTP 200</em></strong><p><code>c2ad42e</code> 후에도 루프백 무인증 RCE 3경로 및 DNS Rebinding 통과</p></div><div class="fs-num"><strong>4/4 → 0/4<em>인젝션 차단</em></strong><p>AWS <code>471300e7</code> 대 <code>0.2.5</code>(<code>9ea99636</code>) 인메모리 4종 및 <code>pytest</code> 519/519 PASS</p></div><div class="fs-num"><strong>22건<em>2026 GHSA</em></strong><p><code>awslabs/mcp</code> 2026년 공개 보안 권고(Critical 1 · High 9 · Medium 12)</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">격리 실측 및 패치 비교 요약</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">직접 검증한 방어 효과</b><ul><li><code>middlewares</code>에 <code>Host/Origin</code> 화이트리스트와 <code>timingSafeEqual</code> Bearer 인증을 추가해 DNS Rebinding(403)·무인증(401)을 차단했습니다.</li><li>AWS Serverless MCP <code>0.2.5</code>는 Pydantic 정규식·<code>| tojson</code>·<code>yaml_safe_finalize</code>(5종 줄바꿈 5/5 차단)·<code>json.dumps</code> 4중 방어와 519건 테스트를 통과했습니다.</li><li><code>stdio</code> 우선, <code>--allow-write</code> 해제, <code>Pipelock</code> <code>taint</code>, <code>MCP-Scan</code>·<code>AgentShield</code> 조합으로 두 축을 계층별 방어할 수 있습니다.</li></ul></div><div class="no"><b class="fs-name">확인된 잔존 위험과 사각지대</b><ul><li>2026-12-27 기준 npm <code>mcp-http-server@1.2.4</code>와 이를 의존하는 <code>commands@1.2.29</code>·<code>filesystem@1.2.29</code>는 여전히 미패치(<code>&#x27;::&#x27;</code>) 상태입니다.</li><li><code>c2ad42e</code> 소스 빌드에도 인증·<code>Host/Origin</code> 검증이 없어 <code>127.0.0.1</code>에서 DNS Rebinding과 <code>prompts/get</code> RCE가 남습니다.</li><li>AWS README 원클릭 배지가 여전히 <code>--allow-write</code>를 포함하며, <code>0.2.5</code> 업그레이드만으로 기배포 IAM·CloudFront 리소스는 지워지지 않습니다.</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">로컬 바인딩 노출(UI-TARS) 대 클라우드 파라미터 인젝션(AWS Serverless)</p>
+<div class="fs-compare"><div><b class="fs-name">UI-TARS-desktop (CVE-2026-81735)</b><ul><li><code>::</code> 바인딩 + 무인증 + <code>Host/Origin</code> 미검증으로 LAN·브라우저에서 호스트 셸 RCE에 도달합니다.</li><li>1줄 패치(<code>c2ad42e</code>)가 npm <code>1.2.4</code>에 미배포되어 공급망 공백과 DNS Rebinding이 남습니다.</li><li><code>stdio</code> 전환, HTTP 시 <code>127.0.0.1</code>+<code>Host/Origin</code>+Bearer 강제, <code>lsof</code> 감사가 핵심입니다.</li></ul></div><div><b class="fs-name">AWS Serverless MCP (CVE-2026-155803)</b><ul><li>로컬 <code>stdio</code> 전용이지만 <code>--allow-write</code>와 <code>CAPABILITY_IAM</code> 자동 배포가 맞물려 IAM·CloudFront가 변조됩니다.</li><li>PyPI <code>0.2.5</code>에서 4중 방어와 55건 회귀 테스트를 배포했으나 기배포 리소스 수동 감사가 필요합니다.</li><li><code>--allow-write</code> 해제, 최소 권한 IAM, <code>Pipelock</code> 세션 <code>taint</code>와 입력 화이트리스트가 핵심입니다.</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">실무 적용 가이드</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">적합한 경우</b><ul><li>워크스테이션에 HTTP/SSE 또는 클라우드 쓰기 MCP 서버를 운영하는 개발 팀</li><li><code>@agent-infra</code> MCP나 <code>awslabs.aws-serverless-mcp-server</code>를 이미 설정한 사용자</li><li>AgentShield·MCP-Scan·Pipelock으로 팀 표준 MCP 보안 베이스라인을 구축할 때</li></ul></div><div class="meh"><b class="fs-name">맞지 않는 경우</b><ul><li><code>127.0.0.1</code> 고정이나 <code>stdio</code> 전환 한 가지로 모든 MCP 위협이 막힌다고 볼 때</li><li>컨테이너 격리·IAM 분리 없이 정규식 프록시(<code>warn</code> 기본값)만 두고 전권 쓰기를 열 때</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">활용 시나리오</p>
+<ul class="fs-uses"><li><span class="st tried">직접 확인</span><b>개발자 PC의 무인증 HTTP MCP 포트와 DNS Rebinding 노출을 30초 안에 점검할 때</b><p><code>lsof -nP -iTCP -sTCP:LISTEN</code>으로 <code>*:port</code>·<code>[::]:port</code>를 찾고, 스푸핑 <code>Host</code>·<code>Origin</code> <code>curl</code> 1회로 <code>403</code>/<code>401</code> 거부 여부를 확인합니다.</p></li><li><span class="st tried">직접 확인</span><b>커스텀 HTTP MCP 서버에 DNS Rebinding과 무인증 차단 미들웨어를 붙일 때</b><p><code>127.0.0.1</code> 고정 위에 <code>Host</code>/<code>Origin</code> 화이트리스트(403)와 <code>timingSafeEqual</code> Bearer 토큰(401)을 Express 라우트 앞단에 둡니다.</p></li><li><span class="st tried">직접 확인</span><b>템플릿·코드 생성 도구가 있는 클라우드 MCP를 안전하게 운영할 때</b><p><code>aws-serverless-mcp-server &gt;= 0.2.5</code>로 올리고 <code>--allow-write</code>를 기본 해제하며, Pydantic 화이트리스트·<code>| tojson</code>·<code>finalize</code> 패턴을 적용합니다.</p></li><li><span class="st partly">일부 확인</span><b>외부 MCP 서버를 사내 개발 환경에 들이기 전 다층 검문소를 세울 때</b><p>정적 설정은 <code>AgentShield</code>, 도구 설명·핀닝은 <code>MCP-Scan</code>, 런타임 DLP·<code>taint</code>는 <code>Pipelock</code>(<code>block</code>)과 Linux 컨테이너로 분리합니다.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">설치 전 확인 사항</p>
+<ul class="fs-cautions"><li><span class="lv high">높음</span><span>2026-12-27 기준 npm <code>mcp-http-server@1.2.4</code>와 이를 의존하는 <code>commands@1.2.29</code>·<code>filesystem@1.2.29</code>는 <code>c2ad42e</code> 미반영(<code>::</code> 노출) 상태이므로 <code>stdio</code>를 쓰거나 <code>--host 127.0.0.1</code>+인증 미들웨어를 강제합니다.</span></li><li><span class="lv high">높음</span><span><code>awslabs.aws-serverless-mcp-server &lt; 0.2.5</code>를 <code>--allow-write</code>로 실행한 이력이 있으면 <code>0.2.5</code> 업그레이드 후에도 기존 CloudFormation 스택·IAM 역할·CloudFront Function을 수동 감사해야 합니다.</span></li><li><span class="lv mid">중간</span><span><code>127.0.0.1</code> 고정만으로는 DNS Rebinding을 막지 못하며, <code>commands</code> 서버는 <code>tools/call</code> 외에 <code>prompts/get run_command</code>도 <code>execAsync</code>를 직접 실행합니다.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">로컬 워크스테이션 30초 MCP 보안 점검 명령</p>
+<p>본인 PC의 리스닝 포트, DNS Rebinding 차단, 설정·도구 스캔, 기존 AWS 스택을 순서대로 확인합니다.</p>
+<div class="fs-start"><pre><code>lsof -nP -iTCP -sTCP:LISTEN | grep -E &#x27;node|python|uv|mcp&#x27;
+curl -s -o /dev/null -w &quot;rebind=%{http_code}\n&quot; -H &quot;Host: evil.example:8089&quot; -H &quot;Origin: https://evil.example&quot; -H &quot;Content-Type: application/json&quot; -d &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/list&quot;}&#x27; http://127.0.0.1:8089/mcp
+npx --yes ecc-agentshield@1.6.0 scan --path . --format json &amp;&amp; uvx snyk-agent-scan@latest scan
+aws cloudformation list-stacks --stack-status-filter CREATE_COMPLETE UPDATE_COMPLETE --output table</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>과정과 근거까지 전체 글 보기 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>세 줄 요약</strong>
+    <ul>
+      <li><strong>ByteDance UI-TARS-desktop(<code>CVE-2026-81735</code>, CVSS 4.0 10.0)</strong>은 <code>mcp-http-server</code>가 CLI 도움말("Default is localhost")과 달리 <code>'::'</code> 전체 인터페이스에 무인증 바인딩하고 <code>commands</code> 서버가 <code>run_command</code>·<code>run_script</code>·<code>prompts/get</code> 3경로로 <code>child_process.exec</code>를 노출한 사건입니다. GitHub 커밋 <code>c2ad42e</code>가 <code>127.0.0.1</code>로 1줄만 고쳤지만, <strong>2026-12-27 기준 npm 레지스트리의 <code>mcp-http-server@1.2.4</code>는 아직 미패치 상태</strong>이며 패치 후에도 <code>Host</code>·<code>Origin</code>·토큰 검증이 없어 루프백 DNS Rebinding이 그대로 <code>HTTP 200</code>으로 통과함을 실측했습니다.</li>
+      <li><strong>AWS Serverless MCP Server(<code>CVE-2026-155803</code> · <code>GHSA-55vw-9v3p-3p7g</code>, CVSS 4.0 8.4)</strong>는 로컬 <code>stdio</code> 서버라도 README 권장 <code>--allow-write</code>와 <code>confirm_changeset=false</code>·<code>CAPABILITY_IAM</code> 조합 위에서 무검증 Jinja2 보간이 <strong>SAM YAML <code>AWS::IAM::Role</code> 주입과 CloudFront Function JS 변조</strong>로 이어진 사례입니다. 오프라인 인메모리 재현에서 패치 전(<code>471300e7</code>)은 4종 페이로드가 모두 주입됐고, 패치 후(<code>9ea99636</code> · PyPI <code>0.2.5</code>)는 Pydantic 화이트리스트·<code>| tojson</code>·<code>yaml_safe_finalize</code> 3중 가드와 <code>pytest</code> 519/519(신규 보안 55/55) 통과로 차단됨을 확인했습니다.</li>
+      <li>로컬 <code>stdio</code> 전환만으로는 클라우드 파라미터 인젝션을 못 막고, 클라우드 입력 검증만으로는 로컬 바인딩·DNS Rebinding을 못 막습니다. 따라서 <strong>① 정적 감사(AgentShield·MCP-Scan) → ② 전송·Origin·Bearer 강제 → ③ 런타임 프록시(Pipelock) → ④ 최소 권한·화이트리스트 → ⑤ 컨테이너·IAM 격리 및 사후 감사</strong>의 5계층 심층 방어로 빈칸을 메워야 합니다.</li>
+    </ul>
+  </div>
+
+  <div class="callout"><strong>안전 격리 검증 원칙과 범위</strong>모든 코드 해부와 실행 검증은 Fieldbook 저장소 밖 임시 폴더(<code>/tmp/mcp-sec-lab/</code>)에서만 수행했습니다. 외부 타깃이나 공용 네트워크에 포트를 한 번도 노출하지 않았습니다. <code>UI-TARS-desktop</code>의 패치 전 기본 바인딩(<code>'::'</code>) 확인은 실제 OS 소켓을 열지 않고 <code>net.Server.prototype.listen</code> 스파이로 전달 인자만 가로채 계측했으며, 실구동 Streamable HTTP·SSE·DNS Rebinding 프로브는 전량 <code>127.0.0.1</code> 루프백 전용 임시 포트(<code>18089</code>·<code>18090</code>)에서만 실행한 뒤 즉시 종료했습니다. <code>AWS Serverless MCP</code> 검증 역시 AWS 자격 증명과 클라우드 호출을 일절 사용하지 않고 <code>render_template()</code> 인메모리 YAML 파싱과 오프라인 <code>pytest</code>로만 수행했습니다.</div>
+
+  <p>Model Context Protocol(MCP)은 2025년 이후 코딩 에이전트와 데스크톱 에이전트가 로컬 셸, 파일시스템, 브라우저, 클라우드 인프라에 접근하는 사실상 표준 인터페이스로 자리 잡았습니다. 하지만 연결이 쉬워진 만큼, 개발자 워크스테이션에 올려 둔 MCP 서버 하나가 곧장 원격 코드 실행(RCE)이나 클라우드 계정 탈취의 관문이 되는 실전 취약점이 2026년 들어 잇따라 터지고 있습니다.</p>
+
+  <p>흥미로운 지점은 2026년 하반기를 대표하는 두 MCP 보안 사고가 <strong>정반대 계층의 공격 표면</strong>을 드러낸다는 사실입니다. 첫 번째 사례인 ByteDance <code>UI-TARS-desktop</code>(<code>CVE-2026-81735</code>, 작성 시점 2026-12-27 기준 GitHub 스타 39,598개)은 <strong>전송·네트워크 경계의 바인딩 오설정과 무인증</strong> 문제입니다. 반면 두 번째 사례인 <code>awslabs/mcp</code>의 <code>AWS Serverless MCP Server</code>(<code>CVE-2026-155803</code> · <code>GHSA-55vw-9v3p-3p7g</code>, 스타 10,068개)는 네트워크 포트를 단 하나도 열지 않는 순수 로컬 <code>stdio</code> 서버에서 발생한 <strong>도구 파라미터 템플릿 인젝션</strong> 문제입니다.</p>
+
+  <p>이번 글에서는 두 프로젝트의 1차 보안 권고, 실제 패치 전·후 커밋, 그리고 npm·PyPI 배포 아티팩트까지 직접 내려받아 코드 레벨로 해부하고 격리 환경에서 실측 검증했습니다. 나아가 기존 Fieldbook에서 직접 검증한 <a href="2026-12-01-pipelock.html">Pipelock</a>, <a href="2026-12-01-ecc.html">AgentShield</a>, 그리고 <code>MCP-Scan</code>(<code>snyk/agent-scan</code>)과 프로토콜·OS 수준 방어층을 엮어, 팀과 개인이 오늘 당장 적용할 수 있는 5계층 방어 아키텍처와 30초 점검 체크리스트를 정리했습니다.</p>
+
+  <h2>두 실전 사건으로 본 MCP 서버 2대 공격 표면</h2>
+
+  <p>MCP 서버 보안 논의를 흔히 "외부 네트워크에 HTTP 포트를 열지만 않으면 안전하다" 혹은 반대로 "프롬프트 인젝션만 조심하면 된다"로 단순화하곤 합니다. 그러나 <code>UI-TARS-desktop</code>과 <code>AWS Serverless MCP</code>를 나란히 해부해 보면, 두 취약점은 공격이 들어오는 문과 폭발하는 방식이 완전히 다릅니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-27-mcp-server-security/ec0611d7d2234e93.svg" width="1120" height="580" alt="실전 MCP 서버 2대 공격 표면 아키텍처 대조. 왼쪽은 ByteDance UI-TARS-desktop CVE-2026-81735의 기본 :: 바인딩, 무인증, Origin/Host 미검증 및 run_command·run_script·prompts/get RCE 경로, 오른쪽은 AWS Serverless MCP CVE-2026-155803의 간접 프롬프트 인젝션, --allow-write, 무검증 Jinja2 보간, confirm_changeset=false와 CAPABILITY_IAM 자동 배포 경로를 보여 줍니다" decoding="async">
+    <figcaption>실전 MCP 서버 2대 공격 표면 구조입니다. 축 A(로컬 HTTP 바인딩 노출)는 에이전트나 LLM을 거치지 않고도 호스트 셸을 장악하며, 축 B(클라우드 파라미터 인젝션)는 로컬 <code>stdio</code> 격리를 통과해 개발자 AWS 계정에 영구 리소스를 심습니다.</figcaption>
+  </figure>
+
+  <p>축 A(<code>UI-TARS-desktop</code>)는 공격자가 에이전트를 속일 필요조차 없는 <strong>직접 네트워크·브라우저 침입</strong>입니다. 서버가 <code>'::'</code>로 열려 있으면 같은 Wi-Fi나 사내 LAN의 누구나, 그리고 <code>127.0.0.1</code>로 묶인 뒤에도 <code>Host</code>·<code>Origin</code> 검증이 빠져 있으면 피해자가 방문한 악성 웹페이지의 DNS Rebinding 스크립트가 단일 <code>POST /mcp</code> 요청 한 번으로 <code>child_process.exec</code>를 호출합니다.</p>
+
+  <p>반면 축 B(<code>AWS Serverless MCP</code>)는 <strong>로컬 <code>stdio</code> 파이프 안에서 정상 JSON-RPC 규격대로 실행되는 의미·파라미터 공격</strong>입니다. 외부 포트가 0개여도 에이전트가 웹 문서, GitHub 이슈, 외부 저장소 README를 읽는 과정에서 간접 프롬프트 인젝션에 오염되면, <code>deploy_webapp</code> 도구에 개행 문자나 따옴표가 섞인 파라미터를 넘겨 CloudFormation YAML이나 CloudFront Function JavaScript를 변조합니다.</p>
+
+  <h2>사례 1 해부: ByteDance UI-TARS-desktop (CVE-2026-81735)</h2>
+
+  <p><code>CVE-2026-81735</code>는 CVSS 4.0 기준 만점인 <strong>10.0 Critical</strong>(<code>AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H</code>, CWE-306 Missing Authentication)을 받은 초고위험 취약점입니다. 원인은 ByteDance <code>UI-TARS-desktop</code> 모노레포 안의 공용 HTTP 래퍼 패키지 <code>packages/agent-infra/mcp-http-server</code>와 이를 호출하는 공식 MCP 서버들(<code>commands</code>, <code>filesystem</code>, <code>browser</code>)의 설계가 맞물린 데 있습니다.</p>
+
+  <h3>패치 전(e9f3387) 대 패치 후(c2ad42e) 코드 해부와 npm 배포 공백</h3>
+
+  <p>GitHub REST API로 수정 커밋 <code>c2ad42e3eb9b27830db41a3e6f51ca7179d9b168</code>(PR <code>#1918</code>, <code>2026-07-01T03:03:17Z</code> 병합)과 부모 커밋 <code>e9f3387</code>의 전체 diff를 추출해 확인했습니다. 런타임 코드에서 바뀐 줄은 <code>packages/agent-infra/mcp-http-server/src/startServer.ts</code> 259행 <strong>단 한 줄</strong>이었습니다.</p>
+
+  <pre><code>// packages/agent-infra/mcp-http-server/src/startServer.ts (L259)
+-  const HOST = host || '::';        // e9f3387 (패치 전) — IPv6/IPv4 전 인터페이스 노출
++  const HOST = host || '127.0.0.1'; // c2ad42e (PR #1918) — 루프백 고정
+   const PORT = Number(port || process.env.PORT || 8080);</code></pre>
+
+  <p>코드를 더 파고들어 보니 단순한 바인딩 실수보다 훨씬 심각한 세 가지 사실이 추가로 드러났습니다.</p>
+
+  <ol>
+    <li><strong>CLI 도움말과 실제 코드의 정면 모순:</strong> 패치 전 커밋(<code>e9f3387</code>)에서도 <code>mcp-servers/commands/src/index.ts</code>, <code>filesystem/src/index.ts</code>, <code>browser/src/index.ts</code>의 <code>--host</code> 옵션 설명은 모두 <code>"Default is localhost. Use 0.0.0.0 to bind to all interfaces."</code>라고 적혀 있었습니다. 개발자는 <code>--port 8089</code>만 주면 로컬 전용으로 뜬다고 믿고 실행했지만, 실제로는 <code>'::'</code>로 전 네트워크에 포트가 열렸습니다.</li>
+    <li><strong>npm 레지스트리 17개월 배포 공백(2026-12-27 현재 진행형):</strong> PR <code>#1918</code>은 <code>package.json</code> 버전을 <code>1.2.4</code>에서 올리지 않았고 npm 재배포도 수행하지 않았습니다. 2026년 12월 27일 직접 <code>npm view mcp-http-server</code>와 공식 타볼(<code>mcp-http-server-1.2.4.tgz</code>, <code>2025-07-21</code> 배포)을 내려받아 해부한 결과, <code>dist/startServer.js:177</code>과 <code>dist/startServer.mjs:138</code>에 <strong>여전히 <code>const HOST = host || '::';</code>가 그대로 남아 있었습니다.</strong> 최신 <code>@agent-infra/mcp-server-commands@1.2.29</code>와 <code>@agent-infra/mcp-server-filesystem@1.2.29</code>(<code>2026-05-14</code> 배포) 역시 <code>"mcp-http-server": "1.2.4"</code>에 의존하므로, 오늘 <code>npx @agent-infra/mcp-server-commands --port 8089</code>를 치면 <strong>아직도 미패치 코드가 내려받아집니다.</strong></li>
+    <li><strong>진입점 3종 모두 인증 미들웨어 미전달:</strong> <code>startServer.ts</code>는 <code>middlewares?: MiddlewareFunction[]</code>를 선택 인자로 열어 두었지만, <code>commands/src/index.ts:33</code>과 <code>filesystem/src/index.ts:48</code> 모두 <code>host</code>, <code>port</code>, <code>createMcpServer</code>만 넘기고 <code>middlewares</code>를 아예 넘기지 않습니다.</li>
+  </ol>
+
+  <figure class="wide">
+    <img src="img/2026-12-27-mcp-server-security/83e1dd90782f08f7.webp" width="2240" height="1620" alt="UI-TARS-desktop CVE-2026-81735의 startServer.ts:259 1줄 diff, 진입점 commands/src/index.ts의 middlewares 미전달 코드, 그리고 2025-07-21 npm 1.2.4 배포부터 2026-07-01 GitHub PR #1918, 2026-12-27 npm 타볼 미패치 잔존 확인까지의 공급망 공백 타임라인" loading="lazy" decoding="async">
+    <figcaption><code>UI-TARS-desktop</code> 패치 diff와 공급망 배포 공백 타임라인입니다. GitHub 소스는 2026년 7월에 고쳐졌지만 패키지 버전 동결(<code>1.2.4</code>)과 npm 미배포 때문에 레지스트리 설치 경로는 여전히 취약합니다.</figcaption>
+  </figure>
+
+  <h3>격리 루프백 실측 ①: 바인딩 스파이와 숨은 3번째 실행 싱크(prompts/get)</h3>
+
+  <p>호스트 네트워크에 취약 포트를 노출하지 않으면서 패치 전·후 차이를 실측하기 위해, <code>/tmp/mcp-sec-lab/uitars-lab/</code>에 npm <code>mcp-http-server@1.2.4</code>와 <code>@agent-infra/mcp-server-commands@1.2.29</code>를 <code>--ignore-scripts</code>로 격리 설치하고 두 단계 실험을 실행했습니다.</p>
+
+  <p>첫 번째 실험에서는 실제 OS 소켓을 열기 전에 <code>net.Server.prototype.listen</code>을 가로채 <code>host</code> 인자를 생략했을 때 전달되는 바인딩 주소를 대조했습니다. npm <code>1.2.4</code> 원본은 <code>{ port: 8089, host: "::" }</code>(<code>http://[::]:8089/mcp</code>)를 호출한 반면, <code>c2ad42e</code> 1줄 패치를 적용한 사본은 <code>{ port: 8089, host: "127.0.0.1" }</code>(<code>http://127.0.0.1:8089/mcp</code>)를 호출했습니다.</p>
+
+  <p>두 번째 실험에서는 패치 후 코드(<code>c2ad42e</code>)를 <strong><code>127.0.0.1:18089</code> 루프백 전용</strong>으로 띄우고 실제 Streamable HTTP JSON-RPC 요청을 보냈습니다. 여기서 중요한 코드 레벨 사실이 하나 더 확인됐습니다. 보안 권고 대부분은 <code>tools/call</code>의 <code>run_command</code>만 지목하지만, <code>packages/agent-infra/mcp-servers/commands/src/server.ts</code>를 통째로 읽으면 OS 명령 실행 싱크가 <strong>총 3개</strong> 존재합니다.</p>
+
+  <ul>
+    <li><code>tools/call</code> · <code>run_command</code>(<code>server.ts:36, 134</code>): <code>promisify(child_process.exec)</code>에 입력 문자열을 그대로 전달합니다.</li>
+    <li><code>tools/call</code> · <code>run_script</code>(<code>server.ts:52, 169</code>): 호출자가 고른 인터프리터(<code>bash</code>, <code>python</code> 등)의 <code>stdin</code>으로 스크립트를 파이프 실행합니다.</li>
+    <li><strong><code>prompts/get</code> · <code>run_command</code>(<code>server.ts:75, 86</code>):</strong> 도구 호출이 아니라 MCP 프롬프트 조회 엔드포인트인데도 핸들러 내부에서 <code>await execAsync(command)</code>를 직접 호출합니다. 즉, 프록시나 가드에서 <code>tools/call</code>만 차단해도 <code>prompts/get</code> 경로가 뚫려 있으면 동일한 임의 명령 실행이 가능합니다.</li>
+  </ul>
+
+  <pre class="out"><code># 1) 소켓 비개방 net.Server.listen 스파이 비교 (host 생략 시)
+pre_patch_npm_1_2_4 : { port: 8089, host: "::" }        → http://[::]:8089/mcp
+post_patch_c2ad42e  : { port: 8089, host: "127.0.0.1" } → http://127.0.0.1:8089/mcp
+
+# 2) 패치 후(c2ad42e) 127.0.0.1:18089 무인증·무세션 호출 실측
+Probe A (tools/list, no Auth)             → HTTP 200  tools: ["run_command", "run_script"]
+Probe B (tools/call run_command, no Auth) → HTTP 200  STDOUT: "FIELDBOOK_LOOPBACK_RCE_OK\nDarwin arm64\n"
+Probe C (prompts/get run_command, no Auth)→ HTTP 200  STDOUT: "FIELDBOOK_PROMPT_EXEC_OK\n"</code></pre>
+
+  <figure class="wide">
+    <img src="img/2026-12-27-mcp-server-security/88cec918e3dadcbd.webp" width="2240" height="1532" alt="격리 루프백 실측 1 결과. net.Server.listen 스파이의 :: 대 127.0.0.1 바인딩 대조, 패치 후 127.0.0.1:18089에서의 무인증 tools/list, tools/call run_command, prompts/get run_command 3경로 HTTP 200 실행 출력과 commands/src/server.ts 3개 OS 명령 실행 싱크 정리표" loading="lazy" decoding="async">
+    <figcaption>격리 루프백 환경 실측 ①입니다. 커밋 <code>c2ad42e</code> 적용 후에도 인증 헤더와 세션 ID 없이 단일 <code>POST /mcp</code> 요청만으로 <code>tools/call</code>과 <code>prompts/get</code> 양쪽에서 셸 명령이 즉시 실행됐습니다.</figcaption>
+  </figure>
+
+  <h3>격리 루프백 실측 ②: 127.0.0.1 패치 후에도 뚫리는 DNS Rebinding과 미들웨어 하드닝</h3>
+
+  <p>여기서 실무자가 가장 자주 빠지는 오해가 나옵니다. "어차피 <code>c2ad42e</code>처럼 <code>127.0.0.1</code>에만 바인딩하면 외부 공격자는 접속할 수 없으니 안전한 것 아닌가?"라는 생각입니다. 정답은 <strong>아니요</strong>입니다. 로컬 HTTP MCP 서버에 <code>Host</code>·<code>Origin</code> 검증과 인증 토큰이 없으면, 개발자의 웹 브라우저 자체가 로컬 <code>127.0.0.1</code>로 요청을 대리 배달하는 <strong>DNS Rebinding</strong>의 숙주(Confused Deputy)가 됩니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-27-mcp-server-security/7736ebd0b308a2e3.svg" width="1120" height="540" alt="c2ad42e로 127.0.0.1에 고정된 로컬 MCP HTTP 서버가 브라우저 DNS Rebinding으로 뚫리는 6단계 시퀀스 다이어그램. 악성 페이지 방문, TTL=0s DNS 응답, 127.0.0.1 재바인딩, Same-Origin POST /mcp 전송, stateless run_command 실행, STDOUT 탈취와 하단 MCP 스펙 필수 3중 방어선(Host·Origin·Bearer)을 보여 줍니다" loading="lazy" decoding="async">
+    <figcaption><code>127.0.0.1</code> 고정 이후에도 유효한 DNS Rebinding 공격 시퀀스입니다. <code>startServer.ts</code>가 기본 <code>stateless = true</code>라 공격자는 세션 ID를 얻을 필요 없이 단일 <code>POST /mcp</code> 한 번으로 명령을 실행합니다.</figcaption>
+  </figure>
+
+  <p>실제로 <code>c2ad42e</code>가 적용된 <code>127.0.0.1:18089</code> 서버에 스푸핑된 <code>Host: evil-rebind.example:18089</code>와 <code>Origin: https://evil-rebind.example</code> 헤더를 실어 <code>POST /mcp</code>와 <code>GET /sse</code>를 보낸 결과, <strong>둘 다 아무런 제지 없이 <code>HTTP 200 OK</code>를 반환하며 명령 실행과 SSE 세션 발급에 성공</strong>했습니다. Model Context Protocol 공식 Streamable HTTP 보안 스펙이 <code>Origin</code> 검증과 <code>403 Forbidden</code> 거부를 <strong>MUST(필수)</strong> 요건으로 명시하는 이유를 눈으로 확인한 셈입니다.</p>
+
+  <p>이어서 동일한 서버 코드에 <code>startSseAndStreamableHttpMcpServer</code>가 이미 지원하는 <code>middlewares</code> 옵션으로 20줄짜리 <code>hostOriginGuard</code> + <code>bearerAuth</code>(<code>crypto.timingSafeEqual</code>) 미들웨어를 붙여 <code>127.0.0.1:18090</code>에서 같은 프로브를 반복했습니다. 결과는 선명했습니다. 스푸핑된 <code>Host</code>와 <code>Origin</code>은 즉시 <strong><code>HTTP 403 Forbidden</code></strong>으로, 토큰이 빠진 로컬 요청은 <strong><code>HTTP 401 Unauthorized</code></strong>로 차단됐고, 정상 <code>Host</code>와 유효한 Bearer 토큰을 갖춘 요청만 <strong><code>HTTP 200 OK</code></strong>로 통과했습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-27-mcp-server-security/2baad935a28c268c.webp" width="2240" height="1842" alt="동일 공격 페이로드 5종에 대해 c2ad42e 기본값(127.0.0.1:18089)이 전부 HTTP 200으로 허용한 반면, hostOriginGuard와 bearerAuth 미들웨어를 적용한 서버(127.0.0.1:18090)가 스푸핑 Host·Origin과 SSE를 HTTP 403, 무인증 요청을 HTTP 401로 차단하고 정상 Bearer 요청만 HTTP 200으로 허용한 실측 매트릭스" loading="lazy" decoding="async">
+    <figcaption><code>c2ad42e</code> 기본 상태(<code>18089</code>)와 <code>Host/Origin</code>+Bearer 미들웨어 하드닝 상태(<code>18090</code>)의 실측 비교표입니다. 기존 <code>middlewares</code> 훅만 제대로 채워도 DNS Rebinding과 로컬 무인증 RCE를 즉시 차단할 수 있습니다.</figcaption>
+  </figure>
+
+  <h2>사례 2 해부: AWS Serverless MCP 템플릿 인젝션 (CVE-2026-155803)</h2>
+
+  <p>두 번째 사례는 "그렇다면 HTTP 포트를 아예 열지 않고 로컬 <code>stdio</code> MCP 서버만 쓰면 안전할까?"라는 질문에 정면으로 반례를 던집니다. <code>awslabs/mcp</code> 모노레포의 <code>awslabs.aws-serverless-mcp-server</code>(<code>&lt; 0.2.5</code>)에서 공개된 <strong><code>CVE-2026-155803</code></strong>(<code>GHSA-55vw-9v3p-3p7g</code>, AWS Security Bulletin <code>2026-237-AWS</code>, <code>2026-12-21</code> 공개)은 CVSS 4.0 <strong>8.4 High</strong>(<code>CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:A/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N</code>, CWE-94 / CWE-1336) 등급의 템플릿 인젝션 취약점입니다.</p>
+
+  <h3>README 기본값 · 무검증 Jinja2 · CAPABILITY_IAM 3중 증폭 구조</h3>
+
+  <p><code>awslabs/mcp</code> 저장소에서 패치 전 커밋(<code>471300e7</code>)과 수정 커밋(<code>9ea99636</code>, PR <code>#5320</code>, <code>2026-12-16</code> 병합 → PyPI <code>0.2.5</code> <code>2026-12-21</code> 배포)을 직접 대조해 보면, 이 취약점이 단순한 템플릿 버그가 아니라 <strong>세 가지 설정·설계 요인이 겹쳐 폭발력을 키운 구조</strong>임을 알 수 있습니다.</p>
+
+  <ol>
+    <li><strong>README 원클릭 설치 배지의 <code>--allow-write</code> 기본 탑재:</strong> <code>src/aws-serverless-mcp-server/README.md</code> 45행(Kiro·Cursor·VS Code 원클릭 배지)과 55~58행 권장 JSON 설정은 모두 <code>"awslabs.aws-serverless-mcp-server@latest"</code>에 <code>"--allow-write"</code>와 <code>"--allow-sensitive-data-access"</code>를 기본 인자로 포함하고 있습니다. 게다가 서버는 개발자 PC의 로컬 <code>AWS_PROFILE</code> 자격 증명을 그대로 사용합니다.</li>
+    <li><strong>YAML·JS 문맥을 무시한 Jinja2 보간:</strong> 패치 전 <code>template/renderer.py</code>는 <code>autoescape=select_autoescape(['html', 'xml'])</code>를 썼는데, 정작 렌더링 대상은 <code>backend.j2</code>·<code>fullstack.j2</code>(SAM YAML)와 <code>frontend.j2</code>(CloudFormation YAML + 내부 CloudFront JavaScript)여서 자동 이스케이프가 전혀 작동하지 않았습니다. <code>models.py</code>의 <code>runtime</code>, <code>stage</code>, <code>environment</code>, <code>index_document</code> 필드에도 정규식 화이트리스트가 없었습니다.</li>
+    <li><strong>무확인 <code>CAPABILITY_IAM</code> 자동 배포:</strong> <code>tools/webapps/utils/deploy_service.py:274~281</code>은 배포용 <code>samconfig.toml</code>을 생성하면서 <code>confirm_changeset = false</code>와 <code>capabilities = "CAPABILITY_IAM"</code>을 고정 기록합니다. 즉, 템플릿에 악성 <code>AWS::IAM::Role</code>이 한 줄만 끼어들어도 사용자 승인 절차 없이 곧장 AWS 계정에 IAM 역할이 생성됩니다.</li>
+  </ol>
+
+  <figure class="wide">
+    <img src="img/2026-12-27-mcp-server-security/6ec701be553a0585.webp" width="2240" height="1522" alt="AWS Serverless MCP CVE-2026-155803의 3단계 공격 체인(README.md의 --allow-write 기본값, renderer.py와 backend.j2·frontend.j2의 무검증 Jinja2 보간, deploy_service.py의 confirm_changeset=false 및 CAPABILITY_IAM 자동 배포)과 커밋 9ea9963(PR #5320, PyPI 0.2.5)의 4중 방어 패치 구조" loading="lazy" decoding="async">
+    <figcaption><code>CVE-2026-155803</code>의 공격 증폭 구조와 커밋 <code>9ea9963</code>(PyPI <code>0.2.5</code>)의 4중 수정 내역입니다. <code>UI-TARS-desktop</code>의 1줄 패치와 달리 입력 경계·템플릿 필터·전역 백스톱·TOML 직렬화까지 4겹으로 잠갔습니다.</figcaption>
+  </figure>
+
+  <h3>격리 인메모리 실측: 4종 인젝션 벡터와 패치 전·후 YAML 비교</h3>
+
+  <p>AWS 계정을 전혀 건드리지 않고 패치 전(<code>471300e7</code>)과 패치 후(<code>9ea99636</code>)의 동작 차이를 정밀하게 확인하기 위해, <code>awslabs/mcp</code>를 임시 폴더에 스파스 체크아웃해 <code>render_template()</code>를 오프라인 인메모리로 호출했습니다. 네 가지 공격 벡터 모두 실측 결과가 명확히 갈렸습니다.</p>
+
+  <ul>
+    <li><strong>V1. <code>backend.runtime</code>을 통한 <code>AWS::IAM::Role</code> YAML 주입:</strong> <code>runtime</code> 값에 개행(<code>\n</code>)과 들여쓰기를 넣어 신규 리소스 <code>InjectedAuditRole</code>(<code>Type: AWS::IAM::Role</code>)을 붙이자, 패치 전(<code>471300e7</code>)은 유효한 SAM YAML을 그대로 렌더링해 PyYAML 파싱 결과 <code>Resources</code>가 <code>["ApiGateway", "ApiFunction", "InjectedAuditRole"]</code> 3개로 늘어났습니다. 패치 후(<code>9ea99636</code>)는 <code>BackendConfiguration</code>의 <code>RUNTIME_PATTERN = r'^[a-z][a-z0-9.]*$'</code>가 즉시 <code>ValidationError</code>로 차단했습니다.</li>
+    <li><strong>V2. <code>backend.environment</code> 값을 통한 <code>AdministratorAccess</code> 정책 주입:</strong> 환경변수 값에 <code>"prod\n      Policies:\n        - AdministratorAccess"</code>를 넣자, 패치 전은 <code>ApiFunction.Properties.Policies</code> 키가 실제로 생성돼 <code>["AdministratorAccess"]</code>가 붙었습니다. 패치 후는 <code>backend.j2:35</code>의 <code>{{ value | tojson }}</code> 필터가 JSON 이중따옴표 문자열 스칼라로 봉인해 구조 탈출을 막았습니다.</li>
+    <li><strong>V3. <code>frontend.index_document</code>를 통한 CloudFront Function JS 변조:</strong> <code>frontend.j2:110</code>의 <code>request.uri = '/{{ frontend_configuration.index_document }}';</code>에 <code>"index.html'; request.uri = '/injected-edge-route'; //"</code>를 주입하자, 패치 전은 <code>RouterFunction.Properties.FunctionCode</code>(<code>AutoPublish: true</code>)에 임의 JavaScript를 그대로 삽입했습니다. 패치 후는 <code>DOCUMENT_PATTERN = r'^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$'</code>가 따옴표와 세미콜론을 입구에서 차단했습니다.</li>
+    <li><strong>V4. YAML 1.2 유니코드 줄바꿈(<code>\u2028</code>)과 <code>yaml_safe_finalize</code> 전역 백스톱:</strong> 일반 <code>\n</code>만 막으면 YAML 1.2가 줄바꿈으로 해석하는 <code>\r</code>, <code>\x85</code>(NEL), <code>\u2028</code>(LS), <code>\u2029</code>(PS)으로 우회될 수 있습니다. 패치 전은 raw <code>\u2028</code>을 YAML에 그대로 찍었지만, 패치 후는 <code>| tojson</code> 이스케이프에 더해 Jinja2 전역 <code>finalize=yaml_safe_finalize</code>(<code>str.isprintable()</code>)를 직접 호출해 시험한 5종 줄바꿈 문자(<code>\n</code>, <code>\r</code>, <code>\x85</code>, <code>\u2028</code>, <code>\u2029</code>)가 <strong>5/5 전부 <code>ValueError</code>로 차단</strong>됐습니다.</li>
+  </ul>
+
+  <pre class="out"><code># awslabs/mcp 공식 테스트 스위트 격리 실행 (커밋 9ea99636, CPython 3.10.20)
+$ uv run pytest tests/test_template_rendering.py -v
+55 passed, 11 warnings in 2.65s
+
+$ uv run pytest -q --no-cov
+519 passed, 17 warnings in 11.63s
+
+# V4 yaml_safe_finalize 직접 검증 (5종 YAML 1.2 줄바꿈 문자)
+LF / CR / NEL(\x85) / LS(\u2028) / PS(\u2029) → 5/5 BLOCKED (ValueError)</code></pre>
+
+  <figure class="wide">
+    <img src="img/2026-12-27-mcp-server-security/6d982d058e0d76e8.webp" width="2240" height="1798" alt="AWS Serverless MCP 패치 전(471300e7)과 패치 후(9ea99636)의 4종 인젝션 페이로드(IAM Role YAML 주입, Lambda 정책 YAML 주입, CloudFront JS 주입, YAML 1.2 줄바꿈 백스톱) 오프라인 인메모리 실측 대조표, 패치 전 실제 렌더링된 InjectedAuditRole YAML, 그리고 패치 후 차단 로그 및 pytest 519/519(신규 보안 55/55) 통과 결과" loading="lazy" decoding="async">
+    <figcaption>오프라인 인메모리 실측 결과입니다. 패치 전에는 4종 벡터가 모두 SAM YAML·CloudFront JS 구조를 변조했고, <code>0.2.5</code>(<code>9ea99636</code>)에서는 모델 화이트리스트·<code>tojson</code>·<code>yaml_safe_finalize</code> 3중 방어와 55건 신규 보안 회귀 테스트가 정상 작동했습니다.</figcaption>
+  </figure>
+
+  <p>여기서 <code>GHSA-55vw-9v3p-3p7g</code> 권고가 특히 강조하는 운영상 주의점이 하나 있습니다. <strong>패키지를 <code>0.2.5</code>로 올려도 과거 <code>&lt; 0.2.5</code> 버전으로 이미 AWS 계정에 배포된 CloudFormation 스택, IAM 역할, CloudFront Function은 자동으로 정리되지 않습니다.</strong> 취약 버전을 <code>--allow-write</code>로 쓴 이력이 있다면 업그레이드 직후 반드시 기존 스택과 IAM 역할을 수동 감사해야 합니다.</p>
+
+  <h3>awslabs/mcp 2026년 보안 권고 22건으로 본 반복 패턴</h3>
+
+  <p><code>CVE-2026-155803</code>은 우연히 튀어나온 단일 사고가 아닙니다. 2026년 12월 27일 GitHub Security Advisories API로 <code>awslabs/mcp</code> 저장소의 공개 권고를 전수 집계한 결과, 2026년 한 해에만 <strong>총 22건(Critical 1 · High 9 · Medium 12)</strong>의 보안 권고가 발행됐습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-27-mcp-server-security/589dee51fcebd14c.webp" width="2240" height="1434" alt="awslabs/mcp 2026년 공개 보안 권고 22건(Critical 1, High 9, Medium 12)의 원인 유형별 막대 분포(경로 탈출 5건, 정책·읽기 전용 우회 5건, 코드·템플릿·인자 인젝션 4건, 인증·권한·토큰 결함 4건, SSRF·민감정보 유출 4건)와 대표 고위험 CVE 6건 표" loading="lazy" decoding="async">
+    <figcaption><code>awslabs/mcp</code> 2026년 공개 보안 권고 22건의 유형 분포입니다. AWS 공식 팀처럼 패치와 테스트가 빠른 조직에서도 MCP 도구 파라미터가 파일 경로·SQL·코드 생성기·클라우드 API와 맞닿는 지점에서 취약점이 반복 발생했습니다.</figcaption>
+  </figure>
+
+  <p><code>postgres-mcp-server</code>의 읽기 전용 SQL 검증 우회 OS 명령 실행(<code>CVE-2026-87911</code>, Critical), <code>aws-healthomics</code> 워크플로 린팅 RCE(<code>CVE-2026-142134</code>, High), <code>aws-api-mcp</code> OAuth 토큰 Audience 검증 우회(<code>CVE-2026-115413</code>, High), <code>aws-healthlake</code> 페이지네이션 URL SSRF(<code>CVE-2026-15643</code>, High), 그리고 같은 <code>aws-serverless-mcp-server</code>의 선행 경로 탈출(<code>CVE-2026-116635</code>, Medium)까지 훑어보면 공통된 교훈이 선명해집니다. <strong>AI 에이전트가 호출하는 모든 MCP 도구 파라미터는 웹 폼에서 넘어온 비신뢰 사용자 입력과 완전히 동일하게 취급해야 합니다.</strong></p>
+
+  <h2>두 공격 표면의 구조적 대비: 왜 한쪽 방어만으로 충분하지 않은가</h2>
+
+  <p>지금까지 해부한 <code>UI-TARS-desktop</code>(<code>CVE-2026-81735</code>)과 <code>AWS Serverless MCP</code>(<code>CVE-2026-155803</code>)를 6개 축으로 나란히 세워 보면, 한쪽 문제를 해결하는 처방이 다른 쪽에는 거의 효력이 없다는 점이 분명해집니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-27-mcp-server-security/4761f3da3369aba1.svg" width="1120" height="560" alt="UI-TARS-desktop CVE-2026-81735와 AWS Serverless MCP CVE-2026-155803의 공격 계층·CWE, 전송·실행 조건, 문서·기본값 함정, 폭발 반경, 패치 완성도 및 배포, 핵심 방어 수단 6개 축 비교표" loading="lazy" decoding="async">
+    <figcaption>두 대표 취약점의 6축 구조 대비입니다. 로컬 <code>stdio</code> 강제와 <code>127.0.0.1</code> 바인딩은 축 A를 막지만 축 B에는 무력하고, 입력 화이트리스트는 축 B를 막지만 축 A의 무인증 포트를 닫아 주지 못합니다.</figcaption>
+  </figure>
+
+  <p>두 사건의 바닥에 흐르는 공통점도 뚜렷합니다. 보안 업계에서 말하는 <strong>"치명적 삼중 결합(Lethal Trifecta)"</strong>—① 비신뢰 외부 입력 접근, ② 민감한 실행·클라우드 권한 보유, ③ 외부 통신·상태 변경 능력—위에 <strong>"로컬 개발 도구니까 괜찮겠지"라는 기본값 과신</strong>이 얹혔습니다. <code>UI-TARS-desktop</code>은 문서에 <code>localhost</code>라고 써 두고 실제로는 <code>'::'</code>로 열었고, <code>AWS Serverless MCP</code>는 안전 모드가 기본이라고 설명하면서도 원클릭 설치 배지에 <code>--allow-write</code>를 기본 박아 두었습니다. Fieldbook이 <a href="2026-12-25-opensky-vs-freefall.html">Opensky 대 Freefall 비교</a>나 <code>transitions-refine</code> 분석에서도 반복 확인했던 "문서와 코드·설치 스크립트의 안전 설명 괴리" 패턴이 그대로 재현된 셈입니다.</p>
+
+  <h2>실전 방어 가이드: 5계층 심층 방어와 도구 비교</h2>
+
+  <p>단일 보안 도구나 단일 플래그로 MCP 서버의 모든 위협을 덮을 수는 없습니다. 실행 전 설정 감사부터 전송 계층, 런타임 프록시, 도구 내부 입력 검증, OS·클라우드 격리까지 <strong>5개 계층을 겹쳐 빈칸을 메우는 심층 방어(Defense-in-Depth)</strong>가 필요합니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-27-mcp-server-security/af44c4a132167fa1.svg" width="1120" height="580" alt="MCP 서버 실전 5계층 심층 방어 아키텍처. Layer 1 설정·공급망 정적 감사(AgentShield·MCP-Scan), Layer 2 전송·바인딩·Origin/Host·Bearer/OAuth 2.1, Layer 3 런타임 프록시·DLP·Taint(Pipelock·mcp-scan proxy), Layer 4 도구 권한 최소화·입력 화이트리스트(AWS v0.2.5 패턴), Layer 5 Linux 컨테이너 격리·최소권한 IAM·사후 감사" loading="lazy" decoding="async">
+    <figcaption>MCP 서버 실전 5계층 심층 방어 아키텍처입니다. 각 계층이 정확히 막는 위협과 단독 배치 시 남는 빈칸을 인접 계층으로 보완하도록 설계했습니다.</figcaption>
+  </figure>
+
+  <h3>실전 방어 도구 4축 비교: Pipelock · MCP-Scan · AgentShield · 프로토콜/SDK 가드</h3>
+
+  <p>Fieldbook에서 이미 직접 로컬 모의 공격으로 검증한 <a href="2026-12-01-pipelock.html">Pipelock</a>(<code>pipelab-org/pipelock</code>, 2026-12-27 기준 1,070★, Apache-2.0 코어)과 <a href="2026-12-01-ecc.html">AgentShield</a>(<code>affaan-m/agentshield</code>, 1,567★, MIT), 그리고 Invariant Labs에서 출발해 Snyk로 통합된 <code>MCP-Scan</code>(<code>snyk/agent-scan</code>, 3,398★, Apache-2.0), 마지막으로 프로토콜·SDK 자체 가드를 한 표에 놓고 보면 역할 분담이 명확해집니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-27-mcp-server-security/31676f4bab6946ea.webp" width="2240" height="1488" alt="Pipelock, MCP-Scan(snyk/agent-scan), AgentShield(ecc-agentshield), 프로토콜·SDK 내장 가드 4축 비교표. 라이선스·스타 수, 정확히 잡는 위협, 확인된 빈칸·한계, 권장 배치 위치, 그리고 UI-TARS CVE-2026-81735 및 AWS Serverless CVE-2026-155803 각각의 방어 커버리지 요약" loading="lazy" decoding="async">
+    <figcaption>4종 방어 계층의 실제 탐지 범위와 확인된 사각지대 비교입니다. 특히 Fieldbook 실측에서 드러난 Pipelock의 기본 <code>warn</code>·한국어 도구 오염 미탐지·macOS 프록시 우회와 AgentShield의 한국어 지시·<code>@latest</code> 미탐지를 함께 반영했습니다.</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>방어 도구 / 계층</th><th>주 방어 시점</th><th>UI-TARS (CVE-2026-81735) 대응</th><th>AWS Serverless (CVE-2026-155803) 대응</th><th>직접 확인된 실무 주의점</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>프로토콜·SDK·OS 경계</strong><br>(<code>stdio</code>, <code>127.0.0.1</code>, <code>Host/Origin</code>, Bearer, 화이트리스트)</td>
+        <td>설계·기동 시점 (0순위 기준선)</td>
+        <td><strong>핵심 방어:</strong> <code>stdio</code> 우선, HTTP 시 <code>127.0.0.1</code> + <code>Host/Origin</code> 403 + Bearer 401 강제</td>
+        <td><strong>핵심 방어:</strong> <code>--allow-write</code> 기본 해제, <code>0.2.5+</code> Pydantic 정규식 + <code>tojson</code> + <code>finalize</code></td>
+        <td>서버 개발자가 누락하거나 npm 배포가 멈추면(<code>1.2.4</code>) 무력화되므로 사용자가 포트·버전을 직접 확인해야 합니다.</td>
+      </tr>
+      <tr>
+        <td><strong>AgentShield</strong><br>(<code>ecc-agentshield</code>, MIT)</td>
+        <td>실행 전 정적 감사 (<code>.mcp.json</code>, 훅, 설정)</td>
+        <td>설정 내 <code>npx -y</code>·시크릿 하드코딩·광범위 <code>Bash(*)</code> 0.13초 내 탐지</td>
+        <td><code>.mcp.json</code>의 위험 플래그·하드코딩 자격 증명 사전 점검 보조</td>
+        <td>Fieldbook 실측 기준 <code>@latest</code>·한국어 지시·stdin 외부 전송 훅을 놓치며, <code>--path</code> 생략 시 <code>~/.claude</code>를 읽습니다.</td>
+      </tr>
+      <tr>
+        <td><strong>MCP-Scan</strong><br>(<code>snyk/agent-scan</code>, Apache-2.0)</td>
+        <td>등록 전 감사 + 도구 설명 핀닝·프록시</td>
+        <td>로컬 MCP 설정 인벤토리화 및 도구 설명 오염·Tool Shadowing 감시</td>
+        <td>도구 설명 변조(Tool Poisoning)·Rug Pull 해시 감시 (단, 서버 내부 템플릿 파싱 결함은 별도)</td>
+        <td>도구 메타데이터·설명 공격에 특화돼 있어 호스트 바인딩(<code>'::'</code>)이나 서버 내부 YAML 생성 버그를 대체하지 못합니다.</td>
+      </tr>
+      <tr>
+        <td><strong>Pipelock</strong><br>(<code>pipelab-org/pipelock</code>, Apache-2.0)</td>
+        <td>런타임 HTTP·MCP 트래픽 방화벽</td>
+        <td><code>pipelock mcp proxy</code>로 <code>stdio</code> MCP 인자 시크릿·결과 인젝션·설명 drift 감시 및 Ed25519 영수증 기록</td>
+        <td><strong>강력한 완충:</strong> 세션 <code>taint</code>로 비신뢰 외부 문서를 읽은 세션의 후속 쓰기·배포 호출을 HITL 승인 전까지 동결</td>
+        <td>Fieldbook 실측 기준 기본값이 <code>warn</code>이라 <code>block</code> 전환이 필요하고, 한국어 도구 오염 통과·macOS <code>169.254/16</code> 프록시 우회 때문에 Linux 컨테이너 격리가 병행돼야 합니다.</td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <h3>팀·개인용 MCP 보안 하드닝 5단계 체크리스트</h3>
+
+  <p>이론적인 권고에 그치지 않고, 개발자 PC와 팀 CI에서 30초 안에 바로 점검하고 조치할 수 있는 5단계 체크리스트로 정리했습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-27-mcp-server-security/bb92dbfd27801cb9.webp" width="2240" height="1510" alt="팀과 개인을 위한 MCP 보안 하드닝 5단계 체크리스트(01 전송·바인딩 감사, 02 인증·DNS Rebinding, 03 버전·커밋 고정, 04 최소 권한·쓰기 분리, 05 프록시·격리·사후감사)와 로컬 워크스테이션에서 30초 안에 실행하는 lsof, curl DNS Rebinding 자가 점검, AgentShield·snyk-agent-scan, AWS CloudFormation 사후 감사 명령 4종" loading="lazy" decoding="async">
+    <figcaption>실무에 바로 쓰는 5단계 하드닝 체크리스트와 4종 즉시 점검 명령입니다. <code>lsof</code>로 <code>*:port</code>·<code>[::]:port</code> 리스너를 먼저 걷어 내고, <code>curl</code> 한 줄로 로컬 HTTP MCP의 <code>Host</code>·<code>Origin</code> 거부 여부를 확인합니다.</figcaption>
+  </figure>
+
+  <ol>
+    <li><strong>전송 방식과 리스닝 인터페이스 감사:</strong> 같은 PC의 에이전트만 쓰는 MCP 서버는 HTTP/SSE 대신 <strong><code>stdio</code></strong>를 기본으로 둡니다. 불가피하게 HTTP/SSE를 열었다면 <code>lsof -nP -iTCP -sTCP:LISTEN</code> 출력에서 <code>*:port</code>나 <code>[::]:port</code>가 없는지 확인하고 반드시 <code>127.0.0.1</code>로 고정합니다.</li>
+    <li><strong>DNS Rebinding 및 무인증 자가 점검:</strong> <code>127.0.0.1</code>에 열린 HTTP MCP 서버에 스푸핑된 <code>Host: evil.example:&lt;port&gt;</code>와 <code>Origin: https://evil.example</code>로 <code>POST /mcp</code>를 보내 <strong><code>HTTP 403</code></strong>이 나오는지, <code>Authorization</code> 헤더 없이 보내 <strong><code>HTTP 401</code></strong>이 나오는지 직접 확인합니다. 원격 HTTP MCP는 TLS(HTTPS)와 MCP OAuth 2.1(Audience 검증 포함)을 필수로 둡니다.</li>
+    <li><strong>버전·커밋 고정 및 레지스트리 공백 확인:</strong> <code>.mcp.json</code>의 <code>@latest</code>와 <code>npx -y</code>를 제거하고 정확한 버전·체크섬으로 고정합니다. <code>mcp-http-server@1.2.4</code>처럼 GitHub 패치가 npm에 배포되지 않은 사례가 있으므로, 고위험 CVE가 걸린 패키지는 <code>node_modules</code> 안의 실제 빌드 파일(<code>dist/</code>)을 <code>grep</code>으로 확인합니다.</li>
+    <li><strong>도구 권한 최소화 및 쓰기 모드 분리:</strong> <code>--allow-write</code>, <code>--allow-sensitive-data-access</code>, <code>run_command</code> 같은 파괴적 도구는 일상 읽기 세션에서 기본 비활성화합니다. 클라우드 MCP는 <code>iam:CreateRole</code>·<code>iam:AttachRolePolicy</code>·<code>AdministratorAccess</code>를 제외한 최소 권한 AWS 프로필을 별도로 발급해 연결하고, 배포 시 변경 세트 확인(<code>confirm_changeset = true</code>)을 켭니다.</li>
+    <li><strong>런타임 프록시·컨테이너 격리 및 사후 감사:</strong> 외부 MCP 서버는 <code>pipelock mcp proxy</code>(<code>block</code> 모드 + 세션 <code>taint</code>)로 감싸고, 프록시 우회를 막기 위해 민감 작업은 Linux 컨테이너·네트워크 격리 안에서 돌립니다. <code>awslabs.aws-serverless-mcp-server &lt; 0.2.5</code>를 <code>--allow-write</code>로 실행한 이력이 있다면 <code>aws cloudformation list-stacks</code>, IAM 역할, CloudFront Function 코드를 직접 대조해 의도치 않은 리소스가 남지 않았는지 사후 감사합니다.</li>
+  </ol>
+
+  <h2>종합 판단: MCP 보안의 출발점은 "기본값을 믿지 않는 실측"입니다</h2>
+
+  <p>ByteDance <code>UI-TARS-desktop</code>(<code>CVE-2026-81735</code>)과 <code>AWS Serverless MCP</code>(<code>CVE-2026-155803</code>) 두 사례를 소스 코드와 격리 실행으로 끝까지 파고들며 확인한 가장 뼈아픈 교훈은 <strong>"공식 저장소의 README·CLI 도움말·GitHub 패치 커밋만 보고 안전하다고 단정해서는 안 된다"</strong>는 점입니다. CLI 도움말은 <code>localhost</code>라고 적혀 있었지만 실제 코드는 <code>'::'</code>를 열었고, GitHub에 <code>c2ad42e</code>가 병합된 지 반년이 지났지만 npm 레지스트리는 여전히 미패치 <code>1.2.4</code>를 내려주며, <code>127.0.0.1</code>로 고쳐도 DNS Rebinding은 그대로 열려 있었습니다. AWS Serverless MCP 역시 공식 문서가 읽기 전용 기본값을 강조했지만 원클릭 설치 배지에는 <code>--allow-write</code>가 기본으로 들어 있었습니다.</p>
+
+  <p>따라서 MCP 서버를 실무에 도입하는 팀이라면 새로운 서버를 <code>.mcp.json</code>에 한 줄 추가할 때마다 다음 세 가지를 습관으로 굳혀야 합니다. 첫째, <strong>네트워크 포트를 여는 순간 <code>127.0.0.1</code> + <code>Host/Origin</code> 403 + Bearer 401 세 가지가 모두 살아 있는지 <code>curl</code>로 직접 찍어 확인합니다.</strong> 둘째, <strong>클라우드·파일·셸 쓰기 권한은 기본 꺼 두고, 읽기 세션과 쓰기 세션을 분리합니다.</strong> 셋째, <strong>정적 감사(AgentShield·MCP-Scan)와 런타임 프록시(Pipelock)를 Linux 컨테이너 격리 위에 겹쳐 배치해</strong> 단일 방어선의 빈칸이 곧장 계정·호스트 장악으로 이어지지 않도록 끊어 두어야 합니다.</p>
+
+  <details>
+    <summary>부록: 격리 검증 환경, 커밋·패키지 기록 및 재현 명령</summary>
+    <div class="scroll"><table>
+      <tr><th>검증 환경</th><td>macOS arm64, Node.js v24.16.0, CPython 3.10.20 (<code>uv</code> 격리 venv), CPython 3.12.13 (Playwright QA), 캐시된 Chromium 1255 (외부 타깃·호스트 네트워크 노출 0, AWS 자격 증명 미사용)</td></tr>
+      <tr><th>UI-TARS-desktop 1차 근거</th><td><code>bytedance/UI-TARS-desktop</code> (2026-12-27 GitHub API 기준 스타 39,598 · 포크 4,086 · Apache-2.0) · CVE-2026-81735 (CVSS 4.0 10.0, CWE-306) · 패치 전 <code>e9f3387288da4af2ad99972da2ac916cdabce093</code> · 패치 후 <code>c2ad42e3eb9b27830db41a3e6f51ca7179d9b168</code> (PR #1918, 2026-07-01T03:03:17Z)</td></tr>
+      <tr><th>npm 레지스트리 대조 (2026-12-27)</th><td><code>mcp-http-server@1.2.4</code> (2025-07-21T08:55:33Z 배포, <code>dist/startServer.js:177</code> 및 <code>.mjs:138</code>에 <code>const HOST = host || '::';</code> 잔존) · <code>@agent-infra/mcp-server-commands@1.2.29</code> &amp; <code>@agent-infra/mcp-server-filesystem@1.2.29</code> (2026-05-14 배포, 둘 다 <code>"mcp-http-server": "1.2.4"</code> 의존)</td></tr>
+      <tr><th>UI-TARS 격리 루프백 실측</th><td><code>net.Server.prototype.listen</code> 스파이: npm <code>1.2.4</code> <code>host: "::"</code> vs <code>c2ad42e</code> <code>host: "127.0.0.1"</code> · <code>127.0.0.1:18089</code>(<code>c2ad42e</code> 기본): 무인증 <code>tools/list</code> 200, <code>tools/call run_command</code> 200, <code>prompts/get run_command</code> 200, 스푸핑 <code>Host</code>+<code>Origin</code> <code>POST /mcp</code> 200 &amp; <code>GET /sse</code> 200 · <code>127.0.0.1:18090</code>(<code>hostOriginGuard</code>+<code>bearerAuth</code>): 스푸핑 Host 403, 스푸핑 Origin 403, 무인증 401, 정상 Bearer 200</td></tr>
+      <tr><th>AWS Serverless MCP 1차 근거</th><td><code>awslabs/mcp</code> (2026-12-27 기준 스타 10,068 · 포크 1,989 · Apache-2.0 · 2026년 공개 GHSA 총 22건: Critical 1, High 9, Medium 12) · CVE-2026-155803 / GHSA-55vw-9v3p-3p7g / AWS Bulletin 2026-237-AWS (CVSS 4.0 8.4, CWE-94/CWE-1336, 2026-12-21T19:52:36Z 공개) · 패치 전 <code>471300e7</code> · 패치 후 <code>9ea99636</code> (PR #5320, 2026-12-16) · PyPI <code>awslabs.aws-serverless-mcp-server</code> <code>0.2.5</code> (2026-12-21T09:35:59Z 배포)</td></tr>
+      <tr><th>AWS Serverless 격리 실측</th><td><code>pytest tests/test_template_rendering.py</code> 55/55 PASS (2.65s) · 전체 <code>pytest</code> 519/519 PASS (11.63s) · 인메모리 <code>render_template()</code> 4종 벡터(IAM Role YAML 주입, Lambda Policies YAML 주입, CloudFront Function JS 주입, <code>\u2028</code>) 패치 전 4/4 주입 확인 → 패치 후 <code>ValidationError</code>·<code>| tojson</code>·<code>yaml_safe_finalize</code>(LF/CR/NEL/LS/PS 5/5 <code>ValueError</code>) 차단 확인</td></tr>
+      <tr><th>방어 생태계 조회 (2026-12-27)</th><td><code>pipelab-org/pipelock</code> 1,070★ (Apache-2.0 코어), <code>snyk/agent-scan</code> (구 <code>invariantlabs-ai/mcp-scan</code>) 3,398★ (Apache-2.0), <code>affaan-m/agentshield</code> 1,567★ (MIT)</td></tr>
+    </table></div>
+    <pre><code># 1) npm mcp-http-server 배포 상태 및 실제 번들 바인딩 확인
+npm view mcp-http-server version time.modified dist.tarball
+curl -sL "$(npm view mcp-http-server dist.tarball)" | tar -xzO package/dist/startServer.js | grep -n "const HOST"
+
+# 2) AWS Serverless MCP 패치 커밋(9ea9963) 보안 회귀 테스트 격리 실행
+git clone --filter=blob:none --no-checkout --depth 50 https://github.com/awslabs/mcp.git /tmp/mcp-sec-lab/aws-mcp
+cd /tmp/mcp-sec-lab/aws-mcp && git sparse-checkout set src/aws-serverless-mcp-server && git checkout 9ea99636a6f28f776495fdeaa641c922d6d31155
+cd src/aws-serverless-mcp-server && uv run pytest tests/test_template_rendering.py -v</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook 목록으로</a></div>
+</article></main>
+<aside class="toc" aria-label="목차"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="목차";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 맨 위로";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="assets/i18n/ko.js" defer></script>
+<script src="assets/request.1e51282a2a.js" defer></script>
+<script src="assets/counter.08ee1629e8.js" defer></script>
+<script src="assets/views.b9430b7222.js" defer></script>
+</body>
+</html>

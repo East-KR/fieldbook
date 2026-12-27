@@ -110,6 +110,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-25-slopsans]] — context-dot-dev/slopsans(v3.100, af4222c) `fontTools`·`uharfbuzz`·Playwright Chromium 해부: `GSUB`(52.5%)·`GPOS`(41.8%) 94.3% 바이너리 구성과 WOFF2 709.2 KiB(86.2% 압축), `calt` 7단계 접두사 색인(PR #11 산문 5.14배, 500단어 1.87 ms) 및 단어 경계·서식 분할 한계, `GPOS ss03` 47,533 n-gram 글자폭 분류기 3자 0-오차 검증과 `eval/ranking.json` 도메인 편차, `NousResearch/slop-sans-extension`·`ColdTbrew/slop-sans-ko`·Vale·GPTZero 비교(22분).
 - [[2026-12-25-opensky-vs-freefall]] — Opensky v0.9.14(1740d9e) 대 Freefall v0.3.1 / main(37d747d) 심층 비교: 12월 18일 이슈 10건 추적, Gemini Live `MEDIA_RESOLUTION_HIGH`(43/48, 527 tok/frame) 대 `LOW`·MCP 9종, 데스크톱 `patchMatches`·`movement()`(#363 해소) 대 CLI `target.js` 잔존, `Repeat Guard`·개인정보 공유·8종 비밀번호 관리자 마스킹·`typed_text.scrub`·`Format` 오탐 잔존, macOS DMG 포렌식(`spctl accepted` 대 `adhoc rejected`·`install.sh:133` `#1776`), DeskDive·localdive·Dive Makeup·MiniSkydive·Open Skydive·Skydive 8종 포지셔닝(28분).
 - [[2026-12-26-horizon]] — `Thysrael/Horizon` v2.0.0(`ac561fe`, MIT) 심층 해부 및 Fieldbook 글감 레이더 프로토타입 검증: `src/` 15,305줄·`pytest` 1,401/1,401 통과(23.09초), `Custom Profiles` 4파일 계약과 빌트인 5종, 9종 활성 수집기 무료·유료 경계와 7종 72시간 라이브 수집(5/7 성공 68건·Reddit 404·GDELT 429·GitHub `prerelease` 17건 유입), 111회·101.4K 토큰 실측(프로필 고정 -28% · 경량 API 월 $0.55~$1.47), 12종 AI 제공사 폴백·`ko` 고정 라벨 영어 폴백, 로컬 BM25 `history_search` 5종 질의, `horizon-mcp` 13종 도구(`hz_send_webhook` 포함)·7종 리소스, Fieldbook 무키 MCP 하이브리드 설계와 TrendRadar·RSSHub+Miniflux·Karakeep·n8n·Huginn 6종 비교(26분).
+- [[2026-12-27-mcp-server-security]] — 실전 MCP 서버 보안 취약점 2대 축 격리 해부 및 5계층 방어 가이드: ByteDance `UI-TARS-desktop`(`CVE-2026-81735`, CVSS 10.0) `c2ad42e` 전·후 `::` 대 `127.0.0.1` 바인딩 스파이, npm `mcp-http-server@1.2.4` 미패치 공백, 루프백 무인증 `run_command`·`run_script`·`prompts/get` 3경로 및 DNS Rebinding(HTTP 200) 대 하드닝 미들웨어(403/401/200) 실측; AWS Serverless MCP(`CVE-2026-155803`·`GHSA-55vw-9v3p-3p7g`, CVSS 8.4) 패치 전(`471300e7`) 대 후(`0.2.5`/`9ea99636`) 인메모리 4종 인젝션(IAM Role·`AdministratorAccess`·CloudFront JS·`\u2028`) 및 `pytest` 519/519(보안 55/55) 통과, `awslabs/mcp` 2026년 22건 권고 분포, `Pipelock`·`MCP-Scan`(`snyk/agent-scan`)·`AgentShield`·프로토콜 가드 비교 및 30초 점검 체크리스트(27분).
 
 ### relations
 
@@ -211,6 +212,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-25-slopsans.md` — DualDet-v3-9B 증류, Inter 기반, NousResearch 확장·ColdTbrew/slop-sans-ko 파생, Vale·GPTZero 대안 6줄.
 - `relations/2026-12-25-opensky-vs-freefall.md` — Opensky·Freefall·Skydive·DeskDive·localdive 대안 관계, Freefall MCP 9종 연동 6줄.
 - `relations/2026-12-26-horizon.md` — Horizon·TrendRadar·RSSHub·Karakeep·n8n 대안·보완 관계, MCP 13종 연동 및 DemoLab 검증 방법론 6줄.
+- `relations/2026-12-27-mcp-server-security.md` — MCP 서버 보안과 MCP·Pipelock·AgentShield·agent-egress·prompt-injection 연계·보완 관계 6줄.
 
 ### metrics
 
@@ -312,6 +314,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-25-slopsans.md` — 스타·배포 크기(TTF 5.00 MiB / WOFF2 709.2 KiB), GSUB+GPOS 94.3% 비율, 17.51초 바이트 동일 빌드, PR #11 5.14배 가속, 50/500/5,000단어 셰이핑 지연, eval 6종(`extra` 55%), `ss03` 3자 0-오차, `ranking.json` 및 에디터 고정 임계 오탐률, 파생판 지표 11줄.
 - `metrics/2026-12-25-opensky-vs-freefall.md` — 7종 스타(12/25), macOS DMG 서명·공증·SLSA 포렌식, Opensky `npm test` 1,589/1,594·Freefall `pytest` 472/472, Gemini Live HIGH 43/48(527 tok/frame)·시간당 비용, 코드베이스·PR 거버넌스, 로컬 프로브, MiniSkydive 공개 벤치마크 9줄.
 - `metrics/2026-12-26-horizon.md` — GitHub 18,429★, `src/` 15,305줄·`tests/` 18,907줄, `pytest` 1,401/1,401(23.09초), `horizon-mcp` 13도구·7리소스, 무료 7종 11.38초 68건 수집, 111회·101.4K 토큰(-28%), 월간 API 비용 추정, BM25 5종 질의, 경쟁 7저장소 규모 9줄.
+- `metrics/2026-12-27-mcp-server-security.md` — UI-TARS 39,598★·CVSS 10.0·npm 1.2.4 미패치·루프백 5종/하드닝 4종 실측, awslabs/mcp 10,068★·2026 GHSA 22건·CVSS 8.4·인메모리 4종 인젝션·`pytest` 519/519(보안 55/55), 방어 3종 스타 10줄.
 
 ### open_questions
 
@@ -413,3 +416,4 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-25-slopsans.md` — Safari·Firefox·Word 등 타 셰이핑 엔진 호환, Google Docs 대형 문서 캔버스 후킹 지연, `slop-sans-ko` 미본 코퍼스 실전 오탐률, 루트 코드 `LICENSE` 명시 여부 4줄.
 - `open_questions/2026-12-25-opensky-vs-freefall.md` — Freefall Apple 공증·`install.sh` 폐기 여부, Opensky 데스크톱 실전 호버·CLI 이식, Freefall Chrome 암호칸 실맥 검증·`format` 수정, DeskDive v0.5.0·Dive Makeup·MiniSkydive 컨테이너 재실측 4줄.
 - `open_questions/2026-12-26-horizon.md` — 상용 경량 API·`openai-chatgpt` 14일 실운영 비용·품질, `github.py` `prerelease` 옵션·`ko` UI 라벨 편입, Reddit 404 원인·RSSHub 보완, Apple Silicon Ollama 111회 추론 지연·파싱률 4줄.
+- `open_questions/2026-12-27-mcp-server-security.md` — `mcp-http-server` 1.2.5+ npm 재배포·인증 기본화, AWS README `--allow-write`·`confirm_changeset` 기본값 변경, `snyk/agent-scan` proxy 한국어 탐지율, AWS 실배포 Permission Boundary 검증 4줄.

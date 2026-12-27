@@ -1,0 +1,239 @@
+{
+ "oneliner": "로컬 HTTP 바인딩 노출(UI-TARS-desktop)과 클라우드 템플릿 인젝션(AWS Serverless MCP) 두 실전 취약점을 격리 재현으로 해부하고, 다층 방어 아키텍처와 점검 체크리스트를 정리했습니다.",
+ "verdict": {
+  "kind": "cond",
+  "label": "5계층 방어 병행·기본값 감사 필수",
+  "text": "`stdio`나 `127.0.0.1` 고정만으로는 DNS Rebinding과 에이전트 경유 템플릿 인젝션을 막지 못합니다. 실제 바인딩 포트·npm 배포 상태 점검, `Host/Origin`+Bearer 검증, `--allow-write` 기본 해제, 그리고 `Pipelock`·`MCP-Scan`·`AgentShield`·컨테이너 격리를 함께 조합해야 합니다."
+ },
+ "flow": {
+  "title": "외부 노출 0 격리 환경 5단계 해부 및 검증 흐름",
+  "kind": "line",
+  "steps": [
+   {
+    "t": "1차 커밋·권고 수집",
+    "d": "UI-TARS `c2ad42e`, npm `1.2.4`, AWS `GHSA-55vw-9v3p-3p7g`·`9ea99636`와 `awslabs/mcp` 22건 권고를 대조했습니다."
+   },
+   {
+    "t": "바인딩·RCE 실측",
+    "d": "`listen` 스파이로 `::` 대 `127.0.0.1`을 확인하고 루프백 무인증 `run_command`·`prompts/get` 3경로를 검증했습니다."
+   },
+   {
+    "t": "DNS Rebinding 검증",
+    "d": "`c2ad42e` 후에도 스푸핑 `Host/Origin`이 HTTP 200임을 확인하고 `hostOriginGuard`+Bearer(403/401/200)를 실측했습니다."
+   },
+   {
+    "t": "AWS 인젝션 재현",
+    "d": "자격 증명 없이 `render_template()` 인메모리로 IAM Role·Policies·CloudFront JS·`\\u2028` 패치 전·후를 비교했습니다."
+   },
+   {
+    "t": "5계층 방어·점검",
+    "d": "Pipelock·MCP-Scan·AgentShield·SDK 가드의 빈칸을 대조하고 30초 로컬 점검 명령 4종을 정리했습니다."
+   }
+  ]
+ },
+ "story": [
+  {
+   "h": "UI-TARS-desktop은 1줄 패치 후에도 npm 1.2.4가 미패치 상태이며 무인증 RCE 3경로가 열려 있습니다",
+   "p": [
+    "`CVE-2026-81735`(CVSS 10.0)는 CLI 도움말이 `localhost`라고 안내하면서 `startServer.ts:259`가 `'::'` 전 인터페이스에 바인딩해 터졌습니다. 커밋 `c2ad42e`가 `'127.0.0.1'`로 1줄을 고쳤지만 npm 재배포를 하지 않아, 2026-12-27 기준 `npx @agent-infra/mcp-server-commands --port 8089`는 여전히 미패치 `mcp-http-server@1.2.4`를 내려받습니다.",
+    "루프백(`127.0.0.1:18089`) 실측에서 `c2ad42e` 적용 후에도 인증 헤더·세션 ID 없이 `tools/call run_command`·`run_script`뿐 아니라 사각지대인 `prompts/get run_command`(`server.ts:86`)까지 모두 HTTP 200으로 셸 명령을 실행했습니다."
+   ],
+   "fig": [
+    {
+     "fig": 1,
+     "caption": "로컬 HTTP 바인딩 노출(UI-TARS-desktop)과 클라우드 파라미터 인젝션(AWS Serverless MCP) 두 대표 공격 표면 대조입니다."
+    },
+    {
+     "fig": 2,
+     "caption": "`startServer.ts:259` 1줄 diff, 진입점 `middlewares` 누락, 2026-12-27 기준 아직 미패치인 npm `1.2.4` 공급망 공백입니다."
+    }
+   ]
+  },
+  {
+   "h": "127.0.0.1 고정만으로는 브라우저 DNS Rebinding을 막지 못하며, Host·Origin·Bearer 3중 가드가 필수입니다",
+   "p": [
+    "`c2ad42e` 루프백 서버에 스푸핑 `Host: evil-rebind.example:18089`와 `Origin: https://evil-rebind.example`을 보내자 `POST /mcp`와 `GET /sse` 모두 HTTP 200으로 통과했습니다. 기본 `stateless=true` 때문에 세션 ID 탈취조차 필요 없습니다.",
+    "`middlewares`에 `hostOriginGuard`와 `timingSafeEqual` Bearer 인증을 붙이자 스푸핑 Host·Origin·SSE는 HTTP 403, 무인증 요청은 HTTP 401로 즉시 차단되고 정상 요청만 HTTP 200으로 통과했습니다."
+   ],
+   "fig": [
+    {
+     "fig": 4,
+     "caption": "`127.0.0.1` 고정 이후에도 브라우저 DNS Rebinding이 로컬 MCP 셸을 장악하는 6단계 시퀀스와 MCP 스펙 3중 방어선입니다."
+    },
+    {
+     "fig": 5,
+     "caption": "`c2ad42e` 기본값(HTTP 200 허용) 대 `hostOriginGuard`+`bearerAuth` 적용 후(403/401/200) 실측 매트릭스입니다."
+    }
+   ]
+  },
+  {
+   "h": "AWS Serverless MCP는 로컬 stdio 서버인데도 템플릿 인젝션으로 IAM 역할과 CloudFront JS를 변조합니다",
+   "p": [
+    "`CVE-2026-155803`(`GHSA-55vw-9v3p-3p7g`, CVSS 8.4)은 포트가 0개인 로컬 `stdio` 서버에서 발생했습니다. README 원클릭 배지가 `--allow-write`를 기본 켜 두고 `deploy_service.py`가 `confirm_changeset=false`·`CAPABILITY_IAM`을 고정하는 구조에서, `backend.j2`·`frontend.j2:110`이 무검증 값을 보간했습니다.",
+    "오프라인 인메모리 재현에서 패치 전(`471300e7`)은 IAM Role·`AdministratorAccess`·CloudFront JS·`\\u2028` 4종이 모두 주입됐습니다. 패치 후(`0.2.5`/`9ea99636`)는 Pydantic 정규식·`| tojson`·`yaml_safe_finalize`(5종 줄바꿈 5/5 차단)와 `pytest` 519/519(보안 55/55) 통과를 확인했습니다."
+   ],
+   "fig": [
+    {
+     "fig": 6,
+     "caption": "README `--allow-write`, 무검증 Jinja2, `CAPABILITY_IAM` 자동 배포 3중 증폭 구조와 `0.2.5` 4중 수정 내역입니다."
+    },
+    {
+     "fig": 7,
+     "caption": "패치 전(`471300e7`) 대 패치 후(`9ea99636`) 4종 인젝션 페이로드 오프라인 인메모리 실측 및 렌더링 YAML 비교입니다."
+    }
+   ]
+  },
+  {
+   "h": "awslabs/mcp 2026년 22건 권고가 보여 주듯, 모든 도구 파라미터를 비신뢰 입력으로 다뤄야 합니다",
+   "p": [
+    "2026년 한 해 `awslabs/mcp`에서만 22건(Critical 1 · High 9 · Medium 12)의 보안 권고가 발행됐습니다. 경로 탈출(5건), SQL·정책 우회(5건), 코드·템플릿·인자 인젝션(4건) 등 도구 파라미터가 하위 시스템과 맞닿는 지점에서 취약점이 반복됐습니다.",
+    "`stdio` 전환은 UI-TARS 유형을 막지만 AWS 유형에는 무력하고, 입력 화이트리스트는 AWS 유형을 막지만 열린 HTTP 포트를 닫지 못합니다."
+   ],
+   "fig": [
+    {
+     "fig": 8,
+     "caption": "`awslabs/mcp` 2026년 공개 보안 권고 22건의 원인 유형별 분포와 대표 고위험 CVE 6건입니다."
+    },
+    {
+     "fig": 9,
+     "caption": "로컬 HTTP 바인딩 노출(UI-TARS) 대 클라우드 파라미터 인젝션(AWS Serverless) 6개 축 구조 대비입니다."
+    }
+   ]
+  },
+  {
+   "h": "Pipelock · MCP-Scan · AgentShield · 프로토콜 가드를 5계층으로 겹쳐야 빈칸이 닫힙니다",
+   "p": [
+    "`AgentShield`는 `.mcp.json` 시크릿·`npx -y`를 0.13초에 잡지만 `@latest`와 한국어 지시를 놓치고, `Pipelock`은 DLP·SSRF·세션 `taint`와 Ed25519 영수증을 제공하지만 기본 `warn` 설정·한국어 도구 오염·macOS `169.254/16` 우회 한계가 있습니다. `MCP-Scan`(`snyk/agent-scan`)은 도구 설명 오염과 Tool Pinning에 강합니다.",
+    "① 정적 감사 → ② `stdio` 우선 또는 `127.0.0.1`+`Host/Origin`+Bearer → ③ 런타임 프록시(`Pipelock` `block`+`taint`) → ④ `--allow-write` 해제·화이트리스트 → ⑤ Linux 컨테이너·최소 권한 IAM·사후 감사의 5계층으로 빈칸을 메워야 합니다."
+   ],
+   "fig": [
+    {
+     "fig": 10,
+     "caption": "실행 전 감사부터 OS·클라우드 격리까지 이어지는 MCP 서버 실전 5계층 심층 방어 아키텍처입니다."
+    },
+    {
+     "fig": 11,
+     "caption": "Pipelock · MCP-Scan(`snyk/agent-scan`) · AgentShield · 프로토콜/SDK 가드 4축 비교 및 두 CVE 커버리지입니다."
+    }
+   ]
+  }
+ ],
+ "numbers": {
+  "title": "격리 환경 직접 실측 핵심 수치",
+  "items": [
+   {
+    "n": "10.0 / 8.4",
+    "unit": "CVSS 4.0",
+    "label": "UI-TARS `CVE-2026-81735`(Critical) 대 AWS Serverless `CVE-2026-155803`(High)"
+   },
+   {
+    "n": "3 / 3",
+    "unit": "HTTP 200",
+    "label": "`c2ad42e` 후에도 루프백 무인증 RCE 3경로 및 DNS Rebinding 통과"
+   },
+   {
+    "n": "4/4 → 0/4",
+    "unit": "인젝션 차단",
+    "label": "AWS `471300e7` 대 `0.2.5`(`9ea99636`) 인메모리 4종 및 `pytest` 519/519 PASS"
+   },
+   {
+    "n": "22건",
+    "unit": "2026 GHSA",
+    "label": "`awslabs/mcp` 2026년 공개 보안 권고(Critical 1 · High 9 · Medium 12)"
+   }
+  ]
+ },
+ "results": {
+  "title": "격리 실측 및 패치 비교 요약",
+  "ok_label": "직접 검증한 방어 효과",
+  "no_label": "확인된 잔존 위험과 사각지대",
+  "ok": [
+   "`middlewares`에 `Host/Origin` 화이트리스트와 `timingSafeEqual` Bearer 인증을 추가해 DNS Rebinding(403)·무인증(401)을 차단했습니다.",
+   "AWS Serverless MCP `0.2.5`는 Pydantic 정규식·`| tojson`·`yaml_safe_finalize`(5종 줄바꿈 5/5 차단)·`json.dumps` 4중 방어와 519건 테스트를 통과했습니다.",
+   "`stdio` 우선, `--allow-write` 해제, `Pipelock` `taint`, `MCP-Scan`·`AgentShield` 조합으로 두 축을 계층별 방어할 수 있습니다."
+  ],
+  "no": [
+   "2026-12-27 기준 npm `mcp-http-server@1.2.4`와 이를 의존하는 `commands@1.2.29`·`filesystem@1.2.29`는 여전히 미패치(`'::'`) 상태입니다.",
+   "`c2ad42e` 소스 빌드에도 인증·`Host/Origin` 검증이 없어 `127.0.0.1`에서 DNS Rebinding과 `prompts/get` RCE가 남습니다.",
+   "AWS README 원클릭 배지가 여전히 `--allow-write`를 포함하며, `0.2.5` 업그레이드만으로 기배포 IAM·CloudFront 리소스는 지워지지 않습니다."
+  ]
+ },
+ "compare": {
+  "title": "로컬 바인딩 노출(UI-TARS) 대 클라우드 파라미터 인젝션(AWS Serverless)",
+  "a": {
+   "name": "UI-TARS-desktop (CVE-2026-81735)",
+   "items": [
+    "`::` 바인딩 + 무인증 + `Host/Origin` 미검증으로 LAN·브라우저에서 호스트 셸 RCE에 도달합니다.",
+    "1줄 패치(`c2ad42e`)가 npm `1.2.4`에 미배포되어 공급망 공백과 DNS Rebinding이 남습니다.",
+    "`stdio` 전환, HTTP 시 `127.0.0.1`+`Host/Origin`+Bearer 강제, `lsof` 감사가 핵심입니다."
+   ]
+  },
+  "b": {
+   "name": "AWS Serverless MCP (CVE-2026-155803)",
+   "items": [
+    "로컬 `stdio` 전용이지만 `--allow-write`와 `CAPABILITY_IAM` 자동 배포가 맞물려 IAM·CloudFront가 변조됩니다.",
+    "PyPI `0.2.5`에서 4중 방어와 55건 회귀 테스트를 배포했으나 기배포 리소스 수동 감사가 필요합니다.",
+    "`--allow-write` 해제, 최소 권한 IAM, `Pipelock` 세션 `taint`와 입력 화이트리스트가 핵심입니다."
+   ]
+  }
+ },
+ "fit": {
+  "title": "실무 적용 가이드",
+  "yes": [
+   "워크스테이션에 HTTP/SSE 또는 클라우드 쓰기 MCP 서버를 운영하는 개발 팀",
+   "`@agent-infra` MCP나 `awslabs.aws-serverless-mcp-server`를 이미 설정한 사용자",
+   "AgentShield·MCP-Scan·Pipelock으로 팀 표준 MCP 보안 베이스라인을 구축할 때"
+  ],
+  "no": [
+   "`127.0.0.1` 고정이나 `stdio` 전환 한 가지로 모든 MCP 위협이 막힌다고 볼 때",
+   "컨테이너 격리·IAM 분리 없이 정규식 프록시(`warn` 기본값)만 두고 전권 쓰기를 열 때"
+  ]
+ },
+ "uses": [
+  {
+   "status": "tried",
+   "when": "개발자 PC의 무인증 HTTP MCP 포트와 DNS Rebinding 노출을 30초 안에 점검할 때",
+   "text": "`lsof -nP -iTCP -sTCP:LISTEN`으로 `*:port`·`[::]:port`를 찾고, 스푸핑 `Host`·`Origin` `curl` 1회로 `403`/`401` 거부 여부를 확인합니다."
+  },
+  {
+   "status": "tried",
+   "when": "커스텀 HTTP MCP 서버에 DNS Rebinding과 무인증 차단 미들웨어를 붙일 때",
+   "text": "`127.0.0.1` 고정 위에 `Host`/`Origin` 화이트리스트(403)와 `timingSafeEqual` Bearer 토큰(401)을 Express 라우트 앞단에 둡니다."
+  },
+  {
+   "status": "tried",
+   "when": "템플릿·코드 생성 도구가 있는 클라우드 MCP를 안전하게 운영할 때",
+   "text": "`aws-serverless-mcp-server >= 0.2.5`로 올리고 `--allow-write`를 기본 해제하며, Pydantic 화이트리스트·`| tojson`·`finalize` 패턴을 적용합니다."
+  },
+  {
+   "status": "partly",
+   "when": "외부 MCP 서버를 사내 개발 환경에 들이기 전 다층 검문소를 세울 때",
+   "text": "정적 설정은 `AgentShield`, 도구 설명·핀닝은 `MCP-Scan`, 런타임 DLP·`taint`는 `Pipelock`(`block`)과 Linux 컨테이너로 분리합니다."
+  }
+ ],
+ "cautions": [
+  {
+   "level": "high",
+   "text": "2026-12-27 기준 npm `mcp-http-server@1.2.4`와 이를 의존하는 `commands@1.2.29`·`filesystem@1.2.29`는 `c2ad42e` 미반영(`::` 노출) 상태이므로 `stdio`를 쓰거나 `--host 127.0.0.1`+인증 미들웨어를 강제합니다."
+  },
+  {
+   "level": "high",
+   "text": "`awslabs.aws-serverless-mcp-server < 0.2.5`를 `--allow-write`로 실행한 이력이 있으면 `0.2.5` 업그레이드 후에도 기존 CloudFormation 스택·IAM 역할·CloudFront Function을 수동 감사해야 합니다."
+  },
+  {
+   "level": "mid",
+   "text": "`127.0.0.1` 고정만으로는 DNS Rebinding을 막지 못하며, `commands` 서버는 `tools/call` 외에 `prompts/get run_command`도 `execAsync`를 직접 실행합니다."
+  }
+ ],
+ "start": {
+  "title": "로컬 워크스테이션 30초 MCP 보안 점검 명령",
+  "note": "본인 PC의 리스닝 포트, DNS Rebinding 차단, 설정·도구 스캔, 기존 AWS 스택을 순서대로 확인합니다.",
+  "code": "lsof -nP -iTCP -sTCP:LISTEN | grep -E 'node|python|uv|mcp'\ncurl -s -o /dev/null -w \"rebind=%{http_code}\\n\" -H \"Host: evil.example:8089\" -H \"Origin: https://evil.example\" -H \"Content-Type: application/json\" -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}' http://127.0.0.1:8089/mcp\nnpx --yes ecc-agentshield@1.6.0 scan --path . --format json && uvx snyk-agent-scan@latest scan\naws cloudformation list-stacks --stack-status-filter CREATE_COMPLETE UPDATE_COMPLETE --output table"
+ },
+ "questions": [
+  "UI-TARS-desktop CVE-2026-81735는 커밋 c2ad42e 이후에도 왜 여전히 DNS Rebinding과 npm 공급망 위험이 남습니까?",
+  "AWS Serverless MCP CVE-2026-155803은 로컬 stdio 서버인데 어떻게 IAM 역할 생성과 CloudFront 변조로 이어집니까?",
+  "로컬 바인딩 노출과 클라우드 파라미터 인젝션은 방어 전략이 어떻게 다릅니까?",
+  "Pipelock, MCP-Scan(snyk/agent-scan), AgentShield를 함께 쓸 때 각 도구의 강점과 빈칸은 무엇입니까?"
+ ]
+}

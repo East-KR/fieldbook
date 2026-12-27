@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580">
+  <rect width="1120" height="580" fill="#FFFFFF"/>
+  <style>
+    .t { font-family: 'Pretendard', 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, sans-serif; fill: #111111; }
+    .m { font-family: 'SF Mono', Menlo, Consolas, monospace; fill: #24292F; }
+    .sub { font-family: 'Pretendard', 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, sans-serif; fill: #4A4A52; }
+  </style>
+  <text x="32" y="40" class="t" font-size="20" font-weight="800">실전 MCP 서버 2대 공격 표면 해부: 로컬 바인딩 노출 대 클라우드 파라미터 인젝션</text>
+  <text x="1088" y="40" class="m" font-size="11.5" text-anchor="end">CVE-2026-81735 (10.0) · CVE-2026-155803 (8.4)</text>
+  <line x1="32" y1="54" x2="1088" y2="54" stroke="#111111" stroke-width="2"/>
+
+  <!-- Left Panel: UI-TARS-desktop -->
+  <rect x="32" y="74" width="514" height="404" rx="10" fill="#FFFFFF" stroke="#B80024" stroke-width="1.6"/>
+  <rect x="32" y="74" width="514" height="46" rx="10" fill="#FCE8EB"/>
+  <rect x="32" y="106" width="514" height="14" fill="#FCE8EB"/>
+  <text x="48" y="103" class="t" font-size="14.5" font-weight="800" fill="#9E0020">축 A · 로컬 HTTP 바인딩 &amp; 미인증 노출</text>
+  <text x="530" y="103" class="m" font-size="11" font-weight="700" text-anchor="end" fill="#9E0020">CVSS 4.0: 10.0 Critical</text>
+
+  <text x="48" y="142" class="t" font-size="13" font-weight="800">ByteDance UI-TARS-desktop (mcp-http-server)</text>
+  <text x="48" y="160" class="m" font-size="10.5" fill="#4A4A52">CWE-306 · npm mcp-http-server@1.2.4 미갱신 · 커밋 c2ad42e</text>
+
+  <!-- Flow boxes left -->
+  <rect x="48" y="176" width="482" height="58" rx="6" fill="#F8F9FB" stroke="#D0D7DE"/>
+  <text x="62" y="197" class="t" font-size="12" font-weight="800">① 기본 바인딩 오설정 + 문서 불일치</text>
+  <text x="62" y="215" class="m" font-size="10.5">startServer.ts:259  const HOST = host || '::'  (전 인터페이스 노출)</text>
+  <text x="62" y="229" class="sub" font-size="10.5">CLI 도움말은 localhost 표기 · npm 1.2.4는 2026-12-27 기준 아직 미패치</text>
+
+  <line x1="289" y1="234" x2="289" y2="250" stroke="#9E0020" stroke-width="1.6"/>
+  <polygon points="285,250 289,257 293,250" fill="#9E0020"/>
+
+  <rect x="48" y="259" width="482" height="64" rx="6" fill="#FDECEF" stroke="#E0A0AE"/>
+  <text x="62" y="280" class="t" font-size="12" font-weight="800" fill="#9E0020">② 인증 미들웨어 부재 + Origin/Host 무검증 (c2ad42e 후에도 잔존)</text>
+  <text x="62" y="298" class="sub" font-size="11">commands·filesystem·browser 진입점 모두 middlewares 미전달</text>
+  <text x="62" y="314" class="sub" font-size="11">stateless=true 기본값 → 세션 없이 단일 POST /mcp 또는 DNS Rebinding 허용</text>
+
+  <line x1="289" y1="323" x2="289" y2="339" stroke="#9E0020" stroke-width="1.6"/>
+  <polygon points="285,339 289,346 293,339" fill="#9E0020"/>
+
+  <rect x="48" y="348" width="482" height="114" rx="6" fill="#111111"/>
+  <text x="62" y="370" font-family="'Pretendard','Apple SD Gothic Neo',sans-serif" font-size="12" font-weight="800" fill="#FF7B89">③ 원격·브라우저 경유 임의 코드 실행 (3개 진입 싱크)</text>
+  <text x="62" y="392" font-family="'SF Mono',Menlo,monospace" font-size="10.8" fill="#E6EDF3">• tools/call run_command  → child_process.exec(command)</text>
+  <text x="62" y="411" font-family="'SF Mono',Menlo,monospace" font-size="10.8" fill="#E6EDF3">• tools/call run_script   → execFileWithInput(interpreter, script)</text>
+  <text x="62" y="430" font-family="'SF Mono',Menlo,monospace" font-size="10.8" fill="#FFD166">• prompts/get run_command → execAsync(command)  [server.ts:86]</text>
+  <text x="62" y="450" font-family="'SF Mono',Menlo,monospace" font-size="10.5" fill="#A5D6FF">영향 반경: 로컬 호스트 셸 권한 + filesystem 파일 읽기·쓰기 전체</text>
+
+  <!-- Right Panel: AWS Serverless MCP -->
+  <rect x="574" y="74" width="514" height="404" rx="10" fill="#FFFFFF" stroke="#0B3D91" stroke-width="1.6"/>
+  <rect x="574" y="74" width="514" height="46" rx="10" fill="#EEF4FF"/>
+  <rect x="574" y="106" width="514" height="14" fill="#EEF4FF"/>
+  <text x="590" y="103" class="t" font-size="14.5" font-weight="800" fill="#0B3D91">축 B · 클라우드·도구 파라미터 템플릿 인젝션</text>
+  <text x="1072" y="103" class="m" font-size="11" font-weight="700" text-anchor="end" fill="#0B3D91">CVSS 4.0: 8.4 High</text>
+
+  <text x="590" y="142" class="t" font-size="13" font-weight="800">AWS Serverless MCP Server (deploy_webapp)</text>
+  <text x="590" y="160" class="m" font-size="10.5" fill="#4A4A52">CWE-94 / CWE-1336 · GHSA-55vw-9v3p-3p7g · PyPI &lt; 0.2.5 (커밋 9ea9963)</text>
+
+  <!-- Flow boxes right -->
+  <rect x="590" y="176" width="482" height="58" rx="6" fill="#F8F9FB" stroke="#D0D7DE"/>
+  <text x="604" y="197" class="t" font-size="12" font-weight="800">① 비신뢰 외부 콘텐츠 → 간접 프롬프트 인젝션</text>
+  <text x="604" y="215" class="sub" font-size="11">에이전트가 읽은 이슈·PR·웹 문서가 deploy_webapp 인자에 개행·따옴표 삽입</text>
+  <text x="604" y="229" class="m" font-size="10.5" fill="#4A4A52">README 권장 설정: --allow-write + --allow-sensitive-data-access</text>
+
+  <line x1="831" y1="234" x2="831" y2="250" stroke="#0B3D91" stroke-width="1.6"/>
+  <polygon points="827,250 831,257 835,250" fill="#0B3D91"/>
+
+  <rect x="590" y="259" width="482" height="64" rx="6" fill="#EEF4FF" stroke="#A6C1EE"/>
+  <text x="604" y="280" class="t" font-size="12" font-weight="800" fill="#0B3D91">② Jinja2 무검증 보간 + YAML 이스케이프 부재</text>
+  <text x="604" y="298" class="m" font-size="10.5">autoescape=select_autoescape(['html','xml']) → .j2 YAML 미적용</text>
+  <text x="604" y="314" class="sub" font-size="11">runtime·environment·index_document·stack_name 원문 그대로 렌더링</text>
+
+  <line x1="831" y1="323" x2="831" y2="339" stroke="#0B3D91" stroke-width="1.6"/>
+  <polygon points="827,339 831,346 835,339" fill="#0B3D91"/>
+
+  <rect x="590" y="348" width="482" height="114" rx="6" fill="#111111"/>
+  <text x="604" y="370" font-family="'Pretendard','Apple SD Gothic Neo',sans-serif" font-size="12" font-weight="800" fill="#79C0FF">③ 개발자 AWS 계정 리소스 변조 (무확인 자동 배포)</text>
+  <text x="604" y="392" font-family="'SF Mono',Menlo,monospace" font-size="10.8" fill="#E6EDF3">• backend.j2   → 신규 AWS::IAM::Role / AdministratorAccess 주입</text>
+  <text x="604" y="411" font-family="'SF Mono',Menlo,monospace" font-size="10.8" fill="#E6EDF3">• frontend.j2  → CloudFront RouterFunction JS 임의 코드 주입</text>
+  <text x="604" y="430" font-family="'SF Mono',Menlo,monospace" font-size="10.8" fill="#FFD166">• deploy_service.py:278 → confirm_changeset=false + CAPABILITY_IAM</text>
+  <text x="604" y="450" font-family="'SF Mono',Menlo,monospace" font-size="10.5" fill="#7EE787">영향 반경: AWS 계정 IAM·CloudFront 영구 잔존 (업그레이드 후에도 사후 감사 필수)</text>
+
+  <!-- Bottom unified takeaway bar -->
+  <rect x="32" y="494" width="1056" height="56" rx="8" fill="#F8F9FB" stroke="#111111" stroke-width="1.3"/>
+  <text x="48" y="517" class="t" font-size="12.5" font-weight="800">핵심 교훈: 로컬 stdio 전환만으로는 축 B를 못 막고, 클라우드 입력 검증만으로는 축 A를 못 막습니다</text>
+  <text x="48" y="537" class="sub" font-size="11.5">5계층 심층 방어 필요: ① 정적 감사(AgentShield·MCP-Scan) → ② 바인딩·Origin·Bearer → ③ 런타임 프록시(Pipelock) → ④ 최소 권한·화이트리스트 → ⑤ 컨테이너·IAM 격리</text>
+
+  <text x="32" y="568" class="sub" font-size="10.8">출처: bytedance/UI-TARS-desktop (e9f3387·c2ad42e), awslabs/mcp (471300e7·9ea99636, GHSA-55vw-9v3p-3p7g) 직접 코드 해부 및 로컬 격리 검증(2026-12-27)</text>
+</svg>
