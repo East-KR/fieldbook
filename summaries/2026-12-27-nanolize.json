@@ -1,0 +1,259 @@
+{
+ "oneliner": "픽셀 생성 대신 Three.js·ModernGL·Blender 코드로 편집 가능한 3D 영상과 프로시저럴 오디오를 만들고, 코드량과 에이전트 세션 토큰을 대폭 줄이는 NVIDIA Research 오픈소스 스킬 및 하네스를 직접 렌더링으로 검증했습니다.",
+ "verdict": {
+  "kind": "try",
+  "label": "단독 스킬 즉시 도입 권장 (하네스·product=video는 Linux 선별 운용)",
+  "text": "`nano-code2video/skill`(332줄)과 `nano-skill`(35줄)은 복사만으로 코드량과 세션 토큰을 크게 줄이며 로컬 렌더링에서 100% 비트 동일성과 4줄 diff 재편집을 확인했습니다. 반면 멀티에이전트 하네스는 Linux Slurm·CUDA 전용에 $358~$14,660 비용이 들며 `product=video`는 macOS `RLIMIT_AS` 오류로 Linux가 필요합니다."
+ },
+ "flow": {
+  "title": "NVlabs/nanolize 3트랙 해부 및 로컬 직접 렌더링 검증 흐름",
+  "kind": "line",
+  "steps": [
+   {
+    "t": "3트랙·MCP 실측",
+    "d": "988K줄 저장소 해부, Node 639/639 PASS(2.84초), MCP 52종, macOS `RLIMIT_AS` 오류를 확인했습니다."
+   },
+   {
+    "t": "23쌍 토큰 감사",
+    "d": "`code2video-nano` 46개 버전을 `cl100k_base`로 계측해 파일 -71.1%, 가중 토큰 -57.4%를 검증했습니다."
+   },
+   {
+    "t": "Three.js 풀 렌더",
+    "d": "`Cyber Harbor B`(11.19초)·`Golden Pendulum`(68.36초)을 렌더하고 2회 SHA-256 완전 일치를 확인했습니다."
+   },
+   {
+    "t": "ModernGL·재편집",
+    "d": "M4 Pro OpenGL 4.10에서 `Abyssal B`(8.76초)·`Three Horizons`(11.53초)와 4줄 diff 편집을 실증했습니다."
+   },
+   {
+    "t": "5파전 비교",
+    "d": "AI Motion Studio·HyperFrames·Three-Live·픽셀 모델과 편집성·결정성·토큰 효율을 대조했습니다."
+   }
+  ]
+ },
+ "story": [
+  {
+   "h": "99만 줄 저장소 안에 374줄 초경량 단독 스킬이 분리돼 있습니다",
+   "p": [
+    "`NVlabs/nanolize` v1.2는 단독 스킬(`nano-skill` 35줄·`nano-code2video/skill` 332줄), Slurm 멀티에이전트 Blender 하네스(259모듈 234K줄), 동결 검증 코드 슬리밍 엔진(`nanolize` CLI 77개·MCP 52종) 3트랙으로 나뉩니다.",
+    "격리 `uv` 설치(40패키지 77ms) 후 Node 테스트 639/639 통과(2.84초)와 `nanolize serve` MCP 52종을 확인했습니다. 로컬 에이전트는 무거운 하네스 없이 374줄 스킬만 복사해 바로 씁니다."
+   ],
+   "fig": [
+    {
+     "fig": 1,
+     "caption": "단독 스킬, Slurm 멀티에이전트 하네스, `nanolize` 슬리밍 엔진 3트랙 아키텍처입니다."
+    },
+    {
+     "fig": 2,
+     "caption": "저장소 라인 분포, 스킬 `cl100k_base` 토큰 예산, Node 639건·MCP 52종 실측입니다."
+    }
+   ]
+  },
+  {
+   "h": "23쌍 벤치마크 전수 계측에서 파일 71.1%·가중 토큰 57.4% 절감을 검증했습니다",
+   "p": [
+    "`nanolize/code2video-nano` 23쌍(46버전)을 내장 `cl100k_base` 토크나이저로 계측한 결과 파일 280→81(-71.1%), 라인 -65.4%, 가중 토큰 715K→304K(-57.4%, 드라이버 제외 평균 -51.4%)로 줄었습니다.",
+    "ModernGL 8쌍은 다수 셰이더를 `#define SCENE` 1파일로 합쳐 가중 토큰이 70.2% 감소했습니다. 평탄 1~4파일, `capture.cjs` 원형 복사, 1콜 컨택트 시트 룩데브가 턴과 컨텍스트를 동시에 줄여 세션 토큰 -68.7%를 만듭니다."
+   ],
+   "fig": [
+    {
+     "fig": 3,
+     "caption": "`code2video-nano` 23쌍 전체 `cl100k_base` 토큰 절감률과 4개 스택별 집계표입니다."
+    },
+    {
+     "fig": 4,
+     "caption": "세션 토큰 68.7% 절감을 만드는 `nano-code2video/skill` 5대 구조 규칙입니다."
+    }
+   ]
+  },
+  {
+   "h": "Three.js 공식 벤치마크 2편 직접 렌더링에서 100% 비트 동일성을 확인했습니다",
+   "p": [
+    "`Cyber Harbor Bridge B`(186줄, 5,865 tok, -83.5%)는 Chromium 1255와 `capture.cjs`로 6컷 프리뷰 4.1초, 720p24 288프레임+오디오 풀 렌더 11.19초에 완주했고 2회 연속 SHA-256과 `framemd5`가 100% 일치했습니다.",
+    "`Golden Pendulum Hall`(368줄, -49.4%)도 프리뷰 4.57초, 풀 렌더 68.36초로 통과했으며 `no-skill`의 별도 `finish.cpp`(2,660 tok)를 제거한 구조적 이점을 확인했습니다."
+   ],
+   "fig": [
+    {
+     "fig": 5,
+     "caption": "186줄 코드로 11.19초에 렌더된 `Cyber Harbor Bridge B` 3개 액트와 2회 비트 동일 실측입니다."
+    },
+    {
+     "fig": 6,
+     "caption": "`Golden Pendulum Hall` 직접 렌더링 프레임과 `nanolize count-tokens` 비교입니다."
+    }
+   ]
+  },
+  {
+   "h": "ModernGL 레이마칭 8.76초 완주와 4줄 diff 파라메트릭 재편집을 실증했습니다",
+   "p": [
+    "ModernGL 벤치마크는 Linux `backend='egl'`과 `DejaVuSans` 경로를 고정해 macOS에서 실패했습니다. 2곳을 이식하자 `Abyssal Bloom B`(184줄, -81.6%)가 8.76초(2회 SHA-256 완전 일치), `Three Horizons`가 11.53초에 M4 Pro OpenGL 4.10으로 통과했습니다.",
+    "`Cyber Harbor Bridge`의 `scene.js` 4줄(FOV 55→38°, 앰버 팔레트, 카메라 높이)만 고치자 7.17초 프리뷰·8.8초 풀 렌더로 3D 교량 기하와 빗물 셰이더가 1픽셀도 흔들리지 않고 재촬영됐습니다."
+   ],
+   "fig": [
+    {
+     "fig": 7,
+     "caption": "M4 Pro OpenGL 4.10으로 직접 렌더한 `Three Horizons`(11.53초)·`Abyssal Bloom B`(8.76초)입니다."
+    },
+    {
+     "fig": 8,
+     "caption": "`scene.js` 4줄 diff만으로 FOV·팔레트·카메라를 재편집한 동일 시각(`t=1.5s`) 비교입니다."
+    }
+   ]
+  },
+  {
+   "h": "멀티에이전트 하네스는 정교하지만 $358~$14.7K 비용과 Linux Slurm 장벽이 큽니다",
+   "p": [
+    "`harness` v0.1.0은 Python 상태 머신(`sched.py`), bubblewrap 격리(리프레시 토큰 제거), 증거 락, Codex+Claude 블라인드 심사(영수증·쌍둥이 대조군)로 대규모 3D 제작을 통제합니다.",
+    "단, 공식 쇼케이스 7편 모델 API 비용이 $358~$14,660(초당 $22.9~$113), 4초 최소 예제도 4-GPU·1.2~1.6억 입력 토큰을 요구합니다. `product=video`는 macOS `RLIMIT_AS` 오류로 Linux가 필요합니다."
+   ],
+   "fig": [
+    {
+     "fig": 9,
+     "caption": "Python 상태 머신, bubblewrap, 증거 락, 이중 모델 블라인드 투표 하네스 아키텍처입니다."
+    },
+    {
+     "fig": 10,
+     "caption": "공식 Blender 쇼케이스 7편의 비용·GPU 실측과 4초 입문 예제 비용 규모입니다."
+    }
+   ]
+  },
+  {
+   "h": "Fieldbook 기존 영상·3D 도구 3종 및 픽셀 모델과 역할 분담이 가장 현실적입니다",
+   "p": [
+    "웹 UI·차트 영상은 HyperFrames(4~8초), 38종 라우팅·라이선스 가드레일·-14 LUFS 마스터링은 AI Motion Studio, 외부 Three.js 격리 미리보기는 Three-Live iframe이 강합니다.",
+    "`nano-code2video/skill`은 3D·GLSL 코드·토큰 압축과 비트 동일 결정성에서 독보적이며, 실사 인물·유기체만 Wan2.2·Veo로 보태는 분업이 실용적입니다."
+   ],
+   "fig": [
+    {
+     "fig": 11,
+     "caption": "`nanolize product=video` 6단계 파이프라인, 52종 MCP 서버, macOS `RLIMIT_AS` 진단입니다."
+    },
+    {
+     "fig": 12,
+     "caption": "Nanolize·AI Motion Studio·HyperFrames·Three-Live·픽셀 모델 5종 비교 매트릭스입니다."
+    }
+   ]
+  }
+ ],
+ "numbers": {
+  "title": "직접 계측·렌더링한 핵심 실측 수치 (1회 기준)",
+  "items": [
+   {
+    "n": "-71.1 / -57.4",
+    "unit": "%",
+    "label": "23쌍 `code2video-nano` 파일(280→81)·가중 `cl100k_base` 토큰 절감"
+   },
+   {
+    "n": "8.76 ~ 11.53",
+    "unit": "초",
+    "label": "M4 Pro 12초 720p24 풀 렌더: ModernGL 2편 · Cyber Harbor(11.2초)"
+   },
+   {
+    "n": "100%",
+    "unit": "비트 동일",
+    "label": "Three.js·ModernGL 2회 연속 MP4 SHA-256 및 `framemd5` 0차이"
+   },
+   {
+    "n": "639 / 52",
+    "unit": "테스트·MCP",
+    "label": "Node.js 테스트 639/639 PASS(2.84초) · `nanolize serve` MCP 도구 52종"
+   }
+  ]
+ },
+ "results": {
+  "title": "검증 요약",
+  "ok_label": "직접 확인한 강점",
+  "no_label": "제약과 주의점",
+  "ok": [
+   "374줄 단독 스킬 복사만으로 23쌍 파일 -71.1%, ModernGL 가중 토큰 -70.2% 절감이 확인됐습니다.",
+   "Three.js·ModernGL 4편 모두 정확한 12.000s A/V 동기화와 2회 연속 100% 비트 동일성을 보였습니다.",
+   "`scene.js` 4줄 수정만으로 FOV·팔레트·카메라를 8.8초에 환각 없이 재편집했습니다.",
+   "Node 639/639 PASS, 오프라인 고정 토크나이저, 52종 MCP 엄격 스키마 방어가 견고합니다."
+  ],
+  "no": [
+   "하네스는 Linux Slurm·CUDA 전용에 쇼케이스 7편 모델 비용 $358~$14,660, 4초 예제도 4-GPU가 필요합니다.",
+   "macOS에서 `product_video.py:155` `RLIMIT_AS` 오류로 `test_product_video.py` 8건과 지문 비교가 실패합니다.",
+   "`code2video-nano` ModernGL은 `backend='egl'`·`DejaVuSans` 경로 수정이 필요했고 C++17은 Apple Clang `-fopenmp` 미지원입니다.",
+   "`nanolize stop`은 다른 활성 작업까지 종료할 수 있으며 하네스 내부에 달러 지출 상한이 없습니다."
+  ]
+ },
+ "compare": {
+  "title": "Nanolize 대 기존 영상·3D 도구 선택 축",
+  "a": {
+   "name": "Nanolize / nano-code2video (3D·셰이더 압축)",
+   "items": [
+    "Three.js·ModernGL·Blender·오디오를 1~4파일로 압축해 코드 -51.4%·세션 토큰 -68.7%를 줄입니다.",
+    "100% 비트 동일 결정성과 Git diff 기반 카메라·조명 정밀 재편집을 제공합니다.",
+    "단독 스킬은 로컬 무료($0), 기존 영상 코드 축소는 Linux `product=video`로 자동 검증합니다."
+   ]
+  },
+  "b": {
+   "name": "AI Motion Studio · HyperFrames · Three-Live · 픽셀 모델",
+   "items": [
+    "HyperFrames는 HTML/CSS/GSAP 릴리스·차트 영상에(4~8초) 가장 빠르고 저렴합니다.",
+    "AI Motion Studio는 38종 라우팅·상용 라이선스 가드레일·-14 LUFS 마스터링 기준서로 유용합니다.",
+    "Three-Live는 Three.js iframe 격리에, Wan2.2·Veo·Sora는 실사 인물·유기체 B-roll에 적합합니다."
+   ]
+  }
+ },
+ "fit": {
+  "title": "도입 적합성 판단",
+  "yes": [
+   "코딩 에이전트로 Three.js·ModernGL·Blender 프로시저럴 영상을 적은 토큰으로 제작할 때",
+   "카메라·색상·타이포·오디오 싱크를 Git diff 수치로 반복 수정해야 하는 기술 데모 영상을 만들 때",
+   "일반 코딩 에이전트의 스캐폴딩 비대화를 `nano-coding` 35줄 스킬로 억제하고 싶을 때"
+  ],
+  "no": [
+   "실사 인물 연기나 유기적 자연 장면을 프롬프트만으로 생성하려 할 때(Wan2.2·Veo·Sora 적합)",
+   "Slurm GPU 클러스터와 수백 달러 예산 없이 공식 Blender 멀티에이전트 하네스를 돌리려 할 때",
+   "macOS에서 `nanolize product=video` 영상 지문 검증을 네이티브 실행하려 할 때"
+  ]
+ },
+ "uses": [
+  {
+   "status": "tried",
+   "when": "코딩 에이전트로 Three.js·ModernGL 3D 영상을 낮은 토큰 비용으로 만들 때",
+   "text": "`nano-code2video/skill/`을 복사해 평탄 1~4파일, `capture.cjs` 원형 재사용, 1콜 컨택트 시트 룩데브를 적용합니다."
+  },
+  {
+   "status": "tried",
+   "when": "완성된 3D 영상의 화각·조명·카메라를 환각 없이 정밀 재편집할 때",
+   "text": "`scene.js`의 `SHOTS` 테이블과 팔레트 리터럴만 Git diff로 수정해 10초 안팎으로 결정적 재렌더링합니다."
+  },
+  {
+   "status": "partly",
+   "when": "기존 대규모 저장소나 비대해진 영상 코드를 동결 검증하며 축소할 때",
+   "text": "Linux + `bwrap` + `strace` 환경에서 `nanolize` CLI·52종 MCP와 `product=video` 모드를 실행합니다."
+  },
+  {
+   "status": "idea",
+   "when": "웹 UI·3D 셰이더·마스터링·실사 B-roll을 통합 제작 라인으로 엮을 때",
+   "text": "UI는 HyperFrames, 3D·GLSL은 `nano-code2video/skill`, 격리는 Three-Live iframe, 음량은 AI Motion Studio `-14 LUFS`로 조합합니다."
+  }
+ ],
+ "cautions": [
+  {
+   "level": "low",
+   "text": "macOS에서는 `product_video.py:155` `RLIMIT_AS` 오류로 `product=video` 지문 비교가 실패하며, ModernGL 벤치마크도 `backend='egl'`과 Linux 폰트 경로 수정이 필요합니다."
+  },
+  {
+   "level": "low",
+   "text": "`nano-code2video/harness`는 동시성 제한만 제공할 뿐 내부 달러 지출 상한이 없어 모델 계정 spend cap 설정이 필수입니다."
+  },
+  {
+   "level": "low",
+   "text": "`nanolize stop`은 같은 머신의 다른 활성 작업까지 종료할 수 있으므로 `Cancel run`이나 `--dry-run`을 먼저 씁니다."
+  }
+ ],
+ "start": {
+  "title": "단독 스킬 즉시 설치 및 격리 CLI·토큰 계측",
+  "note": "로컬 에이전트에는 374줄 단독 스킬만 복사해 바로 쓰고, CLI는 격리 `uv` 환경에서 실행합니다.",
+  "code": "git clone --depth 1 https://github.com/NVlabs/nanolize.git /tmp/nanolize-lab\nmkdir -p ~/.claude/skills/nano-coding ~/.claude/skills/nano-code2video\ncp /tmp/nanolize-lab/nano-skill/SKILL.md ~/.claude/skills/nano-coding/\ncp -R /tmp/nanolize-lab/nano-code2video/skill/. ~/.claude/skills/nano-code2video/\nuv tool install --python 3.12 git+https://github.com/NVlabs/nanolize.git\nnanolize count-tokens /path/to/video-project"
+ },
+ "questions": [
+  "nano-code2video 스킬이 코드량 51%와 세션 토큰 69%를 동시에 줄이는 구조적 원리는 무엇입니까?",
+  "Three.js와 ModernGL 공식 벤치마크를 Apple Silicon에서 직접 렌더링했을 때 속도와 결정성은 어땠습니까?",
+  "멀티에이전트 Blender 하네스의 블라인드 심사 구조와 실제 쇼케이스 7편의 비용 규모는 어느 정도입니까?",
+  "AI Motion Studio, HyperFrames, Three-Live, 픽셀 생성형 영상 모델과 비교해 어떤 상황에 무엇을 선택해야 합니까?"
+ ]
+}
