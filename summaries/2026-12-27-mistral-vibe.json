@@ -1,0 +1,242 @@
+{
+ "oneliner": "모델 가중치를 바꾸지 않고 도구 실행·오류 복구·컨텍스트 압축 하네스만 개편해 Mistral 5 Nano의 Coding Agent Index 점수를 11점 끌어올린 오픈소스 CLI 코딩 에이전트 Mistral Vibe의 내부 구조를 코드와 직접 실행으로 해부했습니다.",
+ "verdict": {
+  "kind": "try",
+  "label": "소형 MoE 운용·오픈소스 하네스 레퍼런스로 도입 권장",
+  "text": "Rust 결정적 상태 머신 코어(`_native.abi3.so` 58 MB) 안에 3중 오류 복구, 16 MiB V8 `run_typescript`, 500도구 3.46 ms 탐색, `r × 4/3` 압축, `tree-sitter` 비밀 차단을 담아 소형 MoE의 한계를 런타임에서 흡수합니다. 공개 미러의 Rust 픽스처 6종 누락과 OS 샌드박스 기본 OFF만 감안하면 오픈소스 하네스 레퍼런스로 가치가 높습니다."
+ },
+ "flow": {
+  "title": "격리 환경 5단계 코드 해부·마이크로벤치마크·무키 E2E 검증 흐름",
+  "kind": "line",
+  "steps": [
+   {
+    "t": "벤치마크·git 추적",
+    "d": "Coding Agent Index Nano 31→42(+11점)·Flash 43→47(+4점)과 `v3.2.2→v3.2.9` 커밋을 대조했습니다."
+   },
+   {
+    "t": "빌드·테스트 실측",
+    "d": "`uv sync`·`vibe-rs`(37 MB) 빌드 후 `pytest` 34,333건 중 15,917건 통과와 누락 픽스처 6건을 확인했습니다."
+   },
+   {
+    "t": "Rust 코어 6시나리오",
+    "d": "PyO3 `_native.HarnessSession`으로 3중 복구·V8 병렬 호출·91.6% 스필·`r=4/3` 압축을 실측했습니다."
+   },
+   {
+    "t": "와이어·보안 실측",
+    "d": "`vibe -p` 모의 E2E(2.58초, 11도구 16.8 KB)와 `_shell_secret_dumps` 12명령 매트릭스를 검증했습니다."
+   },
+   {
+    "t": "6종 하네스 비교",
+    "d": "Claude Code·Codex·Pi·`claw-code`·`Harness²`와 구조·도구 계약·복구 철학을 비교했습니다."
+   }
+  ]
+ },
+ "story": [
+  {
+   "h": "모델 가중치 동결로 Mistral 5 Nano가 +11점(31→42) 뛴 이유는 4계층 Rust 코어에 있습니다",
+   "p": [
+    "`mistralai/mistral-vibe` v3.2.9는 Rust 결정적 코어(114.7K LOC, `_native.abi3.so` 58 MB), Python 런타임(105.0K LOC), 공유 앱 서버, Rust TUI(`vibe-rs`, 155.3K LOC, 37 MB)로 분리된 133만 줄 Apache-2.0 플랫폼입니다.",
+    "활성 6.7B MoE인 Mistral 5 Nano는 툴콜 포맷 이탈과 출력 절단에 취약한데, `v3.2.4→v3.2.9` 개편이 이를 런타임에서 흡수하면서 Nano는 +11점(31→42), Flash는 +4점(43→47) 올라 격차가 12점에서 5점으로 줄었습니다."
+   ],
+   "fig": [
+    {
+     "fig": 2,
+     "caption": "Mistral Vibe v3.2.9의 4계층 Unified Harness 아키텍처와 단일 실행 소유자 경계(ADR 0002)입니다."
+    },
+    {
+     "fig": 1,
+     "caption": "Artificial Analysis Coding Agent Index v2.1 개편 전후 변화(Nano +11, Flash +4)와 Mistral 5 MoE 사양입니다."
+    }
+   ]
+  },
+  {
+   "h": "3중 결정적 오류 복구 상태 머신이 소형 모델의 턴 조기 종료와 무한 루프를 막습니다",
+   "p": [
+    "`text_tool_call_recovery.rs`(494줄)는 코드 펜스를 제외한 산문에서 평문 툴콜(9마커·JSON·접두사형)을 잡으면 미커밋 폐기 후 최대 3회 스키마 교정 재시도를 겁니다. `output_limit_recovery.rs`(215줄)는 `max_tokens` 절단 지점을 `Reasoning`·`ToolCall`·`Answer`로 나눠 분할 지시를 주입합니다.",
+    "`repeated_tool_failure.rs`(435줄)는 인자를 JSON 값으로 정규화해 키 순서나 공백만 바꿔 재시도하는 루프까지 3회차에 차단합니다. PyO3 `_native.HarnessSession` 직접 구동에서 6대 시나리오와 코드 펜스 오탐 0건을 확인했습니다."
+   ],
+   "fig": [
+    {
+     "fig": 5,
+     "caption": "Rust 코어의 3중 결정적 오류 복구 상태 머신(텍스트 툴콜·출력 절단·반복 실패 중단) 흐름입니다."
+    },
+    {
+     "fig": 6,
+     "caption": "외부 API 키 없이 PyO3 `_native.HarnessSession`을 직접 구동한 6대 시나리오 실측 로그입니다."
+    }
+   ]
+  },
+  {
+   "h": "밀리초 미만 Rust 코어 위에서 내장 V8 `run_typescript`와 91.6% 대형 출력 스필이 돕니다",
+   "p": [
+    "릴리스 벤치마크에서 `benchmark-engine`(100세션·14스레드)은 조회 0.090 μs·체크포인트 0.339 μs·병렬 `apply` 0.041 ms를, `benchmark-tool-discovery`(500도구)는 `best_match` p95 3.464 ms·`details` 8.9 μs를 기록했습니다.",
+    "내장 16 MiB V8 `run_typescript`는 `Promise.all`로 병렬 지시자 2건을 1턴에 발행했고, `large_output`은 160건 JSON(20,675자)을 파일 스필해 1,736자(-91.6%)와 추론된 TypeScript 인터페이스를 반환했습니다. `context_overflow` 시 보정 계수 `r`이 1.3333(`4/3`)으로 자동 증가합니다."
+   ],
+   "fig": [
+    {
+     "fig": 7,
+     "caption": "Apple M4 Pro에서 실측한 Rust 코어 릴리스 마이크로벤치마크 결과입니다."
+    },
+    {
+     "fig": 8,
+     "caption": "내장 V8 16 MiB 격리 `run_typescript` 병렬 호출과 `large_output` 파일 스필·TS 타입 추론 파이프라인입니다."
+    }
+   ]
+  },
+  {
+   "h": "실제 `vibe -p` E2E에서 11개 도구(16.8 KB)와 `tree-sitter` 비밀 덤프 차단을 확인했습니다",
+   "p": [
+    "`vibe/core/prompts/`는 2.2 KB에서 7단계 지시 위계·추론 단축 강제·5종 막힘 트리거를 담은 8.4~10.6 KB로 진화했습니다. `127.0.0.1` 모의 서버 E2E에서 `vibe -p`는 2.58초 만에 `calc.py`를 실제 수정했고 와이어에 11개 도구(16,781 B)와 21,237자 프롬프트만 실었습니다.",
+    "`_shell_secret_dumps.py`(2,656줄) 12명령 실측에서 `cat .env`·`head -n 80 .env`·`cat ~/.git-credentials`·`git diff .env`·`cd .git && cat config`는 `HOLD`, `.env.example`·`head -n 20 .env`·`grep -n API_KEY .env`는 허용됐습니다."
+   ],
+   "fig": [
+    {
+     "fig": 9,
+     "caption": "시스템 프롬프트 3세대 진화와 `vibe -p` 로컬 모의 서버 E2E 와이어 페이로드 실측입니다."
+    },
+    {
+     "fig": 10,
+     "caption": "`tree-sitter` 기반 12개 명령 비밀 차단 실측표와 Smart Approve·OS 샌드박스 3중 방어 구조입니다."
+    }
+   ]
+  },
+  {
+   "h": "Pi(극소 4도구)의 대척점에 서 있으며, `Harness²`·`claw-code`와는 상호 보완 관계입니다",
+   "p": [
+    "프런티어 모델을 신뢰해 4도구·1,000토큰 미만 프롬프트만 둔 Pi Coding Agent와 달리, Mistral Vibe는 소형 MoE의 실패를 Rust 상태 머신으로 흡수합니다. Claude Code·Codex와 비교해도 V8 PTC와 500도구 탐색을 Apache-2.0 기본 경로에 탑재한 점이 차별점입니다.",
+    "`Harness²`와는 완벽한 보완 관계입니다. Mistral Vibe가 런타임 복구·압축·도구 루프를 다진다면 `Harness²`는 그 위 프롬프트·스킬·스크립트 8표면을 자동 진화시킵니다. 단, 공개 미러의 Rust 픽스처 6종 누락과 OS 샌드박스 기본 OFF는 확인이 필요합니다."
+   ],
+   "fig": [
+    {
+     "fig": 11,
+     "caption": "Mistral Vibe v3.2.9 대 Claude Code · Codex · Pi · `claw-code` · `Harness²` 6종 비교표입니다."
+    },
+    {
+     "fig": 12,
+     "caption": "6종 코딩 에이전트 하네스 설계 스펙트럼과 실무 시나리오별 도입 의사결정 지도입니다."
+    }
+   ]
+  }
+ ],
+ "numbers": {
+  "title": "Coding Agent Index 변화 및 격리 환경 직접 실측 핵심 수치",
+  "items": [
+   {
+    "n": "31 → 42",
+    "unit": "+11점 (Nano)",
+    "label": "가중치 동결 · 하네스 개편만으로 Coding Agent Index v2.1 상승 (Flash 43→47)"
+   },
+   {
+    "n": "15,917",
+    "unit": "PASS / 34,333",
+    "label": "핵심 4개 `pytest` 스위트 직접 통과 (E2E 40/40 · macOS `/tmp` 5건 실패)"
+   },
+   {
+    "n": "0.34 μs / 3.46 ms",
+    "unit": "Rust 코어",
+    "label": "`benchmark-engine` 체크포인트 및 500도구 `best_match` p95 릴리스 실측"
+   },
+   {
+    "n": "11개 / -91.6%",
+    "unit": "도구·출력 압축",
+    "label": "상시 노출 11도구(16.8 KB) vs `claw-code` 57개 · 대형 JSON 스필 감축률"
+   }
+  ]
+ },
+ "results": {
+  "title": "Mistral Vibe v3.2.9 검증 요약",
+  "ok_label": "직접 확인한 핵심 강점",
+  "no_label": "확인된 제약과 주의점",
+  "ok": [
+   "Rust 코어(`_native.abi3.so` 58 MB)에 텍스트 툴콜·출력 절단 3분기·JSON 키 정규화 반복 실패 차단이 내장돼 소형 MoE 실패를 직접 흡수합니다.",
+   "16 MiB V8 `run_typescript` 1턴 병렬 호출과 500도구 탐색(p95 3.46 ms)으로 상시 도구 표면을 11개(16.8 KB)로 유지합니다.",
+   "`context_overflow` 시 `r × 4/3` 자동 학습과 10K 토큰 초과 대형 JSON 스필(-91.6%)·TypeScript 추론이 결정적으로 동작합니다.",
+   "`tree-sitter-bash` 비밀 차단기(2,656줄)가 `.env`·`.git-credentials`·`git diff .env`·`cd .git && cat config`를 정밀 차단합니다."
+  ],
+  "no": [
+   "공개 GitHub 미러에 `harness/core/tests/fixtures/checkpoints/` 파일 6종이 빠져 `cargo test`가 그대로 컴파일되지 않습니다.",
+   "V8·Ratatui 내장으로 `_native.abi3.so`(58 MB)·`vibe-rs`(37 MB) 크기가 크고 소스 첫 실행 시 `cargo` 컴파일(1분 27초)이 필요합니다.",
+   "ADR 0024 OS 샌드박스(Seatbelt/bwrap)는 기본 OFF이며 macOS `/private/tmp` 경계에서 도구·샌드박스 테스트 5건이 실패했습니다.",
+   "`backend = \"generic\"`으로 `mistral-5-nano`를 연결하면 와이어에 `temperature`가 실릴 수 있어 호환 프록시 설정 확인이 필요합니다."
+  ]
+ },
+ "compare": {
+  "title": "Mistral Vibe v3.2.9 대 주요 CLI 코딩 에이전트 선택 축",
+  "a": {
+   "name": "Mistral Vibe v3.2.9 (방어적 Rust 코어·소형 MoE 특화)",
+   "items": [
+    "Apache-2.0 오픈소스로 3중 복구·V8 PTC·적응형 압축·`tree-sitter` 비밀 차단을 통합합니다.",
+    "11개 도구 표면과 Mistral 5 팩트로 저가 소형 MoE(Nano $0.105/$0.30) 성능을 극대화합니다.",
+    "`--output-dir export.json`과 40개 모의 서버 E2E 계약으로 CI 회귀 검증에 유리합니다."
+   ]
+  },
+  "b": {
+   "name": "Claude Code · Codex · Pi · `claw-code` · `Harness²`",
+   "items": [
+    "Pi는 4도구·1,000토큰 미만 프롬프트로 프런티어 모델 + 컨테이너 격리의 극소 제어에 특화됩니다.",
+    "Claude Code는 훅·플러그인 마켓, Codex는 기본 활성 OS 샌드박스와 `apply_patch`가 강점입니다.",
+    "`Harness²`는 런타임 위 8종 표면(프롬프트·스킬·스크립트)을 자동 진화시켜 Vibe와 보완합니다."
+   ]
+  }
+ },
+ "fit": {
+  "title": "도입 적합성 판단",
+  "yes": [
+   "Mistral 5 Nano/Flash나 오픈웨이트 소형 MoE 모델로 저비용 코딩 에이전트를 운용할 때",
+   "자체 런타임에 3중 복구·V8 PTC·`r × 4/3` 압축·셸 비밀 차단 레퍼런스를 이식할 때",
+   "헤드리스 `-p` + `--max-price`/`--output-dir` 기반 자동화·벤치마크 파이프라인을 짤 때"
+  ],
+  "no": [
+   "V8·Rust 의존성 없는 초경량 4도구 CLI와 최소 프롬프트를 원할 때(Pi Coding Agent 적합)",
+   "기본 활성 OS 커널 샌드박스나 상용 플러그인 생태계가 최우선일 때(Codex·Claude Code 검토)",
+   "런타임 수정 없이 도메인 프롬프트·스킬 표면만 자동 연마하려 할 때(`Harness²` 적합)"
+  ]
+ },
+ "uses": [
+  {
+   "status": "tried",
+   "when": "외부 API 키 없이 로컬 모의 서버로 코딩 에이전트 도구 루프·권한·와이어 계약을 자동 검증할 때",
+   "text": "`vibe -p --output json --output-dir`을 `127.0.0.1` 모의 서버에 붙여 실제 파일 수정, 도구 바이트, `export.json`을 3초 안에 검증합니다."
+  },
+  {
+   "status": "tried",
+   "when": "사내 커스텀 에이전트에 3중 오류 복구·V8 PTC·`tree-sitter` 비밀 덤프 가드를 이식할 때",
+   "text": "`harness/core/src/core/features/` 3종 복구기와 `_shell_secret_dumps.py` 정책을 참고하거나 PyO3 휠을 직접 호출합니다."
+  },
+  {
+   "status": "partly",
+   "when": "Mistral 5 Nano/Flash로 사내 리팩터링·테스트 자동화 배치를 돌릴 때",
+   "text": "Mistral 네이티브 백엔드로 1M 창·`picks_own_sampling=True`를 활용하고 `--max-price`·`--time-limit`으로 비용을 통제합니다."
+  },
+  {
+   "status": "idea",
+   "when": "Vibe 런타임 위에 도메인 전용 스킬·스크립트 표면을 자동 진화시키고 싶을 때",
+   "text": "Vibe의 Rust 복구·V8 런타임을 하부 엔진으로 두고 상부 `AGENTS.md`·스킬은 `Harness²` 루프로 별도 연마합니다."
+  }
+ ],
+ "cautions": [
+  {
+   "level": "low",
+   "text": "공개 미러에 `harness/core/tests/fixtures/checkpoints/` 6종이 빠져 `cargo test`가 그대로 컴파일되지 않으므로 Rust 포크 시 픽스처 복원이 필요합니다."
+  },
+  {
+   "level": "low",
+   "text": "ADR 0024 OS 샌드박스는 기본 OFF이며 macOS `/private/tmp`에서 테스트 5건이 실패하므로 자율 실행에는 컨테이너 격리를 병행합니다."
+  },
+  {
+   "level": "low",
+   "text": "`backend = \"generic\"` 연결 시 `temperature`가 와이어에 실릴 수 있고, 소스 첫 실행은 `cargo` 컴파일(1분 27초)이 필요합니다."
+  }
+ ],
+ "start": {
+  "title": "격리 설치, Rust 릴리스 벤치마크 및 무키 E2E 계약 테스트",
+  "note": "외부 API 키 없이 릴리스 마이크로벤치마크와 모의 서버 E2E 40건을 바로 재현합니다.",
+  "code": "git clone --depth 150 https://github.com/mistralai/mistral-vibe.git && cd mistral-vibe\nuv sync --group dev\n(cd harness/core && cargo run --release --features benchmark --bin benchmark-engine)\n.venv/bin/pytest tests/e2e/test_mock_server.py tests/e2e/test_programmatic_headless_contract.py -q"
+ },
+ "questions": [
+  "모델 가중치를 바꾸지 않았는데 Mistral 5 Nano가 Flash보다 2.75배(+11점 vs +4점) 더 크게 오른 원인은 무엇입니까?",
+  "Rust 코어의 3중 오류 복구(`text_tool_call_recovery`, `output_limit_recovery`, `repeated_tool_failure`)는 각각 어떤 실패를 막습니까?",
+  "내장 V8 `run_typescript`와 500도구 온디맨드 탐색(`search_tool_functions`)은 Claude Code·Codex 코드 모드와 무엇이 다릅니까?",
+  "Mistral Vibe v3.2.9를 Pi Coding Agent, `claw-code`, `Harness²`와 비교했을 때 어떤 팀에 어떤 조합이 적합합니까?"
+ ]
+}
