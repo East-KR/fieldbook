@@ -112,6 +112,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-26-horizon]] — `Thysrael/Horizon` v2.0.0(`ac561fe`, MIT) 심층 해부 및 Fieldbook 글감 레이더 프로토타입 검증: `src/` 15,305줄·`pytest` 1,401/1,401 통과(23.09초), `Custom Profiles` 4파일 계약과 빌트인 5종, 9종 활성 수집기 무료·유료 경계와 7종 72시간 라이브 수집(5/7 성공 68건·Reddit 404·GDELT 429·GitHub `prerelease` 17건 유입), 111회·101.4K 토큰 실측(프로필 고정 -28% · 경량 API 월 $0.55~$1.47), 12종 AI 제공사 폴백·`ko` 고정 라벨 영어 폴백, 로컬 BM25 `history_search` 5종 질의, `horizon-mcp` 13종 도구(`hz_send_webhook` 포함)·7종 리소스, Fieldbook 무키 MCP 하이브리드 설계와 TrendRadar·RSSHub+Miniflux·Karakeep·n8n·Huginn 6종 비교(26분).
 - [[2026-12-27-mcp-server-security]] — 실전 MCP 서버 보안 취약점 2대 축 격리 해부 및 5계층 방어 가이드: ByteDance `UI-TARS-desktop`(`CVE-2026-81735`, CVSS 10.0) `c2ad42e` 전·후 `::` 대 `127.0.0.1` 바인딩 스파이, npm `mcp-http-server@1.2.4` 미패치 공백, 루프백 무인증 `run_command`·`run_script`·`prompts/get` 3경로 및 DNS Rebinding(HTTP 200) 대 하드닝 미들웨어(403/401/200) 실측; AWS Serverless MCP(`CVE-2026-155803`·`GHSA-55vw-9v3p-3p7g`, CVSS 8.4) 패치 전(`471300e7`) 대 후(`0.2.5`/`9ea99636`) 인메모리 4종 인젝션(IAM Role·`AdministratorAccess`·CloudFront JS·`\u2028`) 및 `pytest` 519/519(보안 55/55) 통과, `awslabs/mcp` 2026년 22건 권고 분포, `Pipelock`·`MCP-Scan`(`snyk/agent-scan`)·`AgentShield`·프로토콜 가드 비교 및 30초 점검 체크리스트(27분).
 - [[2026-12-27-nanolize]] — `NVlabs/nanolize` v1.2(`940679f`, Apache-2.0, `arXiv:2612.10354`) 3트랙 해부 및 로컬 직접 렌더링 검증: 전체 988K줄 중 374줄 단독 스킬(`nano-skill`·`nano-code2video/skill`), 23쌍 `code2video-nano` `cl100k_base` 전수 계측(파일 280→81 -71.1%·가중 토큰 -57.4%·ModernGL -70.2%), M4 Pro Three.js 2편(11.19s·68.36s)·ModernGL 2편(8.76s·11.53s) 풀 렌더 및 2회 100% 비트 동일성·4줄 diff 파라메트릭 재편집 실증, Slurm 멀티에이전트 Blender 하네스(7편 $358~$14,660), `nanolize` Node 639/639 PASS·MCP 52종·macOS `RLIMIT_AS` 실패 진단, AI Motion Studio·HyperFrames·Three-Live·픽셀 모델 5파전 비교(27분).
+- [[2026-12-27-tern]] — `stencil-hq/tern` v1.0.4(`9f6b5a5` / `main` `a429c8ff2`, MIT, 공식 사이트 `stencil.so/tern` — `tern.build`와 별개) 심층 해부: 100크레이트 254만 줄 Rust 모노레포, Apple 공증 번들 398 MB(`spctl accepted`)·`install.sh` RSA 공개키 핀, 격리 데몬 4-pane 66.6 MiB·헤드리스 Metal GUI 211.5 MiB(GPU 5.78 MiB)·`stop`/`kill -9` 뒤 82줄 스크롤백 100% 복원·`TDS1` FD 인계와 macOS TCC `Reaper`, Luau JIT·2,000 ms 예산 인터럽트·5초 정지 실측과 무서명 사용자 권한 경계, `tern web serve` 40.1 MiB Brotli Wasm·`Ed448+ML-DSA-44` 포스트 양자 QUIC 메시, Python/TS SDK 309건 통과, `bench/perf` 및 Orca·Rex·Herdr·tmux·Ghostty·Warp 7종 비교(27분).
 
 ### relations
 
@@ -215,6 +216,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-26-horizon.md` — Horizon·TrendRadar·RSSHub·Karakeep·n8n 대안·보완 관계, MCP 13종 연동 및 DemoLab 검증 방법론 6줄.
 - `relations/2026-12-27-mcp-server-security.md` — MCP 서버 보안과 MCP·Pipelock·AgentShield·agent-egress·prompt-injection 연계·보완 관계 6줄.
 - `relations/2026-12-27-nanolize.md` — Nanolize·AI Motion Studio·HyperFrames·Three-Live 상호 보완 관계, MCP 52종 연동 및 DemoLab 검증 방법론 5줄.
+- `relations/2026-12-27-tern.md` — Tern·Orca·Rex·Herdr 대안 관계, StencilKit 대 GPUI 벤치마크 경쟁 및 DemoLab 검증 방법론 5줄.
 
 ### metrics
 
@@ -318,6 +320,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-26-horizon.md` — GitHub 18,429★, `src/` 15,305줄·`tests/` 18,907줄, `pytest` 1,401/1,401(23.09초), `horizon-mcp` 13도구·7리소스, 무료 7종 11.38초 68건 수집, 111회·101.4K 토큰(-28%), 월간 API 비용 추정, BM25 5종 질의, 경쟁 7저장소 규모 9줄.
 - `metrics/2026-12-27-mcp-server-security.md` — UI-TARS 39,598★·CVSS 10.0·npm 1.2.4 미패치·루프백 5종/하드닝 4종 실측, awslabs/mcp 10,068★·2026 GHSA 22건·CVSS 8.4·인메모리 4종 인젝션·`pytest` 519/519(보안 55/55), 방어 3종 스타 10줄.
 - `metrics/2026-12-27-nanolize.md` — GitHub 3,701★, 988K줄/단독 스킬 374줄, Node 639/639 PASS·MCP 52종, `code2video-nano` 23쌍 파일 -71.1%·가중 토큰 -57.4%, Three.js·ModernGL 4편 8.76~68.36초 2회 비트 동일, 4줄 diff 재편집, 쇼케이스 7편 비용 8줄.
+- `metrics/2026-12-27-tern.md` — GitHub 3,363★, 100크레이트 254만 줄 Rust, 공증 번들 398 MB, 유휴 55.1·4-pane 66.6·헤드리스 GUI 211.5 MiB(GPU 5.78 MiB), `stop`/`kill -9` 82줄 복구·종료코드 7, Luau JIT·2,000 ms 차단, 웹 Wasm 40.1 MiB Brotli·SDK 309건, `bench/perf` 9줄.
 
 ### open_questions
 
@@ -421,3 +424,4 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-26-horizon.md` — 상용 경량 API·`openai-chatgpt` 14일 실운영 비용·품질, `github.py` `prerelease` 옵션·`ko` UI 라벨 편입, Reddit 404 원인·RSSHub 보완, Apple Silicon Ollama 111회 추론 지연·파싱률 4줄.
 - `open_questions/2026-12-27-mcp-server-security.md` — `mcp-http-server` 1.2.5+ npm 재배포·인증 기본화, AWS README `--allow-write`·`confirm_changeset` 기본값 변경, `snyk/agent-scan` proxy 한국어 탐지율, AWS 실배포 Permission Boundary 검증 4줄.
 - `open_questions/2026-12-27-nanolize.md` — Linux `product=video` 실전 축소율, Blender 4.5.17 CUDA 실측, 신규 브리프 실시간 A/B 세션 토큰 재현, macOS `RLIMIT_AS`·`capture.cjs` Metal 폴백 패치 여부 4줄.
+- `open_questions/2026-12-27-tern.md` — 원격 Linux·iOS NAT 홀펀칭 승격률·지연, 24시간 장기 ACP·LZ4 메모리·`TDS1` 업그레이드 안정성, 40.1 MiB 웹 Wasm 브라우저별 첫 로드·한글 IME, `nightly-2026-12-13` 안정판 수렴·오픈 이슈 해소 속도 4줄.
