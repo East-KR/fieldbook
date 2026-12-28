@@ -1,0 +1,2 @@
+[[pleasant]] | shares-stack-with | [[tern]](둘 다 Rust + naga WGSL 셰이더 파이프라인으로 CUDA 없이 Apple Silicon Metal·Vulkan·WebGPU 크로스 플랫폼 GPU 실행을 구현함) | valid_from=2026-12-28 | valid_to=open | [source: 2026-12-28-json-huang-pleasant]
+[[pleasant]] | uses-methodology | [[demolab]](본 분석에서 1차 소스 해부·6비트 u8 A/B 실측·무키 2배율 SVG/시각 QA 방법론을 실전 적용) | valid_from=2026-12-28 | valid_to=open | [source: 2026-12-28-json-huang-pleasant]

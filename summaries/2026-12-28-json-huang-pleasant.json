@@ -1,0 +1,233 @@
+{
+ "oneliner": "유한상태머신 전이 합성과 배타적 프리픽스 스캔으로 JSON 파싱·검증을 GPU에서 병렬화하는 알고리즘과 오픈소스 Rust 라이브러리 pleasant의 내부 구조를 코드와 실측으로 해부했습니다.",
+ "verdict": {
+  "kind": "try",
+  "label": "GPU 병렬 알고리즘 학습·WebGPU 파이프라인 연구에 권장 (일반 CPU 파싱은 simdjson 권장)",
+  "text": "CUDA 종속 없이 WebGPU/WGSL(`wgpu 31`) 위에서 이터레이터형 커널 퓨전, 워드 자동 패킹, FSM 모노이드 스캔, 32진 Min-Tree, RFC 8259 전수 검증을 통합한 완성도가 돋보입니다. 50~200 MB에서 `serde_json::Value`·`orjson`을 2배 이상 앞서지만, CPU `simdjson` 단일 코어에는 2.3~4.8배 뒤지고 69.4배 GPU 버퍼 증폭과 `Gpu::new()` 6.71 MB 기본 한계가 있어 GPU 상주 분석 파이프라인이나 병렬 알고리즘 레퍼런스로 적합합니다."
+ },
+ "flow": {
+  "title": "Apple M4 Pro 격리 환경 5단계 코드 해부·대용량 실측·최적화 A/B 흐름",
+  "kind": "line",
+  "steps": [
+   {
+    "t": "원문·코드 해부",
+    "d": "`pleasant` v0.1.1(13,851 Rust LOC)과 생성 WGSL 14셰이더(1,791줄), 12스테이지 JSON 파이프라인을 분석했습니다."
+   },
+   {
+    "t": "빌드·한계 프로브",
+    "d": "Metal 4에서 292/292 테스트를 통과시키고 `Gpu::new()` 6.71 MB 대 `adapter.limits()` 214.7 MB 상한을 실측했습니다."
+   },
+   {
+    "t": "1 MB 형태·가드 A/B",
+    "d": "`mixed`·`sparse`·`dense`·`nested` 4종에서 9개 파서 모드와 `find_previous_if` 가드 효과(-67.9%)를 대조했습니다."
+   },
+   {
+    "t": "5~200 MB 스케일링",
+    "d": "`simdjson`·`serde_json`·`orjson`·Python `json`과 201.4 MB(5,530만 토큰)까지 처리량·지연시간을 실측 비교했습니다."
+   },
+   {
+    "t": "6비트 u8 A/B 실험",
+    "d": "`QuoteTransition` 12B→1B(`u8`) 압축으로 Stage 00 4.05배 가속(17.84 GB/s)과 12배 메모리 절감을 실증했습니다."
+   }
+  ]
+ },
+ "story": [
+  {
+   "h": "3상태 FSM 전이 함수를 모노이드로 합성해 이스케이프 따옴표 판별을 GPU에서 병렬화합니다",
+   "p": [
+    "`[\"6\\\"\", 28]`처럼 이스케이프 따옴표가 섞이면 단순 따옴표 누적합이 깨집니다. JSON Huang은 각 바이트를 `Outside`·`Inside`·`Escaped` 3상태 전이 함수(3-원소 LUT)로 추측 매핑하고, 결합법칙을 만족하는 함수 합성(`ComposeQuoteTransitions`)에 Brent–Kung 배타적 프리픽스 스캔을 적용해 O(n) 작업량·O(log n) 깊이로 문자열 경계를 복원합니다.",
+    "원문 블로그 1편이 1단계만 다룬 것과 달리 `examples/json/`에는 3바이트 윈도 경계 마스크, 스트림 압축, 중첩 깊이 스캔, 32진 Min-Tree 부모 탐색, 20바이트 Flat Tape 조립, RFC 8259 전수 검증까지 12스테이지 전체가 이미 구현돼 있습니다."
+   ],
+   "fig": [
+    {
+     "fig": 1,
+     "caption": "JSON Huang 12스테이지 GPU 파싱·RFC 8259 검증 전체 파이프라인과 100 MB 실측 GPU 시간입니다."
+    },
+    {
+     "fig": 2,
+     "caption": "문자열 경계 3상태 FSM 상태 전이도와 전이 함수 합성 모노이드 대수 구조입니다."
+    }
+   ]
+  },
+  {
+   "h": "pleasant 컴파일러는 Rust 이터레이터를 WGSL로 퓨전·패킹해 Apple M4 Pro Metal에서 바로 돌립니다",
+   "p": [
+    "`pleasant` v0.1.1(13,851 Rust LOC, `wgpu 31.0.1`)은 `map(quote_transition)`을 로컬 프리픽스 스캔 셰이더에 직접 퓨전하고, `bool` 32개·`u8` 4개·`u16` 2개를 32비트 워드에 자동 패킹합니다. 격리 빌드에서 292/292 테스트(컴파일 실패 타입 검증 28건 포함)가 3.8초 만에 전수 통과했습니다.",
+    "단, `Gpu::new()`는 WebGPU 기본 한도(128 MiB)만 요청해 20바이트 `TapeEntry` 할당이 6.71 MB 초과 시 실패합니다. `Gpu::from_wgpu`에 `adapter.limits()`(Metal 4 GiB)를 넘기면 단일 버퍼 한도가 214.7 MB까지 열려 201.43 MB(5,530만 토큰)까지 통과합니다."
+   ],
+   "fig": [
+    {
+     "fig": 4,
+     "caption": "Rust Iterator → Symbolic IR → WGSL 퓨전·패킹으로 이어지는 pleasant 4계층 컴파일러 구조입니다."
+    },
+    {
+     "fig": 6,
+     "caption": "Apple M4 Pro 292/292 테스트 통과 로그와 128 MiB(6.71 MB) 대 4 GiB(214.7 MB) 한계 실측입니다."
+    }
+   ]
+  },
+  {
+   "h": "1 MB 형태별 비교에서는 dense에서 simdjson DOM을 역전했고, depth ≤ 1 가드가 -67.9%를 줄였습니다",
+   "p": [
+    "32진 Min-Tree(`find_previous_if`)에 `depth > 1` 가드를 걸어 평탄 배열의 `depth==1` 부모를 인덱스 0으로 단축하자 `dense_1mb` Stage 04가 3,782 μs에서 231 μs(-93.9%)로, 전체 resident가 5.141 ms에서 1.650 ms(-67.9%)로 줄었습니다. `depth=2` 대조군 `nested_1mb`(5.085 ms)는 불변이어서 원인이 입증됐습니다.",
+    "104만 토큰이 밀집한 `dense_1mb`에서는 `pleasant` resident(1.650 ms)·checked(1.967 ms)가 `simdjson DOM`(2.548 ms)과 `serde_json::Value`(3.473 ms)를 앞질렀지만, 긴 문자열 위주 `sparse_1mb`(4.1K 토큰)에서는 42디스패치 고정비 탓에 `simdjson On-Demand`(0.107 ms)에 12.7배 뒤졌습니다."
+   ],
+   "fig": [
+    {
+     "fig": 5,
+     "caption": "32진 Min-Tree 부모 괄호 탐색 경로와 depth ≤ 1 가드 A/B 실측 비교입니다."
+    },
+    {
+     "fig": 7,
+     "caption": "1 MB 4대 JSON 형태별 9개 파서 모드 지연시간 실측과 가드 A/B 요약표입니다."
+    }
+   ]
+  },
+  {
+   "h": "5~200 MB 스케일링에서 serde_json·orjson을 2배 압도하지만, simdjson 단일 코어에는 2.3배 열세입니다",
+   "p": [
+    "5.04 MB에서 201.43 MB까지 `pleasant`는 699~739 MB/s(resident) · 644~681 MB/s(checked)로 흔들림 없이 선형 확장했습니다. 100.71 MB 기준 `checked`(147.8 ms)는 `serde_json::Value`(297.0 ms)와 `orjson`(318.6 ms)보다 2배 이상, Python `json`(629.3 ms)보다 4.3배 빨랐습니다.",
+    "그러나 Apple M4 Pro 단일 코어 NEON 기반 `simdjson v3.12.3`이 DOM 60.3 ms(1,671 MB/s)·On-Demand 30.7 ms(3,285 MB/s)로 여전히 압도적 1위였고, `host_tape` CPU 회수(272.4 ms)를 포함하면 GPU 우위가 크게 줄어듭니다."
+   ],
+   "fig": [
+    {
+     "fig": 8,
+     "caption": "5 MB~200 MB 대용량 JSON 처리량 스케일링 곡선과 파서별 중앙값 지연시간 비교표입니다."
+    },
+    {
+     "fig": 9,
+     "caption": "100.71 MB `graph.profile()` 12스테이지 GPU 타임스탬프 순위와 69.4배 버퍼 증폭 해부입니다."
+    }
+   ]
+  },
+  {
+   "h": "직접 실험한 6비트 u8 패킹이 Stage 00을 4.05배(17.84 GB/s) 끌어올리며 최적화 경로를 입증했습니다",
+   "p": [
+    "100 MB 프로파일에서 검증 5스테이지가 40.8%(77.2 ms), `QuoteTransition` 스캔이 22.9 ms, GPU 최악 예약 메모리가 입력의 69.4배(200 MB 시 약 13.98 GB)에 달했습니다. 3상태 전이표는 6비트면 충분하므로 `struct { u32×3 }`(12 B)를 `u8`(1 B)로 압축하는 A/B 실험을 직접 실행했습니다.",
+    "`pleasant`의 `u8` 4-lane 워드 패킹과 로컬 스캔이 자동 발동하며 Stage 00이 50 MB에서 11.43 ms→2.82 ms(17.84 GB/s, 4.05배), 100 MB에서 22.85 ms→5.70 ms(17.68 GB/s, 4.01배)로 뛰고 메모리도 12배 줄었습니다. 여기에 단일 패스 decoupled look-back 스캔과 청크 스트리밍이 더해지면 CPU SIMD와의 격차를 크게 좁힐 수 있습니다."
+   ],
+   "fig": [
+    {
+     "fig": 10,
+     "caption": "12바이트 구조체 대 `u32` 대 `u8` 6비트 패킹 A/B 실측(4.05배 가속, 17.84 GB/s)입니다."
+    },
+    {
+     "fig": 12,
+     "caption": "JSON 파서 생태계 6종 비교표와 GPU 파싱 도입 의사결정 프레임워크입니다."
+    }
+   ]
+  }
+ ],
+ "numbers": {
+  "title": "Apple M4 Pro Metal 4 격리 환경 직접 실측 핵심 수치",
+  "items": [
+   {
+    "n": "292 / 292",
+    "unit": "PASS (3.8초)",
+    "label": "lib 215 · examples/json 18 · doctest 59 (compile-fail 28) 전수 통과"
+   },
+   {
+    "n": "739 / 681",
+    "unit": "MB/s (100 MB)",
+    "label": "pleasant GPU resident(136.4 ms) · checked(147.8 ms) vs serde 297 ms · orjson 319 ms"
+   },
+   {
+    "n": "4.05×",
+    "unit": "17.84 GB/s",
+    "label": "직접 실측 6비트 u8 패킹 A/B: Stage 00 11.43→2.82 ms · VRAM 12배 절감"
+   },
+   {
+    "n": "6.71 / 214.7",
+    "unit": "MB 상한",
+    "label": "Gpu::new() 128 MiB 기본 한도 vs adapter.limits() 4 GiB · 최악 증폭 69.4배"
+   }
+  ]
+ },
+ "results": {
+  "title": "JSON Huang & pleasant v0.1.1 검증 요약",
+  "ok_label": "직접 확인한 핵심 강점",
+  "no_label": "확인된 제약과 주의점",
+  "ok": [
+   "CUDA 없이 표준 WGSL(`wgpu 31`)로 Apple M4 Pro Metal 4에서 292/292 테스트와 201.43 MB(5,530만 토큰) 파싱·RFC 8259 검증을 완주했습니다.",
+   "연산자 퓨전, `bool`/`u8`/`u16` 자동 워드 패킹, `Fixed`/`Dynamic` 타입 안전성, `graph.profile()` 하드웨어 타임스탬프가 내장돼 있습니다.",
+   "`find_previous_if` 가드로 `dense_1mb` Stage 04를 -93.9% 줄여 `simdjson DOM`(2.548 ms)을 역전(1.650 ms)했고, 50~200 MB에서 `serde_json::Value`·`orjson`을 2배 이상 앞섰습니다.",
+   "6비트 `u8` 패킹 A/B에서 `pleasant`의 워드 패킹 스캔이 17.84 GB/s(4.05배 가속)를 달성해 높은 최적화 잠재력을 실증했습니다."
+  ],
+  "no": [
+   "100 MB 실전 JSON에서 단일 코어 `simdjson v3.12.3`(DOM 60.3 ms · On-Demand 30.7 ms)이 여전히 2.3~4.8배 빠릅니다.",
+   "`Gpu::new()` 기본 128 MiB 한도로 6.71 MB 초과 JSON이 실패하며, 4 GiB 한도를 열어도 최악 버퍼 증폭이 69.4배(200 MB 시 약 13.98 GB)에 달합니다.",
+   "`host_tape`로 CPU 회수 시 전체 예약 용량을 스테이징 복사해 100 MB 지연시간이 147.8 ms→272.4 ms로 84% 증가합니다.",
+   "다단계 Brent–Kung 스캔(스캔당 7디스패치, 총 55디스패치) 구조라 `sparse_1mb` 같은 소형·저밀도 문서에서는 고정비로 CPU에 크게 밀립니다."
+  ]
+ },
+ "compare": {
+  "title": "pleasant(JSON Huang) 대 CPU SIMD·CUDA GPU 파서 선택 축",
+  "a": {
+   "name": "pleasant v0.1.1 (WebGPU/WGSL · GPU 상주 파이프라인)",
+   "items": [
+    "Apple Silicon·Vulkan·DX12·WebGPU에서 CUDA 없이 실행되는 이식형 Rust GPU DSL입니다.",
+    "파싱 결과(Flat Tape)를 GPU 버퍼에 둔 채 후속 필터·집계·시각화로 곧바로 연결할 수 있습니다.",
+    "FSM 모노이드·32진 Min-Tree·병렬 RFC 8259 검증이 1,227줄 예제 코드로 깔끔하게 공개돼 있습니다."
+   ]
+  },
+  "b": {
+   "name": "simdjson · orjson · serde_json · RAPIDS cuDF",
+   "items": [
+    "`simdjson`은 단일 CPU 코어로 1.7~3.6 GB/s를 내며 일반 백엔드·API 서버의 부동의 표준입니다.",
+    "`orjson`·`serde_json`은 Python/Rust 생태계 통합과 CPU 객체 역직렬화 편의성이 강점입니다.",
+    "`RAPIDS cuDF`는 NVIDIA CUDA 전용 단일 패스 스캔으로 수 GB/s 컬럼 적재를 지원하지만 macOS·웹에서 실행할 수 없습니다."
+   ]
+  }
+ },
+ "fit": {
+  "title": "도입 적합성 판단",
+  "yes": [
+   "CUDA 없이 Apple Silicon·Vulkan·WebGPU에서 모노이드 스캔·스트림 압축 등 GPU 병렬 알고리즘을 Rust로 구현·학습할 때",
+   "대용량 JSON을 GPU 메모리에 올린 뒤 CPU로 회수하지 않고 GPU 내부 후속 연산으로 연결하는 프로토타입을 짤 때",
+   "`graph.shaders()`와 `graph.profile()`로 커널 퓨전·워드 패킹의 실제 WGSL과 GPU 마이크로초를 계측하며 연구할 때"
+  ],
+  "no": [
+   "일반 웹 API 서버·CLI·로그 수집기에서 CPU 메모리 객체로 JSON을 빠르게 파싱할 때(`simdjson`·`orjson`·`sonic-rs` 적합)",
+   "10 KB~5 MB 소형 JSON을 1 ms 미만 저지연·저메모리로 처리해야 할 때",
+   "200 MB를 넘는 초대형 NDJSON을 NVIDIA 데이터센터 GPU에서 Arrow 테이블로 직접 적재할 때(`RAPIDS cuDF` 적합)"
+  ]
+ },
+ "uses": [
+  {
+   "status": "tried",
+   "when": "Apple Silicon에서 CUDA 없이 범용 GPU 프리픽스 스캔·모노이드 커널을 프로토타이핑하고 프로파일링할 때",
+   "text": "`pleasant`의 `Monoid` 트레이트와 `graph.shaders()`·`graph.profile()`로 15줄 만에 17.84 GB/s급 패킹 스캔 커널을 생성·계측합니다."
+  },
+  {
+   "status": "tried",
+   "when": "50~200 MB 대용량 JSON의 RFC 8259 유효성과 Flat Tape 구조를 GPU 상주 상태로 일괄 검증할 때",
+   "text": "`Gpu::from_wgpu`에 `adapter.limits()`를 적용해 100 MB를 147.8 ms(checked)에 전수 검증합니다."
+  },
+  {
+   "status": "idea",
+   "when": "JSON 파싱 직후 GPU 버퍼에서 특정 키·경로 필터링이나 수치 집계까지 단일 ComputeGraph로 묶고 싶을 때",
+   "text": "`TapeEntry`를 `to_vec()`로 회수하지 않고 후속 `filter`·`reduce` 스트림을 같은 그래프에 이어 붙여 CPU 복사 병목을 제거합니다."
+  }
+ ],
+ "cautions": [
+  {
+   "level": "low",
+   "text": "`Gpu::new()`는 WebGPU 기본 한도(128 MiB)만 요청하므로 `examples/json`은 6.71 MB 초과 JSON에서 컴파일 실패합니다. 대용량 처리에는 `Gpu::from_wgpu`와 `adapter.limits()`가 필요합니다."
+  },
+  {
+   "level": "low",
+   "text": "`Dynamic` 버퍼 최악 용량 예약 때문에 전체 GPU 메모리가 입력의 약 69.4배(200 MB 입력 시 약 13.98 GB)까지 늘어나고, `Buffer::to_vec()`는 전체 예약 용량을 스테이징 복사합니다."
+  }
+ ],
+ "start": {
+  "title": "격리 클론, 292건 테스트 및 내장 프로파일러 실행",
+  "note": "Apple Silicon(Metal)·Linux(Vulkan)·Windows(DX12)에서 Rust 툴체인만으로 바로 빌드·실행됩니다.",
+  "code": "git clone --depth 1 https://github.com/friendlymatthew/pleasant.git /tmp/pleasant-lab && cd /tmp/pleasant-lab\ncargo test --lib && cargo test --examples && cargo test --doc\ncargo run --release --example inspect\ncargo run --release --example json -- --bench examples/json/sample.json"
+ },
+ "questions": [
+  "이스케이프 따옴표(\\\")가 있는 JSON 문자열 경계를 FSM 전이 합성 모노이드와 Brent–Kung 스캔으로 어떻게 병렬화합니까?",
+  "Apple M4 Pro에서 5 MB~200 MB JSON을 실측했을 때 pleasant가 serde_json·orjson은 이기면서 simdjson에는 뒤지는 이유는 무엇입니까?",
+  "Gpu::new()의 6.71 MB 기본 한도와 69.4배 GPU 버퍼 메모리 증폭은 코드의 어느 부분에서 발생하며 어떻게 우회합니까?",
+  "QuoteTransition을 12바이트 구조체에서 6비트 u8로 압축하자 Stage 00이 4.05배(17.84 GB/s) 빨라진 원리는 무엇입니까?"
+ ]
+}

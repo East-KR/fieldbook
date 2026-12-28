@@ -441,3 +441,4 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-27-mistral-vibe.md` — Nano +11점 기능별 개별 기여도(ablation), 공개 미러 Rust 픽스처 6종 복원, ADR 0024 OS 샌드박스 기본 ON 전환 시 지연·macOS 경로, 비-Mistral 소형 MoE(Qwen3·DeepSeek) 이식 효과 4줄.
 - `open_questions/2026-12-28-endings-and-beginnings.md` — 비인간 가독성 에이전트 언어 장기 보안 감사 표준, PR 자동 종료 이후 오픈소스 거버넌스·보상 모델, 2개국 프론티어 집중·수출 통제의 2027년 영향, 차세대 L5 시니어 도제 양성 경로 4줄.
 - `open_questions/2026-12-28-nvidia-euv-capacity-share.md` — ASML 2023 Q1 이후 누적 실측 노광 수와 현장 업그레이드 분모 수렴, SK하이닉스 HBM4E 5nm 베이스 다이 전환·삼성 1c 수율, 2027~2028년 비Nvidia ASIC 완결 출하량, 12인치 포토마스크·High-NA 실양산 절감 폭 4줄.
+- `open_questions/2026-12-28-json-huang-pleasant.md` — decoupled look-back·`u8` 패킹 통합 시 `simdjson` 추월 가능성, `Dynamic::to_vec()` 부분 복사·청크 스트리밍, 외장 Vulkan GPU PCIe·에너지 효율(J/GB), Tape 위 GPU 디코딩·JSONPath 쿼리 손익분기점 4줄.

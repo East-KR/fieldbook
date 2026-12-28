@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560">
+  
+  <style>
+    text { font-family: Pretendard, 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, sans-serif; fill: #1d1d1f; }
+    .mono { font-family: 'SF Mono', Menlo, Consolas, monospace; }
+    .title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .sub { font-size: 13px; fill: #52525b; }
+    .sec { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; fill: #d6002a; }
+    .box-t { font-size: 13.5px; font-weight: 700; }
+    .box-s { font-size: 11.5px; fill: #4a4a4f; }
+    .chip { font-size: 11px; font-weight: 700; }
+    .small { font-size: 11px; fill: #52525b; }
+    .code { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 11.5px; fill: #1e293b; }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d6002a"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-amb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="560" fill="#ffffff"/>
+  <text x="32" y="38" class="title">32진 Min-Tree 부모 괄호 탐색 (find_previous_if)과 depth ≤ 1 가드 단축 원리</text>
+  <text x="32" y="60" class="sub">스택 없이 각 토큰의 부모 괄호(자신보다 깊이가 작은 가장 가까운 왼쪽 토큰)를 O(log₃₂ n)에 찾고, 평탄 배열의 99.9% 탐색을 제거합니다</text>
+
+  <!-- Left: 32-ary Min-Tree Diagram -->
+  <rect x="28" y="80" width="600" height="456" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="46" y="106" class="sec" style="fill:#1d4ed8">1 · 32진 최솟값 요약 트리 (MinI32 · 최대 7레벨 = 32⁷ ≈ 343억 토큰)</text>
+
+  <!-- Level 2 -->
+  <rect x="234" y="126" width="188" height="40" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="328" y="143" text-anchor="middle" class="small" style="font-weight:700;fill:#1d4ed8">Level 2 (1,024토큰 요약)</text>
+  <text x="328" y="159" text-anchor="middle" class="code">min_depth = 0</text>
+
+  <!-- Level 1 blocks -->
+  <line x1="280" y1="166" x2="148" y2="206" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="328" y1="166" x2="328" y2="206" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="376" y1="166" x2="508" y2="206" stroke="#94a3b8" stroke-width="1.5"/>
+
+  <rect x="56" y="206" width="166" height="48" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.8"/>
+  <text x="139" y="226" text-anchor="middle" class="small" style="font-weight:700;fill:#0f766e">Block 0 (idx 0..31)</text>
+  <text x="139" y="244" text-anchor="middle" class="code" style="fill:#065f46;font-weight:700">min = 1 (&lt; 2 ✓ 하강!)</text>
+
+  <rect x="244" y="206" width="166" height="48" rx="8" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+  <text x="327" y="226" text-anchor="middle" class="small" style="font-weight:700;fill:#9f1239">Block 1 (idx 32..63)</text>
+  <text x="327" y="244" text-anchor="middle" class="code" style="fill:#9f1239">min = 2 (≥ 2 ✗ 건너뜀)</text>
+
+  <rect x="432" y="206" width="176" height="48" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+  <text x="520" y="226" text-anchor="middle" class="small" style="font-weight:700">Block 2 (idx 64..95)</text>
+  <text x="520" y="244" text-anchor="middle" class="code">현재 토큰 i (depth=2)</text>
+
+  <!-- Curved search trajectory arrows -->
+  <!-- Step 1: Up from Block 2 to Level 1 -->
+  <path d="M 490 278 C 470 264, 460 258, 456 254" fill="none" stroke="#d6002a" stroke-width="2" marker-end="url(#arr-red)"/>
+  <!-- Step 2: Skip Block 1 -> Hit Block 0 -->
+  <path d="M 432 222 Q 330 184, 224 222" fill="none" stroke="#d6002a" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
+  <text x="328" y="196" text-anchor="middle" class="chip" style="fill:#d6002a">① 상승 후 왼쪽 블록 스캔 (Block 1 32개 일괄 스킵)</text>
+
+  <!-- Step 3: Descend rightmost in Block 0 -->
+  <path d="M 139 254 L 139 294" fill="none" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <text x="150" y="280" class="chip" style="fill:#0f766e">② 최우측 자식부터 하강</text>
+
+  <!-- Level 0 token row -->
+  <rect x="46" y="300" width="564" height="86" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="60" y="320" class="small" style="font-weight:700">Level 0 원본 depths 배열 (각 블록 폭 = 32토큰)</text>
+  <!-- Tokens -->
+  <rect x="60" y="330" width="66" height="42" rx="6" fill="#eff6ff" stroke="#1d4ed8"/>
+  <text x="93" y="348" text-anchor="middle" class="code" style="font-weight:700">[0] '['</text>
+  <text x="93" y="364" text-anchor="middle" class="small">d=0</text>
+
+  <rect x="134" y="330" width="94" height="42" rx="6" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+  <text x="181" y="348" text-anchor="middle" class="code" style="font-weight:700;fill:#065f46">[29] '{' ✓</text>
+  <text x="181" y="364" text-anchor="middle" class="small" style="fill:#065f46;font-weight:700">d=1 (부모!)</text>
+
+  <rect x="236" y="330" width="126" height="42" rx="6" fill="#fff1f2" stroke="#fda4af"/>
+  <text x="299" y="348" text-anchor="middle" class="code" style="fill:#9f1239">... 32토큰 스킵 ...</text>
+  <text x="299" y="364" text-anchor="middle" class="small" style="fill:#9f1239">모두 d ≥ 2</text>
+
+  <rect x="370" y="330" width="110" height="42" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="425" y="348" text-anchor="middle" class="code">[64..66]</text>
+  <text x="425" y="364" text-anchor="middle" class="small">d=2, 2, 2</text>
+
+  <rect x="488" y="330" width="108" height="42" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.8"/>
+  <text x="542" y="348" text-anchor="middle" class="code" style="font-weight:700;fill:#92400e">[67] "k"</text>
+  <text x="542" y="364" text-anchor="middle" class="small" style="fill:#92400e">d=2 (탐색 시작)</text>
+
+  <!-- WGSL loop note -->
+  <rect x="46" y="400" width="564" height="122" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="60" y="422" class="box-t" style="font-size:13px">왜 단순 트리 탐색이 평탄 배열(dense)에서 느려졌는가?</text>
+  <text x="60" y="444" class="box-s">• 524,288개의 0이 담긴 평탄 배열 [0,0,0,...,0]은 1,048,575개 토큰이 모두 depth = 1입니다.</text>
+  <text x="60" y="464" class="box-s">• 가드가 없으면 104만 스레드가 모두 Level 0 → 1 → 2 → 3 → 4까지 올라갔다가 인덱스 0('[')으로</text>
+  <text x="60" y="482" class="box-s">  수렴하며 수십 번의 랜덤 메모리 조회와 워프 분기를 일으킵니다 (M4 Pro 실측: 3,782 μs).</text>
+  <text x="60" y="506" class="small" style="fill:#0f766e;font-weight:700">• 해결: 유효한 단일 루트 JSON에서 depth == 1 토큰의 부모는 항상 인덱스 0 → depth &gt; 1 가드 추가!</text>
+
+  <!-- Right: Guarded A/B Real Measurement Card -->
+  <rect x="646" y="80" width="446" height="456" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="664" y="106" class="sec" style="fill:#d6002a">2 · Apple M4 Pro 가드 유무 A/B 직접 실측 (1 MB)</text>
+
+  <!-- Code snippet -->
+  <rect x="664" y="120" width="410" height="84" rx="9" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="676" y="140" class="code" style="fill:#0f766e">depths.find_previous_if(</text>
+  <text x="676" y="158" class="code">  MinI32, |d| d.gt(1), |a, b| a.lt(b))</text>
+  <text x="676" y="176" class="code">.zip(&amp;depths)</text>
+  <text x="676" y="194" class="code">.map(|(p, d)| d.eq(1).select(0u32, p))</text>
+
+  <!-- 3 comparison bars (Stage 04 GPU time in us) -->
+  <rect x="664" y="218" width="410" height="304" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="680" y="242" class="box-t" style="font-size:13.5px">Stage 04 부모 탐색 GPU 시간 (μs · 낮을수록 빠름)</text>
+
+  <!-- dense_1mb -->
+  <text x="680" y="272" class="small" style="font-weight:700">dense_1mb (평탄 배열 · depth=1이 99.99%)</text>
+  <rect x="680" y="280" width="290" height="18" rx="4" fill="#cbd5e1"/>
+  <text x="978" y="294" class="code" style="font-size:11px">3,782 μs</text>
+  <rect x="680" y="302" width="20" height="18" rx="4" fill="#0f766e"/>
+  <text x="708" y="316" class="code" style="font-size:11px;fill:#0f766e;font-weight:700">231 μs (-93.9% · 전체 -67.9%)</text>
+
+  <!-- mixed_1mb -->
+  <text x="680" y="348" class="small" style="font-weight:700">mixed_1mb (실전 API 객체 배열 · depth 1~3 혼재)</text>
+  <rect x="680" y="356" width="68" height="18" rx="4" fill="#cbd5e1"/>
+  <text x="756" y="370" class="code" style="font-size:11px">782 μs (가드 전)</text>
+  <rect x="680" y="378" width="40" height="18" rx="4" fill="#0f766e"/>
+  <text x="728" y="392" class="code" style="font-size:11px;fill:#0f766e;font-weight:700">463 μs (-40.7% · 전체 -18.2%)</text>
+
+  <!-- nested_1mb -->
+  <text x="680" y="424" class="small" style="font-weight:700">nested_1mb (이중 래핑 [[0,...]] · depth=2 대조군)</text>
+  <rect x="680" y="432" width="288" height="18" rx="4" fill="#cbd5e1"/>
+  <text x="976" y="446" class="code" style="font-size:11px">3,767 μs</text>
+  <rect x="680" y="454" width="286" height="18" rx="4" fill="#d6002a"/>
+  <text x="974" y="468" class="code" style="font-size:11px;fill:#d6002a;font-weight:700">3,744 μs</text>
+
+  <text x="680" y="502" class="small" style="fill:#475569">※ 대조군(nested)은 depth=2라 가드가 우회되지 않아 동일 시간 유지.</text>
+  <text x="680" y="516" class="small" style="fill:#475569">회색: find_previous (가드 없음) · 청록/적색: find_previous_if</text>
+</svg>

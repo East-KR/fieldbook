@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580">
+  
+  <style>
+    text { font-family: Pretendard, 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, sans-serif; fill: #1d1d1f; }
+    .mono { font-family: 'SF Mono', Menlo, Consolas, monospace; }
+    .title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .sub { font-size: 13px; fill: #52525b; }
+    .sec { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; fill: #d6002a; }
+    .box-t { font-size: 13.5px; font-weight: 700; }
+    .box-s { font-size: 11.5px; fill: #4a4a4f; }
+    .chip { font-size: 11px; font-weight: 700; }
+    .small { font-size: 11px; fill: #52525b; }
+    .code { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 11.5px; fill: #1e293b; }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d6002a"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-amb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="580" fill="#ffffff"/>
+  <text x="32" y="38" class="title">JSON Huang 전체 GPU 파싱·검증 파이프라인 (pleasant v0.1.1 · 12스테이지 · 55 디스패치 @ 100 MB)</text>
+  <text x="32" y="60" class="sub">바이트 단위 병렬 스캔(Stage 00~02, 08~11)과 토큰 단위 압축·트리 탐색(Stage 03~07)을 단일 WebGPU/Metal ComputeGraph로 컴파일</text>
+
+  <!-- Phase 1 Band: Byte-level -->
+  <rect x="28" y="80" width="1064" height="148" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="44" y="102" class="sec">PHASE A · 바이트 단위 병렬 처리 (1 스레드 = 1 바이트 · u8 4개/워드 패킹)</text>
+
+  <!-- Input box -->
+  <rect x="44" y="116" width="142" height="96" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="58" y="139" class="box-t">GPU 입력 버퍼</text>
+  <text x="58" y="158" class="code">Buffer&lt;u8&gt;</text>
+  <text x="58" y="177" class="box-s">4바이트 → u32 1워드</text>
+  <text x="58" y="195" class="box-s">extractBits 언패킹</text>
+
+  <line x1="186" y1="164" x2="216" y2="164" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 00 -->
+  <rect x="220" y="116" width="268" height="96" rx="10" fill="#fff1f2" stroke="#d6002a" stroke-width="1.6"/>
+  <rect x="232" y="125" width="70" height="20" rx="5" fill="#d6002a"/>
+  <text x="242" y="139" class="chip" fill="#ffffff" style="fill:#fff">STAGE 00</text>
+  <text x="310" y="140" class="box-t">문자열 FSM 모노이드 스캔</text>
+  <text x="234" y="162" class="code">map(quote_transition) + scan</text>
+  <text x="234" y="181" class="box-s">3상태 전이 합성 (ComposeQuoteTransitions)</text>
+  <text x="234" y="199" class="small" style="fill:#9f1239;font-weight:600">7 dispatches · 22.9 ms @ 100 MB (12 B/byte)</text>
+
+  <line x1="488" y1="164" x2="518" y2="164" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 01 -->
+  <rect x="522" y="116" width="256" height="96" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <rect x="534" y="125" width="70" height="20" rx="5" fill="#0f766e"/>
+  <text x="544" y="139" class="chip" style="fill:#fff">STAGE 01</text>
+  <text x="612" y="140" class="box-t">토큰 경계 3바이트 윈도</text>
+  <text x="536" y="162" class="code">bytes.window::&lt;3&gt;(i) + unzip</text>
+  <text x="536" y="181" class="box-s">prev/curr/next로 start·end 비트마스크</text>
+  <text x="536" y="199" class="small" style="fill:#0f766e;font-weight:600">1 dispatch · 8.0 ms · bool 32개/워드</text>
+
+  <line x1="778" y1="164" x2="808" y2="164" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 02 & 05 -->
+  <rect x="812" y="116" width="264" height="96" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <rect x="824" y="125" width="88" height="20" rx="5" fill="#1d4ed8"/>
+  <text x="833" y="139" class="chip" style="fill:#fff">STAGE 02·05</text>
+  <text x="920" y="140" class="box-t">스트림 압축 (filter)</text>
+  <text x="826" y="162" class="code">starts / ends: Buffer&lt;u32, Dyn&gt;</text>
+  <text x="826" y="181" class="box-s">prefix sum + scatter로 오프셋 압축</text>
+  <text x="826" y="199" class="small" style="fill:#1d4ed8;font-weight:600">각 6 dispatches · 2.2 ms + 16.1 ms</text>
+
+  <!-- Vertical flow arrow A -> B -->
+  <line x1="944" y1="228" x2="944" y2="254" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <text x="954" y="246" class="small" style="fill:#1d4ed8;font-weight:600">27.6M 토큰 오프셋</text>
+
+  <!-- Phase 2 Band: Token-level -->
+  <rect x="28" y="258" width="1064" height="142" rx="14" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text x="44" y="280" class="sec" style="fill:#0f766e">PHASE B · 토큰 단위 구조화 &amp; Tape 조립 (1 스레드 = 1 토큰 · 동적 길이 Buffer&lt;T, Dynamic&gt;)</text>
+
+  <!-- Stage 03 -->
+  <rect x="44" y="294" width="266" height="90" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <rect x="56" y="303" width="70" height="20" rx="5" fill="#0f766e"/>
+  <text x="66" y="317" class="chip" style="fill:#fff">STAGE 03</text>
+  <text x="134" y="318" class="box-t">중첩 깊이 (Depth) 스캔</text>
+  <text x="58" y="340" class="code">gather + depth_delta + SumI32</text>
+  <text x="58" y="358" class="box-s">{, [ → +1 / }, ] → -1 누적합</text>
+  <text x="58" y="375" class="small" style="fill:#0f766e;font-weight:600">7 dispatches · 14.6 ms @ 100 MB</text>
+
+  <line x1="310" y1="339" x2="340" y2="339" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+
+  <!-- Stage 04 -->
+  <rect x="344" y="294" width="336" height="90" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <rect x="356" y="303" width="70" height="20" rx="5" fill="#b45309"/>
+  <text x="366" y="317" class="chip" style="fill:#fff">STAGE 04</text>
+  <text x="434" y="318" class="box-t">32진 Min-Tree 부모 탐색</text>
+  <text x="358" y="340" class="code">find_previous_if(MinI32, depth &gt; 1)</text>
+  <text x="358" y="358" class="box-s">depth==1 → parent=0 단축, 깊이≥2만 7단 트리 탐색</text>
+  <text x="358" y="375" class="small" style="fill:#b45309;font-weight:700">최대 병목 · 6 dispatches · 38.1 ms @ 100 MB</text>
+
+  <line x1="680" y1="339" x2="710" y2="339" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+
+  <!-- Stage 06 -->
+  <rect x="714" y="294" width="362" height="90" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+  <rect x="726" y="303" width="70" height="20" rx="5" fill="#1e293b"/>
+  <text x="736" y="317" class="chip" style="fill:#fff">STAGE 06</text>
+  <text x="804" y="318" class="box-t">Flat Tape 조립 (TapeEntry · 20 B)</text>
+  <text x="728" y="340" class="code">TapeEntry { start, end, depth, parent, kind }</text>
+  <text x="728" y="358" class="box-s">문자열·숫자 디코딩 생략, 오프셋과 12종 kind 태그만 기록</text>
+  <text x="728" y="375" class="small" style="fill:#334155;font-weight:600">1 dispatch · 10.1 ms · 출력 버퍼 최대 20×N 바이트</text>
+
+  <!-- Phase 3 Band: Validation -->
+  <rect x="28" y="422" width="1064" height="136" rx="14" fill="#fef2f2" stroke="#fecdd3" stroke-width="1.2"/>
+  <text x="44" y="444" class="sec">PHASE C · 병렬 RFC 8259 문법·숫자·이스케이프·UTF-8 검증 (MinU32 리덕션 → 최초 오류 바이트 반환)</text>
+
+  <!-- Stage 07 -->
+  <rect x="44" y="458" width="320" height="84" rx="10" fill="#ffffff" stroke="#d6002a" stroke-width="1.4"/>
+  <rect x="56" y="467" width="70" height="19" rx="5" fill="#d6002a"/>
+  <text x="66" y="480" class="chip" style="fill:#fff">STAGE 07</text>
+  <text x="134" y="481" class="box-t">토큰 문법 &amp; 리터럴 검증</text>
+  <text x="58" y="502" class="code">entries.window::&lt;3&gt;(i) → reduce(MinU32)</text>
+  <text x="58" y="520" class="box-s">괄호 짝·키:값·쉼표·true/false/null 철자 · 12.5 ms</text>
+
+  <!-- Stage 08-10 -->
+  <rect x="382" y="458" width="340" height="84" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.4"/>
+  <rect x="394" y="467" width="88" height="19" rx="5" fill="#7c3aed"/>
+  <text x="403" y="480" class="chip" style="fill:#fff">STAGE 08~10</text>
+  <text x="490" y="481" class="box-t">보조 스캔 2종 + 상태 구체화</text>
+  <text x="396" y="502" class="code">token_starts(MaxU32) · markers(MaxU32)</text>
+  <text x="396" y="520" class="box-s">최근 토큰 시작·비숫자 위치 전파 · 19.2 + 18.0 + 9.0 ms</text>
+
+  <!-- Stage 11 -->
+  <rect x="740" y="458" width="336" height="84" rx="10" fill="#ffffff" stroke="#d6002a" stroke-width="1.4"/>
+  <rect x="752" y="467" width="70" height="19" rx="5" fill="#d6002a"/>
+  <text x="762" y="480" class="chip" style="fill:#fff">STAGE 11</text>
+  <text x="830" y="481" class="box-t">바이트 숫자·이스케이프·UTF-8</text>
+  <text x="754" y="502" class="code">number() &amp; escape() &amp; utf8() → MinU32</text>
+  <text x="754" y="520" class="box-s">선행 0·서로게이트 쌍(i±6)·UTF-8 오버롱 거부 · 18.4 ms</text>
+
+  <!-- Arrows into Phase C -->
+  
+  <line x1="880" y1="384" x2="880" y2="418" stroke="#d6002a" stroke-width="1.8" marker-end="url(#arr-red)"/>
+  <line x1="722" y1="500" x2="736" y2="500" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arr)"/>
+</svg>

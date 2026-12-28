@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/site/2026-12-28-json-huang-pleasant">
+<meta name="description" content="유한상태머신 전이 합성과 배타적 프리픽스 스캔으로 JSON 파싱·검증을 GPU에서 병렬화하는 알고리즘과 오픈소스 Rust 라이브러리 pleasant의 내부 구조를 코드와 실측으로 해부했습니다.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="JSON Huang과 pleasant 해부, FSM 모노이드 스캔으로 JSON을 GPU에서 병렬 파싱하는 구조">
+<meta property="og:description" content="유한상태머신 전이 합성과 배타적 프리픽스 스캔으로 JSON 파싱·검증을 GPU에서 병렬화하는 알고리즘과 오픈소스 Rust 라이브러리 pleasant의 내부 구조를 코드와 실측으로 해부했습니다.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/site/2026-12-28-json-huang-pleasant">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-28-json-huang-pleasant/t1-6c9b22988a338313.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/markdown" href="/wiki/sources/2026-12-28-json-huang-pleasant.md" title="Markdown">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/site/2026-12-28-json-huang-pleasant#article","url":"https://fieldbook-wiki.pages.dev/site/2026-12-28-json-huang-pleasant","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/site/2026-12-28-json-huang-pleasant","headline":"JSON Huang과 pleasant 해부, FSM 모노이드 스캔으로 JSON을 GPU에서 병렬 파싱하는 구조","description":"유한상태머신 전이 합성과 배타적 프리픽스 스캔으로 JSON 파싱·검증을 GPU에서 병렬화하는 알고리즘과 오픈소스 Rust 라이브러리 pleasant의 내부 구조를 코드와 실측으로 해부했습니다.","inLanguage":"ko","datePublished":"2026-12-28","dateModified":"2026-12-28","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-28-json-huang-pleasant/t1-6c9b22988a338313.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"GPU, Rust, 성능, 문서 파싱, 프로그래밍 언어","about":{"@type":"SoftwareSourceCode","name":"pleasant","codeRepository":"https://github.com/friendlymatthew/pleasant"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/site/"},{"@type":"ListItem","position":2,"name":"JSON Huang과 pleasant 해부, FSM 모노이드 스캔으로 JSON을 GPU에서 병렬 파싱하는 구조","item":"https://fieldbook-wiki.pages.dev/site/2026-12-28-json-huang-pleasant"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>JSON Huang과 pleasant 해부, FSM 모노이드 스캔으로 JSON을 GPU에서 병렬 파싱하는 구조</title>
+<!--fb-font--><link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/pretendard-1.3.9/Pretendard-SemiBold.subset.91.woff2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="assets/pretendard.7cb7ca30ee.css"><!--/fb-font-->
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"실행 결과";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="assets/site.a2a6768002.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">글 목록</a><a href="connect.html">MCP 연결</a><button type="button" data-fb-request>주제 요청</button><!--fb-lang--><details class="fb-lang"><summary aria-label="언어 바꾸기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>한국어</span></summary><div class="fb-langmenu"><a href="/site/2026-12-28-json-huang-pleasant.html" lang="ko" hreflang="ko" data-fb-lang="ko" aria-current="true">한국어</a><a href="/en/site/index.html" lang="en" hreflang="en" data-fb-lang="en" title="This post isn't translated yet. Pick a language to go to its post list.">English<small>Posts</small></a><a href="/ja/site/index.html" lang="ja" hreflang="ja" data-fb-lang="ja" title="この記事はまだ翻訳がありません。選ぶと、その言語の記事一覧に移動します。">日本語<small>記事一覧</small></a><a href="/zh/site/index.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" title="这篇文章还没有翻译。选择后会进入该语言的文章列表。">简体中文<small>文章列表</small></a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">GPU</span><span class="tag">Rust</span><span class="tag">성능</span><span class="tag">문서 파싱</span><span class="tag">프로그래밍 언어</span></div>
+  <h1>JSON Huang과 pleasant 해부, FSM 모노이드 스캔으로 JSON을 GPU에서 병렬 파싱하는 구조</h1>
+  <p class="sub">유한상태머신 전이 합성과 배타적 프리픽스 스캔으로 JSON 파싱·검증을 GPU에서 병렬화하는 알고리즘과 오픈소스 Rust 라이브러리 pleasant의 내부 구조를 코드와 실측으로 해부했습니다.</p>
+  <div class="byline">
+    <a href="https://github.com/friendlymatthew/pleasant">github.com/friendlymatthew/pleasant</a>
+    <a href="http://chunkofcoal.com/posts/gpu-json/">chunkofcoal.com/posts/gpu-json</a>
+    <span>읽는 데 26분</span>
+    <span class="fb-vc" data-fb-views="2026-12-28-json-huang-pleasant"></span>
+    <span>v0.1.1 (5028e3b)</span>
+    <a class="llm" href="../wiki/sources/2026-12-28-json-huang-pleasant.md">LLM용 마크다운</a>
+    <a class="llm" href="../wiki/entities/pleasant.md">위키 노드</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식"><button type="button" data-v="summary" aria-pressed="true">요약<small>11분</small></button><button type="button" data-v="full" aria-pressed="false">전체 글<small>26분</small></button></div><p class="fb-viewhint">핵심과 그림만 추린 요약입니다. 실행 과정과 근거는 전체 글에 정리했습니다.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="요약">
+<div class="fs-hero">
+<p class="fs-one">유한상태머신 전이 합성과 배타적 프리픽스 스캔으로 JSON 파싱·검증을 GPU에서 병렬화하는 알고리즘과 오픈소스 Rust 라이브러리 pleasant의 내부 구조를 코드와 실측으로 해부했습니다.</p>
+<div class="fs-verdict v-try"><span class="fs-badge">GPU 병렬 알고리즘 학습·WebGPU 파이프라인 연구에 권장 (일반 CPU 파싱은 simdjson 권장)</span><p>CUDA 종속 없이 WebGPU/WGSL(<code>wgpu 31</code>) 위에서 이터레이터형 커널 퓨전, 워드 자동 패킹, FSM 모노이드 스캔, 32진 Min-Tree, RFC 8259 전수 검증을 통합한 완성도가 돋보입니다. 50~200 MB에서 <code>serde_json::Value</code>·<code>orjson</code>을 2배 이상 앞서지만, CPU <code>simdjson</code> 단일 코어에는 2.3~4.8배 뒤지고 69.4배 GPU 버퍼 증폭과 <code>Gpu::new()</code> 6.71 MB 기본 한계가 있어 GPU 상주 분석 파이프라인이나 병렬 알고리즘 레퍼런스로 적합합니다.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">Apple M4 Pro 격리 환경 5단계 코드 해부·대용량 실측·최적화 A/B 흐름</p>
+<ol class="fs-flow"><li><b>원문·코드 해부</b><span><code>pleasant</code> v0.1.1(13,851 Rust LOC)과 생성 WGSL 14셰이더(1,791줄), 12스테이지 JSON 파이프라인을 분석했습니다.</span></li><li><b>빌드·한계 프로브</b><span>Metal 4에서 292/292 테스트를 통과시키고 <code>Gpu::new()</code> 6.71 MB 대 <code>adapter.limits()</code> 214.7 MB 상한을 실측했습니다.</span></li><li><b>1 MB 형태·가드 A/B</b><span><code>mixed</code>·<code>sparse</code>·<code>dense</code>·<code>nested</code> 4종에서 9개 파서 모드와 <code>find_previous_if</code> 가드 효과(-67.9%)를 대조했습니다.</span></li><li><b>5~200 MB 스케일링</b><span><code>simdjson</code>·<code>serde_json</code>·<code>orjson</code>·Python <code>json</code>과 201.4 MB(5,530만 토큰)까지 처리량·지연시간을 실측 비교했습니다.</span></li><li><b>6비트 u8 A/B 실험</b><span><code>QuoteTransition</code> 12B→1B(<code>u8</code>) 압축으로 Stage 00 4.05배 가속(17.84 GB/s)과 12배 메모리 절감을 실증했습니다.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">3상태 FSM 전이 함수를 모노이드로 합성해 이스케이프 따옴표 판별을 GPU에서 병렬화합니다</p>
+<p><code>[&quot;6\&quot;&quot;, 28]</code>처럼 이스케이프 따옴표가 섞이면 단순 따옴표 누적합이 깨집니다. JSON Huang은 각 바이트를 <code>Outside</code>·<code>Inside</code>·<code>Escaped</code> 3상태 전이 함수(3-원소 LUT)로 추측 매핑하고, 결합법칙을 만족하는 함수 합성(<code>ComposeQuoteTransitions</code>)에 Brent–Kung 배타적 프리픽스 스캔을 적용해 O(n) 작업량·O(log n) 깊이로 문자열 경계를 복원합니다.</p>
+<p>원문 블로그 1편이 1단계만 다룬 것과 달리 <code>examples/json/</code>에는 3바이트 윈도 경계 마스크, 스트림 압축, 중첩 깊이 스캔, 32진 Min-Tree 부모 탐색, 20바이트 Flat Tape 조립, RFC 8259 전수 검증까지 12스테이지 전체가 이미 구현돼 있습니다.</p>
+<div class="fs-shots"><figure data-fb-shot="1" style="--ar:1120/580"><figcaption>JSON Huang 12스테이지 GPU 파싱·RFC 8259 검증 전체 파이프라인과 100 MB 실측 GPU 시간입니다.</figcaption></figure><figure data-fb-shot="2" style="--ar:1120/580"><figcaption>문자열 경계 3상태 FSM 상태 전이도와 전이 함수 합성 모노이드 대수 구조입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">pleasant 컴파일러는 Rust 이터레이터를 WGSL로 퓨전·패킹해 Apple M4 Pro Metal에서 바로 돌립니다</p>
+<p><code>pleasant</code> v0.1.1(13,851 Rust LOC, <code>wgpu 31.0.1</code>)은 <code>map(quote_transition)</code>을 로컬 프리픽스 스캔 셰이더에 직접 퓨전하고, <code>bool</code> 32개·<code>u8</code> 4개·<code>u16</code> 2개를 32비트 워드에 자동 패킹합니다. 격리 빌드에서 292/292 테스트(컴파일 실패 타입 검증 28건 포함)가 3.8초 만에 전수 통과했습니다.</p>
+<p>단, <code>Gpu::new()</code>는 WebGPU 기본 한도(128 MiB)만 요청해 20바이트 <code>TapeEntry</code> 할당이 6.71 MB 초과 시 실패합니다. <code>Gpu::from_wgpu</code>에 <code>adapter.limits()</code>(Metal 4 GiB)를 넘기면 단일 버퍼 한도가 214.7 MB까지 열려 201.43 MB(5,530만 토큰)까지 통과합니다.</p>
+<div class="fs-shots"><figure data-fb-shot="4" style="--ar:1120/560"><figcaption>Rust Iterator → Symbolic IR → WGSL 퓨전·패킹으로 이어지는 pleasant 4계층 컴파일러 구조입니다.</figcaption></figure><figure data-fb-shot="6" style="--ar:2240/1466"><figcaption>Apple M4 Pro 292/292 테스트 통과 로그와 128 MiB(6.71 MB) 대 4 GiB(214.7 MB) 한계 실측입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">1 MB 형태별 비교에서는 dense에서 simdjson DOM을 역전했고, depth ≤ 1 가드가 -67.9%를 줄였습니다</p>
+<p>32진 Min-Tree(<code>find_previous_if</code>)에 <code>depth &gt; 1</code> 가드를 걸어 평탄 배열의 <code>depth==1</code> 부모를 인덱스 0으로 단축하자 <code>dense_1mb</code> Stage 04가 3,782 μs에서 231 μs(-93.9%)로, 전체 resident가 5.141 ms에서 1.650 ms(-67.9%)로 줄었습니다. <code>depth=2</code> 대조군 <code>nested_1mb</code>(5.085 ms)는 불변이어서 원인이 입증됐습니다.</p>
+<p>104만 토큰이 밀집한 <code>dense_1mb</code>에서는 <code>pleasant</code> resident(1.650 ms)·checked(1.967 ms)가 <code>simdjson DOM</code>(2.548 ms)과 <code>serde_json::Value</code>(3.473 ms)를 앞질렀지만, 긴 문자열 위주 <code>sparse_1mb</code>(4.1K 토큰)에서는 42디스패치 고정비 탓에 <code>simdjson On-Demand</code>(0.107 ms)에 12.7배 뒤졌습니다.</p>
+<div class="fs-shots"><figure data-fb-shot="5" style="--ar:1120/560"><figcaption>32진 Min-Tree 부모 괄호 탐색 경로와 depth ≤ 1 가드 A/B 실측 비교입니다.</figcaption></figure><figure data-fb-shot="7" style="--ar:2240/1908"><figcaption>1 MB 4대 JSON 형태별 9개 파서 모드 지연시간 실측과 가드 A/B 요약표입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">5~200 MB 스케일링에서 serde_json·orjson을 2배 압도하지만, simdjson 단일 코어에는 2.3배 열세입니다</p>
+<p>5.04 MB에서 201.43 MB까지 <code>pleasant</code>는 699~739 MB/s(resident) · 644~681 MB/s(checked)로 흔들림 없이 선형 확장했습니다. 100.71 MB 기준 <code>checked</code>(147.8 ms)는 <code>serde_json::Value</code>(297.0 ms)와 <code>orjson</code>(318.6 ms)보다 2배 이상, Python <code>json</code>(629.3 ms)보다 4.3배 빨랐습니다.</p>
+<p>그러나 Apple M4 Pro 단일 코어 NEON 기반 <code>simdjson v3.12.3</code>이 DOM 60.3 ms(1,671 MB/s)·On-Demand 30.7 ms(3,285 MB/s)로 여전히 압도적 1위였고, <code>host_tape</code> CPU 회수(272.4 ms)를 포함하면 GPU 우위가 크게 줄어듭니다.</p>
+<div class="fs-shots"><figure data-fb-shot="8" style="--ar:2240/2120"><figcaption>5 MB~200 MB 대용량 JSON 처리량 스케일링 곡선과 파서별 중앙값 지연시간 비교표입니다.</figcaption></figure><figure data-fb-shot="9" style="--ar:2240/1410"><figcaption>100.71 MB <code>graph.profile()</code> 12스테이지 GPU 타임스탬프 순위와 69.4배 버퍼 증폭 해부입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">직접 실험한 6비트 u8 패킹이 Stage 00을 4.05배(17.84 GB/s) 끌어올리며 최적화 경로를 입증했습니다</p>
+<p>100 MB 프로파일에서 검증 5스테이지가 40.8%(77.2 ms), <code>QuoteTransition</code> 스캔이 22.9 ms, GPU 최악 예약 메모리가 입력의 69.4배(200 MB 시 약 13.98 GB)에 달했습니다. 3상태 전이표는 6비트면 충분하므로 <code>struct { u32×3 }</code>(12 B)를 <code>u8</code>(1 B)로 압축하는 A/B 실험을 직접 실행했습니다.</p>
+<p><code>pleasant</code>의 <code>u8</code> 4-lane 워드 패킹과 로컬 스캔이 자동 발동하며 Stage 00이 50 MB에서 11.43 ms→2.82 ms(17.84 GB/s, 4.05배), 100 MB에서 22.85 ms→5.70 ms(17.68 GB/s, 4.01배)로 뛰고 메모리도 12배 줄었습니다. 여기에 단일 패스 decoupled look-back 스캔과 청크 스트리밍이 더해지면 CPU SIMD와의 격차를 크게 좁힐 수 있습니다.</p>
+<div class="fs-shots"><figure data-fb-shot="10" style="--ar:2240/1256"><figcaption>12바이트 구조체 대 <code>u32</code> 대 <code>u8</code> 6비트 패킹 A/B 실측(4.05배 가속, 17.84 GB/s)입니다.</figcaption></figure><figure data-fb-shot="12" style="--ar:2240/1802"><figcaption>JSON 파서 생태계 6종 비교표와 GPU 파싱 도입 의사결정 프레임워크입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Apple M4 Pro Metal 4 격리 환경 직접 실측 핵심 수치</p>
+<div class="fs-nums"><div class="fs-num"><strong>292 / 292<em>PASS (3.8초)</em></strong><p>lib 215 · examples/json 18 · doctest 59 (compile-fail 28) 전수 통과</p></div><div class="fs-num"><strong>739 / 681<em>MB/s (100 MB)</em></strong><p>pleasant GPU resident(136.4 ms) · checked(147.8 ms) vs serde 297 ms · orjson 319 ms</p></div><div class="fs-num"><strong>4.05×<em>17.84 GB/s</em></strong><p>직접 실측 6비트 u8 패킹 A/B: Stage 00 11.43→2.82 ms · VRAM 12배 절감</p></div><div class="fs-num"><strong>6.71 / 214.7<em>MB 상한</em></strong><p>Gpu::new() 128 MiB 기본 한도 vs adapter.limits() 4 GiB · 최악 증폭 69.4배</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">JSON Huang &amp; pleasant v0.1.1 검증 요약</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">직접 확인한 핵심 강점</b><ul><li>CUDA 없이 표준 WGSL(<code>wgpu 31</code>)로 Apple M4 Pro Metal 4에서 292/292 테스트와 201.43 MB(5,530만 토큰) 파싱·RFC 8259 검증을 완주했습니다.</li><li>연산자 퓨전, <code>bool</code>/<code>u8</code>/<code>u16</code> 자동 워드 패킹, <code>Fixed</code>/<code>Dynamic</code> 타입 안전성, <code>graph.profile()</code> 하드웨어 타임스탬프가 내장돼 있습니다.</li><li><code>find_previous_if</code> 가드로 <code>dense_1mb</code> Stage 04를 -93.9% 줄여 <code>simdjson DOM</code>(2.548 ms)을 역전(1.650 ms)했고, 50~200 MB에서 <code>serde_json::Value</code>·<code>orjson</code>을 2배 이상 앞섰습니다.</li><li>6비트 <code>u8</code> 패킹 A/B에서 <code>pleasant</code>의 워드 패킹 스캔이 17.84 GB/s(4.05배 가속)를 달성해 높은 최적화 잠재력을 실증했습니다.</li></ul></div><div class="no"><b class="fs-name">확인된 제약과 주의점</b><ul><li>100 MB 실전 JSON에서 단일 코어 <code>simdjson v3.12.3</code>(DOM 60.3 ms · On-Demand 30.7 ms)이 여전히 2.3~4.8배 빠릅니다.</li><li><code>Gpu::new()</code> 기본 128 MiB 한도로 6.71 MB 초과 JSON이 실패하며, 4 GiB 한도를 열어도 최악 버퍼 증폭이 69.4배(200 MB 시 약 13.98 GB)에 달합니다.</li><li><code>host_tape</code>로 CPU 회수 시 전체 예약 용량을 스테이징 복사해 100 MB 지연시간이 147.8 ms→272.4 ms로 84% 증가합니다.</li><li>다단계 Brent–Kung 스캔(스캔당 7디스패치, 총 55디스패치) 구조라 <code>sparse_1mb</code> 같은 소형·저밀도 문서에서는 고정비로 CPU에 크게 밀립니다.</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">pleasant(JSON Huang) 대 CPU SIMD·CUDA GPU 파서 선택 축</p>
+<div class="fs-compare"><div><b class="fs-name">pleasant v0.1.1 (WebGPU/WGSL · GPU 상주 파이프라인)</b><ul><li>Apple Silicon·Vulkan·DX12·WebGPU에서 CUDA 없이 실행되는 이식형 Rust GPU DSL입니다.</li><li>파싱 결과(Flat Tape)를 GPU 버퍼에 둔 채 후속 필터·집계·시각화로 곧바로 연결할 수 있습니다.</li><li>FSM 모노이드·32진 Min-Tree·병렬 RFC 8259 검증이 1,227줄 예제 코드로 깔끔하게 공개돼 있습니다.</li></ul></div><div><b class="fs-name">simdjson · orjson · serde_json · RAPIDS cuDF</b><ul><li><code>simdjson</code>은 단일 CPU 코어로 1.7~3.6 GB/s를 내며 일반 백엔드·API 서버의 부동의 표준입니다.</li><li><code>orjson</code>·<code>serde_json</code>은 Python/Rust 생태계 통합과 CPU 객체 역직렬화 편의성이 강점입니다.</li><li><code>RAPIDS cuDF</code>는 NVIDIA CUDA 전용 단일 패스 스캔으로 수 GB/s 컬럼 적재를 지원하지만 macOS·웹에서 실행할 수 없습니다.</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">도입 적합성 판단</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">적합한 경우</b><ul><li>CUDA 없이 Apple Silicon·Vulkan·WebGPU에서 모노이드 스캔·스트림 압축 등 GPU 병렬 알고리즘을 Rust로 구현·학습할 때</li><li>대용량 JSON을 GPU 메모리에 올린 뒤 CPU로 회수하지 않고 GPU 내부 후속 연산으로 연결하는 프로토타입을 짤 때</li><li><code>graph.shaders()</code>와 <code>graph.profile()</code>로 커널 퓨전·워드 패킹의 실제 WGSL과 GPU 마이크로초를 계측하며 연구할 때</li></ul></div><div class="meh"><b class="fs-name">맞지 않는 경우</b><ul><li>일반 웹 API 서버·CLI·로그 수집기에서 CPU 메모리 객체로 JSON을 빠르게 파싱할 때(<code>simdjson</code>·<code>orjson</code>·<code>sonic-rs</code> 적합)</li><li>10 KB~5 MB 소형 JSON을 1 ms 미만 저지연·저메모리로 처리해야 할 때</li><li>200 MB를 넘는 초대형 NDJSON을 NVIDIA 데이터센터 GPU에서 Arrow 테이블로 직접 적재할 때(<code>RAPIDS cuDF</code> 적합)</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">활용 시나리오</p>
+<ul class="fs-uses"><li><span class="st tried">직접 확인</span><b>Apple Silicon에서 CUDA 없이 범용 GPU 프리픽스 스캔·모노이드 커널을 프로토타이핑하고 프로파일링할 때</b><p><code>pleasant</code>의 <code>Monoid</code> 트레이트와 <code>graph.shaders()</code>·<code>graph.profile()</code>로 15줄 만에 17.84 GB/s급 패킹 스캔 커널을 생성·계측합니다.</p></li><li><span class="st tried">직접 확인</span><b>50~200 MB 대용량 JSON의 RFC 8259 유효성과 Flat Tape 구조를 GPU 상주 상태로 일괄 검증할 때</b><p><code>Gpu::from_wgpu</code>에 <code>adapter.limits()</code>를 적용해 100 MB를 147.8 ms(checked)에 전수 검증합니다.</p></li><li><span class="st idea">아이디어</span><b>JSON 파싱 직후 GPU 버퍼에서 특정 키·경로 필터링이나 수치 집계까지 단일 ComputeGraph로 묶고 싶을 때</b><p><code>TapeEntry</code>를 <code>to_vec()</code>로 회수하지 않고 후속 <code>filter</code>·<code>reduce</code> 스트림을 같은 그래프에 이어 붙여 CPU 복사 병목을 제거합니다.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">설치 전 확인 사항</p>
+<ul class="fs-cautions"><li><span class="lv low">낮음</span><span><code>Gpu::new()</code>는 WebGPU 기본 한도(128 MiB)만 요청하므로 <code>examples/json</code>은 6.71 MB 초과 JSON에서 컴파일 실패합니다. 대용량 처리에는 <code>Gpu::from_wgpu</code>와 <code>adapter.limits()</code>가 필요합니다.</span></li><li><span class="lv low">낮음</span><span><code>Dynamic</code> 버퍼 최악 용량 예약 때문에 전체 GPU 메모리가 입력의 약 69.4배(200 MB 입력 시 약 13.98 GB)까지 늘어나고, <code>Buffer::to_vec()</code>는 전체 예약 용량을 스테이징 복사합니다.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">격리 클론, 292건 테스트 및 내장 프로파일러 실행</p>
+<p>Apple Silicon(Metal)·Linux(Vulkan)·Windows(DX12)에서 Rust 툴체인만으로 바로 빌드·실행됩니다.</p>
+<div class="fs-start"><pre><code>git clone --depth 1 https://github.com/friendlymatthew/pleasant.git /tmp/pleasant-lab &amp;&amp; cd /tmp/pleasant-lab
+cargo test --lib &amp;&amp; cargo test --examples &amp;&amp; cargo test --doc
+cargo run --release --example inspect
+cargo run --release --example json -- --bench examples/json/sample.json</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>과정과 근거까지 전체 글 보기 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>세 줄 요약</strong>
+    <ul>
+      <li><strong>JSON Huang</strong>(<code>chunkofcoal.com</code>)과 오픈소스 Rust 라이브러리 <strong><code>pleasant</code></strong>(<code>v0.1.1</code>, Apache-2.0, 13,851줄)는 CUDA 대신 WebGPU 표준 WGSL(<code>wgpu 31.0.1</code>) 위에 이터레이터형 병렬 프리머티브를 올려, 문자열 이스케이프 판별부터 32진 Min-Tree 부모 탐색, RFC 8259 전수 검증까지 <strong>JSON 파싱 전 과정을 Apple Silicon Metal·Vulkan·DX12 GPU에서 병렬 실행</strong>합니다.</li>
+      <li>Apple M4 Pro(20코어 Metal 4) 격리 환경에서 <strong>292/292 테스트가 모두 통과</strong>했고, <code>adapter.limits()</code>(4 GiB)를 적용해 1 MB~201.43 MB(5,530만 토큰) 실측을 수행한 결과 <code>pleasant</code>는 <strong>100 MB에서 136.4 ms resident(739 MB/s) · 147.8 ms checked(681 MB/s)</strong>로 <code>serde_json::Value</code>(297.0 ms)·<code>orjson</code>(318.6 ms)을 2배 이상 앞섰습니다. 단, 단일 코어 ARM64 NEON 기반 <strong><code>simdjson v3.12.3</code>(DOM 60.3 ms · On-Demand 30.7 ms)에는 여전히 2.3~4.8배 뒤졌으며</strong>, CPU로 Tape를 회수(<code>host_tape</code> 272.4 ms)하면 GPU 우위가 대부분 상쇄됐습니다.</li>
+      <li>코드 해부로 <strong><code>Gpu::new()</code> 기본 128 MiB 한계(6.71 MB 초과 실패)</strong>와 <strong>69.4배 GPU 버퍼 증폭(200 MB 입력 시 약 13.98 GB)</strong>을 포착했습니다. 나아가 12바이트 <code>QuoteTransition</code> 구조체를 6비트 <code>u8</code>(1바이트)로 압축하는 A/B 실험을 직접 실행해 Stage 00 문자열 스캔을 <strong>22.85 ms → 5.70 ms(4.01배, 17.68 GB/s)</strong>로 끌어올리며, 향후 <code>simdjson</code>에 근접하기 위한 구체적 최적화 경로를 실증했습니다.</li>
+    </ul>
+  </div>
+
+  <div class="callout"><strong>격리 검증 원칙과 측정 범위</strong>모든 저장소 클론, <code>cargo test</code>(292건), C++ <code>simdjson v3.12.3</code>(<code>-O3 -DNDEBUG -mcpu=native</code>) 컴파일, Python <code>orjson 3.13.0</code>·표준 <code>json</code> 계측, 1 MB~200 MB JSON 픽스처 생성, <code>find_previous_if</code> 가드 A/B, 그리고 6비트 <code>u8</code> 패킹 최적화 A/B 실험은 Fieldbook 저장소 밖 격리 디렉터리(<code>/tmp/pleasant-research</code>)에서 수행했습니다. Apple M4 Pro(20코어 GPU, Metal 4, <code>TIMESTAMP_QUERY</code> 지원) 환경에서 네이티브 Metal 백엔드로 직접 실행한 1차 실측값이며, 원문 저자가 Apple M5 Pro에서 측정한 <code>examples/json/benchmark.md</code> 수치와는 하드웨어·데이터셋 구분을 명확히 표시했습니다.</div>
+
+  <p>JSON 파싱은 전통적으로 "앞에서부터 한 바이트씩 읽어야 하는 대표적인 순차 문제"로 꼽혀 왔습니다. <code>["hello, world", 28]</code>처럼 쉼표 두 개가 나란히 놓여 있어도 첫 번째 쉼표는 문자열 안의 일반 문자이고 두 번째 쉼표만 배열 원소 구분자이기 때문입니다. 각 바이트에 GPU 스레드 하나씩을 배정해도, 왼쪽에 어떤 따옴표와 역슬래시가 지나갔는지 모르면 스레드가 스스로 상태를 결정할 수 없는 것처럼 보입니다.</p>
+
+  <p>2026년 12월 27일 공개된 블로그 연재 <strong>"JSON Huang: an algorithm for parsing JSON on GPUs"</strong>(원문: <a href="http://chunkofcoal.com/posts/gpu-json/">chunkofcoal.com/posts/gpu-json</a>)와 그 기반 오픈소스 Rust 크레이트 <strong><code>friendlymatthew/pleasant</code></strong>(작성 시점 2026-12-28 기준 <code>v0.1.1</code>, 커밋 <code>5028e3b</code>, Apache-2.0, 스타 90개·포크 2개)는 Raph Levien이 "겸손하게 병렬적인(humblingly parallel)" 문제라 부른 이 벽을 대수학으로 정면 돌파합니다. 문자열 상태를 3상태 결정적 유한상태머신(FSM)의 전이 함수 합성 <strong>모노이드(Monoid)</strong>로 환원해 배타적 프리픽스 스캔(exclusive prefix scan)으로 풀고, 나아가 블로그 1편이 아직 다루지 않은 나머지 5단계와 <strong>완전한 RFC 8259 검증기까지 <code>examples/json/</code>에 이미 통째로 구현</strong>해 두었습니다.</p>
+
+  <p>특히 흥미로운 대목은 백엔드 선택입니다. 기존 GPU JSON 파서 연구(<code>RAPIDS cuDF</code>, <code>gpJSON</code> 등)가 대부분 NVIDIA CUDA에 묶여 macOS나 웹에서 돌려 볼 수 없었던 반면, <code>pleasant</code>는 Rust 2024와 <code>wgpu 31.0.1</code> 위에서 표준 WGSL 컴퓨트 셰이더를 동적 생성합니다. 덕분에 Apple Silicon Mac의 Metal 4 GPU에서 별도 수정 없이 곧바로 빌드·프로파일링할 수 있습니다. 이번 글에서는 <code>pleasant</code> 소스 13,851줄과 생성된 WGSL 1,791줄을 코드 레벨로 해부하고, Apple M4 Pro에서 1 MB 형태별 스위트와 5 MB~200 MB 대용량 스위트를 <code>simdjson</code>·<code>serde_json</code>·<code>orjson</code>·Python <code>json</code>과 정면 비교하며, 직접 설계한 6비트 <code>u8</code> 패킹 최적화 A/B 실험까지 실측으로 검증했습니다.</p>
+
+  <h2>JSON Huang 전체 파이프라인: 블로그 1편 너머 12스테이지 해부</h2>
+
+  <p>원문 블로그 1편은 전체 6단계 알고리즘의 개요와 1단계(문자열 경계 판별)까지만 설명합니다. 그러나 <code>friendlymatthew/pleasant</code> 저장소의 <code>examples/json/main.rs</code>(132줄), <code>strings.rs</code>(60줄), <code>token.rs</code>(475줄), <code>tape.rs</code>(12줄), <code>validate.rs</code>(419줄)를 열어 보면 <strong>6단계 Flat Tape 생성은 물론 7~8단계 RFC 8259 문법·숫자·이스케이프·UTF-8 검증까지 완성된 12개 GPU 스테이지 파이프라인</strong>이 그대로 들어 있습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-28-json-huang-pleasant/6c9b22988a338313.svg" width="1120" height="580" alt="JSON Huang 12스테이지 GPU 파싱 및 RFC 8259 검증 파이프라인 아키텍처. Phase A 바이트 단위 처리(Stage 00 문자열 FSM 스캔, Stage 01 3바이트 윈도 경계 마스크, Stage 02·05 스트림 압축), Phase B 토큰 단위 처리(Stage 03 중첩 깊이 스캔, Stage 04 32진 Min-Tree 부모 탐색, Stage 06 20바이트 TapeEntry 조립), Phase C 병렬 검증(Stage 07 토큰 문법·리터럴, Stage 08~10 보조 스캔, Stage 11 숫자·이스케이프·UTF-8 검증)의 데이터 흐름과 100 MB 실측 GPU 시간을 보여 줍니다" decoding="async">
+    <figcaption><code>examples/json/main.rs</code>를 해부해 재구성한 JSON Huang 12스테이지 GPU 파이프라인입니다. 바이트 단위 병렬 스캔에서 동적 토큰 스트림으로 전환한 뒤, 최종 출력 <code>(tape, token_error, byte_error)</code>를 단일 <code>ComputeGraph</code>로 컴파일합니다.</figcaption>
+  </figure>
+
+  <p>파이프라인은 크게 세 페이즈로 갈라집니다. <strong>Phase A(바이트 단위)</strong>에서는 입력 JSON 바이트마다 GPU 스레드 1개가 붙어 문자열 상태(<code>Outside</code>/<code>Inside</code>/<code>Escaped</code>)를 계산하고, 3바이트 슬라이딩 윈도(<code>bytes.window::&lt;3&gt;(i, b' ')</code>)로 토큰 시작·끝 비트마스크를 <code>unzip</code>한 뒤 두 번의 스트림 압축(<code>filter</code>)으로 유효 토큰의 시작 오프셋(<code>starts</code>)과 끝 오프셋(<code>ends</code>)만 촘촘히 모읍니다.</p>
+
+  <p><strong>Phase B(토큰 단위)</strong>에서는 스레드 배정 단위가 바이트에서 토큰으로 바뀝니다. 각 토큰의 첫 바이트를 <code>gather</code>로 읽어 여는 괄호(<code>{</code>, <code>[</code>)는 <code>+1</code>, 닫는 괄호(<code>}</code>, <code>]</code>)는 <code>-1</code>, 나머지는 <code>0</code>으로 바꾼 뒤 <code>exclusive_prefix_scan(SumI32)</code>를 돌리면 모든 토큰의 중첩 깊이(<code>depths</code>)가 한 번에 나옵니다. 이어 <code>find_previous_if</code>가 각 토큰 왼쪽에서 자신보다 깊이가 작은 가장 가까운 괄호(<code>parents</code>)를 찾아내고, 마지막으로 <code>TapeEntry { start, end, depth, parent, kind }</code>(20바이트 고정 구조체)를 조립합니다. 문자열 언이스케이프나 부동소수점 디코딩은 의도적으로 생략해 원본 바이트 슬라이스를 가리키는 Flat Tape만 남깁니다.</p>
+
+  <p><strong>Phase C(병렬 검증)</strong>는 <code>examples/json/</code>에서 가장 코드 비중이 큰 영역입니다. 토큰 단위 문법·리터럴 검증(<code>token_error</code>)과 바이트 단위 숫자·이스케이프·UTF-8 검증(<code>byte_error</code>)이 모든 위치에서 독립적으로 오류 오프셋(정상이면 <code>u32::MAX</code>)을 내고, 이를 <code>MinU32</code>로 리덕션해 문서에서 가장 이른 구문 오류 바이트 1개를 반환합니다.</p>
+
+  <h2>유한상태머신 전이 합성, 모노이드, Brent–Kung 프리픽스 스캔 원리</h2>
+
+  <p>GPU JSON 파싱에서 가장 먼저 넘어야 할 산은 문자열 경계 판별입니다. 단순히 따옴표(<code>"</code>)를 <code>1</code>, 나머지를 <code>0</code>으로 두고 누적합의 홀짝을 보면 <code>["hello, world", 28]</code>까지는 맞지만, 이스케이프 따옴표가 들어간 <code>["6\"", 28]</code>에서 즉시 무너집니다. 가운데 <code>\"</code>의 따옴표까지 카운트해 버려 실제 구분자 쉼표(<code>,</code>)가 문자열 내부로 오인되기 때문입니다. 심지어 역슬래시 자체도 <code>"\\"</code>처럼 이스케이프될 수 있으므로 앞 바이트 하나만 쳐다봐서는 해결되지 않습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-28-json-huang-pleasant/2c56ff2ee9f9d543.svg" width="1120" height="580" alt="단순 따옴표 홀짝 합산이 이스케이프 따옴표에서 실패하는 반례와 3상태 FSM(Outside=0, Inside=1, Escaped=2) 상태 전이도, 그리고 바이트별 3종 전이 함수(quote, backslash, other)의 룩업 테이블과 연쇄 합성 모노이드(결합법칙·항등원·닫힘성) 도식" loading="lazy" decoding="async">
+    <figcaption>문자열 경계 3상태 FSM과 전이 함수 합성 모노이드 대수입니다. 가능한 입력 상태가 3개뿐이므로 각 스레드가 모든 입력 상태에 대한 출력을 미리 계산(speculation)해 의존성을 끊어 냅니다.</figcaption>
+  </figure>
+
+  <h3>추측 계산(Speculation)과 전이 함수 합성 모노이드</h3>
+
+  <p>순차 파서라면 <code>Outside(0)</code>, <code>Inside(1)</code>, <code>Escaped(2)</code> 3상태 FSM을 돌리며 바이트를 하나씩 읽으면 끝납니다. 병렬화의 핵심 발상은 <strong>"가능한 입력 상태가 단 3개뿐이라면, 왼쪽 스레드의 결과를 기다리는 대신 3가지 입력 상태 각각에 대한 출력 상태 3개를 전부 계산해 두자"</strong>는 것입니다. 즉 각 바이트 <code>b</code>를 상태 전이 함수 $f_b : S \to S$로 매핑합니다. JSON 문자열 FSM은 따옴표(<code>"</code>), 역슬래시(<code>\</code>), 그 외 바이트 3부류만 구분하므로 전이 함수도 단 3개뿐입니다.</p>
+
+  <p>이제 바이트 구간을 합치는 연산은 <strong>함수 합성($\circ$)</strong>이 됩니다. 예컨대 <code>\"</code> 두 바이트의 합성 함수 $h = \text{quote} \circ \text{backslash}$는 <code>Outside → Inside</code>, <code>Inside → Inside</code>, <code>Escaped → Outside</code>를 담은 3-원소 룩업 테이블 1개로 닫힙니다(Closure). 바이트가 1개든 1억 개든 합성 결과는 여전히 3개 숫자짜리 테이블입니다. 그리고 함수 합성은 <strong>교환법칙은 성립하지 않지만 결합법칙($(h \circ g) \circ f = h \circ (g \circ f)$)이 항상 성립</strong>하고, 빈 구간의 항등원 $\mathrm{id}(s) = s$가 존재하므로 정확한 <strong>모노이드(Monoid)</strong>를 이룹니다.</p>
+
+  <p>결합법칙이 보장되면 왼쪽부터 차례로 합칠 필요가 사라집니다. 입력 순서만 보존한 채 임의의 이진 트리 형태로 묶어 병렬 합성하는 <strong>Brent–Kung 배타적 프리픽스 스캔</strong>을 적용할 수 있습니다. 작업량은 $O(n)$으로 순차 스캔과 같고(work-efficient), 병렬 깊이는 $O(\log n)$으로 줄어듭니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-28-json-huang-pleasant/bee7745c112d2217.svg" width="1120" height="600" alt="입력 [&quot;6\&quot;&quot;, 28]에 대한 Brent-Kung Exclusive Prefix Scan 업스윕(stride 1, 2, 4)과 다운스윕 전파 과정, 그리고 최종 prefix.from_outside 실측 출력 버퍼 [0,0,1,1,2,1,0,0,0,0,0] 트레이스" loading="lazy" decoding="async">
+    <figcaption><code>["6\"", 28]</code>의 Brent–Kung 배타적 프리픽스 스캔 트레이스입니다. 인덱스 3의 역슬래시(<code>\</code>)와 인덱스 4의 이스케이프 따옴표(<code>"</code>)가 서로 다른 서브트리에 갈라져 있어도, <code>f[4..5] = (O→O, I→I, E→O)</code>가 <code>E</code> 입력을 보존해 다운스윕에서 정확히 복원됩니다.</figcaption>
+  </figure>
+
+  <p>위 그림에서 가장 아름다운 지점은 업스윕 <code>stride=1</code>의 경계입니다. 인덱스 2~3(<code>6\</code>)과 인덱스 4~5(<code>""</code>)가 서로 다른 서브트리로 쪼개졌는데도, <code>f[4..5]</code>는 앞쪽에 역슬래시가 있었는지 모르는 상태에서 <code>O→O, I→I, E→O</code> 세 경로를 모두 계산해 둡니다. 이후 다운스윕에서 왼쪽 누적 전이 <code>f[0..3] = (O→E, I→O, E→O)</code>가 도착하는 순간, 인덱스 4는 <code>p₄(O) = E</code>(이스케이프된 따옴표), 인덱스 5는 <code>p₅(O) = I</code>(실제 닫는 따옴표), 인덱스 6은 <code>p₆(O) = O</code>(실제 배열 구분자 쉼표)로 정확히 확정됩니다. 문서가 항상 문자열 밖(<code>Outside</code>)에서 시작하므로 최종 <code>.map(|prefix| prefix.from_outside)</code> 한 줄이면 모든 바이트의 직전 상태가 복원됩니다.</p>
+
+  <h2>pleasant 컴파일러 해부: Rust Iterator에서 WGSL 퓨전·패킹까지</h2>
+
+  <p>알고리즘을 논문에서 GPU 코드로 옮길 때 개발자를 가로막는 것은 대수학이 아니라 보일러플레이트입니다. 워크그룹 공유 메모리, 배리어 동기화, 256원소 초과 시 다단계 블록 총합 재귀 스캔, <code>wgpu</code> 바인드 그룹·스테이징 버퍼 관리까지 직접 짜야 합니다. <code>pleasant</code>(<code>src/</code> 12,283줄 + <code>pleasant-derive/</code> 127줄)는 이 전 과정을 <strong>Rust 이터레이터 스타일의 지연 스트림(<code>Stream&lt;O, L&gt;</code>)과 심볼릭 <code>Expr&lt;T&gt;</code> 컴파일러</strong> 뒤로 숨겼습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-28-json-huang-pleasant/0b57ea57824c85f1.svg" width="1120" height="560" alt="pleasant v0.1.1 4계층 컴파일러 구조: Layer 1 Rust Iterator DSL과 Fixed/Dynamic 타입 안전성, Layer 2 Symbolic DAG 및 자동 커널 퓨전·분기 공유·그래프 재사용, Layer 3 WGSL 코드 생성 및 32비트 워드 자동 패킹(bool 32개, u8 4개, u16 2개), Layer 4 wgpu 31 이식형 백엔드(Metal, Vulkan, DX12, WebGPU)와 examples/json 14셰이더 1,791줄 분포" loading="lazy" decoding="async">
+    <figcaption><code>pleasant</code> v0.1.1의 4계층 컴파일러 구조와 <code>examples/json</code>의 실제 생성 WGSL 14셰이더(1,791줄) 분포입니다. <code>map(quote_transition)</code>이 <code>local prefix scan</code> 셰이더 내부로 직접 퓨전됩니다.</figcaption>
+  </figure>
+
+  <p>실제로 <code>["6\"", 28]</code> 입력으로 <code>string_state</code> 파이프라인의 생성 WGSL을 덤프해 보면, <code>pleasant</code>가 어떤 최적화를 수행하는지 한눈에 드러납니다.</p>
+
+  <pre><code>// pleasant가 자동 생성한 Stage 00 local prefix scan WGSL (핵심 발췌)
+struct Record_u32_u32_u32 { f0: u32, f1: u32, f2: u32 }
+const WIDTH = 256u;
+var&lt;workgroup&gt; scratch: array&lt;Record_u32_u32_u32, WIDTH&gt;;
+
+fn transform(arg0: u32) -&gt; Record_u32_u32_u32 {
+    let v2 = arg0 == 34u;                       // b'"'
+    let v4 = arg0 == 92u;                       // b'\\'
+    let v7 = select(0u, 1u, v2);                // from_outside
+    let v10 = select(1u, 2u, v4);
+    let v12 = select(v10, 0u, v2);              // from_inside
+    return Record_u32_u32_u32(v7, v12, 1u);     // from_escaped = INSIDE(1)
+}
+...
+if i &lt; count {
+    // u8 입력 버퍼는 32비트 워드에 4바이트 패킹 → extractBits로 언패킹 후 transform 퓨전
+    value = transform(extractBits(input[i / 4u], (i % 4u) * 8u, 8u));
+}
+scratch[lane] = value;
+workgroupBarrier();
+for (var stride = 1u; stride &lt; WIDTH; stride *= 2u) { /* Brent-Kung Up-Sweep */ }
+for (var stride = WIDTH / 4u; stride &gt; 0u; stride /= 2u) { /* Brent-Kung Down-Sweep */ }</code></pre>
+
+  <p>소스 코드를 뜯어보며 확인한 <code>pleasant</code> 컴파일러의 핵심 설계 특징은 네 가지입니다.</p>
+
+  <ol>
+    <li><strong>연산자 퓨전(Kernel Fusion)과 DAG 분기 공유:</strong> <code>.map(quote_transition).exclusive_prefix_scan(...)</code>은 중간 버퍼를 만들지 않고 <code>transform()</code>을 스캔 커널 로드 지점에 인라이닝합니다. 또한 <code>string_state</code>와 <code>start_flags</code>처럼 여러 하류 연산(토큰화·검증)이 참조하는 스트림은 <code>ComputeGraph</code> DAG에서 한 번만 계산해 공유합니다.</li>
+    <li><strong>WGSL 32비트 워드 자동 패킹(<code>src/wgsl/storage.rs</code>):</strong> WGSL 스토리지 버퍼에는 네이티브 <code>u8</code>·<code>u16</code>·호스트 공유 <code>bool</code>이 없습니다. <code>pleasant</code>는 <code>bool</code> 32개, <code>u8</code> 4개, <code>u16</code> 2개를 32비트 워드 하나에 자동 패킹하고 <code>extractBits</code>로 꺼내 씁니다. 특히 패킹 타입의 프리픽스 스캔(<code>src/wgsl/prefix_scan.rs</code>)은 스레드 1개가 1워드(<code>u8</code> 4바이트)를 로컬 루프로 먼저 스캔한 뒤 워드 합계만 공유 메모리 트리에 올리므로 배리어 횟수와 메모리 대역폭을 크게 아낍니다. 이 기능은 뒤에서 볼 6비트 <code>u8</code> 최적화 A/B 실험에서 결정적 역할을 합니다.</li>
+    <li><strong><code>Fixed</code> 대 <code>Dynamic</code> 팬텀 타입 안전성:</strong> <code>filter</code>처럼 GPU 실행 전에는 결과 길이를 모르는 버퍼를 <code>Buffer&lt;T, Dynamic&gt;</code>으로 구분해, <code>.len()</code>이나 <code>.copy_from_slice()</code> 호출을 컴파일 타임에 차단합니다(<code>doctest</code> 내 28건의 <code>compile-fail</code> 테스트로 검증).</li>
+    <li><strong>다단계 256-와이드 브렌트-쿵 스캔의 구조적 한계:</strong> 현재 <code>prefix_scan.rs</code>는 단일 패스 decoupled look-back(Merrill &amp; Garland, CUB/Raph Levien 방식) 대신 256원소 블록 스캔 → <code>totals</code> 재귀 스캔 → <code>emit_propagate</code> 다단계 패스를 씁니다. 100 MB 입력에서는 스캔 하나당 <strong>7개 디스패치</strong>(로컬 → 1차 totals → 2차 totals → 3차 totals → 3단 전파)가 필요해, 전체 그래프가 <strong>55개 디스패치</strong>로 늘어나는 원인이 됩니다.</li>
+  </ol>
+
+  <h3>32진 Min-Tree 부모 탐색(<code>find_previous_if</code>)과 <code>depth ≤ 1</code> 가드</h3>
+
+  <p>JSON의 중첩 구조(각 토큰을 감싸는 가장 가까운 여는 <code>{</code> 또는 <code>[</code> 찾기)는 스택 기반 순차 파서에서는 <code>stack.last()</code> 한 줄이지만, GPU에서는 스택을 쓸 수 없습니다. <code>pleasant</code>는 <code>src/find_previous.rs</code>(501줄)와 <code>src/wgsl/find_previous.rs</code>(218줄)에서 <strong>32진 최솟값 요약 트리(<code>WIDTH = 32</code>, 최대 <code>LEVELS = 7</code> → $32^7 \approx 343$억 원소 커버)</strong>로 이 문제를 풉니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-28-json-huang-pleasant/eeaa75d0174a4727.svg" width="1120" height="560" alt="32진 Min-Tree 부모 괄호 탐색(find_previous_if)의 상승·블록 스킵·최우측 하강 경로와 depth==1 단축 가드 유무에 따른 Apple M4 Pro 1 MB A/B 실측 비교(dense -93.9%, mixed -40.7%, nested 대조군 불변)" loading="lazy" decoding="async">
+    <figcaption>32진 Min-Tree(<code>MinI32</code>)의 부모 탐색 경로와 <code>depth &gt; 1</code> 가드 유무 A/B 실측 결과입니다. <code>dense_1mb</code>에서 Stage 04 GPU 시간이 3,782 μs에서 231 μs로 93.9% 줄었습니다.</figcaption>
+  </figure>
+
+  <p>각 스레드는 현재 토큰 <code>i</code>의 깊이 <code>d</code>보다 작은 값이 나올 때까지 32개 단위 요약 블록을 왼쪽으로 건너뛰며 트리를 올라간 뒤, 처음 조건(<code>min &lt; d</code>)을 만족하는 블록을 만나면 최우측 자식부터 아래로 내려가 정확한 부모 인덱스를 $O(\log_{32} n)$ 단계에 찾습니다. 그런데 <code>[0,0,0,...,0]</code> 같은 평탄 배열(<code>dense</code>)에서는 104만 개 토큰이 전부 <code>depth = 1</code>이라, 가드가 없으면 모든 스레드가 4~5단계 트리를 타고 올라가 인덱스 0으로 몰리는 최악의 메모리 경합이 발생합니다. <code>examples/json/main.rs</code>는 유효한 단일 루트 JSON에서 <code>depth == 1</code>의 부모는 언제나 <code>0</code>이라는 불변식을 이용해 <code>find_previous_if(MinI32, |d| d.gt(1), ...)</code> 가드를 추가했고, 아래 실측에서 그 효과가 극적으로 재현됐습니다.</p>
+
+  <h2>Apple M4 Pro 격리 빌드, 292/292 테스트 및 wgpu 버퍼 한계 실측</h2>
+
+  <p>격리 디렉터리(<code>/tmp/pleasant-research/pleasant</code>)에서 <code>rustc 1.97.1</code>로 라이브러리 테스트·JSON 예제 테스트·문서 테스트를 전수 실행한 결과, <strong>292건 중 단 한 건의 실패도 없이 Apple M4 Pro Metal 4 GPU에서 3.8초 만에 통과</strong>했습니다. <code>examples/json</code>의 18개 테스트에는 워크그룹 경계를 넘는 이스케이프 따옴표, 무작위 바이트 변이 검증, UTF-16 서로게이트 쌍, UTF-8 오버롱 시퀀스가 모두 포함돼 있으며 <code>serde_json</code>과 100% 일치했습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-28-json-huang-pleasant/cee66b989b5b64bc.webp" width="2240" height="1466" alt="Apple M4 Pro Metal 4에서 실측한 pleasant v0.1.1 비중복 Rust 코드 규모 13,851줄 분포, cargo test 292/292 통과 로그, 그리고 Gpu::new() 기본 128 MiB 한도(7 MB 실패) 대 adapter.limits() 4 GiB 한도(200 MB 통과, 220 MB 실패) 실측 터미널 보드" loading="lazy" decoding="async">
+    <figcaption>Apple M4 Pro 격리 환경의 코드 규모 집계(총 13,851 Rust LOC), 292/292 테스트 통과, 그리고 <code>Gpu::new()</code> 6.71 MB 기본 한계와 <code>adapter.limits()</code> 214.7 MB 한계 프로브 실측 결과입니다.</figcaption>
+  </figure>
+
+  <h3>코드에서 발견한 숨은 제약: <code>Gpu::new()</code>의 6.71 MB 단일 버퍼 천장</h3>
+
+  <p>대용량 JSON 테스트를 준비하며 <code>src/gpu.rs</code>와 <code>src/buffer.rs</code>를 읽는 과정에서 중요한 실무 제약을 발견했습니다. <code>Gpu::new()</code>는 <code>wgpu::DeviceDescriptor::default()</code>를 그대로 넘기므로, 실제 Metal 어댑터가 <strong>4 GiB(<code>4,294,967,292</code> B)</strong> 스토리지 바인딩을 지원함에도 WebGPU 보수 기본값인 <strong>128 MiB(<code>134,217,728</code> B)</strong>로 장치를 엽니다. 그런데 <code>TapeEntry</code>는 20바이트(<code>5 × u32</code>)이고 동적 스트림(<code>Dynamic</code>) 출력 버퍼는 최악의 토큰 수인 입력 바이트 길이 <code>N</code>만큼 미리 할당됩니다.</p>
+
+  <pre class="out"><code>$ ./pleasant-bench-suite probe-limits
+ADAPTER name="Apple M4 Pro" backend=Metal device_type=IntegratedGpu
+  default_max_storage = 134,217,728 (128 MiB)
+  adapter_max_storage = 4,294,967,292 (4 GiB - 4 B)
+  timestamp_query     = true
+
+default_gpu  5MB -&gt; OK
+default_gpu  6MB -&gt; OK
+default_gpu  7MB -&gt; ERR: Condition failed: `size &lt;= limit` (140,000,000 &gt; 134,217,728)
+max_limits 200MB -&gt; OK (55,299,481 tokens, 278.193 ms resident)
+max_limits 220MB -&gt; ERR: Condition failed: `size &lt;= limit` (4,400,000,000 &gt; 4,294,967,292)</code></pre>
+
+  <p>실측이 수학 계산과 1바이트 오차 없이 일치했습니다. 기본 <code>Gpu::new()</code>로는 <code>134,217,728 / 20 = 6,710,886</code>바이트(<strong>약 6.71 MB</strong>)가 넘어가는 순간 컴파일 단계에서 실패합니다. 다행히 <code>pleasant</code>는 공개 API <code>Gpu::from_wgpu(device, queue)</code>를 제공하므로, <code>adapter.limits()</code>로 장치를 열어 넘기면 단일 버퍼 한도가 <strong><code>4,294,967,292 / 20 = 214.7 MB</code></strong>까지 확장돼 201.43 MB JSON까지 무리 없이 파싱·검증할 수 있었습니다.</p>
+
+  <h2>실측 벤치마크 ①: 1 MB 4대 JSON 형태별 비교 &amp; 가드 A/B 검증</h2>
+
+  <p>먼저 원문 저장소(<code>examples/json/benchmark.md</code>)가 Apple M5 Pro에서 실험했던 4가지 JSON 형태—실전 API 객체 배열(<code>mixed_1mb</code>), 509바이트 긴 문자열 2,048개(<code>sparse_1mb</code>), 0이 524,288개 나열된 평탄 배열(<code>dense_1mb</code>), 그리고 <code>dense</code>를 배열 한 겹으로 더 감싼 대조군(<code>nested_1mb</code>)—을 Apple M4 Pro에서 5회 워밍업·15회 중앙값으로 실측 비교했습니다. 비교군에는 <code>simdjson v3.12.3</code>(DOM &amp; On-Demand), <code>serde_json 1.0.157</code>(<code>Value</code> DOM &amp; 무할당 <code>IgnoredAny</code> 검증기), <code>orjson 3.13.0</code>, Python 표준 <code>json.loads</code>를 모두 포함했습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-28-json-huang-pleasant/cf6a09bf62cad0b4.webp" width="2240" height="1908" alt="Apple M4 Pro에서 실측한 1 MB 4대 JSON 형태(mixed, sparse, dense, nested)별 9개 파서 모드 지연시간 막대 차트 및 요약표. dense_1mb에서 pleasant resident 1.650 ms와 checked 1.967 ms가 simdjson DOM 2.548 ms를 앞섰고, 가드 적용으로 dense resident가 -67.9% 단축됨" loading="lazy" decoding="async">
+    <figcaption>1 MB 4대 JSON 형태별 지연시간 실측(중앙값)과 <code>find_previous_if</code> 가드 A/B 대조입니다. 토큰 밀도가 100%인 <code>dense</code>와 극소인 <code>sparse</code>에서 GPU와 CPU의 승패가 정반대로 갈립니다.</figcaption>
+  </figure>
+
+  <p>형태별 실측은 GPU 파싱의 성격을 적나라하게 보여 줍니다.</p>
+
+  <ul>
+    <li><strong><code>dense_1mb</code>(1,048,577토큰) — GPU가 <code>simdjson DOM</code>을 역전한 유일한 구간:</strong> 바이트 하나당 토큰 하나가 쏟아지는 극한 밀도에서 CPU 분기·테이프 쓰기가 포화되며 <code>simdjson DOM</code>이 <strong>2.548 ms</strong>(411 MB/s)까지 떨어졌습니다. 반면 <code>pleasant</code>는 가드 적용 상태에서 <strong>resident 1.650 ms(636 MB/s) · checked 1.967 ms(533 MB/s)</strong>로 <code>simdjson DOM</code>을 23~35% 앞질렀고 <code>serde_json::Value</code>(3.473 ms)의 절반 시간으로 끝냈습니다.</li>
+    <li><strong><code>find_previous_if</code> 가드 A/B 재현:</strong> 가드를 끈 <code>find_previous</code>와 직접 A/B 비교하자 <code>dense_1mb</code> resident가 <strong>5.141 ms → 1.650 ms(-67.9%)</strong>, <code>mixed_1mb</code> resident가 <strong>2.070 ms → 1.694 ms(-18.2%)</strong>로 단축됐습니다(원문 M5 Pro의 -63.5%·-31.9%와 동일한 경향). 반면 모든 원소가 <code>depth=2</code>인 대조군 <code>nested_1mb</code>는 5.111 ms → 5.085 ms(-0.5%)로 거의 변하지 않아, 단축 효과가 정확히 <code>depth ≤ 1</code> 스킵에서 비롯됨을 증명했습니다.</li>
+    <li><strong><code>sparse_1mb</code>(4,097토큰) — CPU SIMD의 압도적 승리:</strong> 1 MB 파일에 토큰이 4천 개뿐이면 <code>simdjson On-Demand</code>(<strong>0.107 ms, 9.77 GB/s</strong>)와 <code>serde_json::IgnoredAny</code>(<strong>0.071 ms</strong>)가 긴 문자열을 초고속으로 건너뛰는 반면, <code>pleasant</code>는 42개 컴퓨트 디스패치 제출·동기화 고정비 때문에 <strong>1.359 ms</strong>가 걸려 12~19배 느렸습니다.</li>
+  </ul>
+
+  <h2>실측 벤치마크 ②: 5 MB → 200 MB 대용량 스케일링 (simdjson · serde_json · orjson 대조)</h2>
+
+  <p>GPU의 진짜 무대는 소형 1 MB 문서가 아니라 수십~수백 MB 대용량 JSON입니다. <code>adapter.limits()</code>(4 GiB)를 활성화해 실전 구조화 JSON(이스케이프 따옴표 <code>\"</code>·역슬래시 <code>\\</code>·부동소수점·중첩 객체·배열·불리언·<code>null</code> 포함)을 <strong>5.04 MB → 20.14 MB → 50.36 MB → 100.71 MB → 201.43 MB(5,530만 토큰)</strong>까지 키우며 처리량과 지연시간을 실측했습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-28-json-huang-pleasant/0ac1c9eab2b69b79.webp" width="2240" height="2120" alt="5.04 MB에서 201.43 MB까지 5단계 대용량 JSON 스케일링 처리량(MB/s) 추이 그래프와 지연시간 실측표. pleasant GPU resident는 699~739 MB/s, checked는 644~681 MB/s로 선형 유지하며 serde_json Value(339~350 MB/s)와 orjson(316~458 MB/s)을 2배 이상 앞서지만, simdjson DOM(1,393~1,713 MB/s)과 On-Demand(2,281~3,607 MB/s)에는 뒤짐" loading="lazy" decoding="async">
+    <figcaption>5 MB~200 MB 대용량 JSON 스케일링 실측입니다. 빨간 점선은 <code>Gpu::new()</code> 기본 상한(6.71 MB), 오른쪽 검은 점선은 Apple M4 Pro Metal 4 GiB 단일 버퍼 상한(214.7 MB)입니다.</figcaption>
+  </figure>
+
+  <p>5단계 스케일링 결과에서 네 가지 냉정한 사실이 드러납니다.</p>
+
+  <ol>
+    <li><strong>흔들림 없는 선형 확장(724~739 MB/s):</strong> 5 MB에서 200 MB로 입력이 40배 커져도 <code>pleasant</code>의 GPU resident 처리량은 <strong>699 → 697 → 723 → 739 → 724 MB/s</strong>로 거의 평탄하게 유지됐습니다. 컴파일·버퍼 준비 시간도 5 MB 6.8 ms, 100 MB 17.1 ms, 200 MB 27.5 ms로 짧고, 한 번 컴파일한 그래프는 <code>copy_from_slice</code>로 재사용할 수 있습니다.</li>
+    <li><strong><code>serde_json::Value</code>와 <code>orjson</code> 대비 2배 이상 우세:</strong> 100.71 MB 기준 <code>pleasant checked</code>(업로드+파싱+RFC 8259 전수 검증+오류 회수)는 <strong>147.8 ms(681 MB/s)</strong>로, Rust <code>serde_json::Value</code>(<strong>297.0 ms, 2.01배</strong>), Python <code>orjson 3.13</code>(<strong>318.6 ms, 2.16배</strong>), Python 표준 <code>json</code>(<strong>629.3 ms, 4.26배</strong>)을 여유 있게 따돌렸습니다. 201.43 MB에서도 <code>checked</code> <strong>309.2 ms</strong> 대 <code>orjson</code> 524.3 ms·<code>serde_json::Value</code> 583.0 ms로 격차가 유지됐습니다.</li>
+    <li><strong>단, <code>simdjson</code>과 무할당 CPU 검증기에는 아직 열세:</strong> <code>simdjson v3.12.3</code>은 Apple M4 Pro 단일 CPU 코어(ARM64 NEON)만으로 100.71 MB를 <strong>DOM 60.26 ms(1,671 MB/s) · On-Demand 30.66 ms(3,285 MB/s)</strong>에 주파했습니다. 심지어 순수 스칼라 Rust 무할당 검증기인 <code>serde_json::IgnoredAny</code>(<strong>118.49 ms, 850 MB/s</strong>)도 <code>pleasant resident</code>(136.35 ms)보다 13% 빨랐습니다. 즉 "현재 버전의 <code>pleasant</code> JSON 파서가 <code>simdjson</code>을 이긴다"는 주장은 성립하지 않으며, 원문 저자 역시 에디터 노트에서 아직 로컬 최적화 진행 중임을 솔직히 밝혔습니다.</li>
+    <li><strong><code>host_tape</code> 회수 비용이 성패를 가른다:</strong> <code>pleasant</code>가 만든 <code>TapeEntry</code>를 <code>to_vec()</code>로 CPU 메모리에 복사하면 100.71 MB 기준 <strong>147.8 ms(checked) → 272.4 ms(host_tape)</strong>로 시간이 84% 급증합니다. Apple Silicon은 통합 메모리(Unified Memory)를 쓰지만 <code>wgpu</code>의 안전한 <code>Buffer::to_vec()</code>가 동적 버퍼의 <strong>전체 예약 용량(100 MB × 20 B = 2.01 GB)</strong>을 스테이징 버퍼로 복사한 뒤 유효 길이(27.6M × 20 B = 553 MB)만 잘라 내기 때문입니다. GPU 파싱은 파싱 결과(Tape)를 CPU로 끌어올리지 않고 <strong>GPU 안에서 필터링·집계·벡터 연산까지 이어 갈 때</strong> 비로소 실질적 이득이 생깁니다.</li>
+  </ol>
+
+  <h2>병목 해부: <code>graph.profile()</code> 타임스탬프와 69.4배 VRAM 증폭</h2>
+
+  <p>왜 20코어 Metal 4 GPU(메모리 대역폭 수백 GB/s급)를 쓰고도 현재 <code>pleasant</code> JSON 파서가 739 MB/s에 머무는 것일까요? <code>graph.profile()</code>이 출력한 100.71 MB(55 디스패치) 하드웨어 <code>TIMESTAMP_QUERY</code> 프로파일과 중간 버퍼 할당량을 나란히 놓으면 병목의 정체가 숫자로 드러납니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-28-json-huang-pleasant/302f265fc7251421.webp" width="2240" height="1410" alt="100.71 MB JSON의 graph.profile() 12개 스테이지별 GPU 타임스탬프 순위(Stage 04 부모 탐색 38.14 ms, Stage 00 QuoteTransition 스캔 22.94 ms, Stage 08 token_starts 19.22 ms 등)와 입력 1바이트당 69.4바이트에 달하는 GPU 버퍼 메모리 증폭 내역표" loading="lazy" decoding="async">
+    <figcaption>100.71 MB 기준 12개 스테이지 GPU 타임스탬프 프로파일과 최악 용량 기준 GPU 버퍼 메모리 증폭 해부입니다. 검증 5개 스테이지가 전체 GPU 시간의 40.8%(77.2 ms)를 차지합니다.</figcaption>
+  </figure>
+
+  <p>프로파일을 뜯어보면 세 가지 구조적 병목이 또렷합니다.</p>
+
+  <ul>
+    <li><strong>① 최악 용량 예약에 따른 69.4배 메모리 증폭:</strong> <code>starts</code>·<code>ends</code>·<code>depths</code>·<code>parents</code>·<code>tape</code>가 모두 동적 길이(<code>Dynamic</code>) 스트림이라 컴파일 시점에 입력 바이트 길이 <code>N</code> 전체를 예약합니다. 그 결과 <code>TapeEntry</code>(20 B) + <code>QuoteTransition</code>(12.1 B) + <code>filter</code> 2종(16 B) + <code>depths/parents</code>(8.1 B) + 검증 스캔 3종(12 B) + 입력/마스크(1.25 B)를 합쳐 <strong>입력 크기의 약 69.4배</strong>에 이르는 GPU 버퍼가 잡힙니다. 100 MB JSON에 약 7 GB, 200 MB JSON에 약 14 GB의 통합 메모리가 필요해 16~24 GB 노트북에서는 200 MB 이상 단일 버퍼 처리가 현실적으로 벅찹니다.</li>
+    <li><strong>② 검증 패스의 중복 스캔(77.2 ms · 40.8%):</strong> <code>Stage 08 token_starts</code>(19.22 ms, 7디스패치)와 <code>Stage 09 markers</code>(18.05 ms, 7디스패치)가 같은 입력 바이트를 대상으로 별도의 <code>MaxU32</code> 프리픽스 스캔을 두 번 돌립니다. 원문 <code>benchmark.md</code>에서도 짚었듯 두 바이트 스캔을 하나의 튜플 모노이드로 퓨전하면 스캔 패스를 절반으로 줄일 수 있습니다.</li>
+    <li><strong>③ 12바이트 <code>QuoteTransition</code>의 대역폭 낭비(22.94 ms):</strong> Stage 00은 불과 3개 상태의 전이표인데 <code>u32</code> 3개짜리 12바이트 구조체를 씁니다. 100 MB JSON을 스캔할 때 1.21 GB를 읽고 쓰는 셈입니다.</li>
+  </ul>
+
+  <h2>직접 검증한 최적화 A/B: 6비트 <code>u8</code> 패킹으로 Stage 00 4.05배(17.84 GB/s) 가속</h2>
+
+  <p>병목 ③을 이론으로만 넘기지 않고 Apple M4 Pro에서 직접 A/B 실험으로 증명해 보았습니다. 3가지 상태(<code>0</code>, <code>1</code>, <code>2</code>)는 각각 2비트면 표현되므로, 전이 함수 $f : S \to S$ 전체는 <strong>단 6비트</strong>(<code>from_outside | (from_inside &lt;&lt; 2) | (from_escaped &lt;&lt; 4)</code>)에 들어갑니다. 즉 12바이트 구조체를 4바이트 <code>u32</code> 하나, 더 나아가 <strong>1바이트 <code>u8</code></strong> 하나로 줄일 수 있습니다.</p>
+
+  <pre><code>// 6비트 u8 인코딩: id=36(0b100100), quote=17(0b010001), slash=24(0b011000), other=20(0b010100)
+fn qt_packed_u8(byte: Expr&lt;'_, u8&gt;) -&gt; Expr&lt;'_, u8&gt; {
+    byte.eq(b'"').select(17u8, byte.eq(b'\\').select(24u8, 20u8))
+}
+impl Monoid for ComposeU8 {
+    type Element = u8;
+    fn identity(&amp;self) -&gt; u8 { 36u8 }
+    fn combine&lt;'a&gt;(&amp;self, e: Expr&lt;'a, u8&gt;, l: Expr&lt;'a, u8&gt;) -&gt; Expr&lt;'a, u8&gt; {
+        let (eu, lu) = (e.cast::&lt;u32&gt;(), l.cast::&lt;u32&gt;());
+        let r0 = (lu &gt;&gt; ((eu &amp; 3u32) * 2u32)) &amp; 3u32;
+        let r1 = (lu &gt;&gt; (((eu &gt;&gt; 2u32) &amp; 3u32) * 2u32)) &amp; 3u32;
+        let r2 = (lu &gt;&gt; (((eu &gt;&gt; 4u32) &amp; 3u32) * 2u32)) &amp; 3u32;
+        (r0 | (r1 &lt;&lt; 2u32) | (r2 &lt;&lt; 4u32)).cast::&lt;u8&gt;()
+    }
+}</code></pre>
+
+  <p><code>u8</code>로 바꾸면 단순히 메모리만 12배 줄어드는 것이 아닙니다. 앞서 <code>src/wgsl/prefix_scan.rs</code>에서 확인한 <code>pleasant</code>의 <strong>자동 워드 패킹(4 lanes/word)</strong>이 발동해, 스레드 1개가 4바이트를 레지스터 안에서 먼저 스캔하고 워드 합계만 공유 메모리 트리에 올립니다. 동일 입력(<code>scale_50mb.json</code>, <code>scale_100mb.json</code>)에서 3가지 표현을 직접 겨뤄 본 결과는 압도적이었습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-28-json-huang-pleasant/80ac81b7e32573fc.webp" width="2240" height="1256" alt="QuoteTransition 12바이트 구조체 대 4바이트 u32 대 1바이트 u8 6비트 패킹 A/B 실측 비교. 50.36 MB에서 11.43 ms(4.41 GB/s)가 2.82 ms(17.84 GB/s, 4.05배)로, 100.71 MB에서 22.85 ms(4.41 GB/s)가 5.70 ms(17.68 GB/s, 4.01배)로 가속됨" loading="lazy" decoding="async">
+    <figcaption>6비트 <code>u8</code> 패킹 A/B 실험 결과입니다. 이스케이프 따옴표·이중 역슬래시 테스트 문자열에서 비트 단위 100% 동일 출력을 확인한 뒤, 50 MB·100 MB에서 4.01~4.05배 가속과 17.84 GB/s 처리량을 실측했습니다.</figcaption>
+  </figure>
+
+  <p>단 15줄의 비트 연산 교체만으로 Stage 00의 GPU 처리량이 <strong>4.41 GB/s → 17.84 GB/s(4.05배)</strong>로 뛰었고, Stage 00 메모리 점유도 1.21 GB에서 100.7 MB로 12분의 1로 줄었습니다. <code>simdjson</code>의 전체 파싱 속도(1.7~3.6 GB/s)를 감안하면, Apple M4 Pro GPU의 메모리 대역폭 잠재력 자체는 CPU 단일 코어를 훌쩍 넘고 있음을 실증한 셈입니다. 현재 전체 파이프라인이 느린 이유는 GPU 하드웨어나 WebGPU 오버헤드 때문이 아니라, <strong>(1) 비패킹 12 B/20 B 구조체, (2) 7디스패치 다단계 스캔 대신 단일 패스 decoupled look-back 미적용, (3) <code>token_starts</code>·<code>markers</code> 스캔 미병합</strong>에 있습니다.</p>
+
+  <h2>단순 토크나이저를 넘어서: GPU 병렬 RFC 8259 전수 검증 해부</h2>
+
+  <p>많은 교육용 GPU 파서 데모가 "따옴표와 괄호만 뽑고 검증은 생략"하는 것과 달리, <code>examples/json/validate.rs</code>(419줄 → 생성 WGSL 822줄)는 RFC 8259 전체 규격을 단 하나의 순차 루프도 없이 병렬화했습니다. 실전 데이터 파이프라인에서 이 파서가 <code>serde_json</code>과 동일한 유효성 판정을 내릴 수 있었던 비결은 네 가지 병렬 트릭에 있습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-28-json-huang-pleasant/570fd94b94663d38.webp" width="2240" height="1336" alt="examples/json/validate.rs의 GPU 병렬 RFC 8259 검증 구조 4대 축: Stage 07 3-토큰 문맥 창 문법·리터럴 검증, Stage 08·09·11 비숫자 MaxU32 마커 스캔 기반 숫자 구문 검증, Stage 11 i±6 대칭 UTF-16 서로게이트 쌍 검사, 4바이트 슬라이딩 윈도 UTF-8 오버롱·범위 검증" loading="lazy" decoding="async">
+    <figcaption><code>validate.rs</code>가 분기 없는 <code>select</code>와 <code>MaxU32</code>·<code>MinU32</code> 프리머티브만으로 RFC 8259 전 규격을 GPU에서 병렬 검증하는 구조입니다.</figcaption>
+  </figure>
+
+  <ul>
+    <li><strong>3-토큰 문맥 창 + 부모 1회 조회(<code>token_error</code>):</strong> 각 토큰 <code>i</code>는 <code>[previous, current, next]</code> 3개 엔트리와 <code>entries[current.parent]</code>만 읽고 모든 문법 전이를 검사합니다. <code>}</code>의 부모가 <code>{</code>인지, 객체 안에서 <code>{</code>나 <code>,</code> 뒤에 오는 문자열 키 다음이 반드시 <code>:</code>인지, 그리고 루트 값(<code>depth==0</code> 스칼라 또는 <code>depth==1</code> 닫는 괄호) 뒤에 쓰레기 토큰이 없는지 한 패스에 끝냅니다.</li>
+    <li><strong>비숫자 <code>MaxU32</code> 마커 스캔으로 임의 길이 숫자 검증:</strong> JSON 숫자(<code>-12.34e+5</code>)는 길이가 가변적이라 <code>1.2.3</code>이나 <code>1e2.0</code>처럼 소수점이 두 번 나오거나 지수부 뒤에 소수점이 오는 오류를 고정 윈도로 잡을 수 없습니다. <code>main.rs</code>는 숫자가 아닌 바이트의 인덱스를 <code>exclusive_prefix_scan(MaxU32)</code>로 전파한 <code>markers</code> 배열을 만듭니다. 그러면 각 바이트 <code>i</code>는 자신의 토큰 시작 <code>start</code>와 직전 비숫자 위치 <code>marker</code>만 비교해 현재 정수부(<code>marker &lt;= start</code>)인지, 소수부(<code>bytes[marker] == b'.'</code>)인지, 지수부인지를 $O(1)$에 판별합니다.</li>
+    <li><strong><code>i ± 6</code> 대칭 UTF-16 서로게이트 쌍 검사:</strong> 문자열 안의 상위 서로게이트(<code>\uD800..\uDBFF</code>)는 반드시 6바이트 뒤(<code>i + 6</code>)에 하위 서로게이트(<code>\uDC00..\uDFFF</code>)가 따라와야 하며, 그 반대로 고아 하위 서로게이트는 <code>i - 6</code>에 상위 서로게이트가 있어야 합니다. 이때 <code>states.get(j) == ESCAPED</code>를 함께 확인해 <code>\\uD800</code>처럼 역슬래시가 이미 이스케이프된 가짜 시퀀스를 정확히 걸러 냅니다.</li>
+    <li><strong>4바이트 슬라이딩 윈도 UTF-8 검증:</strong> UTF-8은 한 문자가 최대 4바이트이므로, 각 스레드 <code>i</code>가 <code>i-1</code>, <code>i-2</code>, <code>i-3</code>만 들여다보면 자신이 연속 바이트(<code>0x80..0xBF</code>)여야 하는지, 선행 바이트라면 오버롱(<code>0xE0</code> 뒤 <code>&lt;0xA0</code>, <code>0xF0</code> 뒤 <code>&lt;0x90</code>)·서로게이트(<code>0xED</code> 뒤 <code>≥0xA0</code>)·<code>U+10FFFF</code> 초과(<code>0xF4</code> 뒤 <code>≥0x90</code>)가 아닌지를 100% 분기 없이 검증합니다.</li>
+  </ul>
+
+  <h2>JSON 파서 생태계 6종 정밀 비교와 도입 판단</h2>
+
+  <p>실무 관점에서 <code>pleasant</code>(JSON Huang)를 기존 CPU SIMD 파서 및 CUDA 전용 GPU 파서와 나란히 세워 보면, 각 도구의 경계가 명확해집니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-28-json-huang-pleasant/c4ef5bb0c9cab755.webp" width="2240" height="1802" alt="pleasant v0.1.1, simdjson v3.12.3, serde_json v1.0.157, orjson v3.13.0, RAPIDS cuDF, sonic-rs/yyjson 6종 JSON 파서의 백엔드, 핵심 알고리즘, 100 MB M4 Pro 실측, 출력 형태, 강점·한계 정밀 비교표 및 실무 도입 의사결정 지도" loading="lazy" decoding="async">
+    <figcaption>JSON 파서 생태계 6종 정밀 비교표와 워크로드별 선택 기준입니다. GPU 파싱은 CPU 회수(host_tape) 없는 GPU 상주 분석 파이프라인에서 진가를 발휘합니다.</figcaption>
+  </figure>
+
+  <h3>확인한 핵심 강점</h3>
+  <ul>
+    <li><strong>CUDA 종속 없는 이식형 GPU 병렬 알고리즘 플랫폼:</strong> 표준 WGSL과 <code>wgpu 31</code>을 채택해 Apple Silicon Metal 4, Linux Vulkan, Windows DX12, 브라우저 WebGPU에서 동일한 Rust 코드가 그대로 돕니다. <code>examples/balanced_parentheses.rs</code>(93줄)나 <code>examples/json/</code>처럼 복잡한 병렬 알고리즘을 수십 줄 이터레이터 체인으로 표현할 수 있습니다.</li>
+    <li><strong>연산자 퓨전·자동 워드 패킹·내장 프로파일러의 높은 완성도:</strong> <code>v0.1.1</code> 초기 릴리스임에도 <code>naga</code> WGSL 검증, 28건의 <code>compile-fail</code> 타입 테스트, <code>bool</code>/<code>u8</code>/<code>u16</code> 자동 워드 패킹, <code>graph.shaders()</code> 셰이더 덤프, <code>graph.profile()</code> 스테이지별 하드웨어 타임스탬프까지 개발자 경험이 매우 탄탄합니다.</li>
+    <li><strong><code>serde_json::Value</code>·<code>orjson</code> 대비 2배 빠른 50~200 MB 대용량 검증·테이프 생성:</strong> <code>adapter.limits()</code>를 열면 50~200 MB JSON을 651~739 MB/s로 선형 처리하며, 6비트 <code>u8</code> 패킹 실험에서 입증했듯 커널·데이터 레이아웃 최적화 여력이 4배 이상 남아 있습니다.</li>
+  </ul>
+
+  <h3>아쉬운 점과 도입 전 주의할 한계</h3>
+  <ul>
+    <li><strong>일반 CPU 백엔드에서는 <code>simdjson</code>이 여전히 2.3~4.8배 빠름:</strong> 100 MB 실측에서 <code>simdjson</code> 단일 코어가 DOM 60.3 ms(1,671 MB/s)·On-Demand 30.7 ms(3,285 MB/s)로 <code>pleasant</code>(136.4~147.8 ms)를 압도했습니다. CPU 메모리로 결과를 돌려받는 <code>host_tape</code>(272.4 ms)까지 포함하면 격차는 4.5~8.9배로 벌어집니다.</li>
+    <li><strong><code>Gpu::new()</code> 6.71 MB 한계와 69.4배 VRAM 증폭:</strong> 기본 128 MiB 제한 때문에 7 MB 이상 JSON에서 바로 실패하며, <code>adapter.limits()</code>(4 GiB)를 열더라도 단일 버퍼 상한이 214.7 MB이고 200 MB 입력 시 약 13.98 GB의 GPU 버퍼를 예약합니다. 프로덕션 대용량 처리에는 청크(chunk) 단위 스트리밍 분할이나 버퍼 풀 재사용이 필수입니다.</li>
+    <li><strong>문자열 언이스케이프·숫자 파싱·쿼리 API 미포함:</strong> <code>examples/json</code>은 예제 크레이트 수준의 Flat Tape + RFC 8259 검증기이며, 실제 문자열 디코딩이나 JSONPath/컬럼 투영 API는 사용자가 <code>TapeEntry</code> 위에 추가로 작성해야 합니다.</li>
+  </ul>
+
+  <h2>종합 판단: 누구에게 맞고, 무엇부터 실행해 볼 것인가</h2>
+
+  <p>JSON Huang과 <code>pleasant</code>의 진짜 가치는 "당장 백엔드의 <code>simdjson</code>이나 <code>orjson</code>을 교체하는 드롭인 파서"에 있지 않습니다. <strong>① CUDA 없이 Apple Silicon·Vulkan·WebGPU에서 모노이드 프리픽스 스캔, 스트림 압축, 32진 요약 트리 같은 고난도 GPU 병렬 알고리즘을 Rust 이터레이터 문법으로 설계·검증하려는 시스템 엔지니어</strong>, <strong>② 원시 로그·JSON 데이터를 GPU에 적재한 뒤 CPU로 되돌리지 않고 GPU 내부에서 필터·집계·시각화·추론 전처리까지 끝내는 파이프라인 연구자</strong>에게 <code>pleasant</code>는 지금 당장 뜯어볼 만한 최상급 레퍼런스입니다.</p>
+
+  <p>반대로 API 서버, CLI 도구, 일반 Python/Rust 데이터 파이프라인처럼 파싱 결과를 CPU 객체로 소비하거나 10 KB~5 MB 소형 JSON을 낮은 지연시간과 적은 메모리로 처리해야 한다면 <code>simdjson</code>, <code>sonic-rs</code>, <code>orjson</code>, <code>serde_json</code>을 쓰는 편이 합리적입니다. 직접 체험해 보려면 아래 네 줄로 292건 테스트와 셰이더 퓨전·프로파일러 출력을 곧바로 확인할 수 있습니다.</p>
+
+  <pre><code>git clone --depth 1 https://github.com/friendlymatthew/pleasant.git /tmp/pleasant-lab &amp;&amp; cd /tmp/pleasant-lab
+cargo test --lib &amp;&amp; cargo test --examples &amp;&amp; cargo test --doc
+cargo run --release --example inspect
+cargo run --release --example json -- --bench examples/json/sample.json</code></pre>
+
+  <details>
+    <summary>부록: Apple M4 Pro 격리 실행 환경, 실측 원본 수치 및 재현 명령</summary>
+    <div class="scroll"><table>
+      <tr><th>검증 환경</th><td>macOS arm64 (Darwin 27.3.0, Apple M4 Pro, 20-Core GPU, Metal 4, <code>TIMESTAMP_QUERY=true</code>), <code>rustc 1.97.1</code> / <code>cargo 1.97.1</code>, Apple Clang (<code>-O3 -DNDEBUG -mcpu=native -std=c++17</code>), Python 3.12 (<code>orjson 3.13.0</code>)</td></tr>
+      <tr><th>대상 저장소·원문</th><td><code>friendlymatthew/pleasant</code> <code>v0.1.1</code> (커밋 <code>5028e3b</code>, Apache-2.0, Rust edition 2024, <code>wgpu 31.0.1</code>, 2026-12-28 기준 GitHub 스타 90 · 포크 2 · 오픈 이슈 0) · 원문 <code>http://chunkofcoal.com/posts/gpu-json/</code> (2026-12-27)</td></tr>
+      <tr><th>코드 규모 (비중복 Rust)</th><td>총 13,851줄 — <code>src/</code> 12,283줄 (<code>stream·expr·ir·compiled</code> 5,340L, <code>buffer·layout·gpu·profile</code> 2,687L, <code>wgsl/*</code> 2,153L, <code>scan·reduce·find_prev</code> 2,103L) + <code>pleasant-derive</code> 127L + <code>examples/json/*.rs</code> 1,227L + 기타 예제 214L</td></tr>
+      <tr><th>테스트 &amp; 버퍼 한도</th><td>292/292 PASS (<code>lib</code> 215/215 0.99s, <code>examples/json</code> 18/18 1.06s, <code>doc</code> 31 + 28 compile-fail 1.75s) · <code>Gpu::new()</code> 기본 storage 128 MiB → 6 MB OK / 7 MB 실패(6.71 MB 상한) · <code>adapter.limits()</code> 4 GiB → 201.43 MB OK / 220 MB 실패(214.7 MB 상한)</td></tr>
+      <tr><th>1 MB 형태별 실측 (ms)</th><td><code>mixed</code>(1.06 MB, 290K tok): simdjson OD 0.317 / DOM 0.615, serde Ign 1.244 / Val 3.057, orjson 2.145, pleasant res 1.694 (unguarded 2.070) / chk 1.969 / host 3.042 · <code>sparse</code>(4.1K tok): serde Ign 0.071, simdjson OD 0.107 / DOM 0.144, pleasant res 1.359 · <code>dense</code>(1.05M tok): simdjson OD 1.072 / DOM 2.548, pleasant res 1.650 (unguarded 5.141, -67.9%) / chk 1.967 · <code>nested</code>(depth=2 대조군): pleasant res 5.085 (unguarded 5.111)</td></tr>
+      <tr><th>5~200 MB 스케일링 (ms)</th><td>5.04 MB: OD 1.40 / DOM 2.94 / Ign 5.95 / res 7.21 / chk 7.82 / orjson 11.00 / host 13.46 / Val 14.84 · 20.14 MB: OD 6.08 / DOM 11.94 / Ign 23.71 / res 28.90 / chk 31.10 / orjson 49.28 / host 52.13 / Val 57.61 · 50.36 MB: OD 14.00 / DOM 29.56 / Ign 59.85 / res 69.63 / chk 74.79 / orjson 138.35 / host 143.99 / Val 148.65 · 100.71 MB: OD 30.66 / DOM 60.26 / Ign 118.49 / res 136.35 / chk 147.79 / host 272.36 / Val 297.03 / orjson 318.59 / Py 629.34 · 201.43 MB: OD 88.32 / DOM 144.60 / Ign 248.80 / res 278.19 / chk 309.19 / orjson 524.32 / Val 582.98 / Py 1,234.21</td></tr>
+      <tr><th>6비트 u8 패킹 A/B</th><td><code>scale_50mb.json</code>(50.36 MB): struct 12B 11.429 ms (4.41 GB/s) → u32 4B 7.446 ms (6.76 GB/s, 1.54×) → u8 1B 2.822 ms (17.84 GB/s, 4.05×) · <code>scale_100mb.json</code>(100.71 MB): 22.852 ms (4.41 GB/s) → 14.960 ms (6.73 GB/s, 1.53×) → 5.698 ms (17.68 GB/s, 4.01×)</td></tr>
+    </table></div>
+    <pre><code># 1) 격리 클론 및 전체 테스트 (292건)
+git clone --depth 1 https://github.com/friendlymatthew/pleasant.git /tmp/pleasant-research/pleasant
+cd /tmp/pleasant-research/pleasant
+cargo test --lib &amp;&amp; cargo test --examples &amp;&amp; cargo test --doc
+
+# 2) simdjson v3.12.3 싱글헤더 컴파일
+clang++ -O3 -DNDEBUG -mcpu=native -std=c++17 -I/tmp/pleasant-research/simdjson \
+  examples/json/simdjson.cpp /tmp/pleasant-research/simdjson/simdjson.cpp -o /tmp/pleasant-research/simdjson/simdjson-bench
+
+# 3) pleasant 내장 벤치마크 실행 (기본 128 MiB 한도 내 6.71 MB 이하 파일)
+cargo run --release --example json -- --bench /tmp/pleasant-research/data/scale_5mb.json
+# 7 MB~200 MB 입력은 Gpu::from_wgpu + adapter.limits() 적용 하네스로 실행</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook 목록으로</a></div>
+</article></main>
+<aside class="toc" aria-label="목차"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="목차";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 맨 위로";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="assets/i18n/ko.js" defer></script>
+<script src="assets/request.1e51282a2a.js" defer></script>
+<script src="assets/counter.08ee1629e8.js" defer></script>
+<script src="assets/views.b9430b7222.js" defer></script>
+</body>
+</html>
