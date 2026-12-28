@@ -1,0 +1,4 @@
+[[dither-lang]] | compares-with | [[three-live]](Three-Live는 기존 Three.js 런타임 위 AI 에이전트 핫 리로드 워크플로에 집중하고, Dither는 11.7K줄 컴파일러와 23개 표준 라이브러리로 크리에이티브 코딩 언어·런타임 자체를 재설계해 26~217 KB 멀티타깃 배포를 지향함) | valid_from=2026-12-28 | valid_to=open | [source: 2026-12-28-dither-lang]
+[[dither-lang]] | compares-with | [[nanolize]](NVlabs Nanolize는 Three.js·ModernGL·Blender 코드 기반 3D 영상 렌더링과 에이전트 토큰 절감에 초점, Dither는 단일 정적 타입 언어로 CPU 연산과 embed GLSL 프래그먼트 셰이더·초경량 HTML/네이티브 배포를 통합함) | valid_from=2026-12-28 | valid_to=open | [source: 2026-12-28-dither-lang]
+[[dither-lang]] | related-to | [[pixelcore]](픽셀 단위 크리에이티브 제작·디더링·이미지 처리 도메인 축에서 비교 참고 가능) | valid_from=2026-12-28 | valid_to=open | [source: 2026-12-28-dither-lang]
+[[dither-lang]] | uses-methodology | [[demolab]](본 분석에서 1차 소스 해부·직접 빌드·실물 렌더링 캡처·무키 2배율 SVG/차트 시각 QA 방법론을 실전 적용) | valid_from=2026-12-28 | valid_to=open | [source: 2026-12-28-dither-lang]

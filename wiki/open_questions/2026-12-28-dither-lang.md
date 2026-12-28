@@ -1,0 +1,4 @@
+`LingDong-/dither-lang`에 공식 오픈소스 라이선스(MIT/BSD/Apache-2.0 등)가 언제 추가되는지. 이유: v0.0.4(`bc41eb0`) 기준 저장소 루트 `LICENSE` 파일이 없고 GitHub API에서도 `license: null`이라 상용·재배포 도입이 보류됨. [source: 2026-12-28-dither-lang]
+`embed_glsl.js`가 현재 `fragment` 매크로만 내보내는 구조에서 커스텀 버텍스 셰이더나 WebGPU(WGSL) 컴퓨트 셰이더 백엔드로 확장될 계획이 있는지. 이유: v0.0.4는 OpenGL `#version 120` 및 WebGL 1 정규식 치환 기반 프래그먼트 셰이더만 지원함. [source: 2026-12-28-dither-lang]
+`to_js.js`가 모든 함수를 `async` + `switch($goto)` 상태 머신으로 컴파일하는 대신, `poll()`을 호출하지 않는 순수 수치 함수를 동기 JS(또는 Wasm)로 내려 CPU 집중 웹 워크로드의 27~79배 오버헤드를 줄일 수 있는지. 이유: 현재 `light2d.dh` 9.2 FPS·`sdf` CPU JS 15.8초 병목이 이 구조에서 비롯됨. [source: 2026-12-28-dither-lang]
+CLI(`editor/cmdline/index.js`)의 전역 `/tmp/dither/ir.map` 공유 경합, `src/interp.c:1227` `read_srcmap` NULL 역참조, `std/win/static.js:54` 쉼표 오타가 다음 릴리스(v0.0.5+)에서 수정되는지. 이유: 본 격리 검증에서 세 가지 모두 코드·ASan으로 직접 재현됨. [source: 2026-12-28-dither-lang]

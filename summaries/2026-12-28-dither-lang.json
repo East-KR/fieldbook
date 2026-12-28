@@ -1,0 +1,242 @@
+{
+ "oneliner": "단일 소스로 인터프리터 VM·네이티브 C·웹 HTML·GPU 셰이더를 모두 생성하는 크리에이티브 코딩 언어 Dither의 컴파일러와 표준 라이브러리를 코드 해부와 직접 렌더링으로 검증했습니다.",
+ "verdict": {
+  "kind": "cond",
+  "label": "실험·프로토타이핑·언어 학습 추천 (상용 도입 전 라이선스 확인 필수)",
+  "text": "11.7K줄 코어와 23개 표준 라이브러리(2D/3D/CV/기하/오디오)만으로 53~217 KB 네이티브 바이너리, 26~171 KB 단일 HTML, `embed` GPU 셰이더를 뽑아내는 완성도가 뛰어납니다. 다만 저장소 루트에 `LICENSE` 파일이 없고 CLI 병렬 경합 SIGSEGV·웹 `mousemove` 오타가 남아 있어 상용 프로젝트보다는 개인 작품·프로토타이핑·컴파일러 학습 용도로 권합니다."
+ },
+ "flow": {
+  "title": "격리 환경 5단계 코드 해부·직접 렌더링·성능 실측 흐름",
+  "kind": "line",
+  "steps": [
+   {
+    "t": "컴파일러·VM 빌드",
+    "d": "46K줄 저장소를 해부하고 137 KB `build/vm`과 23개 `dynamic.so`를 17초 만에 빌드했습니다."
+   },
+   {
+    "t": "GPU 셰이더 검증",
+    "d": "직접 작성한 52줄 셰이더와 `shadow`·`light2d`·`sdf`를 `embed`로 컴파일해 WebGL 구동했습니다."
+   },
+   {
+    "t": "CPU 대 GPU 실측",
+    "d": "동일 SDF 소스를 C·JS·VM(320×240)과 WebGL(640×480 58.1 FPS)로 교차 실행해 138배 격차를 확인했습니다."
+   },
+   {
+    "t": "CV·기하·벤치마크",
+    "d": "512² 망델브로트(12.2 ms), Floyd–Steinberg(7.0 ms), `imgsink` 12단계 CV, `geomsink`를 실측했습니다."
+   },
+   {
+    "t": "6종 생태계·버그",
+    "d": "Processing·p5.js·Shadertoy·Hydra·nannou와 대조하고 SIGSEGV·쉼표 오타·라이선스 부재를 포착했습니다."
+   }
+  ]
+ },
+ "story": [
+  {
+   "h": "11.7K줄 컴파일러와 41개 옵코드 `.dsm` IR이 VM·네이티브 C·웹 HTML 3개 백엔드를 구동합니다",
+   "p": [
+    "`LingDong-/dither-lang` v0.0.4(`bc41eb0`, 총 46,071줄)는 `src/parser.js`(4,327줄)에서 정적 타입 추론·제네릭 단형화·매크로 확장을 거쳐 41개 옵코드 `.dsm` IR을 만들고, `interp.c`(137 KB VM)·`to_c.js`(네이티브 C)·`to_js.js`(async `$goto` JS/HTML)로 분기합니다.",
+    "`to_js.js`가 `while(1){drw.poll()}`을 `async` 상태 머신과 `requestAnimationFrame` Promise로 자동 변환해 `setup/draw` 콜백을 없앴고, 공식 온라인 에디터에서는 라이브 캔버스(60 FPS)와 `.dsm` IR·JS 출력을 한 화면에서 볼 수 있습니다."
+   ],
+   "fig": [
+    {
+     "fig": 1,
+     "caption": "Dither v0.0.4의 3단 컴파일 파이프라인과 4대 실행 타깃(VM · C · JS/HTML · GLSL) 아키텍처입니다."
+    },
+    {
+     "fig": 2,
+     "caption": "공식 온라인 에디터에서 60 FPS로 실행되는 `constellation.dh`와 실시간 `.dsm` IR·JS 출력 화면입니다."
+    }
+   ]
+  },
+  {
+   "h": "`embed ... as \"fragment\"` 매크로로 동일 Dither 함수를 CPU와 GPU 셰이더에서 교차 실행합니다",
+   "p": [
+    "`src/embed_glsl.js`(375줄)는 `@uniform`·`@varying`·`@builtin`·`@derived` 힌트를 해석하고 캡처된 헬퍼·상수·4옥타브 `GLSLIMPL_noise`를 재귀 수집해 GLSL `#version 120`을 생성합니다. 브라우저 `std/frag/static.js`는 WebGL 1 미지원 배열 리터럴을 `if`-체이닝 조회 함수로 자동 치환합니다.",
+    "직접 작성한 52줄 노이즈 와류 셰이더(60.0 FPS), `shadow.dh`(59.1 FPS), `light2d.dh`(CPU 거리장 + GPU 12-ray 광선추적)를 모두 구동했고, 동일 `sdf.dh` 소스는 GPU(640×480, 58.1 FPS = 17.2 ms)가 C `-O3` CPU(320×240, 593.4 ms)보다 픽셀 처리량 약 138배 빨랐습니다."
+   ],
+   "fig": [
+    {
+     "fig": 3,
+     "caption": "Dither 함수로 작성해 `embed ... as \"fragment\"`로 컴파일·구동한 GPU 셰이더 3종 실측 캡처입니다."
+    },
+    {
+     "fig": 5,
+     "caption": "동일 SDF 주전자 레이마처(`examples/sdf.dh`)의 CPU(320×240) 대 GPU(640×480) 실물 출력과 처리량 대조입니다."
+    }
+   ]
+  },
+  {
+   "h": "23개 표준 라이브러리에 컴퓨터 비전 12종(`std/img`)과 계산 기하 10종(`std/geom`)이 기본 내장됩니다",
+   "p": [
+    "별도 OpenCV·CGAL·npm 패키지 없이 `std/img`가 가우시안 블러·라플라시안 엣지·Otsu/적응형 이진화·세선화·Suzuki–Abe 윤곽선·연결 요소 라벨링·L2 거리 변환·보로노이를, `std/geom`이 델로네·보로노이·볼록 껍질·Catmull-Rom·OBB를 제공합니다.",
+    "직접 실행에서 512² 망델브로트(C 11.3 ms)·Floyd–Steinberg 컬러 디더링(C 7.0 ms) PNG를 `img.encode(\"png\", pix)`로 생성했고, `imgsink.dh`(56.3 FPS)·`geomsink.dh`(60.0 FPS)·`cubes.dh`(59.5 FPS) 모두 오류 없이 렌더링됐습니다."
+   ],
+   "fig": [
+    {
+     "fig": 6,
+     "caption": "`std/img`·`std/arr`·`std/drw`로 직접 생성한 망델브로트·Floyd–Steinberg·Bayer 순서 디더링·프랙탈 트리 4종입니다."
+    },
+    {
+     "fig": 7,
+     "caption": "`examples/imgsink.dh` 실행으로 캡처한 `std/img` 12단계 컴퓨터 비전 파이프라인 결과입니다."
+    }
+   ]
+  },
+  {
+   "h": "C `-O3`는 VM보다 최대 273배 빠르며, 외부 런타임 0개 네이티브(53~217 KB)·단일 HTML(26~171 KB)로 배포됩니다",
+   "p": [
+    "5개 예제 실측에서 웹 컴파일(`parser.js` + `to_js.js`)은 52~178 ms에 끝났고, `otool -L` 기준 네이티브 arm64 바이너리는 53~217 KB에 Apple 시스템 프레임워크만 링크했습니다. 반면 VM은 32슬롯 해시 프레임과 `vec` 힙 할당 때문에 Mandelbrot 512²에서 C(12.2 ms) 대비 273배(3,334 ms) 느렸고, `sys.gc_off()`로 Floyd–Steinberg VM 시간을 13.1% 줄였습니다.",
+    "`to_js.js`도 `async` `$goto` 변환 때문에 CPU 집중 JS 루프는 C 대비 27~79배 느립니다. 반복은 VM·웹(및 비주얼 블록 에디터 `blocks.html`)에서, 최종 CPU 연산은 `-t c`, 웹 픽셀 연산은 `embed` GPU 셰이더로 분담하는 편이 정석입니다."
+   ],
+   "fig": [
+    {
+     "fig": 9,
+     "caption": "5개 예제 컴파일 속도·산출물 크기와 3대 워크로드(Mandelbrot·Floyd–Steinberg·SDF) 백엔드별 실행 시간 실측입니다."
+    },
+    {
+     "fig": 10,
+     "caption": "Scratch형 블록을 정적 타입 Dither 코드로 변환·실행하는 공식 블록 에디터(`blocks.html`) 캡처입니다."
+    }
+   ]
+  },
+  {
+   "h": "6종 생태계 비교에서 초경량 멀티타깃·CPU/GPU 통합이 돋보이지만, 라이선스 부재와 3건 버그에 주의해야 합니다",
+   "p": [
+    "Processing·p5.js·Shadertoy·Hydra·nannou와 비교하면 Dither는 벡터·행렬 문법, `while(1)` 간결성, CV/기하 내장, 26~217 KB 초경량 웹·네이티브 동시 배포에서 독특한 공백을 채웁니다. 단, `embed` 매크로는 `fragment`만 지원합니다.",
+    "직접 검증에서 ① 루트 `LICENSE` 파일 부재(`license: null`), ② CLI `/tmp/dither/ir.map` 전역 공유 경합 + `interp.c:1227` NULL 역참조 SIGSEGV, ③ `std/win/static.js:54` 쉼표 오타(`evtq[...],y = y`), ④ `v0.0.4` CLI `-V`가 `v0.0.1`을 출력하는 불일치를 확인했습니다."
+   ],
+   "fig": [
+    {
+     "fig": 11,
+     "caption": "Dither 대 Processing · p5.js · GLSL/Shadertoy · Hydra · nannou 6종 크리에이티브 코딩 생태계 비교표입니다."
+    },
+    {
+     "fig": 12,
+     "caption": "6종 생태계 설계 스펙트럼, 시나리오별 선택 가이드 및 직접 확인한 4대 주의점 요약입니다."
+    }
+   ]
+  }
+ ],
+ "numbers": {
+  "title": "격리 환경 컴파일·실행 성능·배포 크기 핵심 실측 수치",
+  "items": [
+   {
+    "n": "273×",
+    "unit": "C 대 VM",
+    "label": "Mandelbrot 512² C `-O3`(12.2 ms) 대 VM(3,333.6 ms) 속도비 · JS 961.7 ms"
+   },
+   {
+    "n": "~138×",
+    "unit": "GPU 대 C CPU",
+    "label": "동일 SDF 소스 WebGL 640×480(58.1 FPS) 대 C CPU 320×240(593.4 ms) 처리량"
+   },
+   {
+    "n": "26~171 KB",
+    "unit": "단일 HTML",
+    "label": "`tree`(26.0 KB)~`shadow`(171.3 KB) 외부 런타임 0개 웹 배포 크기"
+   },
+   {
+    "n": "53~217 KB",
+    "unit": "네이티브 bin",
+    "label": "macOS arm64 C `-O3` 실행 파일 (Apple 시스템 프레임워크만 직결)"
+   }
+  ]
+ },
+ "results": {
+  "title": "Dither v0.0.4 검증 요약",
+  "ok_label": "직접 확인한 핵심 강점",
+  "no_label": "확인된 제약과 코드 버그",
+  "ok": [
+   "11.7K줄 코어·41개 옵코드 IR만으로 VM(137 KB)·네이티브 C(53~217 KB)·단일 HTML(26~171 KB)·GLSL 셰이더를 모두 생성합니다.",
+   "`embed ... as \"fragment\"`가 헬퍼 함수·상수·4옥타브 `GLSLIMPL_noise`를 자동 수집하고, WebGL 1 배열 리터럴을 조회 함수로 치환합니다.",
+   "23개 표준 라이브러리에 `std/img` 12종 CV, `std/geom` 10종 계산 기하, `std/rdr` 3D 메시·FBO, `std/snd` 오디오, `@param` GUI가 기본 내장됩니다.",
+   "웹 컴파일이 52~178 ms로 빠르고, `setup/draw` 없이 일반 `while(1){drw.poll()}`로 60 FPS 캔버스·WebGL·블록 에디터를 구동합니다."
+  ],
+  "no": [
+   "저장소 루트에 `LICENSE` 파일이 없어(GitHub `license: null`) 상용 프로젝트·재배포 전 저자 확인이 필요합니다.",
+   "CLI가 `/tmp/dither/ir.map`을 전역 공유하고 `src/interp.c:1227` `read_srcmap`에 NULL 검사가 없어 병렬 실행 시 SIGSEGV가 발생합니다.",
+   "`std/win/static.js:54`에 쉼표 오타(`evtq[evtq.length-1],y = y`)가 있어 웹 `mousemove` 병합 시 `y`가 갱신되지 않습니다.",
+   "`embed` 매크로는 `fragment`만 지원하고, `to_js.js`의 `async $goto` 변환으로 CPU 집중 JS 루프는 C `-O3` 대비 27~79배 느립니다."
+  ]
+ },
+ "compare": {
+  "title": "Dither v0.0.4 대 기존 크리에이티브 코딩 생태계 선택 축",
+  "a": {
+   "name": "Dither v0.0.4 (단일 언어 멀티타깃 · CV/기하 내장)",
+   "items": [
+    "C풍 정적 타입 추론·값 타입 벡터 스위즐링·`@*` 행렬 곱·`while(1)` 루프를 결합했습니다.",
+    "동일 함수로 CPU와 `embed` GPU 프래그먼트 셰이더를 공유하고 26~217 KB로 초경량 배포합니다.",
+    "`std/img` CV 12종·`std/geom` 기하 10종을 외부 패키지 없이 기본 제공합니다."
+   ]
+  },
+  "b": {
+   "name": "Processing · p5.js · Shadertoy · Hydra · nannou",
+   "items": [
+    "Processing·p5.js는 방대한 커뮤니티·교육 자료·명확한 LGPL/GPL 라이선스가 강점입니다.",
+    "Shadertoy·Hydra는 순수 GLSL 멀티패스 셰이더 아트와 즉흥 라이브 VJing에 특화됩니다.",
+    "nannou(Rust)는 MIT/Apache 라이선스·멀티스레드 CPU·wgpu 컴퓨트 셰이더가 필요한 상용 설치에 맞습니다."
+   ]
+  }
+ },
+ "fit": {
+  "title": "도입 적합성 판단",
+  "yes": [
+   "CPU 컴퓨터 비전(`std/img`)·계산 기하(`std/geom`)와 GPU 프래그먼트 셰이더를 한 언어로 섞어 실험할 때",
+   "외부 런타임 없이 수십~수백 KB 단일 HTML과 네이티브 실행 파일로 제너레이티브 아트를 배포할 때",
+   "11.7K줄 소형 컴파일러의 타입 추론·IR·C VM·C/JS 트랜스파일러·GLSL 매크로 설계를 학습할 때"
+  ],
+  "no": [
+   "명확한 OSS 라이선스와 안정된 장기 유지보수가 필수인 상용 클라이언트·프로덕션 설치 작업",
+   "커스텀 버텍스·컴퓨트 셰이더, 멀티스레드 CPU, 외부 npm/Cargo 생태계 연동이 핵심일 때",
+   "브라우저에서 GPU 셰이더 없이 대량 CPU 픽셀 연산을 60 FPS로 돌려야 할 때"
+  ]
+ },
+ "uses": [
+  {
+   "status": "tried",
+   "when": "동일 수학·SDF 함수를 CPU 오프라인 고해상도 PNG와 GPU 실시간 웹 셰이더 양쪽으로 뽑을 때",
+   "text": "`examples/sdf.dh`처럼 공용 `render()`를 두고 오프라인은 `-t c` + `img.encode(\"png\")`, 실시간 프리뷰는 `embed ... as \"fragment\"` + `-t html`로 컴파일합니다."
+  },
+  {
+   "status": "tried",
+   "when": "OpenCV나 CGAL 설치 없이 100~160줄로 영상 처리·윤곽선 벡터화·델로네/보로노이 스케치를 만들 때",
+   "text": "`std/img`의 거리 변환·세선화·윤곽선과 `std/geom`의 델로네·보로노이·OBB를 단일 파일로 묶어 56~60 FPS 캔버스나 네이티브 앱으로 실행합니다."
+  },
+  {
+   "status": "tried",
+   "when": "브라우저에서 설치 없이 정적 타입 언어·IR·JS 변환 과정을 교육하거나 비주얼 블록으로 입문할 때",
+   "text": "`dither-lang.netlify.app/editor.html`에서 `.dh`→`.dsm`→`.js`를 실시간 대조하고, `blocks.html`로 블록→타입 코드 변환을 실습합니다."
+  },
+  {
+   "status": "idea",
+   "when": "마이크로 제너레이티브 툴을 서드파티 의존성 0개짜리 100 KB급 macOS/Linux 네이티브 CLI로 만들 때",
+   "text": "`-t c`로 컴파일해 `std/img`·`std/geom` 기반 이미지 디더링·기하 변환 도구를 130~217 KB 단일 바이너리로 배포합니다(라이선스 확인 전제)."
+  }
+ ],
+ "cautions": [
+  {
+   "level": "mid",
+   "text": "저장소 루트에 `LICENSE` 파일이 없고 GitHub 메타데이터도 `license: null`이므로, 상용 프로젝트·재배포에 쓰기 전에 저자 권리 확인이 필요합니다."
+  },
+  {
+   "level": "low",
+   "text": "CLI(`editor/cmdline/index.js`)가 `/tmp/dither/ir.map`을 전역 공유하고 `src/interp.c:1227`에 NULL 검사가 없어 병렬 실행 시 SIGSEGV가 나므로 자동화에서는 `src/parser.js`·`to_c.js`·`to_js.js`를 직접 호출합니다."
+  },
+  {
+   "level": "low",
+   "text": "`std/win/static.js:54` 쉼표 오타로 웹 `mousemove` 병합 시 `y`가 갱신되지 않으며, `img.encode` 확장자는 점 없는 `\"png\"` + 4채널 RGBA를 써야 macOS CoreGraphics에서 안전합니다."
+  }
+ ],
+ "start": {
+  "title": "격리 빌드 및 VM · 네이티브 C · 단일 HTML 3타깃 재현",
+  "note": "macOS에서 17초 만에 VM과 23개 표준 라이브러리를 빌드하고 세 타깃을 바로 실행합니다.",
+  "code": "git clone https://github.com/LingDong-/dither-lang.git /tmp/dither-lang-study && cd /tmp/dither-lang-study\n(cd std/win/platform && make glcocoa coregraphics) && (cd third_party && bash pull.sh)\nmake build/config.h std_all build/vm\nnode editor/cmdline/index.js -x examples/fact.dh\nnode editor/cmdline/index.js -t html -o /tmp/sdf.html examples/sdf.dh"
+ },
+ "questions": [
+  "Dither는 별도 GLSL 파일 없이 어떻게 `embed ... as \"fragment\"`로 CPU와 GPU 셰이더를 공유합니까?",
+  "같은 코드인데 네이티브 C(`-O3`)가 Dither VM보다 273배, JS 백엔드보다 79배 빠른 이유는 무엇입니까?",
+  "Processing·p5.js·Shadertoy·Hydra·nannou와 비교했을 때 Dither만의 강점과 한계는 무엇입니까?",
+  "소스 코드 해부와 직접 실행에서 발견된 라이선스·SIGSEGV·`mousemove` 버그는 무엇입니까?"
+ ]
+}
