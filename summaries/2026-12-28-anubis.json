@@ -1,0 +1,242 @@
+{
+ "oneliner": "브라우저에 SHA-256·WebAssembly 작업증명(PoW) 챌린지를 부과해 AI 크롤러의 서버 부하를 막는 오픈소스 리버스 프록시 Anubis의 내부 구조, 가중치 정책, 난이도별 실측 성능과 대안 비교를 정리했습니다.",
+ "verdict": {
+  "kind": "cond",
+  "label": "동적 Git 포지·위키 1차 방어선으로 권장 (정적 사이트 제외)",
+  "text": "단일 Go 바이너리(61 MB, RSS 42~66 MB)로 가중치·CEL 5단계 정책, 7종 챌린지(3티어 Rust WASM 포함), 단일 사용 락과 +0.04 ms EdDSA JWT 패스스루를 제공합니다. 다만 기본 정책의 `Claude-Code` 미차단, Mozilla 사칭 RSS 깨짐, HTTP CHIPS `Partitioned` 함정과 분산 봇팜 돌파 한계를 감안해 RSS 예외·WAF와 병행해야 합니다."
+ },
+ "flow": {
+  "title": "로컬 127.0.0.1 격리 환경 5단계 해부·실측 검증 흐름",
+  "kind": "line",
+  "steps": [
+   {
+    "t": "소스 빌드·테스트",
+    "d": "Rust WASM 3티어·`wasm2js`·JS·Go 바이너리(61 MB)를 직접 빌드하고 Go 테스트 4,632건 전수 통과를 확인했습니다."
+   },
+   {
+    "t": "정책·시퀀스 해부",
+    "d": "`botPolicies.yaml` 가중치·CEL 임계치, 256-샤드 단일 사용 락, `css-load` 확장과 EdDSA JWT 구조를 분석했습니다."
+   },
+   {
+    "t": "클라이언트 매트릭스",
+    "d": "`curl` 9종, `HeadlessChrome`, 정상 Chromium을 `127.0.0.1` 앞단에 흘려 사각지대와 RSS 영향을 실측했습니다."
+   },
+   {
+    "t": "난이도·알고리즘 실측",
+    "d": "`fast` d2~d5, 순수 JS 폴백, WASM `sha256`·`argon2id`·`hashx`, `metarefresh`, `preact`와 `wazero` 검증 비용을 쟀습니다."
+   },
+   {
+    "t": "부하·6대 대안 비교",
+    "d": "3,000건 프록시 부하(+0.04 ms)·보안 프로브 4종과 Turnstile·`robots.txt`·WAF·Nepenthes·AI Labyrinth를 비교했습니다."
+   }
+  ]
+ },
+ "story": [
+  {
+   "h": "v1.29.1은 단순 난이도 5 JS 차단기가 아니라 가중치 정책과 7종 챌린지 엔진입니다",
+   "p": [
+    "`TecharoHQ/anubis` v1.29.1은 고정 난이도 5 대신 `WEIGH` 점수와 CEL `thresholds` 5단계(기본 브라우저 `fast d=2`, 고위험 국가·ASN 누적 시 `d=4`·`d=6`)로 차등 대응합니다. 챌린지도 JS `fast` 외에 무JS `metarefresh`, `preact`, Rust WASM 3티어(`sha256`·`argon2id`·`hashx`) + `wasm2js`까지 총 7종을 등록했습니다.",
+    "격리 환경에서 WASM·JS·Go 단일 바이너리(61 MB)를 38초 만에 직접 빌드했고 `SKIP_INTEGRATION=1 go test` 39개 패키지 4,632건이 실패 0건으로 통과했습니다. 로케일 JSON은 31개 언어를 내장했지만 한국어(`ko.json`)는 아직 빠져 있습니다."
+   ],
+   "fig": [
+    {
+     "fig": 1,
+     "caption": "Anubis v1.29.1의 4단계 리버스 프록시·가중치 정책·7종 챌린지·EdDSA JWT 전체 아키텍처입니다."
+    },
+    {
+     "fig": 2,
+     "caption": "로컬 127.0.0.1 테스트 환경에서 직접 캡처한 실시간 PoW 계산 화면(난이도 7, 870.042kH/s)입니다."
+    }
+   ]
+  },
+  {
+   "h": "256-샤드 단일 사용 락, `css-load` 확장, EdDSA JWT 쿠키로 재사용과 우회를 막습니다",
+   "p": [
+    "챌린지 발급 시 HTTP 200(`Cache-Control: no-store`)과 검증 쿠키를 내려보내고, 브라우저는 CPU 코어 절반만큼 Web Worker를 Blob URL 1회 fetch로 스폰해 병렬 SHA-256을 풉니다. `pass-challenge`에서는 256-샤드 뮤텍스로 `chall.Spent = true`를 잠가 Double-Spend를 차단하고 상수 시간 해시 비교와 `css-load` 하위 리소스 로드를 검증합니다.",
+    "통과 후 발급되는 EdDSA JWT 쿠키(462 B, 7일)에는 해시 답안이 아닌 UUIDv7 `challenge` ID, `policyRule` 해시, `SHA256(X-Real-IP)`가 담기며 동적 접미사(`-200cedf8`)로 설정 충돌을 막습니다."
+   ],
+   "fig": [
+    {
+     "fig": 3,
+     "caption": "SHA-256 작업증명 발급·검증·단일 사용 락·EdDSA JWT 쿠키 8단계 시퀀스입니다."
+    },
+    {
+     "fig": 4,
+     "caption": "Anubis v1.29.1 코드베이스 구성(48,931줄)과 격리 빌드·Go 테스트 4,632건 실측 결과입니다."
+    }
+   ]
+  },
+  {
+   "h": "기본 정책 실측에서 `Claude-Code` 통과와 Mozilla 사칭 RSS 깨짐이 확인됐습니다",
+   "p": [
+    "로컬 앞단 실측에서 `GPTBot`, `ClaudeBot`, Playwright `HeadlessChrome`은 즉시 HTTP 200 `DENY`로 차단됐고, `127.0.0.1`에서 `Googlebot`을 사칭한 요청도 Google 공식 CIDR 불일치로 챌린지로 떨어졌습니다. `curl/8.7.1`과 `NetNewsWire/6.1`은 `weight=0`으로 통과했습니다.",
+    "반면 `ai-block-aggressive.yaml`이 `ai-robots-txt.yaml`을 자동 임포트하지 않아 `Claude-Code/1.0`이 `weight=0`으로 그대로 통과했고, `Mozilla/5.0`을 붙인 RSS 요청은 XML 대신 5,455 B PoW HTML을 받아 깨졌습니다. 커스텀 `path_regex: ^/feed\\.rss$` 예외로 즉시 해소됨을 확인했습니다."
+   ],
+   "fig": [
+    {
+     "fig": 6,
+     "caption": "`curl` 9종·`HeadlessChrome`·정상 Chromium 대상 기본 정책 실측 판정 매트릭스입니다."
+    },
+    {
+     "fig": 7,
+     "caption": "`GPTBot/1.2` 요청 시 Anubis v1.29.1이 반환하는 실제 차단 화면(규칙 해시 `26301432c34cf028`)입니다."
+    }
+   ]
+  },
+  {
+   "h": "같은 20비트(5-hex)에서 WASM SIMD128이 WebCrypto보다 54.8배 빠르고, `argon2id` 검증은 19,889배 비쌉니다",
+   "p": [
+    "Chromium 7워커 실측에서 `fast`(WebCrypto)는 d2 67.3 ms, d3 66.3 ms, d4 118.3 ms(솔버 46 ms)였으나 d5에서 1,831.6 ms(솔버 1,426 ms)로 급증했고, Firefox·비HTTPS 폴백인 순수 JS(`@aws-crypto/sha256-js`)는 d4 솔버가 160 ms로 3.5배 느렸습니다. 같은 20비트에서 Rust WASM SIMD128 `sha256`은 70.7 ms(솔버 26 ms)로 54.8배 빨랐습니다.",
+    "서버측 `wazero` 검증 비용은 `sha256.wasm` 1.36 μs, `hashx.wasm` 52.4 μs인 반면 `argon2id.wasm`은 27.01 ms(19,889배)여서 `wasm/wasm.go`가 4슬롯 세마포어와 512페이지 메모리 캡으로 검증 DoS를 막습니다."
+   ],
+   "fig": [
+    {
+     "fig": 9,
+     "caption": "Chromium 12개 알고리즘·난이도 실측과 서버측 `wazero` 검증 비용·SIMD128 티어별 벤치마크입니다."
+    },
+    {
+     "fig": 10,
+     "caption": "`--debug-benchmark-js`로 직접 캡처한 Anubis 내장 실시간 해시레이트 벤치마크 화면입니다."
+    }
+   ]
+  },
+  {
+   "h": "JWT 통과 오버헤드는 +0.04 ms에 불과하지만, HTTP CHIPS 함정과 분산 봇팜 한계를 고려해야 합니다",
+   "p": [
+    "동시성 20 3,000건 부하에서 Anubis EdDSA JWT 통과는 21,393 req/s(p50 0.74 ms)로 직접 호출(22,730 req/s, 0.70 ms) 대비 지연이 +0.04 ms였고 RSS는 42.1→66.0 MB에 머물렀습니다. 다만 HTTP 로컬 환경에서 `--cookie-secure=false`만 켜면 기본값 `Partitioned=true`(CHIPS)가 유지돼 Chromium이 쿠키를 폐기하는 함정이 확인됐습니다.",
+    "`git.kernel.org` 사례(일 610만 건 중 400만 건 차단, 210만 건 통과)가 보여 주듯 고비용 분산 봇팜은 d5도 뚫습니다. 동적 Git 포지·위키에는 Anubis + WAF + RSS 예외 조합이 강력하지만, 정적 블로그나 상용 SaaS는 CDN·Turnstile과 역할을 나눠야 합니다."
+   ],
+   "fig": [
+    {
+     "fig": 11,
+     "caption": "3,000건 프록시 처리량·메모리 오버헤드와 4대 보안·쿠키 프로브 실측 대시보드입니다."
+    },
+    {
+     "fig": 12,
+     "caption": "Anubis 대 Cloudflare Turnstile·`robots.txt`·WAF·Nepenthes·AI Labyrinth 6대 방식 비교표입니다."
+    }
+   ]
+  }
+ ],
+ "numbers": {
+  "title": "로컬 격리 환경(127.0.0.1) 직접 실측 핵심 수치",
+  "items": [
+   {
+    "n": "4,632 / 0",
+    "unit": "Go PASS / FAIL",
+    "label": "39개 패키지 전수 통과 (18.09초 · 61 MB 단일 바이너리)"
+   },
+   {
+    "n": "1,426 → 26 ms",
+    "unit": "54.8× (20비트)",
+    "label": "Chromium 동일 20비트(5-hex) `fast` d5 대 WASM SIMD128 `sha256` 솔버"
+   },
+   {
+    "n": "+0.04 ms",
+    "unit": "21,393 req/s",
+    "label": "EdDSA JWT 검증 통과 추가 p50 지연 (RSS 42.1→66.0 MB)"
+   },
+   {
+    "n": "1.36 μs / 27 ms",
+    "unit": "서버 검증",
+    "label": "`wazero` 서버측 검증 1건: `sha256.wasm` 대 `argon2id.wasm` (19,889×)"
+   }
+  ]
+ },
+ "results": {
+  "title": "Anubis v1.29.1 검증 요약",
+  "ok_label": "직접 확인한 핵심 강점",
+  "no_label": "확인된 제약과 실전 함정",
+  "ok": [
+   "61 MB 단일 Go 바이너리(RSS 42~66 MB)가 EdDSA JWT 통과 기준 +0.04 ms(21,393 req/s), 신규 PoW 발급 12,104 req/s를 처리합니다.",
+   "가중치(`WEIGH`) + CEL 5단계 임계치, 7종 챌린지(3티어 Rust WASM + `wasm2js` + 무JS `metarefresh`), `css-load` 확장과 256-샤드 Double-Spend 방어가 내장돼 있습니다.",
+   "Google·Bing 등 검색엔진 13종은 UA + 공식 IPv4/IPv6 CIDR 이중 검증으로 사칭을 막으며, 39패키지 4,632건 Go 테스트가 전수 통과했습니다.",
+   "외부 클라우드나 텔레메트리 전송 없이 100% 셀프호스팅되며, `bbolt`·`valkey`·`s3api` 스토어와 Prometheus `/metrics`를 지원합니다."
+  ],
+  "no": [
+   "HTTP 환경에서 `--cookie-secure=false`만 켜면 기본 `--cookie-partitioned=true`(CHIPS)가 유지돼 Chromium이 쿠키를 폐기하고 `cookies_disabled` 500 오류를 냅니다.",
+   "기본 `ai-block-aggressive.yaml`에 `ai-robots-txt.yaml`이 빠져 `Claude-Code/1.0`이 `weight=0`으로 통과했고, `Mozilla` UA 사칭 RSS 피드는 PoW HTML로 깨졌습니다.",
+   "로케일 31개 중 한국어(`ko.json`)가 없고, `argon2id.wasm`은 서버 검증에 27.01 ms가 들어 대규모 트래픽에 주의가 필요합니다.",
+   "쿠키 비활성 방문자를 완전 차단하며, `git.kernel.org` 사례처럼 분산 봇팜은 d5도 돌파하므로 1차 방어선으로 운용해야 합니다."
+  ]
+ },
+ "compare": {
+  "title": "Anubis v1.29.1 대 주요 AI 크롤러 방어 수단 선택 축",
+  "a": {
+   "name": "Anubis v1.29.1 (셀프호스팅 PoW 프록시)",
+   "items": [
+    "외부 CDN·텔레메트리 없이 단일 Go 바이너리(무료·MIT)로 동적 서버 CPU 폭주를 즉각 완화합니다.",
+    "가중치·`load_1m`·`metarefresh`(무JS)·WASM 등 정책 제어권이 매우 높습니다.",
+    "RSS/OG 예외, 쿠키 필수 제약, 분산 봇팜 한계를 운영자가 직접 조율해야 합니다."
+   ]
+  },
+  "b": {
+   "name": "Cloudflare Turnstile · WAF · `robots.txt` · Nepenthes",
+   "items": [
+    "Turnstile·AI Labyrinth는 전 세계 엣지 평판과 저전력 판별력이 강하지만 Cloudflare에 종속됩니다.",
+    "`robots.txt`·WAF 레이트 리밋은 방문자 마찰이 0이지만 강제력이 없거나 주거용 IP 회전에 약합니다.",
+    "Nepenthes(Tarpit)는 봇 자원을 소모시키지만 선의의 검색엔진이 빠지면 SEO 오염 위험이 있습니다."
+   ]
+  }
+ },
+ "fit": {
+  "title": "도입 적합성 판단",
+  "yes": [
+   "동적 페이지 렌더링 CPU 부하가 큰 셀프호스팅 Git 포지(`cgit`·Gitea)·위키·이슈 트래커를 운영할 때",
+   "Cloudflare 등 중앙 CDN 의존과 외부 텔레메트리 없이 AI 크롤러 1차 방어선을 세우려 할 때",
+   "서버 부하(`load_1m`)·GeoIP·ASN에 따라 챌린지 강도를 세밀하게 제어하고 싶을 때"
+  ],
+  "no": [
+   "CDN 정적 캐싱으로 오리진 부하가 거의 없는 정적 블로그·기술 문서 사이트에 전면 적용하려 할 때",
+   "쿠키 비활성 방문자나 무수정 RSS·외부 링크 미리보기 호환성이 최우선일 때",
+   "고비용 분산 봇팜·계정 탈취까지 막아야 하는 대규모 상용 SaaS(Turnstile·관리형 WAF 권장)"
+  ]
+ },
+ "uses": [
+  {
+   "status": "tried",
+   "when": "로컬·셀프호스팅 백엔드 앞단에 저비용 AI 크롤러 1차 방어선을 5분 만에 세울 때",
+   "text": "단일 `anubis` 바이너리를 역프록시로 붙이고 RSS·Git·API 경로를 `ALLOW` 예외로 등록해 +0.04 ms 지연으로 운영합니다."
+  },
+  {
+   "status": "tried",
+   "when": "모바일·구형 기기 대기를 줄이면서 PoW 강도를 정밀 튜닝하고 싶을 때",
+   "text": "`--debug-benchmark-js` 화면과 WASM `sha256`(비트 단위 난이도)·`load_1m` 가중치로 평시 마찰을 최소화합니다."
+  },
+  {
+   "status": "partly",
+   "when": "다중 노드 오픈소스 인프라(cgit·Forgejo)에 무중단으로 Anubis를 확장 배치할 때",
+   "text": "`--ed25519-private-key-hex-file`을 공유하고 `store.backend: valkey`와 Prometheus `:9090/metrics`를 연동합니다."
+  },
+  {
+   "status": "idea",
+   "when": "접근성·무JS 환경 비중이 높은 커뮤니티 사이트를 공격 폭주 시에만 방어하고 싶을 때",
+   "text": "평시엔 `weight <= 0`으로 통과시키고 `load_1m >= 10.0`일 때만 `metarefresh` 또는 `fast d=2`가 발동되도록 구성합니다."
+  }
+ ],
+ "cautions": [
+  {
+   "level": "low",
+   "text": "로컬 HTTP 테스트 시 `--cookie-secure=false`만 주면 기본 `--cookie-partitioned=true`(CHIPS)가 유지돼 Chromium이 쿠키를 폐기하므로 `--cookie-partitioned=false`를 반드시 함께 지정합니다."
+  },
+  {
+   "level": "low",
+   "text": "기본 `ai-block-aggressive.yaml`에는 `ai-robots-txt.yaml`이 빠져 `Claude-Code` 등이 통과하고, `Mozilla` UA 사칭 RSS와 OpenGraph 미리보기(`enabled: false`)는 별도 예외 설정이 필요합니다."
+  },
+  {
+   "level": "low",
+   "text": "v1.29.1 로케일 31개 중 한국어(`ko.json`)가 빠져 영어로 폴백되며, `argon2id.wasm`은 서버 검증 비용(27.01 ms/건)이 커서 고트래픽 기본 알고리즘으로 쓰지 않습니다."
+  }
+ ],
+ "start": {
+  "title": "로컬 백엔드 앞단 격리 빌드, 테스트 및 실행",
+  "note": "외부 타깃 없이 127.0.0.1 로컬 테스트 백엔드 앞단에서 Anubis v1.29.1을 직접 검증합니다.",
+  "code": "git clone --depth 80 https://github.com/TecharoHQ/anubis.git && cd anubis\nSKIP_INTEGRATION=1 go test -count=1 ./...\ngo build -o ./var/anubis ./cmd/anubis\n./var/anubis --use-remote-address --cookie-secure=false --cookie-partitioned=false --target http://127.0.0.1:18080 --bind 127.0.0.1:18923"
+ },
+ "questions": [
+  "Anubis v1.29.1의 기본 정책은 왜 고정 난이도 5가 아니라 가중치(WEIGH)와 CEL 5단계 임계치로 동작합니까?",
+  "같은 20비트(5-hex) 난이도에서 Rust WASM SIMD128 `sha256`이 WebCrypto `fast`보다 54.8배 빠른 이유는 무엇이며, `argon2id`의 서버 검증 비용은 왜 주의해야 합니까?",
+  "로컬 HTTP 환경에서 `--cookie-secure=false`만 켜면 Chromium이 쿠키를 거부하는 이유와, 기본 정책에서 `Claude-Code`·RSS 피드를 다룰 때 필요한 설정은 무엇입니까?",
+  "Anubis를 Cloudflare Turnstile, `robots.txt`, WAF 레이트 리밋, Nepenthes(Tarpit)와 비교했을 때 어떤 서비스에 도입하고 어디에는 쓰지 말아야 합니까?"
+ ]
+}
