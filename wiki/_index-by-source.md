@@ -117,6 +117,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-27-mistral-vibe]] — `mistralai/mistral-vibe` v3.2.9(`41cad90b`, Apache-2.0) 하네스 해부 및 직접 실측: 가중치 동결 상태 Coding Agent Index Nano 31→42(+11점)·Flash 43→47(+4점) 분석, 총 133만 줄 4계층 구조(`_native.abi3.so` 58 MB·`vibe-rs` 37 MB), `v3.2.2→v3.2.9` 개편 커밋 추적, 15,917건 `pytest` 통과(누락 Rust 픽스처 6종·macOS `/private/tmp` 5건 실패), 릴리스 벤치마크(`inspect` 0.090 μs·`checkpoint` 0.339 μs·500도구 `best_match` p95 3.464 ms), `_native.HarnessSession` 6대 시나리오, `vibe -p` 2.58초 모의 E2E(11도구 16.8 KB), `tree-sitter` 12명령 비밀 차단, Claude Code·Codex·Pi·`claw-code`·`Harness²` 6종 비교(28분).
 - [[2026-12-28-endings-and-beginnings]] — Armin Ronacher 「Endings and Beginnings」(2026-12-27)·2026 연작 7편과 Simon Willison 코멘터리 1차 원문 해부: 병목 3단계 이동(인간 작성 → PR 리뷰 → ms/s 검증 루프), `Blood`(2개월 150만 줄)·에이전트 전용 문서·시니어 이탈과 Rust vs Blood 딜레마, Fieldbook [[epoch-eci-laptop-gap]]·[[mistral-vibe]] 실측 기반 월 $200 장벽 교차 검증, Ronacher(워크숍)·Willison(실용적 검증)·Steve Yegge(Gas Town 팩토리) 3대 진영 비교, Vibe Slop 4계층 해부 및 5계층 장인정신·품질 검증 프레임워크(5L-VQF)·15대 실전 체크리스트 도출(26분).
 - [[2026-12-28-nvidia-euv-capacity-share]] — Epoch AI 데이터 인사이트(2026-12-22) 및 공개 원천 CSV 3종·292KB 방법론 전문의 Python 웨이퍼 물리 재계산: 2026년 Nvidia 전 세계 EUV 점유율 6~9%(20,000회 MC 5.89~8.53%, 중앙 7.04%) 및 HBM 비중 58.0%(증가분의 61.4%) 재현, `B300` 공급사별 0.63/1.51/2.21회 완벽 일치, 9대 변수 토네이도 민감도(1위 ASML 분모 436K↔590K, 2.08%p), 낙관(3.95%)·기준(6.76%)·보수(12.82%) 3대 시나리오, TSMC CoWoS-L·SK/삼성/마이크론 HBM4 병목, ASML High-NA 429mm² 스티칭과 TSMC 2030 지연, Google TPU(1.37%)·AMD·AWS·보조칩 합산 10.1% 및 어제 글(로컬 30B) 연계 전략(26분).
+- [[2026-12-28-anubis]] — `TecharoHQ/anubis` v1.29.1(`1b50fc1`, MIT) 코드 해부 및 로컬 `127.0.0.1` 격리 실측: 48,931줄 구조·61 MB 바이너리 빌드·Go 테스트 4,632건 전수 통과, `botPolicies.yaml` 가중치·CEL 5단계 임계치, 7종 챌린지(3티어 Rust WASM + `wasm2js` + 무JS `metarefresh`)·`css-load`·256-샤드 단일 사용 락·EdDSA JWT 쿠키, `curl` 9종·`HeadlessChrome`·Chromium 매트릭스(`Claude-Code` 통과·Mozilla RSS 깨짐), 난이도 d2~d5 대 WASM SIMD128 20b(54.8× 고속) 및 서버 `wazero` 검증 비용(`sha256` 1.36 μs vs `argon2id` 27.01 ms), 3,000건 프록시 부하(+0.04 ms·RSS 42.1→66.0 MB)·HTTP CHIPS `Partitioned` 함정, Cloudflare Turnstile·`robots.txt`·WAF·Nepenthes·AI Labyrinth 6종 비교(27분).
 
 ### relations
 
@@ -225,6 +226,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-27-mistral-vibe.md` — Mistral Vibe·Harness² 보완, Claude Code·Codex·claw-code 대안·비교, Code Mode 구현 및 DemoLab 방법론 6줄.
 - `relations/2026-12-28-endings-and-beginnings.md` — Mistral Vibe·Harness²·claw-code·Open Code Review·DemoLab·Slop Sans 통합, Epoch AI 시차 교차 검증, AI 슬롭 4계층 확장, Pi 워크숍 참조 9줄.
 - `relations/2026-12-28-nvidia-euv-capacity-share.md` — Epoch AI Nvidia EUV 점유 리포트와 어제 글(`epoch-eci-laptop-gap`) 인프라 보완 관계 및 DemoLab QA 방법론 2줄.
+- `relations/2026-12-28-anubis.md` — Anubis Go·wazero 구현, Cloudflare Turnstile·Nepenthes Tarpit 대안, WAF 레이트 리밋·robots.txt 보완 관계 6줄.
 
 ### metrics
 
@@ -333,6 +335,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-27-mistral-vibe.md` — GitHub 5,781★, Coding Agent Index Nano 31→42·Flash 43→47, 133만 줄 코드베이스, 15,917 PASS 테스트, Rust `benchmark-engine`/`tool-discovery`, `_native` 6시나리오, `vibe -p` 2.58초 E2E, 셸 비밀 차단 12명령 9줄.
 - `metrics/2026-12-28-endings-and-beginnings.md` — 원문 2,483단어·연작 7편 84,328자, 언급 저장소 GitHub 지표(`gastown` 19,207★ 등), 월 5,000만 토큰 단가 대조($6.3~$720), 오픈웨이트 시차(5.0~28.5m), 5L-VQF 계층별 무키 실측 지연·15게이트 6줄.
 - `metrics/2026-12-28-nvidia-euv-capacity-share.md` — 20,000회 MC 5.89~8.53%, 분기별 점유율(0.84→7.14%), HBM 58.0%(증가분 61.4%), 칩당·공급사별 노광량(0.63~3.52), 3대 시나리오·토네이도 Top 3, H100e당 EUV 역U자(-42%), ASML 대수(85→419.5대), 빅테크 합산 10.08% 10줄.
+- `metrics/2026-12-28-anubis.md` — 48,931줄 코드베이스, 38초 전체 빌드(61 MB), Go 테스트 4,632 PASS, Chromium `fast d2~d5`·WASM `sha256` 20b(54.8×)·`metarefresh`·`preact`, `wazero` 검증(1.36 μs vs 27.01 ms), 프록시 21,393 req/s(+0.04 ms)·RSS 42.1→66.0 MB 10줄.
 
 ### open_questions
 
@@ -442,3 +445,4 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-28-endings-and-beginnings.md` — 비인간 가독성 에이전트 언어 장기 보안 감사 표준, PR 자동 종료 이후 오픈소스 거버넌스·보상 모델, 2개국 프론티어 집중·수출 통제의 2027년 영향, 차세대 L5 시니어 도제 양성 경로 4줄.
 - `open_questions/2026-12-28-nvidia-euv-capacity-share.md` — ASML 2023 Q1 이후 누적 실측 노광 수와 현장 업그레이드 분모 수렴, SK하이닉스 HBM4E 5nm 베이스 다이 전환·삼성 1c 수율, 2027~2028년 비Nvidia ASIC 완결 출하량, 12인치 포토마스크·High-NA 실양산 절감 폭 4줄.
 - `open_questions/2026-12-28-json-huang-pleasant.md` — decoupled look-back·`u8` 패킹 통합 시 `simdjson` 추월 가능성, `Dynamic::to_vec()` 부분 복사·청크 스트리밍, 외장 Vulkan GPU PCIe·에너지 효율(J/GB), Tape 위 GPU 디코딩·JSONPath 쿼리 손익분기점 4줄.
+- `open_questions/2026-12-28-anubis.md` — 저사양 모바일 실기기 `d=5`/WASM 체감·배터리, 다중 노드 Valkey/s3api·bbolt 경합, MaxMind GeoIP 실트래픽 오탐률, Playwright `wasm.test.mjs` 전수 실행 4줄.
