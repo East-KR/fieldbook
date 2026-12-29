@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/site/2026-12-29-claymation">
+<meta name="description" content="Three.js 위에서 SDF 조형, 지문·왁스 셰이더, 12fps 스톱모션 시간 양자화로 실시간 점토 애니메이션을 구현하는 오픈소스 키트 Claymation의 셰이더 구조와 웹 렌더링 성능을 검증했습니다.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Claymation, Three.js와 WASM SDF로 실시간 스톱모션 점토를 빚는 셰이더 키트 해부">
+<meta property="og:description" content="Three.js 위에서 SDF 조형, 지문·왁스 셰이더, 12fps 스톱모션 시간 양자화로 실시간 점토 애니메이션을 구현하는 오픈소스 키트 Claymation의 셰이더 구조와 웹 렌더링 성능을 검증했습니다.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/site/2026-12-29-claymation">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-29-claymation/t1-2cb25c28a6adffae.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/markdown" href="/wiki/sources/2026-12-29-claymation.md" title="Markdown">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/site/2026-12-29-claymation#article","url":"https://fieldbook-wiki.pages.dev/site/2026-12-29-claymation","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/site/2026-12-29-claymation","headline":"Claymation, Three.js와 WASM SDF로 실시간 스톱모션 점토를 빚는 셰이더 키트 해부","description":"Three.js 위에서 SDF 조형, 지문·왁스 셰이더, 12fps 스톱모션 시간 양자화로 실시간 점토 애니메이션을 구현하는 오픈소스 키트 Claymation의 셰이더 구조와 웹 렌더링 성능을 검증했습니다.","inLanguage":"ko","datePublished":"2026-12-29","dateModified":"2026-12-29","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-29-claymation/t1-2cb25c28a6adffae.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"GPU, WebAssembly, 애니메이션, 에이전트 스킬, 성능, FE","about":{"@type":"SoftwareSourceCode","name":"claymation","codeRepository":"https://github.com/fournarin/claymation"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/site/"},{"@type":"ListItem","position":2,"name":"Claymation, Three.js와 WASM SDF로 실시간 스톱모션 점토를 빚는 셰이더 키트 해부","item":"https://fieldbook-wiki.pages.dev/site/2026-12-29-claymation"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Claymation, Three.js와 WASM SDF로 실시간 스톱모션 점토를 빚는 셰이더 키트 해부</title>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"실행 결과";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="assets/site.a2a6768002.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">글 목록</a><a href="connect.html">MCP 연결</a><button type="button" data-fb-request>주제 요청</button><!--fb-lang--><details class="fb-lang"><summary aria-label="언어 바꾸기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>한국어</span></summary><div class="fb-langmenu"><a href="/site/2026-12-29-claymation.html" lang="ko" hreflang="ko" data-fb-lang="ko" aria-current="true">한국어</a><a href="/en/site/index.html" lang="en" hreflang="en" data-fb-lang="en" title="This post isn't translated yet. Pick a language to go to its post list.">English<small>Posts</small></a><a href="/ja/site/index.html" lang="ja" hreflang="ja" data-fb-lang="ja" title="この記事はまだ翻訳がありません。選ぶと、その言語の記事一覧に移動します。">日本語<small>記事一覧</small></a><a href="/zh/site/index.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" title="这篇文章还没有翻译。选择后会进入该语言的文章列表。">简体中文<small>文章列表</small></a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">GPU</span><span class="tag">WebAssembly</span><span class="tag">애니메이션</span><span class="tag">에이전트 스킬</span><span class="tag">성능</span><span class="tag">FE</span></div>
+  <h1>Claymation, Three.js와 WASM SDF로 실시간 스톱모션 점토를 빚는 셰이더 키트 해부</h1>
+  <p class="sub">Three.js 위에서 SDF 조형, 지문·왁스 셰이더, 12fps 스톱모션 시간 양자화로 실시간 점토 애니메이션을 구현하는 오픈소스 키트 Claymation의 셰이더 구조와 웹 렌더링 성능을 검증했습니다.</p>
+  <div class="byline">
+    <a href="https://github.com/fournarin/claymation">github.com/fournarin/claymation</a>
+    <a href="https://fournarin.github.io/claymation/">fournarin.github.io/claymation</a>
+    <span>읽는 데 25분</span>
+    <span class="fb-vc" data-fb-views="2026-12-29-claymation"></span>
+    <span>v1.5.0 (e395510)</span>
+    <a class="llm" href="../wiki/sources/2026-12-29-claymation.md">LLM용 마크다운</a>
+    <a class="llm" href="../wiki/entities/claymation.md">위키 노드</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식"><button type="button" data-v="summary" aria-pressed="true">요약<small>11분</small></button><button type="button" data-v="full" aria-pressed="false">전체 글<small>25분</small></button></div><p class="fb-viewhint">핵심과 그림만 추린 요약입니다. 실행 과정과 근거는 전체 글에 정리했습니다.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="요약">
+<div class="fs-hero">
+<p class="fs-one">Three.js 위에서 SDF 조형, 지문·왁스 셰이더, 12fps 스톱모션 시간 양자화로 실시간 점토 애니메이션을 구현하는 오픈소스 키트 Claymation의 셰이더 구조와 웹 렌더링 성능을 검증했습니다.</p>
+<div class="fs-verdict v-try"><span class="fs-badge">웹 히어로·미니 게임·에이전트 3D 루프 제작에 도입 권장</span><p>MIT 라이선스와 약 240 KB(gzip, three.js 포함) 코어만으로 인메모리 WASM SIMD128 SDF 조형, 지문·보로노이 엄지 자국 GLSL, 12fps 시간 양자화, 매크로 틸트시프트 렌즈까지 제공합니다. 단, 헤드리스 CLI는 <code>three@0.162.0</code>에 고정돼 있고 GLB 내보내기 시 셰이더 지문과 Boil이 빠지므로 장편·인물 리깅은 Blender와 분담합니다.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">격리 환경 5단계 코드 해부·WebGL2 직접 렌더링·성능 실측 흐름</p>
+<ol class="fs-flow"><li><b>코어 7.4K줄 해부</b><span><code>claykit.js</code>·<code>claywasm.js</code>·<code>claypost.js</code>·<code>claystage.js</code>·<code>render.mjs</code>를 해부했습니다.</span></li><li><b>WASM 대 JS 벤치</b><span>8개 씬에서 WASM SIMD128(<code>f32x4</code>)과 JS JIT 조형 속도를 실측해 최대 9.0배 가속을 확인했습니다.</span></li><li><b>셰이더 변인 매트릭스</b><span>Chromium WebGL2(1080p)에서 <code>lumps</code>·<code>detail</code>·<code>prints</code>·<code>grip</code>·<code>hand:1</code>·조명 6종·<code>clayLens</code>를 캡처했습니다.</span></li><li><b>12fps·Boil 계측</b><span>8·12·24·60 fps별 rAF 스킵률·드로우콜·GPU 점유율과 정점 <code>boil</code> 픽셀 차분을 실측했습니다.</span></li><li><b>6종 생태계 대조</b><span>Three-Live·ThreeRT·Dither·voxl 및 Blender 클레이 파이프라인과 표현력·성능·재사용성을 비교했습니다.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">외부 3D 에셋 0개, 240 KB gzip 코어로 5단계 실시간 점토 파이프라인을 통합했습니다</p>
+<p><code>fournarin/claymation</code> v1.5.0(<code>e395510</code>, MIT)은 브라우저 마운트(<code>stage.js</code>), 헤드리스 렌더러(<code>render.mjs</code>), GLB 내보내기(<code>clayexport.js</code>), 플레이그라운드, 손그림 앱(<code>claydoodle.js</code>)이 모두 단 하나의 <code>claystage.js</code>(118줄)를 공유합니다.</p>
+<p>전체 라이브러리는 397.3 KB(gzip 117.8 KB), 최소 재생 코어는 71.2 KB로 <code>three@0.162.0</code>(168.8 KB)을 합쳐 약 240.0 KB입니다. 내장 씬 4종(<code>lily-pond</code>~<code>clay-letters</code>) 모두 91~111 ms 조형 후 1080p WebGL2로 구동됐습니다.</p>
+<div class="fs-shots"><figure data-fb-shot="1" style="--ar:1120/600"><figcaption>SDF AST → WASM SIMD128 Surface Nets → <code>clay()</code> GLSL → 12fps Clock → <code>clayLens</code> 5단계 구조입니다.</figcaption></figure><figure data-fb-shot="2" style="--ar:2240/1712"><figcaption>Playwright Chromium WebGL2(1080p)로 직접 실행·캡처한 공식 내장 씬 4종과 텔레메트리입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">인메모리 WASM SIMD128(<code>f32x4</code>) 조형기가 순수 SDF 메시 추출을 최대 9배 가속합니다</p>
+<p><code>claywasm.js</code>(1,893줄)는 별도 빌드 도구 없이 순수 SDF AST를 약 200~800 B WASM 모듈로 0.05 ms 만에 컴파일해 4×4×4 희소 격자, Surface Nets, 4-tap 사면체 노멀·뉴턴 투영, 5-step 접촉 AO 정점색 베이크까지 <code>f32x4</code> SIMD로 실행합니다.</p>
+<p><code>snail-log.js</code>(139만 삼각형)는 JS 직렬 0.36초→WASM 0.04초(9.0배), <code>balloon-hill.js</code>는 0.55초→0.12초(4.6배)로 줄었습니다. 반면 외부 <code>ext</code> SDF를 쓰는 <code>clay-letters</code>·<code>doodle</code>은 JS로 우회하며, <code>handmade({ flats })</code>는 얇은 귀·속 빈 컵을 베어내는 부작용을 확인했습니다.</p>
+<div class="fs-shots"><figure data-fb-shot="4" style="--ar:2240/1776"><figcaption>동일 SDF 모델의 4단계 점토화 변환(순수 CG → <code>handmade</code> → 표준 <code>clay()</code> → <code>hand:1</code>+<code>clayLens</code>)입니다.</figcaption></figure><figure data-fb-shot="9" style="--ar:2240/944"><figcaption>WASM SIMD128 대 JS JIT 조형 시간, 1080p 셰이더 비용, gzip 번들 무게 종합 실측입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2"><code>clay()</code> GLSL 훅이 표준 지문과 클로즈업 <code>hand:1</code> 보로노이 엄지 자국·왁스 SSS를 구현합니다</p>
+<p><code>MeshPhysicalMaterial.onBeforeCompile</code> 점토 셰이더는 원거리용 <code>clayHeight</code>(<code>fwidth()</code> 안티-모아레 보로노이 지문)와 클로즈업용 <code>CLAY_HAND</code>(<code>clayDabs</code> log-sum-exp 컵 + 해석적 기울기 + 피부 드래그 + 95× 지문 와류 + Wrap Diffuse)로 분기합니다.</p>
+<p>1080p 매크로 실측에서 <code>hand: 1</code>은 표준 모드(2.10 ms) 대비 +47.6%(3.10 ms), 12+20-tap PCSS 그림자(<code>clayShadow</code>)는 +0.50 ms(3.60 ms), 4× MSAA 무리졸브 핑퐁 <code>clayLens</code>는 +0.9~1.5 ms(4.50 ms)를 추가했습니다.</p>
+<div class="fs-shots"><figure data-fb-shot="5" style="--ar:2240/1778"><figcaption>렌즈 블러를 끈 동일 매크로 시점에서의 <code>detail</code>·<code>prints</code>·<code>grip</code>·<code>hand:1</code> 4종 비교입니다.</figcaption></figure><figure data-fb-shot="6" style="--ar:2240/1302"><figcaption><code>claySet()</code> 내장 6종 미니어처 조명 프리셋(<code>studio</code>~<code>night</code>) 실측 비교입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">12fps 시간 양자화는 rAF 79.7%를 스킵하며 매 컷 <code>boil</code>로 표면 픽셀 12.12%를 흔듭니다</p>
+<p><code>Clock({ fps: 12 })</code>은 새 스톱모션 프레임에만 <code>update(t)</code>와 <code>WeakRef</code> 기반 <code>boil(frame)</code> 정점 변위, <code>shadowMap.needsUpdate</code>를 실행합니다. 정지 모델 차분에서 <code>boil=0.008</code>은 프레임당 12.12% 픽셀을 변화시켰습니다(<code>boil=0</code> 시 0.48%).</p>
+<p><code>lily-pond.js</code> 2.5초 실측에서 12fps는 60fps 대비 누적 드로우콜을 26,339→6,693회(3.9배), GPU 점유율을 40.5%→17.2%(2.4배) 낮췄습니다. 단, <code>fps: 60</code>은 VSync 드리프트로 20.3%를 건너뛰어 실효 48.8 fps로 떨어졌습니다.</p>
+<div class="fs-shots"><figure data-fb-shot="8" style="--ar:2240/1278"><figcaption>정점 <code>boil</code> 14× 차분 맵과 8·12·24·60 fps별 드로우콜·GPU 점유율 실측입니다.</figcaption></figure><figure data-fb-shot="7" style="--ar:2240/1810"><figcaption>분필 점토 대 왁스 점토(<code>shine</code>/<code>wax</code>) 및 <code>clayLens</code> 유무에 따른 미니어처 스케일감 비교입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Three-Live·ThreeRT·Dither·voxl·Blender와 대조하면 경량 실시간 촉감 영역이 뚜렷합니다</p>
+<p>Three-Live는 <code>iframe</code> 코드 격리에, ThreeRT는 60fps 물리 GI·유리 굴절에, Dither는 단일 HTML CV/기하/레이마칭에, voxl은 원격 OS 60fps 중계에, Blender Cycles는 진정한 물리 SSS·장편 리깅에 각각 강합니다.</p>
+<p>Claymation은 ~240 KB 웹 번들, MIT 라이선스, 에이전트 룩데브 CLI(<code>--serve</code>, <code>--crop</code>, <code>--glb</code>), 실시간 게임(<code>pad-hop</code>)을 하나로 엮었습니다. 단, CLI <code>three@0.162.0</code> 고정, GLB 지문·Boil 소실, <code>ffmpeg</code> <code>libwebp_anim</code> 의존성(테스트 171/172 PASS)에 주의해야 합니다.</p>
+<div class="fs-shots"><figure data-fb-shot="11" style="--ar:1120/680"><figcaption>Claymation 대 Three-Live·ThreeRT·Dither·voxl·Blender 클레이 파이프라인 6축 비교표입니다.</figcaption></figure><figure data-fb-shot="12" style="--ar:1120/560"><figcaption>6종 그래픽스 도구 포지셔닝, 시나리오별 가이드 및 4대 실전 제약 요약입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">격리 환경 조형·WebGL2 1080p·스톱모션 핵심 실측 수치</p>
+<div class="fs-nums"><div class="fs-num"><strong>3.3~9.0×<em>WASM 가속</em></strong><p>인메모리 WASM SIMD128 대 JS 직렬 조형 (<code>snail-log</code> 0.04s vs 0.36s)</p></div><div class="fs-num"><strong>79.7%<em>rAF 스킵</em></strong><p><code>lily-pond</code> 12fps 누적 드로우콜 6,693회(60fps 대비 3.9× 절감 · GPU 17.2%)</p></div><div class="fs-num"><strong>2.1→4.5<em>ms / 1080p</em></strong><p>표준 <code>clay()</code>(2.1ms) → <code>hand:1</code>(3.1ms) → +PCSS(3.6ms) → +<code>clayLens</code>(4.5ms)</p></div><div class="fs-num"><strong>240 KB<em>코어 gzip</em></strong><p>최소 코어 71.2 KB + <code>three@0.162.0</code> 168.8 KB (외부 3D 에셋 0개)</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">Claymation v1.5.0 검증 요약</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">직접 확인한 핵심 강점</b><ul><li>인메모리 WASM SIMD128(<code>f32x4</code>) 컴파일러가 139만 삼각형 씬을 0.04초 만에 조형하고 5-step 접촉 AO까지 베이크합니다.</li><li><code>clay()</code>의 <code>hand:1</code> 보로노이 컵·95× 지문 와류·<code>fwidth()</code> 안티-모아레·PCSS 그림자와 무리졸브 핑퐁 <code>clayLens</code>가 1080p 4.5~11.8 ms로 동작합니다.</li><li>12fps 시간 양자화와 <code>WeakRef</code> 정점 <code>boil</code>이 GPU 점유를 2.4배 낮추면서 매 컷 표면 12.12% 픽셀에 수작업 촉감을 부여합니다.</li><li>MIT로 웹 마운트(<code>mountStage</code>), 헤드리스 CLI(<code>--serve</code>, <code>--crop</code>, <code>--stats</code>), STEP GLB(515 KB), 에이전트 스킬이 단일 <code>claystage.js</code> 위에서 동작합니다.</li></ul></div><div class="no"><b class="fs-name">확인된 제약과 주의점</b><ul><li>헤드리스 CLI(<code>render.mjs</code>)가 <code>headless-gl</code> WebGL1 폴백 때문에 <code>three@0.162.0</code>에 고정돼 있고, 셰이더가 <code>onBeforeCompile</code> 청크 패치에 의존합니다.</li><li>GLB/OBJ 내보내기 시 <code>lumps</code>·<code>dents</code>·AO·STEP 키프레임은 유지되지만 GLSL 지문·왁스 Wrap·<code>boil</code>·렌즈는 빠집니다.</li><li><code>handmade({ flats })</code>는 얇은 귀·속 빈 컵을 절삭하며, <code>Clock({ fps: 60 })</code>은 VSync 드리프트로 실효 48.8 fps로 저하됩니다.</li><li><code>ext</code> SDF는 WASM을 우회하며, <code>libwebp_anim</code> 미내장 <code>ffmpeg</code>에서는 <code>--webp</code> 및 테스트 1건이 실패합니다(171/172 PASS).</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Claymation v1.5 대 Fieldbook 그래픽스 스택 및 Blender 선택 축</p>
+<div class="fs-compare"><div><b class="fs-name">Claymation v1.5 (실시간 웹 SDF · 촉감 셰이더)</b><ul><li>외부 에셋 없이 약 240 KB gzip 코드로 브라우저에서 즉석 조형·렌더링합니다.</li><li>지문·엄지 자국·왁스 SSS 근사·12fps 스톱모션·매크로 틸트시프트가 통합돼 있습니다.</li><li>React/Vue 임베드, 웹 게임, 에이전트 룩데브 CLI까지 MIT로 바로 씁니다.</li></ul></div><div><b class="fs-name">Three-Live · ThreeRT · Dither · voxl · Blender</b><ul><li>Three-Live는 <code>iframe</code> 코드 격리에, ThreeRT는 60fps 물리 GI·유리 굴절에 강합니다.</li><li>Dither는 26~171 KB 단일 HTML CV/기하/레이마칭에, voxl은 원격 OS 60fps 중계에 적합합니다.</li><li>Blender Cycles는 진정한 물리 SSS와 인체·손가락 장편 클레이 필름 제작의 표준입니다.</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">도입 적합성 판단</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">적합한 경우</b><ul><li>브랜드 랜딩 히어로(<code>clear: true</code>)나 웹 미니 게임에 수작업 점토 촉감을 실시간으로 올릴 때</li><li>영상 AI 대신 Git diff로 미세 수정 가능한 2~6초 심리스 루프를 코딩 에이전트로 만들 때</li><li>Three.js <code>onBeforeCompile</code> 프로시저럴 노멀·PCSS·인메모리 WASM SIMD128 SDF를 학습할 때</li></ul></div><div class="meh"><b class="fs-name">맞지 않는 경우</b><ul><li>인간 얼굴·손가락·복잡한 리깅과 진정한 물리 다중 산란 SSS가 필수인 장편 필름(Blender 권장)</li><li>실내 GI·다중 유리 굴절·최신 Three.js WebGPU TSL이 핵심일 때(ThreeRT / WebGPU 권장)</li><li>신뢰할 수 없는 외부 Three.js 코드를 안전하게 격리 실행해야 할 때(Three-Live <code>iframe</code> 결합)</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">활용 시나리오</p>
+<ul class="fs-uses"><li><span class="st tried">직접 확인</span><b>랜딩 페이지 히어로에 투명 배경 12fps 실시간 점토 디오라마를 올릴 때</b><p><code>mountStage({ scene, canvas, clear: true })</code>로 배경을 투명화하고 화면 밖 자동 일시정지와 <code>prefers-reduced-motion</code>까지 기본 대응합니다.</p></li><li><span class="st tried">직접 확인</span><b>코딩 에이전트로 2~6초 점토 루프를 반복 룩데브하며 제작할 때</b><p><code>npx skills add fournarin/claymation</code> 후 <code>render.mjs --serve</code>, <code>--sheet 6</code>, <code>--crop</code>, <code>--loopcheck</code>로 에이전트가 직접 프레임을 점검합니다.</p></li><li><span class="st tried">직접 확인</span><b>Three.js에서 코드 기반 스톱모션 웹 게임을 만들 때</b><p><code>pad-hop</code>처럼 순수 규칙(<code>logic.js</code>)과 <code>loop: false</code> 점토 스테이지(<code>scene.js</code>)를 분리해 12fps 리듬으로 1080p 6~12 ms 대역에서 구동합니다.</p></li><li><span class="st partly">일부 확인</span><b>Claymation으로 빠르게 조형한 장면을 Blender Cycles로 넘겨 마스터링할 때</b><p><code>render.mjs scene.js --glb --scale 0.05</code>로 12fps STEP 키프레임·정점 AO를 내보낸 뒤 Blender에서 지문·SSS 셰이더만 보강합니다.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">설치 전 확인 사항</p>
+<ul class="fs-cautions"><li><span class="lv mid">중간</span><span>헤드리스 CLI(<code>render.mjs</code>)는 <code>headless-gl</code> WebGL1 폴백 때문에 <code>three@0.162.0</code>을 강제하며 r163 이상이면 즉시 종료합니다. 브라우저는 r188까지 동작하나 <code>onBeforeCompile</code> 청크 패치에 의존합니다.</span></li><li><span class="lv low">낮음</span><span>GLB/OBJ 내보내기는 기하 <code>lumps</code>·<code>dents</code>·AO·STEP 키프레임만 담고 GLSL 지문·왁스 Wrap·<code>boil</code>·렌즈는 제외하므로 외부 툴에서 재질 재구성이 필요합니다.</span></li><li><span class="lv low">낮음</span><span>얇은 돌출부에 <code>handmade({ flats })</code>를 주면 벽이 베어지며, <code>Clock({ fps: 60 })</code>은 VSync 드리프트로 실효 48.8 fps로 떨어집니다. <code>--webp</code>에는 <code>libwebp_anim</code> 지원 <code>ffmpeg</code>가 필요합니다.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">격리 설치, WASM 벤치마크, 헤드리스 렌더링 및 로컬 웹 실행</p>
+<p>Node 22+ 환경에서 <code>npm run setup</code>으로 헤드리스 WebGL을 설치하고, 브라우저 정적 빌드까지 바로 검증합니다.</p>
+<div class="fs-start"><pre><code>git clone https://github.com/fournarin/claymation /tmp/claymation-lab &amp;&amp; cd /tmp/claymation-lab
+npm run setup &amp;&amp; node scripts/bench-build.mjs
+node skills/claymation/scripts/render.mjs skills/claymation/assets/scenes/lily-pond.js --still 1.0 --stats
+node skills/claymation/scripts/render.mjs skills/claymation/assets/scenes/bunny.js --glb --out /tmp/bunny
+npm run site &amp;&amp; python3 -m http.server 8080 -d _site</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>과정과 근거까지 전체 글 보기 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>세 줄 요약</strong>
+    <ul>
+      <li><strong>Claymation(<code>fournarin/claymation</code>)</strong>은 외부 3D 모델이나 영상 AI 없이 코드만으로 점토 질감과 스톱모션 촬영감을 실시간 WebGL에 구현하는 MIT 라이선스 Three.js 키트이자 코딩 에이전트 스킬입니다. <strong>인메모리 WebAssembly SIMD128(<code>f32x4</code>) Surface Nets 조형기(<code>claywasm.js</code> 1,893줄)</strong>와 <strong><code>MeshPhysicalMaterial.onBeforeCompile</code> GLSL 패치(<code>claykit.js</code> 2,281줄)</strong>, 그리고 <strong>4× MSAA 매크로 틸트시프트 렌즈(<code>claypost.js</code> 177줄)</strong>를 397 KB(gzip 117.8 KB, 코어만 71.2 KB) 안에 통합했습니다.</li>
+      <li>로컬 정적 서버와 Playwright Chromium WebGL2(1920×1080) 직접 실측에서 WASM SIMD128 조형기는 JS 직렬 대비 <strong>3.3~9.0배</strong> 빨랐고(<code>snail-log.js</code> 0.36초→0.04초), <code>hand: 1</code> 클로즈업 셰이더(<code>clayDabs</code> 보로노이 컵·95× 지문 와류·Wrap Diffuse)는 표준 셰이더 대비 <strong>+47.6%(2.10 ms→3.10 ms)</strong>, <code>clayLens</code>는 <strong>+1.4~1.5 ms</strong> 비용을 추가했습니다. 기본 12fps(<code>Clock</code>) 시간 양자화는 60Hz VSync 대비 <strong>rAF의 79.7%를 건너뛰어 누적 드로우콜을 26,339→6,693회(3.9×), GPU 점유율을 40.5%→17.2%(2.4×)</strong>로 낮추면서도 매 컷 <code>uClaySeed</code> 정점 Boil로 표면 픽셀의 12.12%를 미세하게 요동시킵니다.</li>
+      <li>랜딩 히어로, 미니 웹 게임, 코딩 에이전트 3D 루프 제작에 즉시 도입하기 좋습니다. 다만 <strong>헤드리스 CLI는 <code>headless-gl</code> WebGL1 폴백 때문에 <code>three@0.162.0</code>에 고정</strong>돼 있고, GLB 내보내기 시 셰이더 지문·Boil·렌즈가 빠지며, <code>handmade({ flats })</code>의 얇은 부위 절삭과 <code>ffmpeg</code> <code>libwebp_anim</code> 의존성(171/172 테스트 통과)은 실전 운용 전에 파악해 두어야 합니다.</li>
+    </ul>
+  </div>
+
+  <div class="callout"><strong>격리 검증 원칙과 범위</strong>모든 저장소 클론(<code>fournarin/claymation</code> v1.5.0, 커밋 <code>e395510</code>), <code>npm run setup</code>(<code>three@0.162.0</code> · <code>gl@10.0.0-rc.1</code> · <code>pngjs</code>), 공식 테스트 스위트 172건 실행, 3단계 조형기 벤치마크(WASM SIMD128 대 JS JIT 병렬 대 JS 직렬), 그리고 로컬 HTTP 서버 기반 Playwright Chromium 1255 ANGLE Metal WebGL2(1920×1080) 셰이더 파라미터 행렬 캡처와 <code>renderer.info.autoReset=false</code> + GPU 동기화 텔레메트리는 Fieldbook 저장소 밖 임시 디렉터리(<code>/tmp/claymation-lab</code>, <code>/tmp/clay-lab</code>)에서 수행했습니다.</div>
+
+  <p>웹 3D 장면이 "컴퓨터 그래픽(CG) 티"를 벗지 못하는 이유는 해상도나 폴리곤 수가 부족해서가 아닙니다. 수학적으로 완벽한 구와 원기둥, 균일한 PBR 거칠기, 그리고 초당 60프레임으로 미끄러지듯 보간되는 연속 운동이 뇌에 곧바로 플라스틱 장난감 신호를 보내기 때문입니다. 반대로 아드만 스튜디오(Aardman)류의 클레이메이션은 정반대의 불완전함이 겹쳐 만들어집니다. 손가락으로 뭉갠 비대칭 실루엣, 지문과 손톱 자국이 찍힌 반투명 왁스 표면, 종이 배경지 위 미니어처 조명과 얕은 매크로 심도, 그리고 1초에 12번씩 손으로 다시 만져가며 찍는 불연속 시간(On Twos)입니다.</p>
+
+  <p><strong>Narinthon Yangngam</strong>(<code>fournarin</code>)이 2026년 12월 11일 공개해 12월 28일 Hacker News 1위에 오른 <strong>Claymation(<code>fournarin/claymation</code>)</strong>은 이 네 가지 물리적·영화적 단서를 외부 3D 에셋이나 영상 생성 AI 없이 순수 Three.js 코드와 웹 표준 API만으로 재현한 오픈소스 프로젝트입니다. 작성 시점(2026-12-29) 기준 <code>v1.5.0</code>(커밋 <code>e395510</code>, 239커밋, MIT 라이선스, GitHub 스타 1,272개·포크 66개·오픈 이슈 18개)은 npm 패키지, 브라우저 플레이그라운드, 손그림→점토 웹 앱, Node 헤드리스 렌더러, 그리고 코딩 에이전트용 스킬(<code>npx skills add fournarin/claymation</code>)까지 하나의 일관된 코어 위에 올려놓았습니다.</p>
+
+  <p>이번 글에서는 Claymation의 핵심 라이브러리 7,413줄을 코드 레벨로 해부합니다. <strong>인메모리 WebAssembly SIMD128 SDF 컴파일러(<code>claywasm.js</code>)</strong>가 어떻게 별도 빌드 툴체인 없이 브라우저와 Node에서 Surface Nets 메시를 9배 가속하는지, <strong><code>clay()</code>의 <code>onBeforeCompile</code> GLSL 패치</strong>가 표준 모드와 클로즈업 <code>hand: 1</code> 모드에서 지문·보로노이 엄지 자국·왁스 서브서피스·PCSS 그림자를 어떻게 계산하는지, 그리고 <strong>12fps <code>Clock</code>과 정점 <code>boil()</code></strong>이 시각적 촉감과 GPU 점유율에 어떤 영향을 미치는지 Playwright Chromium WebGL2 직접 캡처와 프레임 시간·드로우콜·번들 크기 실측으로 검증했습니다. 마지막으로 기존 Fieldbook 그래픽스 검증 글(<a href="2026-12-16-three-live.html">Three-Live</a>, <a href="2026-12-06-threert.html">ThreeRT</a>, <a href="2026-12-06-voxl.html">voxl</a>, <a href="2026-12-28-dither-lang.html">Dither</a>) 및 Blender 클레이·스톱모션 셰이더 파이프라인과 구체적으로 비교합니다.</p>
+
+  <h2>아키텍처 해부: 5단계 프로시저럴 점토·스톱모션 파이프라인</h2>
+
+  <p>Claymation의 전체 라이브러리 코드는 <code>skills/claymation/assets/lib/</code>(10개 모듈, 6,118줄), <code>assets/stage/stage.js</code>(124줄), 그리고 Node 헤드리스 렌더러 <code>scripts/render.mjs</code>(1,171줄)를 합쳐 <strong>총 7,413줄</strong>입니다. 놀라운 점은 브라우저 실시간 실행(<code>stage.js</code>), 헤드리스 영상 렌더링(<code>render.mjs</code>), GLB/OBJ 내보내기(<code>clayexport.js</code>), 심지어 인터랙티브 웹 게임(<code>pad-hop</code>)과 손그림 변환 앱(<code>claydoodle.js</code>)까지 모두 단 하나의 오케스트레이터인 <strong><code>claystage.js</code>(118줄)</strong>를 공유한다는 점입니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-29-claymation/2cb25c28a6adffae.svg" width="1120" height="600" alt="Claymation v1.5.0의 5단계 프로시저럴 점토 셰이더 및 스톱모션 파이프라인 아키텍처 도식. Stage 1 SDF AST(10종 기본형, 12종 연산, handmade), Stage 2 3-Tier Surface Nets(WASM SIMD128, JS JIT + SAB 워커, 직렬 폴백)와 5-step 베이크 AO, Stage 3 clay() onBeforeCompile GLSL 패치(Vertex Boil, Fragment clayHeight/CLAY_HAND, Wrap Diffuse, Wax SSS, PCSS 그림자), Stage 4 claySet과 12fps Clock, Stage 5 4x MSAA clayLens와 3대 출력 경로를 보여 줍니다" decoding="async">
+    <figcaption>Claymation v1.5.0(<code>e395510</code>)의 5단계 렌더링 파이프라인입니다. SDF 조형부터 4× MSAA 매크로 렌즈까지 브라우저와 Node 헤드리스 환경이 동일한 코드를 실행합니다.</figcaption>
+  </figure>
+
+  <p>외부에서 내려받은 <code>.glb</code> 모델이나 4K 지문 텍스처 이미지가 단 하나도 없다는 사실이 전송 크기에서 곧바로 드러납니다. 로컬에서 각 모듈의 원본 및 gzip 크기를 실측한 결과는 다음과 같습니다.</p>
+
+  <div class="scroll"><table>
+    <thead><tr><th>모듈 경로</th><th>역할</th><th>줄 수</th><th>원본 크기</th><th>gzip 크기</th></tr></thead>
+    <tbody>
+      <tr><td><code>assets/lib/claykit.js</code></td><td>SDF AST, JS Surface Nets, <code>clay()</code> GLSL, <code>claySet</code>, <code>Clock</code></td><td>2,281줄</td><td>136.9 KB</td><td>42.6 KB</td></tr>
+      <tr><td><code>assets/lib/claywasm.js</code></td><td>무의존성 인메모리 WASM SIMD128(<code>f32x4</code>) 컴파일러·커널</td><td>1,893줄</td><td>94.4 KB</td><td>19.2 KB</td></tr>
+      <tr><td><code>assets/lib/claypost.js</code></td><td><code>clayLens</code>(4× MSAA 핑퐁, 17-tap 틸트시프트, FXAA, 그레인)</td><td>177줄</td><td>10.7 KB</td><td>3.5 KB</td></tr>
+      <tr><td><code>assets/lib/claystage.js</code> + <code>stage.js</code></td><td>공용 스테이지 코어 · 브라우저 마운트 · 적응형 해상도 축소</td><td>242줄</td><td>14.0 KB</td><td>5.8 KB</td></tr>
+      <tr><td><code>assets/lib/claydoodle.js</code> + <code>claytext.js</code></td><td>손그림→3D 캐릭터 변환 · 점토 알파벳/SVG 로고 압출</td><td>1,259줄</td><td>104.3 KB</td><td>36.8 KB</td></tr>
+      <tr><td><code>clayexport.js</code> · <code>clayalive.js</code> · <code>claystickers.js</code> · <code>index.js</code></td><td>GLB(STEP 키프레임)/OBJ 내보내기 · 대기 모션 · 스티커</td><td>390줄</td><td>37.0 KB</td><td>13.1 KB</td></tr>
+      <tr><td><strong>Claymation 전체 / 코어 런타임</strong></td><td>전체 11개 파일 / 씬 재생 최소 코어(<code>kit+wasm+post+stage</code>)</td><td><strong>6,242줄</strong></td><td><strong>397.3 KB / 256.0 KB</strong></td><td><strong>117.8 KB / 71.2 KB</strong></td></tr>
+      <tr><td><code>three@0.162.0</code> (<code>three.module.min.js</code>)</td><td>Three.js 런타임 (CDN 또는 번들러 포함)</td><td>—</td><td>663.0 KB</td><td>168.8 KB</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>README에서 "three.js 포함 약 210 KB 다운로드"라고 설명한 수치는 브로틀리(Brotli) 압축 기준이며, 본 검증의 표준 gzip 기준으로는 <strong>최소 재생 코어(71.2 KB) + <code>three@0.162.0</code>(168.8 KB) = 약 240.0 KB</strong>, 전체 풀 키트를 모두 포함해도 <strong>286.6 KB</strong>에 불과합니다. 이 용량만으로 로컬 정적 빌드(<code>_site/</code>)의 공식 내장 씬 4종과 브라우저 플레이그라운드, 손그림 앱까지 모두 실시간 WebGL2로 구동되는 모습을 직접 확인했습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-29-claymation/9533159d2b80d151.webp" width="2240" height="1712" alt="공식 내장 씬 4종(lily-pond, balloon-hill, breakfast, clay-letters)의 Playwright Chromium WebGL2 1920x1080 실물 렌더링 캡처와 조형 시간, 프레임 시간, 드로우콜, 삼각형 수 텔레메트리" loading="lazy" decoding="async">
+    <figcaption>로컬 정적 서버에서 Playwright Chromium WebGL2(1920×1080)로 직접 실행·캡처한 공식 내장 씬 4종입니다. 모든 씬이 91~111 ms 안에 브라우저에서 실시간 조형됐습니다.</figcaption>
+  </figure>
+
+  <figure class="wide">
+    <img src="img/2026-12-29-claymation/61cffb0c270c9106.webp" width="2240" height="1006" alt="로컬 정적 서버에서 구동한 Claymation 공식 플레이그라운드(좌측 CodeMirror 코드 편집기와 우측 12fps WebGL 스테이지) 및 손그림을 3D 점토로 바꾸는 Draw-to-Clay 웹 앱(우) 캡처" loading="lazy" decoding="async">
+    <figcaption>공식 웹 인터페이스 2종 실물 캡처입니다. 좌측 <code>playground/</code>는 코드를 고치면 0.1초 만에 다시 빚고 <code>,</code>/<code>.</code> 키로 프레임 단위 탐색과 GLB 다운로드를 제공하며, 우측 <code>index.html</code>은 2D 손그림 획을 3D SDF 캐릭터로 부풀립니다.</figcaption>
+  </figure>
+
+  <h2>조형 엔진 해부: SDF AST와 인메모리 WASM SIMD128 Surface Nets</h2>
+
+  <p>점토 조형에서 가장 결정적인 시각 단서는 <strong>"두 덩어리가 만나는 접합부가 녹아내리듯 이어지는 실루엣"</strong>입니다. 일반 폴리곤 메시를 겹쳐 놓으면 날카로운 교차선(Z-fighting 또는 딱딱한 봉합선)이 생깁니다. Claymation은 이를 해결하기 위해 모든 형상을 부호 거리 함수(SDF, Signed Distance Function)로 선언하고, <code>sculpt()</code> 호출 시 <strong>Surface Nets</strong> 알고리즘으로 단일 닫힌 메시(watertight mesh)를 추출합니다.</p>
+
+  <h3>1. 이중 API SDF AST와 <code>handmade()</code> 수작업 왜곡</h3>
+
+  <p><code>claykit.js</code>의 <code>sd.*</code>(10종 기본형: <code>sphere</code>, <code>ellipsoid</code>, <code>capsule</code>, <code>box</code>, <code>torus</code>, <code>cylinder</code>, <code>cone</code>, <code>drop</code>, 8-세그먼트 바운딩 런을 갖춘 <code>coil</code>, 아르키메데스 나선 <code>spiral</code>)와 <code>op.*</code>(12종 연산: <code>union</code>, 다항식 부드러운 합집합 <code>blend(k)</code>, 부드러운 파내기 <code>carve(k)</code>, <code>intersect</code>, <code>skin</code>, <code>inflate</code>, 이동/회전/스케일, 옷감 주름 <code>folds</code>, 표면 노이즈 <code>noise</code>, 부피 보존 <code>squash</code>)는 호출될 때 일반 JS 함수 <code>(x, y, z) =&gt; d</code>를 반환합니다. 동시에 비열거 심볼 <code>fn[Symbol('sdf')]</code>에 <strong>정확한 경계 상자(AABB)가 전파된 AST 노드</strong>를 몰래 부착합니다.</p>
+
+  <p>여기에 <code>piece()</code>가 자동으로 감싸는 <code>handmade(f, { lumps, dents, flats })</code>가 기하 단계의 수작업 불규칙성을 만듭니다. 세 가지 변형이 표면 근처(<code>d &lt;= amount * 4 + 0.02</code>)에서만 조건부로 실행됩니다.</p>
+
+  <ul>
+    <li><strong><code>lumps</code>(전체 울퉁불퉁함):</strong> 두 옥타브의 3D 값 노이즈(<code>0.75 * vnoise(p*s) + 0.25 * vnoise(p*s*2.3)</code>)를 거리에 더해 매끈한 구를 손으로 주무른 덩어리로 바꿉니다.</li>
+    <li><strong><code>dents</code>(엄지 눌림):</strong> 표면 근처 무작위 위치에 4차 방사형 감쇠 함수 <code>amount * 1.6 * (1 - q²)²</code>를 더해 둥글고 얕은 엄지 자국을 파냅니다.</li>
+    <li><strong><code>flats</code>(눌린 평면):</strong> 황금각(<code>2.39996 rad</code>) 방향으로 레이마칭해 표면 접점을 찾은 뒤 부드러운 반평면(soft cut plane)으로 깎아냅니다. 단, 본 검증의 테스트 씬 작성 과정에서 <strong>토끼 귀나 속이 빈 머그컵처럼 얇은 돌출부에 <code>flats: 5</code>를 적용하면 절단면이 귀와 컵 벽을 얇게 베어내는 부작용</strong>을 직접 확인했습니다. <code>flats</code>는 조약돌·바위 같은 묵직한 단일 덩어리에만 제한적으로 쓰고, 다부위 캐릭터에는 기본값 <code>0</code>을 유지해야 안전합니다.</li>
+  </ul>
+
+  <h3>2. 3계층 메셔와 <code>claywasm.js</code>(1,893줄) 인메모리 바이트코드 컴파일러</h3>
+
+  <p>JavaScript 클로저 트리를 3차원 격자 수십만 점에서 평가하면 씬 하나 조형에 수 초가 걸립니다. <code>claykit.js</code>의 <code>carve()</code>는 이를 <strong>3계층 실행 엔진</strong>으로 가속합니다.</p>
+
+  <ol>
+    <li><strong>Tier 1 — 인메모리 WebAssembly SIMD128 (<code>claywasm.js</code>):</strong> 외부 Emscripten이나 <code>.wasm</code> 파일 없이, 순수 JS 코드가 <code>FnBuilder</code>로 직접 WASM 바이너리 바이트코드를 조립합니다. 프로세스당 1회 컴파일되는 정적 커널 모듈이 4×4×4 거친 격자(<code>coarseSlab</code>), 활성 블록 마킹(<code>markActiveBlocks</code>), 희소 세밀 격자(<code>fineSlab</code>), Surface Nets 정점 추출 + <strong>4-tap 사면체 기울기(tetrahedral gradient) 노멀 + 1-스텝 뉴턴 등위면 투영</strong>(<code>vertsSlab</code>), 5-스텝 SDF 앰비언트 오클루전(<code>occRange</code>), 그리고 <code>Uint32</code> 쿼드 인덱스 방출(<code>emitQuads</code>)까지 모두 <strong><code>f32x4</code> 4-lane SIMD</strong>로 실행합니다. 개별 씬의 순수 SDF AST는 <strong>약 200~800바이트짜리 <code>evalSDF4</code> WASM 모듈로 약 0.05 ms 만에 컴파일</strong>돼 <code>call_indirect</code>로 주입되며, Node에서 7만 셀 이상이면 <code>WebAssembly.Memory({ shared: true })</code>와 워커 풀로 멀티스레드 병렬화됩니다.</li>
+    <li><strong>Tier 2 — 단일형 JS JIT + <code>SharedArrayBuffer</code> 워커 풀:</strong> WASM이 비활성화됐거나(<code>CLAY_SCULPT_WASM=0</code>) 미지원 환경이면 <code>compileSDF()</code>가 AST를 정확한 AABB 프루닝(<code>bbSkip</code>)이 삽입된 단일 <code>new Function(...)</code>으로 컴파일하고, 15만 셀 이상에서는 Node <code>worker_threads</code> + <code>Atomics.wait()</code>로 동기 병렬 실행합니다.</li>
+    <li><strong>Tier 3 — 직렬 JS 폴백:</strong> <code>claytext.js</code>나 <code>claydoodle.js</code>처럼 순수 AST 밖의 외부 클로저(<code>ext</code> 노드)가 섞이거나 CSP로 동적 코드 생성이 차단되면 직렬 JS 경로로 자동 폴백합니다.</li>
+  </ol>
+
+  <p>또한 Surface Nets가 추출한 각 정점에서 <code>occlusion()</code> / <code>occRange</code>가 법선 방향 5단계 거리(<code>h = aoReach * i / 5</code>, 감쇠 가중치 <code>w *= 0.62</code>)로 SDF와 바닥 평면(<code>floor</code>) 거리를 샘플링해 <strong>접합부·겨드랑이·바닥 접촉면의 음영(AO)을 따뜻한 톤(<code>RGB = (a, 0.985a + 0.01(1-a), 0.97a)</code>)의 정점 색상으로 미리 베이크</strong>합니다. 덕분에 실시간 화면 공간 AO(SSAO) 패스 없이도 캐릭터 발밑과 귀 접합부에 묵직한 접촉 음영이 생깁니다.</p>
+
+  <h2>셰이더 해부: 지문 · 보로노이 엄지 자국 · 왁스 SSS · PCSS 그림자</h2>
+
+  <p>형상을 점토처럼 뭉갰다면, 다음 단계는 표면의 미시적 촉감입니다. Claymation은 커스텀 <code>ShaderMaterial</code>을 처음부터 짜는 대신, Three.js의 <strong><code>MeshPhysicalMaterial</code></strong>(<code>roughness: 0.78 - shine * 0.3</code>, <code>metalness: 0</code>, <code>sheen: 0.35 + shine * 0.4</code>, <code>clearcoat: shine * 0.12</code>)을 기반으로 두고 <strong><code>onBeforeCompile</code></strong> 훅에서 7개의 셰이더 청크(<code>common</code>, <code>begin_vertex</code>, <code>color_fragment</code>, <code>roughnessmap_fragment</code>, <code>normal_fragment_maps</code>, <code>lights_physical_pars_fragment</code>, <code>shadowmap_pars_fragment</code>/<code>lights_fragment_begin</code>, <code>aomap_fragment</code>, <code>opaque_fragment</code>)를 정밀하게 패치합니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-29-claymation/aa42b2fa64814d46.webp" width="2240" height="1776" alt="동일 SDF 테스트 씬(토끼, 머그컵, 조약돌, 나무)의 4단계 점토화 변환 비교. 1단계 순수 SDF와 기본 MeshPhysicalMaterial, 2단계 handmade() 기하 왜곡, 3단계 표준 clay() 셰이더와 PCSS 그림자, 4단계 클로즈업 hand:1과 clayLens 매크로 틸트시프트 적용 결과를 나란히 비교합니다" loading="lazy" decoding="async">
+    <figcaption>직접 작성한 멀티파트 테스트 씬(1920×1080 WebGL2)의 4단계 변환입니다. ① 기하만 부드러운 플라스틱 CG에서 ② <code>handmade()</code> 실루엣 왜곡, ③ 표준 <code>clay()</code> 셰이더, ④ <code>hand: 1</code> + <code>clayLens</code>로 갈수록 미니어처 촬영감이 완성됩니다.</figcaption>
+  </figure>
+
+  <h3>1. 표준 모드(<code>clayHeight</code>) 대 클로즈업 모드(<code>CLAY_HAND</code> / <code>clayHandHeight</code>)</h3>
+
+  <p><code>clay()</code>는 프래그먼트 셰이더에 두 가지 질감 경로를 제공합니다. 멀리 있는 배경 소품용 <strong>표준 모드(<code>hand: 0</code>)</strong>와 주인공 캐릭터 근접 샷용 <strong>클로즈업 모드(<code>hand: 1</code>, <code>#define CLAY_HAND</code>)</strong>입니다.</p>
+
+  <ul>
+    <li><strong>표준 모드 <code>clayHeight(p)</code>:</strong> 한 방향으로 흐르되 저주파 드리프트로 흔들리는 3옥타브 FBM 손자국(<code>smudge</code>), 얕은 엄지 눌림(<code>press</code>), 불규칙한 미세 흠집(<code>pits</code>), 그리고 2×2×2 최근접 격자 보로노이 셀에서 타원형으로 늘린 지문 와류(<code>clayPrints</code>, <code>0.5 + 0.5 * sin(whorl * 74.0)</code>)를 합산합니다. 특히 <strong><code>perPixel = length(fwidth(p)) * 1.8 * 74.0 / 6.2831</code></strong>를 검사해 지문 능선이 픽셀당 약 2픽셀보다 가늘어지는 원거리(<code>&gt;= 0.42</code>)에서는 8-셀 루프 자체를 즉시 건너뛰어 <strong>모아레(Moiré) 깜박임과 불필요한 GPU 연산을 동시에 차단</strong>합니다.</li>
+    <li><strong>클로즈업 모드 <code>clayHandHeight(p)</code>:</strong> 평면에 격자 무늬가 드러나지 않도록 직교에 가까운 회전 행렬(<code>turn</code>)로 좌표를 비틀고, 2스케일 도메인 워프 <strong><code>clayDabs()</code></strong>를 호출합니다. <code>clayDabs</code>는 단순 보로노이 거리가 아니라 <code>-log(sum + 0.2) / 8.0 * 1.5</code>(부드러운 log-sum-exp 컵)와 그 <strong>해석적 기울기 <code>claySlope</code>를 한 번의 2×2×2 루프에서 동시에 계산</strong>합니다. 덕분에 <code>dFdx/dFdy</code> 차분 시 생기는 2×2 픽셀 블록 노이즈 없이 매끄러운 엄지 자국 능선이 나오며, 셀 내부에서는 17:1.6 비율로 늘린 피부 드래그 선과 <code>sin(whorl * 95.0)</code> 고밀도 지문 와류, 그리고 손가락에 묻은 다른 색 점토의 옅은 번짐(<code>claySmear</code>)까지 덧입힙니다.</li>
+  </ul>
+
+  <pre><code>// claykit.js — 스크린 공간 미분 기반 노멀 범프 (clayBump) &amp; 왁스 서브서피스 근사 (opaque_fragment)
+vec3 clayBump(vec3 surfPos, vec3 surfNorm, float h){
+  vec3 sx = dFdx(surfPos), sy = dFdy(surfPos);
+  vec3 r1 = cross(sy, surfNorm), r2 = cross(surfNorm, sx);
+  float det = dot(sx, r1);
+  if (abs(det) &lt; 1e-10) return surfNorm;
+  vec2 dh = vec2(dFdx(h), dFdy(h));
+#ifdef CLAY_HAND
+  vec3 hx = dFdx(vClayPos), hy = dFdy(vClayPos);
+  dh = (vec2(dot(claySlope, hx), dot(claySlope, hy)) + vec2(dFdx(clayFine), dFdy(clayFine)))
+       * min(1.0, 0.03 / (length(hx) + length(hy)));
+#endif
+  vec3 grad = sign(det) * (dh.x * r1 + dh.y * r2);
+  return normalize(abs(det) * surfNorm - grad);
+}</code></pre>
+
+  <figure class="wide">
+    <img src="img/2026-12-29-claymation/0f6905d21b3374a3.webp" width="2240" height="1778" alt="렌즈 블러를 끈 동일 매크로 시점에서의 4종 점토 파라미터 실험. A 무질감 매트(detail=0), B 표준 clayHeight(detail=1.0, prints=0.85, 2.10ms), C 거친 수작업과 틈새 음영(detail=2.0, grip=0.65), D 클로즈업 hand:1 모드(CLAY_HAND, 3.10ms, 우측 볼의 95배 지문 와류와 피부 드래그) 비교" loading="lazy" decoding="async">
+    <figcaption>렌즈 블러를 끈(<code>lens=0</code>) 동일 87,368-삼각형 클로즈업 비교입니다. Panel C의 <code>uClayGrip</code>은 지문 골짜기 확산색을 최대 42% 어둡게 눌러 각인감을 키우고, Panel D의 <code>hand: 1</code>은 우측 볼에 95× 지문 와류와 매끄러운 컵 능선을 형성합니다(프레임 시간 2.10 ms → 3.10 ms, +47.6%).</figcaption>
+  </figure>
+
+  <h3>2. 매트·왁스 서브서피스 근사, 6종 조명 프리셋, PCSS 그림자와 매크로 렌즈</h3>
+
+  <p>실제 유성 점토(Plasticine)는 왁스 성분 때문에 빛이 표면 아래로 약간 침투했다가 본색을 띠며 되나옵니다. 진정한 물리 서브서피스 산란(Random Walk SSS)은 실시간 WebGL1/2에서 너무 무겁기 때문에, Claymation은 세 가지 경량 트릭을 조합해 시각적으로 설득력 있는 왁스 질감을 만들어 냅니다.</p>
+
+  <ul>
+    <li><strong>Wrap Diffuse(<code>hand: 1</code>):</strong> <code>lights_physical_pars_fragment</code>의 표준 람베르트 내적 <code>saturate(dot(N, L))</code>을 <code>saturate((clayNL + clayIn) / (1.0 + clayIn))</code>(여기서 <code>clayIn = 0.05 + 0.3 * diffuseColor</code>)로 치환해 그림자 경계가 검게 끊기지 않고 따뜻하게 감싸며 넘어가게 합니다.</li>
+    <li><strong>Wax 음영 채도 증폭 + 프레넬 가장자리 산란(<code>opaque_fragment</code>):</strong> 어두운 영역(<code>shade = 1 - smoothstep(0.02, 0.55, lum)</code>)에서 채도를 <code>1 + 0.3 * uClayWax * shade</code>배 끌어올려 점토 그림자가 탁한 회색이 아닌 깊은 원색으로 떨어지게 하고, 시선 가장자리에는 <code>0.10 * diffuseColor² * (1 - N·V)²</code>를 더해 얇은 귀 끝이 은은하게 비치는 효과를 냅니다.</li>
+    <li><strong>스펙큘러 불똥 방지(<code>aomap_fragment</code>):</strong> 곡면 실루엣에서 PBR 하이라이트가 폭주해 렌즈 블러에서 하얀 구슬처럼 튀는 현상을 막기 위해 <code>clayRim = smoothstep(0.0, 0.3, dot(N, V))</code>로 직사광 스펙큘러(<code>1.5</code>)·클리어코트(<code>3.0</code>)·쉰(<code>1.0</code>) 상한을 자릅니다.</li>
+    <li><strong>PCSS 거리 비례 그림자(<code>clayShadow</code>):</strong> <code>lampSize &gt; 0</code>일 때 황금각 회전 행렬(<code>goldenRot</code>)과 화면 공간 기울기 보정(<code>dFdx/dFdy</code>)을 써서 <strong>12-tap 블로커 탐색(근접 4 + 원거리 8) + 20-tap 가변 반경 PCF</strong>를 수행합니다. 발밑 접지선은 칼처럼 선명하고 멀어질수록 소프트박스처럼 부드럽게 번집니다.</li>
+  </ul>
+
+  <figure class="wide">
+    <img src="img/2026-12-29-claymation/25e204b9d40dbe69.webp" width="2240" height="1302" alt="claySet()에 내장된 6종 미니어처 조명 프리셋(studio, morning, golden, overcast, rainy, night)을 동일 점토 히어로 씬에 적용한 3x2 비교 그리드" loading="lazy" decoding="async">
+    <figcaption><code>claySet()</code>의 내장 조명 6종 프리셋 실측 비교입니다. 48-세그먼트 곡면 종이 배경지(<code>sweepGeometry</code>)의 정점색 스포트라이트 감쇠(<code>pool</code>)와 키·반구 필·림 라이트 조합만으로 미니어처 세트 분위기가 극적으로 달라집니다.</figcaption>
+  </figure>
+
+  <figure class="wide">
+    <img src="img/2026-12-29-claymation/41035a6592bdaf8a.webp" width="2240" height="1810" alt="상단: 건조한 분필 점토(shine=0, wax=0) 대 따뜻한 왁스 점토(shine=0.85, wax=1.5) 비교. 하단: 매크로 렌즈 OFF(lens=false) 대 17-tap 틸트시프트 블러·비네팅·필름 그레인 ON 비교" loading="lazy" decoding="async">
+    <figcaption>재질(<code>shine</code>·<code>wax</code>)과 매크로 렌즈(<code>clayLens</code>) 대조 실험입니다. 상단 우측에서 <code>uClayWax</code>의 음영 채도 증폭과 프레넬 광택이, 하단 우측에서 17-tap 분리 가우시안 틸트시프트와 FXAA·그레인이 만드는 미니어처 스케일 착시가 뚜렷하게 드러납니다.</figcaption>
+  </figure>
+
+  <p><code>claypost.js</code>(177줄)의 <strong><code>clayLens()</code></strong> 구현에는 Three.js 실무자라면 주목할 만한 최적화가 하나 숨어 있습니다. WebGL2에서 <code>EffectComposer</code>에 4× MSAA <code>HalfFloatType</code> 렌더 타깃을 넘기면 기본 동작이 <code>renderTarget2</code>까지 4× MSAA로 복제해 <strong>모든 풀스크린 후처리 패스마다 불필요한 MSAA 리졸브(resolve) 비용</strong>을 치르게 됩니다. <code>claypost.js</code>는 <code>composer.swapBuffers</code>와 <code>composer.render</code>를 래핑해 표준 패스 체인(<code>RenderPass → Tilt H → Tilt V → OutputPass → FINISH</code>)이 실행될 때만 깊이 버퍼 없는 비-MSAA 핑퐁 타깃(<code>rtPost1</code>, <code>rtPost2</code>)으로 우회시킵니다. <code>TILT</code> 패스는 <code>sigma=1.95</code>의 17-tap 가우시안을 사용해 블러 영역의 눈동자 하이라이트가 격자 점으로 쪼개지는 현상을 막고, <code>FINISH</code> 패스는 Timothy Lottes의 경량 FXAA(<code>smoothed()</code>)와 비네팅, 매 프레임 시드가 바뀌는(<code>(frame % 101) * 0.731</code>) 미세 필름 그레인을 얹습니다.</p>
+
+  <h2>스톱모션 시간 양자화와 정점 Boil 실측: 12fps 대 24fps 대 60fps</h2>
+
+  <p>스톱모션 감각의 절반은 시간 축에서 나옵니다. Claymation의 <code>Clock</code> 클래스는 연속적인 <code>requestAnimationFrame</code> 시간 <code>dt</code>를 그대로 쓰지 않고 <code>Math.floor(this.real * this.fps + 1e-6)</code>으로 정수 프레임 번호에 양자화합니다(<code>1e-6</code> 엡실론은 부동소수점 오차로 <code>13/12</code> 같은 경계 프레임이 반복·누락되던 초기 eval 버그를 수정한 결과입니다). 새 스톱모션 프레임이 도래한 순간에만 <code>update(t)</code>를 호출하고, <code>WeakRef</code>·<code>FinalizationRegistry</code>로 추적 중인 모든 점토 재질의 <code>uClaySeed</code>를 <code>frame % 997</code>로 갱신(<code>boil(f)</code>)하며, 그때만 <code>renderer.shadowMap.needsUpdate = true</code>를 켭니다.</p>
+
+  <pre><code>// claykit.js — 버텍스 셰이더 스톱모션 Boil 변위 (#include &lt;begin_vertex&gt;)
+if (uClayBoil &gt; 0.0) {
+  transformed += normal * uClayBoil * clayNoise(
+    position * 9.0 + vec3(uClaySeed * 3.17, uClaySeed * 1.91, uClaySeed * 2.53)
+  );
+}</code></pre>
+
+  <p>이 설계가 실제로 화면 픽셀과 GPU 부하에 어떤 숫자를 만들어 내는지 두 가지 실험으로 측정했습니다. 첫째, 완전히 정지한 클로즈업 토끼 모델에서 <code>frame=0, 1, 2</code>만 바꾼 결과, <code>boil=0</code>일 때는 프레임 간 변화 픽셀이 <strong>0.48%</strong>(평균 L1 0.1253)에 불과했던 반면 <code>boil=0.008</code>에서는 정점 법선 미세 요동만으로 화면 픽셀의 <strong>12.12%</strong>(평균 L1 1.6879)가 매 컷 살아 움직이듯 변했습니다. 둘째, <code>lily-pond.js</code>(125메시, 403,788삼각형, 1회 렌더당 그림자+렌즈 포함 216 드로우콜)를 2.5초간 8 · 12 · 24 · 60 fps로 실시간 구동해 60Hz VSync 153회 중 실제 렌더 호출과 GPU 점유율을 계측했습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-29-claymation/45ee66632b645d94.webp" width="2240" height="1278" alt="상단: 정지 모델의 Frame 0, 1, 2(boil=0.008)와 14배 증폭된 픽셀 차분 히트맵(12.12% 변화). 하단: lily-pond 2.5초 실시간 구동 시 8fps, 12fps, 24fps, 60fps별 누적 드로우콜(4,534~26,339회)과 GPU 점유율(10.1%~40.5%) 실측 차트" loading="lazy" decoding="async">
+    <figcaption>상단: 정점 <code>boil</code>이 만드는 프레임 간 표면 요동 차분 맵(14× 증폭). 하단: <code>lily-pond.js</code> 2.5초 실시간 <code>rAF</code> 실측에서 기본 12fps는 60fps 대비 누적 드로우콜을 3.9배, GPU 점유율을 2.4배 절감합니다.</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead><tr><th>목표 FPS (<code>Clock</code>)</th><th>실제 렌더 / rAF</th><th>rAF 스킵률</th><th>실효 FPS</th><th>2.5초 누적 드로우콜</th><th>총 GPU 작업 시간</th><th>GPU 점유율</th></tr></thead>
+    <tbody>
+      <tr><td><strong>8 fps</strong> (거친 수작업)</td><td>21 / 153회</td><td>86.3%</td><td>8.4 fps</td><td>4,534회</td><td>253.2 ms</td><td>10.1%</td></tr>
+      <tr><td><strong>12 fps (기본, On Twos)</strong></td><td><strong>31 / 153회</strong></td><td><strong>79.7%</strong></td><td><strong>12.4 fps</strong></td><td><strong>6,693회</strong></td><td><strong>430.7 ms</strong></td><td><strong>17.2%</strong></td></tr>
+      <tr><td><strong>24 fps</strong> (부드러운 On Ones)</td><td>61 / 152회</td><td>59.9%</td><td>24.4 fps</td><td>13,170회</td><td>585.5 ms</td><td>23.4%</td></tr>
+      <tr><td><strong>60 fps</strong> (연속 CG)</td><td>122 / 153회</td><td>20.3%</td><td><strong>48.8 fps*</strong></td><td>26,339회</td><td>1,013.0 ms</td><td>40.5%</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>여기서 실무자가 놓치기 쉬운 흥미로운 현상이 하나 포착됐습니다. <strong><code>fps: 60</code>으로 설정한 경우 60Hz VSync 153회 중 122회만 그려져 실효 FPS가 48.8 fps로 떨어졌습니다.</strong> <code>Clock.tick(dt)</code>이 <code>Math.floor(this.real * 60 + 1e-6)</code>으로 프레임 경계를 판정할 때 16.67 ms 주기의 디스플레이 VSync가 16.5 ms나 16.8 ms로 미세하게 출렁이면 같은 정수 프레임 버킷에 두 번 걸려 20.3%의 VSync를 건너뛰기 때문입니다. 즉 <code>Clock</code>은 의도대로 8~24 fps 스톱모션 리듬에 최적화돼 있으며, 60 fps 연속 애니메이션이 필요할 때는 <code>Clock</code> 대신 일반 <code>dt</code> 누적을 쓰는 편이 정확합니다.</p>
+
+  <h2>성능 벤치마크 실측: WASM SIMD128 · 1080p 셰이더 비용 · 헤드리스 CLI</h2>
+
+  <p>브라우저가 페이지 로드 직후 즉석에서 점토를 조형(sculpt)하고 렌더링하기 때문에, 초기 빌드 시간과 프레임당 셰이더 비용이 곧 체감 품질입니다. 먼저 공식 <code>scripts/bench-build.mjs</code>를 세 가지 모드(기본 WASM SIMD128, <code>CLAY_SCULPT_WASM=0</code> JS JIT 병렬, <code>CLAY_SCULPT_WASM=0 CLAY_SCULPT_THREADS=1</code> JS JIT 직렬)로 교차 실행하고, 이어서 Playwright Chromium 1255(1920×1080, <code>renderer.info.autoReset=false</code> + <code>gl.readPixels</code> 파이프라인 동기화)에서 6개 내장 씬과 5개 셰이더/후처리 조합의 중앙값 프레임 시간을 측정했습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-29-claymation/2998952af8be18a3.webp" width="2240" height="944" alt="좌측: 7개 씬의 Surface Nets 조형 시간 비교(WASM SIMD128 대 JS JIT 병렬 대 JS JIT 직렬, 최대 9.0배 가속 및 ext 우회 확인). 우측: 1080p WebGL2 셰이더·후처리 단계별 중앙값 프레임 시간과 gzip 번들 크기 구성" loading="lazy" decoding="async">
+    <figcaption>좌측: 순수 AST 씬에서 WASM SIMD128이 JS 직렬 대비 3.3~9.0배 빠르며, 외부 SDF(<code>ext</code>)를 쓰는 <code>clay-letters</code>·<code>doodle</code>은 JS 경로로 우회합니다. 우측: 1080p WebGL2 셰이더·PCSS·<code>clayLens</code> 단계별 비용과 총 240 KB(코어) gzip 번들 구성입니다.</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead><tr><th>씬 (1920×1080 WebGL2)</th><th>WASM / JS 직렬 조형</th><th>메시 수</th><th>삼각형 수</th><th>정적 재렌더(ms)</th><th>포즈+그림자(ms)</th><th>드로우콜(재렌더 / +그림자)</th></tr></thead>
+    <tbody>
+      <tr><td><code>bunny.js</code></td><td>0.01s / 0.01s</td><td>7</td><td>24,642</td><td>6.90 ms</td><td>7.40 ms</td><td>9 / 15 calls</td></tr>
+      <tr><td><code>clay-letters.js</code>*</td><td>0.12s / 0.10s</td><td>23</td><td>92,900</td><td>4.30 ms</td><td>4.10 ms</td><td>27 / 48 calls</td></tr>
+      <tr><td><code>lily-pond.js</code></td><td>0.09s / 0.30s (3.3×)</td><td>125</td><td>403,788</td><td>5.60 ms</td><td>5.80 ms</td><td>108 / 216 calls</td></tr>
+      <tr><td><code>lily-pond.js</code> (<code>nolens</code>)</td><td>0.09s</td><td>125</td><td>403,788</td><td>4.10 ms</td><td>3.90 ms</td><td>104 / 212 calls</td></tr>
+      <tr><td><code>balloon-hill.js</code></td><td>0.12s / 0.55s (4.6×)</td><td>80</td><td>851,208</td><td>6.90 ms</td><td>7.70 ms</td><td>84 / 147 calls</td></tr>
+      <tr><td><code>breakfast.js</code></td><td>0.08s / 0.46s (5.8×)</td><td>125</td><td>994,668</td><td>16.80 ms</td><td>8.60 ms</td><td>129 / 162 calls</td></tr>
+      <tr><td><code>snail-log.js</code></td><td>0.04s / 0.36s (9.0×)</td><td>104</td><td>1,186,688</td><td>12.00 ms</td><td>11.80 ms</td><td>90 / 170 calls</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>수치에서 세 가지 핵심 통찰이 드러납니다. 첫째, <strong>WASM SIMD128의 기하 다이제스트(SHA-256)는 JS JIT와 다릅니다.</strong> <code>balloon-hill.js</code>에서 JS JIT 병렬과 JS JIT 직렬은 <code>4a7b9265c42a4b14</code>로 비트 단위 완전 일치했지만, WASM SIMD128은 32비트 부동소수점(<code>f32x4</code>)을 쓰므로 <code>eddae884172f8cf1</code>이 나옵니다. 시각적 차이는 없으면서도 139만 삼각형급 <code>snail-log.js</code>를 <strong>0.04초</strong> 만에 깎아냅니다. 둘째, <code>claytext.js</code>와 <code>claydoodle.js</code>처럼 폴리곤 부호 거리 등 외부 함수(<code>ext</code>)를 섞는 씬은 <code>isPureAst()</code> 검사에서 탈락해 WASM을 우회하므로, 큰 장면에서는 순수 <code>sd.*</code>/<code>op.*</code> 조합이 훨씬 유리합니다. 셋째, <code>stage.js</code>는 <code>maxPixels = 2.2e6</code> 상한과 함께 최근 8프레임 중 5회 이상 45 ms를 넘기면 자동으로 해상도 배율(<code>quality</code>)을 0.8배씩(최저 0.55까지) 낮추는 안전장치를 갖춰 저사양 노트북이나 모바일에서도 끊김을 방어합니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-29-claymation/d450f17cb249c29e.webp" width="2240" height="1288" alt="좌측: 로컬 정적 서버에서 구동한 Pad Hop 실시간 점토 게임 캡처. 우측: Node headless-gl 기반 render.mjs --stats, --glb 내보내기(515KB), bench-build.mjs, npm test 171/172 통과 로그 터미널 캡처" loading="lazy" decoding="async">
+    <figcaption>좌측: <code>loop: false</code> 시뮬레이션 패턴으로 규칙(<code>logic.js</code>)과 점토 뷰(<code>scene.js</code>)를 분리한 <code>Pad Hop</code> 웹 게임입니다. 우측: Node <code>headless-gl</code> CLI 실측(<code>--stats</code>, 515 KB STEP 키프레임 GLB 출력, 테스트 171/172 통과 및 <code>libwebp_anim</code> 미지원 오류)입니다.</figcaption>
+  </figure>
+
+  <p>공식 테스트 스위트(<code>npm test</code>, 총 172건, 107.4초) 실행에서는 <strong>171건이 통과하고 1건(<code>tests/render.test.mjs:331</code>)이 실패</strong>했습니다. 실패 원인은 코드 결함이 아니라 로컬 <code>ffmpeg</code> 바이너리에 <code>libwebp_anim</code> 인코더가 포함되지 않은 환경 제약이었으며, 동일 테스트에서 <code>mp4</code>와 <code>gif</code> 생성은 정상 완료됐고 CLI도 <code>does this ffmpeg have libwebp?</code>라는 진단 메시지를 정확히 출력했습니다. 또한 <code>render.mjs bunny.js --glb</code>는 0.0초 만에 카메라와 12fps <code>THREE.InterpolateDiscrete</code>(STEP) 키프레임이 담긴 <strong>515 KB 바이너리 glTF</strong>를 생성했습니다.</p>
+
+  <h2>코딩 에이전트 스킬 설계와 공개 Eval 10건 감사</h2>
+
+  <p>Claymation이 단순 Three.js 셰이더 데모를 넘어 큰 주목을 받은 또 다른 이유는 <strong><code>skills/claymation/SKILL.md</code>(155줄)와 4개 레퍼런스 문서, 그리고 실패작까지 전부 공개한 <code>evals/</code> 벤치마크</strong>입니다. 에이전트가 코드만 쓰고 끝내면 공중에 뜬 캐릭터나 잘린 귀를 눈치채지 못하는데, Claymation은 <code>render.mjs</code>에 에이전트 전용 룩데브(look-dev) 도구를 직접 심었습니다.</p>
+
+  <ul>
+    <li><strong><code>--serve</code> / <code>--watch --fast</code>:</strong> WebGL 컨텍스트, 컴파일된 셰이더, WASM 풀, 그리고 64 MB 순수-AST LRU 캐시(<code>CLAY_SCULPT_CACHE=1</code>)를 상주시켜 코드 저장 직후 약 0.5초 만에 무압축 고속 PNG를 다시 뽑아냅니다.</li>
+    <li><strong><code>--sheet 6</code> · <code>--crop x,y,w,h --ss 4</code> · <code>--loopcheck</code> · <code>--stats</code>:</strong> 6컷 컨택트 시트, 확대 재렌더링(단순 픽셀 확대가 아닌 네이티브 4× 슈퍼샘플링), 루프 첫·끝 프레임 점프 수치 검사, 그리고 1픽셀 미만 과잉 <code>detail</code> 메시를 지목하는 삼각형 프로파일러를 한 바이너리에 담았습니다.</li>
+    <li><strong>"Fresh Eyes" 독립 리뷰 프로토콜:</strong> <code>SKILL.md</code>는 에이전트가 의심스러운 결함(예: "파도가 굴러오는 물처럼 보이는가?")을 코드·프롬프트 없이 정지 프레임 PNG와 예/아니오 질문 1개만 새 서브에이전트에게 넘겨 검증하게 유도합니다. <code>evals/README.md</code>의 10개 프롬프트 공개 평가에서는 장면당 3~21분(3~6라운드)이 걸렸고, 초기 평가에서 드러난 <code>sd.cone</code> 캡슐 버그, <code>claystage.js</code> 부동소수점 루프 프레임 반복, <code>--crop</code> 부재 등을 v1.5.0까지 코드와 문서에 직접 반영한 진화 이력이 투명하게 남아 있습니다.</li>
+  </ul>
+
+  <h2>생태계 비교: Fieldbook 그래픽스 4종 및 Blender 클레이 파이프라인</h2>
+
+  <p>Claymation의 위치를 정확히 가늠하려면 기존 Fieldbook에서 검증한 3D·그래픽스 도구 4종(<a href="2026-12-16-three-live.html">Three-Live</a>, <a href="2026-12-06-threert.html">ThreeRT</a>, <a href="2026-12-28-dither-lang.html">Dither</a>, <a href="2026-12-06-voxl.html">voxl</a>) 및 오프라인 클레이메이션 제작의 표준인 <strong>Blender(Cycles / EEVEE) 클레이·스톱모션 셰이더 파이프라인</strong>과 표현 기법·성능·재사용성 축으로 대조해야 합니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-29-claymation/6bef422ef2580120.svg" width="1120" height="680" alt="Claymation v1.5 대 Three-Live, ThreeRT, Dither v0.0.4, voxl v0.4.1 및 Blender Clay 파이프라인 6종 비교표. 기하·조형, 재질·셰이더, 시간·모션, 성능·배포 크기, 재사용·연동, 최적 적합 영역 6개 축으로 비교합니다" loading="lazy" decoding="async">
+    <figcaption>Fieldbook 기존 그래픽스 검증 도구 4종 및 Blender 클레이 파이프라인과의 6축 비교입니다. Claymation은 "실시간 웹 배포(~240 KB)"와 "수작업 촉감·스톱모션" 교차점의 빈자리를 채웁니다.</figcaption>
+  </figure>
+
+  <h3>1. Fieldbook 기존 WebGL·Three.js·그래픽스 도구 4종과 비교</h3>
+
+  <ul>
+    <li><strong>대 <a href="2026-12-16-three-live.html">Three-Live</a>(2026-12-16 검증):</strong> Three-Live는 에이전트가 작성한 일반 Three.js 코드를 Rust Boa CLI(~0.2초)나 웹 불투명 출처 <code>iframe</code> 샌드박스에 가둬 안전하게 실행·검증하는 <strong>격리 런타임·린터</strong>입니다. 반면 Claymation은 보안 격리 기능이 없는 대신, SDF Surface Nets 조형·점토 셰이더·스톱모션 <code>Clock</code>·매크로 렌즈라는 <strong>특화된 아트 디렉션 엔진</strong>을 제공합니다. 신뢰할 수 없는 외부 사용자의 Claymation 스크립트를 웹에서 실행해야 한다면 Three-Live의 <code>iframe</code> 격리 패턴을 결합하는 편이 안전합니다.</li>
+    <li><strong>대 <a href="2026-12-06-threert.html">ThreeRT</a>(2026-12-06 검증):</strong> ThreeRT는 Rust+wgpu 기반 60fps 실시간 패스 트레이서(네이티브 29.97 MiB, 웹 WASM 2.08 MiB brotli)와 2.99 MiB 네이티브 WebGPU 런타임을 제공합니다. 실내 간접광(GI), 다중 경계 유리 굴절, 96개 광원에서는 ThreeRT가 압도적이나, <strong>WGSL/TSL 전용이라 Three.js의 기존 GLSL <code>onBeforeCompile</code> 점토 셰이더를 그대로 실행할 수 없고</strong>, 시간 누적 디노이저(ReSTIR/TRAA)는 Claymation처럼 매 컷 정점이 불연속으로 튀는 스톱모션 <code>boil</code>과 상극입니다. 반대로 소형 웹 히어로 배포 용량과 저사양 GPU 호환성에서는 ~240 KB WebGL 기반 Claymation이 훨씬 가볍습니다.</li>
+    <li><strong>대 <a href="2026-12-28-dither-lang.html">Dither</a>(2026-12-28 검증):</strong> Dither는 11.7K줄 컴파일러와 23개 표준 라이브러리로 26~171 KB 단일 HTML과 53~217 KB 네이티브 바이너리, <code>embed ... as "fragment"</code> GLSL 셰이더를 굽는 독자 언어입니다. 2D/CV(<code>std/img</code>)·계산 기하(<code>std/geom</code>)·순수 레이마칭 SDF에서는 Dither가 극도로 가볍지만, 프래그먼트 셰이더 전용이고 PBR 조명·그림자·GLB 내보내기·npm 생태계 연동이 없으며 루트 <code>LICENSE</code> 파일도 부재합니다. Claymation은 MIT 라이선스 표준 JavaScript/Three.js 위에서 React·Vue·기존 웹 앱에 바로 임베드됩니다.</li>
+    <li><strong>대 <a href="2026-12-06-voxl.html">voxl</a>(2026-12-06 검증):</strong> voxl은 GPU가 없는 브라우저나 프록시 뒤에서 원격 데스크톱(예: 서버의 Blender 뷰포트)을 60fps H.264 WebCodecs로 중계하는 접근법입니다. 클라이언트 연산이 0에 가깝지만 서버 인프라와 네트워크 대역폭이 상시 필요하며 <code>libx264</code> GPL-2.0 배포 경계가 따릅니다. Claymation은 ~240 KB 정적 파일만으로 사용자 브라우저 GPU에서 오프라인·무서버로 영구 구동됩니다.</li>
+  </ul>
+
+  <h3>2. Blender 클레이 · 스톱모션 셰이더 파이프라인과의 대조</h3>
+
+  <p>Blender에서 프로덕션급 클레이메이션 룩을 만들 때는 보통 <strong>Sculpt / Voxel Remesh + Subdivision + Displace 모디파이어</strong>로 덩어리를 빚고, <strong>Principled BSDF의 Random Walk Subsurface Scattering</strong>에 4K 지문 노멀/러프니스 텍스처(또는 Noise+Voronoi 노드)를 연결하며, 애니메이션 F-Curve에 <strong><code>Stepped Interpolation(Step Size 2)</code></strong> 모디파이어와 프레임 드라이버 기반 4D Noise <code>W</code> 시드 변위를 겁니다.</p>
+
+  <p><strong>표현력</strong> 면에서는 Blender Cycles가 진정한 물리 다중 산란 SSS, 실제 광학 심도(DoF), 글로벌 일루미네이션, 정교한 인체·손가락 리깅에서 단연 우위입니다. 반면 <strong>성능과 웹 재사용성</strong>에서는 극명한 트레이드오프가 갈립니다. Blender Cycles는 프레임당 수 초~수 분이 걸리고, 노드 트리와 프로시저럴 4D Boil은 glTF/GLB로 내보낼 때 그대로 이식되지 않아 수~수십 MB짜리 텍스처 베이크나 사전 렌더링된 영상 파일로만 웹에 올릴 수 있습니다. Claymation은 물리 SSS를 <strong>Wrap Diffuse + 채도 증폭 + 프레넬 제곱</strong>으로, 광학 DoF를 <strong>17-tap 수직 틸트시프트</strong>로, 4K 지문 텍스처를 <strong><code>fwidth()</code> 안티-모아레 보로노이 GLSL</strong>로 과감히 근사함으로써 <strong>240 KB 코드로 브라우저에서 5~12 ms 만에 살아 움직이는 인터랙티브 점토</strong>를 얻어냈습니다. 게다가 Claymation에서 초안을 빠르게 빚고 <code>--glb</code>로 뽑아 Blender로 넘긴 뒤(lumps·dents·정점 AO·12fps STEP 키프레임 보존), Blender에서 지문 셰이더와 Cycles SSS만 얹는 하이브리드 워크플로도 가능합니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-29-claymation/7dfb2fbf639e51cf.svg" width="1120" height="560" alt="그래픽스 도구 6종의 설계 공간 포지셔닝(실시간 웹 배포 대 촉감·광학 밀도), 시나리오별 도입 가이드, 그리고 코드 해부와 직접 실행에서 확인한 4대 실전 제약 요약 도식" loading="lazy" decoding="async">
+    <figcaption>6종 도구의 설계 공간 포지셔닝과 도입 선택 가이드, 그리고 본 검증에서 확인한 4대 실전 제약입니다.</figcaption>
+  </figure>
+
+  <h2>실전 도입 전 짚어야 할 4가지 제약과 코드 주의점</h2>
+
+  <p>완성도가 높은 MIT 프로젝트지만, 실제 서비스나 에이전트 파이프라인에 통합하기 전에 반드시 확인해야 할 기술적 경계 네 가지가 있습니다.</p>
+
+  <ol>
+    <li><strong>헤드리스 CLI의 <code>three@0.162.0</code> 버전 고정과 <code>onBeforeCompile</code> 취약성:</strong> <code>render.mjs</code>는 <code>THREE.REVISION &gt; 162</code>이면 즉시 종료합니다. 브라우저 없이 Linux/macOS 서버에서 동작하는 <code>headless-gl</code> 폴백이 WebGL1에 의존하는데 Three.js r163부터 WebGL1이 제거됐기 때문입니다. 브라우저 전용 페이지에서는 r188까지 동작하도록 <code>claykit.js</code>가 <code>sampler2DShadow</code>/<code>shadowIntensity</code>/<code>PCFShadowMap</code> 분기를 챙겨 두었으나, 핵심 셰이더가 <code>onBeforeCompile</code> 문자열 치환에 의존하므로 향후 Three.js WebGPU(TSL) 전환이나 셰이더 청크 리팩터링 시 유지보수 리스크가 남습니다.</li>
+    <li><strong>GLB/OBJ 내보내기 시 셰이더 디테일 소실:</strong> <code>clayexport.js</code>의 주석과 실제 테스트에서 확인했듯, <code>lumps</code>·<code>dents</code>·베이크 정점 AO·카메라·12fps STEP 키프레임은 GLB에 깔끔히 담기지만, <strong>GLSL이 그리는 지문(<code>clayPrints</code>/<code>clayDabs</code>), 정점 <code>boil</code>, 왁스 Wrap Diffuse, 매크로 렌즈는 내보내지지 않습니다.</strong> 외부 3D 툴(Blender/Unity)에서 동일 질감을 내려면 셰이더를 다시 연결해야 합니다.</li>
+    <li><strong><code>handmade({ flats })</code> 절삭 주의 및 60fps <code>Clock</code> VSync 드리프트:</strong> 얇은 귀·손발·속 빈 컵에 <code>flats &gt; 0</code>을 주면 반평면 절삭이 실루엣을 갉아먹습니다. 또한 <code>Clock({ fps: 60 })</code>은 60Hz VSync와 미세하게 어긋나 실효 48.8 fps로 프레임이 드롭되므로 8~24 fps 스톱모션 대역에서 쓰는 것이 맞습니다.</li>
+    <li><strong><code>ext</code> SDF의 WASM 우회와 <code>ffmpeg</code> 코덱 제약:</strong> 사용자 정의 JS 거리 함수나 <code>claytext</code>/<code>claydoodle</code>처럼 순수 AST 밖 노드가 포함되면 WASM SIMD128을 타지 못하고 JS로 폴백합니다. 또한 헤드리스 CLI에서 <code>--webp</code> 애니메이션을 뽑으려면 <code>libwebp_anim</code>이 컴파일된 <code>ffmpeg</code>가 필수이며, npm 12+ 환경에서는 <code>gl</code> 네이티브 바인딩 빌드를 위해 <code>npm install-scripts approve gl &amp;&amp; npm rebuild gl</code> 승인이 필요합니다.</li>
+  </ol>
+
+  <h2>총평: 누구에게 맞고, 어떻게 써야 하는가</h2>
+
+  <p><strong>Claymation v1.5.0</strong>은 "실시간 웹 3D에서 예술적 질감을 어떻게 엔지니어링할 것인가"에 대한 모범 답안에 가깝습니다. 무거운 텍스처나 패스 트레이싱 대신 <strong>인메모리 WASM SIMD128 Surface Nets + 베이크 SDF AO + <code>fwidth()</code> 안티-모아레 지문 GLSL + 4× MSAA 무리졸브 핑퐁 렌즈 + 12fps 시간 양자화</strong>라는 5단 조합으로 240 KB의 초경량 코드에서 손에 잡힐 듯한 미니어처 점토감을 뽑아냅니다.</p>
+
+  <ul>
+    <li><strong>즉시 도입을 추천하는 경우:</strong> 브랜드 랜딩 페이지의 인터랙티브 3D 히어로(<code>mountStage({ clear: true })</code>), 가벼운 웹 미니 게임, 제품 소개용 2~6초 심리스 루프 영상, 그리고 코딩 에이전트로 반복 수정 가능한 촉감 3D 클립을 제작하는 팀에 권합니다.</li>
+    <li><strong>다른 도구를 검토할 경우:</strong> 정교한 인간 얼굴·손가락·장편 클레이 필름은 <strong>Blender Cycles</strong>가, 유리 굴절과 실시간 실내 GI가 핵심이면 <strong>ThreeRT</strong>가, 비신뢰 외부 Three.js 코드 격리가 최우선이면 <strong>Three-Live(iframe)</strong>가 적합합니다.</li>
+  </ul>
+
+  <details>
+    <summary>검증 환경 · 실측 요약 · 재현 명령어</summary>
+    <div class="scroll"><table>
+      <tr><th>검증 대상</th><td><code>fournarin/claymation</code> v1.5.0 (커밋 <code>e395510</code>, 239커밋, MIT, 스타 1,272 · 포크 66 · 오픈 이슈 18, 2026-12-29 기준)</td></tr>
+      <tr><th>검증 환경</th><td>Apple Silicon macOS · Node.js v24.16.0 · npm 11.17.0 · Three.js 0.162.0 · <code>gl@10.0.0-rc.1</code> · Playwright Chromium 1255 ANGLE Metal WebGL2 (1920×1080, <code>device_scale_factor=2</code>)</td></tr>
+      <tr><th>코드·번들 실측</th><td>코어 라이브러리 7,413줄(<code>claykit.js</code> 2,281 · <code>claywasm.js</code> 1,893 · <code>render.mjs</code> 1,171 · <code>claydoodle.js</code> 785 · <code>claytext.js</code> 474 · <code>clayexport.js</code> 184 · <code>claypost.js</code> 177 · <code>stage.js</code> 124 · <code>claystage.js</code> 118). 전체 lib+stage 397.3 KB(gzip 117.8 KB), 최소 재생 코어 256.0 KB(gzip 71.2 KB) + <code>three@0.162.0</code> 663.0 KB(gzip 168.8 KB) = 약 240.0 KB gzip</td></tr>
+      <tr><th>WASM 대 JS 조형</th><td><code>snail-log</code> 0.04s vs 0.21s(JS 병렬)/0.36s(JS 직렬, 9.0×), <code>breakfast</code> 0.08s vs 0.30s/0.46s(5.8×), <code>balloon-hill</code> 0.12s vs 0.47s/0.55s(4.6×), <code>lily-pond</code> 0.09s vs 0.26s/0.30s(3.3×), <code>clay-letters</code>(ext 우회) 0.12s vs 0.10s, <code>doodle</code>(ext 우회) 0.15s vs 0.14s</td></tr>
+      <tr><th>WebGL2 1080p 실측</th><td>셰이더 변인(87k tris): <code>std+nolens+PCF</code> 2.10 ms → <code>hand:1+nolens+PCF</code> 3.10 ms(+47.6%) → <code>+PCSS</code> 3.60 ms → <code>+clayLens</code> 4.50 ms(+shadow 4.70 ms). <code>lily-pond</code> 2.5s FPS 스텝핑: 8fps 4,534 calls(10.1% GPU) · 12fps 6,693 calls(17.2%, rAF 79.7% 스킵) · 24fps 13,170 calls(23.4%) · 60fps 26,339 calls(40.5%, 실효 48.8 fps). Boil 차분: <code>boil=0.008</code> 12.12% 변화 대 <code>boil=0</code> 0.48%</td></tr>
+      <tr><th>테스트·CLI 실측</th><td><code>npm test</code> 172건 중 171건 PASS · 1건 FAIL(<code>render.test.mjs:331</code> <code>ffmpeg</code> <code>libwebp_anim</code> 미내장, <code>mp4</code>/<code>gif</code> PASS). <code>bunny.js --glb</code> 515 KB(12fps STEP 키프레임) 0.0s 출력</td></tr>
+    </table></div>
+    <pre><code># 1) 격리 클론 · 의존성 설치 · 테스트 실행
+git clone https://github.com/fournarin/claymation /tmp/claymation-lab
+cd /tmp/claymation-lab
+npm run setup &amp;&amp; npm test
+
+# 2) WASM SIMD128 대 JS JIT 조형 벤치마크 비교
+node scripts/bench-build.mjs
+CLAY_SCULPT_WASM=0 node scripts/bench-build.mjs
+CLAY_SCULPT_WASM=0 CLAY_SCULPT_THREADS=1 node scripts/bench-build.mjs
+
+# 3) 헤드리스 렌더링(--stats) · GLB 내보내기 · 정적 사이트 로컬 빌드
+node skills/claymation/scripts/render.mjs skills/claymation/assets/scenes/lily-pond.js --still 1.0 --stats
+node skills/claymation/scripts/render.mjs skills/claymation/assets/scenes/bunny.js --glb --out /tmp/bunny
+npm run site &amp;&amp; python3 -m http.server 8080 -d _site</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook 목록으로</a></div>
+</article></main>
+<aside class="toc" aria-label="목차"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="목차";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 맨 위로";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="assets/i18n/ko.js" defer></script>
+<script src="assets/request.1e51282a2a.js" defer></script>
+<script src="assets/counter.08ee1629e8.js" defer></script>
+<script src="assets/views.b9430b7222.js" defer></script>
+</body>
+</html>

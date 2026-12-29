@@ -1,0 +1,4 @@
+Three.js WebGPU 렌더러와 TSL(Three Shading Language)이 주류가 될 때 `claykit.js`의 `onBeforeCompile` GLSL 문자열 치환 셰이더와 `headless-gl` WebGL1(`three@0.162.0`) 고정이 어떻게 이행될지. 이유: 현재 CLI는 r163+에서 즉시 종료하며 브라우저는 r188까지 청크 패치 호환에 의존함. [source: 2026-12-29-claymation]
+`claytext.js`와 `claydoodle.js`의 폴리곤 부호 거리 등 외부 함수(`ext`)를 순수 AST 연산으로 편입해 `claywasm.js` SIMD128 가속 경로를 탈 수 있는지. 이유: 현재 두 씬은 `isPureAst()`에서 탈락해 WASM 가속(3.3~9.0배)을 받지 못함. [source: 2026-12-29-claymation]
+`toGLB()` 내보내기 시 셰이더 기반 지문 노멀맵과 왁스 러프니스 맵을 베이크 텍스처로 옵션 출력해 Blender/Unity에서 1:1 룩을 재현할 계획이 있는지. 이유: 현재 GLB는 기하 `lumps`·`dents`·AO·STEP 키프레임만 담고 지문·Boil·Wrap Diffuse는 제외함. [source: 2026-12-29-claymation]
+`Clock.tick()`이 목표 FPS가 디스플레이 VSync(60Hz)와 같을 때 부동소수점 드리프트로 약 20% 프레임을 건너뛰는 현상(실효 48.8 fps)을 보정할지, 스톱모션 전용(≤30 fps)으로 명문화할지. 이유: 본 2.5초 실시간 rAF 실측에서 60fps 지정 시 122/153회만 렌더됨을 확인함. [source: 2026-12-29-claymation]
