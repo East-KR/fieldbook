@@ -1,0 +1,4 @@
+[[umber-finch-check]] | complements | [[pipelock]](Umber-Finch-check가 Electron AI 데스크톱 앱의 사후 오프라인 로컬 포렌식을 맡고, Pipelock이 런타임 출구 DLP·SSRF·MCP taint 통제를 맡는 계층 보완 관계) | valid_from=2026-12-29 | valid_to=open | [source: 2026-12-29-umber-finch-check]
+[[umber-finch-check]] | complements | [[mcp-server-security]](데스크톱 AI 앱의 원격 동적 모듈 위협과 로컬/클라우드 MCP 서버 5계층 방어를 하나의 워크스테이션 보안 아키텍처로 통합) | valid_from=2026-12-29 | valid_to=open | [source: 2026-12-29-umber-finch-check]
+[[umber-finch-check]] | compares-with | [[opensky]](Claude Desktop·Cursor·VS Code·Opensky·브라우저 웹앱 5종 비교에서 Electron 기반 AI 앱의 OS 전권·자동 업데이트·서명 공증·권한 회수 기준을 대조) | valid_from=2026-12-29 | valid_to=open | [source: 2026-12-29-umber-finch-check]
+[[umber-finch-check]] | uses-methodology | [[demolab]](1차 출처·소스 코드 해부·호스트 비접근 격리 모의 시나리오 실측·2배율 시각 QA 방법론 적용) | valid_from=2026-12-29 | valid_to=open | [source: 2026-12-29-umber-finch-check]

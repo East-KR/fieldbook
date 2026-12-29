@@ -119,6 +119,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-28-nvidia-euv-capacity-share]] — Epoch AI 데이터 인사이트(2026-12-22) 및 공개 원천 CSV 3종·292KB 방법론 전문의 Python 웨이퍼 물리 재계산: 2026년 Nvidia 전 세계 EUV 점유율 6~9%(20,000회 MC 5.89~8.53%, 중앙 7.04%) 및 HBM 비중 58.0%(증가분의 61.4%) 재현, `B300` 공급사별 0.63/1.51/2.21회 완벽 일치, 9대 변수 토네이도 민감도(1위 ASML 분모 436K↔590K, 2.08%p), 낙관(3.95%)·기준(6.76%)·보수(12.82%) 3대 시나리오, TSMC CoWoS-L·SK/삼성/마이크론 HBM4 병목, ASML High-NA 429mm² 스티칭과 TSMC 2030 지연, Google TPU(1.37%)·AMD·AWS·보조칩 합산 10.1% 및 어제 글(로컬 30B) 연계 전략(26분).
 - [[2026-12-28-anubis]] — `TecharoHQ/anubis` v1.29.1(`1b50fc1`, MIT) 코드 해부 및 로컬 `127.0.0.1` 격리 실측: 48,931줄 구조·61 MB 바이너리 빌드·Go 테스트 4,632건 전수 통과, `botPolicies.yaml` 가중치·CEL 5단계 임계치, 7종 챌린지(3티어 Rust WASM + `wasm2js` + 무JS `metarefresh`)·`css-load`·256-샤드 단일 사용 락·EdDSA JWT 쿠키, `curl` 9종·`HeadlessChrome`·Chromium 매트릭스(`Claude-Code` 통과·Mozilla RSS 깨짐), 난이도 d2~d5 대 WASM SIMD128 20b(54.8× 고속) 및 서버 `wazero` 검증 비용(`sha256` 1.36 μs vs `argon2id` 27.01 ms), 3,000건 프록시 부하(+0.04 ms·RSS 42.1→66.0 MB)·HTTP CHIPS `Partitioned` 함정, Cloudflare Turnstile·`robots.txt`·WAF·Nepenthes·AI Labyrinth 6종 비교(27분).
 - [[2026-12-28-dither-lang]] — `LingDong-/dither-lang` v0.0.4(`bc41eb0`, `license: null`) 코드 해부·직접 렌더링·벤치마크: 46,071줄(`src/` 11.7K줄·`std/` 23모듈 23.7K줄)·41개 옵코드 `.dsm` IR·4타깃(VM 137 KB·C `-O3` 53~217 KB·단일 HTML 26~171 KB·`embed` GLSL), 동일 SDF CPU(C 593.4 ms·JS 15,855 ms·VM 29,559 ms) 대 GPU(640×480 58.1 FPS ~138배), Mandelbrot 512²(C 12.2 ms 대 VM 3,334 ms 273배)·Floyd–Steinberg(`gc_off` -13.1%), 아트워크 10종·공식 온라인/블록 에디터 캡처, Processing·p5.js·Shadertoy·Hydra·nannou 6종 비교 및 SIGSEGV·쉼표 오타·라이선스 부재 포착(26분).
+- [[2026-12-29-umber-finch-check]] — `LayoutXML/Umber-Finch-check`(커밋 `6c4d2d0`, `license: null`) 253줄 코드 해부·가짜 아티팩트 11종 격리 실측 및 1차 출처 검증: 외부 의존성·네트워크 0건·읽기 전용 4곳·`timestamps()` 시크릿 필터·`fcache`(`CLF\x03\x00\x9a\xb7\xe2`+gzip)·`verdict()` 7분기 분석, `unittest` 19/19 PASS(1.226초)·S1~S11(30.1~37.0 ms, 시크릿 유출 0건)·160 MB 모의 `app.asar` `mmap`(95.29 ms), Windows MSIX `20.5529.0` 로그 누락(S9·Issue #7) 및 `Claude-Data` 상위 폴더 오판(S10·Issue #6) 재현, LiteLoaderCC·B1anYu·Anthropic·HN·`de-claude.net` 사실/추측 분리, Electron AI 데스크톱 앱 5종 비교 및 `Pipelock`·MCP 5계층·`Opensky` 연계 방어 체크리스트(26분).
 
 ### relations
 
@@ -229,6 +230,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-28-nvidia-euv-capacity-share.md` — Epoch AI Nvidia EUV 점유 리포트와 어제 글(`epoch-eci-laptop-gap`) 인프라 보완 관계 및 DemoLab QA 방법론 2줄.
 - `relations/2026-12-28-anubis.md` — Anubis Go·wazero 구현, Cloudflare Turnstile·Nepenthes Tarpit 대안, WAF 레이트 리밋·robots.txt 보완 관계 6줄.
 - `relations/2026-12-28-dither-lang.md` — Dither 대 Three-Live·Nanolize·PixelCore 비교 및 DemoLab 방법론 4줄.
+- `relations/2026-12-29-umber-finch-check.md` — Umber-Finch-check와 Pipelock·MCP 5계층 보완, Opensky 비교 및 DemoLab 방법론 4줄.
 
 ### metrics
 
@@ -339,6 +341,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-28-nvidia-euv-capacity-share.md` — 20,000회 MC 5.89~8.53%, 분기별 점유율(0.84→7.14%), HBM 58.0%(증가분 61.4%), 칩당·공급사별 노광량(0.63~3.52), 3대 시나리오·토네이도 Top 3, H100e당 EUV 역U자(-42%), ASML 대수(85→419.5대), 빅테크 합산 10.08% 10줄.
 - `metrics/2026-12-28-anubis.md` — 48,931줄 코드베이스, 38초 전체 빌드(61 MB), Go 테스트 4,632 PASS, Chromium `fast d2~d5`·WASM `sha256` 20b(54.8×)·`metarefresh`·`preact`, `wazero` 검증(1.36 μs vs 27.01 ms), 프록시 21,393 req/s(+0.04 ms)·RSS 42.1→66.0 MB 10줄.
 - `metrics/2026-12-28-dither-lang.md` — GitHub 142★, 46,071줄 코드베이스, 17초 macOS 빌드, 5예제 컴파일·크기, Mandelbrot 512²·Floyd–Steinberg·SDF CPU 대 GPU 실측, 아트워크 10종 FPS 8줄.
+- `metrics/2026-12-29-umber-finch-check.md` — GitHub 211★, 253줄 코드베이스, unittest 19/19 PASS(1.226s), 모의 시나리오 11종(30.1~37.0 ms, 유출 0), 160 MB `mmap`(95.29 ms), 1차 출처 바이트·HN·`de-claude.net` 수치 7줄.
 
 ### open_questions
 
@@ -450,3 +453,4 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-28-json-huang-pleasant.md` — decoupled look-back·`u8` 패킹 통합 시 `simdjson` 추월 가능성, `Dynamic::to_vec()` 부분 복사·청크 스트리밍, 외장 Vulkan GPU PCIe·에너지 효율(J/GB), Tape 위 GPU 디코딩·JSONPath 쿼리 손익분기점 4줄.
 - `open_questions/2026-12-28-anubis.md` — 저사양 모바일 실기기 `d=5`/WASM 체감·배터리, 다중 노드 Valkey/s3api·bbolt 경합, MaxMind GeoIP 실트래픽 오탐률, Playwright `wasm.test.mjs` 전수 실행 4줄.
 - `open_questions/2026-12-28-dither-lang.md` — 공식 OSS 라이선스 추가 시점, 버텍스·WebGPU 컴퓨트 셰이더 확장 계획, `to_js.js` 순수 수치 함수 동기/Wasm 최적화 여부, CLI SIGSEGV·`static.js:54` 오타 수정 여부 4줄.
+- `open_questions/2026-12-29-umber-finch-check.md` — Windows MSIX `20.5529.0`·`Claude-Data` 상위 폴더 패치 병합, 공식 `LICENSE` 추가, macOS/Linux 내층 WASM·실운영 저장 범위, `20.3155.2+` 일반 텔레메트리 opt-out 여부 4줄.

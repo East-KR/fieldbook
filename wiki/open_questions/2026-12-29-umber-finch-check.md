@@ -1,0 +1,4 @@
+Windows MSIX `20.5529.0` 로그 누락(Issue #7)과 Windows `Claude-Data` 상위 폴더 오판 통과(Issue #6)가 `LayoutXML/Umber-Finch-check` 후속 커밋에 언제 병합되는지. 이유: 커밋 `6c4d2d0` 기준 두 사각지대 모두 S9·S10 모의 시나리오에서 직접 재현됨. [source: 2026-12-29-umber-finch-check]
+`LayoutXML/Umber-Finch-check` 저장소 루트에 공식 오픈소스 `LICENSE` 파일이 추가되는지. 이유: 현재 `license: null`이라 사내 포크·재배포 시 저자 별도 확인이 필요함. [source: 2026-12-29-umber-finch-check]
+macOS와 Linux 빌드 내부 `umber-finch.bin`의 복호화 WASM이 Windows `20.3155.1`의 153회 `ask`·136필드와 동일한 범위를 조회했는지, 그리고 실운영 서버가 8,291 B 출력 중 어떤 하위 필드를 실제 저장·삭제했는지. 이유: 1차 복호화 동적 검증은 Windows `20.3155.1` 오프라인 하네스 기준이며 서버측 저장·삭제 로그는 외부에 비공개됨. [source: 2026-12-29-umber-finch-check]
+`20.3155.2` 이후 Claude Desktop에서 `umber-finch.bin` 외의 일반 텔레메트리(macOS `IOPlatformUUID` 기반 `machine_id`, 1P `claude.ai/api/landfill/desktop/v1`)에 대한 사용자 opt-out 제어가 추가되는지. 이유: `20.3155.2` 바이트 검증은 `umber-finch` 제거만 확인했고 일반 텔레메트리 채널은 별도 범위임. [source: 2026-12-29-umber-finch-check]

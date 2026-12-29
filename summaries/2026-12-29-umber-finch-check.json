@@ -1,0 +1,242 @@
+{
+ "oneliner": "Claude Desktop에 탑재됐던 암호화 기기 진단 모듈(umber-finch.bin)의 실행 흔적을 오프라인으로 점검하는 포렌식 도구 Umber-Finch-check와 Electron AI 앱 통제 방안을 정리했습니다.",
+ "verdict": {
+  "kind": "try",
+  "label": "Claude Desktop 개인 계정 사용자 오프라인 점검 권장 (사각지대 인지 필수)",
+  "text": "외부 의존성과 네트워크 호출이 0건인 253줄 읽기 전용 Python 스크립트로 `app.asar`·JSON 레코드 3종·`fcache`·`.log(.gz)`를 교차 분석하며 시크릿 노출 없이 4단계 판정을 내립니다. 다만 Windows MSIX `20.5529.0` 로그 누락(Issue #7), Windows `Claude-Data` 상위 폴더 오판(Issue #6), 로그 로테이션 한계와 `LICENSE` 파일 부재를 감안해 `20.3155.2+` 업데이트 및 5계층 통제와 병행해야 합니다."
+ },
+ "flow": {
+  "title": "호스트 비접근 격리 환경 5단계 해부·포렌식 검증 흐름",
+  "kind": "line",
+  "steps": [
+   {
+    "t": "1차 출처 대조",
+    "d": "LiteLoaderCC 복호화 보고서, B1anYu 감사, Anthropic 공식 공지, HN #51080837, `de-claude.net` 사이트맵을 교차 검증했습니다."
+   },
+   {
+    "t": "253줄 소스 해부",
+    "d": "외부 의존성·네트워크 0건, `timestamps()` 시크릿 필터, `fcache` 매직 헤더(`CLF\\x03\\x00\\x9a\\xb7\\xe2`)와 `verdict()` 7분기를 분석했습니다."
+   },
+   {
+    "t": "모의 아티팩트 11종",
+    "d": "임시 폴더에 가짜 Claude Desktop 아티팩트 11종과 모의 시크릿을 심어 단위 테스트 19/19 및 시크릿 유출 0건을 실측했습니다."
+   },
+   {
+    "t": "사각지대·mmap 계측",
+    "d": "MSIX `20.5529.0` 누락(S9)·Windows 상위 폴더 오판(S10)을 재현하고 160 MB 모의 `app.asar` `mmap` 속도(95.29 ms)를 쟀습니다."
+   },
+   {
+    "t": "Electron 5계층 통제",
+    "d": "Claude Desktop·Cursor·VS Code·Opensky·웹앱을 비교하고 `Pipelock`·MCP 5계층·방화벽 연계 12대 체크리스트를 정리했습니다."
+   }
+  ]
+ },
+ "story": [
+  {
+   "h": "umber-finch.bin은 설치만으로 실행되지 않고 원격 스위치·서버 grant 키 3중 관문을 거칩니다",
+   "p": [
+    "Claude Desktop 19.28495.x~20.3155.1(+Windows MSIX 20.5529.0)에 탑재된 `resources/umber-finch.bin`은 AES-256-GCM 암호화 4후보 블록 구조입니다. 1P 개인 계정 로그인 후 원격 스위치 `4002574122`가 켜져 있고 서버가 `POST /device_check_token` 응답으로 32바이트 `grant` 키를 내려줘야만 61.7 KB WASM이 메모리에서 풀립니다.",
+    "1차 출처 대조 결과 채팅 본문·개별 키 입력 수집 코드는 없었고(5초 이벤트 총횟수 집계), `de-claude.net`은 AI 연구 제한 반발 허브(영문 뉴스 89편 중 Umber Finch 전용 0편)로 포렌식 1차 원천과는 구분됩니다. 반면 오프라인 하네스의 153회 네이티브 조회 역량과 원격 지연 활성화는 Anthropic도 범위 과도를 인정하고 `20.3155.2`에서 바이트 0건으로 제거했습니다."
+   ],
+   "fig": [
+    {
+     "fig": 1,
+     "caption": "Claude Desktop `umber-finch.bin` 원격 해제 체인과 `Umber-Finch-check` 4종 아티팩트 대조 아키텍처입니다."
+    },
+    {
+     "fig": 2,
+     "caption": "2026년 12월 15~29일 1차 출처 타임라인과 확인된 사실 대 과장·미확인 영역 분리표입니다."
+    }
+   ]
+  },
+  {
+   "h": "umber_finch_check.py는 253줄 읽기 전용 코드로 시크릿을 가리고 로그 커버리지까지 대조합니다",
+   "p": [
+    "`LayoutXML/Umber-Finch-check`는 Python 3.9+ 표준 라이브러리만 쓰며 네트워크·셸 호출이 0건입니다. `timestamps()`가 2023~2030년 구간의 epoch-ms(`1.7e12~1.9e12`)만 출력해 레코드 안의 키·계정 해시 유출을 막고, `fcache` 덮어쓰기 값은 판정에서 제외합니다.",
+    "`verdict()` 7분기 트리는 `umber-finch-3.json`(보고 수락) → `-2.json`/`worker forked`(활성화) → `umber-finch.json`(시작) 순으로 평가하며, 미발견 시에도 영향 버전 사용 기간에 다른 헬퍼(`heavy-work`)의 `worker forked`가 찍혔는지 교차 확인해 로그 근거 부족과 정상 미실행을 구분합니다."
+   ],
+   "fig": [
+    {
+     "fig": 3,
+     "caption": "`umber_finch_check.py` `verdict()` 7분기 의사결정 트리 및 우선순위입니다."
+    },
+    {
+     "fig": 4,
+     "caption": "253줄 코드 구성, 정적 보안 안전장치 6종, `fcache` 바이너리 구조와 3대 정규식 해부입니다."
+    }
+   ]
+  },
+  {
+   "h": "가짜 아티팩트 11종 격리 실측에서 단위 테스트 19/19 통과와 시크릿 유출 0건을 확인했습니다",
+   "p": [
+    "호스트 개인 폴더에 접근하지 않고 `/tmp/umber-finch-lab`에서 실행한 단위 테스트 19건이 1.226초 만에 전수 통과했습니다. 가짜 아티팩트 11종 시나리오(S1~S11)는 모두 30.1~37.0 ms에 끝났고, 주입한 모의 증명 키·계정 해시는 `stdout`에 단 1건도 새어 나오지 않았습니다.",
+    "패치 후 `app.asar`가 `clean`이고 `fcache` 스위치가 `off`로 덮어써진 S6에서도 `umber-finch-3.json`과 로그로 `IT RAN`(Exit 0)을 정확히 포착했고, 하위 폴더 `.log.gz` 압축 로그(S5)와 채팅 문구 내 `[umber-finch]` 오탐 방어(S11)도 정상 동작했습니다."
+   ],
+   "fig": [
+    {
+     "fig": 5,
+     "caption": "격리 환경 단위 테스트 19/19 통과와 정상(S1) 대 과거 실행 탐지(S6) 원문 실행 캡처입니다."
+    },
+    {
+     "fig": 6,
+     "caption": "가짜 Claude Desktop 아티팩트 11종 포렌식 시나리오 실측 매트릭스(S1~S11)입니다."
+    }
+   ]
+  },
+  {
+   "h": "Windows MSIX 20.5529.0 누락(S9)과 상위 폴더 오판(S10)은 실측으로 재현된 사각지대입니다",
+   "p": [
+    "실제 `app.asar` 크기에 맞춘 160 MB 모의 파일 `mmap` 스캔은 Clean 중앙값 95.29 ms(1.68 GB/s), Tail Hit 90.86 ms로 매우 빨랐습니다. LiteLoaderCC 검증상 `20.3155.2` macOS·Windows 패키지는 모두 `umber-finch` 바이트가 0건입니다.",
+    "반면 `6c4d2d0` 기준 `VERSION` 정규식이 Windows MSIX `20.5529.0`(실제 `umber-finch.bin` 255,597 B 탑재, Issue #7)을 건너뛰고, `README.txt`+하위 폴더만 있는 Windows `Claude-Data` 상위 폴더에서 Exit 2 대신 Exit 1을 내는 버그(Issue #6)가 S9·S10에서 그대로 재현됐습니다. 저장소 `LICENSE` 파일 부재도 확인됐습니다."
+   ],
+   "fig": [
+    {
+     "fig": 7,
+     "caption": "실측으로 확인된 4대 포렌식 사각지대와 160 MB 모의 `app.asar` `mmap` 스캔 성능입니다."
+    },
+    {
+     "fig": 8,
+     "caption": "Claude Desktop 영향 버전 5개 계열 분포와 `20.3155.2` macOS·Windows 바이트 검증 요약입니다."
+    }
+   ]
+  },
+  {
+   "h": "Electron AI 데스크톱 앱은 브라우저 우선 원칙과 5계층 통제로 감싸야 합니다",
+   "p": [
+    "Umber Finch 사건은 Electron 앱이 가진 OS 사용자 전권, 원격 Feature Flag+암호화 지연 활성화, 1P 엔드포인트 통합(`claude.ai/api/landfill`), 그리고 로컬 MCP 폭발 반경이 겹칠 때 기존 초기 감사가 무력화됨을 보여 줍니다.",
+    "일반 대화는 브라우저 웹앱(별도 프로필)을 우선하고, 데스크톱 클라이언트(Claude Desktop·Cursor·VS Code·Opensky)가 필수라면 전용 OS 계정/VM, OS 아웃바운드 방화벽 + `Pipelock`, MCP 5계층(`stdio`·`Host/Origin`·`AgentShield`), `codesign`/ASAR 해시 감시, 사후 포렌식 5계층과 12대 체크리스트를 병행해야 합니다."
+   ],
+   "fig": [
+    {
+     "fig": 9,
+     "caption": "Electron 기반 AI 데스크톱 앱의 4대 구조적 위협 모델입니다."
+    },
+    {
+     "fig": 11,
+     "caption": "Fieldbook 실측 보안 도구(`Pipelock`·MCP 5계층·`Opensky` 교훈)를 연계한 5계층 방어 아키텍처입니다."
+    }
+   ]
+  }
+ ],
+ "numbers": {
+  "title": "격리 환경(/tmp/umber-finch-lab) 직접 실측 핵심 수치",
+  "items": [
+   {
+    "n": "19 / 19",
+    "unit": "unittest PASS",
+    "label": "단위 테스트 전수 통과 (1.226초 · 253줄 · 외부 의존성 0)"
+   },
+   {
+    "n": "0 / 11건",
+    "unit": "시크릿 유출",
+    "label": "11종 모의 시나리오(30.1~37.0 ms) 중 모의 키·계정 해시 노출"
+   },
+   {
+    "n": "95.29 ms",
+    "unit": "1.68 GB/s",
+    "label": "160 MB 모의 `app.asar` `mmap` Clean 전체 스캔 중앙값 (7회)"
+   },
+   {
+    "n": "153 / 136",
+    "unit": "쿼리 / 필드",
+    "label": "Windows `20.3155.1` 오프라인 복호화 WASM 조회 역량 (LiteLoaderCC)"
+   }
+  ]
+ },
+ "results": {
+  "title": "Umber-Finch-check (6c4d2d0) 검증 요약",
+  "ok_label": "직접 확인한 핵심 강점",
+  "no_label": "실측으로 드러난 사각지대와 한계",
+  "ok": [
+   "253줄 단일 Python 3.9+ 스크립트에 외부 패키지·네트워크·파일 쓰기가 모두 0건이라 실행 전 5분 안에 전수 코드 감사가 가능합니다.",
+   "`timestamps()`의 epoch-ms(`1.7e12~1.9e12`) 화이트리스트로 11종 모의 시나리오에서 주입한 시크릿 키·계정 해시 유출이 0건이었습니다.",
+   "업데이트 완료(`app.asar` clean) 및 스위치 `off` 이후에도 잔존 레코드(`umber-finch-3.json`)와 `.log.gz` 압축 로그에서 과거 실행(S5·S6)을 정확히 포착했습니다.",
+   "`mmap.ACCESS_READ` 0-copy 검색으로 160 MB 모의 `app.asar`를 95.29 ms(1.68 GB/s) 만에 스캔하며, 타 헬퍼 `worker forked` 대조군으로 로그 커버리지를 구분합니다."
+  ],
+  "no": [
+   "S9 재현(Issue #7): Windows MSIX `20.5529.0`이 `VERSION` 정규식과 `AFFECTED` 집합에 빠져 업데이트 후 로그 이력 점검에서 누락됩니다.",
+   "S10 재현(Issue #6): Windows `Claude-Data` 상위 폴더에 `README.txt`+하위 폴더만 있을 때 Exit 2 대신 Exit 1(`NO TRACE FOUND`)을 반환하는 오판이 확인됐습니다.",
+   "레코드·로그 해석 규칙이 macOS 6개 빌드 코드 기반이라 Windows·Linux 실기 `IT RAN` 검증이 부족하고, 로그 로테이션·보고서 본문 복원은 불가능합니다.",
+   "저장소 루트에 `LICENSE` 파일이 없어(`license: null`) 사내 포크·재배포 전에 저자에게 라이선스 조건 확인이 필요합니다."
+  ]
+ },
+ "compare": {
+  "title": "Electron AI 데스크톱 클라이언트 대 브라우저 웹앱·격리 환경 선택 축",
+  "a": {
+   "name": "Electron AI 데스크톱 앱 (Claude Desktop · Cursor · Opensky)",
+   "items": [
+    "로컬 파일·MCP `stdio`·화면 제어 등 네이티브 생산성이 높지만 OS 사용자 전권으로 동작합니다.",
+    "원격 Feature Flag·자동 업데이트·암호화 동적 모듈 조합 시 초기 감사 이후 행위가 달라질 수 있습니다.",
+    "전용 OS 계정/VM, OS 아웃바운드 방화벽 + `Pipelock`, MCP 5계층 통제가 반드시 병행돼야 합니다."
+   ]
+  },
+  "b": {
+   "name": "브라우저 웹앱 (전용 프로필) · Linux 컨테이너 CLI",
+   "items": [
+    "웹앱은 브라우저 샌드박스가 OS 네이티브 조회(`IOKit`·Win32·포트)를 원천 차단하고 DevTools로 전수 관측됩니다.",
+    "API/CLI를 Linux 컨테이너(`netns`·Landlock)에 가두면 `Pipelock` 출구 강제와 계정·권한 분리가 가능합니다.",
+    "로컬 MCP나 IDE 밀착 통합이 불필요한 민감 업무에서는 1순위 기본값으로 가장 안전합니다."
+   ]
+  }
+ },
+ "fit": {
+  "title": "활용 적합성 판단",
+  "yes": [
+   "2026년 12월 15~27일 사이 개인(Free·Pro·Max·Ultra) 계정으로 Claude Desktop을 사용했고 실행 흔적을 오프라인 점검할 때",
+   "사내 보안팀이 외부 네트워크 연결 없는 읽기 전용 스크립트로 macOS·Windows 워크스테이션 잔존 아티팩트를 1차 점검할 때",
+   "Electron AI 데스크톱 앱 도입 전 권한·원격 모듈·MCP 통제 체크리스트를 수립할 때"
+  ],
+  "no": [
+   "`NO TRACE FOUND` 출력을 로그가 회전된 기기나 Windows MSIX `20.5529.0` 기기의 100% 미실행 법적 증명으로 쓰려 할 때",
+   "실제로 서버에 전송됐던 보고서 본문 내용을 로컬에서 복원하려는 목적일 때",
+   "저자 라이선스 확인 없이 `Umber-Finch-check` 소스를 사내 상용 도구에 그대로 포크·재배포하려 할 때"
+  ]
+ },
+ "uses": [
+  {
+   "status": "tried",
+   "when": "Claude Desktop 업데이트 후 내 기기에서 과거 Umber Finch가 실행됐는지 오프라인 점검할 때",
+   "text": "253줄 소스를 직접 읽고 `python3 umber_finch_check.py`를 실행해 `IT RAN`·`ACTIVATED`·`STARTED`·`NO TRACE` 4단계를 0.1초 내로 판별합니다."
+  },
+  {
+   "status": "tried",
+   "when": "가짜 아티팩트로 포렌식 스크립트의 시크릿 비노출과 사각지대를 사전 검증할 때",
+   "text": "`--data-dir`·`--log-dir`·`--app` 플래그로 임시 모의 폴더만 지정해 호스트 개인 경로에 손대지 않고 CI나 격리 환경에서 검증합니다."
+  },
+  {
+   "status": "partly",
+   "when": "사내 개발자 워크스테이션의 Electron AI 앱과 로컬 MCP 노출을 함께 감사할 때",
+   "text": "`codesign` 공증 확인, `lsof` 무인증 MCP 포트 점검, OS 아웃바운드 방화벽 + `Pipelock` 출구 통제를 묶어 베이스라인을 적용합니다."
+  },
+  {
+   "status": "idea",
+   "when": "MDM/EDR에서 Electron AI 앱 자동 업데이트 이후 신규 동적 모듈 유입을 상시 감시할 때",
+   "text": "`Info.plist`의 `ElectronAsarIntegrity` 해시 변동과 `resources/*.bin`·`.node` 파일 추가를 변경 알림 규칙으로 등록합니다."
+  }
+ ],
+ "cautions": [
+  {
+   "level": "mid",
+   "text": "결과를 외부 이슈나 채팅에 공유할 때 출력 경로의 OS 사용자명을 제거하고, `umber-finch.json`·`umber-finch-2.json`·`umber-finch-3.json` 원본 파일은 키와 계정 해시를 담을 수 있으므로 절대 업로드하지 않습니다."
+  },
+  {
+   "level": "mid",
+   "text": "커밋 `6c4d2d0`은 Windows MSIX `20.5529.0` 로그를 누락하고(Issue #7), Windows `Claude-Data` 상위 폴더(`README.txt`만 존재)에서 Exit 2 대신 Exit 1을 반환하므로(Issue #6) Windows MSIX 사용자는 `20.9373.0+` 업데이트와 하위 프로필 경로를 직접 확인해야 합니다."
+  },
+  {
+   "level": "low",
+   "text": "`LayoutXML/Umber-Finch-check` 저장소 루트에 `LICENSE` 파일이 없어(`license: null`) 개인 점검 외 사내 포크·재배포 전 저자 확인이 필요합니다."
+  }
+ ],
+ "start": {
+  "title": "소스 검토, 단위 테스트 검증 및 오프라인 로컬 점검",
+  "note": "외부 네트워크를 쓰지 않는 253줄 원문을 먼저 확인한 뒤 단위 테스트와 오프라인 점검을 실행합니다.",
+  "code": "git clone https://github.com/LayoutXML/Umber-Finch-check.git /tmp/umber-finch-check\ncd /tmp/umber-finch-check\npython3 -m unittest -v\npython3 umber_finch_check.py"
+ },
+ "questions": [
+  "Claude Desktop에 `umber-finch.bin`이 설치돼 있었다면 무조건 기기 정보가 수집·전송된 것입니까?",
+  "`Umber-Finch-check`는 어떻게 253줄 오프라인 코드만으로 과거 실행 단계를 판별하며, 키나 계정 해시가 출력에 새지 않도록 어떻게 막습니까?",
+  "격리 실측에서 확인된 Windows MSIX `20.5529.0` 누락과 `Claude-Data` 상위 폴더 오판 등 현재 버전의 사각지대는 무엇입니까?",
+  "Umber Finch 사건 이후 Claude Desktop·Cursor·VS Code 같은 Electron 기반 AI 데스크톱 앱을 안전하게 통제하려면 어떤 5계층 방어가 필요합니까?"
+ ]
+}
