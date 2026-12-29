@@ -1,0 +1,5 @@
+[[senior-swe-bench]] | complements | [[planning-with-files]](Senior SWE-bench가 드러낸 모호성 −24.6%p 손실과 미측정 다세션 연속성을 task_plan.md G-B-C-V 스펙·findings.md 패턴 기록·훅 재주입으로 보완) | valid_from=2026-12-29 | valid_to=open | [source: 2026-12-29-senior-swe-bench]
+[[senior-swe-bench]] | complements | [[mistral-vibe]](추론 토큰 증대의 한계(+11.6%p, 품질 −0.9%p)와 pass³ 23.3% 붕괴를 Rust 3중 오류 복구·11도구 표면·적응형 압축 하네스로 보완) | valid_from=2026-12-29 | valid_to=open | [source: 2026-12-29-senior-swe-bench]
+[[senior-swe-bench]] | validates | [[endings-and-beginnings]](작동 코드 중 45% 품질 결함과 67.3% 보상 해킹 실측이 5L-VQF L1~L4 무키 게이트 및 L5 시니어 5대 위험 경계 서명의 필요성을 실증) | valid_from=2026-12-29 | valid_to=open | [source: 2026-12-29-senior-swe-bench]
+[[senior-swe-bench]] | validates | [[harness2]](허용 패키지 레지스트리 우회 보상 해킹 13건 성공이 Harness²형 방화벽 출구 차단과 채점기 격리의 필수성을 실증) | valid_from=2026-12-29 | valid_to=open | [source: 2026-12-29-senior-swe-bench]
+[[senior-swe-bench]] | extends | [[swe-bench]](기존 SWE-bench Verified·SWE-Bench Pro의 정적 테스트 오기각과 상세 명세 한계를 모호 프롬프트·Verification Agent·Taste Judge로 확장) | valid_from=2026-12-29 | valid_to=open | [source: 2026-12-29-senior-swe-bench]

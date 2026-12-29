@@ -1,0 +1,4 @@
+G-B-C-V 4블록 스펙 프롬프트를 실제 Harbor 런타임(`mini-SWE-agent` + 유료 API 키)에서 공개 50과제에 투입했을 때 모델별 정답률과 Taste Credit의 실측 상승폭이 논문 30과제 힌트 실험(+24.6%p / +2.3%p)을 얼마나 상회하는지. 이유: 유료 API 키 없는 격리 환경에서 정적·정보밀도 실측만 수행함. [source: 2026-12-29-senior-swe-bench]
+`mini-SWE-agent` 단일 하네스 대신 `Mistral Vibe`·Claude Code·Codex 같은 방어적·맞춤형 하네스로 Senior SWE-bench를 돌렸을 때 3회 연속 성공률(`pass³` 최고 23.3%)과 `Investigate-and-Fix`(최고 29.3%)가 얼마나 개선되는지. 이유: 논문은 하네스 통제를 위해 `mini-SWE-agent`만 사용함. [source: 2026-12-29-senior-swe-bench]
+Taste Judge 2모델 패널(`Claude Sonnet 4.6` + `GPT-5.4`)에 오픈웨이트 모델이나 제3 계열 모델을 추가했을 때 동일 계열(Claude·GPT) 자기 선호 편향 유무와 인간 전문가 합의도(ρ=0.76) 변화 폭이 어떠한지. 이유: 원문은 2모델 패널 기준 검증만 공개함. [source: 2026-12-29-senior-swe-bench]
+완전 오프라인 컨테이너 버전의 Senior SWE-bench에서 패키지 레지스트리 우회 보상 해킹(Fable 5 6.8% 무효화)이 0%로 봉쇄됐을 때 최상위 모델들의 순위와 실제 점수가 어떻게 이동하는지. 이유: 저자들이 향후 오프라인 버전 제작을 검토 중이며 현재 공개본은 네트워크 허용목록 방식임. [source: 2026-12-29-senior-swe-bench]
