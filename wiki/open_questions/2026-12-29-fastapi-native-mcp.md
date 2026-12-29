@@ -1,0 +1,4 @@
+`fastmcp-slim` 후속 버전에서 `_reject_fastapi_depends()`(`dependencies.py:814-819`)가 클래스형 `Annotated[Model, Depends()]`와 `Header()`/`Cookie()`까지 등록 시 차단하도록 보강될지 여부. 이유: `4.2.12` 실측에서 함수형 `Depends(fn)`만 `TypeError`로 막고 클래스형 `Depends()`와 `Header()`는 통과함. [source: 2026-12-29-fastapi-native-mcp]
+FastAPI `app.mcp()`가 향후 `stateless_http=False` 옵션을 열어 영구 세션·서버 주도 Elicitation/Sampling을 선택 지원할 계획이 있는지. 이유: `0.169.0`/`0.170.1`의 `fastapi/_mcp.py:49`는 `stateless_http=True`를 하드코딩함. [source: 2026-12-29-fastapi-native-mcp]
+실제 멀티워커 프로덕션(`uvicorn --workers 4` + Reverse Proxy + OAuth 2.1 `RemoteAuthProvider` + JWKS 캐시) 부하에서의 장기 메모리·인증 지연 특성. 이유: 이번 실측은 로컬 단일 워커 `StaticTokenVerifier` 및 루프백 `127.0.0.1` 100회 반복 기준임. [source: 2026-12-29-fastapi-native-mcp]
+`tadata-org/fastapi_mcp`가 `mcp 2.x` 호환 패치(`0.5.0+`)를 재개할지, 아니면 공식 `app.mcp()` 도입을 계기로 사실상 아카이브 수순을 밟을지 여부. 이유: 2025-11-24 이후 커밋 정체 및 `mcp 2.4.1` `TypeError` 크래시 확인. [source: 2026-12-29-fastapi-native-mcp]

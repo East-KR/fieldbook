@@ -1,0 +1,242 @@
+{
+ "oneliner": "FastAPI가 FastMCP를 내장해 단일 서버에서 HTTP API와 Streamable HTTP MCP를 함께 여는 app.mcp()의 내부 구현, 지연·토큰·스트리밍 실측, 그리고 인증 우회 함정과 보호 패턴을 검증했습니다.",
+ "verdict": {
+  "kind": "cond",
+  "label": "기존 FastAPI 백엔드 MCP 진입점으로 권장 (auth·스코프 분리 필수)",
+  "text": "96줄 `fastapi/_mcp.py`로 자동 수명주기 병합, p50 1.142 ms 저지연, 선별 노출(465토큰), DNS Rebinding 차단(421/403), 에러 마스킹을 기본 제공해 `fastapi-mcp`를 대체합니다. 다만 FastAPI `Depends()`와 `/api/*` 미들웨어가 MCP에 미적용되므로 `app.mcp(auth=...)`·`require_scopes`·이중 `MCPDepends`를 반드시 함께 써야 합니다."
+ },
+ "flow": {
+  "title": "로컬 127.0.0.1 격리 환경 5단계 코드 해부·성능·보안 실증 흐름",
+  "kind": "line",
+  "steps": [
+   {
+    "t": "96줄 코어 해부",
+    "d": "`fastapi[mcp]`(`fastmcp-slim 4.2.12`)를 설치하고 `fastapi/_mcp.py`와 `dependencies.py`를 해부했습니다."
+   },
+   {
+    "t": "CLI·스키마 실측",
+    "d": "`fastmcp list/call`로 22라우트 중 3도구 선별 노출(1,733 B)과 OpenAPI 분리를 확인했습니다."
+   },
+   {
+    "t": "지연·토큰·SSE",
+    "d": "4개 경로 100회 지연, 50라우트 토큰(22.4×), 무상태 SSE 진행률을 실측했습니다."
+   },
+   {
+    "t": "보안 함정 재현",
+    "d": "3중 FastAPI 인증 우회(401→200)와 클래스 `Depends()`·`Header()` 스푸핑을 재현했습니다."
+   },
+   {
+    "t": "강화 패턴·비교",
+    "d": "`auth=`·`require_scopes`·이중 `MCPDepends`·DNS Rebinding 차단과 4대 아키텍처를 비교했습니다."
+   }
+  ]
+ },
+ "story": [
+  {
+   "h": "`fastapi/_mcp.py` 96줄이 `_MCPRoute`·자동 수명주기·보안 기본값을 단일 ASGI에 결합합니다",
+   "p": [
+    "FastAPI 0.169.0(PR `#17036`, `0.170.1` 동일)은 `app.mount()` 대신 `http_app.routes`를 Starlette `Route` 기반 `_MCPRoute`로 직접 등록합니다. `dict(scope)` 얕은 복사로 `request.app` 오염을 막고, OAuth 탐색 경로와 `_merge_lifespan_context` 수명주기 병합을 자동 처리합니다.",
+    "`mask_error_details=True`, `stateless_http=True`, `host_origin_protection=True`(strict), `include_in_schema=False`를 기본 강제해 `/docs`를 건드리지 않으면서 초기 안전선을 높였습니다."
+   ],
+   "fig": [
+    {
+     "fig": 1,
+     "caption": "FastAPI 0.169+ 네이티브 `app.mcp()`의 3단계 내부 아키텍처와 `_MCPRoute`·Lifespan 구조입니다."
+    },
+    {
+     "fig": 2,
+     "caption": "설치된 `fastapi/_mcp.py` 96줄의 4대 핵심 구현 블록 해부입니다."
+    }
+   ]
+  },
+  {
+   "h": "`app.mcp()`는 HTTP 대비 +0.42 ms 저지연이며, 선별 노출로 토큰을 최대 22.4배 줄입니다",
+   "p": [
+    "22개 라우트 중 3개만 `@mcp.tool`로 노출한 실측에서 `app.mcp()` 호출은 p50 `1.142 ms`로 HTTP 직결(`0.723 ms`) 대비 `+0.42 ms`, 독립형 FastMCP(`1.097 ms`) 대비 `+0.045 ms`에 그쳤습니다. Pydantic v2 `$defs`와 `outputSchema`도 자동 생성됩니다.",
+    "반면 `fastapi-mcp 0.4.0`은 최신 `mcp 2.4.1`에서 `TypeError`로 크래시했고, `mcp 1.30.0` 다운그레이드 실측에서도 p50 `1.387 ms`에 50라우트 기준 `10,401`토큰(36.0 KB)을 쏟아내 선별 노출(`465`토큰)과 22.4배 격차를 냈습니다."
+   ],
+   "fig": [
+    {
+     "fig": 4,
+     "caption": "`fastmcp list/call` CLI 실측 출력과 Pydantic v2 자동 생성 스키마입니다."
+    },
+    {
+     "fig": 5,
+     "caption": "4개 경로 100회 지연(p50/p95)과 라우트 수별 `o200k_base` 토큰 폭증 비교 차트입니다."
+    }
+   ]
+  },
+  {
+   "h": "`stateless_http=True` 고정에서도 단일 요청 내 실시간 SSE 진행률 스트리밍은 동작합니다",
+   "p": [
+    "`batch_audit`(항목당 60 ms) 호출 시 `+1.56 ms → +64.19 ms → +126.89 ms → +188.74 ms → 결과 +251.26 ms`로 SSE 진행률 프레임이 실시간 도착했고, `@app.middleware(\"http\")`(`BaseHTTPMiddleware`)를 거쳐도 버퍼링 없이 통과했습니다.",
+    "단, 무상태 고정이라 `mcp-session-id`가 없고 `GET /mcp`는 HTTP 405, `ctx.elicit()`은 `2026-07-28` 미지원 오류, `ctx.sample`은 `fastmcp-slim 4.2.12`에서 제거돼 있습니다."
+   ],
+   "fig": [
+    {
+     "fig": 3,
+     "caption": "로컬 `127.0.0.1:18765/docs` 실제 Swagger UI 캡처(22개 HTTP 노출, `/mcp` 비노출)입니다."
+    },
+    {
+     "fig": 6,
+     "caption": "`stateless_http=True` 환경의 실시간 SSE 진행률 타임라인과 무상태 제약 대조입니다."
+    }
+   ]
+  },
+  {
+   "h": "FastAPI 3중 인증은 MCP에서 완전 우회되며, 클래스 `Depends()`·`Header()` 스푸핑도 확인됐습니다",
+   "p": [
+    "`/api/*` 미들웨어·`FastAPI(dependencies=[...])`·라우트 `Depends()` 3중 보호를 건 엔드포인트는 HTTP에서 401/403으로 막혔지만, 같은 함수에 붙인 `@mcp.tool`은 헤더 0개로 HTTP 200 VIP 고객 잔액(`142000`)을 반환했습니다.",
+    "`fastmcp-slim 4.2.12`는 함수형 `Depends(fn)`을 등록 시 `TypeError`로 막지만, `dependencies.py:814` 사각지대로 클래스형 `Annotated[Model, Depends()]`와 `Header()`는 스키마에 노출돼 `role:\"admin\"`·타 테넌트 스푸핑이 성공했습니다."
+   ],
+   "fig": [
+    {
+     "fig": 7,
+     "caption": "`@mcp.tool`+`@app.get` 중복 시 3중 인증 우회·파라미터 스푸핑 경로 대조 도식입니다."
+    },
+    {
+     "fig": 8,
+     "caption": "로컬 `127.0.0.1:18771`에서 재현한 4개 보안 함정 실측 매트릭스입니다."
+    }
+   ]
+  },
+  {
+   "h": "DNS Rebinding 기본 차단 위에 `auth=`·`require_scopes`·`Skills over MCP` 조합이 정석입니다",
+   "p": [
+    "`UI-TARS-desktop`과 달리 `app.mcp()`는 `Host` 421·`Origin` 403·`GET` 405를 기본 차단하며 `FASTAPI_PUBLIC_URL` 도메인만 허용했습니다. 여기에 `app.mcp(auth=...)`·`require_scopes`(권한 없는 도구 목록 은닉)·이중 `MCPDepends`를 적용해 6종 보안 프로브를 전수 통과했습니다.",
+    "Fieldbook 5계층 방어(`mcp-server-security`) 기준으로 L2 토큰 인증·L3 `Pipelock`·L4 스코프는 직접 보강해야 하며, 복잡한 업무 절차는 `Skills over MCP` 지연 로딩과 결합하면 토큰과 정확도를 모두 잡습니다."
+   ],
+   "fig": [
+    {
+     "fig": 10,
+     "caption": "`app.mcp(auth=...)` + `require_scopes` + 이중 `MCPDepends` 6종 강화 인증 실측 매트릭스입니다."
+    },
+    {
+     "fig": 11,
+     "caption": "FastAPI 네이티브 `app.mcp()` · 독립형 FastMCP · `fastapi-mcp` · `Skills over MCP` 8개 축 비교표입니다."
+    }
+   ]
+  }
+ ],
+ "numbers": {
+  "title": "로컬 127.0.0.1 격리 환경 실측 수치",
+  "items": [
+   {
+    "n": "1.142 ms",
+    "unit": "p50 (+0.42)",
+    "label": "`app.mcp()` 호출 지연 (HTTP 직결 0.723 ms · 독립형 1.097 ms)"
+   },
+   {
+    "n": "22.4×",
+    "unit": "토큰 절감",
+    "label": "50라우트 기준 선별 3도구 465토큰 대 `fastapi-mcp` 10,401토큰"
+   },
+   {
+    "n": "421 / 403",
+    "unit": "기본 차단",
+    "label": "위조 `Host`(421)·`Origin`(403)·`GET /mcp`(405) strict 가드"
+   },
+   {
+    "n": "401 → 200",
+    "unit": "인증 우회",
+    "label": "FastAPI 3중 인증(401/403)이 기본 `app.mcp()`에서 헤더 0개 200"
+   }
+  ]
+ },
+ "results": {
+  "title": "FastAPI 네이티브 `app.mcp()` 검증 요약",
+  "ok_label": "직접 확인한 강점",
+  "no_label": "보안 함정과 제약",
+  "ok": [
+   "96줄 `fastapi/_mcp.py`로 `_MCPRoute`·자동 Lifespan·OAuth 탐색 경로·OpenAPI 제외를 완결했습니다.",
+   "p50 1.142 ms 저지연, Pydantic v2 `outputSchema`, `stateless_http=True` SSE 진행률이 정상 동작합니다.",
+   "`Host`(421)·`Origin`(403)·`GET`(405) 가드, `mask_error_details=True`, 함수형 `Depends(fn)` 차단이 기본입니다.",
+   "`@mcp.tool(auth=require_scopes(...))`로 비인가 호출자의 `tools/list`에서 관리자 도구를 완전히 숨깁니다."
+  ],
+  "no": [
+   "기본 `auth=None`이며 FastAPI 전역·라우트 `Depends()`와 `/api/*` 미들웨어가 MCP에 미적용됩니다.",
+   "`fastmcp-slim 4.2.12` 가드가 클래스형 `Depends()`와 `Header()`를 놓쳐 인자 스푸핑이 가능합니다.",
+   "`stateless_http=True` 고정으로 `GET /mcp`(405)·`ctx.elicit()`·`ctx.sample()`이 불가합니다.",
+   "공개 배포 시 `FASTAPI_PUBLIC_URL`을 빠뜨리면 정상 도메인 요청도 421로 차단됩니다."
+  ]
+ },
+ "compare": {
+  "title": "네이티브 `app.mcp()` 대 기존 MCP 통합 방식",
+  "a": {
+   "name": "FastAPI 네이티브 `app.mcp()` (v0.169+)",
+   "items": [
+    "단일 앱에 `@mcp.tool` 3~15개 선별 노출(465토큰, p50 1.142 ms).",
+    "자동 Lifespan, strict Host/Origin 가드, 에러 마스킹 기본 내장.",
+    "무상태 수평 확장에 강하나 `auth=`·`MCPDepends` 별도 설계 필수."
+   ]
+  },
+  "b": {
+   "name": "독립형 FastMCP · `fastapi-mcp` · `Skills over MCP`",
+   "items": [
+    "독립형 FastMCP는 로컬 `stdio`·영구 세션·분리 보안 경계에 적합.",
+    "`fastapi-mcp 0.4.0`은 `mcp 2.4.1` 크래시 및 50라우트 10,401토큰 폭증.",
+    "`Skills over MCP`는 `app.mcp()` 위에 절차 문서를 지연 로딩하는 보완층."
+   ]
+  }
+ },
+ "fit": {
+  "title": "도입 적합성 판단",
+  "yes": [
+   "기존 FastAPI 백엔드의 핵심 함수 3~15개를 단일 배포로 MCP 노출할 때",
+   "다중 워커·Kubernetes·FastAPI Cloud에서 무상태 Streamable HTTP를 수평 확장할 때",
+   "`fastapi-mcp`의 토큰 폭증과 `mcp 2.x` 호환성 문제를 공식 통합으로 교체할 때"
+  ],
+  "no": [
+   "로컬 `stdio` 도구, 영구 세션, 서버 주도 Elicitation/Sampling이 필요할 때",
+   "기존 FastAPI `Depends`·`Header()` 인증을 수정 없이 MCP에 상속받으려 할 때",
+   "웹 API 백엔드와 물리적 네트워크·IAM 경계를 분리해야 하는 고위험 쓰기 도구"
+  ]
+ },
+ "uses": [
+  {
+   "status": "tried",
+   "when": "기존 FastAPI 조회 API 일부만 MCP 도구로 이중 노출할 때",
+   "text": "`Annotated[T, Depends(fn), MCPDepends(fn)]`와 `@mcp.tool`을 결합해 OpenAPI와 MCP 스키마(465토큰)를 분리 유지합니다."
+  },
+  {
+   "status": "tried",
+   "when": "권한 없는 에이전트에게 관리자 도구를 아예 숨길 때",
+   "text": "`app.mcp(auth=...)`와 `@mcp.tool(auth=require_scopes(\"mcp:admin\"))`으로 비인가 `tools/list`에서 도구를 제거합니다."
+  },
+  {
+   "status": "tried",
+   "when": "무상태 HTTP MCP에서 배치 작업 진행률을 실시간 보고할 때",
+   "text": "`ctx: Context`의 `await ctx.report_progress()`로 단일 `POST /mcp` SSE 스트림에 진행률을 전송합니다."
+  },
+  {
+   "status": "idea",
+   "when": "도구는 최소화하고 복잡한 업무 호출 규약을 함께 배포할 때",
+   "text": "`app.mcp()`로 핵심 액션만 노출하고 상세 절차는 로컬 `SKILL.md` 또는 `Skills over MCP`로 분리합니다."
+  }
+ ],
+ "cautions": [
+  {
+   "level": "high",
+   "text": "`app.mcp()`는 기본 `auth=None`이며 FastAPI 전역·라우트 `Depends()`와 `/api/*` 미들웨어가 MCP에 미적용돼 무인증 200 우회가 발생합니다."
+  },
+  {
+   "level": "high",
+   "text": "`fastmcp-slim 4.2.12` 가드가 클래스형 `Depends()`와 `Header()`/`Cookie()`를 통과시켜 민감 인자가 스키마에 노출·스푸핑될 수 있습니다."
+  },
+  {
+   "level": "mid",
+   "text": "공개 도메인 배포 시 `FASTAPI_PUBLIC_URL`을 설정하지 않으면 421로 차단되며, `stateless_http=True` 고정으로 `GET /mcp`(405)·Elicitation은 불가합니다."
+  }
+ ],
+ "start": {
+  "title": "격리 설치, 로컬 실행 및 DNS Rebinding 점검",
+  "note": "uv 임시 환경에 `fastapi[standard,mcp]`를 설치해 로컬 호출과 위조 Host 421 차단을 확인합니다.",
+  "code": "mkdir -p /tmp/fastapi-mcp-lab && cd /tmp/fastapi-mcp-lab\nuv init --no-readme --python 3.12 && uv add \"fastapi[standard,mcp]>=0.169.0\"\nuv run uvicorn main:app --host 127.0.0.1 --port 8000\nuv run fastmcp list http://127.0.0.1:8000/mcp\ncurl -i -H \"Host: evil.example\" -H \"Content-Type: application/json\" -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}' http://127.0.0.1:8000/mcp"
+ },
+ "questions": [
+  "FastAPI `app.mcp()`에서 전역·라우트 `Depends()`가 무시되는 원인과 막는 법은?",
+  "클래스형 `Depends()`와 `Header()`가 `fastmcp-slim 4.2.12` 가드를 통과하는 이유는?",
+  "`app.mcp()`는 독립형 FastMCP·`fastapi-mcp`·`Skills over MCP`와 어떻게 다릅니까?",
+  "`stateless_http=True`에서 SSE 스트리밍은 어디까지 되고 무엇이 안 됩니까?"
+ ]
+}
