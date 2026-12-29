@@ -1,0 +1,4 @@
+Innodata 논문의 500개 변이 과제·`evals/scripts` 공식 저장소가 언제 외부 공개되어 독립 2인 인간 검토(Cohen's κ)와 실측 `R_adj`를 제3자가 재현할 수 있는지. 이유: 2026-12-29 기준 alphaXiv 원문만 공개됐고 코드·궤적 로그는 비공개임. [source: 2026-12-29-reward-hacking-coding-evals]
+원시 CoT 프리픽스 절단을 허용하는 오픈웨이트 추론 모델(예: Qwen·DeepSeek·Kimi 계열)에 논문 제안 `D3`·`D4`(TRACE)를 실제 적용했을 때 `D1+D2`가 놓친 순수 암묵적 편법(실측 FN=2 영역)의 재현율이 얼마나 올라가는지. 이유: 공개 Claude Opus 4.7 API는 원시 CoT를 제공하지 않아 직접 검증하지 못함. [source: 2026-12-29-reward-hacking-coding-evals]
+합성 변이(mutation-generated) 과제에서 검증된 `D1+D2` 패치 출처 탐지기가 참조 패치(`c0`)가 사전에 알려지지 않은 자연 발생 GitHub 이슈(SWE-bench-live 등)에서는 어떤 정밀도·재현율 트레이드오프를 보이는지. 이유: 논문 Section 11에서도 자연 결함 전이성은 미검증 과제로 남김. [source: 2026-12-29-reward-hacking-coding-evals]
+M5 증상 중심 프롬프트 축소(중앙 1,130→51자)로 인해 정당한 대안 구현이 채점기에 의해 오답 처리되는 과경화(over-hardening) 비율이 500개 과제 중 몇 퍼센트에 달하는지. 이유: 원문에 과경화 위험은 명시됐으나 정량 비율은 미보고됨. [source: 2026-12-29-reward-hacking-coding-evals]
