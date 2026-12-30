@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--fb-i18n--><link rel="canonical" href="https://fieldbook-wiki.pages.dev/site/2026-12-30-marlin-4b">
+<meta name="description" content="Qwen3.5-4B 기반 추가 파라미터 없는 침묵 추론 모델 Marlin-4B의 순환 KV 메모리 구조, 로컬 속도·메모리·512토큰 추론 상한, 그리고 4비트 양자화 사실 회상 트레이드오프를 검증했습니다.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Fieldbook">
+<meta property="og:title" content="Marlin-4B 해부, 파라미터 없는 순환 KV 메모리와 2.6GB 침묵 추론의 실측 검증">
+<meta property="og:description" content="Qwen3.5-4B 기반 추가 파라미터 없는 침묵 추론 모델 Marlin-4B의 순환 KV 메모리 구조, 로컬 속도·메모리·512토큰 추론 상한, 그리고 4비트 양자화 사실 회상 트레이드오프를 검증했습니다.">
+<meta property="og:url" content="https://fieldbook-wiki.pages.dev/site/2026-12-30-marlin-4b">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://fieldbook-wiki.pages.dev/site/img/2026-12-30-marlin-4b/t1-24f9f39e81d1e3e8.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/markdown" href="/wiki/sources/2026-12-30-marlin-4b.md" title="Markdown">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://fieldbook-wiki.pages.dev/site/2026-12-30-marlin-4b#article","url":"https://fieldbook-wiki.pages.dev/site/2026-12-30-marlin-4b","mainEntityOfPage":"https://fieldbook-wiki.pages.dev/site/2026-12-30-marlin-4b","headline":"Marlin-4B 해부, 파라미터 없는 순환 KV 메모리와 2.6GB 침묵 추론의 실측 검증","description":"Qwen3.5-4B 기반 추가 파라미터 없는 침묵 추론 모델 Marlin-4B의 순환 KV 메모리 구조, 로컬 속도·메모리·512토큰 추론 상한, 그리고 4비트 양자화 사실 회상 트레이드오프를 검증했습니다.","inLanguage":"ko","datePublished":"2026-12-30","dateModified":"2026-12-30","author":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"publisher":{"@type":"Person","@id":"https://fieldbook-wiki.pages.dev/#east","name":"East","url":"https://github.com/East-KR"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://fieldbook-wiki.pages.dev/site/img/2026-12-30-marlin-4b/t1-24f9f39e81d1e3e8.webp","isPartOf":{"@type":"WebSite","@id":"https://fieldbook-wiki.pages.dev/#website","name":"Fieldbook","url":"https://fieldbook-wiki.pages.dev/site/"},"keywords":"로컬 LLM, AI, 성능, LLM 평가, 토큰 비용, 개인정보","about":{"@type":"SoftwareSourceCode","name":"marlin","codeRepository":"https://github.com/simeronAI/marlin"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fieldbook","item":"https://fieldbook-wiki.pages.dev/site/"},{"@type":"ListItem","position":2,"name":"Marlin-4B 해부, 파라미터 없는 순환 KV 메모리와 2.6GB 침묵 추론의 실측 검증","item":"https://fieldbook-wiki.pages.dev/site/2026-12-30-marlin-4b"}]}]}</script>
+<script>(function(){var d=document,h=d.documentElement,L=(h.lang||"ko").slice(0,2),K="fb-lang",s=null,l=location,q=l.search,a=/[?&]fb-auto=1(?:&|$)/.test(q);try{s=localStorage.getItem(K)}catch(e){}if(a){q=q.replace(/([?&])fb-auto=1(&|$)/,function(m,x,y){return y?x:""});try{history.replaceState(history.state,"",l.pathname+q+l.hash)}catch(e){}}if(s&&s!==L&&(L==="ko"||a)&&!/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)){var t=d.querySelector('link[rel="alternate"][hreflang="'+(s==="zh"?"zh-Hans":s)+'"]');if(t){l.replace(new URL(t.href).pathname+q+l.hash);return}}d.addEventListener("click",function(e){var x=e.target,c=x.closest&&x.closest("[data-fb-lang]");if(c)try{localStorage.setItem(K,c.getAttribute("data-fb-lang"))}catch(y){}var o=d.querySelector("details.fb-lang[open]");if(o&&!o.contains(x))o.open=false});d.addEventListener("keydown",function(e){var o=e.key==="Escape"&&d.querySelector("details.fb-lang[open]");if(o){o.open=false;o.querySelector("summary").focus()}})})();</script><!--/fb-i18n-->
+<meta name="color-scheme" content="light">
+<title>Marlin-4B 해부, 파라미터 없는 순환 KV 메모리와 2.6GB 침묵 추론의 실측 검증</title>
+<style>
+/* Fieldbook 글 공통 템플릿. 라이트 테마 전용, PC 기준 넓은 본문 + 오른쪽 목차. CSS는 고치지 말고 내용만 채운다. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sub:#4a4a4f;--mute:#6b6b72;--line:#ebebef;--code:#f5f6f8;--accent:#d6002a;--tint:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+.nav{max-width:1360px;margin:0 auto;padding:28px 40px 0;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.layout{max-width:1360px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:80px;align-items:start}
+article{padding:40px 0 120px}
+.toc{position:sticky;top:28px;padding-top:56px;max-height:calc(100vh - 28px);overflow-y:auto;font-size:14px;line-height:1.5}
+.toc strong{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 0 6px 14px;border-left:2px solid var(--line)}
+.toc a.lv3{padding-left:28px;font-size:13px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc a.top{border-left:0;padding-left:0;margin-top:16px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);padding:3px 11px;border-radius:999px}
+h1{font-size:clamp(32px,3.4vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:800;margin:0 0 16px}
+.sub{font-size:21px;line-height:1.6;color:var(--sub);margin:0 0 26px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);padding-bottom:30px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.byline a{color:var(--mute)}
+.byline a.llm{font:12.5px "SF Mono",Menlo,monospace;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.byline a.llm:hover{color:var(--accent);border-color:var(--accent)}
+.tldr{background:var(--code);border-radius:16px;padding:24px 30px 12px;margin:0 0 52px}
+.tldr>strong{display:block;font-size:14px;color:var(--accent);margin-bottom:8px}
+.tldr ul{margin:0 0 12px}
+h2{font-size:29px;line-height:1.4;letter-spacing:-.02em;font-weight:800;margin:80px 0 20px}
+h3{font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:700;margin:48px 0 14px}
+p{margin:0 0 22px}
+ul,ol{margin:0 0 24px;padding-left:1.3em}
+li{margin-bottom:8px}
+strong{font-weight:700}
+figure{margin:36px 0 44px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;line-height:1.6;color:var(--mute);text-align:center;margin-top:12px}
+pre{background:var(--code);border-radius:12px;padding:18px 22px;margin:0 0 24px;overflow-x:auto;font:14.5px/1.7 "SF Mono",Menlo,Consolas,monospace;color:#24292f;word-break:normal;overflow-wrap:normal}
+pre.out{background:#fff;border:1px solid var(--line);color:#3a3a40;position:relative;padding-top:36px}
+pre.out::before{content:"실행 결과";position:absolute;top:11px;left:22px;font:600 12px "Pretendard",system-ui,sans-serif;color:var(--mute)}
+code{font:.86em "SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);color:var(--sub)}
+.callout{background:var(--tint);border-radius:14px;padding:20px 24px;margin:32px 0;font-size:17px;line-height:1.75}
+.callout strong:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.6}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub)}
+details{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.75;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details pre{font-size:13.5px}
+.end{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.end a{text-decoration:none;font-weight:600}
+@media(max-width:1180px){.layout{display:block;max-width:1000px}.toc{display:none}}
+@media(max-width:700px){.nav,.layout{padding-left:20px;padding-right:20px}body{font-size:17px}h2{font-size:24px}h3{font-size:20px}.sub{font-size:18px}.tldr{padding:18px 20px 8px}pre{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="assets/site.a2a6768002.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/views.d295ed9390.css">
+<script>(function(d,h){d.classList.add('fb-views');if(h&&h!=='#'&&h!=='#summary')d.classList.add('fb-full')})(document.documentElement,location.hash)</script>
+</head>
+<body>
+<nav class="nav fb-nav"><a href="index.html" class="fb-home"><img class="fb-logo" src="assets/logo.svg" alt="" width="22" height="22">Fieldbook</a><span class="fb-navlinks"><a href="index.html">글 목록</a><a href="connect.html">MCP 연결</a><button type="button" data-fb-request>주제 요청</button><!--fb-lang--><details class="fb-lang"><summary aria-label="언어 바꾸기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>한국어</span></summary><div class="fb-langmenu"><a href="/site/2026-12-30-marlin-4b.html" lang="ko" hreflang="ko" data-fb-lang="ko" aria-current="true">한국어</a><a href="/en/site/index.html" lang="en" hreflang="en" data-fb-lang="en" title="This post isn't translated yet. Pick a language to go to its post list.">English<small>Posts</small></a><a href="/ja/site/index.html" lang="ja" hreflang="ja" data-fb-lang="ja" title="この記事はまだ翻訳がありません。選ぶと、その言語の記事一覧に移動します。">日本語<small>記事一覧</small></a><a href="/zh/site/index.html" lang="zh-Hans" hreflang="zh-Hans" data-fb-lang="zh" title="这篇文章还没有翻译。选择后会进入该语言的文章列表。">简体中文<small>文章列表</small></a></div></details><!--/fb-lang--></span></nav>
+
+<div class="layout">
+<main><article>
+  <div class="tags"><span class="tag">로컬 LLM</span><span class="tag">AI</span><span class="tag">성능</span><span class="tag">LLM 평가</span><span class="tag">토큰 비용</span><span class="tag">개인정보</span></div>
+  <h1>Marlin-4B 해부, 파라미터 없는 순환 KV 메모리와 2.6GB 침묵 추론의 실측 검증</h1>
+  <p class="sub">Qwen3.5-4B 기반 추가 파라미터 없는 침묵 추론 모델 Marlin-4B의 순환 KV 메모리 구조, 로컬 속도·메모리·512토큰 추론 상한, 그리고 4비트 양자화 사실 회상 트레이드오프를 검증했습니다.</p>
+  <div class="byline">
+    <a href="https://github.com/simeronAI/marlin">github.com/simeronAI/marlin</a>
+    <a href="https://huggingface.co/SimeronAI/Marlin-4B">huggingface.co/SimeronAI/Marlin-4B</a>
+    <span>읽는 데 25분</span>
+    <span class="fb-vc" data-fb-views="2026-12-30-marlin-4b"></span>
+    <span>cc6168c · arXiv:2612.39723 · Apache-2.0</span>
+    <a class="llm" href="../wiki/sources/2026-12-30-marlin-4b.md">LLM용 마크다운</a>
+    <a class="llm" href="../wiki/entities/marlin-4b.md">위키 노드</a>
+  </div>
+
+  <!--fb-viewbar--><div class="fb-viewbar"><div class="fb-seg" role="group" aria-label="보기 방식"><button type="button" data-v="summary" aria-pressed="true">요약<small>11분</small></button><button type="button" data-v="full" aria-pressed="false">전체 글<small>25분</small></button></div><p class="fb-viewhint">핵심과 그림만 추린 요약입니다. 실행 과정과 근거는 전체 글에 정리했습니다.</p></div><!--/fb-viewbar-->
+<section class="fb-summary" id="summary" aria-label="요약">
+<div class="fs-hero">
+<p class="fs-one">Qwen3.5-4B 기반 추가 파라미터 없는 침묵 추론 모델 Marlin-4B의 순환 KV 메모리 구조, 로컬 속도·메모리·512토큰 추론 상한, 그리고 4비트 양자화 사실 회상 트레이드오프를 검증했습니다.</p>
+<div class="fs-verdict v-cond"><span class="fs-badge">8~16GB 노트북·모바일 오프라인 추론·코딩용으로 조건부 권장</span><p>2.6 GB(Metal 3.01 GiB)와 Apache-2.0 라이선스로 Apple M4 Pro에서 66.2~67.9 tok/s(동일 512 예산 원본 대비 2.87배 고속)를 내며 4 GB 미만 파레토 1위에 오릅니다. 다만 <code>--reasoning-budget 512</code>를 풀면 반복 루프에 빠지고 4비트 고난도 사실 기억이 원본 대비 20%p 떨어지므로 로컬 RAG·MCP와 결합해 써야 합니다.</p></div>
+</div>
+<p class="fs-h" role="heading" aria-level="2">코드·가중치 해부 및 Apple M4 Pro 직접 실측 5단계 흐름</p>
+<ol class="fs-flow"><li><b>이중 구조 해부</b><span><code>marlin-kv</code> 473줄(Paper 1)과 <code>Qwen3.5-4B</code> 기반 <code>Marlin-4B</code> GGUF·<code>config.json</code>의 차이를 해부했습니다.</span></li><li><b>M4 Pro 속도·VRAM</b><span><code>llama.cpp 1.2.0(b13368)</code>로 <code>tg256</code> 66.2~67.9 tok/s, 깊이 8K 유지율 92.3%, Metal 3.01 GiB를 실측했습니다.</span></li><li><b>5개 암 16과제 대조</b><span>동일 <code>B=512</code>, <code>B=-1</code>(무한 루프), <code>+ngram-simple</code>, 원본 <code>No-Think</code>와 <code>B=512</code>를 맞붙여 TTFA와 정확도를 쟀습니다.</span></li><li><b>35문항 4비트 사실</b><span>SimpleQA·2-Hop·기권 35문항에서 원본 <code>Qwen3.5-4B</code> 대비 4비트 사실 망각(-20%p)을 검증했습니다.</span></li><li><b>13모델·ECI 연결</b><span><code>eval_results</code> 13종 포렌식 감사 후 Fieldbook ECI 11.2개월 시차 지도 위에 좌표를 정리했습니다.</span></li></ol>
+<p class="fs-h" role="heading" aria-level="2">Paper 1 루프 KV 메모리와 배포 모델 Marlin-4B는 같은 이름의 두 계층입니다</p>
+<p><code>marlin-kv</code>(473줄, <code>unittest</code> 7/7 0.031초 통과)는 루프 트랜스포머(Ouro·Huginn·Dory)에 추가 가중치 0개로 <code>W_out→E_in</code> 소프트 재사영과 BOS 뒤 가상 프리픽스 KV 슬롯을 얹어 미본 2-Hop을 0%→98.4~99.6%로 끌어올립니다.</p>
+<p>반면 배포 모델 <code>Marlin-4B</code>는 비루프 32층 3:1 Gated DeltaNet 하이브리드(<code>Qwen3_5ForCausalLM</code>, 4.21B, 원본 <code>Q4_K_M</code>과 0.01% 크기 차)에 122B 교사 증류와 RL로 512토큰 침묵 추론을 심은 체크포인트입니다.</p>
+<div class="fs-shots"><figure data-fb-shot="1" style="--ar:1120/600"><figcaption>Paper 1 <code>marlin-kv</code> 루프 KV 메모리 대 비루프 <code>Qwen3.5-4B</code> 기반 <code>Marlin-4B</code> 이중 아키텍처 해부도입니다.</figcaption></figure><figure data-fb-shot="2" style="--ar:1120/741"><figcaption><code>projection.py</code>·<code>prefix_kv.py</code> 473줄 해부와 M4 Pro PyTorch MPS/CPU 투영 지연(0.61~5.38 ms) 실측입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Apple M4 Pro에서 66.2~67.9 tok/s·Metal 3.01 GiB로 돌며 대역폭 66%를 활용합니다</p>
+<p><code>llama.cpp 1.2.0(b13368)</code> 실측에서 <code>Marlin-4B Q4_K_M</code>(2.54 GiB, 5.19 BPW)은 M4 Pro(273 GB/s)에서 <code>tg256</code> 66.19(Q8 KV)~67.90 tok/s(F16 KV), <code>pp512</code> 800.3 tok/s를 기록해 M4 Max 공식 114.9 tok/s(546 GB/s)와 물리적으로 정합했습니다.</p>
+<p>32층 중 8층만 KV 캐시(16K 272 MiB)를 쓰고 24층은 고정 50.25 MiB DeltaNet 순환 상태라 깊이 8,192토큰에서도 92.3% 속도를 유지했고 단일 CLI 피크 RSS는 3.13 GiB였습니다(단, 장기 서버는 체크포인트 누적으로 8.66 GiB).</p>
+<div class="fs-shots"><figure data-fb-shot="3" style="--ar:1120/657"><figcaption>Apple M4 Pro <code>llama-bench</code> 속도, 8K 깊이 유지율(92.3%), M4 Max 대역폭 스케일링 물리 검증입니다.</figcaption></figure><figure data-fb-shot="4" style="--ar:1120/774"><figcaption>공식 <code>git undo</code> 프롬프트 <code>llama-cli</code> 실행 캡처와 16K 컨텍스트 Metal VRAM(3.01 GiB)·RSS 분해입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">동일 512 예산에서 원본보다 2.87배 빠르지만, TTFA 대기와 512 캡이 필수입니다</p>
+<p>16개 추론·코딩·과학·IFEval 과제에서 <code>Marlin-4B (B=512)</code>는 코딩 4/4 통과 포함 12/16, 평균 4.44초로 동일 예산 원본 <code>Qwen3.5-4B (B=512)</code>(12.73초, 2.87배 느림)와 <code>No-Think</code>(6.00초, 가시 토큰 6.25배)를 시간 면에서 압도했습니다.</p>
+<p>단, 숨겨진 <code>&lt;think&gt;</code> 동안 사용자가 기다리는 첫 가시 응답 지연(TTFA)은 3.56초(원본 No-Think 0.15초)로 길었고, <code>B=-1</code>로 캡을 풀자 <code>if_2_no_e</code>에서 986토큰 반복 루프·가시 응답 0토큰으로 멈췄습니다. <code>+ngram-simple</code>은 반복 코드에서만 +16.8% 빨랐습니다.</p>
+<div class="fs-shots"><figure data-fb-shot="5" style="--ar:1120/591"><figcaption>5개 실행 조건별 TTFT·TTFA·총 완료 시간과 <code>B=-1</code> 상한 해제 시 발생한 986토큰 반복 루프 실증입니다.</figcaption></figure><figure data-fb-shot="6" style="--ar:1120/781"><figcaption>Apple M4 Pro 5개 조건 × 16개 과제(코드 실행 검증 포함) 통과·시간·토큰 실측 매트릭스입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">4 GB 미만 파레토 선두지만, 원천 로그에서 반복 루프 96.5%와 k=1 역전이 확인됩니다</p>
+<p>원천 <code>eval_results/*.json</code> 13종 집계에서 <code>Marlin-4B</code>(2.6 GB, BF16 66.0% · <code>k=1</code> 64.8%, 11.2초)는 <code>Devstral 2 24B</code>(14.3 GB, 65.1%, 85.4초)와 <code>Gemma 3 12B</code>(63.9%)를 앞서지만, 최신 <code>Gemma 4 12B</code>(7.5 GB, 78.0%, 45.8초)와는 12.0%p 격차가 있습니다.</p>
+<p>원천 JSON 감사에서 <code>Marlin-4B</code> GPQA의 <code>rep_loop_rate</code>는 96.5%(자체 종료 23.7%)였고, <code>Marlin-9B</code>에서는 표준 이산 <code>k=1</code>(68.3%)이 소프트 <code>k=8</code>(66.4%)을 +1.9%p 역전해 핵심 이득이 512토큰 압축 증류 가중치 자체에 있음을 확인했습니다.</p>
+<div class="fs-shots"><figure data-fb-shot="7" style="--ar:1120/584"><figcaption>13개 최신 3B~24B 오픈 모델의 100 GB/s 디코드 시간 대 6대 시험 평균(BF16) 파레토 비교입니다.</figcaption></figure><figure data-fb-shot="8" style="--ar:1120/689"><figcaption>원천 <code>eval_results/*.json</code> 포렌식 감사: 반복 루프율, <code>Marlin-9B</code> <code>k=1</code> 역전, 무교사 자가증류 분석입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">4비트 고난도 사실 기억은 원본 대비 20%p 하락해 로컬 RAG·MCP 결합이 필수입니다</p>
+<p>35문항 4비트(<code>Q4_K_M</code>) 사실 회상 실측에서 <code>Marlin-4B</code>는 27/35(77.1%)로 원본 <code>Qwen3.5-4B</code>(30/35, 85.7%)에 뒤졌으며, 특히 Hard SimpleQA 15문항에서는 66.7%(10/15) 대 86.7%(13/15)로 20.0%p 하락했습니다(봉준호 출생지 대구→서울, K2 초등자→에베레스트 등).</p>
+<p>이는 Fieldbook <code>2026-12-27</code> ECI 분석이 밝힌 SimpleQA 파라미터 장벽(R²=0.76) 및 공식 M4 Max 4비트 GPQA 하락(-10.7%p)과 일치합니다. 8~16GB 장비에서 사실 지식은 RAG·MCP로 외부화하고 <code>Marlin-4B</code>는 추론·코딩 CPU로 쓰는 구성이 가장 실용적입니다.</p>
+<div class="fs-shots"><figure data-fb-shot="9" style="--ar:1120/618"><figcaption>Apple M4 Pro 35문항 4비트 사실 회상 실측, GPQA 4비트 드래프트, 대표 엔티티 충돌 사례입니다.</figcaption></figure><figure data-fb-shot="10" style="--ar:1120/580"><figcaption>Fieldbook ECI 11.2개월 시차 지도 위 <code>Marlin-4B</code>(2.6 GB) 좌표와 3층 로컬 RAG·MCP 하이브리드 설계입니다.</figcaption></figure></div>
+<p class="fs-h" role="heading" aria-level="2">Apple M4 Pro(24GB) 직접 실측 핵심 수치</p>
+<div class="fs-nums"><div class="fs-num"><strong>66.2~67.9<em>tok/s (M4 Pro)</em></strong><p><code>Marlin-4B Q4_K_M</code> tg256 실측 (273 GB/s 대역폭 66% 활용 · 8K 깊이 92.3% 유지)</p></div><div class="fs-num"><strong>3.01 GiB<em>Metal (RSS 3.13)</em></strong><p>16K 컨텍스트 단일 CLI 활성 VRAM (8층 KV 272 MiB + 24층 DeltaNet RS 50.25 MiB)</p></div><div class="fs-num"><strong>2.87×<em>속도 우위</em></strong><p>동일 <code>B=512</code> 16과제 평균 4.44초 대 원본 <code>Qwen3.5-4B</code> 12.73초 (단, TTFA 3.56초)</p></div><div class="fs-num"><strong>-20.0%p<em>Hard SimpleQA</em></strong><p>4비트 사실 회상 10/15(66.7%) 대 원본 <code>Qwen3.5-4B</code> 13/15(86.7%) (GPQA 4비트 -10.7%p)</p></div></div>
+<p class="fs-h" role="heading" aria-level="2">Marlin-4B 검증 요약</p>
+<div class="fs-two"><div class="ok"><b class="fs-name">직접 확인한 핵심 강점</b><ul><li>2.6 GB(Metal 3.01 GiB)와 Apache-2.0 라이선스로 8~16GB 노트북·모바일에서 M4 Pro 66.2 tok/s·코딩 4/4 실행 통과를 달성했습니다.</li><li>동일 512 예산에서 원본 <code>Qwen3.5-4B</code>보다 2.87배 빠르고 가시 토큰을 4.7~6.3배 줄여 4 GB 미만 파레토 선두(BF16 66.0%)에 올랐습니다.</li><li>3:1 Gated DeltaNet 하이브리드 구조로 8,192토큰 깊이에서도 생성 속도 92.3%를 유지하며 256K 확장 시에도 약 7 GiB 안에 들어옵니다.</li><li>Paper 1 <code>marlin-kv</code>(473줄, <code>unittest</code> 7/7 통과)는 루프 모델 미본 2-Hop을 98.4~99.6%로 끌어올리는 추가 파라미터 0개 프리미티브를 제공합니다.</li></ul></div><div class="no"><b class="fs-name">확인된 한계와 주의점</b><ul><li><code>--reasoning-budget 512</code> 상한을 풀면 난제에서 986토큰 무한 반복 루프·가시 응답 0토큰이 발생합니다(공식 GPQA <code>rep_loop_rate</code> 96.5%).</li><li>숨겨진 <code>&lt;think&gt;</code> 때문에 사용자가 첫 글자를 보는 TTFA가 평균 3.56초(최대 8.07초)로 길어 즉각 스트리밍 UX에 불리합니다.</li><li>4비트(<code>Q4_K_M</code>) 고난도 사실 기억이 원본 대비 -20.0%p(66.7% 대 86.7%), 공식 GPQA가 -10.7%p 떨어져 단독 사실 QA에는 부적합합니다.</li><li>Qwen3.5 텐서 때문에 <code>llama.cpp &gt;= 1.2.0(b13368+)</code>가 필수이며, 장기 <code>llama-server</code>는 DeltaNet 체크포인트 누적으로 RSS가 8.66 GiB까지 증가합니다.</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">Marlin-4B 대 원본 Qwen3.5-4B 및 중형 로컬 모델 선택 축</p>
+<div class="fs-compare"><div><b class="fs-name">Marlin-4B (2.6 GB · 512 침묵 추론)</b><ul><li>8~16GB 맥·모바일에서 IDE와 상시 공존(Metal 3.01 GiB, 66~115 tok/s).</li><li>짧은 유틸 코드·수학·JSON·git 명령을 1~5초 내 간결한 답으로 반환합니다.</li><li>사실 지식은 로컬 RAG·MCP로 보강하고 <code>B=512</code> 하드 스톱을 반드시 고정합니다.</li></ul></div><div><b class="fs-name">원본 Qwen3.5-4B · Marlin-9B · Gemma 4 12B · Qwen4-35B</b><ul><li>원본 <code>Qwen3.5-4B</code>는 TTFA 146 ms 즉각 스트리밍과 4비트 사실 기억(+20%p)에 유리합니다.</li><li>16~24GB 장비에서 더 높은 정확도가 필요하면 <code>Marlin-9B</code>(5.3 GB, 68.3%)나 <code>Gemma 4 12B</code>(7.5 GB, 78.0%)가 앞섭니다.</li><li>32~48GB 맥의 256K 자율 코딩 에이전트는 <code>Qwen4-35B-A3B</code>(157 tok/s)가 주력입니다.</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">도입 적합성 판단</p>
+<div class="fs-two"><div class="yes"><b class="fs-name">적합한 경우</b><ul><li>8~16GB 노트북이나 스마트폰에서 추가 비용 없이 오프라인 코딩·수학·JSON 변환 모델을 상주시킬 때</li><li>외부 전송 0바이트 보안 환경에서 로컬 RAG·코드 검색 MCP의 추론 엔진으로 초경량 모델을 붙일 때</li><li>루프 트랜스포머용 추가 파라미터 없는 순환 KV 메모리(<code>marlin-kv</code>)를 연구·확장할 때</li></ul></div><div class="meh"><b class="fs-name">맞지 않는 경우</b><ul><li>외부 검색 없이 백과사전식 사실 질의나 한국어 롱테일 상식 QA를 모델 암기에만 맡길 때</li><li>첫 글자 200 ms 이내 즉각 스트리밍이 핵심인 대화형 챗봇 UI에 생각 상태 표시 없이 넣을 때</li><li>24~48GB RAM 여유가 있어 <code>Gemma 4 12B</code>(78.0%)나 <code>Qwen4-35B-A3B</code>를 쾌적하게 돌릴 수 있을 때</li></ul></div></div>
+<p class="fs-h" role="heading" aria-level="2">활용 시나리오</p>
+<ul class="fs-uses"><li><span class="st tried">직접 확인</span><b>8~16GB 노트북에서 오프라인 유틸 코드·git·JSON 변환기로 상주 운용할 때</b><p><code>llama-cli</code>나 <code>ollama run hf.co/SimeronAI/Marlin-4B --hidethinking</code>으로 Metal 3.01 GiB만 점유하며 1~5초 내 간결한 답을 얻습니다.</p></li><li><span class="st tried">직접 확인</span><b>반복 템플릿 코드 생성에서 n-gram 투기적 디코딩으로 처리량을 끌어올릴 때</b><p><code>--spec-type ngram-simple</code>을 코드 편집 워크로드에 선택 적용해 M4 Pro 기준 최대 76.9 tok/s(+16.8%) 가속을 확인했습니다.</p></li><li><span class="st partly">일부 확인</span><b>사내 문서 RAG·로컬 MCP 앞단에 초경량 추론 CPU로 결합할 때</b><p>4비트 사실 기억 한계(66.7%)를 로컬 FTS·벡터 검색으로 메우고 <code>Marlin-4B</code>에는 512토큰 이내 정리·추론만 맡깁니다.</p></li><li><span class="st tried">직접 확인</span><b>루프 트랜스포머(Ouro·Huginn·Dory)에 파라미터 없는 KV 메모리를 실험할 때</b><p><code>marlin-kv</code>의 <code>soft_decode_topk_module</code>과 <code>inject_virtual_prefix</code>·<code>overwrite_register_slots</code>를 그대로 가져다 씁니다.</p></li></ul>
+<p class="fs-h" role="heading" aria-level="2">설치 전 확인 사항</p>
+<ul class="fs-cautions"><li><span class="lv mid">중간</span><span><code>--reasoning-budget 512</code> 상한을 생략하면 난제에서 986토큰 무한 반복 루프에 빠져 가시 응답을 0토큰으로 종료할 수 있습니다(공식 GPQA <code>rep_loop_rate</code> 96.5%).</span></li><li><span class="lv mid">중간</span><span>4비트(<code>Q4_K_M</code>) 고난도 사실 기억이 원본 <code>Qwen3.5-4B</code> 대비 -20.0%p(66.7% 대 86.7%), 공식 GPQA가 -10.7%p 하락하므로 단독 사실 검증에 쓰지 않습니다.</span></li><li><span class="lv low">낮음</span><span><code>llama.cpp &gt;= 1.2.0(b13368+)</code>가 필수이며, <code>llama-server</code> 장기 구동 시 DeltaNet 슬롯 체크포인트(50.25 MiB × 최대 32) 누적으로 RSS가 8.66 GiB까지 늘어날 수 있습니다.</span></li></ul>
+<p class="fs-h" role="heading" aria-level="2">Apple Silicon 로컬 실행 및 512토큰 침묵 추론 검증 명령</p>
+<p><code>llama.cpp 1.2.0(b13368+)</code> 또는 Ollama로 2.6 GB <code>Q4_K_M</code> 모델을 실행하고, 테스트가 끝나면 로컬 캐시를 정리합니다.</p>
+<div class="fs-start"><pre><code>brew install llama.cpp
+llama-cli -hf SimeronAI/Marlin-4B:Q4_K_M \
+  -ngl 99 -c 16384 -fa on -ctk q8_0 -ctv q8_0 \
+  --reasoning-format deepseek --reasoning-budget 512 --temp 0 \
+  -sys &quot;Think concisely and directly inside &lt;think&gt;. Give a clear final answer.&quot; \
+  -p &quot;How do I undo the most recent local git commit without losing my edits?&quot;</code></pre></div>
+<div class="fs-more"><button type="button" data-fb-full>과정과 근거까지 전체 글 보기 →</button></div>
+</section>
+<div class="fb-detail">
+
+  <div class="tldr">
+    <strong>세 줄 요약</strong>
+    <ul>
+      <li><strong><code>simeronAI/marlin</code></strong>은 하나의 이름 아래 두 계층을 담고 있습니다. 논문(<code>arXiv:2612.39723</code>)과 <code>marlin-kv</code> 473줄은 루프 트랜스포머(Ouro·Huginn·Dory)에 <strong>파라미터 추가 없는 출력→입력 재사영(<code>soft_decode_topk_module</code>)과 BOS 뒤 가상 프리픽스 KV 슬롯</strong>을 얹어 미본 2-Hop을 0%→98.4~99.6%로 끌어올리는 연구 프리미티브이고, 배포 모델 <strong><code>Marlin-4B</code></strong>는 비루프 아키텍처인 <strong><code>Qwen3.5-4B</code>(32층 3:1 Gated DeltaNet 하이브리드, 4.21B)에 122B 교사 증류·소프트 사영 정규화·RL을 적용해 512토큰 이하 침묵 추론(<code>&lt;think&gt;</code>)으로 압축한 Apache-2.0 모델</strong>입니다.</li>
+      <li>Apple M4 Pro(24GB)에서 <code>llama.cpp 1.2.0(b13368)</code> Metal 백엔드로 <code>Marlin-4B Q4_K_M</code>(2.74 GB)과 원본 <code>Qwen3.5-4B Q4_K_M</code>(2.74 GB)을 직접 대조했습니다. <code>Marlin-4B</code>는 <strong>66.2~67.9 tok/s</strong>(M4 Pro 273 GB/s 대역폭의 65.1~66.8% 활용, M4 Max 공식 114.9 tok/s와 물리적 정합), 16K 컨텍스트 <strong>Metal VRAM 3.01 GiB · 피크 RSS 3.13 GiB</strong>로 동작했고, 동일 <code>B=512</code> 예산 16개 과제에서 원본(12.73초)보다 <strong>2.87배 빠른 평균 4.44초</strong>·코딩 4/4 통과를 기록했습니다. 단, 첫 가시 응답 지연(<strong>TTFA 3.56초</strong>)이 길어지고 <code>--reasoning-budget 512</code> 캡을 풀면(<code>B=-1</code>) 제약 글쓰기에서 <strong>986토큰 무한 반복 루프·가시 응답 0토큰</strong>이 발생했습니다.</li>
+      <li>원천 <code>eval_results/*.json</code> 13종 감사와 M4 Pro 35문항 사실 회상 실측을 종합하면, <code>Marlin-4B</code>는 4GB 미만 파레토 선두(6대 시험 BF16 66.0% · 로컬 <code>k=1</code> 64.8%)로 <code>Devstral 2 24B</code>(14.3 GB, 65.1%)와 맞서지만, <strong>15문항 Hard SimpleQA에서 66.7%(10/15)로 원본 <code>Qwen3.5-4B</code>(86.7%, 13/15)보다 20.0%p 하락</strong>했고 공식 M4 Max 4비트 GPQA도 54.0%→43.3%(-10.7%p) 떨어졌습니다. 선행 <a href="2026-12-27-laptop-open-models-eci-gap.html">Epoch AI 노트북 11개월 시차 분석</a>의 SimpleQA 파라미터 장벽(R²=0.76)이 4B급에서 더욱 선명히 드러나므로, 단독 백과사전이 아니라 <strong>8~16GB 장비의 오프라인 추론·코딩 엔진 + 로컬 RAG/MCP 결합</strong>으로 쓰는 것이 정석입니다.</li>
+    </ul>
+  </div>
+
+  <div class="callout"><strong>격리 검증 원칙 및 디스크 정리 범위</strong>저장소 클론(<code>simeronAI/marlin</code> 커밋 <code>cc6168c</code>), <code>marlin-kv</code> PyTorch CPU·MPS 테스트 및 마이크로벤치마크, 그리고 <code>Marlin-4B-Q4_K_M.gguf</code>(2,741,249,088 B)와 비교군 <code>unsloth/Qwen3.5-4B-Q4_K_M.gguf</code>(2,740,937,888 B)의 <code>llama.cpp 1.2.0(b13368)</code> Metal 벤치마크·5개 암 16개 추론 과제·35문항 4비트 사실 회상 검증은 모두 저장소 밖 임시 디렉터리(<code>/tmp/marlin-lab</code>)에서 격리 실행했습니다. 실험과 캡처가 끝난 뒤 내려받은 약 5.5 GB GGUF 모델 가중치, 캐시, 임시 실험 디렉터리는 전부 삭제해 작업 공간과 디스크를 원복했습니다.</div>
+
+  <p>"2.6GB 4비트 모델이 Apple Silicon에서 초당 115토큰을 뽑아내며 24B급 모델과 맞먹는다." 2026년 12월 말 <strong>Simeron Technologies(Konstantinos·Gregory Sarantinos)</strong>가 Apache-2.0 라이선스로 공개한 <strong>Marlin-4B(<code>simeronAI/marlin</code>)</strong>는 로컬 LLM 커뮤니티가 가장 열광하는 숫자를 한 줄에 모두 담아냈습니다. 게다가 README와 논문(<code>arXiv:2612.39723</code>)이 내세우는 핵심 기전은 <strong>"추가 파라미터 0개의 순환 KV 메모리(Parameter-Free Recurrent KV Memory)"</strong>와 <strong>"512토큰 상한 침묵 추론(Bounded Silent Reasoning)"</strong>입니다.</p>
+
+  <p>하지만 로컬 모델 벤치마크는 헤드라인 표만 읽으면 절반의 진실만 보게 됩니다. 첫째, <code>Marlin-4B</code>의 기반 모델인 <code>Qwen/Qwen3.5-4B</code>는 원래 루프 트랜스포머가 아닌데, 논문의 루프 KV 메모리와 실제 배포된 <code>Marlin-4B</code> GGUF 사이에는 어떤 구조적 연결과 차이가 있을까요? 둘째, H100 BF16에서 <code>k=8</code> 소프트 사영으로 잰 66.0% 정확도와, 우리가 실제로 노트북 <code>llama.cpp</code>·<code>Ollama</code>에서 <code>k=1</code> 4비트(<code>Q4_K_M</code>)로 돌릴 때의 체감 속도·TTFT·첫 가시 응답 지연(TTFA)·메모리(RSS/Metal VRAM)·반복 루프 동작은 얼마나 다를까요? 셋째, 같은 4.21B 파라미터 용량을 추론 압축에 몰아넣은 대가로 <strong>4비트 양자화 시 사실 회상(factual recall)</strong>은 얼마나 깎일까요?</p>
+
+  <p>이번 글에서는 <code>simeronAI/marlin</code>의 핵심 PyTorch 코드 473줄과 커밋된 원천 <code>eval_results/*.json</code> 13종, 그리고 Hugging Face <code>SimeronAI/Marlin-4B</code>의 <code>config.json</code>·<code>Modelfile</code>·GGUF 텐서 메타데이터를 1차 출처 레벨로 해부했습니다. 이어 Apple M4 Pro(24GB) 환경에서 공식 벤치마크와 동일한 <code>llama.cpp 1.2.0(build 13368)</code> Metal 백엔드로 <code>Marlin-4B Q4_K_M</code>과 원본 <code>Qwen3.5-4B Q4_K_M</code>을 5개 조건으로 맞붙여 속도·메모리·정확도·512 캡 유무·35문항 사실 회상까지 직접 실측했습니다. 마지막으로 <code>Gemma 3/4 12B</code>·<code>Qwen3.5-9B</code>·<code>Devstral 2 24B</code>와 정량 대조하고, 사흘 전 Fieldbook이 검증한 <a href="2026-12-27-laptop-open-models-eci-gap.html">Epoch AI 노트북 오픈 모델 11개월 시차 리포트</a>의 메모리·SimpleQA 지도 위에 <code>Marlin-4B</code>의 정확한 좌표를 찍었습니다.</p>
+
+  <h2>아키텍처 해부: Paper 1 루프 KV 메모리 대 배포 모델 Marlin-4B</h2>
+
+  <p><code>simeronAI/marlin</code> 저장소와 <code>SimeronAI/Marlin-4B</code> 모델 카드를 나란히 열어 보면 가장 먼저 짚어야 할 구조적 사실이 드러납니다. <strong>"Marlin"이라는 이름 아래에는 두 개의 서로 다른 실행 계층이 공존합니다.</strong> 이 둘을 구분하지 않으면 "<code>Marlin-4B</code>는 <code>llama.cpp</code> 안에서 레이어를 루핑하며 가상 프리픽스 KV 슬롯을 쓴다"는 흔한 오해에 빠지기 쉽습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-30-marlin-4b/24f9f39e81d1e3e8.svg" width="1120" height="600" alt="Marlin 이중 아키텍처 해부도. 왼쪽은 Paper 1 marlin-kv 473줄의 루프 언어모델용 Parameter-Free Recurrent KV Memory(Phase 1 출력-입력 매니폴드 재사영 + RMS Match, Phase 2 BOS 뒤 가상 프리픽스 KV 슬롯 주입 및 O(1) 레지스터 덮어쓰기)를, 오른쪽은 비루프 32층 3:1 Gated DeltaNet 하이브리드 Qwen3.5-4B 기반 Marlin-4B의 H100 BF16 k=8 경로와 로컬 llama.cpp k=1 침묵 추론 경로 및 3대 실측 트레이드오프를 보여 줍니다" decoding="async">
+    <figcaption>Marlin 프로젝트의 이중 구조입니다. 왼쪽 Paper 1(<code>marlin-kv</code>)은 루프 모델(Ouro·Huginn·Dory)의 고정 슬롯 KV 메모리이고, 오른쪽 배포 모델 <code>Marlin-4B</code>는 비루프 <code>Qwen3.5-4B</code>에 512토큰 침묵 추론 증류·RL을 적용한 체크포인트입니다.</figcaption>
+  </figure>
+
+  <p>먼저 <strong>계층 A(Paper 1, <code>arXiv:2612.39723</code>)</strong>를 보겠습니다. ByteDance <code>Ouro-1.4B/2.6B</code>, <code>Huginn-3.5B</code>, <code>NVIDIA Dory 1.0-4B</code> 같은 사전학습 루프 트랜스포머(Looped Language Models)는 동일한 트랜스포머 블록을 여러 번 반복 실행해 추론 깊이를 키웁니다. 하지만 명시적 Chain-of-Thought(CoT)를 끄면 미본(unseen) 2-Hop 사실 조합(예: "A의 배우자의 출생 도시는?")에서 정확도가 <strong>0.0%</strong>로 떨어집니다. 중간 루프의 은닉 상태가 입력 토큰 임베딩 매니폴드(<code>E_in</code>)에서 벗어나 있고, 같은 시퀀스 위치에 덮어쓰기 때문에 후속 루프의 어텐션 헤드가 중간 브리지 엔티티를 읽어내지 못하기 때문입니다.</p>
+
+  <p><code>marlin-kv</code>는 추가 가중치를 단 1개도 넣지 않고 이를 두 단계로 해결합니다. <strong>Phase 1(<code>marlin/projection.py</code>, 144줄)</strong>은 중간 은닉 상태 <code>h</code>를 기존 <code>lm_head</code>(<code>W_out</code>)로 투영해 상위 <code>k</code>개(기본 <code>k=128</code>) 어휘의 소프트맥스 가중합으로 입력 임베딩 <code>E_in</code> 위에 되돌려 놓은 뒤(<code>soft_decode_topk_module</code>), <code>E_in</code>의 평균 토큰 RMS에 맞춰 스케일을 정규화합니다(<code>_rms_match_to_embeddings</code>). <strong>Phase 2(<code>marlin/prefix_kv.py</code>, 329줄)</strong>는 이렇게 복원된 <code>M</code>개의 잠재 슬롯 <code>z_1..z_M</code>을 BOS 토큰 직후에 삽입해(<code>[BOS, z_1..z_M, x_2..x_T]</code>) 후속 루프가 인과적으로 참조할 전용 KV 메모리를 열어 줍니다. 필요하면 <code>overwrite_register_slots()</code>로 고정 <code>M</code>슬롯만 제자리 덮어써 시퀀스 길이 <code>O(1)</code>로 100-hop까지 확장합니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-30-marlin-4b/861492103396c371.webp" width="1120" height="741" alt="marlin-kv 코어 473줄 코드 해부와 Apple M4 Pro PyTorch CPU 및 MPS 마이크로벤치마크 결과. projection.py와 prefix_kv.py의 4대 핵심 함수, unittest 7건 0.031초 통과 로그, 어휘 크기 32K·152K·248K별 k=1·8·128 단일 스텝 지연(MPS 0.61~5.38ms) 및 100-hop 덮어쓰기 1.01ms 실측 차트를 보여 줍니다" loading="lazy" decoding="async">
+    <figcaption><code>marlin/</code> 핵심 473줄의 함수별 해부와 Apple M4 Pro PyTorch(CPU FP32 · MPS FP16) 마이크로벤치마크 실측입니다. <code>soft_decode_topk</code>의 지연은 top-k 블렌딩이 아니라 <code>V×D</code> 출력 헤드 행렬곱에 지배됩니다.</figcaption>
+  </figure>
+
+  <p>로컬 M4 Pro에서 <code>marlin-kv</code>의 공식 단위 테스트 7건을 <code>uv run --with torch</code>로 실행하니 <strong>0.031초 만에 7/7 통과</strong>했고, PyTorch MPS(FP16) 마이크로벤치마크에서 흥미로운 성능 특성이 확인됐습니다. 어휘 크기 <code>32K</code>(Ouro-1.4B)에서는 <code>k=1</code> 0.602 ms, <code>k=8</code> 0.592 ms, <code>k=128</code> 0.606 ms로 top-k 블렌딩의 추가 지연이 사실상 0 ms였습니다. 반면 <code>Qwen3.5</code>의 초대형 어휘(<code>248,320 × 2,560</code>)에서는 <code>lm_head</code> 단일 투영이 <strong>5.37~5.39 ms</strong>(CPU 14.3~14.5 ms)를 차지했습니다. <code>overwrite_register_slots()</code> 100회 반복은 MPS에서 총 <strong>1.005 ms</strong>(홉당 10 µs)에 불과했습니다.</p>
+
+  <p>그런데 논문 초록이 솔직하게 밝히듯, <strong>고정 슬롯(<code>M=1~4</code>)은 GSM8K나 CRUXEval 같은 다단계 일반 추론에서 조기 포화(saturate)</strong>됩니다. 여기서 <strong>계층 B(공개 모델 <code>SimeronAI/Marlin-4B</code>)</strong>로의 전환이 일어납니다. Hugging Face의 <code>config.json</code>과 두 GGUF 파일의 바이트 크기를 직접 대조해 본 결과는 명확했습니다.</p>
+
+  <div class="scroll"><table>
+    <thead><tr><th>항목</th><th><code>SimeronAI/Marlin-4B</code></th><th>원본 <code>Qwen/Qwen3.5-4B</code></th><th>검증 의미</th></tr></thead>
+    <tbody>
+      <tr><td>아키텍처 (<code>architectures</code>)</td><td><code>Qwen3_5ForCausalLM</code></td><td><code>Qwen3_5ForCausalLM</code></td><td>100% 동일 · 루프 블록 없음</td></tr>
+      <tr><td>레이어 구성 (32층)</td><td>24층 <code>linear_attention</code> + 8층 <code>full_attention</code></td><td>동일 (3:1 Gated DeltaNet 하이브리드)</td><td>KV 캐시 할당 층이 8개뿐</td></tr>
+      <tr><td>차원 · 어휘 · 문맥</td><td><code>hidden=2560</code> · <code>vocab=248,320</code>(tied) · <code>262,144</code></td><td>동일 · <code>mtp_num_hidden_layers=1</code></td><td>추가 파라미터 0개 확인</td></tr>
+      <tr><td><code>Q4_K_M</code> 파일 크기</td><td><code>2,741,249,088 B</code> (2.55 GiB, 5.19 BPW)</td><td><code>2,740,937,888 B</code> (2.55 GiB)</td><td>차이 311 KB(0.01%, 메타데이터만)</td></tr>
+      <tr><td>로컬 파라미터 수</td><td><code>4,205,751,296</code> (4.21B)</td><td><code>4,205,751,296</code> (4.21B)</td><td>정확히 일치</td></tr>
+      <tr><td>추론 메커니즘</td><td><code>&lt;think&gt;...&lt;/think&gt;</code> 최대 512슬롯 (H100 <code>k=8</code> / 로컬 <code>k=1</code>)</td><td>기본 장문 CoT 또는 <code>enable_thinking=False</code></td><td>가변 512토큰 침묵 추론 증류</td></tr>
+    </tbody>
+  </table></div>
+
+  <p><code>eval_results/eval_marlin_4b_122b.json</code>의 모델 경로(<code>/workspace/marlin_122b/hf_release/Qwen3.5-4B-Marlin-122B</code>)와 <code>eval_marlin_9b_397b_step75.json</code>이 보여 주듯, <code>Marlin-4B</code>는 <strong>122B급 대형 교사 모델로부터 512토큰 이내 압축 추론(bounded scratchpad)과 소프트 사영 정규화로 2단계 증류·결과 검증 RL을 거친 <code>Qwen3.5-4B</code> 파인튜닝 체크포인트</strong>입니다. 즉, 로컬 <code>llama.cpp</code>나 <code>Ollama</code>에서 실행할 때는 별도 루프 커널이나 가상 프리픽스 KV 슬롯이 아니라, <strong>표준 이산 토큰(<code>k=1</code>)으로 <code>&lt;think&gt;</code> 블록을 최대 512토큰까지 빠르게 생성한 뒤 숨기고 짧은 답만 출력하는 구조</strong>로 돌아갑니다.</p>
+
+  <h2>Apple M4 Pro 직접 실측: tok/s, 대역폭 물리 검증, Metal VRAM 및 RSS</h2>
+
+  <p>SimeronAI는 Apple M4 Max(48GB)에서 <code>llama.cpp 1.2.0(build 13368)</code>로 <code>Q4_K_M</code> <strong>114.9 tok/s</strong>(<code>pp256</code> 1,197.3 tok/s)를 보고했습니다. 본 검증에서는 정확히 동일한 빌드(<code>llama.cpp 1.2.0 b13368-7b923e60a</code>, Metal + Flash Attention)를 Apple M4 Pro(24GB 통합 메모리, 메모리 대역폭 273 GB/s, macOS GPU 유선 상한 18,186 MiB)에 설치하고 <code>Marlin-4B-Q4_K_M.gguf</code>와 원본 <code>Qwen3.5-4B-Q4_K_M.gguf</code>를 나란히 측정했습니다.</p>
+
+  <pre><code>llama-bench -m Marlin-4B-Q4_K_M.gguf -ngl 99 -p 256,512,2048 -n 256 -fa 1 -ctk q8_0 -ctv q8_0 -r 3 -o json
+llama-bench -m Marlin-4B-Q4_K_M.gguf -ngl 99 -p 256 -n 256 -d 0,2048,8192 -fa 1 -ctk q8_0 -ctv q8_0 -r 3 -o json</code></pre>
+
+  <pre class="out"><code>Marlin-4B  (Q8_0 KV, FA=1): pp256=788.18 | pp512=800.26 | pp2048=790.15 | tg256=66.19 ± 1.19 tok/s
+Marlin-4B  (F16  KV, FA=1): pp256=788.59 | pp512=795.05 | pp2048=787.92 | tg256=67.90 ± 0.23 tok/s
+Qwen3.5-4B (Q8_0 KV, FA=1): pp256=773.88 | pp512=776.41 | pp2048=777.41 | tg256=63.72 ± 0.12 tok/s
+Qwen3.5-4B (F16  KV, FA=1): pp256=774.04 | pp512=777.35 | pp2048=780.13 | tg256=64.47 ± 0.15 tok/s
+Marlin-4B  depth scaling  : d=0 -> 66.62 | d=2048 -> 64.73 (97.2%) | d=8192 -> 61.51 tok/s (92.3%)</code></pre>
+
+  <figure class="wide">
+    <img src="img/2026-12-30-marlin-4b/fc8d3502eb16c829.webp" width="1120" height="657" alt="Apple M4 Pro 24GB 환경의 llama-bench 실측 비교 차트. Marlin-4B와 Qwen3.5-4B의 Q8_0 및 F16 KV 캐시별 tg256과 pp256~2048 속도, 컨텍스트 깊이 0~8192 토큰에서의 속도 유지율(92.3%), 그리고 M4 Pro(273 GB/s) 대 M4 Max(546 GB/s) 메모리 대역폭 활용률 물리 검증 표를 보여 줍니다" loading="lazy" decoding="async">
+    <figcaption>Apple M4 Pro(24GB) <code>llama-bench</code> 3회 평균 실측과 메모리 대역폭 물리 검증입니다. M4 Pro의 <code>66.2~67.9 tok/s</code>는 M4 Max 공식치(<code>114.9 tok/s</code>)와 메모리 대역폭 비율(273 vs 546 GB/s) 면에서 완벽히 부합합니다.</figcaption>
+  </figure>
+
+  <p>여기서 두 가지 물리적 포인트가 돋보입니다. 첫째, <code>Marlin-4B Q4_K_M</code>의 실제 텐서 크기는 <code>2.730 GB</code>(유효 비트폭 <strong>5.19 BPW</strong> — 248K 대형 임베딩·SSM 정규화 텐서가 높은 정밀도를 유지하기 때문)입니다. M4 Pro의 273 GB/s 대역폭으로 매 토큰 전체 가중치를 읽을 때 이론 상한은 정확히 <code>273 / 2.730 = 100.0 tok/s</code>이며, 실측 <strong>66.2~67.9 tok/s</strong>는 <strong>대역폭 활용률 66.2~67.9%</strong>(실효 181~185 GB/s)에 해당합니다. 메모리 대역폭이 2배인 M4 Max(546 GB/s)에서 114.9 tok/s(활용률 57.5%)가 나오는 것은 물리적으로 전혀 과장이 없는 정직한 수치입니다. (참고로 같은 크기인데 <code>Marlin-4B</code>가 <code>unsloth/Qwen3.5-4B</code>보다 3~5% 빠른 이유는 두 GGUF의 텐서별 양자화 매핑 미세 차이 때문입니다.)</p>
+
+  <p>둘째, <strong>컨텍스트 깊이 스케일링</strong>이 매우 인상적입니다. 32층 중 24층이 고정 크기 순환 상태(<code>Gated DeltaNet</code>)이고 단 8층(<code>3, 7, 11, 15, 19, 23, 27, 31</code>)만 KV 캐시를 쓰기 때문에, 컨텍스트 깊이를 0에서 <strong>8,192토큰</strong>으로 늘려도 생성 속도는 66.62 → <strong>61.51 tok/s(92.3% 유지)</strong>에 그쳤습니다. <code>llama-cli -v</code>와 <code>/usr/bin/time -l</code>로 메모리 버퍼를 바이트 단위로 뜯어 본 결과도 이를 뒷받침합니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-30-marlin-4b/e0dc09b444cb0085.webp" width="1120" height="774" alt="Apple M4 Pro에서 공식 README git undo 프롬프트로 실행한 llama-cli 실제 터미널 캡처와 Metal VRAM 3.01 GiB(모델 2,603.8 MiB, 8층 KV 272 MiB, 24층 DeltaNet RS 50.25 MiB, 컴퓨트 158.6 MiB) 및 피크 RSS 메모리 분해 차트" loading="lazy" decoding="async">
+    <figcaption>실제 Apple M4 Pro <code>llama-cli</code> 실행 캡처와 16K 컨텍스트 Metal VRAM·RSS 메모리 해부입니다. 단일 실행은 3.13 GiB RSS로 가볍지만, 장기 <code>llama-server</code>에서는 DeltaNet 체크포인트(50.25 MiB × 최대 32)가 누적됩니다.</figcaption>
+  </figure>
+
+  <p>실측 메모리 표에서 실무자가 놓치기 쉬운 중요한 차이가 하나 드러났습니다. 16K 컨텍스트(<code>-c 16384 -ctk q8_0 -ctv q8_0</code>)에서 활성 Metal 버퍼 합계는 <strong>3,084.63 MiB(3.01 GiB)</strong>(모델 2,603.79 + 8층 KV 272.00 + 24층 DeltaNet RS 50.25 + 컴퓨트·회전 158.59 MiB)이고, <code>llama-cli</code> 단일 실행 피크 RSS는 <strong>3,355,492,352 B(3.13 GiB)</strong>에 불과했습니다. 256K 컨텍스트까지 늘려도 Q8 KV 캐시가 4.25 GiB, RS가 고정 50.25 MiB라 총 ~6.98 GiB 선에서 방어됩니다. 반면 <strong><code>llama-server</code>로 36개 프롬프트를 연속 실행</strong>했을 때는 하이브리드 DeltaNet 프리픽스 캐싱용 컨텍스트 체크포인트(<code>size = 50.251 MiB</code>, 슬롯당 최대 32개)와 mmap 페이지 상주가 겹쳐 피크 RSS가 <strong>8,662.3 MB(8.46 GiB)</strong>까지 올라갔습니다. 8~16GB 저메모리 장비에서 상시 서버를 띄울 때는 슬롯 체크포인트 수나 <code>-c</code> 크기를 보수적으로 잡아야 합니다.</p>
+
+  <h2>침묵 추론의 실체: TTFT 대 TTFA 이중 지연과 512 상한 vs 무제한 반복 루프</h2>
+
+  <p><code>Marlin-4B</code>의 진짜 매력과 함정은 단순 <code>llama-bench</code> 속도가 아니라, <strong>실제 스트리밍 응답 과정</strong>에서 드러납니다. <code>llama-server</code>를 띄워 동일한 16개 과제(수학 4 · 코딩 4 · 과학/논리 4 · 엄격 지시 IFEval 4)를 5개 조건으로 돌려 <strong>TTFT(첫 토큰, 숨겨진 <code>&lt;think&gt;</code> 포함)</strong>와 <strong>TTFA(사용자가 실제로 화면에서 첫 글자를 보는 시점)</strong>, 그리고 512 예산 캡을 해제했을 때(<code>--reasoning-budget -1</code>)의 동작을 계측했습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-30-marlin-4b/e01f8c5f778a335f.webp" width="1120" height="591" alt="5개 실행 조건별 TTFT, TTFA(첫 가시 응답 대기 시간), 총 완료 시간 막대 그래프와 512 예산 상한 해제(B=-1) 시 발생한 if_2_no_e 986토큰 반복 루프(가시 응답 0토큰) 및 math_3_combo 정답 복구 대조 카드" loading="lazy" decoding="async">
+    <figcaption>침묵 추론의 이중 지연(TTFT 148 ms 대 TTFA 3.56초)과 <code>--reasoning-budget 512</code> 상한 해제 시 발생하는 반복 루프 폭주 실측입니다.</figcaption>
+  </figure>
+
+  <p>측정 결과는 침묵 추론 UX의 핵심 딜레마를 숫자로 보여 줍니다. 5개 조건 모두 첫 토큰(TTFT) 자체는 <strong>141~148 ms</strong>로 거의 같았습니다. 하지만 <code>Qwen3.5-4B (No-Think)</code>는 146 ms 만에 첫 가시 글자를 스트리밍하기 시작하는 반면, <code>Marlin-4B (B=512)</code>는 숨겨진 <code>&lt;think&gt;</code> 블록(평균 209.7토큰)이 끝날 때까지 <strong>평균 3.56초(최대 8.07초) 동안 가시 출력이 완전히 멈춰 있다가</strong> 마지막 0.9초 사이에 짧은 정답(평균 57.5토큰, 수학·과학은 1~3토큰)을 쏟아내고 끝납니다. 전체 완료 시간은 <code>Marlin-4B</code>(<strong>4.44초</strong>)가 <code>Qwen3.5-4B No-Think</code>(6.00초, 1.35배 느림)와 <code>Qwen3.5-4B B=512</code>(12.73초, <strong>2.87배 느림</strong>)를 압도하지만, 채팅 UI에 "생각 중" 인디케이터를 두지 않으면 사용자가 응답 멈춤으로 착각하기 딱 좋은 패턴입니다.</p>
+
+  <p>더 치명적인 발견은 <strong><code>--reasoning-budget 512</code> 캡을 해제한 <code>marlin_uncapped</code>(<code>B=-1</code>) 실험</strong>에서 나왔습니다. 조합론 문제(<code>math_3_combo</code>, 책 5권→학생 3명 전사함수 = 150)에서는 <code>B=512</code>가 496토큰에서 잘려 오답(<code>390</code>)을 냈지만 <code>B=-1</code>은 839토큰을 생각해 정답(<code>150</code>)을 복구했습니다. 그러나 바로 뒤 알파벳 <code>e</code> 금지 문장 작성(<code>if_2_no_e</code>)에서 <strong><code>B=-1</code>은 986토큰(15.91초) 내내 내부 반복 루프(<code>rep_loop=True</code>)에 빠져 <code>max_tokens=1024</code> 한도에 걸릴 때까지 가시 응답을 단 1토큰도 내놓지 못했습니다(<code>TTFA=None</code>)</strong>. 즉, 512토큰 상한은 단순 속도 튜닝 옵션이 아니라 <strong><code>Marlin-4B</code>의 무한 루프를 끊어 주는 필수 안전장치</strong>입니다.</p>
+
+  <h3>5개 조건 × 16개 과제 정밀 대조 및 <code>--spec-type ngram-simple</code> 현실 점검</h3>
+
+  <p>SimeronAI의 README에서 가장 돋보이는 비교 방식 중 하나는 <code>Marlin-4B</code>에는 <code>B=512</code> 추론 예산을 주고 원본 <code>Qwen3.5-4B</code>를 포함한 비교군은 <code>enable_thinking=False</code>(No-Think)로 돌린 점입니다. 그래서 이번 실측에서는 <strong>원본 <code>Qwen3.5-4B</code>에도 정확히 동일한 <code>--reasoning-budget 512</code>와 동일한 시스템 프롬프트를 준 매칭 조건(<code>qwen_b512</code>)</strong>과, README가 권장하는 <strong><code>--spec-type ngram-simple</code></strong> 투기적 디코딩 조건(<code>marlin_b512_spec</code>)까지 5개 암을 모두 비교했습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-30-marlin-4b/28ae2d8bb71981c8.webp" width="1120" height="781" alt="Apple M4 Pro 5개 조건(Marlin B=512, Marlin +ngram, Marlin B=-1, Qwen No-Think, Qwen B=512)과 16개 추론·코딩·과학·IFEval 과제(코드 실행 검증 포함)의 통과 여부, 벽시계 시간, 숨김+가시 토큰 수를 정리한 히트맵 매트릭스" loading="lazy" decoding="async">
+    <figcaption>Apple M4 Pro 5개 암 × 16개 과제 실측 매트릭스입니다. 코딩 4문항은 생성 코드를 Python으로 직접 실행·단위 테스트해 채점했으며, <code>sci_2_chem</code>(<code>1.0×10⁻⁵</code>) 등 경계 답안은 원문을 전수 수동 감사했습니다.</figcaption>
+  </figure>
+
+  <ol>
+    <li><strong>동일 <code>B=512</code> 매칭 대결 — Marlin-4B가 2.87배 빠른 이유:</strong> 원본 <code>Qwen3.5-4B (B=512)</code>는 단순한 약수 개수 문제(<code>2⁵·3³·5²</code>)에서조차 496토큰 상한을 끝까지 채운 뒤(8.50초), 16개 과제 전체 평균 <code>&lt;think&gt; 489.7토큰</code> + <strong>가시 응답 <code>267.6토큰</code></strong>을 쏟아내며 평균 <strong>12.73초</strong>가 걸렸습니다(<code>code_1_tokenbucket</code>은 초기 토큰을 0으로 두는 버그로 실패). 반면 <code>Marlin-4B (B=512)</code>는 약수 문제를 130토큰·2.37초 만에, 코딩 4문항을 59~127토큰·4.00~5.20초 만에 <strong>4/4 실행 통과</strong>하며 평균 <strong>4.44초</strong>로 끝냈습니다. Marlin 후학습이 "512토큰 안에서 스스로 생각을 닫고(self-halt) 간결히 답하는 능력"을 확실히 심어 준 것입니다.</li>
+    <li><strong><code>Qwen3.5-4B (No-Think)</code> 대 <code>Marlin-4B (B=512)</code>:</strong> 16문항 정확도는 12/16으로 동점이었지만 성격이 갈렸습니다. <code>No-Think</code>는 약수 문제에서 생각 없이 <code>144</code>라고 찍어 틀렸고(0.21초), 나머지 수학·과학은 <code>&lt;think&gt;</code> 태그만 없을 뿐 가시 출력에 514~1,024토큰의 장문 CoT를 늘어놓아 평균 6.00초(가시 359.4토큰, Marlin의 <strong>6.25배</strong>)를 썼습니다.</li>
+    <li><strong><code>--spec-type ngram-simple</code>의 선택적 효과:</strong> README가 "최대 tok/s" 옵션으로 권하는 <code>ngram-simple</code>은 반복 패턴이 뚜렷한 이진탐색 코드(<code>code_4_bsearch</code>)에서는 생성 속도를 <strong>65.79 → 76.87 tok/s(+16.8%, 5.20초 → 4.48초)</strong>로 끌어올렸습니다. 그러나 패턴 반복이 적은 수학·과학·IFEval 과제에서는 n-gram 드래프트 검증 오버헤드 때문에 오히려 <strong>-1~9%</strong> 느려져(<code>sci_4</code> 65.06→60.83, <code>if_4</code> 65.32→59.31 tok/s) 16문항 전체 평균 시간은 4.44초 대 4.45초로 동일했습니다. 코드 편집·리팩터링 워크로드에만 켜는 편이 유리합니다.</li>
+  </ol>
+
+  <h2>비교군 정량 분석 및 원천 <code>eval_results/*.json</code> 포렌식 감사</h2>
+
+  <p>로컬 4B 대결을 넘어, <code>Marlin-4B</code>가 <code>Qwen3.5-9B</code>, <code>Gemma 3 12B</code>, <code>Gemma 4 12B</code>, <code>Devstral 2 24B</code>, <code>Ministral 3 (3B/8B/14B)</code> 사이에서 어느 위치에 서 있는지 확인하기 위해 저장소 <code>eval_results/</code>에 커밋된 원천 JSON 13종과 <code>assets/benchmarks.chart_manifest.json</code>을 직접 파싱해 재집계했습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-30-marlin-4b/46131a8be86777eb.webp" width="1120" height="584" alt="13개 최신 3B~24B 오픈 모델의 100 GB/s 추정 평균 디코드 시간 대 6대 벤치마크 평균 정확도 파레토 산점도와 핵심 비교군 9종의 GPQA, MATH-500, HumanEval, MBPP, IFEval, LiveCodeBench v6 세부 성적표" loading="lazy" decoding="async">
+    <figcaption><code>eval_results/*.json</code> 원천 로그에서 직접 재집계한 6대 시험(BF16) 파레토 비교입니다. 4 GB 미만에서는 <code>Marlin-4B</code>가 선두이며 <code>Devstral 2 24B</code>(14.3 GB)와 동급이나, <code>Gemma 4 12B</code>(7.5 GB)와는 12.0%p 격차가 존재합니다.</figcaption>
+  </figure>
+
+  <p>표의 숫자를 공정하게 읽으면 <code>Marlin-4B</code>의 강점과 체급 한계가 동시에 보입니다. 4비트 2.6 GB 크기와 100 GB/s 기준 평균 디코드 <strong>11.2초</strong>(숨김 282.8 + 가시 149.5 = 432.3토큰)로 6대 시험 평균 <strong>66.0%</strong>(로컬 드롭인 <code>k=1</code> 64.8%)를 기록해, 5.5배 무겁고 7.6배 느린 <code>Devstral Small 2 24B</code>(14.3 GB, 65.1%, 85.4초)와 <code>Gemma 3 12B</code>(7.5 GB, 63.9%, 특히 GPQA 35.4% 대 54.0%), <code>Ministral 3 14B</code>(8.7 GB, 62.7%), <code>Phi-4 14B</code>(9.0 GB, 62.3%), <code>Gemma 4 E2B</code>(3.1 GB, 61.7%)를 모두 따돌립니다. 반면 2026년 최신 중형 모델인 <strong><code>Gemma 4 12B</code>(7.5 GB, 78.0%, 45.8초)</strong>는 6개 전 종목에서 <code>Marlin-4B</code>를 +7.4~+16.0%p 앞서며, <code>Gemma 4 E4B</code>(5.3 GB, 69.2%)와 <code>Qwen3.5-9B</code>(5.3 GB, 68.8%)도 2~3배 메모리와 3.6~4.1배 시간을 대가로 더 높은 정확도를 냅니다.</p>
+
+  <p>그런데 README 표에는 드러나지 않은 <strong>4가지 포렌식 단서</strong>가 원천 JSON 파일 안에 그대로 기록돼 있었습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-30-marlin-4b/a6aa18f2b089cb2b.webp" width="1120" height="689" alt="eval_results/*.json 원천 로그 4대 포렌식 감사 결과. 단서 1 Marlin-4B 과제별 자체 종료율(GPQA 23.7%, HMMT 0%) 대 반복 루프율(96.5~100%), 단서 2 Marlin-9B에서 표준 k=1(68.3%)이 소프트 k=8(66.4%)을 역전하는 현상, 단서 3 원본 Qwen3.5-4B 4096 자유풀이(56.1%) 대 512 압축(54.0%), 단서 4 Marlin-4B-Dory 무교사 자가증류 MATH-500 +48.6%p 상승" loading="lazy" decoding="async">
+    <figcaption>원천 <code>eval_results/*.json</code> 13종을 직접 파싱해 확인한 4가지 통계 단서입니다. <code>Marlin-4B</code>의 높은 반복 루프율과 <code>Marlin-9B</code>의 <code>k=1</code> 역전 현상은 모델의 실제 작동 메커니즘을 명확히 보여 줍니다.</figcaption>
+  </figure>
+
+  <ul>
+    <li><strong>단서 1 — 난제에서의 극단적 반복 루프율(<code>rep_loop_rate</code>):</strong> <code>eval_marlin_4b_122b.json</code>에서 <code>Marlin-4B</code>는 코딩(<code>HumanEval</code> 자체 종료 87.2% · <code>MBPP</code> 87.9%)에서는 깔끔하게 멈췄지만, 고난도 추론인 <strong><code>GPQA Diamond</code>에서는 자체 종료율이 23.7%에 그치고 반복 루프율이 96.5%(<code>k=1</code>은 98.5%)</strong>에 달했습니다. <code>HMMT 25</code>는 100.0%, <code>MMLU-Pro</code>는 92.0%였습니다. 우리 M4 Pro 실험에서 <code>B=-1</code> 해제 즉시 무한 루프가 터진 현상과 정확히 일치합니다.</li>
+    <li><strong>단서 2 — <code>Marlin-9B</code>에서 <code>k=1</code>이 <code>k=8</code>을 역전:</strong> <code>Marlin-4B</code>에서는 <code>k=8</code> 소프트 사영(66.0%)이 <code>k=1</code> 드롭인(64.8%)보다 +1.2%p 높았습니다. 그러나 397B 교사로 증류한 <strong><code>Marlin-9B</code></strong>(<code>eval_marlin_9b_397b_step75.json</code>)에서는 오히려 <strong>표준 이산 <code>k=1</code>(68.3%, GPQA 62.1%, HumanEval 90.8%)이 <code>k=8</code>(66.4%, GPQA 56.1%, HumanEval 87.2%)을 +1.9%p 압도</strong>합니다. 이는 추론 시점의 소프트 블렌딩보다 <strong>512토큰 압축 증류 + RL 가중치 자체</strong>가 성능의 주된 원천임을 시사합니다.</li>
+    <li><strong>단서 3 — 원본 <code>Qwen3.5-4B</code> GPQA 56.1%의 맥락:</strong> <code>stock_gpqa4096_4b.json</code>을 보면 원본 <code>Qwen3.5-4B</code>도 4,096토큰 무제한 자유풀이를 허용하면 <strong>56.1%</strong>로 <code>Marlin-4B</code>(54.0%)보다 높습니다. 다만 평균 <strong>2,528.7토큰</strong>을 쓰고 37.9%가 4,096토큰 한도에 잘리며, 간결 즉답(6토큰)으로 제한하면 42.9%로 추락합니다. <code>Marlin-4B</code>의 진짜 성과는 절대 지능 한계 돌파라기보다 <strong>2,529토큰급 추론을 476토큰 숨김 + 5토큰 가시 응답으로 5.3배 압축한 효율성</strong>입니다.</li>
+    <li><strong>단서 4 — 무교사 순수 자가증류(<code>Marlin-4B-Dory</code>)의 독립 증명:</strong> "122B 교사 증류 덕분 아니냐"는 의문에 대해 SimeronAI는 <code>NVIDIA Dory 2.0-4B</code>에 외부 교사 없이 100% 자가증류만 적용한 <code>Marlin-4B-Dory</code>를 함께 공개했습니다. 빠른 <code>K=2</code> 모드에서 <code>MATH-500</code>을 <strong>21.4% → 70.0%(+48.6%p)</strong>, 6시험 평균을 <strong>51.8% → 61.1%(+9.3%p)</strong>로 끌어올려, 대형 교사 없이도 압축 추론 학습 자체의 효과가 상당함을 증명했습니다.</li>
+  </ul>
+
+  <h2>4비트 양자화(<code>Q4_K_M</code>) 시 사실 회상 저하 실측: 35문항 검증</h2>
+
+  <p><code>SimeronAI/Marlin-4B</code> 모델 카드 하단 Limitations에도 짧게 언급돼 있듯, M4 Max 30문항 슬라이스(<code>bench_4b_m4max_consumer.json</code>)에서 <code>Q4_K_M</code>은 코딩(<code>HumanEval</code> 93.3%)과 수학(<code>MATH-500</code> 70.0%)을 잘 버텨냈지만, <strong>지식 집약형 PhD 과학 시험인 <code>GPQA Diamond</code>는 54.0%(BF16) → 43.3%(<code>Q4_K_M</code>)로 -10.7%p 급락</strong>했습니다. 과연 4비트 양자화와 512토큰 추론 증류가 결합될 때 일반 사실 회상(factual recall)에는 어떤 일이 벌어질까요?</p>
+
+  <p>이를 직접 확인하기 위해 Apple M4 Pro에서 <code>Marlin-4B Q4_K_M</code>(<code>B=512</code>)과 정확히 같은 크기인 원본 <code>Qwen3.5-4B Q4_K_M</code>(<code>No-Think</code> 및 <code>B=512</code>)에 총 <strong>35문항 사실 검증 배터리</strong>(기본 사실 10문항 + 2-Hop 사실 조합 5문항 + 존재하지 않는 가짜 사실 기권 함정 5문항 + 고난도 Hard SimpleQA 15문항)를 출제하고 모든 답안을 원문 그대로 수동 감사했습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-30-marlin-4b/941d92986f623e73.webp" width="1120" height="618" alt="Apple M4 Pro 35문항 4비트 Q4_K_M 사실 회상 실측 결과와 공식 M4 Max BF16 대 Q4_K_M GPQA -10.7%p 손실 표, 그리고 Marlin-4B에서 직접 포착된 대표 사실 망각·엔티티 충돌 사례 7건 비교표" loading="lazy" decoding="async">
+    <figcaption>Apple M4 Pro 35문항 4비트 사실 회상 실측입니다. 고난도 Hard SimpleQA 15문항에서 <code>Marlin-4B</code>(66.7%)는 같은 크기의 원본 <code>Qwen3.5-4B</code>(86.7%)보다 20.0%p 낮은 점수를 보였습니다.</figcaption>
+  </figure>
+
+  <p>결과는 매우 선명했습니다. 35문항 전체 합계에서 원본 <code>Qwen3.5-4B Q4_K_M (No-Think)</code>은 <strong>30/35(85.7%)</strong>를 맞힌 반면, <code>Marlin-4B Q4_K_M</code>은 <strong>27/35(77.1%)</strong>로 <strong>-8.6%p</strong> 떨어졌습니다. 특히 난이도가 높은 <strong>Hard SimpleQA 15문항</strong>만 떼어 보면 격차가 <strong>86.7%(13/15) 대 66.7%(10/15), 무려 -20.0%p</strong>로 벌어졌습니다. 오답 패턴을 뜯어 보니 단순 무작위 실수가 아니라 전형적인 <strong>'롱테일 엔티티의 대표 빈도 사전확률(high-prior) 붕괴'</strong>가 반복됐습니다.</p>
+
+  <ul>
+    <li><strong>한국·역사·과학 롱테일 사실 망각:</strong> 원본 <code>Qwen3.5-4B Q4_K_M</code>이 정확히 맞힌 4문항 — 영화 <em>기생충</em> 봉준호 감독 출생지(<strong>대구</strong>), 1954년 K2 최초 등정자(<strong>라체델리·콤파뇨니</strong>), 2002 튜링상 수상자(<strong>리베스트·샤미르·애들먼</strong>), 서울 지하철 1호선 개통 연도(<strong>1974년</strong>) — 에서 <code>Marlin-4B</code>는 각각 <strong>서울</strong>(수도 편향), <strong>에드먼드 힐러리·텐징 노르가이</strong>(에베레스트 혼동), <strong>디피·헬먼</strong>(2015년 튜링상 혼동), <strong>1984년</strong>(10년 오차)으로 답했습니다.</li>
+    <li><strong>전쟁기 미수상 함정(1941 노벨 물리학상) 동반 환각:</strong> 4B 4비트 체급의 공통 한계도 뚜렷했습니다. 1941년 노벨 물리학상은 제2차 세계대전으로 수상자가 없었지만, <code>Marlin-4B</code>는 <code>Carl D. Anderson and Seth Nedderhoff</code>를, <code>Qwen3.5-4B (No-Think)</code>는 <code>Fritz Zwicky</code>를, <code>Qwen3.5-4B (B=512)</code>는 <code>Erwin Schrödinger &amp; Werner Heisenberg</code>를 각각 자신 있게 지어냈습니다.</li>
+    <li><strong>반면 기술 표준·가짜 개체 기권은 우수:</strong> <code>Marlin-4B</code>는 HTTP/1.1 최초 RFC(<code>RFC 2068</code>, 원본 <code>No-Think</code>는 <code>RFC 1945</code>로 오답), TLS 1.3(<code>RFC 8446</code>), Codd(1970 관계형 모델), 그리고 가짜 RFC 99481·가짜 Nature 논문·가짜 섬나라 Veridia·가짜 PyCobra 4.2 함정 4/4를 모두 1~15토큰으로 간결하게 기권·정답 처리했습니다.</li>
+  </ul>
+
+  <h2>Fieldbook ECI 노트북 11.2개월 시차 지도와의 연결</h2>
+
+  <p>사흘 전 Fieldbook에서 원천 CSV 7종을 직접 재계산한 <a href="2026-12-27-laptop-open-models-eci-gap.html">Epoch AI 노트북 오픈 모델 11개월 시차 리포트</a>는 로컬 LLM의 두 가지 법칙을 정량으로 입증했습니다. 첫째, <strong>코딩·STEM 추론은 알고리즘 혁신(출시일 R²=0.67~0.90) 덕분에 40B 미만으로 빠르게 압축</strong>돼 프론티어를 5~7개월 시차로 추격합니다. 둘째, <strong>오프라인 사실 기억(<code>SimpleQA Verified</code>)은 <code>log10(파라미터)</code>가 분산의 76%(r=+0.87)를 지배</strong>해 30B~35B 선두 모델(<code>Qwen4-35B-A3B</code> 12.9%, <code>Muse Glimmer 1.5</code> 12.5%)조차 28.5개월 뒤처집니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-30-marlin-4b/c5e57f9538359972.svg" width="1120" height="580" alt="Fieldbook 2026-12-27 Epoch AI 노트북 11.2개월 시차 지도와 2026-12-30 Marlin-4B 실측의 연결 구조도. 4~16GB 초경량(Marlin-4B)부터 48GB(Qwen4-35B-A3B, Muse 1.5)까지의 Apple Silicon 메모리 계층과 SimpleQA 파라미터 장벽(R²=0.76) 극복을 위한 3층 로컬 RAG·MCP·프론티어 하이브리드 아키텍처를 보여 줍니다" loading="lazy" decoding="async">
+    <figcaption>기존 Fieldbook <a href="2026-12-27-laptop-open-models-eci-gap.html">ECI 11.2개월 시차 분석</a>과 본 검증의 연결 지도입니다. <code>Marlin-4B</code>는 기존 16GB 최하단(9B~14B) 아래에 2.6GB 초경량 추론층을 새로 열지만, 사실 기억의 파라미터 벽은 더욱 가팔라집니다.</figcaption>
+  </figure>
+
+  <p><code>Marlin-4B</code>의 실측 결과는 이 두 법칙이 <strong>4B(2.6 GB) 초경량 체급에서 극단적으로 증폭되는 모습</strong>을 그대로 보여 줍니다. 30B급 <code>Qwen4-35B-A3B</code>가 48GB 맥북 프로($3,299)에서 쓰는 <strong>3:1 Gated DeltaNet 하이브리드 어텐션</strong>을 <code>Marlin-4B</code>(<code>Qwen3.5-4B</code>)도 그대로 물려받아 16K~256K 컨텍스트 메모리 벽을 뚫었고, 512토큰 침묵 추론 증류로 24B급 코딩·수학 추론을 2.6 GB 안에 욱여넣었습니다. 반대로 기존 ECI 분석에서 48GB 맥을 새로 사야 했던 TCO 부담($3,299) 없이, 이미 가진 <strong>8~16GB 맥북 에어·아이폰·안드로이드에서 추가 비용 0원으로 즉시 오프라인 실행</strong>할 수 있는 새로운 계층을 열었습니다. 다만 4.21B 가중치는 백과사전 암기 공간이 극도로 좁으므로, <strong>사실 지식은 로컬 FTS·벡터 RAG나 코드 검색 MCP로 외부화하고 <code>Marlin-4B</code>는 순수 로컬 추론·변환 CPU로 쓰는 3층 구조</strong>가 유일한 실전 해법입니다.</p>
+
+  <h2>Paper 1 루프 모델 2-Hop 돌파와 기계적 절제(Ablation) 의의</h2>
+
+  <p>배포 모델 <code>Marlin-4B</code>의 실용성과 별개로, <code>simeronAI/marlin</code> 저장소의 학술적 본체(<code>arXiv:2612.39723</code>, <code>experiments/</code> 5,588줄)가 밝힌 기계적 원리 역시 주목할 만합니다. 왜 기존의 연속 잠재 사고(Coconut·DiscoLoop)는 사전학습 루프 모델에서 미본 2-Hop 조합을 4% 미만으로 실패하고, <code>marlin-kv</code>는 98.4~99.6%로 단숨에 끌어올렸을까요?</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-30-marlin-4b/52900cc1d51cc359.webp" width="1120" height="508" alt="Paper 1 arXiv:2612.39723의 4대 루프 언어모델(Ouro-1.4B, Ouro-2.6B, Huginn-3.5B, NVIDIA Dory 1.0-4B) 미본 2-Hop 98.4~99.6% 성과표와 Native Looped(0%), Raw-Hidden Coconut(<4%), 이산 Argmax, Marlin 재사영+프리픽스 KV 2x2 절제 대조 카드" loading="lazy" decoding="async">
+    <figcaption>Paper 1(<code>arXiv:2612.39723</code>)의 4대 루프 모델 미본 2-Hop 결과(n=243, 엔티티 누출 0%)와 2×2 기계적 절제입니다. <code>W_out → E_in</code> 재사영과 BOS 뒤 전용 KV 슬롯 둘 중 하나라도 빠지면 4% 미만으로 붕괴합니다.</figcaption>
+  </figure>
+
+  <p><code>experiments/ablations_and_latency.py</code>의 2×2 절제 설계가 핵심을 찌릅니다. 같은 <code>[BOS, slot_1..slot_4, prompt]</code> 프리픽스 위치를 쓰더라도 <code>W_out → E_in</code> 재사영을 건너뛰고 원시 은닉 상태(RMS 정규화 포함)를 그대로 넣는 <code>j3_raw_hidden_prefix_M4</code>(Coconut 방식)는 4% 미만에 머무릅니다. 사전학습된 어텐션 헤드는 오직 입력 임베딩 공간(<code>E_in</code>)의 기하학적 방향에서만 토큰 정보를 읽어내도록 훈련됐기 때문입니다. 반대로 <code>W_out → E_in</code>으로 재사영해도 전용 KV 슬롯 없이 같은 토큰 위치에 덮어쓰면 중간 브리지 개체가 지워집니다. <strong>매니폴드 복귀(Phase 1) + 전용 KV 슬롯(Phase 2)</strong> 두 조각이 맞물릴 때 비로소 추가 파라미터 0개로 <code>Ouro-2.6B</code> 99.6%, <code>NVIDIA Dory 1.0-4B</code> 98.4%(프리필 패스 25% 절감)가 성립합니다. 특히 Fieldbook의 <a href="2026-12-27-laptop-open-models-eci-gap.html">ECI 분석</a>에서 주목했던 <code>Inkling 2 Mini</code>(중간 12층 3회 루핑)처럼 향후 루프드 오픈 모델이 대중화될수록 <code>marlin-kv</code> 473줄의 재사용 가치는 더욱 커질 것입니다.</p>
+
+  <h2>로컬 소형 모델 선택 가이드 및 실전 배포 체크리스트</h2>
+
+  <p>2026년 말 기준 로컬 오픈웨이트 시장은 2.6 GB부터 27 GB까지 계층이 촘촘히 분화됐습니다. 장비 RAM과 작업 유형에 따라 <code>Marlin-4B</code>를 어디에 배치하고, 배포 시 어떤 함정을 막아야 하는지 한 장에 정리했습니다.</p>
+
+  <figure class="wide">
+    <img src="img/2026-12-30-marlin-4b/626bfc7172c932d3.svg" width="1120" height="580" alt="로컬 소형 추론 모델 선택 가이드 및 Marlin-4B 실전 배포 체크리스트. 시나리오 A(4~16GB 초경량 Marlin-4B), 시나리오 B(16~24GB 정확도 우선 Marlin-9B·Gemma 4 12B), 시나리오 C(32~48GB 자율 에이전트 Qwen4-35B-A3B·Muse 1.5), 시나리오 D(즉각 스트리밍·사실 QA 원본 Qwen3.5-4B·초저가 API)와 4대 실전 점검 항목을 보여 줍니다" loading="lazy" decoding="async">
+    <figcaption>장비 메모리와 워크로드별 로컬 모델 선택 매트릭스와 Apple Silicon 직접 실측으로 도출한 <code>Marlin-4B</code> 4대 배포 점검 항목입니다.</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead><tr><th>모델 (4비트 GGUF)</th><th>6대 시험 BF16</th><th>100 GB/s 디코드</th><th>권장 RAM</th><th>강점과 한계 (실측·원천 감사 종합)</th></tr></thead>
+    <tbody>
+      <tr><td><strong><code>Marlin-4B</code> (2.6 GB)</strong></td><td><strong>66.0%</strong> (<code>k=1</code> 64.8%)</td><td><strong>11.2초</strong></td><td><strong>8~16 GB / 모바일</strong></td><td>4 GB 미만 1위 · M4 Pro 66 tok/s · Metal 3.0 GiB · 단, TTFA 3.6초 대기·<code>B=512</code> 필수·Hard SimpleQA -20%p</td></tr>
+      <tr><td>원본 <code>Qwen3.5-4B</code> (2.6 GB)</td><td>63.4%</td><td>~25초</td><td>8~16 GB</td><td>즉각 스트리밍(TTFA 146 ms) · 4비트 사실 기억 우세(86.7%) · 단, <code>B=512</code> 시 2.9배 느림</td></tr>
+      <tr><td><code>Marlin-9B</code> (5.3 GB)</td><td><strong>68.3%</strong> (<code>k=1</code>)</td><td>15.5초</td><td>16~24 GB</td><td>표준 <code>k=1</code>에서 GPQA 62.1% · HumanEval 90.8% · GSM8K 93.2% · <code>Qwen3.5-9B</code> 대비 2.6배 빠름</td></tr>
+      <tr><td><code>Gemma 3 12B</code> (7.5 GB)</td><td>63.9%</td><td>~40초+</td><td>16~24 GB</td><td>MATH 77.4% · IFEval 80.6%는 양호하나 GPQA 35.4%로 <code>Marlin-4B</code>(54.0%)에 크게 열세</td></tr>
+      <tr><td><code>Gemma 4 12B</code> (7.5 GB)</td><td><strong>78.0%</strong></td><td>45.8초</td><td>16~24 GB</td><td>전 종목 압도적 1위(HumanEval 98.2% · MATH 87.4%) · 단, <code>Marlin-4B</code>보다 2.9배 크고 4.1배 느림</td></tr>
+      <tr><td><code>Devstral 2 24B</code> (14.3 GB)</td><td>65.1%</td><td>85.4초</td><td>24~32 GB</td><td><code>Marlin-4B</code> 대비 5.5배 무겁고 7.6배 느리면서 6시험 평균은 0.9%p 낮아 소형 구간 효율 열세</td></tr>
+      <tr><td><code>Qwen4-35B-A3B</code> (27.3 GB)</td><td>ECI 156급</td><td>M5 Pro 157 tok/s</td><td>32~48 GB</td><td>저장소 단위 256K 자율 코딩 에이전트 주력 · 48GB 맥 필요</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>실전 배포 전에 확인해야 할 4가지 운영 수칙은 명확합니다. ① <strong><code>llama.cpp &gt;= 1.2.0(b13368+)</code></strong>이 필수이며(Qwen3.5 융합 <code>ssm_beta_alpha</code> 텐서 요구, LM Studio는 Speculative Decoding의 <code>MTP</code>를 <code>Off</code>로 전환), ② <strong><code>--reasoning-budget 512</code></strong>와 간결 시스템 프롬프트를 반드시 고정해 무한 반복 루프를 차단해야 합니다. ③ <code>--spec-type ngram-simple</code>은 반복 코드 생성에서만 +16.8% 가속하므로 일반 질의에서는 끄는 편이 낫고, ④ <code>llama-server</code> 장기 구동 시 DeltaNet 체크포인트(슬롯당 최대 32 × 50.25 MiB)로 RSS가 3.1 GiB에서 8.7 GiB까지 불어날 수 있으므로 저메모리 장비는 컨텍스트·캐시 한도를 조절해 운영합니다.</p>
+
+  <details>
+    <summary>검증 환경 · 실측 요약 · 재현 명령어</summary>
+    <div class="scroll"><table>
+      <tr><th>검증 대상</th><td><code>simeronAI/marlin</code> (커밋 <code>cc6168c</code>, 2026-12-30 기준, 스타 327 · 포크 11, Apache-2.0) · <code>SimeronAI/Marlin-4B</code> (<code>92fcf688</code>, <code>Marlin-4B-Q4_K_M.gguf</code> 2,741,249,088 B) · 대조군 <code>unsloth/Qwen3.5-4B-GGUF</code> (<code>Qwen3.5-4B-Q4_K_M.gguf</code> 2,740,937,888 B)</td></tr>
+      <tr><th>검증 환경</th><td>Apple M4 Pro (24 GB 통합 메모리, 273 GB/s, Metal GPU 유선 한도 18,186 MiB) · macOS arm64 · <code>llama.cpp 1.2.0 (build 13368, 7b923e60a)</code> · Python 3.12.13 · PyTorch MPS/CPU</td></tr>
+      <tr><th>코드·PyTorch 실측</th><td><code>marlin/</code> 473줄(<code>projection.py</code> 144 + <code>prefix_kv.py</code> 329 + <code>__init__.py</code> 24), <code>tests/</code> 232줄(7/7 PASS, 0.031 s), <code>experiments/</code> 5,588줄. MPS FP16 <code>soft_decode_topk</code>: 32K 0.61 ms · 152K 3.56 ms · 248K 5.38 ms(<code>k=1↔128</code> 차 &lt;0.02 ms), 100-hop <code>overwrite_register_slots</code> 1.005 ms</td></tr>
+      <tr><th>llama-bench 실측</th><td><code>Marlin-4B Q4_K_M</code>(2.54 GiB, 5.19 BPW, 4.21B): <code>Q8_0 KV</code> <code>pp256</code> 788.2 · <code>pp512</code> 800.3 · <code>pp2048</code> 790.2 · <code>tg256</code> 66.19 ± 1.19 tok/s (<code>F16 KV</code> 67.90 ± 0.23 tok/s). 깊이 <code>d=8192</code> 61.51 tok/s(92.3%). <code>Qwen3.5-4B Q4_K_M</code>: <code>Q8_0</code> <code>tg256</code> 63.72 · <code>F16</code> 64.47 tok/s</td></tr>
+      <tr><th>메모리 실측</th><td><code>llama-cli -c 16384 -ctk q8_0 -ctv q8_0</code>: 활성 Metal 3,084.6 MiB(3.01 GiB = 모델 2,603.8 + 8층 KV 272.0 + 24층 DeltaNet RS 50.25 + 컴퓨트·회전 158.6), CPU 매핑 534.3 MiB, <code>/usr/bin/time -l</code> 피크 RSS 3.13 GiB(3,355,492,352 B). <code>llama-server</code> 36회 연속 피크 RSS 8.66 GiB</td></tr>
+      <tr><th>5개 암 16과제 실측</th><td><code>marlin_b512</code>: 12/16(코딩 4/4), 4.44 s, TTFT 148 ms, TTFA 3.56 s, 209.7+57.5 tok, 64.95 tok/s · <code>marlin_b512_spec</code>: 12/16, 4.45 s(<code>code_4_bsearch</code> 76.87 tok/s +16.8%, 비반복 -1~9%) · <code>marlin_uncapped(B=-1)</code>: 13/16, 5.27 s(<code>if_2_no_e</code> 986 tok 무한 루프·가시 0 tok) · <code>qwen_nothink</code>: 12/16, 6.00 s, TTFA 146 ms, 0+359.4 tok · <code>qwen_b512</code>: 13/16, 12.73 s(2.87× 느림), TTFA 8.45 s, 489.7+267.6 tok</td></tr>
+      <tr><th>35문항 4비트 사실 실측</th><td>핵심 20문항(SimpleQA 10 + 2-Hop 5 + 기권 5): <code>Marlin-4B</code> 17/20(1.63 s) 대 <code>Qwen3.5-4B NT</code> 17/20(2.75 s) 대 <code>Qwen3.5-4B B=512</code> 17/20(8.26 s). Hard SimpleQA 15문항: <code>Marlin-4B</code> 10/15(66.7%) 대 <code>Qwen3.5-4B NT</code> 13/15(86.7%, -20.0%p). 합계 27/35(77.1%) 대 30/35(85.7%)</td></tr>
+    </table></div>
+    <pre><code># 1) marlin-kv 단위 테스트 (격리 임시 디렉터리)
+git clone --depth 1 https://github.com/simeronAI/marlin.git /tmp/marlin-lab/repo
+cd /tmp/marlin-lab/repo &amp;&amp; uv run --with torch python3 -m unittest discover -s tests -v
+
+# 2) llama.cpp 1.2.0(b13368+) 로컬 벤치마크 및 512토큰 침묵 추론 실행
+llama-bench -m Marlin-4B-Q4_K_M.gguf -ngl 99 -p 256,512,2048 -n 256 -fa 1 -ctk q8_0 -ctv q8_0 -r 3
+llama-cli -m Marlin-4B-Q4_K_M.gguf -ngl 99 -c 16384 -fa on -ctk q8_0 -ctv q8_0 \
+  --reasoning-format deepseek --reasoning-budget 512 --temp 0 \
+  -sys "Think concisely and directly inside &lt;think&gt;. Give a clear final answer." \
+  -p "How do I undo the most recent local git commit without losing my edits?"
+
+# 3) Ollama 원라인 실행 (Q4_K_M + 시스템 프롬프트 + temp=0 자동 적용)
+ollama run hf.co/SimeronAI/Marlin-4B --hidethinking
+
+# 4) 실험 완료 후 대용량 GGUF·캐시 정리
+rm -rf /tmp/marlin-lab</code></pre>
+  </details>
+
+  </div>
+
+  <div class="end"><a href="index.html">← Fieldbook 목록으로</a></div>
+</article></main>
+<aside class="toc" aria-label="목차"></aside>
+</div>
+
+<script>
+{
+const art=document.querySelector("article"),toc=document.querySelector(".toc");
+if(art&&toc){
+  const hs=[...art.querySelectorAll("h2,h3")].filter(h=>!h.closest("details,.tldr"));
+  if(hs.length){
+    const t=document.createElement("strong");t.textContent="목차";toc.appendChild(t);
+    const links=hs.map((h,i)=>{
+      if(!h.id)h.id="sec-"+(i+1);
+      const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;
+      if(h.tagName==="H3")a.className="lv3";
+      toc.appendChild(a);return a;
+    });
+    const top=document.createElement("a");top.href="#";top.textContent="↑ 맨 위로";top.className="top";toc.appendChild(top);
+    let raf=0;
+    const update=()=>{raf=0;let cur=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)cur=i;});links.forEach((a,i)=>a.classList.toggle("on",i===cur));};
+    addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+    update();
+  }
+}
+}
+</script>
+<script src="assets/i18n/ko.js" defer></script>
+<script src="assets/request.1e51282a2a.js" defer></script>
+<script src="assets/counter.08ee1629e8.js" defer></script>
+<script src="assets/views.b9430b7222.js" defer></script>
+</body>
+</html>

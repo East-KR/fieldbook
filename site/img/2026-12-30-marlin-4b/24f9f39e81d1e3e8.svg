@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0982C4"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D6002A"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="600" fill="#FFFFFF"/>
+  <style>
+    .t { font-family: 'Pretendard', 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, sans-serif; fill: #111111; }
+    .m { font-family: 'SF Mono', Menlo, Consolas, monospace; fill: #1E293B; }
+    .s { font-family: 'Pretendard', 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, sans-serif; fill: #4A4A52; }
+  </style>
+
+  <text x="32" y="38" class="t" font-size="20" font-weight="800">Marlin 이중 아키텍처 해부: Paper 1 루프 KV 메모리 vs 배포 모델 Marlin-4B</text>
+  <text x="1088" y="38" class="m" font-size="11.5" text-anchor="end" fill="#575B5F">simeronAI/marlin (cc6168c) · arXiv:2612.39723</text>
+  <line x1="32" y1="52" x2="1088" y2="52" stroke="#111111" stroke-width="2"/>
+
+  <!-- LEFT PANEL: Paper 1 marlin-kv -->
+  <rect x="32" y="70" width="514" height="492" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="48" y="96" class="m" font-size="11" font-weight="700" fill="#065A8C">LAYER A · PAPER 1 (marlin-kv 473줄, 파라미터 추가 0개)</text>
+  <text x="48" y="118" class="t" font-size="16" font-weight="800">루프 언어모델용 순환 KV 메모리 (Ouro · Huginn · Dory)</text>
+
+  <!-- Phase 1 box -->
+  <rect x="48" y="136" width="482" height="148" rx="8" fill="#FFFFFF" stroke="#0982C4" stroke-width="1.6"/>
+  <text x="62" y="158" class="t" font-size="13" font-weight="800" fill="#065A8C">Phase 1 · 출력-입력 매니폴드 재사영 (projection.py 144줄)</text>
+  <rect x="62" y="172" width="96" height="44" rx="6" fill="#F1F5F9" stroke="#94A3B8"/>
+  <text x="110" y="191" class="m" font-size="11" font-weight="700" text-anchor="middle">h_p1 (Loop 1)</text>
+  <text x="110" y="207" class="s" font-size="10" text-anchor="middle">중간 은닉 상태</text>
+  <line x1="158" y1="194" x2="178" y2="194" stroke="#0982C4" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+
+  <rect x="180" y="172" width="128" height="44" rx="6" fill="#E8F4FC" stroke="#0982C4"/>
+  <text x="244" y="191" class="m" font-size="10.5" font-weight="700" text-anchor="middle">W_out · top-k (k=128)</text>
+  <text x="244" y="207" class="s" font-size="10" text-anchor="middle">softmax(logits / τ)</text>
+  <line x1="308" y1="194" x2="328" y2="194" stroke="#0982C4" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+
+  <rect x="330" y="172" width="186" height="44" rx="6" fill="#E8F4FC" stroke="#0982C4"/>
+  <text x="423" y="191" class="m" font-size="10.5" font-weight="700" text-anchor="middle">Σ p_i E_in[i] + RMS Match</text>
+  <text x="423" y="207" class="s" font-size="10" text-anchor="middle">입력 임베딩 매니폴드 복귀 (z)</text>
+
+  <text x="62" y="238" class="s" font-size="11.5">· 원시 은닉 상태(Coconut)는 E_in에서 이탈해 미본 2-Hop &lt;4%로 붕괴</text>
+  <text x="62" y="257" class="s" font-size="11.5">· 재사영 + RMS 스케일 일치만으로 추가 가중치 0개, 미분 가능 유지</text>
+  <text x="62" y="274" class="m" font-size="10.2" fill="#0F766E">M4 Pro MPS 실측: V=32K 0.61ms · V=248K 5.38ms (k=1↔128 차이 &lt;0.02ms)</text>
+
+  <!-- Arrow Phase 1 -> Phase 2 -->
+  <line x1="289" y1="284" x2="289" y2="306" stroke="#0982C4" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <!-- Phase 2 box -->
+  <rect x="48" y="308" width="482" height="142" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6"/>
+  <text x="62" y="330" class="t" font-size="13" font-weight="800" fill="#0F766E">Phase 2 · 가상 프리픽스 KV 슬롯 주입 (prefix_kv.py 329줄)</text>
+
+  <!-- Sequence diagram -->
+  <rect x="62" y="344" width="54" height="32" rx="5" fill="#1E293B"/>
+  <text x="89" y="364" class="m" font-size="11" font-weight="700" text-anchor="middle" fill="#FFFFFF">BOS</text>
+  <rect x="122" y="344" width="160" height="32" rx="5" fill="#E6F7F5" stroke="#0F766E" stroke-width="1.5"/>
+  <text x="202" y="364" class="m" font-size="11" font-weight="700" text-anchor="middle" fill="#0F635B">z_1 · z_2 · … · z_M (슬롯)</text>
+  <rect x="288" y="344" width="228" height="32" rx="5" fill="#F1F5F9" stroke="#94A3B8"/>
+  <text x="402" y="364" class="m" font-size="11" text-anchor="middle">x_2 · x_3 · … · x_T (프롬프트)</text>
+
+  <text x="62" y="398" class="s" font-size="11.5">· BOS 직후 전용 KV 슬롯을 확보해 후속 루프가 인과적으로 참조</text>
+  <text x="62" y="417" class="s" font-size="11.5">· <tspan class="m" font-size="10.8">overwrite_register_slots()</tspan>: 고정 M슬롯 O(1) 덮어쓰기로 100-hop 확장</text>
+  <text x="62" y="436" class="m" font-size="10.2" fill="#0F766E">실증 결과: Ouro 1.4B/2.6B · Huginn 3.5B · Dory 1.0 미본 2-Hop 0% → 98.4~99.6%</text>
+
+  <!-- Caveat strip -->
+  <rect x="48" y="462" width="482" height="86" rx="8" fill="#FFF8E6" stroke="#D97706" stroke-width="1.2"/>
+  <text x="62" y="483" class="t" font-size="12" font-weight="800" fill="#92400E">논문(arXiv:2612.39723) 명시 한계</text>
+  <text x="62" y="502" class="s" font-size="11.5">· 고정 슬롯(M=1~4)은 GSM8K·CRUXEval 다단계 추론에서 조기 포화</text>
+  <text x="62" y="520" class="s" font-size="11.5">· 저자원 60개 그리스어 체인에서 Phase 2 과적합 발생</text>
+  <text x="62" y="538" class="s" font-size="11.5">→ 이 한계 때문에 배포 모델 Marlin-4B는 가변 B≤512 스크래치패드로 전환</text>
+
+  <!-- Center bridge -->
+  <line x1="546" y1="316" x2="572" y2="316" stroke="#D6002A" stroke-width="2.2" marker-end="url(#arr-red)"/>
+
+  <!-- RIGHT PANEL: Released Marlin-4B -->
+  <rect x="574" y="70" width="514" height="492" rx="10" fill="#FFF9FA" stroke="#D6002A" stroke-width="1.8"/>
+  <text x="590" y="96" class="m" font-size="11" font-weight="700" fill="#B80024">LAYER B · RELEASED MODEL (SimeronAI/Marlin-4B, Apache-2.0)</text>
+  <text x="590" y="118" class="t" font-size="16" font-weight="800">Qwen3.5-4B 기반 침묵 추론 (추가 파라미터 0개 · 비루프)</text>
+
+  <!-- Base model card -->
+  <rect x="590" y="136" width="482" height="122" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4"/>
+  <text x="604" y="158" class="t" font-size="13" font-weight="800">기반 아키텍처: Qwen3_5ForCausalLM (4.21B · 256K 컨텍스트)</text>
+  <text x="604" y="178" class="s" font-size="11.5">· 32층 = <tspan font-weight="700" fill="#065A8C">Gated DeltaNet 선형 어텐션 24층</tspan> + <tspan font-weight="700" fill="#B80024">Full GQA 8층</tspan> (3:1 하이브리드)</text>
+  <text x="604" y="197" class="s" font-size="11.5">· hidden 2,560 · vocab 248,320(tied) · MTP 1층 · GGUF Q4_K_M 2,741.25 MB</text>
+  <text x="604" y="216" class="m" font-size="10.2" fill="#475569">원본 Qwen3.5-4B Q4_K_M(2,740.94 MB)과 바이트 차이 0.01% → 루프/외부 가중치 0개</text>
+  <text x="604" y="236" class="m" font-size="10.2" fill="#0F766E">16K 컨텍스트 KV 캐시 단 272 MiB + DeltaNet 순환 상태 고정 50.25 MiB (총 Metal 3.01 GiB)</text>
+  <text x="604" y="251" class="s" font-size="10.5" fill="#575B5F">후학습: 122B 교사 모델 증류(eval JSON 경로 확인) + soft-projection 정규화 + 결과 검증 RL</text>
+
+  <!-- Two execution paths -->
+  <rect x="590" y="272" width="234" height="156" rx="8" fill="#E8F4FC" stroke="#0982C4" stroke-width="1.5"/>
+  <text x="604" y="294" class="t" font-size="12.5" font-weight="800" fill="#065A8C">경로 1 · H100 BF16 (k=8)</text>
+  <text x="604" y="313" class="m" font-size="10.5">6대 벤치마크 평균 66.0%</text>
+  <text x="604" y="334" class="s" font-size="11.2">· &lt;think&gt; 슬롯 중 top-8</text>
+  <text x="604" y="351" class="s" font-size="11.2">  연속 소프트 사영 적용</text>
+  <text x="604" y="370" class="s" font-size="11.2">· 최대 B=512 슬롯 제한</text>
+  <text x="604" y="389" class="s" font-size="11.2">· GPQA 54.0 · MATH 71.8</text>
+  <text x="604" y="408" class="s" font-size="11.2">· HumanEval 86.6 · LCB 27.4</text>
+
+  <rect x="838" y="272" width="234" height="156" rx="8" fill="#FFF0F3" stroke="#D6002A" stroke-width="1.5"/>
+  <text x="852" y="294" class="t" font-size="12.5" font-weight="800" fill="#B80024">경로 2 · 로컬 llama.cpp (k=1)</text>
+  <text x="852" y="313" class="m" font-size="10.5">BF16 64.8% (-1.2%p) · Q4_K_M</text>
+  <text x="852" y="334" class="s" font-size="11.2">· 표준 이산 토큰(k=1) 생성</text>
+  <text x="852" y="351" class="s" font-size="11.2">· --reasoning-budget 512 필수</text>
+  <text x="852" y="370" class="s" font-size="11.2">· --hidethinking으로 숨김</text>
+  <text x="852" y="389" class="s" font-size="11.2">· M4 Pro 실측 66.2 tok/s</text>
+  <text x="852" y="408" class="s" font-size="11.2">· M4 Max 공식 114.9 tok/s</text>
+
+  <!-- Bottom reality box -->
+  <rect x="590" y="442" width="482" height="106" rx="8" fill="#FFFFFF" stroke="#D6002A" stroke-width="1.3"/>
+  <text x="604" y="464" class="t" font-size="12.5" font-weight="800" fill="#B80024">로컬 실측에서 확인한 3대 구조적 트레이드오프</text>
+  <text x="604" y="484" class="s" font-size="11.5">1. <tspan font-weight="700">TTFT(148ms) 대 TTFA(3.56s)</tspan>: 숨겨진 &lt;think&gt; 동안 사용자는 빈 화면 대기</text>
+  <text x="604" y="503" class="s" font-size="11.5">2. <tspan font-weight="700">512 상한 해제 시 무한 루프</tspan>: B=-1 실측에서 986토큰 반복 루프·가시 응답 0토큰</text>
+  <text x="604" y="522" class="s" font-size="11.5">3. <tspan font-weight="700">4비트 사실 회상 저하</tspan>: 15문항 Hard SimpleQA 66.7%(원본 Qwen3.5-4B 86.7%)</text>
+  <text x="604" y="540" class="m" font-size="10" fill="#575B5F">※ Marlin-4B는 '루프드 트랜스포머'가 아니라 '512토큰 침묵 추론 증류 Qwen3.5-4B'이다.</text>
+
+  <text x="32" y="586" class="s" font-size="11" fill="#575B5F">출처: simeronAI/marlin(cc6168c), SimeronAI/Marlin-4B config.json·GGUF, Apple M4 Pro llama.cpp 1.2.0(b13368) 직접 해부 및 실측</text>
+</svg>

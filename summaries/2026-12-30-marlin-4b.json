@@ -1,0 +1,242 @@
+{
+  "oneliner": "Qwen3.5-4B 기반 추가 파라미터 없는 침묵 추론 모델 Marlin-4B의 순환 KV 메모리 구조, 로컬 속도·메모리·512토큰 추론 상한, 그리고 4비트 양자화 사실 회상 트레이드오프를 검증했습니다.",
+  "verdict": {
+    "kind": "cond",
+    "label": "8~16GB 노트북·모바일 오프라인 추론·코딩용으로 조건부 권장",
+    "text": "2.6 GB(Metal 3.01 GiB)와 Apache-2.0 라이선스로 Apple M4 Pro에서 66.2~67.9 tok/s(동일 512 예산 원본 대비 2.87배 고속)를 내며 4 GB 미만 파레토 1위에 오릅니다. 다만 `--reasoning-budget 512`를 풀면 반복 루프에 빠지고 4비트 고난도 사실 기억이 원본 대비 20%p 떨어지므로 로컬 RAG·MCP와 결합해 써야 합니다."
+  },
+  "flow": {
+    "title": "코드·가중치 해부 및 Apple M4 Pro 직접 실측 5단계 흐름",
+    "kind": "line",
+    "steps": [
+      {
+        "t": "이중 구조 해부",
+        "d": "`marlin-kv` 473줄(Paper 1)과 `Qwen3.5-4B` 기반 `Marlin-4B` GGUF·`config.json`의 차이를 해부했습니다."
+      },
+      {
+        "t": "M4 Pro 속도·VRAM",
+        "d": "`llama.cpp 1.2.0(b13368)`로 `tg256` 66.2~67.9 tok/s, 깊이 8K 유지율 92.3%, Metal 3.01 GiB를 실측했습니다."
+      },
+      {
+        "t": "5개 암 16과제 대조",
+        "d": "동일 `B=512`, `B=-1`(무한 루프), `+ngram-simple`, 원본 `No-Think`와 `B=512`를 맞붙여 TTFA와 정확도를 쟀습니다."
+      },
+      {
+        "t": "35문항 4비트 사실",
+        "d": "SimpleQA·2-Hop·기권 35문항에서 원본 `Qwen3.5-4B` 대비 4비트 사실 망각(-20%p)을 검증했습니다."
+      },
+      {
+        "t": "13모델·ECI 연결",
+        "d": "`eval_results` 13종 포렌식 감사 후 Fieldbook ECI 11.2개월 시차 지도 위에 좌표를 정리했습니다."
+      }
+    ]
+  },
+  "story": [
+    {
+      "h": "Paper 1 루프 KV 메모리와 배포 모델 Marlin-4B는 같은 이름의 두 계층입니다",
+      "p": [
+        "`marlin-kv`(473줄, `unittest` 7/7 0.031초 통과)는 루프 트랜스포머(Ouro·Huginn·Dory)에 추가 가중치 0개로 `W_out→E_in` 소프트 재사영과 BOS 뒤 가상 프리픽스 KV 슬롯을 얹어 미본 2-Hop을 0%→98.4~99.6%로 끌어올립니다.",
+        "반면 배포 모델 `Marlin-4B`는 비루프 32층 3:1 Gated DeltaNet 하이브리드(`Qwen3_5ForCausalLM`, 4.21B, 원본 `Q4_K_M`과 0.01% 크기 차)에 122B 교사 증류와 RL로 512토큰 침묵 추론을 심은 체크포인트입니다."
+      ],
+      "fig": [
+        {
+          "fig": 1,
+          "caption": "Paper 1 `marlin-kv` 루프 KV 메모리 대 비루프 `Qwen3.5-4B` 기반 `Marlin-4B` 이중 아키텍처 해부도입니다."
+        },
+        {
+          "fig": 2,
+          "caption": "`projection.py`·`prefix_kv.py` 473줄 해부와 M4 Pro PyTorch MPS/CPU 투영 지연(0.61~5.38 ms) 실측입니다."
+        }
+      ]
+    },
+    {
+      "h": "Apple M4 Pro에서 66.2~67.9 tok/s·Metal 3.01 GiB로 돌며 대역폭 66%를 활용합니다",
+      "p": [
+        "`llama.cpp 1.2.0(b13368)` 실측에서 `Marlin-4B Q4_K_M`(2.54 GiB, 5.19 BPW)은 M4 Pro(273 GB/s)에서 `tg256` 66.19(Q8 KV)~67.90 tok/s(F16 KV), `pp512` 800.3 tok/s를 기록해 M4 Max 공식 114.9 tok/s(546 GB/s)와 물리적으로 정합했습니다.",
+        "32층 중 8층만 KV 캐시(16K 272 MiB)를 쓰고 24층은 고정 50.25 MiB DeltaNet 순환 상태라 깊이 8,192토큰에서도 92.3% 속도를 유지했고 단일 CLI 피크 RSS는 3.13 GiB였습니다(단, 장기 서버는 체크포인트 누적으로 8.66 GiB)."
+      ],
+      "fig": [
+        {
+          "fig": 3,
+          "caption": "Apple M4 Pro `llama-bench` 속도, 8K 깊이 유지율(92.3%), M4 Max 대역폭 스케일링 물리 검증입니다."
+        },
+        {
+          "fig": 4,
+          "caption": "공식 `git undo` 프롬프트 `llama-cli` 실행 캡처와 16K 컨텍스트 Metal VRAM(3.01 GiB)·RSS 분해입니다."
+        }
+      ]
+    },
+    {
+      "h": "동일 512 예산에서 원본보다 2.87배 빠르지만, TTFA 대기와 512 캡이 필수입니다",
+      "p": [
+        "16개 추론·코딩·과학·IFEval 과제에서 `Marlin-4B (B=512)`는 코딩 4/4 통과 포함 12/16, 평균 4.44초로 동일 예산 원본 `Qwen3.5-4B (B=512)`(12.73초, 2.87배 느림)와 `No-Think`(6.00초, 가시 토큰 6.25배)를 시간 면에서 압도했습니다.",
+        "단, 숨겨진 `<think>` 동안 사용자가 기다리는 첫 가시 응답 지연(TTFA)은 3.56초(원본 No-Think 0.15초)로 길었고, `B=-1`로 캡을 풀자 `if_2_no_e`에서 986토큰 반복 루프·가시 응답 0토큰으로 멈췄습니다. `+ngram-simple`은 반복 코드에서만 +16.8% 빨랐습니다."
+      ],
+      "fig": [
+        {
+          "fig": 5,
+          "caption": "5개 실행 조건별 TTFT·TTFA·총 완료 시간과 `B=-1` 상한 해제 시 발생한 986토큰 반복 루프 실증입니다."
+        },
+        {
+          "fig": 6,
+          "caption": "Apple M4 Pro 5개 조건 × 16개 과제(코드 실행 검증 포함) 통과·시간·토큰 실측 매트릭스입니다."
+        }
+      ]
+    },
+    {
+      "h": "4 GB 미만 파레토 선두지만, 원천 로그에서 반복 루프 96.5%와 k=1 역전이 확인됩니다",
+      "p": [
+        "원천 `eval_results/*.json` 13종 집계에서 `Marlin-4B`(2.6 GB, BF16 66.0% · `k=1` 64.8%, 11.2초)는 `Devstral 2 24B`(14.3 GB, 65.1%, 85.4초)와 `Gemma 3 12B`(63.9%)를 앞서지만, 최신 `Gemma 4 12B`(7.5 GB, 78.0%, 45.8초)와는 12.0%p 격차가 있습니다.",
+        "원천 JSON 감사에서 `Marlin-4B` GPQA의 `rep_loop_rate`는 96.5%(자체 종료 23.7%)였고, `Marlin-9B`에서는 표준 이산 `k=1`(68.3%)이 소프트 `k=8`(66.4%)을 +1.9%p 역전해 핵심 이득이 512토큰 압축 증류 가중치 자체에 있음을 확인했습니다."
+      ],
+      "fig": [
+        {
+          "fig": 7,
+          "caption": "13개 최신 3B~24B 오픈 모델의 100 GB/s 디코드 시간 대 6대 시험 평균(BF16) 파레토 비교입니다."
+        },
+        {
+          "fig": 8,
+          "caption": "원천 `eval_results/*.json` 포렌식 감사: 반복 루프율, `Marlin-9B` `k=1` 역전, 무교사 자가증류 분석입니다."
+        }
+      ]
+    },
+    {
+      "h": "4비트 고난도 사실 기억은 원본 대비 20%p 하락해 로컬 RAG·MCP 결합이 필수입니다",
+      "p": [
+        "35문항 4비트(`Q4_K_M`) 사실 회상 실측에서 `Marlin-4B`는 27/35(77.1%)로 원본 `Qwen3.5-4B`(30/35, 85.7%)에 뒤졌으며, 특히 Hard SimpleQA 15문항에서는 66.7%(10/15) 대 86.7%(13/15)로 20.0%p 하락했습니다(봉준호 출생지 대구→서울, K2 초등자→에베레스트 등).",
+        "이는 Fieldbook `2026-12-27` ECI 분석이 밝힌 SimpleQA 파라미터 장벽(R²=0.76) 및 공식 M4 Max 4비트 GPQA 하락(-10.7%p)과 일치합니다. 8~16GB 장비에서 사실 지식은 RAG·MCP로 외부화하고 `Marlin-4B`는 추론·코딩 CPU로 쓰는 구성이 가장 실용적입니다."
+      ],
+      "fig": [
+        {
+          "fig": 9,
+          "caption": "Apple M4 Pro 35문항 4비트 사실 회상 실측, GPQA 4비트 드래프트, 대표 엔티티 충돌 사례입니다."
+        },
+        {
+          "fig": 10,
+          "caption": "Fieldbook ECI 11.2개월 시차 지도 위 `Marlin-4B`(2.6 GB) 좌표와 3층 로컬 RAG·MCP 하이브리드 설계입니다."
+        }
+      ]
+    }
+  ],
+  "numbers": {
+    "title": "Apple M4 Pro(24GB) 직접 실측 핵심 수치",
+    "items": [
+      {
+        "n": "66.2~67.9",
+        "unit": "tok/s (M4 Pro)",
+        "label": "`Marlin-4B Q4_K_M` tg256 실측 (273 GB/s 대역폭 66% 활용 · 8K 깊이 92.3% 유지)"
+      },
+      {
+        "n": "3.01 GiB",
+        "unit": "Metal (RSS 3.13)",
+        "label": "16K 컨텍스트 단일 CLI 활성 VRAM (8층 KV 272 MiB + 24층 DeltaNet RS 50.25 MiB)"
+      },
+      {
+        "n": "2.87×",
+        "unit": "속도 우위",
+        "label": "동일 `B=512` 16과제 평균 4.44초 대 원본 `Qwen3.5-4B` 12.73초 (단, TTFA 3.56초)"
+      },
+      {
+        "n": "-20.0%p",
+        "unit": "Hard SimpleQA",
+        "label": "4비트 사실 회상 10/15(66.7%) 대 원본 `Qwen3.5-4B` 13/15(86.7%) (GPQA 4비트 -10.7%p)"
+      }
+    ]
+  },
+  "results": {
+    "title": "Marlin-4B 검증 요약",
+    "ok_label": "직접 확인한 핵심 강점",
+    "no_label": "확인된 한계와 주의점",
+    "ok": [
+      "2.6 GB(Metal 3.01 GiB)와 Apache-2.0 라이선스로 8~16GB 노트북·모바일에서 M4 Pro 66.2 tok/s·코딩 4/4 실행 통과를 달성했습니다.",
+      "동일 512 예산에서 원본 `Qwen3.5-4B`보다 2.87배 빠르고 가시 토큰을 4.7~6.3배 줄여 4 GB 미만 파레토 선두(BF16 66.0%)에 올랐습니다.",
+      "3:1 Gated DeltaNet 하이브리드 구조로 8,192토큰 깊이에서도 생성 속도 92.3%를 유지하며 256K 확장 시에도 약 7 GiB 안에 들어옵니다.",
+      "Paper 1 `marlin-kv`(473줄, `unittest` 7/7 통과)는 루프 모델 미본 2-Hop을 98.4~99.6%로 끌어올리는 추가 파라미터 0개 프리미티브를 제공합니다."
+    ],
+    "no": [
+      "`--reasoning-budget 512` 상한을 풀면 난제에서 986토큰 무한 반복 루프·가시 응답 0토큰이 발생합니다(공식 GPQA `rep_loop_rate` 96.5%).",
+      "숨겨진 `<think>` 때문에 사용자가 첫 글자를 보는 TTFA가 평균 3.56초(최대 8.07초)로 길어 즉각 스트리밍 UX에 불리합니다.",
+      "4비트(`Q4_K_M`) 고난도 사실 기억이 원본 대비 -20.0%p(66.7% 대 86.7%), 공식 GPQA가 -10.7%p 떨어져 단독 사실 QA에는 부적합합니다.",
+      "Qwen3.5 텐서 때문에 `llama.cpp >= 1.2.0(b13368+)`가 필수이며, 장기 `llama-server`는 DeltaNet 체크포인트 누적으로 RSS가 8.66 GiB까지 증가합니다."
+    ]
+  },
+  "compare": {
+    "title": "Marlin-4B 대 원본 Qwen3.5-4B 및 중형 로컬 모델 선택 축",
+    "a": {
+      "name": "Marlin-4B (2.6 GB · 512 침묵 추론)",
+      "items": [
+        "8~16GB 맥·모바일에서 IDE와 상시 공존(Metal 3.01 GiB, 66~115 tok/s).",
+        "짧은 유틸 코드·수학·JSON·git 명령을 1~5초 내 간결한 답으로 반환합니다.",
+        "사실 지식은 로컬 RAG·MCP로 보강하고 `B=512` 하드 스톱을 반드시 고정합니다."
+      ]
+    },
+    "b": {
+      "name": "원본 Qwen3.5-4B · Marlin-9B · Gemma 4 12B · Qwen4-35B",
+      "items": [
+        "원본 `Qwen3.5-4B`는 TTFA 146 ms 즉각 스트리밍과 4비트 사실 기억(+20%p)에 유리합니다.",
+        "16~24GB 장비에서 더 높은 정확도가 필요하면 `Marlin-9B`(5.3 GB, 68.3%)나 `Gemma 4 12B`(7.5 GB, 78.0%)가 앞섭니다.",
+        "32~48GB 맥의 256K 자율 코딩 에이전트는 `Qwen4-35B-A3B`(157 tok/s)가 주력입니다."
+      ]
+    }
+  },
+  "fit": {
+    "title": "도입 적합성 판단",
+    "yes": [
+      "8~16GB 노트북이나 스마트폰에서 추가 비용 없이 오프라인 코딩·수학·JSON 변환 모델을 상주시킬 때",
+      "외부 전송 0바이트 보안 환경에서 로컬 RAG·코드 검색 MCP의 추론 엔진으로 초경량 모델을 붙일 때",
+      "루프 트랜스포머용 추가 파라미터 없는 순환 KV 메모리(`marlin-kv`)를 연구·확장할 때"
+    ],
+    "no": [
+      "외부 검색 없이 백과사전식 사실 질의나 한국어 롱테일 상식 QA를 모델 암기에만 맡길 때",
+      "첫 글자 200 ms 이내 즉각 스트리밍이 핵심인 대화형 챗봇 UI에 생각 상태 표시 없이 넣을 때",
+      "24~48GB RAM 여유가 있어 `Gemma 4 12B`(78.0%)나 `Qwen4-35B-A3B`를 쾌적하게 돌릴 수 있을 때"
+    ]
+  },
+  "uses": [
+    {
+      "status": "tried",
+      "when": "8~16GB 노트북에서 오프라인 유틸 코드·git·JSON 변환기로 상주 운용할 때",
+      "text": "`llama-cli`나 `ollama run hf.co/SimeronAI/Marlin-4B --hidethinking`으로 Metal 3.01 GiB만 점유하며 1~5초 내 간결한 답을 얻습니다."
+    },
+    {
+      "status": "tried",
+      "when": "반복 템플릿 코드 생성에서 n-gram 투기적 디코딩으로 처리량을 끌어올릴 때",
+      "text": "`--spec-type ngram-simple`을 코드 편집 워크로드에 선택 적용해 M4 Pro 기준 최대 76.9 tok/s(+16.8%) 가속을 확인했습니다."
+    },
+    {
+      "status": "partly",
+      "when": "사내 문서 RAG·로컬 MCP 앞단에 초경량 추론 CPU로 결합할 때",
+      "text": "4비트 사실 기억 한계(66.7%)를 로컬 FTS·벡터 검색으로 메우고 `Marlin-4B`에는 512토큰 이내 정리·추론만 맡깁니다."
+    },
+    {
+      "status": "tried",
+      "when": "루프 트랜스포머(Ouro·Huginn·Dory)에 파라미터 없는 KV 메모리를 실험할 때",
+      "text": "`marlin-kv`의 `soft_decode_topk_module`과 `inject_virtual_prefix`·`overwrite_register_slots`를 그대로 가져다 씁니다."
+    }
+  ],
+  "cautions": [
+    {
+      "level": "mid",
+      "text": "`--reasoning-budget 512` 상한을 생략하면 난제에서 986토큰 무한 반복 루프에 빠져 가시 응답을 0토큰으로 종료할 수 있습니다(공식 GPQA `rep_loop_rate` 96.5%)."
+    },
+    {
+      "level": "mid",
+      "text": "4비트(`Q4_K_M`) 고난도 사실 기억이 원본 `Qwen3.5-4B` 대비 -20.0%p(66.7% 대 86.7%), 공식 GPQA가 -10.7%p 하락하므로 단독 사실 검증에 쓰지 않습니다."
+    },
+    {
+      "level": "low",
+      "text": "`llama.cpp >= 1.2.0(b13368+)`가 필수이며, `llama-server` 장기 구동 시 DeltaNet 슬롯 체크포인트(50.25 MiB × 최대 32) 누적으로 RSS가 8.66 GiB까지 늘어날 수 있습니다."
+    }
+  ],
+  "start": {
+    "title": "Apple Silicon 로컬 실행 및 512토큰 침묵 추론 검증 명령",
+    "note": "`llama.cpp 1.2.0(b13368+)` 또는 Ollama로 2.6 GB `Q4_K_M` 모델을 실행하고, 테스트가 끝나면 로컬 캐시를 정리합니다.",
+    "code": "brew install llama.cpp\nllama-cli -hf SimeronAI/Marlin-4B:Q4_K_M \\\n  -ngl 99 -c 16384 -fa on -ctk q8_0 -ctv q8_0 \\\n  --reasoning-format deepseek --reasoning-budget 512 --temp 0 \\\n  -sys \"Think concisely and directly inside <think>. Give a clear final answer.\" \\\n  -p \"How do I undo the most recent local git commit without losing my edits?\""
+  },
+  "questions": [
+    "Marlin-4B와 논문 루프 KV 메모리는 어떻게 다릅니까?",
+    "512토큰 상한을 풀면 왜 반복 루프가 발생합니까?",
+    "4비트 양자화 시 사실 기억이 얼마나 떨어집니까?",
+    "Gemma 4 12B·원본 Qwen3.5-4B 중 무엇을 선택해야 합니까?"
+  ]
+}
