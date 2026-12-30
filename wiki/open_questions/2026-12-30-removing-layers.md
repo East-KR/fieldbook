@@ -1,0 +1,4 @@
+- 단일 프로세스 SQLite WAL 기준의 실측이므로, 네트워크 왕복과 커넥션 풀이 개입하는 원격 PostgreSQL·다중 워커(Gunicorn/Uvicorn 4~8워커·Node Cluster) 환경에서의 계층 비중 변화는 별도 측정이 필요하다. [source: 2026-12-30-removing-layers | as-of: 2026-12-30]
+- Rust(`axum`/`hyper`·무의존성 `std::net`) 및 Go(`net/http`) 표준 라이브러리 서버를 동일 10,000행 주문 API 계약에 올려 Python·Node 24의 V8 60 MB·GIL 바닥과 직접 비교하는 4·5번째 스택 벤치마크는 이번 범위 밖이다. [source: 2026-12-30-removing-layers | as-of: 2026-12-30]
+- 무의존성 코드베이스가 300줄에서 30,000줄 규모로 성장하고 팀원이 5명 이상으로 늘어났을 때, 프레임워크 없이 에이전트 중심 검증 게이트(10종 프로브·계약 CI)로 유지하는 장기 결함률·온보딩 비용은 장기 종단 추적이 필요하다. [source: 2026-12-30-removing-layers | as-of: 2026-12-30]
+- FastAPI 0.170.5의 `NaN` 입력 `RequestValidationError` 재직렬화 HTTP 500(`ValueError`) 동작이 향후 FastAPI/Starlette 패치에서 `422`로 정리될지는 후속 릴리스 확인이 필요하다. [source: 2026-12-30-removing-layers | as-of: 2026-12-30]
