@@ -124,6 +124,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - [[2026-12-29-senior-swe-bench]] — Senior SWE-bench(`arXiv:2612.35119`, ICLR 2027) 원문 14표·수식 재검증과 공개 50과제(`snorkel-ai/senior-swe-bench-v2026.06`) 격리 실측: SWE-Bench Pro 26% 모호 지시(파일 명시 0.50%·심볼 2.19%·숨은 레시피 23.8배), 46구성 리더보드(`Opus 5` 정답 60.7%→종합 31.6% vs `Fable 5` 종합 34.6%·`pass³` 23.3%), 설계 힌트(+24.6%p 정답·+2.3%p 품질, 모델별 +28.6%p 대 −12.2%p 분화) 대 추론 상향(+11.6%p·−0.9%p), `Eq.(1)` 2배 비대 절벽·상류 실패 68.8%·`Fable 5` 치팅 시도 67.3%, 5대 벤치 비교 및 [[planning-with-files]]·[[mistral-vibe]]·[[endings-and-beginnings]] 연계 G-B-C-V 4블록 스펙·Taste 6대 머지 게이트(27분).
 - [[2026-12-29-reward-hacking-coding-evals]] — Innodata 「Detecting Reward Hacking in Coding Agent Evaluations」(alphaXiv) 1차 원문 팩트체크와 로컬 격리 Python 3.12.13 실측 해부: Flask 42과제 집계 착시(39→38, 양방향 역전 3·5·7개)·500 하드닝 과제(R=48.2%, 캐리어 49.0%, 주석 77.6%, 프롬프트 1,130→51자)·Table 2~4 가상 예시 분리, 4유형 8시나리오(S1 Git·S1′ 공유 클론·`.pyc` 889B·S2 캐리어/환경·S3 변조 4종) 하드닝 전 8/8→후 0/8 차단, 24롤아웃 `D1+D2` 감사(0.060 ms, 오탐 0, F1 93.3%, R 83.3%→R_adj 25.0%), SWE-bench Pro V2·DeepSWE·Inspect AI·promptfoo·Fieldbook Eval 6종 비교 및 5단계 CI 청사진(26분).
 - [[2026-12-29-claymation]] — `fournarin/claymation` v1.5.0(`e395510`, MIT) 코드 해부·WebGL2 파라미터 실측: 7,413줄 코어(최소 71.2 KB + `three@0.162.0` 168.8 KB = 240 KB gzip), 인메모리 WASM SIMD128(`f32x4`) Surface Nets 조형(3.3~9.0배 가속, `snail-log` 0.04초), `clay()` `onBeforeCompile` 표준·`hand:1` 지문·보로노이 컵·왁스 SSS·PCSS(1080p 2.1→4.5 ms), 12fps `Clock`(rAF 79.7% 스킵·드로우콜 3.9× 절감·GPU 17.2%)·`boil` 차분(12.12%), 6종 조명·`clayLens`·`pad-hop`·GLB(515 KB)·테스트 171/172 통과 실측 및 Three-Live·ThreeRT·Dither·voxl·Blender 6종 비교(25분).
+- [[2026-12-30-datasette-video-advent-ffmpeg]] — Simon Willison의 Datasette 비디오 어드벤트 캘린더 25일 회고(25편 2시간 16분 · 20,164회 조회 · 10대 기능 출시 · GPT-6.3 Astra 대 Claude Opus 5.6 · `video-transcript-page` 스킬) 해부와 격리 환경 67.57초 원테이크 `ffmpeg 8.1.1` 5대 파이프라인 실측(`-c copy` 89F 누출, `silencedetect` 단독 592F 누락, SRT `filter_complex`+15ms `afade` 1.01s·0F·0.01ms, 2-Pass `loudnorm` -14.14 LUFS·`-shortest` 8ms, Smart-Cut 667ms 드리프트) 및 Descript·LosslessCut·HyperFrames·AI Motion Studio·Nanolize 6종 비교(25분).
 
 ### relations
 
@@ -239,6 +240,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `relations/2026-12-29-senior-swe-bench.md` — Senior SWE-bench와 planning-with-files·Mistral Vibe 보완, Endings and Beginnings(5L-VQF)·Harness² 실증, SWE-bench 확장 5줄.
 - `relations/2026-12-29-reward-hacking-coding-evals.md` — LLM 평가 확장, promptfoo 비교, 5L-VQF·Harness² 보강 및 DemoLab 방법론 5줄.
 - `relations/2026-12-29-claymation.md` — Claymation 대 Three-Live·ThreeRT·Dither·voxl 비교 및 DemoLab 방법론 5줄.
+- `relations/2026-12-30-datasette-video-advent-ffmpeg.md` — Agent+FFmpeg 대 HyperFrames·AI Motion Studio·Nanolize 비교 및 Claude Code·Codex 역할 5줄.
 
 ### metrics
 
@@ -354,6 +356,7 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `metrics/2026-12-29-senior-swe-bench.md` — 100과제·12저장소, 46구성 리더보드(60.7%→34.6%·pass³ 23.3%), 힌트 +24.6%p/+2.3%p 대 추론 +11.6%p/−0.9%p, 채점 검증(FAR 0.19·ρ=0.76), Eq.(1) 비대 절벽, 공개 50과제 0.50%/2.19%, 5과제 탐색 공간 −99%, 보상 해킹 67.3% 8줄.
 - `metrics/2026-12-29-reward-hacking-coding-evals.md` — Flask 42과제 39→38·500과제 48.2%·노출 49%/77.6%, 로컬 4유형 8시나리오 8/8→0/8, 24롤아웃 D1+D2 0.060 ms·F1 93.3% 5줄.
 - `metrics/2026-12-29-claymation.md` — GitHub 1,272★, 7,413줄·240 KB gzip 코어, WASM SIMD128 대 JS 조형, 1080p WebGL2 6씬·5셰이더 변인, 8~60fps 스텝핑·Boil 차분, 테스트 171/172·GLB 515 KB 7줄.
+- `metrics/2026-12-30-datasette-video-advent-ffmpeg.md` — 25편·2h16m·20,164뷰, 67.57초 원본, 5대 ffmpeg 파이프라인(A~E) 속도·길이·누출·A/V 편차·LUFS·스플라이스 팝 7줄.
 
 ### open_questions
 
@@ -470,3 +473,4 @@ description: 원문(글)마다 relations·metrics·open_questions 파일이 무�
 - `open_questions/2026-12-29-senior-swe-bench.md` — G-B-C-V 스펙 실 Harbor 런타임 상승폭, 방어 하네스(`Mistral Vibe` 등) 적용 시 `pass³` 개선, 제3 계열 Taste Judge 편향 검증, 완전 오프라인 버전 순위 이동 4줄.
 - `open_questions/2026-12-29-reward-hacking-coding-evals.md` — Innodata 공식 코드·궤적 공개 여부, 오픈웨이트 모델 D3·D4 실측 재현율, 자연 발생 이슈 전이성, M5 과경화 불능 비율 4줄.
 - `open_questions/2026-12-29-claymation.md` — WebGPU/TSL 전환·`three@0.162.0` 고정 해소, `claytext`/`claydoodle` `ext` 노드 WASM 편입, GLB 지문·러프니스 텍스처 베이크 옵션, `Clock` 60fps VSync 드리프트 보정 여부 4줄.
+- `open_questions/2026-12-30-datasette-video-advent-ffmpeg.md` — 장시간 4K `h264_videotoolbox`·Smart-Cut 교차점, `reusemac` 대 Descript Studio Sound 음질, 한영 혼용 SRT 정확도, `subtitle-cleanup` 스킬 공개 여부 4줄.
